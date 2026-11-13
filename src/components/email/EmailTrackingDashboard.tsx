@@ -308,7 +308,7 @@ export function EmailTrackingDashboard() {
                           )}
                         >
                           {config.icon &&
-                            React.cloneElement(config.icon as React.ReactElement, {
+                            React.cloneElement(config.icon as React.ReactElement<{ className?: string }>, {
                               className: cn('h-4 w-4', config.color),
                             })}
                         </div>

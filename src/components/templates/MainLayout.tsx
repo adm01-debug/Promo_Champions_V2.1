@@ -75,7 +75,7 @@ interface MainLayoutProps {
 export function MainLayout({ children }: MainLayoutProps) {
   useVoiceNavigation(); // Enable futuristic voice control
   const isMobile = useIsMobile();
-  const searchRef = useRef<GlobalSearchHandle>(null);
+  const searchRef = useRef<GlobalSearchHandle | null>(null);
   const { currentPageInfo } = useMobileNavigation();
   const location = useLocation();
   const aiCopilotEnabled = useFeatureGate('ai_copilot');
