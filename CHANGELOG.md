@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.4.0...promo-champions-v2-v1.5.0) (2026-11-14)
+
+
+### Funcionalidades
+
+* editar e excluir atividades (+ migration que remove triggers legados que quebram UPDATE) ([#429](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/429)) ([362dfda](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/362dfda6e35f5bcd348b5c412321f7597b00b9af))
+
+
+### Correções
+
+* **db:** policy deny-all em daily_challenge_rotations e geocode_cache ([#424](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/424)) ([e3668b5](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e3668b5e32ede1046bfa25c5ea0b2c1ca087127a))
+
 ## [1.4.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.3.0...promo-champions-v2-v1.4.0) (2026-11-14)
 
 
