@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.6.0...promo-champions-v2-v1.6.1) (2026-11-19)
+
+
+### Correções
+
+* adiciona --yes no deploy de edge functions para CI ([#578](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/578)) ([9f4dba8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/9f4dba8ad6cbbabe90ccf867e9226e4aa06e768f))
+
 ## [1.6.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.5.0...promo-champions-v2-v1.6.0) (2026-11-18)
 
 
