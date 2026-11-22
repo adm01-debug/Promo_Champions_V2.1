@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.7.1...promo-champions-v2-v1.7.2) (2026-11-22)
+
+
+### Correções
+
+* adiciona retry em trigger_internal_edge_job quando o pg_net falha no DNS ([#609](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/609)) ([a8961ba](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a8961baf9fca307914e5f75d8f0e14514eb09723))
+* reconcilia retry do pg_net em transacao separada ([#612](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/612)) ([67dc32e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/67dc32ec63ec6f8438187f0cdfc3db0cec4ba7e8))
+
 ## [1.7.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.7.0...promo-champions-v2-v1.7.1) (2026-11-21)
 
 
