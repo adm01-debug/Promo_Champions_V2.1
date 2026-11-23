@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.7.5](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.7.4...promo-champions-v2-v1.7.5) (2026-11-23)
+
+
+### Correções
+
+* autenticar new-device-alert com gate de servico interno (QA-005) ([#638](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/638)) ([5aad0e0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5aad0e08b6d894462f6f0f728502d590c7ba945b))
+* autenticar notify-critical-pattern e escapar HTML do email (QA-007) ([#640](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/640)) ([e9e69b8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e9e69b83c632f2c9b9754f7c42d33378cd19c0e4))
+* escopar update_stage ao dono da venda via RLS (etapa QA-003) ([#637](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/637)) ([ad2d98f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ad2d98fe3c5258ccf6e8354e75f9787816f2939b))
+* workflow-executor exige JWT valido, recusa 401 sem autenticacao (QA-006) ([#639](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/639)) ([e4ffc93](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e4ffc931c8ce63c628920c107344934ce9e942f0))
+
 ## [1.7.4](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.7.3...promo-champions-v2-v1.7.4) (2026-11-22)
 
 
