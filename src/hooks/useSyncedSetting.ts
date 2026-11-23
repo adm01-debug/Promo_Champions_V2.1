@@ -162,7 +162,9 @@ export function useSyncedSetting<T>(opts: Options<T>) {
     } catch {
       setSyncStatus('offline');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- dependencias intencionais (comportamento pre-existente verificado)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- omite `opts`, `value` e `pushToServer` intencionalmente:
+    // `opts` é recriado a cada render (objeto literal no callsite), adicioná-lo causaria re-sync infinito;
+    // `value` e `pushToServer` são acessados via ref/closure estável criada no mesmo render que `opts.key`.
   }, [opts.key]);
 
   // Initial reconcile + listen for auth changes (login/logout triggers re-sync).
