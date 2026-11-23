@@ -162,7 +162,7 @@ Exemplo:
 - [ ] 127 — Varrer o repositório por erro de leitura engolido — onda 5 — Média
 - [x] 128 — Impedir que uma seção inválida de painel trave a página inicial — onda 5 — Alta — PR #664 - DASHBOARD_SECTION_MAP descarta secao invalida e cai na padrao
 - [ ] 129 — Tornar a importação de clientes capaz de ler CSV de verdade — onda 5 — Alta · **APROV**
-- [ ] 130 — Pedir confirmação explícita do volume antes de importar — onda 5 — Média
+- [x] 130 — Pedir confirmação explícita do volume antes de importar — onda 5 — Média — PR branch claude/feat-import-preview-confirm-261123-1105 - previa com aceitos/descartados e AlertDialog com o volume antes de gravar; QA-129 pendente de aprovacao
 - [x] 131 — Fazer o aviso de XP refletir o que foi creditado — onda 5 — Média — PR #666 - award_sale_xp devolve xp_awarded; toast so anuncia XP creditado
 - [x] 132 — Invalidar o contador de tarefas de follow-up após mutação — onda 5 — Média — PR #665 - queryKey de tarefas de cadencia inclui userId
 - [x] 133 — Unificar os dois ganchos que marcam etapa de playbook — onda 5 — Média — PR #666 - os dois hooks de playbook invalidam as duas chaves
