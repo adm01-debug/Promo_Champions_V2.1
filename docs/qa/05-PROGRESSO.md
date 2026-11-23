@@ -3,6 +3,7 @@
 Checklist do plano de `04-PLANO.md`. **O executor marca aqui, etapa por etapa.**
 
 Legenda:
+
 - `[ ]` não começada
 - `[x]` concluída — verificação executada e evidência anotada
 - `[~]` divergente — o código já não corresponde à evidência da etapa; registre o que encontrou
@@ -19,6 +20,7 @@ Exemplo:
 ---
 
 ## Onda 1 — Segurança e risco de perda de dado
+
 - [ ] 001 — Fechar o cadastro público do Supabase Auth — onda 1 — Crítica · **APROV**
 - [ ] 002 — Medir se a cadeia de ataque do `update_stage` está explorável hoje — onda 1 — Crítica
 - [ ] 003 — Escopar o `update_stage` do `execute-workflow` ao dono da venda — onda 1 — Crítica
@@ -61,6 +63,7 @@ Exemplo:
 - [ ] 040 — Tornar os testes de ponta a ponta alcançáveis — onda 1 — Alta · **APROV**
 
 ## Onda 2 — Fluxos principais quebrados
+
 - [ ] 041 — Corrigir o custo de comissão do painel de ROI — onda 2 — Crítica
 - [ ] 042 — Unificar "a comissão desta venda" numa única fonte — onda 2 — Crítica · **APROV**
 - [ ] 043 — Separar "Arquivado" de "Ganho" — onda 2 — Crítica · **APROV**
@@ -85,6 +88,7 @@ Exemplo:
 - [ ] 062 — Tratar o erro das consultas paralelas de metas, perfil e relatório de vendas — onda 2 — Média
 
 ## Onda 3 — Integridade de dados e regras de negócio
+
 - [ ] 063 — Unificar a data de fechamento de venda em uma definição — onda 3 — Alta · **APROV**
 - [ ] 064 — Unificar o fuso horário de corte de período — onda 3 — Alta · **APROV**
 - [ ] 065 — Fazer meta ausente ser tratada do mesmo jeito em todas as telas — onda 3 — Média · **APROV**
@@ -125,6 +129,7 @@ Exemplo:
 - [ ] 100 — Fazer a comissão recusar venda sem regra, em vez de pagar 5% — onda 3 — Alta · **APROV**
 
 ## Onda 4 — Funcionalidades incompletas
+
 - [ ] 101 — Decidir o destino dos botões de exportação de Win/Loss — onda 4 — Média
 - [ ] 102 — Decidir o destino dos botões de filtro e exportação da auditoria comercial — onda 4 — Média
 - [ ] 103 — Decidir o destino do botão de exportação de auditoria de preço — onda 4 — Média
@@ -147,28 +152,29 @@ Exemplo:
 - [ ] 120 — Decidir o destino de `salesperson_commission_configs` — onda 4 — Média · **APROV**
 
 ## Onda 5 — Robustez: erros, estados, concorrência
-- [ ] 121 — Criar o tratamento padrão de erro de leitura — onda 5 — Alta
-- [ ] 122 — Mostrar erro em vez de "nenhuma comissão" — onda 5 — Alta
-- [ ] 123 — Mostrar erro em vez de "nenhum registro" na trilha de auditoria — onda 5 — Alta
-- [ ] 124 — Mostrar erro em vez de "nenhuma premiação para auditar" — onda 5 — Alta
-- [ ] 125 — Mostrar erro nas telas de deduplicação e de chaves de funcionalidade — onda 5 — Média
-- [ ] 126 — Mostrar erro na tela de supressão de e-mails — onda 5 — Média
+
+- [x] 121 — Criar o tratamento padrão de erro de leitura — onda 5 — Alta — PR #663 - QueryErrorState usado em Comissoes, AuditLogsPage, AdminAuditoriaPremiacoes, Deduplication, FeatureFlagsAdmin, AdminSupressaoEmails
+- [x] 122 — Mostrar erro em vez de "nenhuma comissão" — onda 5 — Alta — PR #663 - /comissoes mostra erro em vez de lista vazia
+- [x] 123 — Mostrar erro em vez de "nenhum registro" na trilha de auditoria — onda 5 — Alta — PR #663 - /audit-logs mostra erro em vez de trilha vazia
+- [x] 124 — Mostrar erro em vez de "nenhuma premiação para auditar" — onda 5 — Alta — PR #663 - /admin/auditoria-premiacoes mostra erro
+- [x] 125 — Mostrar erro nas telas de deduplicação e de chaves de funcionalidade — onda 5 — Média — PR #663 - /deduplication e /feature-flags-admin mostram erro
+- [x] 126 — Mostrar erro na tela de supressão de e-mails — onda 5 — Média — PR #663 - /admin/supressao-emails mostra erro
 - [ ] 127 — Varrer o repositório por erro de leitura engolido — onda 5 — Média
-- [ ] 128 — Impedir que uma seção inválida de painel trave a página inicial — onda 5 — Alta
+- [x] 128 — Impedir que uma seção inválida de painel trave a página inicial — onda 5 — Alta — PR #664 - DASHBOARD_SECTION_MAP descarta secao invalida e cai na padrao
 - [ ] 129 — Tornar a importação de clientes capaz de ler CSV de verdade — onda 5 — Alta · **APROV**
 - [ ] 130 — Pedir confirmação explícita do volume antes de importar — onda 5 — Média
-- [ ] 131 — Fazer o aviso de XP refletir o que foi creditado — onda 5 — Média
-- [ ] 132 — Invalidar o contador de tarefas de follow-up após mutação — onda 5 — Média
-- [ ] 133 — Unificar os dois ganchos que marcam etapa de playbook — onda 5 — Média
+- [x] 131 — Fazer o aviso de XP refletir o que foi creditado — onda 5 — Média — PR #666 - award_sale_xp devolve xp_awarded; toast so anuncia XP creditado
+- [x] 132 — Invalidar o contador de tarefas de follow-up após mutação — onda 5 — Média — PR #665 - queryKey de tarefas de cadencia inclui userId
+- [x] 133 — Unificar os dois ganchos que marcam etapa de playbook — onda 5 — Média — PR #666 - os dois hooks de playbook invalidam as duas chaves
 - [ ] 134 — Unificar as duas versões do funil de prospecção — onda 5 — Baixa · **APROV**
-- [ ] 135 — Persistir a preferência de tema do painel — onda 5 — Baixa
+- [x] 135 — Persistir a preferência de tema do painel — onda 5 — Baixa — PR #665 - toggleTheme grava tema no localStorage
 - [ ] 136 — Remover o filtro declarado e ignorado em `useClients` — onda 5 — Baixa
-- [ ] 137 — Filtrar as assinaturas em tempo real dos painéis — onda 5 — Baixa
+- [x] 137 — Filtrar as assinaturas em tempo real dos painéis — onda 5 — Baixa — PR #666 - assinaturas realtime INSERT/UPDATE/DELETE em vez de event:*
 - [ ] 138 — Liberar os canais de tempo real da corrida — onda 5 — Média
-- [ ] 139 — Acrescentar o usuário às chaves de cache por pessoa — onda 5 — Baixa
-- [ ] 140 — Dar justificativa real às supressões da regra de dependências — onda 5 — Média
-- [ ] 141 — Corrigir o reenvio da preferência antiga em `useSyncedSetting` — onda 5 — Alta
-- [ ] 142 — Avisar quando a conversa do assistente não for gravada — onda 5 — Média
+- [x] 139 — Acrescentar o usuário às chaves de cache por pessoa — onda 5 — Baixa — PR #665 - userId nas queryKeys de comissoes, race, ligas e click-to-call
+- [x] 140 — Dar justificativa real às supressões da regra de dependências — onda 5 — Média — PR #665 - eslint-disable de useSyncedSetting com justificativa; resolvido integralmente no PR #667
+- [x] 141 — Corrigir o reenvio da preferência antiga em `useSyncedSetting` — onda 5 — Alta — PR #667 - reconcile le valueRef e trata empate de carimbo como sincronizado
+- [x] 142 — Avisar quando a conversa do assistente não for gravada — onda 5 — Média — PR #668 - saveMessage retorna boolean e a bolha avisa quando nao foi salva
 - [ ] 143 — Dar asserções aos testes de fluxo principal — onda 5 — Alta
 - [ ] 144 — Tirar o mock que substitui a regra sob teste — onda 5 — Alta
 - [ ] 145 — Criar o teste que verifica policy contra o banco, não contra o arquivo — onda 5 — Alta
@@ -190,6 +196,7 @@ Exemplo:
 - [ ] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV**
 
 ## Onda 6 — Performance e escala
+
 - [ ] 162 — Corrigir o truncamento do relatório de atividades da equipe — onda 6 — Alta · **APROV**
 - [ ] 163 — Auditar as 101 consultas sem limite e classificar por risco — onda 6 — Média
 - [ ] 164 — Agregar no banco os indicadores de BI de vendas — onda 6 — Média · **APROV**
@@ -201,6 +208,7 @@ Exemplo:
 - [ ] 170 — Reduzir o peso das assinaturas em tempo real nos painéis mais abertos — onda 6 — Média
 
 ## Onda 7 — Experiência de uso e consistência
+
 - [ ] 171 — Filtrar o menu pelo papel do usuário — onda 7 — Alta
 - [ ] 172 — Corrigir o modo de visualização do menu lido do navegador — onda 7 — Média
 - [ ] 173 — Alinhar o rótulo "Administração" com quem realmente pode entrar — onda 7 — Média · **APROV**
@@ -223,6 +231,7 @@ Exemplo:
 - [ ] 190 — Padronizar o formato de resposta de erro das funções — onda 7 — Baixa
 
 ## Onda 8 — Higiene, CI e observabilidade
+
 - [ ] 191 — Revogar o grant anônimo — lote de gamificação e corrida — onda 8 — Média · **APROV**
 - [ ] 192 — Revogar o grant anônimo — lote de cadências e sequências — onda 8 — Média · **APROV**
 - [ ] 193 — Revogar o grant anônimo — lote de relatórios e BI — onda 8 — Média · **APROV**
@@ -297,8 +306,8 @@ Problema encontrado durante a execução **não é corrigido na hora** (regra 4 
 do executor). Anote aqui, com arquivo:linha, e siga a etapa em curso.
 
 | Data | Etapa em curso | Achado | Evidência (arquivo:linha) |
-|---|---|---|---|
-| | | | |
+| ---- | -------------- | ------ | ------------------------- |
+|      |                |        |                           |
 
 ## Divergências encontradas
 
@@ -306,37 +315,41 @@ Etapa cuja evidência não corresponde mais ao código atual (regra 2). Registre
 próxima etapa independente.
 
 | Data | Etapa | O que o plano dizia | O que você encontrou |
-|---|---|---|---|
-| | | | |
+| ---- | ----- | ------------------- | -------------------- |
+|      |       |                     |                      |
 
 ## Verificações de fechamento de onda
 
 As etapas 240 a 243 pedem o registro consolidado por onda. Use esta seção para elas.
 
 ### Onda 1 (etapa 240)
+
 _não executada_
 
 ### Onda 2 (etapa 241)
+
 _não executada_
 
 ### Onda 3 (etapa 242)
+
 _não executada_
 
 ### Ondas 4 a 8 (etapa 243)
+
 _não executada_
 
 ## Medições pedidas pelo plano
 
 Etapas que **só medem** e cujo resultado decide as seguintes. Registre a saída aqui.
 
-| Etapa | O que medir | Resultado | Data |
-|---|---|---|---|
-| 002 | `automation_workflows` ativos com ação `update_stage` (decide a urgência de 003) | | |
-| 087 | `quote_sync_inbound_log` × `webhook_inbound_dedupe` (decide se 088 existe) | | |
-| 153 | corpo de `fn_cleanup_stale_logs` (decide o caminho de A-21/A-150) | | |
-| 163 | classificação das 101 consultas sem limite | | |
-| 168 | 30 consultas mais custosas (`pg_stat_statements`) | | |
-| 188 | `cron.job` × os 12 jobs da migration da máquina de vendas | | |
-| 206 | classificação das 31 tabelas órfãs | | |
-| 218 | consumo de IA antes/depois do fechamento dos endpoints | | |
-| 225 | linha de base de acessibilidade (`npm run a11y:report`) | | |
+| Etapa | O que medir                                                                      | Resultado | Data |
+| ----- | -------------------------------------------------------------------------------- | --------- | ---- |
+| 002   | `automation_workflows` ativos com ação `update_stage` (decide a urgência de 003) |           |      |
+| 087   | `quote_sync_inbound_log` × `webhook_inbound_dedupe` (decide se 088 existe)       |           |      |
+| 153   | corpo de `fn_cleanup_stale_logs` (decide o caminho de A-21/A-150)                |           |      |
+| 163   | classificação das 101 consultas sem limite                                       |           |      |
+| 168   | 30 consultas mais custosas (`pg_stat_statements`)                                |           |      |
+| 188   | `cron.job` × os 12 jobs da migration da máquina de vendas                        |           |      |
+| 206   | classificação das 31 tabelas órfãs                                               |           |      |
+| 218   | consumo de IA antes/depois do fechamento dos endpoints                           |           |      |
+| 225   | linha de base de acessibilidade (`npm run a11y:report`)                          |           |      |
