@@ -242,7 +242,7 @@ Exemplo:
 - [ ] 207 — Remover as policies e gatilhos das tabelas órfãs confirmadas — onda 8 — Baixa · **APROV**
 - [ ] 208 — Remover as tabelas órfãs aprovadas pelo dono — onda 8 — Baixa · **APROV**
 - [ ] 209 — Revisar supressões da regra de dependências — os 10 ganchos que escrevem no banco — onda 8 — Média
-- [ ] 210 — Revisar supressões da regra de dependências — os 15 de leitura de dado de negócio — onda 8 — Média
+- [x] 210 — Revisar supressões da regra de dependências — os 15 de leitura de dado de negócio — onda 8 — Média — PR #FIXME - 14 diretivas dos 11 arquivos resolvidas: 8 valores derivados (data, today, accounts, renewals, orders, currentLayout, rows, subscriptions) viraram useMemo, o que elimina de fato o recalculo dos memos dependentes a cada render; staticAlerts saiu do corpo do componente para virar constante de modulo em IntelligenceAlerts; as 5 restantes (calculateScores, queryKey, sp/setSp, track, fetchGen.current) ganharam justificativa nomeando a dependencia omitida
 - [ ] 211 — Revisar supressões da regra de dependências — os 15 de interface e gamificação — onda 8 — Média
 - [ ] 212 — Revisar supressões da regra de dependências — os restantes — onda 8 — Média
 - [x] 213 — Escopar as funções que autenticam e descartam — busca semântica e busca visual — onda 8 — Média — PR #696 - `semantic-index-entity` passou a ler a entidade de origem com o client do chamador (RLS decide): cliente de outro vendedor deu 404 e a leitura no stub apareceu como `as=user`, contra `as=svc` na main; `semantic-search` e `visual-search` autenticam antes do limite e chaveiam o bucket pelo `userId`, então 33 chamadas com o mesmo JWT e `X-Forwarded-For` trocado deram 3× 429, contra 0× na main
