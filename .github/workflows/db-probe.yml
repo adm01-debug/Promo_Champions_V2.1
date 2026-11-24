@@ -55,11 +55,11 @@ jobs:
         run: |
           set +e
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
-            "select 'PADRAO ' || padrao || ' status=' || status || '=' || n from (select case when o.order_number like 'PED-COT-2025%' then 'PED-COT-2025' when o.order_number like 'PED-COT%' then 'PED-COT-outro' when o.order_number like 'PED-%' then 'PED-outro' else 'sem-prefixo' end as padrao, o.status, count(*) as n from public.orders o group by 1, 2) x order by 1, 2"
+            "select 'PADRAO ' || padrao || ' status=' || status || '=' || n from (select case when o.order_number like 'PED-COT-2025%' then 'PED-COT-2025' when o.order_number like 'PED-COT%' then 'PED-COT-outro' when o.order_number like 'PED-%' then 'PED-outro' else 'sem-prefixo' end as padrao, o.status, count(*) as n from public.orders o group by 1, 2) x order by 1"
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
             "select 'SEM_ITEM_PADRAO ' || padrao || '=' || n from (select case when o.order_number like 'PED-COT-2025%' then 'PED-COT-2025' else 'outro' end as padrao, count(*) as n from public.orders o where o.status = 'pending' and not exists (select 1 from public.order_items i where i.order_id = o.id) group by 1) x order by 1"
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
-            "select 'SEM_ITEM_EVENTOS ' || e.status || '=' || count(*) from public.order_status_events e join public.orders o on o.id = e.order_id where o.status = 'pending' and not exists (select 1 from public.order_items i where i.order_id = o.id) group by 1 order by 1"
+            "select 'SEM_ITEM_EVENTOS ' || status || '=' || n from (select e.status, count(*) as n from public.order_status_events e join public.orders o on o.id = e.order_id where o.status = 'pending' and not exists (select 1 from public.order_items i where i.order_id = o.id) group by 1) x order by 1"
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
             "select 'SEM_ITEM_USUARIOS=' || count(distinct o.user_id) from public.orders o where o.status = 'pending' and not exists (select 1 from public.order_items i where i.order_id = o.id)"
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
