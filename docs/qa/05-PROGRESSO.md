@@ -247,8 +247,8 @@ Exemplo:
 - [ ] 212 — Revisar supressões da regra de dependências — os restantes — onda 8 — Média
 - [ ] 213 — Escopar as funções que autenticam e descartam — busca semântica e busca visual — onda 8 — Média
 - [ ] 214 — Escopar as funções que autenticam e descartam — inteligência preditiva e análise comportamental — onda 8 — Média
-- [ ] 215 — Escopar as funções que autenticam e descartam — enriquecimento de lead — onda 8 — Média
-- [ ] 216 — Escopar as funções que autenticam e descartam — OAuth do Bitrix24 e simulação de carga — onda 8 — Média
+- [x] 215 — Escopar as funções que autenticam e descartam — enriquecimento de lead — onda 8 — Média — PR #128 - `enrich-lead` não lê nem grava registro algum desde #128 (`996c70197`): autentica, descarta a identidade e devolve 503 `enrichment_provider_not_configured`, então não há escopo a aplicar; verificado na leitura do arquivo
+- [x] 216 — Escopar as funções que autenticam e descartam — OAuth do Bitrix24 e simulação de carga — onda 8 — Média — PR #695 - status do Bitrix24 e `simulate-load` passaram a exigir admin/gestor (`is_admin_or_manager`); JWT de usuário comum deu 403 e admin 200/400, contra 200 na main nos dois casos; 401 sem credencial e o caminho interno service_role intactos
 - [ ] 217 — Pôr barreira de identidade antes dos endpoints de IA pagos — onda 8 — Média
 - [ ] 218 — Medir o consumo de IA antes e depois do fechamento dos endpoints — onda 8 — Baixa
 - [ ] 219 — Validar a lista de colunas no `external-db-bridge` — onda 8 — Média
