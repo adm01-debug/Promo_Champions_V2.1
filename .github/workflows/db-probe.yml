@@ -32,6 +32,23 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Sonda pedidos pendentes sem item
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set +e
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'ORDERS ' || status || '=' || count(*) from public.orders group by status order by 1"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'PENDENTE_SEM_ITEM_JANELA total=' || count(*) || ' com_valor=' || count(*) filter (where coalesce(o.total,0) > 0) || ' soma=' || coalesce(round(sum(coalesce(o.total,0)),2),0) || ' primeiro=' || coalesce(to_char(min(o.created_at),'YYYY-MM-DD'),'-') || ' ultimo=' || coalesce(to_char(max(o.created_at),'YYYY-MM-DD'),'-') || ' ultima_atividade=' || coalesce(to_char(max(o.updated_at),'YYYY-MM-DD'),'-') from public.orders o where o.status = 'pending' and not exists (select 1 from public.order_items i where i.order_id = o.id)"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'PENDENTE_SEM_ITEM_FAIXA ' || faixa || '=' || n || ' valor=' || valor from (select case when o.created_at > now() - interval '7 days' then 'a.ate_7d' when o.created_at > now() - interval '30 days' then 'b.7a30d' when o.created_at > now() - interval '90 days' then 'c.30a90d' else 'd.mais_90d' end as faixa, count(*) as n, coalesce(round(sum(coalesce(o.total,0)),2),0) as valor from public.orders o where o.status = 'pending' and not exists (select 1 from public.order_items i where i.order_id = o.id) group by 1) x order by 1"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'PENDENTE_SEM_ITEM_COM_EVENTO=' || count(*) from public.orders o where o.status = 'pending' and not exists (select 1 from public.order_items i where i.order_id = o.id) and exists (select 1 from public.order_status_events e where e.order_id = o.id)"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'AMOSTRA ' || o.order_number || ' total=' || coalesce(o.total,0) || ' criado=' || to_char(o.created_at,'YYYY-MM-DD') || ' atualizado=' || to_char(o.updated_at,'YYYY-MM-DD') from public.orders o where o.status = 'pending' and not exists (select 1 from public.order_items i where i.order_id = o.id) order by o.created_at desc limit 5"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'PENDENTE_COM_ITEM=' || count(distinct o.id) from public.orders o join public.order_items i on i.order_id = o.id where o.status = 'pending'"
       - name: Validar input e projeto alvo
         run: |
           echo "$SINCE" | grep -qE '^[0-9]{8,14}$' || {
