@@ -44,11 +44,11 @@ jobs:
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
             "select 'ITENS_DE_PENDENTES=' || count(*) from public.order_items i join public.orders o on o.id = i.order_id where o.status = 'pending'"
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
-            "select 'PENDENTES_SEM_OUTBOX=' || count(*) from public.orders o where o.status = 'pending' and not exists (select 1 from public.supply_outbox x where x.order_id = o.id)"
+            "select 'ITENS_PENDENTES_SEM_OUTBOX=' || count(*) from public.order_items i join public.orders o on o.id = i.order_id where o.status = 'pending' and not exists (select 1 from public.supply_outbox x where x.order_item_id = i.id)"
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
-            "select 'NAO_ENTREGUE ' || status || ' tentativas=' || attempts || ' atualizado=' || to_char(updated_at, 'HH24:MI:SS') || ' erro=' || coalesce(left(last_error, 120), '-') from public.supply_outbox where status <> 'delivered' order by updated_at desc limit 8"
+            "select 'OUTBOX_NAO_ENTREGUE=' || count(*) from public.supply_outbox where status <> 'delivered'"
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
-            "select 'ENTREGAS_POR_MINUTO ' || to_char(delivered_at, 'HH24:MI') || '=' || count(*) from public.supply_outbox where delivered_at > now() - interval '30 minutes' group by 1 order by 1"
+            "select 'OUTBOX_PENDENTES_SEM_ITEM=' || count(*) from public.supply_outbox x where x.status = 'delivered' and not exists (select 1 from public.order_items i where i.id = x.order_item_id)"
       - name: Validar input e projeto alvo
         run: |
           echo "$SINCE" | grep -qE '^[0-9]{8,14}$' || {
