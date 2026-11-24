@@ -63,19 +63,25 @@ jobs:
           postgres:17.6
           sh -c 'psql "$SUPABASE_DB_URL" -At -v ON_ERROR_STOP=1 -f /probe.sql'
 
-      - name: Linha do tempo da fila do Supply
+      - name: Provar o alerta de acesso negado depois do secret
         run: |
-          cat > tl.sql <<'SQL'
-          \echo == status
-          select status, count(*) from public.supply_outbox group by 1 order by 2 desc;
-          \echo == entregas_por_minuto
-          select to_char(date_trunc('minute', delivered_at), 'HH24:MI') as minuto, count(*)
-            from public.supply_outbox where delivered_at is not null
-           group by 1 order by 1;
-          \echo == max_attempts_e_janela
-          select max(attempts), min(delivered_at), max(delivered_at) from public.supply_outbox;
-          \echo == entregues_apos_deploy_1415
-          select count(*) from public.supply_outbox where delivered_at > '2026-11-24 14:15:09+00';
+          cat > al.sql <<'SQL'
+          \echo == historico_do_alerta
+          select status_code, count(*) from net._http_response r
+           where content like '%access-denied%' or content like '%RESEND_API_KEY%'
+           group by 1 order by 2 desc;
+          \echo == dispara_agora
+          select public.trigger_internal_edge_job('access-denied-alerts');
           SQL
-          docker run --rm -i -e SUPABASE_DB_URL -v "$PWD/tl.sql:/tl.sql:ro" postgres:17.6 \
-            sh -c 'psql "$SUPABASE_DB_URL" -At -F"|" -v ON_ERROR_STOP=1 -f /tl.sql'
+          docker run --rm -i -e SUPABASE_DB_URL -v "$PWD/al.sql:/al.sql:ro" postgres:17.6 \
+            sh -c 'psql "$SUPABASE_DB_URL" -At -F"|" -v ON_ERROR_STOP=1 -f /al.sql'
+
+          sleep 12
+
+          cat > al2.sql <<'SQL'
+          \echo == resposta_do_alerta
+          select id, status_code, left(coalesce(content, '-'), 220), created
+            from net._http_response order by id desc limit 3;
+          SQL
+          docker run --rm -i -e SUPABASE_DB_URL -v "$PWD/al2.sql:/al2.sql:ro" postgres:17.6 \
+            sh -c 'psql "$SUPABASE_DB_URL" -At -F"|" -v ON_ERROR_STOP=0 -f /al2.sql'
