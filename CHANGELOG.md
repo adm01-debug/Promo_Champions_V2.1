@@ -1,5 +1,56 @@
 # Changelog
 
+## [1.8.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.7.4...promo-champions-v2-v1.8.0) (2026-11-24)
+
+
+### Funcionalidades
+
+* confirmar o volume antes de gravar a importacao de clientes (QA-130) ([#669](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/669)) ([6781397](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6781397eac3a9a9d085986bd21176073aa164f2b))
+* exibir erro de leitura em vez de estado vazio em 6 páginas (QA-121 a QA-126) ([#663](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/663)) ([e328672](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e328672023e16a579726dd7361a03835ae399f6d))
+* recebe design criado/alterado do Promo Design (receive-design-sync) ([#674](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/674)) ([8c02079](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8c02079096a379bdbcff72de7cb20060785ddf4a))
+
+
+### Correções
+
+* alertar 3 falhas consecutivas do Bitrix24 (QA-091) ([#660](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/660)) ([23b32db](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/23b32dbd7bc9f7e41d0f6959f9fd1a3e744aa84f))
+* assinar webhook Win/Loss com HMAC-SHA256 (QA-092) ([#655](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/655)) ([e58a9dc](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e58a9dcdf9221fa95d4cd260bce21439695aa0eb))
+* avisar na conversa quando a mensagem do assistente nao for salva (QA-142) ([#668](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/668)) ([e5f9f64](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e5f9f64b80d99791042257ad85c0adaddd9d9abe))
+* aviso de XP usa valor do servidor e assinaturas realtime (QA-131+133+137) ([#666](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/666)) ([d2006d2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d2006d22cdc6407e0dde4c5879f68cd104cdd0a5))
+* bloquear URLs internas em test-integration-connection (QA-096) ([#656](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/656)) ([01065d8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/01065d832d1f5c03268656284d350edf3ca7f46b))
+* confirmacao explicita nas acoes destrutivas de admin (QA-175/176) ([#676](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/676)) ([9098770](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/9098770bb4933fae22c1b5b74d9c4bbe18f2e859))
+* corrigir atualizacao otimista de clientes e produtos (QA-058+059) ([#654](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/654)) ([bdea3f7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/bdea3f7dd1dacf6983d6c947b9a3372e9f293bba))
+* corrigir atualizacao otimista do pipeline (QA-057) ([#650](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/650)) ([45b9b02](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/45b9b029ee614a1a0319f57979306f690219aec7))
+* corrigir cache key, theme toggle e eslint-disable (QA-132+135+139+140) ([#665](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/665)) ([a7c2da3](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a7c2da30b4e228a754d404fcb304779877ba469e))
+* deduplicacao de webhook no receive-quote-webhook (QA-087+088) ([#659](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/659)) ([ed53bd4](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ed53bd46bd2d749715c1fe737c34b1bfcdb71324))
+* desabilitar Reprocessar para itens com 5+ tentativas (QA-049) ([#649](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/649)) ([ff91ae9](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ff91ae9eb5ea70c9a4f0223f9bafbe8cff9b4843))
+* escopar schedule-optimal-send a venda do chamador (QA-014) ([#645](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/645)) ([e3600e9](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e3600e9321b00e531c8d01179982cfc1275977df))
+* escopar sequence-record-reply ao dono da cadencia (QA-013) ([#644](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/644)) ([93abc97](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/93abc9764c52d25221f466dd24ac50536d6b4771))
+* excluir canceladas do total de comissoes e remover dados inventados (QA-075+076) ([#652](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/652)) ([4fdd6dc](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4fdd6dcfc421bbd0a57a193c42188ac403c57b65))
+* exigir admin para rotacao manual de desafios diarios (QA-016) ([#647](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/647)) ([2088c24](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/2088c24edcb2baeb2ffd7b5b8dc816476b659538))
+* exigir admin/gestor para recalculo em massa no lead-scoring (QA-017) ([#648](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/648)) ([acce427](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/acce4271d991ded0d69fb0e37276ac1272f75817))
+* forecast falha visivelmente se metas falhar (QA-060) ([#651](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/651)) ([980247f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/980247fc806439188c4e7c00e85e7e5e9f462b12))
+* impedir que seção inválida do dashboard trave a página inicial (QA-128) ([#664](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/664)) ([84b35ed](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/84b35eddf100d375a64412382e6296f86bcdd569))
+* menu e paleta respeitam o papel do usuario (QA-171/172) ([#675](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/675)) ([7dfe259](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7dfe25916ae3b60d7968af9897d851291dc06dd9))
+* parar de afirmar notificacao automatica que nao ocorre (QA-152) ([#672](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/672)) ([d12f175](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d12f175ab7e796492862e8e6258221725b95cba5))
+* precedencia explicita de papeis no useUserRoles (QA-251) ([#684](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/684)) ([e84935e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e84935ef49e90478c9606677ecfc1320688ee947))
+* ratchet de typecheck falha explicito quando o tsc nao roda (QA-245) ([#682](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/682)) ([27e826b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/27e826bc2342b1d53f59799c86ef3e7625c6d775))
+* receive-design-sync sem verify_jwt (webhook HMAC) ([aef48e8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/aef48e8d382947ce0fa2eaf9ac320018785984fd))
+* reconcile do useSyncedSetting le valor corrente e trata empate (QA-141) ([#667](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/667)) ([96962bd](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/96962bdd264aed4a449798b681819375134ccbb2))
+* remover dados falsos do painel de Seguranca e ocultar botoes de teste (QA-108+109) ([#662](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/662)) ([339d0fa](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/339d0fac6afa85a02076f08e5c39d656aced8a92))
+* respeitar Retry-After em 429 no Bitrix24 e V4 (QA-097) ([#657](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/657)) ([f177678](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f1776786d89530612064a4e3d020740d2ef491fe))
+* salvar ctx e verificar ownership de account em csat-ces-trigger (QA-015) ([#646](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/646)) ([9d455c9](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/9d455c9091792aa6f92a7c7aa993841666ee0ae4))
+* sequence-record-reply declara callerCtx via getUserClient (QA-013) ([#670](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/670)) ([390db00](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/390db00491ca2dfbd7302e781256f43681aec9fd))
+* sincroniza types.ts com a tabela designs_inbound do banco (drift) ([#687](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/687)) ([99efd08](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/99efd08c9b8bdeab44d6c5caaa5103c351da11d6))
+* testes do dispatcher Win/Loss acompanham a assinatura HMAC (QA-092) ([#677](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/677)) ([7370b42](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7370b42e247460fafd7ebab8556a63238a0c49a7))
+* tratar todos os erros de Promise.all em 4 hooks (QA-061+062) ([#653](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/653)) ([b0ac351](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b0ac35101eaa9f58f82f8bdffbad308d6d3ef065))
+* unifica o prefetch de rotas, remove orfao e trava acesso da assinatura digital (QA-178/179/180) ([#679](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/679)) ([4e1ca24](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4e1ca24d8be35f6e95ed23edcfa7454e359d42ae))
+* validar formato da resposta do helpdesk e logar corte (QA-098) ([#658](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/658)) ([5a8ce99](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5a8ce9997abb359518f0a75053b147202e13db99))
+
+
+### Performance
+
+* remove a consulta de sales cujo resultado era descartado (QA-167) ([#673](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/673)) ([19fe244](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/19fe244eb1f4576763ed1ad351b43879711a4aaf))
+
 ## [1.7.4](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.7.3...promo-champions-v2-v1.7.4) (2026-11-22)
 
 
