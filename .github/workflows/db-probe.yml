@@ -63,54 +63,47 @@ jobs:
           postgres:17.6
           sh -c 'psql "$SUPABASE_DB_URL" -At -v ON_ERROR_STOP=1 -f /probe.sql'
 
-      - name: Backfill da fila para pedidos confirmados (ESCREVE na fila)
+      - name: Verificar retry do numero no receptor do Supply
         run: |
-          cat > backfill.sql <<'SQL'
+          cat > verif.sql <<'SQL'
           \echo == antes
-          select 'outbox_total', count(*) from public.supply_outbox;
-          \echo == candidatos
-          select o.status, count(*)
-            from public.order_items oi
-            join public.orders o on o.id = oi.order_id
-           where o.status = 'confirmed'
-             and o.id <> '11111111-2222-4333-8444-555555555555'
-           group by 1;
-          insert into public.supply_outbox (order_id, order_item_id, event, payload)
-          select o.id, oi.id, 'pedido.criado',
-                 jsonb_build_object(
-                   'os_id', oi.id,
-                   'os_number', o.order_number,
-                   'produto', oi.product_name,
-                   'quantidade', greatest(coalesce(oi.quantity, 1), 1),
-                   'empresa', nullif(btrim(coalesce(o.metadata ->> 'client_name', '')), ''),
-                   'observacoes', 'Pedido ' || o.order_number || ' aprovado no Promo Champions.',
-                   'source', 'promo_champions',
-                   'solicitante_email', (select s.email from public.salespeople s where s.id = o.salesperson_id)
-                 )
-            from public.order_items oi
-            join public.orders o on o.id = oi.order_id
-           where o.status = 'confirmed'
-             and o.id <> '11111111-2222-4333-8444-555555555555'
-          on conflict (order_item_id, event) do nothing;
-          \echo == outbox_apos_backfill
           select status, count(*) from public.supply_outbox group by 1 order by 2 desc;
-          SQL
-          docker run --rm -i -e SUPABASE_DB_URL -v "$PWD/backfill.sql:/backfill.sql:ro" postgres:17.6 \
-            sh -c 'psql "$SUPABASE_DB_URL" -At -F"|" -v ON_ERROR_STOP=1 -f /backfill.sql'
-
-          echo "aguardando o cron drenar..."
-          sleep 240
-
-          cat > verif2.sql <<'SQL'
-          \echo == outbox_final
-          select status, count(*) from public.supply_outbox group by 1 order by 2 desc;
-          \echo == nao_entregues
-          select order_item_id, attempts, left(coalesce(last_error, '-'), 200)
+          \echo == erros_distintos
+          select left(regexp_replace(coalesce(last_error, '-'), '[0-9a-f-]{36}', '<id>', 'g'), 130) as erro, count(*)
             from public.supply_outbox
            where status <> 'delivered'
-           order by created_at limit 20;
-          \echo == net_ultimas
-          select id, status_code, left(coalesce(content, '-'), 160), created
+           group by 1 order by 2 desc limit 10;
+          \echo == processing_parados
+          select count(*) from public.supply_outbox
+           where status = 'processing' and updated_at < now() - interval '10 minutes';
+          \echo == antecipa_backoff
+          update public.supply_outbox
+             set next_attempt_at = now(), updated_at = now()
+           where status = 'pending' and (next_attempt_at is null or next_attempt_at > now());
+          update public.supply_outbox
+             set status = 'pending', next_attempt_at = now(), updated_at = now()
+           where status = 'processing' and updated_at < now() - interval '10 minutes';
+          SQL
+          docker run --rm -i -e SUPABASE_DB_URL -v "$PWD/verif.sql:/verif.sql:ro" postgres:17.6 \
+            sh -c 'psql "$SUPABASE_DB_URL" -At -F"|" -v ON_ERROR_STOP=1 -f /verif.sql'
+
+          echo "aguardando o cron drenar..."
+          sleep 180
+
+          cat > verif2.sql <<'SQL'
+          \echo == depois
+          select status, count(*) from public.supply_outbox group by 1 order by 2 desc;
+          \echo == restantes
+          select os_status, erro, count(*) from (
+            select o.status as os_status,
+                   left(regexp_replace(coalesce(b.last_error, '-'), '[0-9a-f-]{36}', '<id>', 'g'), 130) as erro
+              from public.supply_outbox b
+              join public.order_items i on i.id = b.order_item_id
+              join public.orders o on o.id = i.order_id
+             where b.status <> 'delivered'
+          ) t group by 1, 2 order by 3 desc limit 15;
+          \echo == http_ultimas
+          select id, status_code, left(coalesce(content, '-'), 150), created
             from net._http_response order by id desc limit 5;
           SQL
           docker run --rm -i -e SUPABASE_DB_URL -v "$PWD/verif2.sql:/verif2.sql:ro" postgres:17.6 \
