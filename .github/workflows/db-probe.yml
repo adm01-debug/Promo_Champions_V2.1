@@ -62,3 +62,15 @@ jobs:
           -v "$PWD/probe.sql:/probe.sql:ro"
           postgres:17.6
           sh -c 'psql "$SUPABASE_DB_URL" -At -v ON_ERROR_STOP=1 -f /probe.sql'
+
+      - name: Ler schema de pedidos (read-only)
+        run: |
+          docker run --rm -i -e SUPABASE_DB_URL postgres:17.6 sh -c '
+            q() { echo "== $1"; psql "$SUPABASE_DB_URL" -At -F"|" -c "$2" || true; }
+            q orders_cols "select column_name, data_type, is_nullable, coalesce(column_default, chr(45)) from information_schema.columns where table_schema = current_schema() and table_name = chr(111)||chr(114)||chr(100)||chr(101)||chr(114)||chr(115) order by ordinal_position"
+            q items_cols "select column_name, data_type, is_nullable, coalesce(column_default, chr(45)) from information_schema.columns where table_schema = current_schema() and table_name = chr(111)||chr(114)||chr(100)||chr(101)||chr(114)||chr(95)||chr(105)||chr(116)||chr(101)||chr(109)||chr(115) order by ordinal_position"
+            q orders_status "select status, count(*) from public.orders group by 1 order by 2 desc"
+            q items_por_status "select o.status, count(*) from public.order_items oi join public.orders o on o.id = oi.order_id group by 1 order by 2 desc"
+            q orders_checks "select conname, pg_get_constraintdef(oid) from pg_constraint where conrelid = to_regclass(chr(112)||chr(117)||chr(98)||chr(108)||chr(105)||chr(99)||chr(46)||chr(111)||chr(114)||chr(100)||chr(101)||chr(114)||chr(115)) and contype = chr(99)"
+            q outbox_shape "select column_name, data_type, is_nullable, coalesce(column_default, chr(45)) from information_schema.columns where table_schema = current_schema() and table_name = chr(115)||chr(117)||chr(112)||chr(112)||chr(108)||chr(121)||chr(95)||chr(111)||chr(117)||chr(116)||chr(98)||chr(111)||chr(120) order by ordinal_position"
+          '
