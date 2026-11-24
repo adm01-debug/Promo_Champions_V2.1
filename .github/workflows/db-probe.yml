@@ -36,14 +36,19 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
+          set +e
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
-            "select 'TOTAL ' || status || '=' || count(*) from public.supply_outbox group by status order by status"
+            "select 'OUTBOX ' || status || '=' || count(*) from public.supply_outbox group by status order by 1"
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
-            "select 'BACKFILL linhas=' || count(*) || ' entregues=' || count(*) filter (where status = 'delivered') || ' abertas=' || count(*) filter (where status <> 'delivered') || ' mortas=' || count(*) filter (where status = 'dead') from public.supply_outbox where created_at > now() - interval '3 hours'"
+            "select 'PEDIDOS_PENDENTES=' || count(*) from public.orders where status = 'pending'"
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
-            "select 'ERRO ' || coalesce(left(last_error, 140), 'sem erro') || ' x' || count(*) from public.supply_outbox where status <> 'delivered' group by 1 order by 2 desc limit 5"
+            "select 'ITENS_DE_PENDENTES=' || count(*) from public.order_items i join public.orders o on o.id = i.order_id where o.status = 'pending'"
           psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
             "select 'PENDENTES_SEM_OUTBOX=' || count(*) from public.orders o where o.status = 'pending' and not exists (select 1 from public.supply_outbox x where x.order_id = o.id)"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'NAO_ENTREGUE ' || status || ' tentativas=' || attempts || ' atualizado=' || to_char(updated_at, 'HH24:MI:SS') || ' erro=' || coalesce(left(last_error, 120), '-') from public.supply_outbox where status <> 'delivered' order by updated_at desc limit 8"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'ENTREGAS_POR_MINUTO ' || to_char(delivered_at, 'HH24:MI') || '=' || count(*) from public.supply_outbox where delivered_at > now() - interval '30 minutes' group by 1 order by 1"
       - name: Validar input e projeto alvo
         run: |
           echo "$SINCE" | grep -qE '^[0-9]{8,14}$' || {
