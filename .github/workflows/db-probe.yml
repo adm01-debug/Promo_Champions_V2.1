@@ -25,7 +25,7 @@ jobs:
   probe:
     name: Sondar objetos das migrations
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       SINCE: ${{ inputs.since_version }}
@@ -63,42 +63,55 @@ jobs:
           postgres:17.6
           sh -c 'psql "$SUPABASE_DB_URL" -At -v ON_ERROR_STOP=1 -f /probe.sql'
 
-      - name: Inserir pedido de teste e acompanhar a fila (ESCREVE 1 pedido TESTE)
+      - name: Backfill da fila para pedidos confirmados (ESCREVE na fila)
         run: |
-          cat > acao.sql <<'SQL'
+          cat > backfill.sql <<'SQL'
           \echo == antes
           select 'outbox_total', count(*) from public.supply_outbox;
-          insert into public.orders (id, order_number, status, subtotal, shipping, total, metadata)
-          values ('11111111-2222-4333-8444-555555555555',
-                  'TESTE-INTEGRACAO-261124',
-                  'confirmed', 0, 0, 0,
-                  jsonb_build_object('client_name', 'TESTE INTEGRACAO - NAO PRODUZIR'))
-          on conflict (id) do nothing;
-          insert into public.order_items (id, order_id, product_name, quantity, unit_price)
-          values ('66666666-7777-4888-8999-aaaaaaaaaaaa',
-                  '11111111-2222-4333-8444-555555555555',
-                  'TESTE INTEGRACAO - NAO PRODUZIR', 1, 0)
-          on conflict (id) do nothing;
-          \echo == outbox_apos_insert
-          select id, order_id, order_item_id, event, status, attempts,
-                 coalesce(last_error, '-'), next_attempt_at
-            from public.supply_outbox
-           where order_item_id = '66666666-7777-4888-8999-aaaaaaaaaaaa';
+          \echo == candidatos
+          select o.status, count(*)
+            from public.order_items oi
+            join public.orders o on o.id = oi.order_id
+           where o.status = 'confirmed'
+             and o.id <> '11111111-2222-4333-8444-555555555555'
+           group by 1;
+          insert into public.supply_outbox (order_id, order_item_id, event, payload)
+          select o.id, oi.id, 'pedido.criado',
+                 jsonb_build_object(
+                   'os_id', oi.id,
+                   'os_number', o.order_number,
+                   'produto', oi.product_name,
+                   'quantidade', greatest(coalesce(oi.quantity, 1), 1),
+                   'empresa', nullif(btrim(coalesce(o.metadata ->> 'client_name', '')), ''),
+                   'observacoes', 'Pedido ' || o.order_number || ' aprovado no Promo Champions.',
+                   'source', 'promo_champions',
+                   'solicitante_email', (select s.email from public.salespeople s where s.id = o.salesperson_id)
+                 )
+            from public.order_items oi
+            join public.orders o on o.id = oi.order_id
+           where o.status = 'confirmed'
+             and o.id <> '11111111-2222-4333-8444-555555555555'
+          on conflict (order_item_id, event) do nothing;
+          \echo == outbox_apos_backfill
+          select status, count(*) from public.supply_outbox group by 1 order by 2 desc;
           SQL
-          docker run --rm -i -e SUPABASE_DB_URL -v "$PWD/acao.sql:/acao.sql:ro" postgres:17.6 \
-            sh -c 'psql "$SUPABASE_DB_URL" -At -F"|" -v ON_ERROR_STOP=0 -f /acao.sql'
+          docker run --rm -i -e SUPABASE_DB_URL -v "$PWD/backfill.sql:/backfill.sql:ro" postgres:17.6 \
+            sh -c 'psql "$SUPABASE_DB_URL" -At -F"|" -v ON_ERROR_STOP=1 -f /backfill.sql'
 
-          echo "aguardando o cron de 1 minuto..."
-          sleep 100
+          echo "aguardando o cron drenar..."
+          sleep 240
 
-          cat > verif.sql <<'SQL'
-          \echo == outbox_depois
-          select id, status, attempts, coalesce(last_error, '-'), delivered_at
+          cat > verif2.sql <<'SQL'
+          \echo == outbox_final
+          select status, count(*) from public.supply_outbox group by 1 order by 2 desc;
+          \echo == nao_entregues
+          select order_item_id, attempts, left(coalesce(last_error, '-'), 200)
             from public.supply_outbox
-           where order_item_id = '66666666-7777-4888-8999-aaaaaaaaaaaa';
+           where status <> 'delivered'
+           order by created_at limit 20;
           \echo == net_ultimas
-          select id, status_code, left(coalesce(content, '-'), 300), created
-            from net._http_response order by id desc limit 6;
+          select id, status_code, left(coalesce(content, '-'), 160), created
+            from net._http_response order by id desc limit 5;
           SQL
-          docker run --rm -i -e SUPABASE_DB_URL -v "$PWD/verif.sql:/verif.sql:ro" postgres:17.6 \
-            sh -c 'psql "$SUPABASE_DB_URL" -At -F"|" -v ON_ERROR_STOP=0 -f /verif.sql'
+          docker run --rm -i -e SUPABASE_DB_URL -v "$PWD/verif2.sql:/verif2.sql:ro" postgres:17.6 \
+            sh -c 'psql "$SUPABASE_DB_URL" -At -F"|" -v ON_ERROR_STOP=0 -f /verif2.sql'
