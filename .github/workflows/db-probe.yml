@@ -32,6 +32,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Sonda outbox dos pedidos pendentes
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'TOTAL ' || status || '=' || count(*) from public.supply_outbox group by status order by status"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'BACKFILL linhas=' || count(*) || ' entregues=' || count(*) filter (where status = 'delivered') || ' abertas=' || count(*) filter (where status <> 'delivered') || ' mortas=' || count(*) filter (where status = 'dead') from public.supply_outbox where created_at > now() - interval '3 hours'"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'ERRO ' || coalesce(left(last_error, 140), 'sem erro') || ' x' || count(*) from public.supply_outbox where status <> 'delivered' group by 1 order by 2 desc limit 5"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select 'PENDENTES_SEM_OUTBOX=' || count(*) from public.orders o where o.status = 'pending' and not exists (select 1 from public.supply_outbox x where x.order_id = o.id)"
       - name: Validar input e projeto alvo
         run: |
           echo "$SINCE" | grep -qE '^[0-9]{8,14}$' || {
