@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-26)
+
+
+### Funcionalidades
+
+* tela de Momentos Críticos para os alertas de chamada ([#751](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/751)) ([fd3079d](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/fd3079d658744f8370f7bb8c697cbefea4a987c0))
+
+
+### Correções
+
+* conserta contratos do front que consultavam relacoes inexistentes ([#755](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/755)) ([d2fad00](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d2fad00f44d3e757ea14b43c5cfb71546199ce76))
+* desafios do vendedor logado e religa paginas sem caminho no menu ([#753](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/753)) ([fd79e14](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/fd79e14efabba7cc720b1291db3cf85ae21d47c0))
+* religa no menu 9 paginas de gestao e admin sem caminho na UI ([#754](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/754)) ([c69ce04](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/c69ce04334314763108ed04953211ac8ef5c9107))
+* tira a escrita de log e de tendencia do navegador (etapas 052 e 053) ([#757](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/757)) ([5f1c0cd](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5f1c0cdbe239affbd4eaecb679b0f48ecff44d0c))
+
 ## [1.10.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.0...promo-champions-v2-v1.10.1) (2026-11-26)
 
 
