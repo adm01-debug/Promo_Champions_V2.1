@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-26)
+
+
+### Funcionalidades
+
+* tela de Momentos Críticos para os alertas de chamada ([#751](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/751)) ([fd3079d](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/fd3079d658744f8370f7bb8c697cbefea4a987c0))
+
+
+### Correções
+
+* desafios do vendedor logado e religa paginas sem caminho no menu ([#753](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/753)) ([fd79e14](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/fd79e14efabba7cc720b1291db3cf85ae21d47c0))
+
 ## [1.10.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.0...promo-champions-v2-v1.10.1) (2026-11-26)
 
 
