@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `46e61d1e20` · branch `main` · 2026-11-28 19:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c46e5afa09` · branch `main` · 2026-11-28 19:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1707,6 +1707,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | BuyingRole | decision_maker \| champion \| influencer \| blocker \| user \| technical | `src/hooks/abm/useAccounts.ts` |
 | ActivityType | call \| email \| meeting \| linkedin \| whatsapp \| note \| other | `src/hooks/activities/useActivities.ts` |
 | ActivityOutcome | connected \| no_answer \| scheduled \| voicemail \| busy \| callback \| not_interested \| qualified \| bad_timing \| wrong_person \| unsubscribed | `src/hooks/activities/useActivities.ts` |
+| RankingApiMethod | GET \| POST \| PUT | `src/hooks/admin/rankingApiCatalog.ts` |
 | CreditOutboxStatus | pending \| processing \| delivered \| dead | `src/hooks/admin/useCreditAnalysis.ts` |
 | V4DeadLetterStatus | pending \| exhausted \| resolved | `src/hooks/admin/useV4Callbacks.ts` |
 | AssistantMode | briefing \| chat \| proactive_nudge | `src/hooks/assistant/usePersonalAssistantHelpers.ts` |
@@ -2013,6 +2014,7 @@ _nenhum item encontrado_
 | `email` | type=email | `src/pages/Notificacoes.tsx` |
 | `password` | type=password | `src/pages/ResetPassword.tsx` |
 | `confirm-password` | type=password | `src/pages/ResetPassword.tsx` |
+| `ranking-api-token` | type=password | `src/pages/admin/AdminRankingApiPlaygroundPage.tsx` |
 | `f.key` | type=number, min=f.min, max=f.max, step=f.step | `src/pages/admin/WebhookAlertSettingsPage.tsx` |
 
 ## G. Fórmulas e derivações (como valores são calculados)
@@ -2361,6 +2363,10 @@ _nenhum item encontrado_
   ```
   
   ```
+- **callRankingApi(options: { supabaseUrl: string; method: RankingApiRoute['method']; path: string; token: string; route: RankingApiRoute; )** — `src/hooks/admin/rankingApiPlayground.ts`
+  ```
+  const { supabaseUrl, method, path, token, route, values } = options; const base = supabaseUrl.replace(/\/+$/, ''); const url = buildRequestUrl(base, path); const hasBody = method === 'POST' || method === 'PUT'; const startedAt = performance.now(); const response = await fetch(url, { method, headers: { Authorization: `Bearer ${token.trim()}`, ...(hasBody ? { 'Content-Type': 'application/json' } : {}), }, body: hasBody ? JSON.stringify(buildRequestBody(route, values)) : undefined, }); const raw = …
+  ```
 - **invalidate()** — `src/hooks/admin/useV4Callbacks.ts`
   ```
   qc.invalidateQueries({ queryKey: ['v4-dead-letters'] }); qc.invalidateQueries({ queryKey: ['v4-callback-kpis'] });
@@ -2520,6 +2526,10 @@ _nenhum item encontrado_
 - **generateSecret()** — `src/pages/WebhooksPage.tsx`
   ```
   const arr = new Uint8Array(24); crypto.getRandomValues(arr); const secret = Array.from(arr) .map(b => b.toString(16).padStart(2, '0')) .join(''); setForm(p => ({ ...p, secret }));
+  ```
+- **RankingApiPlaygroundContent()** — `src/pages/admin/AdminRankingApiPlaygroundPage.tsx`
+  ```
+  const [token, setToken] = useState(''); const [routeIndex, setRouteIndex] = useState(0); const [values, setValues] = useState<Record<string, string>>(() => valuesForRoute(FIRST_ROUTE, {}) ); const [result, setResult] = useState<RankingApiCallResult | null>(null); const [error, setError] = useState<string | null>(null); const [sending, setSending] = useState(false); const route = RANKING_API_ROUTES[routeIndex] ?? FIRST_ROUTE; const path = resolveRoutePath(route, values); const url = buildRequestU …
   ```
 - **apply(e: React.FormEvent)** — `src/pages/admin/WebhookTimelinePage.tsx`
   ```
@@ -4195,7 +4205,7 @@ _nenhum item encontrado_
 | useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
 | useDashboardTheme must be used within a DashboardThemeProvider | `src/contexts/DashboardThemeContext.tsx` |
 | Serviço temporariamente indisponível. Tentando novamente em ${resetTimeout / 1000}s... | `src/hooks/circuitBreakerUtils.ts` |
-| … +709 linhas — lista completa em `context.json` | |
+| … +710 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4301,7 +4311,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1879 testes em 254 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1890 testes em 256 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4376,6 +4386,7 @@ _nenhum item encontrado_
 | `src/lib/markupSummary.test.ts` | 8 | summarizeMarkup · lista vazia → tudo zerado e sem média · classifica por faixa e ignora nulos na média · mediana com quantidade par usa a média central … |
 | `src/lib/winRate.test.ts` | 8 | winRate — fonte única da fórmula · calcula percentual entre deals decididos · retorna 0 quando não há deals decididos · retorna 100 quando só há vitórias … |
 | `src/hooks/usePushPreferences.test.ts` | 7 | sanitizePushPreferences · devolve os padrões quando nada foi gravado · preserva escolhas válidas e descarta lixo · isPushSuppressed … |
+| `src/hooks/admin/rankingApiCatalog.test.ts` | 7 | catálogo da ranking-api · cobre exatamente as rotas registradas no handler · marca como exclusiva de time toda rota que devolve 400 sem team_id · montagem da requisição … |
 | `src/hooks/automation/useAutomationWorkflows.test.tsx` | 7 | useUpdateWorkflow · atualiza o mesmo registro com os campos do construtor · mostra toast de erro quando o banco recusa · trata UPDATE sem linha afetada (RLS) como erro de permissão, não sucesso … |
 | `src/hooks/cadences/useCadenceReport.test.tsx` | 7 | aggregateCadenceReport · sem linhas devolve zeros (sem número inventado) · pondera resposta/conversão pelo número de inscritos de cada cadência · useCadenceChannelExecution … |
 | `src/hooks/dashboard/__tests__/useDashboardKPIs.contract.test.ts` | 7 | get_dashboard_kpis RPC contract · returns a fully-shaped KPI payload for authorized callers · surfaces  · returns zeroed metrics for a salesperson with no own sales (RLS scoping) … |
@@ -4465,6 +4476,7 @@ _nenhum item encontrado_
 | `src/pages/AccountBasedSelling.test.tsx` | 4 | AccountBasedSelling — editar/excluir conta · vendedor (dono) vê Editar mas não vê Excluir · dono edita a conta: envia id e campos do formulário · admin/gestor vê Excluir, com aviso da cascata, e confirma a exclusão |
 | `src/pages/WinLossAnalysisPage.test.tsx` | 4 | WinLossAnalysisPage · exporta todos os negocios carregados quando nao ha filtro · filtra por resultado, reflete na tela e exporta so o que sobrou · filtra por vendedor e limpa os filtros |
 | `src/pages/admin/AdminComercial.test.tsx` | 4 | AdminComercial — histórico de auditoria (etapa 102) · filtra o histórico pelo termo digitado · exporta apenas as linhas que passam pelo filtro · avisa quando o filtro não encontra nenhum registro |
+| `src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx` | 4 | Playground da ranking-api · não chama a API sem token · chama a function com o Bearer e exibe o JSON da resposta · mostra o motivo do erro HTTP devolvido pela API |
 | `src/test/activities-bets-migration.test.ts` | 4 | migration 20261112140200 — apostas de performance · remove os dois triggers de process_performance_bet_event (activities e sales) · update_performance_bet_progress credita XP da aposta ganha só via xp_history · handle_performance_update credita XP só via xp_history |
 | `src/test/bi-helpers.test.ts` | 4 | BI Helpers · buildSalespeoplePerformance should calculate correct metrics · computePipelineHealth should calculate health metrics · computeForecast should calculate forecast metrics |
 | `src/utils/dateHelpers.test.ts` | 4 | getLocalISODate · formata data no formato YYYY-MM-DD · usa Date.now() como default · mês/dia com zero-pad |

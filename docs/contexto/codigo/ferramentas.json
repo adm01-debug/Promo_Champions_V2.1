@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2561)",
+   "TypeScript (2566)",
    "SQL (731)",
    "Markdown (225)",
    "JavaScript (78)",
@@ -1775,6 +1775,10 @@
     "arquivos": 3
    },
    {
+    "host": "x.supabase.co",
+    "arquivos": 3
+   },
+   {
     "host": "a.test",
     "arquivos": 2
    },
@@ -1800,10 +1804,6 @@
    },
    {
     "host": "wa.me",
-    "arquivos": 2
-   },
-   {
-    "host": "x.supabase.co",
     "arquivos": 2
    },
    {
@@ -2039,12 +2039,12 @@
     "ocorrencias": 43
    },
    {
-    "papel": "closer",
+    "papel": "admin",
     "ocorrencias": 23
    },
    {
-    "papel": "admin",
-    "ocorrencias": 22
+    "papel": "closer",
+    "ocorrencias": 23
    },
    {
     "papel": "sdr",
@@ -2285,7 +2285,7 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/navigation/NavigationGuard.tsx"
   ],
-  "rotas_protegidas": 37,
+  "rotas_protegidas": 38,
   "rotas_publicas": [
    "/*",
    "/abm",

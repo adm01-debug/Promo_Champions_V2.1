@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 292,
+ "total": 294,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 219
+  "unit": 221
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 204
+   "arquivos": 206
   },
   {
    "padrao": "tests/",
@@ -773,6 +773,15 @@
     "src/hooks/activities/useActivities.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/admin/rankingApiCatalog.test.ts",
+   "tipo": "unit",
+   "linhas": 102,
+   "testa": [
+    "src/hooks/admin/rankingApiCatalog.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/hooks/admin/useApprovalWorkflows.test.tsx",
@@ -1654,6 +1663,15 @@
     "src/pages/admin/AdminCreditAnalysisPage.tsx"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 90,
+   "testa": [
+    "src/pages/admin/AdminRankingApiPlaygroundPage.tsx"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/pages/AdminComissoes.test.tsx",
@@ -2566,6 +2584,7 @@
   "src/hooks/abm/useAccounts.ts": 2,
   "src/hooks/activities/useActivities.ts": 1,
   "src/hooks/activities/useActivityGoals.ts": 1,
+  "src/hooks/admin/rankingApiCatalog.ts": 1,
   "src/hooks/admin/useApprovalWorkflows.ts": 1,
   "src/hooks/assistant/usePersonalAssistantHelpers.ts": 1,
   "src/hooks/automation/useAutomationWorkflows.ts": 1,
@@ -2690,6 +2709,7 @@
   "src/pages/WinLossAnalysisPage.tsx": 1,
   "src/pages/admin/AdminComercial.tsx": 1,
   "src/pages/admin/AdminCreditAnalysisPage.tsx": 1,
+  "src/pages/admin/AdminRankingApiPlaygroundPage.tsx": 1,
   "src/routes/AppRoutes.tsx": 1,
   "src/routes/routeAccess.ts": 1,
   "src/services/callFeedbackService.ts": 1,

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "46e61d1e20b4d9c8deb0a01872c05085888dfafc",
+  "commit": "c46e5afa093cfbe6a7c85b78c7b45fa27261801b",
   "branch": "main",
-  "data_commit": "2026-11-28T15:18:19-03:00",
+  "data_commit": "2026-11-28T16:23:57-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c46e5af",
+    "data": "2026-11-28",
+    "assunto": "feat: playground da ranking-api para integradores (#773)"
+   },
    {
     "sha": "46e61d1",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "15514fd",
     "data": "2026-11-25",
     "assunto": "chore: resgata a sonda de estado da fila Champions -> Supply (#747)"
-   },
-   {
-    "sha": "e8630cc",
-    "data": "2026-11-25",
-    "assunto": "chore: sonda read-only do estado da outbox no db-probe (#746)"
    }
   ],
-  "arquivos_mudados_7d": 332,
+  "arquivos_mudados_7d": 337,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -222,15 +222,19 @@
     "mudancas": 14
    },
    {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/routes/AppRoutes.tsx",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/routes/AppRoutes.tsx",
+    "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 7
    },
    {
@@ -242,7 +246,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/routes/lazyPages.ts",
+    "arquivo": "src/routes/routeAccess.ts",
     "mudancas": 6
    },
    {
@@ -255,10 +259,6 @@
    },
    {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/routes/routeAccess.ts",
     "mudancas": 5
    },
    {
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3714,
-  "arquivos_codigo": 2642,
-  "linhas_codigo": 452877,
-  "rotas": 173,
+  "arquivos_total": 3719,
+  "arquivos_codigo": 2647,
+  "linhas_codigo": 453801,
+  "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 148,
+  "itens_menu": 149,
   "modulos": 176,
-  "componentes": 1294,
+  "componentes": 1295,
   "hooks": 486,
   "edge_functions": 175,
   "tabelas": 422,
   "migrations": 719,
   "cron_jobs": 41,
-  "testes": 292,
+  "testes": 294,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 225
@@ -592,7 +592,7 @@
   },
   "src/components": {
    "arquivos": 1245,
-   "linhas": 195826
+   "linhas": 195828
   },
   "src/config": {
    "arquivos": 4,
@@ -607,8 +607,8 @@
    "linhas": 747
   },
   "src/hooks": {
-   "arquivos": 561,
-   "linhas": 66453
+   "arquivos": 564,
+   "linhas": 66915
   },
   "src/integrations": {
    "arquivos": 5,
@@ -623,12 +623,12 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 189,
-   "linhas": 46261
+   "arquivos": 191,
+   "linhas": 46708
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 1956
+   "linhas": 1969
   },
   "src/services": {
    "arquivos": 9,
@@ -706,7 +706,7 @@
   },
   {
    "arquivo": "src/routes/AppRoutes.tsx",
-   "linhas": 1176
+   "linhas": 1185
   },
   {
    "arquivo": "scripts/graphify-local.mjs",
@@ -878,7 +878,6 @@
    "notify-critical-pattern",
    "process-race-event",
    "process-scheduled-sends",
-   "ranking-api",
    "run-retry-tests",
    "semantic-coverage",
    "semantic-index-entity",

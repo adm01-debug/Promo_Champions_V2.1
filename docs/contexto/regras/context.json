@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "46e61d1e20b4d9c8deb0a01872c05085888dfafc",
+  "sha": "c46e5afa093cfbe6a7c85b78c7b45fa27261801b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-11-28 19:14 UTC",
-  "files_total": 3729,
-  "code_files": 3373,
-  "code_lines": 489197
+  "generated_at": "2026-11-28 19:31 UTC",
+  "files_total": 3734,
+  "code_files": 3378,
+  "code_lines": 490121
  },
  "version": "1.3.2",
- "facts_hash": "fd7eecdc63121840",
+ "facts_hash": "b634489c87c0fdf4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,8 +433,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1414,
-   ".ts": 1146,
+   ".tsx": 1416,
+   ".ts": 1149,
    ".sql": 731,
    ".mjs": 72,
    ".js": 6,
@@ -102443,6 +102443,13 @@
     "file": "src/routes/AppRoutes.tsx"
    },
    {
+    "path": "/admin/ranking-api",
+    "component": "Admin",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
     "path": "/admin/regras-comissao",
     "component": "Manager",
     "guard": "",
@@ -107467,6 +107474,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "src/pages/admin/AdminV4CallbacksPage.tsx"
    },
    {
@@ -107837,7 +107848,7 @@
   {
    "module": "src/components",
    "files": 1245,
-   "lines": 195825,
+   "lines": 195827,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108167,8 +108178,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 561,
-   "lines": 66453,
+   "files": 564,
+   "lines": 66915,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108811,8 +108822,8 @@
   },
   {
    "module": "src/pages",
-   "files": 189,
-   "lines": 46261,
+   "files": 191,
+   "lines": 46708,
    "tables": [
     "achievements",
     "activities",
@@ -109009,7 +109020,7 @@
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 1956,
+   "lines": 1969,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -117026,6 +117037,7 @@
     "scripts/maintenance/maintenance.unit.mjs",
     "scripts/verify-quote-to-sale-invariants.ts",
     "src/integrations/supabase/env.ts",
+    "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
     "supabase/functions/create-stagnant-tasks/index.test.ts",
     "supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts",
     "supabase/functions/cron-failure-alerter/index.test.ts",
@@ -118945,6 +118957,11 @@
     "rules": "type=password"
    },
    {
+    "file": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
+    "field": "ranking-api-token",
+    "rules": "type=password"
+   },
+   {
     "file": "src/pages/admin/WebhookAlertSettingsPage.tsx",
     "field": "f.key",
     "rules": "type=number, min=f.min, max=f.max, step=f.step"
@@ -119485,6 +119502,11 @@
     "file": "src/hooks/activities/useActivities.ts",
     "name": "ActivityOutcome",
     "values": "connected | no_answer | scheduled | voicemail | busy | callback | not_interested | qualified | bad_timing | wrong_person | unsubscribed"
+   },
+   {
+    "file": "src/hooks/admin/rankingApiCatalog.ts",
+    "name": "RankingApiMethod",
+    "values": "GET | POST | PUT"
    },
    {
     "file": "src/hooks/admin/useCreditAnalysis.ts",
@@ -122763,6 +122785,10 @@
    {
     "file": "src/pages/admin/AdminQuoteConversionsPage.tsx",
     "msg": "Informe um ID"
+   },
+   {
+    "file": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
+    "msg": "Não foi possível copiar"
    },
    {
     "file": "src/pages/admin/WebhookAlertSettingsPage.tsx",
@@ -156162,6 +156188,12 @@
     "body": ""
    },
    {
+    "file": "src/hooks/admin/rankingApiPlayground.ts",
+    "name": "callRankingApi",
+    "params": "options: { supabaseUrl: string; method: RankingApiRoute['method']; path: string; token: string; route: RankingApiRoute; ",
+    "body": "const { supabaseUrl, method, path, token, route, values } = options; const base = supabaseUrl.replace(/\\/+$/, ''); const url = buildRequestUrl(base, path); const hasBody = method === 'POST' || method === 'PUT'; const startedAt = performance.now(); const response = await fetch(url, { method, headers: { Authorization: `Bearer ${token.trim()}`, ...(hasBody ? { 'Content-Type': 'application/json' } : {}), }, body: hasBody ? JSON.stringify(buildRequestBody(route, values)) : undefined, }); const raw = …"
+   },
+   {
     "file": "src/hooks/admin/useV4Callbacks.ts",
     "name": "invalidate",
     "params": "",
@@ -156400,6 +156432,12 @@
     "name": "generateSecret",
     "params": "",
     "body": "const arr = new Uint8Array(24); crypto.getRandomValues(arr); const secret = Array.from(arr) .map(b => b.toString(16).padStart(2, '0')) .join(''); setForm(p => ({ ...p, secret }));"
+   },
+   {
+    "file": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
+    "name": "RankingApiPlaygroundContent",
+    "params": "",
+    "body": "const [token, setToken] = useState(''); const [routeIndex, setRouteIndex] = useState(0); const [values, setValues] = useState<Record<string, string>>(() => valuesForRoute(FIRST_ROUTE, {}) ); const [result, setResult] = useState<RankingApiCallResult | null>(null); const [error, setError] = useState<string | null>(null); const [sending, setSending] = useState(false); const route = RANKING_API_ROUTES[routeIndex] ?? FIRST_ROUTE; const path = resolveRoutePath(route, values); const url = buildRequestU …"
    },
    {
     "file": "src/pages/admin/WebhookTimelinePage.tsx",
@@ -162060,6 +162098,34 @@
     "name": "mostra toast de erro quando o banco recusa"
    },
    {
+    "file": "src/hooks/admin/rankingApiCatalog.test.ts",
+    "name": "catálogo da ranking-api"
+   },
+   {
+    "file": "src/hooks/admin/rankingApiCatalog.test.ts",
+    "name": "cobre exatamente as rotas registradas no handler"
+   },
+   {
+    "file": "src/hooks/admin/rankingApiCatalog.test.ts",
+    "name": "marca como exclusiva de time toda rota que devolve 400 sem team_id"
+   },
+   {
+    "file": "src/hooks/admin/rankingApiCatalog.test.ts",
+    "name": "montagem da requisição"
+   },
+   {
+    "file": "src/hooks/admin/rankingApiCatalog.test.ts",
+    "name": "preenche {param} e acusa o que ficou vazio"
+   },
+   {
+    "file": "src/hooks/admin/rankingApiCatalog.test.ts",
+    "name": "converte números e booleanos do formulário para o JSON da API"
+   },
+   {
+    "file": "src/hooks/admin/rankingApiCatalog.test.ts",
+    "name": "monta a URL da function a partir da origem do projeto"
+   },
+   {
     "file": "src/hooks/admin/useApprovalWorkflows.test.tsx",
     "name": "CRUD de workflows de aprovação"
    },
@@ -164854,6 +164920,22 @@
    {
     "file": "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
     "name": "mostra estado vazio quando não há pedido aguardando crédito"
+   },
+   {
+    "file": "src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx",
+    "name": "Playground da ranking-api"
+   },
+   {
+    "file": "src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx",
+    "name": "não chama a API sem token"
+   },
+   {
+    "file": "src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx",
+    "name": "chama a function com o Bearer e exibe o JSON da resposta"
+   },
+   {
+    "file": "src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx",
+    "name": "mostra o motivo do erro HTTP devolvido pela API"
    },
    {
     "file": "src/routes/routeAccess.test.ts",
@@ -226369,6 +226451,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "src/pages/admin/AdminV4CallbacksPage.tsx"
    },
    {
@@ -242475,7 +242561,7 @@
   },
   "src/components/layout/sidebar/sidebarMenuData.ts": {
    "path": "src/components/layout/sidebar/sidebarMenuData.ts",
-   "lines": 454,
+   "lines": 456,
    "exports": [
     "interface MenuItem",
     "interface MenuGroup",
@@ -258606,6 +258692,61 @@
    },
    "hooks": [
     "useActivityQualityScore"
+   ]
+  },
+  "src/hooks/admin/rankingApiCatalog.test.ts": {
+   "path": "src/hooks/admin/rankingApiCatalog.test.ts",
+   "lines": 102,
+   "is_test": true,
+   "doc": "CONTRATO-RANKING-API — o playground só serve se listar as rotas que existem. O catálogo de `rankingApiCatalog.ts` é escrito à mão; este teste lê o handler Deno e compara rota + método dos dois lados, para que nenhuma rota nova fique de fora da UI e nenhuma rota removida continue aparecendo como disp …",
+   "tests": [
+    "catálogo da ranking-api",
+    "cobre exatamente as rotas registradas no handler",
+    "marca como exclusiva de time toda rota que devolve 400 sem team_id",
+    "montagem da requisição",
+    "preenche {param} e acusa o que ficou vazio",
+    "converte números e booleanos do formulário para o JSON da API",
+    "monta a URL da function a partir da origem do projeto"
+   ]
+  },
+  "src/hooks/admin/rankingApiCatalog.ts": {
+   "path": "src/hooks/admin/rankingApiCatalog.ts",
+   "lines": 277,
+   "exports": [
+    "type RankingApiMethod",
+    "interface RankingApiField",
+    "interface RankingApiRoute",
+    "const RANKING_API_ROUTES",
+    "function buildRoutePath",
+    "function missingPathParams",
+    "function buildRequestBody",
+    "function buildRequestUrl",
+    "function buildCurlSnippet"
+   ],
+   "enums": [
+    {
+     "name": "RankingApiMethod",
+     "values": "GET | POST | PUT"
+    }
+   ],
+   "doc": "Catálogo de rotas da `ranking-api` — espelho de `supabase/functions/ranking-api/index.ts`. A function não publica OpenAPI nem lista de rotas: um integrador só descobre o contrato lendo o código Deno. Este catálogo é a fonte da UI de teste e do exemplo de `curl`; `src/hooks/admin/rankingApiCatalog.te …"
+  },
+  "src/hooks/admin/rankingApiPlayground.ts": {
+   "path": "src/hooks/admin/rankingApiPlayground.ts",
+   "lines": 83,
+   "exports": [
+    "interface RankingApiCallResult",
+    "function describeStatus",
+    "function callRankingApi",
+    "function resolveRoutePath"
+   ],
+   "doc": "Executor das chamadas do playground da `ranking-api`. Roda no navegador e chama a function direto: o token do integrador vai no cabeçalho `Authorization`, a function valida em `validate_api_tokens` e devolve a mesma resposta que qualquer cliente externo receberia — inclusive os erros. Nenhuma creden …",
+   "calc_fns": [
+    {
+     "name": "callRankingApi",
+     "params": "options: { supabaseUrl: string; method: RankingApiRoute['method']; path: string; token: string; route: RankingApiRoute; ",
+     "body": "const { supabaseUrl, method, path, token, route, values } = options; const base = supabaseUrl.replace(/\\/+$/, ''); const url = buildRequestUrl(base, path); const hasBody = method === 'POST' || method === 'PUT'; const startedAt = performance.now(); const response = await fetch(url, { method, headers: { Authorization: `Bearer ${token.trim()}`, ...(hasBody ? { 'Content-Type': 'application/json' } : {}), }, body: hasBody ? JSON.stringify(buildRequestBody(route, values)) : undefined, }); const raw = …"
+    }
    ]
   },
   "src/hooks/admin/useAdminStats.ts": {
@@ -277229,6 +277370,46 @@
     "100"
    ]
   },
+  "src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx": {
+   "path": "src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx",
+   "lines": 90,
+   "is_test": true,
+   "tests": [
+    "Playground da ranking-api",
+    "não chama a API sem token",
+    "chama a function com o Bearer e exibe o JSON da resposta",
+    "mostra o motivo do erro HTTP devolvido pela API"
+   ]
+  },
+  "src/pages/admin/AdminRankingApiPlaygroundPage.tsx": {
+   "path": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
+   "lines": 357,
+   "exports": [
+    "function AdminRankingApiPlaygroundPage"
+   ],
+   "env": [
+    "VITE_SUPABASE_URL"
+   ],
+   "errors": [
+    "Não foi possível copiar"
+   ],
+   "html_constraints": [
+    {
+     "field": "ranking-api-token",
+     "rules": "type=password"
+    }
+   ],
+   "guards": [
+    "ProtectedRoute"
+   ],
+   "calc_fns": [
+    {
+     "name": "RankingApiPlaygroundContent",
+     "params": "",
+     "body": "const [token, setToken] = useState(''); const [routeIndex, setRouteIndex] = useState(0); const [values, setValues] = useState<Record<string, string>>(() => valuesForRoute(FIRST_ROUTE, {}) ); const [result, setResult] = useState<RankingApiCallResult | null>(null); const [error, setError] = useState<string | null>(null); const [sending, setSending] = useState(false); const route = RANKING_API_ROUTES[routeIndex] ?? FIRST_ROUTE; const path = resolveRoutePath(route, values); const url = buildRequestU …"
+    }
+   ]
+  },
   "src/pages/admin/AdminV4CallbacksPage.tsx": {
    "path": "src/pages/admin/AdminV4CallbacksPage.tsx",
    "lines": 655,
@@ -277314,7 +277495,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1176,
+   "lines": 1185,
    "exports": [
     "function AppRoutes"
    ],
@@ -278304,6 +278485,12 @@
      "roles": []
     },
     {
+     "path": "/admin/ranking-api",
+     "component": "Admin",
+     "guard": "",
+     "roles": []
+    },
+    {
      "path": "/admin/telemetria",
      "component": "Manager",
      "guard": "",
@@ -278425,7 +278612,7 @@
   },
   "src/routes/lazyPages.ts": {
    "path": "src/routes/lazyPages.ts",
-   "lines": 370,
+   "lines": 373,
    "exports": [
     "const Index",
     "const Auth",
@@ -278527,7 +278714,7 @@
   },
   "src/routes/routeAccess.ts": {
    "path": "src/routes/routeAccess.ts",
-   "lines": 168,
+   "lines": 169,
    "exports": [
     "const adminOnlyRoutes",
     "const managerOnlyRoutes",
@@ -302885,10 +303072,27 @@
   }
  },
  "git": {
-  "sha": "46e61d1e20b4d9c8deb0a01872c05085888dfafc",
+  "sha": "c46e5afa093cfbe6a7c85b78c7b45fa27261801b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "c46e5af",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "feat: playground da ranking-api para integradores (#773)",
+    "files": [
+     "src/components/layout/sidebar/sidebarMenuData.ts",
+     "src/hooks/admin/rankingApiCatalog.test.ts",
+     "src/hooks/admin/rankingApiCatalog.ts",
+     "src/hooks/admin/rankingApiPlayground.ts",
+     "src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx",
+     "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/lazyPages.ts",
+     "src/routes/routeAccess.ts"
+    ]
+   },
    {
     "sha": "46e61d1",
     "date": "2026-11-28",
@@ -303209,28 +303413,23 @@
     "files": [
      "supabase/migrations/20261127001000_restaura_timeouts_dns_lento.sql"
     ]
-   },
-   {
-    "sha": "b45a2bf",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "ci: provisiona RESEND_API_KEY nas edge functions (#738)",
-    "files": [
-     ".github/workflows/provisionar-secret-resend.yml"
-    ]
    }
   ],
   "hot_files": [
    [
-    "src/routes/AppRoutes.tsx",
-    4
+    "src/components/layout/sidebar/sidebarMenuData.ts",
+    5
    ],
    [
-    "src/components/layout/sidebar/sidebarMenuData.ts",
-    4
+    "src/routes/AppRoutes.tsx",
+    5
    ],
    [
     "src/routes/lazyPages.ts",
+    4
+   ],
+   [
+    "src/routes/routeAccess.ts",
     3
    ],
    [
@@ -303239,10 +303438,6 @@
    ],
    [
     "docs/FUNCIONALIDADES_SEM_UI.md",
-    2
-   ],
-   [
-    "src/routes/routeAccess.ts",
     2
    ],
    [
@@ -303278,27 +303473,27 @@
     2
    ],
    [
+    "src/hooks/admin/rankingApiCatalog.test.ts",
+    1
+   ],
+   [
+    "src/hooks/admin/rankingApiCatalog.ts",
+    1
+   ],
+   [
+    "src/hooks/admin/rankingApiPlayground.ts",
+    1
+   ],
+   [
+    "src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx",
+    1
+   ],
+   [
+    "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
+    1
+   ],
+   [
     "src/components/security/PasskeyOnboardingPrompt.tsx",
-    1
-   ],
-   [
-    "src/pages/Index.tsx",
-    1
-   ],
-   [
-    "src/components/settings/PushPreferencesCard.tsx",
-    1
-   ],
-   [
-    "src/hooks/usePushPreferences.test.ts",
-    1
-   ],
-   [
-    "src/hooks/usePushPreferences.ts",
-    1
-   ],
-   [
-    "src/pages/Notificacoes.tsx",
     1
    ]
   ]

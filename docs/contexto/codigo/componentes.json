@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1294,
+ "total": 1295,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -2577,7 +2577,7 @@
     "access_denied_logs"
    ],
    "edges": [],
-   "usado_por": 14,
+   "usado_por": 15,
    "orfao": false
   },
   {
@@ -15683,7 +15683,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 125,
+   "usado_por": 126,
    "orfao": false
   },
   {
@@ -15768,7 +15768,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 558,
+   "usado_por": 559,
    "orfao": false
   },
   {
@@ -15802,7 +15802,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 547,
+   "usado_por": 548,
    "orfao": false
   },
   {
@@ -15834,7 +15834,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 719,
+   "usado_por": 720,
    "orfao": false
   },
   {
@@ -15976,7 +15976,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 188,
+   "usado_por": 189,
    "orfao": false
   },
   {
@@ -15990,7 +15990,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 139,
+   "usado_por": 140,
    "orfao": false
   },
   {
@@ -16130,7 +16130,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 131,
+   "usado_por": 132,
    "orfao": false
   },
   {
@@ -16299,7 +16299,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 62,
+   "usado_por": 63,
    "orfao": false
   },
   {
@@ -17916,6 +17916,22 @@
     "quotes_inbound"
    ],
    "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
+   "exports": [
+    "AdminRankingApiPlaygroundPage"
+   ],
+   "export_default": "AdminRankingApiPlaygroundPage",
+   "linhas": 357,
+   "dominio": "pages/admin",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [
+    "ranking-api"
+   ],
    "usado_por": 1,
    "orfao": false
   },
@@ -20686,7 +20702,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1176,
+   "linhas": 1185,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

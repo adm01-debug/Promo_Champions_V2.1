@@ -3890,7 +3890,7 @@
    "modulo": "components/layout",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 454,
+   "linhas": 456,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -11120,9 +11120,9 @@
   },
   {
    "modulo": "hooks/admin",
-   "arquivos": 11,
-   "testes": 1,
-   "linhas": 1516,
+   "arquivos": 13,
+   "testes": 2,
+   "linhas": 1876,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -11202,6 +11202,7 @@
    ],
    "edges": [
     "notify-v4-quote-status",
+    "ranking-api",
     "test-integration-connection"
    ],
    "tabelas": [
@@ -11255,6 +11256,7 @@
    "diretos": {
     "edges": [
      "notify-v4-quote-status",
+     "ranking-api",
      "test-integration-connection"
     ],
     "tabelas": [
@@ -17950,11 +17952,12 @@
   },
   {
    "modulo": "pages/admin",
-   "arquivos": 14,
-   "testes": 2,
-   "linhas": 4667,
+   "arquivos": 15,
+   "testes": 3,
+   "linhas": 5024,
    "itens_menu": [
     "Admin Race Circuito 🏎️",
+    "Playground da API",
     "Sync V4 Inbound"
    ],
    "telas": [
@@ -17966,6 +17969,7 @@
     "/admin/quote-conversions",
     "/admin/quote-sync-inbound",
     "/admin/race-arena",
+    "/admin/ranking-api",
     "/admin/v4-callbacks",
     "/admin/web-vitals",
     "/admin/webhooks-alert-history",
@@ -17974,7 +17978,7 @@
     "/admin/webhooks-timeline"
    ],
    "rotas_http": [],
-   "componentes": 14,
+   "componentes": 15,
    "hooks_locais": [
     "useAsyncReplayQueue",
     "useAuth",
@@ -18069,6 +18073,7 @@
     "external-db-bridge",
     "notify-v4-quote-status",
     "race-commentary",
+    "ranking-api",
     "start-race-season",
     "test-integration-connection",
     "winloss-webhook-replay"
@@ -18171,7 +18176,9 @@
     "tooltip"
    ],
    "diretos": {
-    "edges": [],
+    "edges": [
+     "ranking-api"
+    ],
     "tabelas": [
      "audit_logs",
      "commercial_approval_requests",
@@ -18222,7 +18229,7 @@
    "modulo": "routes",
    "arquivos": 4,
    "testes": 1,
-   "linhas": 1773,
+   "linhas": 1786,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19169,6 +19176,7 @@
     "qbr-generator",
     "qbr-scheduler",
     "race-commentary",
+    "ranking-api",
     "recompute-stage-baselines",
     "renewal-automation",
     "report-builder-execute",

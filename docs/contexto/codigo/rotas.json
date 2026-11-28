@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 173,
+  "urls": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 148,
-  "lazy": 236
+  "itens_menu": 149,
+  "lazy": 237
  },
  "urls": [
   {
@@ -1369,6 +1369,65 @@
     "tooltip"
    ],
    "arquivos_puxados": 168
+  },
+  {
+   "protegida": true,
+   "wrappers": [
+    "Admin"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/ranking-api",
+   "componente": "AdminRankingApiPlaygroundPage",
+   "arquivo": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAuth",
+    "useCallback",
+    "useContext",
+    "useEffect",
+    "useLocation",
+    "useMemo",
+    "useMutation",
+    "useNavigationType",
+    "usePageTransitionConfig",
+    "useQuery",
+    "useQueryClient",
+    "useReducedMotion",
+    "useRef",
+    "useState",
+    "useToast",
+    "useUserRoles"
+   ],
+   "hooks_locais": [
+    "useAuth",
+    "useReducedMotion",
+    "useToast",
+    "useUserRoles"
+   ],
+   "tabelas": [
+    "access_denied_logs",
+    "salespeople",
+    "user_roles"
+   ],
+   "rpcs": [],
+   "edges": [
+    "ranking-api"
+   ],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "closer",
+    "hybrid",
+    "manager",
+    "salesperson",
+    "sdr"
+   ],
+   "arquivos_puxados": 25
   },
   {
    "protegida": false,
@@ -12822,6 +12881,15 @@
    "resolve_para": "src/pages/Playbooks.tsx"
   },
   {
+   "rotulo": "Playground da API",
+   "destino": "/admin/ranking-api",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx"
+  },
+  {
    "rotulo": "Portfólio",
    "destino": "/portfolio",
    "grupo": null,
@@ -13270,6 +13338,7 @@
   "AdminPremiacoes": "src/pages/AdminPremiacoes.tsx",
   "AdminQuoteConversionsPage": "src/pages/admin/AdminQuoteConversionsPage.tsx",
   "AdminQuoteSyncInboundPage": "src/pages/admin/AdminQuoteSyncInboundPage.tsx",
+  "AdminRankingApiPlaygroundPage": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
   "AdminRegrasInatividade": "src/pages/AdminRegrasInatividade.tsx",
   "AdminSolicitacoesTitular": "src/pages/AdminSolicitacoesTitular.tsx",
   "AdminSupressaoEmails": "src/pages/AdminSupressaoEmails.tsx",
