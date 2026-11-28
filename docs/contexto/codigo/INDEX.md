@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c46e5afa093cfbe6a7c85b78c7b45fa27261801b` (2026-11-28T16:23:57-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `92964ce5df2f5a9dcda4143e30a99351b410cea8` (2026-11-28T16:40:30-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -595,7 +595,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 24700 nós · 75597 arestas · 1202 comunidades · grafo do commit `c46e5afa`
+- 24700 nós · 75597 arestas · 1202 comunidades · grafo do commit `92964ce5`
 - comunidades maiores: schema.sql (576), SelectContent (381), client.ts (296), CardHeader (288), getCorsHeaders (284), vitest (273), CardContent (258), public (258), Button (256), react (251), set_updated_at (233), Badge (231)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -612,10 +612,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/deploy.yml (7)
 - src/routes/lazyPages.ts (7)
 - docs/pendencias/backlog-verificado.md (6)
-- src/components/pipeline/DealCard.tsx (6)
 - src/routes/routeAccess.ts (6)
 - src/components/admin/AdminQuickLinks.tsx (5)
 - src/components/dashboard/IntegrationStatusPanel.tsx (5)
+- src/components/pipeline/DealCard.tsx (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -780,6 +780,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.10.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.0...promo-champions-v2-v1.10.1) (2026-11-26)
 
 ## Últimos commits
+- 2026-11-28 `92964ce` chore: registra no backlog da UI o playground da ranking-api entregue (#774)
 - 2026-11-28 `c46e5af` feat: playground da ranking-api para integradores (#773)
 - 2026-11-28 `46e61d1` chore: registra no backlog da UI os itens de push e passkey entregues (#772)
 - 2026-11-28 `41e6e0e` feat: convite para criar a primeira passkey apos o login (#771)
@@ -794,7 +795,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-26 `736d7cc` fix: tolera concorrencia no invariante de sequencia do stress de conversao (#762)
 - 2026-11-26 `9504215` fix: estabiliza guard-rail de soft-delete de activities no CI (#760)
 - 2026-11-26 `b224603` fix: painel de integracao so aparece para quem pode ler os logs (#759)
-- 2026-11-26 `c720950` fix: restaura escrita bloqueada por RLS (cadencia, follow-up, conversas e error_logs) (#756)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

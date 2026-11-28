@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "c46e5afa093cfbe6a7c85b78c7b45fa27261801b",
+  "sha": "92964ce5df2f5a9dcda4143e30a99351b410cea8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-11-28 19:31 UTC",
+  "generated_at": "2026-11-28 20:14 UTC",
   "files_total": 3734,
   "code_files": 3378,
   "code_lines": 490121
@@ -303072,10 +303072,19 @@
   }
  },
  "git": {
-  "sha": "c46e5afa093cfbe6a7c85b78c7b45fa27261801b",
+  "sha": "92964ce5df2f5a9dcda4143e30a99351b410cea8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "92964ce",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore: registra no backlog da UI o playground da ranking-api entregue (#774)",
+    "files": [
+     "docs/FUNCIONALIDADES_SEM_UI.md"
+    ]
+   },
    {
     "sha": "c46e5af",
     "date": "2026-11-28",
@@ -303404,15 +303413,6 @@
     "files": [
      "supabase/migrations/20261127100000_backfill_supply_outbox_pedidos_pendentes.sql"
     ]
-   },
-   {
-    "sha": "4565034",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: restaura timeouts de DNS lento derrubados pela 20261127000000 (#742)",
-    "files": [
-     "supabase/migrations/20261127001000_restaura_timeouts_dns_lento.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -303429,16 +303429,16 @@
     4
    ],
    [
+    "docs/FUNCIONALIDADES_SEM_UI.md",
+    3
+   ],
+   [
     "src/routes/routeAccess.ts",
     3
    ],
    [
     "src/components/dashboard/IntegrationStatusPanel.tsx",
     3
-   ],
-   [
-    "docs/FUNCIONALIDADES_SEM_UI.md",
-    2
    ],
    [
     "src/components/dashboard/IntegrationStatusPanel.test.tsx",

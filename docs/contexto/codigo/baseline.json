@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c46e5afa093cfbe6a7c85b78c7b45fa27261801b",
+  "commit": "92964ce5df2f5a9dcda4143e30a99351b410cea8",
   "branch": "main",
-  "data_commit": "2026-11-28T16:23:57-03:00",
+  "data_commit": "2026-11-28T16:40:30-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "92964ce",
+    "data": "2026-11-28",
+    "assunto": "chore: registra no backlog da UI o playground da ranking-api entregue (#774)"
+   },
    {
     "sha": "c46e5af",
     "data": "2026-11-28",
@@ -126,11 +131,6 @@
     "sha": "f63bfae",
     "data": "2026-11-25",
     "assunto": "chore(main): release 1.10.0 (#739)"
-   },
-   {
-    "sha": "15514fd",
-    "data": "2026-11-25",
-    "assunto": "chore: resgata a sonda de estado da fila Champions -> Supply (#747)"
    }
   ],
   "arquivos_mudados_7d": 337,
@@ -188,11 +188,11 @@
     "mudancas": 38
    },
    {
-    "pasta": "src/components/pipeline",
-    "mudancas": 35
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 32
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
+    "pasta": "package-lock.json",
     "mudancas": 32
    }
   ],
@@ -242,10 +242,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/pipeline/DealCard.tsx",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/routes/routeAccess.ts",
     "mudancas": 6
    },
@@ -258,7 +254,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/components/pipeline/PipelineBoard.tsx",
+    "arquivo": "src/components/pipeline/DealCard.tsx",
     "mudancas": 5
    },
    {
@@ -267,6 +263,10 @@
    },
    {
     "arquivo": "docs/DEPLOYMENT.md",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
     "mudancas": 4
    },
    {
@@ -290,11 +290,11 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/bi/useABCAnalysis.ts",
+    "arquivo": "src/components/pipeline/PipelineBoard.tsx",
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/gamification/useLeagues.ts",
+    "arquivo": "src/hooks/bi/useABCAnalysis.ts",
     "mudancas": 4
    }
   ],
