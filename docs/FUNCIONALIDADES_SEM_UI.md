@@ -33,7 +33,7 @@
 | ------------------------------ | --------------------------------------------------------------------------------------------- | -------------------------------- |
 | Centro de preferências de push | **Resolvido** (#770): `PushPreferencesCard` (categorias + horário de silêncio) e filtro no envio via `_shared/push-preferences.ts` | `src/hooks/usePushPreferences.ts` |
 | Onboarding de passkey no login | **Resolvido** (#771): `PasskeyOnboardingPrompt` na home, só para quem ainda não tem credencial | `src/components/security/PasskeyOnboardingPrompt.tsx` |
-| Playground da `ranking-api`    | API pública documentada sem UI de teste para integradores                                     | `supabase/functions/ranking-api` |
+| Playground da `ranking-api`    | **Resolvido** (#773): tela `/admin/ranking-api` lista as 11 rotas, executa a chamada com o token real e mostra status, duração e o JSON de resposta; o catálogo é travado por teste contra o handler Deno | `src/pages/admin/AdminRankingApiPlaygroundPage.tsx` |
 
 > Edições/registros anteriores do documento (tabelas por hook, tiers e "Top 10 prioridades") foram
 > substituídos por esta versão porque descreviam estado de abril que não corresponde à `main` atual.
