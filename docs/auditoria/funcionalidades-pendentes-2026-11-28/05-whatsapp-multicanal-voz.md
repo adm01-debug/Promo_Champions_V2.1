@@ -2,9 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-60 itens não implementados, parciais ou não verificáveis neste domínio.
+64 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (15)
+## Não implementado (8)
 
 ### F3072 · Mobile dialer com log automático
 
@@ -32,32 +32,14 @@
 - **O que falta:** Criar edge twilio-inbound-call (TwiML de entrada com validação de assinatura), incluí-la na allowlist deploy.yml:144, configurar o número Twilio para apontar a ela e uma UI de atendimento/roteamento da chamada recebida.
 - **Evidência:** pasta supabase/functions/twilio-inbound-call/index.ts ausente| cético: ausente: ls supabase/functions \| grep -i inbound-call → 0 (só whatsapp-inbound-webhook e inbound-email-webhook); grep -rniE 'inbound\|incoming\|Direction' supabase/functions/twilio-* src/components/dialer src/hooks/dialer → só webhook_inbound_dedupe (twilio-call-status/index.ts:164,195), nenhum TwiML de entrada. Doc confirma: docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:136.
 
-### F3964 · Hook órfão useCallTranscript
+### F3968 · Power dialer paralelo (3-5 linhas)
 
 - **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/conversational/useCallRecordings.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:169`
-- **O que falta:** hook useCallTranscript ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useCallTranscript ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): Commit 9e4b2231a (#217) 'chore: remover código morto catalogado pela auditoria (hooks órfãos, ...)' remove '-export function useCallTranscript(recordingId?: string)' de src/hooks/conversational/useCallRecordings.ts (git show 9e4b2231a). Hoje: grep -rn useCallTranscript src tests scripts → 0 resultados. O critério do item aceita 'ou símbolo removido'.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3965 · Hook órfão useCreateInteraction
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/useMultichannel.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:176`
-- **O que falta:** hook useCreateInteraction ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useCreateInteraction ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): Commit 9e4b2231a (#217) 'remover código morto catalogado pela auditoria (hooks órfãos...)' remove '-export const useCreateInteraction = () => {' de src/hooks/useMultichannel.ts (git show 9e4b2231a). Hoje: grep -rn useCreateInteraction src tests scripts → 0 resultados.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3966 · Hook órfão useQueueItems
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/dialer/usePowerDialer.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:198`
-- **O que falta:** hook useQueueItems ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useQueueItems ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): Commit 9e4b2231a (#217) 'remover código morto catalogado pela auditoria (hooks órfãos...)' remove '-export const useQueueItems = (queueId: string \| null) => {' de src/hooks/dialer/usePowerDialer.ts (git show 9e4b2231a). Hoje: grep -rn useQueueItems src tests scripts → 0 resultados.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
+- **O que os docs afirmam:** usePowerDialer faz next_dialer_item sequencial.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:63`
+- **O que falta:** Todo o recurso de 3 a 5 linhas em paralelo: discar N números ao mesmo tempo, detectar quem atendeu (AMD), passar a primeira chamada atendida ao vendedor e derrubar as outras, e a tela correspondente.
+- **Evidência:** src/hooks/dialer/usePowerDialer.ts:191-210: useNextItem chama a RPC next_dialer_item e devolve um único item (data?.[0]), ou seja, a discagem é sequencial. grep -rniE 'parallel\|paralel\|concurrent\|simult' em src/hooks/dialer, src/components/dialer, src/pages/PowerDialer.tsx e supabase/functions/twilio-click-to-call → 0 resultados. Não existe nenhum artefato de discagem em paralelo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F3100 · Gravação automática de calls (Zoom/Meet/Teams)
 
@@ -73,74 +55,26 @@
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Roadmap Q2 prevê gravação/transcrição com integração Zoom.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:227`
-- **O que falta:** Item de roadmap (status='planejado'): nenhum OAuth Zoom, nenhuma function viva em produção para isso, nenhuma UI. Precisa ser construído do zero.
-- **Evidência:** ausente: grep -rniE "zoom" src/ supabase/functions/ → só falsos positivos de animação CSS (ex. src/components/ui/dropdown-menu.tsx:40). transcribe-call-recording existe (supabase/functions/transcribe-call-recording/index.ts, chamado por src/hooks/conversational/useTranscribeRecording.ts:10) mas não integra Zoom e NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Tudo da integração Zoom: OAuth, importação de gravações, edge function deployada, UI.
+- **Evidência:** ausente: grep -rniE "zoom" src/ supabase/functions/ → só falsos positivos de animação CSS (ex. src/components/ui/dropdown-menu.tsx:40). transcribe-call-recording existe (supabase/functions/transcribe-call-recording/index.ts, chamado por src/hooks/conversational/useTranscribeRecording.ts:10) mas não integra Zoom e NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144).| cético: ausente: grep -rliE "zoom\.us\|zoomOAuth\|zoom_\|api\.zoom" src supabase/functions → 0 resultados; ls supabase/functions \| grep -i zoom → 0. transcribe-call-recording existe mas fora da allowlist ACTIVE (deploy.yml:144) e sem ligação com Zoom.
 
 ### F3127 · Zoom/Meet/Teams integração nativa
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Falta integração nativa com videoconferência (não só link).
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:56`
-- **O que falta:** Tudo: OAuth, edge functions, tabela, UI. Confirma status_declarado='pendente'.
-- **Evidência:** ausente: grep -rniE "zoom\|google-meet\|googlemeet\|microsoft.?teams" src/ supabase/functions/ → nenhuma integração real (só falsos positivos de CSS/animação). Sem OAuth, edge function ou tabela de reuniões.
-- **Revisão:** sem contestação cética concluída.
-
-### F3129 · Retry de envio multicanal
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** Sem retry.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:139`
-- **O que falta:** Implementar reagendamento com backoff (coluna de tentativas + cron/worker); confirma status_declarado='planejado'.
-- **Evidência:** ausente: grep -n "retry\|backoff\|reagend" supabase/functions/send-multichannel-message/index.ts supabase/functions/multichannel-status-webhook/index.ts → 0 resultados. outbound_messages (tables/public/outbound_messages.md) não tem coluna de retry/attempt. cron.md não tem job ligado a outbound_messages (só 'email-bulk-retry-15min', domínio e-mail, diferente).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Tudo: OAuth Zoom/Google/Microsoft, edge functions de criação/leitura de reuniões, tabela, UI.
+- **Evidência:** ausente: grep -rniE "zoom\|google-meet\|googlemeet\|microsoft.?teams" src/ supabase/functions/ → nenhuma integração real (só falsos positivos de CSS/animação). Sem OAuth, edge function ou tabela de reuniões.| cético: ausente: grep -rliE "zoom\.us\|api\.zoom\|google.?meet\|meet\.google\|conferenceData\|msteams\|teams\.microsoft\|graph\.microsoft" src supabase/functions → 0 resultados; ls supabase/functions \| grep -iE 'zoom\|meet\|teams\|calendar\|google' → 0.
 
 ### F3130 · Assinatura de webhook Z-API
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Z-API não assina webhook.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:139`
-- **O que falta:** Adicionar esquema de assinatura específico por tenant para Z-API; confirma status_declarado='pendente'.
-- **Evidência:** webhook-auth.ts:426-485 (authenticateMultichannelStatusWebhook) só reconhece 3 esquemas: 'twilio' (x-twilio-signature, linha 433), 'meta_cloud' (x-hub-signature-256, linha 436) e 'generic' (x-webhook-signature + segredo único MULTICHANNEL_WEBHOOK_SECRET, linhas 438/476-484). Sem branch 'zapi' nem verificação por tenant.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Validação de token por tenant para Z-API (ex.: token na URL/cabeçalho guardado em channel_credentials) em multichannel-status-webhook.
+- **Evidência:** webhook-auth.ts:426-485 (authenticateMultichannelStatusWebhook) só reconhece 3 esquemas: 'twilio' (x-twilio-signature, linha 433), 'meta_cloud' (x-hub-signature-256, linha 436) e 'generic' (x-webhook-signature + segredo único MULTICHANNEL_WEBHOOK_SECRET, linhas 438/476-484). Sem branch 'zapi' nem verificação por tenant.| cético: supabase/functions/_shared/webhook-auth.ts:426-485: authenticateMultichannelStatusWebhook só reconhece 'twilio' (:433), 'meta_cloud' (:436) e 'generic' com segredo global MULTICHANNEL_WEBHOOK_SECRET (:476-484); sem ramo Z-API nem token por tenant. Sem cabeçalho reconhecido retorna 401 signature_missing (:441) — webhooks Z-API são simplesmente recusados. whatsapp-inbound-webhook/index.ts:267-285 também usa segredo global e está fora da allowlist.
 
-### F3969 · Credenciais Meta Cloud (phone_number_id, access_token), Twilio e Z-API na tabela de provider via /admin/conexoes
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Credenciais por provider cadastradas em /admin/conexoes.
-- **Fontes:** `docs/runbooks/whatsapp-multichannel.md:8-9,18-19,35`
-- **O que falta:** tabela/view "phone_number_id" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "phone_number_id" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (PARCIAL): Tabela existe no banco real: public.channel_credentials (tables.md:71; tables/public/channel_credentials.md:7 RLS sim, provider CHECK twilio/meta_cloud/zapi, 4 policies owner_id=auth.uid() OR is_admin_or_manager). UI grava phone_number_id/access_token: src/components/multichannel/multichannelHelpers.ts:64-67 (meta_cloud), :55-57 (twilio), :68-72 (zapi); ProviderConnectionDialog.tsx:49-56 → useCreateChannelCredential (src/hooks/multichannel/useChannelCredentials.ts:48-58 insert). Montado em ChannelCredentialsManager.tsx:82 → src/pages/Multichannel.tsx:19, rota /multichannel (AppRoutes.tsx:344, menu sidebarMenuData.ts:178). Mas NÃO em /admin/conexoes: src/pages/admin/AdminConexoesPage.tsx não importa nada de multichannel/credenciais de canal.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3971 · Tabela de credenciais de provider por tenant (Twilio Account SID/token)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Credenciais por tenant ficam em tabela de credenciais de provider gerenciada em /admin/conexoes.
-- **Fontes:** `docs/runbooks/twilio.md:19`
-- **O que falta:** tabela/view "provider_credentials" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "provider_credentials" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (PARCIAL): Tabela 'similar' existe: public.channel_credentials (tables.md:71; tables/public/channel_credentials.md:7 RLS sim; colunas credentials jsonb, provider twilio). Lida pelas functions twilio-*: twilio-click-to-call/index.ts:142,159; twilio-call-status/index.ts:86,105; twilio-call-twiml/index.ts:84,102 (via _shared/secret-refs.ts resolveChannelCredentials). RLS: policies owner_id = auth.uid() OR is_admin_or_manager(auth.uid()) — não admin-only.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3972 · Tabelas call_recordings e calls
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Registro de chamadas e gravações para diagnóstico de status travado.
-- **Fontes:** `docs/runbooks/twilio.md:37`
-- **O que falta:** tabela/view "calls" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "calls" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (PARCIAL): public.call_recordings existe no banco real (tables.md:65; tables/public/call_recordings.md:7 RLS sim, :31 updated_at, :145/:149 triggers de updated_at). public.calls ausente: grep -c 'public\.calls\]' tables.md views.md → 0; grep -rn "from('calls')" src supabase/functions → 0. O registro real de chamadas está em public.twilio_call_sessions (tables.md:366) e public.call_logs (tables.md:58), ambas com RLS.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3973 · verified_at gravado na validação de credencial Twilio
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** verified_at nunca é gravado.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:205`
-- **O que falta:** tabela/view "verified_at" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "verified_at" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (PARCIAL): A coluna existe no banco real: tables/public/channel_credentials.md:27 ('\| 9 \| verified_at \| timestamp with time zone \| sim'), e é lida no tipo src/hooks/multichannel/useChannelCredentials.ts:17. Mas nenhum escritor: grep -rn verified_at supabase/functions → 0 resultados; em src/ só declarações de tipo (useChannelCredentials.ts:17, useReauthentication.ts:14 de outro domínio); nenhuma função SQL do snapshot que toca channel_credentials menciona verified_at.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-## Parcial (43)
+## Parcial (54)
 
 ### F3069 · Erro invalid_provider_credentials (502) e teste de credencial em /admin/conexoes
 
@@ -262,15 +196,6 @@
 - **Fontes:** `docs/estado/13_INTEGRACOES.md:62`
 - **O que falta:** Deployar twilio-click-to-call (allowlist deploy.yml:144); frontend já está ligado.
 - **Evidência:** arquivo src/hooks/dialer/useClickToCall.ts existe mas hook não consta em hooks.json (não exportado/indexado)| cético: Hook existe e é exportado: src/hooks/dialer/useClickToCall.ts:37 (useInitiateCall) invoca functions.invoke('twilio-click-to-call') em :46; consumido por src/components/dialer/ClickToCallButton.tsx, montado em CurrentCallCard.tsx:116 → PowerDialer.tsx:165 (AppRoutes.tsx:342) e SDRDashboard.tsx:557. A pré-checagem errou ao dizer 'não exportado', mas o veredito se mantém: twilio-click-to-call ausente da allowlist .github/workflows/deploy.yml:144.
-
-### F3968 · Power dialer paralelo (3-5 linhas)
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** usePowerDialer faz next_dialer_item sequencial.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:63`
-- **O que falta:** arquivo src/hooks/dialer/usePowerDialer.ts existe mas hook não consta em hooks.json (não exportado/indexado)
-- **Evidência:** arquivo src/hooks/dialer/usePowerDialer.ts existe mas hook não consta em hooks.json (não exportado/indexado)| CONTESTADO pelo cético (NAO_IMPLEMENTADO): Só existe discagem sequencial: src/hooks/dialer/usePowerDialer.ts:191-210 (useNextItem chama RPC next_dialer_item, que devolve 1 item; functions.md:290). ausente: grep -rniE 'parallel\|paralel\|concurrent\|linhas simult' src/hooks/dialer src/components/dialer src/pages/PowerDialer.tsx supabase/functions/twilio-click-to-call → 0 resultados (único hit é um label de Promise em dialer-queue-builder/index.ts:82, sem relação com discagem). twilio-click-to-call disca uma chamada por request.
-- **Revisão:** em disputa. O cético propõe Não implementado e o juiz ainda não decidiu.
 
 ### F3088 · Callbacks Twilio sem validação de X-Twilio-Signature
 
@@ -448,81 +373,180 @@
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** PARCIAL (operacional): UI+hook+edge presentes; dependem de channel_credentials e cron; NÃO VERIFICÁVEL sem DB.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:107`
-- **O que falta:** Cadastrar credencial real em channel_credentials (UI ChannelCredentialsManager.tsx já existe) e enviar mensagem real para popular outbound_messages; não há cron necessário para este fluxo síncrono.
-- **Evidência:** Tabela channel_credentials existe com RLS/4 policies (docs/contexto/supabase/tables/public/channel_credentials.md) mas 0 linhas (docs/contexto/supabase/stats.md). send-multichannel-message existe e está na allowlist ACTIVE (.github/workflows/deploy.yml:144). outbound_messages também 0 linhas (stats.md) — nenhum envio real. cron.md (47 jobs) não tem job de multicanal/outbound.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Cadastrar credencial real em channel_credentials pela tela /multichannel e fazer envio real que popule outbound_messages; sem isso o critério (credencial presente + envio em log) não é atendido.
+- **Evidência:** Tabela channel_credentials existe com RLS/4 policies (docs/contexto/supabase/tables/public/channel_credentials.md) mas 0 linhas (docs/contexto/supabase/stats.md). send-multichannel-message existe e está na allowlist ACTIVE (.github/workflows/deploy.yml:144). outbound_messages também 0 linhas (stats.md) — nenhum envio real. cron.md (47 jobs) não tem job de multicanal/outbound.| cético: Confirmado: snapshot tables.md:71 (public.channel_credentials, RLS sim, 4 policies) e stats.md:353 (0 linhas); stats.md:152 outbound_messages 0 linhas; send-multichannel-message na allowlist ACTIVE (.github/workflows/deploy.yml:144). Nenhuma credencial nem envio real registrado.
 
 ### F3121 · Telefonia Twilio (twilio-*)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Superior.
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:134`
-- **O que falta:** Adicionar as 3 functions twilio-* à allowlist ACTIVE (deploy.yml:144, liberando espaço no limite de 100) e configurar os secrets TWILIO_* para a claim 'implementado/superior' valer em produção.
-- **Evidência:** supabase/functions/twilio-call-status, twilio-call-twiml, twilio-click-to-call existem no repo, mas nenhuma consta na allowlist ACTIVE (.github/workflows/deploy.yml:144) — grep -i twilio sobre a lista ACTIVE extraída → 0 resultados. Plano Supabase limita a 100 functions deployadas (comentário em deploy.yml:140-143); function fora da allowlist não roda em produção mesmo existindo no repo.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Incluir as 3 functions twilio-* na allowlist ACTIVE (deploy.yml:144) e configurar secrets TWILIO_*; hoje não rodam em produção.
+- **Evidência:** supabase/functions/twilio-call-status, twilio-call-twiml, twilio-click-to-call existem no repo, mas nenhuma consta na allowlist ACTIVE (.github/workflows/deploy.yml:144) — grep -i twilio sobre a lista ACTIVE extraída → 0 resultados. Plano Supabase limita a 100 functions deployadas (comentário em deploy.yml:140-143); function fora da allowlist não roda em produção mesmo existindo no repo.| cético: supabase/functions/twilio-call-status, twilio-call-twiml, twilio-click-to-call existem; extração da lista ACTIVE de .github/workflows/deploy.yml:144 com grep -i twilio → 0 resultados. Chamador real existe (src/hooks/dialer/useClickToCall.ts:46).
 
 ### F3122 · TWILIO_AUTH_TOKEN usado por verifyTwilioSignature
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Assinatura de webhooks de voz verificada com o auth token.
 - **Fontes:** `docs/SECRETS_ROTATION.md:23`
-- **O que falta:** Colocar twilio-call-status na allowlist ACTIVE para a verificação proteger um endpoint vivo.
-- **Evidência:** verifyTwilioSignature existe em supabase/functions/_shared/webhook-auth.ts:177 e é usado por twilio-call-status/index.ts:121 (via verifyTwilioSignatureAny, import linha 3). Código correto, mas twilio-call-status NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144) — a function não roda em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Colocar twilio-call-status na allowlist ACTIVE para a verificação proteger endpoint vivo.
+- **Evidência:** verifyTwilioSignature existe em supabase/functions/_shared/webhook-auth.ts:177 e é usado por twilio-call-status/index.ts:121 (via verifyTwilioSignatureAny, import linha 3). Código correto, mas twilio-call-status NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144) — a function não roda em produção.| cético: supabase/functions/_shared/webhook-auth.ts:177 (verifyTwilioSignature), :200 (verifyTwilioSignatureAny); twilio-call-status/index.ts:113 lê TWILIO_AUTH_TOKEN e :121 verifica assinatura antes das escritas (:165, :225, :249). twilio-call-status fora da allowlist ACTIVE (deploy.yml:144). Só multichannel-status-webhook (deployado) usa TWILIO_AUTH_TOKEN em produção (webhook-auth.ts:445).
+
+### F3123 · Voz no assistente (ElevenLabs TTS/STT)
+
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** VoiceControls + useElevenLabsVoice usam edges elevenlabs-tts e elevenlabs-stt com ELEVENLABS_API_KEY.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:859,863,1008-1009,1694`
+- **O que falta:** STT via ElevenLabs: ligar o hook a elevenlabs-stt (ou implementar action 'stt' em elevenlabs-voice) e incluí-la na allowlist de deploy; hoje a transcrição depende do navegador (falha em navegadores sem SpeechRecognition). Configuração do secret ELEVENLABS_API_KEY em produção não verificável sem acesso aos secrets.
+- **Evidência:** TTS ElevenLabs ponta a ponta: src/hooks/useElevenLabsVoice.ts:127-134 faz POST em /functions/v1/elevenlabs-voice com {text, voiceId}; supabase/functions/elevenlabs-voice/index.ts:43 lê action (default 'tts'), :45-53 checa ELEVENLABS_API_KEY, :56 implementa só o ramo 'tts' e :123-126 devolve 'Invalid action' 400 para qualquer outra action, ou seja, não há STT nessa edge (a evidência inicial 'tts+stt via action' é falsa). elevenlabs-voice e elevenlabs-tts estão na allowlist ACTIVE (.github/workflows/deploy.yml:144); AIAssistantSettings.tsx:77 chama elevenlabs-tts. STT: useElevenLabsVoice.ts:198-207 usa Web Speech API do navegador (window.SpeechRecognition|\| webkitSpeechRecognition), não ElevenLabs. supabase/functions/elevenlabs-stt existe mas sem chamador (grep -rn 'elevenlabs-stt' src supabase/functions fora da pasta → 0) e fora da allowlist ACTIVE (deploy.yml:144).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3124 · WhatsApp multichannel com provider por credencial (Twilio, Meta Cloud, Z-API, Evolution) + whatsapp-inbound-webhook
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** send-multichannel-message resolve provider pela credencial; recebimento via whatsapp-inbound-webhook (Evolution).
 - **Fontes:** `docs/agentes/mapa-do-sistema.md:80`
-- **O que falta:** Adicionar 'whatsapp-inbound-webhook' à allowlist ACTIVE; hoje só envio e status estão vivos em produção, não o recebimento.
-- **Evidência:** send-multichannel-message/index.ts:341-373 resolve provider por credencial (twilio/meta_cloud/evolution/zapi) e está na allowlist ACTIVE. src/pages/Multichannel.tsx monta MultichannelDashboard+SequenceSendsWidget+ChannelCredentialsManager, roteado (AppRoutes.tsx:344) e no menu (sidebarMenuData.ts:178). Porém whatsapp-inbound-webhook existe no repo mas NÃO está na allowlist ACTIVE (deploy.yml:144) — grep sobre a lista ACTIVE → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Colocar whatsapp-inbound-webhook na allowlist ACTIVE e configurar WHATSAPP_INBOUND_WEBHOOK_SECRET; hoje o recebimento não roda em produção.
+- **Evidência:** send-multichannel-message/index.ts:341-373 resolve provider por credencial (twilio/meta_cloud/evolution/zapi) e está na allowlist ACTIVE. src/pages/Multichannel.tsx monta MultichannelDashboard+SequenceSendsWidget+ChannelCredentialsManager, roteado (AppRoutes.tsx:344) e no menu (sidebarMenuData.ts:178). Porém whatsapp-inbound-webhook existe no repo mas NÃO está na allowlist ACTIVE (deploy.yml:144) — grep sobre a lista ACTIVE → 0 resultados.| cético: send-multichannel-message/index.ts:340-373 escolhe provider por credential.provider (twilio/meta_cloud/evolution/zapi), deployado (deploy.yml:144). /multichannel em AppRoutes.tsx:344 e menu sidebarMenuData.ts:178. whatsapp-inbound-webhook existe (index.ts:267 usa WHATSAPP_INBOUND_WEBHOOK_SECRET) mas fora da allowlist ACTIVE (deploy.yml:144).
 
 ### F3126 · WhatsApp: send-multichannel-message (Twilio, Meta Cloud, Z-API ou Evolution) + whatsapp-inbound-webhook (Evolution)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** ARCHITECTURE: WhatsApp via send-multichannel-message com provedores Twilio, Meta Cloud, Z-API ou Evolution, e whatsapp-inbound-webhook (Evolution) para entrada.
 - **Fontes:** `docs/ARCHITECTURE.md:112-112`
-- **O que falta:** 1) colocar whatsapp-inbound-webhook na allowlist ACTIVE; 2) cadastrar credencial real; 3) enviar mensagem real para popular outbound_messages.
-- **Evidência:** send-multichannel-message (deployado) suporta twilio/meta_cloud/evolution/zapi (index.ts:341-373). multichannel-status-webhook também deployado. whatsapp-inbound-webhook existe no repo mas NÃO está na allowlist ACTIVE (deploy.yml:144). channel_credentials e outbound_messages têm 0 linhas (stats.md) — nenhuma credencial configurada, nenhuma mensagem enviada.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** 1) whatsapp-inbound-webhook na allowlist ACTIVE; 2) cadastrar ao menos uma credencial; 3) envio real registrado em outbound_messages.
+- **Evidência:** send-multichannel-message (deployado) suporta twilio/meta_cloud/evolution/zapi (index.ts:341-373). multichannel-status-webhook também deployado. whatsapp-inbound-webhook existe no repo mas NÃO está na allowlist ACTIVE (deploy.yml:144). channel_credentials e outbound_messages têm 0 linhas (stats.md) — nenhuma credencial configurada, nenhuma mensagem enviada.| cético: Provedores no código: send-multichannel-message/index.ts:340-373. multichannel-status-webhook e send-multichannel-message na allowlist (deploy.yml:144); whatsapp-inbound-webhook fora. stats.md:353 channel_credentials 0 linhas; stats.md:152 outbound_messages 0 linhas.
 
 ### F3128 · Gap "classe mundial" já existente: Click-to-call
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Doc afirma que o gap "Click-to-call" de GAPS_CLASSE_MUNDIAL já existe no código.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:208`
-- **O que falta:** Adicionar 'twilio-click-to-call' à allowlist ACTIVE; sem isso o botão existe mas nunca completa a chamada em produção.
-- **Evidência:** ClickToCallButton.tsx → useClickToCall.ts:46 chama supabase.functions.invoke('twilio-click-to-call'), sem mock. Usado em CurrentCallCard.tsx → src/pages/PowerDialer.tsx (rota '/engagement/dialer', AppRoutes.tsx:342; menu sidebarMenuData.ts:119) e SDRDashboard.tsx (rota '/sdr'). Porém twilio-click-to-call NÃO está na allowlist ACTIVE (deploy.yml:144) — grep -i twilio na lista ACTIVE → 0 resultados; a chamada falha em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar twilio-click-to-call (e twilio-call-twiml/twilio-call-status) à allowlist ACTIVE e configurar secrets Twilio.
+- **Evidência:** ClickToCallButton.tsx → useClickToCall.ts:46 chama supabase.functions.invoke('twilio-click-to-call'), sem mock. Usado em CurrentCallCard.tsx → src/pages/PowerDialer.tsx (rota '/engagement/dialer', AppRoutes.tsx:342; menu sidebarMenuData.ts:119) e SDRDashboard.tsx (rota '/sdr'). Porém twilio-click-to-call NÃO está na allowlist ACTIVE (deploy.yml:144) — grep -i twilio na lista ACTIVE → 0 resultados; a chamada falha em produção.| cético: src/hooks/dialer/useClickToCall.ts:46 invoca 'twilio-click-to-call'; ClickToCallButton importado em src/components/dialer/CurrentCallCard.tsx:12 (PowerDialer, rota /engagement/dialer). twilio-click-to-call fora da allowlist ACTIVE (deploy.yml:144) → chamada falha em produção.
+
+### F3129 · Retry de envio multicanal
+
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Sem retry.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:139`
+- **O que falta:** Backoff crescente e limite de tentativas; retry para envios avulsos fora de sequência (orçamento, cadência) e registro de tentativas em outbound_messages.
+- **Evidência:** Há reagendamento de falha para envios de sequência: supabase/functions/sequence-runner/index.ts:627-629 (executionStatus nasce 'failed', shouldAdvance=false), :693 invoca send-multichannel-message, :720-722 só avança com r.ok; em falha :816-825 regrava next_action_at = agora + DELIVERY_RETRY_MS (15 min, :77) e o catch :845 faz o mesmo. sequence-runner está na allowlist ACTIVE (deploy.yml:144) e tem cron real 'sequence-runner-5min' */5 (cron.md:40). Porém o atraso é fixo (sem backoff), sem teto de tentativas; send-multichannel-message não tem retry interno (grep -niE 'retry\|backoff\|attempt' supabase/functions/send-multichannel-message/index.ts → 0) e outbound_messages não tem coluna de tentativas (tables/public/outbound_messages.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F3131 · Consentimento antes de gravar chamada Twilio
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** twilio-call-twiml grava com record-from-answer sem checar consentimento; upload também não checa.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:146`
-- **O que falta:** Adicionar checagem de consentimento no fluxo de upload manual (useUploadCallRecording.ts e/ou process-call-recording-ingest) antes de persistir a gravação; a via automática Twilio já está corrigida.
-- **Evidência:** twilio-call-twiml/index.ts:142-158 HOJE checa consentimento: default 'do-not-record', só muda para 'record-from-answer' se has_phone_consent(phone,'voice_recording') (RPC) retornar true. Fix entrou no commit 8939e122e (2026-10-18), DEPOIS do doc de auditoria citado (2026-10-12) — claim desatualizada para esse arquivo. Mas useUploadCallRecording.ts (upload manual) e process-call-recording-ingest não chamam has_phone_consent/has_active_consent (grep consent → 0 resultados em ambos) — permanece sem checagem.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Checar consentimento no upload manual (useUploadCallRecording.ts / process-call-recording-ingest) antes de persistir; deployar twilio-call-twiml para o fluxo automático valer.
+- **Evidência:** twilio-call-twiml/index.ts:142-158 HOJE checa consentimento: default 'do-not-record', só muda para 'record-from-answer' se has_phone_consent(phone,'voice_recording') (RPC) retornar true. Fix entrou no commit 8939e122e (2026-10-18), DEPOIS do doc de auditoria citado (2026-10-12) — claim desatualizada para esse arquivo. Mas useUploadCallRecording.ts (upload manual) e process-call-recording-ingest não chamam has_phone_consent/has_active_consent (grep consent → 0 resultados em ambos) — permanece sem checagem.| cético: twilio-call-twiml/index.ts:142-155: default 'do-not-record', só grava se RPC has_phone_consent(phone,'voice_recording') = true; função existe no banco real (functions.md:250). Mas twilio-call-twiml está fora da allowlist ACTIVE (deploy.yml:144). Upload manual: grep -i consent em src/hooks/conversational/useUploadCallRecording.ts, CallRecordingUploader.tsx e supabase/functions/…
 
 ### F3132 · Validação HMAC X-Twilio-Signature em _shared/webhook-auth.ts (verifyTwilioSignature :177, verifyTwilioSignatureAny :200)
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Proteção do endpoint Twilio na camada da edge function, HMAC-SHA1 timing-safe.
 - **Fontes:** `docs/agentes/migrations-arquivadas-veredicto-261117.md:148-153`
-- **O que falta:** Colocar twilio-call-status e twilio-call-twiml na allowlist ACTIVE para a proteção valer em produção.
-- **Evidência:** verifyTwilioSignature em webhook-auth.ts:177, verifyTwilioSignatureAny em :200 (linhas exatas citadas pela doc), usadas antes de qualquer escrita em twilio-call-status/index.ts:121 e twilio-call-twiml/index.ts:118. Código correto, mas nenhuma das duas functions está na allowlist ACTIVE (deploy.yml:144) — mecanismo existe mas não protege endpoint vivo em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Colocar twilio-call-status e twilio-call-twiml na allowlist ACTIVE.
+- **Evidência:** verifyTwilioSignature em webhook-auth.ts:177, verifyTwilioSignatureAny em :200 (linhas exatas citadas pela doc), usadas antes de qualquer escrita em twilio-call-status/index.ts:121 e twilio-call-twiml/index.ts:118. Código correto, mas nenhuma das duas functions está na allowlist ACTIVE (deploy.yml:144) — mecanismo existe mas não protege endpoint vivo em produção.| cético: webhook-auth.ts:177 e :200 existem; twilio-call-status/index.ts:121 e twilio-call-twiml/index.ts:118 verificam antes das escritas (twilio-call-status escreve só após :121, em :165/:225/:249; leituras de twilio_call_sessions :67 e channel_credentials :86 vêm antes, para achar o token do tenant). Ambas fora da allowlist ACTIVE (deploy.yml:144).
 
 ### F3133 · Verificação de assinatura Twilio com TWILIO_AUTH_TOKEN
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Webhooks Twilio validam assinatura com TWILIO_AUTH_TOKEN; não publicar verify_jwt=false sem a verificação no handler.
 - **Fontes:** `docs/runbooks/twilio.md:16,23-24,42-44`
-- **O que falta:** Colocar twilio-call-status e twilio-call-twiml na allowlist ACTIVE para a claim valer integralmente em produção.
-- **Evidência:** TWILIO_AUTH_TOKEN lido em webhook-auth.ts:445 dentro de authenticateMultichannelStatusWebhook, e via verifyTwilioSignatureAny em twilio-call-status (:121) e twilio-call-twiml (:118); código valida X-Twilio-Signature antes de escrever. Mas twilio-call-status/twilio-call-twiml não estão na allowlist ACTIVE (deploy.yml:144) — não rodam em produção; só multichannel-status-webhook (que também aceita Twilio) está de fato ativo e protegido (webhook-auth.ts:444-458).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Deployar twilio-call-status e twilio-call-twiml (allowlist ACTIVE) com TWILIO_AUTH_TOKEN configurado.
+- **Evidência:** TWILIO_AUTH_TOKEN lido em webhook-auth.ts:445 dentro de authenticateMultichannelStatusWebhook, e via verifyTwilioSignatureAny em twilio-call-status (:121) e twilio-call-twiml (:118); código valida X-Twilio-Signature antes de escrever. Mas twilio-call-status/twilio-call-twiml não estão na allowlist ACTIVE (deploy.yml:144) — não rodam em produção; só multichannel-status-webhook (que também aceita Twilio) está de fato ativo e protegido (webhook-auth.ts:444-458).| cético: TWILIO_AUTH_TOKEN em webhook-auth.ts:445 (multichannel-status-webhook, deployado), twilio-call-status/index.ts:113 e twilio-call-twiml/index.ts:112; validação de X-Twilio-Signature presente. As functions twilio-* não estão na allowlist ACTIVE (deploy.yml:144).
+
+### F3969 · Credenciais Meta Cloud (phone_number_id, access_token), Twilio e Z-API na tabela de provider via /admin/conexoes
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Credenciais por provider cadastradas em /admin/conexoes.
+- **Fontes:** `docs/runbooks/whatsapp-multichannel.md:8-9,18-19,35`
+- **O que falta:** O cadastro não fica em /admin/conexoes como o runbook diz (docs/runbooks/whatsapp-multichannel.md), e sim em /multichannel, por vendedor. A RLS também não é só de admin (dono ou admin/manager). Falta levar a gestão para /admin/conexoes ou corrigir o runbook, e decidir se a RLS deve ser só de admin.
+- **Evidência:** A tabela existe no banco real: tables.md:71 public.channel_credentials. tables/public/channel_credentials.md:7 mostra RLS ligado e o CHECK de provider inclui twilio/meta_cloud/zapi. As policies (:65,:85,:95) são 'owner_id = auth.uid() OR is_admin_or_manager(auth.uid())'. O formulário grava os campos: multichannelHelpers.ts:55-57 (twilio account_sid/auth_token), :64-67 (meta_cloud phone_number_id/access_token), :68-72 (zapi). O insert está em useChannelCredentials.ts:48-58. A tela fica em src/pages/Multichannel.tsx:4,19 (ChannelCredentialsManager), na rota /multichannel (AppRoutes.tsx:344), com menu em sidebarMenuData.ts:178. src/pages/admin/AdminConexoesPage.tsx não importa nada de credenciais de canal: só CredentialsSourceFilter (:20-21).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F6206 · outbound_messages.provider_message_id UNIQUE
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** ONDA_0 bloq. 4 P: sem UNIQUE; sem RPC transacional.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:397`
+- **O que falta:** Índice UNIQUE parcial em outbound_messages(provider_message_id) WHERE provider_message_id IS NOT NULL (migration + arquivo em supabase/migrations/). Hoje o índice é não-único, então não há proteção contra id duplicado do provedor.
+- **Evidência:** contexto/supabase/tables/public/outbound_messages.md:28 (coluna provider_message_id text nullable existe); :39-47 Constraints só channel_check, enrollment_id_fkey, pkey, status_check, step_id_fkey (nenhum UNIQUE); :56 idx_outbound_messages_provider_msg btree parcial com único = não. A RPC transacional existe: functions.md:314 public.record_outbound_message, chamada em supabase/functions/send-multichannel-message/index.ts:381. O webhook busca por provider_message_id em supabase/functions/multichannel-status-webhook/index.ts:207, sem unicidade garantida.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6207 · Tabela call_metric_benchmarks (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| O doc lista call_metric_benchmarks entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Benchmarks de chamada sem produtor. \| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Estado real 2026-11-20: existe no banco (0 linhas).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:166-166`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:39`, `docs/DEAD_TABLES.md:56`
+- **O que falta:** Falta quem escreva na tabela (função SQL, edge ou cron que calcule os benchmarks por métrica) e quem leia (hook, RPC ou UI), ou então uma decisão registrada de drop. Hoje é tabela vazia sem uso.
+- **Evidência:** Tabela existe com RLS e 2 policies: contexto/supabase/tables/public/call_metric_benchmarks.md:7-9. Só há o trigger set_updated_at (triggers.md:61). ausente: grep -rn call_metric_benchmarks src supabase/functions (sem types.ts) → 0 resultados; grep -rl call_metric_benchmarks contexto/supabase/functions cron.md views.md → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6209 · Tabela channel_interactions (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Registro de interações por canal.| Tabela channel_interactions de integração/webhook com 0 linha(s) na medição: nenhuma mensagem multicanal enviada ou recebida. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:220-220`, `docs/estado/13_INTEGRACOES.md:27`, `docs/estado/11_DADOS_BANCO.md:169-169`
+- **O que falta:** Gravar interações: send-multichannel-message, multichannel-status-webhook e o inbound precisam inserir em channel_interactions (critério: 'escrita pelo hub'). Faltam também a coluna updated_at e o trigger dela. Sem isso os cards e a timeline de /multichannel ficam sempre vazios.
+- **Evidência:** Tabela com RLS: contexto/supabase/tables/public/channel_interactions.md:7. Leitores apenas: src/hooks/useMultichannel.ts:143 e :171 (SELECT). Funções SQL que a citam só leem (get_cadence_metrics, calculate_deal_health, get_account_engagement_summary, get_ab_test_results); a única escrita é UPDATE de anonimização em anonymize_data_subject (linha 352). ausente: grep -rn channel_interactions src supabase/functions (sem types.ts) → só as 2 leituras, nenhum insert. Trigger AFTER INSERT trg_auto_pause_cadence_on_response (channel_interactions.md:105) nunca dispara sem produtor. A tabela não tem coluna updated_at (channel_interactions.md:30, só created_at).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3971 · Tabela de credenciais de provider por tenant (Twilio Account SID/token)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Credenciais por tenant ficam em tabela de credenciais de provider gerenciada em /admin/conexoes.
+- **Fontes:** `docs/runbooks/twilio.md:19`
+- **O que falta:** Colocar twilio-click-to-call, twilio-call-status e twilio-call-twiml na allowlist de .github/workflows/deploy.yml:144, porque sem isso a leitura da tabela não acontece em produção. Restringir a RLS a admin, se essa for a regra. Ligar a gestão a /admin/conexoes (hoje está em /multichannel) ou corrigir docs/runbooks/twilio.md:19.
+- **Evidência:** A tabela equivalente existe: public.channel_credentials (tables.md:71; channel_credentials.md:7 RLS sim; credentials jsonb). Ela é lida por supabase/functions/twilio-click-to-call/index.ts:142, twilio-call-status/index.ts:86 e twilio-call-twiml/index.ts:84, via _shared/secret-refs.ts:69. A RLS (channel_credentials.md:65,85,95) é owner OR is_admin_or_manager, não só de admin. grep -c twilio .github/workflows/deploy.yml → 0: nenhuma das twilio-* está na allowlist de deploy (linha 144).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F6213 · Tabela sms_verification_codes (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Doc: escrita pelas funções SQL do fluxo 2FA (MFA customizado incompleto) — manter até decisão sobre MFA. Estado real 2026-11-20: existe no banco (0 linhas).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:208-208`, `docs/DEAD_TABLES.md:65`
+- **O que falta:** Enviar o código de verdade por SMS (provedor via edge function na allowlist); enquanto isso não existir, tirar o toast falso; trocar random() por gen_random_bytes. Hoje o MFA por SMS não funciona para o usuário.
+- **Evidência:** Escritor real: contexto/supabase/functions/public/setup_sms_mfa__*.sql:12 (INSERT INTO sms_verification_codes), chamado em src/hooks/useMFA.ts:245; consumido via verify_and_enable_sms (useMFA.ts:271) e verify_mfa_code (useMFA.ts:327). Porém o SMS nunca sai: setup_sms_mfa.sql:22 '-- In production: send SMS via Twilio/etc with v_code' e :23 RETURN true. O front mesmo assim mostra toast.info(`Código enviado para ${phoneNumber}`) em useMFA.ts:251. O código vem de random() (setup_sms_mfa.sql:10), que não é criptográfico.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6214 · Tabela twilio_call_sessions (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Tabela twilio_call_sessions de integração/webhook com 0 linha(s) na medição: nenhuma ligação realizada. \| Doc afirma que a integração Twilio grava em twilio_call_sessions, tornando call_tracking obsoleta. Snapshot real: twilio_call_sessions existe (15 colunas, 3 policies).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:211-211`, `docs/estado/13_INTEGRACOES.md:28`, `docs/DEAD_TABLES.md:31`
+- **O que falta:** Incluir twilio-click-to-call, twilio-call-status e twilio-call-twiml na allowlist ACTIVE (.github/workflows/deploy.yml:144), o que exige liberar vagas no limite de 100, e cadastrar a credencial Twilio. Sem isso nenhuma ligação é registrada em produção.
+- **Evidência:** Escritores só em supabase/functions/twilio-click-to-call/index.ts:280 e supabase/functions/twilio-call-status/index.ts:67,224. Nenhum está na allowlist: grep -c 'twilio-click-to-call\|twilio-call-status\|twilio-call-twiml' .github/workflows/deploy.yml → 0 (ACTIVE na linha 144 não tem nenhuma twilio-*). O front chama uma function não deployada em src/hooks/dialer/useClickToCall.ts:46; a leitura em useClickToCall.ts:72 volta sempre vazia. Parte 'call_tracking obsoleta' confirmada: grep -rn call_tracking src supabase/functions → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6215 · Tabela whatsapp_template_versions (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O dicionário lista a coluna `is_active` BOOLEAN em `whatsapp_template_versions`; não existe no snapshot real (tables/public/whatsapp_template_versions.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador.| O dicionário lista a coluna `template_text` TEXT em `whatsapp_template_versions`; não existe no snapshot real (tables/public/whatsapp_template_versions.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador. \| O dicionário lista a coluna `version` INTEGER em `whatsapp_template_versions`; não existe no snapshot real (tables/public/whatsapp_template_versions.md). Pode ter sido renomeada/dropada por migration posterior não …
+- **Fontes:** `docs/DATA_DICTIONARY.md:6757`, `docs/DATA_DICTIONARY.md:6755`, `docs/DATA_DICTIONARY.md:6756`, `docs/DATA_DICTIONARY.md:6753`, `docs/estado/11_DADOS_BANCO.md:215-215`
+- **O que falta:** Tratar o erro do insert em FollowUpSettings.tsx:97; criar a FK created_by → auth.users(id) por migration, ou registrar que ela não existirá; remover template_text, version e is_active de docs/DATA_DICTIONARY.md:6755-6757.
+- **Evidência:** Fio real: src/components/settings/FollowUpSettings.tsx:69-73 (select) e :97-102 (insert com body/version_number), montado em src/pages/Configuracoes.tsx:358, rota src/routes/AppRoutes.tsx:953; tabela com RLS e 3 policies (tables/public/whatsapp_template_versions.md). Mas: (1) o insert em FollowUpSettings.tsx:97 não lê { error }, então a falha é engolida; (2) não existe FK created_by → auth.users (Constraints só whatsapp_template_versions_pkey), embora docs/DATA_DICTIONARY.md:6753 declare a FK; (3) as colunas template_text, version e is_active (DATA_DICTIONARY.md:6755-6757) não existem no banco, que tem só id, template_id, body, version_number, created_by, created_at.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3972 · Tabelas call_recordings e calls
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Registro de chamadas e gravações para diagnóstico de status travado.
+- **Fontes:** `docs/runbooks/twilio.md:37`
+- **O que falta:** A tabela 'calls' não existe. Corrigir docs/runbooks/twilio.md:37 para apontar twilio_call_sessions/call_logs, ou criar a tabela, se ela for de fato necessária.
+- **Evidência:** public.call_recordings existe: tables.md:65; call_recordings.md:7 RLS sim, :31 coluna updated_at, :145 e :149 triggers de updated_at. public.calls não existe: não aparece em tables.md/views.md, não há tables/public/calls.md, e grep from('calls') em src e supabase/functions → 0. Hoje o registro de chamadas fica em public.twilio_call_sessions (tables.md:366) e public.call_logs (tables.md:58).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3973 · verified_at gravado na validação de credencial Twilio
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** verified_at nunca é gravado.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:205`
+- **O que falta:** Criar a validação da credencial Twilio (chamada à API da Twilio ao salvar ou testar, por edge function ou no fluxo do ProviderConnectionDialog) que grave channel_credentials.verified_at. Hoje a coluna fica sempre NULL.
+- **Evidência:** A coluna existe no banco real: tables/public/channel_credentials.md:27 (verified_at timestamptz nullable). No código ela só aparece como tipo: src/hooks/multichannel/useChannelCredentials.ts:17 e src/integrations/supabase/types.ts:3622/3635/3648. grep -rn verified_at supabase/functions → 0. O insert em useChannelCredentials.ts:48-58 não grava verified_at. Nada valida a credencial nem preenche a coluna.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ## Não verificável (2)
 

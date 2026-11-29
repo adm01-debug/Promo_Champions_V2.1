@@ -2,7 +2,7 @@
 
 [Voltar ao índice](README.md)
 
-43 itens não implementados, parciais ou não verificáveis neste domínio.
+44 itens não implementados, parciais ou não verificáveis neste domínio.
 
 ## Não implementado (7)
 
@@ -62,7 +62,7 @@
 - **O que falta:** Publicar qbr-generator (allowlist) e criar job pg_cron, ou decidir manter manual.
 - **Evidência:** nenhum job em pg_cron para "qbr-generator" (cron.md, 45 jobs)| cético: cron.md sem qbr-generator (grep -niE qbr cron.md → 0). Function FORA da allowlist deploy.yml:144 (grep -cx qbr-generator → 0); único chamador manual src/hooks/revenue/useRevenueIntelligenceHub.ts:201.
 
-## Parcial (35)
+## Parcial (36)
 
 ### F0077 · CSAT/CES surveys (existe só NPS)
 
@@ -79,6 +79,15 @@
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:99`
 - **O que falta:** Tela/CRUD de expansion_playbooks; cron do expansion-detector; geração de tasks a partir das expansion_opportunities.
 - **Evidência:** Backend existe, UI de playbook não. Banco: tables/public/expansion_playbooks.md (RLS sim, 2 policies; colunas trigger_type/trigger_config/expansion_type) com 0 linhas (stats.md:412); expansion_opportunities ~10 linhas (stats.md:80). Edge expansion-detector (na allowlist deploy.yml:144): index.ts:100-106 lê playbooks ativos, :120-135 cruza accounts × product_usage_summary, :188-193 insere expansion_opportunities; com 0 playbooks retorna sem fazer nada (:107-114). Disparo manual: src/components/customer-success/HelpdeskConnectorPanel.tsx:124; exibição: CS360Tabs.tsx:378-383 (aba Expansion). Faltas: grep -rn 'expansion_playbooks' src/ (fora types.ts) → 0 resultados (nenhum CRUD/tela para criar playbook); grep -i expansion em contexto/supabase/cron.md → 0 (sem agendamento); nenhuma ligação playbook → tarefas (tasks).| cético: Confirmado: grep -rn 'expansion_playbooks' src (fora types.ts) → …
+
+### F0080 · LTV por segmento
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Lifetime value por segmento de cliente.
+- **Fontes:** `docs/FEATURE_SUMMARY.md:32-32; docs/FEATURE_SUMMARY.md:127-127`
+- **O que falta:** Remover os defaults 4500/1200 (LTVBySegment.tsx:37) e o 'Potencial: +R$ 450,00' fixo (:201): calcular LTV e ticket reais do cliente em contexto ou esconder o bloco de benchmark quando nenhum cliente for passado; trocar a junção por client_name pela FK client_id.
+- **Evidência:** Agrupamento real: src/components/analytics/LTVBySegment.tsx:42-45 (sales status=completed), :50-52 (clients), :92-129 (segmentos por valor e frequência); tabelas sales e clients com RLS habilitado (snapshot tables/public/sales.md e clients.md). Montagem: src/pages/Analytics.tsx:19,83,116 e :210-214 renderiza <Component /> sem props; src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx:151 <LTVBySegment /> sem props. Por isso o bloco de benchmark sempre usa os defaults fixos de LTVBySegment.tsx:37 (currentClientLTV = 4500, currentClientAvgTicket = 1200), exibidos em :171-179 ('LTV vs Média' calculado sobre R$ 4.500) e :197-198 (ticket R$ 1.200), e :201 mostra o texto fixo 'Potencial: +R$ 450,00'. A junção sales↔clients é por nome (:54, :63, :70), não por client_id.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0081 · Painel de risco de churn em /analytics com dados reais
 

@@ -2,9 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-76 itens não implementados, parciais ou não verificáveis neste domínio.
+75 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (35)
+## Não implementado (17)
 
 ### F0017 · @mentions com consumidor
 
@@ -46,87 +46,6 @@
 - **O que falta:** Tabela de comentários com parent_comment_id + RLS, UI de thread, deal rooms, integração de vídeo e docs colaborativos — nada existe.
 - **Evidência:** componente ThreadedComment ausente (componentes.json e src/)| cético: ausente: grep -rnw -e ThreadedComment -e parent_comment_id -e deal_room src supabase/functions → 0 resultados; grep -niE 'deal.?room\|vidyard\|loom' src → 0; banco real: tables/public/feed_comments.md e win_loss_insight_comments.md sem coluna parent/reply/thread (grep '^\| (parent\|reply\|thread)' → 0); tables.md sem deal_room (grep → 0).
 
-### F3179 · Componente/tela ActivityGoalCard (5 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** ActivityGoalCard (activities/ActivityGoalCard.tsx): glass progress section, staggered activity animations.| Doc lista o componente `ActivityGoalCard.tsx` — card de meta de atividade. \| NÃO INICIADO (14/14): ActivityGoalCard existe com 0 importadores. \| src/components/activities/ActivityGoalCard.tsx não é importado por nenhum arquivo em src/ (grep -rl excluindo o próprio). Sem importadores. \| Apêndice A lista 1 módulo(s) de activities não alcançados pelo grafo determinístico a partir de src/main.tsx.
-- **Fontes:** `docs/DESIGN_SYSTEM.md:1109`, `docs/DOCUMENTACAO_SISTEMA.md:351-358`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:90`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:138-138`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:819-819`
-- **O que falta:** componente ActivityGoalCard ausente (componentes.json e src/)
-- **Evidência:** componente ActivityGoalCard ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/components/activities/ActivityGoalCard.tsx removido no commit 89aacaff8 (2026-10-18) 'chore(ui): remove código morto — arquivos inalcançáveis e exports sem consumidor (#285)' (git show --stat: ActivityGoalCard.tsx \| 435 ----). grep -rnw ActivityGoalCard src → 0. Critério do item aceita 'Arquivo apagado'.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3180 · Componente/tela DealAutoSummary (2 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** NÃO INICIADO (14/14): DealAutoSummary existe com 0 importadores.| src/components/pipeline/DealAutoSummary.tsx não é importado por nenhum arquivo em src/ (grep -rl excluindo o próprio). Convive com DealSummaryCard.tsx (vivo).
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:90`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:136-136`
-- **O que falta:** componente DealAutoSummary ausente (componentes.json e src/)
-- **Evidência:** componente DealAutoSummary ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/components/pipeline/DealAutoSummary.tsx apagado no commit 89aacaff8 (#285, remoção de código morto); grep -rnw DealAutoSummary src → 0; DealSummaryCard.tsx segue vivo em src/components/pipeline/. Critério: 'Arquivo apagado ou importado por rota real'.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3181 · Componente/tela EmptyStateClients (2 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Doc lista o componente `EmptyStateClients.tsx` — estado vazio personalizado de clientes.| Apêndice A lista 2 módulo(s) de shared não alcançados pelo grafo determinístico a partir de src/main.tsx.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:290-297`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:863-863`
-- **O que falta:** componente EmptyStateClients ausente (componentes.json e src/)
-- **Evidência:** componente EmptyStateClients ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/components/shared/EmptyStateClients.tsx apagado no commit 89aacaff8 (#285, 'arquivos inalcançáveis'); grep -rnw EmptyStateClients src → 0; src/components/shared/ hoje tem EmptyState.tsx genérico.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3182 · Componente/tela GoalTracker (2 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Apêndice A lista 1 módulo(s) de goals não alcançados pelo grafo determinístico a partir de src/main.tsx.| Doc lista o componente `GoalTracker.tsx` — tracker visual de progresso.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:847-847`, `docs/DOCUMENTACAO_SISTEMA.md:423-431`
-- **O que falta:** componente GoalTracker ausente (componentes.json e src/)
-- **Evidência:** componente GoalTracker ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/components/goals/GoalTracker.tsx apagado no commit 89aacaff8 (#285, remoção de código morto); grep -rnw GoalTracker src → 0. Critério aceita 'decisão nominal ... deprecar'.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3183 · Componente/tela MemberList (3 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Lista de membros com gestão.| Doc lista o componente `MemberList.tsx` — lista de membros. \| Apêndice A lista 1 módulo(s) de teams não alcançados pelo grafo determinístico a partir de src/main.tsx.
-- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:253-253`, `docs/DOCUMENTACAO_SISTEMA.md:894-899`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:867-867`
-- **O que falta:** componente MemberList ausente (componentes.json e src/)
-- **Evidência:** componente MemberList ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/components/teams/MemberList.tsx apagado no commit 89aacaff8 (#285, 'arquivos inalcançáveis a partir de main.tsx'); grep -rnw MemberList src → 0; src/components/teams/ restante: CloserSelector, CreateTeamDialog, EditTeamDialog, TeamCard.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3184 · Componente/tela MentionInput (4 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** MentionInput existe com 0 consumidores; falta plugar no detalhe de deal/cliente e notificar.| NÃO INICIADO (14/14): MentionInput existe com 0 importadores. \| src/components/collaboration/MentionInput.tsx não é importado por nenhum arquivo em src/ (grep -rl excluindo o próprio). Sem importadores. \| Apêndice A lista 1 módulo(s) de collaboration não alcançados pelo grafo determinístico a partir de src/main.tsx.
-- **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:137`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:24`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:90`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:144-144`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:829-829`
-- **O que falta:** componente MentionInput ausente (componentes.json e src/)
-- **Evidência:** componente MentionInput ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/components/collaboration/MentionInput.tsx apagado no commit 89aacaff8 (#285, remoção de código morto); grep -rnw MentionInput src → 0; src/components/collaboration/ só tem TeamActivityFeed.tsx.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3185 · Componente/tela QuickActions (2 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** NÃO INICIADO (14/14): QuickActions existe com 0 importadores.| src/components/pipeline/QuickActions.tsx não é importado por nenhum arquivo em src/ (grep -rl excluindo o próprio). Substituído por QuickActionsMenu.tsx (vivo em DealCard.tsx) — refactor abandonado.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:90`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:134-134`
-- **O que falta:** componente QuickActions ausente (componentes.json e src/)
-- **Evidência:** componente QuickActions ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/components/pipeline/QuickActions.tsx apagado no commit 89aacaff8 (#285); grep -rnw QuickActions src → 0; substituto vivo src/components/pipeline/QuickActionsMenu.tsx.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3186 · Componente/tela TaskCard (5 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** NÃO INICIADO (14/14): TaskCard existe com 0 importadores.| src/components/tasks/TaskCard.tsx não é importado por nenhum arquivo em src/ (grep -rl excluindo o próprio). Substituído por DraggableTaskCard.tsx (vivo) — refactor abandonado. \| Doc lista o componente `TaskCard.tsx` — card de tarefa. \| Apêndice A lista 2 módulo(s) de tasks não alcançados pelo grafo determinístico a partir de src/main.tsx. \| tasks/TaskCard.tsx: glass + card-elevated, hover-lift, gradient-text client, type icons, complete button transitions.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:90`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:139-139`, `docs/DOCUMENTACAO_SISTEMA.md:399-408`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:865-865`, `docs/DESIGN_SYSTEM.md:724,1130`
-- **O que falta:** componente TaskCard ausente (componentes.json e src/)
-- **Evidência:** componente TaskCard ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/components/tasks/TaskCard.tsx apagado no commit 89aacaff8 (#285); grep -rnw TaskCard src → 0; substituto vivo src/components/tasks/DraggableTaskCard.tsx.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3187 · Componente/tela TaskListAdvanced (3 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** NÃO INICIADO (14/14): TaskListAdvanced existe com 0 importadores.| src/components/tasks/TaskListAdvanced.tsx não é importado por nenhum arquivo em src/ (grep -rl excluindo o próprio). Substituído por TaskQueue.tsx (vivo) — refactor abandonado. \| Doc lista o componente `TaskListAdvanced.tsx` — lista avançada de tarefas.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:90`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:140-140`, `docs/DOCUMENTACAO_SISTEMA.md:399-408`
-- **O que falta:** componente TaskListAdvanced ausente (componentes.json e src/)
-- **Evidência:** componente TaskListAdvanced ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/components/tasks/TaskListAdvanced.tsx apagado no commit 89aacaff8 (#285); grep -rnw TaskListAdvanced src → 0; substituto vivo src/components/tasks/TaskQueue.tsx.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
 ### F0028 · Editor de polígonos do mapa de territórios
 
 - **Tipo:** Componente
@@ -159,24 +78,6 @@
 - **O que falta:** idem F0034.
 - **Evidência:** Mesmo artefato de F0034: nenhuma tabela de comentários com parent_id (feed_comments.md colunas 1-5; win_loss_insight_comments sem parent); `grep -rniE "parent_comment\|reply_to\|replyTo" src/hooks src/components/collaboration` → 0 (os únicos hits de "thread" são is_single_threaded em useRevenueIntelligenceHub.ts:86 e singleThreadedCount em useCommitteeCoverage.ts:105, sem relação).| cético: Mesma evidência de F0034: nenhuma tabela de comentários com parent_id no snapshot; nenhuma UI de threads.
 
-### F3188 · calculate-committee-coverage agendado e extract-committee gravando
-
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** PARCIAL: 2 chamadores em src/; sem cron.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:205`
-- **O que falta:** nenhum job em pg_cron para "calculate-committee-coverage" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "calculate-committee-coverage" (cron.md, 45 jobs)| CONTESTADO pelo cético (PARCIAL): Existem artefatos: supabase/functions/calculate-committee-coverage/ (pasta existe) chamada por src/hooks/deal-intelligence/useDealStakeholders.ts:108,126 e useCommitteeCoverage.ts:194; extract-committee-from-call está na allowlist (.github/workflows/deploy.yml:144) e grava em deal_stakeholders/committee_extraction_runs (supabase/functions/extract-committee-from-call/index.ts:224,231,238; ambas tabelas com RLS em tables.md:96,131). Porém calculate-committee-coverage está FORA da allowlist deploy.yml:144 (não roda em produção) e cron.md não tem job 'committee' (grep → 0).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3189 · Tarefas automáticas para deals estagnados
-
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** Edge create-stagnant-tasks (Service) cria tarefas para deals estagnados; useStagnantTasks exibe.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1004,414`
-- **O que falta:** nenhum job em pg_cron para "create-stagnant-tasks" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "create-stagnant-tasks" (cron.md, 45 jobs)| CONTESTADO pelo cético (PARCIAL): supabase/functions/create-stagnant-tasks está na allowlist (deploy.yml:144) e insere em tasks (index.ts:104,141; public.tasks RLS sim, tables.md:357); disparada pelo front: src/hooks/useStagnantTasks.ts:19 invoke, botão em src/pages/Tarefas.tsx:5,14,51 (rota /tarefas AppRoutes.tsx:287, menu sidebarMenuData.ts:131). Sem agendamento: cron.md grep 'stagnant' → 0.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F3192 · RPC get_activity_stats agregando no banco
 
 - **Tipo:** Função SQL/RPC
@@ -192,33 +93,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:171`
 - **O que falta:** tabela de regras com RLS, aplicação em trigger/form e UI admin.
 - **Evidência:** `grep -rniE "validation_rule\|validationRule\|ValidationRule" src/ supabase/` → 0; `ls tables/public| grep -i valid` → 0; funções validate_* no banco (validate_api_token, validate_mood_value, validate_race_event, validate_session, is_valid_status_transition) são checagens fixas, não regras configuráveis. docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:171 lista como não iniciado. \| cético: `grep -rli validation_rule <snapshot>/supabase` → 0; B_funcionalidades_docs.md:27 'NÃO INICIADO'.
-
-### F3194 · Hook órfão useICPDataByClientId
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/useICPData.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:186`
-- **O que falta:** hook useICPDataByClientId ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useICPDataByClientId ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show 9e4b2231a -- src/hooks/useICPData.ts: '-export function useICPDataByClientId(...)'; commit 9e4b2231a (#217) 'chore: remover código morto catalogado pela auditoria (hooks órfãos...)'. grep -rnw useICPDataByClientId src → 0. Critério aceita 'símbolo removido'.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3195 · Hook órfão useUpdateAgendaEvent
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/calendar/useAgendaEvents.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:208`
-- **O que falta:** hook useUpdateAgendaEvent ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useUpdateAgendaEvent ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show 9e4b2231a -- src/hooks/calendar/useAgendaEvents.ts: '-export const useUpdateAgendaEvent = () => {'; commit #217 'remover código morto catalogado pela auditoria (hooks órfãos)'. grep -rnw useUpdateAgendaEvent src → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3198 · Hook useGoals (3 afirmações nos docs)
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Backend/hook pronto para goals genéricos; UI atual: 5 imports (parcial).| Doc lista o hook `useGoals.ts` — metas. \| Exportado em `src/hooks/sales/useGoals.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:76`, `docs/DOCUMENTACAO_SISTEMA.md:437`, `docs/estado/09_HOOKS_SERVICES.md:184`
-- **O que falta:** hook useGoals ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useGoals ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/hooks/sales/useGoals.ts apagado no commit 9e4b2231a (#217) 'remover código morto catalogado pela auditoria (hooks órfãos...)' (git show --stat: src/hooks/sales/useGoals.ts \| 13 -); grep -rnw useGoals src → 0. Critério aceita 'símbolo removido'.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
 
 ### F0051 · Calendar sync bidirecional (Google/Outlook/iCloud)
 
@@ -244,15 +118,6 @@
 - **O que falta:** Tabelas custom_objects, registros e validation_rules com RLS, motor de validação e UI de construtor.
 - **Evidência:** ausente: grep -rniE 'custom_object\|validation_rule\|app[-_]?builder' src supabase → 0; tables.md grep 'custom_object\|validation_rule' → 0. Existe apenas campos customizados de vendedor (public.team_custom_fields, public.salesperson_custom_field_values; src/components/settings/CustomFieldsManager.tsx), que não é plataforma de objetos/regras.| cético: Confirmado. ausente: grep -rniE 'custom_objects?\b\|validation_rules?\b\|app[-_ ]?builder' src supabase → 0 resultados. Só existem campos customizados de vendedor (team_custom_fields), que não são objetos nem regras de validação.
 
-### F3201 · /calendario: Calendario.tsx é wrapper de calendar/ActivityCalendar (não confirmado manualmente)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Probe de 2 níveis não achou supabase/useQuery; doc não confirmou manualmente.
-- **Fontes:** `docs/estado/01_FRONTEND_ROTAS.md:320-320`
-- **O que falta:** rota /calendario: não existe em src/routes/AppRoutes.tsx (rotas.json)
-- **Evidência:** rota /calendario: não existe em src/routes/AppRoutes.tsx (rotas.json)| CONTESTADO pelo cético (IMPLEMENTADO): Rota existe: src/routes/AppRoutes.tsx:270 `<Route path="/calendario" element={<Calendario />} />`; menu sidebarMenuData.ts:130,214,299; src/pages/Calendario.tsx:1,17 monta ActivityCalendar; src/components/calendar/ActivityCalendar.tsx:15,96-97 usa useTasks(salesperson.id) (src/hooks/tasks/useTaskQueries.ts:27 .from('tasks')) e useUpdateTask no drop (:119-130) persistindo due_date; public.tasks com RLS (tables.md:357).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F0063 · Deal rooms
 
 - **Tipo:** Rota/tela
@@ -260,33 +125,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:171`
 - **O que falta:** Tabela deal_rooms (com membros e arquivos) com RLS, rota e componente.
 - **Evidência:** ausente: grep -rniE 'deal[-_ ]?room\|war[-_ ]?room\|dealroom\|deal[-_ ]?space' src supabase → 0; tables.md grep 'deal_room' → 0.| cético: Confirmado. ausente: grep -rniE 'deal[-_ ]?room\|dealroom' src supabase → 0 resultados.
-
-### F3204 · Rota /vendedor/:id (4 afirmações nos docs)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Links por template literal /vendedor/${id} em Vendedores.tsx:212, RankingGridItem.tsx:82, CoachingIntelligenceHub.tsx:149, VictoryFeedPage.tsx:109,167.| Dashboard individual por vendedor com métricas e progresso pessoal. \| API.md declara a rota `/vendedor/:id` renderizando o componente VendedorDashboard com acesso "autenticado". \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions next-best-action, personal-assistant-stream. Status no doc: OK
-- **Fontes:** `docs/estado/01_FRONTEND_ROTAS.md:274-274`, `docs/FUNCIONALIDADES_COMPLETAS.md:70-72`, `docs/API.md:293-293`, `docs/DOCUMENTACAO_SISTEMA.md:1662`, `docs/prod-readiness.md:246`
-- **O que falta:** rota /vendedor/:id não existe em src/routes/AppRoutes.tsx (rotas.json)
-- **Evidência:** rota /vendedor/:id não existe em src/routes/AppRoutes.tsx (rotas.json)| CONTESTADO pelo cético (IMPLEMENTADO): Rota existe: src/routes/AppRoutes.tsx:259 `<Route path="/vendedor/:id" element={<VendedorDashboard />} />`; links: Vendedores.tsx:210, RankingGridItem.tsx:82, CoachingIntelligenceHub.tsx:225, VictoryFeedPage.tsx:115,170, VictoryFeedItem.tsx:143; src/pages/VendedorDashboard.tsx:219-221 useParams id → useVendedorData filtrando salespeople/sales_goals/sales por id (:57-95), loading (SkeletonTransition :297-299) e erro 'Vendedor não encontrado' (:277-282); next-best-action e personal-assistant-stream na allowlist deploy.yml:144.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3205 · Rota /vendedor/:id → VendedorDashboard.tsx (IMPLEMENTADO_TOTAL)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Rota /vendedor/:id (AppRoutes.tsx:116) renderiza src/pages/VendedorDashboard.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: link src/pages/Vendedores.tsx:212 (template literal /vendedor/$id) · sb=10 useQuery=8 mut=4 (árvore 33 arq.)
-- **Fontes:** `docs/estado/01_FRONTEND_ROTAS.md:52-52`
-- **O que falta:** rota /vendedor não existe em src/routes/AppRoutes.tsx (rotas.json)
-- **Evidência:** rota /vendedor não existe em src/routes/AppRoutes.tsx (rotas.json)| CONTESTADO pelo cético (IMPLEMENTADO): src/routes/AppRoutes.tsx:259 registra /vendedor/:id → VendedorDashboard; link src/pages/Vendedores.tsx:210 `to={`/vendedor/${sp.id}`}` (menu Vendedores sidebarMenuData.ts:101); VendedorDashboard.tsx:54-95 useQuery com leituras reais de salespeople, sales_goals, sales (todas com RLS: tables.md:299,302,305); estados loading/erro em :277-299.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3206 · activityService.getRecentActivities com select específico e paginação por cursor
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** getRecentActivities usa select(*) e limit 100 hardcoded; recomenda campos específicos + cursor (.lt created_at).
-- **Fontes:** `docs/reports/BACKEND_ANALYSIS_REPORT.md:417-436`
-- **O que falta:** arquivo activityService ausente em src/
-- **Evidência:** arquivo activityService ausente em src/| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/services/activityService.ts apagado no commit fb05a5709 (2026-05-31) 'refactor: remove 44 orphaned barrel/utility files — Delete src/services/activityService.ts and leaguesService.ts (0 consumers each)'. Sucessor src/hooks/activities/useActivities.ts (useRecentActivities, bloco :33-42 do trecho) ainda usa select('*') + limit sem cursor.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
 
 ### F3207 · Helper órfão tasks
 
@@ -305,7 +143,7 @@
 - **Evidência:** Os arquivos de teste existem com extensão .tsx (src/hooks/useNPSSurveys.test.tsx, src/hooks/tasks/useTaskMutations.test.tsx), mas nenhum caso tem o RPC falhando, que é o critério do item. Em useNPSSurveys.test.tsx:28 o mock sempre responde { data: 'sp-logado', error: null }, e grep 'error' no arquivo → só :9, :27 e :28, todos sem erro. Em useTaskMutations.test.tsx:16 o mock também sempre responde error: null; o caso :76 testa data null (vendedor sem cadastro), não erro do RPC. A pendência segue registrada em docs/prod-readiness.md:1012 (#473).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
-## Parcial (40)
+## Parcial (57)
 
 ### F0011 · Componente AddMemberButton
 
@@ -314,6 +152,24 @@
 - **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:254-254`
 - **O que falta:** AddMemberButton e tabela team_members não existem; adicionar membro só dentro de Create/EditTeamDialog (team_closers).
 - **Evidência:** ausente: `find src -iname 'AddMemberButton*'` → 0 resultados; `find src -iname 'MemberList*'` → 0; tabela team_members não existe no banco (tables.md só tem race_team_members, teams, team_closers). Funcionalidade equivalente existe: src/components/teams/CloserSelector.tsx usado em EditTeamDialog.tsx:28,208 e CreateTeamDialog.tsx:68-81 (closer_ids, exige 2 closers) → src/hooks/useTeams.ts:93 (.from('team_closers').insert) e :142 (delete ao editar); rota /times em AppRoutes.tsx:891-894; team_closers RLS sim (tables/public/team_closers.md:7). O único 'addMember' do repo é de squads (src/components/admin/task-console/SquadManager.tsx:211, useSquads.ts:77), outro domínio.| cético: Confirmado: `ls src/components/teams/` → só CloserSelector, CreateTeamDialog, EditTeamDialog, TeamCard (sem AddMemberButton); `grep team_members tables.md` → só race_team_members (:282). Equivalente via CloserSelec…
+
+### F0012 · CRUD completo de account_contacts (ABM): editar/excluir stakeholder
+
+- **Tipo:** Ação/botão
+- **O que os docs afirmam:** Antes só havia insert em src/ para account_contacts (ABM); correção: editar/excluir stakeholder; RLS com 0 linhas → "sem permissão" (PR #427, mergeada com deploy SUCCESS).
+- **Fontes:** `docs/prod-readiness.md:918`
+- **O que falta:** A tela de editar/excluir stakeholder (/abm) não está no menu e nenhum link leva até ela. Duas saídas: incluir /abm em src/components/layout/sidebar/sidebarMenuData.ts, ou levar o CRUD para /engagement/abm ou AccountDetail. A operação em produção com usuário autorizado não foi testada.
+- **Evidência:** Os hooks e o backend são reais. src/hooks/abm/useAccounts.ts:286-290 tem useUpdateContact (.from('account_contacts').update) e :310-318 tem useDeleteContact (.delete; quando 0 linhas são afetadas, mostra 'sem permissão para excluir'). No banco, tables/public/account_contacts.md:7 confirma RLS ativa, com policies em :69. A tela de edição e exclusão existe só em src/pages/AccountBasedSelling.tsx:66-67,121-122. Essa página é montada apenas em src/routes/AppRoutes.tsx:379 (path '/abm'). O item de menu 'ABM (Contas)' aponta para /engagement/abm (src/components/layout/sidebar/sidebarMenuData.ts:118,193). Essa rota renderiza AccountBasedEngagement (AppRoutes.tsx:335-336), uma página só com TopAccountsLeaderboard (src/pages/AccountBasedEngagement.tsx:9,94), sem CRUD. Fora dos testes, grep -rln 'useUpdateContact\|useDeleteContact' src encontra só useAccounts.ts e AccountBasedSelling.tsx, portant…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F0013 · CRUD completo de accounts (ABM): editar no mesmo formulário + excluir com confirmação (aviso de CASCADE)
+
+- **Tipo:** Ação/botão
+- **O que os docs afirmam:** Antes só havia insert em src/ para accounts (ABM); correção: editar no mesmo formulário + excluir com confirmação (aviso de CASCADE) (PR #426, mergeada com deploy SUCCESS).
+- **Fontes:** `docs/prod-readiness.md:917`
+- **O que falta:** A tela de editar/excluir conta (/abm) não é alcançável pela navegação. Duas saídas: adicionar /abm ao menu (src/components/layout/sidebar/sidebarMenuData.ts), ou mover o CRUD para /engagement/abm e AccountDetail. A operação em produção não foi testada.
+- **Evidência:** Os hooks são reais. src/hooks/abm/useAccounts.ts:193-200 tem useUpdateAccount (.from('accounts').update) e :226-230 tem useDeleteAccount (.delete). No banco, tables/public/accounts.md:7 confirma RLS ativa, com policies a partir de :86. A tela de editar/excluir com confirmação existe só em src/pages/AccountBasedSelling.tsx:63-64,116-117, onde um comentário avisa da exclusão em cascata e restringe a ação a admin/gestor. Essa página é montada apenas em src/routes/AppRoutes.tsx:379 (path '/abm'). O menu 'ABM (Contas)' (src/components/layout/sidebar/sidebarMenuData.ts:118,193) aponta para /engagement/abm, que renderiza AccountBasedEngagement (AppRoutes.tsx:335-336; src/pages/AccountBasedEngagement.tsx:9,94), uma página só com o ranking de contas. Fora dos testes, grep -rln 'useUpdateAccount\|useDeleteAccount' src encontra só useAccounts.ts e AccountBasedSelling.tsx. Nenhum Link ou navigate l…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0016 · Rota /importar-exportar — CSV, XLSX, JSON
 
@@ -405,6 +261,24 @@
 - **O que falta:** mapa interativo com edição de polígonos + coluna de geometria; entrada no menu.
 - **Evidência:** src/hooks/useTerritories.ts é importado só por src/components/territories/TerritoriesBoard.tsx; montado em src/pages/Territorios.tsx:2,27; rota /territorios em src/routes/AppRoutes.tsx:898; loading (TerritoriesBoard.tsx:21 skeleton) e vazio (:53) presentes. Sem entrada no menu (`grep "'/territorios'" sidebarMenuData.ts` → 0). Mapa/polígonos ausentes: `grep -niE "polygon\|leaflet\|map" TerritoriesBoard.tsx` → só ícone MapPin; tabela territories sem geometria (territories.md colunas 1-7).| cético: Confirmado: rota /territorios em src/routes/AppRoutes.tsx:898; sem entrada em src/components/layout/sidebar/sidebarMenuData.ts (grep territorios → 0); sem mapa/polígono (grep polygon em src → só race/ e podium).
 
+### F3188 · calculate-committee-coverage agendado e extract-committee gravando
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** PARCIAL: 2 chamadores em src/; sem cron.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:205`
+- **O que falta:** Incluir calculate-committee-coverage na allowlist (.github/workflows/deploy.yml:144) e criar job pg_cron que a agende; sem isso as chamadas do front em useDealStakeholders.ts:108,126 falham em produção.
+- **Evidência:** supabase/functions/calculate-committee-coverage/ existe e é chamada em src/hooks/deal-intelligence/useDealStakeholders.ts:108,126 e useCommitteeCoverage.ts:194; extract-committee-from-call está na allowlist ACTIVE (.github/workflows/deploy.yml:144) e é chamada em useCommitteeCoverage.ts:163. Porém calculate-committee-coverage NÃO está na allowlist deploy.yml:144 e cron.md não tem nenhum job 'committee' (grep → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3189 · Tarefas automáticas para deals estagnados
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Edge create-stagnant-tasks (Service) cria tarefas para deals estagnados; useStagnantTasks exibe.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1004,414`
+- **O que falta:** Criar job pg_cron chamando create-stagnant-tasks periodicamente; hoje só roda quando alguém clica o botão em /tarefas.
+- **Evidência:** create-stagnant-tasks na allowlist (.github/workflows/deploy.yml:144), insere em tasks (supabase/functions/create-stagnant-tasks/index.ts:141); disparo só manual: src/hooks/useStagnantTasks.ts:19 invoke, botão src/pages/Tarefas.tsx:51 (rota src/routes/AppRoutes.tsx:287). cron.md: grep 'stagnant' → 0 jobs. Doc diz 'tarefas automáticas' e critério exige 'Edge agendada'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F0041 · Camada CRM core: pipeline Kanban, stage conversion, SLA de leads, cotações, cadências, comissões/premiações, território, CS
 
 - **Tipo:** Doc/config
@@ -438,15 +312,6 @@
 - **O que falta:** Colocar geocode-proxy na allowlist de deploy (trocando outra function, limite de 100) para o mapa geocodificar em produção.
 - **Evidência:** supabase/functions/geocode-proxy/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; chamada por: src/components/map/ClientsMap.tsx| cético: supabase/functions/geocode-proxy/ existe; chamada em src/components/map/ClientsMap.tsx:96 (montado por src/pages/MapaClientes.tsx); geocode_cache existe com RLS (tables.md:177); mas geocode-proxy NÃO está na allowlist .github/workflows/deploy.yml:144 (conferido nas 100 entradas) → 404 em produção.
 
-### F3193 · Criar tarefa com responsável padrão = vendedor logado (useTaskMutations/CreateTaskDialog)
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** useTaskMutations.ts:27 e CreateTaskDialog.tsx: vendedor não criava tarefa sem escolher responsável; agora padrão = logado e vendedor vê só a si (#469).
-- **Fontes:** `docs/prod-readiness.md:972`
-- **O que falta:** arquivo src/hooks/tasks/useTaskMutations.ts existe mas hook não consta em hooks.json (não exportado/indexado)
-- **Evidência:** arquivo src/hooks/tasks/useTaskMutations.ts existe mas hook não consta em hooks.json (não exportado/indexado)| CONTESTADO pelo cético (IMPLEMENTADO): src/hooks/tasks/useTaskMutations.ts:26-35 — sem salesperson_id usa supabase.rpc('get_current_salesperson_id'); src/components/tasks/CreateTaskDialog.tsx:90-96 — não-admin só vê o próprio vendedor no seletor; commit f2155e8e9 'fix: tarefa sem responsável passa a ficar com o vendedor logado (#469)' em main; policy INSERT de tasks no banco real exige salesperson_id = get_current_salesperson_id() OR is_admin_or_manager (tables/public/tasks.md:80-88), coerente; função existe (functions.md:218). Dialog montado em TaskQueue.tsx, QuickActionsMenu.tsx, KanbanClientes.tsx.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F3197 · Hook useFollowUpData (5 afirmações nos docs)
 
 - **Tipo:** Hook
@@ -455,15 +320,6 @@
 - **O que falta:** Ler deal_health_scores em vez da fórmula fixa; paginar/agregar no servidor (limit/range ou RPC); garantir linha única em follow_up_settings.
 - **Evidência:** arquivo src/hooks/follow-up/useFollowUpData.ts existe mas hook não consta em hooks.json (não exportado/indexado)| cético: Evidência inicial ('não consta em hooks.json') é irrelevante; o PARCIAL se sustenta por: src/hooks/follow-up/useFollowUpData.ts:87-90 healthScore = clamp(100 - daysInactive*5 + score/10) (fórmula fixa, não lê deal_health_scores — grep deal_health no arquivo → 0); queries sem limit/range em :28-36 (sales), :39-42 (tasks), :55-59 (activities); :14-17 follow_up_settings select('*').maybeSingle() sem filtro (policy SELECT true, tables/public/follow_up_settings.md:56-63). Hook montado em src/pages/FollowUpInteligente.tsx e settings/FollowUpSettings.tsx.
 
-### F3199 · Hook useStagnantTasks (2 afirmações nos docs)
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useStagnantTasks.ts` — tarefas estagnadas.| Backend/hook pronto para tarefas geradas por deals parados; UI atual: 1 import.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:414`, `docs/FUNCIONALIDADES_SEM_UI.md:65`
-- **O que falta:** arquivo src/hooks/useStagnantTasks.ts existe mas hook não consta em hooks.json (não exportado/indexado)
-- **Evidência:** arquivo src/hooks/useStagnantTasks.ts existe mas hook não consta em hooks.json (não exportado/indexado)| CONTESTADO pelo cético (IMPLEMENTADO): src/hooks/useStagnantTasks.ts:13-48 exporta useCreateStagnantTasks (invoke 'create-stagnant-tasks' :19, invalida ['tasks'], toasts de sucesso/erro); consumido em src/pages/Tarefas.tsx:5,14,51 (rota /tarefas AppRoutes.tsx:287, menu sidebarMenuData.ts:131); edge create-stagnant-tasks na allowlist deploy.yml:144 e insere em public.tasks (index.ts:141; RLS sim tables.md:357).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F0048 · Listagens com filtro explícito de owner
 
 - **Tipo:** Hook
@@ -471,15 +327,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:277`
 - **O que falta:** decisão do dono se filtro explícito é requisito; se sim, .eq por owner nas listagens principais.
 - **Evidência:** Listagens principais sem filtro explícito de owner: src/services/clientService.ts:39,53 (só deleted_at), src/hooks/usePipeline.ts:114 filtra salesperson_id apenas quando filters.salespersonId é informado, src/hooks/useQuotes.ts / src/hooks/suppliers/useSupplierQueries.ts / src/hooks/useProducts.ts (`grep salesperson_id\|owner_id\|user_id` → 0 em consultas de lista). Só tasks filtra por padrão (src/hooks/tasks/useTaskQueries.ts:35,62). Isolamento depende de RLS: tables/public/clients.md policy SELECT `id IN (client_portfolio do vendedor) OR is_admin_or_manager`. Doc docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:277 (L612) mantém 'P: depende de RLS'.| cético: Sem evidência nova; listagens dependem de RLS (A_planos_execucao.md:277 'P: depende de RLS').
-
-### F3200 · useSupplierQueries e useActivities escopados
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** useSupplierQueries e useActivities select('*') sem filtro de owner/team.
-- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:612-616`
-- **O que falta:** arquivo src/hooks/suppliers/useSupplierQueries.ts existe mas hook não consta em hooks.json (não exportado/indexado)
-- **Evidência:** arquivo src/hooks/suppliers/useSupplierQueries.ts existe mas hook não consta em hooks.json (não exportado/indexado)| CONTESTADO pelo cético (IMPLEMENTADO): Critério 'Queries escopadas ou RLS estrita verificada' atendido pela RLS do banco real: suppliers SELECT só is_admin_or_manager (tables/public/suppliers.md:79-86), supplier_products (supplier_products.md:60-67) e supplier_risk_assessments (:52-59) idem; activities SELECT = salesperson_id = get_current_salesperson_id() OR admin (activities.md:89-96). Hooks: src/hooks/suppliers/useSupplierQueries.ts:10-11,26,43; src/hooks/activities/useActivities.ts (useActivities com limit 1000 e eq salesperson_id opcional).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F0053 · Geocoding de endereços de clientes via nominatim.openstreetmap.org → edge function com cache
 
@@ -622,6 +469,150 @@
 - **O que falta:** Falta exibir, filtrar e editar a fonte (client_portfolio.source ou lead_source) na tabela do Portfólio (PortfolioTableRow.tsx, Portfolio.tsx). O status já está completo.
 - **Evidência:** Status e fonte ficam em public.client_portfolio, que tem RLS (tables.md:79): status em client_portfolio.md:23, source em :27, is_active em :30 e lead_source em :31. O status está completo: alternância em src/components/portfolio/PortfolioTable.tsx:120-125, pela RPC update_client_portfolio_status (functions.md:376; src/hooks/crm/useClientPortfolio.ts:67), e filtro em src/pages/Portfolio.tsx:33. Rota /portfolio em AppRoutes.tsx:272, menu em sidebarMenuData.ts:300. A fonte não aparece na tela: grep source src/components/portfolio src/pages/Portfolio.tsx → só AssignClientDialog.tsx:53 (grava 'manual' fixo).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4142 · Tabela public.follow_up_settings criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:182-182`
+- **O que falta:** Seed da linha de configuração, ou upsert com policy INSERT para admin/manager. Hoje salvar as configurações de follow-up nunca persiste.
+- **Evidência:** Na UI, salvar faz só UPDATE: src/components/settings/FollowUpSettings.tsx:106-114 (.update(...).eq('id', settings?.id|\| '')). A leitura fica em src/hooks/follow-up/useFollowUpData.ts:15. grep from('follow_up_settings') em src e supabase/functions → só esses 2 arquivos, nenhum INSERT ou upsert. No banco, tables/public/follow_up_settings.md:50,60 tem só policies UPDATE e SELECT, e stats.md:149 mostra 0 linhas. Com a tabela vazia, o update roda com id='' e não grava nada.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4143 · Tabela public.progressive_goals criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:195-195`
+- **O que falta:** Fluxo que crie metas progressivas (INSERT) e chame increment_goal_progress (hook, trigger ou cron).
+- **Evidência:** Só há leitura: src/hooks/useProgressiveGoals.ts (select), montado em /arena. grep -rl 'progressive_goals\|increment_goal_progress' src supabase/functions → só useProgressiveGoals.ts. A RPC increment_goal_progress não tem chamador. triggers.md:216 tem só set_updated_at e não há cron. Tabela vazia.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4144 · Tabela public.salesperson_custom_field_values criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:203-203`
+- **O que falta:** Um writer em produção: pôr ranking-api na allowlist ou gravar via UI/hook.
+- **Evidência:** O front só lê: src/hooks/sales/useSalespersonCustomFields.ts:31. O único writer é supabase/functions/ranking-api/index.ts:324,334, e ranking-api não está na allowlist ACTIVE (.github/workflows/deploy.yml:144, 100 itens; grep ranking-api → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4145 · Tabela public.task_catalog criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:210-210`
+- **O que falta:** Entrada de menu em src/components/layout/sidebar/sidebarMenuData.ts, ou um link, para /admin/tarefas. Hoje a tela só abre digitando a URL.
+- **Evidência:** CRUD real em src/hooks/admin-tasks/useTaskCatalog.ts:31,43,59,71 e rota /admin/tarefas em src/routes/AppRoutes.tsx:1053-1056. grep -rn 'admin/tarefas\|AdminTasksPage' src → só AppRoutes.tsx e lazyPages.ts:287. sidebarMenuData.ts tem só '/tarefas' (linhas 131 e 215), sem entrada para /admin/tarefas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4148 · Tabela public.workflow_rules populada (23 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Censo count(*) real em 2026-08-16: 23 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:99-99`
+- **O que falta:** Um motor (edge, trigger ou cron) que avalie trigger_type, execute action_type e atualize executions_count. Hoje as regras são só cadastro.
+- **Evidência:** CRUD de regras em src/hooks/useWorkflowRules.ts:123,153,185,208, via src/components/automations/WorkflowBuilder.tsx:252. Não há executor: grep workflow_rules em supabase/functions, functions/*.sql e cron.md → 0, e triggers.md:391 tem só set_updated_at. executions_count e last_executed_at aparecem na tela (WorkflowRuleCard.tsx:89-94), mas nada os atualiza.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4149 · Tabela sales_goals (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Censo count(*) real em 2026-08-16: 12 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.| Doc lista `sales_goals` como tabela de sistema (sem detalhar RLS). \| Doc fixa períodos de meta suportados.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:107-107`, `docs/DOCUMENTACAO_SISTEMA.md:1085`, `docs/FUNCIONALIDADES_COMPLETAS.md:435-435`, `docs/DOCUMENTACAO_SISTEMA.md:435`
+- **O que falta:** Coluna period com CHECK de 5 valores e tipo de meta, com progresso calculado por período. Hoje a meta é só mensal e só de receita.
+- **Evidência:** A tabela tem escrita real (src/components/vendedores/SalespersonForm.tsx:122, GoalEditDialog.tsx:87) e é lida em /metas (src/hooks/dashboard/useGoalsDashboard.ts:67). Mas tables/public/sales_goals.md:19-23 tem só id, salesperson_id, month, goal_amount e created_at, com UNIQUE (salesperson_id, month) na linha 33: sem tipo nem período. O doc docs/FUNCIONALIDADES_COMPLETAS.md:433-435 promete os tipos revenue/deals/calls/meetings/emails e os períodos daily a yearly. Esse tipo só existe em src/types/index.ts:157,160, sem tabela correspondente.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4151 · Tabela tasks (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tasks com prioridade low/medium/high/urgent, tipos call/email/meeting/follow_up/other, assignee e criador, due date e time, vínculo a cliente/deal/venda/vendedor, status pendente/completa.| Índice em tasks(created_at DESC). \| Índice em tasks(salesperson_id, created_at DESC). \| Censo count(*) real em 2026-08-16: 600 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100. \| tasks recebe colunas de soft delete.
+- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:173-178`, `docs/reports/QA_EXHAUSTIVE_2026-07-15.md:41-41`, `docs/reports/QA_EXHAUSTIVE_2026-07-15.md:42-42`, `docs/estado/11_DADOS_BANCO.md:68-68`, `docs/soft-delete.md:20`
+- **O que falta:** Colunas de responsável, criador e deal_id, e um hook de exclusão soft (update em deleted_at) ligado à UI de /tarefas.
+- **Evidência:** No banco, tables/public/tasks.md:20-37 tem 18 colunas, sem assigned_to, created_by e deal_id, que o doc docs/FUNCIONALIDADES_SISTEMA.md:173-176 promete (assignee, criador e vínculo a deal). src/hooks/tasks/useTaskMutations.ts exporta só useCreateTask:11, useUpdateTask:69 e useCompleteTask:132. grep useDeleteTask ou soft delete de tasks em src → 0. A coluna deleted_at existe (tasks.md:35).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4152 · Tabela tasks_active (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** count(*) real em 2026-08-16: 600 linhas.| A view tasks_active (exclusiva do destino) não tem security_invoker=true, pertence a postgres e seleciona diretamente a tabela-base, com SELECT efetivo para anon; pode contornar RLS.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:247-247`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:113-129`
+- **O que falta:** Um consumidor real (hook, página ou função) ou a remoção da view.
+- **Evidência:** Hardening ok: views.md:773-779 mostra security_invoker=true, e grants.md:1102-1103 dá acesso só a authenticated e service_role. Sem consumidor: grep tasks_active em src, supabase/functions e functions/*.sql (fora types.ts) → só supabase/functions/_shared/canonical-hardening_contract_test.ts:64.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4153 · Tabela v_active_activities (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** count(*) real em 2026-08-16: 2.228 linhas.| A view v_active_activities (exclusiva do destino) não tem security_invoker=true, pertence a postgres e seleciona diretamente a tabela-base, com SELECT efetivo para anon; pode contornar RLS.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:245-245`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:113-129`
+- **O que falta:** Um consumidor real ou a remoção da view.
+- **Evidência:** Hardening ok: views.md:806-811 mostra security_invoker=sim, e grants.md:1160-1161 não tem anon. Sem consumidor: grep v_active_activities (fora types.ts) → só _shared/canonical-hardening_contract_test.ts:65.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4154 · Tabela v_active_clients (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** count(*) real em 2026-08-16: 100 linhas.| A view v_active_clients (exclusiva do destino) não tem security_invoker=true, pertence a postgres e seleciona diretamente a tabela-base, com SELECT efetivo para anon; pode contornar RLS.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:250-250`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:113-129`
+- **O que falta:** Um consumidor real ou a remoção da view.
+- **Evidência:** Hardening ok: views.md:839-844 mostra security_invoker=sim, e grants.md:1162-1163 não tem anon. Sem consumidor: grep v_active_clients (fora types.ts) → só _shared/canonical-hardening_contract_test.ts:66.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4155 · Tabela v_active_teams (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** count(*) real em 2026-08-16: 3 linhas.| A view v_active_teams (exclusiva do destino) não tem security_invoker=true, pertence a postgres e seleciona diretamente a tabela-base, com SELECT efetivo para anon; pode contornar RLS.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:260-260`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:113-129`
+- **O que falta:** Um consumidor real ou a remoção da view.
+- **Evidência:** Hardening ok: views.md:951-956 mostra security_invoker=sim, e grants.md:1168-1169 não tem anon. Sem consumidor: grep v_active_teams (fora types.ts) → só _shared/canonical-hardening_contract_test.ts:69.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4156 · Tabela v_deleted_clients (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** count(*) real em 2026-08-16: 0 linhas. Depende de tabelas zeradas.| A view v_deleted_clients (exclusiva do destino) não tem security_invoker=true, pertence a postgres e seleciona diretamente a tabela-base, com SELECT efetivo para anon; pode contornar RLS.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:272-272`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:113-129`
+- **O que falta:** Um consumidor real (por exemplo, uma lixeira de clientes) ou a remoção da view.
+- **Evidência:** Hardening ok: views.md:978-983 mostra security_invoker=sim, e grants.md:1170 dá acesso só a service_role. Sem consumidor: grep v_deleted_clients (fora types.ts) → só _shared/canonical-hardening_contract_test.ts:70.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4157 · Tabela workflow_executions (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Log de execuções de workflow.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:218-218`, `docs/FUNCIONALIDADES_COMPLETAS.md:402-402`
+- **O que falta:** Pôr workflow-executor na allowlist ou trocar useExecuteWorkflow para execute-workflow.
+- **Evidência:** O front só lê: src/hooks/useWorkflows.ts:60. O único writer é supabase/functions/workflow-executor/index.ts:95,154, chamado em src/hooks/useWorkflows.ts:136, e workflow-executor não está na allowlist (.github/workflows/deploy.yml:144, que só tem execute-workflow, item 56). Nenhum trigger, cron ou função SQL grava na tabela, e stats.md:338 mostra 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4158 · Tabela workflows (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| src/integrations/supabase/types.ts (auto-gerado) tem 21.573 linhas e mantém tabelas já removidas.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:218-218`, `docs/reports/AUDIT_2026-07-13.md:39-39`
+- **O que falta:** Uma função de execução deployada: workflow-executor na allowlist ou troca para execute-workflow.
+- **Evidência:** Página /workflows (AppRoutes.tsx:549-552), com menu em sidebarMenuData.ts:367 e CRUD em src/hooks/useWorkflows.ts. Mas o botão de executar chama supabase.functions.invoke('workflow-executor') em useWorkflows.ts:136, e essa function está fora da allowlist deploy.yml:144. Em produção cai no toast 'Falha na execução' (useWorkflows.ts:147). stats.md:339 mostra 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4160 · Total de valor por cliente (total_value)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Coluna/agregação de valor total por cliente.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:94-94`
+- **O que falta:** Manter um único trigger de total_value e recalcular os valores já gravados.
+- **Evidência:** A coluna existe (tables/public/clients.md:25), mas três triggers AFTER em sales somam o mesmo valor: triggers.md:274 (tr_update_client_ltv → update_client_ltv_on_sale), :275 (tr_update_client_total_value → handle_client_ltv_update) e :276 (tr_update_client_value → update_client_total_value). Cada função faz total_value = total_value + NEW.amount quando o status vira 'completed' (functions/public/update_client_total_value___.sql:7-10, handle_client_ltv_update___.sql:7-11, update_client_ltv_on_sale__*.sql:7-11). Cada venda concluída conta 3 vezes.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4161 · Verificação de contato e enriquecimento em clients (email_verified, phone_verified, last_enrichment_id)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas sem uso.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:208`
+- **O que falta:** Uma edge de verificação e enriquecimento que grave as colunas, e badges na UI do cliente.
+- **Evidência:** As colunas existem (tables/public/clients.md:36-38), mas grep -rnE 'email_verified\|phone_verified\|last_enrichment_id' src supabase/functions (fora types.ts) → só src/test/factories.ts:102,105,112, e functions/*.sql → 0. O doc docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:208 já as registra como colunas sem uso.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0069 · Dívida: testes para callFeedbackService.ts, knownDeviceService.ts e novas funções de clientService.ts
 

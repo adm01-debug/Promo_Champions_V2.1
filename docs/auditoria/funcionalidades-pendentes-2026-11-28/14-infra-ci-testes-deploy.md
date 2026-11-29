@@ -2,9 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-667 itens não implementados, parciais ou não verificáveis neste domínio.
+691 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (185)
+## Não implementado (166)
 
 ### F1166 · Etapa 35 (Graphify): Publicar visualização privada e utilizável
 
@@ -31,15 +31,6 @@
 - **O que falta:** Falta o cron.schedule('reindex-tables') ativo e versionado. A afirmação do doc de que ele é 'versionado' é falsa.
 - **Evidência:** nenhum job em pg_cron para "reindex-tables" (cron.md, 45 jobs)| cético: O cron nunca foi versionado de verdade. supabase/migrations/20260104184000_performance_indexes_additional.sql:64 só tem a linha comentada '-- SELECT cron.schedule('reindex-tables', ...)'. grep reindex cron.md → 0 resultados. A função public.reindex_tables existe no banco (functions.md:322), com grant anon, authenticated e service_role.
 
-### F3614 · E-mails de alerta agendados por CRON (pg_cron)
-
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** Alertas por e-mail baseados em CRON.
-- **Fontes:** `docs/FEATURE_SUMMARY.md:80-80; docs/FUNCIONALIDADES_SISTEMA.md:509-509`
-- **O que falta:** nenhum job em pg_cron para "pg_net" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "pg_net" (cron.md, 45 jobs)| CONTESTADO pelo cético (PARCIAL): Há crons de alerta ativos via pg_net, e o helper public.trigger_internal_edge_job faz net.http_post com X-Cron-Secret (functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql:62-71). Jobs em cron.md: activity-goal-alerts-daily (linha 46), challenge-expiration-alerts-daily (47), send-alert-notifications-5min (48), sdr-consecutive-alerts-daily (45) e deal-risk-digest-daily (22). As execuções aparecem com succeeded (cron-runs.md:349-355). activity-goal-alerts envia e-mail via Resend (supabase/functions/activity-goal-alerts/index.ts:246-280) e está na allowlist de deploy.yml:144. Já send-alert-notifications, challenge-expiration-alerts e sdr-consecutive-alerts estão fora da allowlist, então o cron chama function não publicada. email_logs tem 0 linhas (stats.md:195).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F3615 · Etapa 052 (CI): Schedule de smoke diário para edge-functions-bundle (deno check de 170 funções)
 
 - **Tipo:** Agendamento (cron)
@@ -47,15 +38,6 @@
 - **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:124`
 - **O que falta:** Falta adicionar 'schedule: - cron' diário em edge-functions-bundle.yml.
 - **Evidência:** nenhum job em pg_cron para "edge-functions-bundle" (cron.md, 45 jobs)| cético: .github/workflows/edge-functions-bundle.yml:3-20 só dispara em push/pull_request. grep -c schedule .github/workflows/edge-functions-bundle.yml → 0.
-
-### F3616 · Etapa 083 (CI): Job db-drift semanal comparando migrations do repo com schema_migrations do banco
-
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** Abre issue se divergir.
-- **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:164`
-- **O que falta:** nenhum job em pg_cron para "db-drift" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "db-drift" (cron.md, 45 jobs)| CONTESTADO pelo cético (PARCIAL): .github/workflows/migrations-drift.yml:1-12 compara as migrations do repo com supabase_migrations.schema_migrations. O agendamento é diário, não semanal: schedule cron '0 7 * * *' (linha 26). Tem 'permissions: contents: read' (linhas 29-30) e não há criação de issue: grep issue migrations-drift.yml → 0.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
 
 ### F1170 · Etapa 100 (CI): Revisão trimestral automatizada no N8N (actionlint/zizmor, actions desatualizadas, falhas de schedule)
 
@@ -73,51 +55,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:65`
 - **O que falta:** Falta um workflow agendado (.github/workflows/secrets-rotation-reminder.yml) que abra issue de rotação trimestral/semestral.
 - **Evidência:** nenhum job em pg_cron para "secrets-rotation-reminder" (cron.md, 45 jobs)| cético: Não há workflow de lembrete: grep -rni 'rotation\|rotação\|secrets-rotation' .github/workflows → 0 resultados. A política de cadência existe só como texto em docs/SECRETS_ROTATION.md:65-72.
-
-### F3618 · Migration 20260903000002_fix_cron_project_ref (replace do ref antigo em cron.job)
-
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** PR #103 adiciona UPDATE cron.job substituindo rapjswienfhkobhlamxb; tabela já vazia; não aplicada.
-- **Fontes:** `docs/postmortems/2026-08-30_cron_outage.md:21`
-- **O que falta:** nenhum job em pg_cron para "20260903000002_fix_cron_project_ref" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "20260903000002_fix_cron_project_ref" (cron.md, 45 jobs)| CONTESTADO pelo cético (IMPLEMENTADO): O arquivo supabase/migrations/20260903000002_fix_cron_project_ref.sql existe. A versão consta como aplicada em contexto/supabase/migrations.md:610 (schema_migrations). grep -c rapjswienfhkobhlamxb cron.md → 0, ou seja, nenhum command com o ref antigo.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3619 · Migrations 20260831163000_secure_churn_and_task_crons e 20260831170000_secure_operational_edge_crons aplicadas
-
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** Migrations de 31/08 reagendam 7 dos 25 jobs com segredos em _internal_secrets; nunca aplicadas (ledger parado em 20260802150910).
-- **Fontes:** `docs/postmortems/2026-08-30_cron_outage.md:19`
-- **O que falta:** nenhum job em pg_cron para "20260831163000_secure_churn_and_task_crons" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "20260831163000_secure_churn_and_task_crons" (cron.md, 45 jobs)| CONTESTADO pelo cético (IMPLEMENTADO): As duas versões aparecem em schema_migrations: migrations.md:603 (20260831163000) e migrations.md:604 (20260831170000). Os 7 jobs dessas migrations estão ativos em cron.md: auto-task-queue-hourly (24), detect-client-churn-alerts-hourly (25), notify-v4-quote-status (26), check-v4-callback-alerts (27), cron-failure-alerter (28), process-call-recording-ingest (29) e edge-retry-threshold-alert (30). Todos usam _internal_secrets via trigger_internal_edge_job.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3620 · Restauração dos jobs cron HTTP perdidos em 2026-08-30
-
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** mig/20260913150000:2-3 registra que os 25 jobs de produção sumiram em 2026-08-30; só os 12 SQL foram restaurados e os HTTP ficaram para "migration própria".
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:149,291`
-- **O que falta:** nenhum job em pg_cron para "2026-08-30" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "2026-08-30" (cron.md, 45 jobs)| CONTESTADO pelo cético (PARCIAL): Os 10 jobs HTTP declarados nas migrations 20260831170000, 20260910153000, 20261001144000 e 20261002010000 estão ativos em cron.md: ids 21, 26, 36, 37, 38, 39, 40, 41, 42 e 44 (linhas 22-33), com execuções succeeded em cron-runs.md:182-224. Porém 4 dos alvos estão fora da allowlist deploy.yml:144 e não rodam em produção: check-v4-callback-alerts, process-call-recording-ingest, winloss-webhook-health-monitor e webvitals-regression-alert.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3621 · SLO burn-rate (fn_slo_burn_rate, fn_check_slo_burn_rate) agendado
-
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** Funções de SLO burn-rate sem cron nem consumidor.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:89,177`
-- **O que falta:** nenhum job em pg_cron para "fn_slo_burn_rate" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "fn_slo_burn_rate" (cron.md, 45 jobs)| CONTESTADO pelo cético (PARCIAL): As duas funções existem no banco real: functions.md:179 (fn_check_slo_burn_rate) e functions.md:193 (fn_slo_burn_rate); a primeira usa a segunda. Não há cron: grep -i slo cron.md → 0. Não há consumidor: grep -rn fn_check_slo_burn_rate src supabase/functions → só types.ts.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3622 · Timer noturno local 04:30 (repo-maintenance.service → repo-automation nightly → central.mjs)
-
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** Configuração do timer fica fora do repositório; presença dos arquivos não comprova serviço ativo.
-- **Fontes:** `docs/AUTOMACAO_LOCAL.md:29-31`
-- **O que falta:** nenhum job em pg_cron para "repo-maintenance" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "repo-maintenance" (cron.md, 45 jobs)| CONTESTADO pelo cético (NAO_VERIFICAVEL): Os scripts de automação local existem: scripts/automation.mjs:28 e :67 (ação 'nightly') e scripts/maintenance/run.mjs:439 ('repo-maintenance'). Já central.mjs e a unit do timer não estão no repo: git ls-files \| grep -iE 'central\.mjs\|repo-maintenance' → 0. O timer é uma unit systemd na máquina do runtime.
-- **Revisão:** em disputa. O cético propõe Não verificável e o juiz ainda não decidiu.
 
 ### F1187 · 3 SLOs formais documentados no RUNBOOK (disponibilidade log-web-vitals, p95 top 5 functions, taxa DLQ)
 
@@ -186,15 +123,6 @@
 - **Fontes:** `docs/estado/14_VERIFICACAO_DA_AUDITORIA.md:138`
 - **O que falta:** Criar teste da página /admin/telemetria ou remover docs/TELEMETRY_MODULE_DOCS.md:696 e :755.
 - **Evidência:** ausente: ls tests/pages/AdminTelemetriaPage.test.tsx → No such file; git log --all -- tests/pages/AdminTelemetriaPage.test.tsx e -- tests/pages/AdminTelemetria.test.tsx (histórico completo) → 0 commits cada. O doc cita a variante tests/pages/AdminTelemetria.test.tsx em docs/TELEMETRY_MODULE_DOCS.md:9 e :696 ("47 testes"); cabeçalho :7-11 reconhece a inexistência. docs/estado/14_VERIFICACAO_DA_AUDITORIA.md:134 registra "nunca existiu".| cético: ausente: ls tests/pages/AdminTelemetriaPage.test.tsx e tests/pages/AdminTelemetria.test.tsx → No such file; git log --all -- (ambos) → 0 commits. Doc cita a variante AdminTelemetria.test.tsx em docs/TELEMETRY_MODULE_DOCS.md:9, :696 ("47"), :755.
-
-### F1221 · Ata go/no-go de prontidão
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Etapa 100 NI.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:99`
-- **O que falta:** Redigir a ata go/no-go (ex.: docs/execucao/ATA_GO_NO_GO_<data>.md) com critérios, evidências e decisão do dono.
-- **Evidência:** ausente: grep -rniE 'go[/ -]?no[- ]?go' docs → só listas de pendência (docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:100 "\| 100| Certificar prontidão \| NI \| ausente \| Ata go/no-go \|", AUDITORIA_EXAUSTIVA_2026-08-26/30, STATUS_100_ETAPAS_2026-08-30.md, GAPS_CLASSE_MUNDIAL.md); nenhum documento de ata assinada no repo. \| CONTESTADO pelo cético (PARCIAL): Existe documento de certificação de prontidão que o verificador não considerou: docs/prod-readiness.md:1-6 ("Prontidão para produção", cada item OK com prova ou BLOQUEADO), resumo :8-18, seção 'Fechamento' :1049-1065 (fechado em 2026-11-13 sobre main 31447ff16, tabela de 9 critérios) e backlog residual BLOQUEADOS B1–B18 + 'Decisões pendentes do dono' (:1065). Porém não há decisão go/no-go explícita do dono nem cobre restore/tráfego saudável exigidos pela etapa 100 (docs/execucao/STATUS_100_ETAPAS_2026-08-3…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
 
 ### F1228 · Baseline de tráfego/erros 30-90 dias
 
@@ -835,51 +763,6 @@
 - **Evidência:** .gitignore:49-51 ignora /graphify-out/* exceto GRAPH_REPORT.md e manifest.json (graph.html ignorado); ls graphify-out → só GRAPH_REPORT.md e manifest.json; grep -niE 'html\|upload-artifact\|pages' .github/workflows/graphify.yml → 0 resultados; grep -rniE 'graph.html\|visualiza' docs/graphify/README.md docs/agentes/contexto-gerado.md → 0 resultados. Nenhuma alternativa de visualização privada.
 - **Revisão:** sem contestação cética concluída.
 
-### F3627 · Edge function health (REAL)
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** Doc classifica como REAL. Chamador(es): monitor externo + .github/workflows/deploy.yml:154-156 + scripts/smoke-target-backend.ts:59. Utilitário (não lê banco). APP_VERSION.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:120-120`
-- **O que falta:** pasta supabase/functions/smoke-target-backend/index.ts ausente
-- **Evidência:** pasta supabase/functions/smoke-target-backend/index.ts ausente| CONTESTADO pelo cético (PARCIAL): A pré-checagem procurou a pasta errada. supabase/functions/health/index.ts existe (29 linhas, retorna status/version via APP_VERSION). O chamador é .github/workflows/deploy.yml:177-185 (pós-deploy, só emite warning). scripts/smoke-target-backend.ts:59 chama /auth/v1/health, não a edge. 'health' está FORA da allowlist deploy.yml:144 (grep -x health → 0), portanto não está publicada.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3632 · Endpoint /health padronizado nas edge functions
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** Poucas funções têm health check; recomenda /health padrão, verificação de DB e monitor de uptime externo.
-- **Fontes:** `docs/reports/BACKEND_ANALYSIS_REPORT.md:731-737`
-- **O que falta:** pasta supabase/functions/health-check/index.ts ausente
-- **Evidência:** pasta supabase/functions/health-check/index.ts ausente| CONTESTADO pelo cético (PARCIAL): Existe um endpoint de health dedicado: supabase/functions/health/index.ts:1-29. Ele não toca o banco e está fora da allowlist deploy.yml:144. Não há handler compartilhado: ls supabase/functions/_shared \| grep health → só campaign-health.ts, sem health.ts.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3633 · Etapa 040 (CI): Triar 11 alertas CodeQL high e 18 stack-trace-exposure em edge functions
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** 1 PR por domínio; toca supabase/functions/**.
-- **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:109`
-- **O que falta:** pasta supabase/functions/stack-trace-exposure/index.ts ausente
-- **Evidência:** pasta supabase/functions/stack-trace-exposure/index.ts ausente| CONTESTADO pelo cético (PARCIAL): Consultei os alertas abertos do CodeQL pelo MCP GitHub (github_list_code_scanning_alerts state=open): 34 alertas e 0 do tipo js/stack-trace-exposure, ou seja, os 18 foram resolvidos. Ainda há 11 'high' abertos. Em supabase/functions: _shared/cors_test.ts:7-8 (alertas #38, #39, #52, #53) e helpdesk-sync/index.ts:56 (#42). Os demais estão em src/, tests/ e scripts/.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3634 · OPTIONS 500/503 em 8 rotas da origem e 4 do destino
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** OPTIONS respondeu 500/503 em oito rotas presentes na origem e quatro no destino; exige logs/runtime.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:313-313`
-- **O que falta:** pasta supabase/functions/edge-function/index.ts ausente
-- **Evidência:** pasta supabase/functions/edge-function/index.ts ausente| CONTESTADO pelo cético (NAO_VERIFICAVEL): O item é uma observação de runtime (preflight OPTIONS devolvendo 5xx em produção, nos projetos origem e destino). A pré-checagem procurou uma pasta 'edge-function' que não tem relação com o item. O snapshot não tem a lista de functions publicadas: contexto/supabase/edge-functions.md:3 diz 'Management API desabilitada'.
-- **Revisão:** em disputa. O cético propõe Não verificável e o juiz ainda não decidiu.
-
-### F3635 · PR #66 altera 20 entrypoints de Edge Functions e libs _shared
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** Merge do PR #66 (129 arquivos) alterou 20 supabase/functions/*/index.ts e bibliotecas compartilhadas de auth, integridade de webhook, CORS, rate limit e request ID.
-- **Fontes:** `docs/execucao/RECONCILIACAO_GITHUB_SUPABASE_2026-08-31.md:27-33`
-- **O que falta:** pasta supabase/functions/rate-limit/index.ts ausente
-- **Evidência:** pasta supabase/functions/rate-limit/index.ts ausente| CONTESTADO pelo cético (IMPLEMENTADO): O merge do PR #66 existe (git log: c59a4f21a). As libs _shared existem e são importadas pelos entrypoints. Contagem de supabase/functions/*/index.ts que importam cada uma: cors.ts 167, request-id.ts 171, auth-client.ts 113, rate-limit.ts 61, internal-service-auth.ts 9, webhook-auth.ts 5, webhook-integrity.ts 3.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F1682 · Remoção das 17 functions órfãs
 
 - **Tipo:** Edge function
@@ -967,15 +850,6 @@
 - **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:133`
 - **O que falta:** Criar o workflow ou script de limpeza de caches órfãos com limite de 5 caches Deno.
 - **Evidência:** github_list_actions_caches key='deno-Linux' em 2026-11-20: total_count 16 caches Deno ativos (~221-257 MB cada; 6 em refs/heads/main, 10 em refs/pull/*/merge), acima do máximo 5. Total geral de caches: 183. Nenhum workflow de limpeza: grep -rln 'cache delete\|actions-cache\|delete_actions_cache\|cache-cleanup' .github/workflows/ → 0 resultados.| cético: grep -rn -i "actions/caches\\|gh cache\\|delete.*cache" .github/workflows scripts → 0 resultados relevantes. A chave de cache Deno é única por hash do lockfile (edge-functions-bundle.yml:46-52, também cron-monitoring.yml:54 e pr-checks.yml:359), então o baixo número de caches Deno é incidental, sem política de limpeza.
-
-### F1789 · Etapa 19 do plano: Criar baseline automatizado de presença Edge
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** Comparar local, origem e destino via Management API/OPTIONS seguro. Saída esperada: manifest por ambiente. Gate: acesso RO.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:678-678`
-- **O que falta:** Criar script (ex.: scripts/inventario/gerar-edges-deploy.mjs) que compara supabase/functions/* com a lista deployada (Management API GET /v1/projects/usyxfpqlsspldubptrdl/functions com token RO, ou allowlist de deploy.yml) e publica manifest por ambiente em inventario/estado/ ou docs/contexto; ligar ao contexto.yml/inventario-estado-semanal.yml.
-- **Evidência:** Nenhum manifest de Edge por ambiente nem script/workflow de presença: grep -rn -i 'management api\|/v1/projects/.*/functions\|OPTIONS' scripts/ .github/workflows/ (fora de deploy.yml) → 0 resultados relevantes. Os inventários existentes só listam o repo: docs/contexto/codigo/edge-functions.json (chaves: total, verify_jwt_false, shared, edges, chamadas_sem_pasta — sem 'deploy/ambiente/allowlist') e inventario/estado/edges.json (chaves: gerado_em, total, sem_chamador_no_repo, edge_functions). A única 'presença' é a allowlist estática em .github/workflows/deploy.yml:144, mantida à mão; docs/DEPLOYMENT.md:71-73 manda confirmar por curl.| CONTESTADO pelo cético (PARCIAL): Existe baseline automatizado de presença Edge (repo × produção): scripts/inventario/gerar-banco.mjs:184-198 (compararEdges: GET /functions da Management API × pastas do repo, gerando publicadas, no_repo_sem_deploy e publica…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
 
 ### F1795 · Etapa 39 (Graphify): Calibrar alertas antes de criar bloqueios
 
@@ -1117,108 +991,80 @@
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Etapa 99 do plano de 100 etapas (auditoria 30/08; = P099 do handoff): Go/no-go assinado, sem pressupor que código mergeado está pronto.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:772-772`
-- **O que falta:** Criar docs/runbooks/release.md com checklist go/no-go (backup restaurado em staging, rollback ensaiado, assinatura) e registrar uma ata datada em docs/execucao/; corrigir o secret SUPABASE_DB_URL do db-backup.yml para o projeto canônico antes de qualquer ensaio.
-- **Evidência:** ausente: ls docs/runbooks/release* → 0 resultados (docs/runbooks/ tem 16 runbooks, nenhum de release). docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:188 ('\| 99| Backup restaurável e go/no-go \| NI \| ausente'). docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:264 (etapa 99 '🔒 Aguarda janela'). Restore nunca ensaiado: docs/SIZING.md:10 (db-backup.yml inoperante, secret aponta para outro projeto); .github/workflows/db-backup.yml:116-123 só faz pg_restore --list (valida dump, não restaura).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar docs/runbooks/release.md com checklist go/no-go (backup restaurado em staging, rollback ensaiado, assinatura) e registrar uma ata datada em docs/execucao/. Antes disso, confirmar que o SUPABASE_DB_URL do db-backup.yml aponta para usyxfpqlsspldubptrdl.
+- **Evidência:** ausente: ls docs/runbooks/release* → 0 resultados (docs/runbooks/ tem 16 runbooks, nenhum de release). docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:188 ('\| 99| Backup restaurável e go/no-go \| NI \| ausente'). docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:264 (etapa 99 '🔒 Aguarda janela'). Restore nunca ensaiado: docs/SIZING.md:10 (db-backup.yml inoperante, secret aponta para outro projeto); .github/workflows/db-backup.yml:116-123 só faz pg_restore --list (valida dump, não restaura). \| cético: Confirmado: ls docs/runbooks/ → 19 runbooks, nenhum release*; grep -rliE 'go/no-go' docs → só planos/auditorias (AUDITORIA_EXAUSTIVA_2026-08-26/08-30, STATUS_100_ETAPAS, HANDOFF, A_planos_execucao), nenhuma ata. O único artefato próximo é docs/execucao/ROLLBACK_HARDENING_CANONICO_2026-08-31.md:1-15, que é um plano de rollback de um lote específico, sem registro de en…
 
 ### F1841 · Publicação das 71 Edge Functions
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** A.8 #8 NI.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:366`
-- **O que falta:** Decisão do dono: subir o plano Supabase (limite >100 functions) ou escolher quais das 71 entram na allowlist (deploy.yml:144) removendo outras; alternativamente remover do repo as functions sem chamador (edge-functions.json 'órfãs').
-- **Evidência:** Repo: ls supabase/functions| grep -v _shared \| wc -l → 171 pastas. Allowlist ACTIVE em .github/workflows/deploy.yml:144 contém exatamente 100 nomes (contagem de separadores \n = 99) → 71 functions fora da allowlist não são deployadas. Snapshot do banco não confirma lista deployada: contexto/supabase/edge-functions.md:3 ('Management API desabilitada'). AGENTS.md §7: plano limita a 100 deployadas.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Decisão do dono: subir o plano Supabase ou escolher quais functions entram na allowlist (deploy.yml:144) no lugar de outras. Opcionalmente, apagar do repo as functions sem chamador listadas em inventario/estado/edges.json:sem_chamador_no_repo.
+- **Evidência:** Repo: ls supabase/functions| grep -v _shared \| wc -l → 171 pastas. Allowlist ACTIVE em .github/workflows/deploy.yml:144 contém exatamente 100 nomes (contagem de separadores \n = 99) → 71 functions fora da allowlist não são deployadas. Snapshot do banco não confirma lista deployada: contexto/supabase/edge-functions.md:3 ('Management API desabilitada'). AGENTS.md §7: plano limita a 100 deployadas. \| cético: A allowlist ACTIVE em .github/workflows/deploy.yml:144 tem 100 nomes (extraí para allow.txt → 100 linhas). Repo: 171 pastas. deploy.yml:139-142 registra que deployar as 171 estoura 402 na 101ª e que só as 100 da allowlist são deployadas. docs/DEPLOYMENT.md:52-54: 'dezenas existem apenas no código e respondem 404'. inventario/estado/edges.json não tem campo de estado de deploy, e o snapshot de edge-functions.md diz 'Management API desabilitada'. Não há nenhuma evidência de que as 71 t…
 
 ### F1842 · Revisão trimestral de workflows (P100 #100)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Planejado, inexistente.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:72`
-- **O que falta:** Criar .github/workflows/quarterly-review.yml (schedule cron trimestral) que abre issue com checklist de revisão dos 28 workflows (actions pinadas, secrets, runs falhando).
-- **Evidência:** ausente: ls .github/workflows/quarterly-review.yml → inexistente; grep -rliE 'quarterly\|trimestral' .github/ scripts/ → 0 resultados. Lista de 28 workflows em .github/workflows/ (a11y-sweep … types-sync) não contém revisão periódica. docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:72 ('revisão trimestral (P100 #100)' em 'Workflows planejados inexistentes').
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar .github/workflows/quarterly-review.yml (cron trimestral) que abra uma issue com checklist de revisão dos 28 workflows.
+- **Evidência:** ausente: ls .github/workflows/quarterly-review.yml → inexistente; grep -rliE 'quarterly\|trimestral' .github/ scripts/ → 0 resultados. Lista de 28 workflows em .github/workflows/ (a11y-sweep … types-sync) não contém revisão periódica. docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:72 ('revisão trimestral (P100 #100)' em 'Workflows planejados inexistentes').| cético: ausente: ls .github/workflows/quarterly-review.yml → inexistente. grep -n 'cron:' .github/workflows/*.yml → 11 schedules (codeql semanal, contexto de hora em hora, cron-monitoring/db-backup/dependabot-automerge/migrations-drift diários, inventario-estado-semanal, pr-review-sla em dias úteis, qa-exhaustive semanal, types-sync semanal), nenhum trimestral. inventario-estado-semanal.yml:1-9 regenera o inventário de banco/rotas/edges, mas não revisa workflows. grep -rliE 'trimestr\|quarterly' .githu…
 
 ### F1843 · Rotinas de checklist semanal/mensal/trimestral (inclui teste PITR)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** A.13 NI ×4.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:457`
-- **O que falta:** Criar docs/execucao/checklists/ com registro datado por rotina (semanal/mensal/trimestral) e automatizar lembrete via workflow schedule; teste de PITR exige upgrade de plano (SIZING.md:11).
-- **Evidência:** ausente: grep -rliE 'checklist (semanal\|mensal\|trimestral)\|rotina semanal\|execução do checklist' docs/execucao docs/postmortems docs/*.md → 0 resultados; grep -rliE 'restore\|PITR\|drill' docs/postmortems → 0 (único postmortem: docs/postmortems/2026-08-30_cron_outage.md). docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:457 ('Rotinas semanal/mensal/trimestral/tempo real| NI ×4 \| sem registro de execução (inclusive teste de PITR)'). PITR indisponível no plano: docs/SIZING.md:11 (PITR só em Pro→Team).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar um registro datado por rotina (docs/execucao/checklists/) e um lembrete via schedule. Criar um monitor agendado de circuit breaker/DLQ. O teste de PITR depende de upgrade de plano.
+- **Evidência:** ausente: grep -rliE 'checklist (semanal\|mensal\|trimestral)\|rotina semanal\|execução do checklist' docs/execucao docs/postmortems docs/*.md → 0 resultados; grep -rliE 'restore\|PITR\|drill' docs/postmortems → 0 (único postmortem: docs/postmortems/2026-08-30_cron_outage.md). docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:457 ('Rotinas semanal/mensal/trimestral/tempo real| NI ×4 \| sem registro de execução (inclusive teste de PITR)'). PITR indisponível no plano: docs/SIZING.md:11 (PITR só em Pro→Team). \| cético: O checklist de origem é docs/auditoria_enterprise_v5.md:88-91, com as 4 rotinas desmarcadas ('- [ ]'): revisão semanal de /audit-logs, auditoria mensal de roles, teste trimestral de PITR e monitoramento em tempo real de circuit breakers/DLQ. ausente: registro de execução em docs/execucao ou docs/postmortems (ls → só 2026-08-30_cron_outage.md). A única …
 
 ### F1847 · Stress tests executados em schema descartável (não poluir métricas)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Recomenda excluir stress tests do ambiente compartilhado ou rodar em schema stress_test.* para não gerar rollbacks em prod.
 - **Fontes:** `docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:87-89`
-- **O que falta:** Rodar o stress só em staging/branch Supabase ou criar schema stress_test com cópias das tabelas (migration) e apontar o SQL via SET search_path; ou remover quote-to-sale-stress.sql do tier remoto de pr-checks.yml:400 (deixar só sob workflow manual).
-- **Evidência:** supabase/tests/quote-to-sale-stress.sql:4,36,124 ('Executa toda a suíte dentro de BEGIN/ROLLBACK para NÃO sujar produção' … BEGIN; … ROLLBACK;) — roda no schema public do banco alvo, não em schema isolado: grep -nE 'CREATE SCHEMA\|stress_test\|search_path' no arquivo → 0. Executado contra o banco remoto em CI: .github/workflows/pr-checks.yml:384 (SUPABASE_DB_URL: secrets) e :400 (scripts/run-sql-tests.sh all); scripts/run-sql-tests.sh:81-90 ('remote — quote-to-sale-stress.sql' via psql $SUPABASE_DB_URL). grep -niE 'stress' contexto/supabase/tables.md → 0 (sem schema stress_test no banco real). Recomendação em docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:89 permanece sem artefato.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Rodar o stress só em staging ou branch Supabase, ou num schema stress_test isolado. Ou tirar quote-to-sale-stress.sql do tier remoto de pr-checks.yml e deixá-lo só em workflow manual.
+- **Evidência:** supabase/tests/quote-to-sale-stress.sql:4,36,124 ('Executa toda a suíte dentro de BEGIN/ROLLBACK para NÃO sujar produção' … BEGIN; … ROLLBACK;) — roda no schema public do banco alvo, não em schema isolado: grep -nE 'CREATE SCHEMA\|stress_test\|search_path' no arquivo → 0. Executado contra o banco remoto em CI: .github/workflows/pr-checks.yml:384 (SUPABASE_DB_URL: secrets) e :400 (scripts/run-sql-tests.sh all); scripts/run-sql-tests.sh:81-90 ('remote — quote-to-sale-stress.sql' via psql $SUPABASE_DB_URL). grep -niE 'stress' contexto/supabase/tables.md → 0 (sem schema stress_test no banco real). Recomendação em docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:89 permanece sem artefato.| cético: supabase/tests/quote-to-sale-stress.sql:4,36,124 roda em BEGIN/ROLLBACK no schema public, que é exatamente o que gera rollbacks em produção (docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:87-89, PERF-0…
 
 ### F1850 · Teste de restore (DR drill)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** DR afirma PITR mas SIZING indica plano Free; restore trimestral pendente.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:123`
-- **O que falta:** Corrigir secret SUPABASE_DB_URL do db-backup.yml para o projeto canônico, restaurar o dump em projeto staging (docs/STAGING.md) e registrar RPO/RTO medidos em docs/execucao/DR_DRILL_<data>.md.
-- **Evidência:** docs/DR_PLAN.md:79 ('deve ser realizado trimestralmente' — intenção, sem registro); docs/SIZING.md:10-11 (plano Free; db-backup.yml inoperante em 2026-10-18, secret aponta para outro projeto; PITR só em Pro→Team). .github/workflows/db-backup.yml:116-123 só valida o dump (pg_restore --list), não restaura. ausente: grep -rliE 'restore\|restaur.*backup\|PITR\|drill' docs/postmortems docs/execucao → nenhum registro de restore com RPO/RTO. docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:552 ('Sem restore testado, sem staging').
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Corrigir o secret do db-backup.yml, restaurar o dump em staging e registrar o RPO/RTO medidos em docs/execucao/.
+- **Evidência:** docs/DR_PLAN.md:79 ('deve ser realizado trimestralmente' — intenção, sem registro); docs/SIZING.md:10-11 (plano Free; db-backup.yml inoperante em 2026-10-18, secret aponta para outro projeto; PITR só em Pro→Team). .github/workflows/db-backup.yml:116-123 só valida o dump (pg_restore --list), não restaura. ausente: grep -rliE 'restore\|restaur.*backup\|PITR\|drill' docs/postmortems docs/execucao → nenhum registro de restore com RPO/RTO. docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:552 ('Sem restore testado, sem staging').| cético: docs/DR_PLAN.md:79 só declara a intenção ('deve ser realizado trimestralmente em ambiente de staging'). docs/STAGING.md:3: hoje existe um único projeto, o de produção. grep -rliE 'dr drill\|restore executado\|RTO medido\|RPO medido' docs → só planos/auditorias. ls docs/postmortems → só 2026-08-30_cron_outage.md. docs/SIZING.md:10: db-…
 
 ### F1851 · Teste de restore de backup documentado (trimestral no RUNBOOK)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Doc aponta ausência de teste de restore no repo; ação: agendar teste trimestral no RUNBOOK.
 - **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:120,125`
-- **O que falta:** Adicionar ao docs/RUNBOOK.md seção 'Teste trimestral de restore' (procedimento: baixar artifact do db-backup.yml, pg_restore em staging, checagens de contagem) e registrar a primeira execução datada.
-- **Evidência:** docs/RUNBOOK.md:61-73 (seção Rollback cobre só Vercel e migrations; grep -niE 'restore\|restaur\|PITR\|drill' docs/RUNBOOK.md → apenas 'Restaurar' de deploy Vercel, linha 66); grep -nE 'trimestr\|teste de restore' docs/RUNBOOK.md → 0 para backup (única menção trimestral é do monitor externo, linha 123). docs/DR_PLAN.md:79 só declara a intenção. ausente: registro de teste em docs/postmortems ou docs/execucao (grep → 0).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar ao RUNBOOK a seção 'Teste trimestral de restore' com o procedimento e registrar a primeira execução datada.
+- **Evidência:** docs/RUNBOOK.md:61-73 (seção Rollback cobre só Vercel e migrations; grep -niE 'restore\|restaur\|PITR\|drill' docs/RUNBOOK.md → apenas 'Restaurar' de deploy Vercel, linha 66); grep -nE 'trimestr\|teste de restore' docs/RUNBOOK.md → 0 para backup (única menção trimestral é do monitor externo, linha 123). docs/DR_PLAN.md:79 só declara a intenção. ausente: registro de teste em docs/postmortems ou docs/execucao (grep → 0).| cético: grep -niE 'restore\|restaur\|PITR' docs/RUNBOOK.md → só a linha 66 ('3. Restaurar', rollback de deploy Vercel). A única menção trimestral no RUNBOOK é a do monitor externo (RUNBOOK.md:121-124). Não há registro de teste em docs/execucao nem em docs/postmortems.
 
 ### F1852 · Teste semestral de acesso emergencial (recovery code)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Exercitar login via recovery code 1x por semestre; primeira execução pendente de agendamento.
 - **Fontes:** `docs/DR_PLAN.md:68-70`
-- **O que falta:** Executar uma sessão supervisionada de login via recovery code e registrar em docs/postmortems/<data>_teste_acesso_emergencial.md (quem, quando, códigos regenerados).
-- **Evidência:** docs/DR_PLAN.md:68-70 ('deve ser exercitado pelo menos 1x por semestre … primeira execução pendente de agendamento'). ausente: grep -rliE 'recovery code' docs/postmortems docs/execucao → 0 resultados; ls docs/postmortems → só 2026-08-30_cron_outage.md.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Executar o login supervisionado via recovery code e registrar em docs/postmortems/<data>_teste_acesso_emergencial.md.
+- **Evidência:** docs/DR_PLAN.md:68-70 ('deve ser exercitado pelo menos 1x por semestre … primeira execução pendente de agendamento'). ausente: grep -rliE 'recovery code' docs/postmortems docs/execucao → 0 resultados; ls docs/postmortems → só 2026-08-30_cron_outage.md.| cético: docs/DR_PLAN.md:68-70 ('primeira execução pendente de agendamento pelo responsável técnico'). grep -rliE 'recovery code\|código de recupera' docs → só docs/DR_PLAN.md. ls docs/postmortems → só 2026-08-30_cron_outage.md.
 
 ### F1853 · Teste trimestral de recuperação de desastres (Supabase PITR)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Checklist: teste trimestral de integridade de recuperação via PITR.
 - **Fontes:** `docs/auditoria_enterprise_v5.md:90`
-- **O que falta:** Decisão de custo do dono: habilitar PITR (upgrade de plano) ou substituir o item por teste de restore do dump do db-backup.yml; depois registrar execução datada.
-- **Evidência:** PITR não está disponível no plano atual: docs/SIZING.md:11 ('Pro → Team/Enterprise| PITR'), :10 (plano Free). docs/DR_PLAN.md:79 e docs/auditoria_enterprise_v5.md:90 só prescrevem o teste. ausente: grep -rliE 'PITR' docs/postmortems docs/execucao → 0 registros de execução; docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:457 ('inclusive teste de PITR' sem registro).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Decisão de custo: habilitar PITR ou substituir o item por teste de restore do dump. Depois, registrar a execução.
+- **Evidência:** PITR não está disponível no plano atual: docs/SIZING.md:11 ('Pro → Team/Enterprise| PITR'), :10 (plano Free). docs/DR_PLAN.md:79 e docs/auditoria_enterprise_v5.md:90 só prescrevem o teste. ausente: grep -rliE 'PITR' docs/postmortems docs/execucao → 0 registros de execução; docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:457 ('inclusive teste de PITR' sem registro). \| cético: O checklist de origem está desmarcado: docs/auditoria_enterprise_v5.md:90 ('- [ ] **Trimestral**: Teste de integridade ... (Supabase PITR)'). PITR não está disponível no plano atual (docs/SIZING.md:10-11). Nenhum registro de PITR em docs/execucao nem em docs/postmortems.
 
 ### F1854 · Teste trimestral de restauração de backup em staging
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Restaurar backup em staging trimestralmente para validar integridade.
 - **Fontes:** `docs/DR_PLAN.md:77-79`
-- **O que falta:** Provisionar projeto staging conforme docs/STAGING.md (custo: decisão do dono), restaurar o dump do db-backup.yml nele e registrar a primeira restauração datada.
-- **Evidência:** Não há staging: docs/STAGING.md:3 ('Hoje existe um único projeto Supabase de produção (usyxfpqlsspldubptrdl)'); AGENTS.md §7 (nenhum outro Supabase é deste repo). docs/DR_PLAN.md:79 só prescreve o teste trimestral. ausente: registro de restauração (grep -rliE 'restaur\|restore' docs/execucao docs/postmortems → 0 relevantes).
-- **Revisão:** sem contestação cética concluída.
-
-### F3665 · Service/lib telemetry (3 afirmações nos docs)
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** telemetry.ts existe em _shared/ e não é importado por nenhuma função.| withTelemetry está definido mas não é importado por nenhuma edge function; telemetria em external-db-bridge é ad-hoc. \| _shared/telemetry.ts declara handler(req) mas chama handler() sem argumentos; roadmap #12 pede corrigir e adotar em todas as funções.
-- **Fontes:** `docs/estado/10_EDGE_FUNCTIONS.md:117-121`, `docs/reports/BACKEND_ANALYSIS_REPORT.md:725-727`, `docs/reports/BACKEND_ANALYSIS_REPORT.md:454-470`
-- **O que falta:** arquivo telemetry ausente em src/
-- **Evidência:** arquivo telemetry ausente em src/| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): supabase/functions/_shared/telemetry.ts não existe. A remoção está registrada no commit 673985e0d (#215), corpo linha 11: 'Remove _shared/telemetry.ts (withTelemetry morto, redundante com withRequestId)'. grep -rn withTelemetry supabase/functions → 0. O padrão adotado é withRequestId: o lint local deu 171/171.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3668 · src/utils/fuzzing.ts órfão (utilitário de teste)
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Candidato a limpeza listado na auditoria: src/utils/fuzzing.ts órfão (utilitário de teste); nenhuma exclusão autorizada sem aprovação nominal.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:602-624`
-- **O que falta:** arquivo fuzzing ausente em src/
-- **Evidência:** arquivo fuzzing ausente em src/| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): src/utils/fuzzing.ts não existe. A remoção está registrada no commit cc80002f7 (#209, PR mergeada), corpo linha 10: 'Remove 8 módulos órfãos sem consumidor: utils/fuzzing (+teste)'.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
+- **O que falta:** Provisionar staging (custo, decisão do dono), restaurar o backup nele e registrar.
+- **Evidência:** Não há staging: docs/STAGING.md:3 ('Hoje existe um único projeto Supabase de produção (usyxfpqlsspldubptrdl)'); AGENTS.md §7 (nenhum outro Supabase é deste repo). docs/DR_PLAN.md:79 só prescreve o teste trimestral. ausente: registro de restauração (grep -rliE 'restaur\|restore' docs/execucao docs/postmortems → 0 relevantes).| cético: docs/STAGING.md:3-5 diz que só existe o projeto de produção e que o guia serve para provisionar staging, que ainda não existe. docs/DR_PLAN.md:79 só prescreve o teste. Não há registro de restauração.
 
 ### F1906 · Particionamento de telemetria (marcado como futuro)
 
@@ -1228,15 +1074,6 @@
 - **O que falta:** Particionamento RANGE por tempo das tabelas de telemetria não existe (continua marcado como futuro); se o volume justificar (>~10M linhas), criar migration de conversão para tabela particionada com RLS e manter os crons de purge.
 - **Evidência:** supabase/migrations/20260712220049_acf458b7-….sql:1-4 declara particionamento como futuro e implementa purge diária. Banco real: tables/public/query_telemetry.md, race_overlay_telemetry.md, salesperson_performance_telemetry.md sem qualquer indicação de partição (grep -i partition → 0; tipo 'table' simples em tables.md:261,276,311). O que existe é retenção: cron.md:12 purge-telemetry-retention-daily (public.purge_telemetry_retention) e :14 enforce-telemetry-retention-daily; functions.md:156,304.
 - **Revisão:** sem contestação cética concluída.
-
-### F1936 · Diretório tests/graphify/ com fixtures sintéticas
-
-- **Tipo:** Teste
-- **O que os docs afirmam:** Local proposto para fixtures sintéticas e testes determinísticos sem dados pessoais.
-- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:56,138-143`
-- **O que falta:** Criar tests/graphify/ com fixtures sintéticas (TS/TSX/Deno/SQL) e resultados esperados, e apontar scripts/graphify/*.test.mjs e `npm run graphify:test` para elas.
-- **Evidência:** ausente: `ls tests/graphify` → "No such file or directory"; `grep -rn "tests/graphify" docs scripts` → só o plano (docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:56,142) e a auditoria registrando "`tests/graphify/` previsto não existe" (docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:470). Fixtures ficam inline em scripts/graphify/*.test.mjs (6 arquivos), sem diretório de corpus TS/TSX/Deno/SQL; scripts/graphify/fixtures também não existe.| CONTESTADO pelo cético (PARCIAL): O diretório tests/graphify/ não existe, mas existem testes offline determinísticos com fixtures sintéticas em outra pasta: scripts/graphify/catalog-adapter.test.mjs:6 (fixture()), docs-index.test.mjs:8-16 (mkdtempSync + arquivos sintéticos), extract-code-only.test.mjs:11-15, multigraph.test.mjs e static-contracts.test.mjs. Eles rodam em package.json:48 `graphify:test` e no CI em .github/w…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
 
 ### F1938 · E2E completo em staging efêmero ou tenant descartável
 
@@ -1270,15 +1107,6 @@
 - **O que falta:** Conjunto de ≥20 perguntas com resposta de referência, fonte e métrica (ex.: docs/graphify/avaliacao.md).
 - **Evidência:** docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:137 — '\| 03| Perguntas e sucesso mensurável \| PENDENTE \| Há exemplos no plano, mas não conjunto de 20 perguntas com respostas independentes e métricas.' ausente: `ls tests/graphify` → não existe; grep -rliE 'perguntas' docs/graphify tools/graphify scripts/graphify → só a própria revisão. \| cético: `grep -rlniE '20 perguntas' docs` → só docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md (:137 PENDENTE) e docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md (o plano). `ls tests/graphify` → não existe.
 
-### F1953 · Etapa 42 (Graphify): Validar adaptador de catálogo em banco descartável
-
-- **Tipo:** Teste
-- **O que os docs afirmam:** Fixtures em PostgreSQL/Supabase local; testar roles, ACL, RLS, overloads, views, triggers, jobs.
-- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:376-381`
-- **O que falta:** Fixture SQL de catálogo (roles, ACL, RLS, overloads, views, triggers, jobs) rodando em `supabase start`/Postgres descartável no CI e comparação automatizada com o catálogo coletado.
-- **Evidência:** scripts/graphify/catalog-adapter.test.mjs:6-44 usa fixture JSON em memória (normalizeCatalog), sem PostgreSQL/Supabase local (grep -nE 'pg\|psql\|createClient\|DATABASE_URL' → 0 relevantes). docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:176 '\| 42| Banco descartável \| PENDENTE \| Nenhum coletor/fixture relacional implementado'. ausente: `ls tests/graphify` → não existe. \| CONTESTADO pelo cético (PARCIAL): Existe artefato correspondente, então não é NAO_IMPLEMENTADO. O adaptador de catálogo existe em scripts/graphify/catalog-adapter.mjs (:205 lê o catálogo de --input). Os testes estão em scripts/graphify/catalog-adapter.test.mjs:6-17: a fixture cobre roles, grants/defaultGrants (ACL), RLS enabled/forced, policies, triggers, views, functions, enums, extensions, buckets e jobs. :36-40 recusa projeto errado, sessão readOnly:false e linhas de negócio ('nenhuma escrita/sem dados pesso…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F1955 · Etapa 44 (Graphify): Medir qualidade das respostas e benefício operacional
 
 - **Tipo:** Teste
@@ -1287,59 +1115,46 @@
 - **O que falta:** Benchmark reproduzível que compare o grafo ao gabarito, com tempo frio/quente e relatório versionado.
 - **Evidência:** ausente: grep -rliE 'benchmark\|frio/quente\|tempo frio' scripts/graphify docs/graphify tools/graphify → 0 resultados. docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:178 '\| 44| Qualidade e benefício \| PENDENTE'. Depende da etapa 03 (F1949), também ausente. \| cético: `grep -rlniE 'tempo frio\|benchmark.*graphify\|graphify.*benchmark' docs scripts` → só docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md (o plano). docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:178 marca PENDENTE. Depende do gabarito F1949, que também não existe.
 
-### F3669 · Etapa 46: seed determinístico para conta E2E
-
-- **Tipo:** Teste
-- **O que os docs afirmam:** Hoje depende de dados reais.
-- **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:94`
-- **O que falta:** arquivo de teste seed.sql ausente
-- **Evidência:** arquivo de teste seed.sql ausente| CONTESTADO pelo cético (PARCIAL): A pré-checagem errou: supabase/seed.sql EXISTE (114 linhas). As linhas 1-4 dizem 'seed mínimo determinístico... UUIDs e timestamps fixos', e há admin de teste em :13-25. Mas o E2E não usa o seed: tests/e2e/global-setup.ts:15-20,35-45 exige E2E_TEST_EMAIL e E2E_TEST_PASSWORD contra VITE_SUPABASE_URL real. Nenhum workflow roda 'supabase db reset' ou seed: grep -rn 'seed\|db reset\|supabase start' .github/workflows → 0 fora de comentários e automation.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F2021 · Simulação Graphify: Alias TS, import lazy e barrel → resolução correta ou pendência explícita
-
-- **Tipo:** Teste
-- **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
-- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Criar teste em scripts/graphify/ (ex.: extract-code-only.test.mjs) com fixture usando `@/` alias, `import()` lazy e barrel index.ts, assertando resolução correta ou lacuna explícita no grafo.
-- **Evidência:** ausente: `ls tests/graphify` → diretório inexistente; grep -rniE 'alias\|lazy\|barrel\|tsconfig._paths' scripts/graphify scripts/graphify-local.mjs scripts/graphify-local.unit.mjs → 0 resultados. Os 6 arquivos scripts/graphify/_.test.mjs (37 testes, passam) não exercitam resolução de alias/lazy/barrel. Cobertura análoga existe apenas no gerador de contexto (outra ferramenta): scripts/ci/inventario-rotas.unit.mjs:21-27 (lazy) e scripts/ci/ai-context-generator.unit.mjs ('barrel re-export não gera órfão'). Plano docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:462 declara o cenário como desenho, não executado.
-- **Revisão:** sem contestação cética concluída.
-
 ### F2023 · Simulação Graphify: Cache de PR não confiável → não contaminar artefato da main
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Cenário depende de pipeline de artefato por branch (etapa 37 do plano) que não existe; se for implementado, adicionar teste que rejeita promoção de artefato gerado em ref != main.
-- **Evidência:** .github/workflows/graphify.yml:38-51: único cache é `actions/setup-node` com `cache: npm`; não há cache/artefato de grafo nem promoção para main (passo final :51 extrai smoke em .graphify-local/ci-smoke e descarta). grep -rniE 'cache' em scripts/graphify* → só `__pycache__` (graphify-local.mjs:40), `ls-files --cached` (:389) e fleet.lock (:1014). Nenhum teste em scripts/graphify/*.test.mjs ou scripts/graphify-local.unit.mjs cobre cache de PR vs main.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar o pipeline de artefato por ref e um teste que recuse promover para main um artefato gerado em outra ref.
+- **Evidência:** .github/workflows/graphify.yml:38-51: único cache é `actions/setup-node` com `cache: npm`; não há cache/artefato de grafo nem promoção para main (passo final :51 extrai smoke em .graphify-local/ci-smoke e descarta). grep -rniE 'cache' em scripts/graphify* → só `__pycache__` (graphify-local.mjs:40), `ls-files --cached` (:389) e fleet.lock (:1014). Nenhum teste em scripts/graphify/_.test.mjs ou scripts/graphify-local.unit.mjs cobre cache de PR vs main.| cético: Confirmado: .github/workflows/graphify.yml:38-51 não tem cache de grafo nem promoção de artefato para main; o único cache é o de npm (:42). Nenhum teste em scripts/graphify/_.test.mjs, graphify-local.unit.mjs ou automation.unit.mjs cobre cache de PR contra main.
 
 ### F2030 · Simulação Graphify: HTML/prompt malicioso em rótulo/documento → nenhum script executado
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Criar teste com nó/rótulo contendo `<script>` e instrução de prompt, assertando que graph.json/relatórios os tratam como texto inerte (escape) e que nenhum subprocesso é disparado.
-- **Evidência:** ausente: grep -rniE 'HTML\|prompt\|<script\|sanitiz\|injec' scripts/graphify/*.test.mjs scripts/graphify-local.unit.mjs → só imports de sanitizeMetadata (graphify-utils.test.mjs:3,84), que redige chaves sensíveis, não HTML/prompt. docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:175 registra etapa 41 como PARCIAL: 'faltam ... casos de ... prompt/HTML'.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Teste com rótulo ou documento contendo `<script>` e uma instrução de prompt, verificando que vira texto inerte e que nenhum subprocesso roda.
+- **Evidência:** ausente: grep -rniE 'HTML\|prompt\|<script\|sanitiz\|injec' scripts/graphify/_.test.mjs scripts/graphify-local.unit.mjs → só imports de sanitizeMetadata (graphify-utils.test.mjs:3,84), que redige chaves sensíveis, não HTML/prompt. docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:175 registra etapa 41 como PARCIAL: 'faltam ... casos de ... prompt/HTML'.| cético: Nenhum caso de HTML ou prompt malicioso nas suítes: grep de '<script\|prompt\|HTML' em scripts/graphify/_.test.mjs e scripts/graphify-local.unit.mjs dá 0, fora sanitizeMetadata, que trata chaves sensíveis.
 
 ### F2033 · Simulação Graphify: Migration no ledger com definição divergente → achado sem reparo automático
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Implementar comparação migration-arquivo vs supabase_migrations.schema_migrations (snapshot) emitindo achado sem reparo, com teste.
-- **Evidência:** scripts/graphify/static-contracts.mjs:220-247 só parseia arquivos de supabase/migrations/ (versão repetida vira lacuna :241); não lê ledger (grep 'ledger\|schema_migrations\|supabase_migrations' em static-contracts.mjs reconcile-catalog.mjs → 0). scripts/graphify/reconcile-catalog.mjs e catalog-adapter.mjs:165-185 reconciliam referências de código vs catálogo (tabelas/funções), não definição de migration vs ledger. Nenhum teste em scripts/graphify/*.test.mjs cobre divergência de migration.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Implementar a comparação migration × supabase_migrations.schema_migrations, que emite achado sem reparar, com teste.
+- **Evidência:** scripts/graphify/static-contracts.mjs:220-247 só parseia arquivos de supabase/migrations/ (versão repetida vira lacuna :241); não lê ledger (grep 'ledger\|schema_migrations\|supabase_migrations' em static-contracts.mjs reconcile-catalog.mjs → 0). scripts/graphify/reconcile-catalog.mjs e catalog-adapter.mjs:165-185 reconciliam referências de código vs catálogo (tabelas/funções), não definição de migration vs ledger. Nenhum teste em scripts/graphify/*.test.mjs cobre divergência de migration.| cético: static-contracts.mjs só parseia arquivos de migration; o grep de 'ledger\|schema_migrations' em scripts/graphify dá 0. Nenhum teste compara a definição da migration com o ledger.
 
 ### F2038 · Simulação Graphify: Tabela vazia usada por rota dinâmica → não classificar como lixo
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Se/quando houver classificação de objetos ociosos (etapa 28), adicionar teste com tabela sem linhas referenciada por rota dinâmica e assertar que não é marcada como lixo.
-- **Evidência:** ausente: grep -rniE 'tabela vazia\|rota din\|lixo\|vazia\|rowCount\|rows\|empty' scripts/graphify scripts/graphify-local.unit.mjs → só catalog-adapter.mjs:69 (recusa linhas de negócio). Nenhuma heurística de 'tabela não usada/lixo' existe para ser testada; a única limitação registrada é textual em catalog-adapter.mjs:185 ('Ausência no catálogo observado não prova perda'). Plano :469 marca cenário como desenho (etapas 25, 28).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Se houver classificação de objetos ociosos, testar uma tabela sem linhas referenciada por rota dinâmica e verificar que ela não é marcada como lixo.
+- **Evidência:** ausente: grep -rniE 'tabela vazia\|rota din\|lixo\|vazia\|rowCount\|rows\|empty' scripts/graphify scripts/graphify-local.unit.mjs → só catalog-adapter.mjs:69 (recusa linhas de negócio). Nenhuma heurística de 'tabela não usada/lixo' existe para ser testada; a única limitação registrada é textual em catalog-adapter.mjs:185 ('Ausência no catálogo observado não prova perda'). Plano :469 marca cenário como desenho (etapas 25, 28).| cético: Não existe heurística de 'tabela ociosa/lixo' em scripts/graphify. O único texto relacionado é a limitação em catalog-adapter.mjs:185 ('Ausência no catálogo observado não prova perda'). Nenhum teste de tabela vazia usada por rota dinâmica.
+
+### F5371 · smoke.spec.ts assere título real 'PROMO CHAMPIONS'
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** smoke afirma toHaveTitle(/vite/i) mas título real é 'PROMO CHAMPIONS…'.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:328-331`
+- **O que falta:** Trocar para toHaveTitle(/PROMO CHAMPIONS/i) em tests/e2e/smoke.spec.ts:8.
+- **Evidência:** tests/e2e/smoke.spec.ts:8 continua 'await expect(page).toHaveTitle(/vite/i); // Adjust based on actual app title', enquanto index.html:8 é '<title>PROMO CHAMPIONS - Plataforma de Gestão de Vendas</title>'. O spec roda no projeto chromium-desktop (playwright.config.ts:61-63; pr-checks.yml:558). Não existe asserção do título real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3670 · Teste telemetry-logic.test.ts (2 afirmações nos docs)
 
@@ -1607,7 +1422,7 @@
 - **O que falta:** Criar .github/workflows/stale.yml (actions/stale, mensal, PRs com mais de 30 dias sem atividade, só marcar, sem fechar), conforme PLANO_WORKFLOWS...:179.
 - **Evidência:** .github/workflows/stale.yml ausente| cético: Ausente: `git log --all --oneline -- .github/workflows/stale.yml` → 0 resultados. `grep -rln actions/stale .github` → 0 resultados. `grep -rn stale .github/workflows/*.yml` → 0 resultados. A doc docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:72 o registra como 'NÃO INICIADO'.
 
-## Parcial (446)
+## Parcial (490)
 
 ### F1165 · Reset manual de circuito via `fn_admin_reset_circuit(name)`
 
@@ -1618,6 +1433,24 @@
 - **Evidência:** RPC existe no banco real com checagem de admin: contexto/supabase/functions.md:171 e functions/public/fn_admin_reset_circuit__9c900851bc3e0d8b.sql:10-12 (has_role admin) — grant authenticated, service_role; tipo em src/integrations/supabase/types.ts:24184. Sem chamador: `grep -rn fn_admin_reset_circuit src/ supabase/functions/` → 0 resultados fora de types.ts; src/pages/admin/AdminPlatformSLOPage.tsx não tem Button/rpc/reset (grep → 0). O `resetCircuit` do front (src/hooks/circuitBreakerUtils.ts:183-193) só zera o Map em memória do navegador; supabase/functions/_shared/circuit-breaker.ts:63 apenas grava eventos e nunca lê circuit_breaker_events para fechar circuito. ADR-004:24 promete reset manual via RPC.
 - **Revisão:** sem contestação cética concluída.
 
+### F5286 · Componente/tela SystemHealthBadge (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Indicador de conectividade e integridade do banco em tempo real em src/components/layout/SystemHealthBadge.tsx.| `src/components/atoms/SystemHealthBadge.tsx:52` mostra saúde com dados de 12 dias atrás.
+- **Fontes:** `docs/reports/AUDIT_REPORT.md:15-30`, `docs/estado/08_ADMIN_SEGURANCA.md:133`
+- **O que falta:** Criar uma RPC que diga apenas se há erro crítico recente, para o badge refletir a saúde real também para quem não é admin/gestor. Corrigir no doc o caminho do componente (atoms, não layout).
+- **Evidência:** O componente existe em src/components/atoms/SystemHealthBadge.tsx e é montado para todos em src/components/organisms/DesktopTopBar.tsx:25,266. O caminho citado no doc (src/components/layout/SystemHealthBadge.tsx) não existe. A checagem lê error_logs com severity=critical da última hora (SystemHealthBadge.tsx:51-56) e mostra 'healthy' quando a lista vem vazia (linha 63). No banco real, error_logs só libera SELECT para admin ou gestor (snapshot tables/public/error_logs.md, policies 'Admins can view error logs' USING is_admin_or_manager(auth.uid()) e 'Only admins can view error logs' USING has_role(...,'admin')). Para o vendedor, o RLS devolve vazio sem erro e o badge mostra 'Sistema Operacional' mesmo com erro crítico recente.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5288 · Dashboard `/admin/platform-slo` mostra circuitos abertos
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** ADR-004: dashboard admin em /admin/platform-slo exibe circuitos abertos.
+- **Fontes:** `docs/decisions/ADR-004-circuit-breaker-edge.md:24-24`
+- **O que falta:** Uma seção que liste cada circuito e seu estado atual (último 'opened' sem 'closed' depois), lido de circuit_breaker_events.
+- **Evidência:** A rota /admin/platform-slo está registrada em src/routes/AppRoutes.tsx e usa o hook src/hooks/admin/usePlatformSLO.ts (fn_admin_platform_slo → v_platform_slo). A parte de circuitos mostra só números agregados da janela: circuit_stability_ratio e circuits_opened (src/pages/admin/AdminPlatformSLOPage.tsx:57-62, 107-108; usePlatformSLO.ts:18-21). Não há lista dos circuitos abertos agora: grep 'circuit' nos dois arquivos só acha esses campos e o texto explicativo em AdminPlatformSLOPage.tsx:261.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F1167 · ~40 Edge Functions periódicas nunca agendadas
 
 - **Tipo:** Agendamento (cron)
@@ -1627,6 +1460,87 @@
 - **Evidência:** Afirmação desatualizada: contexto/supabase/cron.md lista 45 jobs; 22 edge functions agendadas via public.trigger_internal_edge_job (ids 36-46, 48, 77-88), 2 via net.http_post direto (ids 21 deal-risk-digest, 26 email-bulk-retry) e 6 via funções SQL (campaign-health-alert, detect-client-churn-alerts, generate-urgent-client-tasks etc.). Porém 12 das agendadas estão FORA da allowlist ACTIVE de .github/workflows/deploy.yml:144: challenge-expiration-alerts, check-lead-sla, check-quote-expiration, check-v4-callback-alerts, process-call-recording-ingest, process-scheduled-sends, rotate-daily-challenges, scheduled-reports-runner, sdr-consecutive-alerts, send-alert-notifications, webvitals-regression-alert, winloss-webhook-health-monitor (cron.md ids 84,81,80,37,39,79,46,88,82,85,44,42). cron-runs.md:331-336,394-399 mostra 'succeeded 1 row' só porque net.http_post é assíncrono. docs/estado/ESTAD…
 - **Revisão:** sem contestação cética concluída.
 
+### F5291 · Agendamento (cron) check-v4-callback-alerts (2 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Uma das 64/168 funções sem invocador literal em src/. Grupo: Cron / alertas agendados (INFERIDO). Classificação por grupo deduzida do nome; pg_cron/config.toml não verificados.| Das 24 órfãs, check-v4-callback-alerts passou a ter cron em migration.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:291-311`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:267`
+- **O que falta:** Colocar check-v4-callback-alerts na allowlist de deploy.yml:144 (respeitando o limite de 100) ou desagendar o job 37.
+- **Evidência:** O job 37 check-v4-callback-alerts-every-5min está ativo (cron.md:27) e aparece como succeeded (cron-runs.md:186-187). Mas a edge check-v4-callback-alerts está fora da allowlist ACTIVE de .github/workflows/deploy.yml:144 (lista de 100 extraída; grep -x → 0), embora a pasta exista no repo. O 'succeeded' só prova que o pedido entrou na fila do pg_net; a function não está deployada.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5292 · Agendamento (cron) check-v4-callback-alerts-every-5min (2 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** O doc lista `check-v4-callback-alerts-every-5min` entre os 25 jobs pg_cron versionados em migrations (não verificado no banco).| Job declarado nas migrations com alvo edge check-v4-callback-alerts. Depende de _internal_secrets.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:5`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:132`
+- **O que falta:** Deploy da edge check-v4-callback-alerts (entrar na allowlist) ou remoção do job.
+- **Evidência:** O job 37 existe e está ativo com */5 (cron.md:27), mas o critério pede que o alvo exista e rode. A edge check-v4-callback-alerts está fora da allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep -x → 0), então não roda em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5294 · Agendamento (cron) cron-failure-alerter (9 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Etapa canônica 76 (plano 26/08, matriz de status 30/08, estado 🔒): owner, SLA, timeout, idempotência, retry, alerta; zero falha silenciosa.| Fila canônica do handoff (onda 5): Validar os 25 jobs ativos. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13. \| Etapa 47 do plano de 100 etapas (auditoria 30/08; = P047 do handoff): Owner, agenda, timeout, idempotência, alerta e execução controlada por job. \| Planejado. \| A function roda a cada execução periódica (cron). O post-mortem aponta o alarme circular. \| O vigia dos crons não está em cron.job. \| Etapa 76 P: cron-failure-alerter, cron-monitoring.yml, runbook cron-failures, 20260913150000; cr…
+- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:231-231`, `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:343-343`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:705-705`, `docs/estado/ESTADO_ATUAL.md:315-316`, `docs/runbooks/cron-failures.md:3`, `docs/estado/ESTADO_ATUAL.md:133` e mais 3
+- **O que falta:** Catálogo dos 45 jobs com owner, SLA, timeout, idempotência e alerta de cada um (etapa 76/P047).
+- **Evidência:** O agendamento funciona: job 38 cron-failure-alerter-10min ativo (cron.md:28) e succeeded (cron-runs.md:195-196); a edge cron-failure-alerter está na allowlist de deploy.yml:144; cron_failure_alerts tem ~1,6k linhas (stats.md:28); .github/workflows/cron-monitoring.yml e docs/runbooks/cron-failures.md existem. Falta o catálogo da etapa 76/P047, com owner, SLA, timeout e idempotência por job: grep -ci owner docs/runbooks/cron-failures.md → 0, e não há documento que liste os jobs com esses campos (só o modelo genérico em docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:156).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5298 · Agendamento (cron) email-bulk-retry-15min (2 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** O doc lista `email-bulk-retry-15min` entre os 25 jobs pg_cron versionados em migrations (não verificado no banco).| Job declarado nas migrations com alvo edge email-bulk-retry. Edge chama RPC enqueue_email, que não existe.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:5`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:137`
+- **O que falta:** Trocar o comando do job 26 por SELECT public.trigger_internal_edge_job('email-bulk-retry'), que envia X-Cron-Secret.
+- **Evidência:** O job 26 email-bulk-retry-15min está ativo (cron.md:23), mas chama net.http_post só com os headers Content-Type e apikey, sem Authorization e sem X-Cron-Secret. A edge aceita apenas service_role ou X-Cron-Secret (supabase/functions/_shared/cron-request-auth.ts:15-18). Fora disso, exige admin/gestor por Bearer (email-bulk-retry/index.ts:25-35,76-84), e sem Bearer getUserClient lança missing_bearer_token (_shared/auth-client.ts:35-37) → 401. Toda execução é rejeitada; o 'succeeded' em cron-runs.md:150-151 é só a entrada na fila do pg_net.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5300 · Agendamento (cron) functions_base_url (2 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Ação 5: 10 jobs HTTP apontando para usyxf via trigger_internal_edge_job (ou Vault).| 18 cron.schedule nas migrations; nenhum para esses 8 edges. 7 migrations dependem de _internal_secrets.functions_base_url, registrado como inexistente.
+- **Fontes:** `docs/postmortems/2026-08-30_cron_outage.md:31-33,80`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:149`
+- **O que falta:** Migrar os jobs 21 e 26 para trigger_internal_edge_job('deal-risk-digest') e trigger_internal_edge_job('email-bulk-retry').
+- **Evidência:** A maioria dos jobs HTTP usa trigger_internal_edge_job (por exemplo cron.md:27-33), e a tabela _internal_secrets está preenchida (esses jobs dão succeeded). Mas 2 jobs ainda usam net.http_post sem o segredo, só com apikey: o 21 deal-risk-digest-daily (cron.md:22) e o 26 email-bulk-retry-15min (cron.md:23). As duas edges exigem service_role ou X-Cron-Secret: deal-risk-digest/index.ts:105-116 responde 401, e email-bulk-retry/index.ts:76-84 também responde 401. Esses dois jobs falham sempre na edge.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5303 · Agendamento (cron) process-call-recording-ingest-1min (2 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** O doc lista `process-call-recording-ingest-1min` entre os 25 jobs pg_cron versionados em migrations (não verificado no banco).| Job declarado nas migrations com alvo edge process-call-recording-ingest. Depende de _internal_secrets.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:5`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:134`
+- **O que falta:** Colocar process-call-recording-ingest na allowlist de deploy.yml:144 ou desagendar o job 39.
+- **Evidência:** O job 39 process-call-recording-ingest-1min (* * * * *) está ativo (cron.md:29) e succeeded (cron-runs.md:204-205). Mas a edge process-call-recording-ingest está fora da allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep -x → 0): o job dispara a cada minuto um POST para uma function que não está deployada.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3614 · E-mails de alerta agendados por CRON (pg_cron)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Alertas por e-mail baseados em CRON.
+- **Fontes:** `docs/FEATURE_SUMMARY.md:80-80; docs/FUNCIONALIDADES_SISTEMA.md:509-509`
+- **O que falta:** Publicar challenge-expiration-alerts, send-alert-notifications e sdr-consecutive-alerts, hoje fora da allowlist deploy.yml:144: os crons delas chamam um endpoint que não existe. Falta também evidência de e-mail realmente enviado (email_logs = 0). RESEND_API_KEY não é verificável.
+- **Evidência:** Crons de alerta ativos via pg_net: cron.md:46 (83 activity-goal-alerts-daily), cron.md:47 (84 challenge-expiration-alerts-daily), cron.md:48 (85 send-alert-notifications-5min), cron.md:45 (82 sdr-consecutive-alerts-daily), cron.md:22 (21 deal-risk-digest-daily). O helper trigger_internal_edge_job faz net.http_post com X-Cron-Secret (functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql:62-71). Runs succeeded em cron-runs.md:349-373. activity-goal-alerts envia e-mail via Resend (supabase/functions/activity-goal-alerts/index.ts:196,245-270) e está na allowlist. Por outro lado, challenge-expiration-alerts, send-alert-notifications e sdr-consecutive-alerts ficam fora da allowlist deploy.yml:144 (grep -cx no ACTIVE → 0). email_logs tem 0 linhas (stats.md:195).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F5309 · EF winloss-webhook-health-monitor agora agendada
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Das 24 órfãs, winloss-webhook-health-monitor passou a ter cron em migration.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:267`
+- **O que falta:** Colocar winloss-webhook-health-monitor na allowlist de deploy.yml:144 ou desagendar o job 42.
+- **Evidência:** O job 42 winloss-webhook-health-monitor-15min está ativo (cron.md:32) e succeeded (cron-runs.md:231-232). Mas a edge winloss-webhook-health-monitor está fora da allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep -x → 0), então o job chama uma function que não está deployada.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3616 · Etapa 083 (CI): Job db-drift semanal comparando migrations do repo com schema_migrations do banco
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Abre issue se divergir.
+- **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:164`
+- **O que falta:** Abrir issue automática quando houver divergência, o que exige permissions issues: write e um passo de criação de issue.
+- **Evidência:** .github/workflows/migrations-drift.yml:1-13 compara as migrations do repo com supabase_migrations.schema_migrations. O schedule é diário, não semanal: cron '0 7 * * *' (linha 26). As permissões são só contents: read (linhas 29-30), e grep -ci issue migrations-drift.yml → 0. db-probe.yml não tem schedule.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F1172 · Migration *_reconcile_operational_edge_crons.sql recria jobs operacionais
 
 - **Tipo:** Agendamento (cron)
@@ -1635,6 +1549,33 @@
 - **O que falta:** Reaplicar em produção o bloco :101-117 (unschedule+schedule de deal-risk-digest-daily e email-bulk-retry-15min via trigger_internal_edge_job) e registrar nova migration com server_time.
 - **Evidência:** Arquivo existe: supabase/migrations/20260910153000_reconcile_operational_edge_crons.sql (unschedule/schedule em :68-117 para 6 jobs). Em produção (contexto/supabase/cron.md) notify-v4-quote-status-every-5min (36), check-v4-callback-alerts-every-5min (37), cron-failure-alerter-10min (38) e process-call-recording-ingest-1min (39) batem com a migration (trigger_internal_edge_job). Divergência: deal-risk-digest-daily (21) e email-bulk-retry-15min (26) ainda rodam `net.http_post` direto com anon_key de _internal_secrets, não `trigger_internal_edge_job` prescrito em :101-117 — a migration não reflete o estado real desses 2 jobs. docs/runbooks/cron-failures.md:18-19 aponta para essa migration.
 - **Revisão:** sem contestação cética concluída.
+
+### F3620 · Restauração dos jobs cron HTTP perdidos em 2026-08-30
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** mig/20260913150000:2-3 registra que os 25 jobs de produção sumiram em 2026-08-30; só os 12 SQL foram restaurados e os HTTP ficaram para "migration própria".
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:149,291`
+- **O que falta:** Publicar as 4 functions-alvo, hoje fora da allowlist, ou remover os jobs que chamam um endpoint não publicado.
+- **Evidência:** Os jobs HTTP declarados nas migrations 20260910153000, 20261001144000 e 20261002010000 estão ativos em cron.md: ids 21, 26, 36, 37, 38, 39, 40, 41, 42 e 44, todos com runs succeeded em cron-runs.md:182-240. As versões estão aplicadas em migrations.md:612-614 e 639. Porém 4 dos alvos estão fora da allowlist deploy.yml:144 (grep -cx → 0): check-v4-callback-alerts, process-call-recording-ingest, winloss-webhook-health-monitor e webvitals-regression-alert. O 'succeeded' só confirma o enfileiramento no pg_net, não a resposta HTTP.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3621 · SLO burn-rate (fn_slo_burn_rate, fn_check_slo_burn_rate) agendado
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Funções de SLO burn-rate sem cron nem consumidor.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:89,177`
+- **O que falta:** Falta o cron.schedule chamando fn_check_slo_burn_rate e um consumidor ou alerta do resultado.
+- **Evidência:** As duas funções existem no banco real: functions.md:179 (fn_check_slo_burn_rate) e functions.md:193 (fn_slo_burn_rate). A primeira chama a segunda (fn_check_slo_burn_rate__12ae32cb1ec02d01.sql:24-25). Não há cron: o grep 'slo' em cron.md só acha detect_slow_queries (linha 20). Também não há consumidor: grep -rl fn_check_slo_burn_rate src supabase/functions .github scripts → só src/integrations/supabase/types.ts.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F5310 · Telemetria de queries/web-vitals gravando
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** PARCIAL: webvitals-regression-alert-daily agendado (20261002010000); confirmar gravação.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:228`
+- **O que falta:** Fazer query_telemetry receber dados (a external-db-bridge não está sendo chamada ou não insere). Fazer o deploy de webvitals-regression-alert ou desagendar o job 44.
+- **Evidência:** Web vitals gravam: src/main.tsx:21,33 chama reportWebVitals, src/lib/webVitals.ts:7 envia para log-web-vitals (que está na allowlist), e web_vitals_samples tem ~15,8k linhas (stats.md:18). A telemetria de queries não grava: query_telemetry tem 0 linhas (stats.md:127), e o único escritor é supabase/functions/external-db-bridge/index.ts:56. O job 44 webvitals-regression-alert-daily (cron.md:33) chama uma edge fora da allowlist de deploy.yml:144 (grep -x → 0), então esse alerta não roda.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F1174 · .env.example usa VITE_SUPABASE_PUBLISHABLE_KEY
 
@@ -1788,6 +1729,15 @@
 - **O que falta:** Corrigir docs/ARCHITECTURE.md:123-124: 'Sentry integrado via @sentry/react em src/lib/errorTracking.ts, ativado só com VITE_SENTRY_DSN; sem Cloudflare'.
 - **Evidência:** docs/ARCHITECTURE.md:4 'SPA React servida pela Vercel', :17 'Deploy| Vercel (projeto promo-champions-v2-1)', :117 'build Vite → Vercel'; vercel.json existe (rewrites SPA + headers de segurança). Porém ARCHITECTURE.md:123-124 afirma 'Não há Cloudflare ou Sentry configurados no repositório', enquanto package.json:103 tem @sentry/react ^10.75.3 e :157 @sentry/vite-plugin, e src/lib/errorTracking.ts:33-45 inicializa o Sentry quando VITE_SENTRY_DSN existe (.env.example:21-23).
 - **Revisão:** sem contestação cética concluída.
+
+### F1221 · Ata go/no-go de prontidão
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Etapa 100 NI.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:99`
+- **O que falta:** Ata formal (ex.: docs/execucao/ATA_GO_NO_GO_<data>.md) com decisão go ou no-go do dono, cobrindo restore testado e tráfego saudável, referenciando docs/prod-readiness.md como evidência e B1-B18 como backlog residual.
+- **Evidência:** Existe certificação de prontidão no repo: docs/prod-readiness.md:1-6 (cada item OK com prova ou BLOQUEADO), resumo :8-18, seção 'Fechamento' :1049-1063 (fechado em 2026-11-13 sobre main 31447ff16, 9 critérios) e 'Decisões pendentes do dono' :1065 (backlog residual B1-B18). Porém a etapa 100 exige 'ata go/no-go e backlog residual' com aprovação de proprietário/engenharia/operação cobrindo restore e tráfego saudável (docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:265; docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:100 'NI| ausente \| Ata go/no-go'). grep -rliE 'go[/ -]?no[- ]?go' docs → só planos/auditorias de pendência, nenhuma ata com decisão.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F1222 · Ausência de Cloudflare e Sentry no repositório
 
@@ -2479,6 +2429,15 @@
 - **O que falta:** Idem F1421.
 - **Evidência:** Lock único: git ls-files → package-lock.json e deno.lock apenas; bun.lock/bun.lockb removidos (a24228771, 50572ad83); README.md:9, CONTRIBUTING.md:9, AGENTS.md §6. Docs históricas não marcadas: ls docs/history → inexistente; grep -rl 'Válido até\\|Validade:\\|Documento histórico\\|OBSOLETO' docs → só docs/agentes/branches-encerradas-261117.md; STATUS_100_ETAPAS_2026-08-30.md (último commit 2026-08-31) e auditorias de 08/2026 seguem sem cabeçalho de validade.| cético: git ls-files → só package-lock.json e deno.lock; ls docs/history → inexistente; docs de 08/2026 sem cabeçalho de validade.
 
+### F1436 · Exceção por linha `// data-layer-ok` no ratchet da camada de dados
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** ARCHITECTURE e ADR-010: comentário `// data-layer-ok <motivo>` isenta uma linha do check de camada de dados.
+- **Fontes:** `docs/ARCHITECTURE.md:57-57`
+- **O que falta:** Ligar npm run check:data-layer ao pr-checks.yml (ou ao script ci); corrigir as violações atuais e limpar entradas obsoletas de scripts/baselines/data-layer.txt para o check passar; fazer o script exigir texto de motivo após '// data-layer-ok'.
+- **Evidência:** O marcador é reconhecido: scripts/check-data-layer.mjs:40 OK_COMMENT='data-layer-ok' e :69 'if (line.includes(OK_COMMENT)) return;' (doc em :15 e :99). Porém o ratchet que ele isenta não roda em nenhum gate: ausente: grep -rn 'check-data-layer\\|check:data-layer' .github/ .husky → 0 resultados (só package.json:37); package.json:58 (script ci) e lint-staged package.json:191-196 não o chamam; scripts/automation.config.json:163-166 registra triggers ['manual'] e 'O dispatcher não executa esta operação'. Executado em main: node scripts/check-data-layer.mjs → exit=1 (ratchet já violado, nada impede). docs/ARCHITECTURE.md:56 diz 'Enforced por npm run check:data-layer', falso hoje. O script não exige o <motivo> que docs/decisions/ADR-010-service-layer.md:63 pede (só includes do marcador). Uso atual: grep -rn 'data-layer-ok' src/ → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F1440 · Fingerprints dos projetos (região única)
 
 - **Tipo:** Doc/config
@@ -2534,6 +2493,15 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:468-469`
 - **O que falta:** Criar ADR em docs/decisions/ para Graphify local-first e documento formal de modelo de ameaças em docs/graphify/.
 - **Evidência:** grep -rln graphify docs/decisions/ → 0 resultados (ADR-001..ADR-010 não tratam de Graphify). docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:138-139 registra etapas 04 (ADR local-first) e 05 (ameaças) como PARCIAL: 'ADR formal… não entregue', 'faltam política e testes abrangentes'. Controles práticos existem (.graphifyignore:4-5 exclui segredos; .github/workflows/graphify.yml).| cético: grep -rli graphify docs/decisions/ → 0 (ADR-001..010 sem Graphify). docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:138-139 marca etapas 04/05 PARCIAL ('ADR formal… não foram entregues'; 'faltam política e testes'). Controles práticos existem: .graphifyignore:4-17 exclui segredos.
+
+### F1456 · Graphify: graphify-out/ com GRAPH_REPORT.md e manifest.json versionados; graph.json não
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** graphify query/path/explain só após graphify update .; frescura por "Built from commit"; skill .claude/skills/graphify/SKILL.md; hooks husky post-commit/post-checkout com GRAPHIFY_SKIP_HOOK=1.
+- **Fontes:** `docs/agentes/contexto-gerado.md:18-28`
+- **O que falta:** Regenerar graphify-out/GRAPH_REPORT.md e manifest.json a partir de um commit real de main e ter atualização automática que commite o report (ou corrigir docs/agentes/contexto-gerado.md:21, removendo a promessa de auto-sync N8N).
+- **Evidência:** Confirmado: git ls-files graphify-out → só GRAPH_REPORT.md e manifest.json; .gitignore:49-51 (/graphify-out/* com exceções) exclui graph.json; .claude/skills/graphify/SKILL.md existe; .husky/post-commit:2 (graphify-hook-start) e :28 GRAPHIFY_SKIP_HOOK=1 → exit; .husky/post-checkout:51 idem; package.json:52 graphify:contracts. Porém a frescura por 'Built from commit' está quebrada: graphify-out/GRAPH_REPORT.md:17 = 02a29b65, e git cat-file -t 02a29b65 → 'Not a valid object name'; último commit no arquivo é 1e3a191b2 (2026-10-27). Nenhum mecanismo do repo atualiza o report versionado: .github/workflows/graphify.yml:23-24 tem permissions contents: read (não commita); contexto.yml:137-153 roda graphify só no job de contexto; hooks dependem de Python local (_PINNED '/home/ubuntu/.pyenv/...' em post-checkout) e saem sem ele. docs/agentes/contexto-gerado.md:21 promete auto-sync N8N em 15 min —…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F1458 · Handoff P001: Congelamento temporário de releases até classificar P0/P1
 
@@ -2973,6 +2941,15 @@
 - **O que falta:** Corrigir docs/estado/03_DOMINIO_SDR_CADENCIAS.md:211-220 para refletir as 22 isenções de supabase/config.toml, incluindo inbound-email-webhook:60 e multichannel-status-webhook:74.
 - **Evidência:** supabase/config.toml:3-89 tem 23 blocos [functions.X] verify_jwt=false, não 3. As 3 citadas existem: log-web-vitals (config.toml:35-36), receive-quote-sync (:41-42), email-unsubscribe (:56-57); pastas supabase/functions/{log-web-vitals,receive-quote-sync,email-unsubscribe}/ existem e as 3 estão na allowlist ACTIVE (.github/workflows/deploy.yml:144). O doc docs/estado/03_DOMINIO_SDR_CADENCIAS.md:211-220 também afirma que inbound-email-webhook e multichannel-status-webhook não estão isentas, mas estão (config.toml:60-61 e :74-75).| cético: Confirmado com uma correção na contagem: supabase/config.toml:3-89 tem 22 blocos [functions.X] verify_jwt=false (campaign-health-alert:3, detect-client-churn-alerts:6, generate-urgent-client-tasks:9, notify-v4-quote-status:12, check-v4-callback-alerts:15, cron-failure-alerter:18, process-call-recording-ingest:21, edge-retry-threshold-alert:24, deal-risk…
 
+### F1617 · Supply chain das Actions (allowed_actions, sha_pinning_required)
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** allowed_actions=all, sha_pinning_required=false.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:58`
+- **O que falta:** Em Settings → Actions → General do repo: allowed_actions='selected' com a lista das actions usadas e sha_pinning_required=true (via github_set_actions_permissions / github_set_selected_actions). É configuração de CI: exige o dono (AGENTS.md §5.8).
+- **Evidência:** Verificável e verificado pelo juiz: MCP GITHUB - MCP - FOREVER github_get_actions_permissions(adm01-debug/Promo_Champions_V2.1) em 28/11/2026 → {"enabled":true,"allowed_actions":"all","sha_pinning_required":false}; o critério (allowed_actions restrito + sha_pinning_required=true) não é atendido. Já o pin por SHA existe de fato nos arquivos: grep -hE 'uses:' .github/workflows/*.yml| grep -cE '@[0-9a-f]{40}' → 118, e 0 uses externos sem pin (ex.: .github/workflows/deploy.yml:67,72,97). Doc fonte registra como NÃO INICIADO: docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:58. O 403 do veredito inicial veio do proxy do gh CLI, não de falta de acesso real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
+
 ### F1618 · Tabela de alertas → runbooks (wal-health-alert, winloss-webhook-health-monitor, cron-failure-alerter, edge-retry-threshold-alert)
 
 - **Tipo:** Doc/config
@@ -3109,15 +3086,6 @@
 - **Evidência:** Mecanismo de deploy existe: .github/workflows/deploy.yml:130-153 (supabase functions deploy por allowlist ACTIVE de 100 nomes, linha 144; depende do secret SUPABASE_ACCESS_TOKEN — presença não verificável daqui). Mas functions usadas por UI/job continuam fora da allowlist (logo não deployadas → 404): 22 invocadas via supabase.functions.invoke em src/ (coaching-impact-summary, geocode-proxy, nlq-query, push-subscribe, qbr-generator, qbr-scheduler, renewal-automation, report-builder-execute, rotate-daily-challenges, salesperson-coaching, schedule-optimal-send, sdr-consecutive-alerts, send-quote-to-client, send-time-optimizer, sequence-ab-promote, sequence-enroll, snapshot-forecast, stress-test-contracts, summarize-call-recording, twilio-click-to-call, winloss-webhook-replay, workflow-executor; ex.: src/hooks/nlq/useNLQ.ts, src/components/quotes/QuoteCard.tsx, src/hooks/useWorkflows.ts) e …
 - **Revisão:** sem contestação cética concluída.
 
-### F3623 · Edge function activity-goal-alerts (8 afirmações nos docs)
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** Catálogo API.md lista a edge function `activity-goal-alerts` na categoria "Alertas / Monitoramento" com auth "nenhuma detectada no handler · verify_jwt", método "qualquer", payload "—" e resposta "JSON {success, checked, belowTarget, alerts, error}".| 243 linhas; chamador: só string em src/components/admin/BackendAutomationMonitor.tsx (sem invoke); verify_jwt true (default); tabelas tocadas (linhas em produção): email_logs(0). Classificação do doc: MORTO_OU_ABANDONADO (sem chamador). \| Doc classifica como PARCIAL. Chamador(es): FE components/admin/BackendAutomationMonitor.tsx:34. Desenhada para cron (cron-request-auth) mas sem cron.schedule; UI AdminSystemStatus.tsx:31 diz "15h diário" (fa…
-- **Fontes:** `docs/API.md:34-34`, `docs/estado/10_EDGE_FUNCTIONS.md:309-309`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:38-38`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:269-275`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:309-311`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:267` e mais 4
-- **O que falta:** supabase/functions/activity-goal-alerts/index.ts existe; está na allowlist de deploy (.github/workflows/deploy.yml:144); ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)
-- **Evidência:** supabase/functions/activity-goal-alerts/index.ts existe; está na allowlist de deploy (.github/workflows/deploy.yml:144); ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| CONTESTADO pelo cético (IMPLEMENTADO): A pré-checagem errou ao chamar a função de 'ÓRFÃ'. Há cron: cron.md:46 (job 83 activity-goal-alerts-daily, '0 18 * * *' UTC = 15h BRT, o que torna correta a UI '15h'), com runs succeeded em cron-runs.md:349-355. Ela está na allowlist deploy.yml:144. O handler autentica por cron secret ou admin/manager (index.ts:39-60), lê salespeople/activity_goals/activities (linhas 87-110), envia via Resend e grava email_logs (linhas 246-280).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F3624 · Edge function admin-conversion-trail (7 afirmações nos docs)
 
 - **Tipo:** Edge function
@@ -3134,14 +3102,23 @@
 - **O que falta:** Falta incluir check-v4-callback-alerts na allowlist (liberando uma vaga) ou desagendar o job 37.
 - **Evidência:** supabase/functions/check-v4-callback-alerts/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| cético: A pré-checagem errou ao chamar a função de 'ÓRFÃ'. Há chamador: cron.md:27 (job 37, a cada 5 min via trigger_internal_edge_job), além de supabase/config.toml:15-16 (verify_jwt=false). Mas a função está FORA da allowlist deploy.yml:144, então o cron bate em function não publicada. O byte U+0001 citado pelo doc não existe mais: grep -cP '\x01' index.ts → 0.
 
-### F3626 · Edge function cron-failure-alerter (9 afirmações nos docs)
+### F5311 · Edge function edge-retry-threshold-alert (6 afirmações nos docs)
 
 - **Tipo:** Edge function
-- **O que os docs afirmam:** Doc afirma 4 functions de alerta com Slack webhooks via SLACK_WEBHOOK_URL/SLACK_DIGEST_WEBHOOK_URL.| Exportador atual: cron-failure-alerter envia as métricas cron_failures e cron_failure_notifications. \| Function não deployada no projeto canônico em 2026-09-13. \| Catálogo API.md lista a edge function `cron-failure-alerter` na categoria "Alertas / Monitoramento" com auth "segredo interno (cron/service_role) · verify_jwt off", método "só POST", payload "query: since_minutes" e resposta "JSON {error, ok, failures, notified, admins}". \| Alerta de falhas de cron; usado para detectar 401 após rotação do coaching_cron_secret. \| 554 linhas; chamador: **nenhum**; verify_jwt true (default); tabel…
-- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:209`, `docs/runbooks/alertas-operacionais.md:26-27`, `docs/estado/IDENTIDADE_BANCO_2026-09-13.md:59-61`, `docs/API.md:36-36`, `docs/SECRETS_ROTATION.md:100-101`, `docs/estado/10_EDGE_FUNCTIONS.md:348-348` e mais 3
-- **O que falta:** supabase/functions/cron-failure-alerter/index.ts existe; está na allowlist de deploy (.github/workflows/deploy.yml:144); ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)
-- **Evidência:** supabase/functions/cron-failure-alerter/index.ts existe; está na allowlist de deploy (.github/workflows/deploy.yml:144); ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| CONTESTADO pelo cético (IMPLEMENTADO): Está na allowlist deploy.yml:144 e tem cron: cron.md:28 (job 38, a cada 10 min), com runs succeeded em cron-runs.md:191-197. supabase/config.toml:18-19 traz verify_jwt=false. index.ts:46 autentica por isAuthorizedCronRequest. Usa os RPCs fn_admin_get_new_cron_failures (index.ts:78) e fn_admin_mark_cron_failure_alerted (index.ts:164), ambos presentes em functions/public/. Insere notifications (index.ts:149) e exporta a métrica cron_failures (index.ts:202-203). cron_failure_alerts tem ~1.6k linhas (stats.md:28).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **O que os docs afirmam:** Catálogo API.md lista a edge function `edge-retry-threshold-alert` na categoria "Alertas / Monitoramento" com auth "segredo interno (cron/service_role) · verify_jwt off", método "só POST", payload "slice" e resposta "JSON {error, skipped, ok, alerted, window_hours, request_id}".| Alerta quando edge_retry_events outcome='exhausted' excede threshold (default >10 em 24h); inclui top funções ofensoras. Race Arena runbook diz que NÃO está deployada. \| Doc classifica como REAL. Chamador(es): cron _/15min (mig 20260831170000:109); FE components/admin/connections/EdgeRetryThresholdCard.tsx:27. Depende de *internal_secrets; secrets EDGE_RETRY*_, SLACK_WEBHOOK_URL. \| Alerta de limiar de retries de …
+- **Fontes:** `docs/API.md:38-38`, `docs/runbooks/edge-retry.md:1-4,27-28`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:94-94`, `docs/estado/13_INTEGRACOES.md:71`, `docs/estado/10_EDGE_FUNCTIONS.md:365-365`, `docs/prod-readiness.md:319`
+- **O que falta:** Aceitar admin autenticado na edge, ou fazer o card chamar por um caminho autorizado. Confirmar o segredo SLACK_WEBHOOK_URL.
+- **Evidência:** A edge existe, está na allowlist de deploy.yml:144, e o job 40 está ativo via trigger_internal_edge_job (cron.md:30; cron-runs.md:213-214), então o caminho do cron funciona. O chamador no front está quebrado: EdgeRetryThresholdCard.tsx:26-31, montado em src/pages/admin/AdminConexoesPage.tsx:92, chama supabase.functions.invoke com o JWT do usuário. A edge só autoriza service_role ou X-Cron-Secret (edge-retry-threshold-alert/index.ts:95-108; _shared/cron-request-auth.ts:15-18; _shared/internal-service-auth.ts:44-48) e responde 401 'unauthorized'. edge_retry_events tem 0 linhas (stats.md:274). SLACK_WEBHOOK_URL: NÃO VERIFICADO (é segredo).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3627 · Edge function health (REAL)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Doc classifica como REAL. Chamador(es): monitor externo + .github/workflows/deploy.yml:154-156 + scripts/smoke-target-backend.ts:59. Utilitário (não lê banco). APP_VERSION.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:120-120`
+- **O que falta:** Incluir 'health' na allowlist para publicá-la e configurar o monitor externo, que não é verificável. Hoje o check pós-deploy recebe 404 e só emite warning.
+- **Evidência:** supabase/functions/health/index.ts:1-29 existe e retorna status/version/timestamp. config.toml:88-89 define verify_jwt=false. O chamador é .github/workflows/deploy.yml:177-186 (check pós-deploy que só emite warning). scripts/smoke-target-backend.ts:59 chama /auth/v1/health, não a edge. 'health' está FORA da allowlist deploy.yml:144 (grep -cx health → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F1669 · Edge function health pública retorna {status, version, timestamp}
 
@@ -3176,15 +3153,6 @@
 - **O que falta:** A função não está publicada e é simulação aleatória. Restringir a dev/admin ou remover.
 - **Evidência:** supabase/functions/stress-test-contracts/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; chamada por: src/components/debug/WebhookSimulationPanel.tsx| cético: O chamador existe: src/components/debug/WebhookSimulationPanel.tsx:43. A função está FORA da allowlist deploy.yml:144. É stub: supabase/functions/stress-test-contracts/index.ts:104 sorteia o cenário com Math.random.
 
-### F3631 · Edge function wal-health-alert (10 afirmações nos docs)
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** supabase/functions/wal-health-alert existe no repo (citada em src/: não); sonda OPTIONS em produção: OPTIONS → 200. Status no doc: OK.| Catálogo API.md lista a edge function `wal-health-alert` na categoria "Alertas / Monitoramento" com auth "nenhuma detectada no handler · verify_jwt", método "qualquer", payload "slice" e resposta "JSON {error, hint, ok}". \| Alerta quando WAL/replicação excede limites: max_slot_lag_bytes (64 MiB), long_running_tx (>0), wal_size_bytes (500 MiB). \| Doc classifica como REAL. Chamador(es): cron */5min (mig 20261001144000:77). Depende de _internal_secrets. SLACK_WEBHOOK_URL, WAL_MAX_SLOT_LAG_BYTES, WAL_SIZE_ALERT_BYTES. \| Alerta Slack de saúde do WAL via wal-h…
-- **Fontes:** `docs/prod-readiness.md:423`, `docs/API.md:45-45`, `docs/runbooks/wal-health.md:1-11`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:199-199`, `docs/reports/BACKEND_DEEP_AUDIT_V2_2026-07-11.md:17-58`, `docs/SECURITY_HARDENING.md:157-166,216` e mais 4
-- **O que falta:** supabase/functions/wal-health-alert/index.ts existe; está na allowlist de deploy (.github/workflows/deploy.yml:144); ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)
-- **Evidência:** supabase/functions/wal-health-alert/index.ts existe; está na allowlist de deploy (.github/workflows/deploy.yml:144); ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| CONTESTADO pelo cético (IMPLEMENTADO): Está na allowlist deploy.yml:144 e tem cron: cron.md:31 (job 41, a cada 5 min), com runs succeeded em cron-runs.md:218-224. A view public.v_platform_wal_health existe (views.md:1126) e é lida em index.ts:165. A auth é por cron secret (index.ts:129). Lê SLACK_WEBHOOK_URL e retorna 503 com hint se ele faltar (index.ts:102-117). Os defaults WAL_MAX_SLOT_LAG_BYTES/WAL_SIZE_ALERT_BYTES estão em index.ts:104-107.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F1670 · Edge Functions: 169 locais com index.ts, 98 publicadas ACTIVE, 71 não publicadas, 74 verify_jwt=false / 24 true, config.toml declara 15
 
 - **Tipo:** Edge function
@@ -3193,6 +3161,24 @@
 - **O que falta:** Reconciliar: para cada uma das 22 chamadas do front e 12 alvos de cron fora de deploy.yml:144, publicar ou remover a chamada; garantir que toda function pública (webhooks/cron) publicada tenha entrada em config.toml.
 - **Evidência:** Repo hoje: 171 pastas com index.ts (ls supabase/functions/*/index.ts| wc -l); snapshot codigo/edge-functions.json total=171, verify_jwt_false=22, chamadas_sem_pasta=[]. supabase/config.toml declara 22 functions com verify_jwt=false (linhas 3-89, inclui health). Manifesto de publicação = allowlist ACTIVE com 100 nomes em .github/workflows/deploy.yml:144 (todas existem no repo). Reconciliação incompleta: 22 functions invocadas pelo front estão fora da allowlist (lista em F1668) e 12 alvos de cron idem. Contagens do destino (98 ACTIVE / 74 vs 24 verify_jwt) não verificáveis nesta sessão (sem MCP do usyxf; proxy bloqueia).
 - **Revisão:** sem contestação cética concluída.
+
+### F3632 · Endpoint /health padronizado nas edge functions
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Poucas funções têm health check; recomenda /health padrão, verificação de DB e monitor de uptime externo.
+- **Fontes:** `docs/reports/BACKEND_ANALYSIS_REPORT.md:731-737`
+- **O que falta:** Criar um handler reutilizável _shared/health.ts com check de DB, publicar 'health' e configurar o monitor de uptime externo (não verificável).
+- **Evidência:** Existe um único endpoint dedicado, supabase/functions/health/index.ts:1-29. Ele não toca o banco (comentário nas linhas 4-7) e está fora da allowlist deploy.yml:144. Não há handler compartilhado: ls supabase/functions/_shared| grep -i health → só campaign-health.ts e campaign-health.test.ts.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3633 · Etapa 040 (CI): Triar 11 alertas CodeQL high e 18 stack-trace-exposure em edge functions
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** 1 PR por domínio; toca supabase/functions/**.
+- **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:109`
+- **O que falta:** Triar ou fechar os 11 alertas high abertos, 5 deles em supabase/functions. Os stack-trace-exposure já não aparecem abertos.
+- **Evidência:** Consulta github_list_code_scanning_alerts state=open via MCP GitHub: 34 alertas abertos, nenhum js/stack-trace-exposure, mas 11 de severidade high ainda abertos. Em supabase/functions são 5: _shared/cors_test.ts:7-8 (#38, #39, #52, #53) e helpdesk-sync/index.ts:56 (#42). Os outros 6 estão em src/components (#40, #41, #93, #94), tests/migrations (#124) e scripts/db-audit (#223).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F1671 · Etapa 10 do plano: publicar as 170 functions em usyxf
 
@@ -3274,6 +3260,15 @@
 - **O que falta:** Registrar quais das 71 ficam de fora e por quê; publicar as que têm cron/chamador ou remover os chamadores.
 - **Evidência:** Ação 4 do postmortem (docs/postmortems/2026-08-30_cron_outage.md:79) implementada só até o limite do plano: deploy.yml:130-153 publica 100 de 171 por allowlist (linha 144). Faltam 71 (ex.: health, check-v4-callback-alerts, process-call-recording-ingest, process-scheduled-sends, check-quote-expiration, check-lead-sla, scheduled-reports-runner, send-alert-notifications — todas alvo de cron em snapshot supabase/cron.md). Lista publicada real não verificável nesta sessão.
 - **Revisão:** sem contestação cética concluída.
+
+### F5313 · Função SQL fn_check_slo_burn_rate() (migration 20261002000100_slo_burn_rate.sql)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Calcula taxa de falha 1h/24h sobre webhooks winloss + email_logs e insere security_events severity=critical acima do threshold.
+- **Fontes:** `docs/runbooks/alertas-operacionais.md:50-55`
+- **O que falta:** Agendar no pg_cron (por exemplo SELECT public.fn_check_slo_burn_rate() a cada 15 min) ou chamar a função de uma edge de monitoramento.
+- **Evidência:** A função existe no banco (functions/public/fn_check_slo_burn_rate__12ae32cb1ec02d01.sql), lê fn_slo_burn_rate sobre winloss_webhook_deliveries e email_logs, e insere em security_events (linhas 28 e 42). Mas nada a chama: grep fn_check_slo_burn_rate em cron.md e triggers.md → 0. No repo, só aparece em src/integrations/supabase/types.ts (gerado) e na migration supabase/migrations/20261002000100_slo_burn_rate.sql, que não tem cron.schedule. O alerta de burn-rate nunca dispara.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3636 · Função SQL/RPC fn_admin_cleanup_stale_logs (3 afirmações nos docs)
 
@@ -3785,8 +3780,9 @@
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** O lote só é 10/10 com Edge publicadas, zero 404/500/503 nos jobs ativos, zero falha SQL de cron em 24h, smoke por role e tráfego real sem regressão.
 - **Fontes:** `docs/execucao/HARDENING_CANONICO_2026-08-31.md:207-221`
-- **O que falta:** Publicar (ou desagendar) as 12 functions chamadas por cron que estão fora da allowlist; conferir net._http_response em 24h (zero 404/500/503); fazer smoke por role e observar tráfego real. Hoje o critério 10/10 não é atingido.
-- **Evidência:** Falhas SQL de cron: snapshot cron-runs.md (últimas 3 execuções por job, 7 dias) → grep -i failed → 0 resultados; ex.: job 38 cron-failure-alerter-10min succeeded 2026-11-20 02:10/02:00/01:50 (cron-runs.md:191-197). Porém 12 das 22 edge functions chamadas por cron.md via trigger_internal_edge_job estão FORA da allowlist ACTIVE de .github/workflows/deploy.yml:144 (challenge-expiration-alerts, check-lead-sla, check-quote-expiration, check-v4-callback-alerts, process-call-recording-ingest, process-scheduled-sends, rotate-daily-challenges, scheduled-reports-runner, sdr-consecutive-alerts, send-alert-notifications, webvitals-regression-alert, winloss-webhook-health-monitor) — pela premissa da allowlist, esses jobs apontam para functions não publicadas (404). net._http_response não está no snapshot (só citado em stats.md), logo 'zero 404/500/503' não é verificável aqui. Smoke por role e tráfeg…
+- **O que falta:** Publicar ou desagendar as 12 functions chamadas por cron fora da allowlist; conferir net._http_response em 24h (zero 404/500/503); smoke por role e tráfego real observado.
+- **Evidência:** O critério é verificável no banco real, não é só rubrica: docs/execucao/HARDENING_CANONICO_2026-08-31.md:209-218 exige Edge publicadas, zero 404/500/503 nos jobs ativos e zero falha SQL de cron em 24h. Atendido: nenhuma execução 'failed' no snapshot (grep -n -i failed cron-runs.md → 0 resultados). Não atendido: 12 jobs ativos em supabase/cron.md (linhas 27,29,32,33,35,42,43,44,45,47,48,51; jobs 37,39,42,44,46,79,80,81,82,84,85,88) chamam trigger_internal_edge_job para functions FORA da allowlist de .github/workflows/deploy.yml:144 (conferido por grep -cx na lista ACTIVE de 100 → 0 para as 12: check-v4-callback-alerts, process-call-recording-ingest, winloss-webhook-health-monitor, webvitals-regression-alert, rotate-daily-challenges, process-scheduled-sends, check-quote-expiration, check-lead-sla, sdr-consecutive-alerts, challenge-expiration-alerts, send-alert-notifications, scheduled-rep…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F1771 · Deploy de edge functions não é automático — verificação por curl e deploy manual via CLI
 
@@ -3819,6 +3815,24 @@
 - **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:115`
 - **O que falta:** Acesso à instância N8N para conferir o fluxo de poll. No repo: o alerta existente está inerte sem N8N_ALERT_WEBHOOK_URL e não conta falhas consecutivas.
 - **Evidência:** Lado repo: .github/workflows/ci-failure-alert.yml:8-10,46-104 dispara em workflow_run com falha na main e faz POST para secrets.N8N_ALERT_WEBHOOK_URL (pula se vazio, linhas 83-84) — é alerta por evento de falha única, não 'N falhas consecutivas em schedules' nem polling de github_list_runs_for_workflow a cada 6h (grep -i 'consecutiv\|schedule' ci-failure-alert.yml → 0). O fluxo N8N em si (serviço externo) e a existência do secret não são verificáveis daqui; grep -ril n8n em .github/scripts → só ci-failure-alert.yml.| cético: Correção factual: existe artefato no repo. .github/workflows/ci-failure-alert.yml:1-40 avisa o N8N a cada falha na main dos workflows agendados (Cron Monitoring, QA Exhaustive Weekly, DB Backup etc.). Porém o secret N8N_ALERT_WEBHOOK_URL não existe entre os 12 do repo (github_list_actions_secrets), então ci-failure-alert.yml:83-84 sempre sai sem alertar. Não há cont…
+
+### F1788 · Etapa 11 (Graphify): Executar piloto AST do frontend
+
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Extrair um domínio em modo código; contagens de processados/ignorados/erro.
+- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:147-152`
+- **O que falta:** Registrar arquivos com erro no denominador de cobertura e o relatório de custo local; criar as fixtures tests/graphify/ (etapa 10) e conferir o piloto contra elas.
+- **Evidência:** A execução AST existe e sem modelo: docs/graphify/BASELINE_AST_SRC_2026-09-11.md:3 (graphifyy 0.9.48, --code-only, 'Nenhum modelo... foi executado') e tabela :7-19. Mas o aceite de docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:147-152 não é cumprido: (1) não há contagem de arquivos com erro no denominador — só 'não classificados' (:10); grep -n -i -E 'custo\|erro' no baseline → só a linha 21, que não é contagem de erro; (2) sem relatório de custo local (grep -i custo → 0); (3) a etapa depende da 10 e pede conferir contra fixtures, mas ls tests/graphify → inexistente; (4) o snapshot piloto .graphify-local/ não está no repo (ls → inexistente; baseline :21 diz que é ignorado pelo Git); (5) extraiu src/ inteiro (2.035 arquivos), não 'um domínio representativo'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F1789 · Etapa 19 do plano: Criar baseline automatizado de presença Edge
+
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Comparar local, origem e destino via Management API/OPTIONS seguro. Saída esperada: manifest por ambiente. Gate: acesso RO.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:678-678`
+- **O que falta:** Compara só 1 ambiente (repo × usyxfpqlsspldubptrdl); falta o manifest por ambiente (local, origem e destino) e a sonda OPTIONS segura pedidos em docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:678.
+- **Evidência:** Existe baseline automatizado de presença Edge repo × produção: scripts/inventario/gerar-banco.mjs:184-200 (compararEdges: GET /functions da Management API × pastas do repo → publicadas, no_repo_sem_deploy, publicadas_sem_codigo_no_repo) e :265-271 (alertas edge_sem_deploy, edge_publicada_sem_codigo, edge_limite_do_plano); .github/workflows/inventario-estado-semanal.yml:23-25 roda toda segunda (cron '23 10 * * 1') com SUPABASE_ACCESS_TOKEN só leitura (:19-20); saída versionada em inventario/estado/banco.json:96 (alerta edge_sem_deploy), :631 (no_repo_sem_deploy), :704 (publicadas), :1406 (publicadas_sem_codigo_no_repo). O veredito inicial (nenhum artefato) está refutado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F1790 · Etapa 2 do plano: Congelar deploys destrutivos
 
@@ -4014,45 +4028,50 @@
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Etapa 79 P: ADR-006, edge-functions-request-id.yml, 20261002000100_slo_burn_rate.sql.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:80`
-- **O que falta:** Agendar via db_query no MCP: cron.schedule('slo-burn-rate-15min','*/15 * * * *','SELECT public.fn_check_slo_burn_rate()') + arquivo em supabase/migrations/; expor o resultado (security_events critical) no painel admin ou em alerta Slack.
-- **Evidência:** Request-id OK: docs/decisions/ADR-006-request-id-strategy.md:4 ('Status: Aceito'); .github/workflows/edge-functions-request-id.yml:52-56 (lint scripts/lint-request-id.ts + fuzz request-id-fuzz_test.ts); grep -rl 'request-id' supabase/functions/*/index.ts → 171/171. SLO burn-rate só no banco, sem agendamento nem consumidor: contexto/supabase/functions.md:179 (fn_check_slo_burn_rate existe, comentário 'Agendar via pg_cron a cada 15min'), coluna cron vazia; grep -niE 'slo\|burn' contexto/supabase/cron.md → só detect_slow_queries_hourly (nenhum job chama fn_check_slo_burn_rate); supabase/migrations/20261002000100_slo_burn_rate.sql:255 só agenda detect_slow_queries; grep -rn 'burn_rate\|fn_check_slo_burn_rate' src supabase/functions scripts → só types.ts gerado. contexto/supabase/stats.md:128 security_events = 0 linhas.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Agendar fn_check_slo_burn_rate no pg_cron a cada 15 min e versionar em supabase/migrations/. Expor os security_events critical gerados no admin ou num alerta.
+- **Evidência:** Request-id OK: docs/decisions/ADR-006-request-id-strategy.md:4 ('Status: Aceito'); .github/workflows/edge-functions-request-id.yml:52-56 (lint scripts/lint-request-id.ts + fuzz request-id-fuzz_test.ts); grep -rl 'request-id' supabase/functions/*/index.ts → 171/171. SLO burn-rate só no banco, sem agendamento nem consumidor: contexto/supabase/functions.md:179 (fn_check_slo_burn_rate existe, comentário 'Agendar via pg_cron a cada 15min'), coluna cron vazia; grep -niE 'slo\|burn' contexto/supabase/cron.md → só detect_slow_queries_hourly (nenhum job chama fn_check_slo_burn_rate); supabase/migrations/20261002000100_slo_burn_rate.sql:255 só agenda detect_slow_queries; grep -rn 'burn_rate\|fn_check_slo_burn_rate' src supabase/functions scripts → só types.ts gerado. contexto/supabase/stats.md:128 security_events = 0 linhas.| cético: Request-id: os artefatos existem (ls docs/decisions/ADR-006-req…
 
 ### F1848 · supabase start local falha por chave duplicada em supabase_migrations.schema_migrations
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Doc: replay local do schema para no primeiro grupo duplicado; validação de schema local inválida.
 - **Fontes:** `docs/auditoria/RECONCILIACAO_MIGRATIONS_2026-08-26.md:55-57`
-- **O que falta:** Adicionar job em pr-checks.yml que roda `supabase start`/`supabase db reset` (CLI + Docker) para provar replay das 700 migrations; executar uma vez e registrar o resultado no doc de reconciliação.
+- **O que falta:** Criar um job com Supabase CLI + Docker que rode supabase db reset/start, e registrar o resultado no doc de reconciliação.
 - **Evidência:** Causa do bug eliminada no repo: node scripts/check-migrations.mjs → 'Gate de migrations OK: 700 arquivos, 700 versões únicas'; scripts/check-migrations.mjs:71-85 (Map de versões, erro 'versão duplicada'); grupos citados em docs/auditoria/RECONCILIACAO_MIGRATIONS_2026-08-26.md:50-53 foram renumerados (20260104143930_audit_trail.sql / 20260104143931_webhooks_system.sql; 20260104170152_additional_indexes.sql / 20260104170153_stored_procedures.sql; 20260530000001/2/3_*.sql); gate em .github/workflows/pr-checks.yml:187-189. Porém o critério ('supabase db reset/start conclui') não é exercitado: grep -rn 'supabase db reset\|supabase start' .github/workflows → 0 (só 'db push --linked' em deploy.yml:167); docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:70 ('Job migrations apply cleanly (supabase db reset)| NÃO INICIADO'); CLI supabase não instalada neste ambiente (w…
-- **Revisão:** sem contestação cética concluída.
 
 ### F1849 · Telemetria de retries, cron monitors e threshold alerts
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Observabilidade 9.5/10: telemetria de retries, circuit breaker, monitores de cron e alertas de threshold.
 - **Fontes:** `docs/reports/AUDIT_2026-07-13.md:17-17`
-- **O que falta:** Adotar withRetry({telemetry}) nas functions que fazem chamadas externas (hoje 6/171) e confirmar via SELECT count(*) FROM edge_retry_events após 24h; sem linhas, o threshold-alert nunca dispara nada.
-- **Evidência:** Infra existe e roda: contexto/supabase/tables.md:142 (edge_retry_events RLS sim) e :76 (circuit_breaker_events RLS sim); supabase/functions/_shared/retry.ts:20,72 (insert em edge_retry_events, fire-and-forget); contexto/supabase/cron.md jobs 17 detect-stalled-cron-15min, 38 cron-failure-alerter-10min, 40 edge-retry-threshold-alert-15min (ativos); contexto/supabase/cron-runs.md:128-135 e :209-216 (succeeded em 20/11/2026); 'edge-retry-threshold-alert' e 'cron-failure-alerter' na allowlist deploy.yml:144; supabase/functions/edge-retry-threshold-alert/index.ts:18,68. Porém telemetria vazia: contexto/supabase/stats.md:274 (edge_retry_events = 0 linhas), :184 (circuit_breaker_events = 0), :128 (security_events = 0); grep -rl 'retry.ts' supabase/functions/*/index.ts → apenas 6 functions usam o helper com telemetria.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adotar o helper de retry com telemetria nas functions com chamadas externas e confirmar linhas em edge_retry_events. Sem dados, o threshold-alert nunca dispara.
+- **Evidência:** Infra existe e roda: contexto/supabase/tables.md:142 (edge_retry_events RLS sim) e :76 (circuit_breaker_events RLS sim); supabase/functions/_shared/retry.ts:20,72 (insert em edge_retry_events, fire-and-forget); contexto/supabase/cron.md jobs 17 detect-stalled-cron-15min, 38 cron-failure-alerter-10min, 40 edge-retry-threshold-alert-15min (ativos); contexto/supabase/cron-runs.md:128-135 e :209-216 (succeeded em 20/11/2026); 'edge-retry-threshold-alert' e 'cron-failure-alerter' na allowlist deploy.yml:144; supabase/functions/edge-retry-threshold-alert/index.ts:18,68. Porém telemetria vazia: contexto/supabase/stats.md:274 (edge_retry_events = 0 linhas), :184 (circuit_breaker_events = 0), :128 (security_events = 0); grep -rl 'retry.ts' supabase/functions/*/index.ts → apenas 6 functions usam o helper com telemetria.| cético: Os jobs estão ativos: cron.md:21 (17 detect-stalled-cron-15min), :28…
+
+### F1855 · Teste trimestral do monitor externo
+
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Pausar deploy/bloquear domínio trimestralmente e confirmar alerta externo em <5 min.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:350`, `docs/RUNBOOK.md:115-118`
+- **O que falta:** Incluir 'health' na allowlist de .github/workflows/deploy.yml:144 ou trocar a URL em docs/RUNBOOK.md:112 por uma function deployada. Executar o teste (pausar o deploy e confirmar alerta em menos de 5 min) e registrar data, provedor e resultado em docs/RUNBOOK.md ou docs/execucao/. Só o cadastro real do monitor no provedor não é verificável daqui.
+- **Evidência:** O procedimento existe só como prescrição: docs/RUNBOOK.md:121-124 ('Teste trimestral: pausar o deploy na Vercel ou bloquear o domínio no monitor e confirmar que o alerta externo chega em <5 min'). Não há registro de execução: grep -rniE 'monitor externo\|uptime' docs/execucao docs/postmortems → 0; docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:350 ('Teste trimestral do monitor externo| NÃO VERIFICÁVEL \| sem registro'). Não há automação no repo: grep -rniE 'uptimerobot\|betterstack\|better stack\|checkly' .github scripts src → 0. A configuração que o teste exercitaria está quebrada: o monitor de Edge Functions aponta para /functions/v1/health (docs/RUNBOOK.md:112), mas 'health' não está na allowlist ACTIVE de .github/workflows/deploy.yml:144 (só aparecem calculate-deal-health, campaign-health-alert e wal-health-alert); a pasta existe só no repo (supabase/functi…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
 
 ### F1857 · Triagem semanal de PRs / revisão mensal de dependências
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** NÃO VERIFICÁVEL.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:420`
-- **O que falta:** Criar workflow mensal (schedule) que abre issue 'Revisão de dependências <mês>' listando PRs major do Dependabot pendentes, e registrar decisões; opcionalmente cooldown/ignore de major em .github/dependabot.yml.
-- **Evidência:** Triagem de PRs: estado vivo OK (ver F1856: 1 PR aberta, #579 de 19/11; pr-review-sla.yml:10,26). Revisão mensal de dependências: não existe ritual mensal; o que há é Dependabot semanal — .github/dependabot.yml:7,47 ('interval: weekly'), :18,55 (groups), :9,49 (open-pull-requests-limit 10/5) — e .github/workflows/dependabot-automerge.yml:15 (cron diário 11:30 UTC). ausente: grep -rliE 'revisão mensal\|revisao mensal' docs/execucao → 0 registros; docs/PROCESSOS.md:97 exige 'revisão mensal de dependências com PRs major explicitamente decididas'. G_infra_ci_integracoes.md:69 ('Dependabot: cooldown, ignore de major, grupo catch-all| NÃO INICIADO').
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar um ritual mensal (workflow que abra issue listando os PRs major pendentes) e registrar as decisões. Opcionalmente, configurar cooldown/ignore de major no dependabot.yml.
+- **Evidência:** Triagem de PRs: estado vivo OK (ver F1856: 1 PR aberta, #579 de 19/11; pr-review-sla.yml:10,26). Revisão mensal de dependências: não existe ritual mensal; o que há é Dependabot semanal — .github/dependabot.yml:7,47 ('interval: weekly'), :18,55 (groups), :9,49 (open-pull-requests-limit 10/5) — e .github/workflows/dependabot-automerge.yml:15 (cron diário 11:30 UTC). ausente: grep -rliE 'revisão mensal\|revisao mensal' docs/execucao → 0 registros; docs/PROCESSOS.md:97 exige 'revisão mensal de dependências com PRs major explicitamente decididas'. G_infra_ci_integracoes.md:69 ('Dependabot: cooldown, ignore de major, grupo catch-all| NÃO INICIADO'). \| cético: A triagem de PRs está OK (ver F1856). A revisão de dependências é só o Dependabot semanal: .github/dependabot.yml:7,47 (interval 'weekly'), sem cooldown nem ignore de major (grep 'cooldown\|ignore' → 0). Não há workflow mensal (grep -n …
 
-### F3644 · Rota /admin/platform-slo (6 afirmações nos docs)
+### F1858 · Uptime monitoring externo nos 2 domínios + log-web-vitals
 
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Monitoramento pós-deploy de SLOs.| Doc afirma rotas admin de SLO e telemetria existem; SLOs formais não auditáveis no repo. \| Rota admin para SLO de email e webhooks. \| API.md declara a rota `/admin/platform-slo` renderizando o componente AdminPlatformSLOPage com acesso "admin". \| Rota registrada em AppRoutes.tsx com acesso "admin", GET em produção 200. Status no doc: OK \| Rota /admin/platform-slo (AppRoutes.tsx:278) renderiza src/pages/admin/AdminPlatformSLOPage.tsx; role: admin. Classificação do doc: IMPLEMENTADO_PARCIAL. Evidência: link src/components/admin/AdminQuickLinks.tsx:62 · sb=1 useQuery=1 mut=0 (árvore 4 arq.) · somente leitura — nenhuma mutação/persistência na árvore
-- **Fontes:** `docs/DEPLOYMENT.md:106`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:228,235`, `docs/runbooks/email-transacional.md:40`, `docs/API.md:437-437`, `docs/prod-readiness.md:87`, `docs/estado/01_FRONTEND_ROTAS.md:196-196`
-- **O que falta:** rota /admin/platform-slo → src/pages/admin/AdminPlatformSLOPage.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL
-- **Evidência:** rota /admin/platform-slo → src/pages/admin/AdminPlatformSLOPage.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| CONTESTADO pelo cético (IMPLEMENTADO): Rota: src/routes/AppRoutes.tsx:996-1003 (/admin/platform-slo dentro de <Admin>). Navegação: o menu leva a /admin (sidebarMenuData.ts:354); AdminDashboard (rota em AppRoutes.tsx:956-962) monta <AdminQuickLinks/> (src/pages/AdminDashboard.tsx:28,156), que tem o link em src/components/admin/AdminQuickLinks.tsx:61-66. Dado real: src/hooks/admin/usePlatformSLO.ts:28-36 chama supabase.rpc('fn_admin_platform_slo') e lança o erro; a RPC existe no banco (functions.md:169, retorna SETOF v_platform_slo) e a view também (views.md:1045). Estados: erro em AdminPlatformSLOPage.tsx:128-134, loading com Skeleton e vazio com badge 'Sem dados'. A tela é só leitura por natureza: um painel de SLO não tem formulário.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Doc aponta ausência de monitoramento de uptime externo; ação: UptimeRobot/Better Stack.
+- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:215,221`
+- **O que falta:** Incluir 'health' na allowlist (.github/workflows/deploy.yml:144) ou apontar o monitor para uma function deployada. Adicionar em docs/RUNBOOK.md o check de /functions/v1/log-web-vitals e o segundo domínio. Registrar no RUNBOOK o provedor escolhido, a data do cadastro e o link da status page. O cadastro real no provedor não é verificável pelo repo.
+- **Evidência:** A documentação existe: docs/RUNBOOK.md:99-114 (seção 'Monitoramento Externo de Uptime' com UptimeRobot/BetterStack/Checkly, intervalo de 60s e 3 monitores: frontend Vercel :110, auth/v1/health :111, functions/v1/health :112) e alertas em menos de 5 min (:116). Fios quebrados: (1) a function 'health' (RUNBOOK.md:112) não está na allowlist ACTIVE de .github/workflows/deploy.yml:144 (existe só em supabase/functions/health/index.ts), então o monitor receberia 404; (2) não há check para log-web-vitals, que a auditoria pede (docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:219: '1 check por domínio + 1 na edge function log-web-vitals'), embora log-web-vitals esteja deployada (allowlist deploy.yml:144, item 68); (3) o RUNBOOK lista um só domínio de frontend (promo-champions-v2-1.vercel.app), e a auditoria pede os 2 domínios (:221); (4) status page '_pendente_' (RUNBOOK.md:117-119); (5)…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
 
 ### F3645 · Rota /admin/retry-test-status (3 afirmações nos docs)
 
@@ -4067,45 +4086,40 @@
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Todas as functions testadas retornam Access-Control-Allow-Origin: * porque ALLOWED_ORIGINS nunca foi configurada; ~155 functions ainda usam corsHeaders estático em vez de getCorsHeaders().
 - **Fontes:** `docs/execucao/VALIDACAO_ADVERSARIAL_E_CORRECOES_2026-09-02.md:96-101`
-- **O que falta:** Confirmar no painel Supabase (Edge Functions → Secrets) que ALLOWED_ORIGINS está definida com os domínios de produção e testar com curl -H 'Origin: https://evil.test' um OPTIONS em uma function deployada; decidir se report-embed-public mantém '*' por ser embed público (documentar) e remover o export estático corsHeaders de cors.ts:112 quando nenhum caminho server-to-server depender dele.
-- **Evidência:** Correção estrutural feita: supabase/functions/_shared/cors.ts:7-10,24-31,62 (sem ALLOWED_ORIGINS cai em DEFAULT_ALLOWED_ORIGINS — Vercel, promobrindes, localhost — 'Nunca mais _'); :86-108 getCorsHeaders(req) ecoa origem casada + Vary: Origin. Adoção: grep -rl getCorsHeaders supabase/functions/_/index.ts → 167/171; grep import estático de corsHeaders → 0. Pendências: corsHeaders estático com '*' ainda exportado em cors.ts:112-115; supabase/functions/report-embed-public/index.ts:141-180,324 responde 'Access-Control-Allow-Origin: *' em erros (função pública de embed); 4 functions sem getCorsHeaders (check-quote-expiration, report-embed-public, twilio-call-status, twilio-call-twiml — server-to-server/TwiML). ALLOWED_ORIGINS em produção é secret do painel Supabase (docs/RUNBOOK.md:47-49) — NÃO VERIFICÁVEL daqui; resposta ao vivo não testada.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Trocar corsHeaders por getCorsHeaders(req) em _shared/rate-limit.ts:217 e _shared/http-envelope.ts:27,69, passando req. Decidir e documentar o '*' do report-embed-public. Confirmar ALLOWED_ORIGINS no painel e testar com curl usando um Origin externo.
+- **Evidência:** Correção estrutural feita: supabase/functions/_shared/cors.ts:7-10,24-31,62 (sem ALLOWED_ORIGINS cai em DEFAULT_ALLOWED_ORIGINS — Vercel, promobrindes, localhost — 'Nunca mais _'); :86-108 getCorsHeaders(req) ecoa origem casada + Vary: Origin. Adoção: grep -rl getCorsHeaders supabase/functions/_/index.ts → 167/171; grep import estático de corsHeaders → 0. Pendências: corsHeaders estático com '*' ainda exportado em cors.ts:112-115; supabase/functions/report-embed-public/index.ts:141-180,324 responde 'Access-Control-Allow-Origin: *' em erros (função pública de embed); 4 functions sem getCorsHeaders (check-quote-expiration, report-embed-public, twilio-call-status, twilio-call-twiml — server-to-server/TwiML). ALLOWED_ORIGINS em produção é secret do painel Supabase (docs/RUNBOOK.md:47-49) — NÃO VERIFICÁVEL daqui; resposta ao vivo não testada.| cético: Fica PARCIAL, mas mais incompleto do que…
 
 ### F1861 · Credenciais do smoke nunca impressas no relatório
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Credenciais vêm só de env e não aparecem no relatório.
 - **Fontes:** `docs/runbooks/smoke-target-backend.md:33`
-- **O que falta:** Mascarar o e-mail em scripts/smoke-target-backend.ts:118 (ex.: 'login bem-sucedido' sem o endereço, ou e***@dominio) para a afirmação do runbook ficar verdadeira.
-- **Evidência:** Senha e anon key nunca impressas: scripts/smoke-target-backend.ts:25-28 (lidas só de process.env), :201-207 (erro lista apenas o NOME da variável ausente), :211 (imprime só a URL), :239-241 (resumo numérico); grep -nE 'console\.(log\|error)' com PASSWORD\|ANON → 0. Porém o e-mail de login (parte da credencial) vai para o relatório: scripts/smoke-target-backend.ts:118 (message: `login bem-sucedido para ${EMAIL}`) impresso via record()→console.log(formatLine(r)) em :45-48. docs/runbooks/smoke-target-backend.md:33 afirma 'nunca são impressas'.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Remover ou mascarar o e-mail na mensagem de scripts/smoke-target-backend.ts:118.
+- **Evidência:** Senha e anon key nunca impressas: scripts/smoke-target-backend.ts:25-28 (lidas só de process.env), :201-207 (erro lista apenas o NOME da variável ausente), :211 (imprime só a URL), :239-241 (resumo numérico); grep -nE 'console\.(log\|error)' com PASSWORD\|ANON → 0. Porém o e-mail de login (parte da credencial) vai para o relatório: scripts/smoke-target-backend.ts:118 (message: `login bem-sucedido para ${EMAIL}`) impresso via record()→console.log(formatLine(r)) em :45-48. docs/runbooks/smoke-target-backend.md:33 afirma 'nunca são impressas'.| cético: Senha e anon key não são impressas: scripts/smoke-target-backend.ts:26-28 (lidas de env) e :201-203 (só os nomes das variáveis). Mas o e-mail de login vai para o relatório: scripts/smoke-target-backend.ts:118 ('login bem-sucedido para ${EMAIL}'), impresso por record()→console.log(formatLine(r)) em :45-48. formatLine inclui r.message (scripts…
 
 ### F1862 · Etapa 05 (Graphify): Modelar ameaças e classificação de conteúdo
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Política de leitura mínima, retenção, sanitização e limites de CPU/memória/tempo.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:101-106`
-- **O que falta:** Escrever docs/graphify/POLITICA_AMEACAS_E_CONTEUDO.md (classificação de conteúdo, retenção, limites de recursos, regra 'docs/descrições do banco são dados não confiáveis') e testes em scripts/graphify/*.test.mjs cobrindo segredo em SQL/comentário/HTML gerado.
-- **Evidência:** docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:139 ('\| 05| Ameaças e conteúdo \| PARCIAL \| Scanner e restrições básicas existem … faltam política e testes abrangentes'). Mecanismos pontuais existem: scripts/graphify/graphify-utils.mjs:17 (SENSITIVE_PATH), scripts/graphify/catalog-adapter.mjs:9,34 (SENSITIVE_META_KEY, redactSensitiveText). ausente: grep -niE 'política\|ameaça\|threat\|sanitiz' docs/graphify/README.md → 0; grep -rniE 'ameaça\|threat\|classificação de conteúdo' docs/graphify/*.md → só a linha da revisão; nenhum documento de política de leitura mínima/retenção/limites de CPU-memória-tempo.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Escrever a política de ameaças e conteúdo em docs/graphify/ (classificação, retenção, limites de CPU/memória/tempo) com testes correspondentes.
+- **Evidência:** docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:139 ('\| 05| Ameaças e conteúdo \| PARCIAL \| Scanner e restrições básicas existem … faltam política e testes abrangentes'). Mecanismos pontuais existem: scripts/graphify/graphify-utils.mjs:17 (SENSITIVE_PATH), scripts/graphify/catalog-adapter.mjs:9,34 (SENSITIVE_META_KEY, redactSensitiveText). ausente: grep -niE 'política\|ameaça\|threat\|sanitiz' docs/graphify/README.md → 0; grep -rniE 'ameaça\|threat\|classificação de conteúdo' docs/graphify/*.md → só a linha da revisão; nenhum documento de política de leitura mínima/retenção/limites de CPU-memória-tempo. \| cético: docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:139 ('05 \| Ameaças e conteúdo \| PARCIAL \| ... faltam política e testes abrangentes'). Há mecanismos pontuais: graphify-utils.mjs:10-18 (padrões sensíveis), graphify-utils.test.mjs:70-81 (testes de redação), extract-c…
 
 ### F1863 · Etapa 08 (Graphify): Fortalecer seleção e exclusão de arquivos
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Revisar .graphifyignore/.gitignore; avaliar tokens.css; segredo sintético em .env.example barrado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:124-129`
-- **O que falta:** Adicionar testes em scripts/graphify/graphify-utils.test.mjs para segredo em comentário SQL e arquivo não rastreado; documentar a decisão sobre tokens.css em docs/graphify/README.md.
-- **Evidência:** Regras existem: .graphifyignore:5-6 (.env, .env._); scripts/graphify/graphify-utils.mjs:17 (SENSITIVE_PATH para .env_, pem, key, p12…); docs/graphify/EXECUCAO_LOTE_A_2026-09-11.md:20 (segredo sintético em .env.example barrado no fixture). Faltam cenários: docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:142 ('\| 08| Seleção e exclusões \| PARCIAL \| … faltam cenários de conteúdo/arquivos não rastreados e revisão de tokens.css'); grep -nE 'env\|ignore\|exclu' scripts/graphify/graphify-utils.test.mjs → 0 testes de exclusão por conteúdo (segredo em comentário SQL / arquivo não rastreado); grep -rn 'tokens.css' docs/graphify → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar testes de exclusão (segredo em .env.example, em comentário SQL e em arquivo não rastreado) e documentar a decisão sobre tokens.css.
+- **Evidência:** Regras existem: .graphifyignore:5-6 (.env, .env._); scripts/graphify/graphify-utils.mjs:17 (SENSITIVE_PATH para .env_, pem, key, p12…); docs/graphify/EXECUCAO_LOTE_A_2026-09-11.md:20 (segredo sintético em .env.example barrado no fixture). Faltam cenários: docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:142 ('\| 08| Seleção e exclusões \| PARCIAL \| … faltam cenários de conteúdo/arquivos não rastreados e revisão de tokens.css'); grep -nE 'env\|ignore\|exclu' scripts/graphify/graphify-utils.test.mjs → 0 testes de exclusão por conteúdo (segredo em comentário SQL / arquivo não rastreado); grep -rn 'tokens.css' docs/graphify → 0. \| cético: Correção parcial à evidência anterior: tokens.css já está excluído em .graphifyignore:16 (desde o commit 299543f93), então a parte 'revisão de tokens.css' está aplicada no arquivo, embora sem decisão documentada. Continuam faltando testes de exclusão …
 
 ### F1864 · Etapa 21 (Graphify): Validar identidade, acesso e sessão de leitura ao Supabase
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Validar projeto usyxfpqlsspldubptrdl, transação read-only e timeouts; 403 interrompe coleta.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:221-226`
-- **O que falta:** Ligar snapshot.py ao catalog-adapter (gerar identity{projectRef, readOnly:true} verificado por SELECT current_setting('transaction_read_only') e comparação com ref esperado), fazer 403 em endpoint obrigatório abortar a coleta, e atualizar a REVISAO (etapa 21) com a evidência sanitizada.
+- **O que falta:** Ligar o snapshot.py ao catalog-adapter com atestação de identidade e de leitura somente, abortar a coleta em 403 de endpoint obrigatório e comparar o ref com o esperado.
 - **Evidência:** Adaptador valida identidade/RO: scripts/graphify/catalog-adapter.mjs:35 (lança se identity.projectRef ≠ esperado), testes catalog-adapter.test.mjs:38-40 (projeto divergente, readOnly:false e linhas de negócio são recusados). Coletor RO existe fora do graphify: scripts/supabase_snapshot/snapshot.py:10,951-952 (SET default_transaction_read_only=on, statement_timeout 90s), :323-327 (redact), usado em .github/workflows/contexto.yml:178,233. Lacunas: snapshot.py:984 trata 403/404 como opcional e segue ('if optional and e.code in (403, 404)'), não interrompe; grep 'usyxfpqlsspldubptrdl' scripts/supabase_snapshot/snapshot.py → 0 (sem checagem do ref esperado no coletor); docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:155 ('\| 21| Identidade e leitura \| BLOQUEADA \| MCP retorna 401'); docs/graphify/README.md:47 (reconciliação recusa catálogo 'até um coletor RO confiável produzir atestação…
-- **Revisão:** sem contestação cética concluída.
 
 ### F1865 · Etapa 23 (Graphify): Coletar segurança e objetos programáveis
 
@@ -4151,24 +4165,6 @@
 - **O que falta:** Definir lista de handlers críticos com chamadas externas (Resend, OpenAI, Twilio, Helpdesk, Bitrix) e aplicar withEdgeCircuitBreaker neles; documentar a contagem alvo em docs/agentes/mapa-do-sistema.md.
 - **Evidência:** Helper existe: supabase/functions/_shared/circuit-breaker.ts:95 export async function withEdgeCircuitBreaker, :153 getEdgeCircuitState, :158 resetEdgeCircuit. Usado em 12 de 172 handlers (grep -rl withEdgeCircuitBreaker supabase/functions/*/index.ts): bitrix24-oauth, bitrix24-sync, deal-risk-digest, dispatch-webhook, edge-retry-threshold-alert, elevenlabs-stt, elevenlabs-tts, elevenlabs-voice, notify-quote-conversion, twilio-click-to-call, wal-health-alert, webvitals-regression-alert — mais que os 5 citados, mas sem política uniforme (ex.: send-transactional-email, enrich-lead, helpdesk-sync, sales-assistant-chat na allowlist deploy.yml:144 não o usam).
 - **Revisão:** sem contestação cética concluída.
-
-### F3646 · Comando npm run graphify:reconcile (reconcile-catalog.mjs)
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Reconcilia contratos estáticos com catálogo normalizado; recusa catálogo não atestado por coletor RO confiável; ausência vira pendência.
-- **Fontes:** `docs/graphify/README.md:55-61`
-- **O que falta:** scripts/graphify/reconcile-catalog.mjs existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/graphify/reconcile-catalog.mjs existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): O script existe e tem alias: package.json:54 (graphify:reconcile → scripts/graphify/reconcile-catalog.mjs). A recusa de catálogo não atestado está em scripts/graphify/catalog-adapter.mjs:164-166: exige schemaVersion 1, provenance.independentlyVerified === true e digest íntegro; senão lança 'Reconciliação exige catálogo íntegro e verificado por coletor RO confiável'. Isso é testado em catalog-adapter.test.mjs:45 (assert.throws). A suíte roda no gate de PR (pr-checks.yml:144, npm run graphify:test); a rodada local deu 37/37 pass. O 'nenhum import' da pré-checagem não vale para CLI: reconcile-catalog.mjs:7 importa catalog-adapter.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3647 · Dispatcher scripts/automation.mjs + perfil scripts/automation.config.json
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Dispatcher liga suites, motor de manutenção e adaptador de grafo; perfil versionado define aliases e registro de scripts.
-- **Fontes:** `docs/AUTOMACAO_LOCAL.md:3`
-- **O que falta:** scripts/automation.mjs existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/automation.mjs existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): scripts/automation.mjs (1045 linhas) e scripts/automation.config.json (875 linhas) existem. Aliases em package.json:60-68 (automation:doctor/test/check/heal/nightly/graph...). O CI roda o comando em .github/workflows/automation-local.yml:37 (node scripts/automation.mjs doctor --static) e :45 (test). A execução local de 'node scripts/automation.mjs doctor --static' retornou {"ok":true,"status":"healthy",...,"issues":[]} com exit 0.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F1885 · Etapa 09 (Graphify): Isolar snapshots por worktree e revisão
 
@@ -4296,24 +4292,6 @@
 - **Evidência:** Mesma base de F1898: helpers em supabase/functions/_shared/fetch-with-timeout.ts:11, circuit-breaker.ts:95, request-id.ts:89; adoção withRequestId 171/171 index.ts, fetchWithTimeout 55, withEdgeCircuitBreaker 12; sem helper compartilhado de idempotência (grep -i idempot _shared/_.ts sem \_test → 0); send-transactional-email/index.ts só withRequestId; dispatch-webhook/index.ts sem fetchWithTimeout. Testes de falha de provedor existem só para circuit breaker/retry (\_shared/__test.ts, winloss-webhook-dispatcher/retry_*_test.ts), não por 'criticidade' declarada.
 - **Revisão:** sem contestação cética concluída.
 
-### F3648 · Script scripts/check-migrations.mjs com --base origin/main
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Validador local de migrations (npm run check:migrations) que confere versões/nomes contra a base.
-- **Fontes:** `docs/execucao/MIGRATION_RENAME_MAP.md:179-184`
-- **O que falta:** scripts/check-migrations.mjs existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/check-migrations.mjs existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): scripts/check-migrations.mjs:98-99 lê --base. Alias em package.json:49 (check:migrations). Roda no gate de PR em pr-checks.yml:187 (node scripts/check-migrations.mjs --base "origin/${{ github.base_ref }}") e no deploy em deploy.yml:106-109. A execução local de 'node scripts/check-migrations.mjs --base origin/main' deu 'Gate de migrations OK: 700 arquivos, 700 versões únicas, diff contra origin/main verificado' (exit 0).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3649 · Script scripts/debt-report.mjs gera o quadro de débito técnico
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Quadro gerado por `node scripts/debt-report.mjs` (2026-10-01); `--quick` pula o eslint.
-- **Fontes:** `docs/TECH_DEBT.md:3-4`
-- **O que falta:** scripts/debt-report.mjs existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/debt-report.mjs existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): scripts/debt-report.mjs:16,24 aceita --quick (QUICK = argv.includes('--quick')); a linha 167 imprime 'não medido (--quick)'. Alias em package.json:59 (debt:report). A execução local de 'node scripts/debt-report.mjs --quick' imprimiu o quadro com cobertura, eslint-disable, 'as unknown as', request-id, edge functions e bundle budget.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F3650 · Scripts de coverage/typecheck ratchet (check-coverage-ladder, check-coverage-ratchet, check-typecheck-baseline, update-*-baseline, ci/lint-ratchet, ci/typechec…
 
 - **Tipo:** Service/lib
@@ -4321,15 +4299,6 @@
 - **Fontes:** `docs/AUTOMACAO_LOCAL.md:52-53,58,68,72,129-130`
 - **O que falta:** scripts/ci/lint-ratchet.mjs e scripts/ci/typecheck-ratchet.mjs não têm referência em package.json nem chamador em workflow. Também falta corrigir docs/AUTOMACAO_LOCAL.md:68,71, que aponta contexto-testes.yml sem que isso ocorra.
 - **Evidência:** scripts/check-coverage-ladder.mjs existe mas nenhum import encontrado (grep)| cético: Os 7 arquivos existem. Cinco têm alias em package.json: :21 coverage:ratchet, :22 coverage:ladder, :24 coverage:baseline:update, :33 typecheck:baseline, :34 typecheck:baseline:update. Os de coverage e typecheck rodam no CI (pr-checks.yml:133, 283, 288; types-sync.yml:184). Já scripts/ci/lint-ratchet.mjs e scripts/ci/typecheck-ratchet.mjs não aparecem em package.json nem em nenhum workflow: grep -rn 'lint-ratchet\|typecheck-ratchet' .github package.json → 0. O doc diz que rodam em contexto-testes.yml (docs/AUTOMACAO_LOCAL.md:68,71), o que é falso: contexto-testes.yml:69-77 só roda *.unit.mjs. Só aparecem como legado manual em automation.config.json:275,299. O próprio cabeçalho de lint-ratchet.mjs:2-6 diz que ele serve a um verificador externo (zapp-verify).
-
-### F3651 · scripts/check-bundle-budget.mjs com tetos gzip por chunk, só no cron semanal
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Budgets definidos nas linhas 19-41; chamado apenas por qa-exhaustive.yml:82.
-- **Fontes:** `docs/estado/12_INFRA_CI_TESTES.md:294,385`
-- **O que falta:** scripts/check-bundle-budget.mjs existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/check-bundle-budget.mjs existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): Os budgets em KB gzip por chunk estão em scripts/check-bundle-budget.mjs:17-41 (BUDGETS_KB). O doc está desatualizado: o script NÃO roda só no cron semanal. Ele roda em toda PR em pr-checks.yml:666-668 ('Enforce per-chunk bundle budget'; o comentário em :662-665 registra a mudança), no semanal qa-exhaustive.yml:97 e no 'npm run ci' (package.json:58).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F3652 · scripts/check-data-layer.mjs e check-domain-boundaries.mjs (só package.json)
 
@@ -4364,14 +4333,23 @@
 - **O que falta:** Faltam alias, documentação de uso e execução verificada contra um projeto Supabase de teste. Hoje só rodam manualmente com segredo.
 - **Evidência:** scripts/seed-fake-data.ts existe mas nenhum import encontrado (grep)| cético: Os 6 scripts/seed-*.ts existem e usam requireSupabaseAdminEnv + createClient com service_role (por exemplo, seed-race-cars.ts:9-13). Não há alias em package.json (grep seed- → 0) nem workflow que os rode. Em automation.config.json:690-735 todos constam como 'Legado sem chamador literal'. A execução contra um projeto Supabase não pôde ser verificada: exige a service_role, e rodar em produção seria destrutivo.
 
-### F3657 · Service/lib docs-index (3 afirmações nos docs)
+### F5347 · Service/lib circuit-breaker (7 afirmações nos docs)
 
 - **Tipo:** Service/lib
-- **O que os docs afirmam:** Índice documental de links Markdown explícitos classificando propostas, decisões, históricos e operacionais.| Links/títulos/referências de Markdown e ADRs; históricos vs atuais vs propostas. \| Índice versionado por esquema com documento, digest, classificação, origem e linha de cada link; recusa symlink no diretório documental.
-- **Fontes:** `docs/graphify/README.md:63-71`, `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:258-263`, `docs/graphify/EXECUCAO_LOTE_E_2026-09-11.md:5-9`
-- **O que falta:** scripts/graphify/docs-index.mjs existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/graphify/docs-index.mjs existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): Alias em package.json:55 (graphify:docs). A recusa de symlink está em scripts/graphify/docs-index.mjs:12. A classificação e o digest por documento estão em :57, a linha de cada link em :61, e o link quebrado vira pendência 'ausente' em :90. Testes em docs-index.test.mjs:20 (indexação), :32 (recusa symlink) e :38 (symlink externo), rodando no gate de PR (pr-checks.yml:144); a rodada local deu 37/37 pass.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **O que os docs afirmam:** A.13 C.| ARCHITECTURE: supabase/functions contém 173 functions Deno + _shared/ com helpers comuns. \| ADR-004: circuit breaker por-isolate em supabase/functions/_shared/circuit-breaker.ts com estados CLOSED→OPEN→HALF_OPEN→CLOSED. \| Timeouts repetidos podem abrir o circuit breaker (withEdgeCircuitBreaker). \| P068 P: _shared/circuit-breaker.ts, fetch-with-timeout.ts, request-id.ts + lint workflow. \| Circuit breaker. Doc mede 5 funções importando _shared/circuit-breaker.ts. \| Não há circuit breaker unificado; tabela circuit_breaker_events existe sem consumo. Plano: helper com estados CLOSED/OPEN/HALF_OPEN por endpoint. V2 confirma ainda não chamado por nenhuma edge function.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:447`, `docs/ARCHITECTURE.md:35-35`, `docs/decisions/ADR-004-circuit-breaker-edge.md:13-15`, `docs/runbooks/deal-risk-digest.md:20-21`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:163`, `docs/estado/10_EDGE_FUNCTIONS.md:96-109` e mais 1
+- **O que falta:** Ligar o breaker ao winloss-webhook-dispatcher e deployá-lo; deployar twilio-click-to-call/elevenlabs-stt (ou tirá-los da afirmação); confirmar que alguma transição chega a ser gravada (hoje 0 linhas).
+- **Evidência:** supabase/functions/_shared/circuit-breaker.ts:8 define CLOSED/OPEN/HALF_OPEN; :63 grava em circuit_breaker_events via REST, :80 catch vazio (não bloqueia). withEdgeCircuitBreaker é usado por functions na allowlist (deploy.yml:144): dispatch-webhook (index.ts:7), notify-quote-conversion (:99,:148), deal-risk-digest (:37), wal-health-alert (:51), bitrix24-oauth/sync, elevenlabs-tts/voice. Mas winloss-webhook-dispatcher/index.ts:1-8 não importa o circuit-breaker e nem está na allowlist; twilio-click-to-call (:222), elevenlabs-stt (:109) e webvitals-regression-alert usam o breaker mas estão fora da allowlist. public.circuit_breaker_events tem 0 linhas (stats.md:184).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5348 · Service/lib env (2 afirmações nos docs)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** src/integrations/supabase/env.ts tem defaults do projeto; env vazia sobrescreve e quebra o boot.| env.ts:4-12 cai no default de produção sem env.
+- **Fontes:** `docs/DEPLOYMENT.md:26-32`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:125`
+- **O que falta:** Projeto de staging ou banco efêmero, com VITE_SUPABASE_* de não-produção no Preview da Vercel e nos workflows de E2E.
+- **Evidência:** src/integrations/supabase/env.ts:4-12 usa '??' (string vazia não cai no default); o aviso existe em docs/DEPLOYMENT.md:26-32 e docs/estado/IDENTIDADE_BANCO_2026-09-13.md existe. Mas o 2º critério falha: docs/STAGING.md:3 diz que existe um único projeto Supabase de produção; pr-checks.yml:344,493,523,548 e quote-to-sale-e2e.yml:80,122 usam secrets.VITE_SUPABASE_URL (produção); docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:125 (item 11) marca NÃO INICIADO.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3658 · Service/lib extract-code-only (8 afirmações nos docs)
 
@@ -4381,15 +4359,6 @@
 - **O que falta:** Faltam códigos de saída distintos por tipo de erro e limite de tempo documentado e testado. Os testes de caminho com espaços e de executável ausente não foram localizados em extract-code-only.test.mjs.
 - **Evidência:** scripts/graphify/extract-code-only.mjs existe mas nenhum import encontrado (grep)| cético: O CI roda o script em graphify.yml:51 (--scope ... --max-workers 1). Já implementado: teto de workers MAX_WORKERS=8 (:25,134), limites de bytes (:27-28), runtime só em tools/graphify/.venv (:75-76), recusa de scope fora do repo e de symlink (:118-122), staging + renameSync atômico (:149,185), limpeza do staging no finally (:192) e versão exata via assertExactGraphifyVersion (:146, teste em :134). Falha: todo erro sai com o mesmo código (:190, process.exitCode = 1; fail() em :30 só faz throw), embora o critério exija códigos distintos. Também não há limite de tempo (timeout) visível.
 
-### F3659 · Service/lib graphify-utils (3 afirmações nos docs)
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** IDs qualificados por domínio/caminho/assinatura; multigrafo preserva várias relações e direção.| graphify-utils.mjs:31-83 aprova {nodes:[],edges:[]} e aresta com target vazio; aresta sem relation/proveniência passa. \| Correção de G-04: grafo vazio não é publicado.
-- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:184-189`, `docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:61-67`, `docs/graphify/EXECUCAO_LOTE_B_2026-09-11.md:21`
-- **O que falta:** scripts/graphify/graphify-utils.mjs existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/graphify/graphify-utils.mjs existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): scripts/graphify/graphify-utils.mjs:206 rejeita grafo vazio, :212 nó sem id, :213 id duplicado, :220-221 source ou target vazio e :223 aresta sem relação. Testes em graphify-utils.test.mjs:114 ('recusa grafo vazio, endpoints vazios, relações ausentes e confiança inválida') e :24. O multigrafo preserva várias relações dirigidas (multigraph.test.mjs:5,41). Os demais scripts importam o módulo (extract-code-only, verify-output.mjs:6, reconcile-catalog.mjs:6). A suíte rodou local com 37/37 pass e roda em pr-checks.yml:144.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F3660 · Service/lib impact-report (5 afirmações nos docs)
 
 - **Tipo:** Service/lib
@@ -4397,15 +4366,6 @@
 - **Fontes:** `docs/graphify/README.md:32-38`, `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:302-307`, `docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:87-93`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:483`, `docs/graphify/EXECUCAO_LOTE_F_P0_2026-09-11.md:10`
 - **O que falta:** Falta entrada por diff git (--base/--diff) e teste do próprio CLI, cobrindo a recusa padrão de snapshot obsoleto e a flag --allow-stale.
 - **Evidência:** scripts/graphify/impact-report.mjs existe mas nenhum import encontrado (grep)| cético: Alias em package.json:51 (graphify:impact). O script scripts/graphify/impact-report.mjs recusa snapshot obsoleto (:23-31) salvo com --allow-stale (:50) e confere o digest do multigraph (:49). A entrada, porém, é só --changed <id> (:35-36): não há entrada por diff. O próprio doc lista isso como pendência ('Etapa 32 P'). Não existe teste do impact-report: grep 'allow-stale' scripts/graphify/*.test.mjs → 0. Só findPotentialImpact é testado (multigraph.test.mjs:27).
-
-### F3661 · Service/lib lint-request-id (2 afirmações nos docs)
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Allowlist de arquivos para o lint de withRequestId.| Padrão obrigatório; coberto por edge-functions-request-id.yml.
-- **Fontes:** `docs/estado/12_INFRA_CI_TESTES.md:293`, `docs/DEPLOYMENT.md:65-66`
-- **O que falta:** scripts/lint-request-id.ts existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/lint-request-id.ts existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): scripts/lint-request-id.ts:22,26 lê scripts/request-id-lint-allowlist.txt, que está vazio de propósito (linha 9: 'allowlist is intentionally empty'). O CI roda o lint em edge-functions-request-id.yml:54 (deno run scripts/lint-request-id.ts) e o fuzz em :57. A execução local deu '✓ 171/171 edge functions use withRequestId / allowlisted (legacy): 0 / no drift'.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F3662 · Service/lib simulate-migrations-via-mcp (2 afirmações nos docs)
 
@@ -4431,23 +4391,59 @@
 - **O que falta:** Faltam a direção das chamadas (SELECT vs insert/update/delete/upsert, com fixtures que as distinguam) e o schema por referência. RENAME não é modelado no parser SQL.
 - **Evidência:** scripts/graphify/static-contracts.mjs existe mas nenhum import encontrado (grep)| cético: Alias em package.json:52 (graphify:contracts). scripts/graphify/static-contracts.mjs:23-27 extrai .from, .rpc, functions.invoke, storage.from e .channel; :11,13 extraem CREATE/ALTER/DROP e POLICY; :190-195 registram lacunas de SQL dinâmico e construtos não modelados; :241 registra versões repetidas; :210 registra dynamic_reference. Testes em static-contracts.test.mjs:5,19,34,55. Falta direção leitura/escrita: grep -i 'insert\|upsert\|.update\|.delete\|select\|direction' → 0, e só há 'operation' do DDL em :183. RENAME não é modelado: grep RENAME → 0.
 
-### F3666 · Service/lib update-coverage-baseline (2 afirmações nos docs)
+### F5355 · `request_id` persistido em `winloss_webhook_deliveries` e `quote_conversion_audit`
 
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Novos módulos entram editando LADDER_MODULES e regenerando o baseline.| Comando regenera baseline (global e por módulo) a partir da cobertura medida, truncada em 0,1pp.
-- **Fontes:** `docs/estado/15_PLANO_COBERTURA_MODULOS.md:28-29`, `docs/estado/15_PLANO_COBERTURA_MODULOS.md:32-35`
-- **O que falta:** scripts/update-coverage-baseline.mjs existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/update-coverage-baseline.mjs existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): Em scripts/update-coverage-baseline.mjs:24-35, LADDER_MODULES tem 10 prefixos (o doc fala em 9: um superconjunto). O piso por módulo é truncado em 0,1pp (:86-87, Math.floor(measured*10)/10) e o global é regenerado em :42-45. Alias em package.json:24 (coverage:baseline:update). A verificação do piso roda no CI (pr-checks.yml:288, coverage:ladder).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** ADR-006: tabelas winloss_webhook_deliveries e quote_conversion_audit persistem request_id para trilha end-to-end.
+- **Fontes:** `docs/decisions/ADR-006-request-id-strategy.md:19-19`
+- **O que falta:** Deployar winloss-webhook-dispatcher para que request_id seja persistido em produção e validar linhas recentes não nulas.
+- **Evidência:** Colunas existem: tables/public/winloss_webhook_deliveries.md:30 (request_id uuid) e quote_conversion_audit.md:33 (request_id text). quote_conversion_audit recebe _request_id em notify-quote-conversion/index.ts:255 (function na allowlist deploy.yml:144). O único escritor de winloss_webhook_deliveries.request_id é winloss-webhook-dispatcher/index.ts:33-35, fora da allowlist (winloss-webhook-replay também fora); nenhum trigger/função SQL grava deliveries (triggers.md sem entrada); a tabela tem 1 linha (stats.md:76).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
-### F3667 · Service/lib verify-output (2 afirmações nos docs)
+### F5356 · Tabela circuit_breaker_events (5 afirmações nos docs)
 
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Validar IDs/endpoints/contadores antes de promover; publicar manifesto+grafo como unidade.| Valida graph.json: endpoints ausentes, relações imports/imports_from/dynamic_import/re_exports externas como aviso, demais como erro; padrões de segredo.
-- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:198-203`, `docs/graphify/README.md:21,28`
-- **O que falta:** scripts/graphify/verify-output.mjs existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/graphify/verify-output.mjs existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): Alias em package.json:50 (graphify:verify). scripts/graphify/verify-output.mjs:20-23 recusa segredo, inclusive após decodificar JSON; :25 valida via validateGraphDocument. graphify-utils.mjs:20 define imports/imports_from/dynamic_import/re_exports como aviso e :227-231 dá erro para endpoint ausente nas demais relações. Staging e promoção atômica em extract-code-only.mjs:149,185, com limpeza no finally em :192. Testes em extract-code-only.test.mjs:153 (segredo) e :134, e graphify-utils.test.mjs:24,55; a rodada deu 37/37 pass. .gitignore:54 ignora .graphify-local/.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** ADR-004: todo evento de transição é gravado em public.circuit_breaker_events via service_role.| Doc lista a tabela `circuit_breaker_events` (eventos de circuit breaker) com RLS: Auth insert, admin read. \| Doc afirma tabela circuit_breaker_events registra eventos de circuit breaker; breakers em Twilio/ElevenLabs/Bitrix24 (PR #87). \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| Proteção contra cascata de falhas com eventos de circuit breaker.
+- **Fontes:** `docs/decisions/ADR-004-circuit-breaker-edge.md:18-18`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:229,285`, `docs/estado/11_DADOS_BANCO.md:169-169`, `docs/FUNCIONALIDADES_COMPLETAS.md:561-561`, `docs/FUNCIONALIDADES_SISTEMA.md:377-377` e mais 1
+- **O que falta:** updated_at + trigger (critério e AGENTS.md §7); alinhar policies/doc; revogar DML de anon; confirmar transições reais gravadas.
+- **Evidência:** tables/public/circuit_breaker_events.md: RLS sim, 8 colunas sem updated_at e 'Triggers: nenhum'; policies = INSERT 'Admin/manager can log' (WITH CHECK is_admin_or_manager), SELECT admin/manager, DELETE admin — não 'Auth insert'; grants dão DML a anon/authenticated. Escritor existe (_shared/circuit-breaker.ts:63, service_role) e fn_admin_reset_circuit existe (functions.md:171). 0 linhas no banco (stats.md:184); consumidores Twilio/ElevenLabs-stt fora da allowlist (deploy.yml:144).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5360 · Tabela maintenance_log (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Doc: infra interna de auditoria/ops — MANTER, ganhou política de retenção no pacote. Estado real 2026-11-20: existe no banco (~3,1k).| Censo count(*) real em 2026-08-16: 732 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.
+- **Fontes:** `docs/DEAD_TABLES.md:61`, `docs/estado/11_DADOS_BANCO.md:66-66`
+- **O que falta:** Retenção real (DELETE periódico em maintenance_log via cron) e, opcionalmente, leitor admin; hoje só cresce.
+- **Evidência:** Tabela com RLS forçado e 1 policy de leitura admin (tables/public/maintenance_log.md:7-8,51), ~3,1k linhas (stats.md:24). Escritores SQL vivos: purge_old_telemetry (functions/public/purge_old_telemetry__5e981af79a5eb478.sql:47, cron 15), fn_cleanup_webhook_dedupe (cron 6), detect_slow_queries (cron 16), admin_reset_query_stats (cron.md:10,19,20). Decisão 'Manter' registrada em docs/DEAD_TABLES.md:69-72 (o cético errou ao dizer que não há). Porém a afirmação de que 'ganhou política de retenção' não se confirma: nenhum DELETE em maintenance_log nas funções do banco nem em cron.md (grep -B2 maintenance_log functions| grep -i delete → 0); sem consumidor em src/ ou supabase/functions (só um contract_test).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5361 · Tabela migration_log (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O doc lista migration_log entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Log de migrations caseiro, só INSERT one-shot; deny-all.| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Doc: infra interna de auditoria/ops — MANTER, ganhou política de retenção no pacote. Estado real 2026-11-20: existe no banco (5). \| Censo count(*) real em 2026-08-16: 3 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:56`, `docs/DEAD_TABLES.md:61`, `docs/estado/11_DADOS_BANCO.md:125-125`
+- **O que falta:** Criar um uso vivo (leitor/escritor) ou registrar decisão única de drop, resolvendo a contradição entre DEAD_TABLES.md:69 e F_banco_dados.md:56.
+- **Evidência:** Tabela existe com RLS e 1 policy ALL admin/manager (tables/public/migration_log.md:42-50), 5 linhas (stats.md:290). Sem leitor/escritor vivo: grep -rln migration_log src supabase/functions scripts .github → 0 (fora types.ts); grep em functions/, cron.md, views.md, triggers.md → 0. Único escritor é INSERT one-shot de migration (supabase/migrations/20251228000001_add_soft_delete.sql:455). docs/DEAD_TABLES.md:69-72 registra 'Manter', mas o 1º critério exige consumidor vivo e F_banco_dados.md:56 a lista como morta.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5365 · Tabela v_platform_wal_health (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Fonte de métricas de WAL/replicação restrita a service_role.| A relação v_platform_wal_health foi a única não sondável (403) no destino. \| View com active_slots, max_slot_lag_bytes, wal_size_bytes, long_running_tx, oldest_tx_age_seconds, checked_at. \| count(*) real em 2026-08-16: 1 linhas.
+- **Fontes:** `docs/runbooks/wal-health.md:13`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:494-494`, `docs/SECURITY_HARDENING.md:137-148`, `docs/reports/BACKEND_DEEP_AUDIT_V2_2026-07-11.md:17-17`, `docs/estado/11_DADOS_BANCO.md:261-261`
+- **O que falta:** Alinhar view e wal-health-alert (colunas numéricas wal_size_bytes/long_running_tx em bytes); revogar SELECT de authenticated; confirmar execução sem erro nos logs da edge.
+- **Evidência:** views.md:1126-1155: a view tem 7 colunas (wal_dir_size, db_size, active_slots, inactive_slots, max_slot_lag_bytes em texto pg_size_pretty, long_running_tx_count, oldest_tx_age_seconds) — não as 6 documentadas. Consumidor wal-health-alert/index.ts:166 seleciona 'max_slot_lag_bytes, wal_size_bytes, long_running_tx' (2 colunas inexistentes) → erro e throw em :169 a cada execução do cron 41 (*/5, cron.md:31); :173 Number() sobre texto pretty dá NaN. grants.md:1177 concede SELECT a authenticated, contrariando 'restrita a service_role'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5367 · View public.web_vitals_p75_last7d retorna vazio
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** count(*) real em 2026-08-16: 0 linhas. Depende de tabelas zeradas.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:278-278`
+- **O que falta:** Hook/página/função que consuma a view (ou drop por duplicar v_web_vitals_p75/fn_admin_web_vitals_p75); revogar grants de anon.
+- **Evidência:** View existe (views.md:1383). Sem consumidor: grep -rln web_vitals_p75_last7d src supabase/functions scripts → 0 (fora types.ts); grep em functions/ e cron.md → 0. grants.md:1195-1196 dão DML a anon/authenticated.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F1909 · 100% dos testes críticos passando (unit, integration, E2E)
 
@@ -4496,8 +4492,9 @@
 - **Tipo:** Teste
 - **O que os docs afirmam:** Doc: bundle de 170 functions: 14 falham por import, 34 por tipo, não atribuídas ao commit.
 - **Fontes:** `docs/auditoria/VALIDACAO_EXAUSTIVA_ONDA_1_2026-08-27.md:16`
-- **O que falta:** As falhas de import zeraram, mas 21 entrypoints ainda falham no deno check por tipo. O critério 'bundle/deno check de todas as functions passa' não foi atingido.
-- **Evidência:** Gate existe: .github/workflows/edge-functions-bundle.yml:63-68 roda scripts/bundle-edge-functions.ts (`deno check` por index.ts). Última run em main (push) 44372663751, 2026-11-18, conclusion success → 0 falhas de import. Porém falhas só de tipo são apenas warning (bundle-edge-functions.ts:37-39,160-171,215) e seguem existindo: 53 diagnósticos em 27 functions em scripts/deno-typecheck-baseline.json.| cético: scripts/bundle-edge-functions.ts:215-221: falhas só de tipo são impressas como 'do NOT block this CI step', então o verde do workflow não quer dizer que todas as functions passam no deno check. Log da última run em main (45895841055, 26/11/2026): '✅ 154 passed ❌ 0 import failure(s) ⚠️ 21 typecheck-only failure(s) (total 175)'.
+- **O que falta:** As falhas de import zeraram, mas 21 functions ainda falham no deno check por tipo, e esse tipo de falha não bloqueia o CI. O critério 'bundle/deno check de todas as functions passa' não foi atingido.
+- **Evidência:** scripts/bundle-edge-functions.ts:215-217 imprime falhas só de tipo como 'do NOT block this CI step' e :232-237 só sai com exit 1 se houver falha de import, então o verde de .github/workflows/edge-functions-bundle.yml:64-71 não cobre o deno check de tipo. `gh run view 45895841055 --log` (main, 26/11/2026, conclusion=success) mostra '✅ 154 passed ❌ 0 import failure(s) ⚠️ 21 typecheck-only failure(s) (total 175)'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F1921 · Carga k6: scripts/load/k6-smoke.js (auth health + OPTIONS de log-web-vitals, get-client-ip, ranking-api, ai-copilot; p95<2.5s, falhas<5%, checks>95%)
 
@@ -4507,6 +4504,24 @@
 - **O que falta:** Alinhar doc e script sobre as functions-alvo e definir K6_TARGET_BASE_URL para o smoke rodar de fato no CI.
 - **Evidência:** scripts/load/k6-smoke.js existe; thresholds batem com a doc: :41 `p(95)<2500`, :43 `http_req_failed rate<0.05`, :46 `checks rate>0.95`; env K6_BASE_URL/K6_VUS/K6_DURATION :20,:37-38; `npm run test:load` (package.json:44). Alvos DIVERGEM da doc (docs/testes/suites-ci.md:58): script :27-32 ataca log-web-vitals, send-multichannel-message, send-transactional-email, detect-client-churn-alerts — get-client-ip, ranking-api e ai-copilot não estão no script. Em CI (pr-checks.yml:416-458) só executa com var `K6_TARGET_BASE_URL`; GitHub Actions variables = 0 (API `list_actions_variables` → total_count 0) → job "k6 Load Smoke" passa sem rodar k6 (run 44646906324 job 135994763451, step 1s).| cético: scripts/load/k6-smoke.js:27-32 tem EDGE_FUNCTIONS = log-web-vitals, send-multichannel-message, send-transactional-email, detect-client-churn-alerts. docs/testes/suites-ci.md:56-57 cita get-client-ip, ran…
 
+### F1923 · Cobertura 73,03% contra gate 85% em apenas 16 arquivos
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** A cobertura mede somente 16 arquivos selecionados e fica em 73,03% de statements/linhas contra gate de 85%.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:89-89`
+- **O que falta:** O gate de 85% não é atingido (cobertura real perto de 8,7%; piso de 2,5%). Com all:false, o src sem teste fica fora do denominador, então 'todo src elegível' é medido só em parte.
+- **Evidência:** vitest.config.ts:38 tem include 'src/**/*.{ts,tsx}' (a whitelist de 16 arquivos acabou, comentário em :32-37). Mas vitest.config.ts:31 tem `all: false` (só conta arquivo importado por teste), e os thresholds em :65-69 são 2,5/2,5/2,0/2,5, não 85%. O log da run 44646906324 (HEAD 90170947) dá 'All files| 8.47 \| 6.97 \| 7.02 \| 8.73'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não aplicável.
+
+### F1925 · Cobertura de testes (meta 5%)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** coverage-baseline.json: lines 3,99%, branches 3,31%, functions 2,92%.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:178`
+- **O que falta:** Rodar `npm run coverage:baseline:update` (package.json:24) para travar 5% ou mais em coverage-baseline.json. Hoje o piso oficial versionado é 4,64%.
+- **Evidência:** Dá para verificar pela CI. A run 44646906324 (PR Checks, main, headSha 90170947 = HEAD) registra 'lines 8.73% 4.64% +4.09pp', portanto a medição passa de 5%. Porém o artefato esperado, coverage-baseline.json:3, continua com "lines": 4.64 (abaixo de 5%); vitest.config.ts:66 tem lines 2.5 e vitest.config.ts:31 all:false; docs/TECH_DEBT.md:9 ainda diz 3,59% e 'meta próxima 5%'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não aplicável.
+
 ### F1926 · Cobertura dos fluxos P0/P1 (authz e persistência)
 
 - **Tipo:** Teste
@@ -4514,6 +4529,24 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:172`
 - **O que falta:** Rodar no CI os contratos de authz e persistência em tests/migrations; hoje nenhum job os executa.
 - **Evidência:** Testes de authz/persistência existem: tests/e2e/rls-scope-salesperson.spec.ts, rls-authorization-edge-cases.spec.ts, sales-markup-rls-salesperson.spec.ts, security-definer-rpc-access.spec.ts, quote-to-sale-forbidden.spec.ts, quote-to-sale-api-forbidden.spec.ts; SQL: supabase/tests/rls_test_suite.sql:1-25, canonical_role_simulation.sql, role_helpers_matrix_assertions.sql; 33 arquivos *.test.ts(x) em src mencionam rls/authz/forbidden. Tier remoto SQL executou em CI (job 135994763469 log: "[sql-tests] remote — rls_test_suite.sql", "canonical_role_simulation.sql", success). Porém os specs E2E de RLS só rodam no job `e2e` que é dispatch-only (pr-checks.yml:471) e ficou skipped nas runs 44646906324 e 44207386269.| cético: Existem tests/migrations/authz_hardening_contract_test.ts, canonical_hardening_contract_test.ts e race_leaderboard_status_contract_test.ts. deno.json:4 define a task `test:m…
+
+### F1927 · Cobertura global atinge meta de 5% (hoje 3,99% lines)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** coverage-baseline.json:3-6 e vitest.config.ts:65-70: lines 3,99%, branches 3,31%, functions 2,92%; threshold 2,5%; meta 5% (docs/TECH_DEBT.md:9).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:113`
+- **O que falta:** Atualizar coverage-baseline.json via coverage:baseline:update e subir o threshold de lines em vitest.config.ts para pelo menos 5%. Também atualizar docs/TECH_DEBT.md:9.
+- **Evidência:** O relatório da run 44646906324 (HEAD 90170947) dá 'lines 8.73% 4.64% +4.09pp', o que atende a parte '>= 5% lines'. Mas o threshold não foi atualizado: vitest.config.ts:65-69 continua em lines 2.5, coverage-baseline.json:3 em 4.64 e docs/TECH_DEBT.md:9 em 3,59%.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não aplicável.
+
+### F5368 · core-flows.spec.ts sem asserções condicionais vazias
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** core-flows tem asserções dentro de `if (await X.isVisible())` que passam vazias.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:328-331`
+- **O que falta:** Trocar os ifs de :30 e :49 por expect(...).toBeVisible() incondicional ou test.skip explícito com motivo.
+- **Evidência:** tests/e2e/core-flows.spec.ts:30-39 'if (await aiInsightsButton.isVisible()) {…}' sem else e :49-57 'if (await emailInput.isVisible()) {…}' sem else — passam com zero asserções. Só o teste de :16-21 tem else com expect. Nenhum test.skip explícito. A correção pedida não foi aplicada em 2 de 3 testes.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F1932 · Deno check por Edge Function: 124 aprovadas, 45 reprovadas
 
@@ -4530,6 +4563,24 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:38,166`
 - **O que falta:** Corrigir os 2 testes live que falham e a credencial do receive-quote-sync, e tornar o job bloqueante.
 - **Evidência:** Secret SUPABASE_SERVICE_ROLE_KEY existe (API list_actions_secrets, atualizado 2026-10-05) e é injetado em pr-checks.yml:346. Tier live executa (scripts/deno-test-suite.mjs:165-196; manifesto tests/deno-live-tests.json 9 suites), mas na run de main 44646906324 (2026-11-20) o job "Edge Functions Tests (deno)" (135994763375) FALHOU no step "Deno live suite": log "live: supabase/functions/process-race-event/index_test.ts FALHOU", "race-commentary/index_test.ts FALHOU", "receive-quote-sync/index.test.ts pulada — credencial inválida/ausente (Invalid API key / env)", resumo "6 ok / 2 falhas / 1 puladas por credencial".| cético: Log da run 44646906324 conferido: '##[error]live: supabase/functions/process-race-event/index_test.ts FALHOU', 'race-commentary/index_test.ts FALHOU', 'receive-quote-sync/index.test.ts pulada — credencial inválida/ausente (Invalid API key / env)' e 'live: 6 ok / 2 falha…
+
+### F1935 · dependency-cruiser com 8 módulos zero-incoming
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** dependency-cruiser roda sem erro estrutural mas emite 8 avisos de módulos sem nenhuma importação.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:87-87`
+- **O que falta:** O '0 avisos' vem da limitação da regra, não da ausência de zero-incoming. Ainda existe pelo menos 1 módulo zero-incoming sem justificativa. Falta remover o arquivo ou criar regra/checagem que pegue zero-incoming com dependências de saída.
+- **Evidência:** A configuração existe e roda no gate (.dependency-cruiser.cjs:28-45 regra no-orphans; package.json:36 deps:check; .github/workflows/pr-checks.yml:140). Mas a regra usa `orphan: true` (.dependency-cruiser.cjs:32), que no depcruise só pega módulo sem entrada e sem saída. src/components/ui/level-up-celebration.tsx importa framer-motion e @/components/ui/button (:2-4) e exporta LevelUpCelebration (:19), mas tem zero importadores: `grep -rn 'level-up-celebration' src e2e tests` → 0 resultados e `grep -rnw LevelUpCelebration src` → só o próprio arquivo. O codigo/INDEX.md:572 registra 'componentes_orfaos: 1 — src/components/ui/level-up-celebration.tsx'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F1936 · Diretório tests/graphify/ com fixtures sintéticas
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Local proposto para fixtures sintéticas e testes determinísticos sem dados pessoais.
+- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:56,138-143`
+- **O que falta:** Falta o corpus de referência em tests/graphify/ (etapa 10): fixtures TS/TSX, imports Deno, ciclos e overloads, com saídas esperadas revisadas. Hoje há só fixtures inline nos testes de scripts/graphify, sem fixture Deno/TSX dedicada.
+- **Evidência:** tests/graphify/ não existe (`ls -d tests/graphify` → No such file or directory), mas há testes offline com fixtures sintéticas em scripts/graphify/*.test.mjs: docs-index.test.mjs:8-16 (mkdtempSync + arquivos sintéticos) e static-contracts.test.mjs:20,35,56 (SQL sintético de migration). Eles rodam via package.json:48 graphify:test e no CI em .github/workflows/pr-checks.yml:142-143. O plano docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:56 e :138-143 pede tests/graphify/ com corpus TS/TSX/Deno/SQL e resultados esperados revisados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F1939 · E2E do PR #131 falhou (20 falhas, 101 aprovações)
 
@@ -4587,6 +4638,15 @@
 - **O que falta:** Casos de encoding inválido, prompt injection e HTML malicioso. Não falta ligar graphify-local.unit.mjs ao CI: já roda via automation-local.yml:45.
 - **Evidência:** Cobertos: symlink (scripts/graphify/extract-code-only.test.mjs:86; scripts/graphify-local.unit.mjs:182,459), path traversal (scripts/graphify/graphify-utils.test.mjs:5), segredo sintético/redação (graphify-utils.test.mjs:70,76,81), arquivo >512MB/FIFO (graphify-local.unit.mjs:459). Não cobertos: encoding inválido, prompt injection, HTML malicioso (grep -niE 'encoding\|injection\|html' scripts/graphify/*.test.mjs scripts/graphify-local.unit.mjs → 0). scripts/graphify-local.unit.mjs não tem runner (grep -rn 'graphify-local.unit' package.json .github/workflows → 0). docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:175 'PARCIAL'.| cético: O veredito se mantém, mas a evidência inicial erra num ponto: scripts/graphify-local.unit.mjs RODA no CI. Ele está em scripts/automation.config.json:8 (testSuites), é executado por scripts/automation.mjs:640-645 (`node --test`) e chamado em .github/work…
 
+### F1953 · Etapa 42 (Graphify): Validar adaptador de catálogo em banco descartável
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Fixtures em PostgreSQL/Supabase local; testar roles, ACL, RLS, overloads, views, triggers, jobs.
+- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:376-381`
+- **O que falta:** Fixture SQL (DDL de roles, ACL/default ACL, RLS, overloads de função, views, triggers, índices, jobs, permissões negadas) aplicada em PostgreSQL/Supabase local descartável no CI (service postgres ou supabase start em .github/workflows/graphify.yml), coletor real do catálogo rodando contra esse banco e comparação automatizada DDL x catálogo coletado, em tests/graphify/; casos de overload hoje não testados.
+- **Evidência:** Existe validação do adaptador, mas só em memória: scripts/graphify/catalog-adapter.test.mjs:6-17 fixture JSON com roles, grants/defaultGrants (ACL), RLS enabled/forced, policies, triggers, views, functions, enums, extensions, buckets, jobs; :36-40 recusa projectRef errado, readOnly:false e linhas de negócio (rows). Roda no CI: package.json:48 (graphify:test) e .github/workflows/graphify.yml:50. O adaptador só lê JSON de --input (scripts/graphify/catalog-adapter.mjs:192,205), sem coletor ligado a banco. Banco descartável ausente: grep -nE 'postgres\|supabase start\|services:' .github/workflows/graphify.yml → 0; ls tests/graphify → não existe; grep -rl overload scripts/graphify → 0. O próprio repo registra a etapa como pendente: docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:176 '\| 42| Banco descartável \| PENDENTE \| Nenhum coletor/fixture relacional implementado'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F1954 · Etapa 43 (Graphify): Testar recuperação, concorrência e equivalência
 
 - **Tipo:** Teste
@@ -4594,6 +4654,15 @@
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:383-388`
 - **O que falta:** Casos de cache corrompido, duas worktrees (equivalência) e downgrade compatível. Não falta ligar o arquivo ao CI.
 - **Evidência:** Testes de lock/concorrência/snapshot existem em scripts/graphify-local.unit.mjs:212 ('grafo vazio ou inválido não substitui snapshot anterior'), :222, :265 ('trava local impede concorrência e recupera apenas dono comprovadamente morto'), :280, :291, :360 — mas o arquivo não é executado por nenhum script/workflow (grep -rn 'graphify-local.unit' package.json .github/workflows scripts/*.mjs → 0). Sem suíte de interrupção da extração, corrupção de cache, duas worktrees e downgrade (docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:177 'PENDENTE').| cético: O veredito se mantém, mas a evidência inicial erra num ponto: scripts/graphify-local.unit.mjs É executado no CI (scripts/automation.config.json:8 → scripts/automation.mjs:640-645 → .github/workflows/automation-local.yml:45). Ele já cobre: interrupção por timeout sem grafo parcial (:291), grafo inválido não substitui o snapshot anterior …
+
+### F3669 · Etapa 46: seed determinístico para conta E2E
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Hoje depende de dados reais.
+- **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:94`
+- **O que falta:** O seed não é executado no setup E2E nem em CI: falta job que suba Supabase local (supabase start/db reset aplicando seed.sql) e aponte o Playwright/global-setup para ele.
+- **Evidência:** supabase/seed.sql existe (114 linhas), linhas 1-4: 'seed mínimo determinístico... Executado por supabase db reset / supabase seed... UUIDs e timestamps fixos'. Mas o E2E não usa o seed: tests/e2e/global-setup.ts:15-20 exige VITE_SUPABASE_URL e E2E_TEST_EMAIL/E2E_TEST_PASSWORD (Supabase real). ausente: grep -rnE 'seed\|db reset\|supabase start' .github/workflows/_.yml| grep -v automation → 0 resultados; grep -n seed tests/e2e/global-setup.ts playwright.config._ → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F1959 · Etapa 83 do plano: Medir cobertura real
 
@@ -4838,117 +4907,98 @@
 - **Tipo:** Teste
 - **O que os docs afirmam:** O script confere que inventario/estado/rotas.json está em dia, sem imports quebrados nem rota sem arquivo (0 problemas).
 - **Fontes:** `docs/prod-readiness.md:30`
-- **O que falta:** Rodar `node scripts/inventario/gerar-rotas.mjs` e commitar inventario/estado/rotas.json; opcionalmente adicionar `--check` a pr-checks.yml para o inventário não envelhecer entre as execuções semanais.
-- **Evidência:** scripts/inventario/gerar-rotas.mjs:322-329 implementa `--check` (compara bytes com inventario/estado/rotas.json, exit 1 se diferente). Execução em main (HEAD 19/11): `inventario/estado/rotas.json desatualizado: rode node scripts/inventario/gerar-rotas.mjs` → exit 1. Regeneração: `179 URLs, 173 paginas, 169 itens de menu, 821 hooks, 0 problemas` (commitado tem hooks_distintos 789, arquivos_lidos 3; diff 718+/91-). Último commit do JSON: ef8074050 (04/11); AppRoutes.tsx mudou depois (89aacaff8 e seguintes). Nenhum workflow roda `--check` (grep `gerar-rotas` em .github/workflows → só inventario-estado-semanal.yml:74, que regenera semanalmente). scripts/ci/inventario-rotas.unit.mjs:170-175 passa porque compara só a estrutura de URLs, não hooks.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Regenerar e commitar inventario/estado/rotas.json. Adicionar o `--check` ao CI de PR.
+- **Evidência:** scripts/inventario/gerar-rotas.mjs:322-329 implementa `--check` (compara bytes com inventario/estado/rotas.json, exit 1 se diferente). Execução em main (HEAD 19/11): `inventario/estado/rotas.json desatualizado: rode node scripts/inventario/gerar-rotas.mjs` → exit 1. Regeneração: `179 URLs, 173 paginas, 169 itens de menu, 821 hooks, 0 problemas` (commitado tem hooks_distintos 789, arquivos_lidos 3; diff 718+/91-). Último commit do JSON: ef8074050 (04/11); AppRoutes.tsx mudou depois (89aacaff8 e seguintes). Nenhum workflow roda `--check` (grep `gerar-rotas` em .github/workflows → só inventario-estado-semanal.yml:74, que regenera semanalmente). scripts/ci/inventario-rotas.unit.mjs:170-175 passa porque compara só a estrutura de URLs, não hooks.| cético: Confirmado: rodei `node scripts/inventario/gerar-rotas.mjs --check` e a saída foi 'inventario/estado/rotas.json desatualizado: rode node sc…
 
 ### F2019 · Scripts ci/*.unit.mjs de contexto (ai-context-generator, contexto-indice, contexto-publicacao, inventario-banco, inventario-mudou, inventario-rotas, regras-neg…
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Suites unit chamadas por contexto-testes.yml.
 - **Fontes:** `docs/AUTOMACAO_LOCAL.md:61-73`
-- **O que falta:** Atualizar a asserção em scripts/ci/contexto-indice.unit.mjs:30 para aceitar o sufixo `(coleta YYYY-MM-DD HH:MM UTC)` (ex.: `/\\| ok ·d+ min atrás \(coleta /`). A suíte está vermelha em main; o workflow não é required check (contexto-testes.yml:4).
-- **Evidência:** Os 9 arquivos existem em scripts/ci/ (ai-context-generator, contexto-indice, contexto-publicacao, inventario-banco, inventario-mudou, inventario-rotas, regras-negocio, supabase-snapshot, types-sync .unit.mjs) e .github/workflows/contexto-testes.yml:67-77 executa todos com `node --test` (gatilho pull_request/push em main por paths, :8-33). Execução local em main: `# tests 122 / pass 121 / fail 1` → scripts/ci/contexto-indice.unit.mjs:28-31 falha: regex `/\\| ok ·d+ min atrás \\|/` não casa com a saída `ok · 0 min atrás (coleta 2026-11-20 12:02 UTC)` gerada por scripts/regras_negocio/indice.py:206-207 (sufixo introduzido em 25f595037 PR #566, 17/11; o teste não foi atualizado desde ef8074050, 04/11).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Corrigir a asserção em scripts/ci/contexto-indice.unit.mjs para aceitar o sufixo '(coleta ... UTC)'.
+- **Evidência:** Os 9 arquivos existem em scripts/ci/ (ai-context-generator, contexto-indice, contexto-publicacao, inventario-banco, inventario-mudou, inventario-rotas, regras-negocio, supabase-snapshot, types-sync .unit.mjs) e .github/workflows/contexto-testes.yml:67-77 executa todos com `node --test` (gatilho pull_request/push em main por paths, :8-33). Execução local em main: `# tests 122 / pass 121 / fail 1` → scripts/ci/contexto-indice.unit.mjs:28-31 falha: regex `/\\| ok ·d+ min atrás \\|/` não casa com a saída `ok · 0 min atrás (coleta 2026-11-20 12:02 UTC)` gerada por scripts/regras_negocio/indice.py:206-207 (sufixo introduzido em 25f595037 PR #566, 17/11; o teste não foi atualizado desde ef8074050, 04/11). \| cético: Os 9 arquivos existem em scripts/ci/ e .github/workflows/contexto-testes.yml:67-77 executa todos. Rodei `node --test scripts/ci/contexto-indice.unit.mjs`: deu '# pass 20 / # fail 1…
+
+### F2021 · Simulação Graphify: Alias TS, import lazy e barrel → resolução correta ou pendência explícita
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
+- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
+- **O que falta:** Criar um teste de extração com fixture TS real (alias `@/` via tsconfig paths, `import()` lazy e barrel index.ts) que verifique, no grafo gerado, a resolução correta ou o nó external_reference/limitation.
+- **Evidência:** A pendência explícita de import não resolvido existe e tem teste no CI. scripts/graphify/multigraph.mjs:3 define UNRESOLVED_IMPORT_RELATIONS ('imports','imports_from','dynamic_import','re_exports'); :30-41 materializa o alvo não resolvido como nó kind 'external_reference'; :118 trata dynamic_import como relação ambígua; :137 emite a limitation. Testes: multigraph.test.mjs:18-25 (import externo vira external_reference) e :27-38 (dynamic_import INFERRED dá limitations.length 1); graphify-utils.test.mjs:39-52 (unresolvedImports: 1) e :101-111 (re_exports preservado). Tudo roda no CI: package.json:48 graphify:test e pr-checks.yml:144. Os testes, porém, usam grafos sintéticos; nenhum parte de fonte TS real. `ls tests/graphify` dá diretório inexistente, e no grep de 'alias\|barrel' em scripts/graphify/*.test.mjs não há fixture com alias `@/` nem barrel.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F2022 · Simulação Graphify: Arquivo renomeado ou excluído → nenhuma referência residual após atualização
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Adicionar caso em scripts/graphify-local.unit.mjs: gerar grafo, remover/renomear arquivo, `ensure` e assertar que o nó antigo não existe no graph.json; incluir a suíte no CI (ver F2037).
-- **Evidência:** Sem teste do cenário: grep -rniE 'renome\|rename\|exclu\|removid\|residual\|deleted' nos testes Graphify → só usos de fs.rename (scripts/graphify-local.unit.mjs:439-441). Mecanismo existe sem teste: .husky/post-commit (bloco graphify-hook) força rebuild completo quando há deleções (`git diff --diff-filter=D` → GRAPHIFY_FORCE=1, comentário 'Arquivos removidos/renomeados precisam de rebuild forcado'); scripts/graphify-local.unit.mjs:172-181 cobre só arquivo NOVO tornando snapshot stale, não remoção/renomeação.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar um caso em graphify-local.unit.mjs: gerar o grafo, remover ou renomear um arquivo, rodar `ensure` e verificar que o nó antigo sumiu do graph.json. A inclusão no CI já existe.
+- **Evidência:** Sem teste do cenário: grep -rniE 'renome\|rename\|exclu\|removid\|residual\|deleted' nos testes Graphify → só usos de fs.rename (scripts/graphify-local.unit.mjs:439-441). Mecanismo existe sem teste: .husky/post-commit (bloco graphify-hook) força rebuild completo quando há deleções (`git diff --diff-filter=D` → GRAPHIFY_FORCE=1, comentário 'Arquivos removidos/renomeados precisam de rebuild forcado'); scripts/graphify-local.unit.mjs:172-181 cobre só arquivo NOVO tornando snapshot stale, não remoção/renomeação.| cético: Continua sem teste de arquivo renomeado ou excluído: graphify-local.unit.mjs:172-181 cobre só arquivo novo, que torna o snapshot stale. Correção ao o_que_falta original: a suíte graphify-local.unit.mjs JÁ roda no CI, pelo caminho .github/workflows/automation-local.yml:45 (`node scripts/automation.mjs test`) → scripts/automation.mjs:639-653 (runTests) → scripts/automation.co…
 
 ### F2025 · Simulação Graphify: Credencial sintética em exemplo/documento → bloqueio de artefato e de envio externo
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Incluir scripts/graphify-local.unit.mjs no `graphify:test`/CI e adicionar varredura de segredo em docs-index.mjs com teste.
+- **O que falta:** Adicionar varredura de segredo em docs-index.mjs, com teste de credencial sintética em documento.
 - **Evidência:** Bloqueio de artefato testado e no CI: scripts/graphify/extract-code-only.test.mjs:142-150 (erro sensível redigido `[REDACTED]`, nada publicado) e :153-160 (verify-output.mjs detecta `sbp_` após decodificar JSON e falha sem imprimir); scripts/graphify/graphify-utils.test.mjs:70-86 (findSecretSignals/redactSensitiveText/sanitizeMetadata); scripts/graphify/catalog-adapter.test.mjs:20-27 (gaps e Authorization redigidos). Rodam via `graphify:test` (package.json:48) em pr-checks.yml:144 e graphify.yml:50. Bloqueio de envio externo só em scripts/graphify-local.unit.mjs:310-320 (`offline:false` recusado) e :378-384 (segredo do processo pai não chega ao extrator) — suíte não executada por nenhum workflow/npm script (grep 'graphify-local' em .github package.json → só graphify.yml:51 que roda extract-code-only). 'Documento': scripts/graphify/docs-index.mjs não tem detecção de segredo (grep 'sens\|…
-- **Revisão:** sem contestação cética concluída.
 
 ### F2026 · Simulação Graphify: Cron contém URL/segredo sensível → redação antes de persistir; nunca executar
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Adicionar caso em catalog-adapter.test.mjs com job cujo command contenha URL com token/service_role e assertar `[REDACTED]` no catálogo normalizado.
-- **Evidência:** Redação existe: scripts/graphify/catalog-adapter.mjs:127-129 `command: safeText(job.command)` → :33-35 safeText usa redactSensitiveText (graphify-utils.mjs:44). Mas nenhum teste cobre cron com URL/segredo: scripts/graphify/catalog-adapter.test.mjs:15 usa job com `command: 'select cron_job()'` (sem segredo) e não asserta redação do command. 'Nunca executar': adaptador só normaliza JSON (catalog-adapter.mjs:205), sem caminho de execução. Snapshot real de crons (contexto/supabase/cron.md) não é consumido por scripts/graphify.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar um job com URL e token no command e verificar `[REDACTED]` no catálogo normalizado.
+- **Evidência:** Redação existe: scripts/graphify/catalog-adapter.mjs:127-129 `command: safeText(job.command)` → :33-35 safeText usa redactSensitiveText (graphify-utils.mjs:44). Mas nenhum teste cobre cron com URL/segredo: scripts/graphify/catalog-adapter.test.mjs:15 usa job com `command: 'select cron_job()'` (sem segredo) e não asserta redação do command. 'Nunca executar': adaptador só normaliza JSON (catalog-adapter.mjs:205), sem caminho de execução. Snapshot real de crons (contexto/supabase/cron.md) não é consumido por scripts/graphify.| cético: A redação existe: catalog-adapter.mjs:129 aplica `command: safeText(job.command)` e :34 faz safeText chamar redactSensitiveText. O fixture catalog-adapter.test.mjs:15 usa `command: 'select cron_job()'`, sem segredo, e nenhum teste verifica a redação do command do cron.
 
 ### F2027 · Simulação Graphify: Duas funções homônimas em schemas diferentes → IDs e assinaturas distintos
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Adicionar ao fixture de catalog-adapter.test.mjs duas funções `sync_score` em `public` e `private` e assertar IDs distintos sem erro de duplicata.
-- **Evidência:** IDs incluem schema+nome+assinatura: scripts/graphify/catalog-adapter.mjs:83-85 `objectId('function', `${schema}.${name}.${signature}`)`, duplicata lança erro em :27-28; teste scripts/graphify/catalog-adapter.test.mjs:26 asserta `function:public.sync_score.uuid`, mas a fixture tem uma única função (:12) — o cenário 'duas homônimas em schemas diferentes' não é exercitado.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar sync_score em public e em private no fixture e verificar IDs distintos sem erro de duplicata.
+- **Evidência:** IDs incluem schema+nome+assinatura: scripts/graphify/catalog-adapter.mjs:83-85 `objectId('function', `${schema}.${name}.${signature}`)`, duplicata lança erro em :27-28; teste scripts/graphify/catalog-adapter.test.mjs:26 asserta `function:public.sync_score.uuid`, mas a fixture tem uma única função (:12) — o cenário 'duas homônimas em schemas diferentes' não é exercitado.| cético: O ID inclui schema.nome.assinatura (catalog-adapter.mjs:85), mas o fixture tem uma única função (catalog-adapter.test.mjs:12) e o teste checa só um ID (:26). O cenário de duas homônimas não é exercitado.
 
 ### F2028 · Simulação Graphify: Duas worktrees e dois merges simultâneos → saídas isoladas; promoção por SHA
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Incluir graphify-local.unit.mjs no CI e, se houver pipeline de artefato, testar promoção por SHA alvo com dois merges simultâneos.
-- **Evidência:** Isolamento local testado em scripts/graphify-local.unit.mjs:265-278 (trava local, dono morto), :280 (lease global/flock), :222-229 (mudança de fonte impede promoção), :416-458 (descritor bloqueia troca concorrente) e scripts/graphify/extract-code-only.test.mjs:107-113 (escopo mutado → não publica, no CI). 'Promoção ordenada por SHA' não existe: .github/workflows/graphify.yml:31-51 não promove artefato algum; scripts/graphify-local.unit.mjs não roda em nenhum workflow (grep 'graphify-local' em .github → só graphify.yml:51, outro script).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Implementar e testar a promoção por SHA alvo com dois merges simultâneos.
+- **Evidência:** Isolamento local testado em scripts/graphify-local.unit.mjs:265-278 (trava local, dono morto), :280 (lease global/flock), :222-229 (mudança de fonte impede promoção), :416-458 (descritor bloqueia troca concorrente) e scripts/graphify/extract-code-only.test.mjs:107-113 (escopo mutado → não publica, no CI). 'Promoção ordenada por SHA' não existe: .github/workflows/graphify.yml:31-51 não promove artefato algum; scripts/graphify-local.unit.mjs não roda em nenhum workflow (grep 'graphify-local' em .github → só graphify.yml:51, outro script).| cético: O isolamento local tem teste (graphify-local.unit.mjs:230-237, mudança de fonte impede promoção; locks em :265-289). Correção: essa suíte JÁ roda no CI (automation-local.yml:45 → automation.config.json:10). Promoção ordenada por SHA não existe: graphify.yml:51 gera um smoke em .graphify-local/ci-smoke e não promove nada.
 
 ### F2029 · Simulação Graphify: Falha de parser no meio do lote → cobertura parcial explícita; cache não marca sucesso
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Decidir se falha de parser deve produzir relatório de cobertura parcial (hoje: aborta tudo) e cobrir com teste; incluir graphify-local.unit.mjs no CI.
-- **Evidência:** 'Cache não marca sucesso' coberto: scripts/graphify/extract-code-only.test.mjs:142-150 (GRAPHIFY_FIXTURE_ERROR → status ≠ 0, saída não criada; no CI via graphify:test) e scripts/graphify-local.unit.mjs:212-220 (grafo inválido não substitui snapshot anterior), :291-309 (timeout não deixa grafo parcial). 'Cobertura parcial explícita' por falha de parser no meio do lote não é testada: grep -rniE 'parser\|parcial\|cobertura' nos testes → só 'destino incompleto' (:134), 'corpus parcial' (graphify-local.unit:243) e timeout; o wrapper falha fechado (extract-code-only.mjs:92-94) em vez de publicar cobertura parcial.
-- **Revisão:** sem contestação cética concluída.
-
-### F2031 · Simulação Graphify: Instalação do hook com Husky presente → sem sobrescrita; CLI funciona sem hook
-
-- **Tipo:** Teste
-- **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
-- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Teste que executa `graphify hook install` em fixture com .husky e asserta preservação do conteúdo pré-existente; decidir se o hook em .husky/post-commit deve permanecer versionado (contraria README.md:75).
-- **Evidência:** Hook convive com Husky sem sobrescrita: .husky/post-commit:2-4 bloco `graphify-hook-start ... Installed by: graphify hook install` dentro do hook Husky existente (demais hooks .husky/pre-commit, commit-msg, post-checkout intactos). CLI sem hook: .github/workflows/graphify.yml:35 `HUSKY: 0` e :49-51 rodam a CLI; scripts/graphify-local.mjs:216,372,700,730 usam `core.hooksPath=/dev/null`. Nenhum teste automatizado do cenário (grep 'husky\|hook' nos testes → só nó fictício 'hook' em multigraph.test.mjs:29-36). Observação: .husky/post-commit tem `_PINNED='/home/ubuntu/.pyenv/versions/3.12.13/bin/python3.12'` (caminho de uma máquina específica) e docs/graphify/README.md:75 diz para não usar hook automático sem a etapa do plano.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Definir e testar um relatório de cobertura parcial para falha de parser no meio do lote.
+- **Evidência:** 'Cache não marca sucesso' coberto: scripts/graphify/extract-code-only.test.mjs:142-150 (GRAPHIFY_FIXTURE_ERROR → status ≠ 0, saída não criada; no CI via graphify:test) e scripts/graphify-local.unit.mjs:212-220 (grafo inválido não substitui snapshot anterior), :291-309 (timeout não deixa grafo parcial). 'Cobertura parcial explícita' por falha de parser no meio do lote não é testada: grep -rniE 'parser\|parcial\|cobertura' nos testes → só 'destino incompleto' (:134), 'corpus parcial' (graphify-local.unit:243) e timeout; o wrapper falha fechado (extract-code-only.mjs:92-94) em vez de publicar cobertura parcial.| cético: 'Cache não marca sucesso' tem teste: graphify-local.unit.mjs:212-220 (grafo inválido não substitui o anterior) e :291-300 (timeout sem grafo parcial), ambos no CI via automation-local.yml:45. 'Cobertura parcial explícita' para falha de parser no meio do lote não tem teste n…
 
 ### F2032 · Simulação Graphify: MCP aponta para outro banco ou retorna 403 → coleta bloqueada, sem fallback
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Quando existir coletor RO (etapa 21), testar resposta 403/erro de conexão → coleta bloqueada sem fallback.
-- **Evidência:** 'Outro banco' coberto: scripts/graphify/catalog-adapter.test.mjs:37-41 recusa projectRef divergente, sessão não read-only e linhas (catalog-adapter.mjs:69-70), no CI via graphify:test. '403 do MCP' não é testável: não existe coletor MCP em scripts/graphify (grep -rniE '403\|MCP\|project_ref' → 0); docs/graphify/README.md:47 confirma que o adaptador só aceita exportação de metadados produzida fora da CLI.
-- **Revisão:** sem contestação cética concluída.
-
-### F2034 · Simulação Graphify: Modelo/API indisponível → perfil AST continua independente
-
-- **Tipo:** Teste
-- **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
-- **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Adicionar asserção explícita (ex.: ambiente sem rede e sem variáveis de API) em extract-code-only.test.mjs de que a extração conclui; incluir graphify-local.unit.mjs no CI.
-- **Evidência:** Perfil AST é independente de modelo por construção: scripts/graphify/extract-code-only.mjs:152 chama `extract ... --code-only --no-cluster`; scripts/graphify-local.mjs:711 `--no-cluster`, :717 `cluster-only --no-label --no-viz`, :791 sandbox `unshare user+net`; graphify-local.unit.mjs:310-320 recusa `offline:false`. Nenhuma chave de LLM é lida (grep 'llm\|anthropic\|openai\|semant' em scripts/graphify* → 0). Não há teste que simule API indisponível e asserte sucesso do perfil AST; graphify-local.unit.mjs não roda no CI.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar o coletor RO e testar 403/erro de conexão → coleta bloqueada, sem fallback.
+- **Evidência:** 'Outro banco' coberto: scripts/graphify/catalog-adapter.test.mjs:37-41 recusa projectRef divergente, sessão não read-only e linhas (catalog-adapter.mjs:69-70), no CI via graphify:test. '403 do MCP' não é testável: não existe coletor MCP em scripts/graphify (grep -rniE '403\|MCP\|project_ref' → 0); docs/graphify/README.md:47 confirma que o adaptador só aceita exportação de metadados produzida fora da CLI.| cético: 'Outro banco' tem teste: catalog-adapter.test.mjs:37-41 recusa projectRef divergente, sessão não read-only e linhas de negócio. O caso '403 do MCP' não é testável porque não existe coletor MCP em scripts/graphify (o grep de '403\|MCP' dá 0).
 
 ### F2035 · Simulação Graphify: Relatório antigo com grafo ausente → aviso, sem inventar resposta
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Incluir `scripts/graphify-local.unit.mjs` no script graphify:test (ou novo passo em graphify.yml/pr-checks.yml).
-- **Evidência:** scripts/graphify-local.unit.mjs:128-131 `status` sem grafo → `missing_graph`; :148-160 query/path/explain verificam freshness antes de responder (regeneram em vez de usar grafo velho); :172-181 snapshot `stale`. Suíte passa localmente (26/26) mas não é executada por nenhum workflow nem npm script (package.json:48 `graphify:test` cobre só scripts/graphify/*.test.mjs; grep 'graphify-local' em .github → só graphify.yml:51 com outro script).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Fixture com GRAPH_REPORT.md antigo e sem graph.json, verificando aviso de indisponibilidade em vez de resposta baseada no relatório.
+- **Evidência:** scripts/graphify-local.unit.mjs:128-131 `status` sem grafo → `missing_graph`; :148-160 query/path/explain verificam freshness antes de responder (regeneram em vez de usar grafo velho); :172-181 snapshot `stale`. Suíte passa localmente (26/26) mas não é executada por nenhum workflow nem npm script (package.json:48 `graphify:test` cobre só scripts/graphify/*.test.mjs; grep 'graphify-local' em .github → só graphify.yml:51 com outro script).| cético: Correção à evidência original: a suíte JÁ roda no CI (automation-local.yml:45 → automation.config.json:10); rodei localmente, 26/26 pass. O teste cobre grafo ausente → status 'missing_graph' (graphify-local.unit.mjs:130), e query/path regeneram em vez de responder com grafo velho (:148-156). A parte 'relatório antigo' não é modelada: `grep -n GRAPH_REPORT scripts/graphify-local.mjs scripts/graphify-local.unit.mjs` → 0 resultados. Nenhum fixture…
 
-### F2037 · Simulação Graphify: SHA igual com arquivo local alterado → snapshot identificado como modificado
+### F2036 · Simulação Graphify: RLS/default ACL visível parcialmente → "não observado" em vez de conclusão
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cenário de teste planejado antes do rollout; o doc afirma que é desenho de testes, não resultado executado.
 - **Fontes:** `docs/planos/PLANO_GRAPHIFY_50_ETAPAS_2026-09-11.md:456-480`
-- **O que falta:** Adicionar `scripts/graphify-local.unit.mjs` ao `graphify:test` ou a um passo de graphify.yml.
-- **Evidência:** Cenário coberto por scripts/graphify-local.unit.mjs:148-160 (altera src/value.ts sem commit → query reflete v2), :162-170 (hash igual não re-extrai) e :172-181 (arquivo novo → `stale`); fingerprint por conteúdo em graphify-local.mjs:386-401 (`ls-files` + hash). Suíte passa (26/26) mas não roda no CI: package.json:48 `graphify:test` só inclui scripts/graphify/*.test.mjs; grep 'graphify-local.unit' em .github package.json → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Em scripts/graphify/catalog-adapter.mjs:59-62, devolver null (não observado) quando grants, defaultGrants ou policies estiverem ausentes, e verificar isso no teste da tabela parcial em catalog-adapter.test.mjs:30-33.
+- **Evidência:** Só o RLS parcial vira 'não observado'. scripts/graphify/catalog-adapter.mjs:20-22 observedBoolean devolve null, e catalog-adapter.test.mjs:30-33 confirma `rls.enabled === null` na tabela parcial. Para ACL o caso é outro: catalog-adapter.mjs:61 `grants: (table.grants ?? [])` e :62 `defaultGrants: (table.defaultGrants ?? [])` transformam ausência em `[]`, que não dá para distinguir de "observado sem privilégios" e que é uma conclusão, não 'não observado'. O grep de defaultGrants em scripts/graphify/*.mjs só encontra catalog-adapter.mjs:62, sem teste do estado ausente. A cobertura de ACL existe apenas no parser de migration: static-contracts.test.mjs:34-54 (ALTER DEFAULT PRIVILEGES vira lacuna 'privilégios/ACL'). Roda no CI: pr-checks.yml:144.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2040 · Smoke de produção (smoke-target-backend, prod-health-check)
 
@@ -5032,6 +5082,33 @@
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:91-91`
 - **O que falta:** Executar o job e2e com as credenciais existentes e eliminar os 5 skips de FORBIDDEN com uma conta sem privilégio.
 - **Evidência:** Credenciais estão definidas: pr-checks.yml:495-496,525-526,552-553 e quote-to-sale-e2e.yml:82-83,124-125 usam secrets E2E_TEST_EMAIL/E2E_TEST_PASSWORD; o precheck passou e os testes autenticados de quote-to-sale rodaram (run 43603690837: 27 passed / 5 skipped). Mas 40 dos 48 specs têm `test.skip(...)` condicional (ex.: rls-authorization-edge-cases.spec.ts:42, sales-markup-rls-salesperson.spec.ts:53,81) e só rodam no job `e2e` (pr-checks.yml:470, workflow_dispatch-only), que nunca executou. Contagem atual: 256 `test(` em 48 arquivos (não 483/46).| cético: Confirmado: o job e2e completo nunca executou (pr-checks.yml:470; run 44948678480 com E2E Tests skipped). Mesmo com as credenciais E2E válidas no quote-to-sale, 5 testes autenticados de FORBIDDEN são pulados em todo run (run 45888694315: `5 skipped`).
+
+### F5374 · Teste fn-cleanup-webhook-dedupe-privileges.test.ts (2 afirmações nos docs)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Único teste automatizado do privilégio service_role sobre fn_cleanup_webhook_dedupe; canRun depende de VITE_SUPABASE_URL/VITE_SUPABASE_PUBLISHABLE_KEY (linhas 11-23), nunca injetadas no vitest em CI → suíte pulada, job verde.| src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts:13-44 com describe.skipIf(!canRun), canRun=false no CI.
+- **Fontes:** `docs/estado/12_INFRA_CI_TESTES.md:125,158,210`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:83`
+- **O que falta:** Job de integração que rode este arquivo no vitest com VITE_SUPABASE_URL/PUBLISHABLE_KEY reais.
+- **Evidência:** src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts:13,22 — canRun = !VITE_SUPABASE_TEST_MODE && URL && KEY. vitest.config.ts:4-7,16-22 força VITE_SUPABASE_TEST_MODE='true' sem credenciais reais. Job 'Unit Tests' (pr-checks.yml:220-226) só define HUSKY; qa-exhaustive.yml não injeta VITE_SUPABASE_*; deploy.yml:88 roda test:coverage sem env (placeholder só no build, :92-93). Resultado: suíte sempre pulada no CI. A função existe no banco (cron.md:10, cron 6).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5375 · Teste index.test.ts (8 afirmações nos docs)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Teste Deno da edge function create-stagnant-tasks identificado.| Linhas 10-14: VITE_SUPABASE_URL! e TEST_USER_ACCESS_TOKEN ?? "" — cenários autenticados degradam em silêncio; teste sem runner em CI. \| supabase/functions/forecast-narrative/index.test.ts:76-177: 7 cenários ignore: !USER_TOKEN; secrets não existem. \| check-v4-callback-alerts, create-stagnant-tasks, cron-failure-alerter/dead-letter-rbac, forecast-narrative, notify-v4-quote-status, process-race-event, race-commentary, receive-quote-sync, start-race-season têm index.test.ts contra ambiente vivo sem runner. \| Linhas 19-20: non-null assertion; sem env a URL vira "undefined/rest/v1/rpc/…" e o fetch lança. \| index.test.ts cobre G…
+- **Fontes:** `docs/reports/BACKEND_ANALYSIS_REPORT.md:680-680`, `docs/estado/12_INFRA_CI_TESTES.md:212,242`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:84`, `docs/estado/12_INFRA_CI_TESTES.md:159,242`, `docs/estado/12_INFRA_CI_TESTES.md:211`, `docs/SECURITY_HARDENING.md:91-97` e mais 2
+- **O que falta:** Testes para webauthn, helpdesk-sync, external-db-bridge, receive-quote-webhook, twilio-_, elevenlabs-_ e bitrix24-*; tier live depende de TEST_USER_ACCESS_TOKEN/secrets (NÃO VERIFICADO).
+- **Evidência:** Existem index.test.ts em create-stagnant-tasks, forecast-narrative, check-v4-callback-alerts, notify-v4-quote-status, cron-failure-alerter (+dead-letter-rbac.test.ts), receive-quote-sync (+security_test.ts); process-race-event, race-commentary, start-race-season têm index_test.ts; inbound-email-webhook tem contract_test.ts. Runner existe (pr-checks.yml:330,367,370; scripts/deno-test-suite.mjs). Ausentes (ls| grep -i test → vazio): webauthn, helpdesk-sync, external-db-bridge, receive-quote-webhook, twilio-call-status, twilio-call-twiml, twilio-click-to-call, elevenlabs-stt/tts/voice, bitrix24-oauth/sync.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5376 · Teste rls-scope-salesperson.spec.ts (2 afirmações nos docs)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Salesperson não lê/escreve linhas de terceiros.| OK.
+- **Fontes:** `docs/RLS_MATRIX.md:6-7`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:396`
+- **O que falta:** Rodar os specs de RLS em um workflow que execute de fato (PR ou agendado) com as credenciais E2E. Hoje não há prova de que passam.
+- **Evidência:** Os specs existem: tests/e2e/rls-scope-salesperson.spec.ts:186-187 (test.skip(!HAS_AUTH)), tests/e2e/sales-markup-rls-salesperson.spec.ts, tests/e2e/rls-authorization-edge-cases.spec.ts e src/hooks/rolePermissions.test.ts. Mas o único Playwright que pegaria esses specs (.github/workflows/pr-checks.yml:558) está em job com `if: github.event_name == 'workflow_dispatch'` (pr-checks.yml:471). No run de dispatch 44948678480 o job 'E2E Tests' ficou skipped (gh api runs/44948678480/jobs). `grep -rn 'rls-scope\|rls-authorization' .github/workflows` → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2064 · Testes de autorização não se auto-pulam
 
@@ -5473,6 +5550,51 @@
 - **Evidência:** bundle-daily.yml ausente; verificação de bundle existe em pr-checks.yml:636-641 (job bundle-size, só "if: github.event_name == 'pull_request'") e em qa-exhaustive.yml:11 (cron semanal '0 3 * * 1') com 'node scripts/check-bundle-budget.mjs' (linha 97). Por PR e semanal, não diário.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
+### F5383 · Workflow CI codeql.yml (11 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** OWASP Top 10 endereçado; auditorias regulares, pentest e scanning de vulnerabilidades.| Doc afirma CodeQL e qa-exhaustive rodam semanalmente; qa-exhaustive.yml:38 usa npx tsgo não declarado em package.json. \| security-events: write só no CodeQL. \| Zera ruído de 21 alertas de qualidade. \| Reduz runs. \| CodeQL com 89 alertas abertos (14 high) e sem gate; sem issue automática. \| O doc afirma que .github/workflows/codeql.yml existe no main, tem gatilho "push main" e sua última execução (43208825057 (e324e95)) terminou com success. \| Agendado segunda 04:23 UTC. \| codeql.yml roda CodeQL JavaScript por workflow_dispatch e cron semanal; não bloqueia PR. \| CodeQL analisa os próprios workflow…
+- **Fontes:** `docs/SECURITY.md:89-94`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:131,137`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:83`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:107`, `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:141`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:68` e mais 5
+- **O que falta:** Incluir 'actions' na matriz, adicionar paths-ignore de .md, criar issue em falha agendada ou tornar o CodeQL required, e zerar os alertas high. A contagem de alertas não foi verificada.
+- **Evidência:** codeql.yml existe, com cron '23 4 * * 1' (codeql.yml:17) e github/codeql-action (linhas 38-45). Mas `languages: javascript-typescript` (codeql.yml:41) não inclui 'actions'. Há um único job com um conjunto de queries (linha 43). paths-ignore não tem **/*.md (linhas 5-15). O notify-failure só tenta Slack e faz `exit 0` sem o secret (codeql.yml:66-70); não cria issue. O CI Gate (pr-checks.yml:711) não inclui o CodeQL.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5384 · Workflow CI contexto-testes.yml (2 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** O doc afirma que .github/workflows/contexto-testes.yml existe no main, tem gatilho "push main" e sua última execução (43021280381 (22662d4)) terminou com success.| Testes offline das automações: node --test scripts/ci/*.unit.mjs.
+- **Fontes:** `docs/prod-readiness.md:46`, `docs/agentes/github-ci.md:48; docs/agentes/contexto-gerado.md:16`
+- **O que falta:** Corrigir o teste ou o gerador de INDEX.md (regex em scripts/ci/contexto-indice.unit.mjs:30) para voltar ao verde, e incluir o workflow no ci-failure-alert.yml.
+- **Evidência:** O workflow existe e roda node --test nas 9 suítes (.github/workflows/contexto-testes.yml:66-77). Mas está vermelho: o último push em main, run 45299397560 (2026-11-24), terminou com failure (gh api). Localmente no HEAD 27e29ce43, `node --test scripts/ci/contexto-indice.unit.mjs` → '# fail 1', com 'not ok 1 - fonte recente sem erro continua disponível como ok' (scripts/ci/contexto-indice.unit.mjs:28-31). O workflow não está na lista do ci-failure-alert.yml:10-29.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5386 · Workflow CI cron-monitoring.yml (20 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** NÃO INICIADO: cron-monitoring.yml roda 1×/dia e não consulta cron.job.| Comentário diz que secrets não existem, mas existem desde 03/09; falha agendada 12x sem alerta. \| cron-monitoring está entre os 5 workflows vermelhos todo dia. \| Elimina E2E-only silencioso (J). \| Warning só em pull_request de fork. \| Hoje sem cache. \| 13 MB/866 arquivos por run inúteis. \| Replicar group fixo como qa-exhaustive; hoje github.ref permite 2 schedules. \| Falha direto sem mutar o lock. \| Mesma regra. \| Doc aponta cron-monitoring.yml:38-47 e quote-to-sale-e2e.yml:55-58,80-86 saem com sucesso quando secrets faltam. \| Chave de bypass RLS armazenada em Supabase Edge Secrets e GitHub Secrets (CI cron-mo…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:361`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:33`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:139`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:71`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:73`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:116` e mais 14
+- **O que falta:** Monitorar cron.job_run_details na frequência prevista, remover --frozen=false, passar os valores por env: em vez de ${{ }} em run: e restringir a service_role ao env do step.
+- **Evidência:** O hack da publishable key foi removido: sem service_role o step falha com exit 1 (cron-monitoring.yml:95-97). Mas o workflow roda 1x/dia ('0 6 * * *', linha 20) e não consulta cron.job_run_details (`grep -n cron.job cron-monitoring.yml` → 0); só roda o deno test do cron-failure-alerter (linhas 85-89). Ainda tem `deno install --frozen=false` (linha 59) e `${{ github.event_name }}` dentro de run: (linhas 66 e 70). SUPABASE_SERVICE_ROLE_KEY está no env do job (linha 44), não do step.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5387 · Workflow CI db-backup.yml (7 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** PARCIAL: db-backup.yml:34-60 pg_dump mas pula sem SUPABASE_DB_URL.| db-backup.yml:74-80 step comentado; faltam bucket e secrets. \| O doc afirma que .github/workflows/db-backup.yml existe no main, tem gatilho "schedule" e sua última execução (43145634947 (2026-11-12 03:03)) terminou com success. \| 6/6 runs falharam: pg_dump contra db.cfmzkthhgliqelozlmwu.supabase.co (outro projeto, host IPv6) com Network is unreachable. Secret deve apontar ao pooler IPv4 de usyxfpqlsspldubptrdl. \| Diário 03:00 UTC. \| Workflow existe mas SUPABASE_DB_URL aponta para outro projeto; backup efetivo do canônico não roda. \| db-backup.yml falha 6/6 runs: secret aponta para outro project ref e host IPv6; upload …
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:368`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:49`, `docs/prod-readiness.md:49`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:16,158`, `docs/agentes/github-ci.md:73`, `docs/DR_PLAN.md:8-11` e mais 1
+- **O que falta:** Configurar os secrets AWS_BACKUP_ACCESS_KEY_ID/SECRET e as vars AWS_BACKUP_REGION/BUCKET para o upload off-site rodar, ou definir outra retenção longa.
+- **Evidência:** O dump funciona: no run 46101005509 (2026-11-28), 'pg_dump → artifact', 'Validar restauração' e 'Upload artifact (retenção 7 dias)' terminaram com success. Mas 'Configurar credenciais AWS (off-site)' e 'Upload para bucket off-site (S3)' ficaram skipped (gh api runs/46101005509/jobs), porque dependem de AWS_BACKUP_* (db-backup.yml:40-45 e 135-140). A retenção é de 7 dias (db-backup.yml:127-133).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5389 · Workflow CI dependabot-automerge.yml (6 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** dependabot-automerge vermelho todo dia.| Revisão mensal de dependências. \| O doc afirma que .github/workflows/dependabot-automerge.yml existe no main, tem gatilho "schedule" e sua última execução (43210130993 (e324e95)) terminou com success. \| fatal: not a git repository (falta checkout/GH_REPO); repo com allow_auto_merge=false; sem filtro de major. \| Diário 11:30 UTC. \| Automerge de dependências e correção de lockfile.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:139`, `docs/PROCESSOS.md:59-66`, `docs/prod-readiness.md:51`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:18`, `docs/agentes/github-ci.md:75`, `docs/AUTOMACAO_LOCAL.md:158-159`
+- **O que falta:** Restringir o auto-merge a patch/minor (dependabot/fetch-metadata ou ignore de semver-major) e criar a label needs-e2e.
+- **Evidência:** O GH_REPO foi corrigido (dependabot-automerge.yml:30 e 43). Mas `gh pr merge --auto --squash` roda em qualquer PR do dependabot[bot], sem filtro de semver (linhas 27-34 e 64-66). `grep -n 'major\|ignore\|update-types' .github/dependabot.yml` → 0. `grep -rn needs-e2e .github` → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3701 · Workflow CI dependabot.yml (4 afirmações nos docs)
 
 - **Tipo:** Workflow CI
@@ -5491,7 +5613,79 @@
 - **Evidência:** deploy-functions.yml nunca existiu: `git log --all -- .github/workflows/deploy-functions.yml` → 0 resultados. Mas o deploy de edge functions existe em .github/workflows/deploy.yml. Gatilho só por workflow_dispatch ou tag v* (:31-41). Concurrency deploy-production com cancel-in-progress: false (:46-48). O job roda em environment: production (:119). O step 'Deploy das edge functions' faz `supabase functions deploy` por allowlist ACTIVE (:131-152). Sem o token, o step sai com `exit 0` (:135-139). apply-migration.yml existe, por workflow_dispatch e com concurrency sem cancel (:14-32). Não há path filter nem changed-files: `grep -n 'branches\\|paths' deploy.yml` e `grep -rn changed-files .github/workflows/` → 0 resultados.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
-## Não verificável (36)
+### F5391 · Workflow CI deploy.yml (14 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** deploy.yml:133-144 usa db push; com schema_migrations incompleta reaplicaria centenas de migrations.| PARCIAL/DIVERGENTE: deploy.yml:140-144 supabase db push condicional; CLAUDE.md ainda manda DDL direto via MCP. \| Deploy é Vercel+GitHub; comentários do YAML referem Lovable. \| Planejado, inexistente (deploy publica as 172). \| Etapa 98 NI: só gate de aprovação; front publicado pela Lovable (deploy.yml:24). \| deploy.yml:122-144 nunca rodou e faria db push, que é proibido. \| protection_rules: [] no env Production. \| Bundle das edge functions no CI. \| deploy.yml:154-163 só emite ::warning::; scripts de smoke existentes (smoke:target) não são usados. \| package.json:42 não é usado no depl…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:178`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:367`, `docs/SIZING.md:23-25`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:72,177`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:97`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:126` e mais 8
+- **O que falta:** Remover o db push, tornar o smoke/health bloqueante contra uma function deployada, fazer deploy por diff e canário. Required reviewers do environment production não foi verificado.
+- **Evidência:** O deploy roda: o workflow_dispatch 45897875460 teve success. Mas `supabase db push --linked` continua em deploy.yml:166-167, contra AGENTS.md §7. O health check só emite ::warning:: (deploy.yml:177-185), e a function 'health' não está na allowlist ACTIVE (parse de deploy.yml:144 → 100 nomes, 'health' ausente). Não há chamada a smoke:target, nem diff de functions, nem canário. A tag dispara (deploy.yml:39-41), mas `gh api workflows/deploy.yml/runs?event=push` → total_count 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5392 · Workflow CI edge-functions-bundle.yml (10 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** Workflows Deno têm paths: sem package.json/deno.lock, então mudança npm quebra Deno sem PR vermelha.| Chave usa hashFiles(supabase/functions/**/*.ts); pr-checks (Deno lint) e cron-monitoring sem cache. \| deno.lock em main desatualizado faz 4 workflows Deno falharem. \| Fecha brecha B em edge-functions-bundle, edge-functions-request-id e cron-monitoring. \| Etapa canônica 44 (plano 26/08, matriz de status 30/08, estado ⬜): qualquer erro TS, sintaxe, import não versionado, byte de controle; teste negativo do workflow; Lote 1. \| O doc afirma que .github/workflows/edge-functions-bundle.yml existe no main, tem gatilho "push main" e sua última execução (43208825021 (e324e95)) terminou com succe…
+- **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:20`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:44`, `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:11`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:66`, `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:184-184`, `docs/prod-readiness.md:54` e mais 4
+- **O que falta:** Tornar o deno check bloqueante para erros de tipo, incluir package-lock.json nos paths e tornar o check obrigatório no ruleset.
+- **Evidência:** O workflow existe, com paths que incluem deno.lock, deno.json e package.json (edge-functions-bundle.yml:6-12 e 15-21). Mas erros de TypeScript não bloqueiam: scripts/bundle-edge-functions.ts:37 marca 'typecheck' como 'warn only' e as linhas 215-217 imprimem 'do NOT block this CI step'. Só falha de import gera Deno.exit(1) (linhas 232-234). package-lock.json não está nos paths. O CI Gate (pr-checks.yml:711) não inclui este check.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5396 · Workflow CI inventario-estado-semanal.yml (4 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** Inventário semanal de estado.| O doc afirma que .github/workflows/inventario-estado-semanal.yml existe no main, tem gatilho "schedule, dispatch" e sua última execução ([43229936051](https://github.com/adm01-debug/Promo_Champions_V2.1/actions/runs/43229936051) (566ef2f)) terminou com success. \| Segunda 10:23 UTC; grava inventario/estado/*.json e abre PR com auto-merge. \| O workflow reseta a branch a partir de main a cada execução semanal.
+- **Fontes:** `docs/AUTOMACAO_LOCAL.md:102-105`, `docs/prod-readiness.md:58`, `docs/agentes/github-ci.md:74; docs/agentes/contexto-gerado.md:13`, `docs/agentes/telas-orfas-da-reescrita-261117.md:190-194`
+- **O que falta:** Ajustar a tolerância do ledger em scripts/inventario/gerar-banco.mjs:138-141 ao estado real, ou reconciliar o ledger, para a geração semanal voltar a passar. Depois incluir o workflow no ci-failure-alert.
+- **Evidência:** O cron '23 10 * * 1' existe (inventario-estado-semanal.yml:23-24). Mas a última execução agendada, run 45156321108 (2026-11-23), terminou com failure no step 'Inventário do banco (somente leitura)' (gh api). A checagem de origem do ledger fica em scripts/inventario/gerar-banco.mjs:131-141 ('a resposta nao parece ser do banco oficial … minimo'). O workflow não está no ci-failure-alert.yml:10-29.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5399 · Workflow CI pr-checks.yml (115 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** … (+1 descrições omitidas)
+- **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:89-91`, `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:357-357`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:70`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:717-717`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:139`, `docs/ZERO_DOWNTIME_MIGRATIONS.md:33-34` e mais 107
+- **O que falta:** Reativar o E2E em PR ou agendado, ligar o check:domain-boundaries no CI e incluir os jobs relevantes no needs do CI Gate.
+- **Evidência:** Os jobs principais existem, e o CI Gate depende de [lint-and-typecheck, test, build, instrucoes-agentes] (pr-checks.yml:711). Mas o E2E só roda em workflow_dispatch (pr-checks.yml:471) e ficou skipped no run 44948678480. migrations-gate, sql-tests, e2e e bundle-size não estão no needs do gate (linha 711). check:domain-boundaries só existe em package.json:38: `grep -rn domain-boundaries .github/workflows .husky` → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5400 · Workflow CI pr-review-sla.yml (6 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** JÁ RESOLVIDO.| Enforcement 'a implementar' no doc; pr-review-sla.yml existe no repo. \| pr-review-sla vermelho todo dia. \| O doc afirma que .github/workflows/pr-review-sla.yml existe no main, tem gatilho "schedule" e sua última execução (43214239232 (e324e95)) terminou com success. \| 4/4 runs falharam (gh sem checkout/GH_REPO). \| Existe no repo; PROCESSOS.md diz que label needs-review automática é 'a implementar'.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:417`, `docs/PROCESSOS.md:43-49`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:139`, `docs/prod-readiness.md:62`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:19`, `docs/AUTOMACAO_LOCAL.md:169` e mais 1
+- **O que falta:** Aplicar a label needs-review após 2 dias úteis, como prevê docs/PROCESSOS.md:43-49.
+- **Evidência:** O workflow roda em dias úteis ('0 12 * * 1-5', pr-review-sla.yml:9-10), com GH_REPO corrigido (linha 23). Mas usa SLA_HOURS=48 corridas (linha 24) e só comenta (linhas 3-6). `grep -n 'needs-review\|label' pr-review-sla.yml` → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5401 · Workflow CI qa-exhaustive.yml (32 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** … (+1 descrições omitidas)
+- **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:22`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:47`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:46`, `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:22,103-104`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:48`, `docs/estado/12_INFRA_CI_TESTES.md:377,423` e mais 26
+- **O que falta:** Tirar o --no-check, fixar a versão do lhci, fazer o Lighthouse falhar em regressão, dividir em jobs paralelos e criar issue com label ci-weekly-failure em falha semanal.
+- **Evidência:** O workflow existe com schedule e um job qa-exhaustive (qa-exhaustive.yml:9 e 22). Mas o deno test roda com `--no-check` (linhas 81 e 86). O lhci não tem versão exata (`@lhci/cli@0.14.x`, linha 109) e `lhci autorun …|\| echo '::warning::…'` (linha 117) não falha o job em regressão. Há continue-on-error e `\|\| echo` no deps:graph (linhas 56-57). Não há jobs paralelos, só qa-exhaustive mais notify-failure (linha 164). `grep -rn ci-weekly-failure .github` → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5402 · Workflow CI quote-to-sale-e2e.yml (20 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** paths não incluem functions **convert** nem RPCs; usa secrets.VITE_SUPABASE_PROJECT_ID; última execução falhou nos specs.| Condição head.repo.full_name == github.repository como em pr-checks.yml:147. \| Linhas 59-62 e 86-91; skip só sem nenhum secret. \| functions **convert**, migrations **quote**, src/pages/_Quote_, src/components/quotes/**. \| Hoje falha nessas PRs. \| Os 7 padrões de paths (useQuotes.ts, quoteErrorMessages.ts, tests/e2e/quote-to-sale-*, verify-quote-to-sale-invariants.ts, migrations **convert**, quote-to-sale-stress.sql) deixam a RPC de conversão, UI de venda e serviços fora do gatilho. \| Workflow usa actions/checkout@v7 e setup-node@v6 não-GA; recomenda @v4. \| Linhas …
+- **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:48`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:84`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:146`, `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:147`, `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:105`, `docs/estado/12_INFRA_CI_TESTES.md:130-134` e mais 14
+- **O que falta:** Ampliar os paths para src/services/**, src/pages/** e src/components/**, e isolar a suíte da base de produção (staging ou branch Supabase).
+- **Evidência:** O workflow existe, roda os specs quote-to-sale (quote-to-sale-e2e.yml:182) e tem modo tri-estado para secrets (linhas 85-95). Mas os paths (linhas 4-22) não incluem src/services/** nem src/pages/** amplo (só src/pages/_Quote_) nem src/components/** amplo. Sem nenhum secret, os invariantes saem com exit 0 e só um warning (linhas 90-92). O próprio workflow declara rodar contra a 'MESMA base de produção' (linhas 28-30), e o critério pede 'não usa URL de produção'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5403 · Workflow CI release-please.yml (8 afirmações nos docs)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** Branch do bot release-please que mantém PR de release com CHANGELOG, package.json, lock, manifest.| Tag criada com GITHUB_TOKEN não dispara workflow (release-please.yml:3-6; deploy.yml:38-40). \| JÁ RESOLVIDO. \| release-please falha em todo push (0 tags). \| Doc diz que configurar release-please fica como próximo passo; AUTOMACAO_LOCAL lista release-please.yml. \| O doc afirma que .github/workflows/release-please.yml existe no main, tem gatilho "push main" e sua última execução (43208825294 (e324e95)) terminou com success. \| Todos os runs de push falham com "GitHub Actions is not permitted to create or approve pull requests"; 0 tags e 0 releases. \| Existe no repo; PROCESSOS.md diz que re…
+- **Fontes:** `docs/agentes/veredicto-branches-vivas-261117.md:16`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:165`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:418`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:126`, `docs/PROCESSOS.md:79-88`, `docs/prod-readiness.md:65` e mais 3
+- **O que falta:** Disparar o deploy.yml a partir do release (PAT/App token ou workflow_dispatch chamado pelo release-please), ou corrigir o comentário e os docs.
+- **Evidência:** O release-please funciona: há releases promo-champions-v2-v1.10.1, v1.10.0 e v1.9.0 (gh api releases), e existem CHANGELOG.md e .release-please-manifest.json. Mas o comentário em release-please.yml:5-6 promete que a tag 'dispara o Deploy Pipeline', e `gh api actions/workflows/deploy.yml/runs?event=push` → total_count 0. Todos os deploys foram por workflow_dispatch, porque tag criada com GITHUB_TOKEN não dispara workflow.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+## Não verificável (35)
 
 ### F1169 · Agendador externo (GitHub Actions, n8n, Zapier) não verificado
 
@@ -5501,6 +5695,15 @@
 - **O que falta:** Painel do N8N/Zapier do dono (sem acesso): confirmar que nenhum fluxo externo chama functions/v1 do domínio; sem isso só o lado GitHub está descartado.
 - **Evidência:** Lado GitHub verificado: `grep -ln 'functions/v1\\|supabase functions invoke' .github/workflows/*.yml` → só deploy.yml:179 (health check pós-deploy, não agendador); 10 workflows com schedule (codeql, contexto, cron-monitoring, db-backup, dependabot-automerge, inventario-estado-semanal, migrations-drift, pr-review-sla, qa-exhaustive, types-sync) e nenhum chama edge function do domínio SDR. N8N aparece só em .github/workflows/ci-failure-alert.yml:46-54 (webhook de alerta de CI). As functions do domínio hoje são agendadas por pg_cron (cron.md ids 77 sequence-runner, 78 process-cadence-tasks, 81 check-lead-sla, 82 sdr-consecutive-alerts).
 - **Revisão:** sem contestação cética concluída.
+
+### F3622 · Timer noturno local 04:30 (repo-maintenance.service → repo-automation nightly → central.mjs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Configuração do timer fica fora do repositório; presença dos arquivos não comprova serviço ativo.
+- **Fontes:** `docs/AUTOMACAO_LOCAL.md:29-31`
+- **O que falta:** Acesso à máquina do runtime local para rodar systemctl --user status repo-maintenance.timer.
+- **Evidência:** Os scripts versionados existem: scripts/automation.mjs:67,145 (ação 'nightly') e scripts/maintenance/run.mjs:439 ('repo-maintenance'). A unit e o central.mjs não estão no repo: git ls-files| grep -iE 'central\.mjs\|repo-maintenance\|\.timer$\|\.service$' → 0. O próprio docs/AUTOMACAO_LOCAL.md:29 diz que o timer fica fora do repositório.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F1195 · Acesso a logs de edge functions e Postgres (Management API / Logs Explorer)
 
@@ -5672,15 +5875,6 @@
 - **O que falta:** Confirmar VITE_SENTRY_DSN em Production no painel da Vercel e a chegada de eventos ao Sentry.
 - **Evidência:** src/lib/errorTracking.ts:42-43 `const dsn = import.meta.env.VITE_SENTRY_DSN ...; if (!dsn) return;` (Sentry só inicia com a env); .env.example:21-23 comenta `# VITE_SENTRY_DSN=`; vite.config.ts:79-83 plugin de source maps só com SENTRY_AUTH_TOKEN; @sentry/react ^10.75.3 em package.json:103. Nenhum workflow define VITE_SENTRY_DSN (`grep -rn VITE_SENTRY_DSN .github` → 0). Env da Vercel não acessível nesta sessão (sem MCP Vercel) e bundle de produção não baixável: `curl https://promo-champions-v2-1.vercel.app/` → CONNECT tunnel failed 403 (proxy).| cético: src/lib/errorTracking.ts:42-43 só inicia o Sentry com VITE_SENTRY_DSN. Nenhum workflow define a variável (`grep -rn VITE_SENTRY_DSN .github` → 0). O env da Vercel não é acessível nesta sessão.
 
-### F1617 · Supply chain das Actions (allowed_actions, sha_pinning_required)
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** allowed_actions=all, sha_pinning_required=false.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:58`
-- **O que falta:** Acesso à API de permissions do repositório (Settings → Actions → General) para confirmar allowed_actions restrito e sha_pinning_required=true; os workflows já cumprem o pin por SHA.
-- **Evidência:** gh api repos/adm01-debug/Promo_Champions_V2.1/actions/permissions e /permissions/selected-actions → HTTP 403 'Access to this GitHub Actions path is not permitted through this proxy'. Evidência parcial no repo: todos os 118 `uses:` em .github/workflows/_.yml estão pinados por SHA (ex.: deploy.yml:67,72,97; grep '@[0-9a-f]{40}' = 118, sem pin = 0). Fonte: docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:58.| CONTESTADO pelo cético (PARCIAL): O item É verificável. Via MCP GITHUB - MCP - FOREVER, github_get_actions_permissions(adm01-debug/Promo_Champions_V2.1) retorna {"enabled":true,"allowed_actions":"all","sha_pinning_required":false}: as duas proteções do repositório estão desligadas. No código, o pin por SHA já é cumprido na prática: em .github/workflows/_.yml há 118 linhas `uses:` com @<sha de 40 caracteres> e 0 sem pin (grep). Ou seja, há pin de fato nos a…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F1635 · Upgrade de plano Supabase (172 fns > 100)
 
 - **Tipo:** Doc/config
@@ -5706,6 +5900,15 @@
 - **O que falta:** Rodar o snapshot com SUPABASE_ACCESS_TOKEN (ou supabase functions list --project-ref usyxfpqlsspldubptrdl) e comparar com a allowlist; a afirmação de docs/agentes/achados-auditoria-261117.md:121 depende disso.
 - **Evidência:** Verificado no repo: allowlist ACTIVE em .github/workflows/deploy.yml:144 tem exatamente 100 nomes e todos têm pasta (loop [ -d supabase/functions/$FN ] → 0 ausentes); find supabase/functions -mindepth 1 -maxdepth 1 -type d ! -name _shared → 171. Não verificado: lista real da Management API — snapshot /contexto/supabase/edge-functions.md diz 'Management API desabilitada: defina SUPABASE_PROJECT_REF e SUPABASE_ACCESS_TOKEN'; o MCP Supabase disponível aponta para outro projeto (pgxfvjmuubtbowutlide), não usyxfpqlsspldubptrdl.
 - **Revisão:** sem contestação cética concluída.
+
+### F3634 · OPTIONS 500/503 em 8 rotas da origem e 4 do destino
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** OPTIONS respondeu 500/503 em oito rotas presentes na origem e quatro no destino; exige logs/runtime.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:313-313`
+- **O que falta:** Sondas HTTP OPTIONS nas functions publicadas e query_logs das edge functions do projeto usyxfpqlsspldubptrdl, hoje inacessíveis deste ambiente. A origem é outro projeto.
+- **Evidência:** O item é uma observação de runtime (preflight OPTIONS com 5xx em produção). O snapshot não lista as functions publicadas: contexto/supabase/edge-functions.md:3 diz 'Management API desabilitada'. Tentei uma sonda: curl -X OPTIONS https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/activity-goal-alerts → 'CONNECT tunnel failed, response 403' (proxy bloqueia o host).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F1688 · Conector MCP Vercel com acesso ao projeto juca1/promo-champions-v2-1 (B5)
 
@@ -5768,24 +5971,6 @@
 - **Fontes:** `docs/execucao/PLANO_WORKFLOWS_GITHUB_ACTIONS_100_ETAPAS_2026-09-27.md:140`
 - **O que falta:** Acesso ao N8N/planilha do dono para confirmar se o relatório mensal existe.
 - **Evidência:** Nenhum artefato no repo: grep -ril n8n .github scripts → só ci-failure-alert.yml (alerta de falha, não relatório de minutos); grep -rn 'get_workflow_usage\|workflow_usage' .github scripts → 0 resultados. O relatório mensal viveria no N8N e numa planilha externa, aos quais não tenho acesso.| cético: grep -rn -i "workflow_usage" .github scripts → 0 resultados; nenhum workflow coleta minutos de Actions. O fluxo seria do lado N8N/planilha, fora do repo.
-
-### F1855 · Teste trimestral do monitor externo
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** Pausar deploy/bloquear domínio trimestralmente e confirmar alerta externo em <5 min.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:350`, `docs/RUNBOOK.md:115-118`
-- **O que falta:** Faltou acesso ao painel do provedor de uptime. Para tornar verificável: registrar em docs/RUNBOOK.md o provedor, URL da status page e data/resultado do teste; incluir 'health' na allowlist ou trocar a URL monitorada.
-- **Evidência:** Monitor externo é serviço de terceiros sem configuração no repo: docs/RUNBOOK.md:99-124 descreve monitores a cadastrar (UptimeRobot/BetterStack/Checkly) e :117-119 ('Status page … _pendente_'); :123-124 prescreve o teste trimestral. Nenhum registro de teste: docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:350 ('Teste trimestral do monitor externo| NÃO VERIFICÁVEL \| sem registro'); grep -rniE 'uptimerobot\|betterstack\|checkly' .github/workflows scripts src → 0. Agravante: o endpoint que o RUNBOOK:112 manda monitorar (functions/v1/health) não está na allowlist deploy.yml:144 (pasta supabase/functions/health existe; 'health' isolado → 0 na lista ACTIVE).
-- **Revisão:** sem contestação cética concluída.
-
-### F1858 · Uptime monitoring externo nos 2 domínios + log-web-vitals
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** Doc aponta ausência de monitoramento de uptime externo; ação: UptimeRobot/Better Stack.
-- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:215,221`
-- **O que falta:** Faltou acesso ao painel de uptime. Registrar no RUNBOOK o provedor usado, link da status page e data de configuração; adicionar check em /functions/v1/log-web-vitals; incluir 'health' na allowlist (deploy.yml:144) ou apontar o monitor para uma function deployada.
-- **Evidência:** Documentação existe: docs/RUNBOOK.md:99-124 (seção 'Monitoramento Externo de Uptime': UptimeRobot/BetterStack/Checkly, tabela de 3 URLs — frontend Vercel, auth/v1/health, functions/v1/health — alertas <5 min). Configuração real no provedor não é verificável pelo repo: grep -rniE 'uptimerobot\|better ?stack\|checkly' .github/workflows scripts src → 0; RUNBOOK.md:117-119 status page '_pendente_'. Observações: RUNBOOK não cita check em log-web-vitals (pedido da auditoria AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:221); a function 'health' (RUNBOOK:112) está fora da allowlist deploy.yml:144, logo esse monitor retornaria 404.
-- **Revisão:** sem contestação cética concluída.
 
 ### F1940 · E2E isolado com mocks: 4 specs/fixtures Playwright desatualizados (login mock vs rate limiter, chave de sessão, reset modal, heading Win/Loss)
 

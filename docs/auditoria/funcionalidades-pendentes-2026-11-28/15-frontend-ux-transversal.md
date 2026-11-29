@@ -2,9 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-195 itens não implementados, parciais ou não verificáveis neste domínio.
+183 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (75)
+## Não implementado (42)
 
 ### F0627 · Etapa 61 do plano: Inventariar cada ação sem efeito
 
@@ -38,15 +38,6 @@
 - **O que falta:** componente inteiro: criar o painel lateral com Radix Dialog (role=dialog, aria-modal, foco, Escape) ou remover a afirmação do doc
 - **Evidência:** componente SlideOverPanel ausente (componentes.json e src/)| cético: ausente: find src -iname "SlideOverPanel*" → 0 resultados; grep -rli "slideover\\|slide-over" src → 0 resultados; src/components/ui/level-up-celebration.tsx:1-20 é um modal de celebração não relacionado
 
-### F3437 · Componente/tela ThemeProvider (2 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** UX/A11y 10/10 cita dark mode.| Tema escuro e 8 cores de destaque.
-- **Fontes:** `docs/reports/QA_ONDA_L_FINAL.md:87-87`, `docs/FUNCIONALIDADES_COMPLETAS.md:612-612`
-- **O que falta:** componente ThemeProvider ausente (componentes.json e src/)
-- **Evidência:** componente ThemeProvider ausente (componentes.json e src/)| CONTESTADO pelo cético (PARCIAL): src/hooks/useTheme.ts:1-24 (toggle real: aplica classList 'dark'/'light' na raiz e persiste em localStorage); src/components/atoms/ThemeToggle.tsx:8-50 usa useTheme e troca o tema via triggerHaptic+toggleTheme; componente montado em src/components/templates/MainLayout.tsx e src/components/organisms/DesktopTopBar.tsx (grep -rln ThemeToggle src). Isso refuta 'NAO_IMPLEMENTADO': o toggle de tema existe e funciona em produção.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F3438 · Componentes não alcançados em src/components/atoms (5)
 
 - **Tipo:** Componente
@@ -71,15 +62,6 @@
 - **O que falta:** componente-âncora do item (Microinteractions.tsx) e 10 dos 13 arquivos citados não existem em lugar nenhum do repo; accordion.tsx e stepper.tsx também ausentes apesar de @radix-ui/react-accordion estar instalado e não usado (package.json:76)
 - **Evidência:** componente Microinteractions ausente (componentes.json e src/)| cético: ls src/components/ui (46 arquivos) não contém nenhum dos 13 nomes citados (Microinteractions, accordion, command-palette, enhanced-select, expandable-card, floating-action-button, password-input, password-strength, premium-empty-state, ripple-button, sonner, stepper, swipeable-card); grep -rln para cada termo em src → 0 para 11 deles. Duas funcionalidades equivalentes existem sob outro nome/pasta mas não resgatam o artefato citado: toast via lib 'sonner' direto (package.json:145, usado em src/components/closer/CloserHandoffs.tsx e outros) em vez de wrapper ui/sonner.tsx; command palette existe em src/components/command/CommandPalette.tsx e É montado em src/App.tsx (diferente do ui/command-palette.tsx citado).
 
-### F0646 · Etapa 92 do plano: Validar os 131 módulos, 21 hooks, 2 services e 2 páginas
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Cruzar imports, flags, telemetria, docs e owners. Saída esperada: manter/migrar/deprecar por item. Gate: nenhum.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:775-775`
-- **O que falta:** Gerar inventário (pode partir de codigo/componentes.json e hooks.json do contexto) com decisão manter/migrar/deprecar por módulo/hook/service/página.
-- **Evidência:** docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:257 etapa 92 estado ⬜. ausente: grep -rln 'manter/migrar/deprecar' docs → só o plano e o status; grep -rln '131 módulos' docs → só os mesmos dois arquivos. Nenhuma tabela de decisão manter/migrar/deprecar por item.| CONTESTADO pelo cético (PARCIAL): A etapa foi executada em parte. docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:91 registra a etapa 92 como 'P \| 7 dos ~27 listados removidos (useAICopilot, useRevenueIntelligence, useGoals, sessionHelpers, useSessionManagement, lib/bi/mockData, utils/fuzzing)'. Depois, o commit 89aacaff8 (PR #285) removeu '128 arquivos de produção inalcançáveis a partir de main.tsx ... re-derivados por grafo de imports', ou seja, a decisão 'deprecar' foi aplicada a um lote grande de módulos não alcançados. Falta a tabela formal manter/migrar/deprecar por item, e o STATUS_100_ETAPAS_2026…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F0649 · Global Multi-Tenant Branding (cores e logos por franquia)
 
 - **Tipo:** Componente
@@ -88,32 +70,14 @@
 - **O que falta:** Tabela tenant_branding (cores, logos) com RLS e aplicação no ThemeProvider/CSS vars por tenant.
 - **Evidência:** ausente: grep -rln 'tenant_branding\|branding\|franquia\|franchise' src supabase → 0; snapshot supabase/tables.md sem tabela de branding/tenant; src/contexts/DashboardThemeContext.tsx sem 'tenant'. Backlog de prioridade baixa (docs/auditoria_enterprise_v5.md:72) CONFIRMADO como não iniciado.| cético: Confirmado: grep -ciE 'brand\|tenant\|franq\|franchise\|white.?label\|logo_url' snapshot supabase/tables.md → 0. grep -rliE 'tenant_branding\|whitelabel\|franquia' src supabase/functions → 0; os hits de primary_color em src/components/race/* são cores de carro.
 
-### F0658 · Próximo passo: selo visível de "dado de exemplo" onde houver mock
+### F0657 · Page Layouts customizáveis por perfil
 
 - **Tipo:** Componente
-- **O que os docs afirmam:** Planejado: marcar ou remover dado fictício.
-- **Fontes:** `docs/estado/ESTADO_ATUAL.md:303-304`
-- **O que falta:** Criar componente de selo 'dado de exemplo' (ex. src/components/ui/SampleDataBadge.tsx) e aplicá-lo onde há dado fictício/Math.random no caminho principal (WorkflowsPage.tsx, MetasAtividades.tsx, PipelineBoard.tsx, DailyActivityRanking.tsx), ou remover o mock.
-- **Evidência:** ausente: grep -rniE 'dados? de exemplo\|DemoBadge\|SampleDataBadge' src/components src/pages → só 2 rótulos ad hoc em previews (src/components/sales/cadence/CadenceTemplateManager.tsx:251 'Exemplo com dados fictícios', src/components/cadences/MergeTagPicker.tsx:89), nenhum componente/selo reutilizável. docs/estado/ESTADO_ATUAL.md:300-305 não contém o item citado (texto é sobre amostragem de achados). Math.random segue em 19 arquivos não-teste (ex. src/pages/WorkflowsPage.tsx, src/pages/MetasAtividades.tsx, src/components/pipeline/PipelineBoard.tsx, src/components/activities/DailyActivityRanking.tsx), sem selo.| CONTESTADO pelo cético (PARCIAL): O selo existe em parte. Badge 'Exemplo com dados fictícios' em src/components/sales/cadence/CadenceTemplateManager.tsx:250-252 e Badge 'dados de exemplo' em src/components/cadences/MergeTagPicker.tsx:88-89. Algumas páginas removeram o mock: src/p…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F0665 · UI primitivo src/components/ui/accordion.tsx
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Doc lista `accordion` entre os 60+ componentes shadcn/Radix do design system.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1326-1340`
-- **O que falta:** Gerar o primitivo (npx shadcn add accordion) se necessário, ou remover @radix-ui/react-accordion do package.json e o item de docs/DOCUMENTACAO_SISTEMA.md:1326-1340.
-- **Evidência:** ausente: ls src/components/ui/accordion.tsx → não existe; grep -rn 'Accordion\|react-accordion' src/ → 0 resultados. package.json:76 ainda declara @radix-ui/react-accordion sem uso.| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): O commit 89aacaff8 (2026-10-18, PR #285, 'chore(ui): remove código morto — arquivos inalcançáveis e exports sem consumidor') apagou src/components/ui/accordion.tsx (52 linhas). ausente: grep -rln 'Accordion' src → só preserveAspectRatio/outros, nenhum uso. A dependência @radix-ui/react-accordion ficou em package.json:76.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F0669 · UI primitivo src/components/ui/aspect-ratio.tsx
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Doc lista `aspect-ratio` entre os 60+ componentes shadcn/Radix do design system.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1326-1340`
-- **O que falta:** Gerar o primitivo (npx shadcn add aspect-ratio) se necessário, ou remover a dependência e corrigir docs/DOCUMENTACAO_SISTEMA.md:1326-1340.
-- **Evidência:** ausente: ls src/components/ui/aspect-ratio.tsx → não existe; grep -rn 'AspectRatio\|react-aspect-ratio' src/ → 0 resultados (só preserveAspectRatio de SVG). package.json:78 declara @radix-ui/react-aspect-ratio sem uso.| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): O commit 577723004 (2026-03-17) apagou src/components/ui/aspect-ratio.tsx num lote de limpeza de primitivos sem uso (carousel, context-menu, hover-card, menubar, navigation-menu, touch-carousel) e tirou a dependência embla-carousel-react do package.json. A mensagem ('Realigned build with TS checks') é vaga, mas o diff é só remoção de código sem uso. ausente: grep -rn AspectRatio src → só preserveAspectRatio de SVG.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
+- **O que os docs afirmam:** Falta layouts de página por perfil.
+- **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:146`
+- **O que falta:** Tudo: tabela de layouts de página de detalhe por perfil (com RLS e updated_at), hook de leitura, editor na UI e aplicação nas páginas de detalhe.
+- **Evidência:** ausente: grep -rn 'user_layout_preferences\\|page_layout\\|pageLayout' src supabase → 0; ausente: grep -rniE 'layout.*(role\|perfil)\|(role\|perfil).*layout' src → 0. No banco real só há public.dashboard_layouts (snapshot tables.md:116), layout de dashboard por usuário, que é outra funcionalidade e não layout de página de detalhe por perfil. A própria fonte docs/GAPS_CLASSE_MUNDIAL.md:146 lista o item como gap.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F0728 · @deprecated removidos
 
@@ -123,68 +87,37 @@
 - **O que falta:** Remover o alias Task (types.ts:33-34) migrando consumidores para TaskRecord, e a função legada em useWinLossScenarios.ts:240 migrando para tCritical.
 - **Evidência:** grep -rn '@deprecated' src/ supabase/functions/ → 2 ocorrências, as mesmas registradas em docs/estado/09_HOOKS_SERVICES.md §5.4: src/hooks/tasks/types.ts:33 ('@deprecated Use TaskRecord instead') e src/hooks/win-loss/useWinLossScenarios.ts:240 ('@deprecated Use tCritical(dof, 0.95)'). docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:248 marca 'NÃO VERIFICADO'; verificado agora: nada foi removido.| cético: Confirmado. grep -rn '@deprecated' src supabase/functions → as mesmas 2 marcações de docs/estado/09_HOOKS_SERVICES.md:387-390: src/hooks/tasks/types.ts:33-34 (type Task = TaskRecord) e src/hooks/win-loss/useWinLossScenarios.ts:240. Nenhuma foi removida.
 
-### F0739 · Arquivo src/components/layout/SystemHealthBadge.tsx citado em AUDIT_REPORT.md nunca existiu
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Citado como prova em AUDIT_REPORT.md; git log --all mostra que nunca existiu no repositório.
-- **Fontes:** `docs/estado/14_VERIFICACAO_DA_AUDITORIA.md:143`
-- **O que falta:** Corrigir docs/reports/AUDIT_REPORT.md:30 para src/components/atoms/SystemHealthBadge.tsx (ou carimbar o doc como obsoleto) e corrigir docs/estado/14_VERIFICACAO_DA_AUDITORIA.md:139 ('nunca existiu' → 'existiu 15-16/05/2026 e foi movido para atoms/').
-- **Evidência:** Arquivo ausente hoje (ls src/components/layout/SystemHealthBadge.tsx → não existe), porém a afirmação 'nunca existiu' é falsa: git log --all -- src/components/layout/SystemHealthBadge.tsx → 62cf4ced7 (2026-05-15, +118 linhas) criou e 8a4445e0f (2026-05-16, −118) removeu. docs/reports/AUDIT_REPORT.md:30 continua citando o caminho layout/ sem aviso de obsoleto (cabeçalho :1-8 sem carimbo); existe componente real em src/components/atoms/SystemHealthBadge.tsx:12, montado em src/components/organisms/DesktopTopBar.tsx:25,266. A ação pendente (carimbar/arquivar docs com evidência inválida — C_estado_runbooks.md:292) não foi feita.| CONTESTADO pelo cético (NAO_APLICAVEL): O item é uma afirmação sobre histórico de git e precisão de doc, não uma funcionalidade. Mesmo assim, NAO_IMPLEMENTADO ('nenhum artefato') está errado. O artefato funcional existe em outra pasta: src/components/atoms/SystemHea…
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F0745 · Catálogo DoD por rota (175/175)
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Etapa 70 NI: 01_FRONTEND_ROTAS de 08-16.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:72`
-- **O que falta:** Criar docs/estado/01_FRONTEND_ROTAS.md (ou novo arquivo) com DoD por rota para as 180 rotas atuais (rota, componente, dados, mutações, estados loading/erro/vazio, testes, evidência).
-- **Evidência:** docs/estado/01_FRONTEND_ROTAS.md:1-5 é medição de 2026-08-16 (commit d44e3db, 174 rotas) classificando alcançabilidade/camada de dados, não um catálogo de DoD; grep -rl 'DoD' docs/ → só docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md (linha 72, 'NI'); ls docs/estado| grep -i dod → 0. AppRoutes.tsx hoje tem 180 <Route path=> (defasagem de 6 rotas). \| CONTESTADO pelo cético (PARCIAL): Existe um catálogo por rota, embora não seja de DoD. docs/estado/01_FRONTEND_ROTAS.md:30 traz '## 1. Rotas (174) — tabela completa' (214 linhas de tabela iniciando em '\| `/'), com critério mecânico por rota em :17-24 (alcançável, camada de leitura, mutação, dado fictício). Seções :233 (inalcançáveis), :276 (guardas/RBAC) e :335 (dados fictícios). Faltam os campos de DoD (estados loading/erro/vazio, testes, evidência) e as rotas novas: são 174 medidas em 2026-08-16 (:4) contra 180 '…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F0748 · Classe shadow-soft adaptativa light/dark e token --card-shadow multicamada
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Sombra suave e --card-shadow de 3 camadas no light mode.
-- **Fontes:** `docs/DESIGN_SYSTEM.md:300-302,890-901`
-- **O que falta:** Definir --card-shadow (3 camadas) em :root/.dark no src/index.css e @utility shadow-soft usando o token; ou remover da docs/DESIGN_SYSTEM.md.
-- **Evidência:** ausente: grep -rn 'shadow-soft' src/ tailwind.config.ts → 0 resultados; grep -rn -- '--card-shadow' src/ tailwind.config.ts → 0 resultados. docs/DESIGN_SYSTEM.md:300-302 e :890-901 documentam classe e token que não existem no código.| CONTESTADO pelo cético (PARCIAL): Os nomes shadow-soft e --card-shadow não existem (grep -rln em src tailwind.config.ts → 0), mas existe o equivalente funcional com outro nome: tokens de sombra adaptativos light/dark e multicamada --shadow-sm/md/lg/xl. Light em src/index.css:1993-2001 (ex.: --shadow-sm: '0 2px 4px -1px ..., 0 1px 2px -1px ...'), dark em :2217-2221; expostos em @theme :132-136 e tailwind.config.ts:166-170. Estão em uso no Card padrão (src/components/ui/card.tsx:12 'shadow-sm hover:shadow-md'). Diferenças: 2 camadas em vez das 3 documentadas e nomes diferentes de docs/DESIGN_SYSTEM.md:300-302,890-901.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F0776 · Etapa 70 do plano: Criar Definition of Done por rota
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Para as 174 rotas, exigir UI, contrato, auth, estados, testes, observabilidade e tráfego. Saída esperada: catálogo 174/174 sem “pronta” por inferência. Gate: owners.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:744-744`
-- **O que falta:** Criar o catálogo DoD por rota (175 rotas de src/routes/AppRoutes.tsx, uma linha por rota com os 7 critérios e evidência), ex. docs/rotas-dod.md, e marcar a etapa 70 como feita.
-- **Evidência:** Etapa segue ⬜ em docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:220 e 'NI — ausente' em docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:72. Catálogo ausente: `ls docs/rotas-dod*` → 0; `grep -rli 'definition of done' docs/` só retorna os 3 docs de plano/postmortem, nenhum catálogo por rota. docs/estado/01_FRONTEND_ROTAS.md existe mas é inventário de rotas (08-16), sem DoD (UI/contrato/auth/estados/testes/observabilidade/tráfego).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar catálogo DoD por rota (180 paths atuais de src/routes/AppRoutes.tsx) com os critérios e evidência, ex. docs/rotas-dod.md, e marcar a etapa 70.
+- **Evidência:** Etapa segue ⬜ em docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:220 e 'NI — ausente' em docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:72. Catálogo ausente: `ls docs/rotas-dod*` → 0; `grep -rli 'definition of done' docs/` só retorna os 3 docs de plano/postmortem, nenhum catálogo por rota. docs/estado/01_FRONTEND_ROTAS.md existe mas é inventário de rotas (08-16), sem DoD (UI/contrato/auth/estados/testes/observabilidade/tráfego).| cético: ausente: `find . -iname '*dod*' -o -iname '*definition*done*'` (fora node_modules) → só AcompanhamentoPedidoDetalhe.tsx (falso positivo); `grep -rliE '\bdod\b\|routeCatalog\|ROUTE_MANIFEST' scripts e2e tests src` → 0; `grep -rli 'definition of done' docs scripts .github` → só docs de plano/postmortem (AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md, STATUS_100_ETAPAS_2026-08-30.md, A_planos_execucao.md, postmortems/2026-08-30_…
 
 ### F0777 · Etapa canônica 26/08 nº 70: Definition of Done por rota (175 rotas)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Etapa canônica 70 (plano 26/08, matriz de status 30/08, estado ⬜): UI, contrato, auth, estados, testes, observabilidade, tráfego; catálogo sem "pronta" por inferência.
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:220-220`
-- **O que falta:** Idem F0776: gerar catálogo 175/175 (ou 180 paths atuais) com DoD por rota em docs/ e ligá-lo a um script de verificação estrutural.
-- **Evidência:** Mesmo artefato de F0776: docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:220 (⬜, denominador 175); `ls docs/rotas-dod*` → 0 resultados; AppRoutes.tsx tem 180 `path=` únicos extraídos (grep -oE 'path="[^"]*"'| sort -u), mas nenhum catálogo de DoD os referencia.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Idem F0776: catálogo 175/175 (ou 180 atuais) com DoD por rota.
+- **Evidência:** Mesmo artefato de F0776: docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:220 (⬜, denominador 175); `ls docs/rotas-dod*` → 0 resultados; AppRoutes.tsx tem 180 `path=` únicos extraídos (grep -oE 'path="[^"]*"'| sort -u), mas nenhum catálogo de DoD os referencia. \| cético: Mesmo artefato de F0776: `ls docs/rotas-dod*` → 0; buscas por dod/routeCatalog em scripts/e2e/tests/src → 0. AppRoutes.tsx tem 180 `path=` únicos sem catálogo associado.
 
 ### F0791 · Literais de status soltos (~35) em goals/tasks/activities/orders/battles/bets/quote_cadence_items/onboarding_tracks → constantes por domínio
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Domínios ainda comparam literal solto (=== 'completed'/'won'); criar constante por domínio no padrão SALE_STATUS. pipeline_stages.id === 'won' e AudioContext.state são exceções.
 - **Fontes:** `docs/TYPE_DEBT.md:92-103`
-- **O que falta:** Criar TASK_STATUS, GOAL_STATUS, ACTIVITY_STATUS, ORDER_STATUS, BATTLE_STATUS, BET_STATUS, QUOTE_CADENCE_ITEM_STATUS, ONBOARDING_TRACK_STATUS em src/constants/index.ts (padrão SALE_STATUS) e substituir os ~45 literais nos arquivos acima.
-- **Evidência:** src/constants/index.ts só define DEAL_STATUS (:28) e SALE_STATUS (:95); `grep -n 'TASK_STATUS\\|GOAL_STATUS\\|ORDER_STATUS\\|BATTLE_STATUS\\|BET_STATUS\\|ACTIVITY_STATUS' src/constants/index.ts` → 0 e `grep -rln 'export const TASK_STATUS\\|GOAL_STATUS\\|ORDER_STATUS' src` → 0. Literais soltos persistem (45 ocorrências de `=== 'completed'`/`=== 'won'` fora de testes), ex.: src/hooks/bi/useChurnTaskCompletion.ts:43, src/hooks/useSDRMetrics.ts:366, src/hooks/cadences/useQuoteCadenceComparison.ts:55, src/components/competitive/BattleArena.tsx:77, PerformanceBets.tsx:281, src/components/clients/OrderDetailsDialog.tsx:47-150, OrdersTable.tsx:72. Confere com docs/TYPE_DEBT.md:92-103 (pendente).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar TASK/GOAL/ACTIVITY/ORDER/BATTLE/BET/QUOTE_CADENCE_ITEM/ONBOARDING_TRACK_STATUS em src/constants/index.ts e substituir os literais.
+- **Evidência:** src/constants/index.ts só define DEAL_STATUS (:28) e SALE_STATUS (:95); `grep -n 'TASK_STATUS\\|GOAL_STATUS\\|ORDER_STATUS\\|BATTLE_STATUS\\|BET_STATUS\\|ACTIVITY_STATUS' src/constants/index.ts` → 0 e `grep -rln 'export const TASK_STATUS\\|GOAL_STATUS\\|ORDER_STATUS' src` → 0. Literais soltos persistem (45 ocorrências de `=== 'completed'`/`=== 'won'` fora de testes), ex.: src/hooks/bi/useChurnTaskCompletion.ts:43, src/hooks/useSDRMetrics.ts:366, src/hooks/cadences/useQuoteCadenceComparison.ts:55, src/components/competitive/BattleArena.tsx:77, PerformanceBets.tsx:281, src/components/clients/OrderDetailsDialog.tsx:47-150, OrdersTable.tsx:72. Confere com docs/TYPE_DEBT.md:92-103 (pendente).| cético: `grep -rln 'TASK_STATUS\\|GOAL_STATUS\\|ORDER_STATUS\\|BATTLE_STATUS\\|BET_STATUS\\|ACTIVITY_STATUS' src` → só artefatos que não atendem: src/hooks/orders/useOrderTracking.ts:32 `const ORDER_ST…
 
 ### F0793 · Matriz botão→efeito (ações sem efeito)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Etapa 61 NI.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:65`
-- **O que falta:** Produzir a matriz botão→efeito (ex. docs/auditoria/matriz-botao-efeito.md ou script scripts/inventory-actions.mjs que liste onClick sem mutation/navigation) para fechar a etapa 61.
-- **Evidência:** `grep -rln 'botão→efeito\\|matriz.*bot[aã]o' docs/ scripts/` só retorna os docs de plano (AUDITORIA_EXAUSTIVA_2026-08-26, A_planos_execucao.md:65 'NI — sem matriz', STATUS_100_ETAPAS); nenhum arquivo de matriz ou script de inventário de ações. (O exemplo citado 'aprovada e enviada' em ApprovalQueue.tsx não existe mais: `grep -rn 'aprovada e enviada' src` → 0.)
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Produzir matriz botão→efeito (doc ou script que liste onClick sem mutation/navegação).
+- **Evidência:** `grep -rln 'botão→efeito\\|matriz.*bot[aã]o' docs/ scripts/` só retorna os docs de plano (AUDITORIA_EXAUSTIVA_2026-08-26, A_planos_execucao.md:65 'NI — sem matriz', STATUS_100_ETAPAS); nenhum arquivo de matriz ou script de inventário de ações. (O exemplo citado 'aprovada e enviada' em ApprovalQueue.tsx não existe mais: `grep -rn 'aprovada e enviada' src` → 0.)| cético: ausente: `find . -iname '*matriz*' -o -iname '*botao*efeito*' -o -iname '*button*effect*'` → só docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md (outro tema); `grep -rniE 'button.?effect\|action.?inventory' scripts` → 0.
 
 ### F0838 · Storybook / Component-Driven Development
 
@@ -200,17 +133,8 @@
 - **O que os docs afirmam:** .env.example:44 sugere flag de mock sem implementação.
 - **Fontes:** `docs/estado/13_INTEGRACOES.md:90`
 - **O que falta:** Nenhum artefato (nem no .env.example citado). Corrigir docs/estado/13_INTEGRACOES.md:90 que aponta linha inexistente; não há flag de mock a implementar.
-- **Evidência:** Flag inexistente em todo o repo: `grep -n VITE_USE_MOCK_DATA .env.example` → 0; `grep -rn VITE_USE_MOCK_DATA src/ supabase/ scripts/ vite.config.ts` → 0; `grep -rln USE_MOCK .` → só docs/estado/13_INTEGRACOES.md e docs/estado/14_VERIFICACAO_DA_AUDITORIA.md; `git log -S VITE_USE_MOCK_DATA -- .env.example src` → 0 commits. .env.example:12-23 lista só VITE_SUPABASE_URL/PUBLISHABLE_KEY/ANON_KEY/SENTRY_DSN.
-- **Revisão:** sem contestação cética concluída.
-
-### F3443 · Haptics
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Feedback háptico.
-- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:618-618`
-- **O que falta:** hook useHaptics ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useHaptics ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (IMPLEMENTADO): src/lib/haptics.ts:16-22 implementa triggerHaptic() usando navigator.vibrate (o próprio item já listava 'navigator.vibrate' como artefato esperado alternativo ao hook); usado em interações reais: src/components/atoms/ThemeToggle.tsx (import e chamada em handleToggle), src/components/ui/button.tsx e src/components/race/ReactionBar.tsx (grep -rln navigator.vibrate src).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **Evidência:** Flag inexistente em todo o repo: `grep -n VITE_USE_MOCK_DATA .env.example` → 0; `grep -rn VITE_USE_MOCK_DATA src/ supabase/ scripts/ vite.config.ts` → 0; `grep -rln USE_MOCK .` → só docs/estado/13_INTEGRACOES.md e docs/estado/14_VERIFICACAO_DA_AUDITORIA.md; `git log -S VITE_USE_MOCK_DATA -- .env.example src` → 0 commits. .env.example:12-23 lista só VITE_SUPABASE_URL/PUBLISHABLE_KEY/ANON_KEY/SENTRY_DSN.| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): A afirmação do verificador de que `git log -S VITE_USE_MOCK_DATA` → 0 commits está errada. A flag existia no .env.example como `# VITE_USE_MOCK_DATA=false`: foi incluída em b722848dd e 96c101e06 e removida em 466dfe1c4 (02/10/2026, PR #214), que reescreveu o arquivo com o cabeçalho .env.example:4 `# Somente variáveis realmente lidas pelo código (src/ e vite.config.ts).` A remoção foi deliberada, porque a flag nunca foi lida pelo código:…
+- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
 
 ### F3444 · Helper órfão useAnnounce
 
@@ -332,15 +256,6 @@
 - **O que falta:** arquivo src/hooks/useDataImport.ts não existe no HEAD atual
 - **Evidência:** hook useDataImport ausente (hooks.json e arquivos src/)| cético: ausente: find src -iname "useDataImport*" → 0 resultados; grep -rln useDataImport src → 0 resultados
 
-### F3460 · Hook useDebounce.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useDebounce.ts` — debounce.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useDebounce ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useDebounce ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (IMPLEMENTADO): não existe arquivo literal useDebounce.ts, mas a funcionalidade de debounce está implementada sob outro nome e amplamente integrada: src/hooks/useDebouncedValue.ts (hook completo) é importado em 5 pontos reais — src/components/bi/ClientSelector.tsx, src/components/win-loss/ScenarioForecastChart.tsx, src/hooks/conversational/useCallLibrarySearch.ts, src/pages/Clientes.tsx, src/pages/Vendas.tsx (grep -rln useDebouncedValue src).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F3461 · Hook useEnhancedToast.ts
 
 - **Tipo:** Hook
@@ -357,15 +272,6 @@
 - **O que falta:** um hook de filtro genérico (src/hooks/useFilter.ts) não existe; só há implementações de filtro duplicadas por domínio
 - **Evidência:** hook useFilter ausente (hooks.json e arquivos src/)| cético: ausente como hook genérico: find src -iname "useFilter.ts" → 0 resultados. Existem apenas hooks de domínio com nome parecido mas não equivalentes — src/hooks/customer-success/useFilteredCS360Data.ts:12 e src/hooks/win-loss/useWinLossData.ts:22 (useFilteredWinLossAnalyses) — ambos acoplados a uma entidade específica, não um 'useFilter' genérico reutilizável como descrito.
 
-### F3463 · Hook useFuzzySearch.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useFuzzySearch.ts` — busca fuzzy (Fuse.js).
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useFuzzySearch ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useFuzzySearch ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (PARCIAL): não existe hook src/hooks/useFuzzySearch.ts, mas a funcionalidade de busca fuzzy com Fuse.js existe e funciona, implementada inline (sem hook compartilhado) em 6 arquivos: src/components/molecules/GlobalSearch.tsx:11,50 (`import Fuse from 'fuse.js'`, `new Fuse(...)`), src/components/settings/PermissionMatrix.tsx, src/components/activities/ActivityList.tsx, src/components/security/PasswordResetApproval.tsx, src/components/analytics/ObjectionsLibrary.tsx, src/pages/Produtos.tsx (grep -rln fuse.js src); dependência fuse.js@7.5.0 em package.json:121.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F3464 · Hook useHapticFeedback.ts
 
 - **Tipo:** Hook
@@ -373,159 +279,6 @@
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
 - **O que falta:** não há hook useHapticFeedback.ts em src/hooks; a função equivalente mora em src/lib/haptics.ts e não é um hook React
 - **Evidência:** hook useHapticFeedback ausente (hooks.json e arquivos src/)| cético: ausente como hook: find src/hooks -iname "useHapticFeedback*" → 0 resultados; o critério deste item exige arquivo em src/hooks (diferente de F3443, cujo próprio artefato esperado já previa 'navigator.vibrate' como alternativa). Existe utilitário relacionado mas fora de src/hooks: src/lib/haptics.ts:16-22 (triggerHaptic/navigator.vibrate), que não satisfaz o critério específico deste item ('arquivo existe em src/hooks... exporta o hook').
-
-### F3465 · Hook useIdleDetection.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useIdleDetection.ts` — detecção de ociosidade.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useIdleDetection ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useIdleDetection ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b (2026-03-05, 'Cleaned up orphaned codebase') → 'src/hooks/useIdleDetection.ts \| 108 -------'. Hoje: find src -iname '_useIdleDetection_' → 0; grep -rl 'useIdleDetection' src → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3466 · Hook useInfiniteQuery (2 afirmações nos docs)
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc aponta 4 .range( para 1.022 .select( (truncamento silencioso em 1.000 linhas); ação: pagedQuery + useInfiniteQuery nas 20 páginas de maior volume.| T9 P: só 2 lugares.
-- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:306,313,551-557,576`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:330`
-- **O que falta:** hook useInfiniteQuery ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useInfiniteQuery ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (PARCIAL): Existe helper de paginação: src/lib/supabase/fetchAllRows.ts:21 (export async function fetchAllRows), usado em 9 arquivos de src. useInfiniteQuery existe em src/hooks/conversational/useCallRecordings.ts:2,105 com .range(), em uso por src/components/conversational/RecordingSummaryDrawer.tsx. Há 19 chamadas .range( (ex.: src/services/clientService.ts:69, src/services/salesService.ts:211), contra 1.028 .select( em src. src/lib/db/pagedQuery: ausente (grep -rl pagedQuery src → 0).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3467 · Hook useIntersection.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useIntersection.ts` — Intersection Observer.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useIntersection ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useIntersection ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat c2a66d92b ('Refactored codebase cleanup', 2026-03-05) → 'src/hooks/useIntersection.ts \| 144 ----------'. Hoje 0 arquivos e 0 referências em src. O IntersectionObserver ficou em src/components/common/LazyVisible.tsx.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3468 · Hook useLocalStorage.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useLocalStorage.ts` — local storage.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useLocalStorage ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useLocalStorage ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b ('Cleaned up orphaned codebase') → 'src/hooks/useLocalStorage.ts \| 31 --'. Hoje: find src -iname '_useLocalStorage_' → 0; grep 'useLocalStorage' src → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3469 · Hook useOnboarding.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useOnboarding.ts` — onboarding.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useOnboarding ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useOnboarding ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 58526ab8a → 'src/hooks/useOnboarding.ts \| 70 ------' e 'src/components/onboarding/OnboardingWizard.tsx \| 286 ---'. O onboarding hoje é feito por src/hooks/useOnboardingChecklist.ts:20-34, que lê dado real (salespeople, sales, sales_goals). Ele é consumido por src/components/onboarding/OnboardingChecklist.tsx, montado em src/pages/Index.tsx:189 (rota /dashboard).
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3470 · Hook useOnlineStatus.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useOnlineStatus.ts` — status online.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useOnlineStatus ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useOnlineStatus ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b ('Cleaned up orphaned codebase') → 'src/hooks/useOnlineStatus.ts \| 103 -------'. Hoje 0 arquivos e 0 referências. navigator.onLine é lido direto em src/components/atoms/SystemHealthBadge.tsx e src/components/arena/ArenaStatusBadge.tsx.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3471 · Hook usePageAnalytics (tracking de páginas visitadas)
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Backend/hook pronto para tracking de páginas visitadas; UI atual: 2 imports.
-- **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:88`
-- **O que falta:** hook usePageAnalytics ausente (hooks.json e arquivos src/)
-- **Evidência:** hook usePageAnalytics ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat ed46bc02b (2026-05-31, 'refactor: delete 22 more orphaned hook files') → 'src/hooks/usePageAnalytics.ts \| 85 -----'. Hoje: grep -rl usePageAnalytics src → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3472 · Hook usePrefetch.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `usePrefetch.ts` — prefetch de dados.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook usePrefetch ausente (hooks.json e arquivos src/)
-- **Evidência:** hook usePrefetch ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b → 'src/hooks/usePrefetch.ts \| 121 --------'. ed46bc02b → 'src/hooks/usePrefetchRoute.ts \| 36 ---'. O prefetch hoje fica em src/routes/lazyPages.ts:19 (lazyWithPrefetch) e src/pages/Index.tsx:138-143 (preload no idle).
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3473 · Hook useProductTour.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useProductTour.ts` — tour do produto.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useProductTour ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useProductTour ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b ('Cleaned up orphaned codebase') → 'src/hooks/useProductTour.ts \| 131 --------'. Hoje: grep -rliE 'useProductTour\|joyride\|driver.js' src → 0 (só aparecem 'tournament' e similares, sem relação).
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3474 · Hook usePWA (2 afirmações nos docs)
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** usePWA: controles PWA não expostos em UI; arquivo de lógica pura nunca importado (ou quase).| Doc lista o hook `usePWA.ts` — Progressive Web App.
-- **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:129`, `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook usePWA ausente (hooks.json e arquivos src/)
-- **Evidência:** hook usePWA ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat ed46bc02b ('refactor: delete 22 more orphaned hook files') → 'src/hooks/usePWA.ts \| 159 -----'. O próprio doc já o dava como órfão e candidato a remoção. O PWA continua sem hook: vite.config.ts:12-45 (VitePWA, injectRegister:false) e index.html:100 carrega public/register-sw.js:18, que registra /pwa-sw.js.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3476 · Hook useRetry.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useRetry.ts` — retry pattern.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useRetry ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useRetry ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b → 'src/hooks/useRetry.ts \| 96 ------' (também em 018359428, 'Clean up orphan components and hooks'). O retry hoje fica em src/hooks/useRetryMutation.ts:14-25, consumido em src/hooks/sales/useSalesData.ts:4,54, e no retry global do QueryClient em src/App.tsx:40-64.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3477 · Hook useScrollPosition.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useScrollPosition.ts` — posição de scroll.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useScrollPosition ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useScrollPosition ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b → 'src/hooks/useScrollPosition.ts \| 134 --------'. Quem sucede é src/hooks/useScrollRestoration.ts:1-15, que guarda posições de scroll em sessionStorage e é montado em src/components/templates/MainLayout.tsx.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3478 · Hook useSoundEffects.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useSoundEffects.ts` — efeitos sonoros.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:988,1237-1249`
-- **O que falta:** hook useSoundEffects ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useSoundEffects ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b → 'src/hooks/useSoundEffects.ts \| 222 --------------'. Os sons hoje ficam em src/hooks/useSoundSettings.ts (AudioContext), consumido em src/components/settings/SoundSettings.tsx e src/hooks/useCelebration.ts, e em src/hooks/race/useRaceSounds.ts.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3479 · Hook useThrottle.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useThrottle.ts` — throttle.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useThrottle ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useThrottle ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b ('Cleaned up orphaned codebase') → 'src/hooks/useThrottle.ts \| 102 -------'. Hoje: grep -rl useThrottle src → 0. O throttle ficou inline em src/hooks/useSessionManagement.ts:109.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3480 · Hook useTimer.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useTimer.ts` — timer.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useTimer ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useTimer ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b → 'src/hooks/useTimer.ts \| 197 ------------' (também em 018359428, 'Clean up orphan components and hooks'). Hoje: grep -rl '\buseTimer\b' src → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3481 · Hook useUndoable.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useUndoable.ts` — undo/redo.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** hook useUndoable ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useUndoable ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): git show --stat 98d848e3b ('Cleaned up orphaned codebase') → 'src/hooks/useUndoable.ts \| 120 --------'. Hoje: grep -rl useUndoable src → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3482 · Keyboard shortcuts globais
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Atalhos de teclado.
-- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:637-637`
-- **O que falta:** hook useKeyboardShortcuts ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useKeyboardShortcuts ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (PARCIAL): Os atalhos existem com outro nome: src/hooks/useGlobalKeyboardShortcuts.ts:24 é usado em src/components/keyboard/KeyboardShortcutsProvider.tsx:149-156, montado globalmente em src/App.tsx:105-120. Funcionam de verdade: as sequências G+tecla com navigate (Provider.tsx:83-142), Alt+← para voltar, alternar tema, e o diálogo 'Atalhos de Teclado' (Provider.tsx:237). Problema: os atalhos de busca (Ctrl+K e /), nova venda (Ctrl+N) e novo cliente chamam searchHandlerRef/newSaleHandlerRef/newClientHandlerRef (Provider.tsx:47-61). Esses handlers só são preenchidos via registerSearchHandler e similares, expostos por um contexto que nunca é exportado (Provider.tsx:32, createContext sem export; o único export é a l.38). grep -rn 'register(Search\|NewSale\|NewClient)Handler' src fora do Provider → 0.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
 
 ### F0883 · App nativo iOS/Android (hoje PWA)
 
@@ -572,33 +325,6 @@
 - **Evidência:** Só existe @dnd-kit (package.json:71-73) usado em src/components/tasks/TaskQueue.tsx:14 (fila de tarefas) e src/components/win-loss/DashboardLayoutEditor.tsx (reordenar widgets de um dashboard, montado em src/pages/WinLossIntelligence.tsx:525); `rg -i 'page.?builder\|app.?builder'` src/ → 0 resultados.
 - **Revisão:** sem contestação cética concluída.
 
-### F3483 · 19 rotas citadas em FUNCIONALIDADES_COMPLETAS inexistentes em AppRoutes
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** 19 rotas do doc não existem (ex.: /smart-search, /client-health, /approval-workflows, /forecast-ponderado, /security); único Navigate em AppRoutes.tsx:275. Doc DIVERGENTE.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:39`
-- **O que falta:** rota /smart-search não existe em src/routes/AppRoutes.tsx (rotas.json)
-- **Evidência:** rota /smart-search não existe em src/routes/AppRoutes.tsx (rotas.json)| CONTESTADO pelo cético (NAO_APLICAVEL): O item é uma divergência de documentação, e ela já foi resolvida: docs/FUNCIONALIDADES_COMPLETAS.md:4 diz 'Revisado contra o HEAD em 2026-10-18 (rotas corrigidas para os paths reais de src/routes/AppRoutes.tsx)'. grep -n 'smart-search\|client-health\|approval-workflows\|forecast-ponderado\|/security' docs/FUNCIONALIDADES_COMPLETAS.md → 0. As 84 rotas citadas no doc (em backticks) batem 100% com os path= de AppRoutes.tsx (comm -23 → 0 faltando).
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3485 · Rota /dashboard (8 afirmações nos docs)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** API.md declara a rota `/dashboard/*` renderizando o componente NotFound com acesso "autenticado".| API.md declara a rota `/dashboard` renderizando o componente Index com acesso "autenticado". \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions enrich-lead, generate-executive-briefing, nlq-query, notify-ranking-position, revenue-forecast-ai, rotate-daily-challenges. Status no doc: BLOQUEADO: edge nlq-query, rotate-daily-challenges indisponível \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200. Status no doc: OK \| Rota /dashboard (AppRoutes.tsx:109) renderiza src/pages/Index.tsx; sem role explícito (só …
-- **Fontes:** `docs/API.md:289-289`, `docs/API.md:287-287`, `docs/prod-readiness.md:149`, `docs/prod-readiness.md:152`, `docs/estado/01_FRONTEND_ROTAS.md:46-46`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:203-205` e mais 2
-- **O que falta:** rota /dashboard não existe em src/routes/AppRoutes.tsx (rotas.json)
-- **Evidência:** rota /dashboard não existe em src/routes/AppRoutes.tsx (rotas.json)| CONTESTADO pelo cético (PARCIAL): A rota existe: AppRoutes.tsx:252 (/dashboard → Index), :254 (/dashboard/* → NotFound) e :249-251 (/ → Navigate /dashboard/visao-geral), dentro de <ProtectedRoute> (l.241). Menu: sidebarMenuData.ts:246-251. Index.tsx:120-131 lê dado real (useDashboardKPIsPeriod, useGoalsDashboard, useSalesChartData, useSalesRealtime). Mas duas edge functions chamadas na árvore estão fora da allowlist em deploy.yml:144 (100 itens). (1) nlq-query: src/hooks/nlq/useNLQ.ts:53, via DashboardNLQWidget em src/components/dashboard/modules/AnalyticsModule.tsx:1,15. (2) rotate-daily-challenges: src/components/gamification/DailyChallengesCard.tsx:58, montado em CompetitionModule.tsx:53. enrich-lead, generate-executive-briefing, notify-ranking-position e revenue-forecast-ai estão na allowlist.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3486 · Rota /dashboard/:section (5 afirmações nos docs)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** API.md declara a rota `/dashboard/:section` renderizando o componente Index com acesso "autenticado".| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions enrich-lead, generate-executive-briefing, nlq-query, notify-ranking-position, revenue-forecast-ai, rotate-daily-challenges. Status no doc: BLOQUEADO: edge nlq-query, rotate-daily-challenges indisponível \| Menu usa visao-geral, performance, analises, competicao, inteligencia, engajamento; doc não enumerou quais sections o Index.tsx trata. \| Rota /dashboard/:section (AppRoutes.tsx:110) renderiza src/pages/Index.tsx; sem role explícito (só autenticação global). Classificação do doc: IM…
-- **Fontes:** `docs/API.md:288-288`, `docs/prod-readiness.md:151`, `docs/estado/01_FRONTEND_ROTAS.md:398-398`, `docs/estado/01_FRONTEND_ROTAS.md:47-47`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:203-205`
-- **O que falta:** rota /dashboard/:section não existe em src/routes/AppRoutes.tsx (rotas.json)
-- **Evidência:** rota /dashboard/:section não existe em src/routes/AppRoutes.tsx (rotas.json)| CONTESTADO pelo cético (PARCIAL): A rota existe: AppRoutes.tsx:253 (/dashboard/:section → Index), sob ProtectedRoute (l.241). Index.tsx:105-111 trata as sections performance, analises, competicao, inteligencia e engajamento, mais visao-geral (l.135). Section desconhecida vai para Navigate /404 (l.146-147), que cai no path='*' → NotFound (AppRoutes.tsx:1143). O menu tem as 6 sections em sidebarMenuData.ts:246-251. Mesma lacuna de edges da F3485: nlq-query (useNLQ.ts:53, seção análises) e rotate-daily-challenges (DailyChallengesCard.tsx:58, seção competição) estão fora da allowlist em deploy.yml:144.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F0914 · Multi-timezone awareness
 
 - **Tipo:** Service/lib
@@ -606,33 +332,6 @@
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:162`
 - **O que falta:** Coluna de fuso por usuário com RLS, mais um hook que o aplique nas datas da UI e nos agendamentos.
 - **Evidência:** Banco real: tabela profiles não existe (grep 'public.profiles' tables.md → 0; tables/public/ só tem send_time_profiles, contact_send_time_profile); nenhuma tabela de usuário tem fuso (grep timezone em tables.md → 0; colunas timezone só em auto_task_queue_settings.md:23, cadence_alert_templates.md:30, cadence_outcome_rules.md:30, default 'America/Sao_Paulo'). Front: src/types/index.ts:71 timezone?: string no tipo Profile, mas rg '\.timezone' em src/hooks e src/contexts → 0; usos de timezone são por regra de cadência/fila (src/components/sales/cadence/CadenceOutcomeConfig.tsx:81, src/pages/AdminFilaTarefasAutomaticas.tsx:64), não por usuário. src/utils/dateHelpers.ts usa o fuso do navegador.| cético: Banco real: grep timezone em tables/public/*.md → só auto_task_queue_settings, cadence_alert_templates, cadence_outcome_rules e send_time_profiles. send_time_profiles é por venda (policy em s…
-
-### F3487 · Retry com exponential backoff (React Query)
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Retentativas com backoff.
-- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:646-646`
-- **O que falta:** arquivo QueryClient ausente em src/
-- **Evidência:** arquivo QueryClient ausente em src/| CONTESTADO pelo cético (IMPLEMENTADO): src/App.tsx:33-64: o QueryClient define retry nas queries (até 2 tentativas, sem retry em 401/403) e nas mutations (só erro de rede ou 5xx). Não há retryDelay no App, então vale o padrão do TanStack v5 (package.json:106 ^5.105.1). Esse padrão é exponencial: node_modules/@tanstack/query-core/build/modern/retryer.js:11-13 'Math.min(1e3 * 2 ** failureCount, 3e4)', aplicado na l.130 'config.retryDelay ?? defaultRetryDelay'. A pré-checagem procurou um arquivo QueryClient, mas a configuração fica em App.tsx.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3491 · Service/lib config (3 afirmações nos docs)
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** A.13 P: só shell offline (vite.config.ts:17-30).| Doc afirma vite manualChunks com 17 buckets, PWA com precache seletivo e chunked-in.ts contra estouro de URL do PostgREST. \| Backlog: SDR registra atividades offline com sincronização posterior (prioridade média).
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:455`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:302`, `docs/auditoria_enterprise_v5.md:71`
-- **O que falta:** arquivo config ausente em src/
-- **Evidência:** arquivo config ausente em src/| CONTESTADO pelo cético (PARCIAL): vite.config.ts:145 define manualChunks. vite.config.ts:12-45 configura VitePWA com precache seletivo (globPatterns l.24-29), navigateFallback e runtimeCaching NetworkFirst para *.supabase.co. O SW é registrado por index.html:100 → public/register-sw.js:18. chunked-in existe: supabase/functions/_shared/chunked-in.ts (usado em 40 arquivos de edge) e src/lib/supabase/chunkedIn.ts (28 arquivos de src). A fila offline para o SDR não existe: grep -rliE 'indexedDB\|idb-keyval\|offlineQueue' src → 0.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3494 · Colunas fantasmas de notifications (is_read, severity, read)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Segundo CREATE (mig/20260509113031) declara is_read/severity/read que não existem.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:246`
-- **O que falta:** coluna is_read ausente em tables/public/notifications.md (tabela existe)
-- **Evidência:** coluna is_read ausente em tables/public/notifications.md (tabela existe)| CONTESTADO pelo cético (IMPLEMENTADO): O critério é 'colunas reais em types.ts e UI usa as corretas', e está cumprido. O banco real (tables/public/notifications.md, colunas 1-15) tem read_at, archived_at e priority, sem is_read/severity/read. A tabela notifications em src/integrations/supabase/types.ts também tem read_at, sem is_read/severity. A UI usa as colunas certas: src/hooks/useNotifications.ts:104 (.update read_at), :139 (archived_at), src/hooks/useUnreadNotificationsCount.ts:77 (.is('read_at', null)) e src/pages/AdminHistoricoAlertasChurn.tsx:151 (priority). O único .eq('is_read') de src (src/hooks/useRankNotifications.ts:87) é em outra tabela, rank_change_notifications. As colunas fantasmas só existem na migration histórica supabase/migrations/20260509113031_f3e3c4a8-cc05-4aa1-bd73-799a8931113b.sql:8,10.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F3495 · Preferências granulares de notificação (notification_preferences.push_enabled, deal_updates, task_reminders, team_mentions, daily_digest)
 
@@ -647,11 +346,10 @@
 - **Tipo:** Teste
 - **O que os docs afirmam:** Suíte de Chaos Engineering implementada para resiliência de UI.
 - **Fontes:** `docs/reports/AUDIT_REPORT.md:53-53`
-- **O que falta:** Nenhum artefato existe; criar suíte (ex.: tests/chaos/*.spec.ts com falhas injetadas de rede/RLS via page.route) ou corrigir docs/reports/AUDIT_REPORT.md:53 que afirma algo inexistente.
-- **Evidência:** ausente: grep -rli chaos --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=docs . → 0 resultados (nenhum arquivo em src/, tests/, e2e/, scripts/, supabase/). A única menção é a própria afirmação em docs/reports/AUDIT_REPORT.md:53.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Nenhum artefato existe. Falta criar a suíte (ex.: tests/e2e/chaos-*.spec.ts com page.route abortando ou atrasando chamadas ao Supabase) ou corrigir o doc que afirma que ela existe.
+- **Evidência:** ausente: grep -rli chaos --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=docs . → 0 resultados (nenhum arquivo em src/, tests/, e2e/, scripts/, supabase/). A única menção é a própria afirmação em docs/reports/AUDIT_REPORT.md:53.| cético: ausente: grep -rli 'chaos\|fault.inject\|injectFault' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git . \| grep -v ^./docs → 0 resultados; ausente: grep -rln 'route.abort' tests e2e src → 0 (nenhum teste de falha de rede injetada).
 
-## Parcial (118)
+## Parcial (141)
 
 ### F0626 · Botões/comandos sem handler real em EmptyStateGuide
 
@@ -677,15 +375,6 @@
 - **O que falta:** Injetar a sessão autenticada no a11y-sweep (ou storageState) para varrer as rotas internas, ampliar routes.ts e adicionar aria-label aos <Button size="icon"> sem nome.
 - **Evidência:** Gate existe: tests/a11y/axe-sweep.spec.ts:106-146 roda AxeBuilder withTags (inclui button-name) e expect(blocking).toEqual([]) salvo A11Y_REPORT_ONLY; .github/workflows/a11y-sweep.yml dispara em pull_request paths src/** sem REPORT_ONLY (env só HUSKY/VITE placeholders, linhas 32-52); tests/a11y/routes.ts cobre 10 rotas (/auth, /, /pipeline, /clientes, /playbooks, /win-loss-intelligence, /bi-gestor, /admin/conexoes, /configuracoes, 404) e ignoreRules nunca inclui button-name. Heurística estática: 209 ocorrências de size="icon" em src, só 113 com aria-label em até 3 linhas → ~96 botões icon-only potencialmente sem nome estático fora das rotas cobertas. Contagem '82' não verificável sem executar axe no app.| cético: Confirmado e reforçado: a cobertura real no CI é ainda menor. tests/a11y/axe-sweep.spec.ts:5 define AUTH_INJECTED = LOVABLE_BROWSER_AUTH_STATUS==='injected' e :85-86 aplica tes…
 
-### F0634 · Accordion com animate-accordion-down/up via Radix
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Animações automáticas no AccordionContent.
-- **Fontes:** `docs/DESIGN_SYSTEM.md:487-493,571`
-- **O que falta:** Recriar src/components/ui/accordion.tsx (shadcn) usando animate-accordion-down/up ou remover a dependência e corrigir docs/DESIGN_SYSTEM.md:487-493,571.
-- **Evidência:** Keyframes/animações existem: tailwind.config.ts:196-215 (accordion-down/up) e :475-476, src/index.css:160-161,189-205. Mas o componente não existe: ausente: find src -iname '_accordion_' → 0; grep -rln 'Accordion' src → 0. Histórico raso (50 commits) não mostra o commit de remoção; template inicial bebc3a202 criou src/components/ui/accordion.tsx. Dependência @radix-ui/react-accordion segue em package.json:76 sem uso.| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): O commit de remoção existe e é deliberado: git log --diff-filter=D -- src/components/ui/accordion.tsx → 89aacaff8 'chore(ui): remove código morto — arquivos inalcançáveis e exports sem consumidor (#285)'; git show --stat 89aacaff8 lista 'src/components/ui/accordion.tsx \| 52 ---'. O corpo do commit justifica: '128 arquivos de produção inalcançáveis a partir de main.tsx'. Hoje: find src -iname '_accordion_' → 0. Os keyfram…
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
 ### F0635 · App mobile/offline
 
 - **Tipo:** Componente
@@ -710,6 +399,24 @@
 - **O que falta:** Preferências de push por categoria/horário (dado, UI e filtro em send-push-notification) e inclusão de push-subscribe/send-push-notification na allowlist de deploy.yml:144.
 - **Evidência:** Tabela public.notification_preferences existe com RLS (snapshot tables.md:215, 5 policies; colunas notify_stagnant_deals/notify_inactive_clients/notify_at_risk_goals/frequency/preferred_time) e UI em src/components/notifications/NotificationPreferenceCard.tsx:142-211 via src/hooks/useNotificationPreferences.ts:26,44,67, montada em src/pages/Notificacoes.tsx (rota AppRoutes.tsx:952). Porém são preferências de e-mail/alertas: supabase/functions/send-push-notification/index.ts não lê notification_preferences (grep 'notification_preferences\|quiet\|categor' → 0); BrowserPushSettings.tsx só subscribe/unsubscribe (linhas 29-32,155-164). Além disso push-subscribe e send-push-notification NÃO estão na allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep → 0) → não deployadas em produção, embora src/hooks/usePushNotifications.ts:58,136,187 as invoque.| cético: Confirmado: public.notificati…
 
+### F3437 · Componente/tela ThemeProvider (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** UX/A11y 10/10 cita dark mode.| Tema escuro e 8 cores de destaque.
+- **Fontes:** `docs/reports/QA_ONDA_L_FINAL.md:87-87`, `docs/FUNCIONALIDADES_COMPLETAS.md:612-612`
+- **O que falta:** A cor de destaque escolhida fica gravada, mas não é reaplicada quando o app carrega: nenhum provider global lê 'theme-config' (useCustomTheme só roda dentro de Configuracoes). Se o usuário recarrega qualquer outra página, a cor volta ao padrão até ele abrir /configuracoes de novo. Falta ler a configuração na inicialização, num provider ou hook montado em App.tsx/MainLayout. Também não existe nenhum componente com o nome ThemeProvider (só DashboardThemeProvider, em src/contexts/DashboardThemeContext.tsx:22, que é outra coisa).
+- **Evidência:** Dark mode está ligado: tailwind.config.ts:4 (darkMode: ["class"]); src/hooks/useTheme.ts:15-20 aplica a classe 'dark'/'light' na raiz e grava em localStorage; src/components/atoms/ThemeToggle.tsx:10-15 chama toggleTheme e é montado em src/components/templates/MainLayout.tsx:185 e src/components/organisms/DesktopTopBar.tsx:268. As 8 cores de destaque também existem, ao contrário do que disse o cético: src/hooks/useCustomTheme.ts:3-4 e :15-25 (purple, blue, green, orange, pink, cyan, amber, rose), aplicadas via --primary em :50-55 e gravadas em localStorage 'theme-config' em :87-88. A tela ThemeCustomizer (src/components/settings/ThemeCustomizer.tsx:86) está montada só em src/pages/Configuracoes.tsx:274, na rota /configuracoes (src/routes/AppRoutes.tsx:953). useCustomTheme só é chamado em ThemeCustomizer.tsx:49 (grep em src), e o veredito inicial NAO_IMPLEMENTADO está refutado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F0640 · Componentes UI que envolvem elementos nativos usam forwardRef e displayName
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Regra obrigatória para src/components/ui/*.
+- **Fontes:** `docs/component-guidelines.md:16-26`
+- **O que falta:** Converter SkeletonShimmer para React.forwardRef<HTMLDivElement> com displayName e definir displayName nos outros 8 arquivos listados (collapsible.tsx só re-exporta primitivos Radix, que já têm displayName próprio).
+- **Evidência:** A regra em docs/component-guidelines.md:16-26 exige forwardRef em todo componente que envolve elemento nativo e displayName em todo componente. 35 arquivos de src/components/ui usam forwardRef com displayName (ex.: button.tsx). Violações: src/components/ui/skeleton-shimmer.tsx:4 estende React.HTMLAttributes<HTMLDivElement>, :12 é React.FC sem forwardRef, :44 e :62 espalham {...props} em <div>, e não há displayName. grep -L displayName src/components/ui/*.tsx → 9 arquivos: ProgressRing, ScrollToTop, animated-counter, collapsible, gamified-toast, level-up-celebration, skeleton-shimmer, toaster, virtualized-list.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0643 · Dois design systems coexistindo: components/atoms/card.tsx e components/ui/card.tsx
 
 - **Tipo:** Componente
@@ -733,6 +440,15 @@
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:725-725`
 - **O que falta:** Ligar os mocks 'NÃO INICIADO' a dado real ou isolá-los com banner DEMO explícito, com testes.
 - **Evidência:** Catálogo existe como doc: docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:60-67 lista Mock #5..#13 com status (vários 'NÃO INICIADO'). Mocks produtivos persistem: src/hooks/bi/useClientVsIndustry.ts:39 'client: 85, // Mock client value'; src/components/security/GeoBlockingMap.tsx:8 'Mock paths'. Modo DEMO com banner ausente: grep -rln 'DemoBanner\|isDemoMode\|VITE_DEMO\|Modo Demo' src → 0. Math.random restante em src é visual/ids (race/, effects/, PipelineBoard confetti, useLeadAssignment sorteio ponderado).| cético: Confirmado: o catálogo existe em C_estado_runbooks.md:60-67, com vários itens 'NÃO INICIADO'. Os mocks persistem em src/hooks/bi/useClientVsIndustry.ts:38 ('client: 85, // Mock client value') e src/components/security/GeoBlockingMap.tsx:8 ('Mock paths'). A_planos_execucao.md:58 lista outros remanescentes (ApprovalQueue MOCK_PENDING, SDRConversationI…
+
+### F0646 · Etapa 92 do plano: Validar os 131 módulos, 21 hooks, 2 services e 2 páginas
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Cruzar imports, flags, telemetria, docs e owners. Saída esperada: manter/migrar/deprecar por item. Gate: nenhum.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:775-775`
+- **O que falta:** Registrar em docs/ a tabela manter/migrar/deprecar por item para os ~20 módulos restantes (A_planos_execucao.md:91), com owner, e atualizar STATUS_100_ETAPAS_2026-08-30.md:257.
+- **Evidência:** docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:91 registra a etapa 92 como 'P', com 7 dos ~27 módulos removidos (useAICopilot, useRevenueIntelligence, useGoals, sessionHelpers, useSessionManagement, lib/bi/mockData, utils/fuzzing). Depois, o commit 89aacaff8 (#285) removeu mais 128 arquivos inalcançáveis, achados pelo grafo de imports. A saída exigida em docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:775 ('manter/migrar/deprecar por item') não existe como tabela. docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:257 continua ⬜ e está desatualizado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F0647 · Etapa 93 do plano: Consolidar duplicatas e scripts
 
@@ -766,14 +482,23 @@
 - **O que falta:** Aplicar animate-bounce condicional no Bell (DesktopTopBar.tsx:233) e criar wiggle-loop para o ícone Settings quando há config pendente.
 - **Evidência:** Badge com animate-pulse: src/components/ui/NotificationBadge.tsx:53 (pulse && count>0), ativado em src/components/organisms/DesktopTopBar.tsx:246 só quando unreadCount > 5. Sino: DesktopTopBar.tsx:233-241 muda apenas cor (text-warning/destructive), sem animate-bounce. ausente: grep -rn 'animate-wiggle-loop\|wiggle-loop' src/ tailwind.config.ts → 0 resultados (tailwind.config.ts:354,491 define só 'wiggle'); grep -rn animate-bounce em DesktopTopBar/notifications → 0.| cético: Confirmado: no Bell, DesktopTopBar.tsx:233-241 só troca a cor; o pulse do badge fica em :246 (unreadCount>5). ausente: grep -rn 'wiggle-loop' src tailwind.config.ts → 0 (tailwind.config.ts:354,491 tem só 'wiggle'). O único animate-bounce perto de um sino está no Badge de src/pages/ArenaCompetitiva.tsx:289, não no sino.
 
-### F0657 · Page Layouts customizáveis por perfil
+### F0656 · Onboarding e tour do produto
 
 - **Tipo:** Componente
-- **O que os docs afirmam:** Falta layouts de página por perfil.
-- **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:146`
-- **O que falta:** Tabela de layouts por perfil (role) para páginas de detalhe + hook/editor; hoje a customização é por usuário e só em dashboards.
-- **Evidência:** ausente: grep -rn user_layout_preferences src/ supabase/ snapshot/tables.md → 0 resultados. Existe só layout de dashboard por usuário: src/hooks/dashboard/useDashboardLayout.ts:194,220 (dashboard_layouts, tables.md:116) e src/hooks/win-loss/useUserDashboardLayout.ts:28-60 (user_winloss_preferences, tables.md:373); nenhum filtro por role/perfil (grep role\|perfil em useDashboardLayout.ts → 0).| CONTESTADO pelo cético (NAO_IMPLEMENTADO): Não existe nenhum artefato de layout de página de detalhe por perfil. ausente: grep -rn user_layout_preferences src supabase → 0; no snapshot, grep -niE 'layout' tables.md só acha dashboard_layouts (tables.md:116), cujas colunas são id, salesperson_id e layout_config, sem role. Layout de dashboard por usuário é outra funcionalidade, não um fio faltando desta. A fonte docs/GAPS_CLASSE_MUNDIAL.md:146 lista o item como gap.
-- **Revisão:** em disputa. O cético propõe Não implementado e o juiz ainda não decidiu.
+- **O que os docs afirmam:** useOnboarding e useProductTour fornecem onboarding e tour guiado.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1300,1304`
+- **O que falta:** Tour guiado do produto para novo usuário (hook + componente montado), removido em 018359428; o 'dispensar' do checklist não persiste (OnboardingChecklist.tsx:14 useState, volta a aparecer a cada carga); docs/DOCUMENTACAO_SISTEMA.md:1299,1303 ainda lista useOnboarding.ts e useProductTour.ts.
+- **Evidência:** Hooks citados não existem (ls src/hooks/useOnboarding.ts src/hooks/useProductTour.ts → não existem). useProductTour.ts (131 linhas) apagado no commit 018359428 'Clean up orphan components and hooks' (ancestral de HEAD); useOnboarding.ts + OnboardingWizard.tsx apagados no commit 58526ab8a, cuja mensagem ('Export QuoteDetailDialog') não registra a remoção. O onboarding segue vivo sob outro artefato: src/components/onboarding/OnboardingChecklist.tsx:2,11 usa src/hooks/useOnboardingChecklist.ts:23-42 (consulta real a salespeople, sales, sales_goals), montado em src/pages/Index.tsx:5,189, rota /dashboard (src/routes/AppRoutes.tsx:252). Tour guiado: ausente: grep -rniE 'productTour\|joyride\|shepherd' src → 0. Como metade do item (onboarding) existe integrada e só o tour foi removido, não cabe REMOVIDO_INTENCIONALMENTE para o item inteiro.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Removido de propósito.
+
+### F0658 · Próximo passo: selo visível de "dado de exemplo" onde houver mock
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Planejado: marcar ou remover dado fictício.
+- **Fontes:** `docs/estado/ESTADO_ATUAL.md:303-304`
+- **O que falta:** Componente de selo reutilizável e aplicação (ou troca por dado real) em useClientVsIndustry.ts:39, RecordingSummaryDrawer.tsx:47 e SentimentTimelineChart.tsx:233.
+- **Evidência:** Selos ad hoc existem: src/components/sales/cadence/CadenceTemplateManager.tsx:250-252 ('Exemplo com dados fictícios') e src/components/cadences/MergeTagPicker.tsx:88-89 ('dados de exemplo'); páginas que removeram mock: src/pages/AcompanhamentoPedidos.tsx:141 e src/pages/AssinaturaDigital.tsx:313 ('Nenhum dado de demonstração foi exibido'). Mas segue dado fictício no caminho principal sem selo: src/hooks/bi/useClientVsIndustry.ts:39 (client: 85 fixo) consumido por src/pages/BusinessIntelligencePage.tsx:32,124 (rota em AppRoutes.tsx:722); src/components/conversational/RecordingSummaryDrawer.tsx:47 ('mock timestamp'); src/components/conversational/SentimentTimelineChart.tsx:233 (battleCardId="mock-id"). Plano em docs/estado/ESTADO_ATUAL.md:326-327 (a fonte citava 303-304, linhas erradas). ausente: grep -rniE 'DemoBadge\|SampleDataBadge' src → 0 (nenhum selo reutilizável).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F0661 · Skeletons em todo loading
 
@@ -847,6 +572,15 @@
 - **O que falta:** Criar slide-in e slide-in-right em src/index.css, ou documentar que os nomes reais são slide-left/slide-right.
 - **Evidência:** tailwind.config.ts: fade-in :286/:483, fade-in-scale :312/:486, slide-up :246/:479, slide-down :256/:480, scale-in :302/:485, bounce-in :191/:230/:478. fade-in-up não está em tailwind.config.ts (grep → 0) mas existe em src/index.css:1349 (@utility animate-fade-in-up) e :2671 (@keyframes). slide-in e slide-in-right ausentes: grep em tailwind.config.ts → 0; em src/index.css só race-broadcast-slide-in (:3253).| cético: Veredito mantido. Definições efetivas em src/index.css @theme: fade-in :168, scale-in :170, fade-in-scale :171, slide-up :164, slide-down :165, bounce-in :163; fade-in-up em @keyframes :2671. animate-slide-in e animate-slide-in-right (docs/DESIGN_SYSTEM.md:351,354,502-503) não existem: grep → 0 em src e tailwind.config.ts. Os equivalentes semânticos são --animate-slide-left/--animate-slide-right (index.css:166-167), com outro nome. tailwind.config.ts não é carregado (Tailwin…
 
+### F0738 · Animações de glow em botões: animate-glow-pulse
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Glow pulsante para CTAs (2s).
+- **Fontes:** `docs/DESIGN_SYSTEM.md:462-472,519`
+- **O que falta:** Em src/components/ui/button.tsx:21 e :23, trocar animate-pulse por animate-glow-pulse (ou por um equivalente verde para success). Criar a variante glow-pulse-accent ou retirá-la de docs/DESIGN_SYSTEM.md:469.
+- **Evidência:** O keyframe e a animação existem: tailwind.config.ts:338 'glow-pulse' e :489 'glow-pulse 2s ease-in-out infinite'; src/index.css:174 --animate-glow-pulse e :332 @keyframes glow-pulse. Mas nenhum botão usa a animação: grep -rn 'animate-glow-pulse' src → só a definição em src/index.css:174, 0 usos em .tsx. As variantes de botão 'glow-pulse' e 'glow-pulse-success' aplicam o animate-pulse genérico, não o glow (src/components/ui/button.tsx:20-23). A variante 'glow-pulse-accent', documentada em docs/DESIGN_SYSTEM.md:469, não existe (grep 'glow-pulse-accent' src → 0). Há 7 arquivos com variant="glow-pulse".
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0740 · Baseline as unknown: 155 ocorrências em 122 arquivos (de 219/138), cada uma suprimida por site
 
 - **Tipo:** Doc/config
@@ -879,6 +613,15 @@
 - **O que falta:** Reduzir para ≤155 em src e ≤20 em supabase/functions, rumo a 0; promover a regra para 'error'.
 - **Evidência:** grep -rn 'as unknown as' src/ → 161 (abaixo dos 214 de docs/TECH_DEBT.md:14, mas acima do teto 155 de TYPE_DEBT); supabase/functions/ → 32 (acima do teto 20; 39 contando 'as unknown' simples). Regra eslint.config:68-73 só 'warn'. Meta 0 não atingida e houve regressão em edge functions.| cético: grep -rn 'as unknown as' src \| wc -l → 161 (teto 155); em supabase/functions → 32 (teto 20). Meta 0 não atingida.
 
+### F0745 · Catálogo DoD por rota (175/175)
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Etapa 70 NI: 01_FRONTEND_ROTAS de 08-16.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:72`
+- **O que falta:** Incluir no catálogo os campos de DoD (estados loading/erro/vazio, testes, evidência) e atualizar de 174 para as 180 rotas atuais.
+- **Evidência:** Existe um catálogo por rota, mas ele não é de DoD e está defasado. docs/estado/01_FRONTEND_ROTAS.md:30 abre '## 1. Rotas (174) — tabela completa' (214 linhas começando com '\| `/'). Ele usa um critério mecânico por rota (:17-24: alcançável, camada de leitura, mutação, dado fictício) e tem seções de rotas inalcançáveis (:233), guardas/RBAC (:276) e dados fictícios (:335). A medição é de 2026-08-16, commit d44e3db (:4). Hoje src/routes/AppRoutes.tsx tem 180 path=" (grep -o 'path="'| wc -l → 180). docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:72 marca o item como NI porque o arquivo é antigo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F0746 · Checklist de acessibilidade (17 itens) validado
 
 - **Tipo:** Doc/config
@@ -886,6 +629,24 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:167`
 - **O que falta:** Marcar os 17 itens com evidência e converter os 25 <div onClick> em <button> ou dar a eles role/tabIndex/onKeyDown.
 - **Evidência:** Artefatos existem: docs/accessibility-checklist.md (17 itens, todos '[ ]': grep '\[x\]' → 0; ex. :4-6), SkipLinks importado e montado em src/components/templates/MainLayout.tsx:11,141, tests/a11y/axe-sweep.spec.ts e .github/workflows/a11y-sweep.yml:1 ('A11y Sweep (UI PRs)'). <div onClick> reduzido: 2 ocorrências em linha única (2 arquivos) + ~15 em JSX multilinha (grep aproximado), vs 28 no doc. Nenhum item do checklist marcado com evidência.| cético: docs/accessibility-checklist.md: 17 '[ ]' e 0 '[x]'. SkipLinks importado e montado em src/components/templates/MainLayout.tsx:11,141; tests/a11y/axe-sweep.spec.ts e .github/workflows/a11y-sweep.yml existem. Ainda há 25 '<div ... onClick=' em src (grep multilinha -Pzo).
+
+### F0747 · Chunks grandes no build (vendor-pdf 577 KiB, charts 432 KiB) e PWA precache 683 KiB
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Build mostra chunks grandes, avisos de circularidade entre chunks manuais; maiores JS: vendor-pdf 577,5 KiB, vendor 465 KiB, charts 431,9 KiB, core 407,4 KiB, App 249,2 KiB, WinLoss 240,3 KiB; precache PWA ~683 KiB.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:97-97`
+- **O que falta:** Dividir o vendor (1002 KB) e o vendor-excel (930 KB) para ficarem abaixo de chunkSizeWarningLimit 800, ou rever o limite. Definir um budget para o precache PWA (hoje 2,2 MiB) e checá-lo em pr-checks.yml.
+- **Evidência:** O budget gzip existe e passa no CI: scripts/check-bundle-budget.mjs:17-41 roda em .github/workflows/pr-checks.yml:668 e qa-exhaustive.yml:97; executado agora sobre dist/ → 'Todos os chunks dentro do budget' (TOTAL 2768,3 KB gzip). O problema descrito no item continua e piorou: · dist/assets/vendor-B6XgMiEG.js tem 1002196 B e vendor-excel-BHA6nwWE.js tem 929948 B, acima do chunkSizeWarningLimit: 800 do próprio vite.config.ts:132, e o build ainda emite o aviso de chunk > 800 kB · vendor-pdf tem 569520 B e vendor-charts 487640 B (antes ~432 KiB) · o precache PWA (dist/pwa-sw.js) tem 22 URLs somando 2210 KiB (antes 683 KiB), e o globPatterns de vite.config.ts:24-28 inclui o vendor catch-all · não existe budget de precache: grep -rn 'precache' scripts .github/workflows/pr-checks.yml → 0. Ausência de aviso de circularidade: NÃO VERIFICADO por mim (o build não foi reexecutado; o veredito inici…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F0748 · Classe shadow-soft adaptativa light/dark e token --card-shadow multicamada
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Sombra suave e --card-shadow de 3 camadas no light mode.
+- **Fontes:** `docs/DESIGN_SYSTEM.md:300-302,890-901`
+- **O que falta:** Criar o alias --card-shadow (3 camadas) e @utility shadow-soft sobre os tokens existentes, ou corrigir docs/DESIGN_SYSTEM.md:300-302,890-901 para os nomes reais (--shadow-sm/md).
+- **Evidência:** Os nomes documentados não existem: grep -rln 'shadow-soft\\|--card-shadow' src tailwind.config.ts → 0. O equivalente funcional existe com outros nomes: tokens de sombra multicamada adaptados a light/dark. Light em src/index.css:1993-2001 (--shadow-sm/md/lg/xl, 2 camadas), dark em :2217-2221, expostos em @theme (src/index.css:132-136). O Card padrão usa esses tokens: src/components/ui/card.tsx:12 'shadow-sm hover:shadow-md'. docs/DESIGN_SYSTEM.md:300-302 e :890-901 documentam shadow-soft e --card-shadow de 3 camadas, que não estão no código.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F0749 · Classes auxiliares card-elevated, card-depth, card-interactive e dark:border-glow
 
@@ -948,90 +709,80 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Focus states aplicados automaticamente; botões com glow, inputs com border-primary/60.
 - **Fontes:** `docs/DESIGN_SYSTEM.md:315-330,984-1009`
-- **O que falta:** Criar `.focus-ring-animated` + `@keyframes focus-ring-pulse` em src/index.css ou remover a seção 'Focus Animado' de docs/DESIGN_SYSTEM.md:324-330 e corrigir a descrição do ring global para refletir outline 2px.
-- **Evidência:** Focus global existe: src/index.css:2325-2329 (`:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px }`), inputs 2332-2339 com box-shadow primary/0.25, e `:focus:not(:focus-visible)` 2342. Porém não é `ring-2 ring-primary/50` como docs/DESIGN_SYSTEM.md:315-322 descreve, e `grep -rn 'focus-ring-animated\\|focus-ring-pulse' src/` → 0 resultados (classe e keyframe documentados em DESIGN_SYSTEM.md:326-330 não existem; só `@utility focus-ring` em index.css:1408 e `focus-ring-premium` 1863).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar .focus-ring-animated + @keyframes focus-ring-pulse em src/index.css ou remover a seção de docs/DESIGN_SYSTEM.md e alinhar a descrição do focus global.
+- **Evidência:** Focus global existe: src/index.css:2325-2329 (`:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px }`), inputs 2332-2339 com box-shadow primary/0.25, e `:focus:not(:focus-visible)` 2342. Porém não é `ring-2 ring-primary/50` como docs/DESIGN_SYSTEM.md:315-322 descreve, e `grep -rn 'focus-ring-animated\\|focus-ring-pulse' src/` → 0 resultados (classe e keyframe documentados em DESIGN_SYSTEM.md:326-330 não existem; só `@utility focus-ring` em index.css:1408 e `focus-ring-premium` 1863).| cético: src/index.css:2325-2329 `:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px }` (não ring-2 ring-primary/50); `grep -rn 'focus-ring-animated\\|focus-ring-pulse' src` → 0 (classe e keyframe inexistentes).
 
 ### F0780 · Fontes Plus Jakarta Sans (body) e Space Grotesk (display) com h1-h4 em font-display automático
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** h1, h2, h3, h4 e .font-display usam Space Grotesk com font-weight 600 e letter-spacing negativo.
 - **Fontes:** `docs/DESIGN_SYSTEM.md:24-44,938-953`
-- **O que falta:** Atualizar docs/DESIGN_SYSTEM.md:24-44 e 938-953 para Inter (body) + Sora (display, Space Grotesk fallback), ou trocar as fontes no código se a intenção for Plus Jakarta Sans.
-- **Evidência:** Regra h1-h4 automática existe: src/index.css:2465-2471 (`h1,h2,h3,h4,.font-display { font-family: var(--font-display) }`). Mas `--font-display: Sora, Space Grotesk, ...` (index.css:28 e 1884) — Space Grotesk é apenas fallback; a fonte body é Inter (index.css:27; tailwind.config.ts:23). `grep -c 'Plus Jakarta' src/index.css index.html tailwind.config.ts` → 0 em todos. index.html:66 carrega Space Grotesk, Sora, Inter, JetBrains Mono. docs/DESIGN_SYSTEM.md:24-44 descreve Plus Jakarta Sans + Space Grotesk, divergente do código.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Atualizar docs/DESIGN_SYSTEM.md para Inter + Sora, ou trocar fontes no código se a intenção for Plus Jakarta Sans/Space Grotesk.
+- **Evidência:** Regra h1-h4 automática existe: src/index.css:2465-2471 (`h1,h2,h3,h4,.font-display { font-family: var(--font-display) }`). Mas `--font-display: Sora, Space Grotesk, ...` (index.css:28 e 1884) — Space Grotesk é apenas fallback; a fonte body é Inter (index.css:27; tailwind.config.ts:23). `grep -c 'Plus Jakarta' src/index.css index.html tailwind.config.ts` → 0 em todos. index.html:66 carrega Space Grotesk, Sora, Inter, JetBrains Mono. docs/DESIGN_SYSTEM.md:24-44 descreve Plus Jakarta Sans + Space Grotesk, divergente do código.| cético: Regra h1-h4 existe (src/index.css:2465-2471 `font-family: var(--font-display)`), mas --font-display = 'Sora, Space Grotesk, ...' (index.css:28) — Space Grotesk só fallback; body = var(--font-sans) Inter (index.css:2427, :26-27; tailwind.config.ts sans 'Inter'). index.html:66 carrega Space Grotesk, Sora, Inter, JetBrains Mono; Plus Jakarta Sans ausente (`grep…
 
 ### F0784 · Glass morphism: classes glass e glass-hover (light card/0.9, dark card/0.75)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Light bg-card/80-90 com backdrop-blur; dark bg-card/70-75 com borda branca.
 - **Fontes:** `docs/DESIGN_SYSTEM.md:236-247,1048-1063`
-- **O que falta:** Definir `@utility glass-hover` em src/index.css (ou trocar o uso pelo glass-card-hover existente) e alinhar docs/DESIGN_SYSTEM.md:236-247 aos valores reais de --glass-bg.
-- **Evidência:** `@utility glass` existe em src/index.css:758-763 (backdrop-blur-md + hsl(var(--glass-bg)) + --glass-border), com --glass-bg light `0 0% 100% / 0.8` (index.css:1965) e dark `230 20% 10% / 0.85` (index.css:2196); variantes glass-strong (765) e glass-card (771). Porém `glass-hover` não é definida: `grep -n 'glass-hover' src/index.css` → 0 (só glass-panel-hover/glass-card-hover em 2398/2406), e é usada em 1 arquivo .tsx sem efeito. Valores do doc (card/0.9 light, card/0.75 dark, docs/DESIGN_SYSTEM.md:246-247) não batem com 0.8/0.85.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Definir @utility glass-hover em src/index.css (ou usar glass-card-hover existente em card.tsx:17) e alinhar valores do doc.
+- **Evidência:** `@utility glass` existe em src/index.css:758-763 (backdrop-blur-md + hsl(var(--glass-bg)) + --glass-border), com --glass-bg light `0 0% 100% / 0.8` (index.css:1965) e dark `230 20% 10% / 0.85` (index.css:2196); variantes glass-strong (765) e glass-card (771). Porém `glass-hover` não é definida: `grep -n 'glass-hover' src/index.css` → 0 (só glass-panel-hover/glass-card-hover em 2398/2406), e é usada em 1 arquivo .tsx sem efeito. Valores do doc (card/0.9 light, card/0.75 dark, docs/DESIGN_SYSTEM.md:246-247) não batem com 0.8/0.85.| cético: @utility glass em src/index.css:758 com --glass-bg 0.8 light (:1965) e 0.85 dark (:2196), não card/0.9 e card/0.75. `glass-hover` sem definição em nenhum .css (`grep glass-hover` em src/*.css → 0), mas usada em src/components/ui/card.tsx:17 (variant glass: 'glass glass-hover backdrop-blur-md') — classe sem efeito.
 
 ### F0785 · Gradientes: gradient-primary/secondary/success/xp, gradient-text, gradient-border
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Backgrounds, texto e borda com gradiente.
 - **Fontes:** `docs/DESIGN_SYSTEM.md:253-281`
-- **O que falta:** Adicionar `@utility gradient-primary/secondary/success/xp` em src/index.css (ou alias para bg-gradient-*) — hoje 47 componentes usam uma classe inexistente.
-- **Evidência:** Existem `@utility gradient-text` (src/index.css:498-502), gradient-text-secondary/success/gold (504-514), `@utility gradient-border` (1710-1717), `bg-gradient-primary` (1112) e `bg-gradient-success` (1116), e as vars --gradient-primary/secondary/xp (2019-2021, 2238-2241). Porém as classes documentadas `gradient-primary`, `gradient-secondary`, `gradient-success`, `gradient-xp` (docs/DESIGN_SYSTEM.md:253-266) NÃO são definidas: `grep -n 'utility gradient-primary\\|\.gradient-primary\s*{' src --include=*.css` → 0. `gradient-primary` é usada como className em 47 arquivos .tsx (ex. src/components/sales/CreateSaleDialog.tsx:158,416; src/components/admin/MergeConflictsResolver.tsx:174) sem nenhuma regra CSS correspondente — botões ficam sem o fundo gradiente.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar @utility gradient-primary/secondary/success/xp (ou alias de bg-gradient-*) em src/index.css; hoje 58 usos ficam sem fundo gradiente.
+- **Evidência:** Existem `@utility gradient-text` (src/index.css:498-502), gradient-text-secondary/success/gold (504-514), `@utility gradient-border` (1710-1717), `bg-gradient-primary` (1112) e `bg-gradient-success` (1116), e as vars --gradient-primary/secondary/xp (2019-2021, 2238-2241). Porém as classes documentadas `gradient-primary`, `gradient-secondary`, `gradient-success`, `gradient-xp` (docs/DESIGN_SYSTEM.md:253-266) NÃO são definidas: `grep -n 'utility gradient-primary\\|\.gradient-primary\s*{' src --include=*.css` → 0. `gradient-primary` é usada como className em 47 arquivos .tsx (ex. src/components/sales/CreateSaleDialog.tsx:158,416; src/components/admin/MergeConflictsResolver.tsx:174) sem nenhuma regra CSS correspondente — botões ficam sem o fundo gradiente.| cético: Definidas: gradient-text (index.css:498-502), gradient-border (~1710), bg-gradient-primary (:1112), vars --gradient-primary (:2…
 
 ### F0787 · Layout `src/components/<dominio>/` com `components/ui` como único diretório compartilhado
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** ARCHITECTURE descreve components organizados por domínio (ai, analytics, bi, cadences, coaching, crm, deal-intelligence, dialer, gamification, race, revenue-intelligence, win-loss, customer-success...) e components/ui como primitivas shadcn.
 - **Fontes:** `docs/ARCHITECTURE.md:22-27`
-- **O que falta:** Corrigir docs/ARCHITECTURE.md:22-27: remover `crm` da lista e descrever os 18 SHARED_DIRS do check-domain-boundaries em vez de 'único diretório compartilhado'.
-- **Evidência:** Dos diretórios citados em docs/ARCHITECTURE.md:22-27 existem ai, analytics, bi, cadences, coaching, deal-intelligence, dialer, gamification, race, revenue-intelligence, win-loss, customer-success e ui; `crm/` NÃO existe (`[ -d src/components/crm ]` falso). O doc diz 'components/ui (único diretório compartilhado)' (ARCHITECTURE.md:26), mas scripts/check-domain-boundaries.mjs:33-52 define SHARED_DIRS com 18 pastas compartilhadas (accessibility, atoms, common, debug, effects, errors, filters, icons, keyboard, layout, mobile, molecules, navigation, organisms, shared, skeletons, transitions, ui).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Corrigir docs/ARCHITECTURE.md:22-27 (remover crm, listar os 18 SHARED_DIRS).
+- **Evidência:** Dos diretórios citados em docs/ARCHITECTURE.md:22-27 existem ai, analytics, bi, cadences, coaching, deal-intelligence, dialer, gamification, race, revenue-intelligence, win-loss, customer-success e ui; `crm/` NÃO existe (`[ -d src/components/crm ]` falso). O doc diz 'components/ui (único diretório compartilhado)' (ARCHITECTURE.md:26), mas scripts/check-domain-boundaries.mjs:33-52 define SHARED_DIRS com 18 pastas compartilhadas (accessibility, atoms, common, debug, effects, errors, filters, icons, keyboard, layout, mobile, molecules, navigation, organisms, shared, skeletons, transitions, ui).| cético: Loop `[ -d src/components/$d ]` sobre os 14 diretórios → só `crm` falta. docs/ARCHITECTURE.md:26 diz 'components/ui (único diretório compartilhado)', mas scripts/check-domain-boundaries.mjs:33-52 define SHARED_DIRS com 18 pastas (accessibility, atoms, common, ..., ui).
 
 ### F0789 · Lazy loading e chunks manuais com circularidade
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** O build usa lazy loading/chunks manuais, mas módulos grandes e chunks circulares permanecem.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:268-268`
-- **O que falta:** Garantir que vendor-excel (exceljs, 930 kB) só entre em import() dinâmico nas rotas de export e/ou ajustar manualChunks/chunkSizeWarningLimit para o aviso sumir.
-- **Evidência:** manualChunks em vite.config.ts:145-...; comentário :150-159 explica a invariante que evita o ciclo vendor/vendor-core. Rodei `npx vite build` (EXIT=0, 6373 módulos): `grep -ci circular` no log → 0 avisos de circularidade. Porém persiste o aviso '(!) Some chunks are larger than 800 kB after minification' (log linha 486) por dist/assets/vendor-excel-*.js = 929.94 kB (gzip 256 kB). A metade 'chunks circulares' da afirmação do doc (AUDITORIA_EXAUSTIVA...:268) não se reproduz; a metade 'módulos grandes' sim.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Isolar exceljs em import() dinâmico e/ou ajustar manualChunks para eliminar o aviso de chunk grande.
+- **Evidência:** manualChunks em vite.config.ts:145-...; comentário :150-159 explica a invariante que evita o ciclo vendor/vendor-core. Rodei `npx vite build` (EXIT=0, 6373 módulos): `grep -ci circular` no log → 0 avisos de circularidade. Porém persiste o aviso '(!) Some chunks are larger than 800 kB after minification' (log linha 486) por dist/assets/vendor-excel-*.js = 929.94 kB (gzip 256 kB). A metade 'chunks circulares' da afirmação do doc (AUDITORIA_EXAUSTIVA...:268) não se reproduz; a metade 'módulos grandes' sim.| cético: Sem evidência nova; mantido o build do verificador (vite.config.ts manualChunks, 0 avisos circulares, mas aviso de chunk >800 kB em vendor-excel 930 kB).
 
 ### F0794 · Medição inicial: 152 arquivos com acesso direto ao client fora da camada de dados
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** ADR-010 (service layer): antes da decisão havia 152 arquivos com supabase.from/rpc fora de hooks/services/lib; 18 migrados, 132 na baseline.
 - **Fontes:** `docs/decisions/ADR-010-service-layer.md:9-12`
-- **O que falta:** Migrar os 8 acessos novos para src/hooks\|services, remover as 6 entradas obsoletas (`node scripts/check-data-layer.mjs --update-baseline`) e incluir `check:data-layer` em .github/workflows/pr-checks.yml para o ratchet valer.
-- **Evidência:** scripts/baselines/data-layer.txt tem 134 linhas = 3 comentários + 131 arquivos (≤132 da ADR-010, docs/decisions/ADR-010-service-layer.md:9-12). Porém `node scripts/check-data-layer.mjs` falha: 6 entradas obsoletas (DemandForecast.tsx, ProductMix.tsx, SalesForecast.tsx, MentionInput.tsx, ActivityChart.tsx não existem mais no HEAD; EliteCadenceAnalytics.tsx já migrado) e '❌ 8 arquivo(s) com acesso direto ao Supabase fora da camada de dados' (ex. src/components/admin/AdminSystemStatus.tsx:57-58, src/components/clients/Client360HealthNbaSection.tsx:27-28, src/components/intelligence/ActivityPulse.tsx:14, src/components/sdr/SDRIntelligenceHighlights.tsx:31, SDRSequenceOrchestrator.tsx:34). O script existe em package.json:37 (`check:data-layer`) mas não roda na CI (`grep data-layer .github/workflows/*.yml` → 0; não está em `npm run ci`, package.json:58).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Migrar acessos novos para hooks/services, limpar entradas obsoletas e incluir check:data-layer em .github/workflows/pr-checks.yml.
+- **Evidência:** scripts/baselines/data-layer.txt tem 134 linhas = 3 comentários + 131 arquivos (≤132 da ADR-010, docs/decisions/ADR-010-service-layer.md:9-12). Porém `node scripts/check-data-layer.mjs` falha: 6 entradas obsoletas (DemandForecast.tsx, ProductMix.tsx, SalesForecast.tsx, MentionInput.tsx, ActivityChart.tsx não existem mais no HEAD; EliteCadenceAnalytics.tsx já migrado) e '❌ 8 arquivo(s) com acesso direto ao Supabase fora da camada de dados' (ex. src/components/admin/AdminSystemStatus.tsx:57-58, src/components/clients/Client360HealthNbaSection.tsx:27-28, src/components/intelligence/ActivityPulse.tsx:14, src/components/sdr/SDRIntelligenceHighlights.tsx:31, SDRSequenceOrchestrator.tsx:34). O script existe em package.json:37 (`check:data-layer`) mas não roda na CI (`grep data-layer .github/workflows/*.yml` → 0; não está em `npm run ci`, package.json:58).| cético: `wc -l scripts/baselines/data…
 
 ### F0796 · Micro-interações: press-effect, press-scale, click-bounce
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Efeitos de pressionar e bounce no clique (keyframe click-bounce 0.96→1.02).
 - **Fontes:** `docs/DESIGN_SYSTEM.md:474-485,1025-1042`
-- **O que falta:** Criar `.press-effect`, `.click-bounce` e `@keyframes click-bounce (0.96→1.02)` em src/index.css, ou remover essas classes de docs/DESIGN_SYSTEM.md:474-485/1025-1042.
-- **Evidência:** Só `@utility press-scale` (src/index.css:660-663, active:scale-95) e `press-scale-sm` (665) existem. `grep -n 'press-effect\\|click-bounce' src/index.css` → 0 resultados; `grep -rn 'press-effect\\|click-bounce' src --include=*.tsx` → 0 (sem uso). O doc docs/DESIGN_SYSTEM.md:474-485 e 1025-1042 documenta press-effect, click-bounce e @keyframes click-bounce inexistentes.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar .press-effect, .click-bounce e @keyframes click-bounce em src/index.css ou remover do docs/DESIGN_SYSTEM.md.
+- **Evidência:** Só `@utility press-scale` (src/index.css:660-663, active:scale-95) e `press-scale-sm` (665) existem. `grep -n 'press-effect\\|click-bounce' src/index.css` → 0 resultados; `grep -rn 'press-effect\\|click-bounce' src --include=*.tsx` → 0 (sem uso). O doc docs/DESIGN_SYSTEM.md:474-485 e 1025-1042 documenta press-effect, click-bounce e @keyframes click-bounce inexistentes.| cético: Só @utility press-scale (src/index.css:660) e press-scale-sm (:665). `grep -rn 'press-effect\\|click-bounce' src` (css/ts/tsx) → 0: classes e @keyframes click-bounce inexistentes.
 
 ### F0797 · Migração para Tailwind v4 (sem bg-gradient-to-br)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** A main usa sintaxe Tailwind v4; branches antigas ainda usam bg-gradient-to-br.
 - **Fontes:** `docs/agentes/branches-encerradas-261117.md:194-195`
-- **O que falta:** Trocar `bg-gradient-to-*` por `bg-linear-to-*` nas 9 ocorrências (7 em src/components/pipeline/DealTimeline.tsx) para fechar a migração.
-- **Evidência:** package.json:180 `tailwindcss ^4.3.5` (v4 confirmado; index.css usa `@utility`). Porém `grep -rn 'bg-gradient-to-br' src` → 7 ocorrências, todas em src/components/pipeline/DealTimeline.tsx:97,99,101,102,106,107,321 (9 ocorrências de bg-gradient-to-* no total; 378 já em `bg-linear-to-br`). A afirmação 'main sem bg-gradient-to-br' (docs/agentes/branches-encerradas-261117.md:194-195) não é exata — a sintaxe legada ainda funciona no v4 como alias, mas permanece.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Trocar bg-gradient-to-* por bg-linear-to-* nas 9 ocorrências.
+- **Evidência:** package.json:180 `tailwindcss ^4.3.5` (v4 confirmado; index.css usa `@utility`). Porém `grep -rn 'bg-gradient-to-br' src` → 7 ocorrências, todas em src/components/pipeline/DealTimeline.tsx:97,99,101,102,106,107,321 (9 ocorrências de bg-gradient-to-* no total; 378 já em `bg-linear-to-br`). A afirmação 'main sem bg-gradient-to-br' (docs/agentes/branches-encerradas-261117.md:194-195) não é exata — a sintaxe legada ainda funciona no v4 como alias, mas permanece.| cético: package.json:180 tailwindcss ^4.3.5; `grep -rn 'bg-gradient-to-' src` → 9 ocorrências: src/components/pipeline/DealTimeline.tsx:97,99,101,102,106,107,276,321 e src/components/gamification/XPHistoryTimeline.tsx:175.
 
 ### F0798 · Módulos não alcançados removidos (7 de ~27)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Etapa 92 P: removidos useAICopilot, useRevenueIntelligence, useGoals, sessionHelpers, useSessionManagement, lib/bi/mockData, utils/fuzzing.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:91`
-- **O que falta:** Corrigir A_planos_execucao.md:91 (5 de 7 removidos; 2 estão em uso) e registrar decisão para os ~20 módulos restantes da etapa 92.
-- **Evidência:** Ausentes (confirmado): src/hooks/useAICopilot.*, src/hooks/useRevenueIntelligence.ts, src/hooks/useGoals.ts, src/lib/bi/mockData.ts, src/utils/fuzzing.ts (`find src -iname '*AICopilot*' -o -iname 'useGoals*' -o -iname 'mockData*' -o -iname 'fuzzing*'` → 0). Porém `sessionHelpers` e `useSessionManagement`, listados como removidos em docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:91, EXISTEM em src/hooks/sessionHelpers.ts e src/hooks/useSessionManagement.ts e são alcançados: src/components/security/SessionManager.tsx:12,54 → montado em src/pages/SecurityDashboard.tsx:30,284. Decisão sobre os ~20 restantes não registrada (nenhum doc posterior).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Corrigir A_planos_execucao.md:91 e registrar decisão para os ~20 módulos restantes.
+- **Evidência:** Ausentes (confirmado): src/hooks/useAICopilot.*, src/hooks/useRevenueIntelligence.ts, src/hooks/useGoals.ts, src/lib/bi/mockData.ts, src/utils/fuzzing.ts (`find src -iname '*AICopilot*' -o -iname 'useGoals*' -o -iname 'mockData*' -o -iname 'fuzzing*'` → 0). Porém `sessionHelpers` e `useSessionManagement`, listados como removidos em docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:91, EXISTEM em src/hooks/sessionHelpers.ts e src/hooks/useSessionManagement.ts e são alcançados: src/components/security/SessionManager.tsx:12,54 → montado em src/pages/SecurityDashboard.tsx:30,284. Decisão sobre os ~20 restantes não registrada (nenhum doc posterior).| cético: docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:91 lista 7 removidos incluindo sessionHelpers e useSessionManagement, mas ambos existem: `ls src/hooks/sessionHelpers.ts src/hooks/useSession…
 
 ### F0800 · noUncheckedIndexedAccess ligado
 
@@ -1129,6 +880,24 @@
 - **O que falta:** Remover os `as never` de RPCs que types.ts já cobre e comentar os casts restantes. Opcional: regra de lint/check que exija comentário.
 - **Evidência:** grep 'as never' src/hooks src/services → 64 ocorrências. Sem comentário explícito: src/hooks/admin/usePlatformSLO.ts:32, src/hooks/admin/useWebVitalsP75.ts:24, src/hooks/admin/useConnectionMetrics.ts:74,86, src/hooks/reporting/useScheduledReportRuns.ts:11, src/hooks/email/useCampaignOptOutRates.ts:27-28, src/hooks/email/useCampaignDeliveryStats.ts:19-20, src/hooks/email/useRecoveryRates.ts:43-44,66-67, src/hooks/useCompetitiveRanking.ts:33. RPCs já tipados em src/integrations/supabase/types.ts (fn_admin_platform_slo :24152, transition_sale_status :25130; sync_challenge_progress, claim_daily_challenge_reward, update_client_portfolio_status, transition_commission_status, fn_admin_web_vitals_p75, fn_admin_cron_alert_breakdown — 1 ocorrência cada) continuam com cast em usePipeline.ts:159, useQuotes.ts:229, useMultiplePipelines.ts:154, useDailyChallenges.ts:60,106 etc. scripts/check-data-lay…
 
+### F0829 · Secret de edge VAPID_PRIVATE_KEY
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Doc lista o secret `VAPID_PRIVATE_KEY` — chave privada VAPID (push) — como configurado nas Edge Functions.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1687-1698`
+- **O que falta:** Incluir send-push-notification, e uma função real que a chame, na allowlist em .github/workflows/deploy.yml:144. Continua NÃO VERIFICADO se o secret existe no projeto, porque não tive acesso à listagem de secrets das edge functions.
+- **Evidência:** Só uma função lê o secret: supabase/functions/send-push-notification/index.ts:347 (Deno.env.get('VAPID_PRIVATE_KEY')). Se o secret faltar, :348-353 responde 503 vapid_not_configured. A função está fora da allowlist ACTIVE: sed -n 144p .github/workflows/deploy.yml| sed 's/\n/\n/g' \| grep -cE 'push\|vapid\|device' → 0 de 100 linhas. Isso vale também para new-device-alert, que é quem chama a função → 0. No snapshot vault.md, grep -il vapid → 0. O código lê o secret, mas essa função não roda em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
+
+### F0830 · Secret de edge VAPID_PUBLIC_KEY
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Doc lista o secret `VAPID_PUBLIC_KEY` — chave pública VAPID (push) — como configurado nas Edge Functions.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1687-1698`
+- **O que falta:** Incluir push-subscribe e send-push-notification na allowlist (deploy.yml:144). Confirmar VAPID_PUBLIC_KEY nos secrets do projeto, o que não dá para verificar sem a listagem.
+- **Evidência:** Duas funções leem o secret: supabase/functions/push-subscribe/index.ts:66 e send-push-notification/index.ts:346. Nenhuma está na allowlist ACTIVE (.github/workflows/deploy.yml:144: grep push → 0 de 100). O front chama push-subscribe em src/hooks/usePushNotifications.ts:58. Sem a chave, o hook mostra toast.success('Notificações do navegador ativadas') e marca isSubscribed=true sem assinar o push (usePushNotifications.ts:119-125).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
+
 ### F0831 · Segredo VAPID_PUBLIC_KEY lido por 1 edge function(s)
 
 - **Tipo:** Doc/config
@@ -1166,54 +935,48 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Token CSS especial --busy (tempo real / presença / glow / card elevado).
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1616-1623`
-- **O que falta:** Nenhum componente consome o token (classe status-busy/bg-busy nunca aplicada). Aplicar em um indicador de presença real (ex.: badge de status de vendedor) ou remover o token e documentar.
-- **Evidência:** Definido: src/index.css:1941 `--busy: 0 84% 60%` (:root) e src/index.css:2172 (.dark); src/index.css:113 `--color-busy`; utilitário `@utility status-busy` em src/index.css:907-914; tailwind.config.ts:143 `busy`. Uso em componente: ausente — `grep -rnE '(bg\|text\|border\|ring\|fill)-busy\b\|status-busy\|var\(--busy' src --include=*.tsx --include=*.ts` → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Nenhum componente consome --busy/status-busy. Aplicar o token num indicador de presença real ou removê-lo e documentar.
+- **Evidência:** Definido: src/index.css:1941 `--busy: 0 84% 60%` (:root) e src/index.css:2172 (.dark); src/index.css:113 `--color-busy`; utilitário `@utility status-busy` em src/index.css:907-914; tailwind.config.ts:143 `busy`. Uso em componente: ausente — `grep -rnE '(bg\|text\|border\|ring\|fill)-busy\b\|status-busy\|var\(--busy' src --include=*.tsx --include=*.ts` → 0 resultados.| cético: Confirmado: src/index.css:1941 `--busy`, :113 `--color-busy`, :907-914 `@utility status-busy`. `grep -rnE '\b(bg\|text\|border\|ring\|fill\|from\|to\|via\|shadow)-(online\|offline\|busy)\b\|status-(online\|offline\|busy)\|var\(--(online\|offline\|busy)\)' src` devolve só o próprio index.css e badge.tsx:47-48, nenhum consumidor de busy. src/components/arena/ArenaStatusBadge.tsx:33-38 tem um status 'busy', mas usa bg-status-warning e não o token --busy.
 
 ### F0854 · Token especial --offline
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Token CSS especial --offline (tempo real / presença / glow / card elevado).
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1616-1623`
-- **O que falta:** Variante Badge `inactive` (única que usa --offline) não é usada em nenhuma página/componente; ligar a um indicador de presença real ou remover.
-- **Evidência:** Definido: src/index.css:1940 `--offline: 220 10% 55%` (:root), src/index.css:2171 (.dark); tailwind.config.ts:142 `offline`. Único consumidor é a variante `inactive` em src/components/ui/badge.tsx:48, mas `grep -rnE "variant=\"(active\|inactive)\"\|\? 'active' : 'inactive'" src --include=*.tsx` → 0 usos da variante; `grep -rnE '(bg\|text\|border)-offline' src --include=*.tsx| grep -v badge.tsx` → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** A variante Badge `inactive`, a única que usa --offline, não é montada em nenhum lugar. Ligar a um indicador de presença real ou remover.
+- **Evidência:** Definido: src/index.css:1940 `--offline: 220 10% 55%` (:root), src/index.css:2171 (.dark); tailwind.config.ts:142 `offline`. Único consumidor é a variante `inactive` em src/components/ui/badge.tsx:48, mas `grep -rnE "variant=\"(active\|inactive)\"\|\? 'active' : 'inactive'" src --include=*.tsx` → 0 usos da variante; `grep -rnE '(bg\|text\|border)-offline' src --include=*.tsx| grep -v badge.tsx` → 0. \| cético: Confirmado: o único consumidor é src/components/ui/badge.tsx:48 (variante `inactive`). Nenhum `variant="inactive"` em src; os mapas de status encontrados, como PortfolioTableRow.tsx:91, usam 'default'/'secondary'. O estado 'offline' de src/components/arena/ArenaStatusBadge.tsx:47-52 usa bg-muted-foreground, não --offline.
 
 ### F0855 · Token especial --online
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Token CSS especial --online (tempo real / presença / glow / card elevado).
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1616-1623`
-- **O que falta:** Variante Badge `active` (única que usa --online) não é montada em lugar nenhum; usar em indicador de presença ou remover token/variante.
-- **Evidência:** Definido: src/index.css:1939 `--online: 152 76% 42%` (:root), src/index.css:2170 (.dark); tailwind.config.ts:141 `online`. Único consumidor é a variante `active` em src/components/ui/badge.tsx:47; `grep -rnE "variant=\"(active\|inactive)\"" src --include=*.tsx` → 0 usos; `grep -rnE '(bg\|text\|border)-online' src --include=*.tsx| grep -v badge.tsx` → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** A variante Badge `active`, a única que usa --online, não é usada. Ligar a um indicador de presença ou remover o token e a variante.
+- **Evidência:** Definido: src/index.css:1939 `--online: 152 76% 42%` (:root), src/index.css:2170 (.dark); tailwind.config.ts:141 `online`. Único consumidor é a variante `active` em src/components/ui/badge.tsx:47; `grep -rnE "variant=\"(active\|inactive)\"" src --include=*.tsx` → 0 usos; `grep -rnE '(bg\|text\|border)-online' src --include=*.tsx| grep -v badge.tsx` → 0. \| cético: Confirmado: o único consumidor é src/components/ui/badge.tsx:47 (variante `active`), sem nenhum uso de `variant="active"` em src. O status 'online' de ArenaStatusBadge.tsx:19-24 usa bg-status-success, não --online.
 
 ### F0857 · Tokens de cor ajustados: --foreground 225 30% 10% / 0 0% 98%, --muted-foreground 220 20% 35% / 225 15% 65%, --border 220 20% 85% / 225 25% 20%, --success 142 7…
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Valores light/dark dos tokens após a sessão de melhorias.
 - **Fontes:** `docs/DESIGN_SYSTEM.md:1094-1101`
-- **O que falta:** Atualizar docs/DESIGN_SYSTEM.md:1094-1101 com os valores vigentes de src/index.css (ou registrar que foram alterados depois da sessão de melhorias).
-- **Evidência:** Valores reais divergem dos documentados em docs/DESIGN_SYSTEM.md:1094-1101. Light (:root): src/index.css:1889 `--foreground: 230 25% 12%` (doc 225 30% 10%), :1914 `--muted-foreground: 220 12% 40%` (doc 220 20% 35%), :1925 `--border: 220 15% 88%` (doc 220 20% 85%), :1930 `--success: 152 76% 42%` (doc 142 70% 35%). Dark (.dark): :2123 `--foreground: 0 0% 98%` (confere), :2145 `--muted-foreground: 220 8% 82%` (doc 225 15% 65%), :2156 `--border: 230 15% 22%` (doc 225 25% 20%), :2161 `--success: 152 85% 48%` (doc 142 70% 50%). Só 1 de 8 valores bate.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Alinhar docs/DESIGN_SYSTEM.md:1094-1101 com os valores atuais de src/index.css.
+- **Evidência:** Valores reais divergem dos documentados em docs/DESIGN_SYSTEM.md:1094-1101. Light (:root): src/index.css:1889 `--foreground: 230 25% 12%` (doc 225 30% 10%), :1914 `--muted-foreground: 220 12% 40%` (doc 220 20% 35%), :1925 `--border: 220 15% 88%` (doc 220 20% 85%), :1930 `--success: 152 76% 42%` (doc 142 70% 35%). Dark (.dark): :2123 `--foreground: 0 0% 98%` (confere), :2145 `--muted-foreground: 220 8% 82%` (doc 225 15% 65%), :2156 `--border: 230 15% 22%` (doc 225 25% 20%), :2161 `--success: 152 85% 48%` (doc 142 70% 50%). Só 1 de 8 valores bate.| cético: Confirmado em src/index.css. Light: :1889 `--foreground: 230 25% 12%`, :1914 `--muted-foreground: 220 12% 40%`, :1925 `--border: 220 15% 88%`, :1930 `--success: 152 76% 42%`. Dark: :2123 `0 0% 98%` (confere), :2145 `220 8% 82%`, :2156 `230 15% 22%`, :2161 `152 85% 48%`. Só 1 dos 8 valores bate com docs/DESIGN_SYSTEM.md:1094-1101.
 
 ### F0859 · Transições de tema suaves (300ms cubic-bezier) com no-transition e data-no-transition
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Transições light/dark de 250→300ms; elementos interativos 150ms; opt-out por classe ou data attribute.
 - **Fontes:** `docs/DESIGN_SYSTEM.md:620-632,957-967`
-- **O que falta:** Adicionar regras `.no-transition, [data-no-transition] { transition: none !important; }` em src/index.css ou remover a seção de docs/DESIGN_SYSTEM.md:625-632; alinhar doc (300ms/150ms) ao código (250ms/200ms).
-- **Evidência:** Transição global existe: src/index.css:2367-2375 `*, *::before, *::after { transition-property: background-color, border-color, color, fill, stroke, box-shadow, opacity, transform, filter; transition-duration: 250ms; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }`; interativos em src/index.css:2377-2385 com 200ms (doc diz 150ms); prefers-reduced-motion em src/index.css:2420. Opt-out ausente: `grep -rnE 'no-transition' src/ .` → 0 resultados (nem `.no-transition` nem `[data-no-transition]`). Duração é 250ms, não os 300ms declarados em docs/DESIGN_SYSTEM.md:961.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar `.no-transition, [data-no-transition] { transition: none !important; }` e alinhar doc e código (300/150ms na doc contra 250/200ms no código).
+- **Evidência:** Transição global existe: src/index.css:2367-2375 `*, *::before, *::after { transition-property: background-color, border-color, color, fill, stroke, box-shadow, opacity, transform, filter; transition-duration: 250ms; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }`; interativos em src/index.css:2377-2385 com 200ms (doc diz 150ms); prefers-reduced-motion em src/index.css:2420. Opt-out ausente: `grep -rnE 'no-transition' src/ .` → 0 resultados (nem `.no-transition` nem `[data-no-transition]`). Duração é 250ms, não os 300ms declarados em docs/DESIGN_SYSTEM.md:961.| cético: A transição global existe em src/index.css:2367-2375 (250ms, cubic-bezier(0.4,0,0.2,1)), e os elementos interativos usam 200ms (:2377-2385). O opt-out não existe: `grep -rnE "no-transition\|data-no-transition\|disableTransitionOnChange" src index.html` → 0 resultados.
 
 ### F0861 · tsconfig strict e zero any
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Ação concreta: habilitar strict e eliminar any.
 - **Fontes:** `docs/ENGINEERING_MANIFESTO.md:67`
-- **O que falta:** Eliminar os 3 `any` restantes e reduzir scripts/typecheck-baseline.json (882 erros) até zero, movendo as flags de tsconfig.strict.json para tsconfig.app.json conforme scripts/check-typecheck-baseline.mjs:13.
-- **Evidência:** strict ativo: tsconfig.app.json:14 `"strict": true`. Mas `any` não é zero: src/global.d.ts:10, src/global.d.ts:19, src/lib/quotePdfExporter.ts:131. Baseline não está em zero: scripts/typecheck-baseline.json:5 `"total": 882` (flags noUncheckedIndexedAccess/noUnusedLocals/noUnusedParameters em tsconfig.strict.json, ver scripts/check-typecheck-baseline.mjs:5-13); package.json:33 `typecheck:baseline`.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Eliminar os 3 `any` e zerar a baseline de 882 erros, promovendo as flags de tsconfig.strict.json para tsconfig.app.json.
+- **Evidência:** strict ativo: tsconfig.app.json:14 `"strict": true`. Mas `any` não é zero: src/global.d.ts:10, src/global.d.ts:19, src/lib/quotePdfExporter.ts:131. Baseline não está em zero: scripts/typecheck-baseline.json:5 `"total": 882` (flags noUncheckedIndexedAccess/noUnusedLocals/noUnusedParameters em tsconfig.strict.json, ver scripts/check-typecheck-baseline.mjs:5-13); package.json:33 `typecheck:baseline`.| cético: strict está ativo (tsconfig.app.json:14). Restam 3 `any` em produção: src/global.d.ts:10, src/global.d.ts:19 e src/lib/quotePdfExporter.ts:131. A baseline não está em zero: scripts/typecheck-baseline.json:5 `"total": 882`, com flags extras em tsconfig.strict.json (:3-4).
 
 ### F0862 · vercel.json com rewrites de SPA e headers de segurança (CSP só em meta)
 
@@ -1221,8 +984,8 @@
 - **O que os docs afirmam:** vercel.json inexistente; CSP só em index.html:56.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:174`
 - **O que falta:** Mover a CSP completa de index.html:56 para o header em vercel.json:22-24 (hoje só `frame-ancestors`); confirmar headers com `curl -I` em produção.
-- **Evidência:** vercel.json existe (contradiz docs/auditoria/.../G_infra_ci_integracoes.md:174): vercel.json:3-8 rewrite `/(.*)`→`/index.html`; vercel.json:9-37 headers X-Content-Type-Options, X-Frame-Options, Referrer-Policy, HSTS e `Content-Security-Policy: frame-ancestors 'self'` (vercel.json:22-24). A CSP completa (default-src/script-src/connect-src) continua só na meta em index.html:56. Resposta HTTP de produção não verificável daqui: `curl -I https://promo-champions-v2-1.vercel.app/` → 403 do proxy do ambiente.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** vercel.json existe (contradiz docs/auditoria/.../G_infra_ci_integracoes.md:174): vercel.json:3-8 rewrite `/(.*)`→`/index.html`; vercel.json:9-37 headers X-Content-Type-Options, X-Frame-Options, Referrer-Policy, HSTS e `Content-Security-Policy: frame-ancestors 'self'` (vercel.json:22-24). A CSP completa (default-src/script-src/connect-src) continua só na meta em index.html:56. Resposta HTTP de produção não verificável daqui: `curl -I https://promo-champions-v2-1.vercel.app/` → 403 do proxy do ambiente.| CONTESTADO pelo cético (IMPLEMENTADO): O critério ('vercel.json presente com rewrites e headers; resposta HTTP traz CSP') está atendido no repositório. Rewrite de SPA em vercel.json:3-8 (`/(.*)`→`/index.html`). Headers de segurança em vercel.json:13-36 (nosniff, X-Frame-Options, HSTS, Referrer-Policy). Header `Content-Security-Policy: frame-ancestors 'self'` em vercel.json:21-24, que é ju…
+- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F3441 · Edge function send-push-notification (10 afirmações nos docs)
 
@@ -1237,36 +1000,142 @@
 - **Tipo:** Função SQL/RPC
 - **O que os docs afirmam:** Etapa 73 P.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:74`
-- **O que falta:** Mover a soma semanal de src/hooks/gamification/useWeeklyRanking.ts:27-49 e os totais de src/hooks/crm/useClientPortfolio.ts:153,199 para RPC/view SQL; definir orçamento de queries por tela (doc A_planos_execucao.md:74 continua 'P').
-- **Evidência:** Agregação no banco existe para ranking: view public.competitive_ranking (snapshot views.md:206) e mv_competitive_ranking, consumida em src/hooks/useCompetitiveRanking.ts:33 `.from('competitive_ranking')`; refresh via trigger public.trg_refresh_ranking_on_sale (functions.md). Portfólio: RPCs public.route_unassigned_client_portfolio e update_client_portfolio_status usadas em src/hooks/crm/useClientPortfolio.ts:66,224. Porém agregação no cliente persiste: src/hooks/gamification/useWeeklyRanking.ts:27-49 lê `sales(salesperson_id, amount)` e soma com `.reduce` por vendedor; src/hooks/crm/useClientPortfolio.ts:153 `totalValue = portfolio.reduce(...)` e :199 `from('clients').select('*')`.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Levar o ranking semanal e os totais de portfólio para RPC/view SQL e definir orçamento de queries por tela.
+- **Evidência:** Agregação no banco existe para ranking: view public.competitive_ranking (snapshot views.md:206) e mv_competitive_ranking, consumida em src/hooks/useCompetitiveRanking.ts:33 `.from('competitive_ranking')`; refresh via trigger public.trg_refresh_ranking_on_sale (functions.md). Portfólio: RPCs public.route_unassigned_client_portfolio e update_client_portfolio_status usadas em src/hooks/crm/useClientPortfolio.ts:66,224. Porém agregação no cliente persiste: src/hooks/gamification/useWeeklyRanking.ts:27-49 lê `sales(salesperson_id, amount)` e soma com `.reduce` por vendedor; src/hooks/crm/useClientPortfolio.ts:153 `totalValue = portfolio.reduce(...)` e :199 `from('clients').select('*')`.| cético: A agregação no banco existe: views.md:206 public.competitive_ranking (depende de mv_competitive_ranking, :398) e functions.md:328 route_unassigned_client_portfolio. A agregação no cliente continua: s…
 
 ### F0871 · `src/hooks/<dominio>/` com hooks TanStack Query por domínio
 
 - **Tipo:** Hook
 - **O que os docs afirmam:** ARCHITECTURE: hooks TanStack Query organizados por domínio em src/hooks/<dominio>/.
 - **Fontes:** `docs/ARCHITECTURE.md:28-28`
-- **O que falta:** Mover os 143 hooks da raiz de src/hooks para subpastas de domínio (ou atualizar docs/ARCHITECTURE.md:28 para refletir a organização mista).
-- **Evidência:** Subpastas por domínio existem: `ls -p src/hooks| grep / \| wc -l` → 46 (crm, admin, reports, bi, pipeline...); hooks nelas usam TanStack Query com queryKey prefixada, ex.: src/hooks/crm/useClientPortfolio.ts:31 `queryKey: ['client_portfolio', salespersonId]`; 6/7 arquivos em src/hooks/crm usam useQuery/useMutation. Mas a convenção não é seguida na maioria: `ls -p src/hooks \| grep -v / \| grep -E '^use' \| grep -v .test.` → 143 hooks soltos na raiz (useCompetitiveRanking.ts, useCadences.ts, useCommissions.ts, useBitrix24.ts...), além de utilitários soltos (circuitBreakerUtils.ts, sessionHelpers.ts).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Mover os 143 hooks da raiz para subpastas de domínio ou atualizar o ARCHITECTURE.md para a organização mista.
+- **Evidência:** Subpastas por domínio existem: `ls -p src/hooks| grep / \| wc -l` → 46 (crm, admin, reports, bi, pipeline...); hooks nelas usam TanStack Query com queryKey prefixada, ex.: src/hooks/crm/useClientPortfolio.ts:31 `queryKey: ['client_portfolio', salespersonId]`; 6/7 arquivos em src/hooks/crm usam useQuery/useMutation. Mas a convenção não é seguida na maioria: `ls -p src/hooks \| grep -v / \| grep -E '^use' \| grep -v .test.` → 143 hooks soltos na raiz (useCompetitiveRanking.ts, useCadences.ts, useCommissions.ts, useBitrix24.ts...), além de utilitários soltos (circuitBreakerUtils.ts, sessionHelpers.ts). \| cético: `ls -p src/hooks \| grep / \| wc -l` → 46 subpastas (crm, admin, reports, entre outras). `ls -p src/hooks \| grep -v / \| grep -E '^use' \| grep -v '\.test\.' \| wc -l` → 143 hooks soltos na raiz, contra a convenção de docs/ARCHITECTURE.md:28.
 
-### F3442 · Duplicata local de useDebouncedValue em useCallLibrarySearch.ts
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc aponta debounce em só 4 buscas e duplicata de useDebouncedValue em useCallLibrarySearch.ts:16.
-- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:309`
-- **O que falta:** arquivo src/hooks/conversational/useCallLibrarySearch.ts existe mas hook não consta em hooks.json (não exportado/indexado)
-- **Evidência:** arquivo src/hooks/conversational/useCallLibrarySearch.ts existe mas hook não consta em hooks.json (não exportado/indexado)| CONTESTADO pelo cético (IMPLEMENTADO): src/hooks/conversational/useCallLibrarySearch.ts:3 importa `import { useDebouncedValue } from '@/hooks/useDebouncedValue';` e usa em :16/17 — NÃO redefine localmente o debounce, contrariando a descrição do doc ('duplicata local de useDebouncedValue em useCallLibrarySearch.ts:16'). O hook useSearchCallLibrary é consumido em src/components/conversational/CallLibrarySearch.tsx:7.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3475 · Hook useRateLimit.ts
+### F4756 · Hook useCircuitBreaker (2 afirmações nos docs)
 
 - **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useRateLimit.ts` — rate limiting genérico.
+- **O que os docs afirmam:** Doc lista o hook `useCircuitBreaker.ts` — circuit breaker pattern.| useCircuitBreaker: proteção de cascata não exposta; arquivo de lógica pura nunca importado (ou quase).
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`, `docs/FUNCIONALIDADES_SEM_UI.md:133`
+- **O que falta:** Ativar o circuit breaker numa chamada real (por exemplo circuitBreaker:{enabled:true,name} em src/hooks/sales/useSalesData.ts:54) ou consumir useCircuitBreaker. A outra saída é remover o hook morto.
+- **Evidência:** A função do hook (src/hooks/useCircuitBreaker.ts:21) não tem chamador. 'grep -rn "useCircuitBreaker(" src' traz só a definição. Os importadores usam só os reexports: CircuitBreakerDashboard.tsx:10 e useRetryMutation.ts:7 (withCircuitBreaker). O withCircuitBreaker só é acionado com circuitBreaker.enabled (useRetryMutation.ts:179), e o único chamador, useSalesData.ts:54-55, passa apenas retryConfig. O painel está montado (AdminDashboard.tsx:171, Configuracoes.tsx:350), mas nenhum circuito do front é registrado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4760 · Hook useCustomTheme.ts
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc lista o hook `useCustomTheme.ts` — tema customizado.
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
-- **O que falta:** arquivo src/hooks/useRateLimit.ts existe mas hook não consta em hooks.json (não exportado/indexado)
-- **Evidência:** arquivo src/hooks/useRateLimit.ts existe mas hook não consta em hooks.json (não exportado/indexado)| CONTESTADO pelo cético (IMPLEMENTADO): src/hooks/useRateLimit.ts exporta useRateLimitSettings (l.27), useRateLimitLogs (l.79) e useRateLimitStats (l.107), com query e mutation reais em rate_limit_settings e rate_limit_logs (l.34,46,87,117,123). Consumido por src/components/security/RateLimitDashboard.tsx:39-43,69-72, montado em src/pages/SecurityDashboard.tsx:281. A página está na rota /seguranca (AppRoutes.tsx:1045-1050, com guarda Admin) e no menu (sidebarMenuData.ts:371). No banco real, rate_limit_settings e rate_limit_logs existem com RLS 'sim' (tables.md:289-290). A pré-checagem errou ao procurar um export literal 'useRateLimit'.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **O que falta:** Aplicar 'theme-config' na inicialização, com um provider ou hook montado em src/App.tsx ou src/components/templates/MainLayout.tsx.
+- **Evidência:** src/hooks/useCustomTheme.ts:50-70 aplica --primary, high-contrast e reduce-motion no documentElement só enquanto o hook está montado. O único consumidor é ThemeCustomizer.tsx:49, dentro de TabsContent value="skins" (Configuracoes.tsx:273-274), com a aba padrão sendo 'roles' (Configuracoes.tsx:95). 'grep -rn theme-config src index.html public' só encontra useCustomTheme.ts:38 e :88. Nenhum código aplica a cor de destaque, o alto contraste ou o movimento reduzido ao abrir o app. Só o modo claro/escuro volta, via a chave 'theme' (useCustomTheme.ts:89, lida por useTheme.ts:8).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4761 · Hook useFocusMode.ts
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc lista o hook `useFocusMode.ts` — modo foco.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
+- **O que falta:** Compartilhar o estado do modo foco entre o toggle e o lembrete (contexto ou store) para o lembrete Pomodoro disparar.
+- **Evidência:** O estado fica num useState local por instância (src/hooks/useFocusMode.ts:28), sem contexto e sem listener de storage ('grep -n "storage\\|addEventListener" useFocusMode.ts' → só o localStorage.getItem). Há duas instâncias independentes: FocusModeToggle (FocusModeToggle.tsx:17, montado em DesktopTopBar.tsx:260) e FocusModeBreakReminder (FocusModeToggle.tsx:119, montado em MainLayout.tsx:211). A instância do lembrete nasce com enabled:false (useFocusMode.ts:36), então o timer de pausa (linhas 80-98) nunca roda nela. As classes de foco funcionam pelo toggle.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4762 · Hook useGlobalKeyboardShortcuts.ts
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc lista o hook `useGlobalKeyboardShortcuts.ts` — atalhos globais.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
+- **O que falta:** Registrar os handlers de busca, nova venda e novo cliente. Montar o ThemeProvider do next-themes, ou usar @/hooks/useTheme, para o atalho de tema funcionar.
+- **Evidência:** O hook é montado em src/components/keyboard/KeyboardShortcutsProvider.tsx:149-156. As ações de busca, nova venda e novo cliente chamam refs vazias (linhas 47-61), e 'grep -rn "registerSearchHandler\\|registerNewSaleHandler\\|registerNewClientHandler" src' fora do provider → 0. O contexto nem tem consumidor. A ação do Escape está vazia (useGlobalKeyboardShortcuts.ts:41-46). O alternar tema usa useTheme do next-themes (KeyboardShortcutsProvider.tsx:14,40), mas 'grep -rn "<ThemeProvider" src' → 0, e sem provider o next-themes usa setTheme:e=>{} (node_modules/next-themes/dist/index.mjs). Funcionam a sequência G+tecla, Alt+← e '?'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3466 · Hook useInfiniteQuery (2 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc aponta 4 .range( para 1.022 .select( (truncamento silencioso em 1.000 linhas); ação: pagedQuery + useInfiniteQuery nas 20 páginas de maior volume.| T9 P: só 2 lugares.
+- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:306,313,551-557,576`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:330`
+- **O que falta:** pagedQuery (src/lib/db/) não existe. useInfiniteQuery está só nas gravações de ligação, não nas ~20 listagens de maior volume. A maioria dos .select( segue sem paginação e corta em 1.000 linhas sem aviso.
+- **Evidência:** src/hooks/conversational/useCallRecordings.ts:2,105,113 (useInfiniteQuery + .range, 50 por página), consumido em src/components/conversational/RecordingSummaryDrawer.tsx:9,38. grep -rl useInfiniteQuery src → 1 arquivo. Helper src/lib/supabase/fetchAllRows.ts:21, usado em 10 arquivos. grep -rn '.range(' src → 20 contra 1.034 '.select('. ausente: grep -rl pagedQuery src → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4763 · Hook useLogLoginAttempt (2 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** NÃO VERIFICADO caso a caso (useLogLoginAttempt, useIndexEntity, useSupplier*).| Definido em `src/hooks/useSecurityMonitoring.ts`; consumido apenas por 1 hook (useIndexEntity por 3; useSupplierMutations 1 + barrel). Vivo somente se o hook-pai for vivo.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:236`, `docs/estado/09_HOOKS_SERVICES.md:239`
+- **O que falta:** Remover useLogLoginAttempt e o reexport em useIPBlocking.ts:122, ou usá-lo no fluxo de login.
+- **Evidência:** useLogLoginAttempt (src/hooks/useSecurityMonitoring.ts:44) não tem consumidor. 'grep -rn useLogLoginAttempt src supabase' encontra só a definição e o reexport em src/hooks/useIPBlocking.ts:122. useIndexEntity é consumido (useSalesData.ts:52, useClients.ts:48 e :67). O critério 'cada um com consumidor ou removido' falha para useLogLoginAttempt.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4771 · Hook usePushNotifications.ts
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc lista o hook `usePushNotifications.ts` — push notifications.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:963,1229-1235`
+- **O que falta:** Incluir push-subscribe (e send-push-notification, para o envio) na allowlist ACTIVE de .github/workflows/deploy.yml:144 e fazer o deploy.
+- **Evidência:** src/hooks/usePushNotifications.ts:58, :136 e :187 chamam supabase.functions.invoke('push-subscribe'). A pasta supabase/functions/push-subscribe existe, mas está fora da allowlist ACTIVE em .github/workflows/deploy.yml:144: 'grep -o push' na linha → 0, e send-push-notification também está fora. Os consumidores estão montados (Configuracoes.tsx:291 e Notificacoes.tsx:486), mas em produção a assinatura push falha.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4772 · Hook useQueryPerformance (2 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc lista o hook `useQueryPerformance.ts` — performance de queries.| Definido em `src/hooks/useQueryPerformance.ts`; consumido apenas por 1 hook (useIndexEntity por 3; useSupplierMutations 1 + barrel). Vivo somente se o hook-pai for vivo.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`, `docs/estado/09_HOOKS_SERVICES.md:241`
+- **O que falta:** Chamar useQueryPerformance nas queries reais ou criar um observer global do QueryClient que chame addMetric. A outra saída é retirar as métricas de queries do AdminDashboard.
+- **Evidência:** useQueryPerformance (src/hooks/useQueryPerformance.ts:165) não tem chamador. 'grep -rn "useQueryPerformance\b" src' fora do arquivo encontra só useAdminStats.ts:6, que importa getQueryMetrics. addMetric (linha 58) só é chamado pelo próprio hook (linha 183). Assim getQueryMetrics, usado em useAdminStats.ts:93, sempre cai no caso vazio com totalQueries:0 (linhas 110-121).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4773 · Hook useRankNotifications (3 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** L244 NI: useRankNotifications.ts:49, admin/useV4Callbacks.ts:31, useKudos.ts:60.| Nomes de canal fixos em useRankNotifications, useV4Callbacks, useWinLossRealtime, useKudos, useSalesBattles, useQuotaAttainment; padrão correto existe em race/useRaceLeaderboard (refcount por seasonId). \| Backend/hook pronto para notificações de mudança de rank; UI atual: 2 imports.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:292`, `docs/auditoria/RELATORIO_FALHAS.md:244-247`, `docs/FUNCIONALIDADES_SEM_UI.md:75`
+- **O que falta:** Criar o produtor: trigger ou função SQL ao recalcular o ranking, ou edge na allowlist que insira em rank_change_notifications.
+- **Evidência:** O hook lê e assina rank_change_notifications (useRankNotifications.ts:25, 56, 72 e 84; a tabela tem RLS e realtime, tables.md:287) e está montado em ArenaCompetitiva.tsx:161 e RankNotifications.tsx:22. Ninguém produz notificações: 'grep -rn rank_change_notifications supabase/functions' → 0, e 'grep -rl rank_change' em functions/, triggers.md e cron.md do snapshot → 0. notify-ranking-position grava em ranking_notifications (index.ts:125), não nessa tabela. O snapshot mostra 0 linhas (stats.md:312).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4776 · Hook useSecurityAlertNotifications.ts
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc lista o hook `useSecurityAlertNotifications.ts` — alertas de segurança.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:988,1237-1249`
+- **O que falta:** Adicionar public.security_alert_history à publication supabase_realtime (DDL em produção, precisa do dono) ou trocar por polling.
+- **Evidência:** src/hooks/useSecurityAlertNotifications.ts:17-25 assina INSERT em public.security_alert_history via postgres_changes. A tabela não está na publication do realtime (tables/public/security_alert_history.md:10 'realtime (publication)| não'; tables.md:322 coluna realtime='não'). O canal nunca recebe eventos, então o toast e o som de alerta para admin/gestor não disparam.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4779 · Hook useSyncedSetting (2 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Definido em `src/hooks/useSyncedSetting.ts`; consumido apenas por 1 hook (useIndexEntity por 3; useSupplierMutations 1 + barrel). Vivo somente se o hook-pai for vivo.| Evidência `src/hooks/useSyncedSetting.ts:80`, uso em `src/hooks/win-loss/useAtRiskSettings.ts:95`; vivos.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:249`, `docs/estado/09_HOOKS_SERVICES.md:137-142`
+- **O que falta:** useQueryPerformance continua sem consumidor (ver F4772). useSyncedSetting não precisa de nada.
+- **Evidência:** O próprio useSyncedSetting está completo: src/hooks/useSyncedSetting.ts:80 usa user_app_settings (RLS sim, tables.md:370). Ele é usado em win-loss/useAtRiskSettings.ts:111, consumido por AtRiskDealsFromPatterns.tsx:49, montado em WinLossIntelligence.tsx:36, com rotas em AppRoutes.tsx:607 e :705. A segunda afirmação (docs/estado/09_HOOKS_SERVICES.md:135-139: usePagination, useQueryPerformance, useRetryMutation e useDebouncedValue consumidos) falha para useQueryPerformance: 'grep -rn "useQueryPerformance<\\|useQueryPerformance\b" src' fora do arquivo encontra só o import de getQueryMetrics em useAdminStats.ts:6. Os outros três têm consumidores (por exemplo PortfolioTable.tsx e useSalesData.ts:54).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4781 · Hook useTheme (2 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** ADR-002: tema e sidebar gerenciados com useState/useContext.| Doc lista o hook `useTheme.ts` — tema.
+- **Fontes:** `docs/decisions/ADR-002-react-query-over-redux.md:33-33`, `docs/DOCUMENTACAO_SISTEMA.md:1274-1322`
+- **O que falta:** Unificar o tema num único provider de contexto (ThemeProvider do next-themes ou useTheme via contexto) compartilhado por ThemeToggle, CommandPalette e atalhos.
+- **Evidência:** SidebarProvider existe (MainLayout.tsx:129) e package.json não tem zustand, redux ou jotai. Para o tema claro/escuro não há contexto: src/hooks/useTheme.ts:5-27 é um useState por instância, consumido só por ThemeToggle.tsx:4, com duas instâncias independentes (MainLayout.tsx:185 e DesktopTopBar.tsx:268). DashboardThemeContext cuida só do estilo do dashboard ('dashboard-style-theme'). O segundo sistema, next-themes, é usado em CommandPalette.tsx:45, :92 e :379 e em KeyboardShortcutsProvider.tsx:14 sem ThemeProvider montado ('grep -rn "<ThemeProvider" src' → 0), então o alternar tema por esses caminhos é no-op.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4783 · Hook useVoiceNavigation (2 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Cada Ctrl+Shift+V cria new SpeechRecognition()+start() sem parar a anterior nem cleanup.| Hook de navegação por voz mapeia apenas /dashboard, /vendas, /clientes, /pipeline.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:259-262`, `docs/estado/01_FRONTEND_ROTAS.md:240-240`
+- **O que falta:** Guardar a instância num useRef e chamar stop()/abort() antes de recriar e no cleanup do useEffect.
+- **Evidência:** O hook tem as 4 rotas, mais voltar, fechar e buscar (src/hooks/useVoiceNavigation.ts:16-43), e está montado em MainLayout.tsx:76. O defeito apontado continua: cada Ctrl+Shift+V cria new SpeechRecognition() e chama start() (useVoiceNavigation.ts:58 e :62), sem useRef e sem stop()/abort() da instância anterior. O cleanup (linha 87) só remove o listener de keydown.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3482 · Keyboard shortcuts globais
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Atalhos de teclado.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:637-637`
+- **O que falta:** Os atalhos de nova venda e novo cliente (e a busca pelo provider) não fazem nada. Falta exportar o contexto ou um hook e registrar os handlers no layout. O nome useKeyboardShortcuts não existe (hoje é useGlobalKeyboardShortcuts).
+- **Evidência:** src/hooks/useGlobalKeyboardShortcuts.ts é usado em src/components/keyboard/KeyboardShortcutsProvider.tsx:11,149-156, montado em src/App.tsx:16,105-120. A navegação G+tecla e o diálogo 'Atalhos de Teclado' (Provider.tsx:242) funcionam. onSearch, onNewSale e onNewClient chamam refs (Provider.tsx:47-61) que só são preenchidas por registerXHandler, num contexto não exportado (Provider.tsx:32, createContext sem export). grep -rnE 'register(Search\|NewSale\|NewClient)Handler' src fora do Provider → 0 resultados. Ctrl+K funciona por outro caminho: listener próprio em src/components/command/CommandPalette.tsx:116 e src/components/molecules/GlobalSearch.tsx:71.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F0879 · Push notifications Web (VAPID) ponta a ponta
 
@@ -1358,6 +1227,24 @@
 - **Evidência:** Rota /onboarding-tracking → src/pages/OnboardingTracking.tsx (src/routes/AppRoutes.tsx:925-926), mas a página (264 linhas) usa só useState/useMemo (imports :1-13); `rg 'localStorage\|supabase\|useQuery\|useMutation' src/pages/OnboardingTracking.tsx` → 0 — estado perdido no reload. Backend existe: tabelas onboarding_journeys/onboarding_steps com RLS (contexto/supabase/policies.md:520-523, tables/public/onboarding_steps.md:7-9), edge onboarding-launcher na allowlist escrevendo onboarding_journeys (index.ts:97,143), mas chamada só por src/components/customer-success/HelpdeskConnectorPanel.tsx:83; `rg onboarding_steps src/` (excl. types.ts) → 0.
 - **Revisão:** sem contestação cética concluída.
 
+### F3485 · Rota /dashboard (8 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** API.md declara a rota `/dashboard/*` renderizando o componente NotFound com acesso "autenticado".| API.md declara a rota `/dashboard` renderizando o componente Index com acesso "autenticado". \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions enrich-lead, generate-executive-briefing, nlq-query, notify-ranking-position, revenue-forecast-ai, rotate-daily-challenges. Status no doc: BLOQUEADO: edge nlq-query, rotate-daily-challenges indisponível \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200. Status no doc: OK \| Rota /dashboard (AppRoutes.tsx:109) renderiza src/pages/Index.tsx; sem role explícito (só …
+- **Fontes:** `docs/API.md:289-289`, `docs/API.md:287-287`, `docs/prod-readiness.md:149`, `docs/prod-readiness.md:152`, `docs/estado/01_FRONTEND_ROTAS.md:46-46`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:203-205` e mais 2
+- **O que falta:** Deployar nlq-query e rotate-daily-challenges, ou tirá-las da tela. Hoje as perguntas em linguagem natural e a rotação de desafios do dashboard falham em produção, e o cron 46 chama uma edge que não está deployada.
+- **Evidência:** src/routes/AppRoutes.tsx:241 (ProtectedRoute), :249-250 (/ → Navigate /dashboard/visao-geral), :252 (/dashboard → Index), :254 (/dashboard/* → NotFound). src/pages/Index.tsx lê dado real (useDashboardKPIsPeriod, useGoalsDashboard, useSalesChartData, useSalesRealtime). Na allowlist .github/workflows/deploy.yml:144 (100 itens) estão enrich-lead, generate-executive-briefing, notify-ranking-position e revenue-forecast-ai; nlq-query e rotate-daily-challenges não estão (grep -cx → 0). Chamadas: src/hooks/nlq/useNLQ.ts:53 (via DashboardNLQWidget, src/components/dashboard/modules/AnalyticsModule.tsx:1,15) e src/components/gamification/DailyChallengesCard.tsx:58 (CompetitionModule.tsx:6,53). cron.md:35 (job 46) também chama rotate-daily-challenges.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3486 · Rota /dashboard/:section (5 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** API.md declara a rota `/dashboard/:section` renderizando o componente Index com acesso "autenticado".| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions enrich-lead, generate-executive-briefing, nlq-query, notify-ranking-position, revenue-forecast-ai, rotate-daily-challenges. Status no doc: BLOQUEADO: edge nlq-query, rotate-daily-challenges indisponível \| Menu usa visao-geral, performance, analises, competicao, inteligencia, engajamento; doc não enumerou quais sections o Index.tsx trata. \| Rota /dashboard/:section (AppRoutes.tsx:110) renderiza src/pages/Index.tsx; sem role explícito (só autenticação global). Classificação do doc: IM…
+- **Fontes:** `docs/API.md:288-288`, `docs/prod-readiness.md:151`, `docs/estado/01_FRONTEND_ROTAS.md:398-398`, `docs/estado/01_FRONTEND_ROTAS.md:47-47`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:203-205`
+- **O que falta:** Deployar nlq-query e rotate-daily-challenges. Sem isso, as seções de análises e competição têm ações que falham em produção.
+- **Evidência:** src/routes/AppRoutes.tsx:253 (/dashboard/:section → Index) sob ProtectedRoute (l.241). src/pages/Index.tsx (trecho l.114-148) valida a section por SECTION_MAP e manda o que não existe para Navigate /404. Mesmas edges fora da allowlist em .github/workflows/deploy.yml:144: nlq-query (src/hooks/nlq/useNLQ.ts:53, seção de análises) e rotate-daily-challenges (src/components/gamification/DailyChallengesCard.tsx:58, seção de competição).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F0898 · UI usePageAnalytics: dashboard de heatmap de navegação para admin
 
 - **Tipo:** Rota/tela
@@ -1415,15 +1302,6 @@
 - **O que falta:** Apontar os 3 imports de '@/components/atoms/skeleton' para '@/components/ui/skeleton', apagar atoms/skeleton.tsx e atualizar STATUS_100_ETAPAS_2026-08-30.md:258 (remove-demos já removido em a24228771).
 - **Evidência:** Duplicata atoms/ui persiste: src/components/atoms/skeleton.tsx e src/components/ui/skeleton.tsx são byte-a-byte idênticos (cat de ambos), com 3 arquivos importando 'atoms/skeleton'; componentes.json .nomes_duplicados = 19. scripts/remove-demos*: ls scripts| grep -i demo → só codemod-_.mjs; rg remove-demos fora de docs/ → 0 (não há nenhum script, nem 'um' consolidado). \| cético: Duplicata atoms/ui persiste: cmp src/components/atoms/skeleton.tsx src/components/ui/skeleton.tsx → idênticos; importado de atoms em src/components/assistant/BriefingHistoryTimeline.tsx, src/components/dashboard/PersonalAssistantSummaryCard.tsx, src/pages/MeuAssistente.tsx. Correção do verificador: remove-demos não 'falta': foi removido de propósito no commit a24228771 ('remove-demos_.ts ×5', deletou scripts/remove-demos{,-cleanup,-final,-v2,-v3}.ts). Outros duplicados atoms (badge,input,button,card,SmartImage) …
 
-### F0909 · Handoff P088: Validar os oito módulos órfãos com o proprietário
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Fila canônica do handoff (onda 9): Validar os oito módulos órfãos com o proprietário. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.
-- **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:404-404`
-- **O que falta:** Registrar a decisão (manter/remover) de cada um dos 8 módulos em um doc (ex.: docs/decisions/ADR-0xx-modulos-orfaos.md) ou marcar P088 como concluída com evidência 'deps:check 0 órfãos'.
-- **Evidência:** Estado técnico: depcruise (package.json:36; regra no-orphans em .dependency-cruiser.cjs:28) rodado nesta sessão → 0 erros, nenhum órfão. Registro da decisão com o proprietário por módulo: rg -i 'órf\|orphan\|no-orphans' CHANGELOG.md → 0; ls docs/decisions docs/execucao| grep -i -E 'orf\|limpeza' → 0; docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:404 continua como pendente. \| CONTESTADO pelo cético (IMPLEMENTADO): A decisão por módulo existe no commit cc80002f7 (PR #209, co-autor '[dono] <[e-mail omitido]>' = dono): 'Remove 8 módulos órfãos sem consumidor: utils/fuzzing (+teste), schemas/commercial, bi/mockData, ui/sonner e 4 Animated*Indicator em effects/'; git show --stat cc80002f7 lista a deleção dos 8 arquivos (src/utils/fuzzing.ts, src/lib/schemas/commercial.ts, src/lib/bi/mockData.ts, src/components/ui/sonner.tsx, src/components/effects/AnimatedCoinsIndicator.…
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F0910 · i18n
 
 - **Tipo:** Service/lib
@@ -1439,6 +1317,15 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:36`
 - **O que falta:** Framework (ou locales/*.json formal), extração de strings e uso de t() nos componentes.
 - **Evidência:** rg 'i18next\|react-intl\|lingui\|react-i18next\|formatjs' package.json → 0 (nenhum framework). Existe só o contexto caseiro src/contexts/I18nContext.tsx com dicionário inline de ~117 chaves em 3 idiomas, sem extração de strings e com t() não usado por nenhum componente (rg → 0 consumidores de t).| cético: grep i18next\|react-intl\|lingui em package.json → 0; só o contexto caseiro src/contexts/I18nContext.tsx, cuja t() não tem consumidor (grep → 0).
+
+### F0912 · jspdf/react-markdown via import dinâmico fora do entry
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Doc aponta vendor-pdf (169 KB gz) e vendor-markdown pré-carregados via modulepreload; ação: await import() nos exporters.
+- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:307,313,551-557`
+- **O que falta:** Trocar o import estático por await import('jspdf') e await import('jspdf-autotable') dentro das funções de exportação em src/components/activities/exportUtils.ts, src/components/customer-success/CustomerSuccess360Hub.tsx, src/hooks/dashboard/useBIDossierExport.ts e src/lib/bi/dossierPdfGenerator.ts. Rodar npm run build e confirmar que dist/index.html não tem modulepreload de vendor-pdf nem de vendor-markdown.
+- **Evidência:** Parte dos exporters já usa import dinâmico: src/lib/pdfExporter.ts:1-2 (só import type) e :10-11 (await import('jspdf') e await import('jspdf-autotable')), além de src/lib/salesReportPdf.ts:4 e src/lib/reports/salesReportPdf.ts:4 (import type). vite.config.ts:134-141 tira vendor-(pdf\|markdown) do modulepreload. Ainda há imports estáticos de jspdf em exporters: src/components/activities/exportUtils.ts:1-2 (importado por src/components/activities/ActivityList.tsx:56, página Atividades em lazyPages.ts:47), src/components/customer-success/CustomerSuccess360Hub.tsx:6-7, src/hooks/dashboard/useBIDossierExport.ts:2-3 e src/lib/bi/dossierPdfGenerator.ts:1-2. Com isso, abrir essas rotas baixa o vendor-pdf mesmo sem exportar nada. react-markdown também segue estático em src/pages/MeuAssistente.tsx:4, src/components/nlq/NLQAnswerCard.tsx:2, src/components/assistant/BriefingHistoryTimeline.tsx:2, …
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0913 · Multi-language UI (hoje só pt-BR)
 
@@ -1456,15 +1343,6 @@
 - **O que falta:** Fila persistente de mutations (IndexedDB/persistQueryClient/background-sync) e resolução de conflito no servidor (updated_at/version).
 - **Evidência:** Só cache de leitura: vite.config.ts:12-40 VitePWA (filename pwa-sw.js, precache do shell, navigateFallback index.html, runtimeCaching NetworkFirst para *.supabase.co com maxAgeSeconds 300); src/App.tsx:47 networkMode: 'offlineFirst'; src/components/atoms/SystemHealthBadge.tsx:20-23 só detecta online/offline. Nenhuma fila de mutations nem conflito: rg 'indexedDB\|idb\|localforage\|dexie' src/ → 0; rg 'backgroundSync\|BackgroundSync' vite.config.ts → 0; rg 'persistQueryClient\|onlineManager\|syncQueue\|offlineQueue\|pendingMutations' src/ → 0.| cético: grep -rliE 'offlineQueue\|indexedDB\|persistQueryClient\|onlineManager\|resumePausedMutations' src → 0. src/App.tsx:47 networkMode 'offlineFirst' só em queries; mutations (src/App.tsx:49+) têm só retry, sem persistência nem política de conflito. Só há cache PWA de leitura (vite.config.ts VitePWA).
 
-### F0916 · Plano 30/08 etapa 88 (P088): Validar os oito módulos órfãos com o proprietário
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Etapa 88 do plano de 100 etapas (auditoria 30/08; = P088 do handoff): Decisão registrada para cada arquivo antes de mover ou excluir.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:758-758`
-- **O que falta:** Registrar decisão por módulo (quais 8 eram, mantido/removido, quando) e fechar a etapa 88 na matriz de status.
-- **Evidência:** Mesmo objeto de F0909: deps:check (package.json:36, regra no-orphans .dependency-cruiser.cjs:28-32) rodado nesta sessão → 0 erros/0 órfãos, mas 'decisão registrada para cada arquivo' não existe (rg -i 'órf\|orphan' CHANGELOG.md → 0; nenhum doc em docs/decisions ou docs/execucao sobre os 8 módulos; docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:758 segue como planejado).| CONTESTADO pelo cético (IMPLEMENTADO): Mesmo objeto de F0909. Commit cc80002f7 (PR #209, co-autor do dono [dono]) registra a decisão (remover) para cada um dos 8 módulos, nomeando-os: utils/fuzzing, schemas/commercial, bi/mockData, ui/sonner e 4 Animated*Indicator. Deleção confirmada por git show --stat. Gate no-orphans severity error em .dependency-cruiser.cjs:28-29. Nenhum dos arquivos existe hoje (ls → No such file).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F3488 · Sanitização de inputs e prevenção XSS
 
 - **Tipo:** Service/lib
@@ -1481,23 +1359,23 @@
 - **O que falta:** É um codemod de uso único, sem chamador automático, só para execução manual. Decisão do dono: manter como ferramenta manual ou apagar (é candidato a remoção).
 - **Evidência:** scripts/codemod-typography.mjs existe mas nenhum import encontrado (grep)| cético: scripts/codemod-typography.mjs existe e tem teste (scripts/codemod-typography.test.mjs, na suíte de scripts/automation.config.json:9). O próprio config confirma que não há chamador: automation.config.json:321-326 'Legado sem chamador literal no inventário; execução manual controlada… O dispatcher não executa esta operação.' Não aparece em package.json (grep codemod package.json → 0).
 
-### F3490 · Service/lib App (2 afirmações nos docs)
+### F3491 · Service/lib config (3 afirmações nos docs)
 
 - **Tipo:** Service/lib
-- **O que os docs afirmam:** Doc afirma App.tsx:66-80 define onError global para mutations do TanStack Query.| `src/App.tsx:25` chama `initErrorTracking`; `src/lib/errorTracking.ts:76` grava em error_logs; RLS INSERT só anon → autenticado não grava.
-- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:322`, `docs/estado/08_ADMIN_SEGURANCA.md:132,208`
-- **O que falta:** src/App.tsx existe mas nenhum import encontrado (grep)
-- **Evidência:** src/App.tsx existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): src/App.tsx é importado em src/main.tsx:22 (import('./App')), então o 'nenhum import' da pré-checagem está errado. O onError global de mutations está em App.tsx:66-79 (captureException + toast). initErrorTracking roda em App.tsx:25. src/lib/errorTracking.ts:100 insere em error_logs. A afirmação de que autenticado não grava foi superada: o banco real tem a policy 'authenticated can insert error logs' (INSERT, roles authenticated, WITH CHECK user_id IS NULL OR user_id = auth.uid()) em tables/public/error_logs.md:83-91. A coluna user_id tem default auth.uid() (l.10 das colunas), então o insert passa. Todas as colunas usadas existem.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **O que os docs afirmam:** A.13 P: só shell offline (vite.config.ts:17-30).| Doc afirma vite manualChunks com 17 buckets, PWA com precache seletivo e chunked-in.ts contra estouro de URL do PostgREST. \| Backlog: SDR registra atividades offline com sincronização posterior (prioridade média).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:455`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:302`, `docs/auditoria_enterprise_v5.md:71`
+- **O que falta:** Falta a fila offline do SDR: guardar as atividades sem rede (IndexedDB) e sincronizar ao reconectar. Hoje o modo offline é só o app abrindo e um cache de leitura.
+- **Evidência:** vite.config.ts:145 (manualChunks); vite.config.ts:12-36 (VitePWA com globPatterns na l.24, navigateFallback na l.32, NetworkFirst na l.36); SW registrado por index.html:100 → public/register-sw.js:18. chunked-in existe em supabase/functions/_shared/chunked-in.ts e src/lib/supabase/chunkedIn.ts. ausente: grep -rliE 'indexedDB\|idb-keyval\|offlineQueue' src → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
-### F3492 · Service/lib webVitals (2 afirmações nos docs)
+### F0922 · Supabase Realtime para atualizações em tempo real
 
 - **Tipo:** Service/lib
-- **O que os docs afirmam:** Doc afirma src/lib/webVitals.ts:23-29 normaliza rota, usa sendBeacon e batching; página admin de p75 (/admin/web-vitals) e function log-web-vitals.| webVitals.ts já presente; falta instrumentar coleta real em produção.
-- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:212,310,348`, `docs/reports/QA_EXHAUSTIVE_2026-07-15.md:74-74`
-- **O que falta:** src/lib/webVitals.ts existe mas nenhum import encontrado (grep)
-- **Evidência:** src/lib/webVitals.ts existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): src/main.tsx:20-23,32: a função import('@/lib/webVitals') e reportWebVitals() rodam no bootstrap. src/lib/webVitals.ts:7 aponta para /functions/v1/log-web-vitals e usa sendBeacon com lote (l.48-81). log-web-vitals está na allowlist deploy.yml:144 e grava em web_vitals_samples (supabase/functions/log-web-vitals/index.ts:113). A tabela tem RLS 'sim' (tables.md:379) e ~15,8 mil linhas em produção (stats.md:18). Rota /admin/web-vitals em AppRoutes.tsx:1005-1010 (Admin) → AdminWebVitalsPage. useWebVitalsP75.ts:24 chama a RPC fn_admin_web_vitals_p75, que existe no banco (functions.md:174) sobre a view v_web_vitals_p75 (views.md:1331).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **O que os docs afirmam:** Uso de Supabase Realtime para atualizações em tempo real.
+- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:457-457`
+- **O que falta:** Para cada tabela assinada fora da publicação (daily_metrics, security_alert_history, ai_agent_actions, scheduled_sends, lead_score_trends, email_bulk_jobs e as demais apontadas pelo cético), decidir entre duas saídas: (a) migration com ALTER PUBLICATION supabase_realtime ADD TABLE, já com RLS conferida, ou (b) remover a assinatura morta do hook ou componente.
+- **Evidência:** O núcleo funciona: as assinaturas postgres_changes em src/ batem com tabelas que estão na publicação supabase_realtime do banco real. Exemplos: activities (realtime.md:14), sales (realtime.md:69, assinada em src/hooks/dashboard/useDashboardKPIs.ts:61) e notifications (realtime.md:49). Outras tabelas assinadas, porém, não estão na publicação: daily_metrics (src/hooks/dashboard/useDashboardKPIs.ts:66), security_alert_history (src/hooks/useSecurityAlertNotifications.ts:22-24), ai_agent_actions, scheduled_sends, lead_score_trends e email_bulk_jobs. Confirmei com grep que nenhuma delas aparece em realtime.md, embora existam em tables.md. security_alert_history entrou na publicação em supabase/migrations/20251214123050_948154a3-9f8b-411e-9140-318f92bddb7f.sql:3 e saiu em supabase/migrations/20260402110955_63a1a5c4-4145-43a6-a810-93c6e580e74e.sql:2 (DROP TABLE), o que mata o canal de alertas d…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0923 · a11y sweep em 175 rotas
 
@@ -1507,32 +1385,38 @@
 - **O que falta:** Ampliar A11Y_ROUTES a partir de AppRoutes.tsx/rotas.json, injetar sessão autenticada no CI e reduzir as regras ignoradas.
 - **Evidência:** tests/a11y/routes.ts: grep -c 'path:' → 12 rotas (/auth, /404, /, /pipeline, /clientes ...), com ignoreRules ['color-contrast','svg-img-alt'] por rota (ex.: linhas 43-52); src/routes/AppRoutes.tsx tem 180 ocorrências de path=. Cobertura ≈ 12/175.| cético: tests/a11y/routes.ts: grep -c 'path:' → 12 rotas, só 2 com requiresAuth: false. tests/a11y/axe-sweep.spec.ts:5,85-86 pula as rotas com auth quando LOVABLE_BROWSER_AUTH_STATUS !== 'injected', e nenhum workflow define essa variável (grep em .github/workflows → 0). Na prática o CI varre 2 rotas de ~175.
 
+### F0924 · a11y sweep: npm run a11y:sweep com playwright.a11y.config.ts e tests/a11y/
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Sweep axe-core em PRs de UI e no QA semanal.
+- **Fontes:** `docs/testes/suites-ci.md:96-98; AGENTS.md §8`
+- **O que falta:** No CI (a11y-sweep.yml e qa-exhaustive.yml), injetar uma sessão autenticada de um usuário de teste (LOVABLE_BROWSER_AUTH_STATUS=injected e LOVABLE_BROWSER_SUPABASE_SESSION_JSON, ou um storageState) e buildar contra um Supabase real ou de staging, para que as 8 rotas protegidas de tests/a11y/routes.ts deixem de ser puladas.
+- **Evidência:** A infraestrutura existe e roda o axe-core: playwright.a11y.config.ts, tests/a11y/axe-sweep.spec.ts:2 (AxeBuilder), package.json a11y:sweep e a11y:report, além de .github/workflows/a11y-sweep.yml e qa-exhaustive.yml. Mas tests/a11y/axe-sweep.spec.ts:5 define AUTH_INJECTED = process.env.LOVABLE_BROWSER_AUTH_STATUS === 'injected', e :85-89 faz test.skip quando a rota é requiresAuth e não há sessão injetada. tests/a11y/routes.ts tem 10 rotas, 8 delas com requiresAuth: true (linhas 43, 52, 59, 66, 73, 80, 87 e 94) e só 2 com false (linhas 25 e 34). O grep por LOVABLE_BROWSER_AUTH_STATUS ou storageState em .github/workflows e em playwright.a11y.config.ts não retorna nada, e .github/workflows/a11y-sweep.yml:46-51 builda com VITE_SUPABASE_URL placeholder. Resultado: nos PRs e no QA semanal, o axe avalia só as 2 rotas públicas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0925 · Acessibilidade pública local parcial (2 aprovados, 8 autenticados pulados)
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Acessibilidade pública local: 2 aprovados e 8 autenticados pulados; a11y:sweep.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:87-87`
-- **O que falta:** Injetar sessão Supabase gerenciada no CI (secrets LOVABLE_BROWSER_SUPABASE_SESSION_JSON/STORAGE_KEY + LOVABLE_BROWSER_AUTH_STATUS=injected) em a11y-sweep.yml e qa-exhaustive.yml para as 8 rotas autenticadas rodarem; ou reaproveitar o helper tests/e2e/helpers/auth.ts (E2E_TEST_EMAIL/PASSWORD) no axe-sweep.spec.ts.
-- **Evidência:** tests/a11y/routes.ts:21-37 (2 rotas públicas) e :39-97 (8 rotas requiresAuth:true); tests/a11y/axe-sweep.spec.ts:5 e :85-91 pula toda rota autenticada quando LOVABLE_BROWSER_AUTH_STATUS !== 'injected'; ausente: grep -rn LOVABLE_BROWSER_AUTH_STATUS .github/workflows → 0 resultados (nenhum workflow injeta sessão). .github/workflows/a11y-sweep.yml:57-70 e qa-exhaustive.yml:120-133 rodam o sweep sem sessão → só as 2 públicas são avaliadas. Afirmação do doc confirmada.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Injetar a sessão Supabase no CI (LOVABLE_BROWSER_SUPABASE_SESSION_JSON/STORAGE_KEY + LOVABLE_BROWSER_AUTH_STATUS=injected) em a11y-sweep.yml e qa-exhaustive.yml, ou reaproveitar o login E2E_TEST_EMAIL/PASSWORD já usado em quote-to-sale-e2e.yml, para as 8 rotas autenticadas serem avaliadas.
+- **Evidência:** tests/a11y/routes.ts:21-37 (2 rotas públicas) e :39-97 (8 rotas requiresAuth:true); tests/a11y/axe-sweep.spec.ts:5 e :85-91 pula toda rota autenticada quando LOVABLE_BROWSER_AUTH_STATUS !== 'injected'; ausente: grep -rn LOVABLE_BROWSER_AUTH_STATUS .github/workflows → 0 resultados (nenhum workflow injeta sessão). .github/workflows/a11y-sweep.yml:57-70 e qa-exhaustive.yml:120-133 rodam o sweep sem sessão → só as 2 públicas são avaliadas. Afirmação do doc confirmada.| cético: Confirmado. tests/a11y/routes.ts:21-37 (2 públicas) e :39-97 (8 com requiresAuth:true); tests/a11y/axe-sweep.spec.ts:5 lê LOVABLE_BROWSER_AUTH_STATUS e :85-91 pula toda rota autenticada sem sessão; ausente: grep -rn 'LOVABLE_BROWSER_AUTH_STATUS' .github/ → 0 resultados; .github/workflows/a11y-sweep.yml:57-70 roda o sweep sem env de sessão. Não existe outro teste axe: grep -rln 'AxeBuilder\|axe-core\|toHaveNoViolations…
 
 ### F0926 · ARIA labels
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Rotulagem acessível.
 - **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:638-638`
-- **O que falta:** Rodar o sweep nas rotas autenticadas (ver F0925) e nomear os botões icon-only sem aria-label (ex.: lista via grep -rn -A3 'size="icon"' src| grep -v aria-label).
-- **Evidência:** Sweep axe existe e bloqueia serious/critical (tests/a11y/axe-sweep.spec.ts:106-120,146) via npm run a11y:sweep (package.json:40), mas só em 2 rotas públicas (routes.ts:21-37; autenticadas puladas em axe-sweep.spec.ts:85-91). Heurística: grep -rn 'size="icon"' src → 209 botões icon-only; apenas ~132 têm aria-label/sr-only/title nas 3 linhas seguintes (grep -A3 ...| grep -c 'aria-label\|sr-only\|title=') → ~77 sem rótulo acessível evidente.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Sweep nas rotas autenticadas, nomear os botões só com ícone que estão sem rótulo, e de preferência adicionar eslint-plugin-jsx-a11y para barrar novos casos.
+- **Evidência:** Sweep axe existe e bloqueia serious/critical (tests/a11y/axe-sweep.spec.ts:106-120,146) via npm run a11y:sweep (package.json:40), mas só em 2 rotas públicas (routes.ts:21-37; autenticadas puladas em axe-sweep.spec.ts:85-91). Heurística: grep -rn 'size="icon"' src → 209 botões icon-only; apenas ~132 têm aria-label/sr-only/title nas 3 linhas seguintes (grep -A3 ...| grep -c 'aria-label\|sr-only\|title=') → ~77 sem rótulo acessível evidente. \| cético: Confirmado. O gate axe serious/critical existe (tests/a11y/axe-sweep.spec.ts:118-120,146), mas só avalia de fato as 2 rotas públicas (:85-91 pula as autenticadas). Não há lint de a11y estático: grep -n 'jsx-a11y' package.json eslint.config.js → 0 resultados, então botões só com ícone e sem aria-label não são barrados em lugar nenhum.
 
 ### F0927 · axe estrito ao selector-âncora (não aprovar DOM vazio)
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Doc: axe atual engole falha do seletor-âncora e pode aprovar DOM vazio.
 - **Fontes:** `docs/auditoria/VALIDACAO_EXAUSTIVA_ONDA_1_2026-08-27.md:34,66`
-- **O que falta:** Remover o fallback `body` do waitFor em tests/a11y/routes.ts:35 e acrescentar no spec uma asserção de que `#root` tem filhos antes de rodar o axe (ex.: expect(page.locator('#root > *').first()).toBeVisible()).
-- **Evidência:** tests/a11y/axe-sweep.spec.ts:101 `await expect(page.locator(route.waitFor).first()).toBeVisible({timeout:15_000})` é asserção estrita (falha do seletor derruba o teste, não é engolida). Porém tests/a11y/routes.ts:35 usa waitFor 'main, [role="main"], body' — `body` é sempre visível, então a rota not-found aprova DOM vazio (#root sem conteúdo). Não há asserção explícita de #root não vazio (grep -n '#root' tests/a11y → 0 resultados).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Remover o fallback `body` em tests/a11y/routes.ts:35 e incluir no spec uma asserção de que `#root > *` está visível antes de rodar o axe.
+- **Evidência:** tests/a11y/axe-sweep.spec.ts:101 `await expect(page.locator(route.waitFor).first()).toBeVisible({timeout:15_000})` é asserção estrita (falha do seletor derruba o teste, não é engolida). Porém tests/a11y/routes.ts:35 usa waitFor 'main, [role="main"], body' — `body` é sempre visível, então a rota not-found aprova DOM vazio (#root sem conteúdo). Não há asserção explícita de #root não vazio (grep -n '#root' tests/a11y → 0 resultados).| cético: Confirmado. tests/a11y/axe-sweep.spec.ts:101 faz asserção estrita do waitFor, porém tests/a11y/routes.ts:35 usa 'main, [role="main"], body' na rota not-found, e `body` está sempre visível, então essa rota aprova com #root vazio. ausente: grep -n '#root' tests/a11y → 0. Na rota /auth (routes.ts:26, 'form, [role="main"], main') o teste falharia com DOM vazio, ou seja, a cobertura é só parcial.
 
 ### F3496 · Cobertura de componente para AuthFormCard/campo de senha
 
@@ -1548,63 +1432,56 @@
 - **Tipo:** Teste
 - **O que os docs afirmam:** Substituir quatro violações por join/RPC/batching seguro. Saída esperada: testes unitários verdes e carga limite. Gate: possível RPC.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:749-749`
-- **O que falta:** Só falta a parte 'carga limite' da etapa: cenário k6 (scripts/load/) ou teste que dispare .in com milhares de ids via chunkedIn para provar ausência de 414; o resto está entregue e gateado.
-- **Evidência:** Batching seguro implementado: src/lib/supabase/chunkedIn.ts:28 `export async function chunkedIn` com 64 usos em src (grep -rn chunkedIn src| grep -v .test → 64). Guard estático src/lib/supabase/all-in-calls.test.ts:1-60 reprova qualquer .in() em coluna de alta cardinalidade fora do chunkedIn; executado agora: `npx vitest run src/lib/supabase/all-in-calls.test.ts` → 1 passed; roda em .github/workflows/qa-exhaustive.yml:90-91 e no `npm test` do pr-checks. Teste unitário chunkedIn.test.ts existe. Saída 'carga limite' da etapa: scripts/load/k6-smoke.js não exercita .in em massa (grep -n 'chunked\|.in(' scripts/load/k6-smoke.js → 0).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Teste de carga limite (milhares de ids passando por chunkedIn, sem erro 414) em scripts/load/ ou em vitest.
+- **Evidência:** Batching seguro implementado: src/lib/supabase/chunkedIn.ts:28 `export async function chunkedIn` com 64 usos em src (grep -rn chunkedIn src| grep -v .test → 64). Guard estático src/lib/supabase/all-in-calls.test.ts:1-60 reprova qualquer .in() em coluna de alta cardinalidade fora do chunkedIn; executado agora: `npx vitest run src/lib/supabase/all-in-calls.test.ts` → 1 passed; roda em .github/workflows/qa-exhaustive.yml:90-91 e no `npm test` do pr-checks. Teste unitário chunkedIn.test.ts existe. Saída 'carga limite' da etapa: scripts/load/k6-smoke.js não exercita .in em massa (grep -n 'chunked\|.in(' scripts/load/k6-smoke.js → 0). \| cético: Confirmado. src/lib/supabase/chunkedIn.ts existe com 64 usos fora de testes (grep -rn chunkedIn src \| grep -v .test → 64); guard src/lib/supabase/all-in-calls.test.ts. O teste unitário src/lib/supabase/chunkedIn.test.ts usa no máximo 300 ids (:20 com…
 
 ### F0930 · Etapa 85 do plano: Expandir acessibilidade
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Cobrir 174 rotas por amostragem de estados, remover suppressions justificadas e nomear 82 botões. Saída esperada: axe/teclado/reader gates. Gate: nenhum.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:765-765`
-- **O que falta:** Ampliar routes.ts por amostragem das rotas de src/routes/AppRoutes.tsx, injetar sessão no CI, remover ignoreRules de color-contrast/svg-img-alt corrigindo tokens/SVG, nomear botões icon-only e adicionar teste de navegação por teclado.
-- **Evidência:** Sweep cobre 10 rotas (tests/a11y/routes.ts:20-98) de 161 páginas (ls src/pages/*.tsx → 161), e as 8 autenticadas são puladas no CI (axe-sweep.spec.ts:85-91). Supressões continuam em todas as rotas (routes.ts:29,36,47,54,61,68,75,82,89,96 — 'region', 'color-contrast', 'svg-img-alt'). Botões icon-only: 209 ocorrências de size="icon" em src, ~77 sem aria-label/sr-only/title próximo (heurística grep). Nenhum gate de teclado/leitor de tela: grep -rn 'keyboard\|screen.reader\|toHaveAccessibleName' tests/a11y → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Ampliar routes.ts, injetar sessão no CI, remover as supressões corrigindo tokens e SVG, nomear os botões só com ícone e adicionar teste de navegação por teclado.
+- **Evidência:** Sweep cobre 10 rotas (tests/a11y/routes.ts:20-98) de 161 páginas (ls src/pages/*.tsx → 161), e as 8 autenticadas são puladas no CI (axe-sweep.spec.ts:85-91). Supressões continuam em todas as rotas (routes.ts:29,36,47,54,61,68,75,82,89,96 — 'region', 'color-contrast', 'svg-img-alt'). Botões icon-only: 209 ocorrências de size="icon" em src, ~77 sem aria-label/sr-only/title próximo (heurística grep). Nenhum gate de teclado/leitor de tela: grep -rn 'keyboard\|screen.reader\|toHaveAccessibleName' tests/a11y → 0.| cético: Confirmado. Só 10 rotas em tests/a11y/routes.ts:20-98, e as 8 autenticadas são puladas (axe-sweep.spec.ts:85-91). Supressões color-contrast e svg-img-alt mantidas (routes.ts:47,54,61,68,75,82,89,96). Não há gate de teclado nem de leitor de tela: os únicos specs a11y são tests/a11y/axe-sweep.spec.ts e routes.ts; nenhum jsx-a11y no eslint.config.js.
 
 ### F0931 · Etapa canônica 26/08 nº 85: Expandir acessibilidade (175 rotas; nomear 82 botões)
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Etapa canônica 85 (plano 26/08, matriz de status 30/08, estado ⬜): remover supressões justificadas; gates de axe/teclado/leitor de tela.
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:245-245`
-- **O que falta:** Idem F0930: cobertura de rotas autenticadas no CI, remoção das supressões e nomeação dos botões icon-only.
-- **Evidência:** Mesmo estado de F0930: gate axe só em 2 rotas públicas no CI (tests/a11y/routes.ts:21-37; axe-sweep.spec.ts:85-91), supressões por rota mantidas (routes.ts:47,54,75,82), ~77 botões size="icon" sem rótulo evidente (heurística grep em src). Estado ⬜ do doc confirmado.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Idem F0930.
+- **Evidência:** Mesmo estado de F0930: gate axe só em 2 rotas públicas no CI (tests/a11y/routes.ts:21-37; axe-sweep.spec.ts:85-91), supressões por rota mantidas (routes.ts:47,54,75,82), ~77 botões size="icon" sem rótulo evidente (heurística grep em src). Estado ⬜ do doc confirmado.| cético: Mesmo estado de F0930: gate efetivo só nas 2 rotas públicas (routes.ts:21-37; axe-sweep.spec.ts:85-91), longe das 175 rotas; supressões por rota mantidas (routes.ts:47,54,75,82); nenhum lint jsx-a11y que garanta botões nomeados (grep jsx-a11y package.json eslint.config.js → 0).
 
 ### F0932 · Handoff P084: Acessibilidade autenticada nas 175 rotas
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Fila canônica do handoff (onda 9): Acessibilidade autenticada nas 175 rotas. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.
 - **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:400-400`
-- **O que falta:** Secrets de sessão no CI + LOVABLE_BROWSER_AUTH_STATUS=injected em a11y-sweep.yml/qa-exhaustive.yml; ampliar routes.ts para as rotas críticas de AppRoutes.tsx.
-- **Evidência:** Infra pronta: tests/a11y/axe-sweep.spec.ts:18-45 restaura sessão Supabase (cookies+localStorage) e routes.ts:39-97 declara 8 rotas autenticadas; mas nenhum workflow injeta a sessão (grep -rn LOVABLE_BROWSER_AUTH_STATUS .github/workflows → 0), logo o sweep autenticado nunca executa (skip em axe-sweep.spec.ts:85-91). 8 rotas ≠ 175 rotas de src/routes/AppRoutes.tsx.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Sessão injetada no CI e routes.ts estendido às rotas críticas de src/routes/AppRoutes.tsx.
+- **Evidência:** Infra pronta: tests/a11y/axe-sweep.spec.ts:18-45 restaura sessão Supabase (cookies+localStorage) e routes.ts:39-97 declara 8 rotas autenticadas; mas nenhum workflow injeta a sessão (grep -rn LOVABLE_BROWSER_AUTH_STATUS .github/workflows → 0), logo o sweep autenticado nunca executa (skip em axe-sweep.spec.ts:85-91). 8 rotas ≠ 175 rotas de src/routes/AppRoutes.tsx.| cético: Confirmado. A restauração de sessão existe (axe-sweep.spec.ts:18-45), mas nenhum workflow a ativa (grep -rn LOVABLE_BROWSER_AUTH_STATUS .github/ → 0). O workflow passa (gh run list --workflow a11y-sweep.yml: runs 46173902061 e 46172043672 com success), porém só porque as autenticadas ficam em skip. São 8 rotas, não 175.
 
 ### F0933 · Plano 30/08 etapa 84 (P084): Acessibilidade autenticada nas 175 rotas
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Etapa 84 do plano de 100 etapas (auditoria 30/08; = P084 do handoff): Violações priorizadas por impacto, com regressão automática nas rotas críticas.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:754-754`
-- **O que falta:** Executar o sweep autenticado no CI (sessão injetada) e estender routes.ts às rotas críticas autenticadas.
-- **Evidência:** Violações já são priorizadas por impacto (axe-sweep.spec.ts:118-120 filtra serious/critical; :122-138 anexa JSON por rota) e há regressão automática em PR de UI (.github/workflows/a11y-sweep.yml:9-17,57-70) — mas só nas 2 rotas públicas; as autenticadas são puladas (axe-sweep.spec.ts:85-91) por falta de sessão no CI (grep LOVABLE_BROWSER_AUTH_STATUS .github/workflows → 0).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Executar o sweep autenticado no CI e cobrir as rotas críticas.
+- **Evidência:** Violações já são priorizadas por impacto (axe-sweep.spec.ts:118-120 filtra serious/critical; :122-138 anexa JSON por rota) e há regressão automática em PR de UI (.github/workflows/a11y-sweep.yml:9-17,57-70) — mas só nas 2 rotas públicas; as autenticadas são puladas (axe-sweep.spec.ts:85-91) por falta de sessão no CI (grep LOVABLE_BROWSER_AUTH_STATUS .github/workflows → 0).| cético: Idem F0932: violações priorizadas por impacto (axe-sweep.spec.ts:118-120, anexo JSON em :122-138), mas o sweep autenticado nunca executa no CI (grep LOVABLE_BROWSER_AUTH_STATUS .github/ → 0; skip em :85-91).
 
 ### F0939 · [SDR] Notificações — central (IMPLEMENTADO_PARCIAL)
 
 - **Tipo:** Trigger
 - **O que os docs afirmam:** Notificações — central. UI: src/components/notifications/NotificationCenter.tsx:234. Hook: useNotifications.ts:46,93,127,143. Edge/Tabela: notifications. Linhas no banco: 6 (todas system/system). Quem dispara: trigger/edge diversos. O que falta: Funciona, mas nenhuma notificação do domínio SDR; última há 12 dias
 - **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:302-302`
-- **O que falta:** Em MQLQualificationForm.tsx:102 trocar o insert direto por supabase.rpc('send_notification', ...) (SECURITY DEFINER, aceita user_id alheio) e tratar o erro; decidir sobre sdr-consecutive-alerts: incluir na allowlist de deploy.yml:144 ou remover o cron job 82.
+- **O que falta:** Trocar o insert em MQLQualificationForm.tsx:102 por rpc('send_notification') e tratar o erro; colocar sdr-consecutive-alerts na allowlist de deploy.yml:144 ou remover o cron job 82.
 - **Evidência:** UI montada: src/components/notifications/NotificationCenter.tsx:230-239 usa useNotifications/useMarkNotificationRead etc.; montado em NotificationPopover.tsx:18 e src/pages/Notificacoes.tsx:169. Hook lê dado real: src/hooks/useNotifications.ts:55 .from('notifications'), :75 realtime channel, :119 rpc mark_all_notifications_read, :179 rpc send_notification. Banco: tables/public/notifications.md (RLS sim, 7 policies, realtime sim); functions.md:283 e :333 (RPCs existem, send_notification SECURITY DEFINER). Lacuna SDR confirmada com causa: único emissor do domínio SDR é src/components/sdr/MQLQualificationForm.tsx:102-112, que insere com user_id = auth_user_id do closer; a policy INSERT `notifications_insert_own_or_admin` exige WITH CHECK `(user_id = auth.uid()) OR is_admin_or_manager(auth.uid())` (notifications.md:106) e SDR tem app_role 'salesperson' → insert rejeitado silenciosamente (se…
-- **Revisão:** sem contestação cética concluída.
 
 ### F0940 · Budgets de performance (bundle, lighthouse)
 
 - **Tipo:** Workflow CI
 - **O que os docs afirmam:** Etapa 89 P: scripts/check-bundle-budget.mjs, .lighthouserc.json, job lighthouse.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:88`
-- **O que falta:** Definir budgets de queries (ex.: contagem de requests Supabase por rota via Playwright) e de memória (performance.memory/heap em preview) com gate; incluir bundle-size (e, quando estável, lighthouse) no ci-gate de pr-checks.yml:711.
-- **Evidência:** Bundle: scripts/check-bundle-budget.mjs:18-42 budgets por chunk, enforce em .github/workflows/pr-checks.yml:636-668 (job bundle-size) e qa-exhaustive.yml:96-97. Lighthouse: .lighthouserc.json:9-21 asserts perf/a11y/LCP/CLS; job pr-checks.yml:598-634. Nenhum dos dois está no ci-gate (pr-checks.yml:704-711 needs só lint-and-typecheck,test,build,instrucoes-agentes); lighthouse é não-bloqueante em qa-exhaustive.yml:117 (`\|\| echo ::warning`). Budgets de queries/memória: ausente (grep -rn -i 'memory budget\|query budget\|maxQueries' scripts .github → 0).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Budgets de queries e memória com gate; incluir bundle-size no ci-gate.
+- **Evidência:** Bundle: scripts/check-bundle-budget.mjs:18-42 budgets por chunk, enforce em .github/workflows/pr-checks.yml:636-668 (job bundle-size) e qa-exhaustive.yml:96-97. Lighthouse: .lighthouserc.json:9-21 asserts perf/a11y/LCP/CLS; job pr-checks.yml:598-634. Nenhum dos dois está no ci-gate (pr-checks.yml:704-711 needs só lint-and-typecheck,test,build,instrucoes-agentes); lighthouse é não-bloqueante em qa-exhaustive.yml:117 (`\|\| echo ::warning`). Budgets de queries/memória: ausente (grep -rn -i 'memory budget\|query budget\|maxQueries' scripts .github → 0).| cético: Bundle: scripts/check-bundle-budget.mjs:18-42, aplicado em .github/workflows/pr-checks.yml:668. Lighthouse: .lighthouserc.json:9-21, rodando em pr-checks.yml:598-634 (run 46173901990: jobs 'Bundle Size Check' e 'Lighthouse Performance Audit' com success). Nenhum dos dois entra no ci-gate (pr-checks.yml:711). Budgets de queries/memó…
 
 ### F0941 · Ciclos de chunk eliminados (check-bundle-budget.mjs:18-40)
 
@@ -1612,61 +1489,37 @@
 - **O que os docs afirmam:** P087 P.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:177`
 - **O que falta:** Adicionar checagem de ciclos entre chunks a partir de bundle-stats/ (ou rollup-plugin-visualizer JSON) no check-bundle-budget.mjs e budgets para os chunks de rota pesados (App/WinLoss).
-- **Evidência:** Ciclo eliminado por fusão de chunks: vite.config.ts:157-165 (invariante react/Radix/catch-all no mesmo chunk 'vendor') e scripts/check-bundle-budget.mjs:37-39 (budget 'vendor' 330 KB). Mas não há guard automático contra ciclo de chunk: grep -rn -i circular scripts vite.config.ts → 0; .dependency-cruiser.cjs:15-16 (no-circular) cobre imports de código-fonte, não chunks do Rollup. Budgets App/WinLoss do item 87: chunks de rota ficam '⚪ untracked' (check-bundle-budget.mjs:61-69,89-90 — só vendor-* e **entry** têm teto).
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** Ciclo eliminado por fusão de chunks: vite.config.ts:157-165 (invariante react/Radix/catch-all no mesmo chunk 'vendor') e scripts/check-bundle-budget.mjs:37-39 (budget 'vendor' 330 KB). Mas não há guard automático contra ciclo de chunk: grep -rn -i circular scripts vite.config.ts → 0; .dependency-cruiser.cjs:15-16 (no-circular) cobre imports de código-fonte, não chunks do Rollup. Budgets App/WinLoss do item 87: chunks de rota ficam '⚪ untracked' (check-bundle-budget.mjs:61-69,89-90 — só vendor-* e **entry** têm teto).| CONTESTADO pelo cético (IMPLEMENTADO): O critério 'Sem ciclos' é atendido, medido por mim. O build dist/ de 20/11 (vite.config.ts sem mudança desde d9603220f, 18/11) tem 465 chunks e 4938 imports estáticos entre eles; uma análise de componentes fortemente conexos (Tarjan) sobre `import/from "./x.js"` em dist/assets encontrou 0 ciclos. Todos os vendor-* apontam só para vend…
+- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F0942 · Etapa 89 do plano: Definir budgets de performance
 
 - **Tipo:** Workflow CI
 - **O que os docs afirmam:** Chunks, LCP/INP/CLS, queries, memória e PWA; quebrar módulos/chunks apenas por hotspot medido. Saída esperada: gate de regressão. Gate: nenhum.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:769-769`
-- **O que falta:** Adicionar assert INP (ou TBT como proxy já existe em warn) como error, budgets de queries/memória, decisão sobre PWA, e tornar lighthouse/bundle-size required no ci-gate.
-- **Evidência:** Chunks: scripts/check-bundle-budget.mjs:18-42 + pr-checks.yml:668 (gate por PR). LCP/CLS: .lighthouserc.json:16,20 (error). INP: ausente (grep -n 'interaction-to-next-paint\|inp' .lighthouserc.json → 0). Queries/memória/PWA: ausente (grep -rn -i 'pwa\|workbox\|vite-plugin-pwa' vite.config.ts package.json → 0; sem budget de queries/memória). Gate de regressão: lighthouse fora do ci-gate (pr-checks.yml:711) e não-bloqueante no semanal (qa-exhaustive.yml:117).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Assert de INP (ou TBT como error), budgets de queries e memória, e tornar lighthouse/bundle-size obrigatórios no ci-gate.
+- **Evidência:** Chunks: scripts/check-bundle-budget.mjs:18-42 + pr-checks.yml:668 (gate por PR). LCP/CLS: .lighthouserc.json:16,20 (error). INP: ausente (grep -n 'interaction-to-next-paint\|inp' .lighthouserc.json → 0). Queries/memória/PWA: ausente (grep -rn -i 'pwa\|workbox\|vite-plugin-pwa' vite.config.ts package.json → 0; sem budget de queries/memória). Gate de regressão: lighthouse fora do ci-gate (pr-checks.yml:711) e não-bloqueante no semanal (qa-exhaustive.yml:117).| cético: Confirmado. Os chunks têm budget (check-bundle-budget.mjs:18-42), e LCP/CLS são error em .lighthouserc.json:16 e :20. INP ausente (grep -n 'interaction-to-next-paint\|inp' .lighthouserc.json → 0); TBT existe só como warn (:19). Lighthouse e bundle-size estão fora do ci-gate (pr-checks.yml:711), e o comentário em :728 diz 'lighthouse fica de fora'.
 
 ### F0943 · graphify:contracts e tsc tipado sem casts as unknown as
 
 - **Tipo:** Workflow CI
 - **O que os docs afirmam:** P059 P: casts contornam (FollowUpTerritoryRules.tsx:29).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:156`
-- **O que falta:** Regenerar src/integrations/supabase/types.ts (types-sync.yml) para cobrir as tabelas usadas em FollowUpTerritoryRules.tsx e remover o cast; promover no-restricted-syntax a 'error' com ratchet; adicionar passo `graphify:contracts --out` ao graphify.yml/pr-checks.yml.
-- **Evidência:** Script existe: package.json:52 `graphify:contracts` → scripts/graphify/static-contracts.mjs (mapeia .from/.rpc/.functions.invoke, :22-28), mas não roda em nenhum workflow (grep -rn 'graphify:contracts\|static-contracts' .github/workflows → 0) e exige `--out` (execução: 'Coleta estática recusada: Informe --out'). Casts: grep -rn 'as unknown as' src → 161 ocorrências; eslint.config.js:68-74 só 'warn' para o padrão; src/components/settings/FollowUpTerritoryRules.tsx:28-29 mantém `supabase as unknown as SupabaseClient` com eslint-disable (doc confirmado).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Rodar graphify:contracts no CI, regenerar types.ts e remover os casts; promover a regra a error com ratchet.
+- **Evidência:** Script existe: package.json:52 `graphify:contracts` → scripts/graphify/static-contracts.mjs (mapeia .from/.rpc/.functions.invoke, :22-28), mas não roda em nenhum workflow (grep -rn 'graphify:contracts\|static-contracts' .github/workflows → 0) e exige `--out` (execução: 'Coleta estática recusada: Informe --out'). Casts: grep -rn 'as unknown as' src → 161 ocorrências; eslint.config.js:68-74 só 'warn' para o padrão; src/components/settings/FollowUpTerritoryRules.tsx:28-29 mantém `supabase as unknown as SupabaseClient` com eslint-disable (doc confirmado).| cético: Confirmado. package.json:52 define graphify:contracts, mas ele só é referenciado em scripts/graphify/static-contracts.test.mjs e scripts/automation.config.json; ausente: grep -rn 'graphify:contracts\|static-contracts' .github/workflows → 0. Casts: grep -rn 'as unknown as' src → 161 (152 fora de testes). eslint.config.js:68-74 deix…
 
 ### F0945 · react-hooks/exhaustive-deps como error
 
 - **Tipo:** Workflow CI
 - **O que os docs afirmam:** L317 P: eslint.config.js:35 warn; 51 disables.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:269`
-- **O que falta:** Promover a regra a 'error' em eslint.config.js:44 e zerar os 50 `eslint-disable-next-line react-hooks/exhaustive-deps` (corrigir deps ou usar useRef/useEvent).
-- **Evidência:** eslint.config.js:44 `'react-hooks/exhaustive-deps': 'warn'` (ainda warn; a linha citada pelo doc era :35, hoje :44). Disables: grep -rn 'eslint-disable.*exhaustive-deps' src| wc -l → 50 (ex.: src/components/race/RaceArena.tsx:152,179; src/components/reporting/ReportPreview.tsx:52). Lint roda com --max-warnings 0 (package.json:27), então warnings bloqueiam, mas os 50 disables mascaram as violações.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Promover a regra a 'error' e zerar os 50 disables.
+- **Evidência:** eslint.config.js:44 `'react-hooks/exhaustive-deps': 'warn'` (ainda warn; a linha citada pelo doc era :35, hoje :44). Disables: grep -rn 'eslint-disable.*exhaustive-deps' src| wc -l → 50 (ex.: src/components/race/RaceArena.tsx:152,179; src/components/reporting/ReportPreview.tsx:52). Lint roda com --max-warnings 0 (package.json:27), então warnings bloqueiam, mas os 50 disables mascaram as violações. \| cético: Confirmado. eslint.config.js:44 `'react-hooks/exhaustive-deps': 'warn'`; grep -rn 'eslint-disable.*exhaustive-deps' src \| wc -l → 50.
 
 ### F0946 · tsconfig strict sem ratchet (noUncheckedIndexedAccess)
 
 - **Tipo:** Workflow CI
 - **O que os docs afirmam:** L311 P: tsconfig.app.json:14 strict; noUncheckedIndexedAccess false; tsconfig.strict.json ratchet.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:268`
-- **O que falta:** Reduzir scripts/typecheck-baseline.json (882 → 0) corrigindo acessos indexados, depois mover noUncheckedIndexedAccess/noUnused* para tsconfig.app.json e remover tsconfig.strict.json (docs/TYPE_DEBT.md).
-- **Evidência:** tsconfig.app.json:14 `strict: true` e :19 `noUncheckedIndexedAccess: false`; tsconfig.strict.json:6-11 liga noUncheckedIndexedAccess/noUnusedLocals/noUnusedParameters como ratchet; scripts/typecheck-baseline.json total 882 erros (geradoEm 2026-10-01); scripts/check-typecheck-baseline.mjs:28-57 reprova só erros novos; roda em .github/workflows/pr-checks.yml:133 (`npm run typecheck:baseline`). Ratchet não zerado.
-- **Revisão:** sem contestação cética concluída.
-
-## Não verificável (2)
-
-### F0829 · Secret de edge VAPID_PRIVATE_KEY
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Doc lista o secret `VAPID_PRIVATE_KEY` — chave privada VAPID (push) — como configurado nas Edge Functions.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1687-1698`
-- **O que falta:** Faltou acesso para listar secrets do projeto (painel Supabase > Edge Functions > Secrets ou `supabase secrets list`). Mesmo configurado, a única leitora (send-push-notification) está fora da allowlist e precisaria entrar em deploy.yml:144.
-- **Evidência:** Leitura no código: supabase/functions/send-push-notification/index.ts:347 (`Deno.env.get('VAPID_PRIVATE_KEY')`), :348-353 retorna 503 'vapid_not_configured' se ausente. Função NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144 → grep -x send-push-notification → 0), logo não roda em produção. Nenhum MCP disponível lista secrets de edge do projeto usyxfpqlsspldubptrdl (só create_edge_function_secret); vault.md do snapshot sem 'vapid' (grep -i vapid → 0).| CONTESTADO pelo cético (PARCIAL): A única leitora do secret é supabase/functions/send-push-notification/index.ts:346-353 (sem chave, responde 503). Ela está fora da allowlist ACTIVE em .github/workflows/deploy.yml:144: `sed -n 144p \| sed 's/\\n/\n/g' \| grep -E 'push\|device'` → 0 de 100 linhas. Seu único chamador é new-device-alert (snapshot edge-functions.json: chamada_por_edges=['new-device-alert']), que também está fora …
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F0830 · Secret de edge VAPID_PUBLIC_KEY
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Doc lista o secret `VAPID_PUBLIC_KEY` — chave pública VAPID (push) — como configurado nas Edge Functions.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1687-1698`
-- **O que falta:** Faltou acesso à listagem de secrets do projeto. Adicionalmente push-subscribe e send-push-notification precisam entrar na allowlist (deploy.yml:144) para o secret ter efeito em produção.
-- **Evidência:** Leitura no código: supabase/functions/push-subscribe/index.ts:66 (`Deno.env.get("VAPID_PUBLIC_KEY")`, action get-vapid-key público) e supabase/functions/send-push-notification/index.ts:346. Nenhuma das duas está na allowlist ACTIVE (.github/workflows/deploy.yml:144 → grep -x push-subscribe\|send-push-notification → 0). Sem ferramenta MCP para listar secrets do projeto; snapshot vault.md sem 'vapid'.| CONTESTADO pelo cético (PARCIAL): O secret é lido em supabase/functions/push-subscribe/index.ts:66 e send-push-notification/index.ts:346. Nenhuma das duas está na allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep push → 0 de 100 linhas). Logo, o chamador do front (src/hooks/usePushNotifications.ts:58 invoca 'push-subscribe') não recebe a chave em produção. Nesse caso o hook cai em toast.success('Notificações do navegador ativadas') (usePushNotifications.ts:121-125) sem assinar push…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
+- **O que falta:** Zerar a baseline (882 → 0), mover as flags para tsconfig.app.json e remover tsconfig.strict.json.
+- **Evidência:** tsconfig.app.json:14 `strict: true` e :19 `noUncheckedIndexedAccess: false`; tsconfig.strict.json:6-11 liga noUncheckedIndexedAccess/noUnusedLocals/noUnusedParameters como ratchet; scripts/typecheck-baseline.json total 882 erros (geradoEm 2026-10-01); scripts/check-typecheck-baseline.mjs:28-57 reprova só erros novos; roda em .github/workflows/pr-checks.yml:133 (`npm run typecheck:baseline`). Ratchet não zerado.| cético: Confirmado. tsconfig.app.json:14 tem strict:true, mas :19 noUncheckedIndexedAccess:false e :15-16 noUnused* false. tsconfig.strict.json liga as 3 flags como ratchet; scripts/typecheck-baseline.json registra total 882; roda em pr-checks.yml:133. Detalhe: o comentário de tsconfig.strict.json cita scripts/check-typecheck-strict.mjs e typecheck-strict-baseline.json, mas os nomes reais são check-typecheck-baseline.mjs e typecheck-baseline.json.

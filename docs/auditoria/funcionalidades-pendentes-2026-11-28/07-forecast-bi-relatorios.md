@@ -2,9 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-117 itens não implementados, parciais ou não verificáveis neste domínio.
+130 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (30)
+## Não implementado (19)
 
 ### F0548 · Projeções manuais de demanda
 
@@ -70,24 +70,6 @@
 - **O que falta:** Tabela de cronograma de receita, regras ASC 606, hook e UI.
 - **Evidência:** função "recognition" ausente do banco real (functions.md)| cético: ausente: grep -rniE 'revenue_schedule\|asc ?606\|revenue.?recognition\|reconhecimento de receita' src supabase → 0; nenhuma tabela revenue_schedules em tables.md.
 
-### F3373 · Hook órfão useUpdateScheduledReport
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/reporting/useScheduledReports.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:210`
-- **O que falta:** hook useUpdateScheduledReport ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useUpdateScheduledReport ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): ausente: grep -rnw useUpdateScheduledReport src tests scripts → 0 resultados; src/hooks/reporting/useScheduledReports.ts exporta só useScheduledReports(:13), useCreateScheduledReport(:41), useDeleteScheduledReport(:70), useToggleScheduledReport(:85). Commit 9e4b2231a (#217) 'chore: remover código morto catalogado pela auditoria (hooks órfãos...)' apaga '-export function useUpdateScheduledReport()' desse arquivo.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3376 · Hook useRevenueIntelligence não alcançado
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** O grafo de imports a partir de src/main.tsx não alcança: src/hooks/revenue/useRevenueIntelligence.ts. Candidatos a validação, não lixo.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:257-258`
-- **O que falta:** hook useRevenueIntelligence ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useRevenueIntelligence ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): ausente: ls src/hooks/revenue/ → só useQuotaAttainment, useQuotaAttainmentPredictor, useRevenueHistory, useRevenueIntelligenceHub, useWinProbabilityCalibration; git show 9e4b2231a --name-status → 'D src/hooks/revenue/useRevenueIntelligence.ts' no commit 'remover código morto catalogado pela auditoria (hooks órfãos...)' (#217).
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
 ### F0584 · Conectores BI (Tableau, PowerBI, Looker)
 
 - **Tipo:** Integração externa
@@ -120,24 +102,6 @@
 - **O que falta:** Cron/edge que alerte quando all_ok=false e/ou painel externo apontando para a view (externo não verificável pelo repo).
 - **Evidência:** A view existe no banco real: contexto/supabase/views.md:1221 (public.v_quote_to_sale_invariants) com coluna all_ok (:1268). Mas nada a consome: `grep -rn 'all_ok\\|v_quote_to_sale_invariants' src supabase/functions scripts .github` → só src/integrations/supabase/types.ts; `grep -rni 'grafana\\|metabase'` → apenas comentários do sink de métricas (supabase/functions/_shared/metrics-exporter.ts:4-8, cron-failure-alerter/index.ts:200) e download do k6 (pr-checks.yml:431), nenhum painel/alerta sobre a view; cron.md sem job de invariantes. Doc: docs/reports/QUOTE_TO_SALE_QA_REPORT.md:132 (P4 planejado).| cético: `grep -rln 'v_quote_to_sale_invariants' src supabase/functions supabase/tests scripts .github e2e tests` → só src/integrations/supabase/types.ts; `grep quote_to_sale_invariants` em cron.md/functions.md/webhooks.md e functions/*.sql → 0. A view existe (views.md:1221) mas nenhum painel …
 
-### F0607 · Dashboard de qualidade de dados
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Dashboard de data quality; ausente.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:31`
-- **O que falta:** Tudo: view/RPC de completude e duplicidade (clients/sales/leads), hook, página e rota/menu.
-- **Evidência:** ausente: `grep -rln -iE 'data.?quality\|qualidade de dados' src` → só src/components/competitive/ImprovementPlan.tsx (outro contexto); `grep -i quality contexto/supabase/tables.md contexto/supabase/views.md` → 0; nenhuma rota em src/routes/AppRoutes.tsx.| CONTESTADO pelo cético (PARCIAL): Existe painel de duplicidade, que o critério ('métricas de completude/duplicidade') aceita: rota /deduplicacao src/routes/AppRoutes.tsx:909-912 → src/pages/Deduplication.tsx:28 useDeduplicationScan (src/hooks/crm/useDeduplicationScan.ts:52 lê clients reais), com mescla real via clientService.mergeClients (:30-41); no menu em sidebarMenuData.ts:303. Completude não existe: `grep -rln -iE 'completeness\|completude\|DataQuality\|data_quality' src` → 0.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3384 · Rota /dashboard-custom (4 afirmações nos docs)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** API.md declara a rota `/dashboard-custom` renderizando o componente DashboardCustom com acesso "autenticado".| Dashboard com layout customizável e persistido por usuário. \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions next-best-action, report-builder-execute. Status no doc: BLOQUEADO: edge report-builder-execute indisponível \| Rota /dashboard-custom (AppRoutes.tsx:115) renderiza src/pages/DashboardCustom.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=1 (árvore 11 arq.)
-- **Fontes:** `docs/API.md:292-292`, `docs/FUNCIONALIDADES_COMPLETAS.md:74-76`, `docs/prod-readiness.md:150`, `docs/estado/01_FRONTEND_ROTAS.md:51-51`
-- **O que falta:** rota /dashboard-custom não existe em src/routes/AppRoutes.tsx (rotas.json)
-- **Evidência:** rota /dashboard-custom não existe em src/routes/AppRoutes.tsx (rotas.json)| CONTESTADO pelo cético (PARCIAL): Rota EXISTE: AppRoutes.tsx:258 <Route path="/dashboard-custom" element={<DashboardCustom/>}/> dentro de ProtectedRoute (:241); menu sidebarMenuData.ts:157,230,288. Layout persistido em dashboard_layouts (src/hooks/dashboard/useDashboardLayout.ts:194 select, :220 upsert; tabela com RLS sim). next-best-action está na allowlist deploy.yml:144. Porém CustomReportWidget (CustomizableDashboard.tsx:35) → useReportExecution.ts:33 invoca 'report-builder-execute', ausente da allowlist ACTIVE de deploy.yml:144.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F3385 · Rota /dashboard-personalizado
 
 - **Tipo:** Rota/tela
@@ -145,15 +109,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:224`
 - **O que falta:** Rota /dashboard-personalizado não existe; doc deve apontar /dashboard-custom ou criar redirect.
 - **Evidência:** rota /dashboard-personalizado não existe em src/routes/AppRoutes.tsx (rotas.json)| cético: ausente: grep -rn "dashboard-personalizado" src → 0 resultados (nem rota nem redirect). Equivalente real é /dashboard-custom (AppRoutes.tsx:258).
-
-### F3386 · Rota /dashboard/visao-geral (2 afirmações nos docs)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200. Status no doc: OK| Rota /dashboard/visao-geral testada no smoke Playwright (HTTP 200, 0 erros reais).
-- **Fontes:** `docs/prod-readiness.md:75`, `docs/reports/QA_ONDA_L_FINAL.md:46-46`
-- **O que falta:** rota /dashboard/visao-geral não existe em src/routes/AppRoutes.tsx (rotas.json)
-- **Evidência:** rota /dashboard/visao-geral não existe em src/routes/AppRoutes.tsx (rotas.json)| CONTESTADO pelo cético (IMPLEMENTADO): AppRoutes.tsx:249-250 '/' → <Navigate to="/dashboard/visao-geral"/>; :253 <Route path="/dashboard/:section" element={<Index/>}/> dentro de ProtectedRoute (:241); src/pages/Index.tsx:114,135 aceita section==='visao-geral'; menu sidebarMenuData.ts:246 'Visão Geral' url '/dashboard/visao-geral'; CommandPalette.tsx:138.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F3391 · Rota /relatorios/builder
 
@@ -171,15 +126,6 @@
 - **O que falta:** Rota /relatorios/funnel não existe; atualizar doc para /relatorios/funil ou criar redirect.
 - **Evidência:** rota /relatorios/funnel não existe em src/routes/AppRoutes.tsx (rotas.json)| cético: ausente: grep -rn "relatorios/funnel" src → 0 resultados. Rota real é /relatorios/funil (AppRoutes.tsx:735; menu sidebarMenuData.ts:269).
 
-### F3395 · Rota /scheduled-reports (2 afirmações nos docs)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Não existe.| Existe /scheduled-reports; falta robustez.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:224`, `docs/GAPS_CLASSE_MUNDIAL.md:176`
-- **O que falta:** rota /scheduled-reports não existe em src/routes/AppRoutes.tsx (rotas.json)
-- **Evidência:** rota /scheduled-reports não existe em src/routes/AppRoutes.tsx (rotas.json)| CONTESTADO pelo cético (PARCIAL): /scheduled-reports não existe, mas a funcionalidade existe sob /relatorios-agendados: AppRoutes.tsx:659 <Manager><ScheduledReports/></Manager> (src/pages/ScheduledReports.tsx), menu sidebarMenuData.ts:290; tabelas scheduled_reports e scheduled_report_runs com RLS sim; cron.md:51 job 88 'scheduled-reports-runner-hourly' chama trigger_internal_edge_job('scheduled-reports-runner'). Porém scheduled-reports-runner NÃO está na allowlist deploy.yml:144 (o 'succeeded' em cron-runs.md:394-400 só indica o SQL disparado, não a edge).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F0608 · Subscription management (MRR/ARR)
 
 - **Tipo:** Rota/tela
@@ -188,42 +134,6 @@
 - **O que falta:** Tabela subscriptions com RLS/updated_at, cálculo de MRR/ARR, página com rota e menu (e corrigir o rótulo 'ARR' que mostra total_revenue).
 - **Evidência:** ausente: tabela `subscriptions` não existe (`grep -E '\\|[public\.subscriptions\]' contexto/supabase/tables.md` → 0; só push_subscriptions e winloss_webhook_subscriptions); `grep -rln -E '\bMRR\b\|\bARR\b' src` → apenas rótulos (src/pages/Orcamentos.tsx:323 opção 'SaaS / Recorrente (MRR)'; CustomerSuccessHub.tsx:287 texto 'ARR:'), sem cálculo nem relatório. \| cético: Confirmado: não há tabela de assinaturas (tables.md só tem push_subscriptions, winloss_webhook_subscriptions, renewals e client_renewals; renewals é renovação de contrato, sem MRR). `grep -rln -iE '\bmrr\b\|recurring_revenue' src supabase/functions` → só src/pages/Orcamentos.tsx (rótulo). Em src/components/customer-success/CustomerSuccessHub.tsx:287-289 o rótulo 'ARR' exibe total_revenue, sem cálculo de recorrência.
 
-### F3396 · Helper órfão biGestorHelpers
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** biGestorHelpers: funções para BI Gestor não utilizadas; arquivo de lógica pura nunca importado (ou quase).
-- **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:114`
-- **O que falta:** arquivo biGestorHelpers ausente em src/
-- **Evidência:** arquivo biGestorHelpers ausente em src/| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): ausente: find src -iname '_biGestorHelpers_' → 0. Commit cd2f4af73 apaga somente src/hooks/biGestorHelpers.ts (140 linhas) e biVendedorHelpers.ts — remoção deliberada dos helpers listados como 'não utilizadas' em docs/FUNCIONALIDADES_SEM_UI.md:114.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3397 · Helper órfão biVendedorHelpers
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** biVendedorHelpers: funções para BI Vendedor não utilizadas; arquivo de lógica pura nunca importado (ou quase).
-- **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:115`
-- **O que falta:** arquivo biVendedorHelpers ausente em src/
-- **Evidência:** arquivo biVendedorHelpers ausente em src/| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): ausente: find src -iname '_biVendedorHelpers_' → 0. Commit cd2f4af73 apaga somente src/hooks/biGestorHelpers.ts e src/hooks/biVendedorHelpers.ts (102 linhas) — remoção deliberada do órfão listado em docs/FUNCIONALIDADES_SEM_UI.md:115.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3399 · Utilitário src/utils/gamificationExport.ts
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Doc lista o utilitário `gamificationExport.ts` — exportação de dados de gamificação.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1525-1532`
-- **O que falta:** arquivo gamificationExport ausente em src/
-- **Evidência:** arquivo gamificationExport ausente em src/| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): ausente: find src -iname '_gamificationExport_' → 0; grep GamificationExport src → 0. Commit c2a66d92b 'Refactored codebase cleanup' (5 arquivos, 992 deleções, 0 adições) apaga src/utils/gamificationExport.ts junto com GamificationExportButton.tsx. Doc docs/DOCUMENTACAO_SISTEMA.md:1530 está desatualizado.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3400 · Utilitário src/utils/performanceExport.ts
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Doc lista o utilitário `performanceExport.ts` — exportação de dados de performance.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1525-1532`
-- **O que falta:** arquivo performanceExport ausente em src/
-- **Evidência:** arquivo performanceExport ausente em src/| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): ausente: find src -iname '_performanceExport_' → 0. Commit 42fbf7472 (14 arquivos, 1779 deleções, 0 adições — limpeza pura) apaga src/utils/performanceExport.ts. Doc docs/DOCUMENTACAO_SISTEMA.md:1531 desatualizado.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
 ### F3401 · Cenários de forecast (forecast_snapshots.pessimistic_value, realistic_value, optimistic_value, actual_realized_value, horizon_days)
 
 - **Tipo:** Tabela/view/coluna
@@ -231,15 +141,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:242,249,299`
 - **O que falta:** ALTER TABLE forecast_snapshots ADD COLUMN para os 5 campos, regenerar types.ts e publicar snapshot-forecast gravando os cenários.
 - **Evidência:** coluna pessimistic_value ausente em tables/public/forecast_snapshots.md (tabela existe)| cético: tables/public/forecast_snapshots.md (seção Colunas) lista só 13 colunas: id, period_start, period_end, owner_id, segment, forecast_amount, forecast_deals, weighted_amount, commit_amount, best_case_amount, source, snapshot_at, created_at — nenhuma de pessimistic_value/realistic_value/optimistic_value/actual_realized_value/horizon_days; ausente: grep -rln pessimistic_value tables/public → 0. Além disso snapshot-forecast está fora da allowlist deploy.yml:144.
-
-### F3402 · Migration 20261013152000_fix_kpis_auditoria_top25 aplicada com backfill de 1.344 linhas
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Correção de KPIs de auditoria top25 aplicada; preencheu 1.344 linhas de histórico marcadas is_backfilled.
-- **Fontes:** `docs/execucao/catchup-migrations-2026-10-20/README.md:168`
-- **O que falta:** tabela/view "is_backfilled" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "is_backfilled" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (IMPLEMENTADO): Arquivo supabase/migrations/20261013152000_fix_kpis_auditoria_top25.sql existe (:322 'ADD COLUMN IF NOT EXISTS is_backfilled', :325,:338 INSERT ... is_backfilled); versão no ledger supabase/migrations.md:655; coluna existe no banco real: tables/public/deal_stage_history.md:24 '\| 6 \| is_backfilled \| boolean \| não \| false \|' (RLS sim, :7). A pré-checagem procurou 'is_backfilled' como tabela, erro.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F0619 · Dívida: teste para useMonthlySalesBenchmark.ts
 
@@ -257,7 +158,7 @@
 - **O que falta:** Criar src/hooks/reports/useMonthlySalesBenchmark.test.tsx cobrindo sucesso/erro/null da RPC get_monthly_sales_benchmark.
 - **Evidência:** Mesmo artefato de F0619: src/hooks/reports/useMonthlySalesBenchmark.ts:8-19 existe; nenhum arquivo de teste — `find src tests -name '*useMonthlySalesBenchmark*'` retorna só o hook; `ls src/hooks/reports/` = salesReportHelpers(.test).ts, useMarkupMinSamplePreference(.test).tsx, useMonthlySalesBenchmark.ts, useSalesReport.ts. Pendência registrada em docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:441.| cético: Mesmo artefato de F0619: `grep -rln useMonthlySalesBenchmark src tests e2e supabase` → src/hooks/reports/useMonthlySalesBenchmark.ts e src/pages/HistoricalBenchmark.tsx apenas; nenhum arquivo de teste.
 
-## Parcial (87)
+## Parcial (111)
 
 ### F0539 · Ação "Gerenciar Widgets → Relatório Customizado → Adicionar"
 
@@ -441,6 +342,78 @@
 - **Evidência:** O estado vazio existe: src/components/revenue-intelligence/forecast/ForecastAccuracySummary.tsx:57-69 ('Nenhuma amostra de precisão ainda' quando sample_size===0) e o MAPE só aparece com amostra (:71-77); sample_size = rows.length em src/hooks/revenue-intelligence/useForecastAccuracy.ts:105. Porém a saída que o empty state indica (:64-67, botões Snapshot/Calcular :42-54) invoca 'snapshot-forecast' (useForecastAccuracy.ts:118) e 'compute-forecast-accuracy' (useForecastAccuracy.ts:136), ambas fora da allowlist ACTIVE (.github/workflows/deploy.yml:144 → 0 ocorrências de cada) e sem cron (grep -n forecast contexto/supabase/cron.md → 0). forecast_accuracy tem 0 linhas (contexto/supabase/stats.md:279), então o vazio é permanente em produção. useForecastSummary (useForecastAccuracy.ts:73-78) expõe só isLoading, sem isError: erro de query aparece como 'Nenhuma amostra'.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
+### F4468 · Quota Attainment Predictor
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** QuotaAttainmentPredictor via useQuotaAttainment.ts:46 lê quota_attainment_predictions (0); quebrado na origem por monthly_goal inexistente.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:134`
+- **O que falta:** Incluir predict-quota-attainment na allowlist de deploy (deploy.yml:144) e agendar cron que popule quota_attainment_predictions; hoje o painel fica vazio.
+- **Evidência:** Montado: src/components/revenue-intelligence/RevenueIntelligenceHub.tsx:34-36,248; leitura real em src/hooks/revenue/useQuotaAttainment.ts:47 (quota_attainment_predictions). Geração invoca 'predict-quota-attainment' (useQuotaAttainment.ts:123-124), ausente da allowlist ACTIVE .github/workflows/deploy.yml:144 (grep -cx → 0). Banco: quota_attainment_predictions 0 linhas (stats.md:306). Sem cron: grep -niE 'quota' cron.md → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4469 · Quota Forecasts / Actions / Alerts
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** QuotaForecastSummary, QuotaActionsPanel, QuotaAttainmentAlertsPanel via useQuotaAttainmentPredictor.ts:49,91 lêem quota_attainment_forecasts/_actions/_alerts (0/0/0).
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:135`
+- **O que falta:** Deployar predict-quota-attainment e criar cron; tabelas seguem vazias.
+- **Evidência:** Painéis montados (RevenueIntelligenceHub.tsx:39-41,251); hooks leem quota_attainment_forecasts/actions (src/hooks/revenue/useQuotaAttainmentPredictor.ts:47,89). Única escritora: supabase/functions/predict-quota-attainment/index.ts (grep -rln quota_attainment_forecasts supabase/functions → só ela), fora da allowlist deploy.yml:144. Banco: forecasts/alerts/actions 0/0/0 linhas (stats.md:155,210,305). Sem cron (grep quota cron.md → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4470 · Radar de Competências renderizado sem props (números inventados)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** CompetencyRadar.tsx renderizado em Analytics.tsx:111 sem props → DEFAULT_DATA (:35).
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:188`
+- **O que falta:** Passar dados reais ao CompetencyRadar na aba Competências (Analytics.tsx:214) ou remover a aba; hoje exibe números inventados.
+- **Evidência:** src/pages/Analytics.tsx:111 mapeia competency: CompetencyRadar e :210-214 renderiza <Component /> sem props; src/components/analytics/CompetencyRadar.tsx:82 'externalData|\| DEFAULT_DATA' com valores fixos em :35-42 (72, 85, 60, 90, 78, 65). Rota /analytics em AppRoutes.tsx:559.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4471 · Recomendações Expert (catálogo hardcoded)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** EmpiricalRecommendations via useClientBI.ts:56 lê industryRecommendations.ts:6, catálogo fictício de outro ramo.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:174`
+- **O que falta:** Derivar recomendações de products/vendas reais ou remover o bloco 'Recomendações Expert'.
+- **Evidência:** src/hooks/bi/useClientBI.ts:57 expertCurated = getExpertRecommendations(ramoAtividade); src/lib/bi/industryRecommendations.ts:6-30 catálogo fixo ('Infraestrutura Serverless', 'Segurança Zero Trust', 'Automação Pneumática'), alheio a brindes. Também useClientBI.ts:48 lastOrders: [] e :54 confidence: 90 fixos. Montado em src/pages/BusinessIntelligencePage.tsx:119.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4472 · Relatórios agendados (scheduled_reports)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** ScheduledReportFormDialog via useScheduledReports.ts:14 sobre scheduled_reports (0); nenhum cron dispara scheduled-reports-runner.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:153`
+- **O que falta:** Adicionar scheduled-reports-runner (e scheduled-report-trigger) à allowlist de deploy e confirmar linhas em scheduled_report_runs.
+- **Evidência:** UI/CRUD reais: src/pages/ScheduledReports.tsx:18,150; src/hooks/reporting/useScheduledReports.ts:18,48,74,90. Cron 88 'scheduled-reports-runner-hourly' existe (cron.md:51), mas scheduled-reports-runner e scheduled-report-trigger estão fora da allowlist deploy.yml:144 (grep -cx → 0) → function não roda em produção; 'succeeded 1 row' (cron-runs.md:394-400) só enfileira pg_net. Banco: scheduled_reports 0 e scheduled_report_runs 0 linhas (stats.md:223,392).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4473 · Revenue Forecast (aba) inclui won como pipeline
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** RevenueForecast.tsx:54 (:105) inline sobre sales e sales_goals; :75 exclui completed/lost/cancelled → inclui 461 won como aberto.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:185`
+- **O que falta:** Excluir WON_SALE_STATUSES (won/closed) do filtro de pipeline aberto em RevenueForecast.tsx:76.
+- **Evidência:** src/components/analytics/RevenueForecast.tsx:73-76 pipeline aberto = .not('status','in','("completed","lost","cancelled")'), logo inclui 'won' e 'closed', que src/constants/index.ts:69 define como ganhos (WON_SALE_STATUSES). O defeito descrito no item persiste.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4475 · Revenue Forecast persistido (RevenueForecastCard)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** RevenueForecastCard.tsx:31 via useRevenueForecast.ts:70 lê revenue_forecasts (3 linhas); geração manual via generate-revenue-forecast, sem cron.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:121`
+- **O que falta:** Deployar generate-revenue-forecast e criar cron periódico; hoje só há 3 forecasts antigos.
+- **Evidência:** Card lê revenue_forecasts (src/hooks/revenue-intelligence/useRevenueForecast.ts:72; 3 linhas em stats.md:94). Geração invoca 'generate-revenue-forecast' (useRevenueForecast.ts:111-112), fora da allowlist deploy.yml:144 (grep -cx → 0). Sem cron: grep -i forecast cron.md → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4476 · Revisão Estratégica calcula média e "deals com alerta" sobre todos os deals, não só 50 (#442)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Falha de severidade baixa registrada pela validação adversarial, sem correção nesta rodada.
+- **Fontes:** `docs/prod-readiness.md:1006`
+- **O que falta:** Calcular média e contagem de alertas sobre todos os deals (agregar na edge/banco), não sobre os 50 retornados.
+- **Evidência:** src/components/intelligence/PipelineStrategicReview.tsx:50-55 calcula avgDaysInStage e flaggedDeals sobre inspection.deals, que a edge corta: supabase/functions/revenue-intelligence/index.ts:124 deals = latestArr.slice(0, 50) (e origem limitada a 200 em :42). Item declarado pendente e não corrigido.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0569 · S-18 Dashboard mistura amostras e dados reais — separar modo demo
 
 - **Tipo:** Componente
@@ -448,6 +421,15 @@
 - **Fontes:** `docs/auditoria/SIMULACAO_CENARIOS_ONDA_0_2026-08-26.md:43`
 - **O que falta:** Remover/condicionar DEFAULT_PREDICTIONS, o 'client: 85 // Mock' de useClientVsIndustry e os staticAlerts de IntelligenceAlerts; criar flag demo explícita se o modo demo for desejado.
 - **Evidência:** Não existe flag/modo demo: `grep -rn 'VITE_DEMO\\|DEMO_MODE\\|isDemoMode\\|demo_mode' src .env.example` → 0; `ls scripts| grep -i demo` → 0. Mocks seguem misturados ao dado real em telas de produção: src/components/analytics/ChurnPredictionPanel.tsx:48-56 DEFAULT_PREDICTIONS ('Tech Solutions LTDA', risco 87) e :239 `externalPredictions \|\| DEFAULT_PREDICTIONS`, montado sem props em src/pages/Analytics.tsx:113,214 (rota /analytics, AppRoutes.tsx:559); src/hooks/bi/useClientVsIndustry.ts:39,49 `client: 85 // Mock` + array fixo de fallback, consumido por ClientVsIndustryComparison em src/pages/BusinessIntelligencePage.tsx; src/components/dashboard/modules/IntelligenceAlerts.tsx:25-32 staticAlerts fictícios, montado em PurchaseIntelligenceHub.tsx:152 (rota AppRoutes.tsx:701). Parte já saneada: ABC (#446/#568), Speedometer sem Math.random (`grep Math.random src/components/dashboard/Speedome…
+
+### F4480 · Status Donut com STATUS_LABEL incompleto
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** SalesStatusDonut; STATUS_LABEL (salesReportHelpers.ts:109-116) não mapeia won/closed/lead → rótulo cru em inglês.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:162`
+- **O que falta:** Adicionar rótulos PT-BR para won, closed, lead e lost em salesReportHelpers.ts:109-116.
+- **Evidência:** STATUS_LABEL em src/hooks/reports/salesReportHelpers.ts:109-116 mapeia só completed, pending, cancelled, qualified, proposal, negotiation; won/closed/lead/lost caem no fallback cru em :207 (STATUS_LABEL[key] ?? key) e :288. SalesStatusDonut usa esse tipo (src/components/reports/sales/SalesStatusDonut.tsx:4).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0571 · UI useClosingTime: dashboard com benchmarks e alertas
 
@@ -483,6 +465,15 @@
 - **Evidência:** Catálogo, editor e persistência existem: rota /dashboard-custom (src/routes/AppRoutes.tsx:258), tipo 'custom_report' em src/hooks/dashboard/useDashboardLayout.ts:107-108, persistência em dashboard_layouts (:194,:220), report_id e altura passados em src/components/dashboard/CustomizableDashboard.tsx:56-60, altura aplicada em src/components/dashboard/widgets/CustomReportWidget.tsx:86. O conteúdo, porém, vem de useReportExecution (CustomReportWidget.tsx:21-25), que chama supabase.functions.invoke('report-builder-execute') (src/hooks/reporting/useReportExecution.ts:33). Essa function existe em supabase/functions/report-builder-execute, mas está fora da allowlist ACTIVE (.github/workflows/deploy.yml:144 → 0 ocorrências). Em produção o widget cai em ReportPreview com execError (CustomReportWidget.tsx:87-91) e não renderiza o relatório.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
+### F4484 · Win Probability Calibration
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** WinProbabilityCalibrationPanel via useWinProbabilityCalibration.ts:48 lê win_probability_calibrations / deal_probability_scores (0/0).
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:132`
+- **O que falta:** Deployar calibrate-win-probability e agendar; tabelas vazias.
+- **Evidência:** Painel montado (RevenueIntelligenceHub.tsx:29-31,233); hook lê win_probability_calibrations/deal_probability_scores (src/hooks/revenue/useWinProbabilityCalibration.ts:53,87), 0/0 linhas (stats.md:234,269). Calibração invoca 'calibrate-win-probability' (:114-115), fora da allowlist deploy.yml:144. Sem cron (grep calibr cron.md → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3333 · Agendamento (cron) scheduled-report-trigger (2 afirmações nos docs)
 
 - **Tipo:** Agendamento (cron)
@@ -491,6 +482,15 @@
 - **O que falta:** Incluir scheduled-reports-runner (e o trigger, se ainda útil) na allowlist de deploy.yml:144 e confirmar respostas 200 em net._http_response e linhas em scheduled_report_runs.
 - **Evidência:** Cron real para o runner: job 88 'scheduled-reports-runner-hourly' `10 * * * *` → trigger_internal_edge_job('scheduled-reports-runner') (cron.md:51), runs 'succeeded' em 20/11 (cron-runs.md:394-400, só prova o enfileiramento pg_net). Runner tem auth de cron (supabase/functions/scheduled-reports-runner/index.ts:4,207). Mas scheduled-reports-runner e scheduled-report-trigger estão fora da allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep → 0), e o trigger não tem cron (só chamado por src/hooks/reporting/useTriggerScheduledReport.ts:10).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4487 · Agendamento (cron) scheduled-reports-runner (7 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** scheduled-reports-runner importa isAuthorizedCronRequest/X-Cron-Secret mas não tem cron.schedule nem entrada na allowlist de trigger_internal_edge_job (mig/20261002010000:27-38). Relatórios agendados nunca rodam (scheduled_reports/scheduled_report_runs com 0 linhas).| Criar cron horário para runner de relatórios agendados. \| NÃO INICIADO: grep cron.schedule/trigger_internal_edge_job para scheduled-reports-runner = 0. \| Doc: só via scheduled-report-trigger manual; relatórios agendados não rodam no horário. \| scheduled-reports-runner citada como função de background/cron. \| Uma das 64/168 funções sem invocador literal em src/. Grupo: Cron / alertas agendados (INFERIDO). Classificação por …
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:161`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:496-498`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:128`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:143`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:245-245`, `docs/reports/BACKEND_ANALYSIS_REPORT.md:318-318` e mais 2
+- **O que falta:** Incluir scheduled-reports-runner na allowlist de deploy e confirmar linhas em scheduled_report_runs.
+- **Evidência:** Cron existe: cron.md:51 job 88 → trigger_internal_edge_job('scheduled-reports-runner'), permitido em functions/public/trigger_internal_edge_job__*.sql:38; execuções 'succeeded 1 row' (cron-runs.md:394-400). Mas scheduled-reports-runner fora da allowlist ACTIVE deploy.yml:144 (grep -cx → 0) → alvo não deployado; scheduled_report_runs 0 linhas (stats.md:392).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3339 · Rota /relatorios-agendados — entrega agendada por e-mail
 
@@ -550,6 +550,15 @@
 - **O que falta:** Deploy ou consolidação com revenue-forecast-ai em um forecast canônico.
 - **Evidência:** supabase/functions/generate-revenue-forecast/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; chamada por: src/hooks/revenue-intelligence/useRevenueForecast.ts| cético: supabase/functions/generate-revenue-forecast/index.ts existe; fora da allowlist deploy.yml:144 (revenue-forecast-ai, a duplicata, está na allowlist); chamador src/hooks/revenue-intelligence/useRevenueForecast.ts.
 
+### F4492 · Edge function pipeline-pulse-aggregator (19 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Fila canônica do handoff (onda 8): Corrigir pipeline-pulse e customer-success-360 para o modelo relacional real. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.| Etapa 79 do plano de 100 etapas (auditoria 30/08; = P079 do handoff): Joins, ownership e previsões verificáveis, sem suposição orders.user_id=account_id. \| total_amount → amount (38-40); lead_routing_assignments → lead_assignments (43); status open/negotiating → lead/pending/proposal. \| Chamada por usePipelinePulse.ts:9 e generate-executive-briefing/index.ts:54; coluna e tabela inexistentes → zeros. \| 176 linhas; chamador: FE src/hooks/pipeline-pulse/usePipelinePulse.ts; edge: gen…
+- **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:390-390`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:746-746`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:483-485`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:414`, `docs/estado/10_EDGE_FUNCTIONS.md:405-405`, `docs/prod-readiness.md:361` e mais 12
+- **O que falta:** Usar WON_SALE_STATUSES na query de ganhos e trocar o fallback 0.7 por estado sem dados.
+- **Evidência:** Na allowlist (deploy.yml:144) e com modelo corrigido (amount, lead_routing_log: supabase/functions/pipeline-pulse-aggregator/index.ts:100-122). Persistem: ganhos 30d filtram só status 'won' (:109-111), ignorando completed/closed (src/constants/index.ts:69); fallback fixo 0.7 de saúde sem deals abertos (:179); lead_routing_log 0 linhas (stats.md:203).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3346 · Edge function predict-quota-attainment (8 afirmações nos docs)
 
 - **Tipo:** Edge function
@@ -581,6 +590,33 @@
 - **Fontes:** `docs/REPORTING_BI_COMPLETE.md:15`, `docs/API.md:247-247`, `docs/REPORTING_BI_COMPLETE.md:30`, `docs/estado/10_EDGE_FUNCTIONS.md:426-426`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:157-157`, `docs/prod-readiness.md:381` e mais 4
 - **O que falta:** Deploy (allowlist deploy.yml:144) e agregações reais (sum/avg) por grupo; gravar report_executions.
 - **Evidência:** supabase/functions/report-builder-execute/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; chamada por: src/hooks/reporting/useReportExecution.ts| cético: supabase/functions/report-builder-execute/index.ts existe; fora da allowlist deploy.yml:144; group_by só conta: index.ts:241-243 (_count), sem soma/média de colunas numéricas; chamador src/hooks/reporting/useReportExecution.ts.
+
+### F4495 · Edge function report-embed-public (12 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Catálogo API.md lista a edge function `report-embed-public` na categoria "Reports / Export" com auth "token de embed · verify_jwt", método "qualquer", payload "query: token" e resposta "JSON {error, ok, name, viz_type, generated_at}".| Chamada por useEmbeddedReportPreview.ts; tokens 0. \| Doc classifica como PARCIAL. Chamador(es): embed público por token (x-embed-token); FE hooks/reporting/useEmbeddedReportPreview.ts:5. Entidade "leads" permitida mas tabela não existe (index.ts:18,31). \| Execução pública de relatório embutido, sem JWT, com rate limit de 60 requisições por minuto. \| supabase/functions/report-embed-public existe no repo (citada em src/: sim); sonda OPTIONS em produção: OPTI…
+- **Fontes:** `docs/API.md:248-248`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:412`, `docs/estado/10_EDGE_FUNCTIONS.md:427-427`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:158-158`, `docs/REPORTING_BI_COMPLETE.md:33`, `docs/prod-readiness.md:382` e mais 7
+- **O que falta:** Remover 'leads' das entidades permitidas e persistir o rate limit em tabela.
+- **Evidência:** Na allowlist (deploy.yml:144), verify_jwt=false (supabase/config.toml:51-52), rota /embed/report/:token (AppRoutes.tsx:222). Mas entidade 'leads' permitida (supabase/functions/report-embed-public/index.ts:18,31,50) e public.leads não existe no banco (ls tables/public| grep '^leads' → 0; grep 'public.leads ' tables.md views.md → 0); rate limit em Map em memória por isolate (:56-66). report_embed_tokens 0 linhas (stats.md:218).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4496 · Edge function revenue-forecast-ai (10 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** revenue-forecast-ai, generate-revenue-forecast, forecast-narrative, snapshot-forecast, compute-forecast-accuracy; revenue_forecasts tem 3 linhas, forecast_accuracy/forecast_confidence_scores/ai_narrative_cache têm 0.| Catálogo API.md lista a edge function `revenue-forecast-ai` na categoria "IA / Forecast" com auth "nenhuma detectada no handler · verify_jwt", método "POST", payload "owner_id, horizon_days, include_ai" e resposta "JSON {horizon_days, metrics, total_open_pipeline, weighte…". \| Chamada por useRevenueForecast.ts:57, PredictiveRevenueForecast.tsx e useQuickAction.ts:19; sem cron; lê revenue_forecast_view zerada. \| 204 linhas; chamador: FE src/components/dashboard/PredictiveReve…
+- **Fontes:** `docs/estado/10_EDGE_FUNCTIONS.md:287-289`, `docs/API.md:178-178`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:401`, `docs/estado/10_EDGE_FUNCTIONS.md:428-428`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:159-159`, `docs/prod-readiness.md:383` e mais 4
+- **O que falta:** Deployar e agendar generate-revenue-forecast/snapshot-forecast/compute-forecast-accuracy; remover o padrão fixo de 45 dias.
+- **Evidência:** revenue-forecast-ai na allowlist (deploy.yml:144), com JWT (supabase/functions/revenue-forecast-ai/index.ts:54) e chamada por src/hooks/forecast/useRevenueForecast.ts:57 e PredictiveRevenueForecast.tsx:19. Mas o fluxo citado não fecha: generate-revenue-forecast, snapshot-forecast e compute-forecast-accuracy fora da allowlist (grep -cx → 0); forecast_accuracy/forecast_confidence_scores/ai_narrative_cache 0 linhas (stats.md:279,198,134); sem cron de forecast (grep forecast cron.md → 0); ciclo padrão fixo 45 dias (index.ts:118); narrativa vazia sem LOVABLE_API_KEY (:143-147).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4497 · Edge function revenue-intelligence (10 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** LEDGER: MERGED.| `components/revenue-intelligence/calibration/*` + `useWinProbabilityCalibration.ts`, `useWinProbabilityCalibrator.ts` → `win_probability_calibrations`, `win_probability_deal_calibrations`, `win_calibration_buckets` (0/0/0). \| Catálogo API.md lista a edge function `revenue-intelligence` na categoria "IA / Forecast" com auth "JWT do usuário (RLS) · verify_jwt", método "qualquer", payload "query: horizon, dimension" e resposta "JSON {error, horizon_days, forecast_rollup, coverage, ratio}". \| Chamada por components/revenue-intelligence/* via hooks; sem cron. \| 116 linhas; chamador: FE src/hooks/revenue/useRevenueIntelligenceHub.ts(url); verify_jwt true (default); tabelas toc…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/LEDGER_EXECUCAO_2026-10-14.md:12`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:283`, `docs/API.md:179-179`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:407`, `docs/estado/10_EDGE_FUNCTIONS.md:429-429`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:160-160` e mais 5
+- **O que falta:** Cron para compute_pipeline_inspection; deployar calibrate-win-probability e qbr-generator.
+- **Evidência:** Na allowlist (deploy.yml:144); meta vem de sales_goals (supabase/functions/revenue-intelligence/index.ts:45,59,75). Mas a inspeção lê pipeline_inspection_snapshots (:39-42), 0 linhas (stats.md:297), populada só pela RPC manual compute_pipeline_inspection (src/hooks/revenue/useRevenueIntelligenceHub.ts:153), sem cron (grep inspection cron.md → 0); deals cortados em 50 (:124). Calibração depende de calibrate-win-probability e qbr-generator, ambos fora da allowlist.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3350 · Edge function scheduled-report-trigger (6 afirmações nos docs)
 
@@ -686,24 +722,6 @@
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:228-228`
 - **O que falta:** Mover agregação do ranking de vendedores para RPC/view, eliminar `.map(async` nos hooks citados e definir orçamento de queries por tela.
 - **Evidência:** Agregações já no servidor: ranking competitivo via view competitive_ranking sobre mv_competitive_ranking (contexto/supabase/views.md:206-213) refrescada por trigger trg_refresh_ranking_on_sale (functions.md:361) e lida em src/hooks/useCompetitiveRanking.ts:33; KPIs via RPC get_dashboard_kpis (src/hooks/dashboard/useDashboardKPIs.ts:35; functions.md:220). Ainda no cliente: ranking de vendedores em src/hooks/sales/useSalespeople.ts:84-112 (3 selects em salespeople/sales_goals/sales + reduce por vendedor na página /vendedores, src/pages/Vendedores.tsx:6); 5 hooks com padrão `.map(async` (N+1): useAutoAwardBonuses, useLeadRouting, useCompetitorsRegistry, useCadenceChannelStats, useCadenceReport. Não existe 'orçamento de queries por tela' (`grep -rni 'orçamento de queries\\|query budget' src scripts .github` → 0). Doc: docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:228 (⬜).| cético: Sem evidê…
-
-### F3374 · Hook useDealAnalyticsVelocity usa chunkedIn
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Listado entre os 29 call-sites blindados que usam o helper chunkedIn (.in('id', chunk)).
-- **Fontes:** `docs/reports/FRONTEND_IN_AUDIT.md:28-28`
-- **O que falta:** arquivo src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts existe mas hook não consta em hooks.json (não exportado/indexado)
-- **Evidência:** arquivo src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts existe mas hook não consta em hooks.json (não exportado/indexado)| CONTESTADO pelo cético (IMPLEMENTADO): src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts:4 importa chunkedIn de '@/lib/supabase/chunkedIn'; :115-123 a única chamada .in('sale_id', chunk) roda dentro de chunkedIn({parallel:true}). Hook consumido em src/components/analytics/DealVelocityChart.tsx:4 e src/pages/DealVelocityPage.tsx. O motivo mecânico ('não consta em hooks.json') não é critério do item.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3375 · Hook useReportData (2 afirmações nos docs)
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Doc lista o hook `useReportData.ts` — dados de relatórios.| `src/hooks/useReportData.ts` consumidos internamente por useReportMetrics, único símbolo importado em `src/pages/Relatorios.tsx:10`.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:656-657`, `docs/estado/09_HOOKS_SERVICES.md:144-150`
-- **O que falta:** arquivo src/hooks/useReportData.ts existe mas hook não consta em hooks.json (não exportado/indexado)
-- **Evidência:** arquivo src/hooks/useReportData.ts existe mas hook não consta em hooks.json (não exportado/indexado)| CONTESTADO pelo cético (IMPLEMENTADO): src/hooks/useReportData.ts:42 (useSales) e :119 (useReportMetrics) exportados; lê sales(:47), daily_metrics(:76), category_metrics(:105) com throw em erro (:60). src/pages/Relatorios.tsx:19 importa useReportMetrics e usa em :52 (doc citava :10, linha real :19). Rota /relatorios em AppRoutes.tsx:~615 sob <Manager>, menu sidebarMenuData.ts:104. Tabelas sales/daily_metrics/category_metrics existem com 'RLS habilitado \| sim' (tables/public/*.md:7).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F3377 · hooks/revenue/useQuotaAttainmentPredictor.ts: .in('forecast_id') com cardinalidade aceita por design
 
@@ -817,6 +835,42 @@
 - **O que falta:** Reordenação drag-and-drop no CustomizableDashboard persistida em dashboard_layouts (reaproveitar o padrão de DashboardLayoutEditor.tsx).
 - **Evidência:** Básico existe: /dashboard-custom src/routes/AppRoutes.tsx:258 → src/pages/DashboardCustom.tsx:1 → src/components/dashboard/CustomizableDashboard.tsx (widgets ligados/desligados onToggleWidget :175; persistência em dashboard_layouts src/hooks/dashboard/useDashboardLayout.ts:194,220; RLS 1 policy, 0 linhas stats.md:361); menu sidebarMenuData.ts:157,230,288. Sem drag-and-drop/reordenação: `grep -n -iE 'drag\|dnd\|sortable\|reorder' src/components/dashboard/CustomizableDashboard.tsx` → 0. Tabelas esperadas dashboard_widgets/user_dashboards não existem (grep contexto/supabase/tables.md → 0).| cético: Mantido, com uma ressalva: drag-and-drop persistido existe, mas só no dashboard de Win/Loss. src/components/win-loss/DashboardLayoutEditor.tsx:15,33 (useSortable), :73-75 grava via useUserDashboardLayout → src/hooks/win-loss/useUserDashboardLayout.ts:52,80 tabela user_winloss_preferences (RLS si…
 
+### F0607 · Dashboard de qualidade de dados
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Dashboard de data quality; ausente.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:31`
+- **O que falta:** Métricas de completude de campos (clients/sales/leads) via view/RPC + hook, e um painel consolidado de qualidade de dados (completude + duplicidade) com rota/menu; hoje só existe a tela de deduplicação de clientes.
+- **Evidência:** Duplicidade existe ponta a ponta: rota /deduplicacao em src/routes/AppRoutes.tsx:909-914 (Manager → <Deduplication/>); menu src/components/layout/sidebar/sidebarMenuData.ts:303; src/pages/Deduplication.tsx:28 useDeduplicationScan (src/hooks/crm/useDeduplicationScan.ts:51-52 supabase.from('clients')); mescla real src/pages/Deduplication.tsx:30-31 → src/services/clientService.ts:149-164 rpc('merge_clients'), função existe no banco real (contexto/supabase/functions.md:289) e clients tem RLS (tables/public/clients.md:7). Completude ausente: `grep -rln -iE 'completeness\|completude\|DataQuality\|data_quality\|qualidade de dados\|data_health\|campos incompletos' src supabase/functions` → 0 resultados; nenhuma tabela/view de quality no banco.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4558 · Hub de inteligência de compras (rota AppRoutes:209)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** `src/pages/PurchaseIntelligence.tsx` (rota `AppRoutes.tsx:209`) com `usePurchaseIntelligence.ts`.
+- **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:232`
+- **O que falta:** Publicar purchase-intelligence-forecast (ou usar withAI=false → RPC get_purchase_intelligence_summary) e trocar KPIs, alertas e gráfico fixos de PurchaseIntelligenceHub.tsx:75-204 por dado real ou estado vazio.
+- **Evidência:** Rota /inteligencia-compras em src/routes/AppRoutes.tsx:700 → src/pages/PurchaseIntelligence.tsx:2,7 (monta PurchaseIntelligenceHub). PurchasePredictionCard.tsx:50 chama usePurchaseIntelligence(clientId, true) → invoke('purchase-intelligence-forecast') em src/hooks/purchase-intelligence/usePurchaseIntelligence.ts:71; essa function não está entre as 100 da allowlist ACTIVE em .github/workflows/deploy.yml:144 (grep -cx → 0). Dado fixo no caminho principal: PurchaseIntelligenceHub.tsx:75 ('88.4'), :86 ('92%'), :91 ('+4.2% mês'), :155-173 (alertas 'LTV 15% acima', '+R$ 12.400', 'Redução de 8%'), :197-204 (gráfico Jan..Jun literal).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4562 · Revenue Intelligence Hub (19 abas)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** RevenueIntelligenceHub.tsx:87-104 agrega 19 abas; maioria sobre tabelas vazias.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:128`
+- **O que falta:** Publicar (ou substituir) as 6 edge functions das abas Precisão do Forecast, AI Forecast, Quota, Calibração e QBR; corrigir a contagem para 17 abas; avaliar entrada no menu.
+- **Evidência:** Rota /revenue-intelligence em AppRoutes.tsx:356; sem entrada no sidebar (grep 'revenue-intelligence' sidebarMenuData.ts → 0), acesso por CommandPalette.tsx:175 e IntelligenceCockpit.tsx:292. RevenueIntelligenceHub.tsx tem 17 '<TabsTrigger', não 19. Abas chamam edges fora da allowlist deploy.yml:144: snapshot-forecast (useForecastAccuracy.ts:118), compute-forecast-accuracy (:136-137), generate-revenue-forecast (src/hooks/revenue-intelligence/useRevenueForecast.ts:111-112), predict-quota-attainment (useQuotaAttainment.ts:123-124), calibrate-win-probability (useWinProbabilityCalibration.ts:114-115), qbr-generator (useRevenueIntelligenceHub.ts:201). O próprio doc declara 'parcial' (04_DOMINIO_ANALYTICS_BI.md:128).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4563 · Rota /analytics (9 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** pages/Analytics.tsx atualizada ao design system; rota /analytics.| Rota /analytics testada no smoke Playwright (HTTP 200, 0 erros reais). \| Analytics com Win/Loss, Deal Velocity, Coaching etc.; FEATURE_SUMMARY fala em 16+ abas. \| Rota registrada em AppRoutes.tsx com acesso "admin_ou_gestor", GET em produção 200, chamando as edge functions process-race-event, salesperson-coaching, semantic-index-entity. Status no doc: BLOQUEADO: edge salesperson-coaching, semantic-index-entity indisponível \| Rota /analytics (AppRoutes.tsx:186) renderiza src/pages/Analytics.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=16 useQuery=17 mut=2 …
+- **Fontes:** `docs/DESIGN_SYSTEM.md:773,1167`, `docs/reports/QA_ONDA_L_FINAL.md:47-47`, `docs/FUNCIONALIDADES_SISTEMA.md:199-204; docs/FUNCIONALIDADES_SISTEMA.md:486-486; docs/FEATURE_SUMMARY.md:125-125`, `docs/DOCUMENTACAO_SISTEMA.md:607-610`, `docs/prod-readiness.md:108`, `docs/estado/01_FRONTEND_ROTAS.md:112-112` e mais 4
+- **O que falta:** Publicar salesperson-coaching (ou fazer CoachingComparison ler o banco direto) para a aba Comparação funcionar em produção; idem semantic-index-entity se usada no fluxo.
+- **Evidência:** Rota /analytics em AppRoutes.tsx:559 com <Manager>, menu sidebarMenuData.ts:103. Aba 'comparison' (src/pages/Analytics.tsx:90,108 → CoachingComparison) faz invoke('salesperson-coaching') em src/components/analytics/CoachingComparison.tsx:24; salesperson-coaching e semantic-index-entity não estão na allowlist deploy.yml:144 (grep -cx → 0). process-race-event está (1).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3378 · Rota /analytics/abc (4 afirmações nos docs)
 
 - **Tipo:** Rota/tela
@@ -832,24 +886,6 @@
 - **Fontes:** `docs/prod-readiness.md:110`, `docs/estado/01_FRONTEND_ROTAS.md:114-114`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:206`, `docs/API.md:355-355`
 - **O que falta:** Trocar benchmarks/status e 'Alerta de Gargalo' fixos de ClosingTimePage.tsx:12-17,94-99 por cálculo do useClosingTime ou remover.
 - **Evidência:** rota /analytics/closing-time → src/pages/ClosingTimePage.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| cético: Rota AppRoutes.tsx:575 sob <Manager>; navegação existe via /analytics aba 'closing' (Analytics.tsx:62,104) → ClosingTimeChart.tsx:112 navigate. Mas src/pages/ClosingTimePage.tsx:12-17 tem 'Benchmarks da Indústria' fixos com status fixo (Negociação=error) e :94-99 texto fixo 'Negociação está levando 40% a mais que a média histórica' — dado fictício no caminho principal.
-
-### F3380 · Rota /analytics/deal-velocity (4 afirmações nos docs)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "admin_ou_gestor", GET em produção 200. Status no doc: BLOQUEADO: 'Comparativo entre Vendedores' fictício (`DealVelocityPage.tsx:91-96`) — correção em #438| Rota /analytics/deal-velocity (AppRoutes.tsx:189) renderiza src/pages/DealVelocityPage.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_PARCIAL. Evidência: link src/components/analytics/DealVelocityChart.tsx:91 · sb=1 useQuery=1 mut=0 (árvore 8 arq.) · somente leitura — nenhuma mutação/persistência na árvore \| Doc lista /analytics/deal-velocity entre os itens de FUNCIONALIDADES_SEM_UI resolvidos com página ou consumidor real. \| API.md declara a rota `/analytics/deal-velocity` …
-- **Fontes:** `docs/prod-readiness.md:111`, `docs/estado/01_FRONTEND_ROTAS.md:115-115`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:206`, `docs/API.md:356-356`
-- **O que falta:** rota /analytics/deal-velocity → src/pages/DealVelocityPage.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL
-- **Evidência:** rota /analytics/deal-velocity → src/pages/DealVelocityPage.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| CONTESTADO pelo cético (IMPLEMENTADO): Rota AppRoutes.tsx:583 sob <Manager>. Navegação: menu /analytics (sidebarMenuData.ts:103) → aba 'velocity' (Analytics.tsx:60,100) → DealVelocityChart.tsx:125 navigate('/analytics/deal-velocity'). Comparativo fictício corrigido (commit 3c77d1d82 #438): DealVelocityPage.tsx:20-29 usa useDealVelocity + useSalespeopleMin reais; estados loading/erro/vazio em :97-112 ('Sem deals ganhos no período'). Hook usa deal_stage_history via chunkedIn (useDealAnalyticsVelocity.ts:115-123).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3381 · Rota /analytics/evolution (5 afirmações nos docs)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "admin_ou_gestor", GET em produção 200. Status no doc: BLOQUEADO: 'Líderes de Crescimento' com vendedores fictícios (`EvolutionCurvesPage.tsx:75-78,102`) — correção em #438| Rota /analytics/evolution (AppRoutes.tsx:190) renderiza src/pages/EvolutionCurvesPage.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_PARCIAL. Evidência: link src/components/competitive/EvolutionChart.tsx:61 · sb=1 useQuery=1 mut=0 (árvore 6 arq.) · somente leitura — nenhuma mutação/persistência na árvore \| A rota /analytics/evolution está entre as 26 classificadas como parciais: existe ligação estática, mas a auditoria não a considera pronta (dados mock, açõe…
-- **Fontes:** `docs/prod-readiness.md:113`, `docs/estado/01_FRONTEND_ROTAS.md:116-116`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:203-205`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:206`, `docs/API.md:357-357`
-- **O que falta:** rota /analytics/evolution → src/pages/EvolutionCurvesPage.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL
-- **Evidência:** rota /analytics/evolution → src/pages/EvolutionCurvesPage.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| CONTESTADO pelo cético (IMPLEMENTADO): Rota AppRoutes.tsx:591 sob <Manager>. Navegação: menu '/arena' (sidebarMenuData.ts:82) → ArenaCompetitiva.tsx:378-379 monta EvolutionChart → EvolutionChart.tsx:72 navigate('/analytics/evolution'). Líderes fictícios corrigidos (#438, 3c77d1d82): EvolutionCurvesPage.tsx:14-25 deriva líderes de useEvolutionCurves (src/hooks/useEvolutionCurves.ts:24 salespeople, :40 sales); estados loading/isError/vazio em EvolutionCurvesPage.tsx:76-91.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F3382 · Rota /analytics/objections (4 afirmações nos docs)
 
@@ -867,6 +903,42 @@
 - **O que falta:** Entrada de menu/link para /bi-vendedor em sidebarMenuData.ts (ou remover a rota).
 - **Evidência:** rota /bi-vendedor → src/pages/BIVendedor.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| cético: Rota AppRoutes.tsx:622 (só autenticação global). Nenhum link: grep '/bi-vendedor' em src retorna só NavLink.tsx:17 (mapa de prefetch) e Breadcrumbs.tsx:86 (rótulo); menu tem /bi-sdr (sidebarMenuData.ts:155), /bi-closer (:228), /bi-gestor (:264), mas não /bi-vendedor.
 
+### F3384 · Rota /dashboard-custom (4 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** API.md declara a rota `/dashboard-custom` renderizando o componente DashboardCustom com acesso "autenticado".| Dashboard com layout customizável e persistido por usuário. \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions next-best-action, report-builder-execute. Status no doc: BLOQUEADO: edge report-builder-execute indisponível \| Rota /dashboard-custom (AppRoutes.tsx:115) renderiza src/pages/DashboardCustom.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=1 (árvore 11 arq.)
+- **Fontes:** `docs/API.md:292-292`, `docs/FUNCIONALIDADES_COMPLETAS.md:74-76`, `docs/prod-readiness.md:150`, `docs/estado/01_FRONTEND_ROTAS.md:51-51`
+- **O que falta:** Incluir report-builder-execute na allowlist de .github/workflows/deploy.yml:144 e fazer o deploy, para o widget de relatório customizado do dashboard funcionar.
+- **Evidência:** A rota existe: src/routes/AppRoutes.tsx:258 '/dashboard-custom' → DashboardCustom (src/pages/DashboardCustom.tsx:1,16 usa CustomizableDashboard). Está no menu (sidebarMenuData.ts:157,230,288). next-best-action está na allowlist (deploy.yml:144). Porém CustomizableDashboard.tsx:35,60 renderiza CustomReportWidget, que chama src/hooks/reporting/useReportExecution.ts:33 invoke('report-builder-execute'), e report-builder-execute NÃO está na allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep -cw → 0), embora exista em supabase/functions/.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4571 · Rota /ferramentas/bi (5 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** BusinessIntelligencePage.tsx:117 + ClientOverview360.tsx:16 via useClientBI.ts:6 usa RPCs get_client_top_products/get_client_seasonality e cai em mockData.ts quando < 3 meses (useClientBI.ts:26-27); badge Dados Simulados só se isMocked passado.| Rota /ferramentas/bi (AppRoutes.tsx:215) renderiza src/pages/BusinessIntelligencePage.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_PARCIAL. Evidência: menu (sidebarMenuData.ts) · sb=4 useQuery=4 mut=0 (árvore 22 arq.) · DADO FICTÍCIO src/lib/bi/mockData.ts:1-29 (MacBook Pro M3, Dell XPS 15, sazonalidade senoidal) via useIndustryTrends.ts:10,20,28,72,73 e useClientBI.ts:39-45; useClientVsIndustry.ts:39 client: 85, // Mock \| A rota…
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:171`, `docs/estado/01_FRONTEND_ROTAS.md:141-141`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:203-205`, `docs/API.md:382-382`, `docs/prod-readiness.md:169`
+- **O que falta:** Calcular o valor do cliente por RPC/consulta real e trocar o fallback fixo de useClientVsIndustry.ts:39-60 por estado vazio.
+- **Evidência:** src/lib/bi/mockData.ts foi removido (ls src/lib/bi → só dossierPdfGenerator, industryRecommendations, markupOverviewHelpers). Mas src/hooks/bi/useClientVsIndustry.ts:39 'client: 85, // Mock client value' e fallback com comparações inventadas (Volume 85 vs 72, Conversão 12.4 vs 10.8, insights escritos à mão) em :46-60; consumido por src/pages/BusinessIntelligencePage.tsx:14,32 e renderizado em :124 na rota /ferramentas/bi (AppRoutes.tsx:719).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4573 · Rota /funil (4 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Funnel analysis.| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200. Status no doc: OK \| Rota /funil (AppRoutes.tsx:214) renderiza src/pages/FunnelAnalysis.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_PARCIAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=0 (árvore 8 arq.) · somente leitura — nenhuma mutação/persistência na árvore \| API.md declara a rota `/funil` renderizando o componente FunnelAnalysis com acesso "autenticado".
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:162-164`, `docs/prod-readiness.md:175`, `docs/estado/01_FRONTEND_ROTAS.md:140-140`, `docs/API.md:381-381`
+- **O que falta:** Ligar confiança, projeção e gap vs meta a cálculo real (metas/forecast) em FunnelAnalysis.tsx:305-347 ou remover o card.
+- **Evidência:** Rota /funil em AppRoutes.tsx:717 e menu sidebarMenuData.ts:268; dados de funil reais via useFunnelData. Porém o card 'Certeza IA Forecast' de src/pages/FunnelAnalysis.tsx tem valor fixo: 'Confiança Preditiva' 87% (:310, width '87%' :315), 'Proj. Fim do Mês' = data.totalValue * 1.4 (:337) e 'Gap vs Meta' = -formatBRLCompact(50000) constante (:345). Critério exige 'sem dado fictício'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4574 · Rota /inteligencia-compras (4 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** A rota /inteligencia-compras está entre as 26 classificadas como parciais: existe ligação estática, mas a auditoria não a considera pronta (dados mock, ações sem efeito ou contrato quebrado).| API.md declara a rota `/inteligencia-compras` renderizando o componente PurchaseIntelligence com acesso "autenticado". \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions purchase-intelligence-forecast. Status no doc: BLOQUEADO: edge purchase-intelligence-forecast indisponível \| Rota /inteligencia-compras (AppRoutes.tsx:209) renderiza src/pages/PurchaseIntelligence.tsx; sem role explícito (só autenticação global). Classificação do doc: SUGERID…
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:203-205`, `docs/API.md:376-376`, `docs/prod-readiness.md:182`, `docs/estado/01_FRONTEND_ROTAS.md:135-135`
+- **O que falta:** Publicar purchase-intelligence-forecast (ou cair na RPC get_purchase_intelligence_summary) e trocar os valores fixos do hub por dado real.
+- **Evidência:** Rota em AppRoutes.tsx:700 e menu sidebarMenuData.ts:276. Edge purchase-intelligence-forecast (usePurchaseIntelligence.ts:71, chamada com withAI=true em PurchasePredictionCard.tsx:50) fora da allowlist deploy.yml:144. KPIs, alertas e gráfico fixos em PurchaseIntelligenceHub.tsx:75, :86-91, :155-173, :197-204.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3387 · Rota /previsao-demanda (6 afirmações nos docs)
 
 - **Tipo:** Rota/tela
@@ -883,6 +955,24 @@
 - **O que falta:** Link/menu para /relatorio-atividades (sidebarMenuData.ts) ou remoção da rota.
 - **Evidência:** rota /relatorio-atividades → src/pages/RelatorioAtividades.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| cético: Rota AppRoutes.tsx:634 sob <Manager>; ausente: grep -rn "'/relatorio-atividades" src (fora AppRoutes/lazyPages/test) → 0 resultados; não há entrada em sidebarMenuData.ts.
 
+### F4577 · Rota /relatorios (4 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Relatórios, incluindo Relatório de Atividades por Vendedor.| Doc declara a rota `/relatorios` servida pela página `Relatorios.tsx` (acesso: Admin/Manager). Relatórios. \| Rota /relatorios (AppRoutes.tsx:193) renderiza src/pages/Relatorios.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_PARCIAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=0 (árvore 11 arq.) · uso medido: 1 views (page_analytics) · somente leitura — nenhuma mutação/persistência na árvore \| API.md declara a rota `/relatorios` renderizando o componente Relatorios com acesso "admin ou gestor".
+- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:223-225; docs/FUNCIONALIDADES_SISTEMA.md:488-488`, `docs/DOCUMENTACAO_SISTEMA.md:612-615`, `docs/prod-readiness.md:217`, `docs/estado/01_FRONTEND_ROTAS.md:119-119`, `docs/API.md:360-360`
+- **O que falta:** Alimentar category_metrics/daily_metrics (cron ou trigger) ou calcular os gráficos por categoria e receita diária direto de sales.
+- **Evidência:** Rota /relatorios em AppRoutes.tsx:615 com <Manager>, menu sidebarMenuData.ts:104. Relatorios.tsx:19,52 usa useReportMetrics (src/hooks/useReportData.ts:119-123), que lê sales (:47), daily_metrics (:76) e category_metrics (:105). No banco real category_metrics tem 0 linhas (stats.md:142) e daily_metrics ~30 (stats.md:125). Nenhum escritor: grep insert/upsert de category_metrics\|daily_metrics em src e supabase/functions → 0; em cron.md/triggers.md → 0; só leitura em functions/public/get_dashboard_kpis.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4578 · Rota /relatorios-agendados (3 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "admin_ou_gestor", GET em produção 200, chamando as edge functions scheduled-report-trigger. Status no doc: BLOQUEADO: edge scheduled-report-trigger indisponível| Rota /relatorios-agendados (AppRoutes.tsx:202) renderiza src/pages/ScheduledReports.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=4 useQuery=4 mut=3 (árvore 19 arq.) \| API.md declara a rota `/relatorios-agendados` renderizando o componente ScheduledReports com acesso "admin ou gestor".
+- **Fontes:** `docs/REPORTING_BI_COMPLETE.md:44`, `docs/prod-readiness.md:218`, `docs/estado/01_FRONTEND_ROTAS.md:128-128`, `docs/API.md:369-369`
+- **O que falta:** Colocar scheduled-report-trigger e scheduled-reports-runner na allowlist ACTIVE (deploy.yml:144) e confirmar uma execução real gravando em scheduled_report_runs.
+- **Evidência:** Rota /relatorios-agendados em AppRoutes.tsx:659 com <Manager>, menu sidebarMenuData.ts:290. Botão 'Executar agora' (src/pages/ScheduledReports.tsx:29,119) → invoke('scheduled-report-trigger') em src/hooks/reporting/useTriggerScheduledReport.ts:10; cron 88 'scheduled-reports-runner-hourly' (cron.md:51) chama trigger_internal_edge_job('scheduled-reports-runner'). Ambas as functions fora da allowlist deploy.yml:144 (grep -cx → 0). scheduled_reports e scheduled_report_runs com 0 linhas (stats.md:223,392).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3389 · Rota /relatorios-custom (7 afirmações nos docs)
 
 - **Tipo:** Rota/tela
@@ -890,6 +980,15 @@
 - **Fontes:** `docs/estado/01_FRONTEND_ROTAS.md:399-399`, `docs/REPORTING_BI_COMPLETE.md:14,41`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:136-136`, `docs/prod-readiness.md:219`, `docs/estado/01_FRONTEND_ROTAS.md:129-129`, `docs/API.md:370-370` e mais 1
 - **O que falta:** Publicar report-builder-execute (allowlist deploy.yml:144); corrigir doc que cita /relatorios/builder.
 - **Evidência:** rota /relatorios-custom → src/pages/CustomReports.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| cético: Rotas AppRoutes.tsx:666 e :667-670 (/relatorios-custom/:id), ambas CustomReports; CustomReports.tsx:20,24,28 usa useParams().id (edição vs lista). Navegação via widget CustomReportWidget.tsx:37 'Abrir builder' em /dashboard-custom (menu :157). Mas execução usa useReportExecution.ts:33 → 'report-builder-execute', ausente da allowlist deploy.yml:144. /relatorios/builder inexistente (doc divergente).
+
+### F4579 · Rota /relatorios-custom/:id (3 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions report-builder-execute. Status no doc: BLOQUEADO: edge report-builder-execute indisponível| Rota /relatorios-custom/:id (AppRoutes.tsx:204) renderiza src/pages/CustomReports.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: link src/pages/CustomReports.tsx:36 · sb=2 useQuery=2 mut=1 (árvore 16 arq.) \| API.md declara a rota `/relatorios-custom/:id` renderizando o componente CustomReports com acesso "autenticado".
+- **Fontes:** `docs/prod-readiness.md:220`, `docs/estado/01_FRONTEND_ROTAS.md:130-130`, `docs/API.md:371-371`
+- **O que falta:** Publicar report-builder-execute (allowlist deploy.yml:144) e, se desejado, criar entrada no menu.
+- **Evidência:** Rotas /relatorios-custom e /relatorios-custom/:id em AppRoutes.tsx:666-670 → CustomReports (lazyPages.ts:165), que monta ReportBuilder (src/pages/CustomReports.tsx:10,51,83). A execução (src/components/reporting/ReportBuilder.tsx e ReportPreview.tsx via useReportExecution) faz invoke('report-builder-execute') em src/hooks/reporting/useReportExecution.ts:33, fora da allowlist deploy.yml:144. O próprio critério diz 'hoje faltam publicar: report-builder-execute'. Sem menu: grep 'relatorios-custom' sidebarMenuData.ts → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3390 · Rota /relatorios-executivos (4 afirmações nos docs)
 
@@ -914,6 +1013,24 @@
 - **Fontes:** `docs/estado/01_FRONTEND_ROTAS.md:83-83`, `docs/FUNCIONALIDADES_SISTEMA.md:570-574`, `docs/API.md:324-324`, `docs/prod-readiness.md:229`
 - **O que falta:** Publicar as 6 edges ausentes (ou remover chamadas) e incluir /revenue-intelligence no sidebarMenuData.ts.
 - **Evidência:** rota /revenue-intelligence → src/pages/RevenueIntelligence.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| cético: Rota AppRoutes.tsx:356 sob <Manager>; links em CommandPalette.tsx:178, IntelligenceCockpit.tsx:292, IntelligenceCommandBar.tsx:22 (sem item no sidebar). PipelineStrategicReview corrigido (#442, 2ed73dc88). Mas edges chamadas na árvore estão fora da allowlist deploy.yml:144: qbr-generator (useRevenueIntelligenceHub.ts:201), snapshot-forecast (useForecastAccuracy.ts:118), compute-forecast-accuracy (useForecastAccuracy.ts:137), generate-revenue-forecast (useRevenueForecast.ts:112), predict-quota-attainment (useQuotaAttainment.ts:124), calibrate-win-probability (useWinProbabilityCalibration.ts:115).
+
+### F4585 · Rota /roi (6 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Página /roi existe mas é parcial; useROIDashboard sem consumidor.| ROIDashboard.tsx:53 + ROIRankingList via useROIDashboard.ts:42; BASE_SALARY_MONTHLY=3500 (:88), ltv=avgDealSize*2.5 (:107), commission_rate\|\|0.1 (:97). \| Dashboard de retorno sobre investimento. \| Rota registrada em AppRoutes.tsx com acesso "admin_ou_gestor", GET em produção 200. Status no doc: OK \| Rota /roi (AppRoutes.tsx:205) renderiza src/pages/ROIDashboard.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_PARCIAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=0 (árvore 10 arq.) · somente leitura — nenhuma mutação/persistência na árvore \| API.md declara a rota `/roi` renderizando o compon…
+- **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:130`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:214`, `docs/FUNCIONALIDADES_COMPLETAS.md:81-81`, `docs/prod-readiness.md:231`, `docs/estado/01_FRONTEND_ROTAS.md:131-131`, `docs/API.md:372-372`
+- **O que falta:** Tornar salário-base, comissão padrão e fator de LTV configuráveis e persistidos, ou ao menos exibi-los como premissas na UI do /roi.
+- **Evidência:** Rota /roi em AppRoutes.tsx:672 e menu sidebarMenuData.ts:283. src/hooks/dashboard/useROIDashboard.ts usa premissas fixas: BASE_SALARY_MONTHLY = 3500 (:89), commission_rate|\| 0.1 (:98,:126), ltv = avgDealSize * 2.5 (:109). UI não as explica nem permite configurar: grep -riE 'premissa\|salário\|estimad' src/pages/ROIDashboard.tsx src/components/roi → 0. Critério exige 'Premissas configuráveis/persistidas ou explicitadas na UI'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3395 · Rota /scheduled-reports (2 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Não existe.| Existe /scheduled-reports; falta robustez.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:224`, `docs/GAPS_CLASSE_MUNDIAL.md:176`
+- **O que falta:** Incluir scheduled-reports-runner na allowlist de deploy.yml:144 e fazer o deploy, para o cron gerar e enviar os relatórios. Corrigir docs/GAPS_CLASSE_MUNDIAL.md:176 e README.md:224 para citar /relatorios-agendados.
+- **Evidência:** A rota literal /scheduled-reports não existe. A tela existe em /relatorios-agendados: src/routes/AppRoutes.tsx:659-663 <Manager><ScheduledReports/></Manager>, menu sidebarMenuData.ts:290. O cron existe: cron.md:51 job 88 'scheduled-reports-runner-hourly' → trigger_internal_edge_job('scheduled-reports-runner'). Porém scheduled-reports-runner NÃO está na allowlist de .github/workflows/deploy.yml:144 (grep -cw → 0), embora exista em supabase/functions/.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F0609 · UI useABCAnalysis: página dedicada com curvas A/B/C, exportação e ações em massa
 

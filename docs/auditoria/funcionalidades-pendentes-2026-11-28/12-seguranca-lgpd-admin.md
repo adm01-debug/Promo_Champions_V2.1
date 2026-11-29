@@ -2,36 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-309 itens não implementados, parciais ou não verificáveis neste domínio.
+427 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (117)
-
-### F3827 · Componente/tela IPWhitelistPanel (2 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Doc lista o componente `IPWhitelistPanel.tsx` — painel de whitelist de IPs.| `IPWhitelistPanel.tsx` sem imports.
-- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:171-187`, `docs/estado/08_ADMIN_SEGURANCA.md:144,247`
-- **O que falta:** componente IPWhitelistPanel ausente (componentes.json e src/)
-- **Evidência:** componente IPWhitelistPanel ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): Removido de propósito: commit 6df1a08f1 'refactor(ui): remover 4 componentes de segurança órfãos' apaga src/components/security/IPWhitelistPanel.tsx (199 l), e commit aead9c9a2 (#283) diz 'remover ... IPWhitelistPanel (duplicata do IPWhitelistManager montado)'. A função equivalente está ativa: src/pages/Configuracoes.tsx:10 importa e :309 monta <IPWhitelistManager />. Ausente hoje: grep -rln IPWhitelistPanel src → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3829 · Componente/tela RoleManager (4 afirmações nos docs)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** PARCIAL (9/11 ainda sem uso): RoleManager com 0 importadores.| Doc lista o componente `RoleManager.tsx` — administração de papéis. \| Painéis de segurança construídos e sem uso. \| Classificado MORTO: `src/components/security/RoleManager.tsx` (289 l) duplica RoleManagement; 0 imports.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:222`, `docs/DOCUMENTACAO_SISTEMA.md:171-187`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:135`, `docs/estado/08_ADMIN_SEGURANCA.md:113`
-- **O que falta:** componente RoleManager ausente (componentes.json e src/)
-- **Evidência:** componente RoleManager ausente (componentes.json e src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): Commit 6df1a08f1 apaga src/components/security/RoleManager.tsx (287 l). Commit aead9c9a2 (#283) diz 'remover RoleManager (mock visual sem backend; RoleManagement e PermissionMatrix ja montados)'. Ausente hoje: grep -rln RoleManager src → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3830 · Filtro de período (1h| 6h \| 24h \| 7d \| custom com datas)
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Filtro de período pré-definido ou datas personalizadas (Calendar/Popover); padrão 24h.
-- **Fontes:** `docs/TELEMETRY_MODULE_DOCS.md:62,396,406-409,866`
-- **O que falta:** componente TimeFilter ausente (componentes.json e src/)
-- **Evidência:** componente TimeFilter ausente (componentes.json e src/)| CONTESTADO pelo cético (IMPLEMENTADO): src/pages/AdminTelemetria.tsx:50 define o tipo TimeFilter = '1h'\|'6h'\|'24h'\|'7d'\|'custom'; :57 o padrão é '24h'; :61-78 getTimeThreshold() calcula o intervalo, inclusive o personalizado; :12-13 importa Popover e Calendar; :352-368 Select com opção 'Personalizado' que abre o Popover. O filtro é usado na consulta real de query_telemetry (:96-108), tabela que existe no banco com RLS (tables.md:261). Rota em src/routes/AppRoutes.tsx:1013 (/admin/telemetria); menu em sidebarMenuData.ts:363.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+## Não implementado (91)
 
 ### F3831 · Indicador de força de senha
 
@@ -49,14 +22,14 @@
 - **O que falta:** Modal ou toast avisando 5 min antes de expirar, com opção de renovar a sessão
 - **Evidência:** componente SessionExpiryWarning ausente (componentes.json e src/)| cético: Não existe aviso antes de expirar. src/hooks/useSessionManagement.ts:27 verifica a sessão a cada 5 min e :250-253 só faz toast.warning('Sua sessão expirou...') e signOut DEPOIS que a sessão já expirou. Busca por SessionExpiryWarning/SessionTimeout em src → 0.
 
-### F3833 · Edge function new-device-alert sem functions.invoke literal no front
+### F2555 · ALLOWED_ORIGINS documentado em SECRETS_ROTATION e .env.example
 
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** Uma das 64/168 funções sem invocador literal em src/. Grupo: Cron / alertas agendados (INFERIDO). Classificação por grupo deduzida do nome; pg_cron/config.toml não verificados.
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:291-311`
-- **O que falta:** nenhum job em pg_cron para "new-device-alert" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "new-device-alert" (cron.md, 45 jobs)| CONTESTADO pelo cético (PARCIAL): O artefato existe: supabase/functions/new-device-alert/index.ts (301 l, envia e-mail via Resend). Nada dispara a função: 0 ocorrências em cron.md e triggers.md; sem invocação em src; em supabase/functions só aparece num comentário (send-push-notification/index.ts:309). Está fora da allowlist ACTIVE (.github/workflows/deploy.yml:144). Pelo código, é um alerta disparado por login, não uma tarefa de cron.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** T8 P: não aparece em nenhum dos dois.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:329`
+- **O que falta:** Adicionar a entrada ALLOWED_ORIGINS em docs/SECRETS_ROTATION.md e em .env.example. O valor configurado no painel Supabase não é verificável daqui.
+- **Evidência:** ausente: `grep -c ALLOWED_ORIGINS docs/SECRETS_ROTATION.md .env.example` → 0 e 0. A fonte (docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:329) registra exatamente essa ausência. O secret só é usado em supabase/functions/_shared/cors.ts e citado em supabase/functions/README.md, que ficam fora do escopo do item, que é documentar nos dois arquivos.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F2562 · Canário via flag USE_USER_CLIENT_${FN_NAME} inexistente
 
@@ -79,108 +52,88 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Qualquer branch lê os secrets; SUPABASE_DB_URL não referenciado por workflow.
 - **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:19,78-80`
-- **O que falta:** Criar Environment ci-integration com restrição de branch e mover os secrets sensíveis para ele.
-- **Evidência:** github_list_actions_secrets confirma SUPABASE_SERVICE_ROLE_KEY, SUPABASE_DB_URL, SUPABASE_ACCESS_TOKEN no nível do repo; github_list_environments não mostra ci-integration. SUPABASE_DB_URL hoje É usado (apply-migration.yml:40, contexto.yml:221, db-backup.yml:38, db-probe.yml:30, pr-checks.yml:384) — claim original desatualizado. ENVIRONMENTS.md:38-40 confirma secrets 'no nível do repositório' por design.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar o Environment ci-integration com política de branch e mover os secrets para ele.
+- **Evidência:** github_list_actions_secrets confirma SUPABASE_SERVICE_ROLE_KEY, SUPABASE_DB_URL, SUPABASE_ACCESS_TOKEN no nível do repo; github_list_environments não mostra ci-integration. SUPABASE_DB_URL hoje É usado (apply-migration.yml:40, contexto.yml:221, db-backup.yml:38, db-probe.yml:30, pr-checks.yml:384) — claim original desatualizado. ENVIRONMENTS.md:38-40 confirma secrets 'no nível do repositório' por design.| cético: github_list_actions_secrets (consulta ao vivo em 28/11/2026): SUPABASE_SERVICE_ROLE_KEY, SUPABASE_DB_URL e SUPABASE_ACCESS_TOKEN seguem no nível do repo. github_list_environments: só copilot, pr-preview, Preview e Production, todos com deployment_branch_policy=null; não existe ci-integration.
 
 ### F2579 · D11: allowed_actions=all e sha_pinning_required=false, embora actions estejam pinadas por SHA
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Configuração de Actions permissiva.
 - **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:20,63-64`
-- **O que falta:** Setar sha_pinning_required=true e allowed_actions=selected com allowlist.
-- **Evidência:** github_get_actions_permissions (live): {allowed_actions:'all', sha_pinning_required:false} — confirma a configuração permissiva em 20/11/2026.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** sha_pinning_required=true e allowed_actions=selected.
+- **Evidência:** github_get_actions_permissions (live): {allowed_actions:'all', sha_pinning_required:false} — confirma a configuração permissiva em 20/11/2026.| cético: github_get_actions_permissions (ao vivo, 28/11/2026): {enabled:true, allowed_actions:'all', sha_pinning_required:false}.
 
 ### F2584 · DPA templates
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Falta templates de DPA.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:190`
-- **O que falta:** Criar templates de DPA em docs/legal/.
-- **Evidência:** ausente: find docs/legal -type f → diretório inexistente; find . -iname '_DPA_' só acha a própria menção em docs/GAPS_CLASSE_MUNDIAL.md:190.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar o template de DPA.
+- **Evidência:** ausente: find docs/legal -type f → diretório inexistente; find . -iname '_DPA_' só acha a própria menção em docs/GAPS_CLASSE_MUNDIAL.md:190.| cético: ausente: `ls docs/legal` → diretório inexistente. `grep -rlw DPA docs src supabase` só acha listas de auditoria/gaps (docs/GAPS_CLASSE_MUNDIAL.md, docs/auditoria/...). docs/LGPD.md não tem DPA nem operador.
 
 ### F2585 · Etapa 1 do plano: Abrir incidente de credenciais
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Registrar os dois P0, owners, horário e cadeia de custódia sem copiar valores sensíveis. Saída esperada: ticket de incidente. Gate: nenhum.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:657-657`
-- **O que falta:** Abrir ticket de incidente formal com owners e cadeia de custódia.
-- **Evidência:** STATUS_100_ETAPAS_2026-08-30.md:119 marca '🔶' pendente; A_planos_execucao.md:19 marca 'NI'. github_search_issues 'incidente credenciais' não retornou ticket de incidente dedicado (só PRs de docs/CI #68,#69,#184).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Abrir o ticket de incidente com owners, horário e cadeia de custódia.
+- **Evidência:** STATUS_100_ETAPAS_2026-08-30.md:119 marca '🔶' pendente; A_planos_execucao.md:19 marca 'NI'. github_search_issues 'incidente credenciais' não retornou ticket de incidente dedicado (só PRs de docs/CI #68,#69,#184).| cético: ausente: docs/postmortems tem só 2026-08-30_cron_outage.md. `grep -rliE 'cadeia de cust' docs` só acha planos e auditorias, nenhum ticket ou registro de incidente de credenciais.
 
 ### F2586 · Etapa 17: ruleset extra para .github/workflows/** (só o owner altera)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Bloqueia agente reescrevendo CI.
 - **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:53`
-- **O que falta:** Criar ruleset com file path restriction para .github/workflows/**.
-- **Evidência:** github_list_rulesets (live) retorna só 1 ruleset (main-protection, target BRANCH, refName include DEFAULT_BRANCH) — nenhum ruleset de restrição de caminho para .github/workflows/**.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar um ruleset de push com file_path_restriction para .github/workflows/**.
+- **Evidência:** github_list_rulesets (live) retorna só 1 ruleset (main-protection, target BRANCH, refName include DEFAULT_BRANCH) — nenhum ruleset de restrição de caminho para .github/workflows/**.| cético: github_get_ruleset 22148182 (ao vivo): main-protection, target=branch, rules=pull_request, deletion, non_fast_forward e required_status_checks (CI Gate). Sem file_path_restriction. É o único ruleset do repo.
 
 ### F2587 · Etapa 20: sha_pinning_required=true
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Tudo já pinado.
 - **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:60`
-- **O que falta:** Setar sha_pinning_required=true.
-- **Evidência:** github_get_actions_permissions (live): sha_pinning_required=false.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Ligar sha_pinning_required=true.
+- **Evidência:** github_get_actions_permissions (live): sha_pinning_required=false.| cético: github_get_actions_permissions (ao vivo): sha_pinning_required=false.
 
 ### F2588 · Etapa 21: allowed_actions selected com allowlist (actions/, github/, denoland/, supabase/, astral-sh/, treosh/)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Restringir actions.
 - **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:61`
-- **O que falta:** Setar allowed_actions=selected com a allowlist de patterns (actions/, github/, denoland/, supabase/, astral-sh/, treosh/).
-- **Evidência:** github_get_actions_permissions (live): allowed_actions='all', não 'selected'.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** allowed_actions=selected com os patterns da allowlist.
+- **Evidência:** github_get_actions_permissions (live): allowed_actions='all', não 'selected'.| cético: github_get_actions_permissions (ao vivo): allowed_actions='all'.
 
 ### F2590 · Etapa 33: Environment ci-integration com restrição de branch para SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ACCESS_TOKEN e credenciais E2E
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Secrets saem do nível de repo.
 - **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:77`
-- **O que falta:** Criar Environment ci-integration com deployment_branch_policy restrito a main.
-- **Evidência:** github_list_environments (live) só lista copilot, pr-preview, Preview, Production — sem ci-integration. G_infra_ci_integracoes.md:63 confirma 'NÃO INICIADO'.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar o Environment ci-integration com os secrets e uma deployment branch policy.
+- **Evidência:** github_list_environments (live) só lista copilot, pr-preview, Preview, Production — sem ci-integration. G_infra_ci_integracoes.md:63 confirma 'NÃO INICIADO'.| cético: github_list_environments (ao vivo, total_count=4): copilot, pr-preview, Preview e Production. Não existe ci-integration.
 
 ### F2591 · Etapa 34: remover secret SUPABASE_DB_URL
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Não usado; expõe Postgres de produção.
 - **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:78`
-- **O que falta:** Remover o secret — mas isso quebra workflows que hoje dependem dele; decisão de arquitetura antes.
-- **Evidência:** github_list_actions_secrets (live) lista SUPABASE_DB_URL ainda presente (updated_at 2026-10-14), e agora usado por mais workflows (ver F2578).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Remover o secret, o que exige antes migrar os workflows que hoje o usam.
+- **Evidência:** github_list_actions_secrets (live) lista SUPABASE_DB_URL ainda presente (updated_at 2026-10-14), e agora usado por mais workflows (ver F2578).| cético: github_list_actions_secrets (ao vivo): SUPABASE_DB_URL presente (updated_at 2026-10-14).
 
 ### F2592 · Etapa 35: trocar SUPABASE_ACCESS_TOKEN por token de escopo mínimo
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Token de conta acessa todos os projetos.
 - **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:79`
-- **O que falta:** Criar token dedicado de escopo mínimo e documentar a troca.
-- **Evidência:** docs/SECRETS_ROTATION.md:17,62 e PLANO_CI_WORKFLOWS_2026-10-01.md:76 ainda descrevem SUPABASE_ACCESS_TOKEN como token de conta genérico; nenhum documento registra token dedicado de escopo mínimo.
-- **Revisão:** sem contestação cética concluída.
-
-### F2593 · Etapa 39: documentar rotação trimestral de secrets e lembrete agendado
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Alinhar com #184.
-- **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:83`
-- **O que falta:** Documentar cadência trimestral e criar workflow agendado de lembrete, alinhado à issue #184.
-- **Evidência:** docs/SECRETS_ROTATION.md existe mas grep 'trimestral\|quarterly\|lembrete' → 0 resultados; nenhum workflow schedule trata de lembrete de rotação.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Documentar o token dedicado de escopo mínimo e confirmar o escopo no painel do Supabase.
+- **Evidência:** docs/SECRETS_ROTATION.md:17,62 e PLANO_CI_WORKFLOWS_2026-10-01.md:76 ainda descrevem SUPABASE_ACCESS_TOKEN como token de conta genérico; nenhum documento registra token dedicado de escopo mínimo.| cético: O secret SUPABASE_ACCESS_TOKEN foi atualizado em 2026-11-20 (github_list_actions_secrets), mas não há registro de token dedicado com escopo mínimo: docs/SECRETS_ROTATION.md:62 lista SUPABASE_ACCESS_TOKEN com rotação 'Desconhecida'. O escopo do token não é visível pela API.
 
 ### F2594 · Etapa 52 do plano: Planejar expurgo do histórico
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Mapear clones, branches, tags, CI e consumidores antes de git-filter-repo. Saída esperada: runbook e janela. Gate: autorização explícita para reescrita.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:723-723`
-- **O que falta:** Produzir runbook de expurgo e janela; depende de autorização explícita do dono (gate destrutivo).
-- **Evidência:** STATUS_100_ETAPAS_2026-08-30.md:197 marca '⬜'; A_planos_execucao.md:56 marca 'NI' (busca por filter-repo/BFG sem resultado). Nenhum runbook dedicado de expurgo encontrado.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Produzir o runbook de expurgo e a janela; a execução depende de autorização do dono.
+- **Evidência:** STATUS_100_ETAPAS_2026-08-30.md:197 marca '⬜'; A_planos_execucao.md:56 marca 'NI' (busca por filter-repo/BFG sem resultado). Nenhum runbook dedicado de expurgo encontrado.| cético: ausente: `grep -rliE 'filter-repo\|bfg\|expurgo' docs` só acha planos e auditorias (AUDITORIA_EXAUSTIVA_2026-08-26..., A_planos_execucao.md, STATUS_100_ETAPAS..., funcionalidades-pendentes-2026-11-28/*). Nenhum runbook nem janela definida.
 
 ### F2597 · Etapa 90: Dependabot cooldown de 3-7 dias
 
@@ -209,41 +162,13 @@
 - **Evidência:** ls docs/postmortems/ → só 2026-08-30_cron_outage.md. Nenhum postmortem sobre incidente de credenciais.
 - **Revisão:** sem contestação cética concluída.
 
-### F2625 · Pen test e procedimento de incidente
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Backlog P: pen test ausente.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:335`
-- **O que falta:** Relatório de pen test (interno ou de terceiro) — nenhum artefato no repo. Contratar/executar e versionar o relatório (ou declarar formalmente como risco aceito).
-- **Evidência:** `find docs -iname '*pentest*' -o -iname '*penetration*'` → 0 resultados. docs/SECURITY.md:93 só lista 'Penetration testing' como item de checklist aspiracional, sem relatório anexo. O procedimento de incidente, por outro lado, EXISTE separadamente: docs/RUNBOOK.md:87 'Procedimento de Incidente' e docs/SECURITY.md:114 'Incident Response', além de docs/postmortems/2026-08-30_cron_outage.md (post-mortem real).
-- **Revisão:** sem contestação cética concluída.
-
-### F2629 · Plano 30/08 etapa 16 (P016): Matriz verify_jwt declarada × implantada × exigida
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Etapa 16 do plano de 100 etapas (auditoria 30/08; = P016 do handoff): Consolidar a matriz verify_jwt; divergências classificadas por risco e fluxo público legítimo.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:665-665`
-- **O que falta:** Criar a matriz consolidada (ex. docs/security/verify-jwt-matrix.md) cruzando config.toml (implantada), docs/API.md (declarada) e uma coluna de risco/exigência real por função, como pedia a etapa 16 do plano de 100 etapas.
-- **Evidência:** `grep -n verify_jwt docs/agentes/mapa-do-sistema.md` → 0 resultados; não existe matriz consolidada 'declarada × implantada × exigida' com classificação de risco em nenhum doc (`grep -rln verify_jwt docs/` só retorna docs de runbook/estado específicos e docs/API.md, nenhum com classificação de risco por função). docs/API.md tem uma listagem por function (Auth exigida), mas não cruza 'declarada' vs 'implantada' vs 'exigida' nem classifica divergências por risco/fluxo público.
-- **Revisão:** sem contestação cética concluída.
-
-### F2630 · Plano 30/08 etapa 65 (P065): Matriz de autenticação/autorização para as 170 funções
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Etapa 65 do plano de 100 etapas (auditoria 30/08; = P065 do handoff): Ator permitido, recurso, owner e verificação de escopo por endpoint.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:729-729`
-- **O que falta:** Produzir a matriz de autenticação/autorização por endpoint (ator permitido, recurso, owner, verificação de escopo) prevista na etapa 65 (P065) — nenhum artefato encontrado.
-- **Evidência:** `find . -iname '*edge-auth-matrix*'` → 0 resultados; não existe docs/security/ no repo (`ls docs/security/` falha). docs/agentes/mapa-do-sistema.md não contém matriz de ator/recurso/owner por function. O doc mais próximo (docs/API.md) lista auth por padrão detectado no handler, mas não é uma matriz formal de autorização (owner, escopo, verificação) por endpoint cobrindo as ~170 functions.
-- **Revisão:** sem contestação cética concluída.
-
 ### F2641 · Repositório GitHub privado
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** API do GitHub: visibility public; CHANGELOG.md:6 diz que foi tornado privado.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:124`
-- **O que falta:** Tornar o repositório privado de fato (ação do dono no GitHub, Settings → Danger Zone → Change visibility) ou corrigir CHANGELOG.md:166 para não afirmar algo que não ocorreu — decisão de negócio/segurança, não cabe ao agente decidir sozinho dado o impacto (CI, Vercel, colaboradores externos).
-- **Evidência:** `github_get_repo(adm01-debug/Promo_Champions_V2.1)` retorna `"private": false, "visibility": "public"` — confirmado ao vivo via GitHub API nesta sessão. CHANGELOG.md:166 afirma 'Repositório tornado privado (expunha código completo + PII de funcionários)', o que é falso hoje; AGENTS.md:60 também já declara 'Repo público' como estado atual e conhecido.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Decisão do dono: tornar o repositório privado, ou corrigir o CHANGELOG.md.
+- **Evidência:** `github_get_repo(adm01-debug/Promo_Champions_V2.1)` retorna `"private": false, "visibility": "public"` — confirmado ao vivo via GitHub API nesta sessão. CHANGELOG.md:166 afirma 'Repositório tornado privado (expunha código completo + PII de funcionários)', o que é falso hoje; AGENTS.md:60 também já declara 'Repo público' como estado atual e conhecido.| cético: AGENTS.md:60 declara 'Repo público adm01-debug/Promo_Champions_V2.1' como estado atual, e AGENTS.md:28 diz 'o repo é público'. O verificador confirmou visibility public pela API. Não achei nenhum registro de que o repo tenha sido tornado privado de fato; a afirmação em CHANGELOG.md continua sem respaldo.
 
 ### F2650 · Runbook de expurgo do histórico Git
 
@@ -281,24 +206,6 @@
 - **Evidência:** grep 'get-client-ip' supabase/config.toml → 0 resultados (verify_jwt=true default confirmado). Handler (supabase/functions/get-client-ip/index.ts) não tem proteção própria. NÃO está na allowlist ACTIVE de deploy.yml:144 (grep → 0 ocorrências) — nem roda em produção. Chamador citado em docs (useLoginRateLimiter.ts) está desatualizado: grep -rn 'get-client-ip' src → 0 resultados; esse hook usa a RPC get_login_lockout_status.
 - **Revisão:** sem contestação cética concluída.
 
-### F3834 · `register-verify` com `verifyRegistrationResponse` (challenge uso único, expectedOrigins, RP ID)
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** ADR-010 (webauthn): register-verify verifica attestation com challenge anti-replay, origin allowlistada, RP ID e persiste chave COSE real + counter.
-- **Fontes:** `docs/decisions/ADR-010-webauthn-simplewebauthn.md:37-40`
-- **O que falta:** pasta supabase/functions/register-verify/index.ts ausente
-- **Evidência:** pasta supabase/functions/register-verify/index.ts ausente| CONTESTADO pelo cético (IMPLEMENTADO): A ação register-verify existe dentro da function webauthn, não numa pasta própria. supabase/functions/webauthn/index.ts:20-22 importa verifyRegistrationResponse de npm:@simplewebauthn/server@14.0.3; :216-226 verifica com challenge de uso único (challengeConsumer :66-87, que apaga o challenge após o uso), expectedOrigin e expectedRPID; :232-245 grava a chave COSE real e o counter. A lista de origens vem de _shared/webauthn-helpers.ts expectedOrigins. webauthn está na allowlist (deploy.yml:144). Chamador: src/hooks/useWebAuthn.ts:127-129. Tabelas webauthn_credentials e webauthn_challenges existem com RLS (tables.md:380-381).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3835 · 109/170 edge functions usam service_role sem validar papel do caller — adotar getUserClient
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** Doc afirma 109 functions operam com service_role sem checar identidade além do verify_jwt; ação: adotar _shared/auth-client.ts:getUserClient nas 20 mais sensíveis (SEC-08 lista ~50).
-- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:94,99-100`
-- **O que falta:** pasta supabase/functions/auth-client/index.ts ausente
-- **Evidência:** pasta supabase/functions/auth-client/index.ts ausente| CONTESTADO pelo cético (IMPLEMENTADO): supabase/functions/_shared/auth-client.ts:34 exporta getUserClient e :93 exporta requireAdmin. getUserClient aparece em 113 index.ts (grep -rl getUserClient supabase/functions --include=index.ts \| wc -l → 113), muito acima das 20 pedidas. Das 90 functions que usam service_role, só 6 não têm checagem de chamador reconhecível pela minha busca: receive-quote-sync (valida HMAC, index.ts:128-142), log-web-vitals, email-unsubscribe e report-embed-public (públicas por design), ranking-api e new-device-alert (fora da allowlist).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F2680 · Canário USE_USER_CLIENT_${FN_NAME}
 
 - **Tipo:** Edge function
@@ -307,24 +214,6 @@
 - **O que falta:** Implementar o canário USE_USER_CLIENT_${FN_NAME} ou remover formalmente a promessa dos docs.
 - **Evidência:** ausente: grep -rn 'USE_USER_CLIENT' supabase/ src/ → 0 resultados, confirmando C_estado_runbooks.md:378.
 - **Revisão:** sem contestação cética concluída.
-
-### F3837 · Edge function login-options (2 afirmações nos docs)
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** Desabilitar login-options/login-verify até existir verificação criptográfica completa. Saída esperada: feature flag/rota bloqueada. Gate: autorização de runtime.| A própria função exclui login-options e login-verify da autenticação interna e enumera credenciais por e-mail.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:665-665`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:144-144`
-- **O que falta:** pasta supabase/functions/login-options/index.ts ausente
-- **Evidência:** pasta supabase/functions/login-options/index.ts ausente| CONTESTADO pelo cético (PARCIAL): A ação login-options existe em supabase/functions/webauthn/index.ts:258-300 (function na allowlist, deploy.yml:144). A condição de bloqueio ('até existir verificação criptográfica') já está cumprida: login-verify verifica a assinatura (:319-333). O problema apontado pelo doc continua: login-options fica fora de requiresAuth (:149-154) e, a partir do e-mail, faz listUsers (só a 1ª página, perPage 1000, :262-266) e devolve os credential_id do usuário (:268-279). Isso permite enumerar contas e passkeys por e-mail. Chamador: src/hooks/useWebAuthn.ts:183-185.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3838 · Edge function login-verify (2 afirmações nos docs)
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** ADR-010 (webauthn): login-verify valida assinatura ECDSA/RSA contra a chave COSE, challenge, origin, RP ID e atualiza counter via authenticationInfo.newCounter.| supabase/functions/webauthn/index.ts:270-360 verifica apenas presença de campos e igualdade de challenge; não verifica assinatura, rpIdHash, origin, flags, contador ou CBOR/COSE.
-- **Fontes:** `docs/decisions/ADR-010-webauthn-simplewebauthn.md:41-43`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:142-142`
-- **O que falta:** pasta supabase/functions/login-verify/index.ts ausente
-- **Evidência:** pasta supabase/functions/login-verify/index.ts ausente| CONTESTADO pelo cético (IMPLEMENTADO): supabase/functions/webauthn/index.ts:302-372, ação login-verify. Busca a credencial pelo id (:308-312) e chama verifyAuthenticationResponse (:319-333) com a chave COSE, o challenge consumido, expectedOrigin, expectedRPID e o counter. Atualiza o counter com authenticationInfo.newCounter (:336-342) e só depois gera o magic link para o user_id que vem do banco (:345-358). Chamador: src/hooks/useWebAuthn.ts:201-205, usado em src/hooks/auth/useAuthForm.ts:194-195 (Auth.tsx). Function na allowlist.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F2690 · Etapa 48 do plano: Aplicar autorização/ownership nas funções service-role
 
@@ -344,15 +233,6 @@
 - **Evidência:** STATUS_100_ETAPAS_2026-08-30.md:188 marca a etapa canônica 48 com estado ⬜ (não feita). 'getServiceClient' citado como artefato esperado não existe no repo (grep -rn 'getServiceClient' supabase/functions → 0).
 - **Revisão:** sem contestação cética concluída.
 
-### F3843 · Etapa canônica 26/08 nº 9: Bloquear login WebAuthn (login-options/login-verify) até verificação criptográfica completa
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** Etapa canônica 9 (plano 26/08, matriz de status 30/08, estado 🔒): feature flag/rota bloqueada.
-- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:127-127`
-- **O que falta:** pasta supabase/functions/webauthn-login-options/index.ts ausente
-- **Evidência:** pasta supabase/functions/webauthn-login-options/index.ts ausente| CONTESTADO pelo cético (IMPLEMENTADO): O objetivo da etapa 9 (não haver login WebAuthn sem verificação criptográfica) foi atingido por outro caminho: em vez de bloquear, a verificação real foi implementada. supabase/functions/webauthn/index.ts:1-14 documenta a troca; :319-333 verifyAuthenticationResponse. Commit e74ff4208 (#203) 'feat(auth): webauthn com verificação criptográfica real via simplewebauthn'. As pastas webauthn-login-options/verify nunca foram o desenho: as ações ficam em webauthn/index.ts:46-49.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F2692 · MFA por SMS envia o código
 
 - **Tipo:** Edge function
@@ -362,33 +242,6 @@
 - **Evidência:** Corpo real de setup_sms_mfa (snapshot .../functions/public/setup_sms_mfa__3250813184c64a68.sql) gera v_code, grava em sms_verification_codes/user_mfa_settings e termina com o comentário literal '-- In production: send SMS via Twilio/etc with v_code' seguido de RETURN true — nunca chama nenhum provedor de SMS. Confirma README.md:262-266. Nenhuma edge function mfa-sms existe (grep -rli 'mfa' supabase/functions --include=index.ts → 0).
 - **Revisão:** sem contestação cética concluída.
 
-### F3844 · WebAuthn com verificação criptográfica real
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** Etapa 9 concluída: verificação real em webauthn/index.ts:20-22,221,319 + ADR-010.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:15`
-- **O que falta:** pasta supabase/functions/010-webauthn-simplewebauthn/index.ts ausente
-- **Evidência:** pasta supabase/functions/010-webauthn-simplewebauthn/index.ts ausente| CONTESTADO pelo cético (IMPLEMENTADO): supabase/functions/webauthn/index.ts:17-22 importa generate*/verify*Response de npm:@simplewebauthn/server@14.0.3; :221 verifyRegistrationResponse; :319 verifyAuthenticationResponse. docs/decisions/ADR-010-webauthn-simplewebauthn.md existe. Testes: supabase/functions/_shared/webauthn-helpers_test.ts. Function na allowlist (deploy.yml:144). Front: src/hooks/useWebAuthn.ts e PasskeySettings, montado via src/pages/Configuracoes.tsx.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3845 · WebAuthn desabilitado (fail-closed) até backend canônico
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** Doc: WebAuthn passou a falhar explicitamente (503) em vez de declarar sucesso sem verificação.
-- **Fontes:** `docs/auditoria/EXECUCAO_ONDA_0_2026-08-26.md:16`
-- **O que falta:** pasta supabase/functions/fail-closed/index.ts ausente
-- **Evidência:** pasta supabase/functions/fail-closed/index.ts ausente| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): O fail-closed com 503 era provisório (commit 648dcc9d4) e foi trocado pela verificação real no commit e74ff4208 (#203). supabase/functions/webauthn/index.ts:1-14 explica a troca. Hoje não há 503 no fluxo: grep -n 503 em webauthn/index.ts e em src/hooks/useWebAuthn.ts → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3846 · webauthn login-verify verifica assinatura criptográfica e usa user_id do banco
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** login-verify não verificava assinatura WebAuthn e retornava magiclink para credential_id arbitrário (account takeover). FASE4 diz corrigido em webauthn/index.ts:309-350.
-- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:386-391`
-- **O que falta:** pasta supabase/functions/309-350/index.ts ausente
-- **Evidência:** pasta supabase/functions/309-350/index.ts ausente| CONTESTADO pelo cético (IMPLEMENTADO): supabase/functions/webauthn/index.ts:308-312 busca credData pelo credential_id. :319-333 verifica a assinatura contra a public_key COSE gravada. :329-334 falha se não verificar. :345-346 usa credData.user_id, do banco, e não um valor do cliente, para getUserById e generateLink. O challenge é de uso único e apagado (:66-87). Tabelas webauthn_credentials e webauthn_challenges com RLS (tables.md:380-381).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F2703 · WebAuthn rejeita RP ID vindo do cliente
 
 - **Tipo:** Edge function
@@ -396,60 +249,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:132`
 - **O que falta:** Fixar o RP ID no servidor (env WEBAUTHN_RP_ID ou lista por ambiente) e rejeitar rpId divergente vindo do cliente.
 - **Evidência:** supabase/functions/webauthn/index.ts:144: const rpId = body.rpId|\| req.headers.get(RP_ID_HEADER) \|\| new URL(req.url).hostname — RP ID aceito do body enviado pelo cliente. supabase/functions/_shared/webauthn-helpers.ts:26-27 documenta explicitamente: 'O rpId vem do cliente (hostname da página)'. Não há lista fixa de RP ID no servidor. \| cético: supabase/functions/webauthn/index.ts:144: const rpId = body.rpId \|\| req.headers.get(RP_ID_HEADER) \|\| new URL(req.url).hostname — RP ID aceito do body/header do cliente e usado como expectedRPID (:225, :323). supabase/functions/_shared/webauthn-helpers.ts:26-27: 'O rpId vem do cliente'. Nenhuma constante/env de RP ID fixo: grep -n 'RP_ID\b\\|WEBAUTHN_RP_ID' supabase/functions/webauthn → só RP_ID_HEADER (:43).
-
-### F3847 · 10 funções SECURITY DEFINER executáveis por anon (check_login_rate_limit, fn_check_login_allowed, fn_global_search, fn_product_active_for_rls, fn_super_filtro*…
-
-- **Tipo:** Função SQL/RPC
-- **O que os docs afirmam:** Catálogo da origem lista 10 SECURITY DEFINER executáveis por anon, todas com search_path fixo; get_quote_token_by_value e submit_quote_response são fluxos públicos de orçamento que exigem teste de token/replay.
-- **Fontes:** `docs/auditoria/CATALOGO_BANCO_ORIGEM_2026-08-26.md:68-88`
-- **O que falta:** função "anon" ausente do banco real (functions.md)
-- **Evidência:** função "anon" ausente do banco real (functions.md)| CONTESTADO pelo cético (NAO_APLICAVEL): O item descreve o catálogo do banco de ORIGEM (docs/auditoria/CATALOGO_BANCO_ORIGEM_2026-08-26.md), outro projeto. Nenhuma das funções citadas existe no banco real: grep em functions.md por check_login_rate_limit, fn_check_login_allowed, fn_global_search, fn_product_active_for_rls, fn_super_filtro, get_catalog_bestseller_page, get_quote_token_by_value e submit_quote_response → 0.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3848 · 30 funções SECURITY DEFINER executáveis por anon acima da allowlist ADR-008 (11)
-
-- **Tipo:** Função SQL/RPC
-- **O que os docs afirmam:** O destino possui 30 funções de aplicação SECURITY DEFINER executáveis por anon contra 10 na origem; ADR-008 permite 11 pré-login revisadas.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:131-135`
-- **O que falta:** função "has_function_privilege" ausente do banco real (functions.md)
-- **Evidência:** função "has_function_privilege" ausente do banco real (functions.md)| CONTESTADO pelo cético (NAO_APLICAVEL): É uma contagem histórica (30 contra 11), não uma funcionalidade. O motivo mecânico ('has_function_privilege ausente') não faz sentido, pois é função nativa do Postgres. Estado atual para referência: functions.md tem 19 funções SECURITY DEFINER com EXECUTE para anon, várias delas de trigger (ex.: audit_trigger, trg_deal_stage_history). ADR-008 existe em docs/decisions/ADR-008-anon-executable-security-definer.md:11-19 (allowlist de 11).
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3849 · Advisor segurança: 204 RPCs SECURITY DEFINER executáveis por authenticated e 15 por anon
-
-- **Tipo:** Função SQL/RPC
-- **O que os docs afirmam:** Doc: Advisor retorna 229 warnings; alteração de permissões de EXECUTE não executada.
-- **Fontes:** `docs/auditoria/VALIDACAO_SINCRONIA_GITHUB_SUPABASE_2026-09-10.md:159-160,198`
-- **O que falta:** função "get_advisors" ausente do banco real (functions.md)
-- **Evidência:** função "get_advisors" ausente do banco real (functions.md)| CONTESTADO pelo cético (NAO_APLICAVEL): É uma contagem do Advisor numa data (204/15); get_advisors é uma ferramenta MCP, não um artefato do sistema. Snapshot atual (functions.md): 249 SECURITY DEFINER com EXECUTE para authenticated e 19 para anon. A remediação existe em parte: supabase/migrations/20260831130000_harden_public_access_and_privileged_rpcs.sql.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3850 · Auth hook/RPC que grava login_attempts
-
-- **Tipo:** Função SQL/RPC
-- **O que os docs afirmam:** DIVERGENTE: não há auth hook em functions; front insere direto e é negado.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:397`
-- **O que falta:** função "login_attempts" ausente do banco real (functions.md)
-- **Evidência:** função "login_attempts" ausente do banco real (functions.md)| CONTESTADO pelo cético (IMPLEMENTADO): O front não insere direto: usa RPCs SECURITY DEFINER que gravam login_attempts. functions/public/record_failed_login_attempt__95d3d07fd20a49d8.sql:51 'INSERT INTO public.login_attempts'; também existe record_successful_login_attempt. Chamadas em src/hooks/useLoginRateLimiter.ts:88-95, usado em src/hooks/auth/useAuthForm.ts:107,133,151. functions.md lista record_failed_login_attempt com EXECUTE para anon e authenticated. src/hooks/useSecurityMonitoring.ts:27,93 só lê login_attempts.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3851 · Etapa 39 do plano: Endurecer SECURITY DEFINER
-
-- **Tipo:** Função SQL/RPC
-- **O que os docs afirmam:** Revalidar as 10 da origem e 217 do destino; fixar search_path, ownership e EXECUTE mínimo. Saída esperada: zero rotina mutável perigosa para anon. Gate: autorização função/grants.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:704-704`
-- **O que falta:** função "v_security_definer_exposure" ausente do banco real (functions.md)
-- **Evidência:** função "v_security_definer_exposure" ausente do banco real (functions.md)| CONTESTADO pelo cético (PARCIAL): O endurecimento foi feito em parte. Migrations 20260718000004_fix_security_definer_search_path.sql e 20260831130000_harden_public_access_and_privileged_rpcs.sql. Todas as SECURITY DEFINER em functions.md têm config search_path (awk: SD sem search_path → 0). A exposição a anon caiu para 19. Ainda há funções fora da allowlist ADR-008 executáveis por anon: get_user_role, has_role, is_admin_or_manager, get_current_salesperson_id, is_email_opted_out, record_failed_login_attempt (esta grava dados). A view v_security_definer_exposure não existe (views.md/functions.md → 0).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3853 · Fluxo 2FA customizado: funções SQL escrevem em sms_verification_codes e mfa_verification_attempts
-
-- **Tipo:** Função SQL/RPC
-- **O que os docs afirmam:** Doc afirma que funções SQL do fluxo 2FA escrevem nessas tabelas e que o MFA customizado está incompleto (ver auditoria). Snapshot real: ambas as tabelas existem com 0 linhas.
-- **Fontes:** `docs/DEAD_TABLES.md:71-73`
-- **O que falta:** função "sms_verification_codes" ausente do banco real (functions.md)
-- **Evidência:** função "sms_verification_codes" ausente do banco real (functions.md)| CONTESTADO pelo cético (PARCIAL): As funções SQL existem e gravam nessas tabelas: functions/public/setup_sms_mfa__3250813184c64a68.sql:12-13 (INSERT INTO sms_verification_codes), além de verify_and_enable_sms, verify_mfa_code e verify_and_enable_totp. O front as chama em src/hooks/useMFA.ts:245, :271 e :327. Mas o SMS nunca é enviado: setup_sms_mfa.sql:22 '-- In production: send SMS via Twilio/etc with v_code'. Mesmo assim o front mostra toast 'Código enviado' (useMFA.ts:251). O código é gerado com random() (:10). As tabelas existem com RLS (tables.md:210, :339).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
 
 ### F3887 · Sessão: timeout de inatividade de 30 minutos
 
@@ -617,117 +416,72 @@
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Doc afirma que cron_failure_alerts "ganhou política de retenção neste pacote". Migration 20261001151000_log_retention_indexes_and_purge.sql NÃO lista cron_failure_alerts em data_retention_policies (seed cobre audit_log, audit_logs, data_access_log, website_visitor_logs, webhook_inbound__, telemetria, error_logs, integration_logs, session_activity, login__, security_events, rate_limit_logs, access_denied_logs); cron data-retention-purge-daily (45 3 * * *) executa fn_apply_data_retention().
 - **Fontes:** `docs/DEAD_TABLES.md:66-69`
-- **O que falta:** Adicionar linha para cron_failure_alerts em data_retention_policies (migration nova), ou corrigir a afirmação em DEAD_TABLES.md.
-- **Evidência:** docs/DEAD_TABLES.md:66-69 afirma que cron_failure_alerts "ganhou política de retenção neste pacote". A migration supabase/migrations/20261001151000_log_retention_indexes_and_purge.sql:99-117 (único INSERT em data_retention_policies em todo o histórico) lista 17 tabelas e NÃO inclui 'cron_failure_alerts'.
-- **Revisão:** sem contestação cética concluída.
-
-### F2747 · Política de retenção aplicada a maintenance_log (pacote 2026-10-01)
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** Doc afirma que maintenance_log "ganhou política de retenção neste pacote". Migration 20261001151000_log_retention_indexes_and_purge.sql NÃO lista maintenance_log em data_retention_policies (seed cobre audit_log, audit_logs, data_access_log, website_visitor_logs, webhook_inbound__, telemetria, error_logs, integration_logs, session_activity, login__, security_events, rate_limit_logs, access_denied_logs); cron data-retention-purge-daily (45 3 * * *) executa fn_apply_data_retention().
-- **Fontes:** `docs/DEAD_TABLES.md:66-69`
-- **O que falta:** Adicionar linha para maintenance_log em data_retention_policies, ou corrigir DEAD_TABLES.md.
-- **Evidência:** docs/DEAD_TABLES.md:66-69 afirma que maintenance_log "ganhou política de retenção neste pacote". O INSERT em supabase/migrations/20261001151000_log_retention_indexes_and_purge.sql:99-117 não lista 'maintenance_log'; nenhuma outra migration insere essa linha.
-- **Revisão:** sem contestação cética concluída.
-
-### F2748 · Política de retenção aplicada a migration_log (pacote 2026-10-01)
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** Doc afirma que migration_log "ganhou política de retenção neste pacote". Migration 20261001151000_log_retention_indexes_and_purge.sql NÃO lista migration_log em data_retention_policies (seed cobre audit_log, audit_logs, data_access_log, website_visitor_logs, webhook_inbound__, telemetria, error_logs, integration_logs, session_activity, login__, security_events, rate_limit_logs, access_denied_logs); cron data-retention-purge-daily (45 3 * * *) executa fn_apply_data_retention().
-- **Fontes:** `docs/DEAD_TABLES.md:66-69`
-- **O que falta:** Adicionar linha para migration_log em data_retention_policies, ou corrigir DEAD_TABLES.md.
-- **Evidência:** docs/DEAD_TABLES.md:66-69 afirma que migration_log "ganhou política de retenção neste pacote". O INSERT em supabase/migrations/20261001151000_log_retention_indexes_and_purge.sql:99-117 não lista 'migration_log'; nenhuma outra migration insere essa linha.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Inserir a linha ('cron_failure_alerts','created_at',N) em data_retention_policies (migration nova) ou corrigir docs/DEAD_TABLES.md:66-69.
+- **Evidência:** docs/DEAD_TABLES.md:66-69 afirma que cron_failure_alerts "ganhou política de retenção neste pacote". A migration supabase/migrations/20261001151000_log_retention_indexes_and_purge.sql:99-117 (único INSERT em data_retention_policies em todo o histórico) lista 17 tabelas e NÃO inclui 'cron_failure_alerts'.| cético: Confirmado. supabase/migrations/20261001151000_log_retention_indexes_and_purge.sql:99-117 é o único INSERT em data_retention_policies (grep -rln data_retention_policies supabase/ → só esta migration + schema.sql) e não lista cron_failure_alerts. No banco real, stats.json table_stats data_retention_policies est_rows=17, igual às 17 linhas do seed, então nenhuma linha foi adicionada por fora. cron_failure_alerts tem cerca de 1597 linhas (stats.json). A única função de banco que faz DELETE nela é fn_test_cleanup_cron_alerts (functions/public/fn_test_cleanup_cron_alerts__4b6cdf11eb…
 
 ### F2751 · Re-auditoria pendente de v_security_definer_exposure contra grants atuais
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Não há evidência de rodada de validação da exposição de SECURITY DEFINER após 2026-10-05.
 - **Fontes:** `docs/SECURITY_HARDENING.md:238-239`
-- **O que falta:** Rodar SELECT * FROM v_security_definer_exposure contra os grants atuais e registrar resultado datado em docs/auditoria/.
-- **Evidência:** docs/SECURITY_HARDENING.md:238-239 afirma que a re-auditoria de v_security_definer_exposure está pendente, sem evidência após 2026-10-05. grep -rln "v_security_definer_exposure" docs/ supabase/ só retorna a criação da view e citações até 2026-09-02; não há relatório datado após 2026-10-05 em docs/auditoria/ (nem na pasta mais recente, funcionalidades-pendentes-2026-10-12).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Rodar SELECT * FROM v_security_definer_exposure contra os grants atuais e registrar o resultado datado em docs/auditoria/.
+- **Evidência:** docs/SECURITY_HARDENING.md:238-239 afirma que a re-auditoria de v_security_definer_exposure está pendente, sem evidência após 2026-10-05. grep -rln "v_security_definer_exposure" docs/ supabase/ só retorna a criação da view e citações até 2026-09-02; não há relatório datado após 2026-10-05 em docs/auditoria/ (nem na pasta mais recente, funcionalidades-pendentes-2026-10-12).| cético: Confirmado. docs/SECURITY_HARDENING.md:238-239 mantém o item como 'Pendente'. grep -rln v_security_definer_exposure docs/ fora da pasta 2026-11-28 retorna só docs antigos (MATRIZ_FORENSE 08-26, PLANO_100_ETAPAS 08-26, RELATORIO_FALHAS.md:137, docs/estado/11_DADOS_BANCO.md:248,282 de 08/2026, BACKEND_DEEP_AUDIT 07-11). Não há relatório datado após 2026-10-05. A view existe no banco (views.md:1303), mas nenhuma rodada registrada a usa.
 
 ### F2754 · Revisão de segurança trimestral (issue com checklist: inventário RLS/grants, npm audit + dependabot alerts, gitleaks histórico, 13 functions verify_jwt=false, …
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Issue trimestral com 5 itens fechada com resultado.
 - **Fontes:** `docs/PROCESSOS.md:30-41`
-- **O que falta:** Abrir e fechar issue 'Revisão de segurança' trimestral com os 5 itens evidenciados; adicionar gitleaks aos validadores.
-- **Evidência:** docs/PROCESSOS.md:30-41 exige issue trimestral fechada com 5 itens de checklist. mcp__github__list_issues no repo adm01-debug/Promo_Champions_V2.1 retornou totalCount:0 (zero issues). Também não há gitleaks: find/grep por 'gitleaks' em todo o repo e workflows → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Abrir e fechar a issue trimestral com os 5 itens, adicionar gitleaks (histórico completo) aos validadores e, se útil, um template em .github/ISSUE_TEMPLATE/.
+- **Evidência:** docs/PROCESSOS.md:30-41 exige issue trimestral fechada com 5 itens de checklist. mcp__github__list_issues no repo adm01-debug/Promo_Champions_V2.1 retornou totalCount:0 (zero issues). Também não há gitleaks: find/grep por 'gitleaks' em todo o repo e workflows → 0 resultados.| cético: Confirmado de forma independente. gh api 'repos/adm01-debug/Promo_Champions_V2.1/issues?state=all&per_page=100' filtrando pull_request==null → 0 issues, e has_issues=true. .github/ISSUE_TEMPLATE/ tem só bug_report.md e feature_request.md, sem template de revisão trimestral. gitleaks não aparece em workflows nem em configs: grep -rli gitleaks .github/ → 0, e as menções existem só em docs/PROCESSOS.md:39 e em docs de auditoria. O checklist exigido está em docs/PROCESSOS.md:30-41.
 
 ### F2755 · Revisão trimestral de segurança (issue com checklist)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** NÃO VERIFICÁVEL.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:414`
-- **O que falta:** Mesmo item de F2754: criar e fechar a issue trimestral do checklist de docs/PROCESSOS.md:30-41.
-- **Evidência:** docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:414 marcou 'NÃO VERIFICÁVEL' por falta de acesso a issues na época. Nesta verificação, com acesso MCP ao GitHub, mcp__github__list_issues(owner=adm01-debug, repo=Promo_Champions_V2.1) retorna totalCount:0 — zero issues no repositório.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar e fechar a issue trimestral com o checklist de docs/PROCESSOS.md:30-41.
+- **Evidência:** docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:414 marcou 'NÃO VERIFICÁVEL' por falta de acesso a issues na época. Nesta verificação, com acesso MCP ao GitHub, mcp__github__list_issues(owner=adm01-debug, repo=Promo_Champions_V2.1) retorna totalCount:0 — zero issues no repositório.| cético: Mesmo item de F2754. A consulta REST às issues do repositório (state=all, sem PRs) retornou 0, então o 'NÃO VERIFICÁVEL' de C_estado_runbooks.md:414 agora é verificável e o resultado é negativo.
 
 ### F2756 · Rotação da chave fixa da migrate-helper
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Etapa 5 NI (SECRETS_ROTATION.md:128).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:23`
-- **O que falta:** Rotacionar a chave e registrar data/motivo na tabela §4 de docs/SECRETS_ROTATION.md.
-- **Evidência:** docs/SECRETS_ROTATION.md §4 'Histórico de rotações' tem uma única linha: 'Nenhuma rotação registrada até a criação deste documento (2026-10-01)'. git log --follow -p mostra só 2 commits no arquivo (2026-10-02), nenhum posterior. A função migrate-helper já não existe (find supabase/functions -iname "_migrate_" → vazio), mas a rotação da chave fixa dela não tem registro.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Rotacionar a chave fixa da migrate-helper (e inventariar os consumidores) e registrar na tabela da §4 de docs/SECRETS_ROTATION.md.
+- **Evidência:** docs/SECRETS_ROTATION.md §4 'Histórico de rotações' tem uma única linha: 'Nenhuma rotação registrada até a criação deste documento (2026-10-01)'. git log --follow -p mostra só 2 commits no arquivo (2026-10-02), nenhum posterior. A função migrate-helper já não existe (find supabase/functions -iname "_migrate_" → vazio), mas a rotação da chave fixa dela não tem registro.| cético: Confirmado. Em docs/SECRETS_ROTATION.md:124-128, a §4 tem só a linha 'Nenhuma rotação registrada até a criação deste documento (2026-10-01)'. git log -- docs/SECRETS_ROTATION.md mostra apenas 9839f288d e f90c1ee43 (2026-10-02). Nenhum outro doc registra rotação executada: grep -rli 'rotacionad' docs/ → só pedidos de rotação (SIMULACAO_CENARIOS_ONDA_0:63, RECONCILIACAO...:129).
 
 ### F2757 · Rotação da credencial que esteve em migrate-helper no histórico
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** A credencial literal que constou no histórico Git ainda precisa ser rotacionada; remover do HEAD não prova rotação.
 - **Fontes:** `docs/execucao/RECONCILIACAO_GITHUB_SUPABASE_2026-08-31.md:129`
-- **O que falta:** Rotacionar a credencial literal e documentar remediação de histórico com data em docs/SECRETS_ROTATION.md.
-- **Evidência:** docs/execucao/RECONCILIACAO_GITHUB_SUPABASE_2026-08-31.md:129 registra a credencial de migrate-helper no histórico Git como pendente de rotação. docs/SECRETS_ROTATION.md §4 continua sem nenhuma linha de rotação registrada.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Rotacionar a credencial e documentar a data e a remediação de histórico em docs/SECRETS_ROTATION.md §4.
+- **Evidência:** docs/execucao/RECONCILIACAO_GITHUB_SUPABASE_2026-08-31.md:129 registra a credencial de migrate-helper no histórico Git como pendente de rotação. docs/SECRETS_ROTATION.md §4 continua sem nenhuma linha de rotação registrada.| cético: Confirmado. docs/execucao/RECONCILIACAO_GITHUB_SUPABASE_2026-08-31.md:129 diz que a credencial 'ainda precisa ser rotacionada'. docs/SECRETS_ROTATION.md:128 continua sem rotação registrada, e não há registro de remediação de histórico.
 
 ### F2758 · Rotação da service_role do destino
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Etapa 6 NI; segredo no histórico Git (commit b722848dd5).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:24`
-- **O que falta:** Rotacionar a service_role, atualizar secrets dependentes e registrar com smoke test.
-- **Evidência:** docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:24 lista rotação da service_role do destino como NI (segredo no commit b722848dd5). docs/SECRETS_ROTATION.md §4 segue com 'Nenhuma rotação registrada'.
-- **Revisão:** sem contestação cética concluída.
-
-### F2759 · Rotação das credenciais da origem
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** Etapa 7 NI.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:25`
-- **O que falta:** Rotacionar as credenciais do projeto Supabase de origem e registrar.
-- **Evidência:** docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:25 lista rotação das credenciais da origem como NI. Nenhum registro em docs/SECRETS_ROTATION.md §4 nem commits posteriores a 2026-10-02 alterando a tabela.
-- **Revisão:** sem contestação cética concluída.
-
-### F2760 · Rotação de anon keys e literais JWT em migrations
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** T6 NI: 5 JWTs anon em migrations históricas (20260512214007, 20260726202421); 20261001160000 centraliza.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:327`
-- **O que falta:** Rotacionar as anon keys dos projetos citados (válidas até 2035/2036 conforme AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:346) e registrar.
-- **Evidência:** docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:327 aponta 5 JWTs anon hardcoded em migrations históricas (20260512214007, 20260726202421) como NI; 20261001160000_centralize_internal_edge_calls.sql existe e mitiga daqui pra frente, mas os JWTs antigos continuam nos arquivos históricos e nenhuma rotação dessas chaves está registrada em docs/SECRETS_ROTATION.md.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Rotacionar ou desabilitar a service_role legada de usyxfpqlsspldubptrdl, atualizar os secrets dependentes, rodar smoke e registrar em SECRETS_ROTATION.md §4.
+- **Evidência:** docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:24 lista rotação da service_role do destino como NI (segredo no commit b722848dd5). docs/SECRETS_ROTATION.md §4 segue com 'Nenhuma rotação registrada'.| cético: Reforçado. Decodifiquei só o payload (sem imprimir o segredo) dos JWTs presentes em git show b722848dd5: um deles tem ref=usyxfpqlsspldubptrdl, role=service_role. É, portanto, a service_role do banco oficial, no histórico de um repo público. docs/SECRETS_ROTATION.md:128 não registra rotação. O uso de sb_publishable em src/integrations/supabase/env.ts:12 não prova que o JWT legado foi revogado.
 
 ### F2761 · Rotação de credenciais (service_role, chaves antigas)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Nenhuma rotação executada; service_role antiga está no histórico Git de repo público (docs/SECRETS_ROTATION.md:128).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:148`
-- **O que falta:** Executar rotação de service_role e chaves antigas e preencher §4 com data e confirmação de invalidação.
-- **Evidência:** docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:148 afirma que nenhuma rotação foi executada. docs/SECRETS_ROTATION.md §4 confirma: única linha é 'Nenhuma rotação registrada até a criação deste documento (2026-10-01)', sem edição posterior.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Executar a rotação da service_role e das chaves antigas e preencher a §4 com a data e a confirmação de invalidação.
+- **Evidência:** docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:148 afirma que nenhuma rotação foi executada. docs/SECRETS_ROTATION.md §4 confirma: única linha é 'Nenhuma rotação registrada até a criação deste documento (2026-10-01)', sem edição posterior.| cético: Confirmado. docs/SECRETS_ROTATION.md:124-128 não tem nenhuma rotação registrada, e o arquivo não muda desde 2026-10-02 (git log). A service_role de usyxfpqlsspldubptrdl está no histórico do commit b722848dd5 (payload decodificado: role=service_role).
 
 ### F2762 · Rotação dos segredos expostos em histórico do git
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Doc: autorizar rotação dos segredos expostos em histórico e remoção controlada de vestígios.
 - **Fontes:** `docs/auditoria/EXECUCAO_ONDA_0_2026-08-26.md:65`
-- **O que falta:** Revogar as chaves antigas expostas no histórico e registrar a rotação com data.
-- **Evidência:** docs/auditoria/EXECUCAO_ONDA_0_2026-08-26.md:65 pede autorização para rotacionar segredos expostos no histórico do git. Nenhuma rotação registrada em docs/SECRETS_ROTATION.md §4.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Revogar as chaves expostas no histórico e registrar a rotação com data.
+- **Evidência:** docs/auditoria/EXECUCAO_ONDA_0_2026-08-26.md:65 pede autorização para rotacionar segredos expostos no histórico do git. Nenhuma rotação registrada em docs/SECRETS_ROTATION.md §4.| cético: Confirmado. docs/auditoria/EXECUCAO_ONDA_0_2026-08-26.md:65 pede a autorização. Não há registro de rotação em docs/SECRETS_ROTATION.md:128 nem em outro doc: grep -rli 'rotacionad' docs/ → só pedidos. O histórico ainda contém a service_role oficial (b722848dd5).
 
 ### F3889 · Compliance dashboards (SOC 2, ISO 27001)
 
@@ -818,24 +572,6 @@
 - **O que falta:** Criptografia por campo, templates de DPA e página/dashboard de compliance.
 - **Evidência:** grep por pgsodium/pgp_sym_encrypt/pgp_sym_decrypt em src/ e supabase/ → 0 resultados. contexto/supabase/extensions.md só lista pgcrypto instalada, sem uso. Nenhuma rota/componente 'compliance' em src/routes/AppRoutes.tsx ou sidebarMenuData.ts. Nenhum template DPA (só a própria menção do gap em docs/GAPS_CLASSE_MUNDIAL.md:190).| cético: Criptografia: extensions.md:9 e :11 só têm pgcrypto e supabase_vault (sem pgsodium); vault.md diz '_nenhum_'. `grep -rni encrypt tables/public/*.md` → 0 colunas; user_mfa_settings.totp_secret é text puro (tables/public/user_mfa_settings.md:22). Templates de DPA: nenhum artefato. Dashboard de compliance: o único artefato LGPD é a fila src/pages/AdminSolicitacoesTitular.tsx (rota em AppRoutes.tsx:506, fora do sidebarMenuData.ts). É uma fila de pedidos do titular, não um dashboard de compliance.
 
-### F2806 · Etapa 34 do plano: Fechar default ACLs
-
-- **Tipo:** Segurança/RLS
-- **O que os docs afirmam:** Revogar grants futuros excessivos de postgres e supabase_admin, preservando Supabase gerenciado. Saída esperada: teste de criação de objeto. Gate: autorização de privilégios.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:699-699`
-- **O que falta:** ALTER DEFAULT PRIVILEGES FOR ROLE postgres, supabase_admin REVOKE... + teste de criação de objeto.
-- **Evidência:** Mesma evidência de F2803: contexto/supabase/grants.md mostra 406/419 objetos ainda com grants amplos a anon no banco de produção (20/11/2026) — default ACLs não foram fechados.| CONTESTADO pelo cético (PARCIAL): Não é 'nenhum artefato': a etapa foi executada em parte. Os defaults do owner postgres foram fechados em parte (grants.md:1363 funções sem anon, via supabase/migrations/20260517113636_5784febe-49bc-4777-8b42-1dbcfa15f528.sql:10-13; grants.md:1365 tabelas sem TRUNCATE para anon, via 20260902121000_fix_default_privileges_truncate_and_battle_score_search_path.sql:10-11). Existe o teste de pós-condição supabase/tests/db01_default_acl_assertions.sql:1-20. Continuam abertos: grants.md:1365 (anon=arwdxtm, CRUD em tabelas futuras do postgres) e :1366-1368 (supabase_admin com tudo para anon); 20261116223000_revoke_supabase_admin_default_truncate.sql:1-7 registra a falha por falta de priv…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F2813 · Etapa canônica 26/08 nº 34: Fechar default ACLs preservando privilégios gerenciados do Supabase
-
-- **Tipo:** Segurança/RLS
-- **O que os docs afirmam:** Etapa canônica 34 (plano 26/08, matriz de status 30/08, estado 🔒): revogar grants futuros excessivos de postgres/supabase_admin; teste de criação de objeto.
-- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:167-167`
-- **O que falta:** Mesma ação de F2806.
-- **Evidência:** Idêntico a F2806 (mesma etapa 34, fonte docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:167). contexto/supabase/grants.md confirma 406/419 objetos ainda com default ACL amplo para anon no snapshot de 20/11/2026.| CONTESTADO pelo cético (PARCIAL): Mesma etapa 34 de F2806. Há fechamento parcial: grants.md:1363 (defaults de funções do postgres sem anon) e :1365 (sem TRUNCATE para anon), via 20260517113636:10-13 e 20260902121000:10-11. O teste supabase/tests/db01_default_acl_assertions.sql existe. O critério 'sem grant amplo a anon' ainda falha: grants.md:1365 (anon=arwdxtm) e :1366-1368 (supabase_admin com tudo para anon).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F2818 · EXECUTE não restrito em fn_quotes_inbound_ordering_guard, trg_recording_generate_coaching, trigger_auto_coaching_on_recording
 
 - **Tipo:** Segurança/RLS
@@ -852,15 +588,6 @@
 - **O que falta:** Criptografar em repouso as colunas sensíveis (totp_secret, tokens OAuth, PII) com pgsodium/Vault.
 - **Evidência:** Mesma evidência de F2802: grep por pgsodium/pgp_sym_encrypt em src/ e supabase/ → 0 resultados; contexto/supabase/extensions.md não lista pgsodium instalada (só pgcrypto, sem uso). Nenhuma coluna sensível criptografada por campo.| cético: extensions.md:9 e :11 sem pgsodium; vault.md: '_nenhum_'. `grep -rni encrypt tables/public/*.md` → 0. Coluna sensível em claro: tables/public/user_mfa_settings.md:22 (totp_secret text). `grep -rli 'pgsodium\|pgp_sym_encrypt' supabase/functions src` → 0; o único acerto de 'encrypt' é o payload Web Push (send-push-notification/index.ts:154), que não é criptografia em repouso.
 
-### F2853 · Plano 30/08 etapa 39 (P039): Reduzir grants de tabelas e default ACLs amplos
-
-- **Tipo:** Segurança/RLS
-- **O que os docs afirmam:** Etapa 39 do plano de 100 etapas (auditoria 30/08; = P039 do handoff): Menor privilégio comprovado por suíte de autorização; aprovação por objeto antes do REVOKE.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:694-694`
-- **O que falta:** Executar REVOKE dos grants de tabela para anon (RLS como defesa real) e criar a suíte de autorização por objeto com aprovação prévia.
-- **Evidência:** 390 de 408 tabelas ainda concedem GRANT amplo a anon (DELETE/INSERT/REFERENCES/SELECT/TRIGGER/UPDATE). Migrations ALTER DEFAULT PRIVILEGES encontradas só tratam EXECUTE de funções e TRUNCATE, nunca GRANT de tabela. Sem suíte de autorização por objeto no repo.| CONTESTADO pelo cético (PARCIAL): Há redução parcial e suíte: grants.md — 28 objetos sem nenhum grant a anon (ex.: user_2fa, user_2fa_backup_codes, password_history, audit_log, login_attempts, security_events, entity_versions, v_security_definer_exposure) e SELECT revogado de anon em monthly_sales_summary/territories. Default ACL public/postgres: functions sem anon e tables 'anon=arwdxtm' (sem TRUNCATE) (grants.md:1344+). Suítes existem: supabase/tests/db01_default_acl_assertions.sql, canonical_role_simulation.sql, rls_test_suite.sql, tests/migrations/authz_hardening_contract_test.ts; 109 migrations com REVOKE ... FROM anon. Porém…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F2865 · Proteção CSRF por token com rotação automática
 
 - **Tipo:** Segurança/RLS
@@ -874,9 +601,8 @@
 - **Tipo:** Service/lib
 - **O que os docs afirmam:** PII é criptografada no cliente antes de persistir.
 - **Fontes:** `docs/SECURITY.md:28-33`
-- **O que falta:** implementar módulo de cifra (WebCrypto AES-GCM) em src/lib e aplicá-lo nos campos PII de contatos antes de INSERT/UPDATE, com decifra na leitura — nada disso existe
-- **Evidência:** grep por WebCrypto/crypto.subtle/AES/cifra em src/lib,src/hooks,src/services fora de testes → único hit é useUploadCallRecording.ts:103, que usa crypto.subtle.digest('SHA-256',...) para fingerprint de arquivo, não cifra de PII. Nenhum módulo de criptografia de campos PII existe. docs/SECURITY.md:28-33 é texto genérico sem correspondência no código.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** módulo de cifra WebCrypto em src/lib aplicado aos campos PII na escrita e na leitura; nada disso existe
+- **Evidência:** grep por WebCrypto/crypto.subtle/AES/cifra em src/lib,src/hooks,src/services fora de testes → único hit é useUploadCallRecording.ts:103, que usa crypto.subtle.digest('SHA-256',...) para fingerprint de arquivo, não cifra de PII. Nenhum módulo de criptografia de campos PII existe. docs/SECURITY.md:28-33 é texto genérico sem correspondência no código.| cético: ausente: grep -rniE 'encrypt\|decrypt\|AES-GCM\|subtle\.(encrypt\|importKey\|deriveKey)\|pgp_sym\|crypto-js\|tweetnacl' src (fora de testes e types.ts) → 0 resultados. package.json não tem crypto-js, tweetnacl nem libsodium.
 
 ### F3897 · Device fingerprinting e user agent tracking
 
@@ -895,6 +621,24 @@
 - **O que falta:** arquivo getUserClient ausente em src/
 - **Evidência:** arquivo getUserClient ausente em src/
 - **Revisão:** sem contestação cética concluída.
+
+### F5958 · CHECK user_roles.role = viewer usado
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Papel viewer (mig/20260104182000:65) sem uso.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:232`
+- **O que falta:** Decidir entre criar o papel viewer (enum, UI e policies) ou registrar formalmente que ele não existe e limpar a migration morta e o doc.
+- **Evidência:** No banco real, user_roles.role é do tipo app_role (tables/public/user_roles.md:21), e o enum só tem admin, manager e salesperson (types-enums.md:7). O CHECK com 'viewer' de supabase/migrations/20260104182000_additional_tables.sql:67 está num CREATE TABLE IF NOT EXISTS que não vigora. ausente: grep -rnE "'viewer'" src → 0 resultados. git log --grep=viewer não registra remoção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5959 · Drop das colunas totp_secret/backup_codes do TOTP custom
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** TOTP custom aceitava qualquer código e guardava secret em plaintext; o drop ficou para "migration futura" (mig/20261001203500:3-13).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:262`
+- **O que falta:** Migration que dropa totp_secret, backup_codes e backup_codes_generated_at (depois de zerar needs_reenrollment) e regeneração de types.ts.
+- **Evidência:** As colunas seguem no banco real: tables/public/user_mfa_settings.md:22 (totp_secret), :27 (backup_codes) e :28 (backup_codes_generated_at). supabase/migrations/20261001203500_mfa_native_migration_flag.sql:9-13 adia o drop para 'migration futura'. src/integrations/supabase/types.ts:20111 e :20121 ainda trazem backup_codes e totp_secret. ausente: grep -rl 'DROP COLUMN.*totp_secret' supabase/migrations → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3902 · Tabela _internal_secrets com coaching_cron_secret (header X-Cron-Secret / isAuthorizedCronRequest)
 
@@ -1044,7 +788,7 @@
 - **O que falta:** Adicionar a regex de postgres(ql)://user:senha@ (ignorando o placeholder <senha> de scripts/run-sql-tests.sh:52) e um teste com um caso positivo e um negativo.
 - **Evidência:** O scanner scripts/security/check-no-committed-service-role.ts tem só 3 padrões (:17-20: JWT, sb_secret_, atribuição nomeada) e nenhum é de URL de banco: grep -n -i -E 'postgres(ql)?://' scripts/security → 0 resultados. Também não há teste: grep em _.test._ → 0 resultados. O próprio repo documenta URLs postgres:// com placeholder em scripts/run-sql-tests.sh:11,19,52, o que exige uma regra que ignore placeholders <senha>.| cético: Confirmado. Os padrões de check-no-committed-service-role.ts:17-20 não incluem URL postgres://, e não há teste. A detecção de URL de banco não existe, então NAO_IMPLEMENTADO é correto. O scanner em si existe e está coberto no F2958.
 
-## Parcial (167)
+## Parcial (313)
 
 ### F2520 · Ação 'Anonimizar' para erasure com confirmação na tela admin
 
@@ -1100,6 +844,150 @@
 - **Evidência:** Login real: AuthContext.tsx:125-128 (signIn→signInWithPassword) chamado por useAuthForm.ts:104. Cadastro NÃO existe no formulário: AuthFormCard.tsx:145-147 declara 'Novos cadastros são criados exclusivamente por um administrador'; grep 'signUp(' em src/hooks/auth/*.ts, Auth.tsx, AuthContext.tsx → 0 resultados; grep 'createUser\|inviteUserByEmail' em src/ e supabase/functions/ → 0 resultados.
 - **Revisão:** sem contestação cética concluída.
 
+### F5807 · Componente MFAVerification.tsx
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc lista o componente `MFAVerification.tsx` — verificação de código MFA.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:171-187`
+- **O que falta:** MFAVerification deve verificar via MFA nativo (auth.mfa.challenge/verify) em vez do RPC legado verify_mfa_code; SMS sem envio real. Arquivos: src/components/security/MFAVerification.tsx, src/hooks/useMFA.ts:321-350.
+- **Evidência:** Montado em src/pages/Configuracoes.tsx:283 (aba passkeys; /configuracoes em src/routes/AppRoutes.tsx:953). Enroll é nativo: src/hooks/useMFA.ts:134 (auth.mfa.enroll), :170 (challengeAndVerify); isMFAEnabled vem do fator nativo (useMFA.ts:428). MFAVerification chama verifyMFA (MFAVerification.tsx:23,41) → rpc verify_mfa_code (useMFA.ts:327), que no banco real só valida TOTP se v_settings.totp_enabled e totp_secret legado (functions/public/verify_mfa_code___.sql:40-42). SMS: setup_sms_mfa só gera código, '-- In production: send SMS via Twilio/etc' (setup_sms_mfa___.sql:22).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5810 · Componente/tela Auth (4 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Auth.tsx, Index.tsx, Pipeline.tsx, Notificacoes.tsx, Orcamentos.tsx, QuoteCadencesPage.tsx, RaceArenaHub.tsx, RaceArenaTV.tsx, Vendedores.tsx, Docs.tsx têm Math.random detectado pelo probe; doc não abriu um a um.| Doc lista o componente `Auth.tsx` — página de autenticação com email/senha (login/cadastro). \| Login com passkey não aparece em Auth.tsx. \| NÃO INICIADO: grep captcha\|hcaptcha\|turnstile = 0.
+- **Fontes:** `docs/estado/01_FRONTEND_ROTAS.md:357-357`, `docs/DOCUMENTACAO_SISTEMA.md:161-169`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:135`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:388`
+- **O que falta:** Widget de captcha (hCaptcha/Turnstile) no login/cadastro: src/components/auth/AuthFormCard.tsx, src/hooks/auth/useAuthForm.ts.
+- **Evidência:** Auth roteado (src/routes/AppRoutes.tsx:218); login com passkey presente e edge webauthn na allowlist (.github/workflows/deploy.yml:144, confirmado). Pendência 'captcha' confirmada: ausente: grep -ril 'captcha\|turnstile' src → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5812 · Componente/tela BackendAutomationMonitor (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** `supabase.functions.invoke(functionName, …)` — nome dinâmico.| Monitor de automações backend. \| BackendAutomationMonitor ainda aceita functionName dinâmico e precisa de allowlist administrativa.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:287`, `docs/FUNCIONALIDADES_COMPLETAS.md:580-580`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:236-236`
+- **O que falta:** Deployar ou remover check-lead-sla e challenge-expiration-alerts; exibir histórico real de execuções (cron.job_run_details/logs). Arquivo: src/components/admin/BackendAutomationMonitor.tsx.
+- **Evidência:** Montado em src/pages/AdminDashboard.tsx:196; lista fixa em src/components/admin/BackendAutomationMonitor.tsx:28-63 e invoke em :72. check-lead-sla e challenge-expiration-alerts fora da allowlist ACTIVE (.github/workflows/deploy.yml:144, extração das 100 entradas → OUT); activity-goal-alerts e auto-reassign-inactive dentro. Não lê cron.job_run_details nem logs: só exibe retorno do invoke manual.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5813 · Componente/tela BlockedIPsPanel (4 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Classificado MORTO: `BlockedIPsPanel.tsx` 0 imports; blocked_ips 0.| Doc lista o componente `BlockedIPsPanel.tsx` — gerenciar IPs bloqueados. \| Apêndice A lista 12 módulo(s) de security não alcançados pelo grafo determinístico a partir de src/main.tsx. \| Doc: bloqueio/whitelist de IP, rate limit, reautenticação, dispositivos conhecidos e gestão de papéis construídos e não expostos; hooks useIPBlocking, useRateLimit, useReauthentication; knownDeviceService.
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:143`, `docs/DOCUMENTACAO_SISTEMA.md:171-187`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:857-857`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:162-162`
+- **O que falta:** Aplicar is_ip_blocked no fluxo de login/edge (src/hooks/auth/useAuthForm.ts ou supabase/functions/_shared/).
+- **Evidência:** Montado em src/pages/SecurityDashboard.tsx:278 (/seguranca Admin, AppRoutes.tsx:1045-1050); CRUD em blocked_ips (src/hooks/useIPBlocking.ts:37,59,87). Bloqueio nunca aplicado: useCheckIPStatus (src/hooks/useSecurityMonitoring.ts:5-18, rpc is_ip_blocked) só reexportado (useIPBlocking.ts:120), sem chamador; grep 'is_ip_blocked\|blocked_ips' supabase/functions → 0; policies.md sem is_ip_blocked (grep -c → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5814 · Componente/tela GeoBlockingManager (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc lista o componente `GeoBlockingManager.tsx` — restrição por região geográfica.| `GeoBlockingManager.tsx` em `Configuracoes.tsx:191`; `GeoBlockingMap` em `SecurityDashboard.tsx:119`; geo_blocked_regions/geo_access_logs 0/0.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:171-187`, `docs/estado/08_ADMIN_SEGURANCA.md:145`
+- **O que falta:** Checagem de país no login/edge chamando is_country_blocked e gravação em geo_access_logs.
+- **Evidência:** Montado em src/pages/Configuracoes.tsx:313; CRUD em geo_blocked_regions e leitura de geo_access_logs (GeoBlockingManager.tsx:135). is_country_blocked existe no banco (functions/public/is_country_blocked__d13de294561475ff.sql) mas sem chamador: grep is_country_blocked em src e supabase/functions → 0; nada grava geo_access_logs (grep geo_access_logs supabase/functions → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5815 · Componente/tela GeoBlockingMap (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Mapa mundi com paths mock "in reality would be full world SVG" → /seguranca.| Doc: paths SVG "Mock" com poucos países (/seguranca). \| NÃO INICIADO: GeoBlockingMap.tsx:8 "Mock paths".
+- **Fontes:** `docs/estado/01_FRONTEND_ROTAS.md:348-348`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:164-164`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:66`
+- **O que falta:** Mapa geográfico real (SVG mundial/lib) ou remover o componente: src/components/security/GeoBlockingMap.tsx.
+- **Evidência:** Montado em src/pages/SecurityDashboard.tsx:123, mas mapa é mock: src/components/security/GeoBlockingMap.tsx:7-13 MAP_PATHS com 4 retângulos, comentário 'Mock paths, in reality would be full world SVG' (:8) e '... more countries could be added here' (:12).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5816 · Componente/tela IPWhitelistManager (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc lista o componente `IPWhitelistManager.tsx` — whitelist de IPs permitidos.| `IPWhitelistManager.tsx:128` montado em `Configuracoes.tsx:187`; ip_whitelist 0. \| Doc afirma whitelist de IPs e bloqueio geográfico por país/região.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:171-187`, `docs/estado/08_ADMIN_SEGURANCA.md:144`, `docs/auditoria_enterprise_v5.md:61`
+- **O que falta:** Aplicar whitelist no login/edge; função validate_ip_access_control inexistente no banco.
+- **Evidência:** Montado em src/pages/Configuracoes.tsx:309; CRUD em ip_whitelist (IPWhitelistManager.tsx:56,74,96). Whitelist não aplicada: is_ip_whitelisted só em useCheckIPStatus (useSecurityMonitoring.ts:9), sem chamador; grep ip_whitelist\|is_ip_whitelisted em supabase/functions → 0; validate_ip_access_control ausente: ls functions/public| grep validate_ip → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5817 · Componente/tela KnownDevices (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** PARCIAL (9/11 ainda sem uso): KnownDevices com 0 importadores.| Doc lista o componente `KnownDevices.tsx` — gerenciar dispositivos confiáveis. \| Classificado MORTO: `src/components/security/KnownDevices.tsx` 0 imports.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:222`, `docs/DOCUMENTACAO_SISTEMA.md:171-187`, `docs/estado/08_ADMIN_SEGURANCA.md:141`
+- **O que falta:** Registrar dispositivos no login (deployar e chamar new-device-alert ou inserir pelo front): supabase/functions/new-device-alert, src/hooks/auth/useAuthForm.ts.
+- **Evidência:** Montado em src/pages/Configuracoes.tsx:290 (o 'MORTO' dos docs está desatualizado). knownDeviceService só lê/atualiza/apaga (src/services/knownDeviceService.ts:6,16,23); único writer é supabase/functions/new-device-alert/index.ts:135-157, fora da allowlist deploy.yml:144 e sem chamador (grep new-device-alert em src → 0; ausente em cron.md e webhooks.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5818 · Componente/tela MFASetup (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc lista o componente `MFASetup.tsx` — configuração de autenticação 2 fatores.| Doc afirma MFASetup/MFAVerification têm 0 imports, 0 rotas e 0 gate em Auth.tsx/useAuthForm.ts; MFATotpTab.tsx:76 enviaria otpauth:// para api.qrserver.com. Plano: ligar MFAVerification no useAuthForm quando aal2 requerido. \| Classificado MORTO: `MFASetup.tsx:92`, `MFATotpTab.tsx`, `MFAVerification.tsx`, `useMFA.ts`; 0 imports; user_mfa_settings/mfa_verification_attempts 0/0.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:171-187`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:71,78-79`, `docs/estado/08_ADMIN_SEGURANCA.md:139`
+- **O que falta:** Envio real de SMS (ou remover a aba SMS); alinhar MFAVerification ao MFA nativo.
+- **Evidência:** Montado em src/pages/Configuracoes.tsx:285 e SecurityDashboard.tsx:268; TOTP nativo (src/hooks/useMFA.ts:134,170). Aba SMS é stub: setup_sms_mfa não envia SMS ('-- In production: send SMS via Twilio/etc', functions/public/setup_sms_mfa___.sql:22). MFAVerification usa verify_mfa_code legado incompatível com o enroll nativo (useMFA.ts:327; verify_mfa_code___.sql:40-42).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5820 · Componente/tela PasswordResetApproval (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** `PasswordResetApproval.tsx:31,41`; `Configuracoes.tsx:195`; edge `send-password-reset`; password_reset_requests 0.| Doc lista o componente `PasswordResetApproval.tsx` — admin aprova resets de senha.
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:147`, `docs/DOCUMENTACAO_SISTEMA.md:171-187`
+- **O que falta:** Incluir send-password-reset na allowlist e criar o fluxo de solicitação de reset pelo usuário.
+- **Evidência:** Montado em src/pages/Configuracoes.tsx:318; aprovação faz UPDATE e invoke('send-password-reset') (PasswordResetApproval.tsx:72-87), mas send-password-reset está fora da allowlist deploy.yml:144 (confirmado). Nenhum front cria solicitação: grep password_reset_requests → só PasswordResetApproval.tsx, useUnreadNotificationsCount.ts e a própria edge não deployada.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5821 · Componente/tela PermissionMatrix (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc lista o componente `PermissionMatrix.tsx` — matriz de permissões.| `src/components/settings/PermissionMatrix.tsx:148,228`; `Configuracoes.tsx:183`; permissions/role_permissions 0. \| Doc afirma gestão granular de acessos por função e nível.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:972-986`, `docs/estado/08_ADMIN_SEGURANCA.md:116`, `docs/auditoria_enterprise_v5.md:62`
+- **O que falta:** Fazer usePermissions/guards lerem role_permissions (ou get_user_permissions); hoje a edição na matriz não tem efeito. Arquivo: src/hooks/usePermissions.ts.
+- **Evidência:** Montado em src/pages/Configuracoes.tsx:305; lê/grava role_permissions (PermissionMatrix.tsx:70,88,95,132,138). Guards usam JSON estático: src/hooks/usePermissions.ts:4,14-16 (role-permissions.json); get_user_permissions sem chamador (grep em src/supabase/functions → 0); policies.md só cita role_permissions nas policies da própria tabela (:727-728); has_permission ausente (ls functions/public| grep has_permission → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5822 · Componente/tela ProtectedRoute (6 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** NÃO INICIADO: <ProtectedRoute dentro de AdminTasksPage, AutomacaoInteligente, CustomerSuccess360, CoachingInteligente, AdminDashboard, MeuAssistente, admin/*.| Doc lista o componente `ProtectedRoute.tsx` — verifica autenticação e role. \| `ProtectedRoute.tsx:33-40` insere em `access_denied_logs` (4 linhas). \| `src/components/auth/ProtectedRoute.tsx:59-73` checa papel via user_roles; 4 bloqueios reais. \| Doc afirma ProtectedRoute.tsx:33-40 preserva deep-link e grava negações em access_denied_logs. \| src/components/auth/ProtectedRoute.tsx: useAuth() (:21), useUserRoles() (:22), redirect para /auth sem user (:54-56), requireAdminOrManager (:59-62), requiredRole com array (:65-73), fallbackP…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:57`, `docs/DOCUMENTACAO_SISTEMA.md:161-169`, `docs/estado/08_ADMIN_SEGURANCA.md:109`, `docs/estado/08_ADMIN_SEGURANCA.md:108`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:65`, `docs/estado/01_FRONTEND_ROTAS.md:278-290`
+- **O que falta:** Remover os <ProtectedRoute> duplicados dentro das 11 páginas, mantendo o guard só em src/routes/AppRoutes.tsx.
+- **Evidência:** Guard funcional: src/components/auth/ProtectedRoute.tsx:33 insere em access_denied_logs, :55 Navigate para /auth com state.from. Pendência 'guard só em AppRoutes' não atendida: grep -rln '<ProtectedRoute' src/pages → 11 arquivos (ex.: src/pages/AdminDashboard.tsx:217, CoachingInteligente.tsx:7, AdminTasksPage.tsx, AutomacaoInteligente.tsx, CustomerSuccess360.tsx, CustomerSuccessHub.tsx, MeuAssistente.tsx, admin/WebhooksDeadLettersAdmin.tsx, admin/AdminConexoesPage.tsx, admin/AdminQuoteSyncInboundPage.tsx, admin/AdminV4CallbacksPage.tsx).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5823 · Componente/tela PushNotificationSettings (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** PARCIAL (9/11 ainda sem uso): PushNotificationSettings com 0 importadores.| Doc lista o componente `PushNotificationSettings.tsx` — configurar notificações push. \| Classificado MORTO: 0 imports; push_subscriptions 0.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:222`, `docs/DOCUMENTACAO_SISTEMA.md:171-187`, `docs/estado/08_ADMIN_SEGURANCA.md:149`
+- **O que falta:** Incluir push-subscribe e send-push-notification na allowlist ou retirar a tela.
+- **Evidência:** Montado em src/pages/Configuracoes.tsx:291 ('MORTO' desatualizado). Todo o fluxo invoca push-subscribe (src/hooks/usePushNotifications.ts:58,136,187), fora da allowlist deploy.yml:144; send-push-notification também fora (confirmado).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5824 · Componente/tela RateLimitDashboard (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** PARCIAL (9/11 ainda sem uso): RateLimitDashboard com 0 importadores.| Doc lista o componente `RateLimitDashboard.tsx` — monitoramento de rate limiting. \| Classificado MORTO: `RateLimitDashboard.tsx:50` 0 imports; rate_limit_logs/rate_limit_settings 0/0, só service_role escreve.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:222`, `docs/DOCUMENTACAO_SISTEMA.md:171-187`, `docs/estado/08_ADMIN_SEGURANCA.md:146`
+- **O que falta:** Ligar _shared/rate-limit.ts a rate_limit_settings (ou retirar a edição) e semear os settings.
+- **Evidência:** Montado em src/pages/SecurityDashboard.tsx:281; edita rate_limit_settings (src/hooks/useRateLimit.ts:34,46). Configuração não aplicada: grep rate_limit_settings em supabase/functions → 0; limitador real em supabase/functions/_shared/rate-limit.ts com config em código (só grava rate_limit_logs, :8,:180); check_rate_limit sem chamador (grep → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5826 · Componente/tela SessionManager (5 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Citado nos docs; não existe.| Doc registra que a tabela active_sessions existe com RLS mas NÃO há UI dedicada: `SessionManager.tsx` não existe (2026-10-18). \| SessionManager.tsx e useSessionManagement.ts não existem; active_sessions, validate_session e refresh_session têm 0 usos. DIVERGENTE. \| Classificado MORTO: `SessionManager.tsx` 0 imports; active_sessions/session_activity 0/0. \| Resolvido: SessionManager removido.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:262-266`, `docs/DOCUMENTACAO_SISTEMA.md:182`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:153`, `docs/estado/08_ADMIN_SEGURANCA.md:142`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:222`
+- **O que falta:** Registrar/validar sessão globalmente (ex.: no AuthProvider) para que a revogação tenha efeito: src/hooks/useSessionManagement.ts, src/contexts/AuthContext.tsx.
+- **Evidência:** Existe e montado em src/pages/SecurityDashboard.tsx:284 (/seguranca Admin, AppRoutes.tsx:1045-1050). useSessionManagement só usado por SessionManager (grep → SessionManager.tsx e o próprio hook); createSession (useSessionManagement.ts:293) e validate_session (:164) só rodam com a aba aberta pelo admin; terminateSession (:186-197) só apaga a linha de active_sessions e faz signOut apenas se for a sessão atual.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5828 · ExternalDBSettings (channel_credentials)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** `src/components/admin/ExternalDBSettings.tsx`; `AdminDashboard.tsx:172`; `SupabaseConnectionsTab.tsx:31`.
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:157`
+- **O que falta:** Critério 'grava credenciais com RLS' não atendido: implementar gravação ou corrigir docs/estado/08_ADMIN_SEGURANCA.md:157, que atribui channel_credentials a este componente.
+- **Evidência:** Montado em src/pages/AdminDashboard.tsx:172 e src/components/admin/connections/SupabaseConnectionsTab.tsx:43; só testa leitura via invoke('external-db-bridge') (ExternalDBSettings.tsx:27); credenciais em secrets (texto em :55-57). Não grava credenciais: grep channel_credentials em ExternalDBSettings.tsx e external-db-bridge/index.ts → 0 (channel_credentials só em src/hooks/multichannel/useChannelCredentials.ts e src/hooks/dialer/useClickToCall.ts).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F2540 · Gestão de consentimento na UI (consent_records, has_active_consent)
 
 - **Tipo:** Componente
@@ -1143,6 +1031,15 @@
 - **O que falta:** Falta um input para nomear ou renomear a passkey e um onboarding guiado depois do login. O botão de login com passkey e a lista já existem.
 - **Evidência:** Login já tem botão de passkey (AuthFormCard.tsx:221-238 'Entrar com passkey', via useAuthForm.ts:194-195 loginWithPasskey) — contradiz a doc ('UI atual: 1 import'). Settings tem PasskeySettings.tsx (Configuracoes.tsx:278) com lista mostrando friendly_name, mas o nickname é gerado automaticamente pelo backend (supabase/functions/webauthn/index.ts:247 `Passkey ${data}`), sem input para o usuário nomear.| cético: Confirmado: a edge function webauthn está na allowlist (.github/workflows/deploy.yml:144, último item de ACTIVE). As tabelas webauthn_credentials e webauthn_challenges existem no banco real (tables/public/webauthn_credentials.md). PasskeySettings.tsx:161 só exibe cred.friendly_name e :382 faz o SELECT. O nome é fixo no backend: supabase/functions/webauthn/index.ts:247 `Passkey ${new Date().toLocaleDateString('pt-BR')}`. grep 'rename\|nickname\|Input' em PasskeySettings.tsx → 0 res…
 
+### F3833 · Edge function new-device-alert sem functions.invoke literal no front
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Uma das 64/168 funções sem invocador literal em src/. Grupo: Cron / alertas agendados (INFERIDO). Classificação por grupo deduzida do nome; pg_cron/config.toml não verificados.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:291-311`
+- **O que falta:** Criar o disparo (chamada no login de dispositivo novo pelo front/edge ou trigger) e incluir new-device-alert na allowlist de deploy
+- **Evidência:** Artefato existe: supabase/functions/new-device-alert/index.ts (301 l). Nada o dispara: grep new-device-alert em cron.md, triggers.md e webhooks.md → 0; em src e supabase/functions só aparece em comentário (send-push-notification/index.ts:309). Fora da allowlist ACTIVE (.github/workflows/deploy.yml:144: grep -x new-device-alert → 0), logo não roda em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F2548 · .env com credenciais commitado — remover do histórico e ignorar
 
 - **Tipo:** Doc/config
@@ -1159,14 +1056,14 @@
 - **O que falta:** Auditar o jwt_expiry no painel Auth do projeto usyxfpqlsspldubptrdl. A Management API está desabilitada no snapshot.
 - **Evidência:** client.ts:13 tem autoRefreshToken: true (confirmado). jwt_expiry é config do painel Supabase Auth, inacessível a este agente (nenhuma ferramenta MCP aponta para usyxfpqlsspldubptrdl); docs/AUTH_CONFIG.md:14 só recomenda, sem evidência do valor real.| cético: src/integrations/supabase/client.ts:13 tem autoRefreshToken: true. O jwt_expiry real não está no snapshot: contexto/supabase/auth.md diz 'Configuração indisponível (Management API desabilitada)' e project-config.md diz '_Management API desabilitada._'. docs/AUTH_CONFIG.md:14 só traz a recomendação ≤3600 s.
 
-### F2555 · ALLOWED_ORIGINS documentado em SECRETS_ROTATION e .env.example
+### F2557 · anon_key de usyxf só em secret GitHub VITE_SUPABASE_PUBLISHABLE_KEY e secret ANON_KEY do worker
 
 - **Tipo:** Doc/config
-- **O que os docs afirmam:** T8 P: não aparece em nenhum dos dois.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:329`
-- **O que falta:** Adicionar entrada de ALLOWED_ORIGINS em docs/SECRETS_ROTATION.md e .env.example.
-- **Evidência:** grep ALLOWED_ORIGINS em docs/SECRETS_ROTATION.md e .env.example → 0 resultados em ambos. Secret real e usado em supabase/functions/_shared/cors.ts e documentado só em supabase/functions/README.md:100-111.| CONTESTADO pelo cético (NAO_IMPLEMENTADO): O item trata só de documentar ALLOWED_ORIGINS em dois arquivos, e nenhum dos dois tem a entrada: `grep -c ALLOWED_ORIGINS docs/SECRETS_ROTATION.md .env.example` → 0 e 0. A fonte (A_planos_execucao.md:329, 'T8 P: não aparece em nenhum dos dois') é o próprio plano de adicionar, que não foi executado. Não existe nenhuma entrada parcial. O secret só aparece em código (supabase/functions/_shared/cors.ts:20-32) e em outros docs (RUNBOOK, functions/README), que estão fora do escopo do item.
-- **Revisão:** em disputa. O cético propõe Não implementado e o juiz ainda não decidiu.
+- **O que os docs afirmam:** Chave não está no repo nem no banco.
+- **Fontes:** `docs/estado/IDENTIDADE_BANCO_2026-09-13.md:99-101`
+- **O que falta:** Atualizar IDENTIDADE_BANCO: a anon_key agora também mora em _internal_secrets. Confirmar que os secrets VITE_SUPABASE_PUBLISHABLE_KEY (GitHub) e ANON_KEY (worker) existem, o que exige acesso aos painéis.
+- **Evidência:** Metade do critério se confirma: src/integrations/supabase/env.ts:1-3 e :13 têm o default publishable público por design. Já a afirmação 'não está no banco' é falsa no banco real. A tabela public._internal_secrets (tables/public/internal_secrets.md, RLS sim, policy deny-all) guarda key='anon_key', que é lida por functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql:50,66-67 e pelos crons 21 e 26 (cron.md:22-23), com execuções succeeded em cron-runs.md:141-151. Isso contradiz docs/estado/IDENTIDADE_BANCO_2026-09-13.md:96-98. Do secret GitHub há só a referência (.github/workflows/pr-checks.yml:345); não dá para ver se ele existe.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2559 · API.md sem fn_test_* com anon (catálogo regenerado)
 
@@ -1176,41 +1073,91 @@
 - **O que falta:** Rodar scripts/gen-api-catalog.mjs e commitar o docs/API.md regenerado.
 - **Evidência:** docs/API.md:587-591 ainda lista 5 funções fn_test_* com role 'anon'. Snapshot real do banco (functions.md:194-198) mostra que hoje essas funções têm grants só service_role (ou authenticated+service_role), sem anon, via migração 20261001203300_deny_dead_tables_revoke_anon_grants.sql. Banco já corrigido; catálogo docs/API.md desatualizado.| cético: docs/API.md:587-591 ainda lista os 5 fn_test_* com 'anon, authenticated, service_role'. No banco real, functions.md:194-198 mostra fn_test_backdate_cron_alert e fn_test_cleanup_cron_alerts com grant só service_role: o banco foi corrigido, mas o catálogo não foi regenerado. scripts/gen-api-catalog.mjs existe.
 
+### F2564 · Checklist GoTrue (JWT ≤3600, refresh rotation, HIBP, rate limits, CAPTCHA, SMTP Resend) com evidência
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** NÃO VERIFICÁVEL: só dashboard.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:387`
+- **O que falta:** Registrar, por release e com data, os valores conferidos no painel Auth (jwt_expiry, rotation, HIBP, rate limits, CAPTCHA, SMTP). Os valores atuais não são verificáveis sem acesso ao painel.
+- **Evidência:** O checklist existe em docs/AUTH_CONFIG.md:14-15 (JWT ≤3600, rotation), :25 (HIBP), :27-34 (rate limits), :40 (CAPTCHA) e :46-47 (SMTP Resend). Mas não há evidência registrada: `grep -niE 'evid\|20[0-9]{2}-[0-9]{2}\|conferido' docs/AUTH_CONFIG.md` → 0 resultados, e só a linha 4 sugere conferir a cada release. Os valores reais não estão acessíveis: contexto/supabase/auth.md:6 diz 'Configuração indisponível (Management API desabilitada)'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
+
 ### F2570 · CORS com ALLOWED_ORIGINS configurado
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** _shared/cors.ts:7 cai para * sem ALLOWED_ORIGINS; env não configurada.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:154`
-- **O que falta:** Confirmar no Supabase Dashboard se ALLOWED_ORIGINS está de fato setado (fora do alcance do repo); atualizar RUNBOOK.md:47-49.
-- **Evidência:** supabase/functions/_shared/cors.ts:7,24-34,60-62 — fallback sem ALLOWED_ORIGINS não é mais '_', cai em DEFAULT_ALLOWED_ORIGINS (lista fixa). 167/173 functions usam getCorsHeaders. corsHeaders estático com '_' ainda exportado (cors.ts:112-114) para compat. docs/RUNBOOK.md:47-49 ainda descreve fallback '*' (desatualizado).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Confirmar no painel do Supabase se o secret ALLOWED_ORIGINS está definido (inacessível pelo repo). Atualizar docs/RUNBOOK.md, que ainda descreve o fallback '*'.
+- **Evidência:** supabase/functions/_shared/cors.ts:7,24-34,60-62 — fallback sem ALLOWED_ORIGINS não é mais '_', cai em DEFAULT_ALLOWED_ORIGINS (lista fixa). 167/173 functions usam getCorsHeaders. corsHeaders estático com '_' ainda exportado (cors.ts:112-114) para compat. docs/RUNBOOK.md:47-49 ainda descreve fallback '_' (desatualizado).| cético: supabase/functions/\_shared/cors.ts:24-34,60-62: sem ALLOWED_ORIGINS o fallback é DEFAULT_ALLOWED_ORIGINS, não mais '_'. As functions que citam `corsHeaders` (personal-assistant-stream/index.ts:234, semantic-search/index.ts:37, execute-workflow/index.ts:31, entre outras) usam uma variável local `getCorsHeaders(req)`, não o estático. O '_' estático segue exportado em cors.ts:112-114. Há '_' explícito só em report-embed-public/index.ts:141-324, que é embed público. Não tenho como ler o valor do secret ALLOWED_ORIGINS das Edge Functions.
+
+### F2571 · Credenciais legadas de `webauthn_credentials` invalidadas (re-registro obrigatório)
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** ADR-010 (webauthn): linhas antigas têm public_key = attestationObject e falham; usuário precisa registrar passkey novamente; sem conversão possível.
+- **Fontes:** `docs/decisions/ADR-010-webauthn-simplewebauthn.md:52-55`
+- **O que falta:** Apagar ou marcar as linhas de webauthn_credentials gravadas antes do ADR-010, ou fazer useWebAuthn.ts e PasskeySettings.tsx tratarem a falha de login-verify com uma mensagem que mande remover a passkey antiga e registrá-la de novo.
+- **Evidência:** Credencial legada falha em supabase/functions/webauthn/index.ts:320-338 (verifyAuthenticationResponse com public_key antigo → throw) e volta como 400 genérico no catch de index.ts:410-413. No cliente, src/hooks/useWebAuthn.ts:223 relança verifyError (FunctionsHttpError com mensagem genérica de status não-2xx) e useWebAuthn.ts:252-257 mostra só toast.error(err.message). A falha não é silenciosa, mas nada orienta a registrar de novo: `grep -niE 'legad\|novamente\|re-?regist\|antig' src/components/security/PasskeySettings.tsx` → 0 resultados. As linhas legadas também não foram removidas nem marcadas: snapshot tables/public/webauthn_credentials.md:18-30 tem 11 colunas, sem flag de legado, e `grep -rniE 'delete from (public\.)?webauthn_credentials\|truncate.*webauthn' supabase/migrations` → 0 resultados. O ADR-010:52-55 só registra a consequência.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F2573 · CSP de index.html permite unsafe-inline e unsafe-eval
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** A CSP de index.html permite unsafe-inline e unsafe-eval, ampliando o impacto de XSS.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:197-197`
+- **O que falta:** Tirar 'unsafe-inline' do style-src (com nonce/hash ou migrando style="" para classes/custom properties), ou registrar formalmente a exceção como aceita.
+- **Evidência:** index.html:56 (meta CSP enforced, sem Report-Only): script-src 'self', já sem unsafe-inline e sem unsafe-eval. Porém style-src 'self' 'unsafe-inline' https://fonts.googleapis.com continua. O ADR-009:54-57 trata a remoção do unsafe-inline de style-src como 'projeto à parte, não coberto'. É pendência adiada, não exceção aceita. O header HTTP em vercel.json:21-24 traz só frame-ancestors 'self'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2575 · CSP Report-Only inviável via `<meta>` (etapa 22 do plano revisada)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** ADR-009: Content-Security-Policy-Report-Only só funciona como header HTTP; projeto entrega CSP via meta porque headers dependiam do hosting (Lovable Cloud).
 - **Fontes:** `docs/decisions/ADR-009-session-storage-e-csp.md:71-89`
-- **O que falta:** Adicionar header Content-Security-Policy-Report-Only em vercel.json agora que o host é Vercel.
-- **Evidência:** vercel.json:1-56 não tem Content-Security-Policy-Report-Only. Comentário sobre Lovable Cloud já removido de index.html:47 (texto atual não cita Lovable).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar o header Content-Security-Policy-Report-Only em vercel.json, que agora é configurável na Vercel.
+- **Evidência:** vercel.json:1-56 não tem Content-Security-Policy-Report-Only. Comentário sobre Lovable Cloud já removido de index.html:47 (texto atual não cita Lovable).| cético: vercel.json:1-57 não tem Content-Security-Policy-Report-Only (único header CSP: vercel.json:22). O comentário de index.html:47-55 já não cita Lovable Cloud.
+
+### F2576 · CSP sem unsafe-eval
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** index.html:56 tem script-src self unsafe-eval.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:154`
+- **O que falta:** Entregar a CSP completa (default-src, script-src 'self' etc.) por header HTTP em vercel.json.
+- **Evidência:** index.html:56 já tem script-src 'self' sem unsafe-eval. O comentário em index.html:47-55 registra a remoção. Mas o critério exige 'entregue por header', e o único header CSP em vercel.json:21-24 é `frame-ancestors 'self'`. script-src só chega por <meta>, e o ADR-009:72-83 reconhece que Report-Only e report-uri não funcionam assim.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2577 · CSP via meta em index.html
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Doc afirma CSP via meta em index.html, mas com unsafe-inline + unsafe-eval e connect-src https://*.supabase.co amplo.
 - **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:340,349`
-- **O que falta:** Restringir connect-src a https://usyxfpqlsspldubptrdl.supabase.co (index.html:56).
-- **Evidência:** index.html:56 — meta CSP confirmado, sem unsafe-inline/unsafe-eval (já corrigido); connect-src ainda tem https://_.supabase.co / wss://_.supabase.co, curinga não restrito ao projeto canônico usyxfpqlsspldubptrdl.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Restringir o connect-src a https://usyxfpqlsspldubptrdl.supabase.co e wss://usyxfpqlsspldubptrdl.supabase.co.
+- **Evidência:** index.html:56 — meta CSP confirmado, sem unsafe-inline/unsafe-eval (já corrigido); connect-src ainda tem https://_.supabase.co / wss://_.supabase.co, curinga não restrito ao projeto canônico usyxfpqlsspldubptrdl.| cético: index.html:56: o meta CSP existe e já está sem unsafe-eval, mas o connect-src continua com `https://*.supabase.co wss://*.supabase.co`, não restrito a usyxfpqlsspldubptrdl.supabase.co. O próprio index.html:45-46 já usa o host canônico no preconnect.
 
 ### F2581 · docs/SEC-08_SERVICE_ROLE_AUDIT.md alega migração de ~50 funções
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Doc afirma helper pronto e ~122 funções usando service_role; medição: 138/168 cru, 5 getServiceClient, 19 getUserClient.
 - **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:223-233`
-- **O que falta:** Atualizar 08_ADMIN_SEGURANCA.md com números atuais; implementar flag canário se for usar feature-flag.
-- **Evidência:** docs/SEC-08_SERVICE_ROLE_AUDIT.md:25,33,63 descreve plano em andamento (⏳), não alega conclusão. Medição em 08_ADMIN_SEGURANCA.md:223-233 (138/168, 5, 19) está desatualizada: grep atual mostra 90/173 diretas, 52 getServiceClient, 113 getUserClient. Flag USE_USER_CLIENT_ ausente (0 resultados).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Atualizar SEC-08_SERVICE_ROLE_AUDIT.md e 08_ADMIN_SEGURANCA.md com a contagem real. O gate de CI do item :64 segue ⏳.
+- **Evidência:** docs/SEC-08_SERVICE_ROLE_AUDIT.md:25,33,63 descreve plano em andamento (⏳), não alega conclusão. Medição em 08_ADMIN_SEGURANCA.md:223-233 (138/168, 5, 19) está desatualizada: grep atual mostra 90/173 diretas, 52 getServiceClient, 113 getUserClient. Flag USE_USER_CLIENT_ ausente (0 resultados).| cético: docs/SEC-08_SERVICE_ROLE_AUDIT.md:25 fala em '~122 funções que usam service_role', :33 em '~50 funções' e :63 marca a migração como ⏳. Medição no HEAD (171 pastas): 90 index.ts com SUPABASE_SERVICE_ROLE_KEY, 52 com getServiceClient e 113 com getUserClient. Os números do doc não batem com o repo e o status ⏳ está defasado.
+
+### F2582 · docs/SECURITY_HARDENING.md documenta warns 0028/0029
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** 124 warns do linter (SECURITY DEFINER exposto) aceitos e documentados em docs/SECURITY_HARDENING.md; cada RPC tem guard has_role()/auth.uid() interno.
+- **Fontes:** `docs/reports/BACKEND_DEEP_AUDIT_V2_2026-07-11.md:20-47`
+- **O que falta:** Registrar em SECURITY_HARDENING.md a decisão sobre os warns 0028/0029. Pôr guard (has_role/auth.uid) ou revogar o EXECUTE de authenticated nas RPCs SECURITY DEFINER sem guard: backfill_orders_conversion_seq, check_sla_violations, dequeue_call_recording_ingest_jobs e outras.
+- **Evidência:** docs/SECURITY_HARDENING.md existe e documenta a matriz de EXECUTE (linhas 26-28) e o checklist para SECURITY DEFINER (linha 199). Mas `grep -niE 'linter\|advisor\|0028\|0029\|124\|warn' docs/SECURITY_HARDENING.md` → 0 resultados: a aceitação dos warns 0028/0029 não está registrada. No banco real, a função public.backfill_orders_conversion_seq (snapshot functions.md:100) é SECURITY DEFINER com EXECUTE para authenticated, e o corpo (functions/public/backfill_orders_conversion_seq__12ae32cb1ec02d01.sql:1-29) faz setval na sequence sem auth.uid() nem has_role(). O mesmo vale para check_sla_violations (functions.md:122) e dequeue_call_recording_ingest_jobs (functions.md:149): `grep -ciE 'auth\.uid\|has_role\|is_admin'` dá 0 nos três corpos.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F2593 · Etapa 39: documentar rotação trimestral de secrets e lembrete agendado
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Alinhar com #184.
+- **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:83`
+- **O que falta:** Criar o workflow agendado (ou issue recorrente) de lembrete trimestral de rotação, alinhado à #184, e citá-lo em SECRETS_ROTATION.md.
+- **Evidência:** O documento existe com cadência: docs/SECRETS_ROTATION.md:65-73 ('2. Política de rotação') marca **Trimestral** para SUPABASE_SERVICE_ROLE_KEY, coaching_cron_secret, LOVABLE_API_KEY e segredos de webhook, e Semestral para chaves de CI e VAPID. O veredito inicial errou porque o grep diferenciava maiúsculas. O lembrete agendado não existe: `grep -lE '^\s*schedule:' .github/workflows/*.yml| xargs grep -liE 'SECRETS_ROTATION\|rota[cç]\|rotation'` → 0 resultados. `grep -niE 'lembrete\|reminder\|#184' docs/SECRETS_ROTATION.md` → 0. No cron.md, o único job com 'rota' é rotate-daily-challenges (cron.md:35), que não tem relação com segredos.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F2596 · Etapa 88 do plano: Endurecer CSP e storage do browser
 
@@ -1262,45 +1209,76 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** P016 P: config.toml; docs/API.md:14-33.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:126`
-- **O que falta:** Adicionar coluna 'implantado' ao gerador scripts/gen-api-catalog.mjs (que produz docs/API.md) cruzando cada function com a allowlist ACTIVE de deploy.yml:144, e corrigir a contagem (22, não 20) na citação da P016.
-- **Evidência:** supabase/config.toml tem 22 entradas `verify_jwt = false` (grep -c '^verify_jwt = false' supabase/config.toml = 22), não 20 como o doc-fonte diz. docs/API.md:14-33 documenta o modelo de auth por function (coluna 'Auth exigida' já indica se é verify_jwt off/on), mas `grep -n implantado docs/API.md` = 0 resultados: não existe coluna 'implantado' cruzando com a allowlist de produção (.github/workflows/deploy.yml:144).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Regenerar docs/API.md (scripts/gen-api-catalog.mjs) para refletir as 22 verify_jwt=false de hoje, já que o catálogo está defasado (17), e incluir a coluna 'implantado', cruzando cada function com a allowlist ACTIVE de .github/workflows/deploy.yml:144.
+- **Evidência:** supabase/config.toml tem 22 entradas `verify_jwt = false` (grep -c '^verify_jwt = false' supabase/config.toml = 22), não 20 como o doc-fonte diz. docs/API.md:14-33 documenta o modelo de auth por function (coluna 'Auth exigida' já indica se é verify_jwt off/on), mas `grep -n implantado docs/API.md` = 0 resultados: não existe coluna 'implantado' cruzando com a allowlist de produção (.github/workflows/deploy.yml:144).| cético: Confirmo o PARCIAL e acrescento evidência nova. supabase/config.toml tem 22 linhas `^verify_jwt = false` (grep -c = 22), entre elas bitrix24-oauth (config.toml:66-67) e health (config.toml:88-89). docs/API.md:14-24 documenta o modelo de auth e a coluna 'Auth exigida' marca 'verify_jwt off/on', mas só 17 linhas têm 'verify_jwt off' (grep -c 'verify_jwt off' docs/API.md = 17). Exemplo de divergência: docs/API.md:193 mostra `bitrix24-oauth` como 'verify_jwt' (ligado), e…
 
 ### F2623 · Pacote dbpkg-lgpd-retencao (migration de anonimização para dumps)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Dump de produção para staging deve ser anonimizado via migration do pacote dbpkg-lgpd-retencao.
 - **Fontes:** `docs/STAGING.md:61-62`
-- **O que falta:** Staging real não existe neste repo (confirmado por outras auditorias — docs/STAGING.md é só guia). 'dbpkg-lgpd-retencao' é nome fictício/não implementado; renomear a referência em STAGING.md para apontar à função real (anonymize_data_subject) ou remover a menção até existir pipeline de dump.
-- **Evidência:** docs/STAGING.md:62 referencia 'migration de anonimização do pacote dbpkg-lgpd-retencao', mas `grep -rn dbpkg-lgpd-retencao` no repo só encontra essa única citação — não existe pasta/pacote/migration com esse nome. O que existe de fato é `anonymize_data_subject` em supabase/migrations/20261001150100_lgpd_consent_and_anonymization.sql e 20261018190000_lgpd_fixes_consent_anonymize.sql, usado por src/hooks/admin/useDataSubjectRequests.ts (fluxo de solicitação de titular), mas é anonimização sob demanda (LGPD art. 18), não um pipeline de dump prod→staging.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar o pipeline ou script de anonimização de dump prod→staging, ou corrigir docs/STAGING.md:62 para não citar o pacote inexistente 'dbpkg-lgpd-retencao'.
+- **Evidência:** docs/STAGING.md:62 referencia 'migration de anonimização do pacote dbpkg-lgpd-retencao', mas `grep -rn dbpkg-lgpd-retencao` no repo só encontra essa única citação — não existe pasta/pacote/migration com esse nome. O que existe de fato é `anonymize_data_subject` em supabase/migrations/20261001150100_lgpd_consent_and_anonymization.sql e 20261018190000_lgpd_fixes_consent_anonymize.sql, usado por src/hooks/admin/useDataSubjectRequests.ts (fluxo de solicitação de titular), mas é anonimização sob demanda (LGPD art. 18), não um pipeline de dump prod→staging.| cético: O pacote não existe: grep -rn 'dbpkg' no repo, sem node_modules e .git, só encontra docs/STAGING.md:62. A função de anonimização existe no banco real: functions.md:79, public.anonymize_data_subject(p_subject_email, p_subject_id, p_phone, p_ip, p_request_id), SECURITY DEFINER, corpo em functions/public/anonymize_data_subject__27b00…
+
+### F2625 · Pen test e procedimento de incidente
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Backlog P: pen test ausente.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:335`
+- **O que falta:** Relatório de pen test (interno ou de terceiro) versionado em docs/, ou registro formal de risco aceito.
+- **Evidência:** O item tem duas partes. O procedimento de incidente existe: docs/RUNBOOK.md:76 '## Incidentes' e docs/RUNBOOK.md:87 '### Procedimento de Incidente' (7 etapas, até :95); docs/SECURITY.md:114 '## Incident Response' (até :122); post-mortem real em docs/postmortems/2026-08-30_cron_outage.md. A fonte (docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:335) já marca P e diz 'pen test ausente'. O pen test não existe: grep -rn -i -E 'pentest\|pen test\|penetration' docs só acha o checklist docs/SECURITY.md:93 e 'sem pen test registrado' em docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:351,353. Como metade do item tem artefato, NAO_IMPLEMENTADO não cabe.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F2629 · Plano 30/08 etapa 16 (P016): Matriz verify_jwt declarada × implantada × exigida
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Etapa 16 do plano de 100 etapas (auditoria 30/08; = P016 do handoff): Consolidar a matriz verify_jwt; divergências classificadas por risco e fluxo público legítimo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:665-665`
+- **O que falta:** Uma matriz única e atual declarada (config.toml) × implantada (allowlist deploy.yml:144) × exigida (handler), com as divergências classificadas por risco e fluxo público legítimo, e docs/API.md regenerado.
+- **Evidência:** Existe matriz parcial. docs/API.md:14-24 explica o modelo e docs/API.md:27 ('Total: 169 functions') traz, por function, a auth exigida no handler cruzada com o verify_jwt declarado (ex. docs/API.md:35 'segredo interno ... + papel admin/gestor · verify_jwt off'). docs/estado/10_EDGE_FUNCTIONS.md:58-80 classifica divergências por risco e fluxo público, mas está defasado: :69 diz 'config.toml lista 3 funções', e hoje são 22 (grep -c 'verify_jwt = false' supabase/config.toml = 22). docs/API.md também está defasado: só 17 'verify_jwt off' (grep -c), e docs/API.md:193 marca bitrix24-oauth como 'verify_jwt' (ligado), enquanto supabase/config.toml:66-67 o declara false. A dimensão 'implantada' (allowlist em .github/workflows/deploy.yml:144) não aparece em nenhum doc. grep -n verify_jwt docs/agentes/mapa-do-sistema.md → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F2630 · Plano 30/08 etapa 65 (P065): Matriz de autenticação/autorização para as 170 funções
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Etapa 65 do plano de 100 etapas (auditoria 30/08; = P065 do handoff): Ator permitido, recurso, owner e verificação de escopo por endpoint.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:729-729`
+- **O que falta:** Acrescentar à matriz, por endpoint, as colunas recurso, owner e verificação de escopo, resolver as 69 functions marcadas 'nenhuma detectada no handler' e versionar em docs/security/edge-auth-matrix.md.
+- **Evidência:** docs/API.md:27 ('Total: 169 functions') cobre todas as functions com a coluna 'Auth exigida', que dá o ator e o papel (ex. docs/API.md:35 'JWT do usuário (RLS) + papel admin/gestor'). Mas 69 linhas dizem 'nenhuma detectada no handler' (grep -c 'nenhuma detectada' docs/API.md = 69) e não há colunas de recurso, owner nem verificação de escopo. O artefato esperado não existe: ls docs/security → 'No such file or directory'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F2631 · PROCESSOS: número de verify_jwt=false (20, não 13)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** DIVERGENTE: config.toml tem 20.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:415`
-- **O que falta:** Atualizar docs/PROCESSOS.md:40 com o número correto e atual (22, verificado agora — nem 13 nem os 20 já citados em auditorias anteriores batem, pois o número muda com o tempo); idealmente gerar essa contagem automaticamente a partir de supabase/config.toml em vez de hardcoded.
-- **Evidência:** docs/PROCESSOS.md:40 diz '13 edge functions com verify_jwt=false'. O número real em supabase/config.toml é 22 (`grep -c '^verify_jwt = false' supabase/config.toml` = 22), não 13 E também não 20 como a própria fonte desta claim (C_estado_runbooks.md:415) já havia apontado como correção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Corrigir docs/PROCESSOS.md:40 para 22, ou trocar o número fixo por uma referência a supabase/config.toml.
+- **Evidência:** docs/PROCESSOS.md:40 diz '13 edge functions com verify_jwt=false'. O número real em supabase/config.toml é 22 (`grep -c '^verify_jwt = false' supabase/config.toml` = 22), não 13 E também não 20 como a própria fonte desta claim (C_estado_runbooks.md:415) já havia apontado como correção.| cético: docs/PROCESSOS.md:40 continua dizendo '13 edge functions com verify_jwt=false'. O número real é 22 (grep -c '^verify_jwt = false' supabase/config.toml = 22). O número não foi atualizado.
 
 ### F2634 · Protocolo Edge: ator/papel/recurso, ownership antes de service role, CORS allowlist, verify_jwt explícito, timeout/request ID/retry/circuit breaker
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Para cada endpoint: validar autenticação e ownership antes de service role; limitar IDs/paginação/payload; CORS por allowlist; verify_jwt explícito; timeout, request ID, retry idempotente, circuit breaker; falha honesta sem integração; testes negativos.
 - **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:220-242`
-- **O que falta:** Produzir a matriz por endpoint comprovando conformidade com os 10 itens do protocolo (hoje só os utilitários compartilhados existem; não há auditoria function-a-function registrada).
-- **Evidência:** supabase/functions/_shared/ tem peças do protocolo: cors.ts (CORS allowlist), cron-request-auth.ts/internal-service-auth.ts (segredo interno/ownership), circuit-breaker.ts, fetch-with-timeout.ts (timeout/circuit breaker) — confirma infraestrutura parcial existe. Mas não existe nenhuma matriz por endpoint provando que cada uma das ~170 functions segue todos os 10 itens do protocolo (docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:220-242 é só o checklist descritivo, sem matriz de conformidade por função).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Uma matriz por endpoint com os itens do protocolo (ownership antes de service role, limites de payload, CORS, timeout, request ID, retry, breaker, testes negativos), e a correção das 69 functions sem auth detectada no handler.
+- **Evidência:** supabase/functions/_shared/ tem peças do protocolo: cors.ts (CORS allowlist), cron-request-auth.ts/internal-service-auth.ts (segredo interno/ownership), circuit-breaker.ts, fetch-with-timeout.ts (timeout/circuit breaker) — confirma infraestrutura parcial existe. Mas não existe nenhuma matriz por endpoint provando que cada uma das ~170 functions segue todos os 10 itens do protocolo (docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:220-242 é só o checklist descritivo, sem matriz de conformidade por função).| cético: Os utilitários compartilhados do protocolo existem em supabase/functions/_shared/ (cors.ts, cron-request-auth.ts, internal-service-auth.ts, circuit-breaker.ts, fetch-with-timeout.ts). verify_jwt está explícito só para as 22 exceções do config.toml. Não existe matriz de conformidade por endpoint: docs/API.md registra apenas auth e método, e 69 functions aparec…
+
+### F2639 · Regra para novas SECURITY DEFINER: REVOKE de PUBLIC/anon + GRANT a authenticated
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** ADR-008: toda nova SECURITY DEFINER em public deve REVOKE EXECUTE FROM PUBLIC, anon e GRANT a authenticated.
+- **Fontes:** `docs/decisions/ADR-008-anon-executable-security-definer.md:31-40`
+- **O que falta:** Migration com REVOKE EXECUTE ON FUNCTION public.is_email_opted_out(text) FROM PUBLIC, anon; auditoria das demais SECURITY DEFINER pós-2026-07-11 que ainda têm anon; regenerar docs/API.md (lista fn_test_* com anon, grants antigos).
+- **Evidência:** A regra está documentada (docs/decisions/ADR-008-anon-executable-security-definer.md:31-40) e boa parte foi cumprida: no banco real, os fn_test_* SECURITY DEFINER estão só com service_role (functions.md:194-198), e fn_cron_expected_interval e fn_cron_stalled_threshold não são SECURITY DEFINER (functions.md:183-184, coluna 'não'). Mas há uma violação viva. supabase/migrations/20260726200015_4da82c03-38f9-4478-b6f8-5ba0e25d9cbe.sql:56-61 cria public.is_email_opted_out(text) como SECURITY DEFINER, e :71 só faz GRANT a authenticated e service_role, sem REVOKE FROM PUBLIC, anon (já :69 revoga corretamente para record_email_opt_out). Nenhuma migration revoga depois: grep -rn is_email_opted_out supabase/migrations| grep -i revoke → 0 resultados. No banco real, functions.md:264 mostra is_email_opted_out com security definer 'sim' e grants 'anon, authenticated, service_role'. Ela não está entre …
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2644 · RLS_MATRIX cobre mais de 10 tabelas
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** PARCIAL.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:399`
-- **O que falta:** Ampliar docs/RLS_MATRIX.md para cobrir mais tabelas de risco (ex.: webhooks, winloss_webhook_subscriptions, discount_approval_requests, data_retention_policies) — hoje são exatamente 10, não mais de 10.
-- **Evidência:** docs/RLS_MATRIX.md tem exatamente 10 tabelas na matriz (`grep -c '^\|`' docs/RLS_MATRIX.md` = 10): sales, clients, orders, commissions, nps_surveys, call_recordings, quotes, user_mfa_settings, login_attempts, user_2fa_log — não 'mais de 10' como pede o critério.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Ampliar docs/RLS_MATRIX.md para além de 10 tabelas, por exemplo webhooks, winloss_webhook_subscriptions, data_retention_policies, consent_records, data_subject_requests.
+- **Evidência:** docs/RLS_MATRIX.md tem exatamente 10 tabelas na matriz (`grep -c '^\|`' docs/RLS_MATRIX.md` = 10): sales, clients, orders, commissions, nps_surveys, call_recordings, quotes, user_mfa_settings, login_attempts, user_2fa_log — não 'mais de 10' como pede o critério. \| cético: docs/RLS_MATRIX.md (34 linhas) tem exatamente 10 tabelas, nas linhas 16-25: sales, clients, orders, commissions, nps_surveys, call_recordings, quotes, user_mfa_settings, login_attempts, user_2fa_log. A matriz não foi ampliada. Existem outras peças de RLS (supabase/tests/rls_test_suite.sql, docs/RLS_AUDIT_QUERIES.md), mas nenhuma é uma matriz tabela × papel maior.
 
 ### F2645 · RLS_MATRIX estendida às 96 tabelas USING (true)
 
@@ -1410,6 +1388,15 @@
 - **Evidência:** ADR-010:28 fixa @simplewebauthn/server@14.0.2; código atual (index.ts:16-26) importa @simplewebauthn/server@14.0.3 (commit 77cf11d39, bump de dependência). Função não retorna mais 503 e está deployada.
 - **Revisão:** sem contestação cética concluída.
 
+### F5832 · Edge function access-denied-alerts (8 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Doc: exige JWT de admin (index.ts:159-161), então nem poderia ir para cron como está.| O alerta inclui top-10 usuários com e-mails mascarados (LGPD). \| Catálogo API.md lista a edge function `access-denied-alerts` na categoria "Alertas / Monitoramento" com auth "nenhuma detectada no handler · verify_jwt", método "qualquer", payload "—" e resposta "JSON {message, spikesDetected, totalAttempts, emailsSentT…". \| Doc lista a edge function `access-denied-alerts` (#1) — alertas de acesso negado. Auth: JWT. \| Doc classifica como PARCIAL. Chamador(es): FE components/settings/AccessDeniedLogs.tsx:45. Só roda pelo botão "testar alerta"; exige JWT admin (index.ts:159-161), não aceitaria cron; AdminS…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:240-240`, `docs/runbooks/access-denied.md:17-18`, `docs/API.md:33-33`, `docs/FUNCIONALIDADES_COMPLETAS.md:566-566`, `docs/FUNCIONALIDADES_SISTEMA.md:508-508`, `docs/DOCUMENTACAO_SISTEMA.md:992-1021` e mais 5
+- **O que falta:** Configurar RESEND_API_KEY, mover a checagem para dentro do handler (index.ts:12-13) e confirmar com request real que responde e grava security_alert_history/email_logs.
+- **Evidência:** Na allowlist (deploy.yml:144), cron access-denied-alerts-hourly (cron.md:50; cron-runs.md:385-391 'succeeded' = só o dispatch SQL) e aceita cron/service_role (index.ts:158-175). Porém supabase/functions/access-denied-alerts/index.ts:12-13 faz throw no topo do módulo se RESEND_API_KEY faltar, e docs/prod-readiness.md:262 (14/11/2026) registra em produção 'OPTIONS → 500 WORKER_ERROR ... BLOQUEADO'. Presença atual do secret não verificável sem acesso aos secrets.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3836 · Edge function get-client-ip (10 afirmações nos docs)
 
 - **Tipo:** Edge function
@@ -1417,6 +1404,15 @@
 - **Fontes:** `docs/API.md:39-39`, `docs/agentes/mapa-do-sistema.md:70`, `docs/prod-readiness.md:344`, `docs/FUNCIONALIDADES_COMPLETAS.md:572-572`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:119-119`, `docs/estado/10_EDGE_FUNCTIONS.md:389-389` e mais 4
 - **O que falta:** Incluir na allowlist e ter um chamador, ou remover a function
 - **Evidência:** supabase/functions/get-client-ip/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| cético: supabase/functions/get-client-ip/index.ts existe (22 l). Está fora da allowlist (deploy.yml:144 não contém get-client-ip). Nenhum chamador: grep em src e supabase/functions → 0; cron.md e triggers.md → 0.
+
+### F3837 · Edge function login-options (2 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Desabilitar login-options/login-verify até existir verificação criptográfica completa. Saída esperada: feature flag/rota bloqueada. Gate: autorização de runtime.| A própria função exclui login-options e login-verify da autenticação interna e enumera credenciais por e-mail.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:665-665`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:144-144`
+- **O que falta:** Não devolver allowCredentials por e-mail sem autenticação (passkeys descobríveis ou resposta uniforme) e não depender de listUsers limitado a 1000 usuários
+- **Evidência:** Ação login-options existe em supabase/functions/webauthn/index.ts:258-300 (function na allowlist deploy.yml:144; chamador src/hooks/useWebAuthn.ts:183-185). A pré-condição do bloqueio já foi cumprida (login-verify verifica assinatura, :319-333). O problema apontado no doc persiste: login-options fica fora de requiresAuth (:150-155) e, a partir do e-mail, faz listUsers só da 1ª página (perPage 1000, :262-266) e devolve os credential_id do usuário em allowCredentials (:268-287), o que permite enumerar contas/passkeys por e-mail sem autenticação.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F3840 · Edge function new-device-alert (9 afirmações nos docs)
 
@@ -1492,6 +1488,60 @@
 - **O que falta:** Trocar a devolução do magic link bruto (action_link) por emissão de sessão que não exponha o link administrativo completo ao cliente.
 - **Evidência:** A verificação da assinatura hoje é forte (verifyAuthenticationResponse, webauthn/index.ts:319-335), não mais 'fraca' como em 2026-08-26. Mas a function ainda gera magic link administrativo e devolve token ao cliente no payload JSON: webauthn/index.ts:352-372 (supabase.auth.admin.generateLink + retorno de token: signInData.properties?.hashed_token e actionLink: signInData.properties?.action_link).| cético: Emissão só após verificação válida (supabase/functions/webauthn/index.ts:319-343), mas a resposta ainda devolve token: signInData.properties?.hashed_token e actionLink: signInData.properties?.action_link (supabase/functions/webauthn/index.ts:352-372); o cliente extrai o token do actionLink e chama verifyOtp (src/hooks/useWebAuthn.ts:225-239).
 
+### F3851 · Etapa 39 do plano: Endurecer SECURITY DEFINER
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Revalidar as 10 da origem e 217 do destino; fixar search_path, ownership e EXECUTE mínimo. Saída esperada: zero rotina mutável perigosa para anon. Gate: autorização função/grants.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:704-704`
+- **O que falta:** Revogar EXECUTE de anon nas SECURITY DEFINER mutáveis fora da allowlist ADR-008 (ou atualizar o ADR justificando) e usar a view/RPC de exposição numa tela admin ou numa checagem recorrente
+- **Evidência:** Endurecimento feito em parte: todas as SECURITY DEFINER em functions.md têm config search_path; migrations 20260718000004_fix_security_definer_search_path.sql e 20260831130000_harden_public_access_and_privileged_rpcs.sql. A view public.v_security_definer_exposure EXISTE (views.md:1303, security_invoker, usa has_function_privilege), com o wrapper fn_admin_security_definer_exposure (functions.md:172, só admin). Mas não é usada em src (grep fora de types.ts → 0) nem em cron. A meta 'zero rotina mutável perigosa para anon' não foi atingida: anon ainda executa log_audit_event, log_data_access, record_failed_login_attempt e outras fora da allowlist ADR-008 (docs/decisions/ADR-008-anon-executable-security-definer.md:8-20).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3853 · Fluxo 2FA customizado: funções SQL escrevem em sms_verification_codes e mfa_verification_attempts
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Doc afirma que funções SQL do fluxo 2FA escrevem nessas tabelas e que o MFA customizado está incompleto (ver auditoria). Snapshot real: ambas as tabelas existem com 0 linhas.
+- **Fontes:** `docs/DEAD_TABLES.md:71-73`
+- **O que falta:** Enviar o SMS por um provedor real e gerar o código com gen_random_bytes, ou desativar a opção SMS na UI e registrar a decisão
+- **Evidência:** As funções existem e gravam nas tabelas: functions/public/setup_sms_mfa__3250813184c64a68.sql:12-13 (INSERT INTO sms_verification_codes); INSERT INTO mfa_verification_attempts em verify_and_enable_sms, verify_and_enable_totp e verify_mfa_code. O front as chama em src/hooks/useMFA.ts:245 (setup_sms_mfa), :271 e :327. Tabelas com RLS (tables.md:210, :339). Mas o SMS nunca é enviado: setup_sms_mfa.sql:22 '-- In production: send SMS via Twilio/etc with v_code', e o front mostra o toast 'Código enviado' (useMFA.ts:251); o código é gerado com random() (:10).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F5833 · Função has_active_consent(email, purpose)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Checagem reutilizável de consentimento ativo para edges e guards.
+- **Fontes:** `docs/LGPD.md:37-38`
+- **O que falta:** Nenhum caminho em produção usa a checagem; usá-la em guard/edge ativo e criar fluxo que grave consent_records.
+- **Evidência:** Existe no banco (functions/public/has_active_consent__db3760a6863bd228.sql); só chamada via has_phone_consent (has_phone_consent__8a421f4eee90132d.sql); grep has_active_consent em src e supabase/functions → 0; policies.md → 0. Únicos chamadores de has_phone_consent (twilio-click-to-call/index.ts:197, twilio-call-twiml/index.ts:145) estão fora da allowlist deploy.yml:144; grep consent_records em src → 0 (nenhuma UI grava consentimento).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5834 · Função has_phone_consent(phone, purpose)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Resolve titular pelo telefone (dígitos em clients) e delega a has_active_consent.
+- **Fontes:** `docs/LGPD.md:39-40`
+- **O que falta:** Incluir twilio-click-to-call e twilio-call-twiml na allowlist (se a telefonia estiver em uso) ou aplicar has_phone_consent em caminho ativo.
+- **Evidência:** Existe no banco (functions/public/has_phone_consent__8a421f4eee90132d.sql) e é chamada por supabase/functions/twilio-click-to-call/index.ts:197 e twilio-call-twiml/index.ts:145, mas ambas estão fora da allowlist ACTIVE de .github/workflows/deploy.yml:144 (confirmado por extração das 100 entradas): o guard não roda em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5838 · Função SQL/RPC anonymize_data_subject (7 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** website_visitor_logs, audit_log, audit_logs, login_attempts, session_activity, active_sessions, known_devices, security_events, login_alerts, mfa_verification_attempts, password_reset_requests, reauthentication_requests, user_2fa_log, access_denied_logs, error_logs, web_vitals_samples.| E-mail em email_opt_outs substituído por tombstone; notification_preferences anonimizada. \| Cobertura de PII de identidade enumerada no doc. \| Telefones do titular zerados nessas tabelas. \| Erasure marca revoked_at em todos os consentimentos ativos. \| Conformidade GDPR/LGPD com minimização de dados e direito ao apagamento. \| Exige admin/manager ou service_role; retorna jsonb com contagem de linhas alter…
+- **Fontes:** `docs/LGPD.md:79-84`, `docs/LGPD.md:76,94-96`, `docs/LGPD.md:72-75`, `docs/LGPD.md:77-78`, `docs/LGPD.md:85`, `docs/SECURITY.md:80-87` e mais 1
+- **O que falta:** Entrada no menu admin (src/components/layout/sidebar/sidebarMenuData.ts adminOnlyItems) ou link de outra tela para /admin/solicitacoes-titular.
+- **Evidência:** functions.md:79 anonymize_data_subject (SECURITY DEFINER, EXEC authenticated/service_role); guarda admin/manager/service_role em functions/public/anonymize_data_subject__27b00b89e193986b.sql:15-17. Rota /admin/solicitacoes-titular em src/routes/AppRoutes.tsx:506-509; hook src/hooks/admin/useDataSubjectRequests.ts:127+. Sem menu: grep -rn 'solicitacoes-titular' src → só AppRoutes.tsx:506 e a canonical da própria página AdminSolicitacoesTitular.tsx:184; adminOnlyItems em sidebarMenuData.ts:353-363 não traz a rota.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5839 · Função SQL/RPC audit_trigger (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Alcançável por anon via PUBLIC default nunca revogado; guarda interna não inspecionada.| audit_trigger, log_audit_event, log_data_access e log_security_event são executáveis por anon e sem search_path.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:337-337`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:157-163`
+- **O que falta:** Dropar audit_trigger e a sobrecarga log_audit_event() órfãs, ou REVOKE EXECUTE FROM PUBLIC, anon; dar chamador a log_security_event ou removê-la.
+- **Evidência:** functions.md:88 public.audit_trigger com EXEC anon, authenticated, service_role. Nenhum trigger a dispara: grep -c audit_trigger triggers.md → 0. Marcada como superseded por audit_log_row_change em supabase/migrations/20261001193100_audit_log_canonical.sql:127-128 (COMMENT, não DROP). log_security_event (functions.md:278) sem chamador: grep -rln log_security_event src supabase/functions scripts → 0. Sobrecarga trigger log_audit_event() (functions.md:274) com EXEC anon e grep log_audit_event triggers.md → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3854 · Função SQL/RPC check_2fa_failed_attempts (4 afirmações nos docs)
 
 - **Tipo:** Função SQL/RPC
@@ -1532,6 +1582,42 @@
 - **O que falta:** Consumidor: painel admin (ex.: /seguranca) ou job de CI que chame a RPC.
 - **Evidência:** função public.fn_admin_security_definer_exposure existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: functions.md:172: existe, EXECUTE authenticated/service_role; corpo functions/public/fn_admin_security_definer_exposure__12ae32cb1ec02d01.sql filtra WHERE has_role(auth.uid(),'admin'); view v_security_definer_exposure existe (views.md, 1 ocorrência). ausente: grep -rln fn_admin_security_definer_exposure src supabase/functions scripts tests → 0 resultados (nenhuma tela/hook/CI consome).
 
+### F5842 · Função SQL/RPC get_deleted_records (4 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** RPCs expostas no destino e ausentes de types.ts: get_deleted_records, hard_delete_record, restore_deleted_record, restore_record, soft_delete_record, claim_pending_cadence_tasks.| get_deleted_records: lista registros apagados e email administrativo sem validar o chamador. \| Alcançável por anon via PUBLIC default nunca revogado; sem guarda interna (confirmado §3.4). \| API.md lista a function SQL `get_deleted_records` com última definição em 20260831130000_harden_public_access_and_privileged_rpcs.sql, grants "authenticated, service_role" e uso no front "—".
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:502-504`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:137-145`, `docs/estado/11_DADOS_BANCO.md:348-348`, `docs/API.md:612-612`
+- **O que falta:** Hook/tela de lixeira que chame get_deleted_records; hoje é só backend.
+- **Evidência:** functions.md:221 get_deleted_records (SECURITY DEFINER, EXEC authenticated/service_role; anon revogado). Sem chamador real: grep -rln get_deleted_records src supabase/functions scripts (sem types.ts) → só supabase/functions/_shared/canonical-hardening_contract_test.ts:134-138 (teste). Não existe tela de lixeira.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5844 · Função SQL/RPC get_user_permissions (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** get_user_permissions ficou para "pacote futuro" (mig/20261001203100:16) junto com permissions/role_permissions; sem chamador.| API.md lista a function SQL `get_user_permissions` com última definição em 20251231125636_26067a0b-d8f7-4c1e-9081-28906716994d.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:83`, `docs/API.md:631-631`
+- **O que falta:** Ligar a RPC ao front (usePermissions) ou dropá-la junto do fluxo de permissions.
+- **Evidência:** functions.md:239 get_user_permissions (EXEC authenticated/service_role). grep -rln get_user_permissions src supabase/functions scripts (sem types.ts) → 0. Front usa JSON local: src/hooks/usePermissions.ts:14-16 (role-permissions.json). supabase/migrations/20261117020000_role_permissions_admin.sql:9-15 registra que canAccess não é usado e PermissionGate 'nunca pode ser ligado'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5845 · Função SQL/RPC get_user_role (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Funcional; usa CASE explícito para precedência.| API.md lista a function SQL `get_user_role` com última definição em 20251214103344_640296e4-5119-4bf4-aefe-f0749de6003f.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:119,240`, `docs/API.md:632-632`
+- **O que falta:** Chamador real (policy, edge ou front) ou remoção.
+- **Evidência:** functions.md:240 get_user_role (EXEC anon/authenticated/service_role, re-grant em supabase/migrations/20261005140000_restore_anon_execute_rls_helpers.sql:14). Sem chamador: grep -rln get_user_role src supabase/functions scripts → 0; grep -c get_user_role policies.md views.md → 0/0; nenhuma outra função em functions/public/ a referencia (só o próprio arquivo).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5846 · Função SQL/RPC hard_delete_record (4 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Alcançável por anon via PUBLIC default nunca revogado; com guarda interna (confirmado §3.4).| hard_delete_record deriva o admin de auth.uid() e não do parâmetro p_admin_user_id. \| hard_delete_record consulta user_roles.is_admin, coluna inexistente, e confia em UUID administrativo fornecido pelo chamador. \| API.md lista a function SQL `hard_delete_record` com última definição em 20260831130000_harden_public_access_and_privileged_rpcs.sql, grants "authenticated, service_role" e uso no front "—".
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:349-349`, `docs/execucao/HARDENING_CANONICO_2026-08-31.md:71`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:146-146`, `docs/API.md:646-646`
+- **O que falta:** UI/fluxo admin (lixeira) que use hard_delete_record; hoje é só backend.
+- **Evidência:** functions.md:247 hard_delete_record (EXEC authenticated/service_role); guarda via auth.uid()/has_role admin em functions/public/hard_delete_record__495726db9a1ba77d.sql:13-17. Sem chamador real: grep -rln hard_delete_record src supabase/functions scripts → só canonical-hardening_contract_test.ts:134-138.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3859 · Função SQL/RPC has_pending_reset_request (2 afirmações nos docs)
 
 - **Tipo:** Função SQL/RPC
@@ -1556,6 +1642,15 @@
 - **O que falta:** DROP em migration (ou chamador vivo + guarda auth.uid()=check_user_id OR admin).
 - **Evidência:** função public.is_mfa_enabled existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: functions.md:268: existe, SECURITY DEFINER, EXECUTE authenticated; corpo recebe check_user_id arbitrário sem checar auth.uid() (functions/public/is_mfa_enabled__*.sql). grep -rln is_mfa_enabled src supabase/functions tests → 0. Migration 20261001203500:3-7 substituiu o TOTP custom pelo nativo mas não dropou estas funções.
 
+### F5849 · Função SQL/RPC log_audit_event (4 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** NÃO VERIFICÁVEL: só DB.| Alcançável por anon via PUBLIC default nunca revogado; guarda interna não inspecionada. \| `useAuditLogs.ts:59` → `rpc('log_audit_event')` preenche actor_email; 0 de 6.933 linhas têm actor_email. \| API.md lista a function SQL `log_audit_event` com última definição em 20260416181124_7ac5204a-43b3-4cdc-aa9e-70b44426c96b.sql, grants "postgres, service_role" e uso no front "1 arquivo(s)".
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:226`, `docs/estado/11_DADOS_BANCO.md:355-355`, `docs/estado/08_ADMIN_SEGURANCA.md:127,255`, `docs/API.md:667-667`
+- **O que falta:** Chamar log_audit_event nas demais ações administrativas (papéis, exclusões, configurações); dropar/revogar a sobrecarga trigger órfã.
+- **Evidência:** Sobrecarga RPC em functions.md:275 (EXEC authenticated/service_role). Único chamador: src/hooks/admin/useAuditLogs.ts:51,60 (useLogAuditEvent), consumido só em src/pages/ImportExport.tsx:20,50 (exportação). Sobrecarga trigger log_audit_event() em functions.md:274 com EXEC anon e grep -c log_audit_event triggers.md → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3864 · Função SQL/RPC log_security_event (4 afirmações nos docs)
 
 - **Tipo:** Função SQL/RPC
@@ -1563,6 +1658,15 @@
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:137-145`, `docs/estado/11_DADOS_BANCO.md:357-357`, `docs/execucao/HARDENING_CANONICO_2026-08-31.md:69`, `docs/API.md:673-673`
 - **O que falta:** Chamador real (front/edge) e teste negativo (anon rejeitado, payload inválido).
 - **Evidência:** função public.log_security_event existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: functions.md:278: EXECUTE só authenticated/service_role (anon revogado); corpo functions/public/log_security_event__*.sql exige auth.uid() não nulo (exceto service_role) e valida severidade/tamanhos de payload. Mas sem chamador: grep -rln log_security_event src supabase/functions tests supabase/tests src/test → 0 (sem teste negativo).
+
+### F5851 · Função SQL/RPC restore_deleted_record (4 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Restore e purge de soft-deleted ficam nessas RPCs existentes.| restore_deleted_record: restaura registros sem validar o chamador. \| Alcançável por anon via PUBLIC default nunca revogado; sem guarda interna (confirmado §3.4). \| API.md lista a function SQL `restore_deleted_record` com última definição em 20260831130000_harden_public_access_and_privileged_rpcs.sql, grants "authenticated, service_role" e uso no front "—".
+- **Fontes:** `docs/soft-delete.md:25-26`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:137-145`, `docs/estado/11_DADOS_BANCO.md:359-359`, `docs/API.md:721-721`
+- **O que falta:** Tela de lixeira que chame restore_deleted_record; agendar/chamar cleanup_deleted_records e revogar seu EXEC de anon.
+- **Evidência:** functions.md:326 restore_deleted_record (EXEC authenticated/service_role). cleanup_deleted_records em functions.md:128: SECURITY DEFINER=não, EXEC anon, sem chamador. grep -rln restore_deleted_record src supabase/functions scripts → só canonical-hardening_contract_test.ts:134-138; grep -rln cleanup_deleted_records → 0; cron.md sem job de cleanup.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3865 · Função SQL/RPC restore_record (3 afirmações nos docs)
 
@@ -1572,6 +1676,24 @@
 - **O que falta:** UI/hook de restauração da lixeira que chame a RPC (ou drop).
 - **Evidência:** função public.restore_record existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: Doc 'sem whitelist nem autorização' está desatualizado: functions/public/restore_record__*.sql exige service_role ou is_admin_or_manager(auth.uid()) e whitelist ('clients','activities','products','suppliers','teams'); functions.md:327 EXECUTE authenticated/service_role. Sem chamador: só tests/migrations/canonical_hardening_contract_test.ts e supabase/functions/_shared/canonical-hardening_contract_test.ts referenciam; nada em src/ ou edges.
 
+### F5852 · Função SQL/RPC setup_sms_mfa (4 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** setup_sms_mfa gera o código mas não envia ("In production: send SMS via Twilio"). DIVERGENTE.| API.md lista a function SQL `setup_sms_mfa` com última definição em 20260321195552_1a939365-b697-4a37-870b-c118281c25b2.sql, grants "—" e uso no front "1 arquivo(s)". \| Geram e validam código SMS no banco. \| RPCs geram/validam códigos mas nenhum envio de SMS está ligado (sem provider configurado).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:152`, `docs/API.md:734-734`, `docs/FUNCIONALIDADES_COMPLETAS.md:535-537`, `docs/FEATURE_SUMMARY.md:59-61; docs/FUNCIONALIDADES_SISTEMA.md:556-558`
+- **O que falta:** Edge function de envio de SMS com provedor/secret e na allowlist de deploy.yml:144, ou remover a opção SMS da UI.
+- **Evidência:** functions/public/setup_sms_mfa__3250813184c64a68.sql:10 gera código com random() e :22 '-- In production: send SMS via Twilio/etc with v_code' (nunca envia). grep -rln sms_verification_codes src supabase/functions scripts (sem types.ts) → 0. UI chama a RPC (functions.md:338 código src/hooks/useMFA.ts; MFASetup montado em src/pages/Configuracoes.tsx:285 e src/pages/SecurityDashboard.tsx:268).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5853 · Função SQL/RPC soft_delete_record (14 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** RPCs de soft delete genérico endurecidas em 2026-08-31 mas sem UI de lixeira; só aparecem em canonical_hardening_contract_test.ts:104-108.| P036 C: 20260831130000:442-615. \| JÁ RESOLVIDO (repo): 20260831130000:442-621 + REVOKE ALL; verificar ACL em prod. \| Alcançável por anon via PUBLIC default nunca revogado; sem guarda interna (confirmado §3.4). \| soft_delete_record: aceita p_user_id fornecido pelo chamador e altera registros sem validar auth.uid. \| O destino possui 30 funções de aplicação SECURITY DEFINER executáveis por anon, acima da allowlist de 11; rotinas de soft delete/restore, fila e gamificação sem autorização ou vulneráveis a NULL. \| Fila canônica do handoff (onda 1): Propo…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:84`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:109`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:277`, `docs/estado/11_DADOS_BANCO.md:361-361`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:137-145`, `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:69-70` e mais 8
+- **O que falta:** Ligar soft_delete_record aos fluxos de exclusão e criar a tela de lixeira.
+- **Evidência:** functions.md:341 soft_delete_record (EXEC authenticated/service_role), guarda em functions/public/soft_delete_record__8331f556074113fc.sql:9-20. grep -rln soft_delete_record src supabase/functions scripts → só canonical-hardening_contract_test.ts:134-138. Nenhum fluxo de exclusão nem tela de lixeira usa a RPC.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3866 · Função SQL/RPC update_own_sale (2 afirmações nos docs)
 
 - **Tipo:** Função SQL/RPC
@@ -1579,6 +1701,15 @@
 - **Fontes:** `docs/API.md:778-778`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:87`
 - **O que falta:** Chamada .rpc('update_own_sale') no front ou DROP em migration.
 - **Evidência:** função public.update_own_sale existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: functions.md:381: existe, EXECUTE authenticated/service_role; grep -rln update_own_sale src supabase/functions scripts tests → 0.
+
+### F5854 · Função SQL/RPC validate_session (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `validate_session` com última definição em 20251231120846_562120aa-f001-412e-8054-805485a4cfb6.sql, grants "—" e uso no front "1 arquivo(s)".| Controle de sessão e dispositivo paralelo ao GoTrue; nenhum chamador.
+- **Fontes:** `docs/API.md:792-792`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:83`
+- **O que falta:** Validar só após createSession (ou tratar ausência de id como 'criar sessão') e comprovar com teste/uso real.
+- **Evidência:** functions.md:393 validate_session (EXEC authenticated/service_role). Chamador: src/hooks/useSessionManagement.ts:164 → SessionManager em src/pages/SecurityDashboard.tsx:30,284. Corrida no caminho principal: validateSession devolve valid:false sem session_id (useSessionManagement.ts:160-161) e o efeito de checagem (:244-254) faz toast + signOut, enquanto createSession só roda no efeito posterior (:291-295). NÃO VERIFICADO em runtime.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2706 · Handoff P035: Auditar as 30 funções SECURITY DEFINER anon contra allowlist de 11
 
@@ -1596,6 +1727,15 @@
 - **O que falta:** Corrigir docs/LGPD.md:89-93 (channel_interactions não é casada por nome; activities/buying_committee restritas às vendas do titular) e incluir buying_committee na query residual.
 - **Evidência:** public.anonymize_data_subject existe (functions.md:79, chamada por src/hooks/admin/useDataSubjectRequests.ts). Corpo functions/public/anonymize_data_subject__27b00b89e193986b.sql:47-58 resolve v_client_ids em clients; :152-160 (buying_committee) e :365-372 (activities) casam contact_name pelo nome só dentro das vendas do titular — sem titular em clients ficam intactas, como diz docs/LGPD.md:89-93. Diverge em channel_interactions: :348-357 casa por e-mail/telefone em contact_info, não por nome. Query residual existe em docs/LGPD.md:137-139 (só activities).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F2708 · Migration SEC-01 revoga EXECUTE de anon/authenticated em SECURITY DEFINER
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Migration 20260711134320 revoga EXECUTE de anon/authenticated em funções SECURITY DEFINER com allowlist.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:125`
+- **O que falta:** Revogar EXECUTE de anon e authenticated nas funções SECURITY DEFINER de trigger (audit_trigger, auto_victory_post, log_data_access e as demais) e nas helpers criadas depois de 20260711 sem justificativa (ex.: is_email_opted_out). Depois, atualizar a allowlist documentada (migration nova e ADR) para os grants intencionais (get_current_salesperson_id, get_user_role, has_role, is_admin_or_manager, get_login_lockout_status, record_failed_login_attempt).
+- **Evidência:** A migration existe e faz o que promete no momento em que roda. supabase/migrations/20260711134320_f46c46d9-295a-4e9e-a0da-ca57174d135d.sql:67-69 revoga EXECUTE de PUBLIC/anon/authenticated, :73 concede a service_role, :76-79 dá EXECUTE a authenticated só pela v_allow_auth e :82-85 a anon só pela v_allow_anon (:47-53). A segunda metade do critério falha no banco real. O snapshot contexto/docs/contexto/supabase/functions.md mostra funções SECURITY DEFINER com EXECUTE para anon fora da allowlist anon: get_current_salesperson_id (:218), get_login_lockout_status (:230), get_user_role (:240), has_role (:251), is_email_opted_out (:264) e record_failed_login_attempt (:311). O mesmo vale para funções de trigger: audit_trigger (:88), auto_victory_post (:96) e log_data_access (:276), todas com 'anon, authenticated, service_role'. Parte disso foi devolvido de propósito por supabase/migrations/20261…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2709 · Plano 30/08 etapa 35 (P035): Auditar as 30 funções SECURITY DEFINER anon contra allowlist de 11
 
@@ -1630,6 +1770,33 @@
 - **O que falta:** Chamador vivo ou DROP em migration.
 - **Evidência:** função public.count_reset_requests_24h existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: functions.md:143: existe (conta password_reset_requests), EXECUTE authenticated/service_role; grep -rln count_reset_requests_24h src supabase/functions tests → 0.
 
+### F5858 · RPC/função SQL `fn_cron_expected_interval` — executável por anon
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `fn_cron_expected_interval` com última definição em 20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql, grants "anon, authenticated, service_role" e uso no front "—".
+- **Fontes:** `docs/API.md:578-578`
+- **O que falta:** REVOKE EXECUTE ... FROM PUBLIC, anon efetivo em fn_cron_expected_interval(text).
+- **Evidência:** functions.md:183 fn_cron_expected_interval (IMMUTABLE, EXEC anon, authenticated, service_role), usada por detect_stalled_cron_jobs, executada pelo cron detect-stalled-cron-15min (cron.md:21). O REVOKE FROM anon de supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql:46,53 não vale no banco real (anon ainda listado).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5859 · RPC/função SQL `fn_cron_stalled_threshold` — executável por anon
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `fn_cron_stalled_threshold` com última definição em 20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql, grants "anon, authenticated, service_role" e uso no front "—".
+- **Fontes:** `docs/API.md:579-579`
+- **O que falta:** REVOKE EXECUTE ... FROM PUBLIC, anon efetivo em fn_cron_stalled_threshold(text).
+- **Evidência:** functions.md:184 fn_cron_stalled_threshold (EXEC anon, authenticated, service_role), usada por detect_stalled_cron_jobs (cron.md:21). REVOKE FROM anon tentado em supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql:47,53 sem efeito no banco real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5860 · RPC/função SQL `generate_api_token` (usada no front: 1 arquivo(s))
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `generate_api_token` com última definição em 20260330135126_2e3c42f1-5cc7-4566-8e0b-2196a312249f.sql, grants "—" e uso no front "1 arquivo(s)".
+- **Fontes:** `docs/API.md:592-592`
+- **O que falta:** Incluir ranking-api na allowlist de .github/workflows/deploy.yml:144 para os tokens terem uso, ou remover a geração de token da UI.
+- **Evidência:** functions.md:200 generate_api_token (EXEC authenticated/service_role), chamada em src/hooks/useApiTokens.ts via ApiIntegrationSettings montado em src/pages/Configuracoes.tsx:18,297. Único consumidor de token: grep -rln validate_api_token supabase/functions src → só supabase/functions/ranking-api/index.ts; grep -n ranking-api .github/workflows/deploy.yml → 0 (fora da allowlist ACTIVE da linha 144).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3874 · RPC/função SQL `generate_device_fingerprint`
 
 - **Tipo:** Função SQL/RPC
@@ -1637,6 +1804,24 @@
 - **Fontes:** `docs/API.md:594-594`
 - **O que falta:** Chamador vivo ou DROP em migration.
 - **Evidência:** função public.generate_device_fingerprint existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: functions.md:202: existe, EXECUTE authenticated/service_role; grep -rln generate_device_fingerprint src supabase/functions tests → 0.
+
+### F5862 · RPC/função SQL `is_ip_blocked` (usada no front: 1 arquivo(s))
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `is_ip_blocked` com última definição em 20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql, grants "—" e uso no front "1 arquivo(s)".
+- **Fontes:** `docs/API.md:662-662`
+- **O que falta:** Usar is_ip_blocked em fluxo real (login ou /seguranca) ou remover o hook morto.
+- **Evidência:** functions.md:265 is_ip_blocked (EXEC authenticated/service_role). Chamada só em useCheckIPStatus (src/hooks/useSecurityMonitoring.ts:5-8); grep -rn useCheckIPStatus src → só a definição e o re-export src/hooks/useIPBlocking.ts:120, nenhum componente. grep -rln is_ip_blocked supabase/functions → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5863 · RPC/função SQL `is_ip_whitelisted` (usada no front: 1 arquivo(s))
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `is_ip_whitelisted` com última definição em 20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql, grants "—" e uso no front "1 arquivo(s)".
+- **Fontes:** `docs/API.md:663-663`
+- **O que falta:** Usar is_ip_whitelisted em fluxo real ou remover o hook morto.
+- **Evidência:** functions.md:266 is_ip_whitelisted (EXEC authenticated/service_role). Chamada só em useCheckIPStatus (src/hooks/useSecurityMonitoring.ts:9), sem consumidor: grep -rn useCheckIPStatus src → definição + re-export src/hooks/useIPBlocking.ts:120. grep -rln is_ip_whitelisted supabase/functions → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3875 · RPC/função SQL `is_known_device`
 
@@ -1670,6 +1855,33 @@
 - **O que falta:** DROP em migration (resíduo do TOTP custom) ou chamador vivo.
 - **Evidência:** função public.update_user_mfa_settings existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: functions.md:385: existe, exige auth.uid() mas aceita p_totp_secret/p_backup_codes em texto claro; grep -rln update_user_mfa_settings src supabase/functions tests → 0; fluxo atual é auth.mfa nativo (useMFA.ts:111-134).
 
+### F5868 · RPC/função SQL `verify_and_enable_sms` (usada no front: 1 arquivo(s))
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `verify_and_enable_sms` com última definição em 20260321195552_1a939365-b697-4a37-870b-c118281c25b2.sql, grants "—" e uso no front "1 arquivo(s)".
+- **Fontes:** `docs/API.md:793-793`
+- **O que falta:** Enviar o SMS de verdade: edge com provedor, na allowlist de deploy.yml:144, chamada no setup_sms_mfa. Sem isso o fluxo não fecha.
+- **Evidência:** A RPC existe no banco (supabase/functions.md:394) e é chamada em src/hooks/useMFA.ts:271. Mas setup_sms_mfa só grava o código em sms_verification_codes (functions/public/setup_sms_mfa__3250813184c64a68.sql:12-13) e tem o comentário '-- In production: send SMS via Twilio/etc with v_code' (:22). grep 'sms_verification_codes' em supabase/functions → 0: nenhuma edge envia o SMS. verify_and_enable_sms (verify_and_enable_sms__*.sql:12-19) nunca acha o código para um usuário real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5869 · RPC/função SQL `verify_mfa_code` (usada no front: 1 arquivo(s))
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `verify_mfa_code` com última definição em 20260402114944_69ceffa7-70a2-44d1-9c6d-ba4872fdbc77.sql, grants "—" e uso no front "1 arquivo(s)".
+- **Fontes:** `docs/API.md:795-795`
+- **O que falta:** Validar o TOTP nativo (supabase.auth.mfa.challenge/verify) em vez do segredo legado. Hoje só o backup code passa.
+- **Evidência:** A RPC existe (functions.md:396) e é chamada em useMFA.ts:327 pelo MFAVerification (Configuracoes.tsx:282-283). O ramo TOTP exige user_mfa_settings.totp_enabled e totp_secret legados (verify_mfa_code__edc236b47ca9fb9f.sql:40-42). O enroll atual é nativo (useMFA.ts:134,170) e o upsert grava só migrated_to_native_mfa (useMFA.ts:181-186). A aba TOTP aparece por hasNativeTotp (useMFA.ts:416), mas a RPC rejeita o código. O ramo SMS depende de um código que nunca é enviado (F5868).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5870 · Dado sensível persistido no navegador: useNLQ.ts (histórico) e ClientPurchaseHistory.tsx (filtros)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Etapa 88: reduzir dado sensível persistido no navegador — histórico de consultas em src/hooks/nlq/useNLQ.ts e filtros por cliente em ClientPurchaseHistory.tsx; CSP sem unsafe-eval/inline.
+- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:248-248`
+- **O que falta:** Tirar os filtros por cliente do localStorage (ClientPurchaseHistory.tsx:50,76) e avaliar remover 'unsafe-inline' de style-src.
+- **Evidência:** useNLQ já usa sessionStorage (src/hooks/nlq/useNLQ.ts:17,28). ClientPurchaseHistory segue gravando filtros por cliente em localStorage com a chave purchase_filters_${clientId} (src/components/purchase-intelligence/ClientPurchaseHistory.tsx:47-50,76). O CSP mantém style-src 'unsafe-inline' (index.html:56). O vercel.json:22-23 só define frame-ancestors.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3881 · Eventos VisibilityChange rastreados
 
 - **Tipo:** Hook
@@ -1679,6 +1891,42 @@
 - **Evidência:** Hook useUsageTracking não existe (grep -rn useUsageTracking src → 0). Listener existe com outro nome: src/lib/analytics.ts:111-115 (visibilitychange hidden → flushCurrentPage) que grava em page_analytics (:92-102); RouteTracker montado em src/components/templates/MainLayout.tsx:137; page_analytics existe com RLS (tables.md:226). Mas não registra um evento 'VisibilityChange' próprio — só a duração da página — e o erro do insert é engolido (:104-106). Doc: docs/FUNCIONALIDADES_COMPLETAS.md:592.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
+### F5871 · Hook de 2º grau useCheckIPStatus (usado só por outros hooks)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Definido em `src/hooks/useSecurityMonitoring.ts`; consumido apenas por 1 hook (useIndexEntity por 3; useSupplierMutations 1 + barrel). Vivo somente se o hook-pai for vivo.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:235`
+- **O que falta:** Nenhum fluxo (login, ProtectedRoute, edge) chama checkIP. O hook está morto.
+- **Evidência:** O hook está definido em src/hooks/useSecurityMonitoring.ts:5-19 e as RPCs is_ip_blocked/is_ip_whitelisted existem (functions.md:265-266). O único uso é o re-export em src/hooks/useIPBlocking.ts:120. grep -rn 'useCheckIPStatus\|checkIP' src → só a definição e o re-export, 0 componentes.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5872 · Hook useAuditLogs (3 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Toda exportação de dados PII gera log automático para conformidade LGPD/GDPR; hook src/hooks/useAuditLogs.ts com Export Tracking.| A.13: código presente. \| Tela de admin de auditoria lê a tabela canônica plural.
+- **Fontes:** `docs/reports/AUDIT_REPORT.md:20-40`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:447`, `docs/agentes/migrations-arquivadas-veredicto-261117.md:131`
+- **O que falta:** Auditar as exportações em csvExport/csvExporter ou em cada exportador de PII.
+- **Evidência:** src/hooks/useAuditLogs.ts não existe (ls → No such file). Existe src/hooks/admin/useAuditLogs.ts:35 (lê audit_logs). useLogAuditEvent (:51) é usado só em src/pages/ImportExport.tsx:20,50. Outros exportadores que usam csvExport/csvExporter (SDRDashboard, RelatorioAtividades, LeadScoringDashboard, useWinLossExport etc.) não gravam audit_logs: grep 'audit_logs' em src → só admin/useAuditLogs.ts e AdminComercial.tsx. A afirmação 'toda exportação PII gera log' é falsa.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5873 · Hook useAuthForm (2 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** catch só trata z.ZodError; outros erros são engolidos e o fluxo segue para signIn; contador usa estado defasado.| `useAuthForm.ts` sem .from/.rpc/.invoke (usa auth SDK).
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:268-271`, `docs/estado/09_HOOKS_SERVICES.md:83,319`
+- **O que falta:** Calcular as tentativas restantes com currentLockout.attempts e relançar ou tratar erros que não sejam Zod.
+- **Evidência:** O hook está montado (Auth.tsx). Os dois defeitos que o doc aponta continuam. Em src/hooks/auth/useAuthForm.ts:88-93 o catch só retorna em ZodError e outro erro segue para signIn. Em :109 'left = MAX_ATTEMPTS - (lockoutStatus.attempts + 1)' usa o lockoutStatus da closure da render anterior, enquanto o valor fresco currentLockout (:95-96) é ignorado. setLockoutStatus fica em src/hooks/useLoginRateLimiter.ts:76.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5874 · Hook useFeatureFlags (5 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** useFeatureFlags.ts:66 implementa rollout; contradiz FEATURE_SUMMARY.| `src/hooks/useFeatureFlags.ts:42-49,59-81` lê feature_flags (0 linhas). \| Hook de feature flags com rollouts graduais e A/B testing, 0 imports. \| Doc: `allowed_roles` é ignorado em useFeatureFlags ("for now allow if flag is enabled"); flag ligada vale para todos os papéis. \| Feature flag ignora o papel (useFeatureFlags.ts:71-75).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:183`, `docs/estado/08_ADMIN_SEGURANCA.md:122`, `docs/FUNCIONALIDADES_SEM_UI.md:15`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:163-163`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:258-261`
+- **O que falta:** Aplicar allowed_roles com o papel do usuário (useUserRoles ou get_user_role).
+- **Evidência:** O rollout por hash funciona (src/hooks/useFeatureFlags.ts:66-69) e há consumidores reais: MainLayout.tsx:23 e useRaceSmartNotifications.ts:3. Mas allowed_roles é ignorado: useFeatureFlags.ts:71-76 tem o comentário 'Role check would require user role - for now allow if flag is enabled' e retorna true.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3885 · Hook useIPBlocking (2 afirmações nos docs)
 
 - **Tipo:** Hook
@@ -1686,6 +1934,69 @@
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:199-201`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:257-258`
 - **O que falta:** Aplicar o bloqueio no login (chamar is_ip_blocked/useCheckIPStatus no fluxo de auth ou edge) e implementar ou remover o hook de whitelist.
 - **Evidência:** arquivo src/hooks/useIPBlocking.ts existe mas hook não consta em hooks.json (não exportado/indexado)| cético: Evidência mecânica errada, mas veredito se mantém. useBlockedIPs (src/hooks/useIPBlocking.ts:29-113) lê/grava blocked_ips (RLS admin, tables/public/blocked_ips.md:49-56), é usado por BlockedIPsPanel.tsx:44, montado em SecurityDashboard.tsx:278, rota /seguranca (AppRoutes.tsx:1044-1050), menu sidebarMenuData.ts:371. Os outros arquivos também são alcançáveis: useMFA (Configuracoes.tsx, MFASetup), useRateLimit (RateLimitDashboard→SecurityDashboard.tsx:281), useSessionManagement/sessionHelpers (SessionManager→:284), useReauthentication (ReauthDialog→Configuracoes.tsx:25,335). Falta o fio: o bloqueio nunca é aplicado — is_ip_blocked só é chamado por useCheckIPStatus (useSecurityMonitoring.ts:5-9), que não tem consumidor (grep useCheckIPStatus src → só definição/reexport); comentário …
+
+### F5876 · Hook useMFA.ts
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc lista o hook `useMFA.ts` — multi-factor auth.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:199-201`
+- **O que falta:** Provedor de SMS real e verificação TOTP pelo MFA nativo do Supabase.
+- **Evidência:** O hook é montado em Configuracoes.tsx:58,283 e SecurityDashboard. O SMS nunca é enviado (setup_sms_mfa___.sql:22). verifyMFA (useMFA.ts:321-327) usa verify_mfa_code, que valida TOTP pelo segredo legado (verify_mfa_code___.sql:40-42), enquanto o enroll é nativo (useMFA.ts:134,170,181-186). O usuário com TOTP nativo falha no MFAVerification de Configuracoes.tsx:282-283.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5877 · Hook usePermissions (8 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** A.4 #41 C.| Duas fontes de verdade de RBAC discordam: ProtectedRoute (useUserRoles) nega, PermissionGate (usePermissions) libera. \| Doc lista o hook `usePermissions.ts` — permissões. \| usePermissions usa `queryKey: ['user-permissions']` sem user.id → cache cross-user. \| `usePermissions.ts:89` e `:94` sem uso; só `usePermissions` (linha 28) é consumido. \| `src/hooks/usePermissions.ts:13-26` matriz constante; único consumidor real `BriefingHub.tsx:22` (isAdmin/isManager). \| L35 NI: usePermissions.ts:20 queryKey user-permissions. \| usePermissions.ts:43 faz fallback `roleData?.role \|\| 'salesperson'`, concedendo permissões a usuário sem role; diverge de useUserRoles que nega.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:231`, `docs/auditoria/RELATORIO_FALHAS.md:16-21`, `docs/DOCUMENTACAO_SISTEMA.md:199-201`, `docs/auditoria/RELATORIO_FALHAS.md:35-39`, `docs/estado/09_HOOKS_SERVICES.md:217-219`, `docs/estado/08_ADMIN_SEGURANCA.md:114,238` e mais 1
+- **O que falta:** Incluir user.id na queryKey e resolver o papel por prioridade explícita (RPC get_user_role, functions.md:240) em vez de .order('role').
+- **Evidência:** O fallback 'salesperson' virou fail-closed (src/hooks/usePermissions.ts:35-40). Continuam: queryKey ['user-permissions'] sem user.id (:20) e o papel escolhido por .order('role').limit(1) (:31-32). O vazamento de cache entre usuários no logout é mitigado: signOut faz window.location.href='/auth', recarregando a página (src/contexts/AuthContext.tsx:130-141), e não há persister do React Query (grep persistQueryClient → 0). O único consumidor é BriefingHub.tsx:11.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5879 · Hook useSalespersonCustomFields (campos customizados por vendedor)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Backend/hook pronto para campos customizados por vendedor; UI atual: 1 import.
+- **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:68`
+- **O que falta:** UI ou mutation para preencher os valores por vendedor, ou colocar ranking-api na allowlist. Hoje a exibição fica sempre vazia.
+- **Evidência:** O hook lê team_custom_fields e salesperson_custom_field_values (src/hooks/sales/useSalespersonCustomFields.ts:22,31) via CustomFieldsDisplay, montado em VendedorHeader.tsx:68, só para leitura. Nenhum código do front grava valores (grep 'salesperson_custom_field_values' em src → só :31). O único escritor é supabase/functions/ranking-api/index.ts:324-334, e ranking-api está fora da allowlist ACTIVE (deploy.yml:144, grep -cx → 0). CustomFieldsManager.tsx grava apenas as definições (team_custom_fields).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5880 · Hook useSessionManagement (3 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Revogação de sessões já implementada no código.| Doc afirma que `useSessionManagement.ts` não existe mais e foi removido da lista de hooks de segurança. \| `if (user && !getStoredSessionId()) createSession()` corre com StrictMode → 2 linhas em active_sessions.
+- **Fontes:** `docs/AUTH_CONFIG.md:17`, `docs/DOCUMENTACAO_SISTEMA.md:199-201`, `docs/auditoria/RELATORIO_FALHAS.md:254-257`
+- **O que falta:** Revogação real (signOut scope 'others'/'global' ou admin API), rastreamento de sessão para todos os usuários (AuthContext/layout) e guarda contra a dupla criação.
+- **Evidência:** terminateOtherSessions só apaga linhas de active_sessions (src/hooks/useSessionManagement.ts:223-227), sem signOut({scope:'others'}) (grep 'scope' → 0). O JWT de outro dispositivo só cai se esse dispositivo rodar validateSession (:156-181,244-253), e o hook só é montado via SessionManager em SecurityDashboard.tsx:284 (rota /seguranca, admin). A criação de sessão em efeito sem guarda (:291-295) continua sujeita à duplicação no StrictMode.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5881 · Hook useUserRoles (7 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** AuthContext seta isLoading=false antes de fetchSalesperson concluir; flags isSDR/isCloser/isHybrid piscam.| `useUserRoles.ts:62-81` concede `salesperson` no cliente sem linha em user_roles; RLS não reconhece. \| Doc lista o hook `useUserRoles.ts` — papéis do usuário. \| useUserRoles e usePermissions escolhem role via .order('role').limit(1) — funciona por coincidência lexical. \| `useUserRoles.ts:42-95,145-157`; `:47-54` depende da ordem do enum para 'admin vencer' — frágil vs RPC get_user_role com CASE. \| NÃO INICIADO: useUserRoles.ts:52-53, 61-63. \| Doc aponta useUserRoles.ts:19-35 resolve null em timeout (falha de rede = negado) e :61-81 fabrica role salesperson no cliente quando falta…
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:52-55`, `docs/estado/08_ADMIN_SEGURANCA.md:111,239`, `docs/DOCUMENTACAO_SISTEMA.md:199-201`, `docs/auditoria/RELATORIO_FALHAS.md:47-50`, `docs/estado/08_ADMIN_SEGURANCA.md:110,240`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:221` e mais 1
+- **O que falta:** Usar a RPC get_user_role, remover o papel fabricado no cliente e separar o estado de erro/timeout do 'sem papel'.
+- **Evidência:** src/hooks/useUserRoles.ts:48-56 escolhe o papel por .order('role').limit(1). :62-81 fabrica no cliente o papel 'salesperson' (id 'temp-'+uid) sem linha em user_roles. :19-35 resolve null no timeout, e o resultado nulo cai no mesmo caminho de 'sem papel'. É usado em ProtectedRoute.tsx:3,22, fonte do RBAC das rotas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F2710 · Sessão: refresh automático na atividade
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Sessão é renovada automaticamente com atividade do usuário.
+- **Fontes:** `docs/SECURITY.md:23`
+- **O que falta:** Montar o rastreamento de atividade globalmente, no layout autenticado ou no AuthProvider, e não só na aba 'Sessões Ativas' de /security. Fazer o evento de atividade (mouse e teclado) zerar o contador de inatividade e disparar refreshSession quando necessário.
+- **Evidência:** O autoRefreshToken: true em src/integrations/supabase/client.ts:13 vale para o app inteiro, mas renova o token por tempo, não por atividade. Os listeners de atividade (src/hooks/useSessionManagement.ts:264-267, só 'click'/'keypress') existem apenas em useSessionManagement. O único consumidor dele é SessionManager (src/components/security/SessionManager.tsx:12,54), que só é montado dentro de <TabsContent value="sessions"> (src/pages/SecurityDashboard.tsx:283-285). Essa aba não abre por padrão (Tabs defaultValue="blocked-ips" em :271). Além disso, updateActivity (useSessionManagement.ts:111-128) só grava active_sessions.last_activity: não zera contador nem renova token. A renovação vem do setInterval de validate/refresh (:249-261), que também independe de atividade.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5884 · useUsageAnalytics lê page_analytics gravada por lib/analytics.ts
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Etapa 64: useUsageAnalytics.ts:25 lê page_analytics; analytics.ts:92 grava.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:15`
+- **O que falta:** Policy SELECT para admin em page_analytics ou RPC agregada com checagem de papel.
+- **Evidência:** A gravação funciona (src/lib/analytics.ts:92 insert) e useUsageAnalytics lê page_analytics sem filtro (src/hooks/admin/useUsageAnalytics.ts:24-28) na rota <Admin> /usage-analytics (AppRoutes.tsx:1029-1034). Mas a única policy SELECT é 'Users can view own analytics', USING salesperson_id do próprio auth.uid() (tables/public/page_analytics.md:74-81). Não há policy para admin (só 3 policies: :54,:64,:74). O admin vê só os próprios acessos.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2712 · Edge function get-client-ip sem functions.invoke literal no front
 
@@ -1695,6 +2006,15 @@
 - **O que falta:** Remover a function ou adicioná-la à allowlist e ligar um chamador real.
 - **Evidência:** supabase/functions/get-client-ip/index.ts existe, mas 'get-client-ip' NÃO está na allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep -o → 0 resultados) — não é deployada em produção. grep -rln get-client-ip src supabase/functions (excluindo a própria pasta) → 0 resultados: nenhum chamador. Ausente também de cron.md e webhooks.md no snapshot.| cético: supabase/functions/get-client-ip/index.ts existe; ausente da allowlist (grep no ACTIVE de .github/workflows/deploy.yml:144 → 0). grep -rn get-client-ip em _.ts/_.tsx/_.sql/_.toml/*.yml fora da própria pasta → 0 resultados; ausente de cron.md/webhooks.md do snapshot. Só existe o código, sem deploy nem chamador.
 
+### F2715 · Google OAuth ativo
+
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** Login com Google habilitado.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:529-529`
+- **O que falta:** Trocar a chamada por supabase.auth.signInWithOAuth({provider:'google'}) e habilitar o provider Google no projeto usyxfpqlsspldubptrdl (client_id, secret e redirect para promo-champions-v2-1.vercel.app). Se o login Google não for desejado, remover o botão.
+- **Evidência:** O botão e o handler existem: src/hooks/auth/useAuthForm.ts:179-190 chama lovable.auth.signInWithOAuth('google'). Esse caminho usa o wrapper Lovable (src/integrations/lovable/index.ts:3,15), não supabase.auth.signInWithOAuth. O broker do wrapper é a rota relativa DEFAULT_OAUTH_BROKER_URL = "/~oauth/initiate" (node_modules/@lovable.dev/cloud-auth-js/dist/index.js:3, usada em window.location.href na linha 112). Essa rota não existe na Vercel: vercel.json:3-7 reescreve '/(.*)' para /index.html, e docs/agentes/vercel-deploy.md:9-10 diz que produção é a Vercel e que o lovable.app é legado. No banco real o único provider é 'email', com cerca de 6 usuários, e não há nenhum login Google (snapshot supabase/stats.md:487-489).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
+
 ### F2716 · Integração externa: Web Push (VAPID)
 
 - **Tipo:** Integração externa
@@ -1702,6 +2022,24 @@
 - **Fontes:** `docs/prod-readiness.md:866`
 - **O que falta:** Incluir as 2 functions na allowlist (liberando vaga no limite de 100), configurar VAPID_* e validar uma entrega real.
 - **Evidência:** Nem 'push-subscribe' nem 'send-push-notification' estão na allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep -o para cada nome → 0 resultados) — 0/2 deployadas, confirmando o '0/2' de docs/prod-readiness.md:866. Código existe e é chamado: src/hooks/usePushNotifications.ts invoca as duas, usado em src/components/settings/BrowserPushSettings.tsx e src/components/security/PushNotificationSettings.tsx. VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY referenciados em push-subscribe/index.ts:66 e send-push-notification/index.ts:15-19,346. Tabela public.push_subscriptions existe no snapshot.| cético: push-subscribe e send-push-notification fora da allowlist (grep no ACTIVE de .github/workflows/deploy.yml:144 → 0 para ambos); chamadas em src/hooks/usePushNotifications.ts; tabela push_subscriptions existe no snapshot (tables/public/push_subscriptions.md).
+
+### F2718 · Login Google OAuth
+
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** NÃO VERIFICÁVEL.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:229`
+- **O que falta:** Migrar para supabase.auth.signInWithOAuth com o provider Google habilitado no Supabase Auth do projeto real. Depois, validar um login Google em produção, que deve aparecer em auth.identities com provider 'google'.
+- **Evidência:** Dá para verificar sem acesso externo: o fluxo depende do broker Lovable relativo '/~oauth/initiate' (node_modules/@lovable.dev/cloud-auth-js/dist/index.js:3; src/integrations/lovable/index.ts:15). Em produção na Vercel, vercel.json:3-7 manda essa rota para /index.html (docs/agentes/vercel-deploy.md:9-10), então não há caminho de OAuth funcionando. O banco real tem só o provider 'email', com cerca de 6 usuários e nenhum Google (supabase/stats.md:487-489). O código e o botão existem (src/hooks/auth/useAuthForm.ts:179-190), mas o login Google em produção não tem como funcionar.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
+
+### F2719 · Login Google OAuth via lovable.auth.signInWithOAuth
+
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** `useAuthForm.ts:98` chama `lovable.auth.signInWithOAuth`; 0 identities OAuth; provider não verificável por SQL.
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:104,294`
+- **O que falta:** Substituir o wrapper Lovable (src/integrations/lovable/index.ts) por supabase.auth.signInWithOAuth, habilitar o provider Google no Supabase Auth de usyxfpqlsspldubptrdl e confirmar um login real (identity 'google').
+- **Evidência:** A chamada lovable.auth.signInWithOAuth está em src/hooks/auth/useAuthForm.ts:183. Ela passa pelo broker '/~oauth/initiate' (node_modules/@lovable.dev/cloud-auth-js/dist/index.js:3,112), que não existe na Vercel (vercel.json:3-7 reescreve tudo para index.html). O critério 'login OAuth registrado' dá para checar no snapshot: o único provider é 'email', com cerca de 6 usuários, e não há identity google (contexto/docs/contexto/supabase/stats.md:487-489). O próprio doc declara o item como pendente.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
 
 ### F2721 · Alertas de segurança (login falho, atividade incomum, mudança de permissão, exportação de dados)
 
@@ -1757,6 +2095,33 @@
 - **Evidência:** Fluxo existe: PasswordResetApproval.tsx:58,73,105 + send-password-reset/index.ts:79-122 (Resend real). Porém 'send-password-reset' NÃO está na allowlist ACTIVE de .github/workflows/deploy.yml:144 (confirmado via script Python sobre a lista de 100 nomes).
 - **Revisão:** sem contestação cética concluída.
 
+### F2753 · Revisão de segurança pós-correção (/security-review)
+
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Etapa 49: revisão de segurança pós-correção e recontagem de riscos residuais.
+- **Fontes:** `docs/auditoria/00_PLANO_MESTRE_AUDITORIA.md:134`
+- **O que falta:** Registrar a execução do /security-review pós-correção e recontar no RELATORIO_FINAL.md os riscos residuais ALTO, MÉDIO e BAIXO (hoje só os 10 CRÍTICOs têm status).
+- **Evidência:** docs/auditoria/RELATORIO_FINAL.md existe (110 linhas). A linha 11 conta 128 findings (10 CRÍTICO, 33 ALTO, 49 MÉDIO, 22 BAIXO, 14 INFO), mas a seção 2 (linhas 17-32) dá status pós-fix só aos 10 CRÍTICOs. grep -n -i 'alto\|médio\|residu\|security-review' RELATORIO_FINAL.md → só a linha 11. grep -rln -i 'security-review' docs/auditoria/ → só 00_PLANO_MESTRE_AUDITORIA.md (onde a etapa 49 está na linha 134) e um itens.csv, sem registro de execução.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5885 · Leitura da trilha de auditoria (useAuditLogs, AuditLogsPage)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** `src/hooks/admin/useAuditLogs.ts:34`; `src/pages/AuditLogsPage.tsx` sobre audit_logs.
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:126`
+- **O que falta:** Alinhar guarda e RLS: estender o SELECT a gestor (is_admin_or_manager) ou trocar a rota para <Admin>.
+- **Evidência:** src/hooks/admin/useAuditLogs.ts:35 lê audit_logs. /audit-logs está montada com <Manager> (AppRoutes.tsx:525-529), que é requireAdminOrManager (:202-204). A única policy SELECT do banco é 'Admins can view audit logs', USING has_role(auth.uid(),'admin') (tables/public/audit_logs.md:61-68). O gestor entra e vê a lista vazia; para admin funciona.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5887 · Rota /admin (5 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Centro de controle administrativo.| Admin com acesso restrito a role admin, gestão de usuários e permissões. \| Rota registrada em AppRoutes.tsx com acesso "admin", GET em produção 200, chamando as edge functions external-db-bridge, sdr-consecutive-alerts, semantic-coverage, semantic-reindex-batch, check-lead-sla, challenge-expiration-alerts. Status no doc: BLOQUEADO: edge sdr-consecutive-alerts, semantic-coverage, semantic-reindex-batch, check-lead-sla, challenge-expiration-alerts indisponível \| Rota /admin (AppRoutes.tsx:273) renderiza src/pages/AdminDashboard.tsx; role: admin. Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=14 useQuery=12 mut=7 (árvor…
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:83-83`, `docs/FUNCIONALIDADES_SISTEMA.md:349-352; docs/FUNCIONALIDADES_SISTEMA.md:500-500`, `docs/DOCUMENTACAO_SISTEMA.md:1636-1660`, `docs/prod-readiness.md:80`, `docs/estado/01_FRONTEND_ROTAS.md:191-191`, `docs/API.md:432-432`
+- **O que falta:** Colocar essas 5 edges na allowlist, ou remover ou desabilitar os botões correspondentes em /admin.
+- **Evidência:** A rota /admin é <Admin> (AppRoutes.tsx:957-962) e está no menu (sidebarMenuData.ts:354). Os controles montados invocam edges fora da allowlist deploy.yml:144 (grep -cx → 0 para cada): check-lead-sla e challenge-expiration-alerts (BackendAutomationMonitor.tsx:43,51,72, montado em AdminDashboard.tsx:196), sdr-consecutive-alerts (TestSDRAlertButton.tsx:15, AdminDashboard.tsx:84), semantic-coverage e semantic-reindex-batch (useSemanticCoverage.ts:16, useReindexBatch.ts:25, via SemanticReindexPanel em AdminDashboard.tsx:207). Só external-db-bridge, activity-goal-alerts e auto-reassign-inactive estão ativas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3890 · Rota /admin/comercial (4 afirmações nos docs)
 
 - **Tipo:** Rota/tela
@@ -1811,41 +2176,64 @@
 - **Evidência:** rota /admin/web-vitals → src/pages/admin/AdminWebVitalsPage.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL
 - **Revisão:** sem contestação cética concluída.
 
+### F5889 · Rota /audit-logs (6 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Doc afirma rastreabilidade total de alterações comerciais e acesso; checklist semanal em /audit-logs.| Visualização de auditoria. \| Rota registrada em AppRoutes.tsx com acesso "admin_ou_gestor", GET em produção 200. Status no doc: OK \| Rota /audit-logs (AppRoutes.tsx:180) renderiza src/pages/AuditLogsPage.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=1 (árvore 10 arq.) \| API.md declara a rota `/audit-logs` renderizando o componente AuditLogs com acesso "admin ou gestor". \| Paridade.
+- **Fontes:** `docs/auditoria_enterprise_v5.md:59,88`, `docs/FUNCIONALIDADES_COMPLETAS.md:413-415`, `docs/prod-readiness.md:121`, `docs/estado/01_FRONTEND_ROTAS.md:108-108`, `docs/API.md:349-349`, `docs/benchmark/RAMPER_2026-07.md:144`
+- **O que falta:** Alinhar a RLS com o guarda da rota e auditar as exportações.
+- **Evidência:** A rota /audit-logs existe com <Manager> (AppRoutes.tsx:525-529; :202-204) e está no menu (sidebarMenuData.ts:364). A RLS de audit_logs dá SELECT só ao admin (tables/public/audit_logs.md:61-68), então o gestor vê a lista vazia. A 'rastreabilidade total' não procede: as exportações não são auditadas (só ImportExport.tsx:50 chama useLogAuditEvent).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5891 · Rota /feature-flags (7 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Doc afirma rota /feature-flags e variáveis VITE_FEATURE_* para flags.| `src/pages/FeatureFlagsAdmin.tsx:25,32`; rota `AppRoutes.tsx:283`; tela vazia. \| Página /feature-flags existe mas usa query direta e não consome o hook; falta integrar toggles por usuário e rollout %. \| Feature flags com rollout percentual. \| Rota registrada em AppRoutes.tsx com acesso "admin", GET em produção 200. Status no doc: OK \| Rota /feature-flags (AppRoutes.tsx:283) renderiza src/pages/FeatureFlagsAdmin.tsx; role: admin. Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=2 useQuery=2 mut=1 (árvore 11 arq.) \| API.md declara a rota `/feature-flags` renderizando o componente Fea…
+- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:229`, `docs/estado/08_ADMIN_SEGURANCA.md:123`, `docs/FUNCIONALIDADES_SEM_UI.md:15`, `docs/FUNCIONALIDADES_COMPLETAS.md:594-596`, `docs/prod-readiness.md:168`, `docs/estado/01_FRONTEND_ROTAS.md:201-201` e mais 1
+- **O que falta:** Aplicar allowed_roles no hook. Hoje o campo editado na tela não tem efeito.
+- **Evidência:** A rota /feature-flags é <Admin> (AppRoutes.tsx:1036-1042). A página consome useFeatureFlags (src/pages/FeatureFlagsAdmin.tsx:3) e edita allowed_roles (:219-226), mas o hook ignora allowed_roles em runtime (src/hooks/useFeatureFlags.ts:71-76, 'for now allow if flag is enabled'). VITE_FEATURE_* não existe (grep em src → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5893 · Rota /seguranca (6 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "admin", GET em produção 200. Status no doc: OK| Painel de segurança. \| Rota /seguranca (AppRoutes.tsx:284) renderiza src/pages/SecurityDashboard.tsx; role: admin. Classificação do doc: IMPLEMENTADO_PARCIAL. Evidência: menu (sidebarMenuData.ts) · sb=3 useQuery=3 mut=3 (árvore 9 arq.) · DADO FICTÍCIO src/components/security/GeoBlockingMap.tsx:9 mapa SVG fake \| A rota /seguranca está entre as 26 classificadas como parciais: existe ligação estática, mas a auditoria não a considera pronta (dados mock, ações sem efeito ou contrato quebrado). \| API.md declara a rota `/seguranca` renderizando o componente SecurityDashboard com acesso "admin". \| `src/…
+- **Fontes:** `docs/prod-readiness.md:234`, `docs/FUNCIONALIDADES_COMPLETAS.md:82-82`, `docs/estado/01_FRONTEND_ROTAS.md:202-202`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:203-205`, `docs/API.md:443-443`, `docs/estado/08_ADMIN_SEGURANCA.md:153`
+- **O que falta:** Mapa real, aplicação de is_country_blocked no login/edge e revogação real de sessões.
+- **Evidência:** A rota /seguranca é <Admin> (AppRoutes.tsx:1044-1050). O mapa é fictício: 4 retângulos com o comentário 'Mock paths, in reality would be full world SVG' (src/components/security/GeoBlockingMap.tsx:6-11), montado em SecurityDashboard.tsx:123. is_country_blocked existe no banco (functions.md:263), mas nada o chama: grep em src e supabase/functions → 0, e nenhuma policy ou trigger o usa. A revogação no SessionManager é só cosmética (F5880).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F2765 · UI LGPD de titular/consentimento/anonimização
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** LGPD só no banco; LGPD.md cita migration com nome errado.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:273`
-- **O que falta:** Adicionar entrada de menu em sidebarMenuData.ts para /admin/solicitacoes-titular; corrigir o timestamp citado em docs/LGPD.md.
-- **Evidência:** src/pages/AdminSolicitacoesTitular.tsx existe, usa hooks reais (src/hooks/admin/useDataSubjectRequests.ts com useQuery/useMutation batendo em supabase.from, sem mock) e está registrada em src/routes/AppRoutes.tsx:506-509 ('/admin/solicitacoes-titular'). Porém src/components/layout/sidebar/sidebarMenuData.ts não tem nenhuma entrada para essa rota — só acessível digitando a URL. Confirma-se também: docs/LGPD.md:4,124 cita a migration '20261013163000_lgpd_consent_e_optout_por_telefone.sql', mas o arquivo real é '20261018120000_lgpd_consent_e_optout_por_telefone.sql' (timestamp errado).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar /admin/solicitacoes-titular (e /admin/supressao-emails) ao menu em src/components/layout/sidebar/sidebarMenuData.ts e corrigir o timestamp da migration citado em docs/LGPD.md.
+- **Evidência:** src/pages/AdminSolicitacoesTitular.tsx existe, usa hooks reais (src/hooks/admin/useDataSubjectRequests.ts com useQuery/useMutation batendo em supabase.from, sem mock) e está registrada em src/routes/AppRoutes.tsx:506-509 ('/admin/solicitacoes-titular'). Porém src/components/layout/sidebar/sidebarMenuData.ts não tem nenhuma entrada para essa rota — só acessível digitando a URL. Confirma-se também: docs/LGPD.md:4,124 cita a migration '20261013163000_lgpd_consent_e_optout_por_telefone.sql', mas o arquivo real é '20261018120000_lgpd_consent_e_optout_por_telefone.sql' (timestamp errado).| cético: Confirmado. A rota existe em src/routes/AppRoutes.tsx:506-509, e a anonimização é real: src/hooks/admin/useDataSubjectRequests.ts:142 chama rpc('anonymize_data_subject'), que existe em produção (functions.md:79, grant authenticated). data_subject_requests tem RLS e 3 policies (tables.md:119). Falta …
 
 ### F2766 · _internal_secrets com grants amplos a anon/authenticated mas RLS USING false
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Grants default do Supabase em tabela de segredos; RLS nega tudo, sem exposição, mas grants desnecessários.
 - **Fontes:** `docs/agentes/achados-auditoria-261117.md:105-107`
-- **O que falta:** Executar REVOKE ALL ON public._internal_secrets FROM anon, authenticated (RLS já bloqueia; grants redundantes continuam sem razão).
-- **Evidência:** tables/public/internal_secrets.md (snapshot produção) confirma policy RLS 'Deny all access to _internal_secrets' (USING false) para anon/authenticated. Porém a seção Grants da mesma tabela mostra anon e authenticated ainda com DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE (grants padrão nunca revogados) — exatamente o achado de docs/agentes/achados-auditoria-261117.md:105-107.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** REVOKE ALL ON public._internal_secrets FROM anon, authenticated (migration nova + db_query).
+- **Evidência:** tables/public/internal_secrets.md (snapshot produção) confirma policy RLS 'Deny all access to _internal_secrets' (USING false) para anon/authenticated. Porém a seção Grants da mesma tabela mostra anon e authenticated ainda com DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE (grants padrão nunca revogados) — exatamente o achado de docs/agentes/achados-auditoria-261117.md:105-107.| cético: Confirmado. Em tables/public/internal_secrets.md:40-48, a policy 'Deny all access to _internal_secrets' é ALL para anon e authenticated, com USING false e WITH CHECK false. Mas internal_secrets.md:60-61 e grants.md:10-11 mostram anon e authenticated ainda com DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE. O REVOKE não foi aplicado.
 
 ### F2768 · `check_rate_limit` e `log_rate_limit` executáveis por anon (rate-limit no login)
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** ADR-008: check_rate_limit e log_rate_limit mantêm EXECUTE para anon por serem usadas em /auth/login antes do JWT.
 - **Fontes:** `docs/decisions/ADR-008-anon-executable-security-definer.md:13-13`
-- **O que falta:** Reconciliar/aposentar essas 2 funções órfãs e atualizar a ADR-008, já que o rate-limit de login real migrou para outras funções.
-- **Evidência:** docs/decisions/ADR-008-anon-executable-security-definer.md:13 afirma que check_rate_limit e log_rate_limit mantêm EXECUTE para anon por uso em /auth/login. O snapshot real de produção (functions.md:121,277) mostra grants apenas 'authenticated, service_role' — SEM anon hoje. grep -rln "check_rate_limit\|log_rate_limit" src/ supabase/functions/ só acerta types.ts (gerado) — nenhum chamador real; o rate-limit de login atual usa get_login_lockout_status/record_failed_login_attempt (functions.md:230,311, com anon; chamadas em src/hooks/useLoginRateLimiter.ts:41,91).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Atualizar ADR-008 e docs/SECURITY_HARDENING.md:34,70 e aposentar ou reconciliar as duas funções órfãs.
+- **Evidência:** docs/decisions/ADR-008-anon-executable-security-definer.md:13 afirma que check_rate_limit e log_rate_limit mantêm EXECUTE para anon por uso em /auth/login. O snapshot real de produção (functions.md:121,277) mostra grants apenas 'authenticated, service_role' — SEM anon hoje. grep -rln "check_rate_limit\|log_rate_limit" src/ supabase/functions/ só acerta types.ts (gerado) — nenhum chamador real; o rate-limit de login atual usa get_login_lockout_status/record_failed_login_attempt (functions.md:230,311, com anon; chamadas em src/hooks/useLoginRateLimiter.ts:41,91).| cético: Confirmado. Em produção, check_rate_limit (functions.md:121) e log_rate_limit (functions.md:277) têm grants só para authenticated e service_role, sem anon, ao contrário do que diz ADR-008:13. Também não têm chamador em src/ nem em edge functions. Nenhuma migration registra um REVOKE ou GRANT específico para elas (grep -i…
 
 ### F2769 · `count_failed_login_attempts` executável por anon (bloqueio progressivo)
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** ADR-008: count_failed_login_attempts acessível a anon para bloqueio progressivo de brute-force.
 - **Fontes:** `docs/decisions/ADR-008-anon-executable-security-definer.md:14-14`
-- **O que falta:** Mesma reconciliação de F2768: função órfã e sem anon atual; ADR-008 desatualizada quanto a este item.
-- **Evidência:** docs/decisions/ADR-008-anon-executable-security-definer.md:14 afirma count_failed_login_attempts acessível a anon. O snapshot de produção (functions.md:142) mostra grants apenas 'authenticated, service_role' — sem anon. grep -rln "count_failed_login_attempts" src/ supabase/functions/ só acerta types.ts gerado — nenhum chamador real. O login atual usa get_login_lockout_status + record_failed_login_attempt (anon; chamadas em src/hooks/useLoginRateLimiter.ts:41,91), introduzidas pela migration 20260831130000.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Atualizar ADR-008 e SECURITY_HARDENING.md e decidir se a função órfã é removida.
+- **Evidência:** docs/decisions/ADR-008-anon-executable-security-definer.md:14 afirma count_failed_login_attempts acessível a anon. O snapshot de produção (functions.md:142) mostra grants apenas 'authenticated, service_role' — sem anon. grep -rln "count_failed_login_attempts" src/ supabase/functions/ só acerta types.ts gerado — nenhum chamador real. O login atual usa get_login_lockout_status + record_failed_login_attempt (anon; chamadas em src/hooks/useLoginRateLimiter.ts:41,91), introduzidas pela migration 20260831130000.| cético: Confirmado. Em functions.md:142, count_failed_login_attempts tem grants só para authenticated e service_role, sem anon, e coluna de uso '—', ou seja, sem chamador. ADR-008:14 e SECURITY_HARDENING.md:34,71 ainda afirmam acesso anon. O bloqueio progressivo real é feito por get_login_lockout_status e record_failed_login_attempt (functions.md:230,311), chamadas em src/hooks/useLo…
 
 ### F2773 · ~140 edge functions sem autorização por papel (qualquer usuário logado invoca)
 
@@ -1950,6 +2338,15 @@
 - **O que falta:** REVOKE dos default ACLs de supabase_admin (exige papel supabase_admin/suporte Supabase) e GRANT mínimo; ver F2806/F2813.
 - **Evidência:** contexto/supabase/grants.md: 406 de 419 objetos concedem a anon DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE (grant de tabela, não RLS) — inclusive public._internal_secrets e public.ab_tests. Reproduz no banco DESTINO (usyxfpqlsspldubptrdl, snapshot 20/11/2026) o mesmo padrão de default ACL amplo descrito para a origem. RLS bloqueia o acesso de fato na maioria dos casos (_internal_secrets tem policy 'Deny all access' USING/CHECK=false), mas o grant de tabela continua aberto.| cético: Confirmado no banco DESTINO. grants.md:1368 (default de supabase_admin em public, tabelas) dá anon=arwdDxtm, ou seja, CRUD, TRUNCATE, REFERENCES, TRIGGER e MAINTAIN; grants.md:1366 dá anon=X em funções. Só o owner postgres foi endurecido: grants.md:1363 (funções sem anon) e :1365 (tabelas sem D/TRUNCATE para anon). A migration supabase/migrations/20261116223000_revoke_supabase_admin_default_truncate.…
 
+### F2806 · Etapa 34 do plano: Fechar default ACLs
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Revogar grants futuros excessivos de postgres e supabase_admin, preservando Supabase gerenciado. Saída esperada: teste de criação de objeto. Gate: autorização de privilégios.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:699-699`
+- **O que falta:** Revogar de anon os defaults de tabelas/sequences do postgres em public (grants.md:1364-1365); fechar os defaults de supabase_admin (exige o papel supabase_admin ou o suporte Supabase); teste de criação de objeto rodando contra produção, cobrindo CRUD de anon e não só TRUNCATE.
+- **Evidência:** Fechamento parcial confirmado no banco real: contexto/supabase/grants.md:1363 (default de funções do postgres em public sem anon, origem supabase/migrations/20260517113636_5784febe-49bc-4777-8b42-1dbcfa15f528.sql:10-13) e grants.md:1365 (anon=arwdxtm, sem TRUNCATE, origem supabase/migrations/20260902121000_fix_default_privileges_truncate_and_battle_score_search_path.sql:10-11). Teste de pós-condição existe: supabase/tests/db01_default_acl_assertions.sql:1-20 (só checa TRUNCATE de supabase_admin). Continua aberto: grants.md:1364 (sequences rwU a anon), :1365 (anon com INSERT/SELECT/UPDATE/DELETE em tabelas futuras do postgres), :1366-1368 (supabase_admin concede tudo a anon). supabase/migrations/20261116223000_revoke_supabase_admin_default_truncate.sql:1-7 registra que o REVOKE de supabase_admin não roda porque postgres não é superuser. Não é NAO_IMPLEMENTADO: há artefatos aplicados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F2807 · Etapa 36 do plano: Revisar policies literais true
 
 - **Tipo:** Segurança/RLS
@@ -1965,6 +2362,15 @@
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:722-722`
 - **O que falta:** Validar o project ref esperado (usyxfpqlsspldubptrdl), adicionar modo dry-run e rodar/registrar gitleaks limpo no HEAD.
 - **Evidência:** scripts/lib/requireSupabaseAdminEnv.ts lê SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY só de process.env, valida HTTPS, exige CONFIRM_SUPABASE_ADMIN_WRITE=EXECUTAR_ESCRITA_ADMINISTRATIVA antes de escrever. Usado por 7 scripts (seed-race-cars.ts, run-win-loss-analysis.ts, seed-fake-data.ts, seed-real-people.ts, seed-august-sales.ts, seed-probe.ts, seed-deal-outcomes.ts). `npm run security:secrets` passou sem achados.| cético: scripts/lib/requireSupabaseAdminEnv.ts:8-18 lê SUPABASE_URL/SERVICE_ROLE_KEY do ambiente; :20-35 exige HTTPS; :37-43 exige confirmação de escrita. São 7 scripts usuários (`grep -rl requireSupabaseAdminEnv scripts`). STATUS_100_ETAPAS_2026-08-30.md:90 diz 'os 12 scripts foram parametrizados'. Porém não há checagem de project ref explícito nem dry-run (só a confirmação de escrita), e gitleaks não está no CI (`grep -rln gitleaks .github scripts package.json` → 0).
+
+### F2813 · Etapa canônica 26/08 nº 34: Fechar default ACLs preservando privilégios gerenciados do Supabase
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Etapa canônica 34 (plano 26/08, matriz de status 30/08, estado 🔒): revogar grants futuros excessivos de postgres/supabase_admin; teste de criação de objeto.
+- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:167-167`
+- **O que falta:** Mesma ação de F2806.
+- **Evidência:** Mesma etapa 34 de F2806 (docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:167, estado 🔒). Fechamento parcial em grants.md:1363 e :1365 (sem TRUNCATE), via 20260517113636:10-13 e 20260902121000:10-11; o teste supabase/tests/db01_default_acl_assertions.sql existe. O critério 'sem grant amplo a anon' falha: grants.md:1364-1365 (anon com rwU e arwdxtm nos defaults do postgres) e :1366-1368 (supabase_admin com tudo para anon).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F2814 · Etapa canônica 26/08 nº 36: Revisar policies literais true (176 USING e 48 CHECK)
 
@@ -2078,6 +2484,15 @@
 - **O que falta:** Reduzir default ACLs e grants de anon de forma sistemática e ter suíte verde comprovando.
 - **Evidência:** Migrations pontuais existem: 20260902120000_revoke_anon_truncate_and_fix_battle_score.sql, 20261001203300_deny_dead_tables_revoke_anon_grants.sql (apenas 4 tabelas, linhas 3-19), 20261027130000_agent_runs_owner_check_e_grants.sql, 20261116223000_revoke_supabase_admin_default_truncate.sql, 20261117060000_revoke_grants_tabelas_webhook.sql. grants.md atual ainda mostra anon com INSERT/SELECT/TRIGGER em >400 tabelas.| cético: O default ACL continua amplo: grants.md:1365 (public/postgres: anon=arwdxtm) e grants.md:1368 (public/supabase_admin: anon=arwdDxtm, com TRUNCATE). Grants de tabela de anon em 408 objetos public. Só houve migrations pontuais.
 
+### F2836 · Hardening canônico: views security_invoker, RPCs privilegiadas restritas, _internal_secrets deny-all, REVOKE TRUNCATE
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Doc afirma 234 REVOKE, 314 GRANT, 579 DROP POLICY; views com security_invoker=true; _internal_secrets deny-all (20260715184427:6); REVOKE TRUNCATE de default privileges (20260902121000:11-12).
+- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:87`
+- **O que falta:** Critério 'defaults sem TRUNCATE' não atendido para supabase_admin em public (grants.md:1368) e postgres em storage (grants.md:1374). Exige suporte do Supabase (papel supabase_admin) ou mitigação documentada por tabela nova.
+- **Evidência:** Cumprido: as 35 views regulares de public têm security_invoker=sim (views.md, 36 seções; a única sem é a materialized mv_competitive_ranking, views.md:403 'n/a'); _internal_secrets com policy deny-all USING/WITH CHECK false para anon,authenticated (policies.md:8); default ACL do papel postgres em public sem TRUNCATE (grants.md:1365 'anon=arwdxtm', aplicado por supabase/migrations/20260902121000*.sql:10-11); 0 grants TRUNCATE em tabelas existentes para anon/authenticated (grep em grants.md:6-1324 → 0). NÃO cumprido: default ACL de supabase_admin em public ainda concede TRUNCATE (grants.md:1368 'anon=arwdDxtm/supabase_admin, authenticated=arwdDxtm/supabase_admin') e storage/postgres também (grants.md:1374). O próprio cabeçalho supabase/migrations/20261116223000_revoke_supabase_admin_default_truncate.sql:1-7 admite que o REVOKE para supabase_admin não é aplicável.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F2837 · Helpers de RLS sem EXECUTE para anon
 
 - **Tipo:** Segurança/RLS
@@ -2118,6 +2533,24 @@
 - **O que falta:** Exigir MFA (aal2) para os papéis definidos e remover ou criptografar totp_secret.
 - **Evidência:** src/hooks/auth/useAuthForm.ts:117-120: desafio MFA só ocorre se o usuário já tem fator TOTP enrolado (aal1→aal2 condicional) — não obrigatório para todos. supabase/migrations/20261001203500_mfa_native_migration_flag.sql:9-13 declara que NÃO dropa totp_secret/backup_codes. Coluna totp_secret confirmada presente em produção (tables/public/user_mfa_settings.md:22).| cético: MFA é opcional: src/hooks/auth/useAuthForm.ts:118-133 só desafia quem já tem fator TOTP. grep -rn 'mfa_required\|requireMfa\|enforce_mfa' em src e supabase/functions → só o estado de UI. Nenhuma policy exige aal2 (grep -c aal policies.md → 0). A coluna totp_secret existe em produção (tables/public/user_mfa_settings.md:22).
 
+### F2843 · MFA TOTP via Supabase nativo
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** TOTP (RFC 4226/6238) com MFA do Supabase.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:534-534`
+- **O que falta:** Bloquear navegação até aal2 quando nextLevel=aal2 (condicionar o redirect de useAuthForm.ts:52 e checar AAL em ProtectedRoute/AuthContext); opcionalmente RLS exigindo aal2 em tabelas sensíveis; confirmar TOTP habilitado no painel Auth (NAO_VERIFICAVEL aqui).
+- **Evidência:** Enroll/unenroll/verify existem em src/hooks/useMFA.ts:134,170 e são montados em src/pages/Configuracoes.tsx:283-285 (MFAVerification/MFASetup). Mas o segundo fator não é exigido no login: src/hooks/auth/useAuthForm.ts:51-53 redireciona assim que user existe, e src/contexts/AuthContext.tsx:104-108 (onAuthStateChange → setUser) preenche user com a sessão aal1 logo após signIn, independente de mfaRequired (useAuthForm.ts:128); se o challenge falhar, cai em navigate (useAuthForm.ts:131-133); src/components/auth/ProtectedRoute.tsx:54-56 só checa !user; único uso de AAL no código é useAuthForm.ts:118-119 (grep getAuthenticatorAssuranceLevel\|aal2 em src). 'MFA habilitado no projeto' não verificável: auth.md do snapshot sem configuração.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F2844 · Migration 20260910130000_revoke_supabase_admin_default_truncate na main (#124)
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Correção DB-01 presente no repositório pelo commit a8cbee7f8; aplicação no canônico não reconsultada.
+- **Fontes:** `docs/graphify/REVISAO_EXAUSTIVA_PLANO_2026-09-11.md:203`
+- **O que falta:** Aplicar de fato o REVOKE (exige supabase_admin/suporte Supabase) ou registrar formalmente a mitigação por tabela; corrigir o ledger (versão registrada sem efeito); atualizar e incluir db01_default_acl_assertions.sql no runner de testes SQL.
+- **Evidência:** O arquivo citado 20260910130000 não existe (ls supabase/migrations| grep -c 20260910130000 → 0); foi removido pelo commit e56fc3551 'fix(db): retirar migration inexequível do supabase admin (#125)' e reintroduzido renumerado como supabase/migrations/20261116223000_revoke_supabase_admin_default_truncate.sql (cabeçalho linhas 1-27). A versão 20261116223000 consta no ledger com 0 statements (migrations.md:687; migrations/20261116223000_*.sql = '(sem statements registrados)'), apesar do DO block (linhas 38-55) dever abortar sem efeito; 20260910130000 não está no ledger (grep → 0). A correção DB-01 não está em vigor: grants.md:1368 mantém TRUNCATE (D) no default ACL de supabase_admin para anon/authenticated. supabase/tests/db01_default_acl_assertions.sql ainda referencia 20260910130000 e não está em scripts/run-sql-tests.sh (grep db01 → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F2846 · Nenhuma tabela com RLS e zero policies (1.019 policies, média 2,57/tabela)
 
 - **Tipo:** Segurança/RLS
@@ -2133,6 +2566,15 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:130`
 - **O que falta:** Reescrever histórico (filter-repo) e anonimizar também scripts/seed-august-sales.ts e scripts/seed-race-cars.ts.
 - **Evidência:** scripts/seed-real-people.ts (HEAD) já anonimizado (commit 3a6012da3, PR #266). Mas 'git log --all -p' ainda expõe e-mails reais ([e-mail omitido] e outros) nos commits b722848dd/648dcc9d4 — acessíveis em repo público.| cético: HEAD scripts/seed-real-people.ts:14-25 anonimizado (example.test). Histórico: git show 648dcc9d4:scripts/seed-real-people.ts:15-22 tem nomes reais + e-mails @promobrindes.com.br. Novo: nomes reais continuam no HEAD em outros scripts — scripts/seed-august-sales.ts:30-34 (nome + nº de vendas/ticket médio) e scripts/seed-race-cars.ts:28-34.
+
+### F2853 · Plano 30/08 etapa 39 (P039): Reduzir grants de tabelas e default ACLs amplos
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Etapa 39 do plano de 100 etapas (auditoria 30/08; = P039 do handoff): Menor privilégio comprovado por suíte de autorização; aprovação por objeto antes do REVOKE.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:694-694`
+- **O que falta:** Fazer REVOKE dos grants de tabela para anon (aprovação por objeto, como o plano exige), começando por _internal_secrets; tirar TRUNCATE do default ACL de supabase_admin no schema public; rodar a suíte de autorização contra produção (ou no CI) até ficar verde.
+- **Evidência:** Há redução parcial no banco real: em contexto/supabase/grants.md, password_history (:693-694) e user_2fa (:1131-1132) só têm grants para authenticated/service_role, sem anon; o default ACL de public/postgres (grants.md, seção que começa em :1344) dá às tabelas anon=arwdxtm, sem TRUNCATE, e às functions nenhum anon. Existe suíte: supabase/tests/db01_default_acl_assertions.sql:5-16, canonical_role_simulation.sql, rls_test_suite.sql e tests/migrations/authz_hardening_contract_test.ts. Mas o critério 'grants anon reduzidos e suíte verde' não é cumprido: 410 linhas 'public.<tabela>| anon \|' em grants.md com DELETE/INSERT/SELECT/UPDATE (ex.: public._internal_secrets em :10), e o default ACL de public/supabase_admin mantém anon=arwdDxtm (com TRUNCATE). Com isso a própria asserção db01_default_acl_assertions.sql:5-16 falharia em produção (db01_default_acl_truncate_still_present).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F2857 · Policy "Admins can delete telemetry" (DELETE via has_role admin)
 
@@ -2173,6 +2615,15 @@
 - **Fontes:** `docs/SECURITY.md:8`
 - **O que falta:** Regex das 4 classes no schema e/ou password_requirements no GoTrue (painel não verificável aqui).
 - **Evidência:** Nenhuma validação de complexidade (4 classes de caractere) no front: useAuthForm.ts:12 e ResetPassword.tsx:20 só usam z.string().min(8). Sem fluxo signUp() no front. Config GoTrue não verificável (auth.md: 'Management API desabilitada').| cético: Únicos schemas de senha: useAuthForm.ts:12 e ResetPassword.tsx:20 = z.string().min(8); grep de regex de classes/PasswordStrength em src → 0; supabase/config.toml sem password_requirements (grep → 0). Nenhum fluxo de cadastro/troca além de ResetPassword.tsx:62.
+
+### F2866 · Rate limiting de login e API
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Limites de tentativas.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:571-571`
+- **O que falta:** Aplicar o lockout no servidor (Auth hook ou edge function de login); usar um limiter persistente (banco/KV) que cubra também chamadas autenticadas; ligar check_rate_limit ou removê-la; garantir que as functions protegidas estejam na allowlist.
+- **Evidência:** Login: o bloqueio é decidido no navegador. src/hooks/auth/useAuthForm.ts:95-104 chama checkLoginAttempts (RPC get_login_lockout_status, functions.md:230) e só depois signIn; um POST direto em /auth/v1/token não passa por esse lockout. Não há hook de Auth verificável: auth.md registra 'Configuração indisponível'. API: supabase/functions/_shared/rate-limit.ts:2 e :10-11 descrevem um limiter em memória por isolate (limite efetivo = instâncias × limite) e :6 libera chamadas com JWT. O limiter é importado por 61 functions, mas só 38 delas estão na allowlist ACTIVE de .github/workflows/deploy.yml:144. A RPC check_rate_limit existe (functions.md:121) sem nenhum chamador (coluna de referências '—'; no código só aparece em src/integrations/supabase/types.ts:23923). A tabela rate_limits esperada não existe; existem rate_limit_logs e rate_limit_settings, com RLS (tables.md:289-290).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2867 · RBAC 100% client-side; garantia real depende de RLS
 
@@ -2218,95 +2669,301 @@
 - **Evidência:** supabase/functions/webauthn/index.ts:144 — `const rpId = body.rpId|\| req.headers.get(RP_ID_HEADER) \|\| new URL(req.url).hostname;` — o valor enviado pelo cliente (`body.rpId`) tem prioridade. supabase/functions/_shared/webauthn-helpers.ts:25-26 confirma no próprio comentário: 'O rpId vem do cliente (hostname da página)'. Não há env var RP_ID no edge (`grep -rn "RP_ID" supabase/` só mostra o header/body, sem default fixo por ambiente). Mitigação existente: `expectedOrigins()` só aceita o Origin do request se o host bater com o rpId informado ou for localhost — reduz mas não elimina o controle do cliente sobre o RP ID aceito.
 - **Revisão:** sem contestação cética concluída.
 
+### F2895 · Script scripts/seed-deal-outcomes.ts com chave service_role hardcoded
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** O doc afirma que scripts/seed-deal-outcomes.ts contém a mesma chave service_role do projeto usyxfpqlsspldubptrdl hardcoded e ainda ativa.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:105-114`
+- **O que falta:** Rotacionar a service_role de usyxfpqlsspldubptrdl (ou desativar chaves JWT legadas), registrar em docs/SECRETS_ROTATION.md §4 e decidir expurgo do histórico (commit b722848dd). Se a chave antiga ainda é aceita não é verificável pelo repo.
+- **Evidência:** HEAD limpo: scripts/seed-deal-outcomes.ts:4,6 usa requireSupabaseAdminEnv (scripts/lib/requireSupabaseAdminEnv.ts:9 lê process.env). Porém `git show b722848dd:scripts/seed-deal-outcomes.ts` linha 6 tem JWT literal; b722848dd é ancestral de HEAD (git merge-base --is-ancestor → sim); payload da chave (seed-probe.ts:3 no mesmo commit) = role service_role, ref usyxfpqlsspldubptrdl. Rotação não feita: docs/SECRETS_ROTATION.md:128 ('Nenhuma rotação registrada'); docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:148 (A2 NÃO INICIADO).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F2896 · Script scripts/seed-fake-data.ts com chave service_role hardcoded
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** O doc afirma que scripts/seed-fake-data.ts contém a mesma chave service_role do projeto usyxfpqlsspldubptrdl hardcoded e ainda ativa.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:105-115`
+- **O que falta:** Rotacionar a service_role e registrar; expurgar o histórico ou aceitar o risco formalmente.
+- **Evidência:** HEAD limpo: scripts/seed-fake-data.ts:6,8 usa requireSupabaseAdminEnv. `git show b722848dd:scripts/seed-fake-data.ts` linha 9 tem o JWT service_role literal (commit ancestral de HEAD, repo público). docs/SECRETS_ROTATION.md:128 sem rotação; funcionalidades-pendentes-2026-10-12/README.md:148 NÃO INICIADO.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F2897 · Script scripts/seed-probe.ts com chave service_role hardcoded
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** O doc afirma que scripts/seed-probe.ts contém a mesma chave service_role do projeto usyxfpqlsspldubptrdl hardcoded e ainda ativa.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:105-116`
+- **O que falta:** Rotacionar a service_role e registrar; expurgar o histórico.
+- **Evidência:** HEAD limpo: scripts/seed-probe.ts:2-3 usa requireSupabaseAdminEnv. `git show b722848dd:scripts/seed-probe.ts` linha 3 tem JWT literal com payload {iss:supabase, ref:usyxfpqlsspldubptrdl, role:service_role, exp:2101396882} (decodificado nesta verificação). docs/SECRETS_ROTATION.md:128 sem rotação; README.md:148 NÃO INICIADO.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F2898 · Script scripts/seed-race-cars.ts com chave service_role hardcoded
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** O doc afirma que scripts/seed-race-cars.ts contém a mesma chave service_role do projeto usyxfpqlsspldubptrdl hardcoded e ainda ativa.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:105-117`
+- **O que falta:** Rotacionar a service_role e registrar; expurgar o histórico.
+- **Evidência:** HEAD limpo: scripts/seed-race-cars.ts:9,11 usa requireSupabaseAdminEnv. `git show b722848dd:scripts/seed-race-cars.ts` linha 12 tem o JWT literal (ancestral de HEAD). docs/SECRETS_ROTATION.md:128 sem rotação; funcionalidades-pendentes-2026-10-12/README.md:148 NÃO INICIADO.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F2899 · Script scripts/seed-real-people.ts com chave service_role hardcoded
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** O doc afirma que scripts/seed-real-people.ts contém a mesma chave service_role do projeto usyxfpqlsspldubptrdl hardcoded e ainda ativa.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:105-118`
+- **O que falta:** Rotacionar a service_role e registrar; expurgar o histórico.
+- **Evidência:** HEAD limpo: scripts/seed-real-people.ts:3,5 usa requireSupabaseAdminEnv. `git show b722848dd:scripts/seed-real-people.ts` linha 6 tem o JWT literal (ancestral de HEAD, repo público). docs/SECRETS_ROTATION.md:128 sem rotação; README.md:148 NÃO INICIADO.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F2902 · Security Advisor: 0 ERROR; WARN pendentes (214 authenticated_security_definer_function_executable, 21 anon_*, 8 function_search_path_mutable, 1 materialized_vi…
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Advisors oficiais lidos em 2026-11-13 14:36 UTC: 247 itens, 0 ERROR; WARNs listados; 2 INFO rls_enabled_no_policy.
 - **Fontes:** `docs/prod-readiness.md:1012`
-- **O que falta:** corrigir os security definer com grants amplos, os 8 function_search_path_mutable e ligar leaked password protection; sem acesso direto ao MCP de advisors desta sessão para reconfirmar em 20/11/2026, usei a leitura de 13/11/2026 já registrada no repo
-- **Evidência:** docs/prod-readiness.md:1012 (linha B3): "Advisors oficiais lidos: segurança 247 itens, 0 ERROR (214 WARN authenticated_security_definer_function_executable, 21 anon_security_definer_function_executable, 8 function_search_path_mutable, 1 materialized_view_in_api, 1 auth_leaked_password_protection, 2 INFO rls_enabled_no_policy); server_time 2026-11-13 14:36:42 UTC" — bate com a descrição do item.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** revogar EXECUTE de anon/authenticated nas SECURITY DEFINER que não precisam (cerca de 209/20), fixar search_path nas restantes e ligar leaked password protection no Auth
+- **Evidência:** docs/prod-readiness.md:1012 (linha B3): "Advisors oficiais lidos: segurança 247 itens, 0 ERROR (214 WARN authenticated_security_definer_function_executable, 21 anon_security_definer_function_executable, 8 function_search_path_mutable, 1 materialized_view_in_api, 1 auth_leaked_password_protection, 2 INFO rls_enabled_no_policy); server_time 2026-11-13 14:36:42 UTC" — bate com a descrição do item.| cético: Confirmado no snapshot de 20/11 (functions.md, contagem própria das colunas 'security definer' e 'EXECUTE'): 256 funções SECURITY DEFINER em public, 209 executáveis por authenticated e 20 por anon, e 10 funções public sem search_path no config. lints.md:7 registra 1 rls_no_policies (webhook_dispatch_rate). auth.md: 'Configuração indisponível (Management API desabilitada)', então leaked password protection não pode ser confirmada. Contagem oficial de 13/11 em docs/prod-readiness.md:1012.
 
 ### F2903 · Segurança por campo (FLS) genérica
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** FLS genérica; só a máscara de custo na view sales_with_markup.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:30`
-- **O que falta:** criar mecanismo de FLS reutilizável (view builder/policy por coluna) em vez de repetir CASE WHEN view a view; hoje só sales_with_markup tem máscara
-- **Evidência:** views.md:679-724 confirma `public.sales_with_markup` como única view que mascara custo por papel ("mascara custos absolutos para vendedores"). Busca por outro mecanismo genérico de ocultação de coluna por papel em supabase/migrations/*.sql não encontrou nenhum outro caso.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** mecanismo genérico de FLS (tabela de permissões por campo, views ou grants por coluna e hook no front); hoje há um único caso ad hoc
+- **Evidência:** views.md:679-724 confirma `public.sales_with_markup` como única view que mascara custo por papel ("mascara custos absolutos para vendedores"). Busca por outro mecanismo genérico de ocultação de coluna por papel em supabase/migrations/*.sql não encontrou nenhum outro caso.| cético: views.md:688,709-717: só public.sales_with_markup mascara colunas por papel (CASE WHEN has_role admin/manager). Busca própria: grep -rli 'field_permission\|fieldPermission\|column_permission\|maskField\|useFieldAccess\|FLS' em src e supabase/functions → 0; grep 'field_perm\|column_perm\|field_access\|masked' em tables.md/views.md → 0.
+
+### F2904 · Sucesso de login derivado do e-mail do JWT
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** O registro de sucesso de login usa o e-mail do JWT (auth.jwt()), nunca o payload do navegador.
+- **Fontes:** `docs/execucao/HARDENING_CANONICO_2026-08-31.md:61`
+- **O que falta:** Revogar EXECUTE de authenticated em public.record_login_attempt (ou dropá-la, pois não tem chamador), deixando a RPC baseada no JWT como única via de registro de sucesso.
+- **Evidência:** RPC nova correta no banco real: functions/public/record_successful_login_attempt__de89ec630fe93ae0.sql:8,16-18 (v_email := auth.jwt()->>'email'; sem parâmetro de e-mail), chamada em src/hooks/useLoginRateLimiter.ts:88 e src/hooks/useSecurityMonitoring.ts:61. Mas o banco ainda tem public.record_login_attempt(p_email, p_ip_address, p_success) SECURITY DEFINER com EXECUTE para authenticated (functions.md:313); o corpo (record_login_attempt__4a66290a08562f59.sql:8-14) insere em login_attempts o e-mail e o success vindos do cliente. Não tem chamador no código (grep record_login_attempt em src e supabase/functions → só record_successful_*). Qualquer usuário logado ainda grava 'sucesso' para qualquer e-mail.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5925 · Tabela public.critical_moment_notifications com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela critical_moment_notifications existe em produção com RLS on e 4 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:541`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() e trigger update_updated_at_column (a tabela tem policy UPDATE).
+- **Evidência:** snapshot supabase/tables/public/critical_moment_notifications.md:7 'RLS habilitado| sim' e 4 policies por recipient_user_id/admin, incluindo UPDATE. Mas a tabela não tem coluna updated_at: ausente: grep -n updated_at tables/public/critical_moment_notifications.md → 0 resultados; seção Triggers (L87) vazia. docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela e :33-41 exige trigger em tabela mutável; AGENTS.md §7 diz 'RLS + updated_at obrigatórios'; o critério do item inclui 'coluna updated_at presente'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5926 · Tabela public.data_access_log com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela data_access_log existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:552`
+- **O que falta:** Coluna updated_at, ou uma exceção append-only documentada em docs/SCHEMA_CONVENTIONS.md (hoje ela não existe).
+- **Evidência:** snapshot tables/public/data_access_log.md:7 RLS sim e 1 policy SELECT auth.uid() = user_id. Sem coluna updated_at: ausente: grep -n updated_at tables/public/data_access_log.md → 0 resultados. docs/SCHEMA_CONVENTIONS.md:12-13 exige updated_at em toda tabela e não prevê exceção para tabela append-only; o critério do item exige updated_at.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5927 · Tabela public.data_retention_policies com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela data_retention_policies existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:553`
+- **O que falta:** Trigger BEFORE UPDATE EXECUTE FUNCTION public.update_updated_at_column().
+- **Evidência:** snapshot tables/public/data_retention_policies.md:7 RLS sim, policy SELECT is_admin_or_manager e :25 coluna updated_at timestamptz NOT NULL DEFAULT now() presente. Porém :56-58 seção Triggers '_nenhum_': falta o trigger update_updated_at_column, que docs/SCHEMA_CONVENTIONS.md:33-41 exige em tabela mutável.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5928 · Tabela public.duplicate_block_logs com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela duplicate_block_logs existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:574`
+- **O que falta:** Restringir o SELECT a admin/manager ou ao dono e adicionar updated_at (ou documentar uma exceção append-only).
+- **Evidência:** snapshot tables/public/duplicate_block_logs.md:7 RLS sim. A única policy (:45-53) é SELECT para authenticated com USING true: qualquer autenticado lê todos os logs, contra a policy mínima de docs/SCHEMA_CONVENTIONS.md:25-26. Sem coluna updated_at: ausente: grep -n updated_at duplicate_block_logs.md → 0 resultados (exigida em SCHEMA_CONVENTIONS.md:12-13).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5929 · Tabela public.follow_up_audit_logs com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela follow_up_audit_logs existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:599`
+- **O que falta:** SELECT restrito a admin/manager ou ao dono, INSERT restrito a user_id = auth.uid() e coluna updated_at.
+- **Evidência:** snapshot tables/public/follow_up_audit_logs.md:7 RLS sim. Policies :57-65 (INSERT WITH CHECK auth.uid() IS NOT NULL) e :67-75 (SELECT USING auth.uid() IS NOT NULL): qualquer autenticado lê toda a auditoria, contra docs/SCHEMA_CONVENTIONS.md:25-26. Sem updated_at: ausente: grep -n updated_at follow_up_audit_logs.md → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5930 · Tabela public.follow_up_notifications com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela follow_up_notifications existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:600`
+- **O que falta:** Coluna updated_at e trigger update_updated_at_column.
+- **Evidência:** snapshot tables/public/follow_up_notifications.md:7 RLS sim e policy ALL user_id = auth.uid(). A tabela é mutável (coluna status), mas não tem updated_at: ausente: grep -n updated_at follow_up_notifications.md → 0 resultados. Contraria docs/SCHEMA_CONVENTIONS.md:12-13 e 33-41.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5931 · Tabela public.geo_access_logs com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela geo_access_logs existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:609`
+- **O que falta:** Coluna updated_at, ou uma exceção append-only documentada.
+- **Evidência:** snapshot tables/public/geo_access_logs.md:7 RLS sim e policy SELECT has_role admin. Sem updated_at: ausente: grep -n updated_at geo_access_logs.md → 0 resultados. O critério e docs/SCHEMA_CONVENTIONS.md:12-13 exigem a coluna.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5932 · Tabela public.intent_audit_logs com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela intent_audit_logs existe em produção com RLS on e 4 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:621`
+- **O que falta:** Remover as policies true redundantes, limitar o SELECT a admin ou ao dono, limitar o INSERT a user_id = auth.uid() e adicionar updated_at.
+- **Evidência:** snapshot tables/public/intent_audit_logs.md:7 RLS sim. Policies :44-52 (INSERT authenticated WITH CHECK true), :54-62 (SELECT authenticated USING true) e :64-72 (SELECT auth.role()='authenticated'): qualquer autenticado insere com qualquer user_id e lê toda a auditoria, contra docs/SCHEMA_CONVENTIONS.md:25-26. Sem updated_at: ausente: grep -n updated_at intent_audit_logs.md → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5933 · Tabela public.login_alerts com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela login_alerts existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:640`
+- **O que falta:** Coluna updated_at e trigger.
+- **Evidência:** snapshot tables/public/login_alerts.md:7 RLS sim, com policies UPDATE e SELECT do próprio usuário. A tabela é mutável (acknowledged e acknowledged_at), mas não tem updated_at: ausente: grep -n updated_at login_alerts.md → 0 resultados. Contraria docs/SCHEMA_CONVENTIONS.md:12-13 e 33-41.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5935 · Tabela public.notifications com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela notifications existe em produção com RLS on e 7 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:650`
+- **O que falta:** Coluna updated_at e trigger; consolidar as policies duplicadas.
+- **Evidência:** snapshot tables/public/notifications.md:7 RLS sim e 7 policies (próprio usuário; admin/manager para churn_alert), incluindo UPDATE. A tabela é mutável (read_at/archived_at), mas não tem updated_at: ausente: grep -n updated_at notifications.md → 0 resultados. Há policies de INSERT e SELECT duplicadas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5937 · Tabela public.rate_limit_logs com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela rate_limit_logs existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:723`
+- **O que falta:** Coluna updated_at (ou uma exceção append-only documentada) e remoção da policy duplicada.
+- **Evidência:** snapshot tables/public/rate_limit_logs.md:7 RLS sim e 2 policies SELECT is_admin_or_manager redundantes. Sem updated_at: ausente: grep -n updated_at rate_limit_logs.md → 0 resultados. O critério e docs/SCHEMA_CONVENTIONS.md:12-13 exigem a coluna.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5939 · Tabela public.role_permissions com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela role_permissions existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:731`
+- **O que falta:** Coluna updated_at e trigger.
+- **Evidência:** snapshot tables/public/role_permissions.md:7 RLS sim, com policies SELECT admin/manager e ALL admin. A tabela é mutável, mas não tem updated_at: ausente: grep -n updated_at role_permissions.md → 0 resultados. Contraria docs/SCHEMA_CONVENTIONS.md:12-13 e 33-41.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5940 · Tabela public.security_alert_history com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela security_alert_history existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:756`
+- **O que falta:** Coluna updated_at, ou uma exceção append-only documentada.
+- **Evidência:** snapshot tables/public/security_alert_history.md:7 RLS sim e policy SELECT is_admin_or_manager. Sem updated_at: ausente: grep -n updated_at security_alert_history.md → 0 resultados. O critério e docs/SCHEMA_CONVENTIONS.md:12-13 exigem a coluna.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5942 · Tabela public.sms_verification_codes com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela sms_verification_codes existe em produção com RLS on e 11 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:773`
+- **O que falta:** Coluna updated_at, ou uma exceção documentada; consolidar as 11 policies deny.
+- **Evidência:** snapshot tables/public/sms_verification_codes.md:7 RLS sim e 11 policies deny (USING/CHECK false; acesso só via RPC, o que está correto). Sem updated_at: ausente: grep -n updated_at sms_verification_codes.md → 0 resultados. O critério e docs/SCHEMA_CONVENTIONS.md:12-13 exigem a coluna.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5944 · Tabela public.user_2fa_backup_codes com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela user_2fa_backup_codes existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:802`
+- **O que falta:** Coluna updated_at e trigger.
+- **Evidência:** snapshot tables/public/user_2fa_backup_codes.md:7 RLS sim, com policies UPDATE e SELECT do próprio usuário. A tabela é mutável, mas não tem updated_at: ausente: grep -n updated_at user_2fa_backup_codes.md → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5946 · Tabela public.webauthn_credentials com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela webauthn_credentials existe em produção com RLS on e 4 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:815`
+- **O que falta:** Coluna updated_at e trigger.
+- **Evidência:** snapshot tables/public/webauthn_credentials.md:7 RLS sim e 4 policies CRUD do próprio usuário. A tabela é mutável (counter e last_used_at), mas não tem updated_at: ausente: grep -n updated_at webauthn_credentials.md → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5947 · Tabela public.website_visitor_logs com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela website_visitor_logs existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:822`
+- **O que falta:** Coluna updated_at, ou uma exceção append-only documentada.
+- **Evidência:** snapshot tables/public/website_visitor_logs.md:7 RLS sim e policy SELECT admin/manager via user_roles. Sem updated_at: ausente: grep -n updated_at website_visitor_logs.md → 0 resultados. O critério e docs/SCHEMA_CONVENTIONS.md:12-13 exigem a coluna.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2905 · Tokens Twilio/Meta fora de texto puro
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Tokens Twilio e Meta em texto puro legíveis por qualquer manager (mig 20260417112931:19-21).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:132`
-- **O que falta:** migrar os tokens Twilio/Meta existentes para integration_secret_refs/vault e então restringir a policy de SELECT para não expor a managers
-- **Evidência:** supabase/migrations/20260417112931_1cd3847f-...sql:1-21 — channel_credentials.credentials jsonb guarda tokens em texto puro; policy :20-22 permite SELECT a owner_id=auth.uid() OR is_admin_or_manager(auth.uid()) (managers continuam lendo). supabase/functions/_shared/secret-refs.ts:1-70 adiciona mecanismo novo (integration_secret_refs + resolveChannelCredentials) para mover campos a env:/internal:, mas é opt-in por chave: comentário :9-11 diz "credenciais antigas seguem funcionando até serem migradas".
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** migrar os tokens Twilio/Meta para integration_secret_refs/Vault e restringir o SELECT de channel_credentials (tirar is_admin_or_manager ou ocultar a coluna credentials)
+- **Evidência:** supabase/migrations/20260417112931_1cd3847f-...sql:1-21 — channel_credentials.credentials jsonb guarda tokens em texto puro; policy :20-22 permite SELECT a owner_id=auth.uid() OR is_admin_or_manager(auth.uid()) (managers continuam lendo). supabase/functions/_shared/secret-refs.ts:1-70 adiciona mecanismo novo (integration_secret_refs + resolveChannelCredentials) para mover campos a env:/internal:, mas é opt-in por chave: comentário :9-11 diz "credenciais antigas seguem funcionando até serem migradas".| cético: Snapshot tables/public/channel_credentials.md (Policies): SELECT/UPDATE/DELETE seguem com USING ((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())), ou seja, managers ainda leem as credenciais. integration_secret_refs existe no banco (tables/public/integration_secret_refs.md) e supabase/functions/_shared/secret-refs.ts:9-11 adiciona a migração opt-in. vault.md: _nenhum_ (0…
 
 ### F2907 · Visibilidade do menu não é RBAC (AppSidebar.tsx:325 só esconde adminOnlyItems)
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** AppSidebar.tsx:325 só esconde adminOnlyItems quando userType === "admin"; itens <Manager> (/analytics, /relatorios, /metas) aparecem para qualquer papel e são barrados só no ProtectedRoute → usuário vai para /acesso-negado.
 - **Fontes:** `docs/estado/01_FRONTEND_ROTAS.md:299-299`
-- **O que falta:** filtrar os itens de menu Manager-only por papel antes de renderizar, não só pelo ProtectedRoute da rota
-- **Evidência:** src/components/organisms/AppSidebar.tsx:287-299 só filtra adminOnlyItems quando userType==='admin'; groupedItems (inclui itens que levam a rotas Manager) renderiza sem checagem de papel. grep por requireAdminOrManager em sidebarMenuData.ts/AppSidebar.tsx → 0 resultados. src/routes/AppRoutes.tsx:203 confirma que o bloqueio real só existe no ProtectedRoute requireAdminOrManager (nível de rota), redirecionando para /acesso-negado.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** filtrar itens e modos do menu pelo papel real (useCurrentUserRole) e bloquear viewMode 'gestao' para quem não é admin/manager, em vez de confiar só no localStorage
+- **Evidência:** src/components/organisms/AppSidebar.tsx:287-299 só filtra adminOnlyItems quando userType==='admin'; groupedItems (inclui itens que levam a rotas Manager) renderiza sem checagem de papel. grep por requireAdminOrManager em sidebarMenuData.ts/AppSidebar.tsx → 0 resultados. src/routes/AppRoutes.tsx:203 confirma que o bloqueio real só existe no ProtectedRoute requireAdminOrManager (nível de rota), redirecionando para /acesso-negado.| cético: src/components/organisms/AppSidebar.tsx:287-296: adminOnlyItems só aparecem com userType==='admin'. :110-111: mainItems/groupedItems dependem só de viewMode. :98-104: o viewMode vem do localStorage 'sidebar_view_mode', sem validar o papel. :204: o seletor de modo aparece também para 'hybrid', que não é manager. sidebarMenuData.ts:100-104: o modo gestao inclui /metas, /analytics e /relatorios, rotas <Manager>. Um hybrid (ou quem tiver 'gestao' salvo no lo…
 
 ### F2909 · Zero tabelas com RLS sem nenhuma policy
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** `not exists (pg_policies)` = 0 tabelas.
 - **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:69`
-- **O que falta:** criar policy deny-all explícita (ou documentar a intenção) para public.webhook_dispatch_rate, hoje a única tabela com RLS habilitado e zero policies
-- **Evidência:** Snapshot de produção 20/11/2026, tables.md: filtrando RLS='sim' e policies='0' aparece 1 linha — public.webhook_dispatch_rate. tables/public/webhook_dispatch_rate.md confirma 0 policies, sem comentário de intenção (diferente de webhook_events, que tem 1 policy deny-all documentada). As tabelas que motivaram a PR #424 (daily_challenge_rotations, geocode_cache) já aparecem corrigidas (1 policy cada).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** criar policy deny-all explícita (ou documentar a intenção) em public.webhook_dispatch_rate
+- **Evidência:** Snapshot de produção 20/11/2026, tables.md: filtrando RLS='sim' e policies='0' aparece 1 linha — public.webhook_dispatch_rate. tables/public/webhook_dispatch_rate.md confirma 0 policies, sem comentário de intenção (diferente de webhook_events, que tem 1 policy deny-all documentada). As tabelas que motivaram a PR #424 (daily_challenge_rotations, geocode_cache) já aparecem corrigidas (1 policy cada).| cético: Snapshot lints.md:7: 'MÉDIA \| rls_no_policies \| public.webhook_dispatch_rate \| RLS ligado sem policies'. A afirmação '0 tabelas' é falsa em 20/11/2026: há 1.
+
+### F2911 · A/B testing framework
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Framework de testes A/B.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:597-597`
+- **O que falta:** Ligar o A/B de cadências (chamar assign_cadence_variant e gravar cadence_ab_assignments na inscrição) e conectar ab_tests/experiment_variants a um hook useABTest ou removê-las. Hoje só o A/B de passos de sequência funciona ponta a ponta.
+- **Evidência:** Origem: docs/FUNCIONALIDADES_COMPLETAS.md:593-596 (A/B dentro de Feature Flags). As tabelas genéricas ab_tests e experiment_variants existem (tables.md:8,159), mas nada as usa: grep "ab_tests'\|experiment_variants" em src e supabase/functions → 0 (só cadence_ab_tests em src/hooks/cadences/useABTests.ts:36). A/B de cadências quebrado: private.assign_cadence_variant (functions.md:22, coluna código '—') não tem chamador em código, cron ou trigger; nada grava cadence_ab_assignments (grep em src/supabase/functions → 0), e get_ab_test_results lê essa tabela (get_ab_test_results__e6d4184934b0c92a.sql:24-29) → resultados sempre vazios. Único fluxo ponta a ponta: A/B de passos de sequência — sequence-runner/index.ts:601-616 (pick_step_variant + insert em sequence_step_assignments), sequence-runner na allowlist (deploy.yml:144), cron sequence-runner-5min (cron.md:40), ABTestPanel montado em src/p…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2912 · Convenção: edges validam JWT via getClaims() de _shared
 
 - **Tipo:** Service/lib
 - **O que os docs afirmam:** Todas as edges (exceto webhooks públicos) validam JWT via getClaims() conforme padrão em _shared/.
 - **Fontes:** `docs/SECURITY_HARDENING.md:106-112`
-- **O que falta:** atualizar docs/SECURITY_HARDENING.md:106-108 (convenção real é getUserClient/getUser, mais segura, não getClaims); confirmar padrão de auth das ~58 functions que não usam getUserClient
-- **Evidência:** getClaims só aparece em supabase/functions/_shared/auth-client.ts dentro de um COMENTÁRIO explicando por que NÃO usar (:50-52: getUser() valida assinatura no servidor; getClaims só decodifica localmente, token forjado passaria). O helper real é getUserClient (usa auth.getUser), usado em 113/171 functions. docs/SECURITY_HARDENING.md:106-108 ainda descreve a convenção como getClaims(), o que está errado.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** corrigir docs/SECURITY_HARDENING.md:106-108 e auditar as cerca de 31 functions sem helper de auth (cron, webhooks e públicas) quanto a assinatura, rate limit e Zod
+- **Evidência:** getClaims só aparece em supabase/functions/_shared/auth-client.ts dentro de um COMENTÁRIO explicando por que NÃO usar (:50-52: getUser() valida assinatura no servidor; getClaims só decodifica localmente, token forjado passaria). O helper real é getUserClient (usa auth.getUser), usado em 113/171 functions. docs/SECURITY_HARDENING.md:106-108 ainda descreve a convenção como getClaims(), o que está errado.| cético: grep -rn getClaims supabase/functions → único hit em _shared/auth-client.ts:50, um comentário que desaconselha o uso. A convenção real é getUser()/getUserClient. Contagem própria: 140 de 171 index.ts usam getUserClient, auth.getUser ou helpers equivalentes. docs/SECURITY_HARDENING.md:106-108 continua descrevendo getClaims().
 
 ### F2914 · Etapa canônica 26/08 nº 51: Parametrizar os 12 scripts secretos (env/Vault; dry-run; recusa sem project ref)
 
 - **Tipo:** Service/lib
 - **O que os docs afirmam:** Etapa canônica 51 (plano 26/08, matriz de status 30/08, estado 🟡): gitleaks limpo no HEAD; parametrização já presente; pendente dry-run e recusa sem project ref.
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:196-196`
-- **O que falta:** adicionar flag --dry-run aos scripts/seed-_.ts e checagem explícita de project ref antes de permitir escrita; scripts/remove-demos_.ts não existe
-- **Evidência:** requireSupabaseAdminEnv.ts:19-34 valida HTTPS (exceto loopback) e :36-42 exige CONFIRM_SUPABASE_ADMIN_WRITE=EXECUTAR_ESCRITA_ADMINISTRATIVA (cobre parametrização+confirmação). grep por dry-run/dryRun em scripts/ → nenhum nos seed-_.ts; grep por projectRef/PROJECT_REF em scripts/lib e seed-_.ts → 0. scripts/remove-demos*.ts citado nos artefatos esperados não existe no repo. docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:196 já registrava exatamente este estado.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** flag --dry-run nos scripts/seed-*.ts e run-win-loss-analysis.ts e checagem do project ref esperado (recusar se SUPABASE_URL não bater) antes de escrever
+- **Evidência:** requireSupabaseAdminEnv.ts:19-34 valida HTTPS (exceto loopback) e :36-42 exige CONFIRM_SUPABASE_ADMIN_WRITE=EXECUTAR_ESCRITA_ADMINISTRATIVA (cobre parametrização+confirmação). grep por dry-run/dryRun em scripts/ → nenhum nos seed-_.ts; grep por projectRef/PROJECT_REF em scripts/lib e seed-_.ts → 0. scripts/remove-demos*.ts citado nos artefatos esperados não existe no repo. docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:196 já registrava exatamente este estado.| cético: A parametrização via env existe (scripts/lib/requireSupabaseAdminEnv.ts:8-18) e a confirmação é explícita (:37-43). grep -iE 'dry.?run\|DRY_RUN' em scripts/seed-_.ts, scripts/run-win-loss-analysis.ts e scripts/lib → só o arquivo de config scripts/automation.config.json, nenhum seed. grep -iE 'project.?ref\|usyxfpq' em scripts/lib e scripts/seed-_.ts → 0. Os scripts/remove-demos*.ts foram removidos de propósito no commit a2…
 
 ### F2915 · getCorsHeaders em 172/172 (report-embed-public com *)
 
 - **Tipo:** Service/lib
 - **O que os docs afirmam:** P067 P: 149/172; report-embed-public com * literal.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:162`
-- **O que falta:** migrar check-quote-expiration, twilio-call-status e twilio-call-twiml para getCorsHeaders (ou documentar exceção); hoje é 167/171, não 172/172
-- **Evidência:** Varredura em todos os index.ts de supabase/functions: 4 sem getCorsHeaders (check-quote-expiration, report-embed-public, twilio-call-status, twilio-call-twiml) de 171 — 167/171. report-embed-public/index.ts:141,148,166,173,180,324 usa '*' literal, exatamente como descrito (embed público intencional).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** migrar check-quote-expiration, twilio-call-status e twilio-call-twiml para getCorsHeaders ou documentar a exceção (server-to-server); report-embed-public com '*' é intencional
+- **Evidência:** Varredura em todos os index.ts de supabase/functions: 4 sem getCorsHeaders (check-quote-expiration, report-embed-public, twilio-call-status, twilio-call-twiml) de 171 — 167/171. report-embed-public/index.ts:141,148,166,173,180,324 usa '_' literal, exatamente como descrito (embed público intencional).| cético: Contagem própria nos index.ts de supabase/functions: 167 de 171 usam getCorsHeaders. Ficam de fora check-quote-expiration, report-embed-public, twilio-call-status e twilio-call-twiml. report-embed-public é o único index.ts com 'Access-Control-Allow-Origin': '_' literal. Nenhum importa o corsHeaders estático.
 
 ### F2916 · Rate limiter compartilhado trata Bearer sintaticamente válido como autenticado sem verificar JWT
 
 - **Tipo:** Service/lib
 - **O que os docs afirmam:** Doc: limitador compartilhado aceita Bearer ey... como autenticado sem validação; proteção por instância e dependente de cabeçalhos de IP.
 - **Fontes:** `docs/auditoria/VALIDACAO_EXAUSTIVA_ONDA_0_2026-08-26.md:73-74`
-- **O que falta:** validar o JWT com getUser() antes de usar seu sub como chave de rate-limit; adicionar teste negativo com Bearer forjado
-- **Evidência:** supabase/functions/_shared/rate-limit.ts:63-83 rateLimitUserKey extrai 'sub' do Bearer com atob SEM verificar assinatura (comentário admite isso), usado como chave de bucket em supabase/functions/ai-copilot/index.ts:20 antes de qualquer validação real de auth. O campo bypassAuthenticated (:25) é declarado mas nunca lido em checkRateLimit/enforceRateLimit (dead code) — não há bypass total, mas também não há verificação de assinatura antes de usar o sub como chave. Não existe arquivo de teste para rate-limit.ts.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** aplicar o rate limit por usuário só depois do getUser (usar user.id validado como key) e criar um teste negativo com Bearer forjado
+- **Evidência:** supabase/functions/_shared/rate-limit.ts:63-83 rateLimitUserKey extrai 'sub' do Bearer com atob SEM verificar assinatura (comentário admite isso), usado como chave de bucket em supabase/functions/ai-copilot/index.ts:20 antes de qualquer validação real de auth. O campo bypassAuthenticated (:25) é declarado mas nunca lido em checkRateLimit/enforceRateLimit (dead code) — não há bypass total, mas também não há verificação de assinatura antes de usar o sub como chave. Não existe arquivo de teste para rate-limit.ts.| cético: O bypass descrito no doc foi removido: _shared/rate-limit.ts:100-102 diz que a presença de Bearer não prova autenticação e o limiter também limita tokens forjados. bypassAuthenticated (:25) é declarado e nunca lido em checkRateLimit. Resta outro problema: rateLimitUserKey (:73-87) usa o sub do JWT sem verificar a assinatura como chave do bucket, e ai-copilot/index.ts:19-2…
 
 ### F2917 · Sanitização de objetos de erro antes de console.error
 
 - **Tipo:** Service/lib
 - **O que os docs afirmam:** Ressalva: erros do Supabase/WebAuthn podem conter detalhes de requisição; sanitizar antes de logar (168 console.*).
 - **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:118-120`
-- **O que falta:** proibir no eslint console.error/warn diretos fora de src/lib/log/logger.ts e migrar os 65 arquivos restantes
-- **Evidência:** src/lib/log/logger.ts:36-67 sanitiza com maskFreeText antes de console.error/warn. Mas eslint.config.js:66 define 'no-console': ['error', {allow:['warn','error']}] — console.error/warn crus continuam permitidos fora do logger (contradiz comentário em logger.ts:4). 65 arquivos em src/ têm console.error fora do logger central, não sanitizados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** sanitizar no interceptor de errorTracking.ts (maskFreeText nos args) e/ou proibir console.error/warn fora do logger via eslint, migrando os 65 arquivos
+- **Evidência:** src/lib/log/logger.ts:36-67 sanitiza com maskFreeText antes de console.error/warn. Mas eslint.config.js:66 define 'no-console': ['error', {allow:['warn','error']}] — console.error/warn crus continuam permitidos fora do logger (contradiz comentário em logger.ts:4). 65 arquivos em src/ têm console.error fora do logger central, não sanitizados.| cético: src/lib/log/logger.ts sanitiza (maskFreeText), mas eslint.config.js:66 permite console.warn/error diretos, ao contrário do que afirma o comentário em logger.ts:3-4. 65 arquivos em src chamam console.error fora de lib/log. src/lib/errorTracking.ts:221-238 intercepta console.error e repassa os args crus para captureError e originalError. grep 'mask\|sanitiz\|redact\|pii' em errorTracking.ts → 0, ou seja, o erro vai para o tracking sem sanitização.
 
 ### F3898 · Service/lib check-no-committed-service-role (2 afirmações nos docs)
 
@@ -2317,6 +2974,24 @@
 - **Evidência:** scripts/security/check-no-committed-service-role.ts existe mas nenhum import encontrado (grep)
 - **Revisão:** sem contestação cética concluída.
 
+### F5954 · Service/lib cors (10 afirmações nos docs)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Cabeçalhos CORS + preflight. Doc mede 163 / 168 funções importando _shared/cors.ts.| Utilitários compartilhados das edge functions. \| _shared/cors.ts cai para * sem ALLOWED_ORIGINS; maioria importa constante estática *. \| corsHeaders usa Access-Control-Allow-Origin: * em todas as edge functions; recomenda getCorsHeaders(origin) com ALLOWED_ORIGINS + Vary: Origin. \| Doc: CORS compara origens com semântica segura para curingas; as cinco rotas críticas e o fallback do middleware calculam headers pela origem. \| 156 dos 170 handlers importam corsHeaders estático; somente 9 usam getCorsHeaders dinâmico; fallback Access-Control-Allow-Origin: * quando ALLOWED_ORIGINS não configurado. \| Doc P1:…
+- **Fontes:** `docs/estado/10_EDGE_FUNCTIONS.md:96-102`, `docs/FUNCIONALIDADES_COMPLETAS.md:659-659`, `docs/auditoria/RELATORIO_FALHAS.md:459-463`, `docs/reports/BACKEND_ANALYSIS_REPORT.md:249-273`, `docs/auditoria/EXECUCAO_ONDA_0_2026-08-26.md:19`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:186-188` e mais 4
+- **O que falta:** Trocar corsHeaders por getCorsHeaders(req) em _shared/rate-limit.ts:217 e _shared/http-envelope.ts:27,69, tirar o '*' das respostas de erro de report-embed-public, migrar os handlers restantes para getServiceClient e remover o export corsHeaders estático.
+- **Evidência:** A base existe: supabase/functions/_shared/cors.ts:23-33 traz uma allowlist default sem '_' (o fallback dispensa ALLOWED_ORIGINS), :86-106 tem getCorsHeaders(req) com Vary: Origin, \_shared/cors_test.ts existe e grep -l getCorsHeaders */index.ts → 167/171. Ainda resta curinga estático: cors.ts:112-115 exporta corsHeaders com ACAO '*', usado em \_shared/rate-limit.ts:15,217 (resposta 429 de enforceRateLimit, usado por 60 functions) e em \_shared/http-envelope.ts:12,27,69. report-embed-public/index.ts:141,148,166,173,180,324 responde erros com ACAO '_'. O helper central não está em todos os handlers: grep -l SUPABASE_SERVICE_ROLE_KEY */index.ts → 90, contra getServiceClient → 52. Secret ALLOWED_ORIGINS NÃO VERIFICADO (exige o painel de secrets).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5955 · Service/lib rate-limit (5 afirmações nos docs)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Rate limit. Doc mede 4 funções importando _shared/rate-limit.ts.| ARCHITECTURE: rate limiting/circuit breaker onde aplicável (ADR-004). \| Qualquer `Authorization: Bearer ey...` faz bypass (regex sem validar); limitador in-memory por isolate. \| L465 NI: _shared/rate-limit.ts:2,10 em memória. \| ADR-008: funções anon que fazem escrita são protegidas por rate-limit em nível de edge (_shared/rate-limit.ts).
+- **Fontes:** `docs/estado/10_EDGE_FUNCTIONS.md:96-112`, `docs/ARCHITECTURE.md:92-92`, `docs/auditoria/RELATORIO_FALHAS.md:465-468`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:298`, `docs/decisions/ADR-008-anon-executable-security-definer.md:27-27`
+- **O que falta:** Contador compartilhado (tabela ou KV) no lugar do Map em memória, como o critério 'limitador em banco/KV' exige.
+- **Evidência:** supabase/functions/_shared/rate-limit.ts:2 ('in-memory rate limiter per edge-function isolate'), :10-11 (limite efetivo = instâncias × limite), :39-40 'const buckets = new Map' (contador por isolate). O bypass por Bearer foi removido (:101-103). O helper é importado por 63 arquivos (grep -rln _shared/rate-limit supabase/functions). O banco só recebe log best-effort em rate_limit_logs.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3900 · Service/lib requireSupabaseAdminEnv (3 afirmações nos docs)
 
 - **Tipo:** Service/lib
@@ -2326,6 +3001,15 @@
 - **Evidência:** scripts/lib/requireSupabaseAdminEnv.ts existe mas nenhum import encontrado (grep)
 - **Revisão:** sem contestação cética concluída.
 
+### F5957 · CHECK login_alerts.alert_type (new_ip/new_location/suspicious) com produtor
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Valores do CHECK mortos (mig/20251231121413:19); nenhum código gera alertas de login.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:230`
+- **O que falta:** Um produtor dos tipos new_ip, new_location e suspicious; além disso, deploy e chamador para new-device-alert.
+- **Evidência:** O CHECK existe em tables/public/login_alerts.md:38. O único produtor, supabase/functions/new-device-alert/index.ts:175-183, grava apenas alert_type 'new_device'. Essa function está fora da allowlist ACTIVE de .github/workflows/deploy.yml:144 (parse das 100 entradas: ausente). ausente: grep -rnE "'(new_ip\|new_location\|suspicious)'" src supabase/functions → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F2921 · Consent management integrado
 
 - **Tipo:** Tabela/view/coluna
@@ -2334,6 +3018,285 @@
 - **O que falta:** Criar UI/hook para registrar e revogar consentimento (consent_records) por titular; deployar twilio-call-twiml e twilio-click-to-call (incluir na allowlist deploy.yml:144) ou mover a checagem para function deployada.
 - **Evidência:** Backend existe: public.consent_records com RLS e 4 policies (contexto/supabase/tables.md:102; tables/public/consent_records.md:64-94); RPCs has_active_consent/has_phone_consent (functions.md:248,250). Opt-out usado por send-multichannel-message/index.ts:290-293 (deployada, deploy.yml:144). Mas: nenhum código em src/ lê/escreve consent_records (grep -rln 'consent_records' src → só types.ts); has_phone_consent só é chamada por twilio-call-twiml/twilio-click-to-call, que NÃO estão na allowlist deploy.yml:144; consent_records tem 0 linhas (stats.md:188); docs/LGPD.md:112 'A UI para colher o consentimento do titular ainda é pendência de produto'. Única UI: revogação via fila do titular (src/pages/AdminSolicitacoesTitular.tsx:64,479).
 - **Revisão:** sem contestação cética concluída.
+
+### F5962 · Tabela access_denied_logs (8 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** 4 bloqueios reais, máx 2026-08-13.| Doc não verificou se as 4 linhas refletem tentativas reais ou testes. \| O dicionário declara constraint FK de `access_denied_logs.user_id` para `auth.users.id`. A coluna existe no banco, mas nenhuma constraint FOREIGN KEY correspondente consta em relationships.md do snapshot real. \| Log de acessos negados. \| Logs de acesso negado / trilha de auditoria. \| Doc lista a tabela `access_denied_logs` (logs de acesso negado) com RLS: Admin read, auth insert. \| Censo count(*) real em 2026-08-16: 4 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100. \| Logs citados como existentes mas sem TTL formal.
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:79`, `docs/estado/01_FRONTEND_ROTAS.md:396-396`, `docs/DATA_DICTIONARY.md:422`, `docs/FUNCIONALIDADES_COMPLETAS.md:560-560`, `docs/FUNCIONALIDADES_SISTEMA.md:355-355; docs/FEATURE_SUMMARY.md:63-63`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083` e mais 2
+- **O que falta:** FK user_id → auth.users(id), ou corrigir o dicionário; consolidar as policies INSERT duplicadas.
+- **Evidência:** O fluxo principal funciona: ProtectedRoute grava (src/components/auth/ProtectedRoute.tsx:33), AccessDeniedLogs lista (src/components/settings/AccessDeniedLogs.tsx:80) e está montado em src/pages/Configuracoes.tsx:346, com RLS de leitura só para admin (tables/public/access_denied_logs.md:55). Mas a FK declarada no dicionário não existe: a seção Constraints (access_denied_logs.md:30-34) só tem access_denied_logs_pkey. A tabela também não tem coluna updated_at, e há 3 policies INSERT (:62, :72, :82).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5963 · Tabela active_sessions (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Sessões ativas e refreshes.| FUNCIONALIDADES diz gestão de sessões com refresh tracking e max lifetime (useSessionManagement); FEATURE_SUMMARY corrige: tabelas e tracking existem, mas não há SessionManager.tsx/hook de gestão no frontend. \| O doc lista active_sessions entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Controle de sessão custom; validate_session/refresh_session também mortas. \| Doc lista a tabela `active_sessions` (sessões ativas) com RLS: Admin all, user own. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:546-546`, `docs/FUNCIONALIDADES_SISTEMA.md:375-375; docs/FUNCIONALIDADES_SISTEMA.md:502-502; docs/FEATURE_SUMMARY.md:69-71`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:31`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/estado/11_DADOS_BANCO.md:159-159`
+- **O que falta:** Registrar e renovar a sessão no login e no TOKEN_REFRESHED (AuthContext), não só quando alguém abre /seguranca.
+- **Evidência:** createSession só roda no useEffect de src/hooks/useSessionManagement.ts:291-295. O hook é usado apenas por src/components/security/SessionManager.tsx, montado só em src/pages/SecurityDashboard.tsx:284 (/seguranca). stats.md:239 mostra active_sessions com 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5964 · Tabela activities_active (7 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** count(_) real em 2026-08-16: 2.228 linhas.| Relações expostas no OpenAPI do destino e ausentes de types.ts: activities_active, clients_active, tasks_active, v_active_activities, v_active_clients, v_active_products, v_active_suppliers, v_active_teams, v_deleted_clients. \| activities_active, clients_active, tasks_active, v_active__, v_deleted_clients e 12 views v_* admin sem .from() em src/. \| Nove views exclusivas do destino são security definer por padrão, têm SELECT efetivo para anon e podem contornar RLS. \| Fila canônica do handoff (onda 1): Propor contenção das nove views abertas a anon. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13. \…
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:244-244`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:498-500`, `docs/estado/09_HOOKS_SERVICES.md:331-333`, `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:68-68`, `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:284-284`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:654-654` e mais 1
+- **O que falta:** Um consumidor real (hook, página ou RPC) para activities_active e as views irmãs, ou decisão registrada de drop.
+- **Evidência:** A view existe com security_invoker=true (views.md:4-12) e só tem grants para authenticated e service_role (grants.md:43-44), então a contenção de anon foi cumprida. Não há consumidor: a única ocorrência fora de types.ts é um teste de contrato (supabase/functions/_shared/canonical-hardening_contract_test.ts:62-64).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5966 · Tabela audit_log (22 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Sem .from literal mas com dados: audit_log, coaching_scorecard_config, cron_failure_alerts, data_access_log, db_rollback_snapshots, lead_score_history, maintenance_log, migration_log, monthly_sales_summary, plan_rollback_ddl, roles e territories.| Interseção nominal de 23 relações: audit_log, ip_whitelist, login_attempts, notification_preferences, notifications, order_items, orders, password_reset_requests, permissions, price_history, products, push_subscriptions, query_telemetry, quote_items, quotes, role_permissions, roles, sales_goals, saved_filters, scheduled_reports, suppliers, user_roles e webhook_deliveries. \| Doc: Advisor aponta 6 pares duplicados; remoção não executada. \| Doc apo…
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:538-538`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:535-545`, `docs/auditoria/VALIDACAO_SINCRONIA_GITHUB_SUPABASE_2026-09-10.md:180-184,202`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:117,161,166`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:247,236-238`, `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:315-315` e mais 15
+- **O que falta:** Repontar log_soft_delete, o overload antigo de log_audit_event e audit_trigger_func para audit_logs, e deprecar ou dropar audit_log.
+- **Evidência:** supabase/migrations/20261001193100_audit_log_canonical.sql:1-25 declara audit_log superseded. Mesmo assim, os triggers audit_soft_delete_products, audit_soft_delete_suppliers e audit_soft_delete_teams seguem enabled (triggers.md:213, :346, :359) e chamam log_soft_delete, que faz INSERT INTO audit_log (functions/public/log_soft_delete__12ae32cb1ec02d01.sql:7). log_audit_event__12ae32cb1ec02d01.sql:8 e audit_trigger_func__12ae32cb1ec02d01.sql:20,27,34 também gravam nela. stats.md:38 mostra ~340 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5968 · Tabela blocked_ips (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Doc lista a tabela `blocked_ips` (IPs bloqueados) com RLS: Admin only.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/estado/11_DADOS_BANCO.md:162-162`
+- **O que falta:** Aplicar o bloqueio: chamar is_ip_blocked no login ou em middleware de edge e negar o acesso.
+- **Evidência:** O CRUD existe em src/hooks/useIPBlocking.ts:37, :59 e :87, via BlockedIPsPanel em src/pages/SecurityDashboard.tsx:278. A checagem useCheckIPStatus (src/hooks/useSecurityMonitoring.ts:5) só é re-exportada (src/hooks/useIPBlocking.ts:120) e não tem consumidor. ausente: grep -rln 'is_ip_blocked\|blocked_ips' supabase/functions → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5969 · Tabela consent_records (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Migration real é 20261001150100_lgpd_consent_and_anonymization.sql (doc cita 150000); types.ts já tem consent_records/data_subject_requests; verificação §6 não registrada.| Registra consentimento por finalidade (marketing, analytics, visitor_tracking, voice_recording, whatsapp) e base legal; revoked_at marca revogação.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:143`, `docs/LGPD.md:26-33`
+- **O que falta:** UI ou edge que registre e revogue consentimento (INSERT e UPDATE de revoked_at); executar e registrar a §6 do LGPD.md.
+- **Evidência:** A tabela tem RLS, e há leitores no SQL e na edge twilio-call-twiml (comentário em supabase/functions/twilio-call-twiml/index.ts:133-137, consulta de consentimento). Não há escritor: ausente: grep -rnE 'consent_records\|record_consent' src supabase/functions (sem types.ts) → só o comentário; grep 'INSERT INTO._consent_records' em functions/_.sql → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5970 · Tabela data_access_log (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Trilha de auditoria para todo acesso a dados.| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Doc: infra interna de auditoria/ops — MANTER, ganhou política de retenção no pacote. Estado real 2026-11-20: existe no banco (~120). \| Censo count(*) real em 2026-08-16: 101 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.
+- **Fontes:** `docs/SECURITY.md:40`, `docs/DEAD_TABLES.md:58`, `docs/estado/11_DADOS_BANCO.md:84-84`
+- **O que falta:** Um consumidor (relatório ou painel admin) e cobertura de leituras e de outras tabelas sensíveis; ou registrar a decisão de manter só como trilha de clients.
+- **Evidência:** O escritor é só o trigger log_clients_access em clients, AFTER INSERT/UPDATE/DELETE (triggers.md:82, função log_data_access). stats.md:67 mostra ~120 linhas. ausente: grep -rn data_access_log src supabase/functions (sem types.ts) → 0 resultados (nenhum leitor).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5971 · Tabela data_subject_requests (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** data_subject_requests, anonymize_data_subject, has_active_consent e is_email_opted_out sem nenhum chamador.| O doc lista data_subject_requests entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). LGPD (DSAR) criado em 2026-10, sem UI nem edge; só aparece em teste de contrato. \| Fila de pedidos do titular: access, rectification, erasure, portability, consent_revocation, information; due_at default +15 dias.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:131`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:32`, `docs/LGPD.md:45-49`
+- **O que falta:** Item no menu admin (src/components/layout/sidebar/sidebarMenuData.ts) ou link em AdminQuickLinks para /admin/solicitacoes-titular.
+- **Evidência:** O CRUD e a RPC estão em src/hooks/admin/useDataSubjectRequests.ts:51, :95, :113 e :142 (rpc anonymize_data_subject). A rota existe em src/routes/AppRoutes.tsx:506-509. Não há entrada de menu nem link: grep -rn 'solicitacoes-titular' src só acha AppRoutes.tsx e o href da própria página (src/pages/AdminSolicitacoesTitular.tsx:184); sidebarMenuData.ts não tem LGPD nem titular.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5973 · Tabela geo_blocked_regions (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** GeoBlockingManager.tsx:123/135 usa geo_blocked_regions e geo_access_logs, que existem só em produção (criadas fora do repo), junto com is_country_blocked.| Doc lista a tabela `geo_blocked_regions` (regiões bloqueadas) com RLS: Admin manage, auth read. \| Drift: tabela só em produção. \| 0 linhas; 20260317231542_*.sql dropa policy de tabela que o repo nunca declarou. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:103,279,282`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/estado/ESTADO_ATUAL.md:87-88`, `docs/estado/11_DADOS_BANCO.md:460-460`, `docs/estado/11_DADOS_BANCO.md:184-184`
+- **O que falta:** Chamar is_country_blocked no login ou em edge e gravar geo_access_logs.
+- **Evidência:** A migration de reconciliação existe (supabase/migrations/20261117070000_reconcilia_objetos_orfaos_producao.sql, 9 menções a geo_blocked_regions), e GeoBlockingManager está montado em src/pages/Configuracoes.tsx:313. Mas a regra não é aplicada: ausente: grep -rn is_country_blocked src supabase/functions → 0 resultados. geo_access_logs só é lida (src/components/security/GeoBlockingManager.tsx:135).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5974 · Tabela ip_whitelist (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Doc lista a tabela `ip_whitelist` (IPs permitidos) com RLS: Admin only.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/estado/11_DADOS_BANCO.md:186-186`
+- **O que falta:** Aplicar a whitelist no fluxo de acesso (login, middleware ou edge).
+- **Evidência:** O CRUD está em src/components/security/IPWhitelistManager.tsx:56, :74 e :96, montado em src/pages/Configuracoes.tsx:309. A rpc is_ip_whitelisted só aparece em useCheckIPStatus (src/hooks/useSecurityMonitoring.ts:9), que não tem consumidor; :91 só conta registros. ausente: grep -rln 'ip_whitelist\|is_ip_whitelisted' supabase/functions → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5975 · Tabela known_devices (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Apêndice B: tabelas public sem linhas no snapshot (grupo K): known_devices, kudos. Vazio não significa inútil; várias têm código, migrations ou jobs associados.| Dispositivos conhecidos por usuário. \| Dispositivos conhecidos/confiáveis por usuário. \| Doc lista a tabela `known_devices` (dispositivos conhecidos) com RLS: Own user only. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:823-848`, `docs/FUNCIONALIDADES_COMPLETAS.md:545-545`, `docs/FUNCIONALIDADES_SISTEMA.md:374-374; docs/FEATURE_SUMMARY.md:68-68`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/estado/11_DADOS_BANCO.md:186-186`
+- **O que falta:** Registrar o dispositivo no login: deployar new-device-alert (allowlist) e chamá-la a partir do fluxo de auth.
+- **Evidência:** A UI lista, marca e remove dispositivos (src/services/knownDeviceService.ts:6, :16 e :23), via KnownDevices em src/pages/Configuracoes.tsx:290. O único INSERT está em supabase/functions/new-device-alert/index.ts:156-158, que está fora da allowlist de deploy.yml:144. ausente: grep -rn 'new-device-alert' src → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5976 · Tabela login_alerts (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Alertas de login suspeito com device fingerprint, IP e localização.| Doc lista a tabela `login_alerts` (alertas de login) com RLS: RLS habilitada (política não detalhada). \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:337-337; docs/FUNCIONALIDADES_SISTEMA.md:383-387`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/estado/11_DADOS_BANCO.md:189-189`
+- **O que falta:** Gravar alertas no login (deploy e chamada de new-device-alert, ou um trigger) e criar uma UI de listagem.
+- **Evidência:** O único escritor é supabase/functions/new-device-alert/index.ts:175-183, fora da allowlist de deploy.yml:144 e sem chamador em src. O único leitor é a contagem em src/hooks/useUnreadNotificationsCount.ts:80.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5978 · Tabela mfa_verification_attempts (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Doc lista a tabela `mfa_verification_attempts` (tentativas MFA) com RLS: RLS habilitada (política não detalhada).| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Doc: escrita pelas funções SQL do fluxo 2FA (MFA customizado incompleto) — manter até decisão sobre MFA. Estado real 2026-11-20: existe no banco (0 linhas). \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/DEAD_TABLES.md:61`, `docs/estado/11_DADOS_BANCO.md:189-189`
+- **O que falta:** Um consumidor (lockout por tentativas ou UI de auditoria), ou decisão de drop junto com o MFA custom.
+- **Evidência:** Os escritores são verify_mfa_code (functions/public/verify_mfa_code__edc236b47ca9fb9f.sql:99) e verify_and_enable_sms (verify_and_enable_sms__664162498c4af8b5.sql:17, :38), chamados por src/hooks/useMFA.ts:271 e :327. Os únicos outros acessos são limpeza e retenção (fn_cleanup_stale_logs__463d4ab7f988f47f.sql:20) e anonimização. Não há lockout nem UI: ausente: grep -rn mfa_verification_attempts src supabase/functions (sem types.ts) → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5979 · Tabela password_history (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Apêndice B: tabelas public sem linhas no snapshot (grupo P): password_history, password_reset_requests, performance_bets, performance_impact_factors, permissions, person_intelligence, personal_assistant_briefings, personal_assistant_nudges, pipeline_coverage_recommendations, pipeline_coverage_snapshots, pipeline_inspection_snapshots, pipeline_inspections, playbook_items, playbook_progress, playbooks, portfolio_settings, price_protection_rules, pricing_rules, prize_wheel_spins, product_stock_log, product_usage, product_usage_events, progressive_goals, prospect_cadences, push_subscriptions. Vazio não significa inútil; várias têm código, migrations ou jobs associados.| Remoção planejada (lista…
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:823-848`, `docs/DEAD_TABLES.md:36`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:29`, `docs/estado/11_DADOS_BANCO.md:191-191`
+- **O que falta:** Ligar o histórico ao fluxo de troca de senha (impedir reuso) ou aplicar o drop planejado com snapshot _tomb_.
+- **Evidência:** A tabela existe com RLS (tables.md), mas não tem escritor nem leitor. ausente: grep -rn password_history src supabase/functions (sem types.ts) → 0 resultados; grep em functions/public/*.sql, triggers.md e cron.md → 0 resultados; ls supabase/migrations| grep -i password_history → 0 resultados (drop planejado não aplicado).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5980 · Tabela password_reset_requests (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Doc lista a tabela `password_reset_requests` (solicitações de reset) com RLS: RLS habilitada (política não detalhada).| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/estado/11_DADOS_BANCO.md:191-191`
+- **O que falta:** Incluir send-password-reset na allowlist do deploy e criar o ponto de entrada do usuário que gera o pedido.
+- **Evidência:** A UI de aprovação está montada (src/components/security/PasswordResetApproval.tsx:58, :73 e :105, em src/pages/Configuracoes.tsx:318). Mas aprovar invoca 'send-password-reset' (PasswordResetApproval.tsx:83-84), que está fora da allowlist de .github/workflows/deploy.yml:144 (parse das 100 entradas: ausente). A criação dos pedidos também depende dela (supabase/functions/send-password-reset/index.ts:91 e :113).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5981 · Tabela permissions (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabelas do modelo de permissão por recurso existem mas sem linhas.| Criado em mig/20251228000002, dropado em mig/20261001203100:40-43 (causava /clientes vazio); permissions/role_permissions/get_user_permissions ficaram como "pacote futuro". \| Doc lista a tabela `permissions` (permissões do sistema) com RLS: RLS habilitada (política não detalhada). \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:74`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:263`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/estado/11_DADOS_BANCO.md:192-192`
+- **O que falta:** Enforcement: get_user_permissions ou has_permission consumido pelo front ou pelas policies; hoje a matriz não restringe nada.
+- **Evidência:** A matriz edita role_permissions (src/components/settings/PermissionMatrix.tsx:59, :70, :88-95 e :132-138, em Configuracoes.tsx:305), e as tabelas têm dados (stats.md:99 e :112). Nada aplica as permissões: has_permission não existe em functions.md, get_user_permissions (functions.md:239) não tem chamador (ausente: grep -rn 'get_user_permissions\|has_permission' src supabase/functions (sem types.ts) → 0 resultados), grep -c has_permission policies.md → 0, e src/hooks/usePermissions.ts:28 lê só user_roles.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5985 · Tabela public.duplicate_block_logs criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:178-178`
+- **O que falta:** Escritor real no fluxo de bloqueio de duplicidade gravando em duplicate_block_logs (ou decisão de drop); hoje a tela de auditoria lê tabela sempre vazia.
+- **Evidência:** Leitor único: src/components/purchase-intelligence/DuplicateBlockAudit.tsx:25 (.from('duplicate_block_logs').select). Escritor ausente: grep -rn duplicate_block_logs src supabase/functions (sem types.ts) → só essa linha; no banco só funções de limpeza citam a tabela (functions/public/fn_cleanup_stale_logs, enforce_telemetry_retention, purge_old_telemetry); triggers.md e cron.md → 0; stats.md:273 → 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5986 · Tabela public.follow_up_audit_logs criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:182-182`
+- **O que falta:** Entrada de menu para /follow-up em src/components/layout/sidebar/sidebarMenuData.ts para o fluxo ser alcançável e alimentar follow_up_audit_logs.
+- **Evidência:** Escritor real: src/pages/FollowUpInteligente.tsx:82 (insert com checagem de erro), rota /follow-up em src/routes/AppRoutes.tsx:312; leitor src/pages/FollowUpAudit.tsx:135 em /follow-up/audit (AppRoutes.tsx:314-317). Sem entrada de menu: grep -i follow src/components/layout/sidebar/sidebarMenuData.ts → 0 resultados; acesso só por URL/prefetch (src/components/navigation/NavLink.tsx:22) e busca semântica (semanticSearchHelpers.ts:60). stats.md:277 → 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5987 · Tabela public.intent_audit_logs criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:185-185`
+- **O que falta:** Gravar o estágio anterior real, checar erro do insert e implementar (ou remover) o retry por cron/worker.
+- **Evidência:** Escritor em src/components/cadences/TodaysCadenceTasks.tsx:128-138, montado em src/pages/Cadencias.tsx:269; grava dado fixo old_stage: 'current' com comentário '// Simplified' (linha 133) e não checa o erro do insert (linha 128, await sem destructuring). Ramo retry só faz log e admite depender de cron inexistente (linhas 121-124). stats.md:372 → 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5989 · Tabela public.rate_limit_settings criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:200-200`
+- **O que falta:** Seed das ações (ou UI de criação) e fazer o limitador das edge functions ler rate_limit_settings.
+- **Evidência:** Front só lê e faz update por id: src/hooks/useRateLimit.ts:33-36 (select) e :45-55 (update .eq('id')). Sem insert/seed: grep rate_limit_settings src supabase/functions scripts → só useRateLimit.ts; stats.md:159 → 0 linhas, logo não há linha a editar. O limitador real usa config em código (_shared/rate-limit.ts, ex.: receive-quote-sync/index.ts:415 limit 300) e não lê a tabela; check_rate_limit sem chamador.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5991 · Tabela public.role_permissions criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:201-201`
+- **O que falta:** usePermissions (ou policies/RPC) consumir role_permissions, ou tornar a matriz somente leitura espelhando o JSON.
+- **Evidência:** Tabela tem ~30 linhas (stats.md:99) e escritor real: src/components/settings/PermissionMatrix.tsx:86-97 (delete/insert), montado em src/pages/Configuracoes.tsx:305. Mas a autorização efetiva não lê o banco: src/hooks/usePermissions.ts:4 e :14-16 usam src/config/role-permissions.json; get_user_permissions sem chamador (grep src supabase/functions → 0); policies.md:727-728 só controlam acesso à própria tabela. Editar a matriz na UI não muda permissão.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5992 · Tabela public.security_alert_settings criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:205-205`
+- **O que falta:** Seed de 1 linha por migration ou upsert na UI, para a configuração ser salva e lida pela edge.
+- **Evidência:** stats.md:397 → 0 linhas, sem seed. UI src/components/settings/SecurityAlertSettings.tsx:37-41 usa .limit(1).single() (erro sem linha) e o save :59-65 só faz update e lança 'Settings not found' sem id. Edge supabase/functions/access-denied-alerts/index.ts:116-127 cai nos DEFAULT_* quando vazia; a configuração da UI nunca é persistida.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5994 · Tabela security_events (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** security_events, active_sessions, blocked_ips, ip_whitelist, known_devices, webauthn_credentials, webauthn_challenges, user_mfa_settings, mfa_verification_attempts, rate_limit_logs, rate_limit_settings, push_subscriptions, session_activity, security_alert_settings, security_alert_history, login_attempts, password_reset_requests, geo_blocked_regions, geo_access_logs, query_telemetry, web_vitals_samples, user_permissions_cache, api_tokens — todas 0.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| security_events guarda event_type='access_denied', user_id, created_at e metadata->>'resource' da rota bloqueada. \| Lista B d…
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:81`, `docs/estado/11_DADOS_BANCO.md:206-206`, `docs/runbooks/access-denied.md:12-21`, `docs/DEAD_TABLES.md:64`
+- **O que falta:** Consumidor (UI/view/alerta) de security_events e escrita de eventos access_denied pelo app, ou decisão de drop.
+- **Evidência:** Escritor SQL existe: trigger trg_audit_user_roles (triggers.md:371) → audit_user_roles_change insere em security_events só quando o papel admin muda (functions/public/audit_user_roles_change__12ae32cb1ec02d01.sql:35-59); log_security_event e fn_check_slo_burn_rate sem chamador/cron. Nenhum consumidor: grep -rnw security_events src supabase/functions (sem types.ts) → 0; views.md e cron.md → 0. App não grava access_denied em security_events. stats.md:128 → 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5995 · Tabela session_activity (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| O doc lista session_activity entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Tracking de sessão abandonado; só aparece em anonymize_data_subject (morta). \| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Doc: infra interna de auditoria/ops — MANTER, ganhou política de retenção no pacote. Estado real 2026-11-20: existe no banco (0 linhas).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:207-207`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:30`, `docs/DEAD_TABLES.md:64`
+- **O que falta:** Ligar escritor/consumidor ou registrar decisão e fazer drop por migration.
+- **Evidência:** Tabela existe com RLS mas sem leitor nem escritor: grep -rnw session_activity src supabase/functions tests e2e → 0; triggers.md, views.md, cron.md → 0; no banco só functions/public/anonymize_data_subject a cita. docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:30 classifica como 'Tracking de sessão abandonado' (diagnóstico, não decisão de remoção). stats.md:322 → 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5996 · Tabela user_2fa (6 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Apêndice B: tabelas public sem linhas no snapshot (grupo U): user_2fa, user_2fa_backup_codes, user_2fa_log, user_app_settings, user_mfa_settings, user_permissions_cache, user_winloss_preferences. Vazio não significa inútil; várias têm código, migrations ou jobs associados. \| O dicionário lista a coluna `backup_codes_used` INTEGER em `user_2fa`; não existe no snapshot real (tables/public/user_2fa.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador. \| O dicionário lista a coluna `verified_at` TIMESTAMP WITH TIME ZONE …
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:823-848`, `docs/DATA_DICTIONARY.md:6344`, `docs/DATA_DICTIONARY.md:6343`, `docs/estado/11_DADOS_BANCO.md:211-211`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:26`
+- **O que falta:** Drop da tabela legada por migration (ou consumidor real) e corrigir o dicionário sobre backup_codes_used/verified_at.
+- **Evidência:** Tabela órfã: grep -rnw user_2fa src supabase/functions → 0; só triggers de updated_at (triggers.md:363-364); nenhuma função/view/cron. Colunas reais (tables/public/user_2fa.md:19-25): id, user_id, secret, enabled, backup_codes, created_at, updated_at — backup_codes_used e verified_at não existem. 2FA real usa auth.mfa nativo (supabase/migrations/20261001203500_mfa_native_migration_flag.sql:1-13). F_banco_dados.md:26 registra substituição, mas sem drop. stats.md:228 → 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5997 · Tabela user_2fa_backup_codes (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| O doc lista user_2fa_backup_codes entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Backup codes de 2FA nunca implementados.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:212-212`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:28`
+- **O que falta:** Drop da tabela legada ou consumidor real.
+- **Evidência:** Tabela órfã: grep -rnw user_2fa_backup_codes src supabase/functions tests e2e → 0; nenhuma função em functions/, nem triggers.md/views.md/cron.md. F_banco_dados.md:28 'backup codes nunca implementados'; backup codes reais em user_mfa_settings. stats.md:329 → 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5998 · Tabela user_2fa_log (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| O doc lista user_2fa_log entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Só aparece em tests/e2e/rls-authorization-edge-cases.spec.ts:24; ficou sem RLS até mig/20261001150000.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:212-212`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:27`
+- **O que falta:** Escritor real de tentativas 2FA ou drop junto com o 2FA custom legado.
+- **Evidência:** Sem escritor: grep -rnw user_2fa_log src supabase/functions → 0; triggers.md e cron.md → 0. Só leem functions/public/check_2fa_failed_attempts (sem chamador), cleanup_old_records e anonymize_data_subject; no código só testes negativos tests/e2e/rls-authorization-edge-cases.spec.ts:24 e rls-scope-salesperson.spec.ts:136,144. stats.md:330 → 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6000 · Tabela v_active_products (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** A view v_active_products (exclusiva do destino) não tem security_invoker=true, pertence a postgres e seleciona diretamente a tabela-base, com SELECT efetivo para anon; pode contornar RLS.| count(*) real em 2026-08-16: 17 linhas.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:113-129`, `docs/estado/11_DADOS_BANCO.md:253-253`
+- **O que falta:** Hook, página ou função consumindo a view, ou drop.
+- **Evidência:** Critério de segurança atendido: views.md:883-884 security_invoker=true; grants.md:1164-1165 só authenticated/service_role (sem anon). Sem consumidor: grep -rn v_active_products src supabase/functions scripts → só contratos de teste (supabase/functions/_shared/canonical-hardening_contract_test.ts:67, tests/migrations/canonical_hardening_contract_test.ts:43); nenhuma função/cron.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6001 · Tabela v_active_suppliers (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** A view v_active_suppliers (exclusiva do destino) não tem security_invoker=true, pertence a postgres e seleciona diretamente a tabela-base, com SELECT efetivo para anon; pode contornar RLS.| count(*) real em 2026-08-16: 6 linhas.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:113-129`, `docs/estado/11_DADOS_BANCO.md:259-259`
+- **O que falta:** Consumidor real ou drop.
+- **Evidência:** views.md:918-919 security_invoker=true; grants.md:1166-1167 sem anon. Sem consumidor: grep -rn v_active_suppliers src supabase/functions scripts → só canonical-hardening_contract_test.ts:68 e tests/migrations/canonical_hardening_contract_test.ts:44.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6002 · Tabela v_security_definer_exposure (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** View que lista funções SECURITY DEFINER com category, granted_roles, has_search_path e is_defined_admin_only.| count(*) real em 2026-08-16: 217 linhas. \| View v_security_definer_exposure com coluna has_search_path reconhece a lacuna de search_path. \| A view já existe e lista a superfície de risco; a informação não está sendo usada em nenhum painel/alerta. \| A view v_security_definer_exposure (SECURITY DEFINER) do destino retornou 217 rotinas SECURITY DEFINER: 30 executáveis por anon, 204 por authenticated, 15 sem search_path, 11 com ambas as condições.
+- **Fontes:** `docs/SECURITY_HARDENING.md:38-57`, `docs/reports/BACKEND_DEEP_AUDIT_V2_2026-07-11.md:17-17`, `docs/estado/11_DADOS_BANCO.md:248-248`, `docs/auditoria/RELATORIO_FALHAS.md:134-139`, `docs/estado/11_DADOS_BANCO.md:282-282`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:148-155`
+- **O que falta:** Tela admin ou alerta por cron consumindo fn_admin_security_definer_exposure; alinhar doc às colunas reais.
+- **Evidência:** View existe com has_search_path (views.md:1303-1329), mas colunas são schema_name, function_name, args, anon/authenticated/service_role_can_execute, has_search_path — category, granted_roles e is_defined_admin_only não existem. Wrapper fn_admin_security_definer_exposure existe no banco, sem chamador: grep em src supabase/functions tests e2e scripts .github → 0; nenhum painel ou cron.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6004 · View public.v_rate_limit_blocked_sellers retorna vazio
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** count(*) real em 2026-08-16: 0 linhas. Depende de tabelas zeradas.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:276-276`
+- **O que falta:** Alinhar o nome da action (view ou edge), criar consumidor (UI/alerta) e revogar o grant de anon.
+- **Evidência:** View (views.md:1277-1300) filtra action='quote-sync-promo-champions' em rate_limit_logs, mas o único escritor grava action=cfg.name='receive-quote-sync' (supabase/functions/receive-quote-sync/index.ts:415 + _shared/rate-limit.ts:191), então nunca casa: grep quote-sync-promo-champions src supabase/functions → 0. Sem consumidor: grep v_rate_limit_blocked_sellers src supabase/functions scripts → 0. Grant para anon com DELETE/INSERT/SELECT/UPDATE (grants.md:1185).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2933 · Handoff P040: Suíte automatizada de segurança SQL (RLS, grants, views, SECURITY DEFINER)
 
@@ -2362,6 +3325,15 @@
 - **Evidência:** Mesmo artefato de F2933: suítes em supabase/tests/*.sql executadas por scripts/run-sql-tests.sh:70-90 no job sql-tests (.github/workflows/pr-checks.yml:375-399) cobrindo RLS, grants e security_invoker (canonical_post_migration_assertions.sql:18-67); sem checagem de SECURITY DEFINER (grep → 0), sem workflow _security_, tier remoto depende de SUPABASE_DB_URL (pr-checks.yml:383, NÃO VERIFICADO).
 - **Revisão:** sem contestação cética concluída.
 
+### F6005 · Suíte SQL role_helpers_matrix_assertions.sql incluída
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** run-sql-tests.sh:70-91 roda 4 de 5 suítes; role_helpers_matrix_assertions.sql órfã.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:86`
+- **O que falta:** Incluir role_helpers_matrix_assertions.sql em remote_checks() de scripts/run-sql-tests.sh.
+- **Evidência:** supabase/tests/role_helpers_matrix_assertions.sql existe, mas scripts/run-sql-tests.sh:70-90 roda só rls_test_suite, canonical_post_migration_assertions, canonical_role_simulation e quote-to-sale-stress; grep -rn role_helpers_matrix scripts .github package.json → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F2942 · Teste authz_hardening_contract_test.ts movido para tests/migrations/
 
 - **Tipo:** Teste
@@ -2370,6 +3342,42 @@
 - **O que falta:** Adicionar passo 'deno task test:migrations' no job Deno de .github/workflows/pr-checks.yml (perto da linha 366) para o contrato rodar em todo PR.
 - **Evidência:** Arquivo está em tests/migrations/authz_hardening_contract_test.ts e passa (deno test local nesta sessão: '5 passed| 0 failed'); task deno.json:4 'test:migrations'. Porém nenhum workflow executa tests/migrations (grep -rn 'tests/migrations\|test:migrations' .github/workflows → 0) e scripts/deno-test-suite.mjs:29 só varre supabase/functions.
 - **Revisão:** sem contestação cética concluída.
+
+### F6006 · Teste quote-to-sale-forbidden.spec.ts (2 afirmações nos docs)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** 6 specs fazem test.skip(true,'Sessão E2E tem bypass de ownership; FORBIDDEN não aplicável.').| quote-to-sale-forbidden.spec.ts:74 e quote-to-sale-api-forbidden.spec.ts:84 pulam com mensagem "Sessão E2E tem bypass de ownership; FORBIDDEN não aplicável" — negação de acesso não é verificada com usuário privilegiado.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:376-379`, `docs/estado/12_INFRA_CI_TESTES.md:201-204`
+- **O que falta:** Usuário/secret E2E com papel salesperson sem bypass para os cenários FORBIDDEN executarem de fato.
+- **Evidência:** Spec roda no projeto quote-to-sale (.github/workflows/quote-to-sale-e2e.yml:182) com um único usuário (secrets E2E_TEST_EMAIL/PASSWORD, :82-83); não há secret de vendedor (grep SALESPERSON_EMAIL\|E2E_SALES .github tests → 0). O spec se pula com bypass: tests/e2e/quote-to-sale-forbidden.spec.ts:84-87 e se a RLS bloquear o seed (:56-58). Papel real do usuário E2E: NÃO VERIFICADO (secret).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6007 · Teste rls_test_suite.sql (5 afirmações nos docs)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Rodar antes/depois de remover service_role.| RLS 100% das tabelas críticas confirmado pela suíte rls_test_suite.sql (30 tabelas); WITH CHECK em INSERT/UPDATE de sales, orders, quotes. \| OK. \| Suíte SQL de RLS com grep = 0 referências em todo o repositório. \| Não há testes para auth de edge functions, RLS, webhook dispatch/retry e sync Bitrix24; roadmap #23 pede cobertura.
+- **Fontes:** `docs/SEC-08_SERVICE_ROLE_AUDIT.md:55`, `docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:64-66`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:381`, `docs/estado/12_INFRA_CI_TESTES.md:32,249`, `docs/reports/BACKEND_ANALYSIS_REPORT.md:684-688`
+- **O que falta:** Asserts de policies USING/WITH CHECK com simulação de papel em sales/orders/quotes; testes de 401 de edge e retry de dispatch-webhook.
+- **Evidência:** Executado por scripts/run-sql-tests.sh:70-71 via .github/workflows/pr-checks.yml:400, mas só se SUPABASE_DB_URL existir e o banco responder (run-sql-tests.sh:50-68 sai 0 com warning). Conteúdo (49 linhas) só checa relrowsecurity de 30 tabelas (rls_test_suite.sql:21-47); não testa policies/WITH CHECK, sales/orders/quotes nem auth de edge/retry de webhook. Secret configurado: NÃO VERIFICADO.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6008 · Teste rls-authorization-edge-cases.spec.ts (5 afirmações nos docs)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Próximo passo: estender rls-authorization-edge-cases para race_* e salesperson_xp.| Valida com anon key: SELECT em user_roles, api_tokens, salespeople, user_mfa_settings, user_sms_settings, user_sessions, webhook_inbound_dedupe, quote_sync_inbound_log → 0 linhas; apikey ausente/inválida → 401. \| Superior: tests/e2e/rls-authorization-edge-cases.spec.ts. \| Spec bloqueia anon, filtros forjados de user_id e IN-clauses com UUIDs inventados; QA_EXHAUSTIVE: cobre 8 tabelas sensíveis (SEC-02). \| Doc lista tests/e2e/rls-authorization-edge-cases.spec.ts, sales-markup-rls-salesperson.spec.ts, security-definer-rpc-access.spec.ts, supabase/tests/rls_test_suite.sql, canonical_role_simulation.sql e scr…
+- **Fontes:** `docs/reports/QA_EXHAUSTIVE_2026-07-15.md:73-73`, `docs/SECURITY_HARDENING.md:116-129`, `docs/benchmark/RAMPER_2026-07.md:141`, `docs/reports/BACKEND_DEEP_AUDIT_V2_2026-07-11.md:51-51`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:88`
+- **O que falta:** Casos para race_* e salesperson_xp e cenários autenticados.
+- **Evidência:** Spec roda em chromium-desktop (pr-checks.yml:558) e cobre anon em 9 tabelas (tests/e2e/rls-authorization-edge-cases.spec.ts:18-28) e apikey ausente/inválida; smoke:target declarado (package.json:46). Não cobre race_* nem salesperson_xp: grep 'race_\\|salesperson_xp' tests/e2e/*.spec.ts → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6009 · Teste security-definer-rpc-access.spec.ts (3 afirmações nos docs)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Spec enumera todas as SECURITY DEFINER, classifica e faz 1 chamada HTTP por função; falha se internal/user responder 200 para anon.| SEC-01 trava a matriz internal/user/public de todas as SECURITY DEFINER. \| Cobertura inclui testes de RLS edge-cases e SECURITY DEFINER access control.
+- **Fontes:** `docs/SECURITY_HARDENING.md:130-133,206`, `docs/reports/QA_EXHAUSTIVE_2026-07-15.md:37-37`, `docs/reports/BACKEND_DEEP_AUDIT_V2_2026-07-11.md:18-18`
+- **O que falta:** Definir PGHOST/PGUSER/PGPASSWORD (pooler) no job E2E.
+- **Evidência:** Spec valida matriz lendo pg_proc via psql (tests/e2e/security-definer-rpc-access.spec.ts:28-31), mas HAS_PG=Boolean(process.env.PGHOST) (:23) e test.skip(!HAS_PG...) (:70); grep -rn PGHOST .github/workflows → 0. Nunca executa no CI.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2944 · Testes de admin/segurança/settings (admin 0/59, security 0/20, settings 0/27)
 
@@ -2388,6 +3396,33 @@
 - **O que falta:** função log_audit_event existe mas nenhum trigger a executa (triggers.md)
 - **Evidência:** função log_audit_event existe mas nenhum trigger a executa (triggers.md)
 - **Revisão:** sem contestação cética concluída.
+
+### F6012 · Trigger audit_sales_changes → handle_audit_logging
+
+- **Tipo:** Trigger
+- **O que os docs afirmam:** 6.333 linhas update/sales em audit_logs; cobre só UPDATE.
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:128`
+- **O que falta:** Cobrir INSERT em sales no audit_business_changes e registrar no repo/doc a substituição de audit_sales_changes.
+- **Evidência:** Trigger audit_sales_changes não existe em produção: grep -c audit_sales_changes triggers.md → 0 (pré-checagem citou o trigger de tasks). Auditoria de sales vem de audit_business_changes → audit_log_row_change AFTER DELETE OR UPDATE (triggers.md:258), sem INSERT. Só supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql o cria, nenhuma migration registra o drop; docs/estado/08_ADMIN_SEGURANCA.md:128 ainda o lista.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6013 · Trigger audit_tasks_changes → handle_audit_logging
+
+- **Tipo:** Trigger
+- **O que os docs afirmam:** 600 linhas update/tasks em audit_logs; só UPDATE.
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:128`
+- **O que falta:** Migrar tasks para audit_business_changes/audit_log_row_change cobrindo INSERT/UPDATE/DELETE e remover o trigger legado.
+- **Evidência:** Trigger existe mas só AFTER UPDATE (triggers.md:355); private.handle_audit_logging só trata TG_OP='UPDATE' (functions/private/handle_audit_logging*.sql:18).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6015 · Trigger process_audit_log em api_tokens quebrado (colunas inexistentes)
+
+- **Tipo:** Trigger
+- **O que os docs afirmam:** Classificado MORTO: `trg_audit_api_tokens` insere em audit_logs(table_name, record_id, old_data, new_data, changed_by) — colunas inexistentes; qualquer DML em api_tokens abortaria.
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:130,213-215`
+- **O que falta:** Reescrever public.process_audit_log para gravar só em colunas que existem: actor_id=auth.uid() no lugar de changed_by, entity_type=TG_TABLE_NAME e entity_id=id::text. A alternativa é criar a coluna changed_by e dar default a entity_type. Depois, validar com um INSERT real em api_tokens que a operação não falha e que gera uma linha em audit_logs.
+- **Evidência:** Trigger existe e está habilitado: supabase/triggers.md:29 (trg_audit_api_tokens AFTER INSERT/UPDATE/DELETE em api_tokens → public.process_audit_log). Só que a função continua quebrada no banco real. Em functions/public/process_audit_log__12ae32cb1ec02d01.sql:9,13,17 ela faz INSERT em audit_logs(table_name, record_id, action, old_data/new_data, changed_by). Em tables/public/audit_logs.md:19-34 não existe a coluna changed_by: grep changed_by só acha o nome do índice da linha 51, que usa actor_id. Além disso, entity_type é NOT NULL sem default (audit_logs.md:23) e a função não preenche essa coluna. Não há trigger em audit_logs que preencha os campos: grep 'public.audit_logs ' triggers.md → 0 resultados. Resultado: qualquer DML em api_tokens aborta, e o critério 'INSERT não falha e gera linha de auditoria' não é atendido. O problema está registrado como pendente em docs/estado/08_ADMIN_SEGU…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2948 · Trilha de auditoria de export (LGPD)
 
@@ -2469,7 +3504,7 @@
 - **O que falta:** Adicionar um bloco que percorra pg_proc (prosecdef, public) e falhe para função executável por anon fora da allowlist do ADR-008. Confirmar que o secret SUPABASE_DB_URL (pooler IPv4) está configurado.
 - **Evidência:** Há só checagens pontuais de has_function_privilege('anon', …) para funções nomeadas em supabase/tests/canonical_post_migration_assertions.sql:55-86 e :197-214, executadas no CI por scripts/run-sql-tests.sh:73-75 no job sql-tests (pr-checks.yml:398-399). Elas só rodam se o secret SUPABASE_DB_URL existir; sem ele, viram warning e passam (run-sql-tests.sh:50-52). Não há varredura genérica de todas as funções com prosecdef=true executáveis por anon fora de uma allowlist. O spec tests/e2e/security-definer-rpc-access.spec.ts faria essa varredura, mas não roda no CI (exige PGHOST, :23,:70). Não dá para confirmar se SUPABASE_DB_URL está configurado (é secret).| cético: Confirmado. Os has_function_privilege('anon', …) de supabase/tests/canonical_post_migration_assertions.sql:55-86 e :197-217 são checagens pontuais de funções nomeadas. supabase/tests/db01_default_acl_assertions.sql:5-17 só checa …
 
-## Não verificável (25)
+## Não verificável (23)
 
 ### F2556 · ALLOWED_ORIGINS inclui domínio Vercel de produção
 
@@ -2478,15 +3513,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:346`
 - **O que falta:** Ler o valor real de ALLOWED_ORIGINS no Supabase Dashboard (Edge Functions → Secrets). Não há acesso a esse painel.
 - **Evidência:** Valor real do secret ALLOWED_ORIGINS em produção está no Supabase Dashboard, inacessível a este agente. README.md:107 (exemplo) não inclui domínio Vercel, mas é só exemplo. O fallback de código em cors.ts:24-32 já inclui https://promo-champions-v2-1.vercel.app.| cético: O valor do secret ALLOWED_ORIGINS só existe no painel de Edge Functions Secrets. O snapshot não exporta secrets (vault.md: '_nenhum_'; project-config.md: Management API desabilitada). O fallback de código em supabase/functions/_shared/cors.ts:27-28 inclui https://promo-champions-v2-1.vercel.app, mas só vale se o secret estiver ausente.
-
-### F2564 · Checklist GoTrue (JWT ≤3600, refresh rotation, HIBP, rate limits, CAPTCHA, SMTP Resend) com evidência
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** NÃO VERIFICÁVEL: só dashboard.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:387`
-- **O que falta:** Acessar painel Supabase Auth e registrar evidência por release — acesso externo não disponível nesta sessão.
-- **Evidência:** Checklist depende do painel Supabase Auth do projeto, inacessível a este agente. O próprio item já se autoclassifica como 'NÃO VERIFICÁVEL: só dashboard' (C_estado_runbooks.md:387).| CONTESTADO pelo cético (PARCIAL): Metade do item dá para verificar no repo. O checklist existe: docs/AUTH_CONFIG.md:1-55 cobre JWT ≤3600 (:14), refresh rotation (:15), HIBP (:23), rate limits (:27-32), CAPTCHA (:38) e SMTP Resend (:44-47). Mas nenhuma evidência foi registrada: `grep -niE 'evid\|20[0-9]{2}-[0-9]{2}\|conferido' docs/AUTH_CONFIG.md` só devolve a sugestão da linha 4 ('Conferir periodicamente… a cada release'), sem nenhum registro datado de valor conferido. Os valores reais seguem inacessíveis (contexto/supabase/auth.md: 'Configuração indisponível').
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
 
 ### F2567 · Config Auth do projeto: password policy, leaked-password protection, MFA habilitado
 
@@ -2519,45 +3545,40 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Verificação de senhas vazadas (Have I Been Pwned).
 - **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:567-567`
-- **O que falta:** Confirmar o toggle no painel Auth do Supabase Cloud (usyxfpqlsspldubptrdl) — fora do alcance desta verificação, já que a Management API estava desabilitada na coleta do snapshot. Nota: há conflito entre RELEASE_NOTES.md (diz ativo) e dois docs de auditoria (F2632/F2633, dizem desabilitado) — vale confirmar ao vivo e reconciliar.
-- **Evidência:** supabase/config.toml não tem seção [auth] nem `password_hibp_enabled` (grep vazio) — a flag é configuração do painel Auth do Supabase Cloud, fora do repo. O snapshot oficial do banco real (fonte de verdade desta verificação) confirma em .../docs/contexto/supabase/auth.md: 'Configuração indisponível (Management API desabilitada).' Há evidência de código consistente com HIBP ativo (src/lib/auth/passwordErrorMessages.ts:5 'Ativado por password_hibp_enabled: true'; RELEASE_NOTES.md:11 'HIBP ativado'; tests/e2e/reset-password-hibp.spec.ts, que intercepta e simula a resposta — não testa o toggle real).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Acesso ao painel Auth (ou à Management API) do projeto usyxfpqlsspldubptrdl para ler password_hibp_enabled.
+- **Evidência:** supabase/config.toml não tem seção [auth] nem `password_hibp_enabled` (grep vazio) — a flag é configuração do painel Auth do Supabase Cloud, fora do repo. O snapshot oficial do banco real (fonte de verdade desta verificação) confirma em .../docs/contexto/supabase/auth.md: 'Configuração indisponível (Management API desabilitada).' Há evidência de código consistente com HIBP ativo (src/lib/auth/passwordErrorMessages.ts:5 'Ativado por password_hibp_enabled: true'; RELEASE_NOTES.md:11 'HIBP ativado'; tests/e2e/reset-password-hibp.spec.ts, que intercepta e simula a resposta — não testa o toggle real).| cético: O snapshot do banco real não expõe a configuração de Auth. auth.md diz '_Configuração indisponível (Management API desabilitada)._', project-config.md diz '_Management API desabilitada._' e lints.md não tem nenhum lint de leaked password (grep -i 'leaked\|hibp\|pwned' nos .md do snapsh…
 
 ### F2632 · Proteção contra senha vazada (Auth)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** A.8 #5 NI: config de painel.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:363`
-- **O que falta:** Confirmar no painel Auth do projeto usyxfpqlsspldubptrdl (Authentication → Policies → Password) — inacessível nesta verificação.
-- **Evidência:** Mesma situação de F2624/F2633: configuração de Auth (proteção contra senha vazada) vive só no painel do Supabase Cloud. O snapshot oficial confirma: docs/contexto/supabase/auth.md → 'Configuração indisponível (Management API desabilitada).' supabase/config.toml não tem seção [auth].
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Acesso ao painel Auth (Authentication → Policies → Password) ou à Management API do projeto usyxfpqlsspldubptrdl.
+- **Evidência:** Mesma situação de F2624/F2633: configuração de Auth (proteção contra senha vazada) vive só no painel do Supabase Cloud. O snapshot oficial confirma: docs/contexto/supabase/auth.md → 'Configuração indisponível (Management API desabilitada).' supabase/config.toml não tem seção [auth].| cético: Configuração do painel Auth. O snapshot de produção não a tem (auth.md: 'Configuração indisponível (Management API desabilitada)'; project-config.md: idem). lints.md não tem lint de auth (grep -i leaked → 0 resultados). supabase/config.toml não tem seção [auth].
 
 ### F2633 · Proteção contra senhas vazadas (leaked password protection) desabilitada
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Doc: Advisor aponta proteção contra senhas vazadas desabilitada no Auth; ativação não executada.
 - **Fontes:** `docs/auditoria/VALIDACAO_SINCRONIA_GITHUB_SUPABASE_2026-09-10.md:164,201`
-- **O que falta:** Confirmar estado real no painel Auth (Authentication → Policies) do projeto usyxfpqlsspldubptrdl e reconciliar com RELEASE_NOTES.md, que afirma o contrário.
-- **Evidência:** Idêntico a F2624/F2632: setting de Auth no painel, fora do repo. Snapshot oficial (auth.md) confirma indisponibilidade de leitura da config de Auth no momento da coleta. Esta claim (desabilitada) contradiz RELEASE_NOTES.md:11 (que afirma ativado) — contradição interna da documentação que só se resolve olhando o painel ao vivo.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Rodar o Security Advisor do projeto usyxfpqlsspldubptrdl no painel ou com um token da Management API.
+- **Evidência:** Idêntico a F2624/F2632: setting de Auth no painel, fora do repo. Snapshot oficial (auth.md) confirma indisponibilidade de leitura da config de Auth no momento da coleta. Esta claim (desabilitada) contradiz RELEASE_NOTES.md:11 (que afirma ativado) — contradição interna da documentação que só se resolve olhando o painel ao vivo.| cético: Igual a F2632. O advisor de Auth vem da Management API, que está desabilitada no snapshot (auth.md, project-config.md). O lints.md do snapshot só cobre o catálogo SQL (rls_no_policies, fk_without_index etc.) e não tem 'auth_leaked_password_protection'.
 
 ### F2636 · Rate limits de Auth (token, verify, sign-up, recovery)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Limites recomendados no dashboard.
 - **Fontes:** `docs/AUTH_CONFIG.md:29-34`
-- **O que falta:** Confirmar no painel Authentication → Rate Limits do projeto usyxfpqlsspldubptrdl — fora do alcance desta verificação.
-- **Evidência:** Rate limits de Auth (token/verify/signup/recovery) são configuração do dashboard Supabase, fora do repo (supabase/config.toml não tem seção [auth] com rate_limit). docs/contexto/supabase/auth.md (snapshot oficial) confirma 'Configuração indisponível (Management API desabilitada)'.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Acesso ao painel Authentication → Rate Limits ou à Management API do projeto usyxfpqlsspldubptrdl.
+- **Evidência:** Rate limits de Auth (token/verify/signup/recovery) são configuração do dashboard Supabase, fora do repo (supabase/config.toml não tem seção [auth] com rate_limit). docs/contexto/supabase/auth.md (snapshot oficial) confirma 'Configuração indisponível (Management API desabilitada)'.| cético: Os rate limits de Auth ficam no dashboard. supabase/config.toml não tem [auth] nem rate_limit, e o snapshot diz 'Configuração indisponível (Management API desabilitada)' (auth.md) e 'Management API desabilitada' (project-config.md).
 
 ### F2637 · Refresh token rotation ON e reuse interval ~10 s
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Config GoTrue recomendada.
 - **Fontes:** `docs/AUTH_CONFIG.md:15-16`
-- **O que falta:** Confirmar valores reais no painel Auth (Authentication → Sessions) do projeto usyxfpqlsspldubptrdl — fora do alcance desta verificação.
-- **Evidência:** `grep -n 'refresh_token_rotation\\|refresh_token_reuse' supabase/config.toml` → 0 resultados; não há seção [auth] no config.toml deste repo (configuração GoTrue de produção vive só no painel Supabase). Snapshot oficial (auth.md) confirma indisponibilidade da config de Auth.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Ler no painel Auth (Sessions) ou na Management API os valores de enable_refresh_token_rotation e refresh_token_reuse_interval.
+- **Evidência:** `grep -n 'refresh_token_rotation\\|refresh_token_reuse' supabase/config.toml` → 0 resultados; não há seção [auth] no config.toml deste repo (configuração GoTrue de produção vive só no painel Supabase). Snapshot oficial (auth.md) confirma indisponibilidade da config de Auth.| cético: grep 'refresh_token_rotation\|refresh_token_reuse' em supabase/config.toml → 0 resultados (não há [auth]). O snapshot de produção não tem a config GoTrue (auth.md, project-config.md: Management API desabilitada).
 
 ### F2656 · Secret ELEVENLABS_API_KEY (3 funções)
 
@@ -2631,33 +3652,6 @@
 - **Evidência:** Item #70 (A_planos_execucao.md:165) pede comparar verify_jwt documentado em docs/API.md (existe, 800 linhas) contra o comportamento real do deploy.
 - **Revisão:** sem contestação cética concluída.
 
-### F2715 · Google OAuth ativo
-
-- **Tipo:** Integração externa
-- **O que os docs afirmam:** Login com Google habilitado.
-- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:529-529`
-- **O que falta:** Confirmar no painel Supabase Auth → Providers se Google está habilitado com client_id/secret válidos (acesso que este agente não tem).
-- **Evidência:** O fluxo de código existe: src/hooks/auth/useAuthForm.ts:179-190 (handleGoogleSignIn) chama lovable.auth.signInWithOAuth('google', ...) — wrapper em src/integrations/lovable/index.ts:14-35 que por fim chama supabase.auth.setSession — usado em src/pages/Auth.tsx. Mas a configuração do provider Google no Supabase Auth é feita no painel/Management API, e contexto/docs/contexto/supabase/auth.md:5 diz 'Configuração indisponível (Management API desabilitada)' — sem como confirmar se o provider está habilitado no projeto real.| CONTESTADO pelo cético (PARCIAL): O botão existe (src/hooks/auth/useAuthForm.ts:179-190 → lovable.auth.signInWithOAuth('google')), mas o login não usa o Supabase Auth: o wrapper src/integrations/lovable/index.ts:3,15 chama @lovable.dev/cloud-auth-js, cujo broker é a rota relativa DEFAULT_OAUTH_BROKER_URL='/~oauth/initiate' (node_modules/@lovable.dev/cloud-auth-js/dist/in…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F2718 · Login Google OAuth
-
-- **Tipo:** Integração externa
-- **O que os docs afirmam:** NÃO VERIFICÁVEL.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:229`
-- **O que falta:** Testar login Google end-to-end em produção ou confirmar o provider habilitado no painel Supabase (acesso que este agente não tem).
-- **Evidência:** O próprio doc fonte já classifica como 'NÃO VERIFICÁVEL' (docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:229) e o critério pede 'login Google funciona em prod', exigindo teste real ou acesso ao painel Supabase Auth — contexto/docs/contexto/supabase/auth.md:5 confirma 'Configuração indisponível (Management API desabilitada)'.| CONTESTADO pelo cético (PARCIAL): Há evidência suficiente para sair de NAO_VERIFICAVEL: o fluxo Google depende do broker Lovable '/~oauth/initiate' (node_modules/@lovable.dev/cloud-auth-js/dist/index.js:87,112; src/integrations/lovable/index.ts:15), inexistente na produção Vercel (vercel.json:3-7 reescreve tudo para /index.html; docs/agentes/vercel-deploy.md:9-10). No banco real só há provider 'email' (~6 usuários) e nenhum Google (snapshot supabase/stats.md:487-489). Código/botão existem, login Google em produção não tem caminho funcional…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F2719 · Login Google OAuth via lovable.auth.signInWithOAuth
-
-- **Tipo:** Integração externa
-- **O que os docs afirmam:** `useAuthForm.ts:98` chama `lovable.auth.signInWithOAuth`; 0 identities OAuth; provider não verificável por SQL.
-- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:104,294`
-- **O que falta:** Consultar auth.identities via MCP com acesso de leitura ao projeto real e confirmar no painel Supabase Auth se o provider Google está configurado e sendo usado em produção.
-- **Evidência:** src/hooks/auth/useAuthForm.ts:183 confirma a chamada 'lovable.auth.signInWithOAuth' citada no item. A contagem de identidades OAuth (auth.identities) e a configuração do provider não são verificáveis por este agente: contexto/docs/contexto/supabase/auth.md:5 diz 'Configuração indisponível (Management API desabilitada)', e auth.identities contém dados de usuário não expostos nos snapshots fornecidos.| CONTESTADO pelo cético (PARCIAL): Critério 'login OAuth registrado' verificável pelo snapshot: provider só 'email' (~6 usuários), nenhum 'google' (supabase/stats.md:487-489). A chamada lovable.auth.signInWithOAuth (src/hooks/auth/useAuthForm.ts:183) usa broker relativo '/~oauth/initiate' (node_modules/@lovable.dev/cloud-auth-js/dist/index.js:87,112) que não existe no host de produção Vercel (vercel.json:3-7; docs/agentes/vercel-deploy.md:9-10).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F2785 · 859 de 907 policies RLS nomeadas no dicionário existem no banco
 
 - **Tipo:** Segurança/RLS
@@ -2667,6 +3661,15 @@
 - **Evidência:** docs/DATA_DICTIONARY.md:406-7104 lista ~907 policies para comparar 1:1 com pg_policies; snapshot real supabase/policies.md tem hoje 1033 policies.
 - **Revisão:** sem contestação cética concluída.
 
+### F2809 · Etapa 5 do plano: Rotacionar a chave fixa da migrate-helper
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Invalidar a credencial versionada e procurar uso legítimo. Saída esperada: chave antiga rejeitada. Gate: autorização de segredo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:661-661`
+- **O que falta:** Prova de que a ACCESS_KEY antiga é rejeitada (chamada à function no projeto de origem ou confirmação de que ela não está mais deployada lá) e inventário de consumidores. Exige acesso ao projeto de origem, ao painel Supabase e aos segredos, que o agente não tem.
+- **Evidência:** O que foi removido de propósito é a function, não a rotação: git log --diff-filter=D → 14b2750a4 (2026-08-11, 'security: remove migrate-helper edge function') e ce2bac704 (2026-09-03); AGENTS.md:65 e docs/agentes/banco-e-mcp.md:27 registram só a remoção. Pasta ausente no HEAD (ls supabase/functions| grep migrate-helper → 0) e fora da allowlist (.github/workflows/deploy.yml:144 → 0 ocorrências). A ACCESS_KEY continua no histórico do repo público (git show 0d52e9ea4:supabase/functions/migrate-helper/index.ts linha 5; docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:99 lista 3 commits). STATUS_100_ETAPAS:123 dá a etapa 5 como 🔒 e :71 diz 'rotação não verificável'. A function rodava na origem (AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:23 e :125). O snapshot edge-functions.md está sem Management API (linha 3), então nem o estado deployado é confirmável.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Removido de propósito.
+
 ### F2811 · Etapa 6 do plano: Rotacionar service_role do destino
 
 - **Tipo:** Segurança/RLS
@@ -2674,6 +3677,15 @@
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:662-662`
 - **O que falta:** Confirmar no painel Supabase (API keys de usyxfpqlsspldubptrdl) que a service_role antiga foi revogada; o agente não tem acesso ao painel.
 - **Evidência:** Código confirma que os scripts não têm mais a service_role key hardcoded (requireSupabaseAdminEnv/env — ver F2810). Confirmar que a CHAVE ANTIGA foi revogada no painel/API do Supabase (usyxfpqlsspldubptrdl) exige acesso ao painel de API keys, que este agente não tem.| cético: O código não tem mais service_role (STATUS_100_ETAPAS_2026-08-30.md:90; scripts/lib/requireSupabaseAdminEnv.ts:49-56). A chave real segue no histórico: AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:120 e STATUS_100_ETAPAS:71, que diz 'rotação não verificável; painéis pendentes'.
+
+### F2815 · Etapa canônica 26/08 nº 5: Rotacionar a chave fixa da migrate-helper após inventário de consumidores
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Etapa canônica 5 (plano 26/08, matriz de status 30/08, estado 🔒): chave antiga rejeitada + inventário registrado.
+- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:123-123`
+- **O que falta:** Prova de que a chave antiga é rejeitada e inventário de consumidores registrado. Exige acesso ao projeto de origem e aos seus segredos.
+- **Evidência:** Mesma etapa 5 de F2809. 'Chave ausente do código' só vale no HEAD (arquivo apagado: git log --diff-filter=D → 14b2750a4 e ce2bac704); a chave segue no histórico público (git show 0d52e9ea4:supabase/functions/migrate-helper/index.ts linha 5; STATUS_100_ETAPAS_2026-08-30.md:99). 'Rejeitada' não tem prova: STATUS_100_ETAPAS:123 = 🔒 e :71 = 'rotação não verificável'. Nenhum doc registra o abandono deliberado da rotação (AGENTS.md:65 só fala da remoção da function).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Removido de propósito.
 
 ### F2816 · Etapa canônica 26/08 nº 6: Rotacionar service_role do destino (presente nos 12 scripts) + cofre de segredos
 

@@ -1,4 +1,4 @@
-# Funcionalidades planejadas × implementadas — auditoria de 28/11/2026
+# Funcionalidades planejadas × implementadas — auditoria de 28–29/11/2026
 
 Esta pasta lista tudo o que a documentação de `docs/` promete e que o sistema não entrega por inteiro. Cada item traz o que os docs afirmam, de onde veio a afirmação, o que falta e a evidência no código ou no banco.
 
@@ -22,42 +22,42 @@ Esta pasta lista tudo o que a documentação de `docs/` promete e que o sistema 
 
 | Veredito              |    Itens |
 | --------------------- | -------: |
-| Não implementado      |      821 |
-| Parcial               |     1460 |
-| Não verificável       |       91 |
-| Não aplicável         |      184 |
-| Removido de propósito |      189 |
-| Implementado          |     3557 |
+| Não implementado      |      591 |
+| Parcial               |     2143 |
+| Não verificável       |       85 |
+| Não aplicável         |      208 |
+| Removido de propósito |      280 |
+| Implementado          |     2995 |
 | **Total**             | **6302** |
 
-| Controle de qualidade           | Itens |
-| ------------------------------- | ----: |
-| Contestados por cético          |  2524 |
-| Decididos por juiz após disputa |   243 |
-| Em disputa sem juiz             |   443 |
-| Sem contestação concluída       |  3778 |
-| Sem veredito                    |     0 |
+| Controle de qualidade                                      | Itens |
+| ---------------------------------------------------------- | ----: |
+| Contestados por cético                                     |  3880 |
+| Decididos por juiz após disputa                            |  1216 |
+| Em disputa sem juiz (cético refutou, sem decisão final)    |    35 |
+| Sem contestação concluída (limite semanal de uso esgotado) |  2422 |
+| Sem veredito                                               |     0 |
 
 ## Por domínio
 
 | Domínio                                        | Não impl. | Parcial | Não verif. | Implementado | Arquivo                                                        |
 | ---------------------------------------------- | --------: | ------: | ---------: | -----------: | -------------------------------------------------------------- |
-| CRM core (clientes, contas, portfólio, agenda) |        35 |      40 |          1 |          196 | [01-crm-core.md](01-crm-core.md)                               |
-| Pipeline, leads, scoring e roteamento          |        42 |      37 |          0 |          118 | [02-pipeline-leads.md](02-pipeline-leads.md)                   |
-| SDR, cadências, sequências e e-mail            |        37 |      70 |          1 |          264 | [03-sdr-cadencias-email.md](03-sdr-cadencias-email.md)         |
-| Vendas, cotações e pedidos                     |        49 |      41 |          0 |          216 | [04-vendas-cotacoes-pedidos.md](04-vendas-cotacoes-pedidos.md) |
-| WhatsApp, multicanal e voz                     |        15 |      43 |          2 |           55 | [05-whatsapp-multicanal-voz.md](05-whatsapp-multicanal-voz.md) |
-| IA, coaching e assistente                      |        12 |      57 |          5 |          230 | [06-ia-coaching-assistente.md](06-ia-coaching-assistente.md)   |
-| Forecast, BI e relatórios                      |        30 |      87 |          0 |          347 | [07-forecast-bi-relatorios.md](07-forecast-bi-relatorios.md)   |
-| Gamificação e Race Arena                       |        55 |      65 |          0 |          359 | [08-gamificacao-race.md](08-gamificacao-race.md)               |
-| Win-Loss e inteligência competitiva            |         4 |      35 |          0 |          106 | [09-winloss-competitivo.md](09-winloss-competitivo.md)         |
-| Customer Success e pós-venda                   |         7 |      35 |          1 |           95 | [10-customer-success.md](10-customer-success.md)               |
-| Integrações e plataforma                       |        33 |      71 |         14 |          119 | [11-integracoes-plataforma.md](11-integracoes-plataforma.md)   |
-| Segurança, LGPD e administração                |       117 |     167 |         25 |          390 | [12-seguranca-lgpd-admin.md](12-seguranca-lgpd-admin.md)       |
-| Dados e banco                                  |       106 |     142 |          3 |          304 | [13-dados-banco.md](13-dados-banco.md)                         |
-| Infra, CI, testes e deploy                     |       185 |     446 |         36 |          495 | [14-infra-ci-testes-deploy.md](14-infra-ci-testes-deploy.md)   |
-| Frontend transversal e UX                      |        75 |     118 |          2 |          259 | [15-frontend-ux-transversal.md](15-frontend-ux-transversal.md) |
-| Outros                                         |        19 |       6 |          1 |            4 | [16-outros.md](16-outros.md)                                   |
+| CRM core (clientes, contas, portfólio, agenda) |        17 |      57 |          1 |          184 | [01-crm-core.md](01-crm-core.md)                               |
+| Pipeline, leads, scoring e roteamento          |        26 |      82 |          0 |           78 | [02-pipeline-leads.md](02-pipeline-leads.md)                   |
+| SDR, cadências, sequências e e-mail            |        37 |     121 |          1 |          213 | [03-sdr-cadencias-email.md](03-sdr-cadencias-email.md)         |
+| Vendas, cotações e pedidos                     |        34 |      98 |          0 |          171 | [04-vendas-cotacoes-pedidos.md](04-vendas-cotacoes-pedidos.md) |
+| WhatsApp, multicanal e voz                     |         8 |      54 |          2 |           48 | [05-whatsapp-multicanal-voz.md](05-whatsapp-multicanal-voz.md) |
+| IA, coaching e assistente                      |        10 |     134 |          5 |          154 | [06-ia-coaching-assistente.md](06-ia-coaching-assistente.md)   |
+| Forecast, BI e relatórios                      |        19 |     111 |          0 |          328 | [07-forecast-bi-relatorios.md](07-forecast-bi-relatorios.md)   |
+| Gamificação e Race Arena                       |        12 |     153 |          0 |          289 | [08-gamificacao-race.md](08-gamificacao-race.md)               |
+| Win-Loss e inteligência competitiva            |         4 |      67 |          0 |           73 | [09-winloss-competitivo.md](09-winloss-competitivo.md)         |
+| Customer Success e pós-venda                   |         7 |      36 |          1 |           94 | [10-customer-success.md](10-customer-success.md)               |
+| Integrações e plataforma                       |        21 |     119 |         13 |           76 | [11-integracoes-plataforma.md](11-integracoes-plataforma.md)   |
+| Segurança, LGPD e administração                |        91 |     313 |         23 |          261 | [12-seguranca-lgpd-admin.md](12-seguranca-lgpd-admin.md)       |
+| Dados e banco                                  |        79 |     159 |          3 |          302 | [13-dados-banco.md](13-dados-banco.md)                         |
+| Infra, CI, testes e deploy                     |       166 |     490 |         35 |          471 | [14-infra-ci-testes-deploy.md](14-infra-ci-testes-deploy.md)   |
+| Frontend transversal e UX                      |        42 |     141 |          0 |          250 | [15-frontend-ux-transversal.md](15-frontend-ux-transversal.md) |
+| Outros                                         |        18 |       8 |          1 |            3 | [16-outros.md](16-outros.md)                                   |
 
 ## Legenda
 
@@ -67,3 +67,7 @@ Esta pasta lista tudo o que a documentação de `docs/` promete e que o sistema 
 - **Não aplicável:** a frase do doc não descreve um artefato verificável (métrica, opinião, snapshot histórico). Fica fora das listas.
 
 O arquivo [itens.csv](itens.csv) traz todos os 6302 itens com veredito, para filtrar em planilha.
+
+## Limite da rodada
+
+A contestação por um agente cético e o julgamento de disputas não terminaram para 2422 itens (ficaram só com o veredito do verificador ou da pré-checagem mecânica, sem confirmação por um segundo agente) porque a sessão esgotou o limite semanal de uso da Anthropic no meio da rodada. Esses itens estão marcados "sem contestação cética concluída" ou "em disputa sem juiz" na linha de revisão de cada ficha. Uma nova rodada, quando o limite for renovado, pode fechar essa lacuna sem refazer o trabalho já feito.

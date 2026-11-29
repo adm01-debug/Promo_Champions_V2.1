@@ -2,7 +2,7 @@
 
 [Voltar ao índice](README.md)
 
-108 itens não implementados, parciais ou não verificáveis neste domínio.
+159 itens não implementados, parciais ou não verificáveis neste domínio.
 
 ## Não implementado (37)
 
@@ -331,7 +331,7 @@
 - **Evidência:** trigger trg_recompute_engagement ausente (triggers.md)
 - **Revisão:** sem contestação cética concluída.
 
-## Parcial (70)
+## Parcial (121)
 
 ### F2425 · Salvar limite de rejeição do SDR (SDRAlertHistory)
 
@@ -341,6 +341,33 @@
 - **O que falta:** mover o limite para uma tabela/config real (ex. notification_preferences, já usada para o 'Limiar' de dias no mesmo componente) para persistir entre dispositivos e ser lido por function de alerta no backend, em vez de localStorage por navegador.
 - **Evidência:** src/components/sdr/SDRAlertHistory.tsx:188-199 — 'Salvar limite de rejeição' já não é só toast: grava em localStorage.setItem('sdr_rejection_threshold',...) (linha 191). Mas é persistência só no navegador: SDRDashboard.tsx:179-189 lê o mesmo localStorage só para um toast client-side; ausente: grep -rln "sdr_rejection_threshold" supabase/functions/ → 0 resultados — nenhuma function de alerta no backend lê esse limite.
 - **Revisão:** sem contestação cética concluída.
+
+### F5584 · [SDR] Cadências — teste A/B (SUGERIDO_OU_INICIADO)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Cadências — teste A/B. UI: src/components/cadences/ABTestDialog.tsx. Hook: useABTests.ts. Edge/Tabela: cadence_ab_tests / cadence_ab_assignments. Linhas no banco: 0 / 0 (ins 0). Quem dispara: usuário. O que falta: Nunca usado
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:259-259`
+- **O que falta:** Ligar a inscrição em cadência (auto-enroll-cadence/useEnrollInCadence) a private.assign_cadence_variant gravando em cadence_ab_assignments; sem isso o teste não divide tráfego e get_ab_test_results volta vazio.
+- **Evidência:** ABTestDialog montado em src/pages/Cadencias.tsx:12,138,372; src/hooks/cadences/useABTests.ts:36,73-74,97,115 só lê/cria/edita cadence_ab_tests e :50 chama rpc get_ab_test_results (functions.md:205). Ninguém grava cadence_ab_assignments nem chama a função de sorteio: grep -rn "cadence_ab_assignments\\|assign_cadence_variant" src supabase/functions (sem types.ts) → 0 resultados; private.assign_cadence_variant existe sem chamador (functions.md:22, coluna '—').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5587 · [SDR] Email — retry de falhas (IMPLEMENTADO_PARCIAL)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Email — retry de falhas. UI: src/components/email/FailedDraftsCard.tsx, RecoveryRateCard.tsx. Hook: useFailedDrafts.ts. Edge/Tabela: email-bulk-retry (163 l) + trigger trg_email_bulk_drafts_recovery. Linhas no banco: 0. Quem dispara: usuário. O que falta: Trigger de recovery existe e é correto; sem rascunho para recuperar
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:278-278`
+- **O que falta:** Trocar o comando do cron 26 para public.trigger_internal_edge_job('email-bulk-retry') (ou enviar X-Cron-Secret/service_role) e confirmar resposta 200 em net._http_response.
+- **Evidência:** Caminho manual ok: FailedDraftsCard em src/pages/AdminSupressaoEmails.tsx:40,216; src/hooks/email/useFailedDrafts.ts:84 invoca email-bulk-retry (na allowlist deploy.yml:144); trigger trg_email_bulk_drafts_recovery existe (triggers.md:138). Retry automático quebrado: cron 26 email-bulk-retry-15min (cron.md:23) manda só Content-Type e apikey anon; email-bulk-retry/index.ts:59-85 exige isAuthorizedCronRequest (_shared/cron-request-auth.ts:15-18: service_role ou X-Cron-Secret) ou Bearer de admin/gestor (_shared/auth-client.ts:35-37 lança missing_bearer_token) → 401 a cada execução.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5588 · [SDR] Email — score de engajamento (IMPLEMENTADO_PARCIAL)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Email — score de engajamento. UI: src/pages/EmailEngagementScoring.tsx:14, engagement/EmailScore/*. Hook: useEmailEngagementScore.ts. Edge/Tabela: email-engagement-scorer (145 l) / email_engagement_scores. Linhas no banco: 0 (ins 0). Quem dispara: usuário. O que falta: Depende de email_tracking_events (0). Sem cron
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:282-282`
+- **O que falta:** Cron (trigger_internal_edge_job('email-engagement-scorer')) ou trigger que recalcule email_engagement_scores quando chegam eventos em email_tracking_events.
+- **Evidência:** Rota /engagement/email-scoring em src/routes/AppRoutes.tsx:331-332; src/hooks/engagement/useEmailEngagementScore.ts:48 lê email_engagement_scores e :78 invoca email-engagement-scorer (na allowlist deploy.yml:144). Recálculo só manual: grep -n "email.engagement\\|email_engagement" cron.md → 0 resultados; único trigger em email_tracking_events é trg_email_tracking_to_cadence_intent (triggers.md:143), que não grava score.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3772 · [SDR] Engajamento — score de contato (IMPLEMENTADO_PARCIAL)
 
@@ -359,6 +386,51 @@
 - **O que falta:** integrar provedor de enriquecimento validado em enrich-lead/index.ts e definir tabela(s) de destino reais; hoje a function está propositalmente desativada (503) e nenhuma linha é gravada em produção.
 - **Evidência:** Fio completo existe: RecentProspects.tsx usa useLeadEnrichment (src/hooks/sdr/useLeadEnrichment.ts:18-47) que invoca 'enrich-lead' (allowlist ACTIVE, deploy.yml:144). Porém supabase/functions/enrich-lead/index.ts:35-48 retorna sempre 503 'enrichment_provider_not_configured' e não grava nada, por decisão deliberada (comentário linhas 35-39: versão anterior inventava dados e corrompia indicadores); commit 996c70197 'fix(enrichment): bloquear dados simulados (#128)'.
 - **Revisão:** sem contestação cética concluída.
+
+### F5594 · [SDR] Lead routing (IMPLEMENTADO_PARCIAL)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Lead routing. UI: src/pages/LeadRoutingPage.tsx:25, lead-routing/RoutingRulesPanel.tsx. Hook: useLeadRouting.ts:13,67,100, useLeadRoutingEngine.ts. Edge/Tabela: lead_routing_rules, lead_routing_log, lead_assignments. Linhas no banco: 0 (ins 3/del 3) / 0 / 0. Quem dispara: usuário. O que falta: Regras criadas e apagadas; nenhum roteamento executado
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:292-292`
+- **O que falta:** UI para criar/editar regras em lead_routing_rules e chamada de auto_assign_lead (trigger em sales ou ação na tela) que grave lead_assignments/lead_routing_log.
+- **Evidência:** /lead-routing usa src/hooks/useLeadRoutingEngine.ts:33 (select regras), :47 (select lead_assignments), :62-63 (update is_active). Não há criação de regra: grep -rn "lead_routing_rules" src supabase/functions (sem types.ts) → só useLeadRoutingEngine.ts:33,62 (nenhum insert/upsert). public.auto_assign_lead existe sem chamador (functions.md:92, coluna '—'); citado só em comentário em src/hooks/useLeadAssignment.ts:13; ausente em cron.md e triggers.md.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5597 · [SDR] Otimização de horário de envio (IMPLEMENTADO_PARCIAL)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Otimização de horário de envio. UI: src/pages/SendTimeOptimization.tsx:16, engagement/SendTime/SendTimeHeatmap.tsx. Hook: useSendTimeOptimization.ts:53,79,136. Edge/Tabela: send-time-optimizer (146 l), schedule-optimal-send (85 l), rpc get_global_send_time_stats / send_time_profiles, contact_send_time_profile. Linhas no banco: 0 / 0 (ins 0). Quem dispara: usuário. O que falta: Perfis nunca calculados; heatmap sem base
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:269-269`
+- **O que falta:** Colocar send-time-optimizer e schedule-optimal-send na allowlist de deploy (respeitando o limite de 100) ou mover a lógica para RPC; hoje 'otimizar' e agendar falham em produção e send_time_profiles nunca é calculada.
+- **Evidência:** Página src/pages/SendTimeOptimization.tsx:6-10 usa useOptimizeSendTime, que em src/hooks/engagement/useSendTimeOptimization.ts:36 invoca 'send-time-optimizer'; ScheduledSendsPanel/BulkComposerWizard usam src/hooks/sequences/useSendTimeOptimization.ts:67 que invoca 'schedule-optimal-send'. Nenhuma das duas está na allowlist ACTIVE: extraindo deploy.yml:144 (100 nomes) → grep -cx send-time-optimizer = 0, schedule-optimal-send = 0. RPC get_global_send_time_stats existe (functions.md:225). Menu em sidebarMenuData.ts:116.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5598 · [SDR] Playbooks (IMPLEMENTADO_PARCIAL)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Playbooks. UI: src/pages/Playbooks.tsx:8, playbooks/PlaybooksManager.tsx:23. Hook: usePlaybooks. Edge/Tabela: playbooks, playbook_items, playbook_progress. Linhas no banco: 0 (4/4) / 0 (22/22) / 0. Quem dispara: usuário. O que falta: Seed de 4 playbooks + 22 itens criado e removido
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:300-300`
+- **O que falta:** Botão/diálogo 'Novo playbook' ligado a useCreatePlaybook (passar onCreate ao PlaybookEmptyState) ou seed de produção.
+- **Evidência:** Rota /playbooks e menu (sidebarMenuData.ts:342); src/components/playbooks/PlaybooksManager.tsx:3 usa usePlaybooks (leitura em src/hooks/playbooks/usePlaybookQueries.ts:38). Criação sem UI: useCreatePlaybook (src/hooks/playbooks/usePlaybookMutations.ts:52) só é reexportado em src/hooks/usePlaybooks.ts:17; grep -rln "\buseCreatePlaybook\b" src --include=*.tsx → 0. PlaybooksManager.tsx:187-191 monta PlaybookEmptyState sem passar onCreate, e o botão só aparece com onCreate (PlaybookEmptyState.tsx:101-103). Tabela playbooks com 0 linhas (seed removido).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5602 · [SDR] SLA de leads (IMPLEMENTADO_PARCIAL)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** SLA de leads. UI: src/pages/SLATrackingPage.tsx. Hook: useSLATracking.ts:76 (rpc check_sla_violations). Edge/Tabela: check-lead-sla (171 l) / sla_policies, sla_violations. Linhas no banco: 0 (ins 5/del 5) / 0. Quem dispara: botão em BackendAutomationMonitor.tsx:68. O que falta: Automação dormente crítica. Políticas apagadas, 0 violações registradas, sem cron. UI declara "Configurável" (AdminSystemStatus.tsx:24)
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:293-293`
+- **O que falta:** Deployar check-lead-sla (entrar na allowlist) ou trocar o cron 81 para SELECT public.check_sla_violations(); permitir criar/cadastrar políticas em sla_policies.
+- **Evidência:** Tela /sla-tracking (menu sidebarMenuData.ts:365); src/hooks/useSLATracking.ts:32,46,67 (update de política),88 (rpc check_sla_violations, existe em functions.md:122),111. Automação: cron 81 check-lead-sla-15min (cron.md:44) chama trigger_internal_edge_job('check-lead-sla') e o botão src/components/admin/BackendAutomationMonitor.tsx:43 aponta para a mesma função, mas check-lead-sla não está na allowlist ACTIVE (deploy.yml:144 → grep -cx check-lead-sla = 0), logo não roda em produção. useSLATracking só faz update em sla_policies (não insert) e a tabela está vazia.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5610 · Componente/tela ApprovalQueue (6 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Grep simples pegava só MOCK_PENDING; leitura achou 15 pontos (dado inventado, toast sem efeito, setTimeout simulando trabalho) corrigidos nas PRs 9b/9c.| ApprovalQueue.tsx usa dados locais e toast de envio/descarte sem backend. \| Doc: `MOCK_PENDING` (Gabriel Medeiros, Juliana Silva) em /cadencias-orcamentos. \| ApprovalQueue com MOCK_PENDING; "aprovada e enviada" sem backend (ApprovalQueue.tsx:54-63). \| MOCK_PENDING (ApprovalQueue.tsx:26,54) e botões que só mostravam toast (CadenceTemplateManager.tsx:117-122,353-401) removidos; estado vazio honesto, pois não existe backend de aprovação de mensagens de cadência (#440). \| NÃO INICIADO: ApprovalQueue.tsx:26,54 MOCK_PENDING; aprovação só loc…
+- **Fontes:** `docs/prod-readiness.md:905`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:224-224`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:90-90`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:187`, `docs/prod-readiness.md:941`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:81`
+- **O que falta:** Backend que retenha mensagens de passos com cadence_steps.needs_approval, fila lida do banco e ações aprovar/rejeitar que persistam.
+- **Evidência:** MOCK_PENDING removido: src/components/sales/cadence/ApprovalQueue.tsx tem 41 linhas, montado em src/pages/QuoteCadencesPage.tsx:33,277 (rota /cadencias-orcamentos, AppRoutes.tsx:284). Mas é só estado vazio fixo: ApprovalQueue.tsx:13-16 declara que não existe backend de aprovação e :31-36 sempre renderiza 'Nenhuma mensagem aguardando aprovação', sem query nem mutation.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2429 · Email marketing campaigns (newsletters, drip)
 
@@ -472,6 +544,15 @@
 - **O que falta:** Falta deployar a function (fora da allowlist) e criar um cron de recálculo.
 - **Evidência:** supabase/functions/send-time-optimizer/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; chamada por: src/hooks/engagement/useSendTimeOptimization.ts| cético: supabase/functions/send-time-optimizer/index.ts existe e é chamada por src/hooks/engagement/useSendTimeOptimization.ts. Está fora da allowlist (deploy.yml:144; grep -cx → 0). Não tem cron (cron.md). send_time_profiles tem 0 linhas (stats.md:398).
 
+### F5648 · Edge function send-transactional-email (8 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Edges existem.| Catálogo API.md lista a edge function `send-transactional-email` na categoria "Email" com auth "segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt", método "só POST", payload "length, purpose, html, text, to, subject, status, errorCode, requestId, providerMessageId" e resposta "JSON". \| Doc classifica como REAL. Chamador(es): FE hooks/email/useComposeEmail.ts:72; FN process-cadence-tasks:162, send-quote-to-client:179, sequence-runner:630. BULK_EMAIL_FROM, RESEND_API_KEY, UNSUBSCRIBE_SECRET. \| supabase/functions/send-transactional-email existe no repo (citada em src/: sim); sonda OPTIONS em produção: OPTIONS → 200. Status no doc: OK…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:140`, `docs/API.md:140-140`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:182-182`, `docs/prod-readiness.md:406`, `docs/runbooks/email-transacional.md:7`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:193` e mais 2
+- **O que falta:** Retry com backoff no envio transacional, critério explícito do item. Hoje uma falha do Resend perde o e-mail. send-quote-to-client não está deployada. Não foi possível verificar o secret RESEND_API_KEY.
+- **Evidência:** Na allowlist (.github/workflows/deploy.yml:144, grep -cx send-transactional-email → 1); purpose transactional/outreach (supabase/functions/send-transactional-email/index.ts:72-85), rate limit (index.ts:210), opt-out → 409 (index.ts:267). Mas o envio faz uma única chamada fetchWithTrace a api.resend.com (index.ts:272-295) e, se falhar, grava failed e devolve 502 (index.ts:303-309, 322-328), sem nova tentativa. grep -iE 'retry\|attempt\|backoff' em index.ts e _shared/fetch-with-timeout.ts → 0. email-bulk-retry (index.ts:8,189) só reenvia o fluxo bulk via _shared/transactional-email-sender.ts. A chamadora send-quote-to-client está fora da allowlist (grep -cx → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3787 · Edge function sequence-ab-promote (6 afirmações nos docs)
 
 - **Tipo:** Edge function
@@ -566,6 +647,24 @@
 - **O que falta:** Nenhum chamador ao matricular contato em cadência com A/B; é código morto. Falta ligá-la ou removê-la.
 - **Evidência:** função private.assign_cadence_variant existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: private.assign_cadence_variant existe no banco (functions.md:22). Ausente: grep -rn 'assign_cadence_variant' src supabase/functions → 0 resultados. Também não é referenciada por triggers nem por outras funções (a coluna de uso em functions.md:22 está vazia). cadence_ab_assignments tem 0 linhas (stats.md:179).
 
+### F5652 · Função SQL/RPC auto_promote_sequence_winners (3 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** RPC auto_promote_sequence_winners chamada no código e ausente no destino; aparece no código/tipos mas não no catálogo vivo.| API.md lista a function SQL `auto_promote_sequence_winners` com última definição em 20260417171744_c2d3563b-ba1c-4e4a-92ca-dc21d1729a3c.sql, grants "authenticated" e uso no front "—". \| auto_promote_sequence_winners está em private mas sequence-ab-promote/index.ts:42 chama via .rpc().
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:221-229`, `docs/API.md:489-489`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:117`
+- **O que falta:** Deployar sequence-ab-promote (incluir na allowlist deploy.yml:144) ou chamar a RPC por outro caminho. Hoje o botão de promover vencedores do ABTestPanel chama uma edge function que não roda em produção.
+- **Evidência:** A função existe no banco: wrapper public.auto_promote_sequence_winners (functions.md:95) → private (functions.md:29). Grants authenticated e service_role. Chamador único: supabase/functions/sequence-ab-promote/index.ts:42, invocado por src/hooks/sequences/usePromoteWinners.ts:9, com ABTestPanel montado em src/pages/SequencesPage.tsx:122. sequence-ab-promote está FORA da allowlist ACTIVE (.github/workflows/deploy.yml:144, grep -cx sequence-ab-promote → 0) e não tem cron (grep 'ab-promote\|auto_promote' cron.md → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5657 · Função SQL/RPC is_email_opted_out (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Alcançável por anon via PUBLIC default nunca revogado; guarda interna não inspecionada.| API.md lista a function SQL `is_email_opted_out` com última definição em 20260726200015_4da82c03-38f9-4478-b6f8-5ba0e25d9cbe.sql, grants "authenticated, service_role" e uso no front "—".
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:354-354`, `docs/API.md:661-661`
+- **O que falta:** REVOKE EXECUTE ON FUNCTION public.is_email_opted_out(text) FROM anon, PUBLIC, ou uma guarda no corpo, mantendo authenticated e service_role. Hoje um anônimo consegue testar se um e-mail está descadastrado.
+- **Evidência:** No banco real a função é SECURITY DEFINER com EXECUTE para anon, authenticated e service_role (functions.md:264). O corpo é apenas SELECT EXISTS em email_opt_outs, sem guarda auth.uid() nem has_role (functions/public/is_email_opted_out__38c8c1c19f94b1a8.sql). Tem chamador vivo: is_recipient_opted_out (functions.md:264), usado por supabase/functions/send-multichannel-message/index.ts:293, que está na allowlist.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3799 · RPC/função SQL `bulk_update_deal_stages`
 
 - **Tipo:** Função SQL/RPC
@@ -581,6 +680,24 @@
 - **Fontes:** `docs/API.md:601-601`
 - **O que falta:** Nenhum chamador (por exemplo em src/pages/BulkComposer.tsx ou useBulkComposer); é código morto.
 - **Evidência:** função public.get_bulk_job_summary existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: public.get_bulk_job_summary existe no banco (functions.md:210, grant authenticated). Ausente: grep -rn 'get_bulk_job_summary' src supabase/functions → só src/integrations/supabase/types.ts:24406, que é tipo gerado. Não tem chamador.
+
+### F5674 · RPC/função SQL `pick_step_variant`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `pick_step_variant` com última definição em 20260417004724_5b69c678-9bcb-4757-afa3-c7f08a0bd49c.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/API.md:692-692`
+- **O que falta:** Revogar EXECUTE de authenticated/PUBLIC (deixar só service_role) ou checar user_owns_sequence_step(_step_id) no corpo; registrar a DDL em supabase/migrations/.
+- **Evidência:** Existe no banco: contexto/supabase/functions.md:296, com EXECUTE para 'authenticated, service_role'. O corpo é STABLE SECURITY DEFINER (functions/public/pick_step_variant__ba63996ebc92aead.sql:4) e lê sequence_step_variants só por _step_id, sem checar dono (linhas 9 e 13-14). Isso contorna a RLS da tabela, que exige user_owns_sequence_step(step_id) (policies.md:818). O único chamador é supabase/functions/sequence-runner/index.ts:601, com client service_role (index.ts:190,202-205), e está na allowlist (deploy.yml:144). Nenhum uso no front: grep em src só acha types.ts:24862. O grant a authenticated não é necessário e expõe assunto e corpo de variantes de outros usuários.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5676 · RPC/função SQL `record_outbound_message`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `record_outbound_message` com última definição em 20260417112931_1cd3847f-3cf1-44bb-853f-20cd0066df36.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/API.md:709-709`
+- **O que falta:** Revogar EXECUTE de authenticated/PUBLIC (só service_role) ou validar _owner_id = auth.uid() no corpo; migration comentada em supabase/migrations/.
+- **Evidência:** Existe no banco: functions.md:314, com EXECUTE para 'authenticated, service_role'. É SECURITY DEFINER (functions/public/record_outbound_message__f60c1d306cb22989.sql:4) e faz INSERT em outbound_messages com _owner_id, _enrollment_id e _step_id livres, sem checar auth.uid() (linhas 10-16). O chamador real é supabase/functions/send-multichannel-message/index.ts:380-381 (service_role, index.ts:223; na allowlist). A própria edge chama a RPC de 'privilegiada' e bloqueia referências de cadência vindas do navegador (index.ts:254-261), mas o grant a authenticated permite chamar /rpc/record_outbound_message direto e contornar esse bloqueio.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3801 · Editar estratégia/score mínimo da fila do dialer reprocessa os itens enfileirados (#435)
 
@@ -627,6 +744,15 @@
 - **Evidência:** arquivo src/hooks/cadences/useCadenceTaskMutations.ts existe mas hook não consta em hooks.json (não exportado/indexado)
 - **Revisão:** sem contestação cética concluída.
 
+### F5683 · Hook duplicado useScheduleOptimalSend definido em 2+ arquivos
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Definições: engagement/useSendTimeOptimization.ts e sequences/useSendTimeOptimization.ts. sequences/ vence (BulkComposerWizard.tsx:18).
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:424`
+- **O que falta:** Colocar schedule-optimal-send na allowlist de deploy (trocando por outra, por causa do limite de 100) ou trocar o fluxo por uma function deployada.
+- **Evidência:** A duplicata foi resolvida. Só existe uma definição: src/hooks/sequences/useSendTimeOptimization.ts:58. O grep em src não acha definição em src/hooks/engagement/useSendTimeOptimization.ts, embora o arquivo ainda exista, e o único import é BulkComposerWizard.tsx:30. Mas o hook invoca 'schedule-optimal-send' (useSendTimeOptimization.ts:67), que está fora da allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep -cx schedule-optimal-send na lista extraída de 100 → 0). Em produção a chamada falha; o erro vira toast (linha 79) e é engolido em BulkComposerWizard.tsx:92-94.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3810 · Hook useBulkQuoteCadenceMutations usa chunkedIn
 
 - **Tipo:** Hook
@@ -653,6 +779,33 @@
 - **O que falta:** arquivo src/hooks/cadences/useProspectCadenceMutations.ts existe mas hook não consta em hooks.json (não exportado/indexado)
 - **Evidência:** arquivo src/hooks/cadences/useProspectCadenceMutations.ts existe mas hook não consta em hooks.json (não exportado/indexado)
 - **Revisão:** sem contestação cética concluída.
+
+### F5686 · Hook useSDRAlertNotifications.ts
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc lista o hook `useSDRAlertNotifications.ts` — alertas SDR.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:583`
+- **O que falta:** Adicionar sdr_alert_history à publication supabase_realtime e publicar sdr-consecutive-alerts (allowlist) ou mover a lógica para uma function deployada.
+- **Evidência:** O hook existe e é montado em src/components/organisms/LayoutRealtimeEffects.tsx:2,6. Ele assina postgres_changes INSERT em sdr_alert_history (src/hooks/useSDRAlertNotifications.ts:34-42), mas a tabela não está na publication: contexto/supabase/tables/public/sdr_alert_history.md:10 'realtime (publication)| não'. Quem grava na tabela é a edge supabase/functions/sdr-consecutive-alerts, que está fora da allowlist deploy.yml:144 (grep -cx → 0), mesmo com o cron 82 chamando-a (cron.md:45). O alerta nunca chega ao front.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5692 · usePauseCadence/useCancelCadence cancelam cadence_tasks pendentes
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Hooks só mudam prospect_cadences.status, sem cancelar cadence_tasks pendentes.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:600-604`
+- **O que falta:** Ao pausar ou cancelar, marcar as cadence_tasks pendentes como paused/cancelled, ou filtrar prospect_cadence.status='active' em useTodaysCadenceTasks.
+- **Evidência:** Os hooks só mudam prospect_cadences.status (src/hooks/cadences/useProspectCadenceMutations.ts:54-58 e :117-125). Não há trigger AFTER UPDATE em prospect_cadences: triggers.md:217-219 mostra só updated_at e generate_cadence_tasks no INSERT. Os runners automáticos ignoram as tarefas: claim_pending_cadence_tasks filtra pc.status='active' (linha 16 do .sql) e process-cadence-tasks/index.ts:159-164 também. Assim, a cláusula 'runner ignora' do critério é atendida. Mas as tarefas continuam 'pending' para sempre e aparecem na lista manual: useTodaysCadenceTasks filtra só cadence_tasks.status='pending' (src/hooks/cadences/useCadenceQueries.ts:188), sem olhar prospect_cadence.status, e TodaysCadenceTasks.tsx:79 (montado em Cadencias.tsx:15) mostra ao SDR tarefas de cadências pausadas ou canceladas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5694 · useTriggerSequenceRunner/useEnrollContacts restritos (não disparam runner de qualquer client)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Qualquer usuário dispara o runner pelo client via useTriggerSequenceRunner/useEnrollContacts.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:606-610`
+- **O que falta:** Exigir papel (admin/gestor) ou só o segredo de cron no runner e trocar os botões por ação que só enfileira, ou o dono do negócio aceitar formalmente o 'rodar agora' restrito ao dono.
+- **Evidência:** O sequence-runner aceita o cron (isAuthorizedCronJob) ou qualquer JWT de usuário via getUserClient, sem checar papel (supabase/functions/sequence-runner/index.ts:207-210). O risco cai porque, para chamador humano, ele só processa as sequências do próprio dono (index.ts:256). A UI dispara o runner direto, não só enfileira: useTriggerSequenceRunner invoca 'sequence-runner' (src/hooks/sequences/useEnrollContacts.ts:37), com botões em src/pages/SequencesPage.tsx:99 e :162. O cron existe (cron.md:40, sequence-runner-5min), mas não é o único caminho. O critério 'role/segredo ou cron exclusivo; UI só enfileira' não é cumprido.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2461 · E-mail transacional: send-transactional-email + email-bulk-send
 
@@ -915,6 +1068,51 @@
 - **Evidência:** rota /analytics/emails → src/pages/EmailAnalyticsPage.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL
 - **Revisão:** sem contestação cética concluída.
 
+### F5695 · Rota /cadencias (8 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Módulo de cadências permite criar e editar fluxos de contato automatizados.| Rota /cadencias testada no smoke Playwright (HTTP 200, 0 erros reais). \| Cadências com múltiplos passos. \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions auto-enroll-cadence, process-cadence-tasks. Status no doc: BLOQUEADO: aba 'Fila de Aprovação' com dados fixos e botões que só mostram toast (`CadenceTemplateManager.tsx:117-122,353-401`) — correção em #440 \| Rota /cadencias (AppRoutes.tsx:132) renderiza src/pages/Cadencias.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_PARCIAL. Evidência: menu (sidebarMenuData.ts) …
+- **Fontes:** `docs/reports/AUDIT_REPORT.md:7-7`, `docs/reports/QA_ONDA_L_FINAL.md:47-47`, `docs/FUNCIONALIDADES_COMPLETAS.md:181-183`, `docs/DOCUMENTACAO_SISTEMA.md:366-369`, `docs/prod-readiness.md:133`, `docs/estado/01_FRONTEND_ROTAS.md:63-63` e mais 3
+- **O que falta:** Backend de aprovação (reter ações com needs_approval e endpoints de aprovar/rejeitar) ou remover a aba 'Fila de Aprovação' da UI.
+- **Evidência:** A rota está registrada (src/routes/AppRoutes.tsx:282) e no menu (sidebarMenuData.ts:113,188). O commit 3f027d173 (#440) removeu a fila fictícia e passou os templates a persistir em message_templates, e o grep de 'mock' em EliteCadenceAnalytics.tsx não acha nada. Mas o CadenceTemplateManager, montado em src/pages/Cadencias.tsx:44,466, ainda tem a aba 'Fila de Aprovação' (CadenceTemplateManager.tsx:156-163) sem backend: as linhas 392-399 dizem 'Sem backend que retenha ações de cadência para aprovação' e mostram um vazio fixo. É uma aba só de UI, sem funcionalidade.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5696 · Rota /cadencias-orcamentos (5 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200. Status no doc: BLOQUEADO: fila de aprovação mockada `MOCK_PENDING` (`ApprovalQueue.tsx:26,54`) — correção em #440| Rota /cadencias-orcamentos (AppRoutes.tsx:133) renderiza src/pages/QuoteCadencesPage.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=12 useQuery=10 mut=6 (árvore 48 arq.) \| A rota /cadencias-orcamentos está entre as 26 classificadas como parciais: existe ligação estática, mas a auditoria não a considera pronta (dados mock, ações sem efeito ou contrato quebrado). \| Superior: /cadencias-orcamentos + EnrollQuoteCade…
+- **Fontes:** `docs/prod-readiness.md:134`, `docs/estado/01_FRONTEND_ROTAS.md:64-64`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:203-205`, `docs/benchmark/RAMPER_2026-07.md:59`, `docs/API.md:305-305`
+- **O que falta:** Implementar a fila de aprovação (flag ou tabela lida pelo runner, mais as ações de aprovar/rejeitar) ou remover o painel.
+- **Evidência:** A rota está registrada (AppRoutes.tsx:284) e no menu (sidebarMenuData.ts:90), e o MOCK_PENDING foi removido (#440). Mas o ApprovalQueue montado em src/pages/QuoteCadencesPage.tsx:33,277 é estático: src/components/sales/cadence/ApprovalQueue.tsx:13-16 diz 'Ainda não existe backend que retenha mensagens de cadência para aprovação', e as linhas 18-41 renderizam só um vazio fixo, sem query nem handler. O painel promete 'Revise as mensagens antes que sejam enviadas' (linha 27) sem funcionalidade por trás.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5700 · Rota /engagement/bulk-composer (4 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Parcial: email-bulk-send, email_bulk_jobs/email_bulk_drafts (0 linhas), /engagement/bulk-composer.| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions email-bulk-send, email-composer-bulk, schedule-optimal-send. Status no doc: BLOQUEADO: edge schedule-optimal-send indisponível \| Rota /engagement/bulk-composer (AppRoutes.tsx:141) renderiza src/pages/BulkComposer.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=2 useQuery=2 mut=2 (árvore 15 arq.) \| API.md declara a rota `/engagement/bulk-composer` renderizando o componente BulkComposer com acesso "aute…
+- **Fontes:** `docs/benchmark/RAMPER_2026-07.md:81`, `docs/prod-readiness.md:162`, `docs/estado/01_FRONTEND_ROTAS.md:72-72`, `docs/API.md:313-313`
+- **O que falta:** Publicar schedule-optimal-send (allowlist) ou remover/trocar o modo de agendamento ótimo; parar de engolir o erro e não mostrar 'concluído' com 0 agendados.
+- **Evidência:** A rota está registrada (AppRoutes.tsx:323) e no menu (sidebarMenuData.ts:115,190). email-composer-bulk e email-bulk-send estão na allowlist (src/hooks/engagement/useBulkComposer.ts:47,171; grep -cx → 1). Mas o modo de agendamento ótimo (src/components/engagement/BulkComposer/BulkComposerWizard.tsx:70,84-99) usa useScheduleOptimalSend, que invoca 'schedule-optimal-send' (src/hooks/sequences/useSendTimeOptimization.ts:67), fora da allowlist deploy.yml:144 (grep -cx → 0). O erro é engolido (BulkComposerWizard.tsx:92-94) e depois aparece o toast 'Agendamento concluído' com 0 agendados (linhas 95-98). O próprio critério diz 'hoje faltam publicar: schedule-optimal-send'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5701 · Rota /engagement/dialer (4 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions dialer-queue-builder, twilio-click-to-call. Status no doc: BLOQUEADO: edge twilio-click-to-call indisponível| Rota /engagement/dialer (AppRoutes.tsx:146) renderiza src/pages/PowerDialer.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=2 useQuery=2 mut=1 (árvore 14 arq.) \| Superior: discador com Twilio. \| API.md declara a rota `/engagement/dialer` renderizando o componente PowerDialer com acesso "autenticado".
+- **Fontes:** `docs/prod-readiness.md:163`, `docs/estado/01_FRONTEND_ROTAS.md:77-77`, `docs/benchmark/RAMPER_2026-07.md:57`, `docs/API.md:318-318`
+- **O que falta:** Publicar twilio-click-to-call (allowlist) com as credenciais Twilio configuradas; até lá, a ligação, ação principal do discador, não funciona.
+- **Evidência:** A rota está registrada (AppRoutes.tsx:342) e no menu (sidebarMenuData.ts:119,191). dialer-queue-builder está na allowlist (src/hooks/dialer/usePowerDialer.ts:171; grep -cx → 1). Mas a ação de ligar, ClickToCallButton (src/components/dialer/CurrentCallCard.tsx:12,116, montado em src/pages/PowerDialer.tsx:14,165), usa useClickToCall, que invoca 'twilio-click-to-call' (src/hooks/dialer/useClickToCall.ts:46), fora da allowlist deploy.yml:144 (grep -cx → 0). A function existe no repo (supabase/functions/twilio-click-to-call/index.ts), mas não roda em produção. O critério diz 'hoje faltam publicar: twilio-click-to-call'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5703 · Rota /engagement/send-time (3 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions schedule-optimal-send, send-time-optimizer. Status no doc: BLOQUEADO: edge schedule-optimal-send, send-time-optimizer indisponível| Rota /engagement/send-time (AppRoutes.tsx:142) renderiza src/pages/SendTimeOptimization.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=3 useQuery=3 mut=3 (árvore 11 arq.) \| API.md declara a rota `/engagement/send-time` renderizando o componente SendTimeOptimization com acesso "autenticado".
+- **Fontes:** `docs/prod-readiness.md:165`, `docs/estado/01_FRONTEND_ROTAS.md:73-73`, `docs/API.md:314-314`
+- **O que falta:** Publicar send-time-optimizer (e schedule-optimal-send) incluindo-as na allowlist deploy.yml:144; hoje o botão de otimizar horário falha em produção.
+- **Evidência:** Rota src/routes/AppRoutes.tsx:327 (/engagement/send-time) e menu sidebarMenuData.ts:116 existem; página src/pages/SendTimeOptimization.tsx:9,18 usa useOptimizeSendTime, que chama supabase.functions.invoke('send-time-optimizer') em src/hooks/engagement/useSendTimeOptimization.ts:36. Allowlist ACTIVE de .github/workflows/deploy.yml:144 (100 nomes extraídos): grep -cx send-time-optimizer → 0; grep -cx schedule-optimal-send → 0. Leituras (send_time_profiles :81, contact_best_send_window :123) funcionam.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3817 · Rota /follow-up (6 afirmações nos docs)
 
 - **Tipo:** Rota/tela
@@ -933,6 +1131,24 @@
 - **Evidência:** rota /follow-up/audit → src/pages/FollowUpAudit.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL
 - **Revisão:** sem contestação cética concluída.
 
+### F5705 · Rota /relatorios-email (4 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Relatórios de e-mail.| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200. Status no doc: OK \| Rota /relatorios-email (AppRoutes.tsx:199) renderiza src/pages/RelatoriosEmail.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=1 (árvore 11 arq.) \| API.md declara a rota `/relatorios-email` renderizando o componente RelatoriosEmail com acesso "autenticado".
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:296-296`, `docs/prod-readiness.md:221`, `docs/estado/01_FRONTEND_ROTAS.md:125-125`, `docs/API.md:366-366`
+- **O que falta:** Alinhar FREQUENCIES da UI ao CHECK (ou ampliar o CHECK via migration) e incluir send-alert-notifications na allowlist deploy.yml:144 para o cron realmente enviar os relatórios.
+- **Evidência:** Rota AppRoutes.tsx:641 e menu sidebarMenuData.ts:289 existem; RelatoriosEmail.tsx:2 monta EmailReportConfig, que lê/grava notification_preferences (EmailReportConfig.tsx:66,82-83,90-91). Porém a UI oferece 'biweekly'/'monthly' (EmailReportConfig.tsx:54-55) e o banco real tem CHECK valid_frequency só com realtime/daily/weekly (snapshot tables/public/notification_preferences.md:40). O consumidor supabase/functions/send-alert-notifications/index.ts:336-339 é chamado pelo cron 85 (cron.md:48), mas send-alert-notifications está fora da allowlist deploy.yml:144 (grep -cx → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5706 · Rota /sequences (3 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions ai-email-composer, schedule-optimal-send, sequence-ab-promote, sequence-enroll, sequence-runner. Status no doc: BLOQUEADO: edge schedule-optimal-send, sequence-ab-promote, sequence-enroll indisponível| Rota /sequences (AppRoutes.tsx:140) renderiza src/pages/SequencesPage.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=6 useQuery=6 mut=4 (árvore 23 arq.) \| API.md declara a rota `/sequences` renderizando o componente Sequences com acesso "autenticado".
+- **Fontes:** `docs/prod-readiness.md:235`, `docs/estado/01_FRONTEND_ROTAS.md:71-71`, `docs/API.md:312-312`
+- **O que falta:** Incluir sequence-ab-promote, sequence-enroll e schedule-optimal-send na allowlist deploy.yml:144 e deployar; hoje promover vencedores A/B falha em produção.
+- **Evidência:** Rota AppRoutes.tsx:321 (/sequences → Sequences, lazyPages.ts:58 → SequencesPage) e menu sidebarMenuData.ts:114,189 existem; sequence-runner (useEnrollContacts.ts:37, importado em SequencesPage.tsx:10) está na allowlist (grep -cx → 1). Porém ABTestPanel montado em SequencesPage.tsx:122 tem botão (ABTestPanel.tsx:27,84) que chama invoke('sequence-ab-promote') em src/hooks/sequences/usePromoteWinners.ts:9, fora da allowlist deploy.yml:144 (grep -cx → 0); sequence-enroll (useEnrollContacts.ts:14) e schedule-optimal-send (useSendTimeOptimization.ts:67) também → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F2511 · Opt-out de e-mail checado no envio (is_email_opted_out)
 
 - **Tipo:** Segurança/RLS
@@ -942,6 +1158,231 @@
 - **Evidência:** Literalmente, send-transactional-email e email-bulk-send não chamam a RPC is_email_opted_out pelo nome — mas usam filterOptedOut (_shared/unsubscribe.ts:117-145), que consulta a mesma tabela email_opt_outs que a RPC consulta. send-transactional-email/index.ts:108-119 aplica esse filtro para purpose!='transactional' e retorna 409 em :266-267; email-bulk-send/index.ts:3,76 idem.
 - **Revisão:** sem contestação cética concluída.
 
+### F5733 · Tabela public.lead_intelligence_metrics com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela lead_intelligence_metrics existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:629`
+- **O que falta:** created_at/updated_at NOT NULL DEFAULT now() (ou exceção append-only registrada em docs/SCHEMA_CONVENTIONS.md).
+- **Evidência:** docs/contexto/supabase/tables/public/lead_intelligence_metrics.md:7 RLS habilitado=sim; :9 policies =1 (:48-51 SELECT authenticated USING true); colunas só id, captured_at, avg_score, hot/warm/cold_count, distribution (nem created_at). ausente: grep -n updated_at docs/contexto/supabase/tables/public/lead_intelligence_metrics.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5735 · Tabela public.lead_score_history com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela lead_score_history existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:633`
+- **O que falta:** created_at/updated_at NOT NULL DEFAULT now() (ou exceção append-only documentada).
+- **Evidência:** docs/contexto/supabase/tables/public/lead_score_history.md:7 RLS habilitado=sim; :9 policies =2 (:48-51 SELECT dono da venda/admin/manager; :58 INSERT); colunas id, sale_id, score, factors, recorded_at. ausente: grep -n updated_at docs/contexto/supabase/tables/public/lead_score_history.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5736 · Tabela public.lead_score_trends com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela lead_score_trends existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:634`
+- **O que falta:** created_at/updated_at NOT NULL DEFAULT now() (ou exceção append-only documentada).
+- **Evidência:** docs/contexto/supabase/tables/public/lead_score_trends.md:7 RLS habilitado=sim; :9 policies =1 (:45-48 SELECT auth.role()='authenticated'); colunas id, sale_id, score, captured_at. ausente: grep -n updated_at docs/contexto/supabase/tables/public/lead_score_trends.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5737 · Tabela public.lead_source_configs com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela lead_source_configs existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:636`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() + trigger BEFORE UPDATE (docs/SCHEMA_CONVENTIONS.md:33-41).
+- **Evidência:** docs/contexto/supabase/tables/public/lead_source_configs.md:7 RLS habilitado=sim; :9 policies =1 (:49-52 SELECT autenticado); colunas mutáveis monthly_budget/is_active e só created_at (:24). ausente: grep -n updated_at docs/contexto/supabase/tables/public/lead_source_configs.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5739 · Tabela public.mql_qualifications com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela mql_qualifications existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:648`
+- **O que falta:** ALTER COLUMN updated_at SET NOT NULL (e created_at, :32 também nullable) e remover um dos triggers duplicados.
+- **Evidência:** docs/contexto/supabase/tables/public/mql_qualifications.md:7 RLS=sim; :60-63 policy ALL (qualified_by ou is_admin_or_manager); :33 updated_at nullable='sim' DEFAULT now() (viola NOT NULL de docs/SCHEMA_CONVENTIONS.md:12-13); :71-72 dois triggers BEFORE UPDATE duplicados (set_updated_at e update_mql_qualifications_updated_at, ambos handle_updated_at).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5742 · Tabela public.quote_sync_inbound_log com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela quote_sync_inbound_log existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:702`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() (ou exceção append-only registrada em docs/SCHEMA_CONVENTIONS.md).
+- **Evidência:** docs/contexto/supabase/tables/public/quote_sync_inbound_log.md:7 RLS habilitado=sim; :9 policies =1 (:61-64 SELECT has_role admin); colunas até received_at e created_at (:30). ausente: grep -n updated_at docs/contexto/supabase/tables/public/quote_sync_inbound_log.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5744 · Tabela public.scheduled_sends com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela scheduled_sends existe em produção com RLS on e 3 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:751`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() + trigger BEFORE UPDATE (docs/SCHEMA_CONVENTIONS.md:33-41).
+- **Evidência:** docs/contexto/supabase/tables/public/scheduled_sends.md:7 RLS habilitado=sim; :9 policies =3 (:59 INSERT, :69-72 SELECT dono/admin/manager, :79-82 UPDATE); colunas mutáveis status/sent_at/error e só created_at (:29). ausente: grep -n updated_at docs/contexto/supabase/tables/public/scheduled_sends.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5746 · Tabela public.sdr_alert_history com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela sdr_alert_history existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:754`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() (ou exceção append-only registrada em docs/SCHEMA_CONVENTIONS.md).
+- **Evidência:** docs/contexto/supabase/tables/public/sdr_alert_history.md:7 RLS habilitado=sim; :9 policies =1 (:49-52 SELECT admin); colunas id, created_at (:20), triggered_by, sdrs_notified, threshold_used, sdr_details, admin_emails. ausente: grep -n updated_at docs/contexto/supabase/tables/public/sdr_alert_history.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5747 · Tabela public.sdr_performance_settings com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela sdr_performance_settings existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:755`
+- **O que falta:** ALTER COLUMN created_at/updated_at SET NOT NULL.
+- **Evidência:** docs/contexto/supabase/tables/public/sdr_performance_settings.md:7 RLS=sim; :49-52 policy ALL auth.uid()=user_id; :24 updated_at nullable='sim' DEFAULT now() (e :23 created_at nullable); :60 trigger set_updated_at BEFORE UPDATE. docs/SCHEMA_CONVENTIONS.md:12-13 exige NOT NULL.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5748 · Tabela public.send_time_profiles com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela send_time_profiles existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:760`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() + trigger BEFORE UPDATE (docs/SCHEMA_CONVENTIONS.md:33-41).
+- **Evidência:** docs/contexto/supabase/tables/public/send_time_profiles.md:7 RLS habilitado=sim; :9 policies =1 (:58-61 SELECT admin/manager/dono da venda); perfil recalculado (last_calculated_at) e só created_at (:29). ausente: grep -n updated_at docs/contexto/supabase/tables/public/send_time_profiles.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5750 · Tabela public.sequence_step_assignments com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela sequence_step_assignments existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:762`
+- **O que falta:** created_at/updated_at NOT NULL DEFAULT now() (ou exceção documentada).
+- **Evidência:** docs/contexto/supabase/tables/public/sequence_step_assignments.md:7 RLS habilitado=sim; :9 policies =2 (:55 INSERT, :65-68 SELECT dono da sequência/admin/manager); colunas id, enrollment_id, step_id, variant_id, variant_label, assigned_at (nem created_at). ausente: grep -n updated_at docs/contexto/supabase/tables/public/sequence_step_assignments.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5751 · Tabela public.sequence_step_executions com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela sequence_step_executions existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:763`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() + trigger BEFORE UPDATE (docs/SCHEMA_CONVENTIONS.md:33-41).
+- **Evidência:** docs/contexto/supabase/tables/public/sequence_step_executions.md:7 RLS habilitado=sim; :9 policies =1 (:60-63 SELECT dono/admin/manager); colunas mutáveis status/engagement/replied_at e só created_at (:28). ausente: grep -n updated_at docs/contexto/supabase/tables/public/sequence_step_executions.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5752 · Tabela public.sequence_step_variants com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela sequence_step_variants existe em produção com RLS on e 4 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:764`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() + trigger BEFORE UPDATE (docs/SCHEMA_CONVENTIONS.md:33-41).
+- **Evidência:** docs/contexto/supabase/tables/public/sequence_step_variants.md:7 RLS habilitado=sim; :9 policies =4 (:63 DELETE, :73 INSERT, :83 UPDATE, :93 SELECT via user_owns_sequence_step); tabela editável com só created_at (:26). ausente: grep -n updated_at docs/contexto/supabase/tables/public/sequence_step_variants.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5753 · Tabela public.sequence_steps com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela sequence_steps existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:765`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() + trigger BEFORE UPDATE (docs/SCHEMA_CONVENTIONS.md:33-41).
+- **Evidência:** docs/contexto/supabase/tables/public/sequence_steps.md:7 RLS habilitado=sim; :9 policies =2 (:68-71 ALL e :78-81 SELECT dono/admin/manager); tabela editável com só created_at (:29). ausente: grep -n updated_at docs/contexto/supabase/tables/public/sequence_steps.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5754 · Tabela public.twilio_call_sessions com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela twilio_call_sessions existe em produção com RLS on e 3 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:800`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() + trigger BEFORE UPDATE (docs/SCHEMA_CONVENTIONS.md:33-41).
+- **Evidência:** docs/contexto/supabase/tables/public/twilio_call_sessions.md:7 RLS habilitado=sim; :9 policies =3 (:64 INSERT, :74-77 UPDATE, :84-87 SELECT dono/admin/manager); status/duration_seconds/recording_url/ended_at mutáveis e só created_at (:33). ausente: grep -n updated_at docs/contexto/supabase/tables/public/twilio_call_sessions.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5755 · Tabela public.whatsapp_conversations com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela whatsapp_conversations existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:825`
+- **O que falta:** Coluna updated_at NOT NULL DEFAULT now() + trigger BEFORE UPDATE (docs/SCHEMA_CONVENTIONS.md:33-41).
+- **Evidência:** docs/contexto/supabase/tables/public/whatsapp_conversations.md:7 RLS habilitado=sim; :9 policies =2 (:57 INSERT, :67-70 SELECT via sales.salesperson_id); status mutável e só created_at (:27, nullable). ausente: grep -n updated_at docs/contexto/supabase/tables/public/whatsapp_conversations.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5756 · Tabela public.whatsapp_template_versions com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela whatsapp_template_versions existe em produção com RLS on e 3 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:826`
+- **O que falta:** updated_at NOT NULL DEFAULT now() (ou exceção de versões imutáveis documentada).
+- **Evidência:** docs/contexto/supabase/tables/public/whatsapp_template_versions.md:7 RLS habilitado=sim; :9 policies =3 (:54-57 ALL admin, :64 INSERT, :74-77 SELECT autenticado); colunas id, template_id, body, version_number, created_by, created_at (:24). ausente: grep -n updated_at docs/contexto/supabase/tables/public/whatsapp_template_versions.md → 0 resultados. Critério do item exige 'coluna updated_at presente conforme SCHEMA_CONVENTIONS' e docs/SCHEMA_CONVENTIONS.md:12-13 exige created_at/updated_at NOT NULL DEFAULT now() em toda tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5759 · Templates com merge tags (mergeTags.ts, message_templates)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Paridade.
+- **Fontes:** `docs/benchmark/RAMPER_2026-07.md:58`
+- **O que falta:** Substituir merge tags no backend (process-cadence-tasks e sequence-runner) com o mesmo conjunto de src/lib/mergeTags.ts, carregando contexto de cliente/vendedor/negócio.
+- **Evidência:** src/lib/mergeTags.ts:38-82 define tags cliente._/vendedor._/negocio._/data.hoje/data.amanha/singu._ e :148 applyMergeTags, mas o único uso é o preview da UI src/components/cadences/MergeTagPicker.tsx:48. O motor envia o texto cru: supabase/functions/process-cadence-tasks/index.ts:182 (text: step.template_content) e :195 (body: step.template_content), sem substituição. supabase/functions/sequence-runner/index.ts:48-69 resolve só nome/empresa/cargo/ultima_interacao/data.hoje e devolve `{{key}}` literal para o resto (:67). Tabela message_templates existe (snapshot tables/public/message_templates.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5760 · Timezone consistente entre inscrição e processamento de cadências
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** useProspectCadenceMutations grava data local; process-cadence-tasks compara em UTC; display usa getLocalISODate.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:630-633`
+- **O que falta:** Trigger gerar scheduled_date com (now() AT TIME ZONE 'America/Sao_Paulo')::date e mutation de inscrição usar data com TZ explícita (toBusinessDate/getLocalISODate).
+- **Evidência:** Três convenções: src/hooks/cadences/useProspectCadenceMutations.ts:19 format(new Date(),'yyyy-MM-dd') (fuso do navegador, implícito); trigger public.generate_cadence_tasks (AFTER INSERT em prospect_cadences, docs/contexto/supabase/triggers.md:218) usa CURRENT_DATE sem SET timezone (docs/contexto/supabase/functions/public/generate_cadence_tasks__12ae32cb1ec02d01.sql:5,26) = fuso da sessão (UTC); supabase/functions/process-cadence-tasks/index.ts:94 toBusinessDate() em America/Sao_Paulo (supabase/functions/_shared/business-date.ts:15). Item declarado 'pendente' na fonte (docs/auditoria/RELATORIO_FALHAS.md:630-633).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5793 · Tabela sdr_alert_history (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O dicionário lista a coluna `actual_value` DECIMAL em `sdr_alert_history`; não existe no snapshot real (tables/public/sdr_alert_history.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador.| O dicionário lista a coluna `alert_type` TEXT em `sdr_alert_history`; não existe no snapshot real (tables/public/sdr_alert_history.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DATA_DICTIONARY.md:5569`, `docs/DATA_DICTIONARY.md:5566`, `docs/estado/11_DADOS_BANCO.md:205-205`
+- **O que falta:** Deployar sdr-consecutive-alerts (incluir na allowlist de deploy.yml:144) ou apontar o cron 82 para uma function deployada. Corrigir docs/DATA_DICTIONARY.md:5566-5569, que cita actual_value e alert_type, colunas inexistentes.
+- **Evidência:** Tabela existe com RLS e 1 policy, mas só tem 7 colunas (id, created_at, triggered_by, sdrs_notified, threshold_used, sdr_details, admin_emails), sem actual_value nem alert_type (contexto/supabase/tables/public/sdr_alert_history.md). O único escritor é supabase/functions/sdr-consecutive-alerts/index.ts:411 e :502, e essa function está fora da allowlist ACTIVE de .github/workflows/deploy.yml:144 (na lista expandida só aparecem auto-enroll-cadence e sequence-runner). O cron 82 existe (cron.md:45), mas aponta para essa function não deployada. stats.md:394 mostra 0 linhas. Leitores na UI: src/components/sdr/SDRAlertHistory.tsx:111, src/hooks/admin/useAdminStats.ts:43/57 e src/hooks/useSDRAlertNotifications.ts:42.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5794 · Tabela sdr_performance_settings (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: settings SDR; sem leitor. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| O doc lista sdr_performance_settings entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Settings SDR sem leitor.
+- **Fontes:** `docs/DEAD_TABLES.md:43`, `docs/estado/11_DADOS_BANCO.md:205-205`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:51`
+- **O que falta:** Executar a remoção planejada (migration drop_dead_sdr_performance_settings com snapshot _tomb_) ou ligar a tabela a uma tela de configurações SDR com um hook leitor/escritor.
+- **Evidência:** Tabela existe com RLS, 1 policy e o trigger set_updated_at (triggers.md:316), e tem 0 linhas (stats.md:395). Não tem consumidor: `grep -rn sdr_performance_settings src supabase/functions| grep -v types.ts` → 0 resultados; também não aparece em views.md, cron.md nem functions/. A remoção ficou só no plano (docs/DEAD_TABLES.md:43): `ls supabase/migrations \| grep drop_dead.*sdr` → 0 resultados. A única migration que cita a tabela é a de criação, 20260511141834_310eb6b0-f9b9-4a42-bac2-39a65a44f0e4.sql.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5795 · Tabela sequence_enrollments (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Tabela sequence_enrollments existe mas estava com 0 linhas em produção; motor de prospecção nunca exercido.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:206-206`, `docs/benchmark/RAMPER_2026-07.md:22`
+- **O que falta:** Uma UI de inscrição que use useEnrollContacts e a function sequence-enroll deployada (incluída em deploy.yml:144). Sem isso não há como criar inscrições.
+- **Evidência:** Tabela existe com RLS, 4 policies e triggers de updated_at (triggers.md:320-321), mas tem 0 linhas (stats.md:162). O único INSERT/upsert é supabase/functions/sequence-enroll/index.ts:86, e sequence-enroll está fora da allowlist de deploy.yml:144. O hook chamador, src/hooks/sequences/useEnrollContacts.ts:10-14, não é montado em lugar nenhum: src/pages/SequencesPage.tsx:10 importa só useTriggerSequenceRunner. Nenhuma função SQL faz INSERT na tabela (merge_clients só faz UPDATE, linha 59). Os demais acessos só leem ou atualizam: SDRSequenceOrchestrator.tsx:35, useSequenceEnrollments.ts:27, sequence-runner/index.ts:93/115/249.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5796 · Tabela sequence_step_executions (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Tabela sequence_step_executions existe mas estava com 0 linhas em produção; motor de prospecção nunca exercido.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:207-207`, `docs/benchmark/RAMPER_2026-07.md:22`
+- **O que falta:** Liberar a inscrição em sequências (UI com useEnrollContacts e sequence-enroll deployada) para o runner ter o que executar. Avaliar o deploy de sequence-record-reply e whatsapp-inbound-webhook.
+- **Evidência:** Tabela existe com RLS e 0 linhas (stats.md:225). O escritor sequence-runner está na allowlist de deploy.yml:144 e roda pelo cron 77 a cada 5 min (cron.md:40), mas só processa sequence_enrollments (sequence-runner/index.ts:93). Essa tabela não tem caminho de inserção em produção: sequence-enroll está fora da allowlist e useEnrollContacts não é montado (SequencesPage.tsx:10). Os outros escritores citados, whatsapp-inbound-webhook e sequence-record-reply, também estão fora da allowlist.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5797 · Tabela sequences (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Tabela sequences existe mas estava com 0 linhas em produção; motor de prospecção nunca exercido. \| sequences, sequence_steps, sequence_enrollments, sequence_step_executions, sequence_step_variants, sequence_step_assignments — todas count(*)=0. Módulo inteiro (1413 linhas de UI + 422 de sequence-runner) nunca teve uma sequência criada.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:207-207`, `docs/benchmark/RAMPER_2026-07.md:22`, `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:98-109`
+- **O que falta:** Botão ou diálogo de inscrição que use useEnrollContacts, mais o deploy de sequence-enroll.
+- **Evidência:** Tabela sequences existe com RLS e 4 policies. Rota /sequences registrada em src/routes/AppRoutes.tsx:321, CRUD em src/hooks/sequences/useSequences.ts:27/42/63/89 e runner com cron 77 (cron.md:40). Falta o fio central do módulo: a inscrição de contatos. useEnrollContacts (src/hooks/sequences/useEnrollContacts.ts:10) não é montado, e sequence-enroll está fora de deploy.yml:144. sequences, sequence_enrollments e sequence_step_executions têm 0 linhas (stats.md:321, 162, 225).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5798 · View public.sequence_variant_performance retorna vazio
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** count(*) real em 2026-08-16: 0 linhas. Depende de tabelas zeradas.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:271-271`
+- **O que falta:** Liberar a inscrição em sequências (useEnrollContacts montado e sequence-enroll deployada). Até lá, ABTestPanel e StepVariantBadge ficam sempre vazios.
+- **Evidência:** A view existe (views.md:746) e tem consumidores montados: useSequenceVariantsOverview.ts:42, usado em ABTestPanel, que é montado em SequencesPage.tsx:39/122; e useStepVariants.ts:47, usado em StepVariantBadge, dentro de SequenceStepCard e de SequenceBuilder.tsx:11. A fonte da view é sequence_step_executions, que tem 0 linhas e não tem caminho de alimentação em produção (ver F5795/F5796). Por isso a view retorna vazio de forma estrutural.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F2517 · Testes de cadências/multicanal (cadences 0/22, sequences 0/20, multichannel 0/11, engagement 0/21; hooks 0/30)
 
 - **Tipo:** Teste
@@ -949,6 +1390,24 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:98`
 - **O que falta:** Ao menos um teste em src/components/multichannel/ e em src/components/engagement/; testes para os hooks de src/hooks/sequences/, src/hooks/engagement/ e src/hooks/multichannel/.
 - **Evidência:** src/components/cadences/ agora tem EnrollCadenceDialog.test.tsx e ContactRulesDialog.test.tsx; src/components/sequences/ tem sendTimeHelpers.test.ts — ambos diretórios passam no critério 'ao menos um teste'. Porém src/components/multichannel/ (11 arquivos: ChannelChart.tsx, MultichannelDashboard.tsx etc.) e src/components/engagement/ (18 arquivos) continuam com 0 arquivos _.test._ (find src/components/multichannel -iname '_.test._' → 0 resultados; idem engagement). Hooks do domínio seguem majoritariamente sem teste: src/hooks/cadences (18 hooks, 2 testados: useCadenceChannelStats.test.ts, useCadenceReport.test.tsx), src/hooks/sequences (9 hooks, 0 testados), src/hooks/multichannel (2 hooks, 0 testados no próprio diretório — só existe src/hooks/useMultichannel.test.tsx fora da pasta), src/hooks/engagement (6 hooks, 0 testados).| cético: find -iname '_.test._' por diretório: src/component…
+
+### F5800 · Função de trigger `trg_activities_auto_pause_sequences`
+
+- **Tipo:** Trigger
+- **O que os docs afirmam:** API.md lista a function SQL `trg_activities_auto_pause_sequences` com última definição em 20260417110613_75829d1b-cd98-4ce9-b51b-2c0ba819bf43.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/API.md:753-753`
+- **O que falta:** Liberar a inscrição em sequências (ver F5795). Opcional: indicar o schema private em docs/API.md:753.
+- **Evidência:** O trigger trg_activities_auto_pause (AFTER INSERT ON activities, enabled) executa private.trg_activities_auto_pause_sequences (triggers.md:20). A função existe só no schema private (functions/private/trg_activities_auto_pause_sequences__12ae32cb1ec02d01.sql); não há nada em functions/public. O trigger só pausa linhas de sequence_enrollments, que tem 0 linhas (stats.md:162) e não tem caminho de inserção em produção (sequence-enroll fora de deploy.yml:144; useEnrollContacts não montado). Na prática fica inerte.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5804 · Trigger trg_lead_scores_history AFTER INSERT OR UPDATE OF score ON lead_scores
+
+- **Tipo:** Trigger
+- **O que os docs afirmam:** Alimenta lead_score_history (1221 linhas) refletindo as 2 execuções de lead-scoring.
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:173-173`
+- **O que falta:** Incluir lead-scoring na allowlist de deploy.yml:144 e, se fizer sentido, criar um cron de recálculo.
+- **Evidência:** O trigger trg_lead_scores_history (AFTER INSERT OR UPDATE OF score ON lead_scores, enabled) executa public.record_lead_score_history (triggers.md:178); lead_score_history tem cerca de 1.2k linhas (stats.md:29). O único escritor de lead_scores é supabase/functions/lead-scoring/index.ts:213-215 (upsert), e lead-scoring está fora da allowlist de deploy.yml:144. Não há cron para ele (`grep lead-scor cron.md` → 0 resultados). As outras edges só fazem SELECT: next-best-action:194, predictive-intelligence:105, sales-assistant-chat:195/309, predictive-scoring-explain:140/158. A UI chama a edge em src/hooks/useLeadScoring.ts:111/268, mas essa edge não roda em produção. Com isso o histórico deixou de ser alimentado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ## Não verificável (1)
 

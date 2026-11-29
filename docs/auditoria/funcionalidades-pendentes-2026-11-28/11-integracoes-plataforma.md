@@ -2,45 +2,18 @@
 
 [Voltar ao índice](README.md)
 
-118 itens não implementados, parciais ou não verificáveis neste domínio.
+153 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (33)
+## Não implementado (21)
 
-### F3708 · Nodes Trigger / Condition / Action no builder
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Três tipos de nó.
-- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:399-399`
-- **O que falta:** componente TriggerNode ausente (componentes.json e src/)
-- **Evidência:** componente TriggerNode ausente (componentes.json e src/)| CONTESTADO pelo cético (PARCIAL): O builder existe e usa @xyflow/react, montado na rota /workflows: src/pages/WorkflowsPage.tsx:4-17 e :331, src/routes/AppRoutes.tsx:549-552, src/routes/lazyPages.ts:143. Os três tipos Trigger/Condição/Ação existem só como itens de paleta (WorkflowsPage.tsx:49-58). Todo nó é criado com type:'default' (WorkflowsPage.tsx:63 e :134) e a posição usa Math.random (:135). Não há componentes TriggerNode/ConditionNode/ActionNode nem nodeTypes: grep -rniE 'TriggerNode\|ConditionNode\|ActionNode\|nodeTypes' src → 0 resultados. Efeito colateral: supabase/functions/workflow-executor/index.ts:125 e :136 testam next.type === 'condition'/'action', tipos que o builder nunca grava.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3709 · Quote Sync audit panel em /admin
-
-- **Tipo:** Componente
-- **O que os docs afirmam:** Auditoria de sync de orçamentos.
-- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:582-582`
-- **O que falta:** componente QuoteSyncAudit ausente (componentes.json e src/)
-- **Evidência:** componente QuoteSyncAudit ausente (componentes.json e src/)| CONTESTADO pelo cético (PARCIAL): Existe painel de auditoria com outro nome: src/components/admin/QuoteSyncLogsPanel.tsx:10-23 lê public.quote_sync_logs (no banco com RLS: tables.md:269) e está montado em /admin (src/pages/AdminDashboard.tsx:22 e :182; rota em AppRoutes.tsx:957). Há ainda /admin/quote-sync-inbound (AppRoutes.tsx:981-985) → AdminQuoteSyncInboundPage.tsx:64, que lê quote_sync_inbound_log (RLS sim, tables.md:268). Essa tabela é gravada por receive-quote-sync/index.ts:79, que está na allowlist. Porém quem grava quote_sync_logs é receive-quote-webhook/index.ts:153,300,323, e essa function está FORA da allowlist (.github/workflows/deploy.yml:144).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3710 · Migration 20261013170000_bitrix24_sync_cron aplicada
+### F5416 · Crons que chamam functions não publicadas (process-call-recording-ingest a cada minuto, check-v4-callback-alerts, winloss-webhook-health-monitor, rotate-daily-…
 
 - **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** Cron de sincronização Bitrix24 aplicado (run 39440104249).
-- **Fontes:** `docs/execucao/catchup-migrations-2026-10-20/README.md:170`
-- **O que falta:** nenhum job em pg_cron para "20261013170000_bitrix24_sync_cron" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "20261013170000_bitrix24_sync_cron" (cron.md, 45 jobs)| CONTESTADO pelo cético (IMPLEMENTADO): O arquivo existe: supabase/migrations/20261013170000_bitrix24_sync_cron.sql:92-95 (cron.schedule 'bitrix24-sync-hourly'). A versão consta no ledger real (contexto/supabase/migrations.md:657). O job 48 está ativo, '17 * * * *', e chama trigger_internal_edge_job('bitrix24-sync') (cron.md:37). A allowlist interna da função inclui 'bitrix24-sync' (functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql:42). Houve execuções succeeded em 20/11 (cron-runs.md:274-276), e bitrix24-sync está na allowlist de deploy (deploy.yml:144). A pré-checagem procurou o nome da migration em vez do jobname.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3711 · P1 origem: job process-webhook-outbox inativo e nunca executado
-
-- **Tipo:** Agendamento (cron)
-- **O que os docs afirmam:** Doc: job pg_cron process-webhook-outbox (202) inativo; eventos válidos da outbox não são processados.
-- **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:183,193-195`
-- **O que falta:** nenhum job em pg_cron para "process-webhook-outbox" (cron.md, 45 jobs)
-- **Evidência:** nenhum job em pg_cron para "process-webhook-outbox" (cron.md, 45 jobs)| CONTESTADO pelo cético (NAO_APLICAVEL): A afirmação vem da matriz forense sobre o banco de 'origem', um catálogo de fornecedores/estoque com 137 jobs (docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:4,13-14,192-195). Não é sobre o banco deste repo, que tem 51 linhas em cron.md e nenhum job outbox: grep -n outbox cron.md tables.md functions.md triggers.md → 0. Não existe supabase/functions/process-webhook-outbox nem webhook_outbox: grep -rln 'webhook_outbox\|process-webhook-outbox' supabase src → 0.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
+- **O que os docs afirmam:** net._http_response (6 h): 457× 404 "Requested function was not found" vindos desses jobs.
+- **Fontes:** `docs/prod-readiness.md:1026`
+- **O que falta:** Publicar as 5 functions ou desagendar os jobs 37, 39, 42, 44 e 46 e confirmar zero 404 em net._http_response.
+- **Evidência:** Correção do B18 não feita: jobs 37, 39, 42, 44, 46 ativos em cron.md:27,29,32,33,35 com execuções em cron-runs.md:182,200,227,236,254; as 5 functions existem só no repo (supabase/functions/<nome>) e nenhuma está na allowlist deploy.yml:144 (grep -cx de cada → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2189 · API pública com OpenAPI e SDK
 
@@ -60,15 +33,6 @@
 - **Evidência:** docs/API.md existe (800 linhas) mas `grep -i -c 'idempotency-key\|chave de idempot' docs/API.md` → 0; única ocorrência de 'idempot' é o campo de resposta de notify-quote-conversion (:73) e um nome de migration (:773). Não há seção de chave de idempotência por function.
 - **Revisão:** sem contestação cética concluída.
 
-### F3715 · S-07 Webhooks com autenticação de origem insuficiente e escrita com service role
-
-- **Tipo:** Edge function
-- **O que os docs afirmam:** Doc: endpoints de callback sem assinatura/timestamp/dedupe/RBAC suficientes antes do deploy.
-- **Fontes:** `docs/auditoria/SIMULACAO_CENARIOS_ONDA_0_2026-08-26.md:32`
-- **O que falta:** pasta supabase/functions/twilio-call/index.ts ausente
-- **Evidência:** pasta supabase/functions/twilio-call/index.ts ausente| CONTESTADO pelo cético (PARCIAL): A pré-checagem procurou uma pasta 'twilio-call' que não existe, mas há twilio-call-status, twilio-call-twiml e twilio-click-to-call. O hardening existe em supabase/functions/_shared/webhook-auth.ts: timingSafeEqual :49, verifyHmacSha256Signature :98, isFreshUnixTimestamp :111, verifyResendSvixSignature :124, verifyTwilioSignature :177, verifyMetaSignature :219, verifySendGridSignature :298. Os webhooks publicados o usam: inbound-email-webhook/index.ts:202 (com dedupe por provider,message_id em :320) e multichannel-status-webhook/index.ts:128 (com dedupe webhook_inbound_dedupe em :164-181). twilio-call-status/index.ts:121 verifica a assinatura e :162 faz dedupe. Porém twilio-call-*, whatsapp-inbound-webhook e receive-quote-webhook estão fora da allowlist. Os writes continuam com service role (createC…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F3716 · Webhook de entrada Bitrix24
 
 - **Tipo:** Edge function
@@ -85,59 +49,40 @@
 - **O que falta:** Criar uma RPC única e transacional (status + record_engagement_signal + marca de dedupe) e trocar as chamadas separadas nos webhooks por ela.
 - **Evidência:** função "dedupe" ausente do banco real (functions.md)| cético: Os webhooks ainda fazem operações separadas: multichannel-status-webhook/index.ts:181 (reserva dedupe), com compensação manual em :164-174 e rpc record_engagement_signal separada em :248-249. inbound-email-webhook/index.ts:86,179,288,335,372 chama várias RPCs separadas. No banco real só existem record_engagement_signal e auto_pause_enrollment isoladas (functions/public/record_engagement_signal__7795eee600e34da9.sql). A fonte confirma a lacuna: docs/auditoria/CONTENCAO_INTEGRIDADE_WEBHOOKS_2026-08-26.md:21-23.
 
-### F3718 · Hook órfão useCircuitBreakerNames
+### F5424 · Hook duplicado useCreateWorkflow definido em 2+ arquivos
 
 - **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/useCircuitBreakerHistory.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:171`
-- **O que falta:** hook useCircuitBreakerNames ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useCircuitBreakerNames ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): O commit 9e4b2231a (#217, em main) 'chore: remover código morto catalogado pela auditoria (hooks órfãos...)' apagou '-export function useCircuitBreakerNames(days = 30)' de src/hooks/useCircuitBreakerHistory.ts (git show 9e4b2231a -- src/hooks/useCircuitBreakerHistory.ts). Hoje o arquivo só exporta useCircuitBreakerHistory (:17) e useCircuitBreakerStats (:47). grep -rnw useCircuitBreakerNames src tests scripts → 0. O critério aceita 'ou símbolo removido'.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
+- **O que os docs afirmam:** Definições: admin/useApprovalWorkflows.ts e automation/useAutomationWorkflows.ts. Domínios diferentes (aprovação vs automação) — colisão de nome.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:429`
+- **O que falta:** Renomear uma das definições (ex.: useCreateApprovalWorkflow) e ajustar imports.
+- **Evidência:** Deduplicação não feita: src/hooks/admin/useApprovalWorkflows.ts:144 (importado em src/pages/ApprovalWorkflowsPage.tsx:43,48) e src/hooks/automation/useAutomationWorkflows.ts:82 (importado em src/pages/AutomationBuilder.tsx:49,59).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
-### F3719 · Hook órfão useCircuitBreakerTrends
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/useCircuitBreakerHistory.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:172`
-- **O que falta:** hook useCircuitBreakerTrends ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useCircuitBreakerTrends ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): O commit 9e4b2231a (#217) apagou '-export function useCircuitBreakerTrends(days = 7, circuitFilter?)' de src/hooks/useCircuitBreakerHistory.ts, com a mensagem 'remover código morto ... hooks órfãos'. grep -rnw useCircuitBreakerTrends src tests scripts → 0. O arquivo atual exporta só :17 e :47.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3720 · Hook órfão useDeleteOldCircuitBreakerEvents
+### F5425 · Hook duplicado useExecuteWorkflow definido em 2+ arquivos
 
 - **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/useCircuitBreakerHistory.ts:82` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:179`
-- **O que falta:** hook useDeleteOldCircuitBreakerEvents ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useDeleteOldCircuitBreakerEvents ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): O commit 9e4b2231a (#217) apagou '-export function useDeleteOldCircuitBreakerEvents()' de src/hooks/useCircuitBreakerHistory.ts, com a mensagem 'remover código morto ... hooks órfãos'. grep -rnw useDeleteOldCircuitBreakerEvents src tests scripts → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
+- **O que os docs afirmam:** Definições: automation/useAutomationWorkflows.ts e src/hooks/useWorkflows.ts. Ambíguo — requer confirmação.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:430`
+- **O que falta:** Escolher um motor/hook, remover ou renomear o outro e apontar os imports.
+- **Evidência:** Duas definições vivas: src/hooks/automation/useAutomationWorkflows.ts:196 (AutomationBuilder.tsx:53,96) e src/hooks/useWorkflows.ts:126 (invoca workflow-executor em :136; usado em src/pages/WorkflowsPage.tsx:42,81).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
-### F3721 · Hook órfão useLogCircuitBreakerEvent
-
-- **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/useCircuitBreakerHistory.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:191`
-- **O que falta:** hook useLogCircuitBreakerEvent ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useLogCircuitBreakerEvent ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): O commit 9e4b2231a (#217) apagou '-export function useLogCircuitBreakerEvent()' de src/hooks/useCircuitBreakerHistory.ts, com a mensagem 'remover código morto ... hooks órfãos'. grep -rnw useLogCircuitBreakerEvent src tests scripts → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
-
-### F3722 · Hook órfão useWorkflow
+### F5426 · Hook duplicado useWebhookDeliveries definido em 2+ arquivos
 
 - **Tipo:** Hook
-- **O que os docs afirmam:** Exportado em `src/hooks/useWorkflows.ts` com zero referência em src/, tests/ e scripts/, inclusive dentro do próprio arquivo (critério rg -w).
-- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:213`
-- **O que falta:** hook useWorkflow ausente (hooks.json e arquivos src/)
-- **Evidência:** hook useWorkflow ausente (hooks.json e arquivos src/)| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): O commit 9e4b2231a (#217) apagou '-export const useWorkflow = (id: string \| undefined) =>' de src/hooks/useWorkflows.ts (git show 9e4b2231a -- src/hooks/useWorkflows.ts). Hoje o arquivo exporta useWorkflows :39, useWorkflowExecutions :54, useSaveWorkflow :72, useDeleteWorkflow :112 e useExecuteWorkflow :126. grep -rnw useWorkflow src tests scripts → 0.
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
+- **O que os docs afirmam:** Definições: src/hooks/useWebhooks.ts e src/hooks/win-loss/useWebhookDeliveries.ts. AMBOS: raiz → QualityReportView.tsx:6; win-loss → WebhookDeliveriesDrawer.tsx:14.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:416`
+- **O que falta:** Renomear uma (ex.: useWinlossWebhookDeliveries) ou unificar.
+- **Evidência:** Duas definições vivas: src/hooks/useWebhooks.ts:67 (src/components/debug/QualityReportView.tsx:19) e src/hooks/win-loss/useWebhookDeliveries.ts:19 (src/components/win-loss/WebhookDeliveriesDrawer.tsx:14).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2245 · GraphQL API
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Falta API GraphQL.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:209`
-- **O que falta:** Habilitar pg_graphql no projeto, expor/documentar o endpoint /graphql/v1 e ter ao menos um consumidor ou doc de uso.
-- **Evidência:** Snapshot supabase/extensions.md lista 9 extensões (pg_cron, pg_net, pg_stat_statements, pg_trgm, pgcrypto, plpgsql, supabase_vault, uuid-ossp, vector) — pg_graphql ausente. grep -rniE 'graphql' src supabase/functions → só src/integrations/supabase/types.ts (tipo gerado), nenhum cliente/endpoint/doc. grants.md:1357-1361 mostra apenas os schemas graphql/graphql_public padrão do Supabase.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Habilitar pg_graphql (ou outro endpoint GraphQL) e documentar.
+- **Evidência:** Snapshot supabase/extensions.md lista 9 extensões (pg_cron, pg_net, pg_stat_statements, pg_trgm, pgcrypto, plpgsql, supabase_vault, uuid-ossp, vector) — pg_graphql ausente. grep -rniE 'graphql' src supabase/functions → só src/integrations/supabase/types.ts (tipo gerado), nenhum cliente/endpoint/doc. grants.md:1357-1361 mostra apenas os schemas graphql/graphql_public padrão do Supabase.| cético: contexto/supabase/extensions.md:3-13 lista as extensões instaladas e pg_graphql não está entre elas. Os schemas graphql/graphql_public só aparecem em 'Default privileges' (contexto/supabase/grants.md:1344,1357-1362) e na lista de schemas internos excluídos (schemas.md:3), o que não prova extensão ativa. Nenhum uso de GraphQL em src além de types.ts gerado.
 
 ### F2258 · Integrações ERP (SAP, Oracle, TOTVS)
 
@@ -222,50 +167,14 @@
 - **Evidência:** Nenhuma rota/componente de analytics de API: grep -rniE 'api_request_logs\|api_usage\|api_analytics\|ApiUsage' src → 0 (só src/hooks/useApiTokens.ts e types.ts por 'api_tokens'). src/components/settings/ApiIntegrationSettings.tsx:195-198 exibe apenas 'Usos: usage_count' e 'Último uso' por token. Tabela api_request_logs ausente em contexto/supabase/tables.md (grep → 0); api_tokens=0 linhas (stats.md:241).
 - **Revisão:** sem contestação cética concluída.
 
-### F3725 · Rota /admin-telemetria (2 afirmações nos docs)
+### F2304 · Tokens Bitrix24 criptografados
 
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Existe parcialmente em /admin-telemetria.| Falta painel de monitoramento detalhado (existe parcialmente em /admin-telemetria).
-- **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:105`
-- **O que falta:** rota /admin-telemetria não existe em src/routes/AppRoutes.tsx (rotas.json)
-- **Evidência:** rota /admin-telemetria não existe em src/routes/AppRoutes.tsx (rotas.json)| CONTESTADO pelo cético (PARCIAL): A rota existe como /admin/telemetria (sem hífen): src/routes/AppRoutes.tsx:1013-1016 → AdminTelemetria (lazyPages.ts:288). Ela tem entrada no menu (sidebarMenuData.ts:363) e link em AdminQuickLinks.tsx:38. A página lê query_telemetry (AdminTelemetria.tsx:99,117; tabela com RLS em tables.md:261). Porém não exibe métricas do external-db-bridge: grep -n 'external\|bridge' src/pages/AdminTelemetria.tsx → 0. A function só é chamada por ExternalDBSettings.tsx:27, que fica em /admin e /admin/conexoes.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3731 · src/pages/Webhooks.tsx não existe (caminho errado corrigido em errata)
-
-- **Tipo:** Rota/tela
-- **O que os docs afirmam:** Aparece apenas no texto de errata como caminho errado; arquivo inexistente.
-- **Fontes:** `docs/estado/14_VERIFICACAO_DA_AUDITORIA.md:66-69`
-- **O que falta:** componente Webhooks ausente (componentes.json e src/)
-- **Evidência:** componente Webhooks ausente (componentes.json e src/)| CONTESTADO pelo cético (NAO_APLICAVEL): O item é uma errata de caminho na documentação, não uma funcionalidade: docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:187 registra 'corrigido na Fase D; constava src/pages/Webhooks.tsx, arquivo que não existe'. O arquivo real src/pages/WebhooksPage.tsx existe; src/pages/Webhooks.tsx não (ls → No such file).
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3733 · Colunas dedupe_bucket e request_id preservadas
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Colunas dedupe_bucket/request_id (idempotência de webhooks), 11 índices, bucket winloss-reports e novas RPCs devem permanecer durante contenção.
-- **Fontes:** `docs/execucao/ROLLBACK_HARDENING_CANONICO_2026-08-31.md:51-56`
-- **O que falta:** tabela/view "dedupe_bucket" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "dedupe_bucket" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (IMPLEMENTADO): As colunas estão preservadas no banco real e são escritas. campaign_health_alerts.dedupe_bucket existe (tables/public/campaign_health_alerts.md:28) com índice único parcial (:48), criado em supabase/migrations/20260827000001_harden_webhooks_portfolio_and_idempotency.sql:9-14. Quem grava é campaign-health-alert/index.ts:230-234 (onConflict 'job_id,alert_type,dedupe_bucket'), que está na allowlist. prize_wheel_spins.request_id existe (tables/public/prize_wheel_spins.md:26) com índice único (:43), gravado via RPC spin_prize_wheel com p_request_id (src/hooks/gamification/usePrizeWheel.ts:78). O bucket winloss-reports existe (storage.md:12). A pré-checagem procurou 'dedupe_bucket' como tabela.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3734 · Enum integration_health_status valor degraded usado
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Valor degraded sem ocorrência no código (mig/20260425134635:5).
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:226`
-- **O que falta:** tabela/view "integration_health_status" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "integration_health_status" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (PARCIAL): O enum existe no banco real com o valor: types-enums.md:14 'public.integration_health_status \| enum \| success, failure, degraded, pending', usado em integration_health_checks.status (tables/public/integration_health_checks.md:21). Mas o único gravador, test-integration-connection/index.ts:149, só emite 'success' \| 'failure' e está fora da allowlist: grep -rn degraded nessa function, em useIntegrationConnections.ts e em components/admin/connections → 0. A pré-checagem procurou o enum como tabela.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3735 · Fila de callbacks para o V4 (notificações de status de quote e criação de pedido)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** CRM mantém fila de notificações para o Promo Gifts V4 sobre mudanças de status de quotes e criação de pedidos.
-- **Fontes:** `docs/RUNBOOK.md:164-166`
-- **O que falta:** tabela/view "v4_callback_queue" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "v4_callback_queue" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (PARCIAL): A fila existe com outro nome: public.v4_callback_dead_letters, com RLS sim e realtime (tables.md:376). O trigger trg_enqueue_v4_callback, AFTER UPDATE OF status ON quotes (triggers.md:231), roda enqueue_v4_callback, que insere 'quote_status_changed' (functions/public/enqueue_v4_callback__12ae32cb1ec02d01.sql:20-35). O consumidor é notify-v4-quote-status/index.ts:101,121,178, que está na allowlist, via cron 36 a cada 5 min (cron.md:26). Porém não há enfileiramento na criação de pedido: os triggers de orders (triggers.md:194-197) são só auditoria e log. O cron 37 chama check-v4-callback-alerts, que está fora da allowlist (grep -cx → 0).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** bitrix24-oauth grava access_token em texto plano nas settings.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:130`
+- **O que falta:** Guardar bitrix24_access_token e bitrix24_refresh_token no Vault (vault.create_secret) ou cifrar com pgcrypto, e ler por uma função segura em bitrix24-oauth e bitrix24-sync. Remover ou restringir a policy 'Authenticated can view portfolio settings' (USING true).
+- **Evidência:** supabase/functions/bitrix24-oauth/index.ts:157-168 faz upsert de tokens.access_token e tokens.refresh_token direto em portfolio_settings.setting_value. No banco real, setting_value é text (contexto/supabase/tables/public/portfolio_settings.md, coluna 3). Os únicos triggers da tabela são set_updated_at e update_portfolio_settings_updated_at (triggers.md:211-212), nenhum de cifra. Ausente: grep -rnEi 'encrypt\|vault\|pgp_' supabase/functions/bitrix24-oauth supabase/functions/bitrix24-sync → 0 resultados. Ausente: grep -ni bitrix contexto/supabase/vault.md → 0 resultados. Não existe nenhum artefato de criptografia, então não há o que chamar de PARCIAL. Agravante confirmado: a policy PERMISSIVE SELECT 'Authenticated can view portfolio settings' usa USING true para authenticated (portfolio_settings.md, seção Policies). Ela soma por OR com a policy 'non-sensitive' e anula o filtro de '%token%…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F2311 · Teste da #476 cobre a ligação no index.ts (resolução de salespeople.id) em execute-workflow
 
@@ -275,25 +184,7 @@
 - **O que falta:** Criar um teste que exercite execute-workflow/index.ts:113-116 (resolução login → salespeople.id). Exige extrair essa resolução para uma função testável.
 - **Evidência:** Único teste em execute-workflow é contracts_test.ts, sem 'salespeople' nem 'login' (grep -> 0 resultados). O ponto real de resolução está em index.ts:113-116 (comentário 'FK salesperson_id → salespeople.id') sem teste associado. docs/prod-readiness.md:1006 já registra isso como falha de severidade baixa 'sem correção nesta rodada' — doc e código concordam.| cético: Correção na evidência do verificador: além de execute-workflow/contracts_test.ts, existe src/hooks/automation/executeWorkflowActions.test.ts:11,25,39, que testa actions.ts. Mas esse teste recebe o salespeople.id já pronto ('grava o salespeople.id recebido') e não exercita a resolução login → salespeople.id de execute-workflow/index.ts:113-116. Nenhum teste importa index.ts: grep -rln salespeople supabase/functions/execute-workflow/*_test.ts → 0. docs/prod-readiness.md:1011 lista a falha como 'sem correção nesta rodada'.
 
-### F3736 · P1 origem: trg_dispatch_webhook_kit_share chama dispatch_quote_webhook_event() em kit_share_tokens lendo 7 campos inexistentes
-
-- **Tipo:** Trigger
-- **O que os docs afirmam:** Doc: rotina lê quote_number, client_id, client_company, subtotal, total, discount_percent, valid_until inexistentes, captura erro e retorna sucesso; outbox não recebe evento.
-- **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:182,188-189`
-- **O que falta:** trigger trg_dispatch_webhook_kit_share ausente (triggers.md)
-- **Evidência:** trigger trg_dispatch_webhook_kit_share ausente (triggers.md)| CONTESTADO pelo cético (NAO_APLICAVEL): O achado é do banco de 'origem' (catálogo/fornecedores) da matriz forense (docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:4,13-14,182,188-189), não do banco deste repo. No banco real: grep -n 'kit_share\|dispatch_quote_webhook\|webhook_outbox' tables.md functions.md triggers.md → 0. No repo: grep -rn 'kit_share_tokens\|dispatch_quote_webhook_event' supabase/migrations src supabase/functions → 0.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F2313 · Catálogo API.md regenerado em CI (geocode-proxy, health, webvitals-regression-alert)
-
-- **Tipo:** Workflow CI
-- **O que os docs afirmam:** DIVERGENTE: faltam geocode-proxy, health, webvitals-regression-alert; fn_test_* com anon; audit_trigger_func superado.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:426`
-- **O que falta:** Adicionar job de CI que rode gen-api-catalog.mjs e falhe em drift de docs/API.md; regenerar o catálogo incluindo geocode-proxy, health e webvitals-regression-alert.
-- **Evidência:** scripts/gen-api-catalog.mjs existe mas não é chamado por nenhum workflow (grep -rln "gen-api-catalog" . --include=*.yml -> 0 resultados); aparece só em scripts/automation.config.json como "manual" e em docs/AUTOMACAO_LOCAL.md:84 ('Sem chamador literal; manter manual'). Confirma a divergência: geocode-proxy, health e webvitals-regression-alert de fato ausentes de docs/API.md (grep -> 0 resultados).| CONTESTADO pelo cético (PARCIAL): Existem artefatos, então NAO_IMPLEMENTADO subestima. scripts/gen-api-catalog.mjs existe (cabeçalho :1-11), e docs/API.md:3-4 declara que é gerado por ele. O que falta é o fio: não há chamador automático. grep -rln "gen-api-catalog\|API.md" .github/workflows → 0 resultados. Fora docs/graphify, o único uso é scripts/automation.config.json:410-411 como 'manual', e package.json não tem script para ele. O drift é real: supabase/functions/geocode-proxy, health e we…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-## Parcial (71)
+## Parcial (119)
 
 ### F2180 · API Tokens — geração para integrações externas
 
@@ -321,6 +212,51 @@
 - **O que falta:** Criar tabela api_usage (token_id, endpoint, status, created_at) com RLS, registrar em validate_api_token/ranking-api e montar painel de uso por token/período.
 - **Evidência:** Só contador por token: tables/public/api_tokens.md:25-26 colunas last_used_at/usage_count, incrementadas em functions/public/validate_api_token__969d36e50afbbc55.sql (UPDATE usage_count+1); exibidas em src/components/settings/ApiIntegrationSettings.tsx:195-199 ('Usos:'). Ausente: `ls tables/public| grep -i api_usage` → 0; `grep -rn api_usage src supabase/functions` → 0 resultados. Sem série temporal, sem dashboard de requests.
 - **Revisão:** sem contestação cética concluída.
+
+### F5405 · AutomationRulesPanel no Admin Dashboard
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Painel de regras de automação com listagem, toggle ativar/pausar e logs em tempo real.
+- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:587-587`
+- **O que falta:** Assinatura realtime em automation_runs (postgres_changes + tabela na publicação supabase_realtime) ou refetchInterval.
+- **Evidência:** Montado: src/pages/AdminDashboard.tsx:21,193. Logs via useAutomationLogs (src/hooks/automation/useAutomationRules.ts:53-71) = useQuery com staleTime 60s, sem tempo real; ausente: grep -nE 'channel\|realtime\|postgres_changes\|refetchInterval' AutomationRulesPanel.tsx useAutomationRules.ts → 0; automation_runs fora da publicação realtime (supabase/tables/public/automation_runs.md:10).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5409 · Componente/tela FeatureFlagsAdmin (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** PARCIAL: 1 flag semeada (20261002000000) consumida em useRaceSmartNotifications; src/pages/FeatureFlagsAdmin.tsx e src/components/settings/FeatureFlagsAdmin.tsx coexistem.| `src/components/settings/FeatureFlagsAdmin.tsx:28,33-42`; `Configuracoes.tsx:209`; implementação duplicada da página.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:224`, `docs/estado/08_ADMIN_SEGURANCA.md:124`
+- **O que falta:** Consolidar numa única tela de admin de flags e remover/redirecionar a duplicata.
+- **Evidência:** Duas implementações vivas: src/pages/FeatureFlagsAdmin.tsx (279 linhas; lazyPages.ts:290-291; AppRoutes.tsx:167,1040) e src/components/settings/FeatureFlagsAdmin.tsx (308 linhas; Configuracoes.tsx:20,354). Critério 'uma única implementação' não atendido.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3708 · Nodes Trigger / Condition / Action no builder
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Três tipos de nó.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:399-399`
+- **O que falta:** Criar os componentes TriggerNode, ConditionNode e ActionNode e registrá-los em nodeTypes. Gravar type='trigger'\|'condition'\|'action' nos nós e publicar workflow-executor.
+- **Evidência:** O builder React Flow está montado em /workflows (src/routes/AppRoutes.tsx:549; src/pages/WorkflowsPage.tsx:4 e :331). Trigger, Condição e Ação existem só como itens de paleta (WorkflowsPage.tsx:49-58). Todo nó é criado com type:'default' (:63 e :134), e a posição usa Math.random (:135). Não existem nós customizados: grep -rniE 'TriggerNode\|ConditionNode\|ActionNode\|nodeTypes' src → 0. O executor espera next.type==='condition'/'action' (supabase/functions/workflow-executor/index.ts:125 e :136), mas está fora da allowlist (grep -cx workflow-executor na linha 144 do deploy.yml → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3709 · Quote Sync audit panel em /admin
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Auditoria de sync de orçamentos.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:582-582`
+- **O que falta:** Publicar receive-quote-webhook ou apontar o painel de /admin para quote_sync_inbound_log. Hoje nenhuma function publicada alimenta quote_sync_logs.
+- **Evidência:** O painel QuoteSyncLogsPanel lê quote_sync_logs (src/components/admin/QuoteSyncLogsPanel.tsx:14-15) e está montado em /admin (src/pages/AdminDashboard.tsx:22 e :182). A tabela existe com RLS (tables.md:269). Quem grava é receive-quote-webhook/index.ts:153,300,323, que está FORA da allowlist (grep -cx receive-quote-webhook → 0). Existe ainda /admin/quote-sync-inbound (AppRoutes.tsx:981), que lê quote_sync_inbound_log (RLS, tables.md:268); essa tabela é alimentada por receive-quote-sync, que está na allowlist.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F5410 · WebhookSimulationPanel e QualityReportView em WebhooksPage
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** `src/components/debug/WebhookSimulationPanel.tsx`, `QualityReportView.tsx` montados em `WebhooksPage.tsx:159-160`.
+- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:156`
+- **O que falta:** Publicar stress-test-contracts (vaga na allowlist) ou remover/desabilitar o painel de simulação.
+- **Evidência:** Montados em src/pages/WebhooksPage.tsx:46-47,266-267, mas WebhookSimulationPanel invoca 'stress-test-contracts' (src/components/debug/WebhookSimulationPanel.tsx:43), ausente da allowlist ACTIVE de .github/workflows/deploy.yml:144 (100 nomes; grep -cx stress-test-contracts → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2190 · API pública documentada (api_tokens, docs/API.md)
 
@@ -415,6 +351,42 @@
 - **O que falta:** Colocar as 3 webhooks na allowlist (ou corrigir a afirmação '6/7').
 - **Evidência:** supabase/config.toml confirma verify_jwt=false para as 6 webhooks citadas (receive-quote-webhook, inbound-email-webhook, multichannel-status-webhook, twilio-call-status, twilio-call-twiml, report-embed-public) e get-client-ip de fato não tem entrada (fica com verify_jwt=true padrão), batendo com "6/7; get-client-ip ausente". Porém, cruzando com a allowlist ACTIVE de produção (.github/workflows/deploy.yml:144, parseada via Python), apenas inbound-email-webhook, multichannel-status-webhook, report-embed-public e receive-quote-sync estão de fato deployadas; receive-quote-webhook, twilio-call-status, twilio-call-twiml e get-client-ip NÃO estão na allowlist e por isso não rodam em produção (AGENTS.md §6: função fora da allowlist não roda mesmo existindo no repo).| cético: config.toml:46/79/82 configuram receive-quote-webhook, twilio-call-status e twilio-call-twiml com verify_jwt=false, mas a…
 
+### F2221 · 137 edge functions referenciadas no front existem em supabase/functions
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Doc: 137 nomes literais referenciados existem; invokes dinâmicos em BackendAutomationMonitor.tsx:72 e useQuickAction.ts:42.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:194-195`
+- **O que falta:** 22 functions chamadas pela UI existem no repo mas não estão deployadas (fora da allowlist de deploy.yml:144, limite de 100): incluí-las trocando por functions sem chamador, ou remover/ocultar as chamadas na UI. A contagem 137 não se reproduz (94).
+- **Evidência:** Varredura de functions.invoke('<nome>') e functions/v1/<nome> em src/ dá 94 nomes únicos (não 137); todos têm pasta em supabase/functions/ (critério literal OK). Porém, comparando com a allowlist ACTIVE (.github/workflows/deploy.yml:144, 100 nomes), 22 nomes chamados pelo front estão fora dela e não rodam em produção: coaching-impact-summary, geocode-proxy, nlq-query, push-subscribe, qbr-generator, qbr-scheduler, renewal-automation, report-builder-execute, rotate-daily-challenges, salesperson-coaching, schedule-optimal-send, sdr-consecutive-alerts, send-quote-to-client, send-time-optimizer, sequence-ab-promote, sequence-enroll, snapshot-forecast, stress-test-contracts, summarize-call-recording, twilio-click-to-call, winloss-webhook-replay, workflow-executor. Chamadores confirmados: src/components/quotes/QuoteCard.tsx:61 (send-quote-to-client), src/hooks/nlq/useNLQ.ts:53 (nlq-query), src…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5420 · Edge function dispatch-webhook (13 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** dispatch-webhook dispara webhooks registrados com payload arbitrário sem auth.| Reforço: qualquer JWT válido envia event_type/payload assinados com HMAC do webhook. \| dispatch-webhook aceita event_type/payload/__replay_of de qualquer autenticado e assina com secret real. \| dispatch-webhook permite a qualquer autenticado escolher evento/payload e assinar com segredo real. \| Doc: dispatch-webhook administrativo sem allowlist de hosts nem bloqueio de IPs privados/link-local. \| Doc confirma dispatch-webhook valida JWT + role admin antes do service_role. \| Dispatcher registra falhas em webhook_deliveries mas não reprocessa; roadmap #19 pede retry com backoff. \| Catálogo API.md lista a edge…
+- **Fontes:** `docs/reports/BACKEND_ANALYSIS_REPORT.md:126-143`, `docs/auditoria/RELATORIO_FALHAS.md:712-715`, `docs/auditoria/RELATORIO_FALHAS.md:438-441`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:173-173`, `docs/auditoria/VALIDACAO_EXAUSTIVA_ONDA_0_2026-08-26.md:75`, `docs/auditoria/VALIDACAO_EXAUSTIVA_ONDA_1_2026-08-27.md:28` e mais 7
+- **O que falta:** Ligar eventos reais do sistema ao dispatch-webhook e criar reprocessamento com backoff das entregas falhas.
+- **Evidência:** Auth JWT + is_admin_or_manager (supabase/functions/dispatch-webhook/index.ts:68-91), isSafeWebhookUrl (:23,184), na allowlist deploy.yml:144. Único chamador envia 'test.ping' (src/hooks/useWebhooks.ts:173-176); ausente: grep dispatch-webhook em outras functions, triggers.md, cron.md, functions/ do banco → 0; grep -Ei 'retry\|backoff' dispatch-webhook/index.ts → 0; webhooks e webhook_deliveries com 0 linhas (stats.md:333-334).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5421 · Edge function execute-workflow (12 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** 217 linhas; chamador: FE src/hooks/automation/useAutomationWorkflows.ts; verify_jwt true (default); tabelas tocadas (linhas em produção): activities(2228), agenda_events(0), automation_runs(39). Classificação do doc: IMPLEMENTADO_TOTAL.| Doc: dois motores de automação paralelos (automation_workflows/automation_runs × workflows/workflow_executions). \| execute-workflow/index.ts:113-139 trata só create_task, log_activity e update_stage; as outras 3 ações viram `unsupported` com run `success`; nenhum cron/trigger chama a função (B10). \| Ação "registrar atividade" sempre falhava (enum outcome inválido e id de login) e "criar tarefa" gravava id errado; corrigido (#476), mas o deploy da função d…
+- **Fontes:** `docs/estado/10_EDGE_FUNCTIONS.md:376-376`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:326-326`, `docs/prod-readiness.md:251`, `docs/prod-readiness.md:979`, `docs/FUNCIONALIDADES_SISTEMA.md:585-585`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:105-105` e mais 6
+- **O que falta:** Implementar send_notification/assign_owner, criar disparador (trigger/cron) e validar ownership/idempotência do sale_id.
+- **Evidência:** Na allowlist deploy.yml:144; chamador manual src/hooks/automation/useAutomationWorkflows.ts:205. send_notification/assign_owner caem em 'unsupported' (supabase/functions/execute-workflow/index.ts:8,137) e o construtor as oferece (src/pages/AutomationBuilder.tsx:74,77). Sem disparador: grep execute-workflow em cron.md, triggers.md, functions/ → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5422 · Edge function external-db-bridge (15 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Catálogo API.md lista a edge function `external-db-bridge` na categoria "Integrações" com auth "JWT do usuário · verify_jwt", método "qualquer", payload "table, rpcName, columns, filters, data, limit, offset, countMode" e resposta "JSON {error, data}".| Edge function external-db-bridge declarada como "Ativa". \| Ponte para banco externo da GIFT STORE. \| 341 linhas; chamador: FE src/components/admin/ExternalDBSettings.tsx; verify_jwt true (default); tabelas tocadas (linhas em produção): query_telemetry(0). Classificação do doc: PARCIAL. \| Edge function que executa queries no banco externo (Promo Gifts) e mede todas as execuções. \| Doc classifica como REAL. Chamador(es): FE components/admi…
+- **Fontes:** `docs/API.md:196-196`, `docs/FUNCIONALIDADES_SEM_UI.md:105`, `docs/FUNCIONALIDADES_COMPLETAS.md:498-498`, `docs/estado/10_EDGE_FUNCTIONS.md:379-379`, `docs/TELEMETRY_MODULE_DOCS.md:36-37,72`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:108-108` e mais 9
+- **O que falta:** Devolver erro genérico ao cliente (detalhe só em log); confirmar secrets e uso real (query_telemetry com 0 linhas).
+- **Evidência:** Allowlist de tabelas/RPCs (external-db-bridge/index.ts:82,100,174) e is_admin_or_manager (:142); na allowlist deploy.yml:144; chamador ExternalDBSettings.tsx:27 montado em AdminDashboard.tsx:24,172. Erros crus ao cliente: index.ts:266 (selectError.message), 307 (rpcError.message), 363 (result.error.message), 383 (err.message). Secrets EXTERNAL_SUPABASE_* não verificáveis.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3712 · Edge function push-subscribe (8 afirmações nos docs)
 
 - **Tipo:** Edge function
@@ -439,23 +411,41 @@
 - **O que falta:** Publicar a function ou unificar com execute-workflow, executar ações reais com status fiel, e ter retry/DLQ e um gatilho real (cron ou evento).
 - **Evidência:** supabase/functions/workflow-executor/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; chamada por: src/hooks/useWorkflows.ts| cético: Fora da allowlist (deploy.yml:144; grep -cx workflow-executor → 0), chamada só por src/hooks/useWorkflows.ts:136. As ações continuam simuladas: workflow-executor/index.ts:136-143 grava 'Ação ... executada (simulado)' com status 'ok', e :156 marca a execução como 'success'. Os nós vindos do builder têm type 'default' (WorkflowsPage.tsx:134), então as ramificações condition/action (:125,:136) nunca disparam. Há um motor duplicado, execute-workflow, que está na allowlist.
 
-### F3723 · Hook useReplayAudit usa chunkedIn
+### F2224 · Idempotência por chave natural com onConflict (provider,message_id / source,external_id)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Doc afirma 51 onConflict em 43 arquivos com chaves naturais para dedupe de webhooks e sync.
+- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:151`
+- **O que falta:** Criar UNIQUE constraint/índice não parcial em support_tickets(source, external_id) (ou ajustar o upsert ao predicado); propagar upsertError em helpdesk-sync; deployar whatsapp-inbound-webhook (incluir na allowlist).
+- **Evidência:** (provider,message_id) OK: supabase/functions/inbound-email-webhook/index.ts:306-321 faz upsert em inbound_reply_events com onConflict 'provider,message_id', coberto pelo índice único não parcial uq_inbound_reply_events_provider_message_id (supabase/indexes.md:601). (source,external_id) quebrado: supabase/functions/helpdesk-sync/index.ts:162-164 faz upsert em support_tickets com onConflict 'source,external_id', mas o banco real só tem o índice único PARCIAL uniq_support_tickets_external ... WHERE (external_id IS NOT NULL) (tables/public/support_tickets.md:52; indexes.md:1213) e nenhuma constraint UNIQUE (support_tickets.md:38-41: só pkey e FK); ON CONFLICT sem predicado não infere índice parcial (erro 42P10). O erro é engolido: helpdesk-sync/index.ts:165-167 calcula upserted=0 e responde ok:true. Além disso supabase/functions/whatsapp-inbound-webhook/index.ts:477 (provider,message_id) es…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3715 · S-07 Webhooks com autenticação de origem insuficiente e escrita com service role
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Doc: endpoints de callback sem assinatura/timestamp/dedupe/RBAC suficientes antes do deploy.
+- **Fontes:** `docs/auditoria/SIMULACAO_CENARIOS_ONDA_0_2026-08-26.md:32`
+- **O que falta:** Aplicar assinatura + timestamp + dedupe em todo endpoint público restante (receive-quote-webhook, winloss-webhook-*) e reduzir a escrita com service role. Publicar os webhooks Twilio/WhatsApp já endurecidos, se forem usados.
+- **Evidência:** O hardening compartilhado existe em supabase/functions/_shared/webhook-auth.ts: timingSafeEqual :49, verifyHmacSha256Signature :98, isFreshUnixTimestamp :111, verifyResendSvixSignature :124, verifyTwilioSignature :177, verifyMetaSignature :219 e verifySendGridSignature :298. Ele é usado só por inbound-email-webhook, multichannel-status-webhook, twilio-call-status, twilio-call-twiml e whatsapp-inbound-webhook (grep -l webhook-auth). Desses, só inbound-email-webhook e multichannel-status-webhook estão na allowlist; twilio-call-* e whatsapp-inbound-webhook estão fora. receive-quote-webhook e as winloss-webhook-* não usam webhook-auth.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F5427 · Hook useBitrix24 (4 afirmações nos docs)
 
 - **Tipo:** Hook
-- **O que os docs afirmam:** Listado entre os 29 call-sites blindados que usam o helper chunkedIn (.in('id', chunk)).
-- **Fontes:** `docs/reports/FRONTEND_IN_AUDIT.md:31-31`
-- **O que falta:** arquivo src/hooks/win-loss/useReplayAudit.ts existe mas hook não consta em hooks.json (não exportado/indexado)
-- **Evidência:** arquivo src/hooks/win-loss/useReplayAudit.ts existe mas hook não consta em hooks.json (não exportado/indexado)| CONTESTADO pelo cético (IMPLEMENTADO): src/hooks/win-loss/useReplayAudit.ts:3 importa chunkedIn de '@/lib/supabase/chunkedIn' (o arquivo existe). useLatestReplayAuditByDeadLetters (:50) usa chunkedIn em :57 e a única chamada .in('dead_letter_id', chunk) em :63. Os hooks são consumidos em src/components/win-loss/WebhookDeadLetterPanel.tsx:38, ReplayAuditTrail.tsx:9 e ReplayStatusByIdPanel.tsx:26. A pré-checagem só notou a ausência no hooks.json, o que não é critério.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **O que os docs afirmam:** src/hooks/useBitrix24.ts orquestra oauth/sync.| Doc lista o hook `useBitrix24.ts` — integração Bitrix24. \| L234 P: useBitrix24.ts:112-121. \| authorize() cria setInterval 3s e setTimeout 2min sem refs/cleanup no unmount.
+- **Fontes:** `docs/estado/13_INTEGRACOES.md:64`, `docs/DOCUMENTACAO_SISTEMA.md:874,1267-1272`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:291`, `docs/auditoria/RELATORIO_FALHAS.md:234-237`
+- **O que falta:** Guardar interval/timeout em useRef e limpar no cleanup de um useEffect.
+- **Evidência:** Hook existe e bitrix24-oauth/bitrix24-sync estão na allowlist deploy.yml:144. Timers locais sem ref/cleanup: setInterval/setTimeout em src/hooks/useBitrix24.ts:112-121; import só de useState (:1); grep -nE 'useRef\|useEffect' useBitrix24.ts → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
-### F3724 · Hook useV4Callbacks usa chunkedIn
+### F2226 · Auto-sync N8N do grafo graphify em até 15 min
 
-- **Tipo:** Hook
-- **O que os docs afirmam:** Listado entre os 29 call-sites blindados que usam o helper chunkedIn (.in('id', chunk)).
-- **Fontes:** `docs/reports/FRONTEND_IN_AUDIT.md:30-30`
-- **O que falta:** arquivo src/hooks/admin/useV4Callbacks.ts existe mas hook não consta em hooks.json (não exportado/indexado)
-- **Evidência:** arquivo src/hooks/admin/useV4Callbacks.ts existe mas hook não consta em hooks.json (não exportado/indexado)| CONTESTADO pelo cético (IMPLEMENTADO): src/hooks/admin/useV4Callbacks.ts:5 importa chunkedIn. As três chamadas .in('id', chunk) ficam dentro de chunkedIn em :127/:133, :148/:158 e :173/:182, e não há .in fora disso. O hook é consumido em src/pages/admin/AdminV4CallbacksPage.tsx:59.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** Divergência entre HEAD e "Built from commit" é corrigida por automação N8N.
+- **Fontes:** `docs/agentes/contexto-gerado.md:23`
+- **O que falta:** Workflow N8N de sync do grafo versionado/verificável e o GRAPH_REPORT.md acompanhando HEAD em ≤15 min (hoje defasado ~24 dias e apontando para commit inexistente). O painel N8N externo não foi acessível nesta sessão.
+- **Evidência:** graphify-out/GRAPH_REPORT.md é versionado (git ls-files graphify-out → GRAPH_REPORT.md, manifest.json) e diz 'Built from commit: 02a29b65' (GRAPH_REPORT.md:17), commit inexistente no histórico (git cat-file -t 02a29b65 → Not a valid object name), enquanto HEAD = 90170947d (2026-11-20). Último commit que tocou o arquivo: 1e3a191b2 de 2026-10-27, ~24 dias antes do HEAD; os 10 commits que o tocaram são PRs de agentes (devin-ai-integration[bot]/adm01-debug), nenhum de automação N8N. Só existe rebuild local via hook (.husky/post-commit:2-4 'graphify-hook-start'). Nenhum artefato de sync N8N: grep -rli n8n .github/workflows → só ci-failure-alert.yml (alerta de CI). A única menção ao SLA é docs/agentes/contexto-gerado.md:23.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
 
 ### F2227 · B7 integrações meio (PR #270)
 
@@ -465,167 +455,161 @@
 - **O que falta:** Deployar whatsapp-inbound-webhook e send-push-notification; concluir o OAuth Bitrix24 em produção (gravar tokens).
 - **Evidência:** PR #270 (`fix/hermes-908909-integracoes-meio`) já está MERGED (merged_at 2026-10-14T12:24:52Z, merge_commit e65414999cb23bb79c56eb5e05ca4d07ee6917df) — não mais "OPEN" como o LEDGER de 2026-10-14 registrava. A PR adicionou bitrix24-oauth verify_jwt=false + refresh automático em bitrix24-sync (cron bitrix24-sync-hourly confirmado em cron.md:37), `whatsapp-inbound-webhook` e VAPID real em `send-push-notification`. Checando a allowlist ACTIVE (.github/workflows/deploy.yml:144): bitrix24-sync/bitrix24-oauth estão deployadas, mas `whatsapp-inbound-webhook` e `send-push-notification` (as duas functions novas da PR) NÃO estão na allowlist — não rodam em produção apesar do merge.| cético: Merge confirmado localmente: e65414999 'fix(db): integrações pela metade — Bitrix24 refresh/cron, WhatsApp Evolution, alerta N8N e VAPID (#270)'. whatsapp-inbound-webhook e send-push-notification FORA da allow…
 
+### F2228 · Bitrix24 (bitrix24-sync, bitrix24-oauth)
+
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** Paridade.
+- **Fontes:** `docs/benchmark/RAMPER_2026-07.md:129`
+- **O que falta:** Concluir a autorização OAuth Bitrix24 no projeto oficial (tokens persistidos em portfolio_settings) e confirmar execuções com status success em bitrix24_sync_logs.
+- **Evidência:** supabase/functions/bitrix24-sync e bitrix24-oauth existem e estão na allowlist ACTIVE (deploy.yml:144); cron bitrix24-sync-hourly existe (supabase/cron.md:37) e dispara 'succeeded' (cron-runs.md:270-276, só o disparo via trigger_internal_edge_job). Mas o OAuth não está concluído em produção: bitrix24-oauth/index.ts:156-157 grava os tokens em portfolio_settings, e no banco real public.portfolio_settings tem ~0 linhas vivas e 3 mortas (supabase/stats.md:154). bitrix24-sync/index.ts:113-116 lê o token dessa tabela; sem ele, o refresh lança 'No refresh token available' (bitrix24-oauth/index.ts:240-247) e getAccessToken retorna null (bitrix24-sync/index.ts:186-189), abortando com 'No valid access token available' (:199-201).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F2230 · bitrix24-oauth sem state/PKCE
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** bitrix24-oauth não implementa state/PKCE no fluxo OAuth.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:186-186`
-- **O que falta:** A afirmação 'sem state' está desatualizada (state assinado existe). Falta PKCE (code_challenge/code_verifier) no authorize/callback — observação: o OAuth do Bitrix24 é confidential-client com client_secret; PKCE é opcional nesse fluxo. Também não há proteção anti-replay do nonce (oauth-state.ts:6-7).
-- **Evidência:** State: implementado — supabase/functions/_shared/oauth-state.ts:47-56 (createSignedOAuthState HMAC-SHA256 + nonce + TTL) e :62-80 (verifySignedOAuthState); usado em bitrix24-oauth/index.ts:78-84 (authorize) e :97-103 (callback rejeita state inválido/expirado com 401). PKCE: ausente — grep -rnE 'code_challenge\|code_verifier\|pkce' supabase/functions/bitrix24-oauth supabase/functions/_shared/oauth-state.ts → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** PKCE (code_verifier/code_challenge) no fluxo OAuth; state já está resolvido.
+- **Evidência:** State: implementado — supabase/functions/_shared/oauth-state.ts:47-56 (createSignedOAuthState HMAC-SHA256 + nonce + TTL) e :62-80 (verifySignedOAuthState); usado em bitrix24-oauth/index.ts:78-84 (authorize) e :97-103 (callback rejeita state inválido/expirado com 401). PKCE: ausente — grep -rnE 'code_challenge\|code_verifier\|pkce' supabase/functions/bitrix24-oauth supabase/functions/_shared/oauth-state.ts → 0 resultados.| cético: State assinado presente: supabase/functions/bitrix24-oauth/index.ts:20 importa de supabase/functions/_shared/oauth-state.ts (arquivo existe), :78 createSignedOAuthState, :97-102 verifySignedOAuthState com 401 'invalid_or_expired_state'. PKCE ausente: grep -ciE 'pkce\|code_verifier\|code_challenge' supabase/functions/bitrix24-oauth/index.ts → 0.
 
 ### F2231 · Circuit breaker em Twilio/ElevenLabs/Bitrix24 pronto no PR mas não deployado
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Mudanças de circuit breaker nas integrações Twilio/ElevenLabs/Bitrix24 estão no código mas sem efeito em produção por bloqueio de deploy.
 - **Fontes:** `docs/execucao/VALIDACAO_ADVERSARIAL_E_CORRECOES_2026-09-02.md:102-107`
-- **O que falta:** Twilio (3 functions) e elevenlabs-stt não são deployadas pelo workflow — o circuit breaker delas não roda em produção. Confirmar versão deployada das 4 restantes exige Management API/dashboard.
-- **Evidência:** Código existe: supabase/functions/_shared/circuit-breaker.ts; uso em bitrix24-oauth/index.ts:125-147 e :250-271, bitrix24-sync/index.ts:7-9, twilio-click-to-call/index.ts:222, elevenlabs-tts/index.ts:86, elevenlabs-voice/index.ts:66, elevenlabs-stt. Deploy: bitrix24-oauth, bitrix24-sync, elevenlabs-tts, elevenlabs-voice estão na allowlist (.github/workflows/deploy.yml:144); twilio-click-to-call, twilio-call-status, twilio-call-twiml e elevenlabs-stt estão FORA da allowlist. Versão deployada vs HEAD não verificável (snapshot supabase/edge-functions.md: 'Management API desabilitada').
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Publicar twilio-* e elevenlabs-stt (limite de 100 = custo, decisão do dono) ou aceitá-las formalmente como desabilitadas.
+- **Evidência:** Código existe: supabase/functions/_shared/circuit-breaker.ts; uso em bitrix24-oauth/index.ts:125-147 e :250-271, bitrix24-sync/index.ts:7-9, twilio-click-to-call/index.ts:222, elevenlabs-tts/index.ts:86, elevenlabs-voice/index.ts:66, elevenlabs-stt. Deploy: bitrix24-oauth, bitrix24-sync, elevenlabs-tts, elevenlabs-voice estão na allowlist (.github/workflows/deploy.yml:144); twilio-click-to-call, twilio-call-status, twilio-call-twiml e elevenlabs-stt estão FORA da allowlist. Versão deployada vs HEAD não verificável (snapshot supabase/edge-functions.md: 'Management API desabilitada').| cético: _shared/circuit-breaker.ts importado por bitrix24-oauth, bitrix24-sync, elevenlabs-tts, elevenlabs-voice, elevenlabs-stt e twilio-click-to-call (grep -rln circuit-breaker supabase/functions). Allowlist deploy.yml:144 conferida: bitrix24-oauth/sync, elevenlabs-tts/voice = 1; elevenlabs-stt, twilio-cl…
 
 ### F2232 · Coluna bitrix_id em icp_data (integração Bitrix24)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Integração do ICP com Bitrix24 via bitrix_id.
 - **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:286-286`
-- **O que falta:** Concluir o OAuth em produção (secrets BITRIX24_* + autorizar em /bitrix24) para que a sync realmente preencha bitrix_id; hoje a coluna existe mas o preenchimento não está exercido.
-- **Evidência:** Coluna existe: snapshot tables/public/icp_data.md:26 (bitrix_id text), :47 idx_icp_data_bitrix_id, :51 ux_icp_data_bitrix_id (unique); RLS habilitado com 4 policies. Código popula: supabase/functions/bitrix24-sync/index.ts:365 e :416 (bitrix_id: company.ID), :381 e :434 upsert onConflict 'bitrix_id', :709 claim pending em bitrix_id. Em produção: portfolio_settings 0 linhas (stats.md:154) → sem token OAuth → sync não consegue chamar o Bitrix (bitrix24-sync/index.ts:198-200 'No valid access token').
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Credenciais Bitrix24 em produção e prova (query) de bitrix_id preenchido pela sync.
+- **Evidência:** Coluna existe: snapshot tables/public/icp_data.md:26 (bitrix_id text), :47 idx_icp_data_bitrix_id, :51 ux_icp_data_bitrix_id (unique); RLS habilitado com 4 policies. Código popula: supabase/functions/bitrix24-sync/index.ts:365 e :416 (bitrix_id: company.ID), :381 e :434 upsert onConflict 'bitrix_id', :709 claim pending em bitrix_id. Em produção: portfolio_settings 0 linhas (stats.md:154) → sem token OAuth → sync não consegue chamar o Bitrix (bitrix24-sync/index.ts:198-200 'No valid access token').| cético: Coluna no banco real: contexto/supabase/tables/public/icp_data.md:26 (`bitrix_id text`), :47 idx_icp_data_bitrix_id, :51 ux_icp_data_bitrix_id. Código de preenchimento existe: bitrix24-sync/index.ts:365,381 (upsert onConflict bitrix_id), :709,:747 (write-back). Mas a sync falha em produção por credenciais ausentes (docs/prod-readiness.md:1034, B18).
 
 ### F2233 · Consumidor funcional do external-db-bridge (ExternalDBSettings)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Allowlist de 10 tabelas, JWT e ExternalDBSettings.tsx existem, mas nenhum consumidor funcional.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:145`
-- **O que falta:** Um sistema externo real consumindo a bridge (ou registrar que ela é só utilitário admin). Não há evidência de consumo além do botão de teste na tela admin.
-- **Evidência:** Bridge existe e está na allowlist: supabase/functions/external-db-bridge/index.ts:81-93 (ALLOWED_TABLES com 10 tabelas), :115-143 (exige Authorization, auth.getUser e is_admin_or_manager); deploy.yml:144 inclui external-db-bridge. Único chamador no repo: src/components/admin/ExternalDBSettings.tsx:27 (invoke para teste), montado em src/components/admin/connections/SupabaseConnectionsTab.tsx e src/pages/AdminDashboard.tsx. grep -rn 'external-db-bridge' src supabase/functions fora da própria function → só ExternalDBSettings.tsx. Nenhum consumidor externo é verificável do repo.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Um sistema externo real consumindo a bridge (documentado e com chamada registrada).
+- **Evidência:** Bridge existe e está na allowlist: supabase/functions/external-db-bridge/index.ts:81-93 (ALLOWED_TABLES com 10 tabelas), :115-143 (exige Authorization, auth.getUser e is_admin_or_manager); deploy.yml:144 inclui external-db-bridge. Único chamador no repo: src/components/admin/ExternalDBSettings.tsx:27 (invoke para teste), montado em src/components/admin/connections/SupabaseConnectionsTab.tsx e src/pages/AdminDashboard.tsx. grep -rn 'external-db-bridge' src supabase/functions fora da própria function → só ExternalDBSettings.tsx. Nenhum consumidor externo é verificável do repo.| cético: Único consumidor é self-test: src/components/admin/ExternalDBSettings.tsx:27 invoke('external-db-bridge'), montado em src/pages/AdminDashboard.tsx:172 e src/components/admin/connections/SupabaseConnectionsTab.tsx:43. grep -rln external-db-bridge src supabase/functions → só ExternalDBSettings.tsx e a própria…
 
 ### F2235 · CRM chama o N8N (hoje só grava integration_connections e testa /healthz)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** N8nTab.tsx grava em integration_connections; test-integration-connection chama /healthz; o CRM nunca dispara workflow N8N.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:141`
-- **O que falta:** Nenhum evento de negócio faz POST a workflow N8N — afirmação do doc confirmada. Falta um emissor (ex.: em venda/cotação) lendo integration_connections kind='n8n' e disparando o webhook; e deployar test-integration-connection.
-- **Evidência:** src/components/admin/connections/N8nTab.tsx:22-23 usa useCreateConnection/useIntegrationConnections('n8n') (grava integration_connections via src/hooks/admin/useIntegrationConnections.ts:32-112). supabase/functions/test-integration-connection/index.ts:31-40 probeN8n só faz GET {base_url}/healthz. Único edge que toca integration_connections: test-integration-connection (edge-functions.json). grep -rniE 'n8n' supabase/functions → só test-integration-connection. test-integration-connection está FORA da allowlist (deploy.yml:144). integration_connections: 0 linhas (stats.md:284).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Falta o POST real para o webhook N8N a partir de um evento de negócio (venda ou cotação); hoje não há trigger nem serviço que faça isso. Falta também publicar test-integration-connection (incluir na allowlist de deploy.yml:144) e cadastrar a conexão N8N em produção.
+- **Evidência:** Existe a parte de cadastro e de sonda: N8nTab está montado em src/pages/admin/AdminConexoesPage.tsx:10,117 (rota /admin/conexoes em src/routes/AppRoutes.tsx:965-968) e grava em integration_connections via useCreateConnection (src/components/admin/connections/N8nTab.tsx:22,27). supabase/functions/test-integration-connection/index.ts:35,156 só faz GET ${baseUrl}/healthz. O disparo real não existe: grep -rli n8n supabase/functions → só test-integration-connection; grep -rli n8n contexto/supabase/functions* → 0; contexto/supabase/webhooks.md → '_nenhum_'; o único invoke de dispatch-webhook é o test.ping (src/hooks/useWebhooks.ts:173). Além disso, test-integration-connection está fora da allowlist (deploy.yml:144, grep → 0) e integration_connections tem 0 linhas (contexto/supabase/stats.md:284). Fica PARCIAL, e não NAO_IMPLEMENTADO, porque existem artefatos N8N correspondentes, ainda que só …
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F2236 · E-mail de alerta (Resend) para deals estagnados 5+ dias
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Alertas críticos via e-mail Resend para deals estagnados.
 - **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:330-331; docs/FUNCIONALIDADES_SISTEMA.md:442-442; docs/FEATURE_SUMMARY.md:80-80`
-- **O que falta:** Adicionar send-alert-notifications à allowlist/deployar (liberando vaga das 100) e confirmar RESEND_API_KEY; sem isso o cron de 5 min bate em function inexistente e email_logs permanece vazio. Ajustar doc: limiar é configurável, default 14 dias.
-- **Evidência:** supabase/functions/send-alert-notifications/index.ts:1,18-20 usa Resend; :88-111 detecta deals estagnados por pref.stagnant_threshold_days (default do banco = 14, não 5: tables/public/notification_preferences.md:26); :232 grava email_logs. Cron existe: cron.md:48 job 85 send-alert-notifications-5min (*/5). Mas a function está FORA da allowlist ACTIVE (deploy.yml:144) e prod-readiness.md:857 lista-a como indisponível; email_logs tem 0 linhas (stats.md:195). Chamador UI: src/components/notifications/NotificationPreferenceCard.tsx:66.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Publicar send-alert-notifications (limite de 100), configurar RESEND_API_KEY e validar registros reais em email_logs; ajustar/confirmar o limiar de 5 dias nas preferências.
+- **Evidência:** supabase/functions/send-alert-notifications/index.ts:1,18-20 usa Resend; :88-111 detecta deals estagnados por pref.stagnant_threshold_days (default do banco = 14, não 5: tables/public/notification_preferences.md:26); :232 grava email_logs. Cron existe: cron.md:48 job 85 send-alert-notifications-5min (*/5). Mas a function está FORA da allowlist ACTIVE (deploy.yml:144) e prod-readiness.md:857 lista-a como indisponível; email_logs tem 0 linhas (stats.md:195). Chamador UI: src/components/notifications/NotificationPreferenceCard.tsx:66.| cético: Código: supabase/functions/send-alert-notifications/index.ts:1,20 (Resend), :89-108 (stagnant_deal), :232 insert email_logs; cron real contexto/supabase/cron.md:48 (send-alert-notifications-5min). Mas a function está fora da allowlist (deploy.yml:144, grep -cx → 0) e email_logs tem ~0 linhas no banco real (contexto/supabase/stats.md:195) — nenhum e-m…
 
 ### F2237 · Edge Function bitrix24-oauth (OAuth2)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Fluxo OAuth2 com Bitrix24.
 - **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:490-490`
-- **O que falta:** OAuth nunca concluído em produção (sem token gravado). Dono precisa configurar BITRIX24_DOMAIN/CLIENT_ID/CLIENT_SECRET/STATE_SECRET e autorizar via /bitrix24. A tabela esperada 'bitrix24_tokens' não existe por design (usa portfolio_settings).
-- **Evidência:** Function existe e está na allowlist (deploy.yml:144). Fluxo: authorize (bitrix24-oauth/index.ts:65-89), callback grava tokens (:157-178) em portfolio_settings (não há tabela bitrix24_tokens: grep tables.md → 0), refresh (:226-307) chamado por bitrix24-sync/index.ts:135-169 antes de expirar. Em produção portfolio_settings tem 0 linhas (stats.md:154) → nenhum token persistido; secrets não verificáveis.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Secrets BITRIX24_* em produção e prova de token persistido/renovado.
+- **Evidência:** Function existe e está na allowlist (deploy.yml:144). Fluxo: authorize (bitrix24-oauth/index.ts:65-89), callback grava tokens (:157-178) em portfolio_settings (não há tabela bitrix24_tokens: grep tables.md → 0), refresh (:226-307) chamado por bitrix24-sync/index.ts:135-169 antes de expirar. Em produção portfolio_settings tem 0 linhas (stats.md:154) → nenhum token persistido; secrets não verificáveis.| cético: Fluxo OAuth2 completo no código: bitrix24-oauth/index.ts:78-102 (state), :157 e :280 upsert de tokens em portfolio_settings (não há tabela bitrix24_tokens), :241 leitura para refresh; front src/hooks/useBitrix24.ts:88 (authorize) e :171 (refresh). Deployada (deploy.yml:144). Produção sem credenciais: docs/prod-readiness.md:1034 (6× 'Bitrix24 credentials not configured'); bitrix24-oauth/index.ts:61 lança o mesmo erro.
 
 ### F2240 · Etapa 69 do plano: Reconciliar integrações externas
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Bitrix24, Twilio, ElevenLabs, e-mail e webhooks com secret inventory e health checks. Saída esperada: matriz configured/degraded/disabled. Gate: credenciais/custo.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:743-743`
-- **O que falta:** Deployar test-integration-connection; produzir a matriz configured/degraded/disabled (UI ou doc gerado a partir de integration_health_checks + inventário de secrets); hoje só existe tabela/UI de testes manuais sem dados.
-- **Evidência:** Infra de health check existe: supabase/functions/test-integration-connection/index.ts:154-172 (probes database/bitrix24/n8n/mcp/webhook gravando integration_health_checks) e UI src/components/admin/connections/ConnectionsOverviewTable.tsx:121 (badge success/destructive). Mas a function está FORA da allowlist (deploy.yml:144); integration_health_checks 0 linhas (stats.md:371); grep -rn 'degraded' src → 0 resultados — não há matriz configured/degraded/disabled. docs/prod-readiness.md:856-870 traz matriz OK/BLOQUEADO (documento, não artefato). Twilio e elevenlabs-stt fora da allowlist.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Falta a matriz configured/degraded/disabled, atualizada e baseada em inventário de secrets e health check real ao provedor. Falta também reconciliar (publicar ou desabilitar) as integrações BLOQUEADAS: Twilio, Web Push, Resend, ElevenLabs STT e outras.
+- **Evidência:** docs/prod-readiness.md:850-852 declara que a matriz mede só publicação e boot via sonda OPTIONS, e que 'A chamada real ao provedor não foi exercida' (bloqueio B4 em :1021). Os estados são só OK/BLOQUEADO (:854-872): não há configured/degraded/disabled nem inventário de secret configurado. Várias integrações seguem BLOQUEADAS: Twilio 0/3 (:871), Web Push 0/2, Resend 2/11 (:857) e test-integration-connection indisponível. O 'OK' do Bitrix24 (:860) contradiz o B18 (:1034). Nenhuma reconciliação foi executada.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F2241 · Etapa canônica 26/08 nº 69: Reconciliar integrações externas (Bitrix24, Twilio, ElevenLabs, e-mail, webhooks)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Etapa canônica 69 (plano 26/08, matriz de status 30/08, estado 🔒): secret inventory, health checks; matriz configured/degraded/disabled.
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:219-219`
-- **O que falta:** Mesmo gap de F2240: deployar test-integration-connection, popular integration_connections e gerar matriz configured/degraded/disabled com health check periódico (não há cron para health checks em cron.md).
-- **Evidência:** Tabelas existem com RLS: tables/public/integration_health_checks.md (RLS sim, 2 policies), integration_connections.md (RLS sim, 1 policy); ambas com 0 linhas (stats.md:284,371). Health check real depende de test-integration-connection (index.ts:154-172), FORA da allowlist (deploy.yml:144); prod-readiness.md:869 confirma 'indisponível test-integration-connection'. Sem estado 'degraded' no código (grep src → 0).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Falta publicar test-integration-connection, cadastrar as conexões, gerar health checks reais em integration_health_checks e montar a partir deles a matriz configured/degraded/disabled.
+- **Evidência:** O critério exige health check real, mas docs/prod-readiness.md:852 diz que a chamada real ao provedor não foi exercida (só OPTIONS). No banco real, integration_health_checks tem 0 linhas (contexto/supabase/stats.md:371) e integration_connections também tem 0 (stats.md:284). Quem grava health checks é test-integration-connection (src/hooks/admin/useIntegrationConnections.ts:129), que está fora da allowlist ACTIVE (.github/workflows/deploy.yml:144, grep → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F2242 · Eventos de negócio emitem webhooks de saída (dispatch-webhook)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Só dispara test.ping (src/hooks/useWebhooks.ts:170-180); nenhum evento de negócio emite webhook.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:147`
-- **O que falta:** Emissor de eventos de negócio (ex.: sale.created/quote.created) chamando dispatch-webhook — via trigger+pg_net ou nas functions de venda/cotação. Afirmação do doc confirmada.
-- **Evidência:** supabase/functions/dispatch-webhook/index.ts:124-185 aceita event_type genérico e filtra webhooks por events (:154); está na allowlist. Único chamador: src/hooks/useWebhooks.ts:170-180 (useTestWebhook, event_type 'test.ping'). grep -rn 'dispatch-webhook' src supabase/functions (fora da própria pasta) → só useWebhooks.ts:173; triggers.md em webhooks: só updated_at/audit; nenhuma função SQL chama dispatch-webhook. webhook_deliveries 0 linhas (stats.md:333). Observação: existe sistema separado winloss-webhook-dispatcher (winloss_webhook_deliveries 1 linha).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Acoplar dispatch-webhook a eventos reais (venda/cotação criada) via trigger ou chamada no serviço.
+- **Evidência:** supabase/functions/dispatch-webhook/index.ts:124-185 aceita event_type genérico e filtra webhooks por events (:154); está na allowlist. Único chamador: src/hooks/useWebhooks.ts:170-180 (useTestWebhook, event_type 'test.ping'). grep -rn 'dispatch-webhook' src supabase/functions (fora da própria pasta) → só useWebhooks.ts:173; triggers.md em webhooks: só updated_at/audit; nenhuma função SQL chama dispatch-webhook. webhook_deliveries 0 linhas (stats.md:333). Observação: existe sistema separado winloss-webhook-dispatcher (winloss_webhook_deliveries 1 linha).| cético: Único chamador: src/hooks/useWebhooks.ts:173-176 com event_type 'test.ping'. dispatch-webhook na allowlist (deploy.yml:144). Nenhum trigger/DB webhook: contexto/supabase/webhooks.md → '_nenhum_'; triggers em public.webhooks são só audit/updated_at (contexto/supabase/triggers.md:378-380). O despachante paralelo de win/loss (winl…
 
 ### F2246 · Handoff P080: Concluir ou manter desabilitadas assinatura digital, WebAuthn e provedores incompletos
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Fila canônica do handoff (onda 8): Concluir ou manter desabilitadas assinatura digital, WebAuthn e provedores incompletos. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.
 - **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:391-391`
-- **O que falta:** Decidir e executar P080: assinatura digital segue habilitada na UI sem provedor real (só CRUD interno); elevenlabs-stt existe no repo sem deploy nem chamador — remover ou deployar; registrar a decisão no handoff.
-- **Evidência:** Assinatura digital: rota /assinatura-digital montada sob Manager (src/routes/AppRoutes.tsx:408-414), src/hooks/useDigitalSignatures.ts:51,76,152 lê/grava tabela digital_signatures (existe, RLS 4 policies, 0 linhas — stats.md:271); nenhum provedor externo de assinatura (grep invoke no hook → 0). WebAuthn: function webauthn na allowlist, UI PasskeySettings montada em src/pages/Configuracoes.tsx:13,278; webauthn_credentials 0 linhas. ElevenLabs: elevenlabs-stt órfã (edge-functions.json orfa:true) e fora da allowlist. Handoff HANDOFF_CLINE...2026-08-30.md:391 ainda com checkbox aberto.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Desabilitar explicitamente na UI o click-to-call Twilio (ou publicar twilio-*), e decidir sobre elevenlabs-stt.
+- **Evidência:** Assinatura digital: rota /assinatura-digital montada sob Manager (src/routes/AppRoutes.tsx:408-414), src/hooks/useDigitalSignatures.ts:51,76,152 lê/grava tabela digital_signatures (existe, RLS 4 policies, 0 linhas — stats.md:271); nenhum provedor externo de assinatura (grep invoke no hook → 0). WebAuthn: function webauthn na allowlist, UI PasskeySettings montada em src/pages/Configuracoes.tsx:13,278; webauthn_credentials 0 linhas. ElevenLabs: elevenlabs-stt órfã (edge-functions.json orfa:true) e fora da allowlist. Handoff HANDOFF_CLINE...2026-08-30.md:391 ainda com checkbox aberto.| cético: Correção à evidência inicial: assinatura digital NÃO está concluída, está desabilitada por design (o que o handoff aceita): src/hooks/useDigitalSignatures.ts:36-37 (mensagem 'indisponíveis até que uma integração de assinatura seja configurada'), :124-125 e :137-138 (envio/confirmação lançam erro). We…
 
 ### F2247 · Integração Bitrix24
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Doc cita Bitrix24 como integração existente.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:51`
-- **O que falta:** Credenciais BITRIX24_* em Edge Functions → Secrets e autorização OAuth concluída em produção; depois validar uma sync bem-sucedida em bitrix24_sync_logs (status/erro das ~720 linhas atuais não consta no snapshot).
-- **Evidência:** bitrix24-oauth e bitrix24-sync existem e estão na allowlist (deploy.yml:144); sync completa (1183 linhas) com lock try_edge_job_lock (bitrix24-sync/index.ts:1005-1012; functions.md:368), paginação (:237-258), logs em bitrix24_sync_logs (:91-100). Operação: portfolio_settings 0 linhas (stats.md:154) → sem token OAuth; secrets não verificáveis; prod-readiness.md:860 registra falha 'Bitrix24 credentials not configured'.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Credenciais em produção e sync bem-sucedido comprovado.
+- **Evidência:** bitrix24-oauth e bitrix24-sync existem e estão na allowlist (deploy.yml:144); sync completa (1183 linhas) com lock try_edge_job_lock (bitrix24-sync/index.ts:1005-1012; functions.md:368), paginação (:237-258), logs em bitrix24_sync_logs (:91-100). Operação: portfolio_settings 0 linhas (stats.md:154) → sem token OAuth; secrets não verificáveis; prod-readiness.md:860 registra falha 'Bitrix24 credentials not configured'.| cético: Functions existem e estão na allowlist (deploy.yml:144); UI src/pages/Bitrix24.tsx em src/routes/AppRoutes.tsx:937-940 via src/hooks/useBitrix24.ts:46,133. Sync falha em produção: docs/prod-readiness.md:1034 (6× 'Bitrix24 credentials not configured').
 
 ### F2248 · Integração Bitrix24 (oauth + sync)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Bitrix24 integrado por bitrix24-oauth e bitrix24-sync, com cron de sync.
 - **Fontes:** `docs/agentes/mapa-do-sistema.md:78`
-- **O que falta:** Só a parte operacional: secrets BITRIX24_* e OAuth concluído; o cron está batendo de hora em hora numa function que falha sem credenciais/token.
-- **Evidência:** Functions na allowlist (deploy.yml:144); cron.md:37 job 48 bitrix24-sync-hourly '17 * * * *' ativo via trigger_internal_edge_job (cron-runs.md:270-276 succeeded = requisição pg_net enfileirada); lock edge_job_locks via RPC try_edge_job_lock/release_edge_job_lock (bitrix24-sync/index.ts:1005-1012, :1171; functions.md:323,368); icp_data.bitrix_id (icp_data.md:26,51); sales.external_deal_id + ux_sales_source_external_deal (sales.md:63,179). Credenciais não verificáveis; portfolio_settings 0 linhas → sem token.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Credenciais Bitrix24 nos secrets e execução real bem-sucedida.
+- **Evidência:** Functions na allowlist (deploy.yml:144); cron.md:37 job 48 bitrix24-sync-hourly '17 * * * *' ativo via trigger_internal_edge_job (cron-runs.md:270-276 succeeded = requisição pg_net enfileirada); lock edge_job_locks via RPC try_edge_job_lock/release_edge_job_lock (bitrix24-sync/index.ts:1005-1012, :1171; functions.md:323,368); icp_data.bitrix_id (icp_data.md:26,51); sales.external_deal_id + ux_sales_source_external_deal (sales.md:63,179). Credenciais não verificáveis; portfolio_settings 0 linhas → sem token.| cético: cron contexto/supabase/cron.md:37 (bitrix24-sync-hourly); lock edge_job_locks bitrix24-sync/index.ts:26,1001-1003; icp_data.bitrix_id (tables/public/icp_data.md:26); sales.external_deal_id existe (tables/public/sales.md:63, índice único :179). Credenciais ausentes em produção (docs/prod-readiness.md:1034).
 
 ### F2249 · Integração Bitrix24: bitrix24-oauth + bitrix24-sync
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** ARCHITECTURE: Bitrix24 via bitrix24-oauth e bitrix24-sync; tela /bitrix24.
 - **Fontes:** `docs/ARCHITECTURE.md:110-110`
-- **O que falta:** Concluir OAuth em produção (tela mostrará 'conectado' só com token em portfolio_settings); opcional: link no menu lateral. Doc cita 'tabela bitrix24_* (tokens/config)' que não existe — tokens ficam em portfolio_settings.
-- **Evidência:** Rota /bitrix24 sob Manager (src/routes/AppRoutes.tsx:937-940); src/pages/Bitrix24.tsx:26,45 usa useBitrix24 (status real via invoke bitrix24-oauth — useBitrix24.ts:46; logs via bitrix24_sync_logs :67-71; sync via invoke bitrix24-sync :134-135; authorize :85-109). Sem entrada no menu lateral (grep -n 'bitrix' src/components/layout/sidebar/sidebarMenuData.ts → 0); acesso só por src/components/admin/AdminQuickLinks.tsx:46 e /admin/conexoes (Bitrix24Tab.tsx:15). Não há tabela bitrix24_* de tokens (usa portfolio_settings, 0 linhas em prod).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Credenciais em produção para OAuth completar; opcionalmente entrada no menu.
+- **Evidência:** Rota /bitrix24 sob Manager (src/routes/AppRoutes.tsx:937-940); src/pages/Bitrix24.tsx:26,45 usa useBitrix24 (status real via invoke bitrix24-oauth — useBitrix24.ts:46; logs via bitrix24_sync_logs :67-71; sync via invoke bitrix24-sync :134-135; authorize :85-109). Sem entrada no menu lateral (grep -n 'bitrix' src/components/layout/sidebar/sidebarMenuData.ts → 0); acesso só por src/components/admin/AdminQuickLinks.tsx:46 e /admin/conexoes (Bitrix24Tab.tsx:15). Não há tabela bitrix24_* de tokens (usa portfolio_settings, 0 linhas em prod).| cético: Rota /bitrix24 em src/routes/AppRoutes.tsx:937-940; sem entrada no menu (grep -i bitrix src/components/layout/sidebar/sidebarMenuData.ts → 0), acessível só por src/components/admin/AdminQuickLinks.tsx:46 e Bitrix24Tab.tsx:96. Tokens em portfolio_settings (bitrix24-oauth/index.ts:157,280), não em tabela bitrix24_*. Sync falha por credenciais (docs…
 
 ### F2250 · Integração Bitrix24: bitrix24-oauth + bitrix24-sync + bitrix24_sync_logs
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Sincronização de empresas e deals com Bitrix24, OAuth e logs de sync.
 - **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:441-441; docs/FUNCIONALIDADES_SISTEMA.md:511-512`
-- **O que falta:** Confirmar secrets e OAuth em produção; inspecionar status/error_message das linhas de bitrix24_sync_logs (provável série de erros do cron horário sem credenciais).
-- **Evidência:** bitrix24-oauth/index.ts e bitrix24-sync/index.ts existem, na allowlist; bitrix24_sync_logs existe com RLS (1 policy SELECT is_admin_or_manager — tables/public/bitrix24_sync_logs.md) e ~720 linhas (stats.md:51), gravadas por bitrix24-sync/index.ts:91-100; UI de conexão: src/pages/Bitrix24.tsx + src/components/admin/connections/Bitrix24Tab.tsx:10-15. Secrets não verificáveis; portfolio_settings 0 linhas → sem token.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Configurar secrets BITRIX24_* e confirmar logs com status de sucesso.
+- **Evidência:** bitrix24-oauth/index.ts e bitrix24-sync/index.ts existem, na allowlist; bitrix24_sync_logs existe com RLS (1 policy SELECT is_admin_or_manager — tables/public/bitrix24_sync_logs.md) e ~720 linhas (stats.md:51), gravadas por bitrix24-sync/index.ts:91-100; UI de conexão: src/pages/Bitrix24.tsx + src/components/admin/connections/Bitrix24Tab.tsx:10-15. Secrets não verificáveis; portfolio_settings 0 linhas → sem token.| cético: bitrix24-sync/index.ts:93 insere em bitrix24_sync_logs; tabela com RLS e 1 policy (contexto/supabase/tables/public/bitrix24_sync_logs.md) e ~720 linhas (contexto/supabase/stats.md:51) — compatível com execuções horárias falhando; UI lê logs em src/hooks/useBitrix24.ts:65. Credenciais ausentes (docs/prod-readiness.md:1034).
 
 ### F2251 · Integração externa: Bitrix24 (CRM)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** 2 funções (bitrix24-oauth, bitrix24-sync) publicadas e iniciando. B18: job bitrix24-sync-hourly falha com "Bitrix24 credentials not configured". Chamada real ao provedor não exercida (B4).
 - **Fontes:** `docs/prod-readiness.md:860`
-- **O que falta:** Secrets BITRIX24_* configurados + OAuth autorizado + uma sync com status success em bitrix24_sync_logs. Até lá o cron horário gera apenas falhas.
-- **Evidência:** cron.md:37 job 48 bitrix24-sync-hourly ativo; functions bitrix24-oauth/bitrix24-sync na allowlist (deploy.yml:144); OPTIONS tratado (oauth:51-53, sync:925-927). Sem token em produção (portfolio_settings 0 linhas, stats.md:154); doc prod-readiness.md:860 registra 'Bitrix24 credentials not configured' (B18) e chamada real não exercida (B4). Resposta OPTIONS e logs de chamada real não verificáveis desta sessão.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Secret configurado e chamada real ao provedor bem-sucedida em log.
+- **Evidência:** cron.md:37 job 48 bitrix24-sync-hourly ativo; functions bitrix24-oauth/bitrix24-sync na allowlist (deploy.yml:144); OPTIONS tratado (oauth:51-53, sync:925-927). Sem token em produção (portfolio_settings 0 linhas, stats.md:154); doc prod-readiness.md:860 registra 'Bitrix24 credentials not configured' (B18) e chamada real não exercida (B4). Resposta OPTIONS e logs de chamada real não verificáveis desta sessão.| cético: Allowlist deploy.yml:144 contém bitrix24-oauth e bitrix24-sync; docs/prod-readiness.md:860 '2/2 OK' só por OPTIONS; cron.md:37 bitrix24-sync-hourly; docs/prod-readiness.md:1034 prova 6× 500 'Bitrix24 credentials not configured'.
 
 ### F2252 · Integração externa: Slack
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** 5 funções usam SLACK_WEBHOOK_URL; 4/5 publicadas; webvitals-regression-alert indisponível. B18: 72× 503 "SLACK_WEBHOOK_URL not configured". Chamada real ao provedor não exercida (B4).
 - **Fontes:** `docs/prod-readiness.md:858`
-- **O que falta:** Deployar webvitals-regression-alert (ou remover o cron 44) e confirmar SLACK_WEBHOOK_URL em Edge Functions → Secrets; não há evidência de post bem-sucedido ao Slack.
-- **Evidência:** Functions que leem SLACK_WEBHOOK_URL: wal-health-alert, notify-quote-conversion, webvitals-regression-alert, edge-retry-threshold-alert (grep -rl; 4, não 5 — a 5ª do doc provavelmente é _shared/alert-escalation.ts com SLACK_ALERT_WEBHOOK_URL). webvitals-regression-alert está FORA da allowlist (deploy.yml:144) mas tem cron diário ativo (cron.md:33 job 44 '15 11 * * *', cron-runs.md:236-241) — bate em function não deployada. Secret não verificável (vault.md vazio).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Configurar SLACK_WEBHOOK_URL nos secrets, publicar ou desagendar webvitals-regression-alert, e registrar uma chamada real ao Slack.
+- **Evidência:** Functions que leem SLACK_WEBHOOK_URL: wal-health-alert, notify-quote-conversion, webvitals-regression-alert, edge-retry-threshold-alert (grep -rl; 4, não 5 — a 5ª do doc provavelmente é _shared/alert-escalation.ts com SLACK_ALERT_WEBHOOK_URL). webvitals-regression-alert está FORA da allowlist (deploy.yml:144) mas tem cron diário ativo (cron.md:33 job 44 '15 11 * * *', cron-runs.md:236-241) — bate em function não deployada. Secret não verificável (vault.md vazio).| cético: Correção à evidência inicial ('as outras 4 funcionam' é falso): SLACK_WEBHOOK_URL é lido por wal-health-alert, notify-quote-conversion, edge-retry-threshold-alert e webvitals-regression-alert (grep -rl SLACK_WEBHOOK_URL supabase/functions); webvitals-regression-alert fora da allowlist (deploy.yml:144, grep -cx → 0) mas agendada (cron.md:33) → 404. wal-health-alert (deployada, cron.md:31 a cada 5 min) retorna 503 'SLACK…
 
 ### F2253 · Integração externa: Supabase externo (external-db-bridge)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** 2 funções; 1/2 publicadas; test-integration-connection indisponível. Chamada real ao provedor não exercida (B4).
 - **Fontes:** `docs/prod-readiness.md:869`
-- **O que falta:** Deployar test-integration-connection; configurar EXTERNAL_SUPABASE_URL/EXTERNAL_SUPABASE_ANON_KEY; registrar ao menos uma conexão em integration_connections e um health check bem-sucedido.
-- **Evidência:** external-db-bridge na allowlist (deploy.yml:144), index.ts:81-93 allowlist de 10 tabelas e :115-143 auth JWT + is_admin_or_manager. test-integration-connection FORA da allowlist (confirma prod-readiness.md:869). public.integration_connections existe com RLS (1 policy) e 0 linhas (stats.md:284); integration_health_checks 0 linhas (stats.md:371). Secrets EXTERNAL_SUPABASE_URL/ANON_KEY não verificáveis; chamada real não registrada (query_telemetry/integration_logs 0 linhas, stats.md:85).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Publicar test-integration-connection, cadastrar conexão e registrar chamada real bem-sucedida a um Supabase externo.
+- **Evidência:** external-db-bridge na allowlist (deploy.yml:144), index.ts:81-93 allowlist de 10 tabelas e :115-143 auth JWT + is_admin_or_manager. test-integration-connection FORA da allowlist (confirma prod-readiness.md:869). public.integration_connections existe com RLS (1 policy) e 0 linhas (stats.md:284); integration_health_checks 0 linhas (stats.md:371). Secrets EXTERNAL_SUPABASE_URL/ANON_KEY não verificáveis; chamada real não registrada (query_telemetry/integration_logs 0 linhas, stats.md:85).| cético: external-db-bridge na allowlist; test-integration-connection fora (deploy.yml:144, grep -cx → 0) embora chamada por src/hooks/admin/useIntegrationConnections.ts:129. integration_connections existe mas com ~0 linhas (contexto/supabase/stats.md:284). Único consumidor da bridge é o self-test ExternalDBSettings.tsx:27.
 
 ### F2254 · Integração GIFT STORE
 
@@ -803,6 +787,15 @@
 - **Evidência:** Webhook genérico: dispatch-webhook sem retry/backoff (index.ts:166-217) e sem DLQ (grava só webhook_deliveries, l.254). Retry+DLQ existem apenas no trilho win/loss: winloss-webhook-dispatcher/index.ts:3 (retry.ts, attempts l.66) grava winloss_webhook_dead_letters (l.60), replay em winloss-webhook-replay — mas nenhuma dessas 3 functions está na allowlist ACTIVE (deploy.yml:144) nem tem gatilho em produção.
 - **Revisão:** sem contestação cética concluída.
 
+### F3725 · Rota /admin-telemetria (2 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Existe parcialmente em /admin-telemetria.| Falta painel de monitoramento detalhado (existe parcialmente em /admin-telemetria).
+- **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:105`
+- **O que falta:** Painel de monitoramento do external-db-bridge (latência, erros, uso) em /admin/telemetria.
+- **Evidência:** A rota real é /admin/telemetria (src/routes/AppRoutes.tsx:1013-1016 → AdminTelemetria), com entrada no menu (sidebarMenuData.ts:363). A página só lê query_telemetry (src/pages/AdminTelemetria.tsx:99 e :117). grep -ic 'external\|bridge' src/pages/AdminTelemetria.tsx → 0. external-db-bridge (na allowlist) só é chamada por src/components/admin/ExternalDBSettings.tsx.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F3726 · Rota /admin/conexoes (9 afirmações nos docs)
 
 - **Tipo:** Rota/tela
@@ -835,6 +828,15 @@
 - **O que falta:** Publicar winloss-webhook-timeline (fora da allowlist de deploy.yml:144). Sem isso a timeline não carrega dados em produção.
 - **Evidência:** rota /admin/webhooks-timeline → src/pages/admin/WebhookTimelinePage.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| cético: O motivo da pré-checagem está errado: há link em AdminQuickLinks.tsx:56, acessível pelo menu Admin (sidebarMenuData.ts:354). A rota tem guarda Admin (AppRoutes.tsx:1069-1072). Continua PARCIAL porque toda a leitura da página passa por useWebhookTimeline.ts:56,72 → winloss-webhook-timeline, FORA da allowlist (deploy.yml:144). A página é somente leitura.
 
+### F5431 · Rota /automacoes (5 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota /automacoes é uma das 8 cobertas por tests/e2e/pages-critical-routes.spec.ts.| Automações baseadas em regras. \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200. Status no doc: BLOQUEADO: regras de `workflow_rules` são gravadas mas nada as executa (nenhuma função/cron lê a tabela) — B9 \| Rota /automacoes (AppRoutes.tsx:150) renderiza src/pages/Automacoes.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=1 (árvore 13 arq.) · uso medido: 1 views (page_analytics) \| API.md declara a rota `/automacoes` renderizando o componente Automacoes com acesso "autentic…
+- **Fontes:** `docs/testes/suites-ci.md:102-104`, `docs/FUNCIONALIDADES_COMPLETAS.md:404-406`, `docs/prod-readiness.md:124`, `docs/estado/01_FRONTEND_ROTAS.md:81-81`, `docs/API.md:322-322`
+- **O que falta:** Executor das regras de workflow_rules (trigger/cron/edge) ou migração para automation_workflows.
+- **Evidência:** Rota src/routes/AppRoutes.tsx:346, menu sidebarMenuData.ts:120. Automacoes.tsx → WorkflowBuilder → useWorkflowRules grava em workflow_rules (src/hooks/useWorkflowRules.ts:123,153-155). Nada executa: grep -rl workflow_rules supabase/functions → 0; banco só tem trigger set_updated_at (triggers.md:391); cron.md e functions/ → 0 (B9 aberto).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3730 · Rota /bitrix24 (3 afirmações nos docs)
 
 - **Tipo:** Rota/tela
@@ -842,6 +844,42 @@
 - **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:488-488`, `docs/DOCUMENTACAO_SISTEMA.md:869-872`, `docs/prod-readiness.md:130`, `docs/estado/01_FRONTEND_ROTAS.md:182-182`, `docs/API.md:423-423`
 - **O que falta:** Expor o erro real do status (sem fallback silencioso para 'desconectado') e criar uma entrada de navegação para o gestor.
 - **Evidência:** rota /bitrix24 → src/pages/Bitrix24.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| cético: O motivo da pré-checagem está errado: há links em AdminQuickLinks.tsx:46 e em connections/Bitrix24Tab.tsx:96. A rota tem guarda Manager (AppRoutes.tsx:937-940). useBitrix24.ts:46 e :133 chamam bitrix24-oauth e bitrix24-sync, ambas na allowlist; bitrix24_sync_logs tem RLS (tables.md:38); o cron 48 está ativo. Continua PARCIAL porque useBitrix24.ts:48-52 engole o erro do bitrix24-oauth e retorna {connected:false}, mostrando 'desconectado' em vez de erro. Bitrix24.tsx não trata estado de erro (grep isError → 0). O gestor tem acesso pela rota, mas não tem navegação: os links ficam em /admin, que é só para admin.
+
+### F5432 · Rota /webhooks (3 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "admin_ou_gestor", GET em produção 200, chamando as edge functions dispatch-webhook, stress-test-contracts. Status no doc: BLOQUEADO: edge stress-test-contracts indisponível| Rota /webhooks (AppRoutes.tsx:179) renderiza src/pages/WebhooksPage.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=2 useQuery=1 mut=1 (árvore 17 arq.) \| API.md declara a rota `/webhooks` renderizando o componente Webhooks com acesso "admin ou gestor".
+- **Fontes:** `docs/prod-readiness.md:249`, `docs/estado/01_FRONTEND_ROTAS.md:107-107`, `docs/API.md:348-348`
+- **O que falta:** Publicar stress-test-contracts ou remover o painel; ligar eventos reais ao dispatch-webhook.
+- **Evidência:** Rota com <Manager> em src/routes/AppRoutes.tsx:516-522, menu sidebarMenuData.ts:370. WebhooksPage.tsx:266 monta WebhookSimulationPanel que chama stress-test-contracts (WebhookSimulationPanel.tsx:43), fora da allowlist deploy.yml:144 (→ 0). Critério exige todas as edges publicadas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5433 · Rota /workflow-builder (7 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Marca Workflow Visual como ✅.| Existe Workflows básico; falta process builder visual completo. \| Rota registrada em AppRoutes.tsx com acesso "admin_ou_gestor", GET em produção 200, chamando as edge functions execute-workflow. Status no doc: BLOQUEADO: 3 de 6 ações do construtor caem em `unsupported` no `execute-workflow/index.ts:113-139` e os gatilhos automáticos não têm disparador — B10 \| Workflow Automation Builder no-code com histórico de runs (duração, status, payload). \| Rota /workflow-builder (AppRoutes.tsx:156) renderiza src/pages/AutomationBuilder.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=1 (á…
+- **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:260`, `docs/GAPS_CLASSE_MUNDIAL.md:149`, `docs/prod-readiness.md:251`, `docs/FUNCIONALIDADES_SISTEMA.md:582-586`, `docs/estado/01_FRONTEND_ROTAS.md:87-87`, `docs/API.md:328-328` e mais 1
+- **O que falta:** Implementar as 2 ações restantes e criar disparador (trigger/cron) para os gatilhos.
+- **Evidência:** Rota com <Manager> em src/routes/AppRoutes.tsx:380-386, menu sidebarMenuData.ts:331. Ações send_notification/assign_owner oferecidas (AutomationBuilder.tsx:74,77) mas 'unsupported' em execute-workflow/index.ts:137; sem disparador (grep execute-workflow em cron.md/triggers.md/functions/ → 0); único chamador manual useAutomationWorkflows.ts:205 (B10 aberto).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5434 · Rota /workflows (4 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Builder visual de workflows.| Rota registrada em AppRoutes.tsx com acesso "admin_ou_gestor", GET em produção 200, chamando as edge functions workflow-executor. Status no doc: BLOQUEADO: edge workflow-executor indisponível \| Rota /workflows (AppRoutes.tsx:183) renderiza src/pages/WorkflowsPage.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=1 (árvore 11 arq.) · Math.random() cosmético em WorkflowsPage.tsx:125 (posição de nó) · uso medido: 2 views (page_analytics) \| API.md declara a rota `/workflows` renderizando o componente Workflows com acesso "admin ou gestor".
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:396-398`, `docs/prod-readiness.md:252`, `docs/estado/01_FRONTEND_ROTAS.md:111-111`, `docs/API.md:352-352`
+- **O que falta:** Publicar workflow-executor ou apontar a página para execute-workflow/unificar motores.
+- **Evidência:** Rota com <Manager> em src/routes/AppRoutes.tsx:548-554, menu sidebarMenuData.ts:367. Execução invoca workflow-executor (src/hooks/useWorkflows.ts:136; WorkflowsPage.tsx:81), fora da allowlist deploy.yml:144 (grep -cx → 0), logo não roda em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5435 · Webhooks genéricos (WebhooksPage, useWebhooks, dispatch-webhook)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** `src/pages/WebhooksPage.tsx` (corrigido na Fase D; `Webhooks.tsx` não existe) + `useWebhooks.ts` → `dispatch-webhook` / `webhooks` (0 linhas).
+- **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:187`
+- **O que falta:** Emissor real dos eventos de negócio (trigger/edge chamando dispatch-webhook em deal._, client.created, task.completed, approval._); hoje só o ping de teste é entregue.
+- **Evidência:** Rota src/routes/AppRoutes.tsx:517-522 (/webhooks → Webhooks, src/routes/lazyPages.ts:139); menu src/components/layout/sidebar/sidebarMenuData.ts:370; dispatch-webhook na allowlist (deploy.yml:144). Único chamador: src/hooks/useWebhooks.ts:173-178 (event_type 'test.ping'). Eventos ofertados em src/hooks/useWebhooks.ts:41-51 (deal.created, deal.won, client.created...) sem emissor: grep -rn dispatch-webhook src supabase/functions fora da pasta → só useWebhooks.ts:173; nenhuma função SQL/trigger do snapshot cita dispatch-webhook.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2298 · Etapa 47 do plano: Projetar autenticação dos endpoints externos
 
@@ -861,14 +899,50 @@
 - **Evidência:** supabase/functions/external-db-bridge/index.ts:142-158 exige is_admin_or_manager para TODAS as operações (inclui insert/update/delete em l.319-334) — a lacuna 'sem checagem de papel' do doc já foi fechada, mas o critério 'escrita exige papel admin' não é atendido estritamente: gestor (manager) também pode escrever; não há checagem adicional para operações de escrita (grep -n 'has_role\|admin' → só l.141-153). Function na allowlist (deploy.yml:144).
 - **Revisão:** sem contestação cética concluída.
 
-### F2304 · Tokens Bitrix24 criptografados
+### F5436 · RLS da tabela integration_connections (3 afirmações nos docs)
 
 - **Tipo:** Segurança/RLS
-- **O que os docs afirmam:** bitrix24-oauth grava access_token em texto plano nas settings.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:130`
-- **O que falta:** Migrar bitrix24_access_token/bitrix24_refresh_token para Supabase Vault (ou pgcrypto) e trocar o upsert/select direto por função SECURITY DEFINER que decripta só para o chamador autorizado.
-- **Evidência:** supabase/functions/bitrix24-oauth/index.ts:159-172 e :283-290: access_token/refresh_token do Bitrix24 são gravados em texto plano em portfolio_settings.setting_value (upsert direto, sem pgcrypto/vault). bitrix24-sync/index.ts:116-122 lê setting_value em texto puro. Ausente: grep -rn "pgcrypto\|vault\." supabase/functions/bitrix24-oauth supabase/migrations| grep -i bitrix -> 0 resultados. \| CONTESTADO pelo cético (NAO_IMPLEMENTADO): A criptografia não existe em nenhum artefato. Não é um fio faltando, então PARCIAL superestima. (1) supabase/functions/bitrix24-oauth/index.ts:156-167 faz upsert de tokens.access_token e tokens.refresh_token direto em portfolio_settings.setting_value. (2) No banco real, setting_value é text puro (contexto/supabase/tables/public/portfolio_settings.md, coluna 3). A tabela só tem os triggers set_updated_at e update_portfolio_settings_updated_at (contexto/supaba…
-- **Revisão:** em disputa. O cético propõe Não implementado e o juiz ainda não decidiu.
+- **O que os docs afirmam:** api_key em texto puro; teste de conexão não valida a key.| Tabela integration_connections existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK. \| Tokens em texto puro.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:141`, `docs/prod-readiness.md:617`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:138`
+- **O que falta:** Tirar api_key do config (só secret_refs/Vault), teste de conexão que valide a key e deployar test-integration-connection (allowlist).
+- **Evidência:** RLS on + 1 policy admin e updated_at (tables/public/integration_connections.md). Mas supabase/functions/test-integration-connection/index.ts:33 lê cfg.api_key em texto puro do jsonb config e :35 testa só /healthz (não valida a key). test-integration-connection fora da allowlist ACTIVE (deploy.yml:144 → 0 ocorrências), então o botão de src/hooks/admin/useIntegrationConnections.ts:128-133 falha em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5437 · RLS da tabela portfolio_settings (6 afirmações nos docs)
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela portfolio_settings existe em produção com RLS on e 4 policies (snapshot contexto 2026-11-12). OK.| portfolio_settings ganhou uma leitura não sensível por chave e leitura total para admin. \| C10 corrigido: policy USING(true) substituída por filtro de padrão de chave. \| Tokens OAuth em texto puro em portfolio_settings com SELECT TO authenticated USING(true). FASE4: corrigido em 20260718000002 com filtro de padrão de chave. \| A.4 #43 C: 20260718000002_fix_portfolio_settings_rls_credential_leak.sql; tokens ainda em texto puro. \| bitrix24-oauth faz upsert de bitrix24_access_token/refresh_token em portfolio_settings em texto plano; recomenda vault.secrets ou pgcrypto.
+- **Fontes:** `docs/prod-readiness.md:679`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:383-383`, `docs/auditoria/FASE4_PROGRESSO.md:20`, `docs/auditoria/RELATORIO_FALHAS.md:660-664`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:231`, `docs/reports/BACKEND_ANALYSIS_REPORT.md:558-580`
+- **O que falta:** DROP da policy USING(true) em produção, mover tokens Bitrix24 para Vault/pgcrypto e teste por persona (salesperson não lê _token_).
+- **Evidência:** policies.md:598 'Authenticated can view portfolio settings' SELECT PERMISSIVE authenticated USING true continua em produção; por OR anula o filtro de policies.md:599, logo qualquer autenticado lê bitrix24_access_token/refresh_token. Tokens em texto puro: supabase/functions/bitrix24-oauth/index.ts:157-166 faz upsert em setting_value (text, tables/public/portfolio_settings.md:21).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5440 · Tabela public.api_tokens com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela api_tokens existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:460`
+- **O que falta:** Coluna updated_at + trigger update_updated_at_column em public.api_tokens.
+- **Evidência:** RLS ok (policies.md:53-54). Critério exige updated_at; tables/public/api_tokens.md:19-28 não tem a coluna; tabela é mutável (src/hooks/useApiTokens.ts:63-66 update is_active; validate_api_token__969d36e50afbbc55.sql:16 UPDATE last_used_at/usage_count); triggers.md:29 só audit.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5449 · Tabela public.integration_autotest_jobs com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela integration_autotest_jobs existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:615`
+- **O que falta:** Job/edge + cron que crie e atualize integration_autotest_jobs; coluna updated_at com trigger.
+- **Evidência:** RLS ok (policies.md:424). Sem updated_at (tables/public/integration_autotest_jobs.md:19-26) e sem produtor: único uso é leitura em src/components/admin/connections/AutoTestJobStatusCard.tsx:19; grep integration_autotest_jobs em supabase/functions, functions/*.sql e cron.md → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5453 · Tabela public.workflow_executions com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela workflow_executions existe em produção com RLS on e 3 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:842`
+- **O que falta:** updated_at + trigger; deployar workflow-executor e parar de registrar ação simulada como sucesso.
+- **Evidência:** RLS ok (policies.md:1016-1018). Sem updated_at (tables/public/workflow_executions.md:19-28) embora mutável (supabase/functions/workflow-executor/index.ts:154 update). Único escritor workflow-executor fora da allowlist (deploy.yml:144 → 0), invocado por src/hooks/useWorkflows.ts:136; workflow-executor/index.ts:142 grava 'executada (simulado)' (registrado em docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:54).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2305 · Validação robusta de entrada em todas as edge functions
 
@@ -886,6 +960,15 @@
 - **O que falta:** Publicar twilio-call-status e twilio-call-twiml (abrindo vaga na allowlist de deploy.yml:144). Confirmar no painel os secrets de assinatura (Twilio, Svix, SendGrid, Meta).
 - **Evidência:** Helper criptográfico completo existe: _shared/webhook-auth.ts:124 (Svix/Resend), :219 (Meta), :177-219 (Twilio HMAC), :298 (SendGrid ECDSA), usado por inbound-email-webhook e multichannel-status-webhook; receive-quote-sync/index.ts:35-150 tem HMAC próprio; twilio-call-status/index.ts:118-130 e twilio-call-twiml/index.ts:120-130 chamam verifyTwilioSignatureAny. Porém twilio-call-status e twilio-call-twiml NÃO estão na allowlist ACTIVE de .github/workflows/deploy.yml:144, e docs/prod-readiness.md:419-420 confirma 404 'NOT_FOUND' em produção para ambas (limite de 100 functions do plano) — a verificação Twilio de voz nunca executa em produção.| cético: Confirmado. twilio-call-status/index.ts:3 e :121-131 verifica com verifyTwilioSignatureAny e responde 401, mas twilio-call-status e twilio-call-twiml não estão no ACTIVE de .github/workflows/deploy.yml:144. Pela allowlist, só inbound-email-we…
 
+### F2307 · Contratos tipados compartilhados (quoteSync, workflow, inboundEmail, aiCopilot, leadScoring)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Linhas do catálogo citam 'contrato:quoteSync' (receive-quote-webhook), 'contrato:workfl…' (execute-workflow), 'contrato:inboundEmail' (inbound-email-webhook), 'contrato:aiCopilot' (ai-copilot) e 'contrato:leadScoring' (lead-scoring) como schemas de payload.
+- **Fontes:** `docs/API.md:76-76`
+- **O que falta:** Colocar receive-quote-webhook, ai-copilot, lead-scoring e stress-test-contracts na allowlist de deploy.yml:144 (respeitando o limite de 100) ou registrar que esses contratos só valem no repositório.
+- **Evidência:** Os schemas existem em supabase/functions/_shared/webhook-validator.ts:153 (inboundEmail), :169 (quoteSync), :211 (workflowExecution), :216 (leadScoring) e :220 (aiCopilot). Eles são usados em execute-workflow/index.ts:56, receive-quote-webhook/index.ts:126, ai-copilot/index.ts:50, inbound-email-webhook/index.ts:231 e lead-scoring/index.ts:42; stress-test-contracts/index.ts:75 também usa WebhookContracts[contractName]. A allowlist ACTIVE de .github/workflows/deploy.yml:144 tem 100 nomes. Dela constam só execute-workflow e inbound-email-webhook; faltam receive-quote-webhook, ai-copilot, lead-scoring e stress-test-contracts (busca por linha exata nos nomes extraídos → 0). Por isso os contratos quoteSync, aiCopilot e leadScoring e o exercitador não rodam em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3732 · Helper padrão requireAuth para edge functions
 
 - **Tipo:** Service/lib
@@ -902,7 +985,232 @@
 - **O que falta:** Adicionar retry com backoff em dispatch-webhook e em triggerRaceEvent. Publicar winloss-webhook-dispatcher na allowlist de deploy.yml:144.
 - **Evidência:** Só winloss-webhook-dispatcher tem retry real: retry.ts:4-5 define MAX_ATTEMPTS=3 com testes dedicados. dispatch-webhook/index.ts:1-273 NÃO tem retry: cada webhook é chamado uma única vez dentro de withEdgeCircuitBreaker (L180-199) e em falha só incrementa failure_count (L228-234) — grep "retry\|backoff" dispatch-webhook/index.ts -> 0 resultados. O artefato real de triggerRaceEvent é src/hooks/race/useRaceTrigger.ts:1-11 (não src/lib/race/triggerRaceEvent* como esperado) e é fire-and-forget puro: supabase.functions.invoke(...).catch(e => console.warn(...)), sem retry. Além disso winloss-webhook-dispatcher NÃO está na allowlist ACTIVE de deploy.yml:144 (só winloss-at-risk/winloss-pdf aparecem) — a única implementação real de retry não roda em produção.| cético: Confirmado. Só winloss-webhook-dispatcher/retry.ts:4 (MAX_ATTEMPTS=3), :81 (backoffDelay exponencial com jitter) e :125 (loop) tê…
 
-## Não verificável (14)
+### F5458 · Service/lib webhook-auth (2 afirmações nos docs)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Doc afirma webhook-auth.ts criptograficamente sólido: HMAC timing-safe, anti-replay 5 min, anti-downgrade, fail-closed, ECDSA SendGrid com parser DER próprio.| Etapa 47 P: libs existem; sem threat model.
+- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:337`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:51`
+- **O que falta:** Documento de threat model dos endpoints externos (webhook-auth, oauth-state, cron-request-auth, rate-limit) com testes negativos.
+- **Evidência:** Parte técnica existe: supabase/functions/_shared/webhook-auth.ts:49 timingSafeEqual, :111 isFreshUnixTimestamp, :257 derEcdsaSignatureToP1363, :298 verifySendGridSignature. Critério também exige threat model documentado: docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:51 registra 'Threat model (ausente)'; grep -rli 'threat model\|STRIDE' docs → só documentos de plano/auditoria.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5459 · API Tokens — usage tracking
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Rastreio de uso dos tokens.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:602-602`
+- **O que falta:** Deployar ranking-api (ou outra API pública que use validate_api_token).
+- **Evidência:** Colunas last_used_at/usage_count (tables/public/api_tokens.md:25-26), incremento em validate_api_token__969d36e50afbbc55.sql:16, UI em src/components/settings/ApiIntegrationSettings.tsx:195-199. Único chamador: supabase/functions/ranking-api/index.ts:22, e ranking-api fora da allowlist (deploy.yml:144 → 0); em produção nenhuma chamada incrementa o uso.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5460 · automation_workflows.trigger_type aceita proposal_opened e price_clicked
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** automation_workflows expandiu trigger_type com proposal_opened e price_clicked.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:350-350`
+- **O que falta:** Emissor que, ao abrir proposta/clicar em preço, busque automation_workflows ativos com esse trigger_type e chame execute-workflow.
+- **Evidência:** CHECK inclui proposal_opened/price_clicked (tables/public/automation_workflows.md:40); UI em src/pages/AutomationBuilder.tsx:68-69 e src/hooks/automation/useAutomationWorkflows.ts:15-16. Nada emite: grep proposal_opened\|price_clicked em supabase/functions e functions/*.sql → 0; supabase/functions/execute-workflow/index.ts:72-76 filtra só por workflow_id.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5461 · Campo external_reference para integração futura via API
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Campo para ID de sistema externo (integração futura via API) — a integração em si é futura.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:679,690`
+- **O que falta:** Produtor ativo em produção (deployar receive-quote-webhook ou preencher via receive-quote-sync/formulário).
+- **Evidência:** Coluna existe (tables/public/quotes.md) e é só exibida: src/components/quotes/QuoteCard.tsx:121-124, QuoteDetailDialog.tsx:180-183, src/lib/quotePdfExporter.ts:41-42; nenhum formulário preenche. Único produtor: sync_quote_from_webhook__5c0ece810b481c61.sql:44,85, chamado só por supabase/functions/receive-quote-webhook/index.ts:192, fora da allowlist (deploy.yml:144 → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5462 · CHECK quote_sync_inbound_log.status = not_found usado
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Valor not_found sem uso.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:234`
+- **O que falta:** Gravar not_found no fluxo correspondente (ou retirar do CHECK), alinhar os status de logInbound ao CHECK e tratar o erro do insert.
+- **Evidência:** CHECK com not_found (tables/public/quote_sync_inbound_log.md:40), mas grep not_found supabase/functions/receive-quote-sync/index.ts → 0; cotação inexistente é criada (index.ts:218-244). logInbound (index.ts:63-92) grava status fora do CHECK (ex.: :156 invalid_json, :190 duplicate_ignored, :286 hmac_missing) e o insert em :79 não checa o error retornado, perdendo esses logs em silêncio.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5463 · Colunas integralmente nulas em external_seller_map: external_name
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia external_seller_map: external_name. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Preencher external_name no auto-map (ex.: NEW.seller_name) ou registrar decisão de deprecar a coluna.
+- **Evidência:** Coluna existe, sem produtor: único INSERT em functions/public/fn_auto_map_inbound_seller__12ae32cb1ec02d01.sql:29-37 (external_id, external_source, salesperson_id, external_email), sem external_name; grep external_seller_map\|external_name em src e supabase/functions (fora de types.ts) → 0. Nenhuma decisão manter/deprecar registrada (só docs/DATA_DICTIONARY.md e auditorias).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5464 · Colunas integralmente nulas em v4_callback_alert_settings: updated_by
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia v4_callback_alert_settings: updated_by. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Gravar updated_by = auth.uid() (hook ou trigger BEFORE UPDATE) ou registrar decisão de remover a coluna.
+- **Evidência:** Coluna existe (tables/public/v4_callback_alert_settings.md:29), mas src/hooks/admin/useV4Callbacks.ts:311-314 faz .update(input) com V4AlertSettingsInput (:259-270) sem updated_by; grep updated_by useV4Callbacks.ts → 0; triggers.md sem trigger em v4_callback_alert_settings (0); supabase/functions/check-v4-callback-alerts só lê. Sem decisão registrada.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3734 · Enum integration_health_status valor degraded usado
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Valor degraded sem ocorrência no código (mig/20260425134635:5).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:226`
+- **O que falta:** Gravar 'degraded' em condição intermediária (latência alta, resposta parcial) em test-integration-connection, publicar essa function e exibir o estado na UI.
+- **Evidência:** O enum existe com o valor: types-enums.md:14 (success, failure, degraded, pending), usado em integration_health_checks.status (tables/public/integration_health_checks.md:21). O único gravador, supabase/functions/test-integration-connection/index.ts:148, tipa status como 'success'| 'failure', e está fora da allowlist (grep -cx → 0). grep -rn degraded em test-integration-connection, src/hooks/admin/useIntegrationConnections.ts e src/components/admin → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3735 · Fila de callbacks para o V4 (notificações de status de quote e criação de pedido)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** CRM mantém fila de notificações para o Promo Gifts V4 sobre mudanças de status de quotes e criação de pedidos.
+- **Fontes:** `docs/RUNBOOK.md:164-166`
+- **O que falta:** Enfileirar o evento de criação de pedido para o V4 (trigger em orders ou em convert_quote_to_order) e publicar check-v4-callback-alerts, hoje chamado pelo cron 37 sem estar deployado.
+- **Evidência:** A fila existe como public.v4_callback_dead_letters, com RLS e realtime (tables.md:376). O trigger trg_enqueue_v4_callback, AFTER UPDATE OF status ON quotes (triggers.md:231), insere 'quote_status_changed' (functions/public/enqueue_v4_callback__12ae32cb1ec02d01.sql:19-35). O consumidor é notify-v4-quote-status/index.ts:101,121,178, que está na allowlist, via cron 36 (cron.md:26). Não há enfileiramento na criação de pedido: os triggers de orders (triggers.md:194-197) só fazem auditoria/log, e só enqueue_v4_callback escreve na fila (grep -l v4_callback_dead_letters functions/_/_.sql → 1). O cron 37 chama check-v4-callback-alerts, fora da allowlist.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F5465 · Tabela automation_runs (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Censo count(*) real em 2026-08-16: 39 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.| Resultado da análise persistido automaticamente em automation_runs quando vinculado a interação. \| NÃO VERIFICÁVEL: só DB. \| started_at compartilham sufixo .483+00/.484+00 em datas diferentes — assinatura de seed, não execuções reais.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:95-95`, `docs/FUNCIONALIDADES_SISTEMA.md:595-595`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:108`, `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:394-394`
+- **O que falta:** Em behavioral-analysis/index.ts:129-135: usar um status válido e um workflow_id real (ou gravar em outra tabela) e tratar o error do insert. Confirmar por query e remover as linhas de seed em produção.
+- **Evidência:** execute-workflow está na allowlist (deploy.yml:144) e grava em automation_runs (supabase/functions/execute-workflow/index.ts:91,165), e o histórico é lido em src/hooks/automation/useAutomationWorkflows.ts:71. Já o caminho 'análise vinculada a interação' está quebrado: supabase/functions/behavioral-analysis/index.ts:129-135 insere status:'completed' e workflow_id '00000000-0000-0000-0000-000000000000'. No banco real, automation_runs_status_check só aceita success/failed/skipped/partial e há FK automation_runs_workflow_id_fkey para automation_workflows (contexto/supabase/tables/public/automation_runs.md:35-36). O insert falha sempre, e o erro é ignorado porque o retorno do await não é checado (index.ts:129). A remoção do seed e a distribuição de started_at não são verificáveis sem query (stats.md:104 mostra ~40 linhas).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5467 · Tabela dead_letter_replay_audit (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Estado real 2026-11-20: existe no banco (0 linhas).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:176-176`, `docs/DEAD_TABLES.md:59`
+- **O que falta:** Exibir a trilha de auditoria (por exemplo, uma lista no DeadLetterIngestPanel) ou registrar em doc que a tabela é só trilha de auditoria, sem leitor.
+- **Evidência:** O escritor é real: fn_admin_replay_dead_letter_ingest_job insere em dead_letter_replay_audit (contexto/supabase/functions/public/fn_admin_replay_dead_letter_ingest_job__7f84cf1add02f920.sql:20,43). Essa função é chamada por src/components/admin/connections/DeadLetterIngestPanel.tsx:98, montado em src/pages/admin/AdminConexoesPage.tsx:86 (rota em AppRoutes.tsx:968). Não há leitor: `grep -rln dead_letter_replay_audit src supabase/functions| grep -v types.ts` → 0 resultados, e nenhuma view consome. A tabela tem 0 linhas (stats.md:362).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5468 · Tabela integration_autotest_jobs (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela integration_autotest_jobs de integração/webhook com 0 linha(s) na medição: autoteste de integração nunca rodou.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/13_INTEGRACOES.md:32`, `docs/estado/11_DADOS_BANCO.md:184-184`
+- **O que falta:** Criar o job de autoteste: uma edge function na allowlist mais um cron que execute os testes de conexão e grave em integration_autotest_jobs.
+- **Evidência:** Só existe leitor: src/components/admin/connections/AutoTestJobStatusCard.tsx:19, montado em AdminConexoesPage.tsx:77. Não há escritor: `grep -rn integration_autotest_jobs supabase/functions contexto/supabase/functions` → 0, e `grep -ci autotest cron.md` → 0. A tabela tem 0 linhas (stats.md:370).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5470 · Tabela integration_health_checks (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela integration_health_checks de integração/webhook com 0 linha(s) na medição: health check nunca executou.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/13_INTEGRACOES.md:30`, `docs/estado/11_DADOS_BANCO.md:185-185`
+- **O que falta:** Incluir test-integration-connection na allowlist de deploy.yml:144 e criar o cron de health check periódico.
+- **Evidência:** O único escritor é supabase/functions/test-integration-connection/index.ts:168, e essa function está fora da allowlist (deploy.yml:144, conferido com grep -x → ausente). Ela é chamada por src/hooks/admin/useIntegrationConnections.ts:129, e a chamada falha em produção. O leitor useIntegrationConnections.ts:171 só encontra a tabela vazia (stats.md:371, 0 linhas). Não há cron de health check: `grep -i integration cron.md` → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5471 · Tabela integration_logs (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela integration_logs de integração/webhook com 0 linha(s) na medição: nenhum log de integração.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/13_INTEGRACOES.md:31`, `docs/estado/11_DADOS_BANCO.md:185-185`
+- **O que falta:** Fazer os envios reais de email e push gravarem em integration_logs pelo backend (service_role). Remover a simulação com recipient fixo do IntegrationStatusPanel.tsx:170-178.
+- **Evidência:** O único escritor é src/components/dashboard/IntegrationStatusPanel.tsx:170-178, com o comentário 'Simula disparo de teste'. O código insere status:'success' fixo e recipient 'user@example.com', sem envio real. A tabela só tem a policy SELECT 'Admins and managers can view integration logs' (tables/public/integration_logs.md:52-58) e nenhuma de INSERT, então o RLS bloqueia esse insert para authenticated. `grep -rn integration_logs supabase/functions` → 0. A tabela tem 0 linhas (stats.md:85).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5472 · Tabela public.api_tokens criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:161-161`
+- **O que falta:** Deployar ranking-api (incluir na allowlist) ou outra API pública que valide api_tokens. Revisar o verify_jwt dessa function para aceitar autenticação por token.
+- **Evidência:** A criação e a listagem existem: src/hooks/useApiTokens.ts:13,29,39 (RPC generate_api_token), em ApiIntegrationSettings, montado em src/pages/Configuracoes.tsx:297. O único consumidor de api_tokens é supabase/functions/ranking-api (rpc validate_api_token), e ranking-api está fora da allowlist (deploy.yml:144, grep -x → ausente). Os tokens gerados não têm uso em produção. A tabela tem 0 linhas (stats.md:241).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5473 · Tabela public.external_seller_map populada (1 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Censo count(*) real em 2026-08-16: 1 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:140-140`
+- **O que falta:** Deployar receive-quote-webhook ou passar a consumir o mapa no fluxo receive-quote-sync. Criar a UI admin para revisar os mapeamentos.
+- **Evidência:** O escritor é o trigger trg_auto_map_inbound_seller em quotes_inbound (contexto/supabase/triggers.md:233; fn_auto_map_inbound_seller__12ae32cb1ec02d01.sql). Ele é alimentado por receive-quote-sync, que está na allowlist (upsert em quotes_inbound, index.ts:389). O único leitor é a RPC sync_quote_from_webhook (sync_quote_from_webhook__5c0ece810b481c61.sql:23-26), chamada só por supabase/functions/receive-quote-webhook/index.ts:192, e receive-quote-webhook está fora da allowlist. Não há UI: `grep -rn external_seller_map src` (fora types.ts) → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5474 · Tabela public.integration_autotest_settings criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:185-185`
+- **O que falta:** Criar a linha singleton (seed ou upsert) e o job agendado (edge na allowlist mais cron) que use interval_minutes e failure_window_minutes.
+- **Evidência:** src/components/admin/connections/AutoTestIntervalCard.tsx:29,54-58 e FailureWindowCard.tsx:27,42-48 só leem e fazem UPDATE da linha existente. Com 0 linhas (stats.md:200), o `if (!data) return;` faz o salvar não ter efeito, e não existe INSERT nem upsert. Não há consumidor: `grep -rn integration_autotest_settings supabase/functions contexto/supabase/functions` → 0, e não há cron de autoteste em cron.md.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5475 · Tabela public.v4_callback_alert_settings populada (1 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Censo count(*) real em 2026-08-16: 1 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:145-145`
+- **O que falta:** Incluir check-v4-callback-alerts na allowlist de deploy.yml:144.
+- **Evidência:** A UI lê e grava em src/hooks/admin/useV4Callbacks.ts:296,312 (página AdminV4CallbacksPage, rota /admin/v4-callbacks em AppRoutes.tsx:973). O único consumidor é supabase/functions/check-v4-callback-alerts/index.ts:64. O cron 37 o chama a cada 5 minutos (cron.md:27), mas a function está fora da allowlist (deploy.yml:144, grep -x → ausente). O 'succeeded' em cron-runs.md:182-188 só confirma o enfileiramento do pg_net, não a execução. v4_callback_alerts tem 0 linhas (stats.md:405).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5478 · Tabela webhook_deliveries (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Entregas de webhook (incluindo falhas) ficam registradas em webhook_deliveries. \| Tabela webhook_deliveries de integração/webhook com 0 linha(s) na medição: nenhuma entrega tentada. \| Medição em 2026-08-16: `webhook_deliveries` tem count(*) = 0. Tabela existe mas nunca recebeu linha.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:214-214`, `docs/reports/BACKEND_ANALYSIS_REPORT.md:744-744`, `docs/estado/13_INTEGRACOES.md:35`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:85-102`
+- **O que falta:** Criar o produtor por evento (trigger ou chamada nos fluxos de deal, client, task e approval) que acione dispatch-webhook, e uma tela com o histórico de entregas.
+- **Evidência:** dispatch-webhook está na allowlist e grava em supabase/functions/dispatch-webhook/index.ts:254. O único chamador é o botão de teste em src/hooks/useWebhooks.ts:173 (event_type 'test.ping'). Nenhum evento de negócio de useWebhooks.ts:41-51 dispara entrega: `grep -rn dispatch-webhook src supabase/functions` (fora a própria pasta) → só useWebhooks.ts:173, e não há função SQL, trigger ou cron no snapshot. Também não há leitor de webhook_deliveries na UI (os greps em src só retornam winloss_webhook_deliveries). A tabela tem 0 linhas (stats.md:333).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5479 · Tabela webhook_events (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| webhook_events deny-all com escrita futura (mig/20261001203300:33). \| Tabela webhook_events de integração/webhook com 0 linha(s) na medição: nenhum evento gerado. \| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Migration 20261001203300 documenta deny-all intencional (RLS sem policies) + REVOKE de PUBLIC/anon/authenticated. Estado real 2026-11-20: existe no banco (0 linhas). \| Medição em 2026-08-16: `webhook_events` tem count(*) = 0. Tabela existe mas nunca receb…
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:214-214`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:269,186`, `docs/estado/13_INTEGRACOES.md:34`, `docs/DEAD_TABLES.md:65`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:85-102`
+- **O que falta:** Criar produtor e consumidor reais ou decidir o drop. Reconciliar o COMMENT deny-all com a policy que existe no banco.
+- **Evidência:** A tabela existe com RLS, mas não há escritor nem leitor: `grep -rn 'webhook_events\b' src supabase/functions` (fora types.ts) → 0, e nenhuma ocorrência em contexto/supabase/functions, triggers.md, cron.md ou views.md. A tabela tem 0 linhas (stats.md:231). O banco contradiz o COMMENT 'deny-all' da migration supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql:32-33: existe a policy ALL 'Admins and managers can manage webhook_events' (tables/public/webhook_events.md:53-60).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5481 · Tabela webhook_inbound_log (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: log de ingresso webhook; escritor pode ser externo/gateway. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| Tabela webhook_inbound_log de integração/webhook com 0 linha(s) na medição: nenhum webhook recebido.
+- **Fontes:** `docs/DEAD_TABLES.md:44`, `docs/estado/11_DADOS_BANCO.md:214-214`, `docs/estado/13_INTEGRACOES.md:37`
+- **O que falta:** Executar a migration de drop com snapshot _tomb_ ou registrar a decisão de manter, confirmando se existe escritor externo (gateway).
+- **Evidência:** A tabela existe, mas sem escritor nem leitor: `grep -rn webhook_inbound_log src supabase/functions` → 0. Só aparece em fn_cleanup_stale_logs__463d4ab7f988f47f.sql (limpeza). A tabela tem 0 linhas (stats.md:133). A remoção está só planejada (docs/DEAD_TABLES.md:44) e não foi executada: `ls supabase/migrations| grep -ic drop_dead` → 0 e `grep -c _tomb_ tables.md` → 0. Por isso não é REMOVIDO_INTENCIONALMENTE.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5482 · Tabela webhook_logs (6 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O dicionário lista a coluna `webhook_event_id` UUID em `webhook_logs` com FK → webhook_events.id; não existe no snapshot real (tables/public/webhook_logs.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador.| Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: log de webhook; idem. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| O doc lista webhook_logs entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, vie…
+- **Fontes:** `docs/DATA_DICTIONARY.md:6652`, `docs/DEAD_TABLES.md:45`, `docs/estado/11_DADOS_BANCO.md:214-214`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:57`, `docs/estado/13_INTEGRACOES.md:36`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:85-102`
+- **O que falta:** Executar o drop com _tomb_ ou decidir manter. Corrigir docs/DATA_DICTIONARY.md:6652 (webhook_event_id inexistente).
+- **Evidência:** A tabela existe, mas sem escritor nem leitor: `grep -rn webhook_logs src supabase/functions` → 0, e nenhuma função SQL no snapshot. A tabela tem 0 linhas (stats.md:232). A coluna webhook_event_id do dicionário (docs/DATA_DICTIONARY.md:6652) não existe: as colunas reais vão de id a created_at (tables/public/webhook_logs.md:19-27). A remoção planejada (docs/DEAD_TABLES.md:45) não foi feita: 0 migrations drop_dead e 0 tabelas _tomb_.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5483 · Tabela webhooks (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** ER lista "UUID user_id" na entidade WEBHOOKS; coluna não existe no snapshot real. Coluna real inexistente (não é artefato): webhooks no banco não tem user_id.| O dicionário lista a coluna `user_id` UUID em `webhooks` com FK → auth.users.id; não existe no snapshot real (tables/public/webhooks.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| Tabela webhooks de integração/webhook com 0 linha(s) na medição: nenhum webhook de saída cadastrado. \| Medição em 2026-08-16: `webhooks` tem count(*) = 0. Tabela existe mas nunca recebeu linha.
+- **Fontes:** `docs/ER.md:501`, `docs/DATA_DICTIONARY.md:6668`, `docs/estado/11_DADOS_BANCO.md:214-214`, `docs/estado/13_INTEGRACOES.md:33`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:85-102`
+- **O que falta:** Criar o disparo por evento de negócio (ver F5478). Corrigir o ER e o dicionário (user_id → created_by).
+- **Evidência:** O CRUD existe: src/hooks/useWebhooks.ts:53-168, usado em src/pages/WebhooksPage.tsx:25-30 (rota /webhooks em AppRoutes.tsx:517). A coluna user_id não existe; a coluna real é created_by, com FK para auth.users (tables/public/webhooks.md:33,40). docs/ER.md:493-501 e docs/DATA_DICTIONARY.md:6668 estão errados. Os webhooks cadastrados nunca disparam por evento de negócio: o único chamador de dispatch-webhook é o teste em useWebhooks.ts:173. A tabela tem 0 linhas (stats.md:334).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5485 · tests/e2e/v4-callbacks-admin.spec.ts pula sem SUPABASE_ANON_KEY (linhas 17, 32)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Duas ocorrências de test.skip(!SUPABASE_ANON_KEY, …).
+- **Fontes:** `docs/estado/12_INFRA_CI_TESTES.md:195`
+- **O que falta:** Deployar check-v4-callback-alerts (incluir na allowlist de deploy.yml:144) ou ajustar o teste da linha 31. Confirmar que o secret VITE_SUPABASE_PUBLISHABLE_KEY existe no repositório.
+- **Evidência:** As duas ocorrências de test.skip estão em tests/e2e/v4-callbacks-admin.spec.ts:17,32. A constante SUPABASE_ANON_KEY vem de VITE_SUPABASE_PUBLISHABLE_KEY (:8), e o CI injeta esse secret (pr-checks.yml:549) e roda o projeto chromium-desktop (pr-checks.yml:558; playwright.config.ts:61-63). Correção ao cético: notify-v4-quote-status ESTÁ na allowlist (deploy.yml:144), então o teste da linha 16 pode passar. Já check-v4-callback-alerts, chamada no teste da linha 31, está fora da allowlist: esse teste falha com 404 quando não é pulado. NÃO VERIFICADO: se o secret está definido no repositório.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F2313 · Catálogo API.md regenerado em CI (geocode-proxy, health, webvitals-regression-alert)
+
+- **Tipo:** Workflow CI
+- **O que os docs afirmam:** DIVERGENTE: faltam geocode-proxy, health, webvitals-regression-alert; fn_test_* com anon; audit_trigger_func superado.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:426`
+- **O que falta:** Criar um job de CI que rode node scripts/gen-api-catalog.mjs e falhe com git diff --exit-code docs/API.md. Regenerar docs/API.md agora para incluir geocode-proxy, health e webvitals-regression-alert.
+- **Evidência:** scripts/gen-api-catalog.mjs:1-11 existe e docs/API.md:3-4 diz que é gerado por ele. O único registro de uso é manual: scripts/automation.config.json:410-411 e docs/AUTOMACAO_LOCAL.md:84 ('Sem chamador literal; manter manual'). Ausente: grep -rlnE 'gen-api-catalog\|API\.md' .github/workflows → 0 resultados. Ausente: grep -n gen-api-catalog package.json → 0 resultados. Há drift: as pastas supabase/functions/geocode-proxy, health e webvitals-regression-alert existem. Mesmo assim, grep -cE 'geocode-proxy\|webvitals-regression-alert' docs/API.md → 0, e 'health' só aparece como parte de outros nomes (docs/API.md:35,45,62,83). O gerador existe, mas falta o fio com a CI, o que é PARCIAL e não NAO_IMPLEMENTADO.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+## Não verificável (13)
 
 ### F2188 · ALERT_FROM_EMAIL como remetente; default onboarding@resend.dev só entrega à conta Resend
 
@@ -994,29 +1302,19 @@
 - **O que falta:** Listagem de secrets e logs (evento v4_callback_disabled) do projeto oficial.
 - **Evidência:** Confirmado: exatamente 1 edge function lê V4_CALLBACK_API_KEY e V4_CALLBACK_URL — supabase/functions/notify-v4-quote-status/index.ts:8-9, na allowlist ACTIVE (.github/workflows/deploy.yml:144), batendo com a contagem do doc.| cético: 1 leitor: notify-v4-quote-status/index.ts:8-9 (deployada, cron.md:26). Sem acesso a secrets/logs; v4_callback_dead_letters tem 2 linhas (stats.md:101), o que não comprova sucesso nem falha do callback.
 
-### F2226 · Auto-sync N8N do grafo graphify em até 15 min
-
-- **Tipo:** Integração externa
-- **O que os docs afirmam:** Divergência entre HEAD e "Built from commit" é corrigida por automação N8N.
-- **Fontes:** `docs/agentes/contexto-gerado.md:23`
-- **O que falta:** Confirmar o funcionamento (e o SLA de 15 min) exige acesso ao painel/dashboard da instância N8N, que não está disponível nesta sessão nem documentado como arquivo versionado no repo.
-- **Evidência:** `.github/workflows/graphify.yml` existe mas é um workflow de CI para 'Graphify Foundation' (src/lib/revenueForecast, tools/graphify) sem qualquer menção a N8N (grep -rn "n8n" nesse arquivo e em docs/agentes/contexto-gerado.md sem resultado). A automação "auto-sync N8N" descrita em docs/agentes/contexto-gerado.md:23 roda numa instância externa de N8N, fora do repositório.| CONTESTADO pelo cético (PARCIAL): O resultado observável falha no repo: graphify-out/GRAPH_REPORT.md é versionado (git ls-files graphify-out → GRAPH_REPORT.md, manifest.json; git check-ignore sem saída) e diz 'Built from commit: 02a29b65' (linha 17), enquanto HEAD = 90170947d (20/11/2026). 02a29b65 nem existe no histórico (git log 02a29b65 → unknown revision; repo não é shallow), e o último commit que tocou o arquivo é 1e3a191b2 de 27/10/2026, cerca de 24 dias antes do HEAD. Nenhum artefato N8N de sync do grafo no repo…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F2234 · Credenciais Evolution/N8N/VAPID configuradas
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** LEDGER bloqueado no dono.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/LEDGER_EXECUCAO_2026-10-14.md:26`
-- **O que falta:** Verificar presença dos secrets em Supabase → Edge Functions → Secrets (acesso de painel que não tenho). Indício: prod-readiness.md:866 marca push-subscribe/send-push-notification (VAPID) como indisponíveis.
-- **Evidência:** Código lê as envs: Deno.env.get('EVOLUTION_API_KEY'\|'EVOLUTION_API_URL'\|'EVOLUTION_INSTANCE'), 'VAPID_PUBLIC_KEY'/'VAPID_PRIVATE_KEY'/'VAPID_SUBJECT' (grep em supabase/functions) e 'N8N_API_KEY' (supabase/functions/test-integration-connection/index.ts:34). Snapshot supabase/vault.md: '_nenhum_'. Doc LEDGER_EXECUCAO_2026-10-14.md:26 lista como bloqueado no dono.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Dono configurar EVOLUTION_*, N8N e VAPID nos secrets (regra 5.8) e publicar as functions de push; confirmar a presença no painel Supabase → Edge Functions → Secrets (acesso que esta verificação não tem).
+- **Evidência:** Código lê as envs: Deno.env.get('EVOLUTION_API_KEY'\|'EVOLUTION_API_URL'\|'EVOLUTION_INSTANCE'), 'VAPID_PUBLIC_KEY'/'VAPID_PRIVATE_KEY'/'VAPID_SUBJECT' (grep em supabase/functions) e 'N8N_API_KEY' (supabase/functions/test-integration-connection/index.ts:34). Snapshot supabase/vault.md: '_nenhum_'. Doc LEDGER_EXECUCAO_2026-10-14.md:26 lista como bloqueado no dono.| cético: Secrets de Edge Function não são legíveis (contexto/supabase/vault.md → '_nenhum_'), mas há evidência concreta de não configuração: tabelas de credenciais/conexões vazias no banco real — integration_connections ~0 linhas (contexto/supabase/stats.md:284, onde N8nTab grava) e channel_credentials ~0 linhas (stats.md:353). push-subscribe e send-push-notification fora da allowlist (deploy.yml:144, grep -cx → 0), então VAPID nem teria consumidor em produção. Ledger docs/auditoria/funcionalidades-pendentes-2026-10-12/LEDGER_E…
 
 ### F2244 · Gateway MCP de SQL supabase-promo-champions-v2-mcp.adm01.workers.dev com health endpoint
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Gateway Cloudflare Worker para db_query; rótulo "LOVABLE CLOUD" mas aponta para o banco oficial.
 - **Fontes:** `docs/agentes/banco-e-mcp.md:12,15-17`
-- **O que falta:** Rodar o GET /health do gateway de um ambiente com saída para adm01.workers.dev (ou pelo conector MCP correto) e confirmar project=usyxfpqlsspldubptrdl.
-- **Evidência:** curl https://supabase-promo-champions-v2-mcp.adm01.workers.dev/health → 'CONNECT tunnel failed, response 403' (proxy da sessão bloqueia o host). Doc docs/agentes/banco-e-mcp.md:12-17 e prova histórica docs/estado/IDENTIDADE_BANCO_2026-09-13.md:20-21 ({"ok":true,"project":"https://usyxfpqlsspldubptrdl.supabase.co"}). O conector MCP disponível nesta sessão ('SUPABASE - ZAPP WEB V2') é outro projeto, não serve de prova.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Falta acesso de rede ao host do gateway (ou ao painel Cloudflare, ou ao conector MCP) para confirmar que /health retorna o project usyxfpqlsspldubptrdl na data atual.
+- **Evidência:** O gateway é um Cloudflare Worker externo, sem código no repo. Só há documentação (docs/agentes/banco-e-mcp.md:12) e uma prova antiga, de 2026-09-13 (docs/estado/IDENTIDADE_BANCO_2026-09-13.md:17-20). A 'confirmação indireta' do veredito inicial não procede: o snapshot conecta por SUPABASE_DB_URL (scripts/supabase_snapshot/snapshot.py:22,81), e manifest.json só registra o gerador snapshot.py. A sonda desta sessão, curl https://supabase-promo-champions-v2-mcp.adm01.workers.dev/health, retornou 'CONNECT tunnel failed, response 403' porque o proxy bloqueia o host. Nenhum conector MCP desse gateway está disponível nesta sessão.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.

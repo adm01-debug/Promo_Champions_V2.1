@@ -2,9 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-251 itens não implementados, parciais ou não verificáveis neste domínio.
+241 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (106)
+## Não implementado (79)
 
 ### F0110 · Validation Rules declarativas
 
@@ -174,15 +174,6 @@
 - **O que falta:** Cruzar as 77 tabelas com os supabase.channel/postgres_changes de src/ e emitir migration ALTER PUBLICATION supabase_realtime DROP TABLE para as que não têm assinante, ou documentar a justificativa de cada uma.
 - **Evidência:** Banco real: publicação supabase_realtime com 77 tabelas (snapshot supabase/realtime.md, 'Tabelas publicadas', 77 linhas 'supabase_realtime| public._'). Nenhuma revisão posterior ao handoff: último ALTER PUBLICATION ... DROP está em supabase/migrations/20260402110955__.sql e 20260402111117__.sql (abril), 44 migrations fazem ADD. A_planos_execucao.md:146 registra 'NI \| último ALTER PUBLICATION … DROP em 20260402111117 \| Decisão por tabela'. ausente: grep -rln 'publication' docs → só auditorias/plano, nenhuma decisão por tabela. \| cético: Confirmado. Snapshot supabase/realtime.md: grep -c 'supabase_realtime \| public' → 77 tabelas publicadas. Os últimos DROP da publicação são supabase/migrations/20260402110955__.sql e 20260402111117_*.sql (grep -rliE 'publication[[:space:]]+supabase_realtime[[:space:]]+drop' → só esses dois). grep -rln realtime docs/decisions → 0, ou seja, não há justif…
 
-### F0218 · Handoff P055: Substituir dez usos de CREATE POLICY IF NOT EXISTS
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Fila canônica do handoff (onda 6): Substituir dez usos de CREATE POLICY IF NOT EXISTS. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.
-- **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:356-356`
-- **O que falta:** Nova migration (versão > 20261119700000) com DROP POLICY IF EXISTS + CREATE POLICY para as 10 policies de sales/activities/etc. se ainda forem necessárias (ou documentar que foram substituídas pelas policies atuais), sem editar o arquivo de 2026-05-30.
-- **Evidência:** As 10 ocorrências continuam: grep -c 'CREATE POLICY IF NOT EXISTS' supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql → 10 (ex.: :50 sales_select_policy, :53 sales_insert_policy, :57 activities_select_policy) — sintaxe inválida em Postgres. A versão consta no ledger (snapshot migrations.md:443) mas as policies não existem no banco: grep -c sales_select_policy snapshot policies.md → 0 e supabase/schema.sql → 0. Nenhuma migration corretiva: grep -rln 'CREATE POLICY IF NOT EXISTS' supabase/migrations → só esse arquivo.| CONTESTADO pelo cético (PARCIAL): Existe migration corretiva, ao contrário do que disse o verificador: supabase/migrations/20261119700000_fix_rls_sales_activities_using_true.sql:3-7 cita nominalmente as policies de 20260530000002 e :21-24 faz DROP POLICY IF EXISTS em sales_select_policy, sales_insert_policy, activities_select_policy e activities_insert_po…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F0230 · Matriz origem×destino de schemas/RLS/rotinas (etapas 21-30)
 
 - **Tipo:** Doc/config
@@ -264,15 +255,6 @@
 - **Evidência:** Nenhuma substituição foi feita. `grep -c 'CREATE POLICY IF NOT EXISTS' supabase/migrations/*.sql| grep -v ':0$'` → só supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql:10, exatamente os 10 usos do plano. `git log -S 'CREATE POLICY IF NOT EXISTS' -- supabase/migrations` → um único commit, b722848dd de 24/08 (a introdução). O único commit posterior no arquivo é a renomeação 9ef2c5842 (#198). Nenhum gate em scripts/ ou .github/ detecta o padrão (`grep -rln 'POLICY IF NOT EXISTS' scripts .github` → 0).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
-### F0273 · Query de cobertura de índices em colunas de filtro (n_distinct>1000)
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** Fornece query para verificar colunas com alta cardinalidade sem índice.
-- **Fontes:** `docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:95-107`
-- **O que falta:** Adicionar a query a scripts/db-audit/ (ou ao job de snapshot em scripts/supabase_snapshot/) e publicar o resultado em docs/contexto/supabase/lints.md ou stats.md; indexar as colunas que aparecerem.
-- **Evidência:** A query existe só como texto em docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:97-105. grep -rln n_distinct scripts supabase .github docs/agentes → 0 resultados (nenhum script, teste, workflow ou sonda executa a verificação). O snapshot lints.md só traz 'fk_without_index' (lints.md:8-12), não cobertura por cardinalidade. Nenhum resultado registrado da query em produção.| CONTESTADO pelo cético (PARCIAL): Há um artefato: a query está escrita em docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:99-106 (pg_stats n_distinct>1000 sem pg_index). Ela nunca é executada nem tem resultado registrado: grep -rln n_distinct scripts supabase .github src docs/agentes → 0 resultados. O snapshot só calcula fk_without_index (scripts/supabase_snapshot/snapshot.py:809). Existir o artefato documental tira o item de NAO_IMPLEMENTADO; faltam a execução e o resultado.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F0285 · RPO e região secundária definidos
 
 - **Tipo:** Doc/config
@@ -321,24 +303,6 @@
 - **O que falta:** Migration DROP FUNCTION das 5 fn_test_* (aprovação do dono) e lógica movida para supabase/tests.
 - **Evidência:** Banco real ainda tem 5 fn_test__: contexto/supabase/functions.md:194-198 (fn_test_backdate_cron_alert, fn_test_cleanup_cron_alerts, fn_test_cleanup_dedupe_privileges, fn_test_mark_cron_failure, fn_test_simulate_stalled_check), EXECUTE restrito a service_role (fn_test_cleanup_dedupe_privileges também authenticated). Critério 'DROP em prod' não cumprido; ausente: `grep -rln 'DROP FUNCTION.*fn_test' supabase/migrations` → 0.| cético: Confirmado: contexto/supabase/functions.md:194-198 lista 5 public.fn_test__ em produção; :196 fn_test_cleanup_dedupe_privileges ainda tem EXECUTE para authenticated, ou seja, nem a mitigação REVOKE está completa. Nenhum DROP foi feito.
 
-### F3268 · RPC de limpeza de cache restrita a service_role
-
-- **Tipo:** Função SQL/RPC
-- **O que os docs afirmam:** A função de limpeza de cache passa a ser executável apenas por service_role.
-- **Fontes:** `docs/execucao/HARDENING_CANONICO_2026-08-31.md:65`
-- **O que falta:** função "cache" ausente do banco real (functions.md)
-- **Evidência:** função "cache" ausente do banco real (functions.md)| CONTESTADO pelo cético (IMPLEMENTADO): A função existe com outro nome: public.cleanup_expired_narrative_cache. No banco real o EXECUTE é só de service_role (snapshot supabase/functions.md:129, coluna 'EXECUTE (roles API)' = service_role). A ACL vem da migration supabase/migrations/20260831130000_harden_public_access_and_privileged_rpcs.sql:645-647 (REVOKE ALL / GRANT EXECUTE). O corpo está em functions/public/cleanup_expired_narrative_cache__12ae32cb1ec02d01.sql. A pré-checagem procurou a palavra 'cache' como nome de função.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3270 · Schemas de extensões qualificados (extensions.digest etc.)
-
-- **Tipo:** Função SQL/RPC
-- **O que os docs afirmam:** P049 P.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:147`
-- **O que falta:** função "qualificados" ausente do banco real (functions.md)
-- **Evidência:** função "qualificados" ausente do banco real (functions.md)| CONTESTADO pelo cético (PARCIAL): A qualificação foi feita em parte. Já usam o schema 'extensions': snapshot functions/public/detect_slow_queries__f3ccdf2c42372567.sql:36 (extensions.digest), admin_reset_query_stats__12ae32cb1ec02d01.sql:11 e reset_pg_stat_statements_weekly__12ae32cb1ec02d01.sql:8 (extensions.pg_stat_statements_reset). Continuam sem qualificação: hmac( em functions/public/verify_mfa_code__edc236b47ca9fb9f.sql:73 e verify_and_enable_totp__969d36e50afbbc55.sql:76, e similarity( em search_products_semantic__2244ad44d29271b6.sql:26-27. As três têm SET search_path TO 'public' (linha 5 de cada), enquanto pgcrypto e pg_trgm ficam no schema extensions (extensions.md).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F0327 · Conector SQL somente leitura
 
 - **Tipo:** Integração externa
@@ -346,6 +310,15 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:28`
 - **O que falta:** Criar role/credencial Postgres RO auditável e um gateway ou conector RO.
 - **Evidência:** A_planos_execucao.md:28 'gateway MCP ... tem escrita'; AGENTS.md §7 prescreve DDL direto via db_query no gateway (escrita por design); o gateway MCP exposto nesta sessão oferece ferramentas de escrita (db_insert, db_update, db_delete, db_alter_table, db_rls_manage, db_apply_migration). Credencial RO auditável: ausente (gateway em supabase-promo-champions-v2-mcp.adm01.workers.dev, fora do repo; `grep -in 'somente leitura\|read-only' docs/agentes/banco-e-mcp.md` → 0).| cético: Mantido: contexto/supabase/roles.md não tem role RO própria do projeto (só a built-in supabase_read_only_user). O gateway MCP tem escrita por design (AGENTS.md §7). O coletor snapshot.py:951 só liga RO por SET de sessão com credencial de escrita.
+
+### F0340 · Etapa 96 do plano: Deprecar antes de remover objetos de banco
+
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Revogar consumidores em staging, alertar uso e observar ao menos um ciclo de negócio. Saída esperada: zero chamada no período acordado. Gate: autorização por objeto.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:779-779`
+- **O que falta:** Um projeto de staging (seguindo o guia docs/STAGING.md). Para cada objeto candidato (as views duplicadas activities_active/v_active_activities e clients_active/v_active_clients, e os índices duplicados): REVOKE dos consumidores, telemetria de uso (pg_stat_user_tables/indexes), janela de observação de pelo menos 1 ciclo com zero chamadas, autorização por objeto e só então o DROP.
+- **Evidência:** A migration que o veredito inicial cita não depreca nada antes de remover. supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql:37 faz `DROP TABLE IF EXISTS public.cadence_enrollments` direto, e as linhas :10-14 justificam o drop só por 'zero referências'. O REVOKE de :35 é em webhook_events, que continua existindo (deny-all intencional, :32-33), então não é passo de deprecação. Não há staging: docs/STAGING.md:3 diz 'Hoje existe um único projeto Supabase de produção'. A matriz docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:95 marca a etapa 96 como 'NI| ausente'. docs/ZERO_DOWNTIME_MIGRATIONS.md:24-29 traz só a regra genérica ('parar de escrever/ler, observar, só então dropar'), sem execução nem registro por objeto. Os candidatos seguem vivos e sem marca de deprecação no banco real: views.md:4 (activities_active), :87 (clients_active), :806…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F0342 · Etapa canônica 26/08 nº 21: Comparar schemas e relações (564/410)
 
@@ -403,6 +376,15 @@
 - **O que falta:** O mesmo de F0342.
 - **Evidência:** ausente: nenhum diff de infraestrutura. Destino: docs/contexto/supabase/extensions.md, realtime.md (publicações), enums em tables/*.md (snapshot.py coleta enums/extensões). Sem origem; STATUS_100_ETAPAS_2026-08-30.md:157 🔒.| cético: Confirmado. Ausente: não há diff de enums, extensões e publicações origem×destino. Do destino só existem extensions.md, realtime.md e types-enums.md no snapshot; A_planos_execucao.md:35 marca NI.
 
+### F0350 · Etapa canônica 26/08 nº 96: Deprecar antes de remover objetos de banco
+
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Etapa canônica 96 (plano 26/08, matriz de status 30/08, estado 🔒): revogar consumidores em staging; observar ≥1 ciclo; zero chamada no período.
+- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:261-261`
+- **O que falta:** Um processo de deprecação registrado por objeto (views e índices duplicados): revogar em staging, medir uso, observar pelo menos 1 ciclo com zero chamadas e depois fazer o DROP, com autorização por objeto.
+- **Evidência:** Mesmas evidências de F0340. A única migration associada, supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql:37, faz DROP direto de cadence_enrollments, sem revogar antes nem observar. O REVOKE de :35 é em webhook_events, que é mantida. docs/STAGING.md:3 confirma que só existe o projeto de produção. A_planos_execucao.md:95 marca a etapa 96 como NI. As views duplicadas seguem vivas no snapshot do banco real (views.md:4,87,806,839), sem nenhum registro de deprecação.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
+
 ### F0354 · Handoff P021: Comparar tabelas comuns por PK, contagem e hash
 
 - **Tipo:** Processo automatizado
@@ -410,6 +392,15 @@
 - **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:307-307`
 - **O que falta:** O mesmo de F0342 (script de comparação por PK, contagem e hash, ou ADR de encerramento).
 - **Evidência:** ausente: nenhum scripts/reconcile* de dados (ls scripts → só scripts/graphify/reconcile-catalog.mjs, código×catálogo). Contagens por tabela existem só para o destino (docs/contexto/supabase/stats.md:13-15, aproximadas) sem PK/hash nem origem. HANDOFF_CLINE…:307 mantém pendente; nenhum doc posterior registra execução.| cético: Confirmado. Ausente: `ls scripts` → nenhum script de comparação de dados por PK, contagem e hash entre projetos (scripts/db-audit só tem check-migration-drift.mjs e gen-migration-probes.mjs). Contagens existem só do destino, aproximadas (stats.md:13+).
+
+### F0356 · Handoff P092: Deprecar objetos de banco candidatos antes de remoção
+
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Fila canônica do handoff (onda 10): Deprecar objetos de banco candidatos antes de remoção. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.
+- **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:413-413`
+- **O que falta:** Um documento de deprecação para cada objeto candidato (views duplicadas activities_active/v_active_activities e clients_active/v_active_clients, e índices duplicados), com REVOKE, telemetria de uso e janela de observação registrada antes do DROP.
+- **Evidência:** A_planos_execucao.md:182 dá P a P092 com base em supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql, mas essa migration faz DROP direto em :37 (cadence_enrollments). O REVOKE de :35 é em webhook_events, que é mantida (:32-33), então nenhum objeto foi deprecado antes de ser removido. Não há documento de deprecação por objeto: docs/ZERO_DOWNTIME_MIGRATIONS.md:24-29 é só a regra genérica. Não existe staging (docs/STAGING.md:3). As views duplicadas seguem vivas no banco real (views.md:4,87,806,839).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F0363 · Plano 30/08 etapa 21 (P021): Comparar tabelas comuns por PK, contagem e hash
 
@@ -459,24 +450,6 @@
 - **O que falta:** View/RPC com % de preenchimento e inválidos por campo, página, hook, rota em AppRoutes.tsx e entrada no menu
 - **Evidência:** ausente: grep -rni 'data_quality\|dataquality\|data-quality\|qualidade de dados\|qualidade dos dados' src supabase/functions supabase/migrations → 0 resultados; grep -i 'quality\|qualidade' src/routes/AppRoutes.tsx src/components/layout/sidebar/sidebarMenuData.ts → 0; grep 'data_quality' /docs/contexto/supabase/tables.md views.md → 0; grep -rni 'completeness\|fill.rate\|campos vazios\|preenchimento' src --include=*.tsx → só src/hooks/sales/useSalesEnablement.test.tsx (não relacionado).| cético: ausente: grep -niE 'hygiene\|higien\|integridade\|completude\|incomplet\|qualidade\|quality' src/routes/AppRoutes.tsx src/components/layout/sidebar/sidebarMenuData.ts → 0; grep -rliE 'DataQuality\|completeness\|missingFields\|camposVazios' src → 0. A tela mais próxima é /deduplicacao (src/routes/AppRoutes.tsx:909-912, src/pages/Deduplication.tsx), que trata duplicados, não % de preenchimento/invá…
 
-### F0405 · Default privileges de supabase_admin ainda concedem TRUNCATE a anon/authenticated
-
-- **Tipo:** Segurança/RLS
-- **O que os docs afirmam:** Doc registra gap da PR #89: defacl de supabase_admin concede TRUNCATE a anon/authenticated para tabelas futuras; SINCRONIA confirma que migration 20260902121000 não usou FOR ROLE supabase_admin.
-- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:96`
-- **O que falta:** Rodar como supabase_admin (dashboard SQL Editor): ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public REVOKE TRUNCATE ON TABLES FROM anon, authenticated; depois validar com supabase/tests/db01_default_acl_assertions.sql
-- **Evidência:** Gap confirmado no banco real: /docs/contexto/supabase/grants.md:1366 'public| supabase_admin \| tables \| postgres=arwdDxtm/supabase_admin, anon=arwdDxtm/supabase_admin, authenticated=arwdDxtm/supabase_admin' — 'D' = TRUNCATE ainda concedido a anon/authenticated para tabelas futuras criadas por supabase_admin (idem sequences/functions :1365,1367). Tentativa de correção supabase/migrations/20261116223000_revoke_supabase_admin_default_truncate.sql:1-16 documenta por que não surtiu efeito (usuário postgres sem privilégio; 'RISCO ATUAL: zero' porque tabelas existentes não têm TRUNCATE para anon/authenticated — grants.md awk → 0 linhas). \| CONTESTADO pelo cético (PARCIAL): O gap persiste (grants.md:1368 'public \| supabase_admin \| tables \| ... anon=arwdDxtm/supabase_admin, authenticated=arwdDxtm/supabase_admin'), mas NAO_IMPLEMENTADO exige 'nenhum artefato' e há artefatos da correção em m…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F0406 · Etapa 25 do plano: Comparar RLS e FORCE RLS
-
-- **Tipo:** Segurança/RLS
-- **O que os docs afirmam:** Cobertura por tabela/partição e efeito por role. Saída esperada: mapa deny/allow real. Gate: catálogo destino completo.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:687-687`
-- **O que falta:** Gerar a partir do snapshot um mapa tabela × role × comando (allow/deny efetivo = grant ∧ policy) e versioná-lo em docs/ ou como saída de script em scripts/db-audit/; a comparação com o banco de origem (plano original) só se ainda fizer sentido
-- **Evidência:** Etapa 25 segue bloqueada: docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:153 ('🔒 Depende de 11'). Nenhum artefato 'mapa deny/allow por tabela/role': grep -rl 'FORCE RLS\|FORCE ROW LEVEL' docs scripts supabase/tests → só os planos (AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:687, ATUALIZACAO_2026-08-30:150,288 'Todas as 398 tabelas públicas do destino têm RLS, e 2 usam FORCE RLS' — contagem, não mapa). Insumo hoje existe no snapshot: tables/public/<tabela>.md linhas 7-8 ('RLS habilitado' / 'RLS forçado (owner)') e grants por role, mas não há consolidação deny/allow nem teste por role (SET ROLE) além de supabase/tests/rls_test_suite.sql.| CONTESTADO pelo cético (PARCIAL): Existe artefato correspondente parcial: docs/RLS_MATRIX.md:1-30 'Matriz RLS — tabela × papel' (allow/deny por papel para 10 tabelas de maior risco: sales, clients, orders, commissions, quotes, user_mfa_settings et…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F0407 · Etapa 26 do plano: Comparar policies
 
 - **Tipo:** Segurança/RLS
@@ -484,15 +457,6 @@
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:688-688`
 - **O que falta:** Exportar pg_policies da origem e gerar diff normalizado, ou marcar a etapa como descartada
 - **Evidência:** Etapa 26 bloqueada: docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:154 ('🔒 Depende de 11'). Nenhum diff revisável de policies origem×destino: grep -rln 'diff de policies\|policies_diff\|RLS_DIFF' docs scripts → 0 resultados. O snapshot (policies.md) lista as policies do destino normalizadas (roles/cmd/permissive/USING/WITH CHECK) e o CHANGELOG.md registra diffs temporais do próprio banco (ex. 2026-11-20 functions alteradas), mas não há comparação com o banco de origem.| cético: Confirmado: STATUS_100_ETAPAS_2026-08-30.md:154 etapa 26 🔒; nenhum diff de policies origem×destino (grep -rln 'diff de policies\|policies_diff\|RLS_DIFF' docs scripts → 0). RLS_MATRIX.md não é diff.
-
-### F0421 · Policies de 4 tabelas existem em produção mas não no repo (drift)
-
-- **Tipo:** Segurança/RLS
-- **O que os docs afirmam:** As 4 tabelas apontadas como sem RLS têm RLS + policies em produção, porém essas policies não constam em nenhuma migration.
-- **Fontes:** `docs/execucao/VALIDACAO_ADVERSARIAL_E_CORRECOES_2026-09-02.md:129`
-- **O que falta:** Criar migration idempotente (CREATE POLICY IF NOT EXISTS / DO $$ guard) com as ~11 policies vivas de experiments, experiment_variants, experiment_assignments, ab_tests, migration_log, webhook_events, security_events, user_2fa_log e error_logs para eliminar o drift.
-- **Evidência:** docs/execucao/VALIDACAO_ADVERSARIAL_E_CORRECOES_2026-09-02.md:72 registra o drift sem nomear as tabelas. Cruzamento snapshot.json (1017 policies public) × supabase/migrations/_.sql: 21 policies vivas sem CREATE POLICY textual; 10 são admin_delete__ geradas por format() em supabase/migrations/20261001193000_soft_delete_business_tables.sql:109-110 (versionadas). Restam sem nenhuma migration: 'Admins and managers can manage experiments/experiment_variants/experiment_assignments/ab_tests/migration_log/webhook_events', 'Authenticated users can read experiments/experiment_variants', 'Users can read their own experiment assignments', 'Admins and managers can read security_events' (policies.md:805), 'Users can read their own 2FA log', 'anon can insert error logs' — presentes só no dump supabase/schema.sql (18 ocorrências), que não é migration.| CONTESTADO pelo cético (PARCIAL): Nas migrations n…
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
 
 ### F0424 · Policy USING(true) em leads removida
 
@@ -502,51 +466,6 @@
 - **O que falta:** Tornar 20260903000001 inofensiva com guard to_regclass('public.leads') ou registrar a remoção; hoje um replay do zero falha nessa migration.
 - **Evidência:** supabase/migrations/20260903000001_enable_rls_leads.sql:3-10 ainda contém ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY e CREATE POLICY leads_authenticated_all ... USING (true) WITH CHECK (true); tabela leads não existe em produção (grep '[public.leads]' snapshot tables.md → 0; policies.md sem 'leads_authenticated_all'); nenhuma migration faz DROP (grep -rn 'DROP POLICY.*leads\|leads_authenticated_all' supabase/migrations → só o CREATE). A migration foi marcada como aplicada sem rodar em 20261117090000_marca_594_migrations_como_aplicadas.sql:614. docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:269.| cético: supabase/migrations/20260903000001_enable_rls_leads.sql:3-10 continua com ALTER TABLE public.leads ENABLE RLS e a policy leads_authenticated_all USING (true) WITH CHECK (true), sem guard. A tabela public.leads não existe em produção (grep 'public.leads ' tables.md …
 
-### F3273 · 11 FKs sem índice líder compatível
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Existem 11 FKs sem índice líder compatível (activities_deleted_by_fkey, cadence_enrollments__, client_churn_alerts_state_last_task_id_fkey, experiment__, products_deleted_by_fkey, slow_query_alerts_acknowledged_by_fkey, suppliers_deleted_by_fkey, teams_deleted_by_fkey).
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:370-374`
-- **O que falta:** tabela/view "activities_deleted_by_fkey" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "activities_deleted_by_fkey" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (IMPLEMENTADO): A pré-checagem tratou nome de FK como tabela. Os índices líderes existem no banco real (snapshot indexes.md): idx_activities_deleted_by_fk (:48), idx_client_churn_alerts_state_last_task_id_fk, idx_experiment_assignments_experiment_id_fk, idx_experiment_assignments_variant_id_fk, idx_experiment_variants_experiment_id_fk (:535), idx_products_deleted_by_fk, idx_slow_query_alerts_acknowledged_by_fk, idx_suppliers_deleted_by_fk e idx_teams_deleted_by_fk (:1244). Foram criados em supabase/migrations/20260831130001_repair_cron_and_fk_indexes.sql:7-27. As 2 FKs de cadence_enrollments deixaram de existir: a tabela foi dropada (20261001203300_deny_dead_tables_revoke_anon_grants.sql:37) e está ausente de tables.md.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3274 · 12 tabelas vazias sem FK/trigger/view/job (ai_usage_events, collection_item_reactions, comparison_reactions, magic_up_comments, order_item_personalizations, pr…
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Apêndice E: 131 tabelas com zero linhas estimadas; 12 verificadas sem linhas e sem dependências no catálogo da origem.
-- **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:497-519`
-- **O que falta:** tabela/view "ai_usage_events" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "ai_usage_events" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (NAO_APLICAVEL): O item é inventário de tabelas vazias do projeto ORIGEM (MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:497-519). No banco deste repo nenhuma das 9 tabelas nomeadas existe: grep de ai_usage_events, collection_item_reactions, comparison_reactions, magic_up_comments, order_item_personalizations, product_search_logs, product_sync_logs, simulator_wizard_drafts e video_variant_links em tables.md e views.md → 0 resultados.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3275 · 134 relações estimadas vazias na origem (123 tabelas, 9 partições, 2 pais)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** No public há ~4,9 M linhas: 257 relações com estimativa positiva e 134 com zero (123 tabelas independentes com scans, 9 partições filhas, 2 pais particionados). Observação: o doc refere-se ao projeto ORIGEM rapjswienfhkobhlamxb, que AGENTS.md declara não pertencer a este repo; verificar também o equivalente no destino usyxfpqlsspldubptrdl.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:362-368`
-- **O que falta:** tabela/view "magazine_public_view_events" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "magazine_public_view_events" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (NAO_APLICAVEL): É contagem estatística (pg_stat) do projeto ORIGEM. As relações citadas não existem no destino: grep magazine_public_view_events\|supplier_products_raw_history em tables.md e views.md → 0 resultados. Também não há tabelas particionadas: todas as 408 linhas de tables.md são do tipo 'table'.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3276 · 159 índices não únicos com idx_scan=0 (~65 MiB), maiores em stock_snapshots e stock_daily_summary
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** 159 índices não únicos/sem constraint registram idx_scan=0 em ~40 dias, somando ~65 MiB. Não é lixo sem janela maior. Observação: o doc refere-se ao projeto ORIGEM rapjswienfhkobhlamxb, que AGENTS.md declara não pertencer a este repo; verificar também o equivalente no destino usyxfpqlsspldubptrdl.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:356-358`
-- **O que falta:** tabela/view "stock_snapshots" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "stock_snapshots" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (NAO_APLICAVEL): É métrica de uso de índices (idx_scan=0, ~65 MiB) do projeto ORIGEM. stock_snapshots e stock_daily_summary não existem no destino: grep em tables.md e views.md → 0 resultados.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3277 · 182 colunas all-null em 60 tabelas (slots next_date/next_quantity 4–6, campos fiscais/frete/garantia, IA e embalagem)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Apêndice E lista colunas 100% nulas em tabelas com ≥100 linhas na origem (products.cest/ean/gtin, product_variants.next_date_4..6, price_history.change_reason/changed_by...).
-- **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:521-592`
-- **O que falta:** coluna ean ausente em tables/public/products.md (tabela existe)
-- **Evidência:** coluna ean ausente em tables/public/products.md (tabela existe)| CONTESTADO pelo cético (NAO_APLICAVEL): A lista vem do catálogo da ORIGEM (MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:521-530, com relações _archive_* e product_variants). No destino, public.products tem só 18 colunas, sem ean/gtin/cest (tables/public/products.md:20-37). product_variants não existe: grep em tables.md → 0 resultados.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
 ### F0444 · 36 tabelas e 90 funções abandonadas tratadas
 
 - **Tipo:** Tabela/view/coluna
@@ -555,15 +474,6 @@
 - **O que falta:** Migration de limpeza com DROP das 5 fn_test_* e decisão sobre o 2FA próprio (user_mfa_settings, mfa_verification_attempts) e sobre os A/B (ab_tests, cadence_ab_tests). É DDL em produção e precisa do dono.
 - **Evidência:** Objetos 'abandonados' continuam em produção: 5 fn_test_* em docs/contexto/supabase/functions.md:194-198 (fn_test_backdate_cron_alert, fn_test_cleanup_cron_alerts, fn_test_cleanup_dedupe_privileges, fn_test_mark_cron_failure, fn_test_simulate_stalled_check); tabelas do 2FA próprio user_mfa_settings (tables.md:371) e mfa_verification_attempts (tables.md:210); A/B ab_tests (tables.md:8) e cadence_ab_tests (tables.md:44). Nenhum DROP correspondente em supabase/migrations/ (grep 'DROP FUNCTION._fn_test\_' → 0). O doc fonte docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:277 marca como pendente.| cético: Os objetos abandonados continuam em produção. As 5 fn_test__ estão em functions.md:194-198, user_mfa_settings em tables.md:371, mfa_verification_attempts em tables.md:210, ab_tests em tables.md:8 e cadence_ab_tests em tables.md:44. O único tratamento é anterior ao doc de 12/10: 2…
 
-### F3278 · 389 tabelas documentadas existem no banco real
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Das 393 tabelas com seção "### `tabela`" no dicionário, 389 existem no snapshot real (tables.md). Item agregado da comparação mecânica; as 4 ausentes têm itens próprios.
-- **Fontes:** `docs/DATA_DICTIONARY.md:406-7104`
-- **O que falta:** tabela/view "data_dictionary" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "data_dictionary" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (IMPLEMENTADO): A pré-checagem procurou uma tabela 'data_dictionary'. Na reprodução, extraí 393 seções ### `tabela` de docs/DATA_DICTIONARY.md e cruzei com os nomes de tables.md (408 tabelas): 389 resolvem. As 4 ausentes são cadence_enrollments, call_tracking, roles e user_permissions_cache, que têm itens próprios.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F0448 · 497 índices sem uso tratados
 
 - **Tipo:** Tabela/view/coluna
@@ -571,24 +481,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:285`
 - **O que falta:** Parecer por índice e migration com DROP INDEX dos aprovados pelo dono.
 - **Evidência:** Snapshot atual: docs/contexto/supabase/stats.md:427-472 lista 41 índices nunca usados (ex.: idx_audit_logs_entity 2.7 MB, stats.md:437; idx_web_vitals_route_metric_created 2.5 MB, stats.md:471) após reset semanal (cron.md:14 reset-pg-stat-statements-weekly). Único DROP INDEX em massa é anterior: supabase/migrations/20260712212637_e88efdd7-647d-4ec7-be79-a45eb193fe46.sql:2-55 (51 índices FK redundantes); depois só drops pontuais (20261013172000:7, 20261018190100:355). Nenhum parecer/DROP sobre a lista de 497 do doc (docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:285).| cético: stats.md:428 abre a seção 'Índices nunca usados (candidatos a remoção)' com entradas ativas (ex.: idx_activities_active, idx_activities_client_date). Não há migration com DROP INDEX em massa depois de 07/2026. docs/execucao/HARDENING_CANONICO_2026-08-31.md:82-83 confirma que a validação nominal ficou…
-
-### F3279 · 8 chaves literais de escrita fora dos tipos (client_interactions.interaction_type/notes, coaching_sessions.related_analysis_id/sentiment/topic, deal_health_sco…
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Doc lista 8 colunas escritas pelo código ausentes do contrato tipado.
-- **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:328-334`
-- **O que falta:** coluna interaction_type ausente em tables/public/client_interactions.md (tabela existe)
-- **Evidência:** coluna interaction_type ausente em tables/public/client_interactions.md (tabela existe)| CONTESTADO pelo cético (PARCIAL): Das 8 chaves, só sales.stage existe no banco real (tables/public/sales.md) e em src/integrations/supabase/types.ts (bloco sales: stage: string \| null). As outras 7 continuam ausentes do banco (grep da coluna em tables/public/{client_interactions,coaching_sessions,deal_health_scores,race_events}.md → 0). O código ainda escreve nelas: supabase/functions/send-quote-to-client/index.ts:244 (interaction_type) e supabase/functions/generate-loss-coaching/index.ts:118 (related_analysis_id).
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3280 · 9 views públicas sem security_invoker (v_products_public, v_suppliers_public, etc.)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Catálogo da origem: 9 views *_public selecionáveis por anon/authenticated sem security_invoker; revisar minimização de colunas.
-- **Fontes:** `docs/auditoria/CATALOGO_BANCO_ORIGEM_2026-08-26.md:90-102`
-- **O que falta:** tabela/view "v_kit_component_media_public" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "v_kit_component_media_public" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (NAO_APLICAVEL): O item é sobre o catálogo da ORIGEM (CATALOGO_BANCO_ORIGEM_2026-08-26.md:90-102). O destino tem 36 views e a única _*public é public.salespeople_public (views.md:724). Nenhuma das 9 v*__public existe: grep em views.md → 0 resultados.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
 
 ### F0452 · Advisor performance: 811 chamadas RLS não InitPlan, 401 múltiplas policies permissivas, 479 índices não usados
 
@@ -606,24 +498,6 @@
 - **O que falta:** Adicionar updated_at com trigger às 146 tabelas mutáveis citadas e criar a regra correspondente no check:migrations.
 - **Evidência:** coluna updated_at ausente em tables/public/activities.md (tabela existe)| cético: No banco real, 235 de 408 tabelas não têm a coluna updated_at (varredura de tables/public/*.md). Exemplos sem a coluna: activities, sales_goals, cadence_steps, notifications, pipeline_stages, order_items, quote_items, api_tokens, webauthn_credentials, achievements, leagues, tournaments e pricing_rules; só cadence_tasks tem. scripts/check-migrations.mjs:5-17 não tem regra de updated_at. A regra existe só no papel, em docs/SCHEMA_CONVENTIONS.md:33.
 
-### F3282 · Colunas TIMESTAMP sem TZ (conforme) e 6 parâmetros/variáveis TIMESTAMP
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** 0 colunas TIMESTAMP sem TZ; 6 ocorrências em parâmetros e variáveis de função (mig/20260104181001:6-7, 20260512144912:130, 20260512163542:70, 20260513192406:102, 20260712194744:9).
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:192`
-- **O que falta:** tabela/view "calculate_team_performance" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "calculate_team_performance" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (PARCIAL): As colunas estão conformes: grep -l 'timestamp without time zone' tables/public/*.md → 0 resultados. Em funções do banco real resta public.calculate_team_performance(p_team_id uuid, p_start_date timestamp without time zone, p_end_date timestamp without time zone), em functions.md:114 e functions/public/calculate_team_performance__e6785a9fe436e436.sql:1.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
-### F3283 · cron.job_run_details com 140.713 registros e net._http_response com 417 respostas (do cruzamento)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Histórico do cruzamento de projetos até 2026-08-30 14:44 UTC.
-- **Fontes:** `docs/estado/IDENTIDADE_BANCO_2026-09-13.md:63-66`
-- **O que falta:** tabela/view "job_run_details" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "job_run_details" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (NAO_APLICAVEL): É contagem histórica de linhas (140.713 em cron.job_run_details, 417 em net._http_response) num snapshot do cruzamento de projetos até 30/08 (docs/estado/IDENTIDADE_BANCO_2026-09-13.md:63-66). Não descreve funcionalidade ou artefato.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
 ### F3284 · Custom Objects
 
 - **Tipo:** Tabela/view/coluna
@@ -640,15 +514,6 @@
 - **O que falta:** Documento de decisão por tabela e migration com ALTER PUBLICATION ... DROP TABLE para as rejeitadas.
 - **Evidência:** Publicação supabase_realtime hoje tem 77 tabelas (docs/contexto/supabase/realtime.md:10-86, grep -c = 77; 24 com replica identity full), mais que as 69 do doc. lints.md: 53 ocorrências realtime_replica_identity. Último ALTER PUBLICATION … DROP TABLE em supabase/migrations/20260512144912_b9041e04-0f44-49ce-978a-6f5b9e7acb90.sql; depois só ADD (20260706163053, 20260723131925). Nenhum documento com decisão por tabela (grep -rl 'Decisão por tabela' docs → só o próprio plano A_planos_execucao.md:146 e a auditoria 08-30).| cético: realtime.md tem 77 linhas '\| supabase_realtime \| public.' (grep -c). Nenhuma migration depois de 20260901 contém ALTER PUBLICATION (loop grep -il → 0 arquivos). lints.md tem 53 ocorrências de realtime_replica_identity.
 
-### F3285 · Drop das tabelas mortas (DEAD_TABLES)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Não há migration _*drop_dead*_; a última é 20261005220000.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:157`
-- **O que falta:** tabela/view "dead_tables" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "dead_tables" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (PARCIAL): Houve um drop documentado: supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql:10-14 e :37 (DROP TABLE IF EXISTS public.cadence_enrollments); a tabela está ausente em tables.md. Das 21 candidatas fortes de docs/DEAD_TABLES.md:25-45, 20 continuam no banco real (ab_tests, ai_sales_insights, buying_committee, pricing_rules, webhook_logs etc.); só call_tracking está ausente.
-- **Revisão:** em disputa. O cético propõe Parcial e o juiz ainda não decidiu.
-
 ### F0459 · Drop dos 6 índices duplicados
 
 - **Tipo:** Tabela/view/coluna
@@ -656,15 +521,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:364`
 - **O que falta:** Migration com DROP INDEX dos duplicados não-PK/UNIQUE, depois de parecer nominal e aval do dono (DDL em produção).
 - **Evidência:** Índices duplicados persistem no banco real: em docs/contexto/supabase/indexes.md, 20+ pares com mesma tabela/método/colunas, ex.: public.salespeople (idx_salespeople_auth_user_id × salespeople_auth_user_id_key), public.sales (idx_sales_status_created_at × idx_sales_status_created_at_desc), public.daily_metrics (daily_metrics_date_key × idx_daily_metrics_date), public.semantic_index, public.sales_goals, public.ai_narrative_cache, public.icp_data, public.error_logs. Nenhum DROP INDEX de duplicado após 07/2026: só supabase/migrations/20261013172000_inbound_reply_events_full_unique.sql:7 e 20261018190100_gamificacao_claim_matchups_rotations.sql:355 (pontuais, não os 6). Doc fonte A_planos_execucao.md:364 marca NI.| cético: O awk sobre indexes.md (mesma tabela, método, colunas e predicado) acha 40 ou mais pares duplicados ainda em produção, ex.: public.sales idx_sales_status_created_at × idx…
-
-### F3286 · Enum public.salesperson_role = {sdr, closer, hybrid}
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Função comercial, não RBAC.
-- **Fontes:** `docs/estado/08_ADMIN_SEGURANCA.md:89`
-- **O que falta:** tabela/view "salesperson_role" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "salesperson_role" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (IMPLEMENTADO): O enum existe no banco real: types-enums.md:22 (public.salesperson_role = sdr, closer, hybrid), usado em public.salespeople.role, competitive_ranking.role, mv_competitive_ranking.role e salespeople_public.role. A pré-checagem o procurou como tabela.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F0461 · Etapa 28 do plano: Comparar triggers, views e MVs
 
@@ -674,24 +530,6 @@
 - **O que falta:** Produzir o grafo de impacto de triggers, views e MVs a partir do catálogo do banco oficial (contexto/supabase/triggers.md, views.md e pg_depend).
 - **Evidência:** Etapa só existe como plano: docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:690 e docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:156 (estado 🔒, 'Depende de 11'). Ausente: grep -rln 'grafo de impacto\|impact graph' docs scripts excluindo PLANO/STATUS/HANDOFF → 0 resultados. O snapshot tem catálogos brutos (contexto/supabase/triggers.md, views.md) gerados automaticamente, não um grafo de impacto com consumers/dependências/refresh.| cético: ausente: grep -rli 'grafo de impacto' docs scripts → só aparece em documentos de plano (AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md, STATUS_100_ETAPAS_2026-08-30.md, funcionalidades-pendentes-2026-10-12/A_planos_execucao.md). Nenhum artefato com o grafo pedido (consumers, dependências, refresh).
 
-### F0462 · Etapa 75 do plano: Revisar partições e retenção
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Garantir criação futura com RLS/grants herdados, archival e vacuum/analyze. Saída esperada: teste de próxima partição. Gate: autorização DDL/job.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:752-752`
-- **O que falta:** Não há partição a testar no banco oficial. Se a etapa continuar no plano, registrar formalmente como descartada (docs/DATA_RETENTION.md já decide por purge) e marcar a etapa 75 como N/A em docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:230.
-- **Evidência:** As tabelas particionadas citadas não existem no banco canônico: grep 'supplier_products_raw_history\|magazine_public_view_events' em contexto/supabase/tables.md, snapshot.json e stats.json → 0 resultados; também 0 em supabase/migrations, src e supabase/functions. O plano 26/08 foi levantado na origem rapjs (AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:6 'origem rapjswienfhkobhlamxb; destino usyxfpqlsspldubptrdl'; partições descritas em :366-386). Nenhuma função/cron de criação de partição: grep -i 'partition' contexto/supabase/functions.md e cron.md → 0. docs/DATA_RETENTION.md:9-11 decidiu 'purge periódico em lotes, sem particionamento por ora'.| CONTESTADO pelo cético (NAO_APLICAVEL): As partições citadas são do banco de ORIGEM rapjswienfhkobhlamxb, não do banco deste repo: docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:6 ('origem rapjswienfhkobhlamxb; destino …
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3287 · Etapa canônica 26/08 nº 31: Corrigir a partição p2026_11 (RLS, grants, policies do pai)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Etapa canônica 31 (plano 26/08, matriz de status 30/08, estado 🔒): habilitar RLS e alinhar grants/policies ao pai; teste de acesso direto e pelo pai.
-- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:164-164`
-- **O que falta:** tabela/view "p2026_11" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "p2026_11" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (NAO_APLICAVEL): Não há partições no banco deste repo: as 408 linhas de tables.md são todas do tipo 'table'; grep -rn 'p2026_11\|PARTITION OF' supabase/migrations → 0 resultados. A partição de novembro com problema de RLS é do projeto ORIGEM (MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:521). A etapa 31 (STATUS_100_ETAPAS_2026-08-30.md:164) depende desse catálogo.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
 ### F0463 · Etapa canônica 26/08 nº 74: Validar índices por workload (159 sem scan)
 
 - **Tipo:** Tabela/view/coluna
@@ -700,15 +538,6 @@
 - **O que falta:** Escrever o parecer por índice (manter ou remover, com justificativa de plano de execução e sazonalidade) para os índices sem scan listados em contexto/supabase/stats.md e, com autorização do dono, criar as migrations de DROP INDEX.
 - **Evidência:** docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:229 mantém a etapa 74 em 🔒 ('Exige catálogo/plans do destino'). Ausente: grep -rln 'parecer por índice' docs → só aparece como item de plano (PLANO_100_ETAPAS, STATUS_100_ETAPAS, HANDOFF, A_planos_execucao), nenhum documento com parecer individual. O snapshot lista automaticamente 42 índices nunca usados em contexto/supabase/stats.md:427-470 (lista de candidatos, não parecer). Nenhuma migration de DROP INDEX por workload.| cético: docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:229 mantém a etapa 74 como 🔒 ('Exige catálogo/plans do destino'). docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:75 confirma: 'nenhum DROP INDEX depois de 20260712212637; duplicados mantidos'. ausente: grep -rli 'parecer por índice' docs → só aparece em documentos de plano/status, nenhum parecer individual por índice.
 
-### F0464 · Etapa canônica 26/08 nº 75: Revisar partições e retenção
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Etapa canônica 75 (plano 26/08, matriz de status 30/08, estado 🔒): criação futura com RLS/grants herdados, archival, vacuum/analyze; teste de próxima partição.
-- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:230-230`
-- **O que falta:** Não existe 'próxima partição' a criar com RLS no banco oficial. Fechar a etapa como N/A em docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:230 ou, se particionar for desejado, criar o desenho (tabela pai, função de criação mensal, cron, RLS herdada) — hoje a decisão documentada é purge (docs/DATA_RETENTION.md:9).
-- **Evidência:** Mesma base de F0462: docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:230 em 🔒; nenhuma partição '_*p2026*_' no banco canônico (grep '_p2026\|_p2025\|partition' em contexto/supabase/tables.md e snapshot.json → 0); nenhuma função/cron de próxima partição (functions.md, cron.md → 0). As partições citadas existiam na origem rapjs (AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:366-386).| CONTESTADO pelo cético (NAO_APLICAVEL): Mesma base de F0462. As partições '_*p2026*_' existem só no banco de origem rapjs: docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:6 e :375,:385-386. AGENTS.md:62 diz que só usyxfpqlsspldubptrdl é deste repo. No banco oficial: grep -ci 'partition' em contexto/supabase/tables.md, functions.md e cron.md → 0 em todos. A decisão de não particionar está em docs/DATA_RETENTION.md:9. docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:230 continua 🔒.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
 ### F3288 · Índice idx_versions_entity recriado de forma não idempotente
 
 - **Tipo:** Tabela/view/coluna
@@ -716,42 +545,6 @@
 - **Fontes:** `docs/execucao/RECONCILIACAO_GITHUB_SUPABASE_2026-08-31.md:68`
 - **O que falta:** Tornar a migration 20250102000003_versioning.sql:13 idempotente (IF NOT EXISTS) ou documentar que o replay não é suportado.
 - **Evidência:** tabela/view "idx_versions_entity" ausente do banco real (tables.md, views.md)| cético: O bug segue aberto. supabase/migrations/20241231000001_entity_versions.sql:14 cria o índice com IF NOT EXISTS, e supabase/migrations/20250102000003_versioning.sql:13 o recria com 'CREATE INDEX idx_versions_entity ON entity_versions(entity_type, entity_id);' sem IF NOT EXISTS, o que quebra o replay. Em produção o índice existe (indexes.md:515).
-
-### F3289 · Índice ivfflat idx_semantic_index_embedding (pgvector)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** semantic_index tem 6 índices incluindo ivfflat em embedding; 1256 kB é overhead de índices vazios.
-- **Fontes:** `docs/estado/06_DOMINIO_IA_COACHING.md:150-160`
-- **O que falta:** tabela/view "idx_semantic_index_embedding" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "idx_semantic_index_embedding" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (IMPLEMENTADO): Os 6 índices de public.semantic_index existem no banco real: indexes.md:1108-1113 (idx_semantic_index_content_hash, idx_semantic_index_embedding ivfflat, idx_semantic_index_entity, idx_semantic_index_salesperson, semantic_index_entity_type_entity_id_key e pkey).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3290 · Índices da origem: 1.170, nenhum inválido; 25 FKs sem índice (errata)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Texto afirma nenhuma FK sem índice, mas a errata remete à matriz forense que corrige para 25 FKs sem índice com colunas na liderança; 1.170 índices sem inválidos/duplicados. Observação: o doc refere-se ao projeto ORIGEM rapjswienfhkobhlamxb, que AGENTS.md declara não pertencer a este repo; verificar também o equivalente no destino usyxfpqlsspldubptrdl.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:9-16;docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:352-355`
-- **O que falta:** tabela/view "matriz_forense_bancos_e_contratos_2026" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "matriz_forense_bancos_e_contratos_2026" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (NAO_APLICAVEL): É contagem de índices (1.170) e de FKs sem índice (25) do projeto ORIGEM (AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:9-16, 352-355). O equivalente no destino está coberto por F3273: índices das FKs criados em 20260831130001_repair_cron_and_fk_indexes.sql:7-27 e presentes em indexes.md.
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3291 · Índices idx_query_telemetry_created_at / _severity / _table
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Três índices recomendados: created_at DESC, severity e table_name.
-- **Fontes:** `docs/TELEMETRY_MODULE_DOCS.md:156-159`
-- **O que falta:** tabela/view "idx_query_telemetry_created_at" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "idx_query_telemetry_created_at" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (IMPLEMENTADO): Os 3 índices existem sobre public.query_telemetry no banco real: indexes.md:844 (idx_query_telemetry_created_at), :845 (idx_query_telemetry_severity) e :846 (idx_query_telemetry_table, em table_name).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3292 · Migration 20260715184427 cria policy em _internal_secrets sem tabela criada (BUG_0002)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** 17 migrations referenciam _internal_secrets e nenhuma a cria antes de 15/07; PR #538 passa a criar, mas datada de novembro. Decisão do dono.
-- **Fontes:** `docs/agentes/achados-auditoria-261117.md:63-72`
-- **O que falta:** tabela/view "bug_0002" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "bug_0002" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (IMPLEMENTADO): O bug foi corrigido. supabase/migrations/20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql:3-14 agora cria a tabela (CREATE TABLE IF NOT EXISTS public._internal_secrets e ENABLE RLS) antes da policy da linha 18. Commit cf25752e7 'fix(db): cria _internal_secrets antes de usa-la na migration de 15/07 (#542)'. É o primeiro arquivo (ordem cronológica) que referencia _internal_secrets. A tabela existe no banco com RLS (tables.md: public._internal_secrets, RLS sim, 1 policy).
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F0500 · Parecer e DROP de índices por workload
 
@@ -784,42 +577,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:285`
 - **O que falta:** Revisão nominal de pg_stat_user_indexes (idx_scan=0, sem PK/UNIQUE) e migration DROP INDEX aprovada pelo dono.
 - **Evidência:** Status 'NÃO INICIADO' confirmado: docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:285. Nenhuma migration de limpeza: os únicos DROP INDEX após 20260831130001 são supabase/migrations/20261013172000_inbound_reply_events_full_unique.sql:7 e 20261018190100_gamificacao_claim_matchups_rotations.sql:355 (redesenho de unicidade, não limpeza de índices sem uso). Banco real ainda lista candidatos: contexto/supabase/stats.md:427-472 ('Índices nunca usados', 42 linhas listadas, ex. idx_web_vitals_route_metric_created 2,5 MB). O número 497 é métrica histórica, não reproduzível pelo snapshot (stats.md é aproximado).| cético: Nenhuma migration de limpeza de índices sem uso (DROP INDEX posteriores a 20260712212637 só em 20261013172000 e 20261018190100, redesenho de unicidade); docs/estado/11_DADOS_BANCO.md:622,651 ainda listam 497 índices nunca usados como observação; status NÃ…
-
-### F3293 · Schemas de domínio supplier_stricker, cf_recon, prod_audit, classification_audit, analytics, internal na origem
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Origem possui schemas supplier_stricker (17 tabelas), cf_recon (6), prod_audit (5), classification_audit (1), analytics (7 MVs) e internal (1 MV). Observação: o doc refere-se ao projeto ORIGEM rapjswienfhkobhlamxb, que AGENTS.md declara não pertencer a este repo; verificar também o equivalente no destino usyxfpqlsspldubptrdl.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:331-336`
-- **O que falta:** tabela/view "supplier_stricker" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "supplier_stricker" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (NAO_APLICAVEL): O destino só tem os schemas private e public fora dos internos do Supabase (schemas.md). Nenhum dos schemas supplier_stricker, cf_recon, prod_audit, classification_audit, analytics ou internal existe. A afirmação descreve o projeto ORIGEM (AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:331-336).
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3294 · Sequências migration_log_id_seq e plan_rollback_ddl_id_seq exclusivas do destino
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** O destino adiciona as sequências migration_log_id_seq e plan_rollback_ddl_id_seq.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:315-315`
-- **O que falta:** tabela/view "migration_log_id_seq" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "migration_log_id_seq" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (IMPLEMENTADO): As duas sequências existem no banco real: sequences.md (public.migration_log_id_seq pertence a migration_log.id; public.plan_rollback_ddl_id_seq pertence a plan_rollback_ddl.id). Estão versionadas: migration_log em supabase/migrations/20251228000003_move_extensions_to_schema.sql:257, plan_rollback_ddl (bigserial) em supabase/migrations/20261117070000_reconcilia_objetos_orfaos_producao.sql:72-80, com RLS.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3295 · Tabela categoria_cor_enum (2 afirmações nos docs)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Doc: enums não usados por coluna nem rotina na origem; podem ser roadmap/legado.| categoria_cor_enum, familia_cor_enum, payment_status, silver_norm_status e tipo_cor_enum não são usados em colunas. Observação: o doc refere-se ao projeto ORIGEM rapjswienfhkobhlamxb, que AGENTS.md declara não pertencer a este repo; verificar também o equivalente no destino usyxfpqlsspldubptrdl.
-- **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:226-228`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:424-424`
-- **O que falta:** tabela/view "categoria_cor_enum" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "categoria_cor_enum" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (NAO_APLICAVEL): Os enums citados não existem no banco deste repo. types-enums.md lista 25 tipos (linhas 5-29), e grep 'categoria_cor\|familia_cor\|payment_status\|silver_norm\|tipo_cor' em types-enums.md → 0 resultados. A afirmação descreve o projeto ORIGEM (MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:226-228).
-- **Revisão:** em disputa. O cético propõe Não aplicável e o juiz ainda não decidiu.
-
-### F3297 · Tabela fk_indexes (2 afirmações nos docs)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Fila canônica do handoff (onda 5): Criar índices para as 11 FKs sem cobertura. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.| Etapa 44 do plano de 100 etapas (auditoria 30/08; = P044 do handoff): Avaliar e, se aprovado, criar índices; comparação de planos antes/depois.
-- **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:340-340`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:702-702`
-- **O que falta:** tabela/view "fk_indexes" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "fk_indexes" ausente do banco real (tables.md, views.md)| CONTESTADO pelo cético (IMPLEMENTADO): Mesma fila de F3273. Os índices das 11 FKs foram criados por migration: supabase/migrations/20260831130001_repair_cron_and_fk_indexes.sql:7-27 (11 CREATE INDEX IF NOT EXISTS ..._fk). 9 estão presentes no banco real (indexes.md:48, :535, :1244 e demais). Os 2 de cadence_enrollments sumiram com a tabela, dropada em 20261001203300_deny_dead_tables_revoke_anon_grants.sql:37. A pré-checagem procurou uma tabela 'fk_indexes'.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F3301 · Tabela leads (2 afirmações nos docs)
 
@@ -885,7 +642,7 @@
 - **O que falta:** Adicionar um modo 'replay' em scripts/run-sql-tests.sh, ou um job dedicado no pr-checks.yml, que suba um Postgres efêmero, aplique as migrations em ordem com ON_ERROR_STOP e rode supabase/tests/ contra ele. Antes é preciso sanear as relações fantasmas e as divergências de coluna, ou usar supabase/schema.sql como bootstrap.
 - **Evidência:** scripts/run-sql-tests.sh:4-15 documenta apenas os modos 'static' (check-migrations.mjs + matriz de cobertura, :27-41) e 'remote' (psql contra o banco real via SUPABASE_DB_URL, :49-92); o case em :94-98 aceita static\|remote\|all e rejeita qualquer outro modo. Nenhum passo cria banco, roda `supabase start`/`db reset` ou aplica supabase/migrations/: grep -niE 'db reset\|supabase start\|postgres:\|migrations/' scripts/run-sql-tests.sh → 0 resultados. O job que o chama (.github/workflows/pr-checks.yml:382-400) só instala postgresql-client e executa `scripts/run-sql-tests.sh all`, sem service Postgres (grep -n 'services:' .github/workflows/pr-checks.yml → 0). A alternativa planejada em docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:86,91 (job 'Migrations apply cleanly' com supabase db reset) segue 'NÃO INICIADO' em docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:7…
 
-## Parcial (142)
+## Parcial (159)
 
 ### F0111 · 10 jobs HTTP de cron restaurados
 
@@ -921,6 +678,15 @@
 - **O que falta:** Job em cron.job, como pede o critério. Hoje a matview só é atualizada quando sales muda.
 - **Evidência:** A matview existe: contexto/docs/contexto/supabase/views.md:398 (public.mv_competitive_ranking, materialized). O refresh é feito por trigger: triggers.md:288 (trg_refresh_ranking_on_sale_change) chama public.trg_refresh_ranking_on_sale, que na linha 8 faz PERFORM private.refresh_competitive_ranking(). Essa função roda REFRESH MATERIALIZED VIEW CONCURRENTLY (functions/private/refresh_competitive_ranking__12ae32cb1ec02d01.sql:8). Nenhum job em cron.md faz esse refresh.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4257 · Agendamento (cron) trigger_internal_edge_job (5 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Doc: 15 functions chamadas por cron/trigger SQL.| API.md lista a function SQL `trigger_internal_edge_job` com última definição em 20261001144000_schedule_wal_and_webhook_health_crons.sql, grants "service_role" e uso no front "—". \| Agendamento pg_cron horário no minuto 10 chamando trigger_internal_edge_job para scheduled-reports-runner. \| PARCIAL: 20260910153000, 20261001144000, 20261002010000 reagendam; dependem de functions_base_url/anon_key. \| Reconcilia 6 jobs via trigger_internal_edge_job; exige chaves em _internal_secrets e functions republicadas; em hold.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:14-14`, `docs/API.md:761-761`, `docs/REPORTING_BI_COMPLETE.md:31`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:364`, `docs/postmortems/2026-08-30_cron_outage.md:22`
+- **O que falta:** Incluir as 12 edges agendadas na allowlist de .github/workflows/deploy.yml:144 ou desagendar seus jobs; confirmar respostas 200 em net._http_response (incluindo scheduled-reports-runner e winloss-webhook-health-monitor).
+- **Evidência:** 22 jobs pg_cron chamam trigger_internal_edge_job (cron.md, ex.: :27, :29, :32, :51 scheduled-reports-runner-hourly '10 * * * *'). Cruzando os 22 alvos com a allowlist ACTIVE de .github/workflows/deploy.yml:144 (100 nomes, grep -x), 12 estão FORA: challenge-expiration-alerts, check-lead-sla, check-quote-expiration, check-v4-callback-alerts, process-call-recording-ingest, process-scheduled-sends, rotate-daily-challenges, scheduled-reports-runner, sdr-consecutive-alerts, send-alert-notifications, webvitals-regression-alert, winloss-webhook-health-monitor. A função só enfileira net.http_post (functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql:62-72), então 'succeeded' no cron não prova resposta 200 da edge.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3244 · COST-01: job de arquivamento de logs >90d em audit_logs_archive
 
@@ -1201,6 +967,15 @@
 - **O que falta:** Criar o ADR em docs/decisions/ e referenciá-lo em check-migrations.mjs e no STATUS:138.
 - **Evidência:** Mesmo artefato do F0190: `ls docs/adr` → ausente; docs/decisions/ sem ADR de migrations; docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:138 em 🔶. check:migrations (scripts/check-migrations.mjs) aplica regras de nome, versão estritamente crescente contra a base, RLS em CREATE TABLE e literais proibidos (fail() em :74-179), mas não codifica 'ledger canônico'. A política operacional está em AGENTS.md §7 e docs/ZERO_DOWNTIME_MIGRATIONS.md:33-37.| cético: Mesmo artefato do F0190: `ls docs/adr` → diretório ausente; nenhum ADR de migrations em docs/decisions/; STATUS_100_ETAPAS_2026-08-30.md:138 em 🔶 ('Insumo repo-local pronto: 595 arquivos / 586 versões'). scripts/check-migrations.mjs aplica regras de nome, versão, RLS e literais, mas não tem regra de ledger canônico: `grep -nE 'schema_migrations\|ledger' scripts/check-migrations.mjs` → 0 resultados.
 
+### F0203 · Extensões pg_net 0.20.4 e vector 0.8.2 no destino
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** As 9 extensões são as mesmas; destino atualiza pg_net 0.20.0→0.20.4 e vector 0.8.0→0.8.2.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:434-438`
+- **O que falta:** Uma migration que recrie public.search_products_vector, public.match_semantic e public.upsert_semantic_entry com `SET search_path TO 'public', 'extensions'`, ou com `OPERATOR(extensions.<=>)` e `extensions.vector`. Antes disso, confirmar a falha com uma chamada real de `rpc('search_products_vector')` via MCP.
+- **Evidência:** As versões conferem com o doc. contexto/docs/contexto/supabase/extensions.md:6 mostra `pg_net| 0.20.4 \| 0.20.4 \| extensions` e :13 mostra `vector \| 0.8.2 \| 0.8.2 \| extensions`. A segunda metade do critério ("chamadas qualificadas com schema extensions") falha no banco real. Três funções usam o tipo ou o operador do pgvector sem `extensions.` e com `SET search_path TO 'public'`: functions/public/search_products_vector__68c7a47cd052701f.sql:5 (search_path) e :17/:21 (`s.embedding <=> _query_embedding`); match_semantic__7274bae2d67b73ba.sql:5 e :21/:26; upsert_semantic_entry__23551fd7926e48f8.sql:5. Nenhuma função em functions/public tem search_path com 'extensions' (grep = 0). As únicas chamadas qualificadas são de pg_stat_statements e digest, como admin_top_queries:23 e detect_slow_queries:36. search_products_vector é chamada por supabase/functions/visual-search/index.ts:244, que es…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0205 · Guards de idempotência obrigatórios (to_regclass, IF NOT EXISTS, IF EXISTS, ON CONFLICT)
 
 - **Tipo:** Doc/config
@@ -1240,6 +1015,33 @@
 - **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:346-346`
 - **O que falta:** Criar docs/runbooks/manutencao-banco.md (refresh de mv_competitive_ranking, vacuum/analyze, limites de query) e corrigir ou aposentar refresh_materialized_views/reindex_tables, que apontam para MVs inexistentes; criar cron se a manutenção for desejada.
 - **Evidência:** Funções existem no banco: public.refresh_materialized_views (snapshot functions.md:318) e public.reindex_tables (functions.md:322). Mas (a) nenhum cron as chama: snapshot cron.md (45 jobs) → grep -ci 'mv_\|materialized\|vacuum\|reindex' → 0; (b) refresh_materialized_views referencia mv_sales_performance, mv_monthly_revenue, mv_product_performance, mv_client_ltv, mv_pipeline_health (functions/public/refresh_materialized_views__12ae32cb1ec02d01.sql:6-10) e a única MV no banco é public.mv_competitive_ranking (views.md:398) — a função falharia; (c) não há runbook: docs/runbooks/ não tem arquivo de manutenção e grep -rn 'refresh_materialized_views\|vacuum\|reindex' docs/runbooks docs/agentes → 0; docs/RUNBOOK.md só menciona 'refresh token' (:151). A_planos_execucao.md:148 marca 'P ... Refresh de MV e vacuum medidos' pendente.| cético: Confirmado. snapshot functions/public/refresh_materialize…
+
+### F0214 · Handoff P051: Baseline canônico do banco vivo
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Fila canônica do handoff (onda 6): Baseline canônico do banco vivo. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.
+- **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:352-352`
+- **O que falta:** Regenerar supabase/schema.sql a partir de produção, cobrindo as 8 migrations de 20261117150000 a 20261119700000. Criar regeneração automática ou checagem de drift (job que compare schema.sql com o snapshot) para o baseline continuar canônico.
+- **Evidência:** O baseline existe e está versionado: supabase/schema.sql:1-9 (montado por introspecção do banco oficial usyxfpqlsspldubptrdl, descrito como 'rede de seguranca do schema'), 37.323 linhas, commit da0c2a116 de 2026-11-17 (#548). Só que ele já não reflete o banco vivo. (1) schema.sql:6 e :36586 falam em 692 migrations, e o repo tem 700 (ls supabase/migrations| wc -l → 700). (2) O trigger update_cadence_tasks_updated_at existe em produção (snapshot triggers.md → 1; criado em supabase/migrations/20261117160000_fix_500_cadence_tasks_updated_at.sql:37), mas grep -c no schema.sql → 0. (3) A policy 'Admins can manage webhooks' foi dropada (20261117150000_fix_403_webhooks_policy_morta.sql:52; snapshot policies.md → 0), e schema.sql:31560-31561 ainda a recria. Nada regenera o arquivo: .github/workflows/contexto.yml:187-188 tem PGDUMP: 'false'. supabase/migrations/baseline* ausente.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F0218 · Handoff P055: Substituir dez usos de CREATE POLICY IF NOT EXISTS
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Fila canônica do handoff (onda 6): Substituir dez usos de CREATE POLICY IF NOT EXISTS. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.
+- **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:356-356`
+- **O que falta:** Migration nova para as 6 policies restantes (DROP POLICY IF EXISTS + CREATE POLICY, ou registro de que não são necessárias). Regra em scripts/check-migrations.mjs que barre 'CREATE POLICY IF NOT EXISTS' em arquivos novos.
+- **Evidência:** Os 10 usos inválidos continuam no arquivo: supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql:50,53,57,60,64,68,72,75,79,82 (grep -n 'CREATE POLICY IF NOT EXISTS' supabase/migrations/*.sql → só esse arquivo). Uma migration nova trata 4 deles: supabase/migrations/20261119700000_fix_rls_sales_activities_using_true.sql:3-7 cita nominalmente as policies da 20260530000002, e :20-25 faz DROP POLICY IF EXISTS em sales_select/insert e activities_select/insert. Essa versão está no ledger (snapshot migrations.md:706). As outras 6 (sales_goals_select, activity_goals_select, achievements_select/insert, conversation_analyses_select/insert) não têm tratamento. Nenhuma das 10 existe em produção (grep de cada uma no snapshot policies.md → 0). O gate não barra a sintaxe: grep -c 'IF NOT EXISTS' scripts/check-migrations.mjs → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F0220 · Hard delete permitido em tabelas voláteis (logs, filas, sessões, preferências, catálogos)
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Lista explícita de tabelas em que DELETE físico é aceito (audit_logs, dedupe_*, cadence_tasks, email_send_queue, known_devices, saved_filters, feature_flags, cadences, workflows, playbooks, etc.).
+- **Fontes:** `docs/soft-delete.md:28-53`
+- **O que falta:** Corrigir docs/soft-delete.md:33-51 para bater com o banco. Remover ou trocar pelo nome real: email_send_queue; circuit_breaker_history (→ circuit_breaker_events); sessions (→ active_sessions/session_activity); telemetry (→ query_telemetry etc.); dedupe_* (→ webhook_inbound_dedupe); wal_*; os 4 *_audit_logs que não existem.
+- **Evidência:** A regra vale para as tabelas que existem. audit_logs, cadence_tasks, known_devices, saved_filters, feature_flags, cadences, workflows e playbooks estão no banco (snapshot tables/public/<t>.md), nenhuma tem deleted_at (grep → 0), e as policies admin_delete_* só aparecem em 9 tabelas de negócio (snapshot policies.md: activities, client_portfolio, clients, products, quotes, sales, suppliers, tasks, teams). Porém o critério exige que as tabelas existam, e a lista de docs/soft-delete.md:33-51 cita tabelas que não estão no banco real: email_send_queue, circuit_breaker_history, sessions, telemetry, sale_notifications_audit_logs, quote_conversion_audit_logs, dead_letter_replay_audit_logs e winloss_webhook_replay_audit_logs (ls tables/public/<t>.md → MISSING). dedupe_* e wal_* não correspondem a nenhuma tabela; a única parecida é webhook_inbound_dedupe.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0221 · Justificativa por função das 30 SECURITY DEFINER anon
 
@@ -1294,9 +1096,9 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Doc aponta zero migrations down; só docs/ROLLBACK.md genérico e snapshots de dados.
 - **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:115`
-- **O que falta:** Definir procedimento testado de rollback de schema: exigir no template de PR (.github/pull_request_template.md) um bloco 'reversão' com SQL para DDL crítica, ou adotar migrations down (ex.: supabase/migrations_down/<versao>.sql) e um teste em Postgres efêmero; atualizar docs/ROLLBACK.md §2 apontando para supabase/schema.sql e para a ausência de PITR.
-- **Evidência:** Não há migrations down: ls supabase/migrations| grep -iE 'down\|rollback\|revert' → só nomes não relacionados (fix_sync_quote_no_status_downgrade, agent_runs_r3_rls_lockdown). docs/ROLLBACK.md:11-18 é genérico (apontar para Dashboard→Backups ou 'fix migration'). O que existe de concreto é snapshot de DADOS, não de schema: tabela public.db_rollback_snapshots (snapshot tables/public/db_rollback_snapshots.md, RLS sim, 1 policy) alimentada pelo cron id 13 capture-rollback-snapshot-5min → public.admin_capture_rollback_snapshot() e purgada por id 14 (cron.md). supabase/schema.sql:7-8 afirma que 'o projeto nao tem PITR nem backup restauravel listado' e se posiciona como rede de segurança do schema (restauração testada em docs/agentes/replay-do-repo-261117.md), mas isso não é rollback de uma alteração específica. \| CONTESTADO pelo cético (NAO_IMPLEMENTADO): Não há rollback de schema, nem de da…
-- **Revisão:** em disputa. O cético propõe Não implementado e o juiz ainda não decidiu.
+- **O que falta:** Criar procedimento testado de rollback de schema: bloco de reversão SQL obrigatório no .github/pull_request_template.md para DDL crítica, ou migrations down com teste em Postgres efêmero. Corrigir docs/ROLLBACK.md §2 (sem backups/PITR, apontar para supabase/schema.sql). Documentar db_rollback_snapshots como métrica de transações.
+- **Evidência:** Não há migrations down nem procedimento testado. ls supabase/migrations_down supabase/rollback → inexistentes; ls supabase/migrations| grep -iE 'down\|rollback\|revert' → só nomes sem relação com rollback (fix_sync_quote_no_status_downgrade, fix_fn_admin_cron_alert_breakdown, agent_runs_r3_rls_lockdown); .github/pull_request_template.md não tem bloco de reversão (grep -niE 'revers\|rollback' → 0). O que existe é um procedimento genérico, nunca testado, em docs/ROLLBACK.md:11-17 (Dashboard→Backups ou 'fix migration'). O caminho por backup contradiz supabase/schema.sql:7-9, que diz que o projeto 'nao tem PITR nem backup restauravel listado'. db_rollback_snapshots não guarda dados nem schema. Suas colunas são xact_commit, xact_rollback, deadlocks, temp_files e temp_bytes (snapshot tables/public/db_rollback_snapshots.md). admin_capture_rollback_snapshot só copia esses contadores de pg_stat_…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F0240 · Migrations sobre tabelas nunca criadas (deals, notes, users, leads) e reconstrução do banco do zero
 
@@ -1387,6 +1189,15 @@
 - **O que falta:** Alinhar a publicação aos consumidores reais (adicionar as assinadas, remover ou justificar as que não têm consumidor) e versionar a lista com owner.
 - **Evidência:** Publicação real tem 77 tabelas: grep -c '^\| supabase_realtime| public\.' docs/contexto/supabase/realtime.md → 77. Porém não está revisada por consumidor real: 36 tabelas publicadas sem nenhum postgres_changes no front (comm entre tabelas de realtime.md e 'table:' em src → ex.: approval_requests, forecast_snapshots, sales_battles, tournament_matches, v4_callback_dead_letters…) e 13 tabelas assinadas em src que NÃO estão na publicação (ai_agent_actions, approval_workflows, call_recording_ingest_jobs, daily_metrics, email_bulk_drafts, email_bulk_jobs, intent_audit_logs, lead_churn_risk, lead_score_trends, leagues, scheduled_sends, sdr_alert_history, security_alert_history) — essas assinaturas nunca recebem eventos. Versionamento: só 45 migrations com 'ADD TABLE' em supabase/migrations (grep -l) e nenhum doc lista as 77; docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_E…
 
+### F0273 · Query de cobertura de índices em colunas de filtro (n_distinct>1000)
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Fornece query para verificar colunas com alta cardinalidade sem índice.
+- **Fontes:** `docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:95-107`
+- **O que falta:** Colocar a query em scripts/db-audit/ ou no snapshot (scripts/supabase_snapshot/snapshot.py), publicar o resultado em docs/contexto/supabase/lints.md e criar índice nas colunas que aparecerem. A query ignora n_distinct negativo (proporção), que também indica alta cardinalidade.
+- **Evidência:** A query existe como artefato documental em docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:99-106 (pg_stats n_distinct>1000 sem pg_index), seção com status 'Verificar' (linha 97). Ela nunca é executada nem tem resultado registrado: grep -rln n_distinct scripts supabase .github src docs/agentes → 0 resultados. O critério ('query retorna 0 colunas sem índice') não tem como ser conferido. Como o artefato pedido (a query) existe, mas falta a execução, o item é PARCIAL e não NAO_IMPLEMENTADO.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F0276 · Regras de migrations: timestamp 14 dígitos, sem CREATE POLICY IF NOT EXISTS, replay em banco limpo, tipos da fonte viva
 
 - **Tipo:** Doc/config
@@ -1416,9 +1227,9 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Compatibilidade com código antigo durante janela de deploy.
 - **Fontes:** `docs/ZERO_DOWNTIME_MIGRATIONS.md:46-47`
-- **O que falta:** Adicionar ao scripts/check-migrations.mjs (regra para arquivo novo) a detecção de CREATE OR REPLACE FUNCTION que acrescente parâmetro sem DEFAULT quando a função já existe na base; ou checklist explícito em .github/pull_request_template.md.
-- **Evidência:** Regra documentada: docs/ZERO_DOWNTIME_MIGRATIONS.md:46-47. Amostra recente respeita: supabase/migrations/20261117010000_fix_seasonality_total_value.sql:26,48 e 20261117030000_…:33,55 (mantêm '_months integer DEFAULT 24'); 20261117200000_…:32-34 e 20261117210000_…:20-22 (match_reply_to_enrollment com '_received_at … DEFAULT now()'); 20261027120100_edge_job_lock_lease.sql:34-37 (_request_id text DEFAULT NULL). Porém não há gate automático (scripts/check-migrations.mjs:4-16 não verifica assinaturas) e houve quebra documentada: docs/prod-readiness.md:884 registra PGRST202 em try_edge_job_lock, sync_challenge_progress, award_sale_xp, match_whatsapp_reply_to_enrollment, is_salesperson_active por descompasso entre assinatura do código e do banco até 2026-11-14.| CONTESTADO pelo cético (IMPLEMENTADO): O critério ('amostra de migrations recentes respeita a regra') é atendido. supabase/migrations…
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **O que falta:** Registrar em docs/ZERO_DOWNTIME_MIGRATIONS.md a exceção para mudança de assinatura motivada por segurança (expand/contract com o código publicado antes), ou manter a variante antiga durante a janela de deploy. Adicionar a scripts/check-migrations.mjs uma checagem que acuse DROP FUNCTION seguido de recriação com parâmetro novo sem DEFAULT.
+- **Evidência:** A regra está em docs/ZERO_DOWNTIME_MIGRATIONS.md:46-47. Parte da amostra a cumpre: 20261027120100_edge_job_lock_lease.sql:34-38 (_request_id text DEFAULT NULL). O cético tem razão num ponto: o PGRST202 de docs/prod-readiness.md:884 veio de migrations não aplicadas, e não de assinatura quebrada. Mas a amostra recente viola a regra: supabase/migrations/20261027211000_match_whatsapp_reply_e_lock_release.sql:15-21 faz DROP FUNCTION release_edge_job_lock(text) e recria a função como (_job_name text, _request_id text), com o parâmetro novo SEM DEFAULT. O cabeçalho (linhas 3-6) diz que a mudança foi deliberada, por segurança. A assinatura antiga de 1 argumento (20261027120100:58) deixou de existir, e é a de 2 argumentos que está em produção (snapshot functions.md:323). Código antigo que chame release_edge_job_lock só com _job_name passa a falhar. Também não há gate automático: scripts/check-mi…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
 
 ### F0286 · Runbook de manutenção com refresh de MV e vacuum medidos
 
@@ -1543,6 +1354,33 @@
 - **O que falta:** SET search_path explícito (ou justificativa) em create_version, check_failed_attempts e cleanup_deleted_records. Revogar anon e ligar a função a um trigger, ou dropá-la.
 - **Evidência:** função public.create_version existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: A função existe: snap/functions.md (public.create_version), sem search_path (coluna vazia) e com EXECUTE para anon, authenticated e service_role. check_failed_attempts e cleanup_deleted_records também estão sem search_path. Não há trigger de create_version em snap/triggers.md. O corpo grava em entity_versions (snap/functions/public/create_version__12ae32cb1ec02d01.sql:6).
 
+### F4264 · Função SQL/RPC fn_test_cleanup_dedupe_privileges (3 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** GRANT EXECUTE a anon em fn_test_cleanup_dedupe_privileges (SECURITY INVOKER, não coberta por SEC-01).| Cinco funções de teste (fn_test_cleanup_dedupe_privileges, fn_test_simulate_stalled_check, fn_test_cleanup_cron_alerts, fn_test_backdate_cron_alert, fn_test_mark_cron_failure) ainda existem em public. \| API.md lista a function SQL `fn_test_cleanup_dedupe_privileges` com última definição em 20260707112143_36a63a51-b9c2-4922-a4c8-0ebfa1dbfba3.sql, grants "anon, authenticated, service_role" e uso no front "—".
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:164-166`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:90`, `docs/API.md:589-589`
+- **O que falta:** Mover as 5 fn_test_* para um schema de teste (ou removê-las de produção) e revogar EXECUTE de authenticated em fn_test_cleanup_dedupe_privileges.
+- **Evidência:** Grant anon removido: functions.md:196 mostra EXECUTE = authenticated, service_role (revogação em supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql:21,45). Porém as 5 fn_test_* continuam em public no banco real (functions.md:194-198) e fn_test_cleanup_dedupe_privileges segue executável por authenticated. Únicos chamadores são testes: src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts:46; supabase/functions/cron-failure-alerter/index.test.ts:62,78,89,239.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4270 · Função SQL/RPC log_rate_limit (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Em private no repo mas listadas em types.ts: ou produção não aplicou a mudança de schema ou types.ts está defasado.| API.md lista a function SQL `log_rate_limit` com última definição em 20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql, grants "—" e uso no front "1 arquivo(s)".
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:282`, `docs/API.md:672-672`
+- **O que falta:** Chamador real (edge ou front que registre o rate limit) ou marcar a função como órfã/deprecada.
+- **Evidência:** A função existe no banco real (functions.md:277, SECURITY DEFINER, EXECUTE authenticated, service_role), mas não tem chamador: grep -rn log_rate_limit src supabase/functions scripts → só src/integrations/supabase/types.ts:24786 (tipo gerado). O artefato esperado 'supabase.rpc(log_rate_limit) em 1 arquivo' não existe. Sem trigger nem cron (colunas vazias em functions.md:277).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4272 · Função SQL/RPC trigger_internal_edge_job (3 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Doc: função definida em migration 20261002010000:14-70, usada por 13 crons para chamar edges via net.http_post com X-Cron-Secret.| trigger_internal_edge_job é o caminho padrão de crons para chamar edge functions com X-Cron-Secret, usando _internal_secrets. \| trigger_internal_edge_job (mig 20261002010000:14-70) lê _internal_secrets e lança *_secrets_missing quando faltam chaves; é a base de alerta de falha de cron, broadcast de venda, retry de e-mail, ingestão de gravações e callback V4.
+- **Fontes:** `docs/REPORTING_BI_COMPLETE.md:31`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:280-280, 316-316`, `docs/RUNBOOK.md:54-57`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:115`
+- **O que falta:** Deployar as 12 edges-alvo ausentes (allowlist em deploy.yml:144) ou retirá-las da allowlist interna e do cron; confirmar respostas 200 em net._http_response.
+- **Evidência:** A função existe com allowlist interna e envia X-Cron-Secret (functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql:13-46, 62-72) e é usada por 22 jobs em cron.md. Mas 12 nomes da allowlist interna não estão deployados (fora de .github/workflows/deploy.yml:144), entre eles check-v4-callback-alerts (sql:17), process-call-recording-ingest (sql:19), winloss-webhook-health-monitor (sql:24) e scheduled-reports-runner (sql:38). Portanto a afirmação de que ela é a base da ingestão de gravações e do callback V4 não se cumpre em produção. O 'succeeded' do cron só reflete o enfileiramento assíncrono do net.http_post.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3266 · Regras das PRs #459/#461/#464 incorporadas: post único no feed de batalha, funções SQL ignorando soft delete, 12 crons da máquina de vendas
 
 - **Tipo:** Função SQL/RPC
@@ -1559,6 +1397,24 @@
 - **Fontes:** `docs/API.md:515-515`
 - **O que falta:** Falta chamador real (edge, cron, trigger ou front); hoje é código morto. O EXECUTE para anon e authenticated vem por default, não por GRANT explícito: decidir se é intencional, revogar ou remover a função.
 - **Evidência:** função public.check_failed_attempts existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: Existe no banco real: functions.md:118 (public.check_failed_attempts(p_email text, p_minutes integer), sql). EXECUTE para anon, authenticated e service_role, sem config de search_path, e colunas código/cron/triggers/banco vazias. Fora de types.ts não há chamador: grep -rn check_failed_attempts src supabase/functions → 0 resultados.
+
+### F4275 · RPC/função SQL `fn_admin_replay_dead_letter_ingest_job` (usada no front: 1 arquivo(s))
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `fn_admin_replay_dead_letter_ingest_job` com última definição em 20260712232718_6cfc1884-5c14-4d44-b3b3-ba91edde064a.sql, grants "authenticated, service_role" e uso no front "1 arquivo(s)".
+- **Fontes:** `docs/API.md:567-567`
+- **O que falta:** Deployar process-call-recording-ingest (incluir em deploy.yml:144) para o replay ter efeito real e confirmar que o job sai de 'pending'.
+- **Evidência:** A RPC existe (functions.md:170; corpo em functions/public/fn_admin_replay_dead_letter_ingest_job__7f84cf1add02f920.sql:13-47 com checagem de admin e auditoria) e é chamada pela UI (src/components/admin/connections/DeadLetterIngestPanel.tsx:97-104, montado em src/pages/admin/AdminConexoesPage.tsx:86, rota /admin/conexoes em src/routes/AppRoutes.tsx:965-968). O efeito é só voltar o job para status 'pending' (sql:30-31). O único consumidor da fila é supabase/functions/process-call-recording-ingest/index.ts, que está FORA da allowlist de .github/workflows/deploy.yml:144, e o cron cron.md:29 aponta para essa edge não deployada. Na prática o job reenfileirado nunca é reprocessado em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F3270 · Schemas de extensões qualificados (extensions.digest etc.)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** P049 P.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:147`
+- **O que falta:** Qualificar como extensions.hmac em verify_mfa_code e verify_and_enable_totp, e como extensions.similarity em search_products_semantic. Fazer a varredura completa das demais funções.
+- **Evidência:** Já qualificadas: functions/public/detect_slow_queries__f3ccdf2c42372567.sql:36 (extensions.digest), admin_reset_query_stats__12ae32cb1ec02d01.sql:11 e reset_pg_stat_statements_weekly__12ae32cb1ec02d01.sql:8. Sem qualificação: hmac( em verify_mfa_code__edc236b47ca9fb9f.sql:73 e verify_and_enable_totp__969d36e50afbbc55.sql:76, e similarity( em search_products_semantic__2244ad44d29271b6.sql:26-27. Todas com SET search_path TO 'public' (linha 5), mas pgcrypto e pg_trgm estão no schema extensions (extensions.md:8-9). Não existe public.hmac: grep em functions.md → 0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
 ### F0324 · Wrappers public.* → private.* como SECURITY DEFINER
 
@@ -1609,15 +1465,6 @@
 - **O que falta:** Gravar SHA-256 por arquivo e uma assinatura no manifest.json gerado por scripts/supabase_snapshot/snapshot.py. Registrar formalmente (ADR) que a origem rapjswienfhkobhlamxb está fora de escopo, ou capturar o snapshot dela.
 - **Evidência:** Snapshot de catálogo do DESTINO existe e é regenerado a cada hora: scripts/supabase_snapshot/snapshot.py executado por .github/workflows/contexto.yml:44-45,178-233 (secret SUPABASE_DB_URL, sessão read-only conforme scripts/supabase_snapshot/README.md:41), saída versionada na branch contexto (docs/contexto/supabase/manifest.json gerado_em 2026-11-20T02:18:41Z; README.md:14,85 — só catálogo, sem dados pessoais). Inventário semanal: .github/workflows/inventario-estado-semanal.yml:23-24,110-112 → inventario/estado/{banco,rotas,edges}.json. Faltam: snapshot da ORIGEM (rapjswienfhkobhlamxb) e 'manifests assinados' — manifest.json não tem hash/assinatura (grep 'digest\|sha\|assin' em docs/contexto/supabase/README.md e scripts/supabase_snapshot/README.md → só menções a assinatura de função). docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:29 marca etapa 12 como P.| céti…
 
-### F0340 · Etapa 96 do plano: Deprecar antes de remover objetos de banco
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** Revogar consumidores em staging, alertar uso e observar ao menos um ciclo de negócio. Saída esperada: zero chamada no período acordado. Gate: autorização por objeto.
-- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:779-779`
-- **O que falta:** Registrar por objeto (views duplicadas, 6 grupos de índices) um doc de deprecação com REVOKE/telemetria (pg_stat_user_indexes, consumers em src/) e janela de observação ≥1 ciclo antes de DROP; usar branch Supabase como staging.
-- **Evidência:** Único passo de deprecação executado: supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql (4 REVOKE em tabelas mortas, direto em produção), registrado em docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:182 como P ('Janela e telemetria' faltando) e :95 etapa 96 = NI 'ausente'. Não há staging, alerta de uso nem ciclo de observação: grep -i deprec em supabase/migrations → só comentário em 20261117180000_auditoria_webhooks.sql:22. Objetos candidatos continuam vivos no banco real: views duplicadas activities_active/v_active_activities e clients_active/v_active_clients (snapshot views.md:4,87,806,839); índices duplicados mantidos (A_planos_execucao.md:364,383).| CONTESTADO pelo cético (NAO_IMPLEMENTADO): O único artefato citado como 'deprecação' faz o oposto da etapa: supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql:37 e…
-- **Revisão:** em disputa. O cético propõe Não implementado e o juiz ainda não decidiu.
-
 ### F0341 · Etapa canônica 26/08 nº 12: Capturar snapshots de catálogo origem+destino
 
 - **Tipo:** Processo automatizado
@@ -1634,15 +1481,6 @@
 - **O que falta:** Reconciliação origem×destino de ACL, default ACL, sequences, cron e Vault (ou ADR de obsolescência), mais SHA-256 dos arquivos de migration registrados.
 - **Evidência:** Parte 'ledger' feita no destino: supabase/migrations/20261117090000_marca_594_migrations_como_aplicadas.sql:1-30 reconciliou schema_migrations (701 registros em docs/contexto/supabase/migrations.md; linha 698 confirma a própria versão), com drift vigiado por .github/workflows/migrations-drift.yml + scripts/db-audit/check-migration-drift.mjs. ACL/default ACL, sequences, cron e Vault do destino catalogados (grants.md, sequences.md, cron.md 45 jobs, vault.md). Falta a comparação com a origem e checksums; A_planos_execucao.md:36 etapa 30 = NI.| cético: Confirmado. O ledger do destino foi reconciliado: supabase/migrations/20261117090000_marca_594_migrations_como_aplicadas.sql existe e o snapshot migrations.md tem 701 linhas de tabela, com a própria versão em :698. O drift é vigiado por .github/workflows/migrations-drift.yml (push, schedule, dispatch). A comparação com a origem e os checksums…
 
-### F0350 · Etapa canônica 26/08 nº 96: Deprecar antes de remover objetos de banco
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** Etapa canônica 96 (plano 26/08, matriz de status 30/08, estado 🔒): revogar consumidores em staging; observar ≥1 ciclo; zero chamada no período.
-- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:261-261`
-- **O que falta:** Mesmo que F0340.
-- **Evidência:** Idem F0340: único passo é supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql (REVOKE direto em produção, sem staging/ciclo de observação); A_planos_execucao.md:95 etapa 96 = NI, :182 P092 = P 'Janela e telemetria'. Views duplicadas seguem no banco real (views.md:4,87,806,839); STATUS_100_ETAPAS_2026-08-30.md:261 🔒.| CONTESTADO pelo cético (NAO_IMPLEMENTADO): Pelo mesmo motivo de F0340: a única migration associada remove direto, sem deprecação. supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql:37 `DROP TABLE IF EXISTS public.cadence_enrollments`, sem REVOKE prévio, sem staging (docs/STAGING.md:3, único projeto) e sem período de observação. A_planos_execucao.md:95 marca a etapa 96 como 'NI \| ausente'. As views duplicadas seguem vivas no banco real, sem registro de deprecação (views.md:4,87,806,839).
-- **Revisão:** em disputa. O cético propõe Não implementado e o juiz ainda não decidiu.
-
 ### F0351 · Exportação de pg_get_functiondef, policies, ACLs, buckets e jobs antes do deploy
 
 - **Tipo:** Processo automatizado
@@ -1650,15 +1488,6 @@
 - **Fontes:** `docs/execucao/ROLLBACK_HARDENING_CANONICO_2026-08-31.md:9-15`
 - **O que falta:** Passo pré-aplicação em apply-migration.yml (e em deploy.yml, se o db push for mantido) que exporte o catálogo afetado e registre o SHA do merge e o sha256 da migration como artifact. Confirmar o PITR no painel Supabase.
 - **Evidência:** Export de catálogo existe e roda de hora em hora, mas não é acionado pré-deploy: scripts/supabase_snapshot/snapshot.py exporta pg_get_functiondef (:558), pg_policies (:598), ACL/default ACL (:656-686), reloptions (:533), cron.job (:714) e storage.buckets (:750), via .github/workflows/contexto.yml:44-45,221-233. O caminho de deploy de DDL .github/workflows/apply-migration.yml não tem passo de export, hash SHA-256 nem checagem de PITR (grep 'snapshot\|functiondef\|backup\|PITR\|pg_dump' → 0). Backup: .github/workflows/db-backup.yml:1-20 pg_dump diário condicionado ao secret SUPABASE_DB_URL. PITR: NÃO VERIFICÁVEL (docs/contexto/supabase/project-config.md 'backups (redigido)'; painel Supabase não acessível). public.admin_capture_rollback_snapshot (cron.md:17) só grava métricas de pg_stat_database, não catálogo.| cético: Confirmado. O export de catálogo existe só como snapshot horário (scrip…
-
-### F0352 · Extração de migrations SQL em lote separado (611 arquivos)
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** As 611 migrations não cabem em um único escopo e devem ser extraídas em lote separado sem confundir com schema aplicado.
-- **Fontes:** `docs/graphify/BASELINE_AST_SRC_2026-09-11.md:44`
-- **O que falta:** Rodar `npm run graphify:contracts` em job próprio (graphify.yml ou contexto.yml) e versionar o lote de migrationEvents em docs/contexto/codigo/ ou inventario/estado, separado do catálogo aplicado.
-- **Evidência:** scripts/graphify/static-contracts.mjs:220-247 já percorre supabase/migrations/ e extrai migrationEvents, mas no MESMO escopo do coletor (não lote separado) e com saída em .graphify-local (não versionada); a revisão versionada docs/graphify/revisao-20260911/resultados.json não contém eventos de migration (grep -c migration → 0); .github/workflows/graphify.yml não executa graphify:contracts (grep → 0; script só em package.json:52,54). O ledger aplicado está versionado em docs/contexto/supabase/migrations.md (branch contexto), o que cobre 'schema aplicado', não o lote de arquivos.| CONTESTADO pelo cético (IMPLEMENTADO): O lote de migrations é extraído e versionado em snapshot próprio, separado do schema aplicado, por outro gerador além do static-contracts.mjs. O snapshot docs/contexto/codigo/banco.json (branch contexto) tem `fonte` = [drizzle, src/integrations/supabase/types.ts, supabase/m…
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F0353 · Gate de acesso ao canônico: token Management API ou DSN RO
 
@@ -1676,15 +1505,6 @@
 - **O que falta:** Checar as violações e rodar ALTER TABLE ... VALIDATE CONSTRAINT nas 3 constraints, com migration comentada em supabase/migrations/.
 - **Evidência:** Banco real: 1.245 constraints PK/FK/UNIQUE/CHECK em public (docs/contexto/supabase/tables/public/*.md), 1.242 validadas e 3 NOT VALID da aplicação: lead_scores.md:35 (lead_scores_score_range), orders.md:47 (orders_total_non_negative), quotes.md:74 (quotes_total_value_non_negative). Nenhum registro de validação com dados reais: A_planos_execucao.md:141 'Validar 1.350 constraints| NI \| ausente'. Critério 'nenhuma constraint NOT VALID' não atendido. \| cético: Confirmado no banco real: 3 constraints de aplicação continuam NOT VALID, validada = não. São tables/public/quotes.md:74 quotes_total_value_non_negative, lead_scores.md:35 lead_scores_score_range e orders.md:47 orders_total_non_negative. O critério 'nenhuma constraint NOT VALID' não é atendido.
 
-### F0356 · Handoff P092: Deprecar objetos de banco candidatos antes de remoção
-
-- **Tipo:** Processo automatizado
-- **O que os docs afirmam:** Fila canônica do handoff (onda 10): Deprecar objetos de banco candidatos antes de remoção. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.
-- **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:413-413`
-- **O que falta:** Mesmo que F0340.
-- **Evidência:** Idem F0340/F0350: A_planos_execucao.md:182 'P092 Deprecar objetos de banco| P \| 20261001203300_deny_dead_tables_revoke_anon_grants.sql \| Janela e telemetria'. Views duplicadas (activities_active/v_active_activities, clients_active/v_active_clients) seguem no banco real (docs/contexto/supabase/views.md:4,87,806,839) e índices duplicados mantidos (A_planos:364,383); nenhum processo documentado por objeto (grep -i deprec em docs/decisions docs/execucao → só menção genérica em PLANO_WORKFLOWS…). \| CONTESTADO pelo cético (NAO_IMPLEMENTADO): A_planos_execucao.md:182 atribui P a P092 com base em 20261001203300_deny_dead_tables_revoke_anon_grants.sql, mas essa migration faz DROP direto: :37 `DROP TABLE IF EXISTS public.cadence_enrollments`, com :12-14 'DROP documentado... falha alto'. O REVOKE de :35 é em webhook_events, que é mantida (deny-all). Não há objeto deprecado antes de remoção, nem…
-- **Revisão:** em disputa. O cético propõe Não implementado e o juiz ainda não decidiu.
-
 ### F0357 · Índices não usados / N+1 via pg_stat_user_indexes e pg_stat_statements
 
 - **Tipo:** Processo automatizado
@@ -1692,6 +1512,15 @@
 - **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:590`
 - **O que falta:** Doc com EXPLAIN (ANALYZE) das top 20 de stats.md:492+ e decisão por índice de stats.md:427+ (manter, ou DROP via migration).
 - **Evidência:** Relatório produzido automaticamente: docs/contexto/supabase/stats.md:427-473 'Índices nunca usados' (41 índices, via snapshot.py:874-876 pg_stat_user_indexes) e stats.md:492-511 'Consultas mais custosas (pg_stat_statements)' (snapshot.py:913), regenerados a cada hora por contexto.yml:44-45. Faltam EXPLAIN das top 20, análise N+1 e ações registradas: nenhum DROP INDEX desde 07/2026 (A_planos_execucao.md:364) e nenhuma decisão em docs/decisions sobre os índices listados; AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:590 segue como pedido.| cético: Confirmado. O relatório automático existe: stats.md:427 'Índices nunca usados' e stats.md:492 'Consultas mais custosas (pg_stat_statements)', gerados por scripts/supabase_snapshot/snapshot.py. Não há EXPLAIN das top 20 nem ações registradas. Ausente: `grep -rln -iE 'pg_stat_user_indexes\|idx_scan' scripts supabase/functions .github/workflows docs/ex…
+
+### F0359 · Migrations não aplicadas por nenhum pipeline (processo manual via MCP/SQL Editor)
+
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Processo manual; não usar supabase db push.
+- **Fontes:** `docs/DEPLOYMENT.md:34-48`
+- **O que falta:** Remover o step `supabase db push --linked` de .github/workflows/deploy.yml:156-167, ou trocá-lo por um aviso que aponte para apply-migration.yml. Atualizar docs/DEPLOYMENT.md:34-48 para citar .github/workflows/apply-migration.yml como o caminho canônico de DDL.
+- **Evidência:** Existe um caminho automático de DDL. Em .github/workflows/deploy.yml:156-167, o step 'Aplicar migrations pendentes' roda `supabase link --project-ref usyxfpqlsspldubptrdl` e `supabase db push --linked` sempre que os secrets SUPABASE_ACCESS_TOKEN e SUPABASE_DB_PASSWORD existem. O workflow dispara em push de tag 'v*'/'promo-champions-v2-v*' (deploy.yml:38-41). Essas tags são criadas automaticamente pelo release-please a cada release mergeada (release-please.yml:3-6; release-please-config.json:8 include-v-in-tag=true). Isso contradiz docs/DEPLOYMENT.md:36-37 ('não são aplicadas por nenhum pipeline') e :44 ('Não usar supabase db push'). O caminho manual existe (.github/workflows/apply-migration.yml, workflow_dispatch). Não verificado: se o secret SUPABASE_DB_PASSWORD está configurado (sem ele o step sai com exit 0, deploy.yml:161-164) e se o environment production exige aprovador (deploy.ym…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0361 · Pendências vivas 1-7 (queries de verificação no banco)
 
@@ -1741,6 +1570,15 @@
 - **O que falta:** 1) Tornar supabase/migrations/ replayável: neutralizar as migrations que mexem nas relações fantasmas (deals, semantic_index, call_tracking, notes, leads, geo_access_logs, migration_log) e corrigir as 62 divergências de coluna, ou fazer squash num schema de base que o db reset use. 2) Criar um workflow de CI que restaure supabase/schema.sql e/ou faça o replay num Postgres efêmero com pg_cron, pg_net, vault e vector. 3) Regenerar o schema.sql periodicamente: contexto.yml:187 registra que ele não é gerado no CI.
 - **Evidência:** O replay das migrations continua quebrado. docs/agentes/replay-do-repo-261117.md:8-11 registra 271 arquivos que falham e 377 erros. Em :113-120 o mesmo doc diz: 'supabase db reset / base nova a partir do repo não funciona' e 'Produção não é reconstruível a partir do repo'. Em :102-108 registra a decisão de não consertar agora ('projeto com escopo próprio'). Mesmo assim, existe um caminho de reconstrução versionado: supabase/schema.sql:1-18 é o schema de produção obtido por introspecção, feito para 'reconstruir o schema numa base vazia' e aplicável com psql -f, entrou no commit da0c2a116 (2026-11-17, #548), e a restauração foi testada num Postgres limpo segundo replay-do-repo-261117.md:162-185 (5329/5329 objetos, FALTA 0, SOBRA 0, RLS 408/408). Nenhum CI testa isso: grep -rniE 'db reset\|replay\|schema\.sql' .github/workflows/ só acha um comentário em contexto.yml:187. supabase/config.to…
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F0391 · Verificação de identidade do banco antes de escrita (PR #146)
+
+- **Tipo:** Processo automatizado
+- **O que os docs afirmam:** Corrigido: verificação de identidade antes de qualquer escrita.
+- **Fontes:** `docs/postmortems/2026-08-30_cron_outage.md:70`
+- **O que falta:** Antes do psql -f em .github/workflows/apply-migration.yml, pôr a mesma guarda de db-backup.yml:66-67 (abortar se SUPABASE_DB_URL não contiver usyxfpqlsspldubptrdl) ou um SELECT de identidade. Opcional: script reutilizável em scripts/ citado em docs/agentes/banco-e-mcp.md
+- **Evidência:** A fonte (docs/postmortems/2026-08-30_cron_outage.md:70) afirma 'verificação de identidade antes de qualquer escrita (corrigido: PR #146)'. A PR #146 (commit 5a98349b6) só mexe em CLAUDE.md e docs/estado/IDENTIDADE_BANCO_2026-09-13.md, ou seja, é documentação. O procedimento é manual: docs/agentes/banco-e-mcp.md:5-17 (health do gateway). Existe guarda automática apenas em fluxos de leitura: .github/workflows/db-backup.yml:66-67 e .github/workflows/db-probe.yml:40-42. O caminho de escrita DDL .github/workflows/apply-migration.yml:75,84,89 roda psql "$SUPABASE_DB_URL" sem nenhuma guarda de projeto (grep -n 'usyxf' .github/workflows/apply-migration.yml → 0 resultados). Não há script de identidade (ls scripts| grep -i ident → 0 resultados).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0392 · Verificação pós-reconciliação do ledger (§9)
 
@@ -1798,6 +1636,24 @@
 - **O que falta:** Executar como supabase_admin e revalidar com supabase/tests/db01_default_acl_assertions.sql
 - **Evidência:** Parte feita: supabase/migrations/20260902121000_fix_default_privileges_truncate_and_battle_score_search_path.sql:10-11 (ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE TRUNCATE ON TABLES FROM anon, authenticated — papel executor postgres), efeito visível em grants.md:1364 'public| postgres \| tables \| anon=arwdxtm' (sem D). Parte FOR ROLE supabase_admin: migration existe (supabase/migrations/20261116223000_revoke_supabase_admin_default_truncate.sql:35-36) e está registrada no ledger (migrations.md:687), porém seu cabeçalho :1-7 declara 'NAO APLICAVEL NESTE PROJETO' (postgres não é superuser/membro de supabase_admin) e o banco real ainda mostra grants.md:1366 'public \| supabase_admin \| tables \| anon=arwdDxtm, authenticated=arwdDxtm' (TRUNCATE presente). Teste de pós-condição em supabase/tests/db01_default_acl_assertions.sql. \| cético: Confirmado: 20260902121000 teve efeito para own…
 
+### F0405 · Default privileges de supabase_admin ainda concedem TRUNCATE a anon/authenticated
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Doc registra gap da PR #89: defacl de supabase_admin concede TRUNCATE a anon/authenticated para tabelas futuras; SINCRONIA confirma que migration 20260902121000 não usou FOR ROLE supabase_admin.
+- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:96`
+- **O que falta:** Rodar o REVOKE como supabase_admin (SQL Editor do dashboard), validar com supabase/tests/db01_default_acl_assertions.sql e re-coletar o snapshot de grants.md
+- **Evidência:** O gap continua no banco real: snapshot grants.md:1368 'public| supabase_admin \| tables \| ... anon=arwdDxtm/supabase_admin, authenticated=arwdDxtm/supabase_admin' (o 'D' é TRUNCATE). Mas há artefatos de correção em main: supabase/migrations/20261116223000_revoke_supabase_admin_default_truncate.sql:35-36 (ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin ... REVOKE TRUNCATE), cujo cabeçalho :1-16 explica por que não aplica (o usuário postgres não é supabase_admin) e documenta a mitigação. O teste de pós-condição está em supabase/tests/db01_default_acl_assertions.sql:3-17. A versão consta no ledger real (migrations.md:687) com 0 statements. Logo o artefato existe, mas o efeito não chegou ao banco.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F0406 · Etapa 25 do plano: Comparar RLS e FORCE RLS
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Cobertura por tabela/partição e efeito por role. Saída esperada: mapa deny/allow real. Gate: catálogo destino completo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:687-687`
+- **O que falta:** Gerar a partir do snapshot (tables/public/<tabela>.md 'RLS habilitado'/'RLS forçado' + grants + policies) um mapa tabela × role × comando (allow/deny efetivo = grant ∧ policy) cobrindo todas as tabelas, incluindo FORCE RLS, e versioná-lo. A comparação com o banco de origem só se ainda fizer sentido
+- **Evidência:** A etapa formal segue bloqueada: docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:153 ('🔒 Depende de 11'). Existe uma saída parcial do tipo esperado: docs/RLS_MATRIX.md:1-30 'Matriz RLS — tabela × papel', com allow/deny por papel para 10 tabelas de maior risco. Ela é derivada de supabase/migrations e não do banco vivo. A cobertura executável que ela cita existe: tests/e2e/rls-scope-salesperson.spec.ts, tests/e2e/rls-authorization-edge-cases.spec.ts, tests/e2e/sales-markup-rls-salesperson.spec.ts e src/hooks/rolePermissions.test.ts. Não há mapa completo do banco real nem comparação origem×destino, e FORCE RLS não é mapeado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F0409 · fn_backfill_orders_conversion_seq e fn_cleanup_webhook_dedupe inacessíveis a admin via Data API
 
 - **Tipo:** Segurança/RLS
@@ -1854,6 +1710,15 @@
 - **O que falta:** Criar policy owner-folder para winloss-reports, ou documentar que o acesso a esse bucket é intencionalmente só via service_role (edge function export-winloss-pdf).
 - **Evidência:** Snapshot storage.md: 6 buckets (avatars, call-recordings, quote-pdfs, report-exports, report-snapshots, winloss-reports). policies.md:1027-1040: policies owner-folder ((storage.foldername(name))[1] = auth.uid()) para avatars, call-recordings, quote-pdfs, report-snapshots e report-exports. winloss-reports: zero policies em storage.objects (grep 'winloss' policies.md só acha tabelas public.*); supabase/migrations/20260831130002_harden_storage_buckets.sql:41-52 cria o bucket privado mas nenhuma policy para ele.| cético: storage.md:7-12 lista 6 buckets. policies.md:1027-1040 tem policies owner-folder ((storage.foldername(name))[1] = auth.uid()) para avatars, call-recordings, quote-pdfs, report-snapshots e report-exports. winloss-reports (storage.md:12) não tem nenhuma policy em storage.objects. supabase/migrations/20260831130002_harden_storage_buckets.sql:39-52 cria o bucket privado, mas ne…
 
+### F0421 · Policies de 4 tabelas existem em produção mas não no repo (drift)
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** As 4 tabelas apontadas como sem RLS têm RLS + policies em produção, porém essas policies não constam em nenhuma migration.
+- **Fontes:** `docs/execucao/VALIDACAO_ADVERSARIAL_E_CORRECOES_2026-09-02.md:129`
+- **O que falta:** Criar em supabase/migrations/ uma migration idempotente (DROP POLICY IF EXISTS + CREATE POLICY) com as policies vivas que hoje só existem no dump supabase/schema.sql. São as policies de experiments, experiment_variants, experiment_assignments, ab_tests, migration_log, webhook_events, security_events, user_2fa_log e error_logs ('anon can insert error logs'). Depois, conferir com 'npm run check:migrations'.
+- **Evidência:** As policies estão vivas em produção: policies.md:9 (ab_tests), :366 (error_logs 'anon can insert error logs'), :380 (experiments), :488 (migration_log), :805 (security_events), :935 (user_2fa_log), :970 (webhook_events). Nenhuma migration tem o CREATE POLICY delas: grep -rlF em supabase/migrations não acha nada para 'Admins and managers can manage experiments', '... read security_events', '... manage webhook_events', '... manage migration_log' nem 'Users can read their own 2FA log'. 'anon can insert error logs' só aparece em comentário, em supabase/migrations/20261117170000_fix_403_error_logs_insert_authenticated.sql:7. Mesmo assim, o repo guarda essas policies com DROP/CREATE idempotente em supabase/schema.sql:28441-28442 (experiments), :30684-30685 (security_events), :31337-31338 (user_2fa_log), :28373-28374 (error_logs), :31515-31516 (webhook_events) e :29032-29033 (migration_log). O…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F0422 · Policies versionadas em migrations (auditabilidade)
 
 - **Tipo:** Segurança/RLS
@@ -1878,24 +1743,6 @@
 - **O que falta:** Atualizar o ADR-008 com as 9 funções anon reais, prover PGHOST/env no workflow para o spec rodar e confirmar o Security Advisor no painel Supabase (sem acesso nesta sessão).
 - **Evidência:** docs/decisions/ADR-008-anon-executable-security-definer.md existe (Status Aceito). tests/e2e/security-definer-rpc-access.spec.ts existe (2 tests) mas :70 test.skip(!HAS_PG|\| !HAS_HTTP) e grep PGHOST .github/workflows → 0: nunca roda no CI. Banco: 0 SECURITY DEFINER sem search_path (functions.md); porém snapshot lints.md:896-904 lista 9 rpc_anon_executable (SECURITY DEFINER chamável por anon: get_current_salesperson_id, get_login_lockout_status, get_user_role, has_role, is_admin_or_manager...), e a lista de exceções do ADR-008 (check_rate_limit, count_failed_login_attempts, count_reset_requests_24h) não bate com as funções que de fato têm anon (functions.md L121/L142/L143 = sem anon). Supabase Advisor não está no snapshot — 'Advisor sem alertas' não verificável aqui. \| cético: ADR-008 e tests/e2e/security-definer-rpc-access.spec.ts existem. Porém o spec, na linha :70, faz test.skip(!HA…
 
-### F3271 · Etapa canônica 26/08 nº 72: Corrigir filtros .in de alta cardinalidade (4 violações)
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Etapa canônica 72 (plano 26/08, matriz de status 30/08, estado ⬜): join/RPC/batching; testes unitários verdes.
-- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:227-227`
-- **O que falta:** supabase/functions/_shared/chunked_in_lint_test.ts existe mas nenhum import encontrado (grep)
-- **Evidência:** supabase/functions/_shared/chunked_in_lint_test.ts existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): O helper supabase/functions/_shared/chunked-in.ts é importado por mais de 20 edges (ex.: send-alert-notifications, ranking-api, generate-revenue-forecast). O lint supabase/functions/_shared/chunked_in_lint_test.ts:46 não é importado porque é teste deno, e roda em .github/workflows/qa-exhaustive.yml:78-81. Emulei a regra do lint (regex e whitelist das linhas 25-62) em Python sobre supabase/functions: TOTAL 0 violações. O guard do front src/lib/supabase/all-in-calls.test.ts passou (1 de 1), com helper em src/lib/supabase/chunkedIn.ts. O deno local não rodou: o import de https://deno.land/std falhou por rede.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
-### F3272 · Service/lib catalog-adapter (3 afirmações nos docs)
-
-- **Tipo:** Service/lib
-- **O que os docs afirmam:** Normalizador usa null para flags não observadas; reconciliação recusa catálogo não atestado.| Adaptador normaliza todos esses objetos a partir de exportação de metadados. \| Normaliza exportação de metadados do catálogo; recusa linhas de negócio, projeto divergente e metadados não read-only; marca tudo como não verificado.
-- **Fontes:** `docs/graphify/EXECUCAO_LOTE_F_P0_2026-09-11.md:11`, `docs/graphify/EXECUCAO_LOTE_C_2026-09-11.md:5-11`, `docs/graphify/README.md:47-53`
-- **O que falta:** scripts/graphify/catalog-adapter.mjs existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/graphify/catalog-adapter.mjs existe mas nenhum import encontrado (grep)| CONTESTADO pelo cético (IMPLEMENTADO): É um script CLI, não um módulo importável. Fios encontrados: package.json:53 (graphify:catalog → node scripts/graphify/catalog-adapter.mjs) e o import em scripts/graphify/reconcile-catalog.mjs:7. As recusas estão em scripts/graphify/catalog-adapter.mjs:69 (rows/records/data), :70 (projeto divergente) e :71 (sessão não read-only); flag não observada vira null em :21. Testes em scripts/graphify/catalog-adapter.test.mjs:32-34 (assert null) e :37 (recusas); node --test resultou em 3 pass, 0 fail.
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
-
 ### F0447 · 403 de 408 FKs documentadas (coluna → tabela.id) existem no banco
 
 - **Tipo:** Tabela/view/coluna
@@ -1912,6 +1759,15 @@
 - **O que falta:** Decidir e aplicar ON DELETE nas 7 FKs (activities/clients/products/suppliers/teams.deleted_by, approval_requests.requester_id, geo_blocked_regions.blocked_by), ou registrar aceite.
 - **Evidência:** Tratamento aplicado: supabase/migrations/20261001190500_fk_on_delete_actions.sql:1-25 (semântica SET NULL/CASCADE/RESTRICT, idempotente), aplicada em produção (docs/contexto/supabase/migrations.md:620). Banco real hoje: relationships.md = 420 FKs; coluna 'on delete' = CASCADE 276, SET NULL 133, RESTRICT 4, NO ACTION 7 (1,7%, não mais 78/18,9%). Restam sem ação explícita 7 FKs, todas → auth.users: activities.deleted_by (relationships.md:19), approval_requests.requester_id (:34), clients.deleted_by (:92), geo_blocked_regions.blocked_by (:183), products.deleted_by (:256), suppliers.deleted_by (:367), teams.deleted_by (:378).| cético: Confirmado: a coluna 'on delete' de relationships.md tem CASCADE 276, SET NULL 133, RESTRICT 4 e NO ACTION 7. As 7 NO ACTION apontam todas para auth.users: relationships.md:19, 34, 92, 183, 256, 367, 378. O tratamento em massa está em 20261001190500_fk_on_dele…
 
+### F3279 · 8 chaves literais de escrita fora dos tipos (client_interactions.interaction_type/notes, coaching_sessions.related_analysis_id/sentiment/topic, deal_health_sco…
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Doc lista 8 colunas escritas pelo código ausentes do contrato tipado.
+- **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:328-334`
+- **O que falta:** Criar as 7 colunas ausentes e regenerar types.ts, ou remover essas chaves das escritas nas edges.
+- **Evidência:** Das 8 chaves, só sales.stage existe no banco (tables/public/sales.md:57). interaction_type/notes não estão em tables/public/client_interactions.md; related_analysis_id/sentiment/topic não estão em coaching_sessions.md (só notes); calculated_at não está em deal_health_scores.md; payload não está em race_events.md (grep → 0). O código ainda grava essas chaves: supabase/functions/send-quote-to-client/index.ts:244-245 e supabase/functions/generate-loss-coaching/index.ts:115-118.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F0454 · Buckets usados pelo código: call-recordings, quote-pdfs, report-snapshots, winloss-reports (winloss-reports criado em runtime best-effort)
 
 - **Tipo:** Tabela/view/coluna
@@ -1920,6 +1776,24 @@
 - **O que falta:** Remover o createBucket de export-winloss-pdf/index.ts:94 e, se usuários forem ler o bucket direto, criar policy SELECT em storage.objects para winloss-reports.
 - **Evidência:** Os 4 buckets existem no banco real: docs/contexto/supabase/storage.md:8 (call-recordings), :9 (quote-pdfs), :11 (report-snapshots), :12 (winloss-reports, criado 2026-08-31). winloss-reports agora nasce em migration: supabase/migrations/20260831130002_harden_storage_buckets.sql:39-55 (INSERT em storage.buckets), aplicada (migrations.md:601). Porém: (a) grep -c 'winloss-reports' policies.md → 0 — nenhuma policy em storage.objects para esse bucket (só service_role alcança); (b) a criação best-effort em runtime continua no código: supabase/functions/export-winloss-pdf/index.ts:88-94 (`createBucket(bucket, { public: false }).catch(() => null)`), function na allowlist (.github/workflows/deploy.yml:144).| cético: Confirmado: os 4 buckets existem (storage.md:8,9,11,12), mas policies.md:1027-1040 não tem nenhuma policy com bucket 'winloss-reports' (grep winloss em policies.md só acha tabelas pub…
 
+### F3282 · Colunas TIMESTAMP sem TZ (conforme) e 6 parâmetros/variáveis TIMESTAMP
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** 0 colunas TIMESTAMP sem TZ; 6 ocorrências em parâmetros e variáveis de função (mig/20260104181001:6-7, 20260512144912:130, 20260512163542:70, 20260513192406:102, 20260712194744:9).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:192`
+- **O que falta:** Trocar os parâmetros de calculate_team_performance para timestamptz (migration nova).
+- **Evidência:** As colunas estão conformes: grep -l 'timestamp without time zone' tables/public/*.md → 0. Resta public.calculate_team_performance(p_team_id uuid, p_start_date timestamp without time zone, p_end_date timestamp without time zone), em functions.md:114, cujo corpo é o único .sql com esse tipo. Também há uma variável TIMESTAMP em compute_scheduled_report_next_run__12ae32cb1ec02d01.sql:8, que o comentário diz ser intencional (hora local).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3285 · Drop das tabelas mortas (DEAD_TABLES)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Não há migration _*drop_dead*_; a última é 20261005220000.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:157`
+- **O que falta:** Migration de drop das candidatas confirmadas, após a janela de 30 dias (procedimento em docs/DEAD_TABLES.md:79).
+- **Evidência:** Houve um passo: supabase/migrations/20261001203300_deny_dead_tables_revoke_anon_grants.sql:10 e :37 dropou cadence_enrollments. Das candidatas de docs/DEAD_TABLES.md, ab_tests, ai_sales_insights, buying_committee, pricing_rules, webhook_logs, stock_movements e demais continuam em tables.md (1 ocorrência cada). Só call_tracking e cadence_enrollments estão ausentes.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F0466 · Handoff P043: Medir seis grupos de índices duplicados e propor remoção
 
 - **Tipo:** Tabela/view/coluna
@@ -1927,6 +1801,15 @@
 - **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:339-339`
 - **O que falta:** Proposta formal de remoção, com parecer por par, e migration de DROP INDEX dos duplicados após autorização do dono.
 - **Evidência:** Medição existe: docs/auditoria/VALIDACAO_SINCRONIA_GITHUB_SUPABASE_2026-09-10.md:180-184 identifica 6 pares idênticos (audit_log x2, clients, conversation_analyses, race_badges, saved_filters) e afirma 'Nenhum índice foi removido'. Snapshot atual confirma que os pares continuam: contexto/supabase/indexes.md — audit_log: idx_audit_created/idx_audit_log_created_at (created_at) e idx_audit_user/idx_audit_log_user_id (user_id); clients: idx_clients_created/idx_clients_created_at e idx_clients_deleted/idx_clients_deleted_at; conversation_analyses: idx_conv_analyses_analyzed_by/idx_conversation_analyses_analyzed_by e idx_conv_analyses_created/idx_conversation_analyses_created_at; race_badges: race_badges_salesperson_id_badge_code_season_id_key/race_badges_unique_per_season; saved_filters: idx_saved_filters_user/idx_saved_filters_user_entity. Handoff segue '[ ]' em docs/handoff/HANDOFF_CLINE_E…
+
+### F0468 · Índices nas colunas temporais das tabelas de log
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** created_at/received_at/identified_at indexadas para purge eficiente (migration 20261001151000).
+- **Fontes:** `docs/DATA_RETENTION.md:14-16,6`
+- **O que falta:** Nova migration em supabase/migrations/ com índice em created_at de public.rate_limit_logs e em captured_at de public.salesperson_performance_telemetry. Avaliar também índice com created_at na primeira posição para login_alerts e session_activity.
+- **Evidência:** A migration supabase/migrations/20261001151000_log_retention_indexes_and_purge.sql:99-116 cadastra 17 tabelas na política de retenção, e os 17 índices que ela cria em :25-74 existem no banco (contexto/supabase/indexes.md:107,111,397,518,672,674,614,847,848,1104,1106,1140,1305,1325,1333,1343). Mas o critério exige índice na coluna temporal de CADA tabela com política, e duas não têm. (1) public.rate_limit_logs tem política em created_at (migration:115), mas só tem índices em (identifier, action), (window_start, window_end) e pkey (indexes.md:970-972). (2) public.salesperson_performance_telemetry tem política em created_at (migration:108), mas só tem a pkey (indexes.md:1068) e nem possui a coluna created_at; a coluna de tempo é captured_at (tables/public/salesperson_performance_telemetry.md:23). Além disso, login_alerts (indexes.md:670) e session_activity (:1139-1140) só têm a coluna temp…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0472 · Migration 20260530 sem CREATE POLICY IF NOT EXISTS (sintaxe inválida)
 
@@ -1944,6 +1827,24 @@
 - **O que falta:** Confirmar pg_default_acl de supabase_admin no banco. Se o TRUNCATE ainda estiver lá, revogar como supabase_admin (pelo dashboard) e ajustar o cabeçalho do arquivo.
 - **Evidência:** Correção versionada existe: supabase/migrations/20261116223000_revoke_supabase_admin_default_truncate.sql:35-36 ('ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public REVOKE TRUNCATE ON TABLES FROM anon, authenticated') com DO block de pós-condição (:38-55) e teste supabase/tests/db01_default_acl_assertions.sql; versão consta no ledger (contexto/supabase/migrations.md:687). Porém o cabeçalho do próprio arquivo (:1-7) afirma 'NAO APLICAVEL NESTE PROJETO… o run aborta e a versao nao e registrada' porque o usuário postgres não é membro de supabase_admin — contradição com o ledger. pg_default_acl não é introspectado no snapshot, então o estado efetivo do default ACL não é confirmável aqui. A original 20260902121000 (:10) segue sem FOR ROLE, como o doc descreve (VALIDACAO_SINCRONIA_GITHUB_SUPABASE_2026-09-10.md:111-115).| cético: A migration nova existe: supabase/migrations/2026…
 
+### F0476 · Migration 20260902221500_enable_rls_orphan_tables_and_fix_search_path.sql não aplicada no destino
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Doc: arquivo não consta no ledger; pretende revogar grants e criar policy que não corresponde às policies de negócio; pode interromper acesso legítimo.
+- **Fontes:** `docs/auditoria/VALIDACAO_SINCRONIA_GITHUB_SUPABASE_2026-09-10.md:118,124-126`
+- **O que falta:** Decidir e documentar o destino do arquivo: descartá-lo ou reescrevê-lo de acordo com as policies de negócio atuais, e explicar por que ele está no ledger com 0 statements. Revisar também os grants amplos de anon em ab_tests, experiments, experiment_variants, experiment_assignments e migration_log, hoje protegidos só por RLS.
+- **Evidência:** A versão consta no ledger, mas com 0 statements (contexto/supabase/migrations.md:608; o cabeçalho em :5 identifica a coluna como 'statements'), e o efeito da migration não está no banco. (1) A migration faz REVOKE ALL FROM PUBLIC, anon, authenticated (supabase/migrations/20260902221500_enable_rls_orphan_tables_and_fix_search_path.sql:44), mas anon e authenticated mantêm DELETE, INSERT, SELECT e UPDATE em ab_tests (contexto/supabase/grants.md:13-14), migration_log (:645-646), experiment_assignments (:484), experiment_variants (:487) e experiments (:490). Em security_events, authenticated tem DELETE, INSERT e UPDATE (grants.md:999), quando a migration previa só GRANT SELECT (:77). (2) A policy security_events_admin_select (:79-84) não existe: grep -c em policies.md → 0. A policy atual é outra, 'Admins and managers can read security_events' com is_admin_or_manager (policies.md:805). O prob…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F0479 · Migration 20261001151000_log_retention_indexes_and_purge
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Índices de retenção, tabela data_retention_policies, fn_apply_data_retention e cron de purge.
+- **Fontes:** `docs/LGPD.md:123`
+- **O que falta:** Nova migration com UPDATE em data_retention_policies, trocando ts_column para 'captured_at' em salesperson_performance_telemetry, e criando os índices temporais que faltam em rate_limit_logs e salesperson_performance_telemetry.
+- **Evidência:** Existem o arquivo, o registro no ledger (contexto/supabase/migrations.md:617), a tabela data_retention_policies com RLS=sim (tables/public/data_retention_policies.md:7), a função (functions/public/fn_apply_data_retention__12ae32cb1ec02d01.sql) e o cron job 45 'data-retention-purge-daily' (cron.md:34), com execuções succeeded (cron-runs.md:249-251). Mas uma das políticas está quebrada no caminho principal. A migration cadastra ('salesperson_performance_telemetry','created_at',90) (supabase/migrations/20261001151000_log_retention_indexes_and_purge.sql:108), e essa tabela só tem a coluna captured_at (tables/public/salesperson_performance_telemetry.md:19-23). A função pula toda política cuja coluna não existe e devolve 'skipped:missing' (fn_apply_data_retention__12ae32cb1ec02d01.sql:24-31). Não houve correção depois: grep -rln salesperson_performance_telemetry supabase/migrations| xargs gre…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0498 · Nenhuma function/trigger/cron alimenta as tabelas da lista A
 
 - **Tipo:** Tabela/view/coluna
@@ -1951,6 +1852,15 @@
 - **Fontes:** `docs/DEAD_TABLES.md:19-21`
 - **O que falta:** Corrigir docs/DEAD_TABLES.md: registrar anonymize_data_subject como escritor SQL (UPDATE LGPD) de buying_committee e website_visitor_logs e retirar call_tracking da lista A (já inexistente).
 - **Evidência:** Lista A em docs/DEAD_TABLES.md:19-47. No banco real: nenhum `INSERT INTO` nas 22 tabelas em contexto/supabase/functions/public/*.sql; contexto/supabase/cron.md sem referência (grep → 0); triggers em contexto/supabase/triggers.md:42,90-91,105,185-186,247-248,316,381 são apenas `updated_at`/consent/AFTER INSERT sobre a própria tabela (não a alimentam). PORÉM a função SQL `anonymize_data_subject` escreve nelas: contexto/supabase/functions/public/anonymize_data_subject__27b00b89e193986b.sql:152 (`UPDATE public.buying_committee`) e :501 (`UPDATE public.website_visitor_logs`). Além disso `call_tracking` da lista nem existe no banco (contexto/supabase/tables/public/call_tracking.md ausente).| cético: Afirmação de docs/DEAD_TABLES.md:19-21 contradita pelo banco real: grep de INSERT/UPDATE/DELETE nas 22 tabelas da lista A em contexto/supabase/functions/ → só 2 hits, contexto/supabase/functions/p…
+
+### F3296 · Tabela deals (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Histórico versionado referencia public.deals, que nenhuma migration cria; replay falha.| public.deals não existe em produção; pipeline usa public.sales. 7 migrations a referenciam, tornando o replay impossível. \| Afirmação de inexistência — conflita com soft-delete.md que lista deals. \| soft-delete.md trata deals como tabela existente com deleted_at; RLS_MATRIX.md afirma que deals não existe no schema.
+- **Fontes:** `docs/execucao/RECONCILIACAO_GITHUB_SUPABASE_2026-08-31.md:69-72`, `docs/agentes/achados-auditoria-261117.md:166-184`, `docs/RLS_MATRIX.md:29-31`, `docs/soft-delete.md:15`
+- **O que falta:** Corrigir docs/soft-delete.md:15. Proteger com to_regclass ou neutralizar as referências a deals nas migrations, se o replay passar a ser exigido.
+- **Evidência:** Não houve remoção: a tabela nunca existiu no schema canônico. A decisão de não criá-la e de não consertar o replay agora está em docs/agentes/achados-auditoria-261117.md:162-187 (commits 3ec574b9d #544 e 8f38219f8 #546). public.deals está ausente (grep em tables.md e views.md → 0) e nenhum código a consulta (grep from('deals') em src e supabase/functions → 0). Mas migrations ainda a referenciam sem guarda (20260104144318_performance_indexes.sql:7-11 e outras). docs/soft-delete.md:15 continua listando deals, o que contradiz docs/RLS_MATRIX.md:29.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Removido de propósito.
 
 ### F0512 · Tabela leads existe ou chamadas trocadas
 
