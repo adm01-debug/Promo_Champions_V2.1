@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(main): release 1.11.0 (#752)",
    "chore: registra no backlog da UI o playground da ranking-api entregue (#774)",
    "feat: playground da ranking-api para integradores (#773)",
    "chore: registra no backlog da UI os itens de push e passkey entregues (#772)",
-   "feat: convite para criar a primeira passkey apos o login (#771)",
-   "feat: preferencias de push (categorias e horario de silencio) (#770)"
+   "feat: convite para criar a primeira passkey apos o login (#771)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "92964ce5df2f5a9dcda4143e30a99351b410cea8",
+  "sha": "7dd5d68ffa8f262f804333692c0f495e85724df3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-11-28 20:14 UTC",
+  "generated_at": "2026-11-29 01:36 UTC",
   "files_total": 3734,
   "code_files": 3378,
   "code_lines": 490121
@@ -303072,10 +303072,22 @@
   }
  },
  "git": {
-  "sha": "92964ce5df2f5a9dcda4143e30a99351b410cea8",
+  "sha": "7dd5d68ffa8f262f804333692c0f495e85724df3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "7dd5d68",
+    "date": "2026-11-29",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.11.0 (#752)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "92964ce",
     "date": "2026-11-28",
@@ -303404,15 +303416,6 @@
     "files": [
      "supabase/tests/supply_outbox_diagnostics.sql"
     ]
-   },
-   {
-    "sha": "d7d7f73",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "feat: enfileira no Supply os pedidos pendentes que ficaram fora do gatilho (#743)",
-    "files": [
-     "supabase/migrations/20261127100000_backfill_supply_outbox_pedidos_pendentes.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -303427,6 +303430,22 @@
    [
     "src/routes/lazyPages.ts",
     4
+   ],
+   [
+    ".release-please-manifest.json",
+    3
+   ],
+   [
+    "CHANGELOG.md",
+    3
+   ],
+   [
+    "package-lock.json",
+    3
+   ],
+   [
+    "package.json",
+    3
    ],
    [
     "docs/FUNCIONALIDADES_SEM_UI.md",
@@ -303450,22 +303469,6 @@
    ],
    [
     "src/routes/routeAccess.test.ts",
-    2
-   ],
-   [
-    ".release-please-manifest.json",
-    2
-   ],
-   [
-    "CHANGELOG.md",
-    2
-   ],
-   [
-    "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
     2
    ],
    [
