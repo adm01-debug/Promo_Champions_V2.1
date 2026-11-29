@@ -2,9 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-183 itens não implementados, parciais ou não verificáveis neste domínio.
+202 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (42)
+## Não implementado (41)
 
 ### F0627 · Etapa 61 do plano: Inventariar cada ação sem efeito
 
@@ -126,15 +126,6 @@
 - **Fontes:** `docs/ENGINEERING_MANIFESTO.md:15`
 - **O que falta:** Configurar Storybook (ou equivalente) ou documentar a alternativa formal.
 - **Evidência:** ausente: `ls -d .storybook` → não existe; `grep -i 'storybook\|ladle\|histoire' package.json` → 0 resultados; `grep -rni storybook docs/` → só docs/ENGINEERING_MANIFESTO.md:15 (diretriz aspiracional: 'Storybook ou padrões de isolamento total'), nenhuma alternativa documentada.| cético: ausente: `ls -d .storybook` → não existe; `grep -ci storybook package.json` → 0; `grep -rli 'storybook\|ladle' docs` → só docs/ENGINEERING_MANIFESTO.md.
-
-### F0863 · VITE_USE_MOCK_DATA em .env.example não implementado
-
-- **Tipo:** Doc/config
-- **O que os docs afirmam:** .env.example:44 sugere flag de mock sem implementação.
-- **Fontes:** `docs/estado/13_INTEGRACOES.md:90`
-- **O que falta:** Nenhum artefato (nem no .env.example citado). Corrigir docs/estado/13_INTEGRACOES.md:90 que aponta linha inexistente; não há flag de mock a implementar.
-- **Evidência:** Flag inexistente em todo o repo: `grep -n VITE_USE_MOCK_DATA .env.example` → 0; `grep -rn VITE_USE_MOCK_DATA src/ supabase/ scripts/ vite.config.ts` → 0; `grep -rln USE_MOCK .` → só docs/estado/13_INTEGRACOES.md e docs/estado/14_VERIFICACAO_DA_AUDITORIA.md; `git log -S VITE_USE_MOCK_DATA -- .env.example src` → 0 commits. .env.example:12-23 lista só VITE_SUPABASE_URL/PUBLISHABLE_KEY/ANON_KEY/SENTRY_DSN.| CONTESTADO pelo cético (REMOVIDO_INTENCIONALMENTE): A afirmação do verificador de que `git log -S VITE_USE_MOCK_DATA` → 0 commits está errada. A flag existia no .env.example como `# VITE_USE_MOCK_DATA=false`: foi incluída em b722848dd e 96c101e06 e removida em 466dfe1c4 (02/10/2026, PR #214), que reescreveu o arquivo com o cabeçalho .env.example:4 `# Somente variáveis realmente lidas pelo código (src/ e vite.config.ts).` A remoção foi deliberada, porque a flag nunca foi lida pelo código:…
-- **Revisão:** em disputa. O cético propõe Removido de propósito e o juiz ainda não decidiu.
 
 ### F3444 · Helper órfão useAnnounce
 
@@ -285,45 +276,40 @@
 - **Tipo:** Outro
 - **O que os docs afirmam:** Hoje é PWA; falta app nativo.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:114`
-- **O que falta:** Projeto nativo (Capacitor ou React Native) com build iOS/Android e publicação nas lojas; hoje nenhum artefato.
-- **Evidência:** Só PWA: package.json:185 vite-plugin-pwa, vite.config.ts:4,12 VitePWA, public/manifest.json. `rg -i 'capacitor\|react-native\|expo' package.json vite.config.ts` → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Projeto nativo (Capacitor/React Native) com build e publicação nas lojas; hoje só PWA.
+- **Evidência:** Só PWA: package.json:185 vite-plugin-pwa, vite.config.ts:4,12 VitePWA, public/manifest.json. `rg -i 'capacitor\|react-native\|expo' package.json vite.config.ts` → 0 resultados.| cético: Rodei `rg -i 'capacitor\|react-native\|expo' package.json` → 0 resultados, confirmando ausência de qualquer wrapper nativo.
 
 ### F0884 · App nativo/offline/scanner de cartão/notas de voz/check-in geo/rotas
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Só PWA via VitePWA; geolocation, MediaRecorder e OCR = 0.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:37`
-- **O que falta:** Implementar check-in por geolocalização, notas de voz (MediaRecorder) e scanner de cartão (OCR) — nenhum existe além do PWA.
-- **Evidência:** vite.config.ts:12 VitePWA presente; `rg -n 'geolocation\|MediaRecorder\|getUserMedia\|tesseract' src/` → 0 resultados (nenhum check-in geo, nota de voz ou OCR).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Nenhum artefato de geolocalização, gravação de voz ou OCR existe em src/.
+- **Evidência:** vite.config.ts:12 VitePWA presente; `rg -n 'geolocation\|MediaRecorder\|getUserMedia\|tesseract' src/` → 0 resultados (nenhum check-in geo, nota de voz ou OCR).| cético: Rodei `rg -n 'geolocation\|MediaRecorder\|getUserMedia\|tesseract' src/` → 0 resultados, confirmando ausência total dessas capacidades.
 
 ### F0886 · Custom Apps (mini-apps internos)
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Falta mini-apps internos.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:148`
-- **O que falta:** Mecanismo de registro de mini-apps (tabela + renderização dinâmica no menu/rotas); nenhum artefato existe.
-- **Evidência:** ausente: `rg -i 'mini-?app\|custom.?app\|miniApp' src/` → 0 resultados; src/components/layout/sidebar/sidebarMenuData.ts é menu estático sem registro dinâmico.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Nenhum artefato de registro dinâmico de mini-apps existe.
+- **Evidência:** ausente: `rg -i 'mini-?app\|custom.?app\|miniApp' src/` → 0 resultados; src/components/layout/sidebar/sidebarMenuData.ts é menu estático sem registro dinâmico.| cético: Rodei `rg -i 'mini-?app\|custom.?app' src/` → 0 resultados, confirmando ausência de qualquer mecanismo de mini-apps.
 
 ### F0888 · i18n / multi-idioma
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** UI hardcoded em pt-BR; nenhum framework multi-idioma.
 - **Fontes:** `docs/FEATURE_SUMMARY.md:87-87`
-- **O que falta:** Framework i18n instalado e strings extraídas; hoje UI toda em pt-BR hardcoded (confirmado conforme o doc).
-- **Evidência:** ausente: `rg 'i18next\|react-intl\|lingui\|formatjs' package.json` → 0 resultados; `ls src/locales src/i18n` → não existem.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Nenhum framework de internacionalização instalado; UI 100% pt-BR hardcoded.
+- **Evidência:** ausente: `rg 'i18next\|react-intl\|lingui\|formatjs' package.json` → 0 resultados; `ls src/locales src/i18n` → não existem.| cético: Rodei `rg -n 'i18next\|react-intl\|lingui\|formatjs' package.json` → 0 resultados, confirmando ausência de framework i18n.
 
 ### F0889 · Lightning App Builder equivalente
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Falta construtor de apps/páginas drag-and-drop.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:152`
-- **O que falta:** Construtor de páginas/apps drag-and-drop genérico; o DashboardLayoutEditor cobre só layout de widgets do Win/Loss.
-- **Evidência:** Só existe @dnd-kit (package.json:71-73) usado em src/components/tasks/TaskQueue.tsx:14 (fila de tarefas) e src/components/win-loss/DashboardLayoutEditor.tsx (reordenar widgets de um dashboard, montado em src/pages/WinLossIntelligence.tsx:525); `rg -i 'page.?builder\|app.?builder'` src/ → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Construtor de páginas/apps drag-and-drop genérico não existe.
+- **Evidência:** Só existe @dnd-kit (package.json:71-73) usado em src/components/tasks/TaskQueue.tsx:14 (fila de tarefas) e src/components/win-loss/DashboardLayoutEditor.tsx (reordenar widgets de um dashboard, montado em src/pages/WinLossIntelligence.tsx:525); `rg -i 'page.?builder\|app.?builder'` src/ → 0 resultados.| cético: Rodei `rg -i 'page.?builder\|app.?builder' src/` → 0 resultados; apenas @dnd-kit usado em contextos pontuais (fila de tarefas, editor de layout de dashboard Win/Loss), nenhum construtor de páginas/apps genérico.
 
 ### F0914 · Multi-timezone awareness
 
@@ -349,7 +335,7 @@
 - **O que falta:** Nenhum artefato existe. Falta criar a suíte (ex.: tests/e2e/chaos-*.spec.ts com page.route abortando ou atrasando chamadas ao Supabase) ou corrigir o doc que afirma que ela existe.
 - **Evidência:** ausente: grep -rli chaos --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=docs . → 0 resultados (nenhum arquivo em src/, tests/, e2e/, scripts/, supabase/). A única menção é a própria afirmação em docs/reports/AUDIT_REPORT.md:53.| cético: ausente: grep -rli 'chaos\|fault.inject\|injectFault' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git . \| grep -v ^./docs → 0 resultados; ausente: grep -rln 'route.abort' tests e2e src → 0 (nenhum teste de falha de rede injetada).
 
-## Parcial (141)
+## Parcial (161)
 
 ### F0626 · Botões/comandos sem handler real em EmptyStateGuide
 
@@ -366,6 +352,15 @@
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:211-211`
 - **O que falta:** Concluir o inventário da etapa 61 e corrigir ou ocultar os botões sem handler (pelo menos EmptyStateGuide.tsx:69-78).
 - **Evidência:** Critério 'nenhum botão sem handler real sem rótulo em breve' falha: src/components/purchase-intelligence/EmptyStateGuide.tsx:69-80 tem dois botões sem onClick. Rótulos 'em breve' no src são só textos de estado vazio (DailyChallengesCard.tsx:108, WeeklyChallengesCard.tsx:322, TournamentBrackets.tsx:177). Status 🔶 em docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:211.| cético: Confirmado: o critério 'nenhum botão sem handler sem rótulo em breve' falha em src/components/purchase-intelligence/EmptyStateGuide.tsx:69-78 (dois botões sem onClick). A etapa está 🔶 em STATUS_100_ETAPAS_2026-08-30.md:211 e 'NI' em A_planos_execucao.md:65.
+
+### F4695 · 14 handlers só com toast e ~55 botões sem onClick
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc: 14 handlers que só mostram toast; cerca de 55 botões sem onClick confirmados; 4 `disabled` fixos com efeito de negócio (AssinaturaDigital 2×, NextBestWinLossCard "Sem conta", QuoteCadenceCard).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:204-206`
+- **O que falta:** Critério exige 'contagem de botões mortos/toast-only zerada'; o caso NextBestWinLossCard 'Sem conta' (citado no próprio doc como pendência) segue sem handler nem CTA alternativo. Falta adicionar ação/explicação a esse botão.
+- **Evidência:** src/components/win-loss/NextBestWinLossCard.tsx:49-51: botão 'Sem conta' com `disabled` fixo, sem handler, quando !data.accountId — beco sem saída real. src/pages/AssinaturaDigital.tsx:429 (botão Eye disabled quando !doc.file_url — estado correto, não é bug) e :437-447 (botão Send disabled fixo, com tooltip signatureIntegrationMessage e banner em :266-278 'Envio e assinatura eletrônica desativados' — limitação documentada ao usuário, não dead-button silencioso).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0633 · 82 botões icon-only sem nome acessível
 
@@ -399,6 +394,78 @@
 - **O que falta:** Preferências de push por categoria/horário (dado, UI e filtro em send-push-notification) e inclusão de push-subscribe/send-push-notification na allowlist de deploy.yml:144.
 - **Evidência:** Tabela public.notification_preferences existe com RLS (snapshot tables.md:215, 5 policies; colunas notify_stagnant_deals/notify_inactive_clients/notify_at_risk_goals/frequency/preferred_time) e UI em src/components/notifications/NotificationPreferenceCard.tsx:142-211 via src/hooks/useNotificationPreferences.ts:26,44,67, montada em src/pages/Notificacoes.tsx (rota AppRoutes.tsx:952). Porém são preferências de e-mail/alertas: supabase/functions/send-push-notification/index.ts não lê notification_preferences (grep 'notification_preferences\|quiet\|categor' → 0); BrowserPushSettings.tsx só subscribe/unsubscribe (linhas 29-32,155-164). Além disso push-subscribe e send-push-notification NÃO estão na allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep → 0) → não deployadas em produção, embora src/hooks/usePushNotifications.ts:58,136,187 as invoque.| cético: Confirmado: public.notificati…
 
+### F4704 · Componente NavLink.tsx
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc lista o componente `NavLink.tsx` — link de navegação.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1350-1363`
+- **O que falta:** Critério exige componente 'importado/renderizado por uma página alcançável por rota'; não ocorre — NavLink.tsx é código órfão, usado só pelo próprio re-export.
+- **Evidência:** src/components/navigation/NavLink.tsx:54-105 existe e é reexportado em src/components/navigation/index.ts:3. grep -rn "NavLink" src só retorna o próprio arquivo e esse barrel — nenhuma página/componente alcançável por rota importa NavLink do barrel e o renderiza. AppSidebar.tsx importa apenas NavItem/NavGroup do mesmo barrel.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4720 · Componente/tela App (7 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** src/App.tsx importa Toaster as SonnerComponent direto de sonner; main tem src/components/ui/toaster.tsx próprio.| App.tsx encadeia HelmetProvider → QueryClientProvider → TooltipProvider → PageErrorBoundary → XPToastProvider → BrowserRouter → KeyboardShortcutsProvider → AuthProvider → CommandPalette → Routes. \| React 10/10: error boundaries presentes. \| Checklist de acessibilidade. \| ADR-002: DevTools integrado para debugging. \| React.StrictMode está aninhado em src/main.tsx e src/App.tsx. \| JÁ RESOLVIDO (órfão), mas duplicidade persiste: App.tsx:20 importa components/performance; MainLayout.tsx:61 outro em components/admin.
+- **Fontes:** `docs/agentes/veredicto-branches-vivas-261117.md:187-190`, `docs/DOCUMENTACAO_SISTEMA.md:99-125`, `docs/reports/QA_ONDA_L_FINAL.md:86-86`, `docs/accessibility-checklist.md:8`, `docs/decisions/ADR-002-react-query-over-redux.md:29-29`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:272-272` e mais 1
+- **O que falta:** Unificar StrictMode (manter só em main.tsx ou só em App.tsx) e as duas implementações de PerformanceMonitor (performance/ vs admin/) — bugs já apontados pelo próprio doc seguem presentes. React Query Devtools e nome 'PageErrorBoundary' citados nos docs não existem no código atual.
+- **Evidência:** src/main.tsx:27-29 envolve <App/> em <React.StrictMode>; src/App.tsx:87,128 envolve toda a árvore em outro <React.StrictMode> aninhado — viola 'apenas um StrictMode na árvore'. PerformanceMonitor duplicado: App.tsx:20,114 monta '@/components/performance/PerformanceMonitor'; MainLayout.tsx:60-62,223 monta outra implementação de '@/components/admin/PerformanceMonitor' — viola 'uma única implementação'. 'PageErrorBoundary' citado nos docs não existe no código (grep -rn "PageErrorBoundary" src → 0 resultados; App.tsx usa GlobalErrorBoundary, src/App.tsx:13,94,123). '@tanstack/react-query-devtools' ausente de package.json (grep → 0 resultados) e <ReactQueryDevtools/> não aparece em App.tsx.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4721 · Componente/tela AppSidebar (6 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Sidebar com 3 modos de visualização, switcher para admin/manager, menus contextuais por perfil (5 principais + ferramentas), seções Sistema e Administração (somente admin).| Doc lista o componente `AppSidebar.tsx` — sidebar com navegação completa. \| Navegação lateral por modo. \| Sidebar colapsável com tooltips e skeleton durante carregamento de roles; footer com avatar, nome, e-mail e badge. \| src/components/layout/sidebar/sidebarMenuData.ts (310 linhas) consumido por AppSidebar.tsx:42 (getMainItems/getGroupedItems/systemItems/adminOnlyItems) → RoleAwareSidebar.tsx → MainLayout.tsx:106. \| NÃO INICIADO: interface MenuItem {title,url,icon} sem papel; só adminOnlyItems filtrado em AppSideb…
+- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:392-398; docs/FUNCIONALIDADES_SISTEMA.md:434-434`, `docs/DOCUMENTACAO_SISTEMA.md:1350-1363`, `docs/FUNCIONALIDADES_COMPLETAS.md:630-630`, `docs/FUNCIONALIDADES_SISTEMA.md:399-401`, `docs/estado/01_FRONTEND_ROTAS.md:235-236`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:56`
+- **O que falta:** Critério 'itens Manager ocultos para vendedor via metadado de papel' não satisfeito: ocultação funciona na prática, mas via array fixo separado, não via campo de papel na interface MenuItem — lacuna já declarada no doc e ainda presente.
+- **Evidência:** Cadeia real: sidebarMenuData.ts → AppSidebar.tsx:40-42,61 (useUserRoles) → RoleAwareSidebar.tsx → MainLayout.tsx. sidebarMenuData.ts:61-65 define `export interface MenuItem { title: string; url: string; icon: LucideIcon; }` — sem campo de papel, como o doc já descrevia ('NÃO INICIADO: interface MenuItem sem papel'). Bloqueio de 'Administração' em AppSidebar.tsx:287-296 é por `userType === 'admin'` sobre array separado (adminOnlyItems), não por metadado de papel no item.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4724 · Componente/tela BrowserPushSettings (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** BrowserPushSettings em Notificacoes.tsx; sem categorias nem horários.| Doc lista o componente `BrowserPushSettings.tsx` — push notifications do navegador.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:169`, `docs/DOCUMENTACAO_SISTEMA.md:972-986`
+- **O que falta:** UI e persistência de preferências por categoria de alerta e de janela de silêncio (não perturbe) — inexistentes no componente.
+- **Evidência:** src/components/settings/BrowserPushSettings.tsx (234 linhas, lido por completo): só há subscribe/unsubscribe/botão de teste; grep por 'categoria\|silen\|silêncio\|quiet\|dnd\|horário' no arquivo → 0 resultados. Rota/montagem confirmadas (src/pages/Notificacoes.tsx:49,486; src/routes/AppRoutes.tsx:952), mas o critério 'preferências por categoria e janela de silêncio persistidas' não é atendido.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4729 · Componente/tela LeadScoringDashboard (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** 46 arquivos > 400 linhas; plano de extrair helpers/sub-componentes (<300 linhas) de LeadScoringDashboard (1061), RaceArena (982), Client360View (943), Speedometer (878) e PricingIntelligenceHub.| Doc lista componentes gigantes e index.css de 63 KB; gap pede quebrar os 5 maiores.
+- **Fontes:** `docs/reports/AUDIT_2026-07-13.md:37-56`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:53,55`
+- **O que falta:** Quebrar RaceArena.tsx (630 linhas) e Speedometer.tsx (803 linhas) em subcomponentes/*Helpers.ts — ainda não feito.
+- **Evidência:** wc -l confirma: src/components/race/RaceArena.tsx = 630 linhas; src/components/dashboard/Speedometer.tsx = 803 linhas (ambos acima do limite de 400 do critério). Em contraste, src/components/pricing/PricingIntelligenceHub.tsx = 155 linhas e os diretórios src/components/lead-scoring/ (LeadScoringDashboard.tsx, LeadScoringHeader.tsx, LeadScoringKpis.tsx, LeadScoringSkeleton.tsx) e src/components/clients/ (Client360View.tsx + Client360ViewHelpers.ts, Client360Header.tsx, Client360KpiCards.tsx etc.) já foram quebrados em subcomponentes/helpers.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4733 · Componente/tela OnboardingChecklist (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** onboarding/OnboardingChecklist.tsx, focus/FocusModeToggle.tsx, race/RaceOnboardingChecklist.tsx via useCalmMode.ts; estado local, sem banco.| Checklist de onboarding do usuário no dashboard. \| Tour passo a passo de onboarding; hoje só OnboardingChecklist estático em Index.
+- **Fontes:** `docs/estado/05_DOMINIO_GAMIFICACAO_RACE.md:219`, `docs/FUNCIONALIDADES_COMPLETAS.md:53-53`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:21`
+- **O que falta:** Tour guiado passo a passo (lib ou componente dedicado) para novos usuários — inexistente; há apenas o checklist estático de progresso.
+- **Evidência:** src/components/onboarding/OnboardingChecklist.tsx é o único componente em src/components/onboarding/ (ls confirma); grep em package.json por 'joyride\|driver.js\|intro.js\|shepherd' → 0 resultados; grep por 'Tour\|tour' em src/components/onboarding/ → 0 resultados. useOnboardingChecklist.ts persiste progresso com dados reais (salespeople/sales/sales_goals), mas não há tour guiado passo a passo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4736 · Componente/tela ResetPassword (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** ResetPassword exibe 'pelo menos 6 caracteres' mas zod exige min(8).| L62 NI: ResetPassword.tsx:20 (min 8) vs :122 ("6 caracteres"). \| Doc lista o componente `ResetPassword.tsx` — fluxo de recuperação de senha.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:62-64`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:284`, `docs/DOCUMENTACAO_SISTEMA.md:161-169`
+- **O que falta:** Alinhar o texto da linha 122 ao mínimo real do schema (8 caracteres) ou vice-versa.
+- **Evidência:** src/pages/ResetPassword.tsx:20 — passwordSchema = z.string().min(8, 'Senha deve ter pelo menos 8 caracteres'); src/pages/ResetPassword.tsx:122 — texto exibido ao usuário: 'Escolha uma senha forte com pelo menos 6 caracteres'. Mismatch confirmado: schema exige 8, texto informa 6.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4738 · Componente/tela SecurityAlertSettings (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc lista o componente `SecurityAlertSettings.tsx` — configurações de alertas de segurança.| `Configuracoes.tsx:199-200`; security_alert_settings/security_alert_history 0/0.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:972-986`, `docs/estado/08_ADMIN_SEGURANCA.md:150`
+- **O que falta:** Nenhuma configuração gravada nem histórico alimentado em produção até o snapshot — feature implementada no código mas sem uso real confirmado; checar se o fluxo de escrita está de fato acionado em produção.
+- **Evidência:** Snapshot real do banco (stats.md:396-397, coletado 20/11/2026): public.security_alert_history = 0 linhas; public.security_alert_settings = 0 linhas em produção. Componente existe e está montado em Configuracoes.tsx com RLS permitindo INSERT/UPDATE para admin/manager, mas nenhum dado real foi persistido/gerado até a data da coleta.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3437 · Componente/tela ThemeProvider (2 afirmações nos docs)
 
 - **Tipo:** Componente
@@ -407,6 +474,15 @@
 - **O que falta:** A cor de destaque escolhida fica gravada, mas não é reaplicada quando o app carrega: nenhum provider global lê 'theme-config' (useCustomTheme só roda dentro de Configuracoes). Se o usuário recarrega qualquer outra página, a cor volta ao padrão até ele abrir /configuracoes de novo. Falta ler a configuração na inicialização, num provider ou hook montado em App.tsx/MainLayout. Também não existe nenhum componente com o nome ThemeProvider (só DashboardThemeProvider, em src/contexts/DashboardThemeContext.tsx:22, que é outra coisa).
 - **Evidência:** Dark mode está ligado: tailwind.config.ts:4 (darkMode: ["class"]); src/hooks/useTheme.ts:15-20 aplica a classe 'dark'/'light' na raiz e grava em localStorage; src/components/atoms/ThemeToggle.tsx:10-15 chama toggleTheme e é montado em src/components/templates/MainLayout.tsx:185 e src/components/organisms/DesktopTopBar.tsx:268. As 8 cores de destaque também existem, ao contrário do que disse o cético: src/hooks/useCustomTheme.ts:3-4 e :15-25 (purple, blue, green, orange, pink, cyan, amber, rose), aplicadas via --primary em :50-55 e gravadas em localStorage 'theme-config' em :87-88. A tela ThemeCustomizer (src/components/settings/ThemeCustomizer.tsx:86) está montada só em src/pages/Configuracoes.tsx:274, na rota /configuracoes (src/routes/AppRoutes.tsx:953). useCustomTheme só é chamado em ThemeCustomizer.tsx:49 (grep em src), e o veredito inicial NAO_IMPLEMENTADO está refutado.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4740 · Componente/tela ThemeToggle (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc lista o componente `ThemeToggle.tsx` — toggle de tema dark/light.| ThemeToggle + useTheme + ThemeCustomizer/useCustomTheme. \| aria-label fixo 'Tema claro' independente do tema.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1350-1363`, `docs/DOCUMENTACAO_SISTEMA.md:1356,973,1283,1312`, `docs/auditoria/RELATORIO_FALHAS.md:106-108`
+- **O que falta:** Tornar aria-label dinâmico conforme theme (ex.: 'Ativar modo escuro'/'Ativar modo claro') — hoje é texto estático incorreto para leitores de tela.
+- **Evidência:** src/components/atoms/ThemeToggle.tsx:23 — aria-label="Tema claro" é literal fixo, não depende de theme (que só altera ícones Sun/Moon em 27-39 e o texto do Tooltip em 45). O aria-label nunca reflete o estado atual do tema.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0640 · Componentes UI que envolvem elementos nativos usam forwardRef e displayName
 
@@ -539,6 +615,33 @@
 - **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:308,313,576`
 - **O que falta:** Virtualizar os kanbans (ClientKanban.tsx, boards de pipeline) e as tabelas de maior volume (Clientes, Vendas) até cobrir as 10 listas mais pesadas.
 - **Evidência:** react-window ^2.5.3 em package.json:143; único uso: src/components/win-loss/VirtualDealsList.tsx:2 (import { List } from 'react-window'), :148 <List>, consumido por src/components/win-loss/WinLossDealsDrawer.tsx:8,128. Kanbans/tabelas principais sem virtualização: grep -rn 'virtual\|Virtual' em src/components/pipeline/*.tsx e src/components/clients/ClientKanban.tsx → 0; grep -rl react-window\|@tanstack/react-virtual\|react-virtuoso em src/ → 1 arquivo (não 3 nem 10).| cético: Veredito mantido, mas há MAIS virtualização do que o verificador disse ('1 arquivo'): além de src/components/win-loss/VirtualDealsList.tsx (react-window), existe virtualização própria em src/components/ui/virtualized-list.tsx:5-29 (List manual com startIndex/endIndex), usada em src/components/dashboard/modules/OverviewModule.tsx:11,86, src/pages/ConversationalIntelligence.tsx:28,181, src/pages/NPSDashboard.tsx:26,2…
+
+### F4750 · Virtualização em relatórios e leaderboards grandes
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Infra de virtualização existe (virtualized-list, VirtualDealsList) mas relatórios/leaderboards fazem rows.map completo.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:110-112`
+- **O que falta:** Aplicar virtualização (VirtualDealsList/virtualized-list ou equivalente) em RankingCompetitivo.tsx, Relatorios.tsx, RelatorioAtividades.tsx e TopProductsRanking.tsx, que hoje renderizam listas inteiras via .map().
+- **Evidência:** grep por 'VirtualDealsList\|virtualized-list\|react-window\|react-virtual' em src/pages/RankingCompetitivo.tsx, Relatorios.tsx, RelatorioAtividades.tsx e TopProductsRanking.tsx → 0 resultados. src/pages/TopProductsRanking.tsx:48 usa products.map((product, index) => {...}) sem nenhuma virtualização, confirmando o padrão nas 4 páginas de ranking/relatório citadas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4752 · Agendamento (cron) send-alert-notifications (3 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** send-alert-notifications importa isAuthorizedCronRequest/X-Cron-Secret mas não tem cron.schedule nem entrada na allowlist de trigger_internal_edge_job (mig/20261002010000:27-38). Notificações de alerta nunca são enviadas automaticamente.| send-alert-notifications sem cron. \| Doc: só botão de teste NotificationPreferenceCard.tsx:66; alertas críticos do usuário não disparam.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:162`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:128`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:239-239`
+- **O que falta:** Adicionar 'send-alert-notifications' à allowlist ACTIVE em .github/workflows/deploy.yml (ou confirmar deploy manual) para que o cron, que já dispara, de fato acione a edge function em produção.
+- **Evidência:** Cron ativo no banco real: cron.md:48 — send-alert-notifications-5min (*/5 * * * *) chama public.trigger_internal_edge_job('send-alert-notifications'); cron-runs.md:367 mostra execuções 'succeeded' (apenas confirma que o INSERT assíncrono em pg_net não lançou exceção). grep por 'send-alert-notifications' em .github/workflows/deploy.yml → 0 resultados — a function NÃO está na allowlist ACTIVE (linha ~144), apesar de existir em supabase/functions/send-alert-notifications/ (confirmado via ls).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4753 · Agendamento (cron) webvitals-regression-alert-daily (2 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Job declarado nas migrations com alvo edge webvitals-regression-alert. Depende de _internal_secrets.| O doc lista `webvitals-regression-alert-daily` entre os 25 jobs pg_cron versionados em migrations (não verificado no banco).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:140`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:5`
+- **O que falta:** Adicionar 'webvitals-regression-alert' à allowlist ACTIVE em .github/workflows/deploy.yml para que o alerta diário de regressão de Web Vitals de fato execute em produção.
+- **Evidência:** Cron ativo no banco real: cron.md:33 — webvitals-regression-alert-daily (15 11 * * *) chama public.trigger_internal_edge_job('webvitals-regression-alert'); cron-runs.md:236 mostra execuções 'succeeded' (só confirma o enqueue assíncrono via pg_net, não resposta HTTP 200). grep por 'webvitals-regression-alert' em .github/workflows/deploy.yml → 0 resultados — function fora da allowlist ACTIVE, apesar de existir em supabase/functions/webvitals-regression-alert/ (confirmado via ls).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0732 · 148 arquivos mortos removidos
 
@@ -983,9 +1086,18 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** vercel.json inexistente; CSP só em index.html:56.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:174`
-- **O que falta:** Mover a CSP completa de index.html:56 para o header em vercel.json:22-24 (hoje só `frame-ancestors`); confirmar headers com `curl -I` em produção.
-- **Evidência:** vercel.json existe (contradiz docs/auditoria/.../G_infra_ci_integracoes.md:174): vercel.json:3-8 rewrite `/(.*)`→`/index.html`; vercel.json:9-37 headers X-Content-Type-Options, X-Frame-Options, Referrer-Policy, HSTS e `Content-Security-Policy: frame-ancestors 'self'` (vercel.json:22-24). A CSP completa (default-src/script-src/connect-src) continua só na meta em index.html:56. Resposta HTTP de produção não verificável daqui: `curl -I https://promo-champions-v2-1.vercel.app/` → 403 do proxy do ambiente.| CONTESTADO pelo cético (IMPLEMENTADO): O critério ('vercel.json presente com rewrites e headers; resposta HTTP traz CSP') está atendido no repositório. Rewrite de SPA em vercel.json:3-8 (`/(.*)`→`/index.html`). Headers de segurança em vercel.json:13-36 (nosniff, X-Frame-Options, HSTS, Referrer-Policy). Header `Content-Security-Policy: frame-ancestors 'self'` em vercel.json:21-24, que é ju…
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
+- **O que falta:** Mover a CSP completa (default-src/script-src/connect-src/etc.) de index.html:56 para header em vercel.json, para que a diretiva efetivamente aplicada via header (hoje só frame-ancestors) cubra a política toda; ou, alternativamente, corrigir o doc para registrar que apenas frame-ancestors foi movido para header, mantendo o resto em meta. Também falta confirmar via `curl -I` em produção (bloqueado pelo proxy deste ambiente).
+- **Evidência:** vercel.json:3-8 tem rewrite SPA `/(.*)` → `/index.html`; vercel.json:13-36 tem X-Content-Type-Options, X-Frame-Options, Referrer-Policy, HSTS e `Content-Security-Policy: frame-ancestors 'self'` (vercel.json:21-24). Isso resolve duas das três lacunas apontadas em docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:174 ("Sem rewrites de SPA e sem headers de segurança"). Mas a terceira lacuna do mesmo item do doc — "a CSP existe só em <meta>" — continua verdadeira: a política completa (default-src, script-src, connect-src, style-src, etc.) só está em index.html:56; o header em vercel.json só carrega `frame-ancestors`, que é justamente a única diretiva que a meta tag não pode aplicar, não a CSP inteira. Resposta HTTP real de produção não verificável deste ambiente (`curl -I` bloqueado pelo proxy).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
+
+### F0865 · Zero ciclos de import + dependency-cruiser configurado
+
+- **Tipo:** Doc/config
+- **O que os docs afirmam:** Doc afirma zero ciclos de import (graphify-out/GRAPH_REPORT.md) e dependency-cruiser configurado em package.json:25.
+- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:45`
+- **O que falta:** Para zerar de fato: mover o tipo `BISDRData` para um arquivo de tipos próprio (ex. src/hooks/bi/biSDRTypes.ts) e remover a exceção `pathNot` de .dependency-cruiser.cjs:19-22; ou, caminho mais rápido, corrigir a documentação/afirmação para "zero ciclos de import em runtime" (type-only excluído e documentado).
+- **Evidência:** package.json:36 `deps:check` e .dependency-cruiser.cjs:15-25 (`no-circular`, severity error) rodam no CI (pr-checks.yml:141) e passam. Mas confirmado em código: src/hooks/bi/useBISDR.ts:10 importa `transformBISDRData` de `@/hooks/bi/useBISDRTransformers`, e useBISDRTransformers.ts:10 importa `type { BISDRData }` de `@/hooks/bi/useBISDR` — um ciclo real de import entre os dois arquivos. A regra só não falha porque (a) `RUNTIME_ONLY_TO` exclui `type-only`/`dynamic-import` (.dependency-cruiser.cjs:8-10) e (b) o próprio arquivo de config tem uma exceção `pathNot` nomeando explicitamente esses dois arquivos (.dependency-cruiser.cjs:19-22, comentário "Type-only cycle (import type BISDRData)"), confirmando que o autor da config sabia do ciclo e o excluiu deliberadamente da checagem. Logo "zero ciclos de import" como afirmação literal e incondicional é falsa; só é verdade com o qualificador "em…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3441 · Edge function send-push-notification (10 afirmações nos docs)
 
@@ -1142,90 +1254,89 @@
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** push-subscribe registra inscrição; send-push-notification envia; VAPID_PUBLIC_KEY/PRIVATE_KEY; UI PushNotificationSettings/BrowserPushSettings.
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:186,977,1013,1020,1697-1698`
-- **O que falta:** Adicionar push-subscribe e send-push-notification (e new-device-alert, único chamador do send-push) à allowlist ACTIVE em .github/workflows/deploy.yml:144, removendo 2-3 functions mortas para caber no limite de 100; cadastrar VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY nos secrets (não verificável aqui).
-- **Evidência:** Código completo: supabase/functions/push-subscribe/index.ts:66 (VAPID_PUBLIC_KEY), supabase/functions/send-push-notification/index.ts:343-350 (exige VAPID_PUBLIC_KEY/PRIVATE_KEY, assina RFC 8292), public/sw.js:11-32 (handler push), src/hooks/usePushNotifications.ts:58,130,136 (invoke push-subscribe + pushManager.subscribe), UI src/components/settings/BrowserPushSettings.tsx e src/components/security/PushNotificationSettings.tsx montadas em src/pages/Notificacoes.tsx e Configuracoes.tsx; tabela push_subscriptions com RLS (contexto/supabase/tables/public/push_subscriptions.md:7-9, 8 policies). MAS: `grep push-subscribe\|send-push-notification .github/workflows/deploy.yml` → 0 na allowlist ACTIVE (linha 144); docs/prod-readiness.md:372,403 confirmam `OPTIONS → 404 NOT_FOUND (não publicada)`.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar push-subscribe e send-push-notification à allowlist ACTIVE de .github/workflows/deploy.yml:144; confirmar secrets VAPID (não verificável sem acesso ao painel).
+- **Evidência:** Código completo: supabase/functions/push-subscribe/index.ts:66 (VAPID_PUBLIC_KEY), supabase/functions/send-push-notification/index.ts:343-350 (exige VAPID_PUBLIC_KEY/PRIVATE_KEY, assina RFC 8292), public/sw.js:11-32 (handler push), src/hooks/usePushNotifications.ts:58,130,136 (invoke push-subscribe + pushManager.subscribe), UI src/components/settings/BrowserPushSettings.tsx e src/components/security/PushNotificationSettings.tsx montadas em src/pages/Notificacoes.tsx e Configuracoes.tsx; tabela push_subscriptions com RLS (contexto/supabase/tables/public/push_subscriptions.md:7-9, 8 policies). MAS: `grep push-subscribe\|send-push-notification .github/workflows/deploy.yml` → 0 na allowlist ACTIVE (linha 144); docs/prod-readiness.md:372,403 confirmam `OPTIONS → 404 NOT_FOUND (não publicada)`.| cético: Li .github/workflows/deploy.yml:144 (lista ACTIVE completa) — busquei 'push-subscribe' e '…
 
 ### F0881 · VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY — Web Push
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Chaves VAPID para notificações push.
 - **Fontes:** `docs/SECRETS_ROTATION.md:37`
-- **O que falta:** Mesmo que F0879: publicar push-subscribe/send-push-notification via allowlist e confirmar secrets VAPID no painel Supabase (não verificável aqui).
-- **Evidência:** supabase/functions/send-push-notification/index.ts:346-350 lê VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY e aborta com `vapid_not_configured` se ausentes; push-subscribe/index.ts:66 devolve a chave pública; src/hooks/usePushNotifications.ts:130 registra subscription; public/sw.js:11. Porém ambas as functions estão fora da allowlist ACTIVE (.github/workflows/deploy.yml:144 → 0 ocorrências) e docs/prod-readiness.md:372,403 registram 404 em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Mesmo de F0879: publicar send-push-notification via allowlist e confirmar secrets VAPID.
+- **Evidência:** supabase/functions/send-push-notification/index.ts:346-350 lê VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY e aborta com `vapid_not_configured` se ausentes; push-subscribe/index.ts:66 devolve a chave pública; src/hooks/usePushNotifications.ts:130 registra subscription; public/sw.js:11. Porém ambas as functions estão fora da allowlist ACTIVE (.github/workflows/deploy.yml:144 → 0 ocorrências) e docs/prod-readiness.md:372,403 registram 404 em produção.| cético: Mesma allowlist lida em .github/workflows/deploy.yml:144: send-push-notification ausente, confirmando que a function que lê VAPID_PUBLIC_KEY/PRIVATE_KEY não está em produção.
 
 ### F0882 · 0 any no código-fonte (308 → 0)
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Onda C erradicou todos os any (308 → 0) com tipagem estrita.
 - **Fontes:** `docs/reports/QA_EXHAUSTIVE_2026-07-15.md:13-32`
-- **O que falta:** Tipar quotePdfExporter.ts:131 com `CellHookData` do jspdf-autotable e substituir `any` em global.d.ts por `unknown`/tipos do pacote para zerar a contagem.
-- **Evidência:** `rg -e ': any\b' -e 'as any\b' -e '<any>' src/ --glob '!types.ts'` → 3 ocorrências: src/lib/quotePdfExporter.ts:131 (`data: any`), src/global.d.ts:10,19 (ambient module jspdf-autotable), todas com `eslint-disable-next-line @typescript-eslint/no-explicit-any` (quotePdfExporter.ts:130, global.d.ts:7,9,16,18).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Tipar quotePdfExporter.ts:131 e global.d.ts:10,19 para zerar a contagem.
+- **Evidência:** `rg -e ': any\b' -e 'as any\b' -e '<any>' src/ --glob '!types.ts'` → 3 ocorrências: src/lib/quotePdfExporter.ts:131 (`data: any`), src/global.d.ts:10,19 (ambient module jspdf-autotable), todas com `eslint-disable-next-line @typescript-eslint/no-explicit-any` (quotePdfExporter.ts:130, global.d.ts:7,9,16,18).| cético: Rodei eu mesmo: `rg -n -e ': any\b' -e 'as any\b' -e '<any>' src/ --glob '!types.ts' \| grep -v test` → 3 ocorrências (src/global.d.ts:10,19; src/lib/quotePdfExporter.ts:131), todas com eslint-disable, igual ao relatado.
 
 ### F0885 · ARCH-02: auditar 70 eslint-disable exhaustive-deps genéricos
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** 70 diretivas `eslint-disable-next-line react-hooks/exhaustive-deps` com comentário boilerplate em race/_, security/_, lead-scoring/*; plano de converter para useEffectEvent/useRef ou justificar.
 - **Fontes:** `docs/reports/AUDIT_2026-07-13.md:38-57`
-- **O que falta:** Converter ou justificar individualmente as 48 diretivas com comentário genérico (concentradas em src/components/race/*), substituindo o boilerplate por motivo técnico específico ou refatorando com useRef/useEffectEvent.
-- **Evidência:** Contagem atual `rg -c 'react-hooks/exhaustive-deps' src/` = 50 (doc docs/reports/AUDIT_2026-07-13.md:38 dizia 70); 48 ainda com o boilerplate 'dependencias intencionais (comportamento pre-existente verificado)' (ex.: src/components/race/RaceArena.tsx:152,179, src/components/race/PitStopPanel.tsx:52, src/components/lead-scoring/LeadScoringDashboard.tsx:59); race/* = 17, lead-scoring/* = 1, security/* = 1 (KnownDevices.tsx:94 com justificativa específica).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Converter/justificar individualmente as diretivas restantes com comentário genérico, concentradas em race/*.
+- **Evidência:** Contagem atual `rg -c 'react-hooks/exhaustive-deps' src/` = 50 (doc docs/reports/AUDIT_2026-07-13.md:38 dizia 70); 48 ainda com o boilerplate 'dependencias intencionais (comportamento pre-existente verificado)' (ex.: src/components/race/RaceArena.tsx:152,179, src/components/race/PitStopPanel.tsx:52, src/components/lead-scoring/LeadScoringDashboard.tsx:59); race/* = 17, lead-scoring/* = 1, security/* = 1 (KnownDevices.tsx:94 com justificativa específica).| cético: Rodei `rg -c 'react-hooks/exhaustive-deps' src/` e somei a coluna de contagem → total 50 (não 70 como o doc antigo dizia, mas ainda numeroso e concentrado em src/components/race/*), confirmando a reavaliação do verificador.
 
 ### F0887 · Hooks sem dados mockados ou hardcoded
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Doc afirma que todos os hooks em src/hooks/ estão conectados a dados reais do Supabase, nenhum usa mock ou hardcode.
 - **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:545-547`
-- **O que falta:** Substituir o valor fixo 85 em useClientVsIndustry.ts:39 por RPC real de métrica do cliente (ou estado vazio honesto) e remover a derivação fictícia de `category` em usePurchaseHistory.ts:78.
-- **Evidência:** Maioria real (Supabase), mas há dado fictício no caminho principal: src/hooks/bi/useClientVsIndustry.ts:39 `client: 85, // Mock client value for now` (consumido por src/pages/BusinessIntelligencePage.tsx); src/hooks/orders/usePurchaseHistory.ts:76-78 'Mocking some fields' (category derivada do nome do produto; consumido por src/components/purchase-intelligence/ClientPurchaseHistory.tsx). Math.random em src/hooks é só para ids/confetti/jitter (useRetryMutation.ts:47, useLevelUpCelebration.ts:121, useRaceDisplayEvents.ts:24), não dado de negócio.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Substituir o valor fixo 85 por métrica real e remover a derivação fictícia de category.
+- **Evidência:** Maioria real (Supabase), mas há dado fictício no caminho principal: src/hooks/bi/useClientVsIndustry.ts:39 `client: 85, // Mock client value for now` (consumido por src/pages/BusinessIntelligencePage.tsx); src/hooks/orders/usePurchaseHistory.ts:76-78 'Mocking some fields' (category derivada do nome do produto; consumido por src/components/purchase-intelligence/ClientPurchaseHistory.tsx). Math.random em src/hooks é só para ids/confetti/jitter (useRetryMutation.ts:47, useLevelUpCelebration.ts:121, useRaceDisplayEvents.ts:24), não dado de negócio.| cético: Li diretamente src/hooks/bi/useClientVsIndustry.ts: linha com `client: 85, // Mock client value for now as we don't have a specific client metric RPC yet`; e src/hooks/orders/usePurchaseHistory.ts: comentário 'Mocking some fields if they don't exist yet' com `category: order.items?.[0]?.product_name?.split(' ')[0] \|\| 'Geral'` — dado fi…
 
 ### F0890 · Multi-fuso horário por usuário/conta
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** timezone só na config de cadência (CadenceAlertConfig).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:35`
-- **O que falta:** Coluna timezone em profiles (ou user_app_settings) com RLS, seletor na tela de configurações do usuário e aplicação em src/utils/dateHelpers.ts e agendamentos.
-- **Evidência:** timezone só em configs de automação: src/components/sales/cadence/CadenceAlertConfig.tsx:38,59,223 (default 'America/Sao_Paulo'), src/components/sales/cadence/CadenceOutcomeConfig.tsx, src/pages/AdminFilaTarefasAutomaticas.tsx; no banco real a coluna `timezone` existe apenas em auto_task_queue_settings, cadence_alert_templates e cadence_outcome_rules (grep em contexto/supabase/tables/public/*.md); nenhuma coluna timezone em profiles/user_settings.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar coluna/mecanismo de timezone por usuário (não há nem tabela 'profiles' nem coluna dedicada em user_app_settings) e aplicá-lo a datas/agendamentos.
+- **Evidência:** timezone só em configs de automação: src/components/sales/cadence/CadenceAlertConfig.tsx:38,59,223 (default 'America/Sao_Paulo'), src/components/sales/cadence/CadenceOutcomeConfig.tsx, src/pages/AdminFilaTarefasAutomaticas.tsx; no banco real a coluna `timezone` existe apenas em auto_task_queue_settings, cadence_alert_templates e cadence_outcome_rules (grep em contexto/supabase/tables/public/*.md); nenhuma coluna timezone em profiles/user_settings.| cético: Verifiquei o snapshot do banco real: não existe tabela `profiles`; a única tabela candidata, user_app_settings, é um key-value genérico (user_id, key, value jsonb) sem coluna timezone dedicada (lido arquivo tables/public/user_app_settings.md completo). timezone só aparece em configs de automação (CadenceAlertConfig.tsx etc.), confirmando que não há timezone por usuário/conta.
 
 ### F0893 · Envio centralizado de notificações de alerta (send-alert-notifications)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Edge send-alert-notifications (Service) despacha notificações de alerta (e-mail/push).
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1018`
-- **O que falta:** Incluir send-alert-notifications na allowlist ACTIVE de .github/workflows/deploy.yml:144 (ou desagendar o job 85 que roda a cada 5 min contra 404); confirmar RESEND_API_KEY nos secrets (não verificável aqui).
-- **Evidência:** Código completo: supabase/functions/send-alert-notifications/index.ts:1-20 (Resend, exige RESEND_API_KEY), :337 lê notification_preferences, :374 resend.emails.send, :232 insere em email_logs (tabela existe: contexto/supabase/tables/public/email_logs.md); cron real job 85 `send-alert-notifications-5min` */5 em contexto/supabase/cron.md:48 via trigger_internal_edge_job. MAS a function não está na allowlist ACTIVE (.github/workflows/deploy.yml:144 → 0 ocorrências) e docs/prod-readiness.md:399 registra `OPTIONS → 404 NOT_FOUND (não publicada)`; cron-runs.md:367-372 'succeeded 1 row' é só o enfileiramento pg_net, não o envio. Envia só e-mail, não push.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Incluir send-alert-notifications na allowlist ACTIVE de deploy.yml:144; sem isso o cron de 5 em 5 min chama uma function inexistente em produção.
+- **Evidência:** Código completo: supabase/functions/send-alert-notifications/index.ts:1-20 (Resend, exige RESEND_API_KEY), :337 lê notification_preferences, :374 resend.emails.send, :232 insere em email_logs (tabela existe: contexto/supabase/tables/public/email_logs.md); cron real job 85 `send-alert-notifications-5min` */5 em contexto/supabase/cron.md:48 via trigger_internal_edge_job. MAS a function não está na allowlist ACTIVE (.github/workflows/deploy.yml:144 → 0 ocorrências) e docs/prod-readiness.md:399 registra `OPTIONS → 404 NOT_FOUND (não publicada)`; cron-runs.md:367-372 'succeeded 1 row' é só o enfileiramento pg_net, não o envio. Envia só e-mail, não push.| cético: Li .github/workflows/deploy.yml:144 e busquei 'send-alert-notifications' na lista ACTIVE → ausente, confirmando que a edge function central de notificações de alerta não está deployada em produção, apesar de cron e código completos e…
 
 ### F0894 · Migração incremental dos 132 arquivos da baseline da camada de dados
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** ADR-010: 132 arquivos permanecem na baseline; regra: ao tocar arquivo da baseline, migrar a query e removê-lo.
 - **Fontes:** `docs/decisions/ADR-010-service-layer.md:67-70`
-- **O que falta:** Adicionar `npm run check:data-layer` ao `ci` em package.json:58 e ao gate .github/workflows/pr-checks.yml para que a regra do ADR-010 (docs/decisions/ADR-010-service-layer.md:67-70) seja aplicada; sem isso a migração incremental depende de disciplina manual.
-- **Evidência:** scripts/baselines/data-layer.txt tem 131 entradas (134 linhas), único commit 813f591b1 (2026-11-16) — sem histórico de redução; scripts/check-data-layer.mjs:13-27 implementa baseline + exceção `// data-layer-ok`; package.json:37 `check:data-layer`, porém ausente do script `ci` (package.json:58), de lint-staged (package.json:191) e de .github/workflows/pr-checks.yml (`rg data-layer` → 0).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar check:data-layer ao ci (package.json) e ao gate .github/workflows/pr-checks.yml para tornar a migração incremental obrigatória, não apenas manual.
+- **Evidência:** scripts/baselines/data-layer.txt tem 131 entradas (134 linhas), único commit 813f591b1 (2026-11-16) — sem histórico de redução; scripts/check-data-layer.mjs:13-27 implementa baseline + exceção `// data-layer-ok`; package.json:37 `check:data-layer`, porém ausente do script `ci` (package.json:58), de lint-staged (package.json:191) e de .github/workflows/pr-checks.yml (`rg data-layer` → 0).| cético: Confirmei scripts/baselines/data-layer.txt com 134 linhas e package.json:37 com script 'check:data-layer'; rodei `grep -n data-layer .github/workflows/pr-checks.yml` → 0 resultados, confirmando que o gate de CI não aplica a regra do ADR-010.
 
 ### F0895 · Mobile push com deep links
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Falta push com deep link para a tela certa.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:121`
-- **O que falta:** Publicar send-push-notification + new-device-alert (allowlist deploy.yml:144) e secrets VAPID; push mobile nativo depende de app nativo inexistente (F0883).
-- **Evidência:** Deep link implementado no código: supabase/functions/send-push-notification/index.ts:359,416 (`data: { url: url|\| '/', ...data }`), public/sw.js:34-50 (notificationclick navega para data.url / openWindow), chamador supabase/functions/new-device-alert/index.ts:245,253 (url '/dashboard/seguranca'). Porém send-push-notification e new-device-alert estão fora da allowlist ACTIVE (.github/workflows/deploy.yml:144 → 0) e docs/prod-readiness.md:403 confirma 404 em produção; é Web Push, não push mobile nativo.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Publicar send-push-notification e new-device-alert via allowlist; push mobile nativo depende de app nativo inexistente (F0883).
+- **Evidência:** Deep link implementado no código: supabase/functions/send-push-notification/index.ts:359,416 (`data: { url: url|\| '/', ...data }`), public/sw.js:34-50 (notificationclick navega para data.url / openWindow), chamador supabase/functions/new-device-alert/index.ts:245,253 (url '/dashboard/seguranca'). Porém send-push-notification e new-device-alert estão fora da allowlist ACTIVE (.github/workflows/deploy.yml:144 → 0) e docs/prod-readiness.md:403 confirma 404 em produção; é Web Push, não push mobile nativo. \| cético: Mesma allowlist de deploy.yml:144: send-push-notification e new-device-alert ausentes, confirmando que o deep link de push (implementado no código) não roda em produção.
 
 ### F0897 · Etapa canônica 26/08 nº 62: Persistir onboarding (ownership, etapas, auditoria)
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Etapa canônica 62 (plano 26/08, matriz de status 30/08, estado 🔒): ou remover a promessa da rota; reload/multiusuário preserva estado.
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:212-212`
-- **O que falta:** Ligar OnboardingTracking.tsx às tabelas onboarding_journeys/onboarding_steps (hook com useQuery/useMutation, estados loading/erro/vazio) ou remover a promessa da rota, como pede docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:212.
-- **Evidência:** Rota /onboarding-tracking → src/pages/OnboardingTracking.tsx (src/routes/AppRoutes.tsx:925-926), mas a página (264 linhas) usa só useState/useMemo (imports :1-13); `rg 'localStorage\|supabase\|useQuery\|useMutation' src/pages/OnboardingTracking.tsx` → 0 — estado perdido no reload. Backend existe: tabelas onboarding_journeys/onboarding_steps com RLS (contexto/supabase/policies.md:520-523, tables/public/onboarding_steps.md:7-9), edge onboarding-launcher na allowlist escrevendo onboarding_journeys (index.ts:97,143), mas chamada só por src/components/customer-success/HelpdeskConnectorPanel.tsx:83; `rg onboarding_steps src/` (excl. types.ts) → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Ligar OnboardingTracking.tsx a onboarding_journeys/onboarding_steps via hook real com useQuery/useMutation e estados loading/erro/vazio.
+- **Evidência:** Rota /onboarding-tracking → src/pages/OnboardingTracking.tsx (src/routes/AppRoutes.tsx:925-926), mas a página (264 linhas) usa só useState/useMemo (imports :1-13); `rg 'localStorage\|supabase\|useQuery\|useMutation' src/pages/OnboardingTracking.tsx` → 0 — estado perdido no reload. Backend existe: tabelas onboarding_journeys/onboarding_steps com RLS (contexto/supabase/policies.md:520-523, tables/public/onboarding_steps.md:7-9), edge onboarding-launcher na allowlist escrevendo onboarding_journeys (index.ts:97,143), mas chamada só por src/components/customer-success/HelpdeskConnectorPanel.tsx:83; `rg onboarding_steps src/` (excl. types.ts) → 0.| cético: Li src/pages/OnboardingTracking.tsx:1-27 diretamente: imports são apenas useState/useCallback/useMemo, Helmet, motion, componentes de UI — nenhum import de supabase, useQuery ou useMutation, confirmando que a tela usa apenas estado local (p…
+
+### F4786 · Rota /configuracoes (6 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions access-denied-alerts, elevenlabs-tts, elevenlabs-voice, push-subscribe, send-password-reset, webauthn. Status no doc: BLOQUEADO: edge access-denied-alerts, push-subscribe, send-password-reset indisponível| API.md declara a rota `/configuracoes` renderizando o componente Configuracoes com acesso "autenticado". \| Personalização de skin. \| Rota /configuracoes incluída no sweep de acessibilidade autenticado. \| Rota /configuracoes (AppRoutes.tsx:270) renderiza src/pages/Configuracoes.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: me…
+- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:341-345; docs/FUNCIONALIDADES_SISTEMA.md:499-499`, `docs/DOCUMENTACAO_SISTEMA.md:967-970`, `docs/prod-readiness.md:143`, `docs/API.md:431-431`, `docs/FUNCIONALIDADES_COMPLETAS.md:613-613`, `docs/reports/QA_ONDA_L_FINAL.md:125-125` e mais 2
+- **O que falta:** edge function send-password-reset existe no repo mas não está na allowlist ACTIVE de deploy.yml, logo não é deployada em produção; o handler da UI chama uma função inexistente no ambiente real.
+- **Evidência:** src/components/security/PasswordResetApproval.tsx:83-84 chama supabase.functions.invoke('send-password-reset', ...). Verificado: grep 'send-password-reset' .github/workflows/deploy.yml → 0 ocorrências; a lista ACTIVE da allowlist (deploy.yml:144) não contém esse nome.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3485 · Rota /dashboard (8 afirmações nos docs)
 
@@ -1245,14 +1356,22 @@
 - **Evidência:** src/routes/AppRoutes.tsx:253 (/dashboard/:section → Index) sob ProtectedRoute (l.241). src/pages/Index.tsx (trecho l.114-148) valida a section por SECTION_MAP e manda o que não existe para Navigate /404. Mesmas edges fora da allowlist em .github/workflows/deploy.yml:144: nlq-query (src/hooks/nlq/useNLQ.ts:53, seção de análises) e rotate-daily-challenges (src/components/gamification/DailyChallengesCard.tsx:58, seção de competição).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
+### F4787 · Rota /notificacoes (5 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Central de notificações com preferências e configurações de som.| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions push-subscribe, sdr-consecutive-alerts, send-alert-notifications. Status no doc: BLOQUEADO: edge push-subscribe, sdr-consecutive-alerts, send-alert-notifications indisponível \| API.md declara a rota `/notificacoes` renderizando o componente Notificacoes com acesso "autenticado". \| Rota /notificacoes é uma das 8 cobertas por tests/e2e/pages-critical-routes.spec.ts. \| Rota /notificacoes (AppRoutes.tsx:269) renderiza src/pages/Notificacoes.tsx; sem role explícito (só autenticação global). Classificação do doc: IMPLEMENTA…
+- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:326-327; docs/FUNCIONALIDADES_SISTEMA.md:498-498`, `docs/DOCUMENTACAO_SISTEMA.md:954-957`, `docs/prod-readiness.md:196`, `docs/API.md:430-430`, `docs/testes/suites-ci.md:102-104`, `docs/estado/01_FRONTEND_ROTAS.md:189-189`
+- **O que falta:** edge function send-alert-notifications não está na allowlist ACTIVE, não roda em produção; salvar preferência de alerta falha em produção.
+- **Evidência:** src/components/notifications/NotificationPreferenceCard.tsx:65-66 chama supabase.functions.invoke('send-alert-notifications', ...). Verificado: grep 'send-alert-notifications' .github/workflows/deploy.yml → 0 ocorrências na allowlist ACTIVE (deploy.yml:144).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0898 · UI usePageAnalytics: dashboard de heatmap de navegação para admin
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Falta dashboard de heatmap de navegação para admin para usePageAnalytics (UI atual: 2 imports).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:88`
-- **O que falta:** Se o requisito é heatmap (fluxo entre páginas/sequência de navegação), falta visualização de transições em UsageAnalytics.tsx; o doc docs/FUNCIONALIDADES_SEM_UI.md:88 está desatualizado quanto ao nome do hook.
-- **Evidência:** `rg usePageAnalytics src/` → 0 (hook citado no doc não existe mais); tracking real em src/lib/analytics.ts:92 insere em page_analytics (tabela no banco real: contexto/supabase/tables/public/page_analytics.md); existe dashboard de uso src/pages/UsageAnalytics.tsx:3,30 com useUsageAnalytics (src/hooks/admin/useUsageAnalytics.ts:25 lê page_analytics agregado por rota) na rota /usage-analytics (AppRoutes.tsx:1029-1032) — é agregado por rota, não heatmap de navegação.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Visualização de heatmap/transições de navegação ainda não existe; doc original está desatualizado quanto ao nome do hook.
+- **Evidência:** `rg usePageAnalytics src/` → 0 (hook citado no doc não existe mais); tracking real em src/lib/analytics.ts:92 insere em page_analytics (tabela no banco real: contexto/supabase/tables/public/page_analytics.md); existe dashboard de uso src/pages/UsageAnalytics.tsx:3,30 com useUsageAnalytics (src/hooks/admin/useUsageAnalytics.ts:25 lê page_analytics agregado por rota) na rota /usage-analytics (AppRoutes.tsx:1029-1032) — é agregado por rota, não heatmap de navegação.| cético: Rodei `rg -n usePageAnalytics src/` → 0 resultados (hook citado no doc não existe mais); confirmei src/lib/analytics.ts:92 insere em page_analytics; existe dashboard agregado (UsageAnalytics.tsx) mas não um heatmap de navegação/transições entre páginas.
 
 ### F0900 · Nenhum dangerouslySetInnerHTML nem service_role no frontend
 
@@ -1368,6 +1487,24 @@
 - **Evidência:** vite.config.ts:145 (manualChunks); vite.config.ts:12-36 (VitePWA com globPatterns na l.24, navigateFallback na l.32, NetworkFirst na l.36); SW registrado por index.html:100 → public/register-sw.js:18. chunked-in existe em supabase/functions/_shared/chunked-in.ts e src/lib/supabase/chunkedIn.ts. ausente: grep -rliE 'indexedDB\|idb-keyval\|offlineQueue' src → 0 resultados.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
+### F4798 · Service/lib index (38 afirmações nos docs)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Repo define WON_SALE_STATUSES = [completed, won, closed] na linha 68; é a referência correta de status ganho que views/RPCs/edge functions não seguem.| Apenas 4 barrels em src/hooks. \| Doc declara a constante `ACTIVITY_TYPE` com valores: call, email, meeting, task, note (nota: §9 lista whatsapp/linkedin — divergência). \| Doc declara a constante `CACHE_TIMES` com valores: STALE_TIME: 5min, GC_TIME: 10min, REFETCH_INTERVAL: 30min. \| Doc declara a constante `DEAL_STATUS` com valores: draft, open, won, lost, cancelled. \| Doc declara a constante `ERROR_MESSAGES` com valores: mensagens de erro padronizadas em PT-BR. \| Doc declara a constante `PAGINATION` com valores: DEFAULT_PAGE_SIZE: 20, M…
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:16-34`, `docs/estado/09_HOOKS_SERVICES.md:436-440`, `docs/DOCUMENTACAO_SISTEMA.md:1506-1519`, `docs/DOCUMENTACAO_SISTEMA.md:1473-1496`, `docs/auditoria/RELATORIO_FALHAS.md:558-560`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:172-176` e mais 6
+- **O que falta:** RATE_LIMITS e TIMEOUTS citadas pelo doc não existem (só os comentários de seção vazios); VALIDATION como objeto de limites (MAX_STRING_LENGTH/MAX_ARRAY_SIZE) também não existe — existe apenas ERROR_MESSAGES.VALIDATION, uma mensagem de erro, sem relação com os valores citados.
+- **Evidência:** src/constants/index.ts lido por completo: linha 14 '// ===== RATE LIMITING =====' e linha 15 '// ===== VALIDAÇÃO =====' são apenas comentários-cabeçalho vazios, sem nenhuma const depois; linha 120 '// ===== TIMEOUTS =====' idem, sem export const TIMEOUTS. grep 'RATE_LIMITS\\|MAX_STRING_LENGTH\\|MAX_ARRAY_SIZE' src/constants/index.ts → 0 resultados. A única ocorrência de 'VALIDATION' é ERROR_MESSAGES.VALIDATION (linha 129), string de mensagem de erro, não objeto de limites. WON_SALE_STATUSES (linha 69), CACHE_TIMES (8), PAGINATION (20), DEAL_STATUS (28) e ACTIVITY_TYPE (112) existem de fato.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4801 · src/services vestigial: 6 arquivos
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** biService.ts, clientService.ts, comboService.ts, goalsService.ts, salesService.ts, salesService.test.ts — 99% do acesso a dados mora em hooks.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:18,31-33`
+- **O que falta:** goalsService.ts, um dos 5 arquivos de serviço citados pelo doc, não existe no repositório; os outros 4 (biService, clientService, comboService, salesService) existem.
+- **Evidência:** ls src/services/ confirma 9 arquivos: biService.ts, callFeedbackService.(test.)ts, clientService.ts, comboService.(test.)ts, knownDeviceService.ts, salesService.(test.)ts — nenhum goalsService. grep -rl 'goalsService' src/ → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0922 · Supabase Realtime para atualizações em tempo real
 
 - **Tipo:** Service/lib
@@ -1375,6 +1512,33 @@
 - **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:457-457`
 - **O que falta:** Para cada tabela assinada fora da publicação (daily_metrics, security_alert_history, ai_agent_actions, scheduled_sends, lead_score_trends, email_bulk_jobs e as demais apontadas pelo cético), decidir entre duas saídas: (a) migration com ALTER PUBLICATION supabase_realtime ADD TABLE, já com RLS conferida, ou (b) remover a assinatura morta do hook ou componente.
 - **Evidência:** O núcleo funciona: as assinaturas postgres_changes em src/ batem com tabelas que estão na publicação supabase_realtime do banco real. Exemplos: activities (realtime.md:14), sales (realtime.md:69, assinada em src/hooks/dashboard/useDashboardKPIs.ts:61) e notifications (realtime.md:49). Outras tabelas assinadas, porém, não estão na publicação: daily_metrics (src/hooks/dashboard/useDashboardKPIs.ts:66), security_alert_history (src/hooks/useSecurityAlertNotifications.ts:22-24), ai_agent_actions, scheduled_sends, lead_score_trends e email_bulk_jobs. Confirmei com grep que nenhuma delas aparece em realtime.md, embora existam em tables.md. security_alert_history entrou na publicação em supabase/migrations/20251214123050_948154a3-9f8b-411e-9140-318f92bddb7f.sql:3 e saiu em supabase/migrations/20260402110955_63a1a5c4-4145-43a6-a810-93c6e580e74e.sql:2 (DROP TABLE), o que mata o canal de alertas d…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4803 · Tipo utilitário RechartsFormatter em src/types/recharts.ts
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Plano cita tipo `RechartsFormatter` "já existente" em src/types/recharts.ts para substituir `formatter: any` nos gráficos Recharts.
+- **Fontes:** `docs/reports/AUDIT_2026-07-13.md:55-55`
+- **O que falta:** o tipo RechartsFormatter citado pelo doc não existe em nenhum arquivo do repositório; o arquivo real só cobre tipos de tooltip, não um formatter genérico.
+- **Evidência:** src/types/recharts.ts lido por completo: exporta apenas RechartsTooltipPayloadEntry e RechartsTooltipProps (linhas 3-13). grep -rn 'RechartsFormatter' src/ → 0 resultados em todo o repositório.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4805 · Tabela public.follow_up_notifications criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:182-182`
+- **O que falta:** tabela existe no banco real com RLS, mas nenhum código (hook, componente, edge function ativa, trigger) lê ou grava follow_up_notifications — a única menção fora de tipos gerados é um comentário descritivo numa função que nem é deployada; fluxo não está integrado ponta a ponta.
+- **Evidência:** grep -rl 'follow_up_notifications' src/ supabase/ → apenas src/integrations/supabase/types.ts (tipo gerado), migrations históricas, supabase/schema.sql e o comentário descritivo em supabase/functions/admin-conversion-trail/index.ts:8 (confirmado lendo o arquivo: é texto de comentário, não código .from()/.insert()/.select()). Snapshot real do banco (tables/public/follow_up_notifications.md) confirma a tabela existe com RLS habilitado (1 policy 'Users can manage their own notifications'). admin-conversion-trail não está na allowlist ACTIVE (grep → 0 ocorrências em deploy.yml).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4808 · Tabela push_subscriptions (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| Push depende de push_subscriptions (subscription do usuário), VAPID keys nos secrets e Service Worker registrado. \| Tabela push_subscriptions de integração/webhook com 0 linha(s) na medição: nenhum dispositivo inscrito em push.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:196-196`, `docs/RUNBOOK.md:141-144`, `docs/estado/13_INTEGRACOES.md:43`
+- **O que falta:** UI e hook de push notification chamam a edge function correta (push-subscribe), mas ela está fora da allowlist ACTIVE de deploy.yml e não roda em produção; a inscrição push falha em produção.
+- **Evidência:** src/hooks/usePushNotifications.ts:58,136,187 chama supabase.functions.invoke('push-subscribe', ...). Verificado: grep 'push-subscribe' .github/workflows/deploy.yml → 0 ocorrências na allowlist ACTIVE (deploy.yml:144); mesmo resultado para 'send-push-notification' e 'new-device-alert'.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0923 · a11y sweep em 175 rotas
@@ -1482,15 +1646,6 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:88`
 - **O que falta:** Budgets de queries e memória com gate; incluir bundle-size no ci-gate.
 - **Evidência:** Bundle: scripts/check-bundle-budget.mjs:18-42 budgets por chunk, enforce em .github/workflows/pr-checks.yml:636-668 (job bundle-size) e qa-exhaustive.yml:96-97. Lighthouse: .lighthouserc.json:9-21 asserts perf/a11y/LCP/CLS; job pr-checks.yml:598-634. Nenhum dos dois está no ci-gate (pr-checks.yml:704-711 needs só lint-and-typecheck,test,build,instrucoes-agentes); lighthouse é não-bloqueante em qa-exhaustive.yml:117 (`\|\| echo ::warning`). Budgets de queries/memória: ausente (grep -rn -i 'memory budget\|query budget\|maxQueries' scripts .github → 0).| cético: Bundle: scripts/check-bundle-budget.mjs:18-42, aplicado em .github/workflows/pr-checks.yml:668. Lighthouse: .lighthouserc.json:9-21, rodando em pr-checks.yml:598-634 (run 46173901990: jobs 'Bundle Size Check' e 'Lighthouse Performance Audit' com success). Nenhum dos dois entra no ci-gate (pr-checks.yml:711). Budgets de queries/memó…
-
-### F0941 · Ciclos de chunk eliminados (check-bundle-budget.mjs:18-40)
-
-- **Tipo:** Workflow CI
-- **O que os docs afirmam:** P087 P.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:177`
-- **O que falta:** Adicionar checagem de ciclos entre chunks a partir de bundle-stats/ (ou rollup-plugin-visualizer JSON) no check-bundle-budget.mjs e budgets para os chunks de rota pesados (App/WinLoss).
-- **Evidência:** Ciclo eliminado por fusão de chunks: vite.config.ts:157-165 (invariante react/Radix/catch-all no mesmo chunk 'vendor') e scripts/check-bundle-budget.mjs:37-39 (budget 'vendor' 330 KB). Mas não há guard automático contra ciclo de chunk: grep -rn -i circular scripts vite.config.ts → 0; .dependency-cruiser.cjs:15-16 (no-circular) cobre imports de código-fonte, não chunks do Rollup. Budgets App/WinLoss do item 87: chunks de rota ficam '⚪ untracked' (check-bundle-budget.mjs:61-69,89-90 — só vendor-* e **entry** têm teto).| CONTESTADO pelo cético (IMPLEMENTADO): O critério 'Sem ciclos' é atendido, medido por mim. O build dist/ de 20/11 (vite.config.ts sem mudança desde d9603220f, 18/11) tem 465 chunks e 4938 imports estáticos entre eles; uma análise de componentes fortemente conexos (Tarjan) sobre `import/from "./x.js"` em dist/assets encontrou 0 ciclos. Todos os vendor-* apontam só para vend…
-- **Revisão:** em disputa. O cético propõe Implementado e o juiz ainda não decidiu.
 
 ### F0942 · Etapa 89 do plano: Definir budgets de performance
 

@@ -2,9 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-132 itens não implementados, parciais ou não verificáveis neste domínio.
+154 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (34)
+## Não implementado (29)
 
 ### F2969 · ClientPurchaseHistory: botão "Ver Nota Fiscal"
 
@@ -12,26 +12,31 @@
 - **O que os docs afirmam:** Doc: botão sem ação.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:79-79`
 - **O que falta:** Adicionar onClick que abra/baixe a NF real do pedido.
-- **Evidência:** src/components/purchase-intelligence/ClientPurchaseHistory.tsx:513-515: botão 'Ver Nota Fiscal' sem onClick, diferente do botão 'Fechar' ao lado que tem handler.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** src/components/purchase-intelligence/ClientPurchaseHistory.tsx:513-515: botão 'Ver Nota Fiscal' sem onClick, diferente do botão 'Fechar' ao lado que tem handler.| cético: src/components/purchase-intelligence/ClientPurchaseHistory.tsx:513-515: <Button size="sm" ...>Ver Nota Fiscal</Button> sem onClick, enquanto o botão 'Fechar' ao lado (508-511) tem onClick={() => setSelectedOrder(null)}.
 
 ### F2973 · DuplicateBlockAudit: botões "Filtros" e "Exportar"
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Doc: botões sem ação.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:80-80`
-- **O que falta:** Implementar filtro e exportação reais.
-- **Evidência:** src/components/purchase-intelligence/DuplicateBlockAudit.tsx:44-57: botões 'Filtros' e 'Exportar' sem onClick; Input de busca (38-41) sem onChange.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Implementar filtro real (onChange + estado) e exportação (geração de arquivo).
+- **Evidência:** src/components/purchase-intelligence/DuplicateBlockAudit.tsx:44-57: botões 'Filtros' e 'Exportar' sem onClick; Input de busca (38-41) sem onChange.| cético: src/components/purchase-intelligence/DuplicateBlockAudit.tsx:38-57: Input de busca sem onChange, botões 'Filtros' (44-50) e 'Exportar' (51-57) sem onClick.
+
+### F6303 · Emissão/consulta de Nota Fiscal Eletrônica (NF-e) do pedido
+
+- **Tipo:** Ação/botão
+- **O que os docs afirmam:** O fluxo de pedidos referencia nota fiscal em dois pontos, mas nenhum é funcional: (1) botão "Ver Nota Fiscal" em ClientPurchaseHistory.tsx sem onClick/href; (2) estágio 'nf_emitida' definido em orderTracking/stages.ts mas nunca lido/escrito em nenhum outro arquivo. Não há tabela, coluna, edge function ou integração com provedor de NF-e em código ou banco real.
+- **Fontes:** `src/components/purchase-intelligence/ClientPurchaseHistory.tsx:511-514`, `src/lib/orderTracking/stages.ts:33,126-129`
+- **O que falta:** handler real no botão (onClick/rota), persistência do estágio nf_emitida (tabela/coluna), edge function e integração com provedor fiscal (SEFAZ/NF-e).
+- **Evidência:** src/components/purchase-intelligence/ClientPurchaseHistory.tsx:511-514 — botão sem onClick/href; src/lib/orderTracking/stages.ts:33,126-129 — chave 'nf_emitida' nunca lida/escrita fora deste arquivo; grep -ril "nota.fiscal\|nf-?e\|nfse" supabase/functions/ sem resultado; sem tabela/coluna correspondente em docs/contexto/supabase.| cético: src/components/purchase-intelligence/ClientPurchaseHistory.tsx:513-515 — <Button size="sm" className="gap-2..."><ExternalLink/> Ver Nota Fiscal</Button> sem onClick/href/to; src/lib/orderTracking/stages.ts:33 define FinancialStage inclui 'nf_emitida' e :126-129 define o StageDef (label 'Nota Fiscal Emitida'), mas é só metadado de UI — grep -rn "nf_emitida" src/ fora de stages.ts não mostra leitura/escrita real de status; grep -ril "nota.fiscal\|nf-?e\|nfse" supabase/functions/ → 0 resultados; nenhuma tabela/coluna de nota fiscal nos snapshots reais do …
 
 ### F2974 · EmptyStateGuide: "Começar Configuração" e "Ver Documentação"
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Doc: botões sem ação.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:81-81`
-- **O que falta:** Adicionar navegação real (useNavigate/Link) para configuração e documentação.
-- **Evidência:** src/components/purchase-intelligence/EmptyStateGuide.tsx:69-78: botões 'Começar Configuração' e 'Ver Documentação' sem onClick nem navegação.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar navegação real (useNavigate/Link).
+- **Evidência:** src/components/purchase-intelligence/EmptyStateGuide.tsx:69-78: botões 'Começar Configuração' e 'Ver Documentação' sem onClick nem navegação.| cético: src/components/purchase-intelligence/EmptyStateGuide.tsx:69-78: botões 'Começar Configuração' e 'Ver Documentação' sem onClick e sem <Link>.
 
 ### F2977 · Pricing: "Exportar Auditoria" (PricingHealthBanner)
 
@@ -39,8 +44,7 @@
 - **O que os docs afirmam:** Doc: botão sem ação.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:84-84`
 - **O que falta:** Implementar geração/download real do arquivo de auditoria.
-- **Evidência:** src/components/pricing/PricingHealthBanner.tsx:68-70: botão 'EXPORTAR AUDITORIA' sem onClick.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** src/components/pricing/PricingHealthBanner.tsx:68-70: botão 'EXPORTAR AUDITORIA' sem onClick.| cético: src/components/pricing/PricingHealthBanner.tsx:68-70: <Button>EXPORTAR AUDITORIA</Button> sem onClick.
 
 ### F2978 · Pricing: "Exportar Sugestões" (ProductRecommenderCard)
 
@@ -48,8 +52,7 @@
 - **O que os docs afirmam:** Doc: botão sem ação.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:84-84`
 - **O que falta:** Implementar exportação real.
-- **Evidência:** src/components/pricing/ProductRecommenderCard.tsx:99-104: botão 'Exportar Sugestões de Tabela de Preço' sem onClick.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** src/components/pricing/ProductRecommenderCard.tsx:99-104: botão 'Exportar Sugestões de Tabela de Preço' sem onClick.| cético: src/components/pricing/ProductRecommenderCard.tsx:99-103: botão 'Exportar Sugestões de Tabela de Preço' sem onClick.
 
 ### F2979 · Pricing: "Ver Ranking" (TopDiscountersCard)
 
@@ -57,35 +60,31 @@
 - **O que os docs afirmam:** Doc: botão sem ação.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:84-84`
 - **O que falta:** Adicionar navegação real para tela/rota com ranking completo.
-- **Evidência:** src/components/pricing/TopDiscountersCard.tsx:101-106: botão 'Ver Ranking Completo de Erosão' sem onClick nem Link.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** src/components/pricing/TopDiscountersCard.tsx:101-106: botão 'Ver Ranking Completo de Erosão' sem onClick nem Link.| cético: src/components/pricing/TopDiscountersCard.tsx:101-105: botão 'Ver Ranking Completo de Erosão' sem onClick nem Link.
 
 ### F2980 · PurchasePredictionCard: botões "Agendar" e "Proposta"
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Doc: botões sem ação.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:78-78`
-- **O que falta:** Implementar criação real de agendamento e proposta persistidos no banco.
-- **Evidência:** src/components/purchase-intelligence/PurchasePredictionCard.tsx:292-304: botões 'Agendar' e 'Proposta' sem onClick.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Implementar criação real de agendamento/proposta persistidos no banco.
+- **Evidência:** src/components/purchase-intelligence/PurchasePredictionCard.tsx:292-304: botões 'Agendar' e 'Proposta' sem onClick.| cético: src/components/purchase-intelligence/PurchasePredictionCard.tsx:291-303: botões 'Agendar' e 'Proposta' sem onClick.
 
 ### F2984 · Co-selling com split de comissão
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Múltiplos donos de deal e split de comissão; ausente (co_selling, commission_split, deal_split = 0).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:26`
-- **O que falta:** Toda a funcionalidade (schema, UI e cálculo de comissão com split) está ausente.
-- **Evidência:** grep -rln por 'commission_split','deal_split','co_selling' em src/, supabase/ e nos snapshots de tabelas do banco retorna vazio; não existem essas tabelas/colunas no banco real.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Toda a funcionalidade (schema, UI, cálculo com split) está ausente.
+- **Evidência:** grep -rln por 'commission_split','deal_split','co_selling' em src/, supabase/ e nos snapshots de tabelas do banco retorna vazio; não existem essas tabelas/colunas no banco real.| cético: grep -rln 'commission_split\|deal_split\|co_selling' em src/ e supabase/ retorna vazio; snapshot de tabelas do banco (docs/contexto/supabase/tables/public/) não lista essas tabelas/colunas.
 
 ### F2985 · CPQ avançado (regras de produto, bundling)
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta configure-price-quote avançado.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:104`
-- **O que falta:** Modelar product_bundles e implementar regras de empacotamento aplicadas de fato; hoje é só rótulo de UI.
-- **Evidência:** Não existe public.product_bundles no snapshot de tabelas (só quote_items/quotes/quotes_inbound). src/pages/Orcamentos.tsx usa 'CPQ'/'bundles' apenas como texto de título/descrição da tela (248-269), sem lógica de regra de produto ou bundling.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Modelar product_bundles e implementar regras de empacotamento; hoje é só rótulo de UI.
+- **Evidência:** Não existe public.product_bundles no snapshot de tabelas (só quote_items/quotes/quotes_inbound). src/pages/Orcamentos.tsx usa 'CPQ'/'bundles' apenas como texto de título/descrição da tela (248-269), sem lógica de regra de produto ou bundling.| cético: grep 'product_bundles' em src/ e supabase/migrations retorna vazio; src/pages/Orcamentos.tsx:248-269,529 usa 'CPQ'/'bundles' apenas como texto de título ('Quote-to-Cash (CPQ)', 'CPQ READY'), sem lógica de regra/bundling.
 
 ### F2986 · CPQ e regras de preço
 
@@ -93,26 +92,23 @@
 - **O que os docs afirmam:** Não iniciado.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:171`
 - **O que falta:** Implementar motor de regras de preço aplicado ao orçamento.
-- **Evidência:** Mesma base de F2985: não há motor de regras de preço aplicado à cotação (grep por pricing_rule/price_rule em Orcamentos.tsx vazio); a própria fonte do item já classifica como 'Não iniciado', sem artefatos_esperados.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** Mesma base de F2985: não há motor de regras de preço aplicado à cotação (grep por pricing_rule/price_rule em Orcamentos.tsx vazio); a própria fonte do item já classifica como 'Não iniciado', sem artefatos_esperados.| cético: Mesma base de F2985 — src/pages/Orcamentos.tsx só exibe texto 'CPQ' sem motor de regras de preço aplicado; a própria fonte do item classifica como 'Não iniciado'.
 
 ### F2989 · Buckets privados comprovantes-financeiro, nfe-xml e nfe-certificados no destino
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Buckets existentes no destino: comprovantes-financeiro, nfe-xml e nfe-certificados, todos privados.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:510-510`
-- **O que falta:** Criar os 3 buckets privados no projeto oficial; hoje não existem.
-- **Evidência:** storage.md (snapshot 20/11/2026) lista só avatars, call-recordings, quote-pdfs, report-exports, report-snapshots, winloss-reports. Nenhum bucket comprovantes-financeiro/nfe-xml/nfe-certificados existe. O doc citado (AUDITORIA_EXAUSTIVA_2026-08-26...:510) descreve um 'destino' de migração, não o Supabase oficial usyxfpqlsspldubptrdl.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar os 3 buckets privados no projeto Supabase oficial usyxfpqlsspldubptrdl; hoje nenhum existe.
+- **Evidência:** storage.md (snapshot 20/11/2026) lista só avatars, call-recordings, quote-pdfs, report-exports, report-snapshots, winloss-reports. Nenhum bucket comprovantes-financeiro/nfe-xml/nfe-certificados existe. O doc citado (AUDITORIA_EXAUSTIVA_2026-08-26...:510) descreve um 'destino' de migração, não o Supabase oficial usyxfpqlsspldubptrdl.| cético: contexto/supabase/storage.md (snapshot 20/11/2026): tabela de buckets lista só avatars, call-recordings, quote-pdfs, report-exports, report-snapshots, winloss-reports. Nenhuma linha com comprovantes-financeiro, nfe-xml ou nfe-certificados.
 
 ### F2995 · Co-selling com split de comissão
 
 - **Tipo:** Função SQL/RPC
 - **O que os docs afirmam:** Não iniciado.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:171`
-- **O que falta:** Implementar atribuição de múltiplos co-vendedores por venda com % configurável.
-- **Evidência:** ausente: grep -rln 'co_seller\|co-seller\|coSeller\|co_selling' src supabase → 0 resultados. Existe split SDR/Closer fixo (migration 20261013130000_comissao_regras_e_split_sdr.sql:17-90), mas é regra estrutural de papel, não co-selling configurável.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Implementar atribuição de N co-vendedores por venda com percentual configurável; split SDR/Closer existente é outra coisa.
+- **Evidência:** ausente: grep -rln 'co_seller\|co-seller\|coSeller\|co_selling' src supabase → 0 resultados. Existe split SDR/Closer fixo (migration 20261013130000_comissao_regras_e_split_sdr.sql:17-90), mas é regra estrutural de papel, não co-selling configurável.| cético: ausente: grep -rln 'co_seller\|co-seller\|coSeller\|co_selling\|coSelling' src supabase → 0 resultados. supabase/migrations/20261013130000_comissao_regras_e_split_sdr.sql implementa split fixo SDR/Closer (dois papéis estruturais pré-definidos via sales.sdr_id/closer_id), não atribuição configurável de múltiplos co-vendedores.
 
 ### F3925 · Editar preço de produto do fornecedor atualiza o painel de alertas de preço (#437)
 
@@ -143,36 +139,32 @@
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Falta integração de faturamento.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:108`
-- **O que falta:** Implementar integração de faturamento; nada existe hoje.
-- **Evidência:** ausente: grep -rn 'stripe\\b' src supabase -i → só falso-positivo em RaceCar.tsx:38 (comentário sobre faixa visual); grep 'recurly' → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Implementar integração de faturamento; nenhum artefato de billing existe hoje.
+- **Evidência:** ausente: grep -rn 'stripe\\b' src supabase -i → só falso-positivo em RaceCar.tsx:38 (comentário sobre faixa visual); grep 'recurly' → 0 resultados.| cético: grep -i 'stripe' em src/supabase bate só em src/components/race/*.ts(x) e src/lib/bi/dossierPdfGenerator.ts/useBIDossierExport.ts com theme:'striped' (tabela com zebra striping do jspdf-autotable) — nada ligado a Stripe/billing. grep 'recurly' → 0 resultados.
 
 ### F2999 · CLM, faturamento, reconhecimento de receita, MRR/ARR
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Nenhuma integração de contratos/faturamento/assinatura (stripe, recurly, contract_lifecycle, subscription_).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:33`
-- **O que falta:** Construir módulo de CLM/MRR/ARR; não existe nenhum artefato.
-- **Evidência:** ausente: grep -rln 'contract_lifecycle\|subscription_plan\|subscription_billing' src supabase → único hit é winloss-webhook-dispatcher (subscription de webhook, falso positivo).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Construir módulo de CLM/faturamento/MRR-ARR; não existe nenhum artefato de domínio.
+- **Evidência:** ausente: grep -rln 'contract_lifecycle\|subscription_plan\|subscription_billing' src supabase → único hit é winloss-webhook-dispatcher (subscription de webhook, falso positivo).| cético: ausente: grep -rln 'contract_lifecycle\|subscription_plan\|subscription_billing\|mrr_\|arr_' src supabase (.ts/.tsx/.sql) → só supabase/functions/winloss-webhook-dispatcher/index.ts, que é 'subscription' de webhook (assinatura de evento), falso-positivo semântico.
 
 ### F3008 · Multi-moeda com FX
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Multi-moeda com taxa de câmbio; só aparece em src/test/factories.ts.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:34`
-- **O que falta:** Usar currency/exchange_rate em algum cálculo/exibição real.
-- **Evidência:** quotes.exchange_rate existe no banco (migration 20260513180157...:18) mas grep -rln 'exchange_rate' src fora de test/factories.ts e types.ts gerado → 0 resultados; nenhuma lógica de negócio usa.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Usar currency/exchange_rate em algum cálculo ou exibição real de cotações/vendas.
+- **Evidência:** quotes.exchange_rate existe no banco (migration 20260513180157...:18) mas grep -rln 'exchange_rate' src fora de test/factories.ts e types.ts gerado → 0 resultados; nenhuma lógica de negócio usa.| cético: ausente: grep -rn 'exchange_rate\|fx_rate' src --include='_.ts' --include='_.tsx' excluindo test/factories.ts e types.ts gerado → 0 resultados; a coluna quotes.exchange_rate existe no schema (migration 20260513180157...) mas nenhuma lógica de UI/hook a lê ou usa.
 
 ### F3011 · Auto-aprovação abaixo de limite
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Pedidos abaixo do threshold aprovam automaticamente.
 - **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:256-256`
-- **O que falta:** Implementar trigger que compare valor ao limite e aprove automaticamente.
-- **Evidência:** approval_workflows.auto_approve_below existe (schema.sql:835) mas ausente: nenhuma trigger/função SQL a lê/compara; useApprovalWorkflows.ts:15 só declara o tipo. Tabela com 0 linhas (stats.md:342).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Implementar trigger/função SQL que compare o valor ao limite e aprove automaticamente; hoje não há nenhuma rotina que leia a coluna.
+- **Evidência:** approval_workflows.auto_approve_below existe (schema.sql:835) mas ausente: nenhuma trigger/função SQL a lê/compara; useApprovalWorkflows.ts:15 só declara o tipo. Tabela com 0 linhas (stats.md:342).| cético: coluna approval_workflows.auto_approve_below existe (supabase/schema.sql:835), mas ausente: grep -rn 'auto_approve_below' no dump de funções reais do banco (contexto/supabase/functions/) → 0 resultados, e contexto/supabase/triggers.md não cita nenhum trigger sobre essa coluna; src/hooks/admin/useApprovalWorkflows.ts:15 só declara o campo no tipo TS, sem lógica de comparação; tabela approval_workflows com 0 linhas (stats.md:342).
 
 ### F3022 · Deal rooms (espaço compartilhado com cliente)
 
@@ -187,90 +179,33 @@
 - **Tipo:** Tabela/view/coluna
 - **O que os docs afirmam:** Falta múltiplos owners por deal com split.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:141`
-- **O que falta:** coluna co_owners ausente em tables/public/sales.md (tabela existe)
-- **Evidência:** coluna co_owners ausente em tables/public/sales.md (tabela existe)
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** co-selling com múltiplos owners e split de comissão por deal continua inexistente; commission_rules suporta só 1 vendedor por regra.
+- **Evidência:** coluna co_owners ausente em tables/public/sales.md (tabela existe)| cético: tables/public/sales.md não tem coluna co_owners (grep -n 'co_owner' tables/public/sales.md → 0 resultados). tables/public/commission_rules.md:17-30 mostra que commission_rules tem apenas `salesperson_id` (uuid, singular) — não há estrutura de múltiplos donos/split por deal. ausente: ls tables/public \| grep -E 'co_owner\|split' → 0 resultados.
 
-### F3947 · Estoque vinculado ao produto
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Produto possui estoque associado.
-- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:126-126`
-- **O que falta:** coluna stock ausente em tables/public/products.md (tabela existe)
-- **Evidência:** coluna stock ausente em tables/public/products.md (tabela existe)
-- **Revisão:** sem contestação cética concluída.
-
-### F3948 · Limites críticos de estoque
+### F6123 · Dinheiro em NUMERIC(15,2) na cadeia venda→pedido→comissão (77 colunas fora do padrão)
 
 - **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Threshold de estoque crítico.
-- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:476-476`
-- **O que falta:** coluna min_stock ausente em tables/public/products.md (tabela existe)
-- **Evidência:** coluna min_stock ausente em tables/public/products.md (tabela existe)
-- **Revisão:** sem contestação cética concluída.
+- **O que os docs afirmam:** 77 colunas monetárias fora de NUMERIC(15,2) (só 6 conformes): sales.amount numeric(12,2), sales.total_cost/margin_amount numeric(14,2), quotes.total_value numeric, quotes.subtotal decimal(12,2), orders.total numeric(12,2), commissions.commission_amount numeric(12,2), commissions.sdr_commission_amount numeric, products.price decimal(12,2), revenue_forecasts.*_amount numeric.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:191,300`
+- **O que falta:** Migration ALTER COLUMN TYPE numeric(15,2) em toda a cadeia venda→pedido→comissão, aplicada em produção.
+- **Evidência:** Confirmado via tables/public/_.md: sales.amount numeric(12,2), total_cost/margin_amount numeric(14,2); quotes.total_value/subtotal numeric sem escala; orders.subtotal/total numeric(12,2); commissions.commission_amount numeric(12,2), sdr_commission_amount numeric; products.price numeric; revenue_forecasts.__amount numeric. Nenhuma coluna da cadeia está em numeric(15,2) e não existe migration de padronização (grep 'ALTER COLUMN.*TYPE numeric' em supabase/migrations → 0 resultados). O estado alegado (padronização em NUMERIC(15,2)) simplesmente não existe em nenhum ponto da cadeia.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3949 · Multi-currency com conversão histórica
 
 - **Tipo:** Tabela/view/coluna
 - **O que os docs afirmam:** Falta conversão histórica de moeda.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:161`
-- **O que falta:** tabela/view "exchange_rates" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "exchange_rates" ausente do banco real (tables.md, views.md)
-- **Revisão:** sem contestação cética concluída.
-
-### F3950 · src/types/sales.ts tem 7 campos de rentabilidade
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Tipo de venda com 7 campos de rentabilidade que a branch antiga não tinha.
-- **Fontes:** `docs/agentes/branches-encerradas-261117.md:163`
-- **O que falta:** coluna ts ausente em tables/public/sales.md (tabela existe)
-- **Evidência:** coluna ts ausente em tables/public/sales.md (tabela existe)
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** não existe tabela de taxas de câmbio históricas nem aplicação por data em relatórios; só uma coluna de taxa pontual em outra entidade.
+- **Evidência:** tabela/view "exchange_rates" ausente do banco real (tables.md, views.md)| cético: ausente: grep -niE 'currency\|exchange\|moeda\|cambio' tables.md views.md → 0 resultados; ls tables/public \| grep -i exchange → 0 resultados. O único achado é uma coluna `exchange_rate` (singular, não histórica) referenciada em src/integrations/supabase/types.ts:14103/14148/14193, pertencente a outra tabela já existente — não uma tabela `exchange_rates` com série histórica por data.
 
 ### F3951 · Tabela deal_products (produtos do deal)
 
 - **Tipo:** Tabela/view/coluna
 - **O que os docs afirmam:** Produtos associados ao deal com quantidade, preço unitário, desconto e total.
 - **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:111-111`
-- **O que falta:** tabela/view "deal_products" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "deal_products" ausente do banco real (tables.md, views.md)
-- **Revisão:** sem contestação cética concluída.
-
-### F3952 · Tabela orders_conversion_seq (3 afirmações nos docs)
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Sequence deve ser monotônica e ≥ max sufixo; se atrás, setval.| Path accepted/won da RPC cria order via nextval() com formato ORC-YYYYMMDD-NNNNNNNN e avança a sequence +1. \| ADR-005: sequência monotônica orders_conversion_seq garante order_number único no formato ORC-<seq>.
-- **Fontes:** `docs/RUNBOOK.md:347-355`, `docs/RUNBOOK.md:199-205`, `docs/decisions/ADR-005-quote-to-sale-idempotency.md:14-14`
-- **O que falta:** tabela/view "orders_conversion_seq" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "orders_conversion_seq" ausente do banco real (tables.md, views.md)
-- **Revisão:** sem contestação cética concluída.
-
-### F3953 · Thresholds de aprovação por valor/desconto
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Limites que acionam aprovação.
-- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:255-255`
-- **O que falta:** coluna min_value ausente em tables/public/approval_workflows.md (tabela existe)
-- **Evidência:** coluna min_value ausente em tables/public/approval_workflows.md (tabela existe)
-- **Revisão:** sem contestação cética concluída.
-
-### F3954 · Vinculação deal → cliente + vendedor + produtos
-
-- **Tipo:** Tabela/view/coluna
-- **O que os docs afirmam:** Deal referencia cliente, vendedor e itens de produto.
-- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:121-121`
-- **O que falta:** tabela/view "client_id" ausente do banco real (tables.md, views.md)
-- **Evidência:** tabela/view "client_id" ausente do banco real (tables.md, views.md)
-- **Revisão:** sem contestação cética concluída.
-
-### F3955 · Concorrência segura: dedupe webhooks, transition_expected_version, specs quote-to-sale
-
-- **Tipo:** Teste
-- **O que os docs afirmam:** Etapa 77 P: 20260827000001, 20261002010100, 6 specs E2E; faltam cadências/workflows.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:78`
-- **O que falta:** arquivo de teste 20261002010100_transition_expected_version.sql ausente
-- **Evidência:** arquivo de teste 20261002010100_transition_expected_version.sql ausente
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** DealProduct é um stub de tipo nunca consumido por hook/componente/tabela real; produtos de uma venda continuam sendo 1 único product_id/product_name na própria linha de sales, não uma lista de itens.
+- **Evidência:** tabela/view "deal_products" ausente do banco real (tables.md, views.md)| cético: ausente: grep -i 'deal_products' em tables.md/views.md/tables/public/* → 0 resultados (sem tabela deal_products ou deal_items no banco real). src/types/index.ts:109-117 define uma interface `DealProduct` (quantity, unit_price, discount, total) e a usa em Deal.products? (linha 31), mas é o único uso: grep -rn 'DealProduct\|deal_products' src → só essas 2 linhas, sem hook, componente ou chamada real que a povoe.
 
 ### F3058 · Testes das edge functions financeiras (comissões/premiações, email-bulk-send)
 
@@ -285,9 +220,8 @@
 - **Tipo:** Teste
 - **O que os docs afirmam:** P1: criar variante que impersona user via SET LOCAL role authenticated + request.jwt.claim.sub para rodar standalone.
 - **Fontes:** `docs/reports/QUOTE_TO_SALE_QA_REPORT.md:93-128`
-- **O que falta:** arquivo de teste quote-to-sale-stress-service.sql ausente
-- **Evidência:** arquivo de teste quote-to-sale-stress-service.sql ausente
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** nem o arquivo -service.sql nem o padrão SET LOCAL role authenticated + request.jwt.claim.sub foram criados, nem como arquivo novo nem incorporados ao quote-to-sale-stress.sql existente.
+- **Evidência:** arquivo de teste quote-to-sale-stress-service.sql ausente| cético: ausente: find . -iname 'quote-to-sale-stress-service.sql' -not -path './node_modules/*' → 0 resultados. Só existe supabase/tests/quote-to-sale-stress.sql (arquivo base, sem a variante). Dentro desse arquivo base: ausente: grep -n 'SET LOCAL\|request.jwt.claim.sub\|role authenticated' supabase/tests/quote-to-sale-stress.sql → 0 resultados — o padrão de impersonação de usuário via SET LOCAL também não foi incorporado ao arquivo existente.
 
 ### F3065 · Profiling do UPDATE lento de sales (388 ms)
 
@@ -305,25 +239,23 @@
 - **O que falta:** Trocar o 'EXCEPTION WHEN OTHERS THEN NULL' de fn_convert_quote_to_sale (linha 139) por um INSERT em public.edge_call_failures que registre o erro. Cobrir com um teste que force a falha do INSERT de audit_logs.
 - **Evidência:** docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:351 aceita o achado como PARCIAL alegando mitigação por tests/e2e/quote-to-sale-audit-log.spec.ts. Mas o teste (tests/e2e/quote-to-sale-audit-log.spec.ts:27-121) só verifica que o INSERT em audit_logs grava com as colunas corretas no caminho feliz (reuso, criação, idempotência) — nenhum caso força uma falha do INSERT. A função real de produção (.../contexto/docs/contexto/supabase/functions/public/fn_convert_quote_to_sale__7014f3da0d296da6.sql:133-139, idêntica a supabase/migrations/20260710142606_502f6e24-0b43-463f-9cc3-202ff44796a6.sql:134-139) ainda tem `BEGIN INSERT INTO public.audit_logs (...) ... EXCEPTION WHEN OTHERS THEN NULL; END;` — qualquer falha no INSERT de auditoria continua sendo engolida silenciosamente. grep -rl "edge_call_failures" supabase/migrations/ src/ supabase/functions/ mostra que essa tabel…
 
-## Parcial (98)
+## Parcial (125)
 
 ### F2966 · Botão "Enviar" cotação dispara envio real ao cliente
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Doc: o botão só muda status para `sent`; a edge `send-quote-to-client` existe e nada no front a chama, então a cotação não chega ao cliente.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:13-13`
-- **O que falta:** Incluir 'send-quote-to-client' na allowlist ACTIVE de deploy.yml:144 e confirmar deploy real/entrega.
-- **Evidência:** src/components/quotes/QuoteCard.tsx:58-92 (handleSend) já invoca supabase.functions.invoke('send-quote-to-client') de verdade (claim antigo do doc, de que só muda status, está desatualizado); supabase/functions/send-quote-to-client/index.ts:238-244 só marca status 'sent' após envio com sucesso real (email/whatsapp via edges). Mas 'send-quote-to-client' NÃO está na allowlist ACTIVE de .github/workflows/deploy.yml:144 (string ausente), logo não é deployada em produção e a chamada do front falha.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Incluir 'send-quote-to-client' na allowlist ACTIVE de deploy.yml e confirmar deploy/entrega real.
+- **Evidência:** src/components/quotes/QuoteCard.tsx:58-92 (handleSend) já invoca supabase.functions.invoke('send-quote-to-client') de verdade (claim antigo do doc, de que só muda status, está desatualizado); supabase/functions/send-quote-to-client/index.ts:238-244 só marca status 'sent' após envio com sucesso real (email/whatsapp via edges). Mas 'send-quote-to-client' NÃO está na allowlist ACTIVE de .github/workflows/deploy.yml:144 (string ausente), logo não é deployada em produção e a chamada do front falha.| cético: src/components/quotes/QuoteCard.tsx:61 chama supabase.functions.invoke('send-quote-to-client') de fato (não é mais só onUpdateStatus). .github/workflows/deploy.yml:45 (bloco ACTIVE, comentário linha 144) não contém 'send-quote-to-client' na allowlist — grep confirma ausência.
 
 ### F2967 · Botão Enviar da cotação chama send-quote-to-client
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** O "Enviar" em QuoteCard.tsx:113-120 só faz onUpdateStatus(sent); send-quote-to-client não tem chamador.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:118`
-- **O que falta:** Adicionar à allowlist e verificar entrega real (log do provedor) pós-deploy.
-- **Evidência:** Mesma evidência de F2966: QuoteCard.tsx:61 chama send-quote-to-client de fato (não é mais só onUpdateStatus(sent)). Gap atual é a function estar fora da allowlist de deploy.yml:144, então não roda em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar à allowlist e verificar entrega real pós-deploy.
+- **Evidência:** Mesma evidência de F2966: QuoteCard.tsx:61 chama send-quote-to-client de fato (não é mais só onUpdateStatus(sent)). Gap atual é a function estar fora da allowlist de deploy.yml:144, então não roda em produção.| cético: Mesma evidência de F2966: QuoteCard.tsx:61 chama a function; deploy.yml allowlist (linha 45, comentário em 144) não inclui 'send-quote-to-client'.
 
 ### F2975 · Envio de orçamento ao cliente (send-quote-to-client) plugado em /orcamentos
 
@@ -331,26 +263,77 @@
 - **O que os docs afirmam:** send-quote-to-client não tem chamador real (só authz_test/cors_lint_test). DIVERGENTE.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:133`
 - **O que falta:** Incluir na allowlist de deploy e validar entrega real.
-- **Evidência:** Claim do doc ('sem chamador real') desatualizado: QuoteCard.tsx:61 chama a function de fato; docs/contexto/codigo/edge-functions.json confirma 'chamada_pelo_front':['src/components/quotes/QuoteCard.tsx']. Gap atual: function fora da allowlist ACTIVE de deploy.yml:144, não deployada em produção.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** Claim do doc ('sem chamador real') desatualizado: QuoteCard.tsx:61 chama a function de fato; docs/contexto/codigo/edge-functions.json confirma 'chamada_pelo_front':['src/components/quotes/QuoteCard.tsx']. Gap atual: function fora da allowlist ACTIVE de deploy.yml:144, não deployada em produção.| cético: QuoteCard.tsx:61 chama send-quote-to-client de fato (claim do doc de 'sem chamador' está desatualizado); porém deploy.yml allowlist (linha 45) não inclui a function, logo não roda em produção.
 
 ### F2976 · Faltam handlers para visualizar/baixar assinatura
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Faltam handlers para visualizar e baixar assinatura digital.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:234-234`
-- **O que falta:** Implementar upload de arquivo real no fluxo de criação/edição para popular file_url; adicionar ação de download se distinta de visualizar.
-- **Evidência:** AssinaturaDigital.tsx:412-434: botão Eye abre doc.file_url em nova aba quando existe; disabled com aria-label quando não. Mas nenhum fluxo grava file_url: useDigitalSignatures.ts (handleCreateDocument) só grava title/description/status, sem upload — grep 'file_url' em src/ nunca aparece em INSERT/UPDATE de digital_signatures. Logo o botão nunca tem o que abrir na prática; não há ação separada de 'baixar'.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Implementar upload real que popule file_url; não há ação separada de download.
+- **Evidência:** AssinaturaDigital.tsx:412-434: botão Eye abre doc.file_url em nova aba quando existe; disabled com aria-label quando não. Mas nenhum fluxo grava file_url: useDigitalSignatures.ts (handleCreateDocument) só grava title/description/status, sem upload — grep 'file_url' em src/ nunca aparece em INSERT/UPDATE de digital_signatures. Logo o botão nunca tem o que abrir na prática; não há ação separada de 'baixar'.| cético: AssinaturaDigital.tsx:412-429: botão Eye abre doc.file_url condicionalmente, mas src/hooks/useDigitalSignatures.ts:74-83 (createDocument) insere apenas title/description/status/created_by — nunca grava file_url; grep 'file_url' em useDigitalSignatures.ts só aparece na tipagem (linha 21).
 
 ### F2983 · Approval matrix visual (existe básico)
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Existe aprovação básica; falta matriz visual.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:106`
-- **O que falta:** Construir matriz visual multi-nível de aprovação; hoje é só um contador simples de aprovadores.
-- **Evidência:** Rota /aprovacoes com CRUD completo (ver F2970), mas só tem campo numérico 'required_approvers' exibido como texto (ApprovalWorkflowsPage.tsx:543); não há matriz visual multi-nível (níveis distintos com aprovadores por nível, visualização em grade) — grep por 'level'/'multi-nível' não mostra tal UI.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Construir matriz visual multi-nível; hoje é apenas um contador de aprovadores.
+- **Evidência:** Rota /aprovacoes com CRUD completo (ver F2970), mas só tem campo numérico 'required_approvers' exibido como texto (ApprovalWorkflowsPage.tsx:543); não há matriz visual multi-nível (níveis distintos com aprovadores por nível, visualização em grade) — grep por 'level'/'multi-nível' não mostra tal UI.| cético: src/pages/ApprovalWorkflowsPage.tsx:422-426,543 trata 'required_approvers' como campo numérico simples exibido como texto ('N aprovador(es)'); não há estrutura de níveis distintos nem visualização em grade/matriz.
+
+### F6019 · Compliance ABC de estoque
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Classificação ABC do estoque.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:477-477`
+- **O que falta:** Classificação ABC não está integrada à página de Estoque como o doc descreve; existe como funcionalidade separada em Analytics (/analytics/abc).
+- **Evidência:** grep -in 'abc' src/pages/Estoque.tsx → 0 resultados; não há classificação ABC na tela de Estoque. A classificação ABC real existe em src/components/analytics/ABCAnalysis.tsx + src/hooks/bi/useABCAnalysis.ts, montada em src/pages/ABCAnalysisPage.tsx e registrada em src/routes/AppRoutes.tsx:114,567,570 sob a rota /analytics/abc, não /estoque.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6026 · Componente/tela CloserDashboard (5 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Gráfico de evolução do pipeline ao longo do tempo.| Dashboard do Closer (métricas/ranking/evolução). UI: src/pages/CloserDashboard.tsx:28,182. Hook/Service: src/hooks/useCloserMetrics.ts:74,83,156,210,256. Tabela/Function: salespeople, sales. Linhas no banco: 18 / 954. Sem lacuna declarada. \| Handoffs SDR → Closer. UI: src/pages/CloserDashboard.tsx:166 → CloserHandoffs.tsx:29,37,52. Hook/Service: inline. Tabela/Function: salespeople, sales (sdr_id). Linhas no banco: 954. Sem lacuna declarada. \| Comparação de receita entre períodos no dashboard Closer. \| Lista de orçamentos pendentes.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:67-67`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:82-82`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:83-83`, `docs/FUNCIONALIDADES_COMPLETAS.md:65-65`, `docs/FUNCIONALIDADES_COMPLETAS.md:68-68`
+- **O que falta:** Não existe lista navegável de orçamentos pendentes (por status enviado/rascunho) no Dashboard Closer — apenas um número agregado (CloserStatCard) e uma barra no funil de pipeline, ambos derivados da tabela sales, não de uma listagem de cotações.
+- **Evidência:** src/pages/CloserDashboard.tsx:163-169 mostra um CloserStatCard 'Orçamentos Pendentes' e src/hooks/useCloserMetrics.ts:112,122,189 calculam apenas uma contagem (inProposal = sales.filter(status==='proposal').length) e um bucket agregado no funil de pipeline — não é uma lista de orçamentos individuais com status enviado/rascunho. (O grep do cético 'orcamento\|Orcamento' sem cedilha deu 0 resultados por falha de encoding, mas a leitura confirma que não existe lista, só contagem/agregado.) As demais 4 sub-afirmações (ranking, evolução de receita, comparação de receita, handoffs) são reais.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6030 · Componente/tela Vendas (4 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Tela de gestão de filtros salvos com renomear, excluir e compartilhar; só existe SavedFiltersBar em Vendas e QuoteCadenceFilters.| Lista + busca + CRUD de vendas. UI: src/pages/Vendas.tsx:64,188,280. Hook/Service: src/hooks/sales/useSalesData.ts:18 → src/services/salesService.ts. Tabela/Function: sales. Linhas no banco: 954 (upd. máx. 2026-08-14). Sem lacuna declarada. \| Dashboard de Vendas com métricas, leads e conversões com IA integrada; arquivo src/pages/Vendas.tsx e hook useSalesData. \| Página Vendas.tsx exibe lista/grid de vendas com filtros.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:19`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:41-41`, `docs/reports/AUDIT_REPORT.md:6-29`, `docs/DOCUMENTACAO_SISTEMA.md:274-279`
+- **O que falta:** Não há ação de renomear nem de compartilhar filtro salvo — só salvar, aplicar (clique no chip) e excluir existem.
+- **Evidência:** src/components/filters/SavedFiltersBar.tsx (115 linhas, lido integralmente): usa useSavedFilters apenas para saveFilter.mutate (linha 29) e deleteFilter.mutate (linha 62); 0 ocorrência de 'rename' ou 'share'/'compartilhar' no arquivo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6031 · Insight de LTV do PurchaseIntelligenceHub
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc: "LTV 15% acima do segmento" e "+R$ 12.400" fixos.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:77-77`
+- **O que falta:** Insight de LTV e o insight de 'Queda de Ticket Médio' (linhas 158-165) são textos/valores fixos no código, não calculados a partir dos dados reais do cliente.
+- **Evidência:** src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx:152-165: quando clientId está selecionado, customAlerts injeta objeto com texto literal fixo 'O LTV deste cliente está 15% acima da média do seu segmento de atuação.' e impact '+R$ 12.400' — valores hardcoded, não calculados a partir do cliente selecionado, no caminho principal (tab Cliente).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6032 · IntelligenceAlerts com alertas reais
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc: `staticAlerts` ("5 clientes VIP atingiram 85%").
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:76-76`
+- **O que falta:** Alertas estáticos fictícios (ex. 'Empresa XPTO') sempre aparecem, inclusive misturados com alertas reais; não vêm de consulta/edge real.
+- **Evidência:** src/components/dashboard/modules/IntelligenceAlerts.tsx:25-50: staticAlerts é array hardcoded ('5 clientes VIP...', 'Empresa XPTO realizou 12 interações...') e a linha 52-58 mescla [...customAlerts, ...staticAlerts].slice(0,5) quando há customAlerts, ou retorna staticAlerts puro quando não há — dado fictício sempre presente no caminho principal.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6033 · IntelligenceSettings: Switch, "Resetar" e "Salvar Alterações"
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc: `Switch defaultChecked` sem estado; "Resetar" e "Salvar Alterações" sem ação; nenhuma configuração é salva.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:75-75`
+- **O que falta:** Todos os controles são decorativos (sem estado) e os botões Resetar/Salvar não têm handler — nada é lido ou persistido em tabela.
+- **Evidência:** src/components/purchase-intelligence/IntelligenceSettings.tsx (115 linhas, lido integralmente): Slider (linhas 54,67) usa defaultValue, Select (linha 77) usa defaultValue, Switch (linha 101) usa defaultChecked — todos não controlados, sem onChange/estado/useState; botões 'Resetar' (linhas 105-107) e 'Salvar Alterações' (linhas 108-110) sem onClick.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3914 · Expiração automática de cotações por SQL (check_quote_expirations) agendada
 
@@ -366,36 +349,32 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** receive-quote-webhook/index.ts:253 usa getPublicUrl; PDFs de orçamento acessíveis por URL.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:150`
-- **O que falta:** Trocar getPublicUrl() por createSignedUrl() em receive-quote-webhook/index.ts:285, removendo a URL pública inválida armazenada e o fallback frágil.
-- **Evidência:** Bucket quote-pdfs É privado em produção (storage.md: 'quote-pdfs| não \| 20.0 MB \| application/pdf'). QuoteDetailDialog.tsx:103-124 e send-quote-to-client/index.ts:143-158 já extraem o path e usam createSignedUrl com expiração. Mas receive-quote-webhook/index.ts:279-288 ainda chama getPublicUrl() (não signed) ao salvar quotes.pdf_url, e send-quote-to-client/index.ts tem fallback que usa a URL pública direto se a extração do path falhar.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Trocar getPublicUrl() por createSignedUrl() em receive-quote-webhook/index.ts:285.
+- **Evidência:** Bucket quote-pdfs É privado em produção (storage.md: 'quote-pdfs| não \| 20.0 MB \| application/pdf'). QuoteDetailDialog.tsx:103-124 e send-quote-to-client/index.ts:143-158 já extraem o path e usam createSignedUrl com expiração. Mas receive-quote-webhook/index.ts:279-288 ainda chama getPublicUrl() (não signed) ao salvar quotes.pdf_url, e send-quote-to-client/index.ts tem fallback que usa a URL pública direto se a extração do path falhar. \| cético: docs/contexto/supabase/storage.md:9 confirma bucket quote-pdfs privado ('não' em público); supabase/functions/send-quote-to-client/index.ts:152 usa createSignedUrl; porém supabase/functions/receive-quote-webhook/index.ts:285 ainda usa getPublicUrl() ao salvar pdf_url.
 
 ### F2990 · Etapa canônica 26/08 nº 60: Unificar semântica de venda ganha (completed/won/closed)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Etapa canônica 60 (plano 26/08, matriz de status 30/08, estado 🔶): KPIs/LTV/Edge/DB; contrato e fixtures canônicas.
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:205-205`
-- **O que falta:** Criar fonte única de 'venda ganha' e substituir comparações hardcoded em todos os hooks/KPIs.
-- **Evidência:** src/components/analytics/LTVBySegment.tsx:45 usa .eq('status','completed'); src/hooks/useLeadRouting.ts:124 usa ['won','completed']; migration 20260830000000_fix_race_leaderboard_status.sql:1-25 é patch pontual na view, não unificação de semântica.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Centralizar a semântica (ex. view/constante única) e trocar as comparações hardcoded em LTVBySegment.tsx e useLeadRouting.ts.
+- **Evidência:** src/components/analytics/LTVBySegment.tsx:45 usa .eq('status','completed'); src/hooks/useLeadRouting.ts:124 usa ['won','completed']; migration 20260830000000_fix_race_leaderboard_status.sql:1-25 é patch pontual na view, não unificação de semântica.| cético: src/components/analytics/LTVBySegment.tsx:45 filtra só .eq('status','completed'); src/hooks/useLeadRouting.ts:124 usa .in('status',['won','completed']); a função de produção fn_convert_quote_to_sale (functions/public/fn_convert_quote_to_sale__7014f3da0d296da6.sql, linha do INSERT INTO sales) grava status='won'. Três fontes com semânticas diferentes de 'venda ganha' coexistindo.
 
 ### F2992 · Webhook externo receive-quote-webhook ausente do config.toml (verify_jwt=true por padrão)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Função com papel "webhook externo (valida QUOTE_SYNC_API_KEY)" não está em supabase/config.toml, logo fica com verify_jwt=true e rejeitaria 401 chamadores externos sem JWT Supabase. Doc marca como pendente de correção.
 - **Fontes:** `docs/estado/10_EDGE_FUNCTIONS.md:67-74`
-- **O que falta:** Adicionar receive-quote-webhook à allowlist de deploy.yml:144.
-- **Evidência:** supabase/config.toml:46-47 já tem [functions.receive-quote-webhook] verify_jwt=false e o handler (index.ts:95-106) valida x-api-key — gap específico do doc já corrigido. Mas a função não está na allowlist ACTIVE de deploy.yml:144 (grep → 0), logo não é deployada em produção de qualquer forma.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar receive-quote-webhook à allowlist ACTIVE de deploy.yml:144.
+- **Evidência:** supabase/config.toml:46-47 já tem [functions.receive-quote-webhook] verify_jwt=false e o handler (index.ts:95-106) valida x-api-key — gap específico do doc já corrigido. Mas a função não está na allowlist ACTIVE de deploy.yml:144 (grep → 0), logo não é deployada em produção de qualquer forma.| cético: supabase/config.toml:46-47 já tem [functions.receive-quote-webhook] verify_jwt = false; o handler (supabase/functions/receive-quote-webhook/index.ts, bloco 'Auth obrigatória') valida x-api-key contra QUOTE_SYNC_API_KEY. Mas .github/workflows/deploy.yml:144 (string ACTIVE) não contém 'receive-quote-webhook' — função não é deployada em produção.
 
 ### F2993 · Assinatura digital: criação de rascunho mantida, envio/status desabilitados
 
 - **Tipo:** Edge function
 - **O que os docs afirmam:** digital signatures mantém criação de rascunho, mas envio/status estão honestamente desabilitados.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:242-242`
-- **O que falta:** Integrar provedor real de assinatura.
-- **Evidência:** src/hooks/useDigitalSignatures.ts:65-106 cria rascunho real; linhas 123-146 (sendForSignature/updateSignerStatus) lançam DIGITAL_SIGNATURE_INTEGRATION_MESSAGE sem chamar provedor — desabilitado honestamente. Rota /assinatura-digital montada (AppRoutes.tsx:62,411) e no menu.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Integrar provedor real de assinatura (hoje envio/confirmação são stubs que lançam erro proposital).
+- **Evidência:** src/hooks/useDigitalSignatures.ts:65-106 cria rascunho real; linhas 123-146 (sendForSignature/updateSignerStatus) lançam DIGITAL_SIGNATURE_INTEGRATION_MESSAGE sem chamar provedor — desabilitado honestamente. Rota /assinatura-digital montada (AppRoutes.tsx:62,411) e no menu.| cético: src/hooks/useDigitalSignatures.ts:36-37 define DIGITAL_SIGNATURE_INTEGRATION_MESSAGE; linhas 65-121 (createDocument) criam rascunho real no banco; linhas 123-134 (sendForSignature) e 136-147 (updateSignerStatus) só fazem 'throw new Error(DIGITAL_SIGNATURE_INTEGRATION_MESSAGE)'. Rota /assinatura-digital montada em src/routes/AppRoutes.tsx (import linha 62, <Route> ~409-413) e no menu sidebarMenuData.ts:176.
 
 ### F3915 · Edge function check-quote-expiration (9 afirmações nos docs)
 
@@ -439,6 +418,15 @@
 - **Evidência:** RPC atômica existe no banco real: functions.md:348 public.sync_quote_from_webhook (grant só service_role), usada em supabase/functions/receive-quote-webhook/index.ts:188-192. Trigger legado NÃO removido: triggers.md:230 trg_convert_quote_to_order AFTER INSERT OR UPDATE OF status ON quotes enabled (função functions.md:141); a migration o mantém de propósito (supabase/migrations/20261001200000_atomic_quote_sync_rpc.sql:22-24). receive-quote-webhook está fora da allowlist deploy.yml:144.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
+### F6038 · Função SQL/RPC backfill_orders_conversion_seq (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Três funções de backfill/consulta de sequência de conversão de pedidos sem chamador.| API.md lista a function SQL `backfill_orders_conversion_seq` com última definição em 20260708134149_43dd5c32-2363-4663-8718-3469140ad8fd.sql, grants "service_role" e uso no front "—".
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:87`, `docs/API.md:497-497`
+- **O que falta:** Nenhum chamador de produção (front/edge/cron) para backfill_orders_conversion_seq; só é referenciada por outra função SQL interna, por tipos gerados e por teste e2e — função sem fio real para produção, conforme o próprio critério do item.
+- **Evidência:** grep -rn 'backfill_orders_conversion_seq' em src/ supabase/ scripts/ tests/: únicos resultados são tipos gerados (src/integrations/supabase/types.ts:23839,24245), a chamada interna de fn_backfill_orders_conversion_seq→backfill_orders_conversion_seq dentro do próprio banco (supabase/schema.sql:14926, migrations), e um teste e2e (tests/e2e/quote-to-sale-backfill.spec.ts:52,87) que chama o wrapper via client.rpc em contexto de teste, não produção. Nenhum .rpc('backfill_orders_conversion_seq'...) em front, edge function ou cron.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3922 · Pricing rules engine (volume, tier, contrato)
 
 - **Tipo:** Função SQL/RPC
@@ -455,6 +443,15 @@
 - **Fontes:** `docs/API.md:573-573`
 - **O que falta:** Chamador operacional (botão admin ou runbook) ou decisão de deixá-la só como ferramenta de manutenção; hoje é usada apenas pelo e2e.
 - **Evidência:** função public.fn_backfill_orders_conversion_seq existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: Existe no banco: functions.md:177 public.fn_backfill_orders_conversion_seq (SECURITY DEFINER, exige admin via has_role, chama backfill_orders_conversion_seq). Correção à pré-checagem: há uma referência em código, mas só em teste: tests/e2e/quote-to-sale-backfill.spec.ts:52,87. Nenhum chamador em src/, edge ou cron (coluna cron vazia).
+
+### F6047 · RPC/função SQL `fn_get_orders_conversion_seq_last`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `fn_get_orders_conversion_seq_last` com última definição em 20260708134842_fd3e5f78-b315-4078-8bb1-315778671975.sql, grants "authenticated, service_role" e uso no front "—".
+- **Fontes:** `docs/API.md:581-581`
+- **O que falta:** Único uso real é em scripts de verificação/teste (scripts/verify-quote-to-sale-invariants.ts, tests/e2e/helpers/quote-to-sale-helpers.ts); nenhum chamador de produção (front/edge/cron/trigger) encontrado, conforme o próprio critério do item.
+- **Evidência:** grep -rn 'fn_get_orders_conversion_seq_last' em src/ supabase/ scripts/ tests/: resultados são tipos gerados (types.ts:24277), a allowlist de migração 20260711134320:18 (lista de nomes, não chamada), definição SQL (schema.sql:15367) e dois chamadores reais — scripts/verify-quote-to-sale-invariants.ts:126 e tests/e2e/helpers/quote-to-sale-helpers.ts:235 — ambos scripts de verificação/teste.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F6050 · RPC/função SQL `manage_stock_on_sale`
 
@@ -524,17 +521,15 @@
 - **O que os docs afirmam:** Doc: envio e confirmação de assinatura lançam `DIGITAL_SIGNATURE_INTEGRATION_MESSAGE`; falta integrar provedor de assinatura.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:18-18`
 - **O que falta:** Integrar provedor real; mesmo gap de F2993/F3006.
-- **Evidência:** useDigitalSignatures.ts:33-34,123-146 lança DIGITAL_SIGNATURE_INTEGRATION_MESSAGE em vez de chamar provedor; AssinaturaDigital.tsx roteado (AppRoutes.tsx:62,411).
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** useDigitalSignatures.ts:33-34,123-146 lança DIGITAL_SIGNATURE_INTEGRATION_MESSAGE em vez de chamar provedor; AssinaturaDigital.tsx roteado (AppRoutes.tsx:62,411).| cético: Mesma evidência de F2993: useDigitalSignatures.ts:123-134/136-147 lançam DIGITAL_SIGNATURE_INTEGRATION_MESSAGE em vez de chamar provedor; AssinaturaDigital.tsx roteado (AppRoutes.tsx:62,~411) e no menu.
 
 ### F3001 · Edge function receive-quote-webhook sem functions.invoke literal no front
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Uma das 64/168 funções sem invocador literal em src/. Grupo: Webhook de entrada (INFERIDO). Classificação por grupo deduzida do nome; pg_cron/config.toml não verificados.
 - **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:291-311`
-- **O que falta:** Adicionar à allowlist de deploy.yml:144.
-- **Evidência:** Função e config.toml:46-47 (verify_jwt=false) existem, mas 'receive-quote-webhook' ausente da allowlist ACTIVE de deploy.yml:144 (grep → 0) — não deployada em produção. Sem invocador literal em src/ (esperado, é webhook externo).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar receive-quote-webhook à allowlist de deploy.yml:144.
+- **Evidência:** Função e config.toml:46-47 (verify_jwt=false) existem, mas 'receive-quote-webhook' ausente da allowlist ACTIVE de deploy.yml:144 (grep → 0) — não deployada em produção. Sem invocador literal em src/ (esperado, é webhook externo).| cético: supabase/config.toml:46-47 tem verify_jwt=false para receive-quote-webhook, mas deploy.yml:144 (ACTIVE) não contém 'receive-quote-webhook' — não é deployada em produção mesmo existindo e configurada.
 
 ### F3002 · Etapa 55 do plano: Consertar assinatura digital
 
@@ -542,8 +537,7 @@
 - **O que os docs afirmam:** Integrar provedor/e-mail, callbacks assinados e estado verificável; não declarar envio antes da entrega. Saída esperada: fluxo E2E em staging. Gate: custo/provedor.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:726-726`
 - **O que falta:** Integrar provedor com callback assinado.
-- **Evidência:** Mesma evidência de F2993/F3006: useDigitalSignatures.ts:123-146 sem provedor integrado; sem callback assinado; sem fluxo E2E em staging.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** Mesma evidência de F2993/F3006: useDigitalSignatures.ts:123-146 sem provedor integrado; sem callback assinado; sem fluxo E2E em staging.| cético: Mesma evidência de F2993/F3006: useDigitalSignatures.ts:123-134/136-147 sem provedor integrado; sem callback assinado; sem fluxo E2E em staging.
 
 ### F3003 · Etapa canônica 26/08 nº 55: Consertar assinatura digital (provedor/e-mail, callbacks assinados)
 
@@ -551,17 +545,15 @@
 - **O que os docs afirmam:** Etapa canônica 55 (plano 26/08, matriz de status 30/08, estado 🔒): estado verificável; fluxo E2E em staging.
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:200-200`
 - **O que falta:** Mesma pendência de provedor real.
-- **Evidência:** Idêntico a F3002: useDigitalSignatures.ts:123-146 sem provedor; tabelas digital_signatures e document_signers com 0 linhas (stats.md:271-272) — nunca exercitado em produção.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** Idêntico a F3002: useDigitalSignatures.ts:123-146 sem provedor; tabelas digital_signatures e document_signers com 0 linhas (stats.md:271-272) — nunca exercitado em produção.| cético: Idêntico a F3002: useDigitalSignatures.ts:123-147 sem provedor; stats.md:271-272 confirma public.digital_signatures e public.document_signers com 0 linhas cada — nunca exercitado em produção.
 
 ### F3004 · Integração externa: Promogifts / quote sync (webhooks)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** 3 funções; 2/3 publicadas; receive-quote-webhook indisponível. Chamada real ao provedor não exercida (B4).
 - **Fontes:** `docs/prod-readiness.md:868`
-- **O que falta:** Deployar receive-quote-webhook; chamada real ao provedor não verificável sem acesso a logs externos.
-- **Evidência:** receive-quote-sync e notify-quote-conversion estão na allowlist ACTIVE (deploy.yml:144); receive-quote-webhook não está (grep → 0) — exatamente 2/3 publicadas, como o doc afirma.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Deployar receive-quote-webhook (adicionar à allowlist); chamada real ao provedor externo não verificável sem acesso a logs de terceiros.
+- **Evidência:** receive-quote-sync e notify-quote-conversion estão na allowlist ACTIVE (deploy.yml:144); receive-quote-webhook não está (grep → 0) — exatamente 2/3 publicadas, como o doc afirma.| cético: deploy.yml:144 (ACTIVE) contém 'receive-quote-sync' e 'notify-quote-conversion', mas não contém 'receive-quote-webhook' — exatamente 2 das 3 funções publicadas, como o doc afirma.
 
 ### F3006 · Provedor de assinatura digital
 
@@ -569,44 +561,39 @@
 - **O que os docs afirmam:** Envio e confirmação de assinatura bloqueados (useDigitalSignatures.ts:123-146); sem provedor.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:137`
 - **O que falta:** Integrar provedor com callback de assinatura.
-- **Evidência:** useDigitalSignatures.ts:123-146 confirma exatamente o citado pelo doc: send/confirm bloqueados, sem provedor.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** useDigitalSignatures.ts:123-146 confirma exatamente o citado pelo doc: send/confirm bloqueados, sem provedor.| cético: useDigitalSignatures.ts:123-134/136-147 confirma exatamente o citado pelo doc: send/confirm bloqueados, sem provedor.
 
 ### F3007 · Gap "classe mundial" já existente: Aprovações
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Doc afirma que o gap "Aprovações" de GAPS_CLASSE_MUNDIAL já existe no código.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:208`
-- **O que falta:** Nunca foi usado em produção; falta dado real ou decisão de arquivar.
-- **Evidência:** useApprovalWorkflows.ts:36-60 e AdminComercial.tsx (roteada, AppRoutes.tsx:179,1024) são reais, mas approval_workflows/approval_requests/approval_decisions têm 0 linhas no banco real (stats.md:178,243,342) — falha o critério 'com dados reais'.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Nunca foi usado em produção; falta dado real ou decisão de arquivar o módulo.
+- **Evidência:** useApprovalWorkflows.ts:36-60 e AdminComercial.tsx (roteada, AppRoutes.tsx:179,1024) são reais, mas approval_workflows/approval_requests/approval_decisions têm 0 linhas no banco real (stats.md:178,243,342) — falha o critério 'com dados reais'.| cético: src/hooks/admin/useApprovalWorkflows.ts:37 é hook real; AppRoutes.tsx:515 monta <Route path="/aprovacoes" element={<ApprovalWorkflows />}/> e sidebarMenuData.ts:177 tem item 'Aprovações'/aprovacoes. Porém stats.md:342 (approval_workflows=0), :178 (approval_requests=0) e :243 (approval_decisions=0) mostram 0 linhas — falha o critério 'com dados reais'.
 
 ### F3009 · Status de venda ganha diverge entre completed/won/closed
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Status de venda ganha diverge entre completed/won/closed e filtros que consideram somente completed.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:250-250`
-- **O que falta:** Corrigir LTVBySegment.tsx:45 e centralizar semântica.
-- **Evidência:** Idêntico a F2990: LTVBySegment.tsx:45 só conta 'completed'; migration 20260830000000...:2 admite explicitamente 'o banco só usa won em sales.status' — confirma desalinhamento ainda presente.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Corrigir LTVBySegment.tsx:45 e centralizar semântica de venda ganha.
+- **Evidência:** Idêntico a F2990: LTVBySegment.tsx:45 só conta 'completed'; migration 20260830000000...:2 admite explicitamente 'o banco só usa won em sales.status' — confirma desalinhamento ainda presente.| cético: Idêntico a F2990: LTVBySegment.tsx:45 só conta 'completed'; a função de produção fn_convert_quote_to_sale grava sales.status='won' — confirma desalinhamento 'completed' vs 'won' ainda presente no código ativo.
 
 ### F3012 · Ciclo de cotação completo (expiração automática + envio ao cliente)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Doc top-6: check-quote-expiration e send-quote-to-client órfãs; cotação não expira e envio pela function nunca é usado.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:348-348`
-- **O que falta:** Adicionar check-quote-expiration e send-quote-to-client à allowlist de deploy.yml:144.
-- **Evidência:** Cron ativo (cron.md:43, check-quote-expiration-daily, 0 8 * * *) e botão wired (QuoteCard.tsx:61, invoke('send-quote-to-client')), mas nenhuma das 2 functions está na allowlist ACTIVE de deploy.yml:144 (grep → 0 para ambas) — não deployadas, cron e botão falhariam em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar check-quote-expiration e send-quote-to-client à allowlist ACTIVE de deploy.yml:144.
+- **Evidência:** Cron ativo (cron.md:43, check-quote-expiration-daily, 0 8 * * *) e botão wired (QuoteCard.tsx:61, invoke('send-quote-to-client')), mas nenhuma das 2 functions está na allowlist ACTIVE de deploy.yml:144 (grep → 0 para ambas) — não deployadas, cron e botão falhariam em produção.| cético: contexto/supabase/cron.md:43 confirma job ativo 'check-quote-expiration-daily' (0 8 * * *, chamando trigger_internal_edge_job); src/components/quotes/QuoteCard.tsx:61 chama supabase.functions.invoke('send-quote-to-client', ...); ambas as functions existem em supabase/functions/, mas nenhuma das duas aparece na string ACTIVE de deploy.yml:144 — cron e botão apontam para functions não deployadas em produção.
 
 ### F3013 · Domínio dormente: Aprovações / assinatura digital (7 tabelas zeradas)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Agrupamento funcional com 7 tabelas todas com 0 linhas; indica módulo construído e nunca usado.
 - **Fontes:** `docs/estado/11_DADOS_BANCO.md:221-233`
-- **O que falta:** Exercitar com fluxo real ou decidir arquivar o módulo.
-- **Evidência:** stats.md:178,243,258,271,272,342 confirma 0 linhas em approval_workflows, approval_requests, approval_decisions, commercial_approval_requests, digital_signatures e document_signers — domínio dormente confirmado. UI/hooks reais existem (useApprovalWorkflows.ts, AdminComercial.tsx, useDigitalSignatures.ts) mas sem dado real.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Exercitar o módulo com fluxo real em produção, ou decisão de negócio para arquivá-lo.
+- **Evidência:** stats.md:178,243,258,271,272,342 confirma 0 linhas em approval_workflows, approval_requests, approval_decisions, commercial_approval_requests, digital_signatures e document_signers — domínio dormente confirmado. UI/hooks reais existem (useApprovalWorkflows.ts, AdminComercial.tsx, useDigitalSignatures.ts) mas sem dado real.| cético: stats.md confirma 0 linhas em public.approval_workflows (:342), approval_requests (:178), approval_decisions (:243), commercial_approval_requests (:258), digital_signatures (:271) e document_signers (:272) — domínio dormente confirmado nas 6 tabelas verificáveis do grupo. UI/hooks reais existem (useApprovalWorkflows.ts, rota /aprovacoes, useDigitalSignatures.ts, rota /assinatura-digital) mas sem nenhum dado real.
 
 ### F3015 · Fila/integração quotes_inbound com tráfego (154 linhas, último 2026-07-19 03:30:05)
 
@@ -953,9 +940,125 @@
 - **Tipo:** Service/lib
 - **O que os docs afirmam:** Diagnóstico do exit 2.| Script de invariantes quote→sale, auto-pula sem secret (linhas 55-58 do workflow).
 - **Fontes:** `docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:103`, `docs/estado/12_INFRA_CI_TESTES.md:295`
-- **O que falta:** scripts/verify-quote-to-sale-invariants.ts existe mas nenhum import encontrado (grep)
-- **Evidência:** scripts/verify-quote-to-sale-invariants.ts existe mas nenhum import encontrado (grep)
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** o script existe e está plugado no workflow, mas nunca roda de fato em CI porque pr-preview nunca tem os 4 secrets exigidos (política do próprio AGENTS.md) — continua sem execução real, só sem ser por falta de 'import'.
+- **Evidência:** scripts/verify-quote-to-sale-invariants.ts existe mas nenhum import encontrado (grep)| cético: scripts/verify-quote-to-sale-invariants.ts:1-14 existe e documenta as 4 invariantes. .github/workflows/quote-to-sale-e2e.yml:97 invoca `npx tsx scripts/verify-quote-to-sale-invariants.ts` (o script roda via CLI em CI, não via import de módulo — a evidência original 'nenhum import encontrado' é imprecisa nesse ponto, mas a conclusão PARCIAL se mantém). quote-to-sale-e2e.yml:85-96 mostra o guard que seta `n=0` e dá `exit 0` com warning '[...] SKIPPED' quando nenhum secret está configurado; AGENTS.md §8 declara 'Environment pr-preview nunca recebe secrets', e o job usa `environment: pr-preview` (linha 65), então esse check sempre é pulado na prática.
+
+### F6111 · Aprovação automática por desconto/MRR (approval_workflows.min_mrr_threshold, auto_approve_below_discount)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas de auto-aprovação (mig/20260513180157:37) sem uso.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:206`
+- **O que falta:** Lógica (hook/edge/trigger) que leia os dois limiares e auto-aprove abaixo deles, mais UI para configurá-los.
+- **Evidência:** approval_workflows.min_mrr_threshold e auto_approve_below_discount existem no banco (tables/public/approval_workflows.md:31-32), mas grep -rn em src e supabase/functions (fora de types.ts) não encontra nenhuma referência às duas colunas; confirmado por mim que não há lógica de leitura/aprovação automática em nenhum arquivo .ts/.tsx do repositório.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6112 · Coluna quotes.currency (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Falta multi-moeda com câmbio automático.| Não iniciado; colunas multimoeda em quotes sem uso.
+- **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:109`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:171`
+- **O que falta:** Enviar currency no insert do orçamento; criar tabela/câmbio e job de atualização de taxa; aplicar a conversão nos valores.
+- **Evidência:** quotes.currency existe com default 'BRL'. Confirmado em src/pages/Orcamentos.tsx: há Select de moeda (linhas ~294-305) e exibição em labels (linhas 461-521), mas handleCreate (linhas 190-211) não inclui 'currency' no payload enviado a createQuote.mutate — apenas client_name, title, description, total_value, external_reference, valid_until, notes, sale_id, created_by, subtotal, discount_amount, discount_percent, items. Nenhuma tabela exchange_rates ou cron de câmbio existe.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6113 · Coluna sales.status (6 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Definir enum/vocabulário canônico e migrar filtros/fixtures/constraint. Saída esperada: testes de cada funil. Gate: decisão de negócio e possível DDL.| Etapa canônica 46 (plano 26/08, matriz de status 30/08, estado 🔶): migrar filtros/fixtures/constraint; testes de cada funil. \| Etapa 46 P: 20261001220100 (deal_status GENERATED); DROP adiado. \| group by status confirma ausência do valor completed filtrado por views/RPCs. \| Enum de status de venda com 9 valores. \| sales.status tem 15 usos fora da constraint em nove funções, incluindo open, closed_won, closed_lost, fechado, Perdido, Vendido, in_progress e negotiating.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:714-714`, `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:186-186`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:50`, `docs/estado/14_VERIFICACAO_DA_AUDITORIA.md:102`, `docs/FUNCIONALIDADES_SISTEMA.md:109-109`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:244-244`
+- **O que falta:** Unificar enum/CHECK canônico; remover deal_status; migrar os filtros das edges (closed_won, fechado) e corrigir mapeamento expired→closed para não contar como vitória.
+- **Evidência:** sales_status_check (sales.md:87) lista 11 valores em CHECK, não 9. deal_status continua como coluna GENERATED (sales.md:68) com enum de 6 valores. Confirmado: supabase/functions/analyze-stage-conversion/index.ts:22 usa 'closed_won'; supabase/functions/lead-scoring/index.ts:101 usa 'fechado'; src/hooks/useQuotes.ts:224 mapeia expired→'closed'; src/constants/index.ts:69 define WON_SALE_STATUSES=['completed','won','closed'], ou seja 'closed' conta como venda ganha.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6115 · Colunas integralmente nulas em orders: cancellation_reason, notes, user_id
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia orders: cancellation_reason, notes, user_id. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Produtor de cancellation_reason (fluxo de cancelamento) e de user_id, ou decisão registrada de deprecar.
+- **Evidência:** Confirmado em convert_quote_to_order__12ae32cb1ec02d01.sql (linhas ~52-75): o INSERT em public.orders grava order_number, status, subtotal, shipping, total, quote_id, client_id, salesperson_id, notes, metadata — não inclui user_id nem cancellation_reason. cancellation_reason só é lido (src/hooks/orders/useOrderTracking.ts:42,66; supabase/functions/customer-success-360/index.ts:63). Nenhum .update/.insert em 'orders' grava essas colunas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6116 · Colunas integralmente nulas em products: cost_synced_at, default_cost, delete_reason, deleted_at...
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia products: cost_synced_at, default_cost, delete_reason, deleted_at, deleted_by. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Produtor para products.cost_synced_at, default_cost e delete_reason, ou decisão de deprecar registrada.
+- **Evidência:** Confirmado: deleted_at/deleted_by têm produtor (src/hooks/useProducts.ts:195-201, mutation de soft-delete). default_cost só é lido em supabase/functions/pricing-intelligence/index.ts:263-279 (SELECT/uso em cálculo, nunca gravado). cost_synced_at só aparece em sales (src/services/salesService.ts:34,134,160), não em products. delete_reason: grep em src/supabase/functions retorna apenas src/test/factories.ts:98.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6117 · Colunas integralmente nulas em quote_items: billing_period, product_id
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia quote_items: billing_period, product_id. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Produtor de quote_items.billing_period ou decisão de deprecar registrada.
+- **Evidência:** Confirmado em sync_quote_from_webhook__5c0ece810b481c61.sql:111-128: product_id tem produtor via JOIN/INSERT. billing_period: grep em src, supabase/functions (.ts/.tsx/.sql) fora de types.ts não retorna nenhum resultado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6119 · Colunas integralmente nulas em quotes: approved_at, contract_end_date, contract_start_date, external_reference...
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia quotes: approved_at, contract_end_date, contract_start_date, external_reference, external_seller_id, notes, pdf_url, rejected_at, rejection_reason, sent_at, subscription_type. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Gravar subscription_type no insert; produtor de contract_start_date/contract_end_date em quotes, ou decisão de deprecar.
+- **Evidência:** Confirmado: sent_at/approved_at/rejected_at/rejection_reason têm produtor (src/hooks/useQuotes.ts:202-207); external_reference/notes (Orcamentos.tsx handleCreate); external_seller_id/pdf_url (edge functions). contract_start_date/contract_end_date: grep retorna só src/test/factories.ts:129-130; a única referência real a 'contract_end_date' em src/pages/ClientHealthScore.tsx:362 é da tabela client_renewals, não de quotes. subscription_type tem Select na UI (Orcamentos.tsx:308-321) mas handleCreate (linhas 190-211) não o envia.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6120 · Colunas integralmente nulas em sales: account_id, approved_at, approved_by, buyer_persona_id...
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia sales: account_id, approved_at, approved_by, buyer_persona_id, campaign_id, churn_reason, churned_at, cnae_code, contract_renewal_date, cost_center_id, external_seller_id, lost_reason, loss_reason_id, municipality_code, payment_method, product, proposal_probability, proposal_template_id, quote_id, receipt_url, referral_code, won_reason. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Produtor ou decisão registrada (manter/deprecar) para as ~15 colunas de sales sem nenhuma referência no código.
+- **Evidência:** Confirmado por grep individual de cada uma das 15 colunas citadas (buyer_persona_id, campaign_id, churn_reason, churned_at, cnae_code, contract_renewal_date, cost_center_id, loss_reason_id, municipality_code, payment_method, proposal_probability, proposal_template_id, receipt_url, referral_code, won_reason) em src e supabase/functions, fora de types.ts/factories/testes: zero resultados em todas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6121 · Colunas integralmente nulas em stock_movements: performed_by, reference_id
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia stock_movements: performed_by, reference_id. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Preencher performed_by (auth.uid) e reference_id nos inserts manuais, ou ligar handle_stock_on_sale a um trigger real.
+- **Evidência:** Confirmado em handle_stock_management__12ae32cb1ec02d01.sql (função real ligada ao trigger tr_handle_stock_on_sale, triggers.md:264): o corpo só faz UPDATE em public.products (stock_quantity/sales_count), nunca insere em stock_movements. A função handle_stock_on_sale, que grava reference_id, existe mas não está ligada a nenhum trigger. Inserts manuais em src/hooks/useInventory.ts:72-76 e src/hooks/useDemandForecast.ts:184-189 não incluem performed_by nem reference_id.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6122 · Colunas integralmente nulas em suppliers: address, cnpj, delete_reason, deleted_at...
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia suppliers: address, cnpj, delete_reason, deleted_at, deleted_by, notes, phone. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Campos address, notes e delete_reason no formulário/mutation de fornecedor, ou decisão de deprecar.
+- **Evidência:** Confirmado em src/hooks/suppliers/useSupplierMutations.ts:11-23: createSupplier aceita cnpj; deleted_at/deleted_by são gravados em soft-delete (linhas ~67-68, não lidas integralmente mas presentes). address, notes e delete_reason aparecem só no type (src/hooks/suppliers/types.ts:7,16-17); grep em src/pages/Fornecedores.tsx e src/components/fornecedores não retorna nada para address/delete_reason.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6127 · Máquina de status do orçamento: draft→sent→approved/rejected/expired
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Status do orçamento segue Rascunho → Enviado → Aprovado / Rejeitado / Expirado (draft, sent, approved, rejected, expired).
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:666-670,688`
+- **O que falta:** CHECK em quotes.status com os valores válidos; incluir check-quote-expiration na allowlist de deploy; corrigir o mapeamento expired→closed para não contar como vitória.
+- **Evidência:** Confirmado: não há CHECK constraint em quotes.status (seção Constraints de quotes.md só lista as de subtotal/total_value) nem trigger de transição de status em quotes. O cron check-quote-expiration-daily (cron.md:43) chama a edge check-quote-expiration, que não aparece na allowlist ACTIVE do .github/workflows/deploy.yml (lista de 100 funções) — logo não é deployada. src/hooks/useQuotes.ts:224 mapeia expired→'closed', que src/constants/index.ts:69 trata como WON_SALE_STATUS (venda ganha).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6128 · Multimoeda/faturamento/contrato recorrente em cotações (quotes.exchange_rate, billing_status, contract_start_date)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas planejadas na cotação sem nenhum uso em código ou SQL vivo (types.ts:14001).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:204`
+- **O que falta:** UI e edge functions que gravem e apliquem exchange_rate, billing_status e contract_start_date de fato.
+- **Evidência:** Colunas exchange_rate, billing_status, contract_start_date existem em quotes (quotes.md:52-56). Confirmado: grep por esses três nomes em src e supabase/functions retorna apenas src/test/factories.ts:124,130,137 — nenhuma UI, hook ou edge function real as lê ou grava.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6131 · Receita recorrente (MRR) em itens de cotação (quote_items.is_recurring, billing_period)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas de recorrência nunca implementadas.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:205`
+- **O que falta:** Formulário de item com campos de recorrência/período e cálculo de MRR em relatórios usando essas colunas.
+- **Evidência:** quote_items.is_recurring e billing_period existem no schema. Confirmado: grep por 'is_recurring' e 'billing_period' em src, supabase/functions (.ts/.tsx/.sql) fora de types.ts retorna zero resultados — nenhum formulário grava recorrência, nenhum relatório calcula MRR a partir dessas colunas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3030 · Split de comissão do SDR em uso
 
@@ -964,6 +1067,42 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:180`
 - **O que falta:** padronizar escala numérica na cadeia venda→pedido→comissão e remover ou passar a usar commissions.sdr_commission_amount.
 - **Evidência:** Migration 20261013130000 l.77-98 cria linha de comissão separada para o SDR (sale_id, NEW.sdr_id) com regra e cálculo próprios quando há ativação — split está em uso, não é coluna morta (doc-fonte é anterior à migration de 13/10). Precisão numérica ainda inconsistente: quotes.total_value numeric sem escala, sales.amount/commissions numeric(12,2), commissions.sdr_commission_amount numeric sem escala, margin_amount numeric(14,2).| cético: Split ocorre por linha separada (handle_sale_commissions__12ae32cb1ec02d01.sql:64-85, sales.sdr_id preenchido por CreateSaleDialog.tsx:104), mas a coluna commissions.sdr_commission_amount (commissions.md:34, numeric sem escala) segue morta: grep -rn 'sdr_commission_amount' src supabase/functions (sem types.ts) → só src/test/factories.ts:206; nenhuma função no banco a referencia. Precisão ainda mista: base_amount/commission_amount numeric(12,2) (commissio…
+
+### F6132 · Split de comissão SDR/closer (commissions.sdr_commission_amount)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Coluna (mig/20260517132342:5) sem uso.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:210`
+- **O que falta:** Preencher commissions.sdr_commission_amount (ou deprecá-la formalmente) e exibir o split SDR/closer na UI de comissões.
+- **Evidência:** Confirmado em handle_sale_commissions__12ae32cb1ec02d01.sql: o split SDR/closer é implementado como duas linhas separadas em public.commissions (INSERT do closer e INSERT do SDR, cada um especificando sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount, status, is_first_sale) — nenhum dos dois INSERTs preenche a coluna sdr_commission_amount. grep por 'sdr_commission_amount' em src/supabase/functions retorna só src/test/factories.ts:206.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6134 · Status individual por signatário
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Cada signatário tem status próprio.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:246-246`
+- **O que falta:** Integração real de assinatura que atualize document_signers.status e signed_at.
+- **Evidência:** Confirmado: document_signers.status é exibido na UI (AssinaturaDigital.tsx). Em src/hooks/useDigitalSignatures.ts:136-138, updateSignerStatus é mutationFn que apenas 'throw new Error(DIGITAL_SIGNATURE_INTEGRATION_MESSAGE)' (mensagem definida na linha 35-36: 'indisponíveis até que uma integração de assinatura seja configurada e validada'). Nenhum código atualiza status/signed_at de fato — status nunca sai de 'pending'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6136 · Tabela digital_signatures (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** digital_signatures (title, description, status, file_url, created_by, signed_at, expires_at) → document_signers (name, email, status, sign_order, signed_at).| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| Documentos para assinatura com campos citados, criado por vendedor específico. \| Doc lista a tabela `digital_signatures` (assinaturas digitais) com RLS: Auth read/insert/update, admin delete.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:836-845,1052-1053`, `docs/estado/11_DADOS_BANCO.md:178-178`, `docs/FUNCIONALIDADES_SISTEMA.md:319-319; docs/FUNCIONALIDADES_SISTEMA.md:322-322`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`
+- **O que falta:** Upload de arquivo para um bucket dedicado, gravação de file_url e integração real de envio para assinatura externa.
+- **Evidência:** Tabela, RLS (4 policies) e rota /assinatura-digital existem. Confirmado em src/hooks/useDigitalSignatures.ts:65-83: createDocument insere apenas title, description, status:'draft', created_by — sem file_url. sendForSignature (linhas ~123-125) é 'throw new Error(DIGITAL_SIGNATURE_INTEGRATION_MESSAGE)', um stub fixo. storage.md confirma que não existe bucket para assinatura (apenas avatars, call-recordings, quote-pdfs, report-exports, report-snapshots, winloss-reports).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6137 · Tabela document_signers (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Ordem de assinatura entre signatários. \| Signatários com ordem de assinatura e status por signatário. \| Doc lista a tabela `document_signers` (signatários) com RLS: Auth read/insert/update, admin delete.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:178-178`, `docs/FUNCIONALIDADES_COMPLETAS.md:245-245`, `docs/FUNCIONALIDADES_SISTEMA.md:320-321`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`
+- **O que falta:** Ação real de assinatura que atualize status e signed_at respeitando sign_order; se necessário, adicionar updated_at com trigger.
+- **Evidência:** Tabela com RLS e 4 policies confirmada. sign_order é gravado em createDocument (useDigitalSignatures.ts: signersToInsert com sign_order: index+1). updateSignerStatus (linhas 136-138) é stub que só lança erro, não atualiza status/signed_at. document_signers.md:90-92 confirma seção Triggers = '_nenhum_' (sem coluna updated_at acionada por trigger).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F6138 · Tabela orders (4 afirmações nos docs)
 
@@ -1100,6 +1239,33 @@
 - **Evidência:** View existe com security_invoker=true (views.md:1221-1227), colunas duplicate_order_numbers…all_ok, sequence orders_conversion_seq (sequences.md:6). Nenhum consumidor: grep -rln v_quote_to_sale_invariants src supabase/functions tests e2e scripts .github → só types.ts; cron.md e functions SQL → 0. O script scripts/verify-quote-to-sale-invariants.ts (rodado em quote-to-sale-e2e.yml:97) consulta orders/sales/quotes direto (linhas 49,77,85), não a view.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
+### F3953 · Thresholds de aprovação por valor/desconto
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Limites que acionam aprovação.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:255-255`
+- **O que falta:** colunas e UI de configuração existem com CRUD real, mas nenhuma RPC/trigger avalia threshold_amount/auto_approve_below/threshold_percentage ao criar uma approval_request de fato — é configuração administrativa sem engine de avaliação automática.
+- **Evidência:** tables/public/approval_workflows.md:21-23,28 lista threshold_amount, threshold_percentage e auto_approve_below (numeric), com CRUD real em src/pages/ApprovalWorkflowsPage.tsx e src/hooks/admin/useApprovalWorkflows.ts. Confirmei: grep -rn 'threshold_amount\|auto_approve_below\|threshold_percentage' supabase/functions supabase/migrations → só 2 ocorrências, ambas DDL (CREATE/ALTER TABLE). triggers.md:32-33 e functions.md:246/384 mostram que os únicos triggers em approval_workflows são os genéricos de updated_at; não há RPC/trigger que avalie esses campos.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3954 · Vinculação deal → cliente + vendedor + produtos
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Deal referencia cliente, vendedor e itens de produto.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:121-121`
+- **O que falta:** vinculação cliente+vendedor funciona ponta a ponta (via tabela sales); falta suporte a múltiplos produtos por venda/deal (sem deal_products/deal_items — só 1 produto por registro de sales).
+- **Evidência:** tables/public/sales.md confirma client_id e salesperson_id como FKs reais (sales_client_id_fkey → clients, sales_salesperson_id_fkey → salespeople). Uso real em src/components/sales/CreateSaleDialog.tsx (schema zod, defaultValues, onSubmit e form field usando client_id). Confirmei que não existe deal_products nem deal_items em tables/public/ (só deal_committee_coverage, deal_stakeholders, deal_velocity__, deal_stage__, deal_health_*, deal_outcomes, deal_probability_scores, deal_risk_signals, deal_chat_history). sales.md mostra apenas product_id/product_name singulares por linha.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F3955 · Concorrência segura: dedupe webhooks, transition_expected_version, specs quote-to-sale
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Etapa 77 P: 20260827000001, 20261002010100, 6 specs E2E; faltam cadências/workflows.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:78`
+- **O que falta:** migrations e specs de concorrência existem (mais numerosos que o citado), mas continuam sem executar de fato em CI por falta de secrets no environment pr-preview, que por política nunca os recebe.
+- **Evidência:** Confirmei `ls supabase/migrations| grep 202610020` → 20261002010100_transition_expected_version.sql, cujo corpo implementa p_expected_version/optimistic_lock_conflict em transition_sale_status. 20260827000001_harden_webhooks_portfolio_and_idempotency.sql também existe. `ls tests/e2e \| grep -i quote-to-sale` → 23 specs, incluindo quote-to-sale-concurrent.spec.ts, -concurrent-won.spec.ts, -concurrent-x5.spec.ts, -race-trigger-vs-rpc.spec.ts, -race-approved-plus-ui.spec.ts. Porém .github/workflows/quote-to-sale-e2e.yml:106 usa environment: pr-preview e o passo de validação (118-131) pula o job quando nenhum secret está configurado; AGENTS.md §8 e .github/ENVIRONMENTS.md confirmam que pr-preview nunca recebe secrets — logo o job não roda de fato em CI.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
 ### F3034 · E2E jornada de venda do lead ao fechamento
 
 - **Tipo:** Teste
@@ -1153,20 +1319,10 @@
 - **Evidência:** Função real em produção (snapshot) contexto/docs/contexto/supabase/functions/private/handle_sale_commissions__12ae32cb1ec02d01.sql:43 filtra 'salesperson_id = v_target_closer_id OR salesperson_id IS NULL' e :47-50 ordena por '(salesperson_id = v_target_closer_id) DESC, (category IS NOT NULL) DESC, priority DESC'. Para a regra global (salesperson_id NULL) a expressão vale NULL, não FALSE; no Postgres ORDER BY ... DESC usa NULLS FIRST por padrão, então a global é ordenada antes da específica (TRUE) e vence o LIMIT 1 (:51). Mesmo defeito no ramo do SDR (:68, :72-75) e na migration supabase/migrations/20261013130000_comissao_regras_e_split_sdr.sql:58,62-65 e :83,87-90 (cujo comentário :7 diz justamente corrigir a global vencendo a específica). Não há '(salesperson_id IS NOT NULL) DESC' nem desempate determinístico (id/created_at) após 'priority DESC'. Trigger ativo: triggers.md:263 (tr_hand…
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
-### F3957 · Trigger de baixa de estoque handle_stock_on_sale anexado a sales
-
-- **Tipo:** Trigger
-- **O que os docs afirmam:** Trigger function handle_stock_on_sale existe mas nunca foi anexada; estoque não baixa ao vender.
-- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:87-88,45`
-- **O que falta:** função handle_stock_on_sale existe mas nenhum trigger a executa (triggers.md)
-- **Evidência:** função handle_stock_on_sale existe mas nenhum trigger a executa (triggers.md)
-- **Revisão:** sem contestação cética concluída.
-
 ### F3958 · Trigger notify_sale_completion removido (substituído por broadcast_sale_completed)
 
 - **Tipo:** Trigger
 - **O que os docs afirmam:** notify_sale_completion nunca anexada; substituída por broadcast_sale_completed.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:88`
-- **O que falta:** função notify_sale_completion existe mas nenhum trigger a executa (triggers.md)
-- **Evidência:** função notify_sale_completion existe mas nenhum trigger a executa (triggers.md)
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** notify_sale_completion deveria ter sido dropada e continua existindo como código morto no banco; broadcast_sale_completed, por outro lado, está anexada e genuinamente funcional.
+- **Evidência:** função notify_sale_completion existe mas nenhum trigger a executa (triggers.md)| cético: functions.md:294 confirma que notify_sale_completion continua no banco sem nenhum trigger associado (não foi dropada, contradizendo o status_declarado 'removido' do critério 'função dropada'). Em compensação, triggers.md:283 confirma o trigger real `trg_broadcast_sale_completed AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON sales EXECUTE FUNCTION broadcast_sale_completed()`, e functions/public/broadcast_sale_completed__12ae32cb1ec02d01.sql:1-28 mostra lógica funcional real (checa deal_status='completed', idempotência via broadcast_sent_at, chamada net.http). Então metade do critério está OK (substituto anexado e funcional) e metade não (função antiga não foi de fato removida/dropada do banco).

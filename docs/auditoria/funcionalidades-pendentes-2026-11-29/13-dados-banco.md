@@ -2,9 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-241 itens não implementados, parciais ou não verificáveis neste domínio.
+269 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (79)
+## Não implementado (80)
 
 ### F0110 · Validation Rules declarativas
 
@@ -310,6 +310,14 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:28`
 - **O que falta:** Criar role/credencial Postgres RO auditável e um gateway ou conector RO.
 - **Evidência:** A_planos_execucao.md:28 'gateway MCP ... tem escrita'; AGENTS.md §7 prescreve DDL direto via db_query no gateway (escrita por design); o gateway MCP exposto nesta sessão oferece ferramentas de escrita (db_insert, db_update, db_delete, db_alter_table, db_rls_manage, db_apply_migration). Credencial RO auditável: ausente (gateway em supabase-promo-champions-v2-mcp.adm01.workers.dev, fora do repo; `grep -in 'somente leitura\|read-only' docs/agentes/banco-e-mcp.md` → 0).| cético: Mantido: contexto/supabase/roles.md não tem role RO própria do projeto (só a built-in supabase_read_only_user). O gateway MCP tem escrita por design (AGENTS.md §7). O coletor snapshot.py:951 só liga RO por SET de sessão com credencial de escrita.
+
+### F6304 · 14 índices de performance (activities/clients/deals) da migration 20261014000002_fix_concurrently_indexes nunca existiram em produção
+
+- **Tipo:** Outro
+- **O que os docs afirmam:** A migration 20261014000002_fix_concurrently_indexes tenta criar 14 índices (idx_activities__, idx_clients__, idx_deals_*) e falhou com 'relation deals does not exist'; nenhum dos 14 aparece no snapshot real de indexes.md.
+- **Fontes:** `docs/execucao/catchup-migrations-2026-10-20/probe-pos-apply.txt:71-84`
+- **O que falta:** nada a 'implementar' do lado do código — a correção é aplicar os 14 índices faltantes via migration nova com CREATE INDEX (não CONCURRENTLY, conforme AGENTS.md §7) depois que a tabela/coluna-alvo exista.
+- **Evidência:** docs/execucao/catchup-migrations-2026-10-20/probe-pos-apply.txt:71-84 (14 linhas 'false'); grep sem resultado para idx_activities__, idx_deals__, idx_clients_user_active em contexto/docs/contexto/supabase/indexes.md| cético: docs/execucao/catchup-migrations-2026-10-20/probe-pos-apply.txt:linhas da versão 20261014000002 — exatamente 14 entradas 'index\|...\|false' (idx_activities_deal_id, idx_activities_user_date, idx_activities_user_date_active, idx_activities_user_id, idx_clients_user_active, idx_deals_client_id, idx_deals_created_at, idx_deals_created_status_active, idx_deals_status, idx_deals_title_search, idx_deals_user_id, idx_deals_user_status, idx_deals_user_status_active, idx_deals_value); verifiquei cada um dos 14 nomes no snapshot REAL atual (contexto/docs/contexto/supabase/indexes.md, coletado 20/11/2026) com grep "\| <nome> \|" → 0 resultados para todos os 14, confirmando qu…
 
 ### F0340 · Etapa 96 do plano: Deprecar antes de remover objetos de banco
 
@@ -642,7 +650,7 @@
 - **O que falta:** Adicionar um modo 'replay' em scripts/run-sql-tests.sh, ou um job dedicado no pr-checks.yml, que suba um Postgres efêmero, aplique as migrations em ordem com ON_ERROR_STOP e rode supabase/tests/ contra ele. Antes é preciso sanear as relações fantasmas e as divergências de coluna, ou usar supabase/schema.sql como bootstrap.
 - **Evidência:** scripts/run-sql-tests.sh:4-15 documenta apenas os modos 'static' (check-migrations.mjs + matriz de cobertura, :27-41) e 'remote' (psql contra o banco real via SUPABASE_DB_URL, :49-92); o case em :94-98 aceita static\|remote\|all e rejeita qualquer outro modo. Nenhum passo cria banco, roda `supabase start`/`db reset` ou aplica supabase/migrations/: grep -niE 'db reset\|supabase start\|postgres:\|migrations/' scripts/run-sql-tests.sh → 0 resultados. O job que o chama (.github/workflows/pr-checks.yml:382-400) só instala postgresql-client e executa `scripts/run-sql-tests.sh all`, sem service Postgres (grep -n 'services:' .github/workflows/pr-checks.yml → 0). A alternativa planejada em docs/estado/PLANO_CI_WORKFLOWS_2026-10-01.md:86,91 (job 'Migrations apply cleanly' com supabase db reset) segue 'NÃO INICIADO' em docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:7…
 
-## Parcial (159)
+## Parcial (186)
 
 ### F0111 · 10 jobs HTTP de cron restaurados
 
@@ -812,7 +820,7 @@
 - **O que os docs afirmam:** 432 migrações com nomes UUID (Lovable); recomenda nome descritivo e scripts de rollback.
 - **Fontes:** `docs/reports/BACKEND_ANALYSIS_REPORT.md:476-503`
 - **O que falta:** Exigir descrição não-UUID nas migrations novas (NAME_PATTERN em scripts/check-migrations.mjs:30 aplicado com --base); os 539 nomes legados com UUID continuam; não há scripts de rollback.
-- **Evidência:** Convenção documentada em docs/SCHEMA_CONVENTIONS.md:46-47 e docs/ZERO_DOWNTIME_MIGRATIONS.md:32-33. Gate scripts/check-migrations.mjs:30 NAME_PATTERN=/^\d{8,14}_.\*\.sql$/ (aceita 8-14 dígitos e qualquer sufixo, inclusive UUID). Diretório: 700 arquivos, 539 ainda com nome UUID Lovable (ls| grep -E '^[0-9]{14}_[0-9a-f-]{36}'), 0 UUID entre as 93 criadas desde 2026-10-01. Renomeações só de 15 arquivos com versão inválida (docs/execucao/MIGRATION_RENAME_MAP.md:3-6). Scripts de rollback: ls supabase/migrations \| grep -ci rollback → 0. \| cético: scripts/check-migrations.mjs:30 NAME_PATTERN=/^\d{8,14}_.*\.sql$/ aceita sufixo UUID; o gate roda no CI (.github/workflows/pr-checks.yml:187 e deploy.yml:109). ls supabase/migrations → 700 arquivos, 539 com sufixo UUID Lovable (grep -cE '^[0-9]{14}_[0-9a-f]{8}-[0-9a-f]{4}'). Nenhum arquivo de rollback.
+- **Evidência:** Convenção documentada em docs/SCHEMA_CONVENTIONS.md:46-47 e docs/ZERO_DOWNTIME_MIGRATIONS.md:32-33. Gate scripts/check-migrations.mjs:30 NAME_PATTERN=/^\d{8,14}_.\*\.sql$/ (aceita 8-14 dígitos e qualquer sufixo, inclusive UUID). Diretório: 700 arquivos, 539 ainda com nome UUID Lovable (ls| grep -E '^[0-9]{14}_[0-9a-f-]{36}'), 0 UUID entre as 93 criadas desde 2026-10-01. Renomeações só de 15 arquivos com versão inválida (docs/execucao/MIGRATION_RENAME_MAP.md:3-6). Scripts de rollback: ls supabase/migrations \| grep -ci rollback → 0. \| cético: scripts/check-migrations.mjs:30 NAME_PATTERN=/^\d{8,14}_.\*\.sql$/ aceita sufixo UUID; o gate roda no CI (.github/workflows/pr-checks.yml:187 e deploy.yml:109). ls supabase/migrations → 700 arquivos, 539 com sufixo UUID Lovable (grep -cE '^[0-9]{14}_[0-9a-f]{8}-[0-9a-f]{4}'). Nenhum arquivo de rollback.
 
 ### F0162 · Convenção: booleans com default explícito
 
@@ -1743,6 +1751,24 @@
 - **O que falta:** Atualizar o ADR-008 com as 9 funções anon reais, prover PGHOST/env no workflow para o spec rodar e confirmar o Security Advisor no painel Supabase (sem acesso nesta sessão).
 - **Evidência:** docs/decisions/ADR-008-anon-executable-security-definer.md existe (Status Aceito). tests/e2e/security-definer-rpc-access.spec.ts existe (2 tests) mas :70 test.skip(!HAS_PG|\| !HAS_HTTP) e grep PGHOST .github/workflows → 0: nunca roda no CI. Banco: 0 SECURITY DEFINER sem search_path (functions.md); porém snapshot lints.md:896-904 lista 9 rpc_anon_executable (SECURITY DEFINER chamável por anon: get_current_salesperson_id, get_login_lockout_status, get_user_role, has_role, is_admin_or_manager...), e a lista de exceções do ADR-008 (check_rate_limit, count_failed_login_attempts, count_reset_requests_24h) não bate com as funções que de fato têm anon (functions.md L121/L142/L143 = sem anon). Supabase Advisor não está no snapshot — 'Advisor sem alertas' não verificável aqui. \| cético: ADR-008 e tests/e2e/security-definer-rpc-access.spec.ts existem. Porém o spec, na linha :70, faz test.skip(!HA…
 
+### F4291 · Constante WON_STATUSES centralizada para sales.status
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** PARCIAL: migration 20261001220100_sales_status_canonico.sql (deal_status GENERATED); hooks migrados para [won, completed]; ainda só completed em LTVBySegment.tsx:45, useDealProbability.ts:68, useCloserMetrics.ts:170.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:20`
+- **O que falta:** Unificar os filtros de status 'ganho' usando uma constante central (reaproveitar WON_SALE_STATUSES) em LTVBySegment.tsx:45, useDealProbability.ts:69 e useCloserMetrics.ts:170.
+- **Evidência:** grep -rn "WON_STATUSES" src/ → 0 resultados (constante não existe). Literais confirmados: src/components/analytics/LTVBySegment.tsx:45 .eq('status','completed'); src/hooks/useDealProbability.ts:69 .in('status',['pending','completed']) (sem 'won'); src/hooks/useCloserMetrics.ts:170 .in('status',['proposal','negotiation','completed','pending']). Existe sim uma constante central no domínio win-loss (WON_SALE_STATUSES/LOST_SALE_STATUSES usadas em src/hooks/win-loss/useScriptABTest.ts:63), mas não é usada pelos 3 arquivos citados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4293 · 223 FKs sem ON DELETE explícito — política de ON DELETE por relacionamento
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Doc aponta 223 FKs (38,6%) sem ON DELETE, 290 CASCADE, 0 RESTRICT; ação: RESTRICT em sales→clients, SET NULL onde couber.
+- **Fontes:** `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:116,125`
+- **O que falta:** Decidir e aplicar RESTRICT em sales.client_id→clients (ou documentar formalmente a decisão de manter SET NULL).
+- **Evidência:** tables/public/sales.md confirma sales_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL. Há ON DELETE explícito, mas é SET NULL, não RESTRICT como exigido literalmente pelo item. Mesmo padrão SET NULL se repete em todas as FKs de sales.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0447 · 403 de 408 FKs documentadas (coluna → tabela.id) existem no banco
 
 - **Tipo:** Tabela/view/coluna
@@ -1775,6 +1801,42 @@
 - **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:288,291-294`
 - **O que falta:** Remover o createBucket de export-winloss-pdf/index.ts:94 e, se usuários forem ler o bucket direto, criar policy SELECT em storage.objects para winloss-reports.
 - **Evidência:** Os 4 buckets existem no banco real: docs/contexto/supabase/storage.md:8 (call-recordings), :9 (quote-pdfs), :11 (report-snapshots), :12 (winloss-reports, criado 2026-08-31). winloss-reports agora nasce em migration: supabase/migrations/20260831130002_harden_storage_buckets.sql:39-55 (INSERT em storage.buckets), aplicada (migrations.md:601). Porém: (a) grep -c 'winloss-reports' policies.md → 0 — nenhuma policy em storage.objects para esse bucket (só service_role alcança); (b) a criação best-effort em runtime continua no código: supabase/functions/export-winloss-pdf/index.ts:88-94 (`createBucket(bucket, { public: false }).catch(() => null)`), function na allowlist (.github/workflows/deploy.yml:144).| cético: Confirmado: os 4 buckets existem (storage.md:8,9,11,12), mas policies.md:1027-1040 não tem nenhuma policy com bucket 'winloss-reports' (grep winloss em policies.md só acha tabelas pub…
+
+### F4295 · Coluna sales.script_variant (migração 20260420210849)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Coluna criada pela migração `20260420210849` mas nunca populada.
+- **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:164`
+- **O que falta:** Implementar o produtor que grava sales.script_variant no fluxo de vendas/cadência (ou deprecar formalmente a coluna e o ScriptABPanel.tsx).
+- **Evidência:** sales.script_variant é lida em src/hooks/win-loss/useScriptABTest.ts:61-62,71 e exibida em src/components/win-loss/ScriptABPanel.tsx:25. grep -rn "script_variant" src/ supabase/functions/ não mostra nenhum INSERT/UPDATE escrevendo o campo — só leitura, tipos gerados e a migration que cria a coluna.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4296 · Colunas integralmente nulas em access_denied_logs: ip_address
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia access_denied_logs: ip_address. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Captar ip_address via edge function/trigger server-side ou documentar a decisão de deixar o campo sempre nulo.
+- **Evidência:** Único INSERT em access_denied_logs é src/components/auth/ProtectedRoute.tsx:33-39 (user_id, user_email, attempted_path, user_role, required_role, user_agent) — sem ip_address. grep -rn "ip_address" src/ supabase/functions/ não encontra escrita desse campo para essa tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4298 · Colunas integralmente nulas em audit_logs: actor_email, actor_id, ip_address, user_agent
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia audit_logs: actor_email, actor_id, ip_address, user_agent. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Adicionar actor_email/ip_address/user_agent nos dois INSERTs (ou documentar decisão de não capturá-los).
+- **Evidência:** Os dois escritores de public.audit_logs — supabase/functions/bitrix24-oauth/index.ts:181-186 (actor_id, action, entity_type, entity_id, metadata) e src/pages/admin/AdminComercial.tsx:250-263 (actor_id, action, entity_type, entity_id, changes, metadata) — nunca setam actor_email, ip_address nem user_agent.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4300 · Colunas integralmente nulas em maintenance_log: error_message
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia maintenance_log: error_message. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Adicionar error_message aos INSERTs dos jobs de manutenção quando falham (ou documentar decisão de deprecar a coluna).
+- **Evidência:** INSERT em public.maintenance_log (supabase/migrations/20260712220502_5ca0e3c4...sql:102) usa colunas job_name, status, completed_at, rows_affected, metadata — sem error_message. Demais migrations que criam jobs de manutenção (20260706222315, 20260707112143, 20260712215451, 20260712220049, 20260712220130, 20260712220239, 20260831130001) seguem o mesmo padrão.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3282 · Colunas TIMESTAMP sem TZ (conforme) e 6 parâmetros/variáveis TIMESTAMP
 
@@ -1853,6 +1915,42 @@
 - **O que falta:** Corrigir docs/DEAD_TABLES.md: registrar anonymize_data_subject como escritor SQL (UPDATE LGPD) de buying_committee e website_visitor_logs e retirar call_tracking da lista A (já inexistente).
 - **Evidência:** Lista A em docs/DEAD_TABLES.md:19-47. No banco real: nenhum `INSERT INTO` nas 22 tabelas em contexto/supabase/functions/public/*.sql; contexto/supabase/cron.md sem referência (grep → 0); triggers em contexto/supabase/triggers.md:42,90-91,105,185-186,247-248,316,381 são apenas `updated_at`/consent/AFTER INSERT sobre a própria tabela (não a alimentam). PORÉM a função SQL `anonymize_data_subject` escreve nelas: contexto/supabase/functions/public/anonymize_data_subject__27b00b89e193986b.sql:152 (`UPDATE public.buying_committee`) e :501 (`UPDATE public.website_visitor_logs`). Além disso `call_tracking` da lista nem existe no banco (contexto/supabase/tables/public/call_tracking.md ausente).| cético: Afirmação de docs/DEAD_TABLES.md:19-21 contradita pelo banco real: grep de INSERT/UPDATE/DELETE nas 22 tabelas da lista A em contexto/supabase/functions/ → só 2 hits, contexto/supabase/functions/p…
 
+### F4306 · Tabela ab_tests (9 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O destino adiciona 20 tabelas ausentes da origem; audit_log 330 linhas, data_access_log 101, migration_log 5, plan_rollback_ddl 82, roles 3; demais vazias.| 63 tabelas sem .from literal em src ou Edge; 51 também vazias (ab_tests, ai_sales_insights, buying_committee, cadence__, call__, cohort_analyses, experiments, mfa__, user_2fa_, webauthn__, webhook__, ...). \| Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto. \| Apêndice F: 20 tabelas aparecem apenas em migrations locais, sem tipo nem chamada literal. \| Apêndice B: tabelas public sem linhas no snapshot (grupo A): ab_tests, account_contacts, account_…
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:309-319`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:530-536`, `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:594-603`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:823-848`, `docs/estado/11_DADOS_BANCO.md:159-159` e mais 3
+- **O que falta:** Aplicar a migration de remoção da tabela legada ou registrar formalmente a decisão de mantê-la — hoje é tabela morta sem leitor/escritor em produção.
+- **Evidência:** grep -rn "from('ab_tests')" src/ supabase/functions/ → 0 resultados: nenhum consumidor de código. stats.md confirma 0 linhas em produção em public.ab_tests. docs/DEAD_TABLES.md:25 já cataloga ab_tests como legado ('app usa cadence_ab_tests').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4308 · Tabela ai_agent_actions (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Doc: 9 tabelas usadas em subscriptions realtime sem ALTER PUBLICATION supabase_realtime ADD TABLE no histórico local.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:289`, `docs/estado/11_DADOS_BANCO.md:160-160`
+- **O que falta:** Adicionar 'ai-agent-orchestrator' à allowlist ACTIVE de .github/workflows/deploy.yml (respeitando o limite de 100 functions) para o fluxo do front funcionar em produção.
+- **Evidência:** src/hooks/agents/useStartAgentRun.ts:22 e useApproveAgentRun.ts:17 chamam a edge function 'ai-agent-orchestrator', mas grep -n -i "ai-agent" .github/workflows/deploy.yml → 0 resultados: não está na allowlist ACTIVE (linha 144), logo não é deployada em produção. Consistente com stats.md:340, public.ai_agent_actions com 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4310 · Tabela buying_committee (9 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O dicionário lista a coluna `decision` (tipo "Maker") em `buying_committee`; não existe no banco. Provável artefato do parser do gerador (CHECK/constraint ou enum interpretado como coluna — tipo "Maker" não é tipo SQL).| O dicionário lista a coluna `economic` (tipo "Buyer") em `buying_committee`; não existe no banco. Provável artefato do parser do gerador (CHECK/constraint ou enum interpretado como coluna — tipo "Buyer" não é tipo SQL). \| O dicionário lista a coluna `influencer` (tipo "sentiment TEXT") em `buying_committee`; não existe no banco. Provável artefato do parser do gerador (CHECK/constraint ou enum interpretado como coluna — tipo "sentiment TEXT" não é tipo SQL). \| O dicionário…
+- **Fontes:** `docs/DATA_DICTIONARY.md:973`, `docs/DATA_DICTIONARY.md:974`, `docs/DATA_DICTIONARY.md:976`, `docs/DATA_DICTIONARY.md:977`, `docs/DATA_DICTIONARY.md:975`, `docs/DEAD_TABLES.md:27` e mais 3
+- **O que falta:** leitor/escritor real ligado a um fluxo de UI/cron, ou migration de drop/decisão formal de manter
+- **Evidência:** tabela public.buying_committee existe no banco real (tables.md:40, RLS sim, 2 policies). grep -rn "buying_committee" src/ supabase/functions/ (excluindo types.ts) → 0 resultados de leitura/escrita real; só aparece em src/integrations/supabase/types.ts (gerado, linhas 1882/1918/1925). O app usa buying_committee_members (tables.md:41) e docs/DEAD_TABLES.md:27 já documenta a tabela como candidata morta ('substituída por buying_committee_members').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4311 · Tabela buying_signals (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:163-163`
+- **O que falta:** leitor/escritor real da tabela buying_signals (hoje só existe a coluna homônima em outra tabela)
+- **Evidência:** tabela public.buying_signals existe no banco real (tables.md:42, RLS sim, 1 policy). grep -rn "buying_signals" src/ supabase/functions/ → todas as ocorrências reais (AnalysisResultCard.tsx:91,94; conversationHelpers.ts:24; useConversationInsights.ts:17; biService.ts:348; analyze-conversation/index.ts:81,128; contract_test.ts:38) são a COLUNA buying_signals de conversation_analyses/conversation_insights, não a tabela independente; types.ts:1996/2029 só reflete o schema gerado. Nenhuma chamada a .from('buying_signals').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3296 · Tabela deals (4 afirmações nos docs)
 
 - **Tipo:** Tabela/view/coluna
@@ -1861,6 +1959,51 @@
 - **O que falta:** Corrigir docs/soft-delete.md:15. Proteger com to_regclass ou neutralizar as referências a deals nas migrations, se o replay passar a ser exigido.
 - **Evidência:** Não houve remoção: a tabela nunca existiu no schema canônico. A decisão de não criá-la e de não consertar o replay agora está em docs/agentes/achados-auditoria-261117.md:162-187 (commits 3ec574b9d #544 e 8f38219f8 #546). public.deals está ausente (grep em tables.md e views.md → 0) e nenhum código a consulta (grep from('deals') em src e supabase/functions → 0). Mas migrations ainda a referenciam sem guarda (20260104144318_performance_indexes.sql:7-11 e outras). docs/soft-delete.md:15 continua listando deals, o que contradiz docs/RLS_MATRIX.md:29.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Removido de propósito.
+
+### F4322 · Tabela entity_versions (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O doc lista entity_versions entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Versionamento genérico; trigger fn create_version nunca anexada.| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Estado real 2026-11-20: existe no banco (0 linhas). \| Relações expostas no OpenAPI do destino e ausentes de types.ts: cadence_enrollments, entity_versions, migration_log, webhook_events, webhook_logs. \| Doc afirma tabela entity_versions existe (20241231000001) mas optimistic locking não é usado pelos hooks. \| Tabela existe em produção com RLS, policies e índices e ne…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:55`, `docs/DEAD_TABLES.md:59`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:498-500`, `docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md:154,160`, `docs/estado/11_DADOS_BANCO.md:180-180`
+- **O que falta:** trigger create_version anexada a uma tabela real em produção e/ou leitor da tabela entity_versions
+- **Evidência:** tabela public.entity_versions existe no banco real (tables.md, RLS sim, 2 policies), listada em docs/DEAD_TABLES.md:49-55 (grupo B: sem leitor no app). grep -rn "entity_versions" src/ supabase/functions/ → só em types.ts (gerado); grep "create_version\|entity_versions" no snapshot triggers.md real → 0 resultados, confirmando que a trigger create_version (criada em supabase/migrations/20250102000003_versioning.sql, histórico) não está anexada a nenhuma tabela em produção hoje.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4325 · Tabela experiment_assignments (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| O doc lista experiment_assignments entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Framework de experimentos genérico, deny-all. \| Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: framework de experimentos; app usa cadence_ab_tests. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:181-181`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:33`, `docs/DEAD_TABLES.md:34`
+- **O que falta:** leitor/escritor real ou migration de drop/decisão formal de manter
+- **Evidência:** tabela public.experiment_assignments existe no banco real (tables.md:158, RLS sim, 2 policies). grep -rn "experiment_assignments" src/ supabase/functions/ → só em src/integrations/supabase/types.ts (gerado), 0 uso real. docs/DEAD_TABLES.md:31 lista a tabela explicitamente: 'framework de experimentos / app usa cadence_ab_tests'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4326 · Tabela experiment_variants (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| O doc lista experiment_variants entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Framework de experimentos genérico, deny-all. \| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Estado real 2026-11-20: existe no banco (0 linhas).
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:181-181`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:33`, `docs/DEAD_TABLES.md:60`
+- **O que falta:** leitor/escritor real no front/edge ou decisão de drop/manter
+- **Evidência:** tabela public.experiment_variants existe no banco real (tables.md:159, RLS sim, 2 policies), listada em docs/DEAD_TABLES.md:62 (grupo B: sem leitor no app, mas com escritor SQL interno nas migrations). grep -rn "experiment_variants" src/ supabase/functions/ → só em types.ts (gerado), 0 uso real em app.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4327 · Tabela experiments (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| O doc lista experiments entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Framework de experimentos genérico, deny-all (sem policies). O app usa cadence_ab_tests. \| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Estado real 2026-11-20: existe no banco (0 linhas).
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:181-181`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:33`, `docs/DEAD_TABLES.md:60`
+- **O que falta:** leitor/escritor real no front/edge ou decisão de drop/manter
+- **Evidência:** tabela public.experiments existe no banco real (tables.md:160, RLS sim, 2 policies), listada em docs/DEAD_TABLES.md:62 (grupo B). grep -rn '\bexperiments\b' src/ → só em src/integrations/supabase/types.ts (gerado); mesma busca em supabase/functions/ → 0 resultados. App usa cadence_ab_tests para experimentos reais.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4332 · Tabela latest_briefing_view (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** View latest_briefing_view retorna 0 linhas.| count(*) real em 2026-08-16: 0 linhas. Depende de tabelas zeradas.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:357`, `docs/estado/11_DADOS_BANCO.md:269-269`
+- **O que falta:** consumidor real da view latest_briefing_view (hoje nenhum hook/página a lê); a feature de briefing funciona via tabela base, não via esta view
+- **Evidência:** view public.latest_briefing_view existe no banco real (views.md:369, security_invoker=true). grep -rln "latest_briefing_view" src/ supabase/functions/ → só em types.ts (gerado), 0 ocorrências em hooks/componentes/edge functions. Confirmado em src/hooks/executive-briefing/useLatestBriefing.ts:13-17: o hook real da feature faz .from('executive_briefings').select('*').order('briefing_date',...).limit(1) — lê a TABELA base diretamente, não a view.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0512 · Tabela leads existe ou chamadas trocadas
 
@@ -1878,6 +2021,96 @@
 - **O que falta:** Tirar 'leads' de ALLOWED_ENTITIES em supabase/functions/report-embed-public/index.ts:18 (está em produção) e de report-builder-execute/index.ts:22,30; ajustar ai-agent-orchestrator/index.ts:219,294. Outra saída: criar a tabela leads com RLS.
 - **Evidência:** Tabela leads inexistente no banco (contexto/supabase/tables.md e views.md: 0 ocorrências). sequence-runner já mapeado para sales (sequence-runner/index.ts:364). Ainda referenciam leads: ai-agent-orchestrator/index.ts:294 (fora da allowlist); report-builder-execute/index.ts:22,30,46 aceita base 'leads' e faz supabase.from(entity) na linha 172 (fora da allowlist); report-embed-public/index.ts:18,31,50 ALLOWED_ENTITIES inclui 'leads' e admin.from(entity) na linha 247 — esta ESTÁ na allowlist (deploy.yml:144), logo um embed com entity=leads falha em produção.| cético: Confirmado: grep "['\"]leads['\"]" em supabase/functions → report-builder-execute/index.ts:22,30; report-embed-public/index.ts:18 (ALLOWED_ENTITIES contém 'leads'), consumido em admin.from(entity) na :246; ai-agent-orchestrator/index.ts:219,294. Só sequence-runner foi remapeado (index.ts:364 → sales). report-embed-public e seq…
 
+### F4334 · Tabela person_intelligence (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| O doc lista person_intelligence entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Enriquecimento de pessoa persistido; enrich-lead não grava.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:192-192`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:49`
+- **O que falta:** provedor real de enriquecimento de pessoa configurado e gravando em person_intelligence (hoje bloqueado por design/teste até existir provedor)
+- **Evidência:** tabela public.person_intelligence existe no banco real (tables.md:232, RLS sim, 1 policy). grep -rn "person_intelligence" src/ supabase/functions/ → só types.ts:11998 (gerado) e supabase/functions/enrich-lead/contract_test.ts:34 (assert !source.includes('person_intelligence'), mensagem 'não pode escrever pessoa simulada'); mesmo arquivo linha 38 bloqueia 'buying_signals' e linha 15 exige resposta 503 'enrichment_provider_not_configured' quando não há provedor real. Há um teste de contrato que proíbe por design a única function candidata (enrich-lead) de gravar nessa tabela sem provedor real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4335 · Tabela pipeline_coverage_snapshots (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Ambas vazias; sem produtor ativo. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:365`, `docs/estado/11_DADOS_BANCO.md:193-193`
+- **O que falta:** incluir analyze-pipeline-coverage na allowlist ACTIVE de .github/workflows/deploy.yml:144 para o produtor rodar em produção, ou criar outro produtor
+- **Evidência:** tabela public.pipeline_coverage_snapshots existe no banco real (tables.md:236, RLS sim, 4 policies) e o único escritor no repo é supabase/functions/analyze-pipeline-coverage/index.ts:188 (.from('pipeline_coverage_snapshots')). Confirmado por leitura direta de .github/workflows/deploy.yml:144 (string ACTIVE completa): 'analyze-pipeline-coverage' NÃO consta na allowlist ACTIVE das ~100 functions deployadas (constam analyze-call, analyze-conversation, analyze-conversation-metrics, analyze-objection-handling, analyze-question-quality, analyze-sentiment-timeline, analyze-skill-gaps, analyze-stage-conversion, analyze-win-loss, mas não analyze-pipeline-coverage). Pela regra do AGENTS.md, function fora da allowlist não roda em produção mesmo existindo no repo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4336 · Tabela pipeline_inspections (8 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** pipeline_inspections aparece na lista de 43 tabelas com 0 linhas; nenhuma funcionalidade da tabela §1 a referencia como fonte ativa.| Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto. \| Ambas vazias. \| PipelineInspectionTable existe; pipeline_inspections não tem produtor. \| pipeline_inspections sem produtor. \| Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: inspeção de pipeline; sem produtor. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo. \| O doc lista pipeline_inspections …
+- **Fontes:** `docs/estado/02_DOMINIO_CRM_PIPELINE.md:201-210`, `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:366`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:92`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:223`, `docs/DEAD_TABLES.md:37` e mais 2
+- **O que falta:** ligar um hook/service para gravar/ler pipeline_inspections; hoje a tabela é órfã e a UI usa cálculo client-side
+- **Evidência:** tabela public.pipeline_inspections existe no banco real (tables.md:238, RLS sim, 2 policies), listada em docs/DEAD_TABLES.md:35 ('inspeção de pipeline / sem produtor'). grep -rn "pipeline_inspections" src/ supabase/functions/ → só em types.ts (gerado), 0 uso real; o componente PipelineInspectionTable.tsx está montado em RevenueIntelligenceHub.tsx, mas recebe dados via prop InspectionDeal[] computados client-side em useRevenueIntelligenceHub.ts, sem nenhuma referência à tabela pipeline_inspections.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4345 · Tabela public.score_change_logs criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:204-204`
+- **O que falta:** ranking-api precisa entrar na allowlist de deploy.yml:144 (ou o INSERT migrar para function já deployada); sem isso a tabela nunca é alimentada em produção.
+- **Evidência:** Único escritor de public.score_change_logs é supabase/functions/ranking-api/index.ts:289,348 (INSERT); grep 'ranking-api' em src/ -> 0 resultados e em docs/contexto/supabase/cron.md -> 0 resultados. ranking-api não está na allowlist ACTIVE de .github/workflows/deploy.yml:144 (lista conferida integralmente). Leitor: src/hooks/useScoreChangeLogs.ts:8-16, montado em src/components/settings/ApiIntegrationSettings.tsx:18,37.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4346 · Tabela qbr_reports (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Apêndice B: tabelas public sem linhas no snapshot (grupo Q): qbr_reports, query_telemetry, quota_attainment_actions, quota_attainment_alerts, quota_attainment_forecasts, quota_attainment_predictions, quote_conversion_audit, quote_sync_inbound_log, quote_sync_logs. Vazio não significa inútil; várias têm código, migrations ou jobs associados.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:823-848`, `docs/estado/11_DADOS_BANCO.md:196-196`
+- **O que falta:** adicionar qbr-generator à allowlist de deploy.yml:144; sem isso o endpoint não existe em produção (404) apesar do código completo existir no repo.
+- **Evidência:** src/hooks/revenue/useRevenueIntelligenceHub.ts:201 chama supabase.functions.invoke('qbr-generator', ...). qbr-generator ausente da allowlist ACTIVE em .github/workflows/deploy.yml:144 e ausente de cron.md.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4354 · Tabela semantic_index (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** semantic_index, call_recordings, call_transcripts, call_insights, call_conversation_metrics, call_questions, call_question_analysis, call_objections, call_objection_analysis, call_sentiment_timeline, call_critical_moments, call_coaching_scorecards, call_recording_ingest_jobs, call_intelligence_triggers, call_metric_benchmarks, salesperson_coaching_aggregates, coaching_actions, coaching_opportunities, coaching_sessions, coaching_skill_benchmarks, skill_assessments, skill_development_tracks, competitor_mentions, competitors_registry, objection_library, conversation_analyses, ai_agent_runs, ai_agent_actions, ai_sales_insights, ai_narrative_cache, chat_conversations, personal_assistant_briefing…
+- **Fontes:** `docs/estado/06_DOMINIO_IA_COACHING.md:100-136`, `docs/agentes/replay-do-repo-261117.md:38-54,104-105,130-132`, `docs/estado/06_DOMINIO_IA_COACHING.md:162`, `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:206-206`
+- **O que falta:** adicionar semantic-index-entity e semantic-reindex-batch à allowlist de deploy.yml:144; sem isso a indexação falha silenciosamente e a tabela fica permanentemente vazia em produção.
+- **Evidência:** src/hooks/semantic/useIndexEntity.ts:9-18 é fire-and-forget com .catch que só faz console.warn ('Silent: indexing is best-effort'). Únicos escritores de semantic_index são semantic-index-entity/index.ts:227,275 e semantic-reindex-batch — nenhuma na allowlist ACTIVE de deploy.yml:144. semantic-search (que está na allowlist) não referencia semantic_index.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4356 · Tabela stage_velocity_baselines (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela com percentis (p75/p90) de tempo por estágio usada como baseline de velocidade.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DEAL_RISK_CRITERIA.md:18`, `docs/estado/11_DADOS_BANCO.md:209-209`
+- **O que falta:** adicionar recompute-stage-baselines à allowlist de deploy.yml:144; sem o recompute deployado, os baselines nunca são atualizados e os consumidores leem dados estáticos.
+- **Evidência:** Único escritor (upsert) de stage_velocity_baselines é recompute-stage-baselines/index.ts:136-140 (confirmado). predict-deal-velocity/index.ts:48-63,362-379 e detect-stuck-deals/index.ts:51-54 fazem apenas SELECT (confirmado). recompute-stage-baselines ausente da allowlist ACTIVE de deploy.yml:144.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4359 · Tabela territories (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Censo count(*) real em 2026-08-16: 18 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:103-103`
+- **O que falta:** territories é escrita por trigger de banco mas nunca lida por código de aplicação; o painel de histórico consulta territory_history com o id errado (sales_territories.id em vez de territories.id), então o histórico exibido nunca corresponde aos dados reais gerados pelo trigger.
+- **Evidência:** Nenhum `.from('territories')` em src/ ou supabase/functions/. UI/hook (TerritoriesBoard.tsx:13-16, useTerritories.ts:28-47) usam sales_territories. Porém public.territories NÃO é órfã de escrita: trigger real sales.update_territories_on_sale -> private.trigger_update_territories() -> private.update_territory_conquests() (SQL do snapshot) grava em public.territories e public.territory_history. O bug real: territory_history.territory_id tem FK para territories(id) (tables/public/territory_history.md), mas TerritoriesBoard.tsx:14-16 passa para useTerritoryHistory o id vindo de sales_territories — espaços de id incompatíveis.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4363 · Tabela v4_callback_alerts (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Apêndice B: tabelas public sem linhas no snapshot (grupo V): v4_callback_alerts. Vazio não significa inútil; várias têm código, migrations ou jobs associados.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:823-848`, `docs/estado/11_DADOS_BANCO.md:213-213`
+- **O que falta:** adicionar check-v4-callback-alerts à allowlist de deploy.yml:144; sem isso o cron dispara a cada 5min contra function não deployada (falha recorrente) e useV4Callbacks.ts lê tabela nunca alimentada.
+- **Evidência:** Único escritor de v4_callback_alerts é check-v4-callback-alerts/index.ts:112,123. cron.md:27 confirma job ativo 'check-v4-callback-alerts-every-5min' (*/5 * * * *, sim). check-v4-callback-alerts ausente da allowlist ACTIVE de deploy.yml:144.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4366 · Tabela website_visitor_logs (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto. \| Oito tabelas de integração e operação só são tocadas por SQL interno; nenhum painel as lê. \| Tabela existe (0 linhas), sem script de coleta. \| Doc marca website_visitor_logs como populada por ferramenta externa de desanonimização (não dropar) e com retenção LGPD aplicada no pacote de 2026-10-01. Migration 20261001151000 insere política de 90 dias em data_retention_policies (ts_column identified_at). Snapshot real: tabela existe, 0 li…
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:215-215`, `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:70`, `docs/benchmark/RAMPER_2026-07.md:83`, `docs/DEAD_TABLES.md:45`
+- **O que falta:** nenhum código de aplicação ou job grava em website_visitor_logs; falta o coletor de visitas (script de tracking + endpoint que faça o INSERT) — tabela e RLS existem mas o fluxo de captura nunca foi implementado.
+- **Evidência:** grep 'website_visitor_logs' em src/ só retorna types.ts (gerado); em supabase/functions/ -> 0 resultados. Único artefato de banco ligado à tabela é o trigger de consentimento trg_website_visitor_log_consent (BEFORE INSERT)/fn_website_visitor_log_consent, que trata consentimento de um INSERT mas não o dispara.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3306 · updated_at em todas as tabelas (146 sem)
 
 - **Tipo:** Tabela/view/coluna
@@ -1886,6 +2119,14 @@
 - **O que falta:** Adicionar updated_at às 235 tabelas sem a coluna (ou registrar a exceção para tabelas append-only/log) e criar o trigger nas 7 tabelas que têm a coluna mas não o trigger.
 - **Evidência:** As funções de trigger existem (functions/public/set_updated_at__12ae32cb1ec02d01.sql, handle_updated_at___.sql, update_updated_at_column___.sql) e há muitos triggers de updated_at em triggers.md. Contagem sobre tables/public/*.md: 408 tabelas, das quais 235 não têm a coluna updated_at. 7 têm a coluna mas nenhum trigger de updated_at: app_config, churn_alert_settings, client_churn_alerts_state, data_retention_policies, _internal_secrets, stage_probabilities e v4_callback_alert_settings. A convenção 'em todas as tabelas' não está cumprida.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F6345 · Check 'Repo vs supabase_migrations' pode dar success sem comparar versões quando SUPABASE_ACCESS_TOKEN está ausente
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Quando o secret SUPABASE_ACCESS_TOKEN está ausente, o check 'Repo vs supabase_migrations' pode concluir com success sem nem chegar a comparar as versões locais vs. remotas — um exit 0 nesse caso não comprova ausência de drift.
+- **Fontes:** `RELATORIO_CI.md:371`
+- **O que falta:** substituir o fallback por algo que não pareça 'sem drift'.
+- **Evidência:** migrations-drift.yml job 'Repo vs supabase_migrations', step Drift check: 'if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then ...warning...; exit 0; fi' — confirma success silencioso sem comparar quando o secret falta, conforme RELATORIO_CI.md:371. Hoje o secret está presente (F6315) e a comparação é real (run 46236850200 success), mas o comportamento de fallback silencioso permanece no código.| cético: migrations-drift.yml:58-65: 'if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then ... exit 0; fi' confirmado por leitura direta — fallback silencioso ainda presente no código, mesmo com token hoje presente.
 
 ### F0520 · Handoff P059: Teste de contrato entre .from/.rpc e objetos vivos/tipos
 
@@ -1926,6 +2167,15 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:88,55`
 - **O que falta:** CREATE TRIGGER chamando create_version nas tabelas versionadas, mais uma UI/hook que leia entity_versions. Ou registrar a remoção e dropar a função e a tabela.
 - **Evidência:** função create_version existe mas nenhum trigger a executa (triggers.md)| cético: public.create_version existe (functions.md:146; sem migration de origem, '—'), mas nenhum trigger a executa: grep create_version em triggers.md → 0. public.entity_versions existe (tables.md:153) e tem 0 linhas (stats.md:147). Nenhum uso em src (grep entity_versions\|create_version em src, fora de types.ts → 0).
+
+### F4375 · Trigger set_updated_at (4 afirmações nos docs)
+
+- **Tipo:** Trigger
+- **O que os docs afirmam:** API.md lista a function SQL `set_updated_at` com última definição em 20260706215158_5ff9ab03-a44a-40de-a023-912020d1cb3e.sql, grants "—" e uso no front "—".| Há 295 trigger functions e 62 sem consumidor; handle_new_user é consumida por auth.users.on_auth_user_created, enquanto fn_handle_new_user é outra função órfã. Observação: o doc refere-se ao projeto ORIGEM rapjswienfhkobhlamxb, que AGENTS.md declara não pertencer a este repo; verificar também o equivalente no destino usyxfpqlsspldubptrdl. \| 37 tabelas (orders, pipelines, territories, daily_challenges, scheduled_reports, app_config, stage_probabilities, data_retention_policies, buying_committee...) têm updated_at que nunca é atualizado…
+- **Fontes:** `docs/API.md:732-732`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:424-424;docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:891-893`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:189`, `docs/agentes/achados-auditoria-261117.md:102`
+- **O que falta:** Aplicar trigger BEFORE UPDATE (handle_updated_at() ou update_updated_at_column()) em public.app_config, public.stage_probabilities e public.data_retention_policies; revisar as demais tabelas citadas no doc de auditoria, já que a maioria dos exemplos dados já foi corrigida e a contagem de 37 provavelmente está superestimada — recontagem completa não foi feita nesta sessão.
+- **Evidência:** O item afirma que 37 tabelas nunca atualizam updated_at automaticamente (fonte: docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:189 e docs/agentes/achados-auditoria-261117.md:102), citando app_config, stage_probabilities e data_retention_policies como exemplos. Confirmado no snapshot real de produção: as três têm coluna updated_at timestamptz default now() (tables/public/app_config.md:24, tables/public/stage_probabilities.md:22, tables/public/data_retention_policies.md:25) e NENHUMA aparece em triggers.md (grep -n -E 'app_config\|stage_probabilities\|data_retention_policies' docs/contexto/supabase/triggers.md → 0 resultados) — ou seja, updated_at nessas 3 tabelas não é atualizado automaticamente, violando SCHEMA_CONVENTIONS.md. Já há mecanismo set_updated_at/handle_updated_at funcionando em outras tabelas (triggers.md:6 account_contacts). Porém outros exemplos citad…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3312 · Trigger trg_log_price_change (4 afirmações nos docs)
 

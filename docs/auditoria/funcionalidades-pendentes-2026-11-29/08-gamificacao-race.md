@@ -2,9 +2,9 @@
 
 [Voltar ao índice](README.md)
 
-165 itens não implementados, parciais ou não verificáveis neste domínio.
+201 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (12)
+## Não implementado (13)
 
 ### F1001 · ADR da Race Arena em docs/decisions (e ADR-010 duplicado)
 
@@ -30,6 +30,15 @@
 - **O que falta:** Corrigir race-arena.md:159 para os dois arquivos reais.
 - **Evidência:** docs/runbooks/race-arena.md:159 ainda cita 'supabase/migrations/20260419145449_*.sql'; ls supabase/migrations| grep 20260419145449 → 0 resultados; arquivos reais: 20260419145440_18e5089e-...sql e 20260419144054_cf429e7d-...sql. \| cético: docs/runbooks/race-arena.md:159 ainda diz `supabase/migrations/20260419145449_*.sql`; arquivo inexistente (ls → só 20260419145440 e 20260419144054).
 
+### F4885 · Auto-provisionamento de race_cars por vendedor ativo
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** NÃO INICIADO: só 8 de 18 vendedores com race_car; validate_race_event bloqueia.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:154`
+- **O que falta:** Criar trigger/job que provisione race_cars automaticamente; hoje só existe ação manual pontual de admin.
+- **Evidência:** Veredito mecânico citou validate_race_event, função não relacionada (bloqueia race_events, não cria carros). triggers.md:237-239 lista os únicos triggers de race_cars (nenhum insere linha); nenhum trigger em salespeople insere em race_cars. O único código que insere é supabase/functions/start-race-season/index.ts:143, chamado manualmente via src/hooks/race/useStartRaceSeason.ts:24 — sem cron associado. race_cars=8 linhas (stats.md:157). Não existe nenhum mecanismo automático.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3552 · Hook useRankingByRole.ts
 
 - **Tipo:** Hook
@@ -53,8 +62,7 @@
 - **O que os docs afirmam:** NÃO INICIADO: sem produtor.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:163`
 - **O que falta:** Criar produtor (RPC/cron ou passo em process-race-event) que insere/atualiza rivalidades persistentes.
-- **Evidência:** Tabela existe (tables.md race_rivalries_persistent, RLS sim, 0 linhas em stats.md), mas só há leitor: src/hooks/race/useMyRival.ts:38. Produtores: grep -rn race_rivalries_persistent supabase/functions → 0; grep -l nos corpos SQL do banco (contexto/supabase/functions/_/_.sql) → 0; cron.md → 0.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** Tabela existe (tables.md race_rivalries_persistent, RLS sim, 0 linhas em stats.md), mas só há leitor: src/hooks/race/useMyRival.ts:38. Produtores: grep -rn race_rivalries_persistent supabase/functions → 0; grep -l nos corpos SQL do banco (contexto/supabase/functions/_/_.sql) → 0; cron.md → 0.| cético: Confirmado: grep race_rivalries_persistent nos corpos SQL do banco real (docs/contexto/supabase/functions/) → 0 resultados; tabela existe com RLS mas sem produtor identificado.
 
 ### F3563 · Conquistas por categoria (sales, activity, streak, team, revenue) e tiers
 
@@ -104,43 +112,39 @@
 - **O que falta:** Versionar em supabase/tests/ o cenário com duas transações e mesmo p_request_id (lock, mesmo prêmio, saldo zero, uma linha de histórico) e referenciá-lo no CI.
 - **Evidência:** A validação em PostgreSQL 17 efêmero descrita em docs/auditoria/SIMULACAO_CENARIOS_ONDA_0_2026-08-26.md:73-81 não deixou artefato reproduzível no repo: `ls scripts| grep -i 'sim\|roleta\|wheel\|spin'` → 0; `grep -rln spin_prize_wheel scripts/ tests/ e2e/` → 0; `ls supabase/tests` → canonical_post_migration_assertions.sql, canonical_role_simulation.sql, db01_default_acl_assertions.sql, quote-to-sale-stress.sql, rls_test_suite.sql, role_helpers_matrix_assertions.sql (nenhum cenário de roleta com lock/mesma chave). A lógica validada existe no banco (spin_prize_wheel com FOR UPDATE, functions/public/spin_prize_wheel__4e5baeb66e28f689.sql:67-69), mas o critério pede script versionado. \| cético: ausente: nenhum script de simulação de roleta versionado. O grep 'prize_wheel\|spin_prize\|roleta' em scripts, tests, e2e e supabase/tests retorna só arquivos de existência ou regex. A lógica validad…
 
-## Parcial (153)
+## Parcial (188)
 
 ### F0951 · Arena: "Gerar PDF" simulado removido; recuperação de clientes ligada a vendas críticas reais
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Arena tinha "Gerar PDF" simulado e recuperação de clientes com números fixos; removido/ligado às vendas críticas reais (#447).
 - **Fontes:** `docs/prod-readiness.md:956`
-- **O que falta:** Substituir '1,248' em src/pages/ArenaCompetitiva.tsx:231 por contagem real (ex.: rpc get_active_salespeople ou count de salespeople ativos) ou remover o card; idem badge 'ONLINE' (:222-224).
-- **Evidência:** 'Gerar PDF' ausente: grep -n 'PDF' src/pages/ArenaCompetitiva.tsx src/pages/MetasAtividades.tsx → 0 (só aparece em quotes/breadcrumbs). 'Protocolo de Recuperação' em src/components/activities/ArenaAITips.tsx:16-45 é calculado dos dados reais de progresso (laggard com overall<40), montado em MetasAtividades.tsx:509. PR #447 não verificável no git local: histórico tem 50 commits e o menor número de PR presente é #485 (git log --oneline| grep -o '(#[0-9]*)'). Porém src/pages/ArenaCompetitiva.tsx:231 mantém 'Players 1,248' fixo e :222-224 status 'ONLINE' fixo — dado fictício no caminho principal da Arena.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Substituir '1,248' (ArenaCompetitiva.tsx:230) por contagem real e o badge 'ONLINE' (:223) por status real.
+- **Evidência:** 'Gerar PDF' ausente: grep -n 'PDF' src/pages/ArenaCompetitiva.tsx src/pages/MetasAtividades.tsx → 0 (só aparece em quotes/breadcrumbs). 'Protocolo de Recuperação' em src/components/activities/ArenaAITips.tsx:16-45 é calculado dos dados reais de progresso (laggard com overall<40), montado em MetasAtividades.tsx:509. PR #447 não verificável no git local: histórico tem 50 commits e o menor número de PR presente é #485 (git log --oneline| grep -o '(#[0-9]*)'). Porém src/pages/ArenaCompetitiva.tsx:231 mantém 'Players 1,248' fixo e :222-224 status 'ONLINE' fixo — dado fictício no caminho principal da Arena. \| cético: Confirmado: grep -n PDF em ArenaCompetitiva.tsx/MetasAtividades.tsx → 0 ocorrências reais de botão PDF. Protocolo de recuperação real em ArenaAITips.tsx (ligado a progresso real, ver F0955). Porém src/pages/ArenaCompetitiva.tsx:223 'ONLINE' fixo e :230 '1,248' fixo confirmados l…
 
 ### F0954 · Botões de BattleArena e CompetitiveStatusBar
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Doc: botões sem ação (BattleArena.tsx:233; CompetitiveStatusBar.tsx:42).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:150-150`
-- **O que falta:** Ligar 'Ver Histórico de Batalhas' (BattleArena.tsx:273) a uma listagem completa de completedBattles (ou rota) e 'Entrar' (CompetitiveStatusBar.tsx:42) a navigate('/race-arena') ou '/arena'; ou remover os dois botões.
-- **Evidência:** src/components/competitive/BattleArena.tsx:273-278 botão 'Ver Histórico de Batalhas' sem onClick (demais botões têm handler: :206,243,307). src/components/gamification/CompetitiveStatusBar.tsx:42-48 botão 'Entrar' sem onClick (outros: :26 navigate('/auth'), :188 navigate('/pipeline')). Ambos montados: BattleArena em ArenaCompetitiva.tsx:349 e CompetitionModule.tsx:31; CompetitiveStatusBar em src/pages/Index.tsx:8,188.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Ligar 'Ver Histórico de Batalhas' (BattleArena.tsx:273) a uma listagem completa ou remover; CompetitiveStatusBar.tsx:42 já funciona via bubbling mas seria mais claro dar onClick explícito ao botão em vez de depender do pai.
+- **Evidência:** src/components/competitive/BattleArena.tsx:273-278 botão 'Ver Histórico de Batalhas' sem onClick (demais botões têm handler: :206,243,307). src/components/gamification/CompetitiveStatusBar.tsx:42-48 botão 'Entrar' sem onClick (outros: :26 navigate('/auth'), :188 navigate('/pipeline')). Ambos montados: BattleArena em ArenaCompetitiva.tsx:349 e CompetitionModule.tsx:31; CompetitiveStatusBar em src/pages/Index.tsx:8,188.| cético: Confirmado parcialmente, com uma ressalva nova: BattleArena.tsx:272-278 'Ver Histórico de Batalhas' realmente não tem onClick nem wrapper clicável (lido o bloco completo :250-280) — botão morto confirmado. Já CompetitiveStatusBar.tsx:40-46 'Entrar' não tem onClick próprio, mas está dentro de uma <div onClick={() => navigate('/auth')}> sem stopPropagation (:23-25) — o clique no botão bubbla e navega, então funciona na prática (nuance que o veredito original não cap…
 
 ### F0956 · Botões/comandos sem handler real em BattleArena
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** A auditoria confirmou botões/comandos visíveis sem handler real no módulo BattleArena.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:234-234`
-- **O que falta:** Dar handler ao botão em BattleArena.tsx:273 (expandir lista de completedBattles além do slice(0,4) ou navegar a histórico) ou removê-lo.
-- **Evidência:** src/components/competitive/BattleArena.tsx:273-278 'Ver Histórico de Batalhas' permanece sem onClick. Os demais botões têm handler real: criar (:206,:243 → CreateBattleDialog), editar/cancelar (:55-72, AlertDialog :303-311 → useSalesBattles.ts:157 update status cancelled). Montado em ArenaCompetitiva.tsx:349 e CompetitionModule.tsx:31 (Index.tsx:67).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Dar handler ao botão em BattleArena.tsx:273 ou removê-lo.
+- **Evidência:** src/components/competitive/BattleArena.tsx:273-278 'Ver Histórico de Batalhas' permanece sem onClick. Os demais botões têm handler real: criar (:206,:243 → CreateBattleDialog), editar/cancelar (:55-72, AlertDialog :303-311 → useSalesBattles.ts:157 update status cancelled). Montado em ArenaCompetitiva.tsx:349 e CompetitionModule.tsx:31 (Index.tsx:67).| cético: Confirmado: src/components/competitive/BattleArena.tsx:45-72 onEdit/onCancel reais (useSalesBattles.ts:130-157 update), AlertDialog de confirmação (:290-315) chamando handleConfirmCancel real. Mas o botão 'Ver Histórico de Batalhas' (:272-278) continua sem onClick, lido diretamente no arquivo.
 
 ### F0963 · 15 componentes de gamificação montados
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** 15 componentes construídos e nunca montados.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:234`
-- **O que falta:** Montar CompactGamificationCard (ex.: no card do vendedor em Vendedores.tsx) ou remover src/components/gamification/CompactGamificationCard.tsx e o re-export em GamificationCard.tsx:264.
+- **O que falta:** Montar CompactGamificationCard em algum lugar (ex.: card do vendedor) ou remover o arquivo e o re-export em GamificationCard.tsx:264.
 - **Evidência:** src/components/gamification/ tem 24 componentes; 23 têm consumidor que chega a rota/layout (ex.: GamificationCard, LeagueCard ← Vendedores.tsx; XPProgressBar, LevelBadge ← RankingCompetitivo.tsx; DailyChallengeCard, StreakAchievementsCard ← HistoricoDesafiosDiarios.tsx; StreakWidget, DailyChallengesCard ← CompetitionModule.tsx ← Index.tsx:67; DailyQuizWidget ← EngagementModule.tsx ← Index.tsx:77; CelebrationOverlayProvider ← MainLayout.tsx; XPToast ← App.tsx; ComboIndicator ← ArenaCompetitiva.tsx:334; LevelUpOverlay/VictoryOverlay ← CelebrationOverlayProvider.tsx:10-11; GamificationStatsRow ← GamificationCard.tsx:7; XPTimelineItem ← XPHistoryTimeline.tsx:11 ← GamifiedProfile.tsx). Órfão: CompactGamificationCard só é re-exportado em GamificationCard.tsx:264 e ninguém o importa (grep -rn CompactGamificationCard src → só a própria definição e o re-export). codigo/componentes.json registra …
-- **Revisão:** sem contestação cética concluída.
 
 ### F4815 · AchievementBadgeDisplay vinculado a conquistas reais
 
@@ -165,9 +169,8 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** Sistema de combos de ações consecutivas.
 - **Fontes:** `docs/FEATURE_SUMMARY.md:53-53`
-- **O que falta:** Aplicar current_multiplier de combo_tracking em award_sale_xp/add_salesperson_xp (ou no trigger de XP) para que o combo afete XP, ou retirar da UI a promessa de multiplicador.
-- **Evidência:** Combo calculado e persistido no banco real: trigger tr_sync_combo_activities AFTER INSERT em activities → sync_combo_on_activity (triggers.md:19; functions.md:346; corpo ajusta actions_count/current_multiplier/current_tier) e increment_combo (functions.md:253, multiplier até 3.0). Exibido: src/components/gamification/ComboIndicator.tsx:4 useTodayCombo → src/hooks/useCombo.ts:9 → src/services/comboService.ts:37 combo_tracking; montado em ArenaCompetitiva.tsx:334. combo_tracking.md:7 RLS sim. Não afeta XP: grep -l 'combo\\|multiplier' em functions/public/_xp_.sql e functions/private/_xp_.sql do snapshot → 0; só increment_combo e sync_combo_on_activity referenciam combo. stats.md:124 combo_tracking ≈0 linhas.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Aplicar current_multiplier de combo_tracking nas funções de crédito de XP, ou retirar da UI a promessa de que o combo afeta XP.
+- **Evidência:** Combo calculado e persistido no banco real: trigger tr_sync_combo_activities AFTER INSERT em activities → sync_combo_on_activity (triggers.md:19; functions.md:346; corpo ajusta actions_count/current_multiplier/current_tier) e increment_combo (functions.md:253, multiplier até 3.0). Exibido: src/components/gamification/ComboIndicator.tsx:4 useTodayCombo → src/hooks/useCombo.ts:9 → src/services/comboService.ts:37 combo_tracking; montado em ArenaCompetitiva.tsx:334. combo_tracking.md:7 RLS sim. Não afeta XP: grep -l 'combo\\|multiplier' em functions/public/_xp_.sql e functions/private/_xp_.sql do snapshot → 0; só increment_combo e sync_combo_on_activity referenciam combo. stats.md:124 combo_tracking ≈0 linhas.| cético: Confirmado: combo exibido via ComboIndicator montado em ArenaCompetitiva.tsx:334/66. grep -il 'combo\|multiplier' nos corpos de award_sale_xp e add_salesperson_xp (snapshot d…
 
 ### F4831 · Componente RaceOnboardingChecklist força onboarding do carro
 
@@ -255,18 +258,16 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta aprendizado gamificado.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:196`
-- **O que falta:** Criar tabela de perguntas/respostas (RLS) ou fonte real, gravar conclusão e creditar XP via RPC (ex.: add_salesperson_xp) e/ou badge em collectible_badges; hoje é só widget estático.
-- **Evidência:** Existe src/components/gamification/DailyQuizWidget.tsx (241 linhas) montado via src/components/dashboard/modules/EngagementModule.tsx:3 ← src/pages/Index.tsx:77. Porém as perguntas são fixas no código (:15-77, xpReward 20-30) e não há acesso ao banco nem crédito de XP/badge: grep "from('\\|rpc(\\|add_salesperson_xp\\|useSalespersonXP" no arquivo → 0; nenhuma tabela de quiz no banco real (grep -i quiz tables.md → 0); nenhum hook de quiz (grep -rli quiz src/hooks → 0).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar tabela de perguntas/respostas com RLS, gravar conclusão e creditar XP via RPC real (ex.: add_salesperson_xp) e/ou badge; hoje é só widget estático sem efeito no banco.
+- **Evidência:** Existe src/components/gamification/DailyQuizWidget.tsx (241 linhas) montado via src/components/dashboard/modules/EngagementModule.tsx:3 ← src/pages/Index.tsx:77. Porém as perguntas são fixas no código (:15-77, xpReward 20-30) e não há acesso ao banco nem crédito de XP/badge: grep "from('\\|rpc(\\|add_salesperson_xp\\|useSalespersonXP" no arquivo → 0; nenhuma tabela de quiz no banco real (grep -i quiz tables.md → 0); nenhum hook de quiz (grep -rli quiz src/hooks → 0).| cético: Confirmado: src/components/gamification/DailyQuizWidget.tsx:19-77 QUIZ_BANK é array estático no código com xpReward fixo por pergunta; grep "from('\|rpc(\|supabase" no arquivo → 0 resultados (nenhuma leitura/escrita de banco); grep -in quiz no snapshot tables.md de produção → 0 — não existe tabela de quiz. Widget é puramente estático, sem persistência nem crédito real de XP/badge.
 
 ### F0972 · level-up-celebration com role=dialog/aria-modal/Escape
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Overlay modal sem role=dialog, aria-modal, Escape ou gerência de foco.
 - **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:90-93`
-- **O que falta:** Adicionar role="dialog" aria-modal="true" aria-labelledby no container, useEffect com keydown Escape → onClose, foco inicial no botão e focus-trap (ou migrar para <Dialog> do shadcn); mesmo ajuste em LevelUpOverlay.tsx; decidir se remove o componente órfão level-up-celebration.tsx.
-- **Evidência:** src/components/ui/level-up-celebration.tsx:29-45 overlay motion.div fixed inset-0 sem role/aria-modal; grep -n 'role=\|aria-modal\|Escape\|focus' nesse arquivo → 0 resultados; único a11y é aria-label do botão fechar (:49). Componente órfão: grep "level-up-celebration'" em src → 0 importadores. O overlay realmente usado (src/components/gamification/LevelUpOverlay.tsx) também: grep 'role=\|aria-modal\|Escape\|focus' → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** role="dialog" aria-modal="true", handler de Escape e foco inicial/focus-trap em LevelUpOverlay.tsx (e no componente órfão level-up-celebration.tsx, ou removê-lo).
+- **Evidência:** src/components/ui/level-up-celebration.tsx:29-45 overlay motion.div fixed inset-0 sem role/aria-modal; grep -n 'role=\|aria-modal\|Escape\|focus' nesse arquivo → 0 resultados; único a11y é aria-label do botão fechar (:49). Componente órfão: grep "level-up-celebration'" em src → 0 importadores. O overlay realmente usado (src/components/gamification/LevelUpOverlay.tsx) também: grep 'role=\|aria-modal\|Escape\|focus' → 0.| cético: Confirmado por leitura direta: src/components/ui/level-up-celebration.tsx:1-55 — motion.div fixed inset-0 (linha 32) sem role, aria-modal ou handler de Escape; único atributo a11y é aria-label do botão fechar (linha 49). grep 'level-up-celebration' em src (excluindo o próprio arquivo) → 0 importadores (componente órfão confirmado). grep 'role=\|aria-modal\|Escape\|focus' em src/components/gamification/LevelUpOverlay.tsx (o overlay realmente usado) → 0 resultados,…
 
 ### F4857 · Notificações de ranking (RankingPositionBanner, useRankNotifications)
 
@@ -318,18 +319,16 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** components/competitive/* via useCompetitiveRanking.ts:33 lê view competitive_ranking → mv_competitive_ranking (8 linhas, total_sales 0, rank 1); sem cron REFRESH MATERIALIZED VIEW.
 - **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:233`
-- **O que falta:** Criar job pg_cron (ex.: diário 00:05 America/Sao_Paulo) chamando private.refresh_competitive_ranking() para a virada de mês e para casos sem alteração em sales; registrar em supabase/migrations/. Totais zerados/rank repetido do doc são estado de dados (sem vendas no mês), não verificável aqui.
-- **Evidência:** src/hooks/useCompetitiveRanking.ts:32-36 lê view competitive_ranking; consumidores src/components/competitive/Benchmarking.tsx:15, LiveScoreboard.tsx:9, CompetitiveTVDashboard.tsx:8, src/pages/RankingCompetitivo.tsx:9. Banco: views.md:206-213 competitive_ranking (security_invoker) sobre mv_competitive_ranking (views.md:398-435, filtro mês corrente). Refresh existe só por trigger statement em sales (triggers.md:288 trg_refresh_ranking_on_sale_change → private.refresh_competitive_ranking, functions/private/refresh_competitive_ranking__*.sql:8 REFRESH CONCURRENTLY). Sem cron: grep -i 'refresh\|mv_\|competitive' cron.md → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Job pg_cron chamando private.refresh_competitive_ranking() para cobrir virada de mês sem novas vendas; registrar migration.
+- **Evidência:** src/hooks/useCompetitiveRanking.ts:32-36 lê view competitive_ranking; consumidores src/components/competitive/Benchmarking.tsx:15, LiveScoreboard.tsx:9, CompetitiveTVDashboard.tsx:8, src/pages/RankingCompetitivo.tsx:9. Banco: views.md:206-213 competitive_ranking (security_invoker) sobre mv_competitive_ranking (views.md:398-435, filtro mês corrente). Refresh existe só por trigger statement em sales (triggers.md:288 trg_refresh_ranking_on_sale_change → private.refresh_competitive_ranking, functions/private/refresh_competitive_ranking__*.sql:8 REFRESH CONCURRENTLY). Sem cron: grep -i 'refresh\|mv_\|competitive' cron.md → 0 resultados.| cético: Confirmado: useCompetitiveRanking.ts:32-36 lê a view competitive_ranking (comentário no código confirma wrapper da materialized view). Trigger trg_refresh_ranking_on_sale_change existe (triggers.md:288, STATEMENT, AFTER INSERT/UPDATE/DELETE em sales)…
 
 ### F0978 · Replay/What-if/Predições e Onboarding/Focus persistidos (não localStorage)
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** NÃO INICIADO: 🟦 inalterado.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:164`
-- **O que falta:** Ligar useRaceViewMode/useCalmMode/useRaceSounds/RaceOnboardingChecklist à tabela race_user_preferences (upsert por user_id, fallback localStorage offline); decidir se replay/what-if/predições devem persistir (hoje efêmeros por design).
-- **Evidência:** Replay/What-if/Predições são cálculo em memória sem persistência: src/hooks/race/useRaceReplay.ts:22-28 ring buffer useState, useRacePredictions.ts:33 useMemo, useRaceWhatIf.ts:26 useMemo (grep '.from(\|localStorage' nesses 3 → 0). Onboarding/Focus continuam em localStorage: src/components/race/RaceOnboardingChecklist.tsx:29-46, src/hooks/race/useRaceViewMode.ts:11,30 (modo 'focus'), useCalmMode.ts:35, useRaceSounds.ts:47. Tabela public.race_user_preferences existe no banco (tables.md:286; colunas view_mode, calm_mode, audio_muted, tour_completed em tables/public/race_user_preferences.md:21-24) mas grep race_user_preferences em src (excl. types.ts) → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Ligar useRaceViewMode/useCalmMode/useRaceSounds/RaceOnboardingChecklist à tabela race_user_preferences.
+- **Evidência:** Replay/What-if/Predições são cálculo em memória sem persistência: src/hooks/race/useRaceReplay.ts:22-28 ring buffer useState, useRacePredictions.ts:33 useMemo, useRaceWhatIf.ts:26 useMemo (grep '.from(\|localStorage' nesses 3 → 0). Onboarding/Focus continuam em localStorage: src/components/race/RaceOnboardingChecklist.tsx:29-46, src/hooks/race/useRaceViewMode.ts:11,30 (modo 'focus'), useCalmMode.ts:35, useRaceSounds.ts:47. Tabela public.race_user_preferences existe no banco (tables.md:286; colunas view_mode, calm_mode, audio_muted, tour_completed em tables/public/race_user_preferences.md:21-24) mas grep race_user_preferences em src (excl. types.ts) → 0 resultados.| cético: Confirmado: useRaceReplay/useRacePredictions/useRaceWhatIf → grep 'localStorage\|\.from(' → 0 (efêmero em memória). useRaceViewMode.ts:25-46 usa window.localStorage.setItem/getItem explicitamente para o modo (inclusiv…
 
 ### F4866 · Rivalidades (MyRivalCard, RivalryBadge, view race_rivalries_view)
 
@@ -345,9 +344,8 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** Diferencial: batalhas 1v1 com chat.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:272`
-- **O que falta:** Chat por batalha: coluna battle_id (ou reaproveitar matchup_id) em competitive_chat_messages + filtro no useCompetitiveChat e montagem de CompetitiveChat dentro de BattleCardItem/BattleArena.
-- **Evidência:** Batalhas: src/hooks/sales/useSalesBattles.ts:27,84,96,114,139 em sales_battles/battle_participants com realtime :53; src/components/competitive/BattleArena.tsx:8 montado em src/pages/ArenaCompetitiva.tsx:349; CreateBattleDialog.tsx:220-221 'Duelo 1v1'; tabelas tables.md:300,37 (RLS sim). Chat: CompetitiveChat é aba separada (ArenaCompetitiva.tsx:343) sobre competitive_chat_messages, cuja tabela tem squad_id/matchup_id mas não battle_id (tables/public/competitive_chat_messages.md:19-27); BattleArena.tsx e BattleCardItem.tsx não importam chat (grep -i chat → 0).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Coluna battle_id em competitive_chat_messages (ou reuso de matchup_id) + integração do chat dentro de BattleArena/BattleCardItem.
+- **Evidência:** Batalhas: src/hooks/sales/useSalesBattles.ts:27,84,96,114,139 em sales_battles/battle_participants com realtime :53; src/components/competitive/BattleArena.tsx:8 montado em src/pages/ArenaCompetitiva.tsx:349; CreateBattleDialog.tsx:220-221 'Duelo 1v1'; tabelas tables.md:300,37 (RLS sim). Chat: CompetitiveChat é aba separada (ArenaCompetitiva.tsx:343) sobre competitive_chat_messages, cuja tabela tem squad_id/matchup_id mas não battle_id (tables/public/competitive_chat_messages.md:19-27); BattleArena.tsx e BattleCardItem.tsx não importam chat (grep -i chat → 0).| cético: Confirmado: grep -ni 'chat' em src/components/competitive/BattleArena.tsx → 0 resultados (nenhuma referência a chat no componente de batalha). Tabela competitive_chat_messages (tables/public/competitive_chat_messages.md) tem colunas squad_id e matchup_id, mas não battle_id — confirma impossibilidade de filtrar chat por ba…
 
 ### F4868 · Telemetria de overlay (OverlayTelemetryPanel admin)
 
@@ -399,81 +397,72 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** NÃO INICIADO: sem formulário de criação.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:162`
-- **O que falta:** Formulário em src/pages/admin/RaceArenaAdmin.tsx (nome, cores, emoji, season_id, membros) com insert em race_teams/race_team_members via hook de mutação; conferir policies de INSERT/UPDATE para admin em tables/public/race_teams.md.
-- **Evidência:** Backend existe: public.race_teams e race_team_members (tables.md:282-283, RLS sim). Front só lê: src/hooks/race/useRaceTeams.ts:40,49 (select), consumido por src/components/race/TeamLeaderboard.tsx:11,25. Nenhuma escrita: grep race_teams em src (excl. types.ts) → só useRaceTeams.ts:40; grep -i 'team\|escuderia' em src/pages/admin/RaceArenaAdmin.tsx → 0 resultados; grep -i 'Criar time\|CreateTeam\|RaceTeamForm' em src/pages src/components/race src/components/admin → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Formulário admin que grave em race_teams/race_team_members (distinto do CreateTeamDialog de equipes SDR/Closer, que não toca essas tabelas).
+- **Evidência:** Backend existe: public.race_teams e race_team_members (tables.md:282-283, RLS sim). Front só lê: src/hooks/race/useRaceTeams.ts:40,49 (select), consumido por src/components/race/TeamLeaderboard.tsx:11,25. Nenhuma escrita: grep race_teams em src (excl. types.ts) → só useRaceTeams.ts:40; grep -i 'team\|escuderia' em src/pages/admin/RaceArenaAdmin.tsx → 0 resultados; grep -i 'Criar time\|CreateTeam\|RaceTeamForm' em src/pages src/components/race src/components/admin → 0.| cético: Confirmado: useRaceTeams.ts:40 só faz select em race_teams (sem insert/update); grep -ni 'team\|escuderia' em RaceArenaAdmin.tsx → 0; grep 'race_teams\|race_team_members' em todo src (excl. types.ts) → só useRaceTeams.ts. Ressalva: grep -i 'CreateTeam' em src/pages+race+admin NÃO retorna 0 como o verificador inicial afirmou — existe src/pages/Times.tsx:8,167 importando CreateTeamDialog; porém confirmei que esse co…
 
 ### F0987 · UI para challenge-expiration-alerts: lista de alertas enviados
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta lista de alertas enviados.
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:101`
-- **O que falta:** Incluir challenge-expiration-alerts na allowlist ACTIVE (deploy.yml:144) ou desligar o cron 84; criar componente admin listando achievements com achievement_type='challenge_expiring' (data, vendedor, desafio) e montá-lo em AdminDashboard/BackendAutomationMonitor.
-- **Evidência:** Edge existe: supabase/functions/challenge-expiration-alerts/index.ts (203 linhas) grava notificações como achievements achievement_type='challenge_expiring' (:171-189). Cron 84 diário chama trigger_internal_edge_job (cron.md:47) e roda (cron-runs.md:358-364). Porém a função NÃO está na allowlist de produção: grep 'challenge-expiration-alerts' .github/workflows/deploy.yml → 0 resultados (não deployada). UI: src/components/admin/BackendAutomationMonitor.tsx:47-53 só lista/dispara a automação (AdminDashboard.tsx:20); lista de alertas enviados ausente: grep 'challenge_expir' em src (excl. types.ts) → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Incluir a função na allowlist ACTIVE do deploy.yml (ou desligar o cron) e criar UI listando os alertas enviados.
+- **Evidência:** Edge existe: supabase/functions/challenge-expiration-alerts/index.ts (203 linhas) grava notificações como achievements achievement_type='challenge_expiring' (:171-189). Cron 84 diário chama trigger_internal_edge_job (cron.md:47) e roda (cron-runs.md:358-364). Porém a função NÃO está na allowlist de produção: grep 'challenge-expiration-alerts' .github/workflows/deploy.yml → 0 resultados (não deployada). UI: src/components/admin/BackendAutomationMonitor.tsx:47-53 só lista/dispara a automação (AdminDashboard.tsx:20); lista de alertas enviados ausente: grep 'challenge_expir' em src (excl. types.ts) → 0.| cético: Confirmado: grep 'challenge-expiration-alerts' .github/workflows/deploy.yml (linha 144, lista ACTIVE) → 0 resultados — função não está na allowlist de produção. Cron 84 'challenge-expiration-alerts-daily' (cron.md linha ~46) existe e chama trigger_internal_edge_job. BackendAutomatio…
 
 ### F0988 · UI para ranking-api: UI de teste/playground da API documentada
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta UI de teste/playground da API documentada.
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:106`
-- **O que falta:** Adicionar ranking-api à allowlist (deploy.yml:144) e criar componente de teste (seleção de endpoint, token, body, botão executar chamando /functions/v1/ranking-api/v2/*, exibindo resposta) dentro de ApiDocsTab.
-- **Evidência:** Edge existe: supabase/functions/ranking-api/index.ts:34 (425 linhas, rotas /v2/_), fora da allowlist: grep 'ranking-api' .github/workflows/deploy.yml → 0 resultados (não deployada). Documentação estática existe: src/components/settings/ApiDocsTab.tsx:42-118 lista endpoints /v2/users, /v2/team/_, /v2/company/*, montada em ApiIntegrationSettings.tsx:284 → src/pages/Configuracoes.tsx:18. Playground ausente: grep -i 'playground\|Testar\|fetch(\|invoke(' em ApiDocsTab.tsx → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar ranking-api à allowlist e criar componente de teste/playground.
+- **Evidência:** Edge existe: supabase/functions/ranking-api/index.ts:34 (425 linhas, rotas /v2/_), fora da allowlist: grep 'ranking-api' .github/workflows/deploy.yml → 0 resultados (não deployada). Documentação estática existe: src/components/settings/ApiDocsTab.tsx:42-118 lista endpoints /v2/users, /v2/team/_, /v2/company/*, montada em ApiIntegrationSettings.tsx:284 → src/pages/Configuracoes.tsx:18. Playground ausente: grep -i 'playground\|Testar\|fetch(\|invoke(' em ApiDocsTab.tsx → 0.| cético: Confirmado: grep 'ranking-api' .github/workflows/deploy.yml → 0 resultados (fora da allowlist). grep -ni 'playground\|Testar\|fetch(\|invoke(' em ApiDocsTab.tsx → 0 resultados, confirmando ausência de playground de teste.
 
 ### F0989 · UI useCollectibleBadges: galeria visual com unlock animations e showcase no perfil
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta galeria visual com unlock animations e showcase no perfil para useCollectibleBadges (UI atual: lista simples).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:39`
-- **O que falta:** Vitrine de badges (3-5 em destaque) em GamifiedProfile lendo salesperson_badges + collectible_badges; animação de unlock disparada por realtime/invalidate quando novo salesperson_badges aparece.
-- **Evidência:** Galeria existe: src/components/competitive/BadgesGallery.tsx:18-21,72 useCollectibleBadges, loading :101, vazio :205-207, seção 'recentUnlocks' :96,139-161, cards animados framer :221-226 e Dialog de detalhe :298; montada em src/pages/ArenaCompetitiva.tsx:308 (/arena). Hook lê collectible_badges/salesperson_badges (useCollectibleBadges.ts:38,51; tables.md:88,306 RLS sim). Showcase no perfil ausente: GamifiedProfile.tsx:85-86 só exibe badgeCount (useGamifiedProfile.ts:22,66), sem lista/vitrine; sem animação no momento do desbloqueio (nenhum listener realtime em salesperson_badges).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Vitrine de badges em destaque no perfil + animação de unlock via realtime.
+- **Evidência:** Galeria existe: src/components/competitive/BadgesGallery.tsx:18-21,72 useCollectibleBadges, loading :101, vazio :205-207, seção 'recentUnlocks' :96,139-161, cards animados framer :221-226 e Dialog de detalhe :298; montada em src/pages/ArenaCompetitiva.tsx:308 (/arena). Hook lê collectible_badges/salesperson_badges (useCollectibleBadges.ts:38,51; tables.md:88,306 RLS sim). Showcase no perfil ausente: GamifiedProfile.tsx:85-86 só exibe badgeCount (useGamifiedProfile.ts:22,66), sem lista/vitrine; sem animação no momento do desbloqueio (nenhum listener realtime em salesperson_badges).| cético: Confirmado: GamifiedProfile.tsx:86 só exibe profile.badgeCount (número), sem vitrine/lista de badges nem animação de unlock.
 
 ### F0992 · UI useKudos: feed social com botões de kudos e leaderboard de mais elogiados
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta feed social com botões de kudos e leaderboard de mais elogiados para useKudos (UI atual: 1 import).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:42`
-- **O que falta:** Bloco 'Mais elogiados' em WallOfFame (agregação count(*) por to_salesperson_id em kudos, via query ou view) com top 5.
-- **Evidência:** Feed com envio existe: src/components/competitive/WallOfFame.tsx:17,29 useKudos, :45 sendKudos.mutate, loading :59, vazio :156-160; src/hooks/useKudos.ts:35 lê kudos e :87 insert (tables.md:191 RLS sim); montado em src/pages/ArenaCompetitiva.tsx:311. Leaderboard de mais elogiados ausente: grep -i 'elogiad\|leaderboard\|received\|ranking' WallOfFame.tsx → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Bloco 'Mais elogiados' agregando kudos por destinatário.
+- **Evidência:** Feed com envio existe: src/components/competitive/WallOfFame.tsx:17,29 useKudos, :45 sendKudos.mutate, loading :59, vazio :156-160; src/hooks/useKudos.ts:35 lê kudos e :87 insert (tables.md:191 RLS sim); montado em src/pages/ArenaCompetitiva.tsx:311. Leaderboard de mais elogiados ausente: grep -i 'elogiad\|leaderboard\|received\|ranking' WallOfFame.tsx → 0.| cético: Confirmado: grep -ni 'elogiad\|leaderboard\|received\|ranking' em WallOfFame.tsx → 0 resultados — feed de kudos existe (envio real via useKudos) mas sem bloco de leaderboard de mais elogiados.
 
 ### F0993 · UI usePrizeWheel: histórico de spins e configuração de prêmios pelo admin
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta histórico de spins e configuração de prêmios pelo admin para usePrizeWheel (UI atual: modal único).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:43`
-- **O que falta:** Tabela prize_wheel_prizes (label, type, value, probability, ativo) com RLS, RPC spin_prize_wheel lendo-a, hook/tela admin de CRUD e PRIZE_SLICES vindo do banco.
-- **Evidência:** Histórico existe: src/hooks/gamification/usePrizeWheel.ts:49-63 lê prize_wheel_spins (limit 10) e PrizeWheel.tsx:184-190 mostra últimos 5. Configuração admin ausente: prêmios fixos em PRIZE_SLICES (usePrizeWheel.ts:21-29) e duplicados no corpo SQL (functions/public/spin_prize_wheel__*.sql:121-123); grep 'prize_wheel_prizes\|PrizeWheelAdmin\|wheel_prizes\|prizeWheelConfig' em src e supabase/functions → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Tabela de prêmios configuráveis + tela admin de CRUD.
+- **Evidência:** Histórico existe: src/hooks/gamification/usePrizeWheel.ts:49-63 lê prize_wheel_spins (limit 10) e PrizeWheel.tsx:184-190 mostra últimos 5. Configuração admin ausente: prêmios fixos em PRIZE_SLICES (usePrizeWheel.ts:21-29) e duplicados no corpo SQL (functions/public/spin_prize_wheel__*.sql:121-123); grep 'prize_wheel_prizes\|PrizeWheelAdmin\|wheel_prizes\|prizeWheelConfig' em src e supabase/functions → 0.| cético: Confirmado: grep 'prize_wheel_prizes\|PrizeWheelAdmin\|wheel_prizes\|prizeWheelConfig' em src e supabase/functions → 0 resultados — prêmios fixos em PRIZE_SLICES no hook, sem tabela/tela de configuração admin.
 
 ### F0994 · UI useProgressiveGoals: visualização de jornada com milestones desbloqueáveis
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta visualização de jornada com milestones desbloqueáveis para useProgressiveGoals (UI atual: card único).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:44`
-- **O que falta:** Componente de trilha (níveis 1..N com estado bloqueado/atual/concluído a partir de current_level/multiplier) em ProgressiveGoals.
-- **Evidência:** Card existe: src/components/competitive/ProgressiveGoals.tsx:8,28-29 useProgressiveGoals, loading :31, vazio :41, nível/título e Progress por meta :48-81; src/hooks/useProgressiveGoals.ts:43,57 lê progressive_goals (tables.md:256 RLS sim); montado em src/pages/ArenaCompetitiva.tsx:329. Jornada com milestones ausente: grep -i 'milestone\|jornada\|journey\|unlock' ProgressiveGoals.tsx → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Componente de trilha de milestones a partir de current_level/multiplier.
+- **Evidência:** Card existe: src/components/competitive/ProgressiveGoals.tsx:8,28-29 useProgressiveGoals, loading :31, vazio :41, nível/título e Progress por meta :48-81; src/hooks/useProgressiveGoals.ts:43,57 lê progressive_goals (tables.md:256 RLS sim); montado em src/pages/ArenaCompetitiva.tsx:329. Jornada com milestones ausente: grep -i 'milestone\|jornada\|journey\|unlock' ProgressiveGoals.tsx → 0.| cético: Confirmado: grep -ni 'milestone\|jornada\|journey\|unlock' em ProgressiveGoals.tsx → 0 resultados — card de progresso existe mas sem visualização de jornada/milestones.
 
 ### F0995 · UI useRankNotifications: toast animado com confetti ao subir de posição
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta toast animado com confetti ao subir de posição para useRankNotifications (UI atual: 2 imports).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:75`
-- **O que falta:** No handler realtime de useRankNotifications.ts:50 disparar toast (sonner) + canvas-confetti quando change_type indicar subida de posição.
-- **Evidência:** Lista de alertas existe: src/components/competitive/RankNotifications.tsx:8,21-22 useRankNotifications, loading :24, vazio :70; src/hooks/useRankNotifications.ts:25 lê rank_change_notifications, :50 realtime, :72,84 markAsRead (tables.md:287 RLS sim); badge de não lidos em src/pages/ArenaCompetitiva.tsx:161,281-290 e aba alerts :376. Toast com confetti ausente: grep -i 'confetti\|toast' em RankNotifications.tsx e useRankNotifications.ts → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Disparar toast + confetti no handler realtime quando change_type indicar subida de posição.
+- **Evidência:** Lista de alertas existe: src/components/competitive/RankNotifications.tsx:8,21-22 useRankNotifications, loading :24, vazio :70; src/hooks/useRankNotifications.ts:25 lê rank_change_notifications, :50 realtime, :72,84 markAsRead (tables.md:287 RLS sim); badge de não lidos em src/pages/ArenaCompetitiva.tsx:161,281-290 e aba alerts :376. Toast com confetti ausente: grep -i 'confetti\|toast' em RankNotifications.tsx e useRankNotifications.ts → 0.| cético: Confirmado: grep -ni 'confetti\|toast' em RankNotifications.tsx e useRankNotifications.ts → 0 resultados — lista de alertas existe (com realtime e markAsRead) mas sem toast/confetti ao subir de posição.
 
 ### F0996 · UI useWeeklyMatchups: bracket visual estilo torneio
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta bracket visual estilo torneio para useWeeklyMatchups (UI atual: 2 imports).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:47`
-- **O que falta:** Renderizar weekly_matchups em formato bracket (reaproveitar layout de TournamentBrackets.tsx:350) ou unificar matchups semanais como rodada de torneio.
-- **Evidência:** src/components/competitive/HeadToHead.tsx:8,15 useWeeklyMatchups, loading :17, vazio :30, cards 'vs' :62; src/hooks/gamification/useWeeklyMatchups.ts:25 lê weekly_matchups (tables.md:392 RLS sim; cron 49 resolve_weekly_matchups cron.md:38); montado em src/pages/ArenaCompetitiva.tsx:320. Bracket visual existe apenas em TournamentBrackets.tsx (tabelas tournaments/tournament_matches :86,147,350), não para weekly_matchups: grep -i 'bracket\|torneio' HeadToHead.tsx → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Renderizar weekly_matchups em formato bracket, reaproveitando/unificando com TournamentBrackets.tsx.
+- **Evidência:** src/components/competitive/HeadToHead.tsx:8,15 useWeeklyMatchups, loading :17, vazio :30, cards 'vs' :62; src/hooks/gamification/useWeeklyMatchups.ts:25 lê weekly_matchups (tables.md:392 RLS sim; cron 49 resolve_weekly_matchups cron.md:38); montado em src/pages/ArenaCompetitiva.tsx:320. Bracket visual existe apenas em TournamentBrackets.tsx (tabelas tournaments/tournament_matches :86,147,350), não para weekly_matchups: grep -i 'bracket\|torneio' HeadToHead.tsx → 0.| cético: Confirmado: grep -ni 'bracket\|torneio' em HeadToHead.tsx → 0 resultados — cards 'vs' existem para weekly_matchups mas sem visual de bracket (que só existe para tournaments em TournamentBrackets.tsx).
 
 ### F0997 · UI useWeeklyRanking: painel separado do ranking geral com prêmios da semana
 
@@ -492,6 +481,15 @@
 - **Evidência:** Confirmado: tabelas weekly_matchups (tables.md:392, RLS sim, 2 policies, ~60 linhas stats.md:74) e competitive_chat_messages (tables.md:97, RLS sim, 3 policies, realtime sim); 'arena_chat_messages' não existe, a real é competitive_chat_messages. Chat: src/hooks/useCompetitiveChat.ts:59-78 Realtime postgres_changes INSERT e :94 insert persistente; CompetitiveChat montado em src/pages/ArenaCompetitiva.tsx:343; HeadToHead (useWeeklyMatchups.ts:24-35 lê weekly_matchups) montado em ArenaCompetitiva.tsx:320. Crons ativos cron.md:36 (id 47 match_weekly_players) e cron.md:38 (id 49 resolve_weekly_matchups). Porém a apuração não tem dado: functions/public/resolve_weekly_matchups__*.sql soma xp_history da semana para score_a/score_b e só define vencedor/prêmio se os scores diferem; xp_history tem 0 linhas (stats.md:408). Único produtor de XP de venda é award_sale_xp chamado no cliente (src/hooks/…
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
+### F4875 · XP de vendedor no TV mode (salesperson_xp)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** `EnhancedTVMode.tsx` lê `salesperson_xp` (0 linhas); `sales_goals` tem 12.
+- **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:208`
+- **O que falta:** Resolver F4896 (crédito de XP server-side confiável) para salesperson_xp deixar de estar vazia.
+- **Evidência:** src/components/competitive/EnhancedTVMode.tsx:49-61,293,486-489 lê e renderiza public.salesperson_xp de verdade. Mas contexto/supabase/stats.md:417 confirma 0 linhas em produção — nenhum XP foi creditado (causa raiz: F4896). O TV mode está corretamente integrado, porém sempre exibe XP=0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0999 · XP/níveis, ligas, desafios, badges, check-in, preferências operacionais
 
 - **Tipo:** Componente
@@ -499,6 +497,24 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:165`
 - **O que falta:** Seed de leagues/collectible_badges e produção server-side de XP (award_sale_xp hoje só via cliente) para haver dados reais.
 - **Evidência:** Tabelas existem com RLS (tables.md): salesperson_xp :313 (3 policies), leagues :205, league_members :204, collectible_badges :88, salesperson_badges :306, race_user_daily_checkins :285, salesperson_preferences :312, weekly_challenges :391, daily_challenges :113. Hooks leem dado real: useSalespersonXP.ts:190,209; useLeagues.ts:102,169,196; useCollectibleBadges.ts:38,51,69; useSalespersonPreferences.ts:36,66. Crons ativos: cron.md id 1 weekly-league-reset, id 46 rotate-daily-challenges-daily, id 76 challenge-progress-sync; execuções succeeded (cron-runs.md:6-10, 286-291). Dados em produção (stats.md): salesperson_xp 0 linhas (:417), leagues 0 (:289), league_members 0 (:376), collectible_badges 0 (:257), salesperson_badges 0 (:317), race_user_daily_checkins 0 (:310), salesperson_preferences 0 (:391).| cético: Confirmado 0 linhas estimadas em prod (stats.json est_rows=0): salesperson_xp, le…
+
+### F4876 · Agendamento (cron) challenge-expiration-alerts (8 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** challenge-expiration-alerts roda via CRON.| challenge-expiration-alerts importa isAuthorizedCronRequest/X-Cron-Secret mas não tem cron.schedule nem entrada na allowlist de trigger_internal_edge_job (mig/20261002010000:27-38). Alertas de expiração de desafio nunca disparam. \| Edge challenge-expiration-alerts (Service) alerta sobre desafios prestes a expirar. \| NÃO INICIADO: 0 refs em migrations; só botão. \| challenge-expiration-alerts sem cron; só disparo manual. DIVERGENTE. \| challenge-expiration-alerts sem cron. \| Doc: só BackendAutomationMonitor.tsx:51. \| Uma das 64/168 funções sem invocador literal em src/. Grupo: Cron / alertas agendados (INFERIDO). Classificação por grupo deduzid…
+- **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:101`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:162`, `docs/DOCUMENTACAO_SISTEMA.md:1006`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:157`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:64`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:128` e mais 2
+- **O que falta:** Incluir 'challenge-expiration-alerts' na allowlist de deploy.yml:144.
+- **Evidência:** cron.md:47 (job 84) ativo, succeeded 17-19/11 (cron-runs.md:358-364), chama trigger_internal_edge_job('challenge-expiration-alerts'). grep em .github/workflows/deploy.yml → 0 ocorrências na allowlist ACTIVE (linha 144): função não deployada em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4877 · Agendamento (cron) rotate-daily-challenges (8 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** rotate-daily-challenges sem cron; desafios não giram.| Doc: só botão DailyChallengesCard.tsx:58. \| Rotação diária de desafios. \| rotate-daily-challenges é edge batch sem cron e sem auth de cron; roda só por invoke manual no front. Desafios diários não giram. \| Edge rotate-daily-challenges (Service) rotaciona desafios diários — implica agendamento. \| rotate-daily-challenges sem cron; disparado on-demand por DailyChallengesCard/HistoricoDesafiosDiarios. \| NÃO INICIADO: 0 refs em migrations. \| Nenhum cron.schedule para rotate-daily-challenges; chamada só por DailyChallengesCard.tsx:58 e HistoricoDesafiosDiarios.tsx:79; daily_challenges = 0.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:128`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:246-246`, `docs/FUNCIONALIDADES_SISTEMA.md:526-526; docs/FUNCIONALIDADES_SISTEMA.md:144-144`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:166,171`, `docs/DOCUMENTACAO_SISTEMA.md:1014`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:104` e mais 2
+- **O que falta:** Adicionar 'rotate-daily-challenges' à allowlist de deploy.yml:144 (mesma causa raiz de F4876).
+- **Evidência:** cron.md:35 (job 46) ativo, succeeded 17-19/11 (cron-runs.md:254-260). grep em deploy.yml → 0 ocorrências na allowlist ACTIVE; stats.md:190 (daily_challenges=0) e stats.md:423 (daily_challenge_rotations=0) confirmam que a rotação nunca inseriu um desafio real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3519 · Agendamento (cron) settle_performance_bets (2 afirmações nos docs)
 
@@ -508,6 +524,15 @@
 - **O que falta:** Migration com cron.schedule chamando private.settle_performance_bets, e o job registrado em cron.job em produção.
 - **Evidência:** A função existe em produção: private.settle_performance_bets (snapshot functions.md:58). Nenhum job a agenda: cron.md não tem 'settle' nem 'bets' (os jobs semanais estão nas linhas 7,13,36,38). Nenhuma referência em supabase/ ou src/ fora do snapshot. performance_bets com 0 linhas (stats.md:293).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4878 · Agendamento (cron) weekly-league-reset (7 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** grep "cron.schedule" supabase/migrations/ → 4 ocorrências; os demais 7 jobs em produção não estão nas migrations (criados fora do repo).| cron.job em produção lista weekly-league-reset com schedule "0 0 * * 1", active=true. \| jobid 1, ativo, command: SELECT public.process_weekly_league_reset(). Histórico (janela 04–16/08): 1 succeeded. \| Job declarado nas migrations com alvo process_weekly_league_reset(). Restaurado em mig/20260913150000:33. \| Job 0 0 * * 1 ativo chama SELECT public.process_weekly_league_reset(); succeeded 2026-08-10 mas leagues/league_members = 0 → no-op. \| Job `weekly-league-reset` ativo em cron.job operando sobre `leagues` (0 linhas). \| O doc lista `weekly-league-re…
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:41-49`, `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:15-37`, `docs/estado/11_DADOS_BANCO.md:494-494`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:113`, `docs/estado/05_DOMINIO_GAMIFICACAO_RACE.md:128`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:204` e mais 1
+- **O que falta:** Popular leagues/league_members para o reset semanal produzir efeito real.
+- **Evidência:** cron.md:7 (job 1) ativo, succeeded 16/11 (cron-runs.md:6-10). stats.md:289 (leagues=0) e stats.md:376 (league_members=0) confirmam que o reset roda sobre feature sem dados reais — infraestrutura funcional sem efeito prático.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3520 · Execução automática do edge batch start-race-season
 
@@ -558,6 +583,15 @@
 - **Fontes:** `docs/runbooks/race-arena.md:160-161`
 - **O que falta:** Criar ADR da Race Arena ou remover a referência em race-arena.md:161.
 - **Evidência:** docs/reports/race-arena-test-report.md existe (ls -la: 8232 bytes). ADR: ls docs/decisions/ → nenhum arquivo _race_; grep -rli race docs/decisions → só ADR-006 (não trata de Race Arena). Referência quebrada em docs/runbooks/race-arena.md:161.| cético: docs/reports/race-arena-test-report.md existe (8232 bytes); ls docs/decisions → nenhum _race_; ref em race-arena.md:161.
+
+### F4880 · Edge function broadcast-sale-notification (7 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** 228 linhas; chamador: DB trigger; verify_jwt true (default); tabelas tocadas (linhas em produção): sale_notifications_audit(0). Classificação do doc: PARCIAL.| Service role sem validar Authorization/role; todos os campos do body; dispara Resend + notificações a todos e insere auditoria falsa. \| Catálogo API.md lista a edge function `broadcast-sale-notification` na categoria "Gamificação" com auth "JWT do usuário (RLS) · verify_jwt", método "qualquer", payload "sale_id" e resposta "JSON {error, success}". \| Broadcast de notificação de venda para a equipe. \| Doc classifica como REAL. Chamador(es): trigger AFTER sales→completed (mig 20261001160000:130, net.http_post :96). Depende de _intern…
+- **Fontes:** `docs/estado/10_EDGE_FUNCTIONS.md:331-331`, `docs/auditoria/RELATORIO_FALHAS.md:678-682`, `docs/API.md:147-147`, `docs/agentes/mapa-do-sistema.md:38,58`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:60-60`, `docs/prod-readiness.md:286` e mais 1
+- **O que falta:** Mover a leitura de RESEND_API_KEY para dentro do handler com fallback, ou confirmar o secret no painel Supabase (não verificável via código/MCP desta sessão).
+- **Evidência:** supabase/functions/broadcast-sale-notification/index.ts:9-10: throw no escopo do módulo se RESEND_API_KEY ausente, fora do handler Deno.serve (linha 13+) — crasharia 100% das invocações, inclusive OPTIONS, batendo com o WORKER_ERROR de docs/prod-readiness.md:286. Função está na allowlist (deployada) e com chamador real (trigger DB), mas não é verificável nesta sessão se o secret está hoje configurado em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3523 · Edge function challenge-expiration-alerts (7 afirmações nos docs)
 
@@ -614,9 +648,8 @@
 - **Tipo:** Função SQL/RPC
 - **O que os docs afirmam:** Migrar ranking, carga de vendedores e KPIs para queries/RPCs indexáveis. Saída esperada: orçamento de queries por tela. Gate: possível DDL.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:750-750`
-- **O que falta:** Migrar useWeeklyRanking (e hooks similares) para RPC/view indexável; produzir o documento de orçamento de queries por tela.
-- **Evidência:** Etapa marcada ⬜ em docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:228. Existe infra server-side: mv_competitive_ranking + view competitive_ranking (snapshot views.md:213-227, :398) lida por src/hooks/useCompetitiveRanking.ts:33; RPC get_dashboard_kpis (functions.md) usada por src/hooks/dashboard/useDashboardKPIs.ts. Porém src/hooks/gamification/useWeeklyRanking.ts:24-48 ainda baixa sales e agrega no cliente (reduce). Saída 'orçamento de queries por tela': ausente — grep -rn 'orçamento de queries' src docs → só menções nos planos (PLANO_100_ETAPAS:750, A_planos_execucao:74).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Migrar useWeeklyRanking para RPC/view indexável; produzir documento de orçamento de queries por tela.
+- **Evidência:** Etapa marcada ⬜ em docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:228. Existe infra server-side: mv_competitive_ranking + view competitive_ranking (snapshot views.md:213-227, :398) lida por src/hooks/useCompetitiveRanking.ts:33; RPC get_dashboard_kpis (functions.md) usada por src/hooks/dashboard/useDashboardKPIs.ts. Porém src/hooks/gamification/useWeeklyRanking.ts:24-48 ainda baixa sales e agrega no cliente (reduce). Saída 'orçamento de queries por tela': ausente — grep -rn 'orçamento de queries' src docs → só menções nos planos (PLANO_100_ETAPAS:750, A_planos_execucao:74).| cético: Confirmado: docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:228 marca etapa 73 como ⬜ (pendente); src/hooks/gamification/useWeeklyRanking.ts:24-50 lido integralmente — baixa `sales` via supabase.from('sales').select(...) e agrega com .reduce()/.filter() no cliente, confirmando N+1/agregação client-side ainda pr…
 
 ### F3529 · Função SQL/RPC add_league_weekly_xp (8 afirmações nos docs)
 
@@ -650,6 +683,15 @@
 - **O que falta:** Falta chamador (trigger em sales/activities ou RPC no front) para as metas progressivas. Corrigir a guarda com NULL.
 - **Evidência:** função public.increment_goal_progress existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: public.increment_goal_progress existe (EXECUTE authenticated, service_role; uso, cron e trigger vazios em functions.md; grep -rlw em src e supabase/functions → 0). A brecha com NULL continua em increment_goal_progress__1f7d7a062a40e6c8.sql:14 'IF v_caller_sp_id != v_goal_sp_id AND NOT ...'. O front de metas (src/hooks/sales/useGoals.ts, src/services/goalsService.ts) foi apagado no commit 89aacaff8 (#285).
 
+### F4889 · Função SQL/RPC increment_race_car_overtakes (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** process-race-event/index.ts:169 chama increment_race_car_overtakes somente em overtake, que nunca ocorre.| API.md lista a function SQL `increment_race_car_overtakes` com última definição em 20260418105237_c858c8c8-9022-4de0-8bc3-07202890cc53.sql, grants "service_role" e uso no front "—".
+- **Fontes:** `docs/estado/05_DOMINIO_GAMIFICACAO_RACE.md:103-105`, `docs/API.md:654-654`
+- **O que falta:** Dar a process-race-event um chamador real (front, cron ou trigger).
+- **Evidência:** functions.md:255 confirma increment_race_car_overtakes só é chamada por process-race-event/index.ts. codigo/edge-functions.json confirma 'orfa': true, chamada_pelo_front=[], chamada_por_edges=[], chamada_por_sql_ou_cron=false, apesar de deployada. race_events=0 linhas (stats.md:158).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3534 · Função SQL/RPC increment_sales_streak (2 afirmações nos docs)
 
 - **Tipo:** Função SQL/RPC
@@ -657,6 +699,42 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:85`, `docs/API.md:656-656`
 - **O que falta:** Remover a função ou ligá-la a um trigger. Hoje é código morto paralelo a maintain_sales_streaks.
 - **Evidência:** função public.increment_sales_streak existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: public.increment_sales_streak existe (EXECUTE authenticated, service_role; uso, cron e trigger vazios em functions.md; grep -rlw em src e supabase/functions → 0; cron.md → 0). Guarda com != e NULL em increment_sales_streak__cbdbf60f98c9440c.sql:11. A streak real é mantida por outra função, maintain_sales_streaks (functions/public/maintain_sales_streaks__*.sql).
+
+### F4891 · Função SQL/RPC process_performance_bet_event (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Complemento na PR #429 (DDL): função process_performance_bet_event e correção de XP em dobro.| API.md lista a function SQL `process_performance_bet_event` com última definição em 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/prod-readiness.md:984`, `docs/API.md:696-696`
+- **O que falta:** Anexar process_performance_bet_event como trigger real em sales/activities.
+- **Evidência:** functions.md:299 lista process_performance_bet_event como tipo trigger, mas grep em triggers.md → 0 resultados (nenhum CREATE TRIGGER a anexa). performance_bets=0 linhas com ~4.2k seq scans (stats.md:293) — nunca processou uma aposta real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4893 · Função SQL/RPC spin_prize_wheel (9 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Etapa canônica 77 (plano 26/08, matriz de status 30/08, estado ⬜): locks/constraints/idempotency; testes de corrida.| Sorteio, saldo, prêmio e ledger em uma transação com idempotência. Saída esperada: testes concorrentes/adversariais. Gate: autorização DDL/RLS. \| Etapa canônica 53 (plano 26/08, matriz de status 30/08, estado 🔒): sorteio, saldo, prêmio, ledger; idempotência; testes concorrentes/adversariais. \| JÁ RESOLVIDO. \| Roleta e XP desligados (mig 20260814190000); matchmaking fora do restore. \| RPC spin_prize_wheel chamada no código e ausente no destino; migration preparada em 30/08 mas não aplicada. \| API.md lista a function SQL `spin_prize_wheel` com última definição em 2026083…
+- **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:232-232`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:724-724`, `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:198-198`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:159`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:138`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:221-229` e mais 3
+- **O que falta:** Religar a concessão de giros (available_spins) a vitórias/streaks, desligada por comentário no código.
+- **Evidência:** spin_prize_wheel.sql:67-72,108,130 exige linha em available_spins (FOR UPDATE) ou lança 'Nenhum giro disponível'; available_spins=0 linhas (stats.md:409). auto_victory_post.sql:18-19 e maintain_sales_streaks.sql:25-26 trazem comentário explícito 'reward is disabled here' — a concessão de giros está desligada no código. prize_wheel_spins=0 (stats.md:301).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4894 · Função SQL/RPC unlock_race_item (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `unlock_race_item` com última definição em 20260904190000_fix_unlock_race_item_missing_arena_user_stats.sql, grants "—" e uso no front "1 arquivo(s)".| JÁ RESOLVIDO: 20260904190000_fix_unlock_race_item_missing_arena_user_stats.sql.
+- **Fontes:** `docs/API.md:766-766`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:161`
+- **O que falta:** Substituir o hardcode 'bronze' pela consulta real da liga do usuário.
+- **Evidência:** unlock_race_item.sql: `_user_league := 'bronze';` hardcoded, nunca consulta a liga real. useRaceUnlocks.ts:41-45 passa requiredLeague real como parâmetro, então qualquer unlock que exija liga acima de bronze falha sempre. race_unlocks=0 linhas (stats.md:309).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4895 · Função sync_weekly_xp movida para schema private
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Mesma migração moveu sync_weekly_xp para private; salesperson_xp e xp_history em 0.
+- **Fontes:** `docs/estado/05_DOMINIO_GAMIFICACAO_RACE.md:143-144`
+- **O que falta:** Anexar sync_weekly_xp a um trigger real ou remover se obsoleta.
+- **Evidência:** functions.md:60 lista private.sync_weekly_xp como tipo trigger, mas grep em triggers.md → 0 resultados (nenhum CREATE TRIGGER a anexa). salesperson_xp=0 (stats.md:417) e xp_history=0 (stats.md:408) confirmam que XP semanal nunca é sincronizado por este caminho.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3536 · Roleta em RPC atômica (secure_prize_wheel_spins)
 
@@ -684,6 +762,51 @@
 - **O que falta:** Remover ou restringir a policy ALL de available_spins para bloquear UPDATE/INSERT de spins_count pelo usuário.
 - **Evidência:** O prêmio é sorteado no servidor com random() (spin_prize_wheel__4e5baeb66e28f689.sql:112-128), com decremento atômico (:130-133); o hook envia só p_request_id (usePrizeWheel.ts:77-79). Mas available_spins mantém 'Own spins manage' ALL, com USING próprio e WITH CHECK vazio (policies.md:76), e authenticated tem UPDATE (tables/public/available_spins.md:87). O usuário ainda pode gravar spins_count arbitrário na própria linha.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4896 · RPC award_sale_xp(uuid) existe em produção (XP por venda)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** award_sale_xp inexistente → XP por venda não creditado; o erro é engolido em salesRealtimeUtils.ts. Aplicada em 2026-11-14 (canário: função passou a existir).
+- **Fontes:** `docs/prod-readiness.md:883`
+- **O que falta:** Mover o crédito de XP para caminho server-side confiável e parar de engolir o erro em salesRealtimeUtils.ts:128-130.
+- **Evidência:** salesRealtimeUtils.ts:128-130 engole o erro da RPC award_sale_xp sem alerta. O disparo só ocorre via subscription client-side em useSalesRealtime.ts:108-109 — não há trigger de banco. ~960 vendas (stats.md:20) mas xp_history=0 (stats.md:408) e salesperson_xp=0 (stats.md:417): XP nunca creditado de fato em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4897 · RPC check_is_first_sale (private) com chamador
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Detecção de primeira venda sem chamador; função em private.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:85`
+- **O que falta:** Conectar a função a um trigger real de sales/clients, ou removê-la.
+- **Evidência:** functions.md:37 — private.check_is_first_sale com colunas código/cron/triggers/banco vazias, só na migration que a criou. grep -rn check_is_first_sale src/ supabase/functions/ → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4898 · RPC sync_challenge_progress usada por /arena, /desafios e /desafios-diarios
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** As telas chamam a RPC sync_challenge_progress, inexistente em produção (PGRST202) até a aplicação das migrations de B7; useDailyChallenges.ts:60 engole o erro.
+- **Fontes:** `docs/prod-readiness.md:116-151`
+- **O que falta:** Corrigir a causa raiz em F4877 e parar de engolir silenciosamente o resultado da RPC.
+- **Evidência:** useDailyChallenges.ts:56-67 chama a RPC com .then(() => undefined, () => undefined), engolindo erro e sucesso; comentário próprio no código confirma falha silenciosa. daily_challenges=0 linhas (stats.md:190) — não há desafio real para sincronizar, mesma causa raiz de F4877.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4903 · RPC/função SQL `check_performance_bets_completion`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `check_performance_bets_completion` com última definição em 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/API.md:518-518`
+- **O que falta:** Mesma causa raiz de F4891: anexar process_performance_bet_event a um trigger real.
+- **Evidência:** functions.md:119 — check_performance_bets_completion só referenciada internamente por process_performance_bet_event, que por F4891 não tem trigger real anexado. performance_bets=0 linhas com ~4.2k seq scans (stats.md:293).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4904 · RPC/função SQL `check_quote_expirations`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `check_quote_expirations` com última definição em 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/API.md:520-520`
+- **O que falta:** Confirmar/implementar o caminho real (edge function) e incluí-la na allowlist de deploy.yml; corrigir o schema no catálogo docs/API.md:520.
+- **Evidência:** functions.md:38 — função real é private.check_quote_expirations (não public, como docs/API.md:520 afirma), sem nenhum chamador. cron.md:43 chama trigger_internal_edge_job('check-quote-expiration'), edge function homônima que também está fora da allowlist ACTIVE de deploy.yml (0 ocorrências) — nem a função SQL nem a edge function estão realmente ativas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3540 · RPC/função SQL `settle_performance_bets`
 
@@ -804,45 +927,40 @@
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** `ranking-api` aceita GET, POST, PUT com Bearer manual e campos email, type, value, set_value, set_points, role — API externa que altera pontos.
 - **Fontes:** `docs/API.md:154-154`
-- **O que falta:** Incluir ranking-api na allowlist de deploy.yml (ou declarar desativada); armazenar hash do token em api_tokens e comparar hash em validate_api_token; verify_jwt=false em config; retornar 401 sem token.
-- **Evidência:** supabase/functions/ranking-api/index.ts existe (425 linhas): Bearer manual :50-55, validate_api_token :22, GET/POST/PUT, escrita de pontos :278-280 (salespeople.score_total) e :331-339 com auditoria em score_change_logs :289,:348; tabela api_tokens e RPCs generate_api_token/validate_api_token existem no banco (tables.md, functions.md). Falhas: (1) 'ranking-api' NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144 → 0 ocorrências) → não roda em produção; (2) validate_api_token compara token em claro (`WHERE t.token = p_token`, functions/public/validate_api_token__*.sql:11), sem hash; (3) sem token responde 403, não 401 (index.ts:52,:59); (4) verify_jwt=true no índice (codigo/edge-functions.json) conflita com Bearer manual.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Incluir ranking-api na allowlist de deploy.yml (ou declarar desativada); armazenar/comparar hash do token em validate_api_token; retornar 401 sem token; alinhar verify_jwt com Bearer manual.
+- **Evidência:** supabase/functions/ranking-api/index.ts existe (425 linhas): Bearer manual :50-55, validate_api_token :22, GET/POST/PUT, escrita de pontos :278-280 (salespeople.score_total) e :331-339 com auditoria em score_change_logs :289,:348; tabela api_tokens e RPCs generate_api_token/validate_api_token existem no banco (tables.md, functions.md). Falhas: (1) 'ranking-api' NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144 → 0 ocorrências) → não roda em produção; (2) validate_api_token compara token em claro (`WHERE t.token = p_token`, functions/public/validate_api_token__*.sql:11), sem hash; (3) sem token responde 403, não 401 (index.ts:52,:59); (4) verify_jwt=true no índice (codigo/edge-functions.json) conflita com Bearer manual.| cético: Confirmado em .github/workflows/deploy.yml:144 — a allowlist ACTIVE (100 functions) não contém 'ranking-api' (lista integral lida, de access-denied-…
 
 ### F1030 · Gap "classe mundial" já existente: Quiz gamificado
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Doc afirma que o gap "Quiz gamificado" de GAPS_CLASSE_MUNDIAL já existe no código.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:208`
-- **O que falta:** Tabela de perguntas/respostas com RLS, registro de tentativa por vendedor e crédito de XP via RPC; remover QUIZ_BANK fixo.
-- **Evidência:** src/components/gamification/DailyQuizWidget.tsx:19 QUIZ_BANK hardcoded (perguntas fixas, xpReward só local); grep 'from(\|rpc(\|supabase' no arquivo → 0 resultados (nenhuma persistência, XP não creditado). Montado em src/components/dashboard/modules/EngagementModule.tsx:15 → src/pages/Index.tsx:466. Banco real: grep -i quiz tables.md/functions.md → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Tabela de perguntas/respostas com RLS, registro de tentativa e crédito de XP via RPC; remover QUIZ_BANK fixo.
+- **Evidência:** src/components/gamification/DailyQuizWidget.tsx:19 QUIZ_BANK hardcoded (perguntas fixas, xpReward só local); grep 'from(\|rpc(\|supabase' no arquivo → 0 resultados (nenhuma persistência, XP não creditado). Montado em src/components/dashboard/modules/EngagementModule.tsx:15 → src/pages/Index.tsx:466. Banco real: grep -i quiz tables.md/functions.md → 0.| cético: Confirmado: src/components/gamification/DailyQuizWidget.tsx:19-40 define QUIZ_BANK hardcoded com perguntas fixas em array literal; nenhuma chamada a supabase/rpc/from no arquivo.
 
 ### F1031 · Atualização automática de progresso de desafios
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** useChallengeProgressUpdater atualiza challenge_progress/daily_challenge_progress conforme eventos.
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:507`
-- **O que falta:** Doc cita hook inexistente; para atualização por evento, trigger em sales/activities (ou fila) chamando sync_challenge_progress(salesperson_id).
-- **Evidência:** src/hooks/useChallengeProgressUpdater.ts ausente: grep -rn useChallengeProgressUpdater src → 0 (só docs/DOCUMENTACAO_SISTEMA.md:507,1157). Mecanismo real: RPC public.sync_challenge_progress (functions/public/sync_challenge_progress__*.sql:45-74 upsert current_value/completed_at em challenge_progress e daily_challenge_progress), chamada por src/hooks/gamification/useDailyChallenges.ts:60, useDailyMissions.ts:50, useWeeklyChallenges.ts:85 e pelo cron 76 'challenge-progress-sync' 03:15 (cron.md:39, runs succeeded cron-runs.md). Não é disparado por evento: nenhum trigger em sales/activities chama sync (triggers.md:258-292).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Doc cita hook inexistente; para atualização por evento, falta trigger em sales/activities chamando sync_challenge_progress.
+- **Evidência:** src/hooks/useChallengeProgressUpdater.ts ausente: grep -rn useChallengeProgressUpdater src → 0 (só docs/DOCUMENTACAO_SISTEMA.md:507,1157). Mecanismo real: RPC public.sync_challenge_progress (functions/public/sync_challenge_progress__*.sql:45-74 upsert current_value/completed_at em challenge_progress e daily_challenge_progress), chamada por src/hooks/gamification/useDailyChallenges.ts:60, useDailyMissions.ts:50, useWeeklyChallenges.ts:85 e pelo cron 76 'challenge-progress-sync' 03:15 (cron.md:39, runs succeeded cron-runs.md). Não é disparado por evento: nenhum trigger em sales/activities chama sync (triggers.md:258-292).| cético: Confirmado: grep useChallengeProgressUpdater em src/ → 0 resultados, só aparece em docs/DOCUMENTACAO_SISTEMA.md:507,1157 (hook citado não existe). sync_challenge_progress é chamado por useDailyChallenges.ts, useDailyMissions.ts, useWeeklyChallenges.ts e pelo cro…
 
 ### F1032 · Auto-criação de race_cars (runbook "criar via Meu Carro")
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** PARCIAL: fluxo manual.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:335`
-- **O que falta:** Auto-provisionar race_cars ao criar vendedor (trigger em salespeople ou RPC ensure_race_car chamada no RaceArenaHub).
-- **Evidência:** Único insert em race_cars: supabase/functions/start-race-season/index.ts:122-143 (provisiona carro para vendedores sem carro só quando admin inicia temporada, via src/hooks/race/useStartRaceSeason.ts). Sem trigger em salespeople criando carro (triggers.md), sem insert no front (grep "from('race_cars')" + insert em src → 0), sem RPC create/ensure_race_car (functions.md). src/components/race/RaceOnboardingChecklist.tsx:107 só executa ações/links, não cria carro. stats.md: race_cars 8 linhas.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Auto-provisionar race_cars ao criar vendedor (trigger ou RPC chamada no RaceArenaHub).
+- **Evidência:** Único insert em race_cars: supabase/functions/start-race-season/index.ts:122-143 (provisiona carro para vendedores sem carro só quando admin inicia temporada, via src/hooks/race/useStartRaceSeason.ts). Sem trigger em salespeople criando carro (triggers.md), sem insert no front (grep "from('race_cars')" + insert em src → 0), sem RPC create/ensure_race_car (functions.md). src/components/race/RaceOnboardingChecklist.tsx:107 só executa ações/links, não cria carro. stats.md: race_cars 8 linhas.| cético: Confirmado: supabase/functions/start-race-season/index.ts:122,143 — único ponto que insere em race_cars (`admin.from('race_cars').insert(toCreate)`), disparado apenas quando admin inicia temporada; RaceOnboardingChecklist não cria carro. race_cars tem 4 linhas (tables.md:273), não auto-provisionamento contínuo.
 
 ### F1034 · Gamificação independente do navegador (trigger SQL em sales para process-race-event + cron de desafios)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Doc top-12: venda importada não pontua e desafios não giram sem clique.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:354-354`
-- **O que falta:** Adicionar rotate-daily-challenges e challenge-expiration-alerts à allowlist ACTIVE de deploy.yml (ou migrar a rotação para SQL puro no cron).
-- **Evidência:** Trigger: trg_process_race_event_on_sale AFTER INSERT OR UPDATE OF status, salesperson_id ON sales (triggers.md:286) → public.process_race_event_on_sale faz net.http_post .../process-race-event (functions/public/process_race_event_on_sale__*.sql:39-40); process-race-event está na allowlist (deploy.yml:144). Crons: 46 rotate-daily-challenges-daily `10 3 * * *` e 84 challenge-expiration-alerts-daily `0 12 * * *` (cron.md:35,47) rodam (cron-runs.md:254-259,358-363). Porém 'rotate-daily-challenges' e 'challenge-expiration-alerts' NÃO estão na allowlist (deploy.yml:144 → 0) → cron chama function não deployada; daily_challenges com 0 linhas (stats.md) corrobora.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar rotate-daily-challenges e challenge-expiration-alerts à allowlist ACTIVE de deploy.yml.
+- **Evidência:** Trigger: trg_process_race_event_on_sale AFTER INSERT OR UPDATE OF status, salesperson_id ON sales (triggers.md:286) → public.process_race_event_on_sale faz net.http_post .../process-race-event (functions/public/process_race_event_on_sale__*.sql:39-40); process-race-event está na allowlist (deploy.yml:144). Crons: 46 rotate-daily-challenges-daily `10 3 * * *` e 84 challenge-expiration-alerts-daily `0 12 * * *` (cron.md:35,47) rodam (cron-runs.md:254-259,358-363). Porém 'rotate-daily-challenges' e 'challenge-expiration-alerts' NÃO estão na allowlist (deploy.yml:144 → 0) → cron chama function não deployada; daily_challenges com 0 linhas (stats.md) corrobora.| cético: Confirmado em .github/workflows/deploy.yml:144: process-race-event ESTÁ na allowlist ACTIVE, mas rotate-daily-challenges e challenge-expiration-alerts NÃO estão (lista integral lida, 0 ocorrências de ambos os nomes). cron.md:3…
 
 ### F1035 · Geração automática de desafios diários por data
 
@@ -850,17 +968,15 @@
 - **O que os docs afirmam:** Desafios diários gerados automaticamente por data, com tipos variados, recompensa XP e status ativo/inativo.
 - **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:144-148`
 - **O que falta:** Deployar rotate-daily-challenges (allowlist) e confirmar linhas em daily_challenges após o cron.
-- **Evidência:** Tabela public.daily_challenges com challenge_type, target_value, xp_reward, challenge_date, is_active, RLS sim (tables/public/daily_challenges.md). supabase/functions/rotate-daily-challenges/index.ts:14-23 catálogo de tipos, :57-66 claim atômico em daily_challenge_rotations, :72-74 insert por challenge_date, desativa ontem (:92-93). Cron 46 existe (cron.md:35) e front também invoca (DailyChallengesCard.tsx:58, HistoricoDesafiosDiarios.tsx:83). Mas function fora da allowlist (deploy.yml:144 → 0) e daily_challenges 0 linhas em produção (stats.md).
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** Tabela public.daily_challenges com challenge_type, target_value, xp_reward, challenge_date, is_active, RLS sim (tables/public/daily_challenges.md). supabase/functions/rotate-daily-challenges/index.ts:14-23 catálogo de tipos, :57-66 claim atômico em daily_challenge_rotations, :72-74 insert por challenge_date, desativa ontem (:92-93). Cron 46 existe (cron.md:35) e front também invoca (DailyChallengesCard.tsx:58, HistoricoDesafiosDiarios.tsx:83). Mas function fora da allowlist (deploy.yml:144 → 0) e daily_challenges 0 linhas em produção (stats.md).| cético: Confirmado: cron 46 rotate-daily-challenges-daily existe em cron.md:35 (`10 3 * * *`), mas a function rotate-daily-challenges está ausente da allowlist ACTIVE de deploy.yml:144 (0 ocorrências na lista integral lida) — cron chama function não deployada em produção.
 
 ### F1037 · Ranking de XP em tempo real
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** RealtimeXPRanking atualiza ranking via Realtime.
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:485`
-- **O que falta:** Assinar postgres_changes em salesperson_xp/mv refresh no componente de ranking e invalidar a query; corrigir doc.
-- **Evidência:** RealtimeXPRanking.tsx ausente: grep -rn RealtimeXPRanking src → 0 (só docs). Única assinatura Realtime em salesperson_xp é src/components/gamification/CelebrationOverlayProvider.tsx:164-179 (detecta level-up, não ranking). Ranking usa view competitive_ranking via useCompetitiveRanking.ts:33 sem postgres_changes (grep postgres_changes em src/components/gamification\|competitive\|src/hooks/gamification → só CelebrationOverlayProvider). salesperson_xp está na publication (realtime.md:75).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Assinar postgres_changes em salesperson_xp no componente de ranking; corrigir doc.
+- **Evidência:** RealtimeXPRanking.tsx ausente: grep -rn RealtimeXPRanking src → 0 (só docs). Única assinatura Realtime em salesperson_xp é src/components/gamification/CelebrationOverlayProvider.tsx:164-179 (detecta level-up, não ranking). Ranking usa view competitive_ranking via useCompetitiveRanking.ts:33 sem postgres_changes (grep postgres_changes em src/components/gamification\|competitive\|src/hooks/gamification → só CelebrationOverlayProvider). salesperson_xp está na publication (realtime.md:75).| cético: Confirmado: grep RealtimeXPRanking em src/ → 0 resultados (só em docs/DOCUMENTACAO_SISTEMA.md:486, componente citado não existe no código).
 
 ### F1038 · Resgate de XP ao concluir desafio (xp_claimed)
 
@@ -868,8 +984,7 @@
 - **O que os docs afirmam:** Progresso de desafio marca completed_at e xp_claimed, creditando xp_reward ao vendedor.
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:930-948`
 - **O que falta:** Exportar hook de contexto (useXPToast) e chamar showXP no onSuccess dos claims, ou remover o provider morto.
-- **Evidência:** Crédito único implementado: claim_daily_challenge_reward (functions/public/claim_daily_challenge_reward__*.sql:32-47) marca xp_claimed=true/completed_at com `AND xp_claimed = false`, insere xp_history; claim_weekly idem (migration 20261018190100:99); chamados por src/hooks/gamification/useDailyChallenges.ts:106, useWeeklyChallenges.ts:159, useDailyMissions.ts:93. XPToast não dispara: src/components/gamification/XPToast.tsx exporta só XPToastProvider (:19), nenhum hook useXPToast exportado; grep 'useXPToast\|showXP(' src → 0 fora do arquivo.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** Crédito único implementado: claim_daily_challenge_reward (functions/public/claim_daily_challenge_reward___.sql:32-47) marca xp_claimed=true/completed_at com `AND xp_claimed = false`, insere xp_history; claim_weekly idem (migration 20261018190100:99); chamados por src/hooks/gamification/useDailyChallenges.ts:106, useWeeklyChallenges.ts:159, useDailyMissions.ts:93. XPToast não dispara: src/components/gamification/XPToast.tsx exporta só XPToastProvider (:19), nenhum hook useXPToast exportado; grep 'useXPToast\|showXP(' src → 0 fora do arquivo.| cético: Confirmado: src/components/gamification/XPToast.tsx:19 exporta apenas XPToastProvider; grep 'useXPToast\|showXP(' em src/ fora do próprio arquivo → 0 resultados. Mecanismo de crédito único de XP (sync_challenge_progress/claim__) confirmado via chamadores em useDailyChallenges.ts/useWeeklyChallenges.ts/useDailyMissions.ts.
 
 ### F3554 · Arena competitiva (/arena-competitiva)
 
@@ -1004,14 +1119,22 @@
 - **Evidência:** A rota pública está registrada (AppRoutes.tsx:235). Nada gera o link: grep 'spectator/' em src (sem testes) → só AppRoutes.tsx:235. RaceSpectator.tsx:32-38 consulta race_spectator_view, que é security_invoker sobre tabelas com SELECT só para authenticated (views.md:584-586; race_cars.md:96-102), então anon vê lista vazia. O erro é descartado: só `data` é desestruturado (RaceSpectator.tsx:32), sem estado de erro.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
+### F4965 · Rota /race-arena/tv (7 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** NÃO INICIADO: AppRoutes.tsx:251-255 ProtectedRoute sem requiredRole.| AppRoutes.tsx:92 e :95 registram rotas sobre race_spectator_view (16); zero acesso. \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200, chamando as edge functions race-commentary, start-race-season. Status no doc: OK \| Rota /race-arena/tv (AppRoutes.tsx:92) renderiza src/pages/RaceArenaTV.tsx; role: autenticado (explícito). Classificação do doc: MORTO_OU_ABANDONADO. Evidência: SEM link/menu em todo src/ · sb=5 useQuery=3 mut=1 (árvore 7 arq.) \| Modo TV alterna a cada 30s; top 5 + pista cabem em 1920×1080. \| NÃO INICIADO (20/20): rota /race-arena/tv existe mas sem link/menu; só mapas de tí…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:58`, `docs/estado/05_DOMINIO_GAMIFICACAO_RACE.md:199`, `docs/prod-readiness.md:214`, `docs/estado/01_FRONTEND_ROTAS.md:43-43`, `docs/reports/race-arena-test-report.md:79-84`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:52` e mais 1
+- **O que falta:** ponto de entrada na UI: link/botão/menu (sidebar, AdminQuickLinks ou dashboard) navegando até /race-arena/tv — hoje a tela só é alcançável digitando a URL direto; sem isso não há 'entrada na UI' exigida pela definição de pronto do AGENTS.md.
+- **Evidência:** src/routes/AppRoutes.tsx:224-231 registra a rota /race-arena/tv dentro de <ProtectedRoute> renderizando RaceArenaTV; src/routes/lazyPages.ts:240 importa a página real; src/pages/RaceArenaTV.tsx:5-9 usa hooks reais (useRaceSeasonByRole, useRaceLeaderboard, useRaceEvents, useRaceCommentary) — não é mock/stub. Porém `grep -rn 'race-arena' src/` mostra que a única ocorrência de 'race-arena/tv' fora da própria rota/página é a telemetria interna (RaceArenaTV.tsx:111, useRaceViewTelemetry); `grep -n "race-arena\\|tv" src/components/admin/AdminQuickLinks.tsx` → 0 resultados; src/components/layout/sidebar/sidebarMenuData.ts só lista '/race-arena' (hub) e '/admin/race-arena' (linhas 83, 97, 105, 355), nunca '/race-arena/tv'. Não há nenhum Link/NavLink/botão em src/ apontando para /race-arena/tv.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F1044 · UI useSalesStreaks: página dedicada com calendário de streaks e recordes
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Falta página dedicada com calendário de streaks e recordes para useSalesStreaks (UI atual: badge).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:46`
-- **O que falta:** Criar página/rota de streaks com calendário e recordes consumindo useSalesStreaks, registrar em AppRoutes e menu.
-- **Evidência:** useSalesStreaks consumido por src/components/competitive/StreakTracker.tsx:44 (montado em ArenaCompetitiva.tsx:314), StreakIndicator.tsx:15 e CompetitiveTVDashboard.tsx:40. Sem página dedicada: grep -i streak em src/routes/AppRoutes.tsx, lazyPages.ts e sidebarMenuData.ts → 0; find src/pages -iname '_streak_' → 0; sem calendário/recordes.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar página/rota de streaks com calendário e recordes, registrar em AppRoutes e menu.
+- **Evidência:** useSalesStreaks consumido por src/components/competitive/StreakTracker.tsx:44 (montado em ArenaCompetitiva.tsx:314), StreakIndicator.tsx:15 e CompetitiveTVDashboard.tsx:40. Sem página dedicada: grep -i streak em src/routes/AppRoutes.tsx, lazyPages.ts e sidebarMenuData.ts → 0; find src/pages -iname '_streak_' → 0; sem calendário/recordes.| cético: Confirmado: grep -i streak em src/routes/AppRoutes.tsx, lazyPages.ts e sidebarMenuData.ts → 0 resultados; find src/pages -iname '_streak_' → 0 resultados. Apenas consumidores em componentes (StreakTracker, StreakIndicator, CompetitiveTVDashboard), sem página/rota dedicada.
 
 ### F1047 · Etapa 59 do plano: Resolver privacidade da rota espectador
 
@@ -1404,6 +1527,168 @@
 - **Evidência:** Só leitura: src/hooks/gamification/useCollectibleBadges.ts:38,51,69 e useGamifiedProfile.ts:66. Sem produtor: grep -rnE 'salesperson_badges\|collectible_badges' em src/supabase/functions → só selects; grep -l nas functions SQL → 0. collectible_badges 0 linhas (stats.md:257) com dead rows (seed apagado); salesperson_badges=0 (stats.md:317); sem updated_at.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
+### F5059 · Tabela public.league_members criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:188-188`
+- **O que falta:** cadastrar (seed) as ligas (tiers) em public.leagues; sem isso o botão de entrar nunca aparece e o insert em league_members nunca é exercitado.
+- **Evidência:** useJoinLeague insere em league_members (src/hooks/gamification/useLeagues.ts:189-200), mas useLeagueEnrollment lê public.leagues ORDER BY tier LIMIT 1 (useLeagues.ts:168-176); com leagues vazia (contexto/supabase/stats.md: 'public.leagues| 0') retorna starterLeagueId=null, e src/components/competitive/LeagueSystem.tsx:221-227 renderiza 'Nenhuma liga cadastrada ainda...' em vez do botão de entrar. league_members também 0 linhas (stats.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5060 · Tabela public.prize_wheel_spins criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:194-194`
+- **O que falta:** implementar o crédito real de giros (trigger/rotina que faça UPSERT em available_spins ao vencer venda/streak); hoje a roleta nunca tem giro disponível.
+- **Evidência:** RPC spin_prize_wheel grava prize_wheel_spins (usePrizeWheel.ts:77), mas o corpo real de public.auto_victory_post em produção diz 'available_spins does not exist in this schema; prize-wheel-spin reward is disabled here' (contexto/supabase/functions/public/auto_victory_post__12ae32cb1ec02d01.sql:18-19) e maintain_sales_streaks tem a mesma nota (linhas 25-26). Único trigger em available_spins é o genérico set_updated_at (triggers.md:39); nenhum insert existe.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5061 · Tabela public.race_overlay_telemetry criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:198-198`
+- **O que falta:** criar o processo que grave telemetria real de overlay/TV; hoje nada escreve a tabela.
+- **Evidência:** Único acesso a race_overlay_telemetry é leitura: src/components/race/admin/OverlayTelemetryPanel.tsx:27, montado em src/pages/admin/RaceArenaAdmin.tsx:80/10. Nenhum INSERT no código nem function/trigger/cron no banco real (functions.md, triggers.md, cron.md sem ocorrência).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5063 · Tabela public.race_rivalries_persistent criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:198-198`
+- **O que falta:** criar trigger/cron que persista rivalidades; hoje é só fallback client-side, tabela com 0 linhas.
+- **Evidência:** Único acesso a race_rivalries_persistent é leitura em src/hooks/race/useMyRival.ts:38, com fallback de 'vizinho de posição' quando vazio. Nenhum escritor no código ou no banco real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5064 · Tabela public.race_team_members criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:199-199`
+- **O que falta:** criar UI/fluxo que insira em race_team_members (0 linhas); o CreateTeamDialog existente não grava nessa tabela.
+- **Evidência:** Único acesso a race_team_members é leitura (src/hooks/race/useRaceTeams.ts:49-51). O único diálogo de criação de 'time' do repo (src/components/teams/CreateTeamDialog.tsx:48, usado em src/pages/Times.tsx:167) grava via useCreateTeam (src/hooks/useTeams.ts:36,79) nas tabelas 'teams'/'team_closers', um domínio CRM diferente — não race_team_members.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5065 · Tabela public.race_teams criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:199-199`
+- **O que falta:** mesmo escritor/UI de criação de equipes de corrida citado em F5064.
+- **Evidência:** Mesmo caso de F5064: useRaceTeams.ts:40-44 só lê race_teams; CreateTeamDialog.tsx grava em 'teams'/'team_closers', não em race_teams; 0 linhas (stats.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5066 · Tabela public.race_unlocks criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:199-199`
+- **O que falta:** corrigir unlock_race_item para ler a liga real (ex. salesperson_leagues/league_members) em vez do valor fixo 'bronze'.
+- **Evidência:** RPC unlock_race_item é chamada pela UI (src/hooks/race/useRaceUnlocks.ts:41), mas o corpo real em produção hardcoda '_user_league := ''bronze'';' (contexto/supabase/functions/public/unlock_race_item__1abf80dc56c846de.sql), nunca lendo a liga real do vendedor. Itens com _required_league diferente de bronze sempre falham com 'league_required'. race_unlocks com 0 linhas, consistente.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5067 · Tabela public.rank_change_notifications criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:200-200`
+- **O que falta:** criar processo (trigger/cron) que detecte mudança de ranking e grave rank_change_notifications; hoje a tabela nunca é escrita (0 linhas).
+- **Evidência:** src/hooks/useRankNotifications.ts só lê (linha 25), assina realtime (56) e marca como lido via UPDATE (72-85); nenhum INSERT em todo o repo nem function/trigger/cron no banco real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5070 · Tabela public.salesperson_badges criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:202-202`
+- **O que falta:** semear collectible_badges e criar mecanismo (trigger/RPC/cron) que avalie condições e grave salesperson_badges.
+- **Evidência:** Único acesso a salesperson_badges/collectible_badges é leitura (src/hooks/gamification/useCollectibleBadges.ts:38,51,69; useGamifiedProfile.ts:66). Nenhum escritor em código ou banco real; ambas as tabelas com 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5071 · Tabela public.salesperson_leagues criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:203-203`
+- **O que falta:** criar escritor real de salesperson_leagues; hoje a tabela nunca é gravada.
+- **Evidência:** Único acesso a salesperson_leagues é leitura (src/hooks/gamification/useGamifiedProfile.ts:61). Nenhum insert em código ou banco real; 0 linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5072 · Tabela public.salesperson_xp criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:203-203`
+- **O que falta:** diagnosticar por que o caminho realtime client-side nunca disparou para nenhuma das ~960 vendas; considerar mover a chamada para um trigger de banco em sales em vez de depender de uma aba aberta.
+- **Evidência:** RPC award_sale_xp (contexto/supabase/functions/public/award_sale_xp__949d81f67d771e6f.sql) é SECURITY DEFINER, idempotente, insere em xp_history, mas só é chamada pelo client via listener postgres_changes em 'sales' (src/hooks/sales/useSalesRealtime.ts:70-109 → awardSaleXP em src/hooks/salesRealtimeUtils.ts:94), montado em src/pages/Index.tsx:129; nenhuma edge function chama award_sale_xp. Em produção xp_history e salesperson_xp têm 0 linhas contra ~960 vendas (contexto/supabase/stats.md), apesar do trigger tr_sync_total_xp existir (triggers.md:394) — o caminho nunca creditou XP de venda real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5077 · Tabela public.weekly_matchups criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:215-215`
+- **O que falta:** criar/reativar job que gere os pareamentos da semana (INSERT em weekly_matchups) para resolve_weekly_matchups ter o que apurar.
+- **Evidência:** Único processo de banco sobre weekly_matchups hoje é resolve_weekly_matchups via cron 'weekly-matchups-resolution' (cron.md:38), que só faz UPDATE em confrontos já existentes (functions.md:325). Os INSERTs encontrados estão todos em migrations históricas, não em function/cron ativo no banco real. weekly_matchups tem ~60 linhas com ~30 dead rows (stats.md:74), sem produtor ativo de novos pareamentos.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5078 · Tabela public.xp_history criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:219-219`
+- **O que falta:** mesmo diagnóstico de F5072: corrigir por que o caminho realtime→award_sale_xp não credita/grava XP para nenhuma venda real.
+- **Evidência:** Mesma cadeia de F5072: award_sale_xp insere em xp_history, que dispara tr_sync_total_xp (triggers.md:394), mas só é chamada via client realtime (useSalesRealtime.ts:109) e nunca executou em produção: xp_history = 0 linhas contra ~960 vendas (stats.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5079 · Tabela race_cars (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** race_cars 8 linhas inseridas em 2 segundos (seed); 8 carros para 18 salespeople.| car_number entre 1 e 99, 0 colisões. \| Censo count(*) real em 2026-08-16: 8 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.
+- **Fontes:** `docs/estado/05_DOMINIO_GAMIFICACAO_RACE.md:51`, `docs/reports/race-arena-test-report.md:45-46`, `docs/estado/11_DADOS_BANCO.md:110-110`
+- **O que falta:** criar backfill/trigger de auto-provisionamento cobrindo todos os papéis ativos; hoje só o papel da temporada (+hybrid) ganha carro automaticamente.
+- **Evidência:** race_cars tem escritor em lote: supabase/functions/start-race-season/index.ts:122,143 insere carros para salespeople is_active=true com role IN (role_type,'hybrid') sem carro, na allowlist de deploy. Mas não há auto-provisionamento completo (nenhum trigger AFTER INSERT em salespeople; grep por INSERT em race_cars fora desse arquivo → 0); o próprio repo documenta a lacuna em docs/auditoria/funcionalidades-pendentes-2026-11-28/08-gamificacao-race.md:1270. race_cars com 8 linhas (stats.md:157).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5084 · Tabela race_scoring_rules (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** B1: tabela estava vazia; backfill de 4 regras (sales_value, markup_pct, new_clients_activated, routine_compliance) ON CONFLICT DO NOTHING.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/reports/race-arena-test-report.md:48-56`, `docs/estado/11_DADOS_BANCO.md:199-199`
+- **O que falta:** confirmar/reaplicar as regras de pontuação para a temporada ativa; enquanto race_scoring_rules estiver vazia, process-race-event não tem regra para aplicar.
+- **Evidência:** Escritor real existe: start-race-season/index.ts:108-112 insere regras de pontuação a cada nova temporada. Mas o snapshot real atual mostra race_scoring_rules com 0 linhas (stats.md) enquanto existem 3 linhas em race_seasons (stats.md:82) — nenhuma temporada atual tem regra de pontuação no banco oficial agora, apesar do backfill citado em docs/reports/race-arena-test-report.md:48-56.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5086 · Tabela race_spectator_view (6 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 9 views do banco referenciadas via .from() em src/; todas encontradas no banco.| race_spectator_view permanece acessível a anon como contrato público específico do modo espectador. \| Etapa 59 NI: view (20260830000000:97-118) expõe a anon nome, vendas e negócios. \| Produção devolve 10 linhas e não 16; closer não entra no ranking de SDR; anon lê race_spectator_view. \| count(*) real em 2026-08-16: 16 linhas. \| race_spectator_view 16 linhas, espelho público do leaderboard.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:109-114`, `docs/execucao/HARDENING_CANONICO_2026-08-31.md:52`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:63`, `docs/agentes/branches-encerradas-261117.md:164,169-171`, `docs/estado/11_DADOS_BANCO.md:255-255`, `docs/estado/05_DOMINIO_GAMIFICACAO_RACE.md:54`
+- **O que falta:** Ajustar a cadeia de RLS (race_seasons, race_cars, race_scoring_rules, salespeople e, por extensão, sales/activities) para permitir leitura anônima dos campos necessários ao leaderboard, ou mover a leitura do espectador para função SECURITY DEFINER / edge function que não dependa do RLS do invocador (anon).
+- **Evidência:** Confirmado por leitura direta: docs/contexto/supabase/views.md:579-607 mostra race_spectator_view com security_invoker=true, dependendo de race_leaderboard_view (views.md:439-446, também security_invoker=true), que por sua vez depende de race_seasons, race_cars, race_scoring_rules, salespeople, sales, activities. A rota é de fato pública: src/routes/AppRoutes.tsx:235 (`<Route path="/race-arena/spectator/:seasonId" element={<RaceSpectator />} />`, fora do bloco ProtectedRoute) e src/pages/RaceSpectator.tsx:29-37 consome `race_spectator_view` via supabase client anônimo. Porém as tabelas-base negam anon: race_seasons (tables/public/race_seasons.md:76-89, policies só roles=authenticated), race_cars (tables/public/race_cars.md:66-104, policies só authenticated), race_scoring_rules (tables/public/race_scoring_rules.md:52-70, só authenticated), salespeople (tables/public/salespeople.md:176-22…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5088 · Tabela race_user_preferences (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: prefs de gamificação; sem leitor. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| O doc lista race_user_preferences entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Preferências de corrida sem leitor.
+- **Fontes:** `docs/DEAD_TABLES.md:42`, `docs/estado/11_DADOS_BANCO.md:200-200`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:54`
+- **O que falta:** Decisão formal: ligar o código a race_user_preferences (substituindo localStorage) ou aplicar migration de remoção, conforme já indicado em docs/DEAD_TABLES.md:42.
+- **Evidência:** Tabela race_user_preferences existe no banco com RLS e 4 policies (docs/contexto/supabase/tables.md), mas `grep -rn "race_user_preferences" src/ supabase/functions/` retorna apenas src/integrations/supabase/types.ts:15181 (tipo gerado) — nenhum `.from('race_user_preferences')` em hooks, componentes ou edge functions. As funcionalidades equivalentes (view_mode, calm_mode) são implementadas via localStorage: src/hooks/race/useCalmMode.ts:3 (`STORAGE_KEY = 'race_calm_mode'`) e src/hooks/race/useRaceViewMode.ts:5-15 (`STORAGE_KEY = 'race_view_mode'`, lê/grava localStorage). O próprio docs/DEAD_TABLES.md:42 já cataloga `race_user_preferences` como 'prefs de gamificação ... sem leitor'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5092 · View public.race_rivalries_view retorna vazio
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** count(*) real em 2026-08-16: 0 linhas. Depende de tabelas zeradas.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:270-270`
+- **O que falta:** Ligar a view a um consumidor real (hook/componente) ou documentar/remover como artefato morto, já que a rivalidade em produção usa race_rivalries_persistent, não a view.
+- **Evidência:** View race_rivalries_view existe no banco (docs/contexto/supabase/views.md, pares com >=3 ultrapassagens por temporada), mas `grep -rn "race_rivalries_view" src/ supabase/functions/` só retorna src/integrations/supabase/types.ts:22595 (tipo gerado) — nenhum hook, página ou função a consome. A feature de 'rival' realmente usada na UI lê de uma tabela diferente: src/hooks/race/useMyRival.ts:36-39 (`supabase.from('race_rivalries_persistent').select('rival_car_id')...`). A view está órfã no código.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3567 · XP, níveis e badges colecionáveis com rarity tiers
 
 - **Tipo:** Tabela/view/coluna
@@ -1428,6 +1713,15 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:100`
 - **O que falta:** Ao menos um teste em src/components/race/ e outro em src/components/gamification/.
 - **Evidência:** Contagem no HEAD: src/components/race 0 testes em 102 arquivos; src/components/gamification 0 testes em 24 arquivos; src/hooks/race 1 teste em 42 arquivos (src/hooks/race/useGhostCar.test.tsx). Hooks de gamificação fora do escopo do item têm testes (src/hooks/gamification/useStreakRanking.test.tsx, useWeeklyChallenges.test.tsx, useLeagues.test.tsx). Critério 'ao menos um teste por diretório' atendido só em 1 de 3 diretórios.| cético: find ... -name '_.test._' retorna src/components/race 0 de 102 arquivos, src/components/gamification 0 de 24 e src/hooks/race 1 de 42 (useGhostCar.test.tsx). Nenhum teste em outra pasta importa @/components/race ou @/components/gamification (grep retorna 0). O critério 'ao menos um por diretório' é atendido em 1 de 3.
+
+### F5093 · Testes de integração real para roleta/roteamento/portfólio/inbound
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** ONDA_0 #5 P: unitários com mock (useLeadRouting.test.tsx).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:407`
+- **O que falta:** Criar teste de integração real (contra Supabase local/branch de teste, ou invocando de fato a RPC/edge function) para roleta/roteamento/portfólio/inbound, complementando o teste unitário mockado existente.
+- **Evidência:** src/hooks/useLeadRouting.test.tsx existe mas é teste unitário com mock total do backend: linhas 6-13 (`const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() })); vi.mock('@/integrations/supabase/client', () => ({ supabase: mocks }))`) e a asserção principal (linhas 47-56) verifica apenas `expect(mocks.rpc).toHaveBeenCalledWith(...)`, sem nenhuma chamada real a banco ou edge function. Busca por teste de integração real do roteamento (`grep -rln "route_unassigned_client_portfolio" e2e/ tests/ supabase/tests/`) só encontra tests/migrations/canonical_hardening_contract_test.ts:23-27 e supabase/tests/canonical_post_migration_assertions.sql:90, que são testes de contrato de migration (checam texto/assinatura da função), não execução real do roteamento. Logo, não há integração real testada, apenas unitário mockado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F1070 · Recompensas de giro/XP em vendas (salespeople.available_spins/xp)
 

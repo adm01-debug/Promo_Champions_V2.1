@@ -2,7 +2,7 @@
 
 [Voltar ao índice](README.md)
 
-75 itens não implementados, parciais ou não verificáveis neste domínio.
+100 itens não implementados, parciais ou não verificáveis neste domínio.
 
 ## Não implementado (17)
 
@@ -143,7 +143,7 @@
 - **Evidência:** Os arquivos de teste existem com extensão .tsx (src/hooks/useNPSSurveys.test.tsx, src/hooks/tasks/useTaskMutations.test.tsx), mas nenhum caso tem o RPC falhando, que é o critério do item. Em useNPSSurveys.test.tsx:28 o mock sempre responde { data: 'sp-logado', error: null }, e grep 'error' no arquivo → só :9, :27 e :28, todos sem erro. Em useTaskMutations.test.tsx:16 o mock também sempre responde error: null; o caso :76 testa data null (vendedor sem cadastro), não erro do RPC. A pendência segue registrada em docs/prod-readiness.md:1012 (#473).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
-## Parcial (57)
+## Parcial (82)
 
 ### F0011 · Componente AddMemberButton
 
@@ -187,6 +187,15 @@
 - **O que falta:** Visão de whitespace/cross-sell por conta e CRUD de campanhas ABM (tabela com RLS + UI); além disso a tela de planos (/abm) não está no menu.
 - **Evidência:** Hierarquia e planos existem: src/hooks/abm/useAccounts.ts:15 (parent_account_id), :64-131 (useAccountPlan/useUpdateAccountPlan em account_plans); banco tables/public/accounts.md:21,50 (parent_account_id + FK) e tables.md:12 (account_plans, RLS sim); rota /engagement/abm (AppRoutes.tsx:335). Ausente: `grep -rn -i "whitespace\\|cross.sell\\|abm_campaign\\|account_campaign\\|campanha" src/hooks/abm src/components/abm src/pages/AccountBasedSelling.tsx` → 0 resultados; tables.md sem tabela de campanha ABM/whitespace (só campaign_health_alerts, de marketing).| cético: Confirmado ausência de whitespace/campanha ABM (`grep -rn -i "cross.sell\\|crossSell\\|cross_sell" src` → só textos em ScenarioSimulator/CustomerSuccess, nada em abm). Agravante: account_plans/parent_account_id são editados em src/pages/AccountBasedSelling.tsx:70,784, montada só em AppRoutes.tsx:379 (/abm), fora do menu (sidebar…
 
+### F4000 · Auditoria de bloqueio de duplicatas (duplicate_block_logs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** `DuplicateBlockAudit.tsx:26` sobre `duplicate_block_logs` (0 linhas) — nenhum bloqueio registrado.
+- **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:237`
+- **O que falta:** não existe mecanismo real (trigger de banco, edge function ou código do app) que grave em duplicate_block_logs; o card é um shell permanentemente vazio por falta de produtor de dados, não só por falta de uso
+- **Evidência:** src/components/purchase-intelligence/DuplicateBlockAudit.tsx:25 só faz SELECT em duplicate_block_logs. grep -rn "duplicate_block_logs" src/ supabase/functions/ → apenas esse SELECT e a tipagem em src/integrations/supabase/types.ts:7495; nenhum INSERT em código vivo. docs/contexto/supabase/stats.md:273 confirma public.duplicate_block_logs com 0 linhas hoje. docs/contexto/supabase/triggers.md não tem entrada para a tabela. O único INSERT existe em supabase/migrations/20260508200552_...sql (seed histórico), não em runtime.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0022 · Buying Committee mapping (org chart com champions/blockers)
 
 - **Tipo:** Componente
@@ -194,6 +203,69 @@
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:66`
 - **O que falta:** Visualização hierárquica (org chart) do comitê na tela do cliente/conta; hoje só listas com papéis por deal e por conta ABM.
 - **Evidência:** Existe mapa de comitê: src/components/revenue-intelligence/BuyingCommitteeMap.tsx:33-37 (roleConfig champion/decision_maker/blocker...), importado em RevenueIntelligenceHub.tsx:24 e AIForecastPanel.tsx:4 → rota /revenue-intelligence (AppRoutes.tsx:356); dados reais em src/hooks/revenue/useRevenueIntelligenceHub.ts:96-137 (.from('buying_committee_members') select/insert/update) e deal_stakeholders em src/hooks/pipeline/useDealCardContext.ts:31; banco tables.md:40-41 (buying_committee, buying_committee_members) e :131 (deal_stakeholders), RLS sim. Porém: tabela client_contacts não existe no banco (`grep client_contacts tables.md` → 0); o mapa é por deal/revenue hub, não um org chart no cliente (`grep -rln "OrgChart\\|org-chart\\|organigrama" src` → 0).| cético: Mantém PARCIAL, mas o mapeamento não é só por deal: account_contacts tem buying_role/influence_level/seniority (tables/public/acc…
+
+### F4001 · ClientPurchaseHistory grava storage dentro de useMemo
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** ClientPurchaseHistory grava em storage dentro de useMemo (efeito colateral em memo).
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:273-273`
+- **O que falta:** mover a escrita de localStorage de useMemo para useEffect (ou um handler explícito), pois useMemo não deveria ter efeitos colaterais
+- **Evidência:** src/components/purchase-intelligence/ClientPurchaseHistory.tsx:69-74: o bloco comentado 'Persistence effect' usa useMemo (não useEffect) para executar localStorage.setItem(`purchase_filters_${clientId}`, JSON.stringify(state)) a cada render, com dependências [clientId, statusFilter, categoryFilter, priceRange] — é efeito colateral dentro de useMemo, confirmado lendo o arquivo linha a linha.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4013 · Componente/tela Client360AffinityCard (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Falha de severidade baixa registrada pela validação adversarial, sem correção nesta rodada.| Junto com Client360HealthNbaSection cobre o espaço do antigo PredictiveCards com dado real.
+- **Fontes:** `docs/prod-readiness.md:1006`, `docs/agentes/veredicto-branches-vivas-261117.md:278-281`
+- **O que falta:** trocar o agrupamento em useClient360.ts:164 de p.name.split(' ')[0] para products.category de fato
+- **Evidência:** src/components/clients/Client360AffinityCard.tsx:30 renderiza <CategoryPie data={data.categoryDistribution} />. src/hooks/crm/useClient360.ts:164-166: categoryDistribution = topProducts.slice(0,5).map(p => ({ name: p.name.split(' ')[0], value: p.total })) — agrupa pela primeira palavra do NOME do produto, não por products.category; nenhuma leitura de products.category nesse trecho.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4016 · Componente/tela CommissionCalculator (6 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Comissões variáveis entre 9,5% e 12% calculadas por vendedor; taxa de comissão individual.| CommissionCalculator (goals/CommissionCalculator.tsx): glass + dark:border-glow, hover-lift stat cards, animate-float crown. \| CommissionCalculator.tsx:21 via props de salespeople.commission_rate (18). \| Doc lista o componente `CommissionCalculator.tsx` — calculadora de comissões. \| Simulador ignora commission_rules (0 linhas) e salesperson_commission_configs; nada é salvo. \| NÃO INICIADO: CommissionCalculator.tsx:11-12 fixo 5000/5%.
+- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:245-245; docs/FUNCIONALIDADES_SISTEMA.md:266-266`, `docs/DESIGN_SYSTEM.md:740`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:218`, `docs/DOCUMENTACAO_SISTEMA.md:423-431`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:187-188`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:87`
+- **O que falta:** ligar o simulador a commission_rules / salesperson_commission_configs / salespeople.commission_rate reais em vez de constantes fixas no estado do componente
+- **Evidência:** src/components/financeiro/CommissionCalculator.tsx:11-12: useState<number>(5000) e useState<number>(5); linhas 14-17: commission = (saleAmount * percentage) / 100. O arquivo não importa supabase nem useQuery; grep "commission_rules\|salesperson_commission_configs\|commission_rate" no arquivo → 0 resultados. É um simulador 100% client-side com defaults digitados, sem ligação a dados reais de comissão.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4022 · Componente/tela EnhancedActivityCard (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** EnhancedActivityCard inicia contagem de reações aleatória.| Doc: contagem de reações = `Math.random()*12`.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:194-210`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:145-145`
+- **O que falta:** Substituir Math.random() por contagem real (tabela de reações) ou rotular explicitamente como demonstrativo.
+- **Evidência:** src/components/arena/EnhancedActivityCard.tsx:18 — `const [reactions, setReactions] = useState(Math.floor(Math.random() * 12));`. Contagem de reações é sorteada, não lida de nenhuma tabela de reações real (verificado abrindo o arquivo).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4023 · Componente/tela FollowUpTerritoryRules (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Seletor de vendedor consulta auth_users_view, que não existe (FollowUpTerritoryRules.tsx:61,83).| src/components/settings/FollowUpTerritoryRules.tsx:83 faz .from('auth_users_view'), que não existe.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:169`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:102`
+- **O que falta:** Trocar auth_users_view por fonte existente (salespeople/profiles) nas duas queries (linhas 61 e 83 de FollowUpTerritoryRules.tsx).
+- **Evidência:** src/components/settings/FollowUpTerritoryRules.tsx:61 e :83 fazem `.from('auth_users_view')` (confirmado via grep -n). A view não existe nos docs do banco real (grep "auth_users_view" em docs/contexto/supabase/views.md e tables.md → 0 resultados). Componente está montado em produção: src/pages/Configuracoes.tsx:54 importa FollowUpTerritoryRules e linha 362 a renderiza.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4025 · Componente/tela MetasAtividades (5 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Metas de atividade (Arena). UI: src/pages/MetasAtividades.tsx. Hook/Service: src/hooks/activities/useActivityGoals.ts:53,72,80,87. Tabela/Function: activity_goals, salespeople, activities. Linhas no banco: 9 / 18 / 2.228. Sem lacuna declarada.| "Arena AI Tips". UI: src/pages/MetasAtividades.tsx:498 → ArenaAITips.tsx:23. Hook/Service: —. Tabela/Function: nenhuma. Linhas no banco: —. O que falta: const isDownwardTrend = activeData.length > 2 && Math.random() > 0.7; — o alerta "Inteligência detectou queda de ritmo nos últimos 15 min" (linha 40) é sorteado, não medido \| "Projeção de Performance" (PredictiveVelocity). UI: src/pages/MetasAtividades.tsx:499 → PredictiveVelocity.tsx:20-28. Hook/Se…
+- **Fontes:** `docs/estado/02_DOMINIO_CRM_PIPELINE.md:56-56`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:57-57`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:58-58`, `docs/prod-readiness.md:945`, `docs/prod-readiness.md:1006`
+- **O que falta:** Jornada de trabalho (startHour/endHour) em PredictiveVelocity.tsx vir de configuração/histórico real em vez de constante fixa no código.
+- **Evidência:** 2 de 3 lacunas confirmadas corrigidas: grep "Math.random" em src/components/activities/ArenaAITips.tsx → 0 resultados; src/pages/MetasAtividades.tsx:290 usa `{completed}/{withGoals.length}` (computado, não mais fixo). Mas a 3ª lacuna persiste: src/pages/MetasAtividades.tsx:510 monta <PredictiveVelocity>, e src/components/activities/PredictiveVelocity.tsx:22-23 tem `const startHour = 8; const endHour = 18;` fixos, com extrapolação linear na linha 28, rotulada 'Projeção de Performance' (linha 36).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4026 · Componente/tela PredictiveVelocity (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** "Projeção de Performance" assume startHour=8/endHour=18 e extrapola linearmente sem histórico, rotulada como preditiva.| NÃO INICIADO: PredictiveVelocity.tsx:22-24.
+- **Fontes:** `docs/estado/02_DOMINIO_CRM_PIPELINE.md:177-178`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:85`
+- **O que falta:** Jornada de trabalho e algoritmo de projeção virem de configuração/histórico real em vez de constantes fixas no código.
+- **Evidência:** src/components/activities/PredictiveVelocity.tsx:22-23 — `const startHour = 8; const endHour = 18;` hardcoded, confirmado lendo o arquivo. Linha 28: `avgProgress + velocityPerHour * hoursRemaining` — extrapolação linear simples sem qualquer histórico real. Componente existe e está montado em src/pages/MetasAtividades.tsx:510 (não se discute isso), mas o critério de jornada/histórico real falha.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0027 · Editor de campos customizados
 
@@ -236,6 +308,33 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:170`
 - **O que falta:** página admin de lixeira usando get_deleted_records/restore_deleted_record, rota em AppRoutes.tsx e entrada no menu.
 - **Evidência:** RPCs existem no banco: functions/public/soft_delete_record__8331f556074113fc.sql (SECURITY DEFINER, exige is_admin_or_manager), restore_deleted_record__7911d22e4eb4f5ac.sql, get_deleted_records__d2d5dcce3eec004b.sql. `grep -rn "soft_delete_record\\|restore_deleted_record\\|get_deleted_records" src/` (excl. types.ts) → 0; `grep -rn Lixeira src/` → 0.| cético: Confirmado: RPCs no banco (functions/public/get_deleted_records__d2d5dcce3eec004b.sql, restore_deleted_record__7911d22e4eb4f5ac.sql, soft_delete_record__8331f556074113fc.sql); `grep -rniE 'get_deleted_records\|restore_deleted\|lixeira' src/pages src/routes` → 0 (só ícones Trash2).
+
+### F4034 · Mapa interativo de territórios com polígonos
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Mapa interativo de territórios com editor de polígonos. Hoje /territorios usa TerritoriesBoard sem Leaflet/Polygon.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:17`
+- **O que falta:** Mapa interativo (Leaflet/Polygon) com desenho/edição de território persistido; hoje é apenas um board de cards sem geometria.
+- **Evidência:** src/pages/Territorios.tsx monta <TerritoriesBoard/>. src/components/territories/TerritoriesBoard.tsx (181 linhas, lido integralmente) renderiza apenas um grid de cards (`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3`) com Avatar/Badge/Skeleton. grep "Polygon\|Leaflet" em src/components/territories/ → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4035 · Markers do mapa proporcionais ao total_value
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Tamanho do marcador escala com o valor total do cliente.
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:103-103`
+- **O que falta:** Se a intenção é tamanho proporcional ao valor, implementar iconSize/raio variável por total_value; hoje só a cor muda por faixa.
+- **Evidência:** src/components/map/ClientsMap.tsx:44-62 — greenIcon/goldIcon/redIcon usam todos o mesmo `MARKER_OPTS.iconSize: [25, 41]` fixo (confirmado lendo o arquivo). getMarkerIcon(value) (linhas 76-80) escolhe apenas a cor do ícone por faixa de total_value (TIER_PREMIUM/TIER_REGULAR); não há variação de tamanho em lugar algum do arquivo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4036 · RelationshipGraph com dados reais
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc: nós e conexões fixos.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:67-67`
+- **O que falta:** Construir o grafo a partir de contatos/deals reais; hoje é um placeholder estático anunciando funcionalidade futura, sem qualquer fonte de dados.
+- **Evidência:** src/components/intelligence/RelationshipGraph.tsx (lido integralmente, ~36 linhas) não recebe props, não faz fetch de nenhum dado, e sempre renderiza o mesmo estado vazio: 'Nenhum grafo de relacionamento disponível... serão exibidas aqui quando o módulo de deal intelligence mapear os relacionamentos.' Não há nenhum nó (fixo ou real) sendo construído.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0036 · UI de histórico de campos (entity_versions)
 
@@ -312,6 +411,33 @@
 - **O que falta:** Colocar geocode-proxy na allowlist de deploy (trocando outra function, limite de 100) para o mapa geocodificar em produção.
 - **Evidência:** supabase/functions/geocode-proxy/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; chamada por: src/components/map/ClientsMap.tsx| cético: supabase/functions/geocode-proxy/ existe; chamada em src/components/map/ClientsMap.tsx:96 (montado por src/pages/MapaClientes.tsx); geocode_cache existe com RLS (tables.md:177); mas geocode-proxy NÃO está na allowlist .github/workflows/deploy.yml:144 (conferido nas 100 entradas) → 404 em produção.
 
+### F4045 · agenda_events usada e calendário unificado
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** PARCIAL: useAgendaEvents consumido por Agenda.tsx; Calendário de atividades continua só em tasks.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:86`
+- **O que falta:** Unificar o calendário para ler tasks além de agenda_events, ou documentar explicitamente que são fluxos separados por design.
+- **Evidência:** src/pages/Agenda.tsx importa e usa somente useAgendaEvents (linhas 38, 46, 329, 337, 339); grep "tasks\\|useTasks" em Agenda.tsx → 0 resultados. src/components/tasks/TaskQueue.tsx:34,301 usa o ícone 'Calendar' apenas como decoração em um botão, sem nenhuma view de calendário.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4051 · Hook useActivityGoals (2 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Definições: src/hooks/activities/useActivities.ts e activities/useActivityGoals.ts. AMBOS: useActivityGoals.ts → ActivityGoalEditDialog.tsx:15; useActivities.ts → ActivityStats.tsx:2.| Doc lista o hook `useActivityGoals.ts` — metas de atividade.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:417`, `docs/DOCUMENTACAO_SISTEMA.md:364`
+- **O que falta:** Unificar as duas definições de useActivityGoals (useActivityGoals.ts:48 vs useActivities.ts:377) em uma só e redirecionar todos os imports para ela.
+- **Evidência:** Duas definições de useActivityGoals coexistem e são consumidas por componentes diferentes (confirmado lendo os dois arquivos e os imports): `export function useActivityGoals()` em src/hooks/activities/useActivityGoals.ts:48 — importada por ActivityGoalEditDialog.tsx:12-13, ArenaPulseFeed.tsx:4, ArenaAITips.tsx:6, ActivityVersusDuel.tsx:5, DailyActivityRanking.tsx:27, PredictiveVelocity.tsx:4, EnhancedActivityCard.tsx:6, MetasAtividades.tsx:22; e `export const useActivityGoals = (salespersonId?: string) =>` em src/hooks/activities/useActivities.ts:377 — importada separadamente por ActivityStats.tsx:2 e ActivityGoalForm.tsx:6-9,15.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4053 · Hook useClient360 (2 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** src/hooks/crm/useClient360.ts:41,54,80 lê sales (954) e activities (2.228).| useClient360.ts:41-52 conta leads, propostas e perdidas como pedidos; BLOQUEADO porque a PR #429 toca o mesmo arquivo; corrigir após a #429.
+- **Fontes:** `docs/estado/02_DOMINIO_CRM_PIPELINE.md:25-25`, `docs/prod-readiness.md:1003`
+- **O que falta:** Filtrar `sales` por status de venda ganha/concluída antes de calcular ordersCount, ltv, averageTicket, spendingHistory, priceSensitivity e demais métricas derivadas em src/hooks/crm/useClient360.ts (linhas 40-96, 103-180); hoje o Client360 mistura leads/propostas/perdidas com vendas ganhas no LTV e no nº de pedidos.
+- **Evidência:** src/hooks/crm/useClient360.ts:73 (`ltvValue = sales.reduce((acc, sale) => acc + Number(sale.amount|\| 0), 0)`) e :84 (`ordersCount = sales.length`) somam/contam TODAS as linhas de `sales` do cliente (query sem filtro de status em :40-51), sem excluir leads/propostas/perdidas. `grep -n isWonSaleStatus src/hooks/crm/useClient360.ts` → 0 resultados. Tabela real `public.sales` (snapshot tables/public/sales.md:24) tem `status text not null default 'pending'`, ou seja a tabela guarda registros não concluídos. O próprio docs/prod-readiness.md:1008 confirma o bug como aberto: "Cliente 360 conta leads, propostas e perdidas como 'pedidos'/'última compra' (`useClient360.ts:41-52`) \| anterior à #441 \| BLOQUEADO: a PR aberta #429 toca o mesmo arquivo (regra 5.3); corrigir após a #429" — ou seja, a própria documentação do projeto declara a falha pendente, não corrigida.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3197 · Hook useFollowUpData (5 afirmações nos docs)
 
 - **Tipo:** Hook
@@ -327,6 +453,15 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:277`
 - **O que falta:** decisão do dono se filtro explícito é requisito; se sim, .eq por owner nas listagens principais.
 - **Evidência:** Listagens principais sem filtro explícito de owner: src/services/clientService.ts:39,53 (só deleted_at), src/hooks/usePipeline.ts:114 filtra salesperson_id apenas quando filters.salespersonId é informado, src/hooks/useQuotes.ts / src/hooks/suppliers/useSupplierQueries.ts / src/hooks/useProducts.ts (`grep salesperson_id\|owner_id\|user_id` → 0 em consultas de lista). Só tasks filtra por padrão (src/hooks/tasks/useTaskQueries.ts:35,62). Isolamento depende de RLS: tables/public/clients.md policy SELECT `id IN (client_portfolio do vendedor) OR is_admin_or_manager`. Doc docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:277 (L612) mantém 'P: depende de RLS'.| cético: Sem evidência nova; listagens dependem de RLS (A_planos_execucao.md:277 'P: depende de RLS').
+
+### F4066 · Todos os caminhos de criação de tarefa usam fallback do vendedor logado e não engolem erro (#469)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Falha de severidade baixa registrada pela validação adversarial, sem correção nesta rodada.
+- **Fontes:** `docs/prod-readiness.md:1006`
+- **O que falta:** Implementar fallback para o vendedor logado (ex.: via RPC `get_current_salesperson_id`, já usado em outros pontos do app) quando `salespersonId` não é informado em src/hooks/win-loss/useInsightTaskCreation.ts:44, e no componente chamador InsightCreateTaskModal.tsx quando `defaultAssigneeId` e `assignee` estão vazios.
+- **Evidência:** src/hooks/win-loss/useInsightTaskCreation.ts:44 (`salesperson_id: salespersonId ?? null`) — não há fallback para o vendedor logado quando `salespersonId` é null/undefined; o único chamador, src/components/win-loss/InsightCreateTaskModal.tsx:55/64/74 (`assignee` parte de `defaultAssigneeId ?? ''`, enviado como `salespersonId: assignee|\| null`), também não injeta o vendedor logado quando nenhum responsável é escolhido. docs/prod-readiness.md:1012 confirma a lacuna registrada e não corrigida nesta rodada: "#469: Outros caminhos de criação de tarefa continuam sem o fallback do vendedor logado e um deles engole o erro." (A correção da #469 citada em prod-readiness.md:975 foi em `useTaskMutations.ts:27`, arquivo diferente de `useInsightTaskCreation.ts`.)
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0053 · Geocoding de endereços de clientes via nominatim.openstreetmap.org → edge function com cache
 
@@ -393,6 +528,15 @@
 - **O que falta:** Entrada de menu/link para /territorios (ou remoção) e unificar territories vs sales_territories.
 - **Evidência:** rota /territorios → src/pages/Territorios.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| cético: src/routes/AppRoutes.tsx:898 `/territorios` → Territorios (src/pages/Territorios.tsx:2,27 TerritoriesBoard); dados reais via src/hooks/useTerritories.ts:33 (sales_territories) e :55 (territory_history); sem link/menu: grep "'/territorios'" em src → só AppRoutes.tsx:898 e RouteTracker.tsx:36 (mapa de título); sidebarMenuData.ts só tem /territory-optimization (:282). Tabela public.territories (tables.md:361) não é lida.
 
+### F4086 · Tela AccountDetail com deal health e win probability calibrada
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Contas e negócios: página AccountDetail exibe deal health e probabilidade de ganho calibrada.
+- **Fontes:** `docs/agentes/mapa-do-sistema.md:11`
+- **O que falta:** AccountDetail.tsx existe, está roteado (rota /engagement/abm/:accountId) e renderiza ABM (score, cobertura, comitê), mas não exibe deal health nem win probability calibrada — essas métricas vivem em telas separadas (PipelineBoard e revenue-intelligence/calibration). Falta integrar essas seções em AccountDetail para que a afirmação do doc corresponda a uma tela única, ou separar as três afirmações no mapa-do-sistema.md como artefatos distintos.
+- **Evidência:** src/pages/AccountDetail.tsx (arquivo completo, 115 linhas, lido): só usa useAccount/useAccountSummary (@/hooks/engagement/useAccountEngagement, linha 7) e renderiza AccountScoreBadge, AccountCoverageBar, BuyingCommitteeCard (linhas 8-10, 74, 87-91, 101) — engajamento ABM (score, cobertura, comitê de compra). Nenhuma menção a 'deal health' ou 'win probability' no arquivo (confirmado por grep direcionado: 0 resultados). Os hooks useDealProbability (src/hooks/useDealProbability.ts) e useWinProbabilityCalibration (src/hooks/revenue/useWinProbabilityCalibration.ts) só são importados em src/components/pipeline/PipelineBoard.tsx e em src/components/revenue-intelligence/calibration/*.tsx (CalibrationCurveChart.tsx, WinProbabilityCalibrationPanel.tsx, RecalibratedDealsList.tsx, CalibrationVarianceTable.tsx) — telas distintas de AccountDetail. A única fonte citada para o item, docs/agentes/mapa-d…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0064 · UI useGoals: página unificada de metas (hoje espalhada)
 
 - **Tipo:** Rota/tela
@@ -425,6 +569,60 @@
 - **O que falta:** Falta um campo para escolher a conta-mãe na criação e edição da conta (useAccounts.ts e AccountBasedSelling.tsx) e uma visão em árvore de matriz e filiais. A tela /abm também precisa de link no menu. A tabela clients continua sem coluna de matriz.
 - **Evidência:** A hierarquia está em accounts (ABM), não em clients: coluna tables/public/accounts.md:21 (parent_account_id), FK em :50 e índice em :82. Em clients não existe coluna de matriz (grep parent tables/public/clients.md → 0 resultados). No front, o tipo está em src/hooks/abm/useAccounts.ts:15 e o único uso na tela é o selo 'Subsidiária' em src/pages/AccountBasedSelling.tsx:434-437. Nenhum formulário grava o campo: grep -rn parent_account_id src supabase/functions, fora types.ts → só useAccounts.ts:15, AccountBasedSelling.tsx:434 e o teste. A tela fica na rota /abm (src/routes/AppRoutes.tsx:379), mas o menu aponta para /engagement/abm (sidebarMenuData.ts:118,193), que monta AccountBasedEngagement (AppRoutes.tsx:335-336).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4117 · CHECK sales_territories.territory_type = niche usado
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Valor niche sem uso.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:233`
+- **O que falta:** Formulário de criação/edição de território (TerritoriesBoard.tsx e afins) precisa oferecer 'niche' como opção de territory_type; hoje nenhum writer do código usa esse valor.
+- **Evidência:** CHECK permite 'niche' (sales_territories_territory_type_check), mas src/components/territories/TerritoriesBoard.tsx:28-31 só mapeia ícones region/product/segment (niche cai no fallback region, linha 46); grep -rn 'niche' em src/**/_.ts_ não achou formulário de territórios que ofereça essa opção (único domínio encontrado foi ICPConfigForm.tsx, preferred_niches do ICP, assunto diferente).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4120 · Colunas integralmente nulas em activities: delete_reason, deleted_at, deleted_by, mql_qualified_at
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia activities: delete_reason, deleted_at, deleted_by, mql_qualified_at. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** delete_reason e mql_qualified_at em activities continuam sem nenhum produtor; deleted_at/deleted_by já são exercitados por useActivities.ts:508, então o critério não é satisfeito para as 4 colunas em conjunto.
+- **Evidência:** deleted_at/deleted_by TÊM produtor real: src/hooks/activities/useActivities.ts:497,508 (.update({deleted_at, deleted_by}) no soft-delete). delete_reason e mql_qualified_at NÃO têm produtor: grep -rn 'delete_reason'/'mql_qualified_at' em src/**/_.ts_ e supabase/functions/**/*.ts só retorna src/integrations/supabase/types.ts (tipos gerados) e src/test/factories.ts (fixture) — nenhum insert/update real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4121 · Colunas integralmente nulas em clients: activated_at, delete_reason, deleted_at, deleted_by...
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia clients: activated_at, delete_reason, deleted_at, deleted_by, last_enrichment_id, last_interaction_at, user_id. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** activated_at, delete_reason, last_enrichment_id e last_interaction_at em clients continuam sem produtor; user_id/deleted_at/deleted_by já são exercitados (clientService.ts:95,123), critério misto não satisfeito para as 7 colunas.
+- **Evidência:** user_id, deleted_at e deleted_by TÊM produtor: src/services/clientService.ts:95 (createClient grava user_id), :123 (deleteClient grava deleted_at/deleted_by). activated_at (só lido em src/hooks/crm/useClientPortfolio.ts:36), delete_reason e last_enrichment_id (0 ocorrências fora de types.ts/factories.ts) e last_interaction_at em clients (único hit real, supabase/functions/extract-deal-stakeholders/index.ts:233, grava em deal_stakeholders, não em clients) não têm produtor.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4122 · Colunas integralmente nulas em salespeople: avatar_url
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia salespeople: avatar_url. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Nenhum fluxo de upload/edição de avatar para salespeople existe no código — só consumo da coluna para exibição; falta o producer (tela de upload + storage + update).
+- **Evidência:** grep -rn 'avatar_url' em src/**/_.ts_ e supabase/functions/**/*.ts retorna só leituras/exibição (ex.: src/pages/Vendedores.tsx:242, src/components/settings/RoleManagement.tsx:103, dezenas de outros) e repasses de dado entre hooks; nenhuma ocorrência de update/insert/upload de avatar_url em salespeople em todo o repositório.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4123 · Colunas integralmente nulas em tasks: client_id, completed_at, deleted_at, due_time...
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia tasks: client_id, completed_at, deleted_at, due_time, source_insight_id. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** tasks.deleted_at não tem fluxo de soft-delete implementado (só filtrado, nunca escrito) — nenhuma função deleteTask existe. As demais 4 colunas (client_id, completed_at, due_time, source_insight_id) já têm produtor real, corrigindo o parecer cético nesse ponto; mas a ausência de writer para deleted_at já basta para não ser IMPLEMENTADO pleno.
+- **Evidência:** client_id/completed_at/due_time TÊM produtor real (src/hooks/tasks/useTaskMutations.ts:46,48,89,91,94-95,141,164; CreateTaskDialog.tsx). source_insight_id TAMBÉM tem produtor, contrariando o parecer cético que alegou '0 ocorrências': src/hooks/win-loss/useInsightTaskCreation.ts:45 insere em tasks com source_insight_id, hook usado por src/components/win-loss/InsightCreateTaskModal.tsx:46, montado em src/components/win-loss/ActionableInsightsPanel.tsx:231. Já tasks.deleted_at não tem produtor: src/hooks/tasks/useTaskQueries.ts:29,56 só filtram '.is(deleted_at, null)'; busca por 'deleteTask' e update em 'tasks' não encontrou nenhuma mutação que grave deleted_at.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4124 · Colunas integralmente nulas em teams: delete_reason, deleted_at, deleted_by
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia teams: delete_reason, deleted_at, deleted_by. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** teams.delete_reason continua sem nenhum produtor no código; deleted_at/deleted_by já são exercitados (useTeams.ts:196-197), critério misto não satisfeito para as 3 colunas em conjunto.
+- **Evidência:** deleted_at/deleted_by TÊM produtor: src/hooks/useTeams.ts:193-199 (.update({deleted_at, deleted_by}) no soft-delete de equipe). delete_reason NÃO tem produtor: grep -rn 'delete_reason' em src/hooks/useTeams.ts, src/components/teams/**/_.ts_ e supabase/functions/**/*.ts retorna 0 ocorrências fora de types.ts/factories.ts.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3210 · Custom fields para vendedores
 
@@ -469,6 +667,33 @@
 - **O que falta:** Falta exibir, filtrar e editar a fonte (client_portfolio.source ou lead_source) na tabela do Portfólio (PortfolioTableRow.tsx, Portfolio.tsx). O status já está completo.
 - **Evidência:** Status e fonte ficam em public.client_portfolio, que tem RLS (tables.md:79): status em client_portfolio.md:23, source em :27, is_active em :30 e lead_source em :31. O status está completo: alternância em src/components/portfolio/PortfolioTable.tsx:120-125, pela RPC update_client_portfolio_status (functions.md:376; src/hooks/crm/useClientPortfolio.ts:67), e filtro em src/pages/Portfolio.tsx:33. Rota /portfolio em AppRoutes.tsx:272, menu em sidebarMenuData.ts:300. A fonte não aparece na tela: grep source src/components/portfolio src/pages/Portfolio.tsx → só AssignClientDialog.tsx:53 (grava 'manual' fixo).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4133 · Tabela client_interactions (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O dicionário lista a coluna `created_by` UUID em `client_interactions`; não existe no snapshot real (tables/public/client_interactions.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DATA_DICTIONARY.md:1691`, `docs/estado/11_DADOS_BANCO.md:170-170`
+- **O que falta:** send-quote-to-client precisa ser adicionada à allowlist ACTIVE de .github/workflows/deploy.yml (linha 144) para que client_interactions receba dados reais em produção; hoje a tabela tem RLS mas nenhum escritor ativo em produção.
+- **Evidência:** O único writer de client_interactions em todo o código é supabase/functions/send-quote-to-client/index.ts:242 (insert). Confirmado: 'send-quote-to-client' NÃO aparece na allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep -o 'send-quote-to-client' .github/workflows/deploy.yml → 0 resultados) — a função não é deployada em produção, então o único caminho de escrita da tabela está inerte. O único leitor (src/components/clients/ClientTimeline.tsx:94) só consome, não grava.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4135 · Tabela critical_moment_notifications (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Estado real 2026-11-20: existe no banco (0 linhas).| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DEAD_TABLES.md:57`, `docs/estado/11_DADOS_BANCO.md:174-174`
+- **O que falta:** Backend grava notificações reais via trigger, mas não existe UI (sininho/lista de notificações) que leia critical_moment_notifications — falta o consumidor front-end; por isso é PARCIAL, não IMPLEMENTADO (falta o fio da UI) nem NAO_IMPLEMENTADO (há produtor funcional no banco).
+- **Evidência:** Correção ao parecer cético (sua premissa de 'zero produtor/consumidor em lugar nenhum' está errada): HÁ produtor real no banco — trigger trg_notify_critical_moment (AFTER INSERT em call_critical_moments) executa private.notify_critical_moment_created(), que insere em critical_moment_notifications (snapshot contexto supabase/triggers.md:60; migration supabase/migrations/20260417202813_6803938d-e003-42c1-8b38-f8515132e8f5.sql:77,87). Porém não há NENHUM consumidor: grep -rn 'critical_moment_notifications' em src/**/_.ts_ só retorna src/integrations/supabase/types.ts (tipos gerados) — nenhum componente lê a tabela (o existente, src/hooks/conversational/useCriticalMoments.ts:40,55,131, lê call_critical_moments, tabela diferente).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4136 · Tabela follow_up_templates (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Templates / notificações de follow-up. UI: —. Hook/Service: —. Tabela/Function: follow_up_templates, follow_up_notifications. Linhas no banco: 0 / 0. O que falta: Nunca usados
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:182-182`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:70-70`
+- **O que falta:** follow_up_templates nunca é escrita (sem formulário de criação/edição) e follow_up_notifications não tem nenhum produtor em lugar nenhum — mesmo o único leitor (admin-conversion-trail) está fora da allowlist de produção. Confirma 'nunca usados' na prática.
+- **Evidência:** follow_up_templates só é LIDA: src/components/settings/FollowUpTerritoryRules.tsx:58-60 (join) e :71-74 (select) — nenhum insert/update em todo o código. follow_up_notifications não tem nenhum writer em código, trigger ou function do banco (sem producer em contexto/supabase/triggers.md nem em functions/); o único leitor é a function SQL fn_admin_conversion_trail (chamada por supabase/functions/admin-conversion-trail/index.ts), e essa edge function TAMBÉM não está na allowlist ACTIVE de .github/workflows/deploy.yml (grep -o 'admin-conversion-trail' .github/workflows/deploy.yml → 0 resultados), logo não roda em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F4142 · Tabela public.follow_up_settings criada e vazia (0 linhas)
 

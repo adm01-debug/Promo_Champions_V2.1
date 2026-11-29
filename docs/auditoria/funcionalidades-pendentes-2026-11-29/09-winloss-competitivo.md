@@ -2,7 +2,7 @@
 
 [Voltar ao índice](README.md)
 
-71 itens não implementados, parciais ou não verificáveis neste domínio.
+85 itens não implementados, parciais ou não verificáveis neste domínio.
 
 ## Não implementado (4)
 
@@ -27,65 +27,58 @@
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Dispatcher sem produtor real; só replay e teste.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:237`
-- **O que falta:** Criar produtor: trigger AFTER INSERT em win_loss_analyses (ou chamada em analyze-win-loss) via trigger_internal_edge_job → winloss-webhook-dispatcher, e incluir o dispatcher na allowlist deploy.yml:144.
-- **Evidência:** Únicos chamadores de winloss-webhook-dispatcher: supabase/functions/winloss-webhook-replay/index.ts, supabase/functions/run-retry-tests/index.ts, scripts/verify-dispatcher-request-id.sh e src/pages/RetryTestStatusPage.tsx (texto). ausente: grep -rn 'winloss_webhook\\|outbox' supabase/functions/analyze-win-loss supabase/functions/mine-win-loss-patterns → 0 resultados; triggers.md não tem trigger em win_loss_analyses; dispatcher fora da allowlist deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar trigger/outbox em win_loss_analyses chamando trigger_internal_edge_job('winloss-webhook-dispatcher') e incluir o dispatcher na allowlist.
+- **Evidência:** Únicos chamadores de winloss-webhook-dispatcher: supabase/functions/winloss-webhook-replay/index.ts, supabase/functions/run-retry-tests/index.ts, scripts/verify-dispatcher-request-id.sh e src/pages/RetryTestStatusPage.tsx (texto). ausente: grep -rn 'winloss_webhook\\|outbox' supabase/functions/analyze-win-loss supabase/functions/mine-win-loss-patterns → 0 resultados; triggers.md não tem trigger em win_loss_analyses; dispatcher fora da allowlist deploy.yml:144.| cético: Confirmado: grep -rln 'winloss-webhook-dispatcher' em src/ supabase/ scripts/ só retorna winloss-webhook-replay/index.ts, run-retry-tests/index.ts, o próprio dispatcher, src/pages/RetryTestStatusPage.tsx e o script de verificação manual; grep -n 'winloss\|outbox\|webhook' em analyze-win-loss/index.ts e mine-win-loss-patterns/index.ts → 0 resultados; triggers.md não tem nenhum trigger em win_loss_analyses; dispatcher fora …
 
 ### F3177 · Produtor de eventos para winloss-webhook-dispatcher (trigger/outbox em win_loss_analyses)
 
 - **Tipo:** Trigger
 - **O que os docs afirmam:** NÃO INICIADO: dispatcher só chamado por replay/run-retry-tests.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:188`
-- **O que falta:** Criar trigger/outbox AFTER INSERT em win_loss_analyses chamando trigger_internal_edge_job('winloss-webhook-dispatcher') com o evento, migration comentada em supabase/migrations/, e deployar o dispatcher.
-- **Evidência:** ausente: grep -n 'win_loss_analyses' triggers.md → 0 resultados; ausente: grep -rn 'winloss_webhook\\|outbox' supabase/functions/analyze-win-loss supabase/functions/mine-win-loss-patterns → 0 resultados. Dispatcher só chamado por winloss-webhook-replay/index.ts e run-retry-tests/index.ts; dispatcher fora da allowlist deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar trigger/outbox AFTER INSERT em win_loss_analyses via trigger_internal_edge_job('winloss-webhook-dispatcher'), migration comentada, e deployar o dispatcher.
+- **Evidência:** ausente: grep -n 'win_loss_analyses' triggers.md → 0 resultados; ausente: grep -rn 'winloss_webhook\\|outbox' supabase/functions/analyze-win-loss supabase/functions/mine-win-loss-patterns → 0 resultados. Dispatcher só chamado por winloss-webhook-replay/index.ts e run-retry-tests/index.ts; dispatcher fora da allowlist deploy.yml:144.| cético: Confirmado: triggers.md não lista nenhum trigger em win_loss_analyses; grep -rn 'winloss\|outbox\|webhook' em analyze-win-loss/index.ts e mine-win-loss-patterns/index.ts → 0 resultados; dispatcher só chamado por winloss-webhook-replay e run-retry-tests; fora da allowlist deploy.yml:144.
 
-## Parcial (67)
+## Parcial (81)
 
 ### F3135 · Botão Exportar PDF Win/Loss (export-winloss-pdf)
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** `WinLossIntelligence.tsx:281` / `ExportPdfButton.tsx:18` invoca `export-winloss-pdf`; sem tabela de log, uso real não verificável.
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:167`
-- **O que falta:** Gerar PDF de verdade em export-winloss-pdf (ex.: pdf-lib) com contentType application/pdf e liberar 'application/pdf' no bucket winloss-reports; no ExportPdfButton tratar o campo 'inline' (download do conteúdo) em vez do toast falso 'em fila'.
-- **Evidência:** src/components/win-loss/ExportPdfButton.tsx:18-28 invoca 'export-winloss-pdf' (na allowlist deploy.yml:144) e é montado em src/pages/WinLossIntelligence.tsx:471. Porém a função NÃO gera PDF: supabase/functions/export-winloss-pdf/index.ts:69-70 ('emit Markdown for now') e :97-98 faz upload de Blob 'text/markdown'; o toast diz 'Relatório PDF gerado' (ExportPdfButton.tsx:26). Se o upload falhar, a função devolve o markdown em 'inline' (index.ts:115) mas o botão ignora esse campo e mostra 'Relatório em fila' (ExportPdfButton.tsx:28) sem existir fila.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Gerar PDF real (ex. pdf-lib) em vez de Markdown; tratar o campo 'inline' no ExportPdfButton em vez do toast 'em fila'.
+- **Evidência:** src/components/win-loss/ExportPdfButton.tsx:18-28 invoca 'export-winloss-pdf' (na allowlist deploy.yml:144) e é montado em src/pages/WinLossIntelligence.tsx:471. Porém a função NÃO gera PDF: supabase/functions/export-winloss-pdf/index.ts:69-70 ('emit Markdown for now') e :97-98 faz upload de Blob 'text/markdown'; o toast diz 'Relatório PDF gerado' (ExportPdfButton.tsx:26). Se o upload falhar, a função devolve o markdown em 'inline' (index.ts:115) mas o botão ignora esse campo e mostra 'Relatório em fila' (ExportPdfButton.tsx:28) sem existir fila.| cético: Confirmado: src/components/win-loss/ExportPdfButton.tsx:19-28 invoca 'export-winloss-pdf' e mostra toast.success('Relatório PDF gerado') quando há url; supabase/functions/export-winloss-pdf/index.ts:69-70 comentário 'emit Markdown for now' e :90-96 faz upload de Blob {type:'text/markdown'} — não gera PDF real. export-winloss-pdf está n…
 
 ### F3137 · Criar tarefa a partir de insight (InsightCreateTaskModal)
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** `InsightCreateTaskModal.tsx` + `useInsightTaskCreation.ts` insere em `tasks`; 600 tasks, nenhuma com `source_insight_id`.
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:158`
-- **O que falta:** Em mine-win-loss-patterns trocar o delete total de win_loss_insights por upsert/arquivamento (ex.: coluna archived_at) para preservar source_insight_id; confirmar o segredo LOVABLE_API_KEY (ou outro provedor) para que insights sejam gerados.
-- **Evidência:** Fluxo existe: src/components/win-loss/ActionableInsightsPanel.tsx:231 monta InsightCreateTaskModal, que chama useInsightTaskCreation (InsightCreateTaskModal.tsx:46,69); src/hooks/win-loss/useInsightTaskCreation.ts:45,56 insere em tasks com source_insight_id. Coluna existe (tables/public/tasks.md:33) com FK 'REFERENCES win_loss_insights(id) ON DELETE SET NULL' (tasks.md:49). Mas supabase/functions/mine-win-loss-patterns/index.ts:313-316 apaga TODOS os win_loss_insights a cada 'Rodar análise' → o vínculo source_insight_id das tasks vira NULL na execução seguinte. Além disso win_loss_insights tem ~0 linhas (stats.md:118) porque os insights dependem de LOVABLE_API_KEY (mine-win-loss-patterns/index.ts:153), então hoje não há insight para virar tarefa.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Trocar o delete total de win_loss_insights por upsert/arquivamento; confirmar LOVABLE_API_KEY configurada.
+- **Evidência:** Fluxo existe: src/components/win-loss/ActionableInsightsPanel.tsx:231 monta InsightCreateTaskModal, que chama useInsightTaskCreation (InsightCreateTaskModal.tsx:46,69); src/hooks/win-loss/useInsightTaskCreation.ts:45,56 insere em tasks com source_insight_id. Coluna existe (tables/public/tasks.md:33) com FK 'REFERENCES win_loss_insights(id) ON DELETE SET NULL' (tasks.md:49). Mas supabase/functions/mine-win-loss-patterns/index.ts:313-316 apaga TODOS os win_loss_insights a cada 'Rodar análise' → o vínculo source_insight_id das tasks vira NULL na execução seguinte. Além disso win_loss_insights tem ~0 linhas (stats.md:118) porque os insights dependem de LOVABLE_API_KEY (mine-win-loss-patterns/index.ts:153), então hoje não há insight para virar tarefa.| cético: Confirmado: src/components/win-loss/InsightCreateTaskModal.tsx chama useInsightTaskCreation (src/hooks/win-loss/useInsightTaskCreatio…
 
 ### F3138 · Replay em lote de webhooks Win/Loss (botão em /admin/webhooks-dead-letters)
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** winloss-webhook-replay-batch tem 0 chamadores; só operação manual no runbook.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:110`
-- **O que falta:** Incluir winloss-webhook-replay (e replay-batch, se for mantida) na allowlist deploy.yml:144 (exige liberar vaga entre as 100); decidir se o botão em lote passa a usar replay-batch ou remover a função órfã.
-- **Evidência:** A página /admin/webhooks-dead-letters existe (AppRoutes.tsx:1061-1064; src/pages/admin/WebhooksDeadLettersAdmin.tsx) e tem reprocessamento em lote (WebhookDeadLetterPanel.tsx:273,297 requestBulkReplay → BulkReplayConfirmDialog/AsyncReplayQueueDialog), mas ele chama 'winloss-webhook-replay' em chunks no cliente (src/hooks/win-loss/useWebhookDeadLetters.ts:94-98), não 'winloss-webhook-replay-batch'. ausente: grep -rn "winloss-webhook-replay-batch" src → 0 resultados (só auto-referência em supabase/functions/winloss-webhook-replay-batch/). Nem replay nem replay-batch estão na allowlist: deploy.yml:144 (allowlist ACTIVE contém só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-_; grep -o 'winloss[a-z-]_' → 2 resultados).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar winloss-webhook-replay (ou replay-batch) à allowlist deploy.yml:144.
+- **Evidência:** A página /admin/webhooks-dead-letters existe (AppRoutes.tsx:1061-1064; src/pages/admin/WebhooksDeadLettersAdmin.tsx) e tem reprocessamento em lote (WebhookDeadLetterPanel.tsx:273,297 requestBulkReplay → BulkReplayConfirmDialog/AsyncReplayQueueDialog), mas ele chama 'winloss-webhook-replay' em chunks no cliente (src/hooks/win-loss/useWebhookDeadLetters.ts:94-98), não 'winloss-webhook-replay-batch'. ausente: grep -rn "winloss-webhook-replay-batch" src → 0 resultados (só auto-referência em supabase/functions/winloss-webhook-replay-batch/). Nem replay nem replay-batch estão na allowlist: deploy.yml:144 (allowlist ACTIVE contém só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-_; grep -o 'winloss[a-z-]_' → 2 resultados).| cético: Confirmado: rota /admin/webhooks-dead-letters existe (AppRoutes.tsx:1061-1064); o replay em lote chama 'winloss-webhook-replay' em chunks (src/hoo…
 
 ### F3139 · Replay individual de webhook (winloss-webhook-replay)
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** `WebhookReplayHistory.tsx` + `useWebhookReplayPersistence.ts` → `winloss-webhook-replay` (445 l) / `winloss_webhook_replay_audit` (0).
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:180`
-- **O que falta:** Adicionar winloss-webhook-replay à allowlist em .github/workflows/deploy.yml:144 e confirmar gravação em winloss_webhook_replay_audit após um replay real.
-- **Evidência:** ausente: grep -rln "WebhookReplayHistory" src supabase → 0 resultados (componente citado não existe). Replay individual existe via src/hooks/win-loss/useWebhookDeliveries.ts:50 e useWebhookDeadLetters.ts:96 (botão WebhookDeadLetterPanel.tsx:443 onReplay([d.id])) invocando 'winloss-webhook-replay', que NÃO está na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-*) → em produção a chamada falha. useWebhookReplayPersistence.ts:11-51 só guarda seleção em localStorage (usado em WebhookDeliveriesDrawer.tsx:65), não auditoria. Tabela de auditoria existe com RLS (tables.md:407 winloss_webhook_replay_audit) mas ~0 linhas (stats.md:173).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar winloss-webhook-replay à allowlist; confirmar gravação em winloss_webhook_replay_audit.
+- **Evidência:** ausente: grep -rln "WebhookReplayHistory" src supabase → 0 resultados (componente citado não existe). Replay individual existe via src/hooks/win-loss/useWebhookDeliveries.ts:50 e useWebhookDeadLetters.ts:96 (botão WebhookDeadLetterPanel.tsx:443 onReplay([d.id])) invocando 'winloss-webhook-replay', que NÃO está na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-*) → em produção a chamada falha. useWebhookReplayPersistence.ts:11-51 só guarda seleção em localStorage (usado em WebhookDeliveriesDrawer.tsx:65), não auditoria. Tabela de auditoria existe com RLS (tables.md:407 winloss_webhook_replay_audit) mas ~0 linhas (stats.md:173).| cético: Confirmado: grep -rn 'WebhookReplayHistory' src → 0 resultados (componente citado no doc não existe). Replay real via WebhookDeadLetterPanel invocando 'winloss-webhook-replay', ausente da allowlist deploy.ym…
 
 ### F3140 · Ameaças competitivas de preço com competitor_price = median*0.85
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** `pricing-intelligence/index.ts:228-236` fabrica preço do concorrente como 85% da mediana; `competitors_pricing` (0 linhas) não é lida.
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:222`
-- **O que falta:** Criar tela/form (ou importação) para cadastrar preços de concorrentes em competitors_pricing, com policy de INSERT/UPDATE para gestor/admin.
-- **Evidência:** A fabricação 'median*0.85' foi removida: supabase/functions/pricing-intelligence/index.ts:286-320 agora lê competitors_pricing (product_id, price, competitors_registry(name)) e monta competitor_threats com o preço real; exibido em src/components/pricing/CompetitorRadarCard.tsx via PricingIntelligenceHub.tsx:138; função na allowlist deploy.yml:144 (commit 0f677dc9e #208 'pricing real'). Porém competitors_pricing tem ~0 linhas (stats.md:263) e não há nenhum caminho de escrita: grep -rn "competitors_pricing" src supabase/functions (exceto types.ts) → só a leitura em pricing-intelligence/index.ts:288; a tabela tem 1 policy, só SELECT (tables/public/competitors_pricing.md:48-52). Radar fica sempre vazio.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar tela/fluxo para popular competitors_pricing (hoje só SELECT é exercido).
+- **Evidência:** A fabricação 'median*0.85' foi removida: supabase/functions/pricing-intelligence/index.ts:286-320 agora lê competitors_pricing (product_id, price, competitors_registry(name)) e monta competitor_threats com o preço real; exibido em src/components/pricing/CompetitorRadarCard.tsx via PricingIntelligenceHub.tsx:138; função na allowlist deploy.yml:144 (commit 0f677dc9e #208 'pricing real'). Porém competitors_pricing tem ~0 linhas (stats.md:263) e não há nenhum caminho de escrita: grep -rn "competitors_pricing" src supabase/functions (exceto types.ts) → só a leitura em pricing-intelligence/index.ts:288; a tabela tem 1 policy, só SELECT (tables/public/competitors_pricing.md:48-52). Radar fica sempre vazio.| cético: Confirmado: supabase/functions/pricing-intelligence/index.ts:286-317 lê competitors_pricing real (sem fabricação median*0.85) e monta competitor_threats; função na allowlist deploy.…
 
 ### F6216 · Atribuição de insight (InsightAssignPopover)
 
@@ -110,9 +103,8 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** `WinLossIntelligence.tsx:427` via `useSeasonComparison.ts` (puro) sobre win_loss_analyses.
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:162`
-- **O que falta:** Gravar a data de fechamento em win_loss_analyses (ex.: closed_at = sales.closed_at, já usado em analyze-win-loss/index.ts:235) e usar essa coluna em useSeasonComparison no lugar de analyzed_at.
-- **Evidência:** Montado: SeasonComparisonPanel em src/pages/WinLossIntelligence.tsx:401 usa useSeasonComparison (src/hooks/win-loss/useSeasonComparison.ts:46). Mas o hook separa trimestre atual/anterior por r.analyzed_at (useSeasonComparison.ts:55-56), e analyzed_at é a data da execução da análise, não do fechamento: supabase/functions/analyze-win-loss/index.ts:230 'const analyzedAt = new Date().toISOString()' gravado em :262 para todos os deals. Resultado: todos os deals reanalisados caem no trimestre da última execução e o 'trimestre anterior' fica vazio/distorcido.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Persistir closed_at em win_loss_analyses e usá-lo em useSeasonComparison no lugar de analyzed_at.
+- **Evidência:** Montado: SeasonComparisonPanel em src/pages/WinLossIntelligence.tsx:401 usa useSeasonComparison (src/hooks/win-loss/useSeasonComparison.ts:46). Mas o hook separa trimestre atual/anterior por r.analyzed_at (useSeasonComparison.ts:55-56), e analyzed_at é a data da execução da análise, não do fechamento: supabase/functions/analyze-win-loss/index.ts:230 'const analyzedAt = new Date().toISOString()' gravado em :262 para todos os deals. Resultado: todos os deals reanalisados caem no trimestre da última execução e o 'trimestre anterior' fica vazio/distorcido.| cético: Confirmado: src/hooks/win-loss/useSeasonComparison.ts:54-55 usa r.analyzed_at para separar trimestre atual/anterior; supabase/functions/analyze-win-loss/index.ts:230 'const analyzedAt = new Date().toISOString()' é gravado igual para todos os deals da execução (:262 analyzed_at: analyzedAt), e closedAt calculado em :236 NÃO é pers…
 
 ### F6218 · Componente/tela AtRiskDealsFromPatterns (5 afirmações nos docs)
 
@@ -173,9 +165,8 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** `WinLossIntelligence.tsx:442` sobre `winloss_webhook_dead_letters` (0).
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:178`
-- **O que falta:** Colocar winloss-webhook-dispatcher e winloss-webhook-replay na allowlist (deploy.yml:144) e criar o produtor de eventos (ver F3158) para que falhas reais cheguem à DLQ.
-- **Evidência:** UI existe: WebhookDeadLetterPanel montado em src/pages/WinLossIntelligence.tsx:420 e em WebhooksDeadLettersAdmin; useWebhookDeadLetters.ts:63 e useDeadLetterErrorGroups.ts:46 leem winloss_webhook_dead_letters (RLS sim, tables.md:404; policies só admin SELECT/UPDATE). Mas quem popula a DLQ é winloss-webhook-dispatcher, e nem ele nem winloss-webhook-replay estão na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-*); a tabela tem ~0 linhas (stats.md:235). Replay a partir da DLQ (useWebhookDeadLetters.ts:96) falha em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Colocar winloss-webhook-dispatcher e winloss-webhook-replay na allowlist e criar produtor de eventos.
+- **Evidência:** UI existe: WebhookDeadLetterPanel montado em src/pages/WinLossIntelligence.tsx:420 e em WebhooksDeadLettersAdmin; useWebhookDeadLetters.ts:63 e useDeadLetterErrorGroups.ts:46 leem winloss_webhook_dead_letters (RLS sim, tables.md:404; policies só admin SELECT/UPDATE). Mas quem popula a DLQ é winloss-webhook-dispatcher, e nem ele nem winloss-webhook-replay estão na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-_); a tabela tem ~0 linhas (stats.md:235). Replay a partir da DLQ (useWebhookDeadLetters.ts:96) falha em produção.| cético: Confirmado: tabela winloss_webhook_dead_letters existe com RLS/constraints reais (tables/public/winloss_webhook_dead_letters.md:42-44, FK para winloss_webhook_subscriptions). Nenhuma função winloss-webhook-_ (incluindo dispatcher, que populariza a DLQ) está na allowlist deploy.yml:144.
 
 ### F6227 · Defaults do CompetitorBattleCardModal
 
@@ -200,9 +191,8 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** `WinLossIntelligence.tsx:20,22` via `useWinLossCohort.ts` sobre `sales` (954, 461 ganhos).
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:163`
-- **O que falta:** Usar a data de fechamento (sales.closed_at, gravada em win_loss_analyses ou buscada junto com created_at) em useWinLossCohort.ts:53 no lugar de analyzed_at.
-- **Evidência:** Montados: WinLossCohortHeatmap (WinLossIntelligence.tsx:318) e CycleTimeHistogram (:300). Histograma usa cycle_days calculado de sales.closed_at (analyze-win-loss/index.ts:235) — ok. O heatmap de coorte (src/hooks/win-loss/useWinLossCohort.ts:33-34) busca sales.created_at, mas o eixo 'mês de fechamento' usa r.analyzed_at (useWinLossCohort.ts:53), que é a data da execução da análise (analyze-win-loss/index.ts:230,262), não do fechamento: todas as células colapsam no mês da última execução.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Usar sales.closed_at no lugar de analyzed_at em useWinLossCohort.ts.
+- **Evidência:** Montados: WinLossCohortHeatmap (WinLossIntelligence.tsx:318) e CycleTimeHistogram (:300). Histograma usa cycle_days calculado de sales.closed_at (analyze-win-loss/index.ts:235) — ok. O heatmap de coorte (src/hooks/win-loss/useWinLossCohort.ts:33-34) busca sales.created_at, mas o eixo 'mês de fechamento' usa r.analyzed_at (useWinLossCohort.ts:53), que é a data da execução da análise (analyze-win-loss/index.ts:230,262), não do fechamento: todas as células colapsam no mês da última execução.| cético: Confirmado: mesma causa raiz de F3141 — analyze-win-loss/index.ts:230,262 grava analyzed_at idêntico para toda a execução (não closed_at), afetando useWinLossCohort que usa analyzed_at como 'mês de fechamento'.
 
 ### F6229 · Insights acionáveis (ActionableInsightsPanel) — win_loss_insights vazia
 
@@ -236,27 +226,24 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** `WinLossIntelligence.tsx:437` + `useWebhookDeliveryStats.ts` ligado a `winloss-webhook-health-monitor` / `winloss_webhook_deliveries` (0).
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:177`
-- **O que falta:** Adicionar winloss-webhook-health-monitor e winloss-webhook-dispatcher à allowlist em deploy.yml:144 e ligar um produtor de eventos para gerar entregas reais.
-- **Evidência:** WebhookHealthPanel montado em src/pages/WinLossIntelligence.tsx:415; src/hooks/win-loss/useWebhookDeliveryStats.ts:84 lê winloss_webhook_deliveries (RLS só admin, tables/public/winloss_webhook_deliveries.md:53-60; ~1 linha em stats.md:76). O cron 42 'winloss-webhook-health-monitor-15min' existe (cron.md:32) e roda 'succeeded' (cron-runs.md:227-233), mas isso só enfileira net.http_post via trigger_internal_edge_job; a função winloss-webhook-health-monitor NÃO está na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-*), logo não roda em produção. Entregas não são produzidas (dispatcher fora da allowlist e sem produtor, ver F3158).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar winloss-webhook-health-monitor e winloss-webhook-dispatcher à allowlist.
+- **Evidência:** WebhookHealthPanel montado em src/pages/WinLossIntelligence.tsx:415; src/hooks/win-loss/useWebhookDeliveryStats.ts:84 lê winloss_webhook_deliveries (RLS só admin, tables/public/winloss_webhook_deliveries.md:53-60; ~1 linha em stats.md:76). O cron 42 'winloss-webhook-health-monitor-15min' existe (cron.md:32) e roda 'succeeded' (cron-runs.md:227-233), mas isso só enfileira net.http_post via trigger_internal_edge_job; a função winloss-webhook-health-monitor NÃO está na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-_), logo não roda em produção. Entregas não são produzidas (dispatcher fora da allowlist e sem produtor, ver F3158).| cético: Confirmado: cron.md:32 job 42 'winloss-webhook-health-monitor-15min' (_/15 * * * *) chama trigger_internal_edge_job('winloss-webhook-health-monitor'); porém essa função não está na allowlist deploy.yml:144 (…
 
 ### F3147 · Tendência de sentimento (useSentimentTrend) sobre call_recordings
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** `WinLossIntelligence.tsx:424` via `useSentimentTrend.ts:49-51` lê `call_recordings` (0 linhas) → gráfico vazio.
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:160`
-- **O que falta:** Trocar a fonte em useSentimentTrend.ts para call_insights.sentiment_score (join por recording_id → call_recordings.sale_id) e tratar o error do Supabase em vez de ignorá-lo.
-- **Evidência:** SentimentTrendChart montado em src/pages/WinLossIntelligence.tsx:392. src/hooks/win-loss/useSentimentTrend.ts:52-54 faz select de 'recorded_at, sentiment_score, sale_id' em call_recordings e filtra sentiment_score not null, mas a coluna sentiment_score NÃO existe em call_recordings no banco real (tables/public/call_recordings.md: colunas incluem só 'sentiment' text, linha 49). O hook descarta o erro (useSentimentTrend.ts:33 só desestrutura data) e retorna [] → gráfico sempre vazio. O score real fica em call_insights.sentiment_score (supabase/functions/analyze-call/index.ts:114-116). call_recordings ~0 linhas (stats.md:96).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Trocar a fonte para call_insights.sentiment_score e tratar o erro do Supabase.
+- **Evidência:** SentimentTrendChart montado em src/pages/WinLossIntelligence.tsx:392. src/hooks/win-loss/useSentimentTrend.ts:52-54 faz select de 'recorded_at, sentiment_score, sale_id' em call_recordings e filtra sentiment_score not null, mas a coluna sentiment_score NÃO existe em call_recordings no banco real (tables/public/call_recordings.md: colunas incluem só 'sentiment' text, linha 49). O hook descarta o erro (useSentimentTrend.ts:33 só desestrutura data) e retorna [] → gráfico sempre vazio. O score real fica em call_insights.sentiment_score (supabase/functions/analyze-call/index.ts:114-116). call_recordings ~0 linhas (stats.md:96).| cético: Confirmado exatamente: src/hooks/win-loss/useSentimentTrend.ts:52-54 seleciona 'sentiment_score' de call_recordings, mas essa coluna NÃO existe (tables/public/call_recordings.md:49 só tem coluna 'sentiment' text). call_insights.sentiment_score (numeric) exist…
 
 ### F3148 · Teste A/B de script (useScriptABTest) — sales.script_variant nunca populada
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** `WinLossIntelligence.tsx:406` via `useScriptABTest.ts:55-56` lê `sales.script_variant`; 0 linhas não-nulas.
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:164`
-- **O que falta:** Criar o ponto de gravação de script_variant (ex.: ao aplicar script/cadência no deal, ou campo no formulário de venda) para que o A/B tenha amostras.
-- **Evidência:** ScriptABPanel montado em src/pages/WinLossIntelligence.tsx:361; src/hooks/win-loss/useScriptABTest.ts:59-62 lê sales.script_variant (coluna existe, tables/public/sales.md:34). Mas nenhum fluxo grava a coluna: grep -rn "script_variant" src supabase/functions (exceto types.ts) → só leituras em useScriptABTest.ts/ScriptABPanel.tsx e factory de teste src/test/factories.ts:75. Painel sempre sem dados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar ponto de gravação de script_variant.
+- **Evidência:** ScriptABPanel montado em src/pages/WinLossIntelligence.tsx:361; src/hooks/win-loss/useScriptABTest.ts:59-62 lê sales.script_variant (coluna existe, tables/public/sales.md:34). Mas nenhum fluxo grava a coluna: grep -rn "script_variant" src supabase/functions (exceto types.ts) → só leituras em useScriptABTest.ts/ScriptABPanel.tsx e factory de teste src/test/factories.ts:75. Painel sempre sem dados.| cético: Confirmado: grep -rn 'script_variant' src supabase/functions (fora de types.ts) → só leituras em useScriptABTest.ts:61-71 e ScriptABPanel.tsx:25, e o factory de teste src/test/factories.ts:75; nenhum caminho de escrita real na coluna sales.script_variant.
 
 ### F6233 · Timeline de webhook (winloss-webhook-timeline)
 
@@ -281,18 +268,16 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** `WinLossIntelligence.tsx:438` + `useWebhookSubscriptions.ts` sobre `winloss_webhook_subscriptions` (0 linhas).
 - **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:176`
-- **O que falta:** Deployar winloss-webhook-dispatcher (allowlist deploy.yml:144) e criar o produtor de eventos win/loss para que assinaturas cadastradas recebam entregas.
-- **Evidência:** WebhookSubscriptionsPanel montado em src/pages/WinLossIntelligence.tsx:416; botão 'criar' (WebhookSubscriptionsPanel.tsx:127) → src/hooks/win-loss/useWebhookSubscriptions.ts:36-42 insere em winloss_webhook_subscriptions (RLS sim, policy 'admin manage webhooks' ALL para admin, tables/public/winloss_webhook_subscriptions.md:60-68); remover em :182. O cadastro é gravado de verdade, porém a assinatura não tem efeito: o dispatcher (winloss-webhook-dispatcher) não está na allowlist (deploy.yml:144) e não há produtor de eventos (ver F3158).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Deployar winloss-webhook-dispatcher e criar produtor de eventos.
+- **Evidência:** WebhookSubscriptionsPanel montado em src/pages/WinLossIntelligence.tsx:416; botão 'criar' (WebhookSubscriptionsPanel.tsx:127) → src/hooks/win-loss/useWebhookSubscriptions.ts:36-42 insere em winloss_webhook_subscriptions (RLS sim, policy 'admin manage webhooks' ALL para admin, tables/public/winloss_webhook_subscriptions.md:60-68); remover em :182. O cadastro é gravado de verdade, porém a assinatura não tem efeito: o dispatcher (winloss-webhook-dispatcher) não está na allowlist (deploy.yml:144) e não há produtor de eventos (ver F3158).| cético: Confirmado: useWebhookSubscriptions.ts:36-42 insere de fato em winloss_webhook_subscriptions (grava real), mas o dispatcher que consumiria essas assinaturas não está na allowlist deploy.yml:144 e não há produtor de eventos (mesma causa de F3158).
 
 ### F3151 · Win/Loss: webhooks com dead letter, replay e timeline
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Timeline de webhooks na UI.
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:180`
-- **O que falta:** Adicionar winloss-webhook-replay e winloss-webhook-timeline (e dispatcher) à allowlist em deploy.yml:144, liberando vagas entre as 100.
-- **Evidência:** UI existe: DLQ (WebhookDeadLetterPanel, WinLossIntelligence.tsx:420), replay (useWebhookDeadLetters.ts:96, useWebhookDeliveries.ts:50) e timeline (/admin/webhooks-timeline, AppRoutes.tsx:1069-1072; src/hooks/win-loss/useWebhookTimeline.ts:56,72 invoca 'winloss-webhook-timeline'). Tabelas existem com RLS (tables.md:403-409). Mas winloss-webhook-replay e winloss-webhook-timeline NÃO estão na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-*) → replay e timeline falham em produção; DLQ ~0 linhas (stats.md:235).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar as funções winloss-webhook-* à allowlist.
+- **Evidência:** UI existe: DLQ (WebhookDeadLetterPanel, WinLossIntelligence.tsx:420), replay (useWebhookDeadLetters.ts:96, useWebhookDeliveries.ts:50) e timeline (/admin/webhooks-timeline, AppRoutes.tsx:1069-1072; src/hooks/win-loss/useWebhookTimeline.ts:56,72 invoca 'winloss-webhook-timeline'). Tabelas existem com RLS (tables.md:403-409). Mas winloss-webhook-replay e winloss-webhook-timeline NÃO estão na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-*) → replay e timeline falham em produção; DLQ ~0 linhas (stats.md:235).| cético: Confirmado: UI de DLQ/replay/timeline existe e monta (WebhookDeadLetterPanel, rota /admin/webhooks-timeline), tabelas reais com RLS, mas winloss-webhook-replay e winloss-webhook-timeline continuam fora da allowlist deploy.yml:144 (confirmado via grep: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre as winloss-prefixada…
 
 ### F6236 · WinLossAnalysisPage: "Exportar Dados", "Filtros Avançados" e insights
 
@@ -326,27 +311,24 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Documento próprio do subsistema de webhooks Win/Loss (7 tabelas + 6 functions).
 - **Fontes:** `docs/estado/13_INTEGRACOES.md:77`
-- **O que falta:** Atualizar o doc informando que as funções winloss-webhook-* estão fora da allowlist (ou incluí-las em deploy.yml:144).
-- **Evidência:** Arquivo existe: .lovable/memory/features/winloss-webhook-observability.md (29 linhas). As 7 tabelas citadas existem com RLS no banco (tables.md:402-409). Mas as funções descritas como 'pipeline completo' — winloss-webhook-dispatcher, -replay, -replay-batch, -health-monitor, -timeline — existem só no repo (supabase/functions/) e NENHUMA está na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-*), então o subsistema documentado não roda em produção; o doc não registra isso.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Atualizar o doc com a limitação da allowlist, ou deployar as funções.
+- **Evidência:** Arquivo existe: .lovable/memory/features/winloss-webhook-observability.md (29 linhas). As 7 tabelas citadas existem com RLS no banco (tables.md:402-409). Mas as funções descritas como 'pipeline completo' — winloss-webhook-dispatcher, -replay, -replay-batch, -health-monitor, -timeline — existem só no repo (supabase/functions/) e NENHUMA está na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-_), então o subsistema documentado não roda em produção; o doc não registra isso.| cético: Confirmado: .lovable/memory/features/winloss-webhook-observability.md existe com 29 linhas (wc -l confirmou). As tabelas winloss_webhook__ existem reais com RLS, mas nenhuma função winloss-webhook-* (dispatcher/replay/health-monitor/timeline) está na allowlist deploy.yml:144, e o doc não registra essa limitação.
 
 ### F3155 · winloss-webhooks: produtor de eventos para o fluxo descrito
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** PARCIAL: monitor agendado; replay-batch sem chamador; dispatcher sem produtor.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:338`
-- **O que falta:** Criar produtor (trigger em sales ao mudar para ganho/perdido ou chamada em analyze-win-loss) que invoque winloss-webhook-dispatcher, e deployar dispatcher + health-monitor (allowlist deploy.yml:144).
-- **Evidência:** docs/runbooks/winloss-webhooks.md existe e descreve diagnóstico/mitigação. Monitor agendado: cron 42 (cron.md:32) chama trigger_internal_edge_job('winloss-webhook-health-monitor'), mas a função não está na allowlist (deploy.yml:144). Dispatcher sem produtor: chamadores de 'winloss-webhook-dispatcher' são só supabase/functions/winloss-webhook-replay/index.ts:349, scripts/verify-dispatcher-request-id.sh:20 e menção em src/pages/RetryTestStatusPage.tsx:157; nenhum trigger em sales/win_loss_analyses (triggers.md:385 só trg_notify_critical_winloss em win_loss_patterns, que não chama o dispatcher). replay-batch: grep em src → 0 chamadores.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar produtor real (trigger ou chamada no fechamento do deal) e deployar as funções envolvidas.
+- **Evidência:** docs/runbooks/winloss-webhooks.md existe e descreve diagnóstico/mitigação. Monitor agendado: cron 42 (cron.md:32) chama trigger_internal_edge_job('winloss-webhook-health-monitor'), mas a função não está na allowlist (deploy.yml:144). Dispatcher sem produtor: chamadores de 'winloss-webhook-dispatcher' são só supabase/functions/winloss-webhook-replay/index.ts:349, scripts/verify-dispatcher-request-id.sh:20 e menção em src/pages/RetryTestStatusPage.tsx:157; nenhum trigger em sales/win_loss_analyses (triggers.md:385 só trg_notify_critical_winloss em win_loss_patterns, que não chama o dispatcher). replay-batch: grep em src → 0 chamadores.| cético: Confirmado: cron 42 chama winloss-webhook-health-monitor (fora da allowlist); triggers.md:385-390 mostra apenas trg_notify_critical_winloss (em win_loss_patterns) e triggers de updated_at/audit nas tabelas winloss_webhook_* — nenhum trigger dispara…
 
 ### F3156 · Deal risk scoring com sinais explicáveis
 
 - **Tipo:** Edge function
 - **O que os docs afirmam:** Falta risk score por deal com sinais (sem reunião há X dias, single-threaded, sem decisor).
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:65`
-- **O que falta:** Adicionar em calculate-deal-health os fatores 'single-threaded' (nº de contatos/stakeholders do deal) e 'sem decisor' (comitê/decision maker de extract-committee-from-call ou extract-deal-stakeholders); remover ou passar a usar deal_risk_signals.
+- **O que falta:** Adicionar sinais 'single-threaded'/'sem decisor' em calculate-deal-health; usar ou remover deal_risk_signals.
 - **Evidência:** Existe score de risco por deal com fatores explicáveis: supabase/functions/calculate-deal-health/index.ts:148-235 monta factors (dias sem atividade, dias no estágio, momentos críticos, menções a concorrentes, sem próximo passo) e persiste em deal_health_scores (~900 linhas, stats.md:34; colunas factors/positive_factors/negative_factors, RLS sim tables.md:125) com histórico deal_health_history (~900, stats.md:52); exibido em DealHealthCard/DealHealthFactorsList (CriticalDealsTable.tsx:197). Função na allowlist (deploy.yml:144). Faltam os sinais citados 'single-threaded' e 'sem decisor': grep -n -iE "stakeholder\|decisor\|decision\|single" supabase/functions/calculate-deal-health/index.ts → 0 resultados. Tabela deal_risk_signals existe mas sem escritor (grep -rn "deal_risk_signals" src supabase/functions fora de types.ts → 0) e ~0 linhas (stats.md:191); 'deal_risk_scores' não existe no ba…
-- **Revisão:** sem contestação cética concluída.
 
 ### F6239 · Edge function analyze-win-loss (5 afirmações nos docs)
 
@@ -437,9 +419,8 @@
 - **Tipo:** Função SQL/RPC
 - **O que os docs afirmam:** Módulo com scoring auditável e forecast com bandas.
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:180`
-- **O que falta:** Persistir o score de risco win/loss (tabela com sale_id, score, reasons, computed_at e RLS) e salvar snapshots do forecast com limites inferior/superior para auditoria.
-- **Evidência:** Bandas exibidas: ScenarioForecastChart montado em src/pages/WinLossIntelligence.tsx:370 com bandas OLS ±σ/IC (src/hooks/win-loss/useWinLossScenarios.ts:242-262), mas calculadas no cliente a cada render, sem persistência. Risco win/loss: AtRiskDealsFromPatterns (WinLossIntelligence.tsx:411) → useAtRiskFromPatterns.ts:73,85 invoca detect-winloss-at-risk (na allowlist), que só lê win_loss_patterns e sales (detect-winloss-at-risk/index.ts:52,57) e não grava nada → sem histórico auditável. ausente: grep -n -E "insert\|upsert" supabase/functions/detect-winloss-at-risk/index.ts → 0 resultados. forecast_snapshots (tables/public/forecast_snapshots.md) não tem colunas de banda/σ.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Persistir score de risco win/loss e bandas de forecast para auditoria.
+- **Evidência:** Bandas exibidas: ScenarioForecastChart montado em src/pages/WinLossIntelligence.tsx:370 com bandas OLS ±σ/IC (src/hooks/win-loss/useWinLossScenarios.ts:242-262), mas calculadas no cliente a cada render, sem persistência. Risco win/loss: AtRiskDealsFromPatterns (WinLossIntelligence.tsx:411) → useAtRiskFromPatterns.ts:73,85 invoca detect-winloss-at-risk (na allowlist), que só lê win_loss_patterns e sales (detect-winloss-at-risk/index.ts:52,57) e não grava nada → sem histórico auditável. ausente: grep -n -E "insert\|upsert" supabase/functions/detect-winloss-at-risk/index.ts → 0 resultados. forecast_snapshots (tables/public/forecast_snapshots.md) não tem colunas de banda/σ.| cético: Confirmado: ScenarioForecastChart montado em WinLossIntelligence.tsx:370 com bandas calculadas no cliente via useWinLossScenarios (sem persistência). grep -n -E 'insert\|upsert' supabase/functions/detect-winloss…
 
 ### F6246 · Alertas de webhook (useWebhookAlerts, useWebhookAlertSettings) sem UI
 
@@ -464,18 +445,16 @@
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Dispatcher só é chamado por replay, teste e RetryTestStatusPage.tsx; nenhum evento real dispara.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:148`
-- **O que falta:** Criar o produtor real (trigger em sales no fechamento ganho/perdido ou chamada no fim de analyze-win-loss) e deployar winloss-webhook-dispatcher (allowlist deploy.yml:144); validar com entrega real em winloss_webhook_deliveries.
-- **Evidência:** winloss-webhook-dispatcher existe (supabase/functions/winloss-webhook-dispatcher/index.ts) mas: (1) não está na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-*); (2) nenhum evento real o dispara — chamadores só supabase/functions/winloss-webhook-replay/index.ts:349, scripts/verify-dispatcher-request-id.sh:20 e run-retry-tests/index.ts:182 (testes); src/pages/RetryTestStatusPage.tsx:157 só exibe o nome do arquivo de teste (rota /admin/retry-test-status, AppRoutes.tsx:1093-1096). Sem trigger/webhook de banco para win/loss (triggers.md:385, webhooks.md sem winloss). winloss_webhook_deliveries ~1 linha (stats.md:76).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar produtor real de eventos e deployar o dispatcher (allowlist).
+- **Evidência:** winloss-webhook-dispatcher existe (supabase/functions/winloss-webhook-dispatcher/index.ts) mas: (1) não está na allowlist (deploy.yml:144: só 'detect-winloss-at-risk' e 'export-winloss-pdf' entre os winloss-*); (2) nenhum evento real o dispara — chamadores só supabase/functions/winloss-webhook-replay/index.ts:349, scripts/verify-dispatcher-request-id.sh:20 e run-retry-tests/index.ts:182 (testes); src/pages/RetryTestStatusPage.tsx:157 só exibe o nome do arquivo de teste (rota /admin/retry-test-status, AppRoutes.tsx:1093-1096). Sem trigger/webhook de banco para win/loss (triggers.md:385, webhooks.md sem winloss). winloss_webhook_deliveries ~1 linha (stats.md:76).| cético: Confirmado: winloss-webhook-dispatcher fora da allowlist deploy.yml:144; grep -rn 'winloss-webhook-dispatcher' src supabase scripts (fora da própria pasta) → só winloss-webhook-replay/index.ts:349 e scripts/verify-dispat…
 
 ### F3162 · Domínio dormente: Win/Loss + webhooks de win-loss (12 tabelas zeradas)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Agrupamento funcional com 12 tabelas todas com 0 linhas; indica módulo construído e nunca usado.
 - **Fontes:** `docs/estado/11_DADOS_BANCO.md:221-227`
-- **O que falta:** Deployar (incluir na allowlist deploy.yml:144) winloss-webhook-dispatcher/replay/health-monitor e calibrate-win-probability, ou remover o cron 42 e os painéis; criar produtor de eventos (ver F3177) para as tabelas de webhook receberem dados reais.
-- **Evidência:** UI acessível: /win-loss-intelligence (AppRoutes.tsx:705, menu sidebarMenuData.ts:278) monta painéis de webhooks (WinLossIntelligence.tsx:413-420). Afirmação '12 tabelas zeradas' desatualizada: stats.md mostra win_loss_analyses ~500, win_loss_patterns 4, winloss_webhook_subscriptions 1, winloss_webhook_deliveries 1. Mas win_loss_insights, win_probability_calibrations, winloss_webhook_dead_letters, winloss_webhook_alerts seguem 0. Edges winloss-webhook-dispatcher, -replay, -replay-batch, -health-monitor, -timeline e calibrate-win-probability existem em supabase/functions/ mas NÃO estão na allowlist deploy.yml:144; cron.md:32 chama winloss-webhook-health-monitor (não deployada).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Deployar as functions de webhook/calibração na allowlist ou remover cron 42 e os painéis; criar produtor de eventos (F3177).
+- **Evidência:** UI acessível: /win-loss-intelligence (AppRoutes.tsx:705, menu sidebarMenuData.ts:278) monta painéis de webhooks (WinLossIntelligence.tsx:413-420). Afirmação '12 tabelas zeradas' desatualizada: stats.md mostra win_loss_analyses ~500, win_loss_patterns 4, winloss_webhook_subscriptions 1, winloss_webhook_deliveries 1. Mas win_loss_insights, win_probability_calibrations, winloss_webhook_dead_letters, winloss_webhook_alerts seguem 0. Edges winloss-webhook-dispatcher, -replay, -replay-batch, -health-monitor, -timeline e calibrate-win-probability existem em supabase/functions/ mas NÃO estão na allowlist deploy.yml:144; cron.md:32 chama winloss-webhook-health-monitor (não deployada).| cético: Confirmado em tables.md: win_loss_analyses ~500, win_loss_patterns 4, winloss_webhook_subscriptions 1, winloss_webhook_deliveries 1 (não mais zeradas); mas win_loss_insights, win_probability_calibrations, …
 
 ### F6252 · Histórico e alertas de preço (ComparadorPrecos)
 
@@ -500,9 +479,8 @@
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Tela que mostra assinaturas degradadas.
 - **Fontes:** `docs/runbooks/winloss-webhooks.md:17`
-- **O que falta:** Incluir winloss-webhook-replay (e dispatcher) na allowlist deploy.yml:144 para os botões de replay funcionarem; sem produtor (F3177) o painel só mostra a assinatura de teste.
-- **Evidência:** Rota /win-loss-intelligence (AppRoutes.tsx:705) monta WebhookHealthPanel (assinaturas degradadas, src/components/win-loss/WebhookHealthPanel.tsx:121,234-241), WebhookSubscriptionsPanel e WebhookDeadLetterPanel (WinLossIntelligence.tsx:413-420); hooks leem tabelas reais (useWebhookSubscriptions.ts:23, useWebhookDeliveries.ts:30, useWebhookDeadLetters.ts:63). Mas o replay chama winloss-webhook-replay (useWebhookDeliveries.ts:50, useWebhookDeadLetters.ts:96), que não está na allowlist deploy.yml:144; o diretório é src/components/win-loss (não winloss).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Incluir winloss-webhook-replay e dispatcher na allowlist para os botões de replay funcionarem; sem produtor de eventos o painel só mostra dados de teste.
+- **Evidência:** Rota /win-loss-intelligence (AppRoutes.tsx:705) monta WebhookHealthPanel (assinaturas degradadas, src/components/win-loss/WebhookHealthPanel.tsx:121,234-241), WebhookSubscriptionsPanel e WebhookDeadLetterPanel (WinLossIntelligence.tsx:413-420); hooks leem tabelas reais (useWebhookSubscriptions.ts:23, useWebhookDeliveries.ts:30, useWebhookDeadLetters.ts:63). Mas o replay chama winloss-webhook-replay (useWebhookDeliveries.ts:50, useWebhookDeadLetters.ts:96), que não está na allowlist deploy.yml:144; o diretório é src/components/win-loss (não winloss).| cético: Confirmado: rota /win-loss-intelligence em AppRoutes.tsx:704-707 monta src/pages/WinLossIntelligence.tsx, que usa WebhookHealthPanel.tsx, WebhookDeadLetterPanel.tsx, WebhookSubscriptionsPanel.tsx, etc. (listados em src/components/win-loss/, não 'winloss'); winloss-webhook-replay (usado para os botões de replay) fora da allowlist dep…
 
 ### F6254 · RetryTestStatusPage menciona retry_test.ts do dispatcher apenas como texto
 
@@ -543,27 +521,24 @@
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Falta página dedicada com motivos categorizados e drill-down por vendedor/produto para useWinLossAnalysis (UI atual: 2 imports).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:32`
-- **O que falta:** Substituir os cards 'Estratégia de Defesa' e 'Projeção de Melhoria' (WinLossAnalysisPage.tsx:66-108) por dados calculados; ligar handlers de exportar/filtros; adicionar estado de erro e vazio em WinLossAnalysis.tsx.
-- **Evidência:** Página dedicada existe: src/pages/WinLossAnalysisPage.tsx montada em /analytics/win-loss (AppRoutes.tsx:607-610, menu sidebarMenuData.ts:279); usa WinLossAnalysis (components/analytics/WinLossAnalysis.tsx:14) com useWinLossAnalysis lendo deal_outcomes (~500 linhas, stats.md:50), motivos top e drill-down WinLossDrillDown por vendedor/produto (WinLossAnalysis.tsx:76-80). Problemas: texto fictício fixo em WinLossAnalysisPage.tsx:78-107 ('70% das vitórias', 'Player Y (30%)', '68%'); botões 'Exportar Dados' e 'Filtros Avançados' sem onClick (WinLossAnalysisPage.tsx:39-53); sem estado de erro (WinLossAnalysis.tsx:36 retorna null).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Remover o hardcode dos cards 'Estratégia de Defesa'/'Projeção de Melhoria'; ligar handlers de exportar/filtros; adicionar estado de erro/vazio.
+- **Evidência:** Página dedicada existe: src/pages/WinLossAnalysisPage.tsx montada em /analytics/win-loss (AppRoutes.tsx:607-610, menu sidebarMenuData.ts:279); usa WinLossAnalysis (components/analytics/WinLossAnalysis.tsx:14) com useWinLossAnalysis lendo deal_outcomes (~500 linhas, stats.md:50), motivos top e drill-down WinLossDrillDown por vendedor/produto (WinLossAnalysis.tsx:76-80). Problemas: texto fictício fixo em WinLossAnalysisPage.tsx:78-107 ('70% das vitórias', 'Player Y (30%)', '68%'); botões 'Exportar Dados' e 'Filtros Avançados' sem onClick (WinLossAnalysisPage.tsx:39-53); sem estado de erro (WinLossAnalysis.tsx:36 retorna null).| cético: Confirmado: src/pages/WinLossAnalysisPage.tsx montada em /analytics/win-loss (AppRoutes.tsx:607-610, sidebarMenuData.ts:279); usa WinLossAnalysis.tsx com useWinLossAnalysis e WinLossDrillDown (bySalesperson/byProduct). Porém WinLossAnalysisPage.tsx:73-110 t…
 
 ### F3166 · Win/Loss core, Purchase Intelligence, CS 360, Portfólio, Deal Health e Stakeholders com fio completo e dado real
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Módulos declarados completos com dado real.
 - **Fontes:** `docs/estado/ESTADO_ATUAL.md:251-252`
-- **O que falta:** Remover hardcode de WinLossAnalysisPage.tsx:66-108; deployar calibrate-win-probability e webhooks de win-loss; auditar CS 360/Purchase/Portfólio/Stakeholders individualmente (não verificado item a item aqui).
-- **Evidência:** Rotas existem: /win-loss-intelligence (AppRoutes.tsx:705), /analytics/win-loss (:607), PurchaseIntelligence (:701), /customer-success-360 (:791), /portfolio (:272); tabelas populadas: deal_health_scores ~900, deal_stakeholders ~600, client_portfolio ~100, win_loss_analyses ~500 (stats.md). Mas Win/Loss core tem dado fictício hardcoded (WinLossAnalysisPage.tsx:78-107), win_loss_insights e win_probability_calibrations com 0 linhas e calibrate-win-probability / webhooks fora da allowlist deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Remover hardcode de WinLossAnalysisPage.tsx; deployar calibrate-win-probability e webhooks de win-loss.
+- **Evidência:** Rotas existem: /win-loss-intelligence (AppRoutes.tsx:705), /analytics/win-loss (:607), PurchaseIntelligence (:701), /customer-success-360 (:791), /portfolio (:272); tabelas populadas: deal_health_scores ~900, deal_stakeholders ~600, client_portfolio ~100, win_loss_analyses ~500 (stats.md). Mas Win/Loss core tem dado fictício hardcoded (WinLossAnalysisPage.tsx:78-107), win_loss_insights e win_probability_calibrations com 0 linhas e calibrate-win-probability / webhooks fora da allowlist deploy.yml:144.| cético: Rotas confirmadas (AppRoutes.tsx:607,705,701,791, sidebarMenuData.ts:272) e tabelas com dado real (deal_health_scores, win_loss_analyses ~500). Mas o mesmo hardcode de WinLossAnalysisPage.tsx:73-110 contamina o 'Win/Loss core' citado, e win_loss_insights/win_probability_calibrations seguem a 0 com as functions de calibração fora da allowlist.
 
 ### F3167 · PR #530: SSRF e rate-limit de webhook reescritos (23/23 casos adversariais)
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Allowlist/blocklist de host e rate-limit reescritos de forma segura, testados.
 - **Fontes:** `docs/agentes/branches-encerradas-261117.md:65`
-- **O que falta:** Versionar os 23 casos como teste SQL em supabase/tests (pgTAP) e/ou Deno; incluir winloss-webhook-dispatcher na allowlist para o portão valer em produção.
-- **Evidência:** Commit 007a6c454 (#530) alterou supabase/functions/winloss-webhook-dispatcher/index.ts (portão https + is_webhook_host_allowed + check_webhook_rate_limit em :326-361) e criou supabase/migrations/20261117050000_webhook_ssrf_e_rate_limit.sql; funções existem no banco real (functions/public/is_webhook_host_allowed__c566051b12d385cf.sql:24-27 bloqueia localhost/.internal/metadata; check_webhook_rate_limit__88fb0c893ca174f2.sql). Os 23 casos adversariais foram rodados manualmente em BEGIN/ROLLBACK (mensagem do commit), não versionados: ausente: grep -rln 'is_webhook_host_allowed' supabase/tests tests src → só src/integrations/supabase/types.ts. Dispatcher fora da allowlist deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Versionar os 23 casos como teste SQL/Deno; incluir o dispatcher na allowlist.
+- **Evidência:** Commit 007a6c454 (#530) alterou supabase/functions/winloss-webhook-dispatcher/index.ts (portão https + is_webhook_host_allowed + check_webhook_rate_limit em :326-361) e criou supabase/migrations/20261117050000_webhook_ssrf_e_rate_limit.sql; funções existem no banco real (functions/public/is_webhook_host_allowed__c566051b12d385cf.sql:24-27 bloqueia localhost/.internal/metadata; check_webhook_rate_limit__88fb0c893ca174f2.sql). Os 23 casos adversariais foram rodados manualmente em BEGIN/ROLLBACK (mensagem do commit), não versionados: ausente: grep -rln 'is_webhook_host_allowed' supabase/tests tests src → só src/integrations/supabase/types.ts. Dispatcher fora da allowlist deploy.yml:144.| cético: Confirmado: supabase/migrations contém a hardening SSRF/rate-limit e as funções is_webhook_host_allowed/check_webhook_rate_limit existem no banco real (functions/public/*.sql); porém grep -rln 'is_…
 
 ### F6259 · Tabela public.price_alerts com RLS e policies
 
@@ -610,29 +585,152 @@
 - **Evidência:** RLS está habilitado (tables/public/win_loss_insights.md:7), com policies SELECT (:63) e ALL (:73). A tabela é mutável: src/hooks/win-loss/useInsightAssignment.ts:17-23 faz .update(patch). Mesmo assim não tem updated_at (grep updated_at win_loss_insights.md → 0), o que viola SCHEMA_CONVENTIONS.md:33-35, exigido pelo critério.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
+### F6276 · Tabela public.winloss_webhook_replay_invocations com RLS e policies
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela winloss_webhook_replay_invocations existe em produção com RLS on e 1 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:840`
+- **O que falta:** Adicionar 'winloss-webhook-replay' à allowlist ACTIVE (deploy.yml:144) para a function rodar em produção; sem isso a tabela permanece sempre vazia.
+- **Evidência:** Único produtor de winloss_webhook_replay_invocations é supabase/functions/winloss-webhook-replay/index.ts:150 (INSERT). Confirmei que 'winloss-webhook-replay' NÃO aparece na allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep -o retornou 0 ocorrências). Snapshot real (docs/contexto/supabase/stats.md) mostra 'public.winloss_webhook_replay_invocations| 0' linhas, consistente com a função nunca rodar em produção. Não há cron.md apontando para esta function nem chamada via src/.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3168 · scripts/verify-dispatcher-request-id.sh sem chamador
 
 - **Tipo:** Service/lib
 - **O que os docs afirmam:** Verificador de request-id do dispatcher sem invocador.
 - **Fontes:** `docs/estado/12_INFRA_CI_TESTES.md:306`
-- **O que falta:** Remover o script (candidato a morto, docs/estado/12_INFRA_CI_TESTES.md:306) ou corrigir DEFAULT_BASE_URL para usyxfpqlsspldubptrdl, tirar o JWT hardcoded e ligar a um workflow.
-- **Evidência:** scripts/verify-dispatcher-request-id.sh existe; único registro é manual em scripts/automation.config.json:802-806 ('sem chamador literal'); nenhum workflow/package.json o chama (grep -rn 'verify-dispatcher-request-id' .github package.json → 0). Aponta para projeto errado saejqkojleeaxzrslzfg com JWT anon de fallback (script:18,22) e para dispatcher não deployado.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Corrigir o projeto-alvo e remover a chave hardcoded, ou remover o script morto.
+- **Evidência:** scripts/verify-dispatcher-request-id.sh existe; único registro é manual em scripts/automation.config.json:802-806 ('sem chamador literal'); nenhum workflow/package.json o chama (grep -rn 'verify-dispatcher-request-id' .github package.json → 0). Aponta para projeto errado saejqkojleeaxzrslzfg com JWT anon de fallback (script:18,22) e para dispatcher não deployado.| cético: Confirmado: scripts/verify-dispatcher-request-id.sh:18-22 aponta para DEFAULT_BASE_URL='https://saejqkojleeaxzrslzfg.supabase.co/...' (projeto diferente de usyxfpqlsspldubptrdl) e tem um JWT anon hardcoded como fallback; nenhum workflow/package.json o chama.
+
+### F6279 · src/lib/winloss/atRiskFixtures.ts re-exportado e renderizado em /win-loss-intelligence
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Fixtures de teste chegam à tela de produção.
+- **Fontes:** `docs/estado/ESTADO_ATUAL.md:157`
+- **O que falta:** Remover o re-export de './atRiskFixtures' em src/lib/winloss/index.ts:6 e substituir por um SELECT real em win_loss_patterns, eliminando o catálogo hardcoded do caminho principal da tela.
+- **Evidência:** Confirmei a rota real (src/routes/AppRoutes.tsx) → src/pages/WinLossIntelligence.tsx monta <AtRiskDealsFromPatterns/>. O componente importa DOMINANT_PATTERNS_LIST de '@/lib/winloss' (src/components/win-loss/AtRiskDealsFromPatterns.tsx:30); src/lib/winloss/index.ts:6 faz 'export * from ./atRiskFixtures' — fixtures estáticas. Confirmei o uso real: a lista fictícia participa do matching em AtRiskDealsFromPatterns.tsx:152-155 (matchedFamilyLabels) e é renderizada ao usuário em AtRiskDealsFromPatterns.tsx:~419-429 ('Padrões dominantes considerados ({DOMINANT_PATTERNS_LIST.length})').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6282 · Tabela competitors_pricing (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: pricing de concorrentes; sem produtor. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo.| JÁ RESOLVIDO: pricing-intelligence/index.ts:295-311. \| Classificado MORTO: `competitors_pricing` (0 linhas) só aparece em `src/integrations/supabase/types.ts:5166`; nenhum consumidor. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DEAD_TABLES.md:33`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:197`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:212`, `docs/estado/11_DADOS_BANCO.md:173-173`
+- **O que falta:** Falta qualquer produtor (hook, edge function ou trigger) que grave competitors_pricing; o consumidor real existe e está ativo em produção, mas nunca terá dado para mostrar sem um fluxo de escrita.
+- **Evidência:** Confirmei leitura real: supabase/functions/pricing-intelligence/index.ts:286-288 faz SELECT em competitors_pricing, e 'pricing-intelligence' está confirmado na allowlist ACTIVE (.github/workflows/deploy.yml:144, grep -o encontrou a string). Porém busquei qualquer INSERT/UPSERT em competitors_pricing em src/ e supabase/functions/ e não encontrei nenhum (grep -n 'competitors_pricing' ..| grep -i 'insert\|upsert' → 0 resultados). Snapshot real confirma 0 linhas (docs/contexto/supabase/stats.md: 'public.competitors_pricing \| 0').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6283 · Tabela deal_outcomes (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Ambas com 500 linhas.| Censo count(*) real em 2026-08-16: 500 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100. \| Registro de motivo de ganho/perda com notas. \| Doc lista a tabela `deal_outcomes` (resultados de deals) com RLS: Own or admin.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:388`, `docs/estado/11_DADOS_BANCO.md:70-70`, `docs/FUNCIONALIDADES_SISTEMA.md:112-112`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`
+- **O que falta:** Implementar o fluxo real de fechamento de deal (won/lost) que grave reason/notes em deal_outcomes; hoje as ~500 linhas vêm apenas do script de seed sintético, não de uso real do CRM.
+- **Evidência:** Tabela com ~500 linhas confirmada (docs/contexto/supabase/stats.md). Busquei todo INSERT em deal_outcomes no repo: o único é scripts/seed-deal-outcomes.ts:51 (script de seed, fora do app). Os 9 usos em src/ listados pelo cético (useCompetencyData.ts:33, useDealTimeline.ts:65, useSalespersonCoaching.ts:55/72, useBICloser.ts:162, usePerformanceComparison.ts:62, useWinLossAnalysis.ts:38, useSelfBenchmark.ts:41) são todos '.from("deal_outcomes")' sem insert/upsert correspondente — confirmei por grep, são leituras.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6288 · Tabela public.win_calibration_buckets criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:216-216`
+- **O que falta:** Não existe nenhum produtor no código atual para esta tabela; é candidata a remoção ou precisa de uma function ainda não criada para alimentá-la.
+- **Evidência:** Tabela/RLS existem no banco real (docs/contexto/supabase/stats.md: 'public.win_calibration_buckets| 0' linhas). Busquei qualquer escrita em win_calibration_buckets em src/ e supabase/functions/: só aparece em src/integrations/supabase/types.ts (tipos gerados), nenhum INSERT/UPSERT. A única function 'calibrate-win-probability' existente (singular, não 'calibrate-win-probabilities' citada nos docs) grava em 'win_probability_calibrations' e 'deal_probability_scores' (supabase/functions/calibrate-win-probability/index.ts:126-127,182), não em win_calibration_buckets.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6291 · Tabela public.win_probability_calibrations criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:216-216`
+- **O que falta:** A function é chamada por um painel real da UI mas está fora da allowlist de deploy — a invocação falha em produção (function não deployada); falta adicioná-la à allowlist em deploy.yml:144.
+- **Evidência:** Tabela win_probability_calibrations criada em supabase/migrations/20260418112504_...sql:3. Único escritor: supabase/functions/calibrate-win-probability/index.ts:126-127 (UPSERT). Confirmei que 'calibrate-win-probability' NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144, grep -o → 0). Há um chamador real na UI: src/hooks/revenue/useWinProbabilityCalibration.ts:115 invoca a function, usado por src/components/revenue-intelligence/calibration/WinProbabilityCalibrationPanel.tsx (e outros 3 componentes). Snapshot real confirma 0 linhas (stats.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6292 · Tabela public.win_probability_deal_calibrations criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:216-216`
+- **O que falta:** Nenhum produtor existe no código atual para esta tabela; candidata a remoção ou precisa que a function citada nos docs seja efetivamente criada.
+- **Evidência:** Mesma situação de F6288: busquei qualquer escrita em win_probability_deal_calibrations em src/ e supabase/functions/ — só aparece em migrations/schema.sql e types.ts gerados, nenhum produtor de código. A função 'calibrate-win-probabilities' (plural) citada nos docs como escritora não existe no repo (apenas a singular, que grava outras tabelas). Snapshot real confirma 0 linhas (docs/contexto/supabase/stats.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6294 · Tabela winloss_webhook_alerts (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Histórico de alertas do monitor. \| Medição em 2026-08-16: `winloss_webhook_alerts` tem count(*) = 0 (sem coluna de data). Tabela existe mas nunca recebeu linha.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:217-217`, `docs/runbooks/winloss-webhooks.md:22`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:85-102`
+- **O que falta:** A function tem cron ativo mas está fora da allowlist de deploy (deploy.yml:144) — por isso nunca produz uma linha real; precisa ser adicionada à allowlist.
+- **Evidência:** Único escritor de winloss_webhook_alerts: supabase/functions/winloss-webhook-health-monitor/index.ts:503(SELECT)/697(INSERT real em alertInsertRows). Confirmei que 'winloss-webhook-health-monitor' NÃO está na allowlist ACTIVE (deploy.yml:144, grep -o → 0). Há cron real: docs/contexto/supabase/cron.md:32, job 42 'winloss-webhook-health-monitor-15min' chama trigger_internal_edge_job a cada 15min. Mas como a function está fora da allowlist de deploy, snapshot real confirma 0 linhas em winloss_webhook_alerts (stats.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6295 · Tabela winloss_webhook_dead_letters (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Medição em 2026-08-16: `winloss_webhook_dead_letters` tem count(*) = 0. Tabela existe mas nunca recebeu linha. \| Tabela winloss_webhook_dead_letters de integração/webhook com 0 linha(s) na medição: —.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:217-217`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:85-102`, `docs/estado/13_INTEGRACOES.md:40`
+- **O que falta:** Ambas as edge functions que gravariam dead letters estão fora da allowlist de deploy; sem isso a fila de falhas nunca funciona em produção.
+- **Evidência:** Escritores de winloss_webhook_dead_letters: supabase/functions/winloss-webhook-dispatcher/index.ts:49-60 (insert/update) e supabase/functions/winloss-webhook-replay/index.ts:407 (update). Confirmei que nem 'winloss-webhook-dispatcher' nem 'winloss-webhook-replay' aparecem na allowlist ACTIVE (deploy.yml:144, grep -o → 0 para ambos). Snapshot real confirma 0 linhas (docs/contexto/supabase/stats.md: 'winloss_webhook_dead_letters| 0').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6296 · Tabela winloss_webhook_deliveries (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| winloss_webhook_deliveries garante idempotência do webhook win/loss. \| Entregas com status, error_message e duration_ms. \| Medição em 2026-08-16: `winloss_webhook_deliveries` tem count(*) = 0. Tabela existe mas nunca recebeu linha. \| Tabela winloss_webhook_deliveries de integração/webhook com 0 linha(s) na medição: nenhuma entrega.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:217-217`, `docs/reports/BACKEND_DEEP_AUDIT_V2_2026-07-11.md:64-64`, `docs/runbooks/winloss-webhooks.md:18-21`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:85-102`, `docs/estado/13_INTEGRACOES.md:39`
+- **O que falta:** O dispatcher que gravaria entregas reais está fora da allowlist de deploy — nenhuma entrega de webhook de produção ocorre de fato; a atividade observada vem do teste de integração do próprio código.
+- **Evidência:** Único escritor de produção seria supabase/functions/winloss-webhook-dispatcher/index.ts:36 (INSERT), function fora da allowlist ACTIVE (deploy.yml:144, confirmado por grep -o → 0). Snapshot real mostra 1 linha viva + 9 mortas (stats.md, último autovacuum 2026-11-19). Li o teste de integração real do próprio repo, supabase/functions/winloss-webhook-dispatcher/retry_persist_status_test.ts:196-245: ele cria subscription e insere linhas reais em winloss_webhook_deliveries via sb.from(...).insert em ambiente HAS_DB, batendo exatamente com '3 linhas com tuplas exatas' e sem limpeza completa, explicando o residual de vacuum.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6297 · Tabela winloss_webhook_dispatch_metrics (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| OBS-01 lista winloss_webhook_dispatch_metrics. \| Medição em 2026-08-16: `winloss_webhook_dispatch_metrics` tem count(*) = 0. Tabela existe mas nunca recebeu linha. \| Tabela winloss_webhook_dispatch_metrics de integração/webhook com 0 linha(s) na medição: —.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:217-217`, `docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:137-137`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:85-102`, `docs/estado/13_INTEGRACOES.md:41`
+- **O que falta:** A edge function dispatcher que alimentaria as métricas está fora da allowlist de deploy; sem ela rodando em produção a tabela nunca recebe linha.
+- **Evidência:** Único escritor: supabase/functions/winloss-webhook-dispatcher/index.ts:254-256 (INSERT em winloss_webhook_dispatch_metrics), função fora da allowlist ACTIVE (deploy.yml:144, confirmado grep -o → 0). Snapshot real confirma 0 linhas (docs/contexto/supabase/stats.md: 'winloss_webhook_dispatch_metrics| 0').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6298 · Tabela winloss_webhook_replay_audit (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Medição em 2026-08-16: `winloss_webhook_replay_audit` tem count(*) = 0. Tabela existe mas nunca recebeu linha.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:218-218`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:85-102`
+- **O que falta:** A edge function winloss-webhook-replay que gravaria o audit trail está fora da allowlist de deploy; precisa ser adicionada para a auditoria de replay funcionar em produção.
+- **Evidência:** Único escritor: supabase/functions/winloss-webhook-replay/index.ts:402 (INSERT em winloss_webhook_replay_audit), function fora da allowlist ACTIVE (deploy.yml:144, confirmado grep -o → 0). Snapshot real confirma 0 linhas (docs/contexto/supabase/stats.md: 'winloss_webhook_replay_audit| 0').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6299 · Tabela winloss_webhook_replay_invocations (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Medição em 2026-08-16: `winloss_webhook_replay_invocations` tem count(*) = 0. Tabela existe mas nunca recebeu linha.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:218-218`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:85-102`
+- **O que falta:** A edge function winloss-webhook-replay está fora da allowlist de deploy; sem ela rodando em produção a tabela nunca recebe linha real.
+- **Evidência:** Mesmo artefato de F6276: único escritor é supabase/functions/winloss-webhook-replay/index.ts:150 (INSERT), função fora da allowlist ACTIVE (.github/workflows/deploy.yml:144, confirmado grep -o → 0). Snapshot real confirma 0 linhas (docs/contexto/supabase/stats.md: 'winloss_webhook_replay_invocations| 0').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3175 · Testes de Win-Loss/competitive (componentes 0/65 e 0/33; hooks 0/54)
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Só lib/winloss tem teste (5/6).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:101`
-- **O que falta:** Criar ao menos um teste em src/components/win-loss (ex.: WebhookHealthPanel, ActionableInsightsPanel) e ampliar hooks/win-loss.
-- **Evidência:** Testes por diretório: src/components/win-loss 0 testes/60 .tsx (find src/components/win-loss -name '_.test._' → 0); src/components/competitive 3 (FeatureComparison, LeagueSystem, BattleArena .test.tsx)/33; src/hooks/win-loss 1 (useWinLossAggregations.test.ts)/54; src/lib/winloss 5. O diretório real é win-loss, não winloss.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar ao menos um teste em src/components/win-loss e ampliar hooks/win-loss.
+- **Evidência:** Testes por diretório: src/components/win-loss 0 testes/60 .tsx (find src/components/win-loss -name '_.test._' → 0); src/components/competitive 3 (FeatureComparison, LeagueSystem, BattleArena .test.tsx)/33; src/hooks/win-loss 1 (useWinLossAggregations.test.ts)/54; src/lib/winloss 5. O diretório real é win-loss, não winloss.| cético: Contagem real (ligeiramente diferente da citada mas mesmo sentido): src/components/win-loss tem 0 _.test._ em 60 .tsx; src/components/competitive tem 3 testes em 36 arquivos; src/hooks/win-loss tem 1 teste (useWinLossAggregations.test.ts) em 55 arquivos; src/lib/winloss tem 5 testes. Diretório real é 'win-loss', como já apontado no parecer original.
 
 ### F3176 · notify-critical-pattern trigger funcional e HTML escapado
 
 - **Tipo:** Trigger
 - **O que os docs afirmam:** Trigger quebrado (GUC indefinido, sem Authorization); HTML sem escape.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:238`
-- **O que falta:** Reescrever a função do trigger para PERFORM public.trigger_internal_edge_job('notify-critical-pattern', payload); escapar HTML em index.ts:28-42; incluir notify-critical-pattern na allowlist deploy.yml:144.
-- **Evidência:** Trigger trg_notify_critical_winloss existe (triggers.md:385), mas a função real private.notify_critical_winloss_pattern (functions/private/notify_critical_winloss_pattern__12ae32cb1ec02d01.sql) ainda usa current_setting('app.functions_url') e net.http_post sem Authorization — não usa trigger_internal_edge_job. Edge notify-critical-pattern interpola sem escape: supabase/functions/notify-critical-pattern/index.ts:30-31,41 (${body.name}, ${body.pattern_id}). notify-critical-pattern fora da allowlist deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Reescrever para usar trigger_internal_edge_job (padrão já usado por outros crons, ex. winloss-webhook-health-monitor); escapar HTML; incluir notify-critical-pattern na allowlist.
+- **Evidência:** Trigger trg_notify_critical_winloss existe (triggers.md:385), mas a função real private.notify_critical_winloss_pattern (functions/private/notify_critical_winloss_pattern__12ae32cb1ec02d01.sql) ainda usa current_setting('app.functions_url') e net.http_post sem Authorization — não usa trigger_internal_edge_job. Edge notify-critical-pattern interpola sem escape: supabase/functions/notify-critical-pattern/index.ts:30-31,41 (${body.name}, ${body.pattern_id}). notify-critical-pattern fora da allowlist deploy.yml:144.| cético: Confirmado: trigger trg_notify_critical_winloss (triggers.md:385) chama private.notify_critical_winloss_pattern, que usa current_setting('app.functions_url', true) + net.http_post sem header Authorization (função lida: linhas 8-23), com um bloco exception that when others then null (engole qualquer erro silenciosamente) — mais frágil ainda do que descrito, pois nenhuma …
+
+### F6302 · Trigger trg_notify_critical_winloss (2 afirmações nos docs)
+
+- **Tipo:** Trigger
+- **O que os docs afirmam:** Trigger existe em pg_trigger e aponta para notify-critical-pattern, mas só dispara se current_setting("app.functions_url", true) estiver definido; medido NULL. 4 linhas em win_loss_patterns nunca notificaram.| Trigger ativo mas `current_setting('app.functions_url')` = NULL e corpo referencia `NEW.name`, coluna inexistente em win_loss_patterns; erro engolido por `exception when others then null` (migração 20260420210849…sql:55-94).
+- **Fontes:** `docs/estado/10_EDGE_FUNCTIONS.md:503-506`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:188`
+- **O que falta:** Corrigir a function para não referenciar NEW.name (coluna inexistente); configurar app.functions_url; e adicionar notify-critical-pattern à allowlist de deploy (deploy.yml:144). Hoje o trigger nunca produz efeito observável.
+- **Evidência:** Trigger existe e está enabled (confirmado). Li o corpo real da function em produção (docs/contexto/.../functions/private/notify_critical_winloss_pattern__12ae32cb1ec02d01.sql:10-21): referencia NEW.name na linha 19. Confirmei as colunas reais de win_loss_patterns (docs/contexto/supabase/tables/public/win_loss_patterns.md): id, pattern_type, label, outcome, frequency, win_rate, avg_cycle_days, avg_amount, confidence, computed_at — NÃO há coluna 'name'. O erro de runtime é engolido por 'exception when others then null' (linhas 24-26). Além disso, confirmei que 'notify-critical-pattern' NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144, grep -o → 0), então mesmo sem o bug de coluna a chamada HTTP não teria destino em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.

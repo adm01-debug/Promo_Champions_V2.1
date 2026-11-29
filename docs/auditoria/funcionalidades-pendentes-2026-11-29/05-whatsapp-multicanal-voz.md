@@ -2,27 +2,25 @@
 
 [Voltar ao índice](README.md)
 
-64 itens não implementados, parciais ou não verificáveis neste domínio.
+78 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (8)
+## Não implementado (9)
 
 ### F3072 · Mobile dialer com log automático
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta discador mobile com registro automático.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:116`
-- **O que falta:** Ação de ligar no mobile que grave call_logs/atividade automaticamente (ex.: ao clicar em tel:, registrar a tentativa e abrir a disposição no retorno), ou deployar twilio-click-to-call/twilio-call-status e usá-los no mobile.
-- **Evidência:** Não há discador mobile com log automático: grep -rln -i 'mobileDialer\\|mobile-dialer\\|MobileDialer' src → 0 resultados. O único 'ligar' no mobile é um link tel: sem registro (src/components/vendedor/ClientContactAlertsWidget.tsx:244). call_logs só é gravado manualmente pelo formulário de disposição (src/hooks/dialer/usePowerDialer.ts:213-230) ou pelo callback twilio-call-status/index.ts:243-249, que está fora da allowlist deploy.yml:144 (não roda em produção).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Ação de ligar no mobile que registre call_logs/atividade automaticamente.
+- **Evidência:** Não há discador mobile com log automático: grep -rln -i 'mobileDialer\\|mobile-dialer\\|MobileDialer' src → 0 resultados. O único 'ligar' no mobile é um link tel: sem registro (src/components/vendedor/ClientContactAlertsWidget.tsx:244). call_logs só é gravado manualmente pelo formulário de disposição (src/hooks/dialer/usePowerDialer.ts:213-230) ou pelo callback twilio-call-status/index.ts:243-249, que está fora da allowlist deploy.yml:144 (não roda em produção).| cético: Confirmado por mim: grep -rln -i 'mobileDialer\|mobile-dialer\|MobileDialer' src → 0 resultados. ClientContactAlertsWidget.tsx:244-248 (lido) é só <a href=tel:...> sem registro de atividade.
 
 ### F3075 · UI para colher consentimento de gravação de voz do titular
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Pendência de produto: não há interface para registrar consent voice_recording.
 - **Fontes:** `docs/LGPD.md:112`
-- **O que falta:** Dialog de consentimento no PowerDialer/CurrentCallCard ou no cadastro do cliente que faça INSERT em consent_records (purpose='voice_recording', telefone do titular) e permita revogar; sem isso toda chamada sai do-not-record.
-- **Evidência:** Sem UI: grep -rn 'voice_recording' src (exceto types.ts) → 0 resultados; grep -rn 'consent_records' src (exceto types.ts) → 0 resultados. Só o backend existe: tabela consent_records com coluna purpose (snapshot tables/public/consent_records.md:23) e has_phone_consent consultada em supabase/functions/twilio-call-twiml/index.ts:142-145 (grava só com consentimento).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Dialog de consentimento gravando consent_records purpose=voice_recording.
+- **Evidência:** Sem UI: grep -rn 'voice_recording' src (exceto types.ts) → 0 resultados; grep -rn 'consent_records' src (exceto types.ts) → 0 resultados. Só o backend existe: tabela consent_records com coluna purpose (snapshot tables/public/consent_records.md:23) e has_phone_consent consultada em supabase/functions/twilio-call-twiml/index.ts:142-145 (grava só com consentimento).| cético: Confirmado por mim: grep -rn 'voice_recording' src (excl. types.ts) → 0 resultados; grep -rn 'consent_records' src (excl. types.ts) → 0 resultados. Nenhuma UI de consentimento encontrada.
 
 ### F3959 · Chamadas de entrada Twilio
 
@@ -46,9 +44,8 @@
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Falta integração que grave calls automaticamente a partir de Zoom/Google Meet/Teams.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:29`
-- **O que falta:** construir integração OAuth com Zoom/Google Meet/Teams, function de captura/download da gravação e persistência em call_recordings/storage — nada disso existe hoje.
-- **Evidência:** ausente: `ls supabase/functions| grep -i zoom` → 0 resultados de integração; nenhuma function '_meet_'/'_teams_' de OAuth; tables/public/call_recording_ingest_jobs.md é fila genérica sem colunas de provider de reunião/OAuth.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** construir integração OAuth e gravação; nada existe hoje
+- **Evidência:** ausente: `ls supabase/functions| grep -i zoom` → 0 resultados de integração; nenhuma function '_meet_'/'_teams_' de OAuth; tables/public/call_recording_ingest_jobs.md é fila genérica sem colunas de provider de reunião/OAuth. \| cético: ls supabase/functions \| grep -iE 'zoom\|meet\|teams' → 0 resultados (nenhuma pasta de function com esses nomes, confirmado via grep -rln 'zoom\|google meet\|teams' supabase/functions --include=*.ts -i, que só retornou arquivos não relacionados — ranking-api e um teste de contrato — nenhum trata OAuth/gravação de reunião); busca por documentação de remoção intencional (grep 'removid' docs/) não encontrou nada referente a Zoom/Meet/Teams.
 
 ### F3120 · Roadmap Q2: Gravação + transcrição via Zoom
 
@@ -74,79 +71,107 @@
 - **O que falta:** Validação de token por tenant para Z-API (ex.: token na URL/cabeçalho guardado em channel_credentials) em multichannel-status-webhook.
 - **Evidência:** webhook-auth.ts:426-485 (authenticateMultichannelStatusWebhook) só reconhece 3 esquemas: 'twilio' (x-twilio-signature, linha 433), 'meta_cloud' (x-hub-signature-256, linha 436) e 'generic' (x-webhook-signature + segredo único MULTICHANNEL_WEBHOOK_SECRET, linhas 438/476-484). Sem branch 'zapi' nem verificação por tenant.| cético: supabase/functions/_shared/webhook-auth.ts:426-485: authenticateMultichannelStatusWebhook só reconhece 'twilio' (:433), 'meta_cloud' (:436) e 'generic' com segredo global MULTICHANNEL_WEBHOOK_SECRET (:476-484); sem ramo Z-API nem token por tenant. Sem cabeçalho reconhecido retorna 401 signature_missing (:441) — webhooks Z-API são simplesmente recusados. whatsapp-inbound-webhook/index.ts:267-285 também usa segredo global e está fora da allowlist.
 
-## Parcial (54)
+### F6205 · FK documentada conversation_analyses.analyzed_by → salespeople.id não existe no banco real
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O dicionário declara constraint FK de `conversation_analyses.analyzed_by` para `salespeople.id`. A coluna existe no banco, mas nenhuma constraint FOREIGN KEY correspondente consta em relationships.md do snapshot real.
+- **Fontes:** `docs/DATA_DICTIONARY.md:2157`
+- **O que falta:** Corrigir docs/DATA_DICTIONARY.md:2157 para refletir que analyzed_by referencia auth.users(id) (via auth.uid()), não salespeople.id; se integridade referencial for desejada, criar a FK real por migration apontando para auth.users.
+- **Evidência:** tables/public/conversation_analyses.md, seção Constraints, lista apenas conversation_analyses_pkey, conversation_analyses_sale_id_fkey (→ sales), conversation_analyses_sentiment_check e conversation_analyses_source_check — nenhuma FOREIGN KEY sobre analyzed_by. A coluna existe (#14, uuid nullable) e aparece em índices (idx_conv_analyses_analyzed_by etc.), mas as policies RLS (INSERT: WITH CHECK 'analyzed_by = auth.uid()'; UPDATE/DELETE: USING com 'analyzed_by = auth.uid()') mostram que a coluna guarda o id do usuário autenticado (auth.users), e não salespeople.id — semanticamente incompatível com a FK que o dicionário declara.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+## Parcial (66)
 
 ### F3069 · Erro invalid_provider_credentials (502) e teste de credencial em /admin/conexoes
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Token Meta/Twilio/Z-API expirado; UI permite testar credencial.
 - **Fontes:** `docs/FAQ_TROUBLESHOOTING.md:19`
-- **O que falta:** Expor o teste de credencial de canal em /admin/conexoes (ou corrigir o doc para /multichannel); mapear 401/403 do provedor (token expirado) para invalid_provider_credentials em send-multichannel-message; ler o corpo do FunctionsHttpError em useTestChannelSend para mostrar o código de erro real.
-- **Evidência:** Erro literal existe só em supabase/functions/send-multichannel-message/index.ts:324-328 (502 quando o jsonb credentials é malformado, não quando o token Meta/Twilio/Z-API expira). /admin/conexoes (src/routes/AppRoutes.tsx:965; src/pages/admin/AdminConexoesPage.tsx:102-109) só tem abas Bancos/Bitrix24/n8n/MCP/Webhooks, sem credencial de canal. O botão de teste de canal está em outra rota: src/components/multichannel/TestSendButton.tsx:38 ('Enviar teste'), montado em ChannelCredentialsManager.tsx:68 → src/pages/Multichannel.tsx:19 (/multichannel). useTestChannelSend (src/hooks/multichannel/useChannelCredentials.ts:99-124) chama send-multichannel-message (na allowlist deploy.yml:144); com 502 o invoke cai em onError e mostra toast genérico, não o código invalid_provider_credentials.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Expor teste de credencial em /admin/conexoes ou corrigir doc; mapear erro do provedor para invalid_provider_credentials.
+- **Evidência:** Erro literal existe só em supabase/functions/send-multichannel-message/index.ts:324-328 (502 quando o jsonb credentials é malformado, não quando o token Meta/Twilio/Z-API expira). /admin/conexoes (src/routes/AppRoutes.tsx:965; src/pages/admin/AdminConexoesPage.tsx:102-109) só tem abas Bancos/Bitrix24/n8n/MCP/Webhooks, sem credencial de canal. O botão de teste de canal está em outra rota: src/components/multichannel/TestSendButton.tsx:38 ('Enviar teste'), montado em ChannelCredentialsManager.tsx:68 → src/pages/Multichannel.tsx:19 (/multichannel). useTestChannelSend (src/hooks/multichannel/useChannelCredentials.ts:99-124) chama send-multichannel-message (na allowlist deploy.yml:144); com 502 o invoke cai em onError e mostra toast genérico, não o código invalid_provider_credentials.| cético: Confirmado: AdminConexoesPage.tsx:102-109 só tem abas Bancos/Bitrix24/n8n/MCP/Webhooks (lido integr…
 
 ### F3070 · WhatsApp Tactical Dispatch: botões de disparo + logs de conversa em tempo real
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Botões de disparo WhatsApp e estrutura de logs de conversa em tempo real.
 - **Fontes:** `docs/reports/AUDIT_REPORT.md:8-8`
-- **O que falta:** Componente que liste o histórico de whatsapp_conversations da venda (useQuery + canal realtime), adicionar a tabela à publication supabase_realtime e mostrar o inbound junto do outbound.
-- **Evidência:** Disparo real: src/components/sales/WhatsAppDialog.tsx:34 ('WhatsApp Tactical Dispatch') e :50-61 ('Disparar Agora') → src/hooks/useWhatsApp.ts:30-34 invoca send-multichannel-message (na allowlist) e grava log em whatsapp_conversations (useWhatsApp.ts:39-45; tabela com RLS, 2 policies, snapshot tables/public/whatsapp_conversations.md). A edge grava o outbound via rpc record_outbound_message (send-multichannel-message/index.ts:380; função existe em functions.md:314). Montado em SaleHUDCard.tsx:154/275 → /vendas. Mas 'logs de conversa em tempo real' não existe: nenhum leitor de whatsapp_conversations (grep 'whatsapp_conversations' em src → só o insert em useWhatsApp.ts:39), sem postgres_changes no dialog, e a tabela não está na publication realtime (whatsapp_conversations.md: 'realtime (publication)| não'). A mensagem inicial do textarea é template fixo (WhatsAppDialog.tsx:17-19).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Leitor/realtime de whatsapp_conversations na UI da venda.
+- **Evidência:** Disparo real: src/components/sales/WhatsAppDialog.tsx:34 ('WhatsApp Tactical Dispatch') e :50-61 ('Disparar Agora') → src/hooks/useWhatsApp.ts:30-34 invoca send-multichannel-message (na allowlist) e grava log em whatsapp_conversations (useWhatsApp.ts:39-45; tabela com RLS, 2 policies, snapshot tables/public/whatsapp_conversations.md). A edge grava o outbound via rpc record_outbound_message (send-multichannel-message/index.ts:380; função existe em functions.md:314). Montado em SaleHUDCard.tsx:154/275 → /vendas. Mas 'logs de conversa em tempo real' não existe: nenhum leitor de whatsapp_conversations (grep 'whatsapp_conversations' em src → só o insert em useWhatsApp.ts:39), sem postgres_changes no dialog, e a tabela não está na publication realtime (whatsapp_conversations.md: 'realtime (publication)| não'). A mensagem inicial do textarea é template fixo (WhatsAppDialog.tsx:17-19). \| cétic…
+
+### F6177 · [SDR] Multicanal — dashboard/gráficos (IMPLEMENTADO_PARCIAL)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Multicanal — dashboard/gráficos. UI: src/components/multichannel/MultichannelDashboard.tsx, ChannelStatsCards.tsx. Hook: useOutboundMessagesByDay:39. Edge/Tabela: outbound_messages, channel_interactions. Linhas no banco: 0 / 0. Quem dispara: usuário. O que falta: Dashboard sobre tabela vazia
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:275-275`
+- **O que falta:** Gravar em channel_interactions (no envio e no inbound/webhook de status) ou mudar MultichannelDashboard/ChannelStatsCards para ler de outbound_messages; hoje o painel sempre mostra zero.
+- **Evidência:** src/hooks/useMultichannel.ts:143 e :171 só leem public.channel_interactions (useChannelInteractions, useChannelStats/byDay em :204); grep -rn 'channel_interactions' em src e supabase/functions não mostra nenhum INSERT/UPDATE nessa tabela, só as 2 leituras e referências de tipo em src/integrations/supabase/types.ts. No snapshot, triggers.md:73 confirma que o único trigger de channel_interactions é AFTER INSERT (reage a dados, não os produz). Os envios reais vão para outbound_messages via RPC record_outbound_message (chamada em supabase/functions/send-multichannel-message/index.ts, linha próxima a 380), tabela que MultichannelDashboard.tsx não lê — só o SequenceSendsWidget (via useOutboundMessagesByDay) lê outbound_messages.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6184 · Componente/tela ClickToCallButton (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Power Dialer — click-to-call. UI: src/components/dialer/ClickToCallButton.tsx. Hook: useClickToCall.ts:24,46,72. Edge/Tabela: twilio-click-to-call / twilio_call_sessions, call_logs, channel_credentials. Linhas no banco: 0 / 0 / 0. Quem dispara: usuário. O que falta: Bloqueado por channel_credentials=0 (useClickToCall.ts:24 busca credencial antes de discar)| UI de click-to-call em src/components/dialer/ClickToCallButton.tsx.
+- **Fontes:** `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:287-287`, `docs/estado/13_INTEGRACOES.md:62`
+- **O que falta:** Incluir twilio-click-to-call, twilio-call-status e twilio-call-twiml na allowlist ACTIVE de .github/workflows/deploy.yml (liberando vaga no limite de 100), cadastrar credencial Twilio real em channel_credentials e confirmar linhas gravadas em twilio_call_sessions/call_logs.
+- **Evidência:** UI montada: ClickToCallButton (src/components/dialer/ClickToCallButton.tsx:21) usado em CurrentCallCard.tsx:116, que está em PowerDialer. src/hooks/dialer/useClickToCall.ts:23-31 consulta channel_credentials antes de permitir a ligação, e useInitiateCall (linha 46) invoca a edge function 'twilio-click-to-call'. A ACTIVE allowlist de .github/workflows/deploy.yml (linha com 'ACTIVE=...') não contém 'twilio-click-to-call', 'twilio-call-status' nem 'twilio-call-twiml' (grep -o confirma 0 ocorrências para as três).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6185 · Componente/tela RecordingSummaryDrawer (5 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** P074 NI: RecordingSummaryDrawer.tsx:46-57 confidence fixa, mock timestamp.| Doc: `timestamp_sec: 120 + idx*45 // mock timestamp` e `confidence 0.85` fixa. \| Fila canônica do handoff (onda 8): RecordingSummaryDrawer com timestamps, confiança e trechos reais. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13. \| Etapa 74 do plano de 100 etapas (auditoria 30/08; = P074 do handoff): Ausência de conteúdo fabricado quando a análise não existe. \| RecordingSummaryDrawer fabrica confidence, timestamp_sec e excerpt.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:167`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:103-103`, `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:385-385`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:741-741`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:194-210`
+- **O que falta:** Derivar confidence, timestamp_sec e excerpt de dados reais da análise (ex.: offsets/críticos de summarize-call-recording) e, na ausência deles, ocultar o campo em vez de inventar valores fixos.
+- **Evidência:** src/components/conversational/RecordingSummaryDrawer.tsx:38-48: confidence fixo 0.85 e 'timestamp_sec: 120 + idx * 45, // mock timestamp' para cada objeção, com excerpt apenas repetindo o próprio texto da objeção; :50-58: quando key_topics inclui 'Competitor', empurra um item com confidence 0.92, timestamp_sec 300 fixo e excerpt fixo 'O cliente mencionou o concorrente principal ao falar sobre preço.' independente do conteúdo real da chamada. Componente montado (import e render confirmados em ConversationalIntelligenceHub).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3073 · Power dialer com discagem paralela
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Power dialer sequencial.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:207`
-- **O que falta:** Implementar discagem paralela (N chamadas Twilio simultâneas e cancelamento das demais no primeiro 'answered' em twilio-call-status) e incluir twilio-click-to-call/twilio-call-status/twilio-call-twiml na allowlist de deploy.
-- **Evidência:** O power dialer existe e é sequencial: rota /engagement/dialer (src/routes/AppRoutes.tsx:342; menu sidebarMenuData.ts:119,191), fila dialer_queues/dialer_queue_items (src/hooks/dialer/usePowerDialer.ts:30-45,191-213), builder dialer-queue-builder (na allowlist). Discagem paralela ausente: o único 'parallel' no dialer é paralelismo de cálculo de score (supabase/functions/dialer-queue-builder/index.ts:82); twilio-click-to-call recebe um único to_number (src/hooks/dialer/useClickToCall.ts:40-47) e está fora da allowlist.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Discagem paralela real; incluir as twilio-* na allowlist de deploy.
+- **Evidência:** O power dialer existe e é sequencial: rota /engagement/dialer (src/routes/AppRoutes.tsx:342; menu sidebarMenuData.ts:119,191), fila dialer_queues/dialer_queue_items (src/hooks/dialer/usePowerDialer.ts:30-45,191-213), builder dialer-queue-builder (na allowlist). Discagem paralela ausente: o único 'parallel' no dialer é paralelismo de cálculo de score (supabase/functions/dialer-queue-builder/index.ts:82); twilio-click-to-call recebe um único to_number (src/hooks/dialer/useClickToCall.ts:40-47) e está fora da allowlist.| cético: Confirmado: dialer-queue-builder está na allowlist deploy.yml (lida); nenhuma das 3 twilio-* (click-to-call, call-status, call-twiml) consta da allowlist ACTIVE em deploy.yml:144-145 (lida integralmente, nenhuma ocorrência de 'twilio' no arquivo).
 
 ### F3074 · Power Dialer paralelo (3-5 números simultâneos)
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta power dialer com discagem paralela.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:45`
-- **O que falta:** Edge que dispare 3-5 chamadas Twilio em paralelo por item da fila, faça a ponte para o vendedor na primeira atendida e o hangup das demais; UI de seleção do modo paralelo no PowerDialer; deploy das twilio-*.
-- **Evidência:** /engagement/dialer (AppRoutes.tsx:342) e dialer_queues existem (usePowerDialer.ts:35), mas sem modo paralelo de 3-5 números: grep -rli 'parallel\\|paralel\\|simultane' src/components/dialer src/hooks/dialer supabase/functions/twilio-click-to-call → 0 resultados; useInitiateCall envia 1 to_number (src/hooks/dialer/useClickToCall.ts:40-47). As twilio-* estão fora da allowlist .github/workflows/deploy.yml:144 (nem a chamada única roda em produção).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Modo paralelo de 3-5 chamadas; deploy das twilio-*.
+- **Evidência:** /engagement/dialer (AppRoutes.tsx:342) e dialer_queues existem (usePowerDialer.ts:35), mas sem modo paralelo de 3-5 números: grep -rli 'parallel\\|paralel\\|simultane' src/components/dialer src/hooks/dialer supabase/functions/twilio-click-to-call → 0 resultados; useInitiateCall envia 1 to_number (src/hooks/dialer/useClickToCall.ts:40-47). As twilio-* estão fora da allowlist .github/workflows/deploy.yml:144 (nem a chamada única roda em produção).| cético: Confirmado: .github/workflows/deploy.yml não contém nenhuma ocorrência de 'twilio' na allowlist ACTIVE (grep -n twilio .github/workflows/deploy.yml → 0 resultados), logo nenhuma twilio-* roda em produção, inclusive a chamada única.
 
 ### F3076 · UI useElevenLabsVoice: configuração de voz/idioma em Settings e leitura de relatórios
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta configuração de voz/idioma em Settings e leitura de relatórios para useElevenLabsVoice (UI atual: 3 imports).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:57`
-- **O que falta:** Campo de idioma em AIAssistantSettings, persistido em salesperson_preferences e repassado ao hook/edge; botão 'ouvir' nos relatórios (ex.: briefing executivo) usando useElevenLabsVoice.speak.
-- **Evidência:** A configuração de voz existe: src/components/settings/AIAssistantSettings.tsx:18,48,247-281 (Select de VOICE_OPTIONS e 'testar voz' via elevenlabs-tts em :75-77), montado em src/pages/Configuracoes.tsx:16,266 (rota /configuracoes AppRoutes.tsx:953); o hook é usado em src/components/assistant/SalesAssistantChat.tsx:17,87 (/assistente). Idioma não configurável: fallback fixo utterance.lang='pt-BR' (src/hooks/useElevenLabsVoice.ts:83) e nenhum campo de idioma em AIAssistantSettings (grep -n -i 'language\\|idioma' → 0). Leitura de relatórios por voz: nenhum import de useElevenLabsVoice fora de SalesAssistantChat/AIAssistantSettings/useSalespersonPreferences.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Campo de idioma persistido; leitura de relatórios por voz.
+- **Evidência:** A configuração de voz existe: src/components/settings/AIAssistantSettings.tsx:18,48,247-281 (Select de VOICE_OPTIONS e 'testar voz' via elevenlabs-tts em :75-77), montado em src/pages/Configuracoes.tsx:16,266 (rota /configuracoes AppRoutes.tsx:953); o hook é usado em src/components/assistant/SalesAssistantChat.tsx:17,87 (/assistente). Idioma não configurável: fallback fixo utterance.lang='pt-BR' (src/hooks/useElevenLabsVoice.ts:83) e nenhum campo de idioma em AIAssistantSettings (grep -n -i 'language\\|idioma' → 0). Leitura de relatórios por voz: nenhum import de useElevenLabsVoice fora de SalesAssistantChat/AIAssistantSettings/useSalespersonPreferences.| cético: Confirmado: AIAssistantSettings.tsx (lido linhas 1-100) importa useElevenLabsVoice-relacionados e tem handleTestVoice chamando elevenlabs-tts via fetchWithUserToken; useElevenLabsVoice.ts:83 (lido) tem utterance.lang fixo em pt…
 
 ### F3080 · Runbook Twilio coerente sobre TWILIO_TWIML_URL
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Runbook diverge sobre TWILIO_TWIML_URL.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:136`
-- **O que falta:** Corrigir docs/runbooks/twilio.md: as envs são override opcional da URL usada no HMAC (não definem para onde a Twilio liga); trocar 'calls' por twilio_call_sessions/call_logs; registrar que as 3 twilio-* estão fora da allowlist de deploy.
-- **Evidência:** A divergência persiste: docs/runbooks/twilio.md:17 diz que TWILIO_TWIML_URL/TWILIO_CALL_STATUS_URL são 'URLs públicas que a Twilio deve chamar', mas twilio-click-to-call monta as URLs a partir de SUPABASE_URL (supabase/functions/twilio-click-to-call/index.ts:204-205) e as duas envs são só override opcional da URL canônica na verificação de assinatura (twilio-call-twiml/index.ts:24; twilio-call-status/index.ts:18-22). O runbook também cita a tabela 'calls' (twilio.md:37), inexistente no snapshot (ls tables/public| grep '^calls.md' → 0), e fala em '401 no click-to-call' quando o 401 de assinatura vem dos callbacks.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Corrigir runbook conforme já descrito; registrar ausência das twilio-* na allowlist.
+- **Evidência:** A divergência persiste: docs/runbooks/twilio.md:17 diz que TWILIO_TWIML_URL/TWILIO_CALL_STATUS_URL são 'URLs públicas que a Twilio deve chamar', mas twilio-click-to-call monta as URLs a partir de SUPABASE_URL (supabase/functions/twilio-click-to-call/index.ts:204-205) e as duas envs são só override opcional da URL canônica na verificação de assinatura (twilio-call-twiml/index.ts:24; twilio-call-status/index.ts:18-22). O runbook também cita a tabela 'calls' (twilio.md:37), inexistente no snapshot (ls tables/public| grep '^calls.md' → 0), e fala em '401 no click-to-call' quando o 401 de assinatura vem dos callbacks. \| cético: Nenhuma evidência nova; a ausência das twilio-* na allowlist de deploy.yml (confirmada por mim) reforça o 'o_que_falta' já apontado sobre registrar isso no runbook.
 
 ### F3082 · Secrets TWILIO_TWIML_URL e TWILIO_CALL_STATUS_URL
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** URLs públicas que a Twilio deve chamar, configuradas como secrets.
 - **Fontes:** `docs/runbooks/twilio.md:17,25-26`
-- **O que falta:** Decidir: ou o click-to-call passa a usar as envs (com fallback SUPABASE_URL) para Url/StatusCallback, ou o doc/runbook passa a descrevê-las como override de HMAC; confirmar os secrets no projeto; incluir as twilio-* na allowlist.
-- **Evidência:** twilio-click-to-call NÃO usa as 2 envs: monta twimlUrl/statusUrl com SUPABASE_URL (supabase/functions/twilio-click-to-call/index.ts:204-205,210-211). As envs são lidas só como override na verificação de assinatura: TWILIO_TWIML_URL em twilio-call-twiml/index.ts:24 e TWILIO_CALL_STATUS_URL em twilio-call-status/index.ts:22. A configuração como secret não é verificável (sem acesso aos secrets). As 3 twilio-* estão fora da allowlist .github/workflows/deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Já descrito pelo verificador original.
+- **Evidência:** twilio-click-to-call NÃO usa as 2 envs: monta twimlUrl/statusUrl com SUPABASE_URL (supabase/functions/twilio-click-to-call/index.ts:204-205,210-211). As envs são lidas só como override na verificação de assinatura: TWILIO_TWIML_URL em twilio-call-twiml/index.ts:24 e TWILIO_CALL_STATUS_URL em twilio-call-status/index.ts:22. A configuração como secret não é verificável (sem acesso aos secrets). As 3 twilio-* estão fora da allowlist .github/workflows/deploy.yml:144.| cético: Confirmado: nenhuma ocorrência de 'twilio' na allowlist ACTIVE de deploy.yml:144-145 (lida integralmente), logo as 3 twilio-* (incluindo click-to-call) estão fora da allowlist.
 
 ### F3085 · Chamadas de entrada (inbound voice)
 
 - **Tipo:** Edge function
 - **O que os docs afirmam:** Chamadas de entrada não existem.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:205`
-- **O que falta:** Edge de Voice URL para o número Twilio que resolva o vendedor pelo número chamado (channel_credentials.from_number), grave twilio_call_sessions/call_logs com direction=inbound e associe ao cliente pelo Caller; deploy na allowlist; UI de chamadas recebidas.
-- **Evidência:** Não há webhook dedicado a chamada entrante: grep -rln -i 'twilio-inbound\\|inbound-call\\|incoming-call\\|inbound_call' supabase/functions src → 0 resultados. twilio-call-twiml só considera a 'perna de entrada' para o consentimento (index.ts:135-140) e roteia para o agent_phone do owner_id passado na query (index.ts:56-63,104,157-158): não há roteamento pelo número chamado nem registro do inbound em call_logs/atividade. twilio-call-twiml está fora da allowlist deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Já descrito pelo verificador original.
+- **Evidência:** Não há webhook dedicado a chamada entrante: grep -rln -i 'twilio-inbound\\|inbound-call\\|incoming-call\\|inbound_call' supabase/functions src → 0 resultados. twilio-call-twiml só considera a 'perna de entrada' para o consentimento (index.ts:135-140) e roteia para o agent_phone do owner_id passado na query (index.ts:56-63,104,157-158): não há roteamento pelo número chamado nem registro do inbound em call_logs/atividade. twilio-call-twiml está fora da allowlist deploy.yml:144.| cético: Nenhuma evidência nova que mude o veredito; twilio-call-twiml confirmado fora da allowlist (ver checagem geral de deploy.yml).
 
 ### F3960 · Edge function multichannel-status-webhook (17 afirmações nos docs)
 
@@ -185,9 +210,53 @@
 - **Tipo:** Edge function
 - **O que os docs afirmam:** Respostas recebidas não são ingeridas, só os status.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:129`
-- **O que falta:** Incluir whatsapp-inbound-webhook na allowlist (trocando outra função); ingerir as mensagens inbound de Meta/Twilio/Z-API; gravar e mostrar a resposta no histórico da venda/cliente (whatsapp_conversations direction=inbound) na UI.
-- **Evidência:** A ingestão existe só para Evolution: supabase/functions/whatsapp-inbound-webhook/index.ts:20-24,156,442,462-480 (insere inbound_reply_events e pausa a cadência); config.toml:71-72 verify_jwt=false. Mas a função está fora da allowlist .github/workflows/deploy.yml:144 (não roda em produção). Meta Cloud/Twilio/Z-API: multichannel-status-webhook trata só status (outbound_messages, index.ts:205,226). No CRM, inbound_reply_events só é lido por src/hooks/sequences/useAutoPause.ts:66; nenhuma UI mostra a mensagem recebida (whatsapp_conversations não tem leitor em src). A tabela inbound_reply_events tem RLS (1 policy).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Já descrito pelo verificador original.
+- **Evidência:** A ingestão existe só para Evolution: supabase/functions/whatsapp-inbound-webhook/index.ts:20-24,156,442,462-480 (insere inbound_reply_events e pausa a cadência); config.toml:71-72 verify_jwt=false. Mas a função está fora da allowlist .github/workflows/deploy.yml:144 (não roda em produção). Meta Cloud/Twilio/Z-API: multichannel-status-webhook trata só status (outbound_messages, index.ts:205,226). No CRM, inbound_reply_events só é lido por src/hooks/sequences/useAutoPause.ts:66; nenhuma UI mostra a mensagem recebida (whatsapp_conversations não tem leitor em src). A tabela inbound_reply_events tem RLS (1 policy).| cético: Confirmado: grep -n whatsapp-inbound-webhook na allowlist ACTIVE de deploy.yml → ausente (a string ACTIVE não contém 'whatsapp-inbound-webhook'), reforçando que a função não roda em produção.
+
+### F6191 · RPC match_whatsapp_reply_to_enrollment existe em produção
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Inexistente (PGRST202) antes de B7; casamento de respostas do WhatsApp depende dela e de publicar whatsapp-inbound-webhook. Migration 20261027211000.
+- **Fontes:** `docs/prod-readiness.md:883`
+- **O que falta:** Incluir whatsapp-inbound-webhook na allowlist ACTIVE de deploy.yml, configurar o webhook do provedor de WhatsApp apontando para ela, e confirmar uma resposta real casada com um enrollment via essa RPC.
+- **Evidência:** Função existe no banco real (functions.md:288, EXECUTE apenas service_role). Único chamador no código é supabase/functions/whatsapp-inbound-webhook/index.ts:442 (supabase.rpc('match_whatsapp_reply_to_enrollment', ...)). A allowlist ACTIVE de .github/workflows/deploy.yml não contém 'whatsapp-inbound-webhook' (grep -o → 0 ocorrências), ou seja, a edge function não é deployada em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6192 · RPC/função SQL `complete_call_recording_ingest_job`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `complete_call_recording_ingest_job` com última definição em 20260712230117_598d71a5-beaa-46b3-876a-df1bde70d0f7.sql, grants "service_role" e uso no front "—".
+- **Fontes:** `docs/API.md:530-530`
+- **O que falta:** Incluir process-call-recording-ingest na allowlist ACTIVE de deploy.yml e revogar o EXECUTE de 'authenticated' (ou adicionar checagem de papel), já que a função é SECURITY DEFINER sem validação interna.
+- **Evidência:** Função existe (functions.md:134; SECURITY DEFINER, sem checagem de papel no corpo do SQL do snapshot). Único chamador: supabase/functions/process-call-recording-ingest/index.ts:134 e :141. Essa edge function NÃO está na allowlist ACTIVE de deploy.yml (grep -o 'process-call-recording-ingest' → 0). O cron 39 'process-call-recording-ingest-1min' (cron.md:29) dispara net.http_post via trigger_internal_edge_job contra uma função não deployada — 'succeeded' no log de cron só comprova o enqueue, não a execução. Grants reais incluem 'authenticated, service_role' (functions.md:134), não apenas service_role.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6193 · RPC/função SQL `dequeue_call_recording_ingest_jobs`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `dequeue_call_recording_ingest_jobs` com última definição em 20260712230117_598d71a5-beaa-46b3-876a-df1bde70d0f7.sql, grants "service_role" e uso no front "—".
+- **Fontes:** `docs/API.md:545-545`
+- **O que falta:** Deployar process-call-recording-ingest (allowlist) e restringir o EXECUTE a service_role.
+- **Evidência:** Função existe (functions.md:149; SECURITY DEFINER, UPDATE ... FOR UPDATE SKIP LOCKED, sem checagem de papel no corpo). Único chamador: process-call-recording-ingest/index.ts:76, edge function fora da allowlist ACTIVE de deploy.yml (grep -o → 0). Grants reais 'authenticated, service_role' (functions.md:149), ou seja, qualquer usuário autenticado pode reservar jobs.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6196 · RPC/função SQL `update_call_recording_summary`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `update_call_recording_summary` com última definição em 20260417122626_dc9224cc-f218-47fe-8306-93dcad7150f4.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/API.md:769-769`
+- **O que falta:** Incluir summarize-call-recording na allowlist ACTIVE de deploy.yml e confirmar que call_recordings.summary é gravado em produção.
+- **Evidência:** Função existe (functions.md:372). Único chamador: supabase/functions/summarize-call-recording/index.ts:196, consumido pelo front via useSummarizeRecording/useTranscribeRecording. A edge 'summarize-call-recording' NÃO está na allowlist ACTIVE de deploy.yml (grep -o → 0), portanto não roda em produção e a RPC nunca é chamada de fato.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6197 · RPC/função SQL `update_call_recording_transcript`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `update_call_recording_transcript` com última definição em 20260417115509_514f0fe4-af62-4b72-aec8-3ce37b4ed9ac.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/API.md:770-770`
+- **O que falta:** Incluir transcribe-call-recording na allowlist ACTIVE de deploy.yml e confirmar transcrição real gravada em call_recordings.
+- **Evidência:** Função existe (functions.md:373). Único chamador: supabase/functions/transcribe-call-recording/index.ts (múltiplas linhas), consumido pelo front via useTranscribeRecording. A edge 'transcribe-call-recording' NÃO está na allowlist ACTIVE de deploy.yml (grep -o → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3967 · Hook useClickToCall invoca twilio-click-to-call
 
@@ -197,176 +266,166 @@
 - **O que falta:** Deployar twilio-click-to-call (allowlist deploy.yml:144); frontend já está ligado.
 - **Evidência:** arquivo src/hooks/dialer/useClickToCall.ts existe mas hook não consta em hooks.json (não exportado/indexado)| cético: Hook existe e é exportado: src/hooks/dialer/useClickToCall.ts:37 (useInitiateCall) invoca functions.invoke('twilio-click-to-call') em :46; consumido por src/components/dialer/ClickToCallButton.tsx, montado em CurrentCallCard.tsx:116 → PowerDialer.tsx:165 (AppRoutes.tsx:342) e SDRDashboard.tsx:557. A pré-checagem errou ao dizer 'não exportado', mas o veredito se mantém: twilio-click-to-call ausente da allowlist .github/workflows/deploy.yml:144.
 
+### F6199 · Hook useElevenLabsVoice (7 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Frontend consome voz via src/hooks/useElevenLabsVoice.ts.| Doc lista o hook `useElevenLabsVoice.ts` — voz ElevenLabs. \| src/hooks/useElevenLabsVoice.ts consome as functions ElevenLabs. \| Backend/hook pronto para síntese de voz (ElevenLabs); UI atual: 3 imports. \| 1 export default em todo src/hooks. \| Integração de voz desconectada ou usa outro caminho (INFERIDO; interior do hook não lido). \| Doc: `isApiConfigured = true` fixo ("assume it is for now") e handlers vazios; edge `elevenlabs-stt` não é chamada, STT usa Web Speech do navegador.
+- **Fontes:** `docs/runbooks/elevenlabs.md:6-7`, `docs/DOCUMENTACAO_SISTEMA.md:863,1251-1259`, `docs/estado/13_INTEGRACOES.md:69`, `docs/FUNCIONALIDADES_SEM_UI.md:57`, `docs/estado/09_HOOKS_SERVICES.md:155`, `docs/estado/09_HOOKS_SERVICES.md:313-315,467` e mais 1
+- **O que falta:** Substituir isApiConfigured fixo por checagem real (ex.: capturar erro api_key_not_configured do elevenlabs-voice) e decidir/documentar o STT: ligar elevenlabs-stt de fato ou remover a referência à integração de voz ElevenLabs para reconhecimento.
+- **Evidência:** Hook montado: SalesAssistantChat.tsx importa e consome isApiConfigured (linhas 86 e 383), rota /assistente. src/hooks/useElevenLabsVoice.ts: comentário '// Check if ElevenLabs API is configured (we'll assume it is for now)' seguido de 'const isApiConfigured = true;' (hardcoded, não checagem real), exposto no retorno do hook e consumido no componente. TTS real funciona via fetch a '${SUPABASE_URL}/functions/v1/elevenlabs-voice' (na allowlist ACTIVE) com fallback de voz do navegador. Já o STT usa só Web Speech API do navegador (startListening com window.SpeechRecognition); não há nenhuma chamada a 'elevenlabs-stt' no hook, e essa function está fora da allowlist ACTIVE (grep -o → 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3088 · Callbacks Twilio sem validação de X-Twilio-Signature
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** twilio-call-status e twilio-call-twiml não verificam assinatura Twilio adequadamente.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:186-186`
-- **O que falta:** Incluir twilio-call-status e twilio-call-twiml (e twilio-click-to-call) na allowlist de deploy e confirmar TWILIO_AUTH_TOKEN/credencial do tenant em produção.
-- **Evidência:** A afirmação 'sem validação' está superada: twilio-call-status/index.ts:3,113-133 e twilio-call-twiml/index.ts:3,112-130 validam X-Twilio-Signature (HMAC via verifyTwilioSignatureAny em _shared/webhook-auth.ts), com token do tenant e fallback TWILIO_AUTH_TOKEN, e respondem 401 em falha; teste em supabase/functions/_shared/webhook-auth_twilio_any_test.ts. Porém as duas funções estão fora da allowlist .github/workflows/deploy.yml:144, logo os callbacks não existem em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Já descrito pelo verificador original.
+- **Evidência:** A afirmação 'sem validação' está superada: twilio-call-status/index.ts:3,113-133 e twilio-call-twiml/index.ts:3,112-130 validam X-Twilio-Signature (HMAC via verifyTwilioSignatureAny em _shared/webhook-auth.ts), com token do tenant e fallback TWILIO_AUTH_TOKEN, e respondem 401 em falha; teste em supabase/functions/_shared/webhook-auth_twilio_any_test.ts. Porém as duas funções estão fora da allowlist .github/workflows/deploy.yml:144, logo os callbacks não existem em produção.| cético: Confirmado: twilio-call-status e twilio-call-twiml ausentes da allowlist ACTIVE de deploy.yml (grep -n twilio .github/workflows/deploy.yml → 0 ocorrências em todo o arquivo).
 
 ### F3089 · Click-to-call integrado (Twilio/RingCentral)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Falta click-to-call integrado.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:46`
-- **O que falta:** Deployar as 3 twilio-* (entrar na allowlist de 100), cadastrar a credencial Twilio do tenant e validar uma chamada real gravando call_logs; botão de ligar também na ficha do contato/cliente, não só no Power Dialer.
-- **Evidência:** Front pronto: src/components/dialer/ClickToCallButton.tsx usado em CurrentCallCard.tsx:12 (PowerDialer, /engagement/dialer AppRoutes.tsx:342); useInitiateCall invoca twilio-click-to-call (src/hooks/dialer/useClickToCall.ts:46-47); log em call_logs via twilio-call-status/index.ts:243-249 e via disposição manual em usePowerDialer.ts:213-230 (a tabela call_logs existe no snapshot). Mas twilio-click-to-call, twilio-call-status e twilio-call-twiml estão fora da allowlist .github/workflows/deploy.yml:144, então o botão falha em produção. Sem RingCentral (grep -rli ringcentral src supabase → 0).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Já descrito pelo verificador original.
+- **Evidência:** Front pronto: src/components/dialer/ClickToCallButton.tsx usado em CurrentCallCard.tsx:12 (PowerDialer, /engagement/dialer AppRoutes.tsx:342); useInitiateCall invoca twilio-click-to-call (src/hooks/dialer/useClickToCall.ts:46-47); log em call_logs via twilio-call-status/index.ts:243-249 e via disposição manual em usePowerDialer.ts:213-230 (a tabela call_logs existe no snapshot). Mas twilio-click-to-call, twilio-call-status e twilio-call-twiml estão fora da allowlist .github/workflows/deploy.yml:144, então o botão falha em produção. Sem RingCentral (grep -rli ringcentral src supabase → 0).| cético: Confirmado: nenhuma das 3 twilio-* está na allowlist ACTIVE (ausência total da palavra 'twilio' em deploy.yml, verificado por grep no arquivo completo).
 
 ### F3090 · Dialer Twilio: twilio-click-to-call chamado pelo front
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Doc: `twilio-click-to-call` é chamada (useClickToCall.ts:46); `twilio-call-status`/`twilio-call-twiml` são webhooks (ausência de chamada no front esperada).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:111-111`
-- **O que falta:** Incluir twilio-click-to-call, twilio-call-status e twilio-call-twiml na allowlist de deploy e verificar com uma chamada real.
-- **Evidência:** O hook invoca a edge: src/hooks/dialer/useClickToCall.ts:46-47 ('twilio-click-to-call'); a edge chama a API Twilio com Url/StatusCallback (supabase/functions/twilio-click-to-call/index.ts:204-216) e grava twilio_call_sessions (:281). twilio-call-status/twiml são webhooks (sem chamada no front, como esperado). Porém nenhuma das três está na allowlist .github/workflows/deploy.yml:144, então a ligação não é iniciada em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Já descrito pelo verificador original.
+- **Evidência:** O hook invoca a edge: src/hooks/dialer/useClickToCall.ts:46-47 ('twilio-click-to-call'); a edge chama a API Twilio com Url/StatusCallback (supabase/functions/twilio-click-to-call/index.ts:204-216) e grava twilio_call_sessions (:281). twilio-call-status/twiml são webhooks (sem chamada no front, como esperado). Porém nenhuma das três está na allowlist .github/workflows/deploy.yml:144, então a ligação não é iniciada em produção.| cético: Mesma confirmação: ausência de 'twilio' na allowlist ACTIVE de deploy.yml.
 
 ### F3091 · Edge function elevenlabs-stt sem functions.invoke literal no front
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Uma das 64/168 funções sem invocador literal em src/. Grupo: Voz ElevenLabs sem invocação. Classificação por grupo deduzida do nome; pg_cron/config.toml não verificados.
 - **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:291-311`
-- **O que falta:** Decidir: ligar o STT do useElevenLabsVoice/upload de áudio a elevenlabs-stt (e deployar) ou remover a pasta como código morto.
-- **Evidência:** supabase/functions/elevenlabs-stt/index.ts existe (lê ELEVENLABS_API_KEY em :63) mas não tem chamador: grep -rn 'elevenlabs-stt' src → 0 resultados; useElevenLabsVoice usa o SpeechRecognition do navegador (src/hooks/useElevenLabsVoice.ts, recognitionRef). Sem cron (grep elevenlabs cron.md → 0) e fora da allowlist .github/workflows/deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Já descrito pelo verificador original.
+- **Evidência:** supabase/functions/elevenlabs-stt/index.ts existe (lê ELEVENLABS_API_KEY em :63) mas não tem chamador: grep -rn 'elevenlabs-stt' src → 0 resultados; useElevenLabsVoice usa o SpeechRecognition do navegador (src/hooks/useElevenLabsVoice.ts, recognitionRef). Sem cron (grep elevenlabs cron.md → 0) e fora da allowlist .github/workflows/deploy.yml:144.| cético: Confirmado: elevenlabs-stt ausente da allowlist ACTIVE (apenas elevenlabs-tts e elevenlabs-voice presentes na string ACTIVE de deploy.yml); sem chamador em src (grep elevenlabs-stt src → 0 resultados, verificado).
 
 ### F3095 · Edge function twilio-call-status sem functions.invoke literal no front
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Uma das 64/168 funções sem invocador literal em src/. Grupo: Webhook de entrada (INFERIDO). Classificação por grupo deduzida do nome; pg_cron/config.toml não verificados.
 - **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:291-311`
-- **O que falta:** incluir 'twilio-call-status' na allowlist ACTIVE do deploy.yml para a function rodar em produção.
-- **Evidência:** supabase/functions/twilio-call-status/index.ts existe (282 linhas) e é referenciado como StatusCallback em supabase/functions/twilio-click-to-call/index.ts:205,211; AUSENTE da allowlist ACTIVE em .github/workflows/deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** incluir 'twilio-call-status' na allowlist ACTIVE do deploy.yml
+- **Evidência:** supabase/functions/twilio-call-status/index.ts existe (282 linhas) e é referenciado como StatusCallback em supabase/functions/twilio-click-to-call/index.ts:205,211; AUSENTE da allowlist ACTIVE em .github/workflows/deploy.yml:144.| cético: grep -o 'twilio-call-status' sobre a linha 144 de .github/workflows/deploy.yml → sem match (ausente da allowlist ACTIVE); função existe em supabase/functions/twilio-call-status/index.ts e usa verifyTwilioSignatureAny (index.ts:3,121-126).
 
 ### F3096 · Edge function twilio-call-twiml sem functions.invoke literal no front
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Uma das 64/168 funções sem invocador literal em src/. Grupo: Webhook de entrada (INFERIDO). Classificação por grupo deduzida do nome; pg_cron/config.toml não verificados.
 - **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:291-311`
-- **O que falta:** incluir 'twilio-call-twiml' na allowlist ACTIVE do deploy.yml.
-- **Evidência:** supabase/functions/twilio-call-twiml/index.ts existe e é referenciada em supabase/functions/twilio-click-to-call/index.ts:204; AUSENTE da allowlist ACTIVE (.github/workflows/deploy.yml:144).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** incluir 'twilio-call-twiml' na allowlist ACTIVE
+- **Evidência:** supabase/functions/twilio-call-twiml/index.ts existe e é referenciada em supabase/functions/twilio-click-to-call/index.ts:204; AUSENTE da allowlist ACTIVE (.github/workflows/deploy.yml:144).| cético: grep -o 'twilio-call-twiml' sobre deploy.yml:144 → sem match; função existe (supabase/functions/twilio-call-twiml/index.ts) e valida X-Twilio-Signature (index.ts:3,118-123).
 
 ### F3097 · Env TWILIO_CALL_STATUS_URL (status callback)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** URL de callback de status das chamadas.
 - **Fontes:** `docs/FAQ_TROUBLESHOOTING.md:11`
-- **O que falta:** deploy de twilio-call-status (mesma ação do F3095) para a env entrar em uso real.
-- **Evidência:** Env lida em supabase/functions/twilio-call-status/index.ts:18,22 (Deno.env.get("TWILIO_CALL_STATUS_URL")); a function que a consome não está na allowlist ACTIVE de deploy (.github/workflows/deploy.yml:144), então a env não tem efeito em produção hoje.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** deploy de twilio-call-status para a env ter efeito real
+- **Evidência:** Env lida em supabase/functions/twilio-call-status/index.ts:18,22 (Deno.env.get("TWILIO_CALL_STATUS_URL")); a function que a consome não está na allowlist ACTIVE de deploy (.github/workflows/deploy.yml:144), então a env não tem efeito em produção hoje.| cético: Função consumidora (twilio-call-status) confirmada ausente da allowlist (ver F3095); a env em si não foi reverificada linha a linha mas depende diretamente de uma function não deployada.
 
 ### F3098 · Envio via MessageBird suportado
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** MessageBird aparece na UI mas o envio responde provider_not_supported (send-multichannel-message/index.ts:306).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:129`
-- **O que falta:** implementar sendMessageBird() e um case 'messagebird' em send-multichannel-message/index.ts, ou remover a opção da UI.
-- **Evidência:** src/hooks/multichannel/useChannelCredentials.ts:6 lista 'messagebird'; src/components/multichannel/multichannelHelpers.ts:15,73 expõe na UI; supabase/functions/send-multichannel-message/index.ts:339-377 — switch só trata 'twilio','meta_cloud','evolution','zapi'; 'messagebird' cai no default (376-377) → provider_not_supported.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** implementar sendMessageBird()/case 'messagebird' em send-multichannel-message/index.ts, ou remover da UI
+- **Evidência:** src/hooks/multichannel/useChannelCredentials.ts:6 lista 'messagebird'; src/components/multichannel/multichannelHelpers.ts:15,73 expõe na UI; supabase/functions/send-multichannel-message/index.ts:339-377 — switch só trata 'twilio','meta_cloud','evolution','zapi'; 'messagebird' cai no default (376-377) → provider_not_supported.| cético: src/hooks/multichannel/useChannelCredentials.ts:6 lista 'messagebird'; src/components/multichannel/multichannelHelpers.ts:15,73 expõe na UI; supabase/functions/send-multichannel-message/index.ts:358-368 trata apenas twilio/meta_cloud/evolution/zapi — 'messagebird' cai no default (linha ~376) → provider_not_supported (lido diretamente no arquivo); banco real (tables/public/channel_credentials.md) tem channel_credentials_provider_check permitindo 'messagebird', confirmando que a UI/banco aceitam mas o envio recusa.
 
 ### F3099 · Etapa canônica 26/08 nº 66: Completar Conversational Intelligence (upload, transcrição, diarização, feed, coaching)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Etapa canônica 66 (plano 26/08, matriz de status 30/08, estado 🔒): chamada→transcrição→insight E2E.
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:216-216`
-- **O que falta:** incluir 'transcribe-call-recording' e 'summarize-call-recording' (ambos existem em supabase/functions/) na allowlist ACTIVE do deploy.yml.
-- **Evidência:** Rotas /conversational-intelligence e recordings montadas (AppRoutes.tsx:349,353); pipeline existe (useUploadCallRecording.ts, useTranscribeRecording.ts:9 invoca 'transcribe-call-recording', useSummarizeRecording.ts:9 invoca 'summarize-call-recording', useDiarizeRecording.ts); PORÉM 'transcribe-call-recording' e 'summarize-call-recording' NÃO constam na allowlist ACTIVE de deploy (.github/workflows/deploy.yml:144, lista com exatas 100 entradas).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** incluir 'transcribe-call-recording' e 'summarize-call-recording' na allowlist ACTIVE do deploy.yml
+- **Evidência:** Rotas /conversational-intelligence e recordings montadas (AppRoutes.tsx:349,353); pipeline existe (useUploadCallRecording.ts, useTranscribeRecording.ts:9 invoca 'transcribe-call-recording', useSummarizeRecording.ts:9 invoca 'summarize-call-recording', useDiarizeRecording.ts); PORÉM 'transcribe-call-recording' e 'summarize-call-recording' NÃO constam na allowlist ACTIVE de deploy (.github/workflows/deploy.yml:144, lista com exatas 100 entradas).| cético: src/routes/AppRoutes.tsx:348,352 monta rotas /conversational-intelligence e /conversational-intelligence/gravacoes; src/hooks/conversational/useTranscribeRecording.ts:10 invoca 'transcribe-call-recording', useSummarizeRecording.ts:10 invoca 'summarize-call-recording', useDiarizeRecording.ts:9 invoca 'diarize-call-recording'; verificado em .github/workflows/deploy.yml:144: 'diarize-call-recording' e 'conversational-intelligence' ESTÃO na …
 
 ### F3101 · Handoff P076: Integrar WhatsApp a provedor real e persistir status do provedor
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Fila canônica do handoff (onda 8): Integrar WhatsApp a provedor real e persistir status do provedor. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.
 - **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:387-387`
-- **O que falta:** fazer o callback do provedor atualizar whatsapp_conversations.status a partir da entrega real — hoje fica congelado em 'sent'.
-- **Evidência:** src/hooks/useWhatsApp.ts:30-35 chama send-multichannel-message (provedor real) e, após sucesso, grava direto status:'sent' em whatsapp_conversations (useWhatsApp.ts:39-45); multichannel-status-webhook só atualiza outbound_messages/sequence_enrollments (edge-functions.json), nunca whatsapp_conversations — grep confirma que só useWhatsApp.ts grava nela.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** ligar o callback real do provedor à atualização de whatsapp_conversations.status
+- **Evidência:** src/hooks/useWhatsApp.ts:30-35 chama send-multichannel-message (provedor real) e, após sucesso, grava direto status:'sent' em whatsapp_conversations (useWhatsApp.ts:39-45); multichannel-status-webhook só atualiza outbound_messages/sequence_enrollments (edge-functions.json), nunca whatsapp_conversations — grep confirma que só useWhatsApp.ts grava nela.| cético: src/hooks/useWhatsApp.ts:30-34 chama send-multichannel-message e, após sucesso, grava direto status:'sent' em whatsapp_conversations (linha 39-44, lido literalmente); grep em supabase/functions/multichannel-status-webhook/index.ts por 'whatsapp_conversations' → 0 ocorrências (só escreve em outbound_messages:205,226 e sequence_enrollments:242) — confirma que o callback do provedor nunca atualiza essa tabela.
 
 ### F3103 · Integração ElevenLabs (STT/TTS/voice)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** ElevenLabs integrado por elevenlabs-stt, elevenlabs-tts e elevenlabs-voice.
 - **Fontes:** `docs/agentes/mapa-do-sistema.md:77`
-- **O que falta:** elevenlabs-stt precisa ser chamada por um fluxo real e incluída na allowlist de deploy; hoje é código morto.
-- **Evidência:** elevenlabs-tts e elevenlabs-voice na allowlist e chamadas pelo front (AIAssistantSettings.tsx; useElevenLabsVoice.ts); elevenlabs-stt órfã — edge-functions.json: chamada_pelo_front:[], orfa:true — e ausente da allowlist.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** elevenlabs-stt precisa de chamador real e entrar na allowlist
+- **Evidência:** elevenlabs-tts e elevenlabs-voice na allowlist e chamadas pelo front (AIAssistantSettings.tsx; useElevenLabsVoice.ts); elevenlabs-stt órfã — edge-functions.json: chamada_pelo_front:[], orfa:true — e ausente da allowlist.| cético: deploy.yml:144 confirma 'elevenlabs-tts' e 'elevenlabs-voice' na allowlist, mas grep -o 'elevenlabs-stt' → sem match; grep -rn 'elevenlabs-stt' src/ → 0 resultados (confirmado nesta sessão) — função órfã e fora do deploy.
 
 ### F3104 · Integração ElevenLabs STT
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** https://api.elevenlabs.io/v1/speech-to-text em elevenlabs-stt/index.ts:67.
 - **Fontes:** `docs/estado/06_DOMINIO_IA_COACHING.md:30`
-- **O que falta:** conectar um fluxo real a elevenlabs-stt e incluí-la na allowlist de deploy.
-- **Evidência:** supabase/functions/elevenlabs-stt/index.ts:67 chama https://api.elevenlabs.io/v1/speech-to-text; grep -rn elevenlabs-stt src/ → 0 resultados; ausente da allowlist ACTIVE; edge-functions.json confirma orfa:true.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** conectar fluxo real e incluir na allowlist
+- **Evidência:** supabase/functions/elevenlabs-stt/index.ts:67 chama https://api.elevenlabs.io/v1/speech-to-text; grep -rn elevenlabs-stt src/ → 0 resultados; ausente da allowlist ACTIVE; edge-functions.json confirma orfa:true.| cético: supabase/functions/elevenlabs-stt/index.ts existe; grep -rn 'elevenlabs-stt' src/ → 0 resultados; deploy.yml:144 não contém 'elevenlabs-stt' (grep -o confirma ausência).
 
 ### F3106 · Integração ElevenLabs: elevenlabs-stt / tts / voice
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** ARCHITECTURE: ElevenLabs via elevenlabs-stt, elevenlabs-tts e elevenlabs-voice.
 - **Fontes:** `docs/ARCHITECTURE.md:109-109`
-- **O que falta:** mesmo gap do F3103/F3104 — stt não está em uso real nem deployado; fluxo de voz hoje é só TTS/voice.
-- **Evidência:** elevenlabs-tts e elevenlabs-voice deployadas e usadas (voice via useElevenLabsVoice.ts em SalesAssistantChat.tsx, rota /assistente — AppRoutes.tsx:946, sidebarMenuData.ts:161); elevenlabs-stt órfã e fora da allowlist.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** stt não está em uso real nem deployado; fluxo de voz hoje é só TTS/voice
+- **Evidência:** elevenlabs-tts e elevenlabs-voice deployadas e usadas (voice via useElevenLabsVoice.ts em SalesAssistantChat.tsx, rota /assistente — AppRoutes.tsx:946, sidebarMenuData.ts:161); elevenlabs-stt órfã e fora da allowlist.| cético: elevenlabs-voice chamada em src/hooks/useElevenLabsVoice.ts:128, usada na rota /assistente (AppRoutes.tsx:946) e menu (sidebarMenuData.ts:161); elevenlabs-stt confirmada órfã e fora da allowlist (mesma evidência de F3103/F3104).
 
 ### F3108 · Integração externa: ElevenLabs (voz/STT)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** 3 funções; 2/3 publicadas; elevenlabs-stt indisponível. Chamada real ao provedor não exercida (B4).
 - **Fontes:** `docs/prod-readiness.md:859`
-- **O que falta:** deployar elevenlabs-stt e conectá-la a um fluxo real; chamada real ao provedor e secret não verificáveis sem acesso a painel/logs de produção.
-- **Evidência:** Allowlist ACTIVE contém elevenlabs-tts e elevenlabs-voice mas não elevenlabs-stt (deploy.yml:144); edge-functions.json confirma elevenlabs-stt orfa:true — exatamente '2/3 publicadas, stt indisponível' descrito no doc.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** deployar elevenlabs-stt e conectá-la a um fluxo real
+- **Evidência:** Allowlist ACTIVE contém elevenlabs-tts e elevenlabs-voice mas não elevenlabs-stt (deploy.yml:144); edge-functions.json confirma elevenlabs-stt orfa:true — exatamente '2/3 publicadas, stt indisponível' descrito no doc.| cético: Confirmado: 'elevenlabs-tts' e 'elevenlabs-voice' na allowlist ACTIVE (deploy.yml:144), 'elevenlabs-stt' ausente (grep -o sem match) — exatamente '2/3 publicadas' do doc citado.
 
 ### F3111 · Integração externa: Twilio (click-to-call, call-status, call-twiml)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** 3 funções Twilio não publicadas (0/3). Chamada real ao provedor não exercida (B4).
 - **Fontes:** `docs/prod-readiness.md:871`
-- **O que falta:** incluir as 3 functions Twilio na allowlist ACTIVE do deploy.yml; só então validar chamada real.
-- **Evidência:** nenhuma das três (twilio-click-to-call, twilio-call-status, twilio-call-twiml) consta na allowlist ACTIVE (deploy.yml:144); código completo e ligado ao front: useClickToCall.ts → ClickToCallButton.tsx → CurrentCallCard.tsx → PowerDialer.tsx, rota /engagement/dialer (sidebarMenuData.ts:119).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** incluir as 3 functions Twilio na allowlist ACTIVE do deploy.yml
+- **Evidência:** nenhuma das três (twilio-click-to-call, twilio-call-status, twilio-call-twiml) consta na allowlist ACTIVE (deploy.yml:144); código completo e ligado ao front: useClickToCall.ts → ClickToCallButton.tsx → CurrentCallCard.tsx → PowerDialer.tsx, rota /engagement/dialer (sidebarMenuData.ts:119).| cético: grep -o confirma que nenhuma das três — twilio-click-to-call, twilio-call-status, twilio-call-twiml — aparece na allowlist ACTIVE (deploy.yml:144); front confirmado ligado: ClickToCallButton (src/components/dialer/ClickToCallButton.tsx) usado em CurrentCallCard.tsx:116, este usado no PowerDialer, rota /engagement/dialer (AppRoutes.tsx:342) e menu (sidebarMenuData.ts:119).
 
 ### F3112 · Integração externa: WhatsApp inbound webhook
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** 1 função (whatsapp-inbound-webhook) não publicada (0/1). Chamada real ao provedor não exercida (B4).
 - **Fontes:** `docs/prod-readiness.md:865`
-- **O que falta:** incluir 'whatsapp-inbound-webhook' na allowlist ACTIVE do deploy.yml.
-- **Evidência:** whatsapp-inbound-webhook ausente da allowlist ACTIVE (deploy.yml:144); código existe, usa WHATSAPP_INBOUND_WEBHOOK_SECRET, grava em inbound_reply_events/outbound_messages/sequence_step_executions e chama match_whatsapp_reply_to_enrollment/auto_pause_enrollment (edge-functions.json).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** incluir 'whatsapp-inbound-webhook' na allowlist ACTIVE do deploy.yml
+- **Evidência:** whatsapp-inbound-webhook ausente da allowlist ACTIVE (deploy.yml:144); código existe, usa WHATSAPP_INBOUND_WEBHOOK_SECRET, grava em inbound_reply_events/outbound_messages/sequence_step_executions e chama match_whatsapp_reply_to_enrollment/auto_pause_enrollment (edge-functions.json).| cético: grep -o 'whatsapp-inbound-webhook' sobre deploy.yml:144 → sem match (ausente da allowlist ACTIVE), confirmado também pelo doc interno docs/auditoria/funcionalidades-pendentes-2026-11-28/05-whatsapp-multicanal-voz.md:189,410 ('fora da allowlist... grep → 0 resultados'); function existe em supabase/functions/whatsapp-inbound-webhook/.
 
 ### F3113 · Integração Twilio (voz): twilio-call-status / twiml / click-to-call
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** ARCHITECTURE: Twilio integrado via twilio-call-status, twilio-call-twiml e twilio-click-to-call.
 - **Fontes:** `docs/ARCHITECTURE.md:108-108`
-- **O que falta:** deploy das 3 functions Twilio (incluir na allowlist ACTIVE).
-- **Evidência:** botão de ligar montado (ClickToCallButton em CurrentCallCard.tsx, usado em PowerDialer.tsx, rota /engagement/dialer); as 3 functions Twilio estão AUSENTES da allowlist ACTIVE (deploy.yml:144) — ARCHITECTURE.md:108 declara 'implementado' mas não roda em produção hoje.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** deploy das 3 functions Twilio (incluir na allowlist ACTIVE)
+- **Evidência:** botão de ligar montado (ClickToCallButton em CurrentCallCard.tsx, usado em PowerDialer.tsx, rota /engagement/dialer); as 3 functions Twilio estão AUSENTES da allowlist ACTIVE (deploy.yml:144) — ARCHITECTURE.md:108 declara 'implementado' mas não roda em produção hoje.| cético: Botão de ligar confirmado montado (ClickToCallButton→CurrentCallCard→PowerDialer, rota /engagement/dialer); as 3 functions Twilio confirmadas ausentes da allowlist ACTIVE (deploy.yml:144, grep -o sem match para as três) — ARCHITECTURE.md declara 'implementado' mas não roda em produção hoje.
 
 ### F3114 · Integração Twilio (voz/dialer)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Twilio integrado por twilio-call-status, twilio-call-twiml e twilio-click-to-call.
 - **Fontes:** `docs/agentes/mapa-do-sistema.md:76`
-- **O que falta:** deploy das 3 functions Twilio (mesma ação de F3111/F3113).
-- **Evidência:** assinatura X-Twilio-Signature validada no código (twilio-call-status/index.ts:121-126, twilio-call-twiml/index.ts:118-123 via verifyTwilioSignatureAny); nenhuma das 3 functions está na allowlist ACTIVE (deploy.yml:144) — o próprio doc citado já registra 'click-to-call deployada (hoje listada como não deployada)', confirmado nesta sessão para as 3 functions.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** deploy das 3 functions Twilio (mesma ação de F3111/F3113)
+- **Evidência:** assinatura X-Twilio-Signature validada no código (twilio-call-status/index.ts:121-126, twilio-call-twiml/index.ts:118-123 via verifyTwilioSignatureAny); nenhuma das 3 functions está na allowlist ACTIVE (deploy.yml:144) — o próprio doc citado já registra 'click-to-call deployada (hoje listada como não deployada)', confirmado nesta sessão para as 3 functions.| cético: verifyTwilioSignatureAny confirmado usado em twilio-call-status/index.ts:3,121-126 e twilio-call-twiml/index.ts:3,118-123; as 3 functions Twilio confirmadas ausentes da allowlist ACTIVE (deploy.yml:144).
 
 ### F3118 · Plano 30/08 etapa 76 (P076): Integrar WhatsApp a provedor real e persistir status do provedor
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Etapa 76 do plano de 100 etapas (auditoria 30/08; = P076 do handoff): Nenhum sent/sucesso otimista antes de confirmação do provedor.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:743-743`
-- **O que falta:** mesmo de F3101 — ligar o callback real do provedor à atualização de whatsapp_conversations.status.
-- **Evidência:** mesma evidência de F3101 — useWhatsApp.ts:30-45 chama provedor real via send-multichannel-message e grava status:'sent' direto em whatsapp_conversations sem nunca ser atualizado por callback (multichannel-status-webhook só escreve em outbound_messages/sequence_enrollments).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** mesmo gap de F3101 — ligar callback real do provedor à atualização de whatsapp_conversations.status
+- **Evidência:** mesma evidência de F3101 — useWhatsApp.ts:30-45 chama provedor real via send-multichannel-message e grava status:'sent' direto em whatsapp_conversations sem nunca ser atualizado por callback (multichannel-status-webhook só escreve em outbound_messages/sequence_enrollments).| cético: mesma evidência de F3101 — useWhatsApp.ts:39-44 grava status:'sent' direto, sem nunca ser atualizado por callback real (multichannel-status-webhook só escreve em outbound_messages/sequence_enrollments, grep confirma 0 ocorrências de 'whatsapp_conversations' nesse arquivo).
 
 ### F3119 · Provedores multicanal configurados (channel_credentials) e crons
 
@@ -442,6 +501,15 @@
 - **O que falta:** Checar consentimento no upload manual (useUploadCallRecording.ts / process-call-recording-ingest) antes de persistir; deployar twilio-call-twiml para o fluxo automático valer.
 - **Evidência:** twilio-call-twiml/index.ts:142-158 HOJE checa consentimento: default 'do-not-record', só muda para 'record-from-answer' se has_phone_consent(phone,'voice_recording') (RPC) retornar true. Fix entrou no commit 8939e122e (2026-10-18), DEPOIS do doc de auditoria citado (2026-10-12) — claim desatualizada para esse arquivo. Mas useUploadCallRecording.ts (upload manual) e process-call-recording-ingest não chamam has_phone_consent/has_active_consent (grep consent → 0 resultados em ambos) — permanece sem checagem.| cético: twilio-call-twiml/index.ts:142-155: default 'do-not-record', só grava se RPC has_phone_consent(phone,'voice_recording') = true; função existe no banco real (functions.md:250). Mas twilio-call-twiml está fora da allowlist ACTIVE (deploy.yml:144). Upload manual: grep -i consent em src/hooks/conversational/useUploadCallRecording.ts, CallRecordingUploader.tsx e supabase/functions/…
 
+### F6202 · RLS da tabela channel_credentials (3 afirmações nos docs)
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela channel_credentials existe em produção com RLS on e 4 policies (snapshot contexto 2026-11-12). OK.| Token em texto puro, legível por qualquer admin/manager de qualquer tenant (migrations/20260417112931_*.sql:19-21). \| Credenciais em texto puro.
+- **Fontes:** `docs/prod-readiness.md:506`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:136`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:139`
+- **O que falta:** Mover os campos secretos para fora do jsonb (Vault/pgsodium ou integration_secret_refs), parar de devolver 'credentials' em claro ao navegador (select específico em vez de '*') e restringir SELECT de segredos ao dono e ao service_role.
+- **Evidência:** RLS ligado, 4 policies confirmadas (tables/public/channel_credentials.md): SELECT, UPDATE e DELETE usam USING '(owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())', ou seja, qualquer admin/manager lê/altera/apaga credenciais de qualquer owner. Coluna 'credentials' é jsonb puro (coluna 6), sem pgsodium/vault (nenhuma referência a channel_credentials em vault). src/hooks/multichannel/useChannelCredentials.ts grava 'credentials' direto do front no INSERT (linha ~50) e relê com select('*') (linha ~26), devolvendo o jsonb em texto puro ao navegador. Existe caminho via integration_secret_refs (FK em channel_credentials.md; resolveChannelCredentials usado em send-multichannel-message/index.ts) mas a UI de conexão não o usa.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3132 · Validação HMAC X-Twilio-Signature em _shared/webhook-auth.ts (verifyTwilioSignature :177, verifyTwilioSignatureAny :200)
 
 - **Tipo:** Segurança/RLS
@@ -457,6 +525,24 @@
 - **Fontes:** `docs/runbooks/twilio.md:16,23-24,42-44`
 - **O que falta:** Deployar twilio-call-status e twilio-call-twiml (allowlist ACTIVE) com TWILIO_AUTH_TOKEN configurado.
 - **Evidência:** TWILIO_AUTH_TOKEN lido em webhook-auth.ts:445 dentro de authenticateMultichannelStatusWebhook, e via verifyTwilioSignatureAny em twilio-call-status (:121) e twilio-call-twiml (:118); código valida X-Twilio-Signature antes de escrever. Mas twilio-call-status/twilio-call-twiml não estão na allowlist ACTIVE (deploy.yml:144) — não rodam em produção; só multichannel-status-webhook (que também aceita Twilio) está de fato ativo e protegido (webhook-auth.ts:444-458).| cético: TWILIO_AUTH_TOKEN em webhook-auth.ts:445 (multichannel-status-webhook, deployado), twilio-call-status/index.ts:113 e twilio-call-twiml/index.ts:112; validação de X-Twilio-Signature presente. As functions twilio-* não estão na allowlist ACTIVE (deploy.yml:144).
+
+### F6203 · Catálogo de 4 provedores multicanal em multichannelHelpers.ts (Twilio, Meta Cloud, Z-API, MessageBird)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** src/components/multichannel/multichannelHelpers.ts:9-15 declara 4 provedores e schema de campos em :46+.
+- **Fontes:** `docs/estado/13_INTEGRACOES.md:63`
+- **O que falta:** Implementar sendMessageBird em send-multichannel-message/index.ts (case 'messagebird') ou remover MessageBird do catálogo/UI/CHECK até que o envio exista.
+- **Evidência:** Catálogo existe: multichannelHelpers.ts declara os 5 provedores (inclui messagebird: 'MessageBird' e PROVIDER_FIELDS messagebird com api_key). ProviderConnectionDialog.tsx lista o Select a partir de Object.entries(PROVIDER_LABEL), portanto oferece MessageBird na UI, e o CHECK do banco em channel_credentials aceita 'messagebird'. Porém supabase/functions/send-multichannel-message/index.ts tem switch(credential.provider) com apenas 'twilio', 'meta_cloud', 'evolution' e 'zapi' — não há case 'messagebird', cai no default 'provider_not_supported'. grep -rn messagebird em supabase/functions não retorna nenhum arquivo de envio implementando o provedor.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6204 · channel_credentials.verified_at gravado ao validar credencial
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** verified_at nunca é gravado.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:136`
+- **O que falta:** Gravar verified_at = now() no sucesso do teste de envio/conexão (via edge com service role) e exibir esse estado em ChannelCredentialsManager.
+- **Evidência:** Coluna existe (channel_credentials.md, coluna 9, verified_at timestamp nullable). grep -rn 'verified_at' em src e supabase/functions só retorna declarações de tipo (useChannelCredentials.ts:17, useReauthentication.ts de outro domínio, e src/integrations/supabase/types.ts) — nenhuma escrita (.update/.rpc) grava essa coluna. useTestChannelSend em useChannelCredentials.ts invoca send-multichannel-message para teste de envio mas não atualiza verified_at; a edge também não grava. Nenhum trigger de channel_credentials toca essa coluna (triggers.md só lista set_updated_at e trg_channel_credentials_updated_at).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3969 · Credenciais Meta Cloud (phone_number_id, access_token), Twilio e Z-API na tabela de provider via /admin/conexoes
 
@@ -548,22 +634,28 @@
 - **Evidência:** A coluna existe no banco real: tables/public/channel_credentials.md:27 (verified_at timestamptz nullable). No código ela só aparece como tipo: src/hooks/multichannel/useChannelCredentials.ts:17 e src/integrations/supabase/types.ts:3622/3635/3648. grep -rn verified_at supabase/functions → 0. O insert em useChannelCredentials.ts:48-58 não grava verified_at. Nada valida a credencial nem preenche a coluna.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
-## Não verificável (2)
+## Não verificável (3)
 
 ### F3081 · Secret de edge ELEVENLABS_API_KEY
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Doc lista o secret `ELEVENLABS_API_KEY` — API Key do ElevenLabs (TTS/STT) — como configurado nas Edge Functions.
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1687-1698`
-- **O que falta:** Listar os secrets de Edge Functions do projeto usyxfpqlsspldubptrdl (painel ou API de management) e confirmar ELEVENLABS_API_KEY sem imprimir o valor; ou invocar elevenlabs-tts e checar a ausência de 'api_key_not_configured'.
-- **Evidência:** Leitura no código confirmada: Deno.env.get('ELEVENLABS_API_KEY') em supabase/functions/elevenlabs-tts/index.ts:62, elevenlabs-voice/index.ts:45 e elevenlabs-stt/index.ts:63. A existência do secret no projeto usyxfpqlsspldubptrdl não consta do snapshot (grep -i eleven supabase/vault.md → 0) e não há MCP deste projeto disponível para listar os secrets de edge.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Listar secrets de Edge Functions do projeto e confirmar ELEVENLABS_API_KEY.
+- **Evidência:** Leitura no código confirmada: Deno.env.get('ELEVENLABS_API_KEY') em supabase/functions/elevenlabs-tts/index.ts:62, elevenlabs-voice/index.ts:45 e elevenlabs-stt/index.ts:63. A existência do secret no projeto usyxfpqlsspldubptrdl não consta do snapshot (grep -i eleven supabase/vault.md → 0) e não há MCP deste projeto disponível para listar os secrets de edge.| cético: Confirmado: grep -i eleven no snapshot real supabase/vault.md, edge-functions.md, project-config.md e errors.md → 0 resultados em todos; nenhum MCP de secrets deste projeto disponível nesta sessão.
 
 ### F3083 · Segredo ELEVENLABS_API_KEY lido por 3 edge function(s)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Voz (stt/tts/voice). Doc extrai via grep de Deno.env.get; não verifica se o segredo está configurado no projeto.
 - **Fontes:** `docs/estado/10_EDGE_FUNCTIONS.md:125-138`
-- **O que falta:** Confirmar o secret no projeto e um log de elevenlabs-voice/elevenlabs-tts sem 'ELEVENLABS_API_KEY is not configured'/'api_key_not_configured'.
-- **Evidência:** 3 leitores confirmados: elevenlabs-tts/index.ts:62, elevenlabs-voice/index.ts:45 e elevenlabs-stt/index.ts:63. elevenlabs-stt está fora da allowlist deploy.yml:144 (só tts e voice rodam). A presença do secret e a execução sem erro de env exigem listar secrets/logs do projeto, que não estão no snapshot nem acessíveis por MCP nesta sessão.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Confirmar secret e logs sem erro de env ausente.
+- **Evidência:** 3 leitores confirmados: elevenlabs-tts/index.ts:62, elevenlabs-voice/index.ts:45 e elevenlabs-stt/index.ts:63. elevenlabs-stt está fora da allowlist deploy.yml:144 (só tts e voice rodam). A presença do secret e a execução sem erro de env exigem listar secrets/logs do projeto, que não estão no snapshot nem acessíveis por MCP nesta sessão.| cético: Confirmado: elevenlabs-stt ausente da allowlist ACTIVE (grep -c elevenlabs deploy.yml → só elevenlabs-tts e elevenlabs-voice presentes na string ACTIVE); secret não verificável no snapshot (vault.md sem 'eleven').
+
+### F6319 · Secrets TWILIO_* ausentes — canal WhatsApp/voz responde 503
+
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** Sem os secrets TWILIO_* configurados, as edge functions de WhatsApp/voz via Twilio respondem 503 em vez de disparar mensagens ou chamadas reais. [possível relação com item já auditado F1599 "Secrets de IA/voz/SMS configurados (LOVABLE_API_KEY, ELEVENLABS_API_KEY, TWILIO_*)" — confirme se é o mesmo fato ou um fato adicional/mais recente antes de dar veredito]
+- **Fontes:** `PENDENCIAS.md:28`
+- **O que falta:** confirmar secrets Twilio e teste real.
+- **Evidência:** TWILIO_* usado em twilio-click-to-call/index.ts, twilio-call-status/index.ts, twilio-call-twiml/index.ts. Sem acesso a secrets nem à conta Twilio.| cético: Mesma limitação de acesso de F6317.

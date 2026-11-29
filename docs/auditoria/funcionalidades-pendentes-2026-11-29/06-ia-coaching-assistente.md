@@ -2,9 +2,17 @@
 
 [Voltar ao índice](README.md)
 
-149 itens não implementados, parciais ou não verificáveis neste domínio.
+170 itens não implementados, parciais ou não verificáveis neste domínio.
 
-## Não implementado (10)
+## Não implementado (11)
+
+### F6308 · Sugestão de Battle Card ao detectar shift de sentimento é não-funcional (battleCardId hardcoded)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** O componente que sugere battle card ao detectar shift de sentimento usa um battleCardId fixo (hardcoded), não um lookup real baseado no sentimento/competidor detectado.
+- **Fontes:** `itens_adicionais da crítica de completude (agente a22ddf2df487b771f)`
+- **O que falta:** lookup real do battleCardId a partir do sentimento/competidor detectado no shift (hoje é a string fixa 'mock-id', que nunca resolve a um asset real — o componente fica sempre invisível nesse fluxo).
+- **Evidência:** battleCardId hardcoded no componente de sugestão (sem lookup dinâmico); ver relatório do agente crítico a22ddf2df487b771f| cético: src/components/conversational/SentimentTimelineChart.tsx:232-235 — '<BattleCardSuggestion battleCardId="mock-id" competitorName="Concorrente Direto" />' dentro do bloco 'selectedShift' (exatamente o fluxo de shift de sentimento, linhas 211-238); BattleCardSuggestion.tsx:21-33 faz query '.eq("id", battleCardId)' e :35 'if (isLoading \|\| !asset) return null' — como 'mock-id' nunca bate com um UUID real em sales_enablement_assets, o componente nunca renderiza nada; é literal string fixa, não lookup dinâmico por sentimento/competidor. (Nota: há outro uso legítimo e funcional em CompetitorMentionsCard.tsx:92-95 com group.battleCardId real, mas esse NÃO é o fluxo de 'shift de sentimento' reivindicado pelo item.)
 
 ### F1097 · Voice notes com transcrição
 
@@ -43,27 +51,24 @@
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** zoom/meet/graph.microsoft = 0; ingestão só por upload (useUploadCallRecording) e gravação Twilio.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:78`
-- **O que falta:** Nenhum conector Zoom/Meet/Teams existe. Seria preciso edge function OAuth + webhook de gravação (ex.: zoom-recording-webhook) na allowlist deploy.yml:144, gravando em call_recording_ingest_jobs.
-- **Evidência:** ausente: grep -rniE 'zoom\.us\|api\.zoom\|graph\.microsoft\|meet\.google\|google ?meet\|microsoft ?teams' src supabase scripts .github → 0 resultados. Única ingestão é upload manual: src/hooks/conversational/useUploadCallRecording.ts:40-49 (storage call-recordings) e :62-67 (insert call_recording_ingest_jobs); bucket existe (snapshot storage.md:8).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Nenhum artefato de integração com Zoom/Meet/Teams existe no código; seria preciso edge function OAuth+webhook de gravação na allowlist deploy.yml:144.
+- **Evidência:** ausente: grep -rniE 'zoom\.us\|api\.zoom\|graph\.microsoft\|meet\.google\|google ?meet\|microsoft ?teams' src supabase scripts .github → 0 resultados. Única ingestão é upload manual: src/hooks/conversational/useUploadCallRecording.ts:40-49 (storage call-recordings) e :62-67 (insert call_recording_ingest_jobs); bucket existe (snapshot storage.md:8).| cético: Confirmado nesta sessão: grep -rniE 'zoom\|meet\|teams\|graph.microsoft' em src/supabase não achou conector; ls supabase/functions não tem pasta zoom/meet/teams. Único caminho de ingestão é upload manual: src/hooks/conversational/useUploadCallRecording.ts:1-85 (storage.from('call-recordings').upload + insert em call_recording_ingest_jobs + invoke process-call-recording-ingest). Nenhuma menção a OAuth/webhook de reunião em nenhum arquivo do repo.
 
 ### F1126 · Integrações Zoom/Meet/Teams
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Não iniciadas.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:214`
-- **O que falta:** Integração inexistente; mesma lacuna de F1122.
-- **Evidência:** ausente: grep -rniE 'zoom\.us\|api\.zoom\|graph\.microsoft\|meet\.google\|microsoft ?teams' src supabase scripts .github → 0 resultados; ls supabase/functions| grep -iE 'zoom\|meet\|teams' → 0. Doc docs/GAPS_CLASSE_MUNDIAL.md:29,56 lista como gap.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Integração inexistente, confirma veredito original.
+- **Evidência:** ausente: grep -rniE 'zoom\.us\|api\.zoom\|graph\.microsoft\|meet\.google\|microsoft ?teams' src supabase scripts .github → 0 resultados; ls supabase/functions| grep -iE 'zoom\|meet\|teams' → 0. Doc docs/GAPS_CLASSE_MUNDIAL.md:29,56 lista como gap. \| cético: Mesma ausência de F1122: nenhum diretório ou referência a zoom/meet/teams em supabase/functions ou src.
 
 ### F1145 · Medição de consumo ElevenLabs
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Sem medição de consumo.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:137`
-- **O que falta:** Criar tabela (ex.: ai_usage_logs com provider, chars, voice_id, salesperson_id, RLS) e gravar por chamada em elevenlabs-voice/index.ts; expor em Admin.
-- **Evidência:** ausente: grep -nE 'eleven\|tts_usage\|voice_usage\|ai_usage\|api_usage' snapshot tables.md → 0 tabelas de consumo. supabase/functions/elevenlabs-voice/index.ts (a function chamada pela UI, useElevenLabsVoice.ts:125) não registra consumo (grep -iE 'usage\|consum\|credit\|insert' → 0). Só elevenlabs-tts/index.ts:82 tem ctx.log('tts_generate', {text_len}) — log efêmero, e elevenlabs-tts não tem chamador em src (grep → 0).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar tabela de uso (ex.: ai_usage_logs) e gravar por chamada em elevenlabs-voice/index.ts e elevenlabs-tts/index.ts; expor em Admin.
+- **Evidência:** ausente: grep -nE 'eleven\|tts_usage\|voice_usage\|ai_usage\|api_usage' snapshot tables.md → 0 tabelas de consumo. supabase/functions/elevenlabs-voice/index.ts (a function chamada pela UI, useElevenLabsVoice.ts:125) não registra consumo (grep -iE 'usage\|consum\|credit\|insert' → 0). Só elevenlabs-tts/index.ts:82 tem ctx.log('tts_generate', {text_len}) — log efêmero, e elevenlabs-tts não tem chamador em src (grep → 0).| cético: Nenhuma tabela/log de consumo de IA/voz existe no snapshot (grep -nE 'eleven\|usage\|consum' tables.md → 0). supabase/functions/elevenlabs-voice/index.ts (chamado pela UI real em useElevenLabsVoice.ts) não grava uso (grep usage/consum/credit/insert → 0). CORREÇÃO ao veredito original: elevenlabs-tts TEM chamador real em src/components/settings/AIAssistantSettings.tsx:76-77 (botão 'testar voz'), ao contrário do que a evidência original disse ('elevenlabs-tts não t…
 
 ### F1150 · LMS integrado (cursos, certificações)
 
@@ -89,7 +94,7 @@
 - **O que falta:** Tabela ai_usage_log (com RLS e updated_at) e gravação de cada chamada nas functions copilot, email composer, NBA, predictive, scoring-explain e salesperson-coaching.
 - **Evidência:** tabela/view "ai_usage_log" ausente do banco real (tables.md, views.md)| cético: Nenhuma tabela de log de uso de IA no banco real: tables.md só tem ai_agent_actions, ai_agent_runs, ai_narrative_cache e ai_sales_insights (linhas 21-24), nenhuma de uso/chamada; grep -rln 'ai_usage\|ai_call_log\|ai_request_log\|llm_usage' supabase/functions src → 0. As functions citadas não gravam nada: ai-copilot, ai-email-composer, next-best-action, predictive-intelligence e salesperson-coaching têm 0 .insert/.upsert; predictive-scoring-explain só faz upsert em lead_score_explanations (index.ts:212), que é resultado e não log de uso.
 
-## Parcial (134)
+## Parcial (152)
 
 ### F1076 · Botão "Ver Timeline" do RelationshipHealthGraph
 
@@ -195,6 +200,14 @@
 - **O que falta:** STT via elevenlabs-stt com MediaRecorder (deployar a function) ou documentar STT do navegador como oficial; trocar isApiConfigured=true por detecção real.
 - **Evidência:** STT usa SpeechRecognition do navegador (src/hooks/useElevenLabsVoice.ts:200-218); grep -rn 'MediaRecorder\|elevenlabs-stt' src → 0; elevenlabs-stt fora da allowlist (deploy.yml:144). useElevenLabsVoice.ts:75 'const isApiConfigured = true' hardcode; VoiceControls.tsx:39 ignora a prop (_isApiConfigured). TTS via elevenlabs-voice (na allowlist).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F6309 · IntentTracker do resumo de chamada usa timestamps fabricados, não os reais da gravação
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** O IntentTracker exibido no resumo de chamada usa timestamps fabricados/estimados em vez dos timestamps reais extraídos da gravação/transcrição da chamada.
+- **Fontes:** `itens_adicionais da crítica de completude (agente a22ddf2df487b771f)`
+- **O que falta:** extrair timestamp_sec real da gravação/transcrição (ex.: via metadata da transcrição IA) em vez da fórmula fixa 120+idx*45 e do valor fixo 300.
+- **Evidência:** IntentTracker usa timestamps fabricados em vez dos reais da gravação; ver relatório do agente crítico a22ddf2df487b771f| cético: src/components/conversational/RecordingSummaryDrawer.tsx:42-50 — derivedIntents mapeado de objections_summary com ':47 timestamp_sec: 120 + idx * 45, // mock timestamp' (comentário explícito confirmando fabricação) e :52-60 segundo intent fixo com ':57 timestamp_sec: 300'; esses derivedIntents são passados para IntentTracker (:108) e SentimentTimelineChart (:112), que apenas exibem o valor recebido (IntentTracker.tsx:113-118 só formata o número, não calcula).
 
 ### F5114 · Narrativa IA do Forecast (ForecastNarrativeCard)
 
@@ -471,6 +484,15 @@
 - **O que falta:** Falta deployar e ligar a uma UI de voz, ou remover. Não deu para verificar o secret ELEVENLABS_API_KEY.
 - **Evidência:** supabase/functions/elevenlabs-stt/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| cético: supabase/functions/elevenlabs-stt existe e está FORA da allowlist (deploy.yml:144). Não tem chamador: `grep -rln "'elevenlabs-stt'" src supabase/functions supabase/migrations` → 0.
 
+### F5138 · Edge function generate-coaching-actions (7 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Só via useAICopilot.ts:153. Edge function generate-coaching-actions; Lovable Gateway (index.ts:31,130); auth X-Cron-Secret. Sem cron agendado e sem UI própria.| Catálogo API.md lista a edge function `generate-coaching-actions` na categoria "Coaching" com auth "segredo interno (cron/service_role) + JWT do usuário · verify_jwt", método "só POST", payload "—" e resposta "JSON {error, ok}". \| Doc classifica como ÓRFÃ. Chamador(es): FN ai-copilot/index.ts:106. Diz ser chamada "por trigger via pg_net" — trigger não existe em migrations; só ai-copilot (órfã) chama. Duplica extract-coaching-actions. \| 218 linhas; chamador: DB trigger; edge: ai-copilot:98; verify_jwt true (default); tabelas tocada…
+- **Fontes:** `docs/estado/06_DOMINIO_IA_COACHING.md:240`, `docs/API.md:113-113`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:113-113`, `docs/estado/10_EDGE_FUNCTIONS.md:384-384`, `docs/prod-readiness.md:338`, `docs/estado/09_HOOKS_SERVICES.md:291-311` e mais 1
+- **O que falta:** deployar ai-copilot na allowlist de deploy.yml ou dar a generate-coaching-actions um chamador alcançável em produção; hoje a cadeia é inalcançável.
+- **Evidência:** supabase/functions/generate-coaching-actions está na allowlist ACTIVE (.github/workflows/deploy.yml:144). Único chamador: supabase/functions/ai-copilot/index.ts:106. 'ai-copilot' NÃO está na allowlist ACTIVE (confirmado por parse do bloco) nem aparece em src/ (grep -rn "ai-copilot" src/ → 0 resultados).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3583 · Edge function generate-loss-coaching (13 afirmações nos docs)
 
 - **Tipo:** Edge function
@@ -527,6 +549,15 @@
 - **O que falta:** Falta deployar a function e criar um cron.
 - **Evidência:** supabase/functions/semantic-reindex-batch/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| cético: supabase/functions/semantic-reindex-batch existe e está FORA da allowlist (deploy.yml:144). Ao contrário do veredito inicial, não é órfã: src/hooks/semantic/useReindexBatch.ts:26 a invoca, e o painel está em AdminDashboard.tsx:29. Não há cron (cron.md → 0).
 
+### F5142 · Edge function semantic-search (11 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** SmartSearch.tsx:45 via useSemanticSearch.ts:32 (fetch direto). Edge function semantic-search; Lovable Gateway só para parse de keywords (index.ts:49,53); RPC search_products_semantic (index.ts:145); sem embeddings. Rotulado semantic indevidamente.| Busca por significado chamada da UI SmartSearch. \| Busca semântica e consulta em linguagem natural. \| Catálogo API.md lista a edge function `semantic-search` na categoria "IA / Forecast" com auth "nenhuma detectada no handler · verify_jwt", método "qualquer", payload "—" e resposta "JSON {error}". \| Busca por significado (embeddings). \| 176 linhas; chamador: FE src/hooks/useSemanticSearch.ts(url); verify_jwt true (default); tabelas tocadas (l…
+- **Fontes:** `docs/estado/06_DOMINIO_IA_COACHING.md:252`, `docs/FUNCIONALIDADES_COMPLETAS.md:130-130`, `docs/agentes/mapa-do-sistema.md:30,81`, `docs/API.md:184-184`, `docs/FUNCIONALIDADES_COMPLETAS.md:389-389`, `docs/estado/10_EDGE_FUNCTIONS.md:442-442` e mais 5
+- **O que falta:** implementar embeddings reais (pgvector) para esta function, ou corrigir a documentação que a descreve como 'busca semântica/por significado (embeddings)'.
+- **Evidência:** supabase/functions/semantic-search/index.ts não contém 'embedding' nem 'vector' (grep sem resultado); chama RPC search_products_semantic (index.ts:199). Corpo real em produção (search_products_semantic__2244ad44d29271b6.sql:25-37) usa apenas similarity() (pg_trgm) e ILIKE — busca por trigrama/texto, não vetorial/semântica.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3590 · Edge function semantic-search-universal (8 afirmações nos docs)
 
 - **Tipo:** Edge function
@@ -551,6 +582,15 @@
 - **O que falta:** Falta deployar a function e ter o pipeline gerando scorecard persistido.
 - **Evidência:** supabase/functions/transcribe-call-recording/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; chamada por: src/hooks/conversational/useTranscribeRecording.ts| cético: supabase/functions/transcribe-call-recording existe e está FORA da allowlist (deploy.yml:144). O chamador é src/hooks/conversational/useTranscribeRecording.ts.
 
+### F5143 · Edge function visual-search (9 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** VisualSearchButton.tsx:73 fetch direto. Edge function visual-search; Lovable visão + embeddings (index.ts:26,33,143). Depende do índice vazio.| Busca por imagem. \| Catálogo API.md lista a edge function `visual-search` na categoria "IA / Forecast" com auth "nenhuma detectada no handler · verify_jwt", método "qualquer", payload "—" e resposta "JSON {error, results, count}". \| Edge function visual-search declarada como "Ativa". \| 201 linhas; chamador: FE src/components/search/VisualSearchButton.tsx(url); verify_jwt true (default); tabelas tocadas (linhas em produção): nenhuma. Classificação do doc: PARCIAL. \| supabase/functions/visual-search existe no repo (citada em src/: sim); sonda OPTI…
+- **Fontes:** `docs/estado/06_DOMINIO_IA_COACHING.md:253`, `docs/FUNCIONALIDADES_COMPLETAS.md:131-131`, `docs/API.md:187-187`, `docs/FUNCIONALIDADES_SEM_UI.md:103`, `docs/FUNCIONALIDADES_COMPLETAS.md:390-390`, `docs/estado/10_EDGE_FUNCTIONS.md:466-466` e mais 3
+- **O que falta:** incluir semantic-index-entity na allowlist de deploy.yml e popular o índice; sem isso visual-search sempre retorna vazio em produção.
+- **Evidência:** visual-search/index.ts gera embedding real e faz busca vetorial, mas depende de public.semantic_index, que tem 0 linhas em produção (stats.md). A única function capaz de popular semantic_index é semantic-index-entity/index.ts (upsert_semantic_entry), que NÃO está na allowlist ACTIVE de deploy.yml (confirmado).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F1114 · Reindexador semântico lista notes, email_messages, whatsapp_messages, proposals ausentes de tipos/migrations e engole erro
 
 - **Tipo:** Edge function
@@ -558,6 +598,78 @@
 - **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:296-298`
 - **O que falta:** Tirar os 4 tipos sem tabela de TABLE_BY_TYPE, devolver o erro no summary e colocar semantic-reindex-batch na allowlist.
 - **Evidência:** supabase/functions/semantic-reindex-batch/index.ts:24-27 TABLE_BY_TYPE inclui notes, email_messages, whatsapp_messages, proposals — nenhuma existe no banco real (contexto/supabase/tables/public/ sem notes.md, email_messages.md, whatsapp_messages.md, proposals.md). DEFAULT_TYPES (:33) usa só tabelas existentes. Erro engolido: :100-104 'table might not exist — skip gracefully' zera o resumo sem reportar; :41 pMap ignora falhas individuais. mark_entity_for_reindex existe no banco (functions.md:284) sem chamador no código. Função chamada por src/hooks/semantic/useReindexBatch.ts:26 via SemanticReindexPanel (AdminDashboard.tsx), mas semantic-reindex-batch está FORA da allowlist deploy.yml:144.| cético: supabase/functions/semantic-reindex-batch/index.ts:24-27 mapeia notes, email_messages, whatsapp_messages e proposals, e nenhuma tem arquivo em contexto/supabase/tables/public/ (ls → 0). Em :99…
+
+### F5145 · Função SQL/RPC append_agent_step (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Funções de agent run em produção checam propriedade pelo auth.uid().| API.md lista a function SQL `append_agent_step` com última definição em 20260417150930_73c2611e-f064-4b26-94d2-c4095e49076d.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/agentes/branches-encerradas-261117.md:43`, `docs/API.md:471-471`
+- **O que falta:** deployar ai-agent-orchestrator na allowlist de deploy.yml; sem isso a function SQL não tem chamador alcançável em produção.
+- **Evidência:** append_agent_step só é chamada em ai-agent-orchestrator/index.ts:542. 'ai-agent-orchestrator' NÃO está na allowlist ACTIVE de deploy.yml (confirmado); grep em src/ só encontra tipos gerados (types.ts), nenhuma chamada real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5146 · Função SQL/RPC create_activities_from_action_items (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Usa 'follow_up'::activity_type e 'pending'::activity_outcome, valores inexistentes nos enums de produção → sempre falha. Dono escolhe tipo/resultado; depois migration.| API.md lista a function SQL `create_activities_from_action_items` com última definição em 20260417122626_dc9224cc-f218-47fe-8306-93dcad7150f4.sql, grants "—" e uso no front "1 arquivo(s)".
+- **Fontes:** `docs/prod-readiness.md:1023`, `docs/API.md:541-541`
+- **O que falta:** corrigir os literais do enum na function (usar valores existentes) ou criar os valores nos enums; hoje a function sempre falha no caminho principal.
+- **Evidência:** Corpo real em produção (create_activities_from_action_items__8199d3bb4f8b12f4.sql:46-58) faz INSERT ... VALUES ('follow_up'::activity_type, 'pending'::activity_outcome, ...). Enums reais (types-enums.md): activity_type={call,email,meeting,linkedin,whatsapp,other,note}; activity_outcome={connected,no_answer,scheduled,voicemail,busy,callback,not_interested,qualified,bad_timing,wrong_person,unsubscribed}. Nem 'follow_up' nem 'pending' existem — o INSERT sempre lança erro de enum inválido.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5147 · Função SQL/RPC get_semantic_coverage (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** RPC (44 linhas) existe; sempre reportará 0% com índice vazio.| API.md lista a function SQL `get_semantic_coverage` com última definição em 20260417155732_08d9a90e-f30b-4744-8c96-8f455d1b5a03.sql, grants "authenticated" e uso no front "—".
+- **Fontes:** `docs/estado/06_DOMINIO_IA_COACHING.md:169,251`, `docs/API.md:629-629`
+- **O que falta:** deployar semantic-coverage na allowlist; hoje a function SQL não tem chamador alcançável em produção.
+- **Evidência:** get_semantic_coverage só é chamada em semantic-coverage/index.ts:28. 'semantic-coverage' NÃO está na allowlist ACTIVE de deploy.yml (confirmado); também depende de public.semantic_index (0 linhas, stats.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5148 · Função SQL/RPC match_semantic (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** RPC existe em produção com a assinatura indicada.| API.md lista a function SQL `match_semantic` com última definição em 20260417123624_68ec9996-f000-46cf-958d-418554185750.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/estado/06_DOMINIO_IA_COACHING.md:165-167`, `docs/API.md:681-681`
+- **O que falta:** deployar semantic-search-universal na allowlist; hoje a function SQL fica sem chamador alcançável em produção.
+- **Evidência:** match_semantic só é chamada em semantic-search-universal/index.ts:112. 'semantic-search-universal' NÃO está na allowlist ACTIVE de deploy.yml (confirmado).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5151 · Função SQL/RPC upsert_semantic_entry (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** RPC (_entity_type, _entity_id, _salesperson_id, _content, _embedding, _metadata) existe.| API.md lista a function SQL `upsert_semantic_entry` com última definição em 20260417123624_68ec9996-f000-46cf-958d-418554185750.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/estado/06_DOMINIO_IA_COACHING.md:168`, `docs/API.md:786-786`
+- **O que falta:** deployar semantic-index-entity; sem isso upsert_semantic_entry nunca roda e o índice semântico permanece vazio.
+- **Evidência:** upsert_semantic_entry só é chamada em semantic-index-entity/index.ts:261. 'semantic-index-entity' NÃO está na allowlist ACTIVE de deploy.yml (confirmado) — explica por que semantic_index tem 0 linhas (stats.md).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5152 · RPC/função SQL `approve_agent_run` (usada no front: 1 arquivo(s))
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `approve_agent_run` com última definição em 20260417150930_73c2611e-f064-4b26-94d2-c4095e49076d.sql, grants "—" e uso no front "1 arquivo(s)".
+- **Fontes:** `docs/API.md:472-472`
+- **O que falta:** deployar ai-agent-orchestrator na allowlist de deploy.yml; hoje approve_agent_run tem UI/rota/menu, mas nunca há runs reais para aprovar nem a retomada funciona em produção.
+- **Evidência:** approve_agent_run é chamada diretamente via RPC em src/hooks/agents/useApproveAgentRun.ts:9. A rota /agentes está registrada (AppRoutes.tsx:951) E aparece no menu (sidebarMenuData.ts:166,236,267) — nesse ponto o parecer cético está errado, o menu existe. Porém useApproveAgentRun.ts:16 e useStartAgentRun.ts:18 chamam supabase.functions.invoke('ai-agent-orchestrator', ...) para criar/retomar runs, e create_agent_run só é chamada em ai-agent-orchestrator/index.ts:442. 'ai-agent-orchestrator' NÃO está na allowlist ACTIVE de deploy.yml (confirmado) — toda invocação recebe 404 em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5154 · RPC/função SQL `complete_agent_run`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `complete_agent_run` com última definição em 20260417150930_73c2611e-f064-4b26-94d2-c4095e49076d.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/API.md:529-529`
+- **O que falta:** deployar ai-agent-orchestrator na allowlist de deploy.yml; sem isso a function fica sem chamador alcançável em produção.
+- **Evidência:** complete_agent_run só é chamada em ai-agent-orchestrator/index.ts:426 e 566. 'ai-agent-orchestrator' NÃO está na allowlist ACTIVE de deploy.yml (confirmado).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5155 · RPC/função SQL `create_agent_run`
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** API.md lista a function SQL `create_agent_run` com última definição em 20260417150930_73c2611e-f064-4b26-94d2-c4095e49076d.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/API.md:542-542`
+- **O que falta:** deployar ai-agent-orchestrator na allowlist de deploy.yml; hoje toda a funcionalidade 'Agentes IA' (criar/aprovar/completar run) é inalcançável em produção.
+- **Evidência:** create_agent_run só é chamada em ai-agent-orchestrator/index.ts:442. O frontend (useStartAgentRun.ts:18) chama supabase.functions.invoke('ai-agent-orchestrator', ...), mas essa edge function NÃO está na allowlist ACTIVE de deploy.yml (confirmado) — em produção a chamada recebe 404 antes de chegar ao RPC.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F5159 · Hook de 2º grau useCreatePlaybook (usado só por outros hooks)
 
@@ -704,99 +816,88 @@
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Resumo lista 4 capacidades de IA integradas.
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:1725`
-- **O que falta:** Incluir salesperson-coaching e lead-scoring na allowlist ACTIVE (deploy.yml:144, exige vaga no limite de 100) ou remover a UI que as chama; lead-scoring não usa IA (doc exagera). Secret LOVABLE_API_KEY não verificável sem acesso ao painel.
-- **Evidência:** sales-assistant-chat: na allowlist (.github/workflows/deploy.yml:144), chamada em src/hooks/sales/useSalesAssistant.ts:191, IA em supabase/functions/sales-assistant-chat/index.ts:428-440. next-best-action: na allowlist, src/hooks/useNextBestAction.ts:42, IA em supabase/functions/next-best-action/index.ts:20,409-417. salesperson-coaching: FORA da allowlist (deploy.yml:144), mas chamada em src/components/analytics/CoachingComparison.tsx:24 e src/hooks/sales/useSalespersonCoaching.ts:34, montada em src/pages/Analytics.tsx:11-12. lead-scoring: FORA da allowlist; edge sem IA (grep LOVABLE_API_KEY supabase/functions/lead-scoring/index.ts → 0); src/hooks/useLeadScoring.ts:111-119 engole o erro e cai em cálculo local.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Mesmo do veredito original: incluir salesperson-coaching e lead-scoring na allowlist (ou remover a UI que as chama); lead-scoring não usa IA de fato.
+- **Evidência:** sales-assistant-chat: na allowlist (.github/workflows/deploy.yml:144), chamada em src/hooks/sales/useSalesAssistant.ts:191, IA em supabase/functions/sales-assistant-chat/index.ts:428-440. next-best-action: na allowlist, src/hooks/useNextBestAction.ts:42, IA em supabase/functions/next-best-action/index.ts:20,409-417. salesperson-coaching: FORA da allowlist (deploy.yml:144), mas chamada em src/components/analytics/CoachingComparison.tsx:24 e src/hooks/sales/useSalespersonCoaching.ts:34, montada em src/pages/Analytics.tsx:11-12. lead-scoring: FORA da allowlist; edge sem IA (grep LOVABLE_API_KEY supabase/functions/lead-scoring/index.ts → 0); src/hooks/useLeadScoring.ts:111-119 engole o erro e cai em cálculo local.| cético: Confirmei a allowlist ACTIVE em .github/workflows/deploy.yml:144: contém sales-assistant-chat e next-best-action, mas NÃO contém salesperson-coaching nem lead-scoring. sa…
 
 ### F1124 · Integração externa: Lovable AI Gateway (IA)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** 46 funções leem o segredo; 31/46 publicadas; indisponíveis ai-agent-orchestrator, ai-copilot, analyze-pipeline-coverage, extract-deal-stakeholders, generate-loss-coaching, generate-revenue-forecast, nlq-query, predict-quota-attainment, purchase-intelligence-forecast, qbr-generator, salesperson-coaching, semantic-index-entity, semantic-search-universal, summarize-call-recording, transcribe-call-recording. Chamada real ao provedor não exercida (B4).
 - **Fontes:** `docs/prod-readiness.md:856`
-- **O que falta:** Publicar (ou desligar os chamadores das) 15 functions fora da allowlist; confirmar LOVABLE_API_KEY em Edge Functions → Secrets e uma chamada real com log — ambos exigem acesso ao painel Supabase (não disponível aqui).
-- **Evidência:** grep -rl LOVABLE_API_KEY supabase/functions → 46 arquivos (106 ocorrências); supabase/functions/_shared/ai-gateway.ts:4-9 define URL. Cruzando com ACTIVE em .github/workflows/deploy.yml:144: 31/46 na allowlist; 15 fora (ai-agent-orchestrator, ai-copilot, analyze-pipeline-coverage, extract-deal-stakeholders, generate-loss-coaching, generate-revenue-forecast, nlq-query, predict-quota-attainment, purchase-intelligence-forecast, qbr-generator, salesperson-coaching, semantic-index-entity, semantic-search-universal, summarize-call-recording, transcribe-call-recording) — bate com a doc. Snapshot edge-functions.md:3 'Management API desabilitada', sem lista de secrets.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Igual ao original: publicar as functions fora da allowlist; estado do secret no painel Supabase não verificável nesta sessão.
+- **Evidência:** grep -rl LOVABLE_API_KEY supabase/functions → 46 arquivos (106 ocorrências); supabase/functions/_shared/ai-gateway.ts:4-9 define URL. Cruzando com ACTIVE em .github/workflows/deploy.yml:144: 31/46 na allowlist; 15 fora (ai-agent-orchestrator, ai-copilot, analyze-pipeline-coverage, extract-deal-stakeholders, generate-loss-coaching, generate-revenue-forecast, nlq-query, predict-quota-attainment, purchase-intelligence-forecast, qbr-generator, salesperson-coaching, semantic-index-entity, semantic-search-universal, summarize-call-recording, transcribe-call-recording) — bate com a doc. Snapshot edge-functions.md:3 'Management API desabilitada', sem lista de secrets.| cético: grep -rl LOVABLE_API_KEY supabase/functions → 46 arquivos, 106 ocorrências (confirmado). Allowlist deploy.yml:144 não contém salesperson-coaching, lead-scoring, semantic-search-universal, summarize-call-recording, transcr…
 
 ### F1132 · Voz no assistente (ElevenLabs STT/TTS)
 
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** Entrada e saída de voz no assistente.
 - **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:356-356`
-- **O que falta:** STT via ElevenLabs: chamar elevenlabs-stt em useElevenLabsVoice.ts (hoje Web Speech API) e incluí-la na allowlist; remover isApiConfigured=true fixo. ELEVENLABS_API_KEY não verificável.
-- **Evidência:** TTS real: src/hooks/useElevenLabsVoice.ts:125 fetch elevenlabs-voice (na allowlist) → supabase/functions/elevenlabs-voice/index.ts:45 (ELEVENLABS_API_KEY) :31 (api.elevenlabs.io/v1/text-to-speech). STT NÃO é ElevenLabs: useElevenLabsVoice.ts:200-206 usa window.SpeechRecognition do navegador; grep -rn elevenlabs-stt src → 0 chamadores e elevenlabs-stt está FORA da allowlist deploy.yml:144. isApiConfigured hardcoded true (useElevenLabsVoice.ts:75). Botão de microfone: src/components/assistant/VoiceControls.tsx:9,64-66 via ChatInputArea (SalesAssistantChat.tsx:24,369).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Igual ao original: STT real via ElevenLabs nunca é chamado; isApiConfigured hardcoded true.
+- **Evidência:** TTS real: src/hooks/useElevenLabsVoice.ts:125 fetch elevenlabs-voice (na allowlist) → supabase/functions/elevenlabs-voice/index.ts:45 (ELEVENLABS_API_KEY) :31 (api.elevenlabs.io/v1/text-to-speech). STT NÃO é ElevenLabs: useElevenLabsVoice.ts:200-206 usa window.SpeechRecognition do navegador; grep -rn elevenlabs-stt src → 0 chamadores e elevenlabs-stt está FORA da allowlist deploy.yml:144. isApiConfigured hardcoded true (useElevenLabsVoice.ts:75). Botão de microfone: src/components/assistant/VoiceControls.tsx:9,64-66 via ChatInputArea (SalesAssistantChat.tsx:24,369).| cético: Confirmado: src/hooks/useElevenLabsVoice.ts:75 'const isApiConfigured = true;' é fixo/hardcoded; o STT real usa window.SpeechRecognition/webkitSpeechRecognition do navegador (useElevenLabsVoice.ts:198-200), não ElevenLabs. grep -rn elevenlabs-stt src → 0 chamadores, e 'elevenlabs-stt' não está na allowlist deploy.ym…
 
 ### F1134 · Gap "classe mundial" já existente: Busca semântica
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Doc afirma que o gap "Busca semântica" de GAPS_CLASSE_MUNDIAL já existe no código.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:208`
-- **O que falta:** Adicionar semantic-search-universal à allowlist (deploy.yml:144) ou apontar SemanticSearchDialog/CommandPalette para semantic-search; hoje a entrada de menu /busca falha em produção.
-- **Evidência:** Caminho funcional: src/pages/SmartSearch.tsx:9,45 → src/hooks/useSemanticSearch.ts:34 (semantic-search, na allowlist deploy.yml:144) → supabase/functions/semantic-search/index.ts:84-93 (gateway) :199 rpc search_products_semantic (existe: functions/public/search_products_semantic__2244ad44d29271b6.sql). Caminho quebrado: rota /busca (AppRoutes.tsx:950, menu 'Busca Semântica' sidebarMenuData.ts:164,266) → src/pages/SemanticSearch.tsx:4 SemanticSearchDialog → src/hooks/semantic/useSemanticSearch.ts:26 invoca semantic-search-universal, FORA da allowlist; src/components/command/CommandPalette.tsx também usa esse hook.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Igual ao original: a entrada de menu 'Busca Semântica' (/busca) chama uma function fora da allowlist e falha em produção.
+- **Evidência:** Caminho funcional: src/pages/SmartSearch.tsx:9,45 → src/hooks/useSemanticSearch.ts:34 (semantic-search, na allowlist deploy.yml:144) → supabase/functions/semantic-search/index.ts:84-93 (gateway) :199 rpc search_products_semantic (existe: functions/public/search_products_semantic__2244ad44d29271b6.sql). Caminho quebrado: rota /busca (AppRoutes.tsx:950, menu 'Busca Semântica' sidebarMenuData.ts:164,266) → src/pages/SemanticSearch.tsx:4 SemanticSearchDialog → src/hooks/semantic/useSemanticSearch.ts:26 invoca semantic-search-universal, FORA da allowlist; src/components/command/CommandPalette.tsx também usa esse hook.| cético: Confirmado: a rota /busca usa src/pages/SemanticSearch.tsx → SemanticSearchDialog → src/hooks/semantic/useSemanticSearch.ts:25-28, que invoca 'semantic-search-universal' — função AUSENTE da allowlist ACTIVE (.github/workflows/deploy.yml:144, verificado por grep direto …
 
 ### F1138 · Gap "classe mundial" já existente: Resumo de reunião
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Doc afirma que o gap "Resumo de reunião" de GAPS_CLASSE_MUNDIAL já existe no código.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:208`
-- **O que falta:** Incluir summarize-call-recording e transcribe-call-recording na allowlist (exige 2 vagas no limite de 100) — sem isso o botão de resumo falha em produção.
-- **Evidência:** Edge existe: supabase/functions/summarize-call-recording/index.ts:12 (LOVABLE_API_KEY), :17 tool extract_meeting_summary, :165-172 fetch gateway, :196 rpc update_call_recording_summary (existe no banco: functions/public/update_call_recording_summary__a3b08e208054d367.sql). UI: src/hooks/conversational/useSummarizeRecording.ts:10, SummarizeButton.tsx, RecordingSummaryDrawer.tsx, encadeado em useTranscribeRecording.ts:30. Porém summarize-call-recording está FORA da allowlist ACTIVE (.github/workflows/deploy.yml:144) e depende de transcribe-call-recording, também fora.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Igual ao original: publicar summarize-call-recording e transcribe-call-recording.
+- **Evidência:** Edge existe: supabase/functions/summarize-call-recording/index.ts:12 (LOVABLE_API_KEY), :17 tool extract_meeting_summary, :165-172 fetch gateway, :196 rpc update_call_recording_summary (existe no banco: functions/public/update_call_recording_summary__a3b08e208054d367.sql). UI: src/hooks/conversational/useSummarizeRecording.ts:10, SummarizeButton.tsx, RecordingSummaryDrawer.tsx, encadeado em useTranscribeRecording.ts:30. Porém summarize-call-recording está FORA da allowlist ACTIVE (.github/workflows/deploy.yml:144) e depende de transcribe-call-recording, também fora.| cético: Confirmado: 'summarize-call-recording' é chamado em src/hooks/conversational/useTranscribeRecording.ts e useSummarizeRecording.ts, mas AUSENTE da allowlist ACTIVE deploy.yml:144 (verificado por grep direto). Depende também de transcribe-call-recording, igualmente ausente.
 
 ### F1140 · Gap "classe mundial" já existente: Talk ratio / sentimento
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Doc afirma que o gap "Talk ratio / sentimento" de GAPS_CLASSE_MUNDIAL já existe no código.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:208`
-- **O que falta:** Publicar transcribe-call-recording (e a ingestão, F1146) para que haja transcrição de entrada; sem isso talk ratio/sentimento nunca é calculado em produção.
-- **Evidência:** Backend existe e está publicado: analyze-conversation-metrics (allowlist) calcula seller_talk_ratio/client_talk_ratio em supabase/functions/analyze-conversation-metrics/index.ts:107-111; analyze-sentiment-timeline na allowlist. UI: ConversationMetricsFeed (ConversationalIntelligenceHub.tsx:36), ConversationMetricsCard e SentimentTimelineChart (RecordingSummaryDrawer.tsx:20,23); hooks useConversationMetrics.ts:86, useSentimentTimeline.ts:28. Porém só disparam após transcrição (useTranscribeRecording.ts:53,70) e transcribe-call-recording está FORA da allowlist deploy.yml:144; call_transcripts e call_sentiment_timeline com 0 linhas (stats.md:351-352).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Igual ao original: sem transcribe-call-recording publicado, talk ratio/sentimento nunca é calculado em produção.
+- **Evidência:** Backend existe e está publicado: analyze-conversation-metrics (allowlist) calcula seller_talk_ratio/client_talk_ratio em supabase/functions/analyze-conversation-metrics/index.ts:107-111; analyze-sentiment-timeline na allowlist. UI: ConversationMetricsFeed (ConversationalIntelligenceHub.tsx:36), ConversationMetricsCard e SentimentTimelineChart (RecordingSummaryDrawer.tsx:20,23); hooks useConversationMetrics.ts:86, useSentimentTimeline.ts:28. Porém só disparam após transcrição (useTranscribeRecording.ts:53,70) e transcribe-call-recording está FORA da allowlist deploy.yml:144; call_transcripts e call_sentiment_timeline com 0 linhas (stats.md:351-352).| cético: analyze-conversation-metrics e analyze-sentiment-timeline estão na allowlist deploy.yml:144 (confirmado). Mas dependem de transcrição prévia via useTranscribeRecording.ts, e transcribe-call-recording está AUSENTE da allowlist. call_t…
 
 ### F1141 · Gap "classe mundial" já existente: Transcrição / diarização
 
 - **Tipo:** Outro
 - **O que os docs afirmam:** Doc afirma que o gap "Transcrição / diarização" de GAPS_CLASSE_MUNDIAL já existe no código.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:208`
-- **O que falta:** Adicionar transcribe-call-recording à allowlist deploy.yml:144 (vaga no limite de 100); hoje o botão 'Transcrever' falha em produção e a diarização nunca tem insumo.
-- **Evidência:** transcribe-call-recording existe (supabase/functions/transcribe-call-recording/index.ts:38-39 LOVABLE_API_KEY, :144 fetch gateway), UI TranscribeButton (src/pages/ConversationalIntelligence.tsx:31,262 → useTranscribeRecording.ts:10), mas FORA da allowlist ACTIVE (.github/workflows/deploy.yml:144). diarize-call-recording está na allowlist (useDiarizeRecording.ts:9; useTranscribeRecording.ts:27) mas depende de transcrição prévia. call_transcripts 0 linhas (stats.md:352).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Igual ao original: publicar transcribe-call-recording.
+- **Evidência:** transcribe-call-recording existe (supabase/functions/transcribe-call-recording/index.ts:38-39 LOVABLE_API_KEY, :144 fetch gateway), UI TranscribeButton (src/pages/ConversationalIntelligence.tsx:31,262 → useTranscribeRecording.ts:10), mas FORA da allowlist ACTIVE (.github/workflows/deploy.yml:144). diarize-call-recording está na allowlist (useDiarizeRecording.ts:9; useTranscribeRecording.ts:27) mas depende de transcrição prévia. call_transcripts 0 linhas (stats.md:352).| cético: 'transcribe-call-recording' existe em supabase/functions/transcribe-call-recording/index.ts mas está AUSENTE da allowlist ACTIVE deploy.yml:144 (grep direto confirma). 'diarize-call-recording' ESTÁ na allowlist mas depende de transcrição prévia (useTranscribeRecording.ts:27-30, encadeado após diarize, antes de summarize). call_transcripts com 0 linhas (stats.md:352).
 
 ### F1142 · Cascata de análises após ingestão de call_recordings
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** PARCIAL: process-call-recording-ingest-1min agendado; demais análises por clique em useTranscribeRecording.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:177`
-- **O que falta:** Publicar process-call-recording-ingest e transcribe-call-recording; mover a cascata para o servidor (ingest ou trigger em call_recordings) em vez de depender do onSuccess do botão Transcrever.
-- **Evidência:** Cron existe: snapshot cron.md:29 'process-call-recording-ingest-1min' * * * * * → trigger_internal_edge_job('process-call-recording-ingest') (functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql: net.http_post para /functions/v1/<nome>); cron-runs.md:200-206 'succeeded 1 row' registra apenas o enfileiramento do http_post. A function alvo está FORA da allowlist ACTIVE (.github/workflows/deploy.yml:144) → não deployada. A edge de ingestão não encadeia análises (grep -nE 'transcribe\|invoke' supabase/functions/process-call-recording-ingest/index.ts → 0). Cascata é client-side após clique: src/hooks/conversational/useTranscribeRecording.ts:23-115 (diarize→summarize→competitor→coaching→sentiment→critical→metrics→questions→objections→scorecard).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Igual ao original: publicar process-call-recording-ingest e transcribe-call-recording; mover a cascata para o servidor.
+- **Evidência:** Cron existe: snapshot cron.md:29 'process-call-recording-ingest-1min' * * * * * → trigger_internal_edge_job('process-call-recording-ingest') (functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql: net.http_post para /functions/v1/<nome>); cron-runs.md:200-206 'succeeded 1 row' registra apenas o enfileiramento do http_post. A function alvo está FORA da allowlist ACTIVE (.github/workflows/deploy.yml:144) → não deployada. A edge de ingestão não encadeia análises (grep -nE 'transcribe\|invoke' supabase/functions/process-call-recording-ingest/index.ts → 0). Cascata é client-side após clique: src/hooks/conversational/useTranscribeRecording.ts:23-115 (diarize→summarize→competitor→coaching→sentiment→critical→metrics→questions→objections→scorecard).| cético: Confirmado: cron 'process-call-recording-ingest-1min' * * * * * existe (cron.md:29). supabase/functions/process-call-recording-i…
 
 ### F1143 · Domínio dormente: Call Intelligence / gravação de chamada (18 tabelas zeradas)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Agrupamento funcional com 18 tabelas todas com 0 linhas; indica módulo construído e nunca usado.
 - **Fontes:** `docs/estado/11_DADOS_BANCO.md:221-225`
-- **O que falta:** Nenhuma tabela do grupo recebe dado real; publicar process-call-recording-ingest e transcribe-call-recording e validar um upload ponta a ponta.
-- **Evidência:** Tabelas existem com RLS: tables.md:53-67 (call_coaching_scorecards, call_conversation_metrics, call_critical_moments, call_insights, call_objections, call_questions, call_recordings, call_sentiment_timeline, call_transcripts), :366 twilio_call_sessions. Todas 0 linhas: stats.md:96 (call_recordings), :348 (call_insights), :351 (call_sentiment_timeline), :352 (call_transcripts). UI acessível: rotas /conversational-intelligence e /gravacoes (AppRoutes.tsx:348-353), menu sidebarMenuData.ts:152. Topo do funil (process-call-recording-ingest) e transcrição fora da allowlist deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Igual ao original: nenhuma tabela do grupo recebe dado real; publicar as functions faltantes.
+- **Evidência:** Tabelas existem com RLS: tables.md:53-67 (call_coaching_scorecards, call_conversation_metrics, call_critical_moments, call_insights, call_objections, call_questions, call_recordings, call_sentiment_timeline, call_transcripts), :366 twilio_call_sessions. Todas 0 linhas: stats.md:96 (call_recordings), :348 (call_insights), :351 (call_sentiment_timeline), :352 (call_transcripts). UI acessível: rotas /conversational-intelligence e /gravacoes (AppRoutes.tsx:348-353), menu sidebarMenuData.ts:152. Topo do funil (process-call-recording-ingest) e transcrição fora da allowlist deploy.yml:144.| cético: Tabelas do grupo (call_recordings, call_insights, call_sentiment_timeline, call_transcripts, etc.) existem com RLS='sim' no snapshot tables.md e todas com 0 linhas confirmado em stats.md (96, 348, 351, 352). UI acessível via rota /conversational-intelligence. Função de topo de funil (process-call-re…
 
 ### F1144 · Domínio dormente: Coaching / desenvolvimento (8 tabelas zeradas)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Agrupamento funcional com 8 tabelas todas com 0 linhas; indica módulo construído e nunca usado.
 - **Fontes:** `docs/estado/11_DADOS_BANCO.md:221-232`
-- **O que falta:** Módulo construído e sem uso: nenhuma linha em produção. Validar fluxo criando uma sessão de coaching real pela UI; extract-coaching-actions depende de transcrição (F1141).
-- **Evidência:** Tabelas existem com RLS: tables.md:82 coaching_actions, :85 coaching_sessions, :243 playbook_progress, :244 playbooks, :334 skill_assessments. Todas 0 linhas: stats.md:129,144,209,255,300. UI existe: CoachingSessionPlanner em src/components/coaching/CoachingIntelligenceHub.tsx:32 (useCoachingSessions em src/components/coaching/sessions/*), rota /coaching-inteligente (AppRoutes.tsx:397-400); playbooks em /sales-enablement (usePlaybooks.ts). Edges que gravam coaching_actions na allowlist (generate-coaching-actions, extract-coaching-actions).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Igual ao original: módulo construído sem dado real em produção.
+- **Evidência:** Tabelas existem com RLS: tables.md:82 coaching_actions, :85 coaching_sessions, :243 playbook_progress, :244 playbooks, :334 skill_assessments. Todas 0 linhas: stats.md:129,144,209,255,300. UI existe: CoachingSessionPlanner em src/components/coaching/CoachingIntelligenceHub.tsx:32 (useCoachingSessions em src/components/coaching/sessions/*), rota /coaching-inteligente (AppRoutes.tsx:397-400); playbooks em /sales-enablement (usePlaybooks.ts). Edges que gravam coaching_actions na allowlist (generate-coaching-actions, extract-coaching-actions).| cético: coaching_actions, coaching_sessions, playbooks, playbook_progress, skill_assessments existem com RLS='sim' em tables.md (linhas 82, 85, 243-244, 334). UI existe (rota /sales-enablement, /coaching-inteligente). generate-coaching-actions e extract-coaching-actions estão na allowlist deploy.yml:144, mas extract-coaching-actions depende de transc…
 
 ### F1146 · Pipeline de Call Intelligence ocioso: call_recordings vazia bloqueia ~20 funções
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** call_recordings, call_transcripts, call_insights, call_objections, call_questions, call_sentiment_timeline, call_critical_moments, call_coaching_scorecards, call_conversation_metrics todas com 0 linhas; nada entra pelo topo do funil (process-call-recording-ingest).
 - **Fontes:** `docs/estado/10_EDGE_FUNCTIONS.md:520-531`
-- **O que falta:** Adicionar process-call-recording-ingest e transcribe-call-recording à allowlist deploy.yml:144 (2 vagas no limite de 100 — remover functions obsoletas) e validar: upload → call_recording_ingest_jobs → call_recordings → call_transcripts com server_time.
-- **Evidência:** Upload: src/components/conversational/CallRecordingUploader.tsx:7 montado em src/pages/ConversationalIntelligence.tsx:29,121 (rota /conversational-intelligence/gravacoes, AppRoutes.tsx:352-353) → src/hooks/conversational/useUploadCallRecording.ts:40-49 (bucket call-recordings existe, storage.md:8) :62-67 insert em call_recording_ingest_jobs (tabela existe RLS sim, tables.md:64; 0 linhas stats.md:141) :85 invoke process-call-recording-ingest. A function está FORA da allowlist ACTIVE (.github/workflows/deploy.yml:144) e o cron de 1min (cron.md:29) aponta para a mesma function → linha nunca chega a call_recordings (0 linhas, stats.md:96); transcrição (transcribe-call-recording) também fora da allowlist.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Igual ao original: publicar process-call-recording-ingest e transcribe-call-recording na allowlist; validar upload→call_recordings→call_transcripts.
+- **Evidência:** Upload: src/components/conversational/CallRecordingUploader.tsx:7 montado em src/pages/ConversationalIntelligence.tsx:29,121 (rota /conversational-intelligence/gravacoes, AppRoutes.tsx:352-353) → src/hooks/conversational/useUploadCallRecording.ts:40-49 (bucket call-recordings existe, storage.md:8) :62-67 insert em call_recording_ingest_jobs (tabela existe RLS sim, tables.md:64; 0 linhas stats.md:141) :85 invoke process-call-recording-ingest. A function está FORA da allowlist ACTIVE (.github/workflows/deploy.yml:144) e o cron de 1min (cron.md:29) aponta para a mesma function → linha nunca chega a call_recordings (0 linhas, stats.md:96); transcrição (transcribe-call-recording) também fora da allowlist.| cético: Fluxo de upload confirmado linha a linha em src/hooks/conversational/useUploadCallRecording.ts: upload no bucket 'call-recordings', insert em call_recording_ingest_jobs, depois inv…
 
 ### F1148 · Skill assessments periódicas
 
@@ -1117,6 +1218,33 @@
 - **Evidência:** tables/public/committee_coverage_history.md:7 RLS sim. Não há created_at nem updated_at ('grep -c updated_at' → 0), contra docs/SCHEMA_CONVENTIONS.md:11-13. SELECT com USING true (:63) numa tabela com sale_id (:20): qualquer autenticado lê o histórico de cobertura de vendas alheias.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
+### F5241 · Barrel de compatibilidade src/hooks/usePlaybooks.ts (refactor não terminado)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** `// Re-export from refactored modules for backwards compatibility` — prova documental de refactor parado.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:422,438`
+- **O que falta:** Migrar os 7 consumidores para importar direto de src/hooks/playbooks/usePlaybookQueries.ts e usePlaybookMutations.ts e remover o barrel src/hooks/usePlaybooks.ts.
+- **Evidência:** src/hooks/usePlaybooks.ts:1-23 — arquivo é só um barrel de re-export (comentário 'Re-export from refactored modules for backwards compatibility') apontando para src/hooks/playbooks/usePlaybookQueries.ts e usePlaybookMutations.ts. Confirmado por grep que 7 consumidores ainda importam do barrel, não dos módulos novos: src/components/pipeline/DealPlaybookModal.tsx, src/components/pipeline/DealCard.tsx, src/components/playbooks/PlaybooksManager.tsx, PlaybookCard.tsx, PlaybookItemRow.tsx, PlaybookAdherenceStats.tsx, src/pages/Playbooks.tsx. Critério do item ('consumidores importam direto de playbooks/ e barrel removido') não cumprido.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5242 · Service/lib ai-gateway (3 afirmações nos docs)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Endpoint compatível com OpenAI usado pelas funções de IA.| Camada de acesso a IA com default ai.gateway.lovable.dev configurável. \| L553/L558 P: analyze-win-loss usa fetchWithTimeout; ai-gateway.ts só define URL.
+- **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:445-445`, `docs/FUNCIONALIDADES_COMPLETAS.md:708-708`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:302`
+- **O que falta:** Centralizar leitura de LOVABLE_API_KEY e o wrapper de timeout/circuit-breaker dentro de ai-gateway.ts; hoje cada edge function duplica essa lógica.
+- **Evidência:** supabase/functions/_shared/ai-gateway.ts (9 linhas) só define LOVABLE_AI_CHAT_COMPLETIONS_URL/LOVABLE_AI_EMBEDDINGS_URL a partir de LOVABLE_AI_GATEWAY_URL; não lê LOVABLE_API_KEY nem implementa timeout/circuit-breaker. Confirmado em supabase/functions/analyze-win-loss/index.ts:4 (import fetchWithTimeout de '../_shared/fetch-with-timeout.ts', módulo diferente), linha 7 (import só da URL de ai-gateway.ts), linha 29 (LOVABLE_API_KEY lido localmente via Deno.env.get), linhas 48 e 169 (Authorization montado na própria function).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5243 · Service/lib briefingHelpers (2 afirmações nos docs)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** L78 NI: briefingHelpers.ts:87-88 regex; BriefingNarrative.tsx:17 dangerouslySetInnerHTML.| briefingHelpers.sanitizeMarkdown usa regex single-pass contornável e injeta via dangerouslySetInnerHTML em BriefingNarrative.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:285`, `docs/auditoria/RELATORIO_FALHAS.md:78-82`
+- **O que falta:** Substituir o regex de sanitizeMarkdown por DOMPurify (ou renderer de markdown seguro) antes do dangerouslySetInnerHTML em BriefingNarrative.tsx:17.
+- **Evidência:** src/components/executive-briefing/briefingHelpers.ts:137-139 — sanitizeMarkdown faz apenas `md.replace(/<[^>]*>/g, '').replace(/\r\n/g, '\n')`, um regex single-pass (comentário próprio no código já reconhece isso). Confirmado: nenhuma ocorrência de 'DOMPurify' em briefingHelpers.ts nem BriefingNarrative.tsx (grep → 0 resultados). src/components/executive-briefing/BriefingNarrative.tsx:17 injeta o resultado via dangerouslySetInnerHTML (renderMarkdownSafe, briefingHelpers.ts:144).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F1161 · Wrapper callAI com retry/breaker
 
 - **Tipo:** Service/lib
@@ -1124,6 +1252,33 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:334`
 - **O que falta:** Criar supabase/functions/_shared/call-ai.ts combinando fetch ao gateway + withRetry + withEdgeCircuitBreaker + registro de tokens e adotá-lo nas 46 functions de IA.
 - **Evidência:** ausente: grep -rn 'callAI' supabase/functions → 0 resultados. supabase/functions/_shared/ai-gateway.ts exporta apenas URLs (:8-9 LOVABLE_AI_CHAT_COMPLETIONS_URL, LOVABLE_AI_EMBEDDINGS_URL), sem wrapper; usado por 39 functions. Primitivas existem isoladas: _shared/retry.ts:151 withRetry, _shared/circuit-breaker.ts:95 withEdgeCircuitBreaker, mas das 46 functions de IA apenas 1 usa withRetry/CircuitBreaker (grep -lE em cada index.ts). Doc A_planos_execucao.md:334 confirma 'sem wrapper callAI com retry/breaker'.| cético: Confirmado: supabase/functions/_shared/ai-gateway.ts:8-9 exporta só URLs; nenhum wrapper callAI (grep -rn callAI supabase/functions → 0). Primitivas isoladas: _shared/retry.ts:151 withRetry, _shared/circuit-breaker.ts:95 withEdgeCircuitBreaker; usadas apenas em 10 functions, quase todas não-IA (bitrix24-oauth, elevenlabs-*, twilio-click-to-call, wal-health-alert...); entre …
+
+### F5244 · Tabela ai_sales_insights (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Apêndice C: 43 tabelas e 12 views tipadas (453 colunas) sem ligação literal no front/Edge.| Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto. \| Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: insights de IA; sem produtor no repo. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo. \| O doc lista ai_sales_insights entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Insights de IA sem produtor. \| Tabela existe em produção com RLS, policies e índices e nenhum re…
+- **Fontes:** `docs/auditoria/MATRIZ_FORENSE_BANCOS_E_CONTRATOS_2026-08-26.md:443-465`, `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/DEAD_TABLES.md:26`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:47`, `docs/estado/11_DADOS_BANCO.md:160-160`
+- **O que falta:** Implementar um consumidor real (hook/edge function que grava/lê, ligado a fluxo de UI/cron) ou aplicar a migration de remoção planejada nos próprios docs (drop_dead_ai_sales_insights).
+- **Evidência:** Tabela existe no banco com RLS (tables/public/... via tables.md, 1 policy) mas sem consumidor vivo: grep -rn ai_sales_insights src supabase/functions retorna só src/integrations/supabase/types.ts (gerado); docs/contexto/supabase/triggers.md e functions.md sem menção; stats.md:341 confirma 0 linhas e 0 index scans (public.ai_sales_insights| 0 \| ... \| 0). Nenhuma migration drop_dead_ai_sales_insights em supabase/migrations/.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5245 · Tabela call_intelligence_triggers (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O doc lista call_intelligence_triggers entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Gatilhos de Conversation Intelligence nunca implementados.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: gatilhos de CI de chamadas; sem produtor. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:40`, `docs/estado/11_DADOS_BANCO.md:166-166`, `docs/DEAD_TABLES.md:30`
+- **O que falta:** Implementar consumidor real (gatilhos de Conversation Intelligence nunca foram ligados a nenhum caller) ou aplicar a migration de remoção planejada.
+- **Evidência:** Tabela existe no banco com RLS (tables.md, 1 policy) mas sem consumidor: grep -rn call_intelligence_triggers src supabase/functions retorna só src/integrations/supabase/types.ts (gerado); triggers.md e functions.md sem menção; stats.md:349 confirma 0 linhas e 0 index scans (public.call_intelligence_triggers| 0 \| ... \| 0). Nenhuma migration drop_dead_call_intelligence_triggers no repo. Mesmo padrão de tabela órfã do F5244.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5247 · Tabela coaching_scorecard_config (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O doc lista coaching_scorecard_config entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Configuração de scorecard sem leitor.| Única tabela com config: 4 linhas de pesos. \| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Estado real 2026-11-20: existe no banco (4). \| Censo count(*) real em 2026-08-16: 4 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:53`, `docs/estado/06_DOMINIO_IA_COACHING.md:138`, `docs/DEAD_TABLES.md:56`, `docs/estado/11_DADOS_BANCO.md:123-123`
+- **O que falta:** Ligar aggregate-coaching-scorecard/index.ts (ou outro consumidor real) para de fato ler coaching_scorecard_config; hoje os pesos existem só como seed sem leitor.
+- **Evidência:** Tabela coaching_scorecard_config existe com RLS (docs/contexto/.../tables/public/coaching_scorecard_config.md: RLS sim, 1 policy) e seed de 4 linhas, mas sem leitor: grep -rn coaching_scorecard_config src supabase/functions retorna só types.ts (gerado). O suposto consumidor citado no critério do próprio item ('Config lida por aggregate-coaching-scorecard') não existe: grep -n coaching_scorecard_config supabase/functions/aggregate-coaching-scorecard/index.ts → 0 resultados, apesar da function constar da allowlist ACTIVE em .github/workflows/deploy.yml:144. functions.md e triggers.md também sem menção à tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F1162 · Tabela de billing/uso de tokens de IA inexistente
 
@@ -1258,7 +1413,7 @@
 - **Evidência:** Os dois triggers existem: triggers.md:64 trg_auto_coaching_after_summary (INSERT OR UPDATE OF summarized_at) e triggers.md:65 trg_recording_generate_coaching (INSERT OR UPDATE OF transcript). Um INSERT com transcript de mais de 40 caracteres, summarized_at e salesperson_id preenchidos passa nas guardas das duas funções (trg_recording_generate_coaching___.sql:12-20; trigger_auto_coaching_on_recording___.sql:13-27). Resultado: dois http_post para a mesma edge. A idempotência da edge só consulta antes de inserir (generate-coaching-actions/index.ts:117-128 faz o count; o insert está em 210-212, com a chamada de IA no meio). Não há UNIQUE em recording_id, só o índice não único idx_coaching_actions_recording (coaching_actions.md:52). Por isso a corrida pode gerar coaching duplicado.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
-## Não verificável (5)
+## Não verificável (7)
 
 ### F1106 · Secret de edge LOVABLE_API_KEY
 
@@ -1297,6 +1452,21 @@
 - **Tipo:** Integração externa
 - **O que os docs afirmam:** 46 functions dependem de _shared/ai-gateway.ts:4-9 e LOVABLE_API_KEY; projeto saiu do Lovable Cloud.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:127`
-- **O que falta:** Confirmar LOVABLE_API_KEY (e opcionalmente LOVABLE_AI_GATEWAY_URL) em Supabase → Edge Functions → Secrets e invocar sales-assistant-chat ou next-best-action verificando resposta 200 com conteúdo nos logs.
-- **Evidência:** Código confirmado: supabase/functions/_shared/ai-gateway.ts:4-9 (LOVABLE_AI_GATEWAY_URL opcional, default ai.gateway.lovable.dev), 46 arquivos leem LOVABLE_API_KEY. Snapshot não traz secrets de edge (edge-functions.md:3 'Management API desabilitada'; vault.md sem lovable). Nenhum MCP do projeto usyxfpqlsspldubptrdl disponível nesta sessão para invocar uma function.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Confirmar o secret em Supabase → Edge Functions → Secrets do projeto usyxfpqlsspldubptrdl e uma chamada real com log de sucesso.
+- **Evidência:** Código confirmado: supabase/functions/_shared/ai-gateway.ts:4-9 (LOVABLE_AI_GATEWAY_URL opcional, default ai.gateway.lovable.dev), 46 arquivos leem LOVABLE_API_KEY. Snapshot não traz secrets de edge (edge-functions.md:3 'Management API desabilitada'; vault.md sem lovable). Nenhum MCP do projeto usyxfpqlsspldubptrdl disponível nesta sessão para invocar uma function.| cético: Nenhum MCP conectado a este projeto Supabase (usyxfpqlsspldubptrdl) está disponível na sessão — apenas MCPs de outros projetos (Zapp Web V2, Gestão de Clientes/Produtos). Sem acesso ao painel Edge Functions → Secrets nem forma de invocar a function real, a existência/valor do LOVABLE_API_KEY em produção não pode ser confirmada a partir do repositório.
+
+### F6317 · Secret de função LOVABLE_API_KEY ausente — chamadas de IA respondem 503
+
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** Sem o secret LOVABLE_API_KEY configurado nas Edge Functions, chamadas reais a funcionalidades de IA (Lovable) respondem 503 em vez de executar. [possível relação com item já auditado F1106 "Secret de edge LOVABLE_API_KEY" — confirme se é o mesmo fato ou um fato adicional/mais recente antes de dar veredito]
+- **Fontes:** `PENDENCIAS.md:28`
+- **O que falta:** confirmar no Dashboard do projeto usyxfpqlsspldubptrdl.
+- **Evidência:** LOVABLE_API_KEY lido via Deno.env em várias functions (personal-assistant-stream/index.ts, semantic-search/index.ts). Sem ferramenta para ler secrets de Edge Functions do projeto nem painel Supabase.| cético: Nenhum dos 3 MCPs Supabase conectados (Gestão de Clientes, Gestão de Produtos/Promo Gifts V4, Zapp Web V2) corresponde ao projeto usyxfpqlsspldubptrdl desta aplicação; nenhuma ferramenta Supabase disponível lista secrets de Edge Functions (só create_edge_function_secret, sem list/get).
+
+### F6320 · Secrets ELEVENLABS_* ausentes — recursos de voz de IA respondem 503
+
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** Sem os secrets ELEVENLABS_* configurados, as edge functions que geram voz (coaching/assistente) respondem 503. [possível relação com item já auditado F1599 "Secrets de IA/voz/SMS configurados (LOVABLE_API_KEY, ELEVENLABS_API_KEY, TWILIO_*)" — confirme se é o mesmo fato ou um fato adicional/mais recente antes de dar veredito]
+- **Fontes:** `PENDENCIAS.md:28`
+- **O que falta:** confirmar secrets ElevenLabs e teste real.
+- **Evidência:** ELEVENLABS_* usado em elevenlabs-tts/index.ts, elevenlabs-voice/index.ts, elevenlabs-stt/index.ts. Sem acesso a secrets nem a chamada real de voz.| cético: Mesma limitação de acesso de F6317.

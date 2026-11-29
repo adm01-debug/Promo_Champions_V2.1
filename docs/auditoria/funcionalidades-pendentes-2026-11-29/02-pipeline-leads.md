@@ -2,7 +2,7 @@
 
 [Voltar ao índice](README.md)
 
-108 itens não implementados, parciais ou não verificáveis neste domínio.
+122 itens não implementados, parciais ou não verificáveis neste domínio.
 
 ## Não implementado (26)
 
@@ -11,18 +11,16 @@
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** RPC existe com 0 usos na UI.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:170`
-- **O que falta:** Criar RPC (p_client_ids uuid[] / p_sale_ids, p_to_salesperson_id) gravando lead_routing_log + modal de seleção múltipla em /portfolio ou /lead-routing
-- **Evidência:** ausente: grep -n -i "transfer" contexto/supabase/functions.md → 0 resultados (nenhuma RPC de transferência em massa no banco real; as únicas RPCs de reatribuição são unitárias: route_unassigned_client_portfolio p_client_id uuid functions.md:328 e reassign_inactive_client_portfolio p_portfolio_id uuid functions.md:306); grep -rn -i "transferir\|bulk_transfer\|transfer_leads\|bulk_reassign" src/ supabase/migrations → 0 resultados; grep -rn -i "massa\|bulk\|transfer" src/components/lead-routing src/pages/LeadRoutingPage.tsx src/components/portfolio → 0. A afirmação do doc "RPC existe" não se confirma no snapshot.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** criar ação de UI (seleção múltipla no pipeline) que invoque supabase.rpc('bulk_update_deal_stages', ...).
+- **Evidência:** ausente: grep -n -i "transfer" contexto/supabase/functions.md → 0 resultados (nenhuma RPC de transferência em massa no banco real; as únicas RPCs de reatribuição são unitárias: route_unassigned_client_portfolio p_client_id uuid functions.md:328 e reassign_inactive_client_portfolio p_portfolio_id uuid functions.md:306); grep -rn -i "transferir\|bulk_transfer\|transfer_leads\|bulk_reassign" src/ supabase/migrations → 0 resultados; grep -rn -i "massa\|bulk\|transfer" src/components/lead-routing src/pages/LeadRoutingPage.tsx src/components/portfolio → 0. A afirmação do doc "RPC existe" não se confirma no snapshot.| cético: RPC public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text) existe no banco real (functions.md:104, assinatura confirmada). grep 'bulk_update_deal_stages' em src/ → só em src/integrations/supabase/types.ts:23855 (tipagem gerada); nenhuma chamada real (.rpc(...…
 
 ### F2364 · Lead magnets com tracking (ebooks, webinars)
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta lead magnets com tracking.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:91`
-- **O que falta:** Tabela lead_magnets/downloads com RLS, formulário gated e registro de download/lead
-- **Evidência:** ausente: ls contexto/supabase/tables/public| grep -i "landing\|magnet\|web_form" → 0 resultados (sem tabela landing_pages/lead_magnets no banco real); grep -rn -i "lead_magnet\|leadMagnet\|landing_pages\|ebook" src/ supabase/functions (excluindo types.ts) → 0 resultados; único 'webinar' é placeholder de texto em src/pages/FollowUpInteligente.tsx:450.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** criar do zero: tabela/landing page gated, formulário, upload de asset e registro de download/tracking.
+- **Evidência:** ausente: ls contexto/supabase/tables/public| grep -i "landing\|magnet\|web_form" → 0 resultados (sem tabela landing_pages/lead_magnets no banco real); grep -rn -i "lead_magnet\|leadMagnet\|landing_pages\|ebook" src/ supabase/functions (excluindo types.ts) → 0 resultados; único 'webinar' é placeholder de texto em src/pages/FollowUpInteligente.tsx:450. \| cético: grep -i 'landingpage\|landing-page\|LeadMagnet' em src/ → 0 resultados; ls supabase/functions \| grep -i landing → 0 resultados (só inbound-email-webhook e whatsapp-inbound-webhook, não relacionados a landing page/lead magnet).
 
 ### F3742 · Agendamento (cron) lead-scoring (3 afirmações nos docs)
 
@@ -38,17 +36,15 @@
 - **O que os docs afirmam:** ONDA_0 bloq. 3 NI.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:396`
 - **O que falta:** Decisão de negócio + implementação na RPC (ex.: status → 'reassigned'/'active' ou coluna reassigned_count/cooldown) e ajuste do filtro em auto-reassign-inactive
-- **Evidência:** RPC reassign_inactive_client_portfolio no banco real (functions/public/reassign_inactive_client_portfolio__44c2342520a40fa4.sql:32 exige status='inactive'; :64-68 UPDATE só salesperson_id, assigned_at, updated_at — status permanece 'inactive' após reatribuição; :70 grava lead_routing_log); supabase/functions/auto-reassign-inactive/index.ts:148-160 seleciona status='inactive' e updated_at < cutoff, logo a carteira reatribuída volta a ser elegível após o cutoff; nenhuma regra de pós-reatribuição (mudar status, cooldown explícito, limite de reatribuições) codificada — grep -n "status: 'active'\|status:"active\"\|update(" supabase/functions/auto-reassign-inactive/index.ts → 0. Cron auto-reassign-inactive-daily existe (cron.md:49).
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** RPC reassign_inactive_client_portfolio no banco real (functions/public/reassign_inactive_client_portfolio__44c2342520a40fa4.sql:32 exige status='inactive'; :64-68 UPDATE só salesperson_id, assigned_at, updated_at — status permanece 'inactive' após reatribuição; :70 grava lead_routing_log); supabase/functions/auto-reassign-inactive/index.ts:148-160 seleciona status='inactive' e updated_at < cutoff, logo a carteira reatribuída volta a ser elegível após o cutoff; nenhuma regra de pós-reatribuição (mudar status, cooldown explícito, limite de reatribuições) codificada — grep -n "status: 'active'\|status:"active\"\|update(" supabase/functions/auto-reassign-inactive/index.ts → 0. Cron auto-reassign-inactive-daily existe (cron.md:49). \| cético: src/hooks/usePortfolioSettings.ts:24,54,62,73 lê/grava portfolio_settings (auto_reassign_inactive, rotation_strategy, inactivity_threshold_days, min_da…
 
 ### F2369 · Regra Top Performer Premium com filter_min_value
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** ROTEAMENTO NI.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:408`
-- **O que falta:** Inserir a regra 'Top Performer Premium' com filter_min_value=50000 via db_query (MCP) e/ou criar formulário de CRUD de regras em /lead-routing
-- **Evidência:** Coluna existe: lead_routing_rules.filter_min_value numeric (tables/public/lead_routing_rules.md:25; RLS sim, 2 policies :59-76), mas a tabela tem 0 linhas em produção (stats.md:288) — a regra seed 'Top Performer Premium' (supabase/migrations/20260416181656_6c621378-b2d7-42d5-a6d9-0fff5c1e78bd.sql:60, sem filter_min_value) não está no banco real. UI só lê e liga/desliga regras: src/hooks/useLeadRoutingEngine.ts:33 (select) e :57-66 (update is_active); src/components/lead-routing/RoutingRulesPanel.tsx:55-56 e src/pages/LeadRoutingPage.tsx:149-151 apenas exibem filter_min_value; grep -n "insert\|Nova regra" useLeadRoutingEngine.ts RoutingRulesPanel.tsx LeadRoutingPage.tsx → 0 (sem formulário de criação/edição).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** migration/UPDATE que configure filter_min_value na regra 'Top Performer Premium' (ou confirmar, via consulta direta ao banco de produção, que o valor já foi setado manualmente fora de migration).
+- **Evidência:** Coluna existe: lead_routing_rules.filter_min_value numeric (tables/public/lead_routing_rules.md:25; RLS sim, 2 policies :59-76), mas a tabela tem 0 linhas em produção (stats.md:288) — a regra seed 'Top Performer Premium' (supabase/migrations/20260416181656_6c621378-b2d7-42d5-a6d9-0fff5c1e78bd.sql:60, sem filter_min_value) não está no banco real. UI só lê e liga/desliga regras: src/hooks/useLeadRoutingEngine.ts:33 (select) e :57-66 (update is_active); src/components/lead-routing/RoutingRulesPanel.tsx:55-56 e src/pages/LeadRoutingPage.tsx:149-151 apenas exibem filter_min_value; grep -n "insert\|Nova regra" useLeadRoutingEngine.ts RoutingRulesPanel.tsx LeadRoutingPage.tsx → 0 (sem formulário de criação/edição).| cético: Coluna lead_routing_rules.filter_min_value existe (snapshot tables/public/lead_routing_rules.md, coluna #7, numeric nullable) e é respeitada pelas RPCs reais (supabase/migr…
 
 ### F3754 · Mapeamento filter_state/filter_role
 
@@ -143,54 +139,48 @@
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Falta construtor de formulários com roteamento.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:87`
-- **O que falta:** Tabelas forms/form_submissions, builder, rota pública, edge function que cria lead e aplica lead_routing_rules.
-- **Evidência:** ausente: ls tables/public| grep -iE '^form\|landing\|submission\|captcha\|web_form\|lead_form' → só lead_routing_log.md e lead_routing_rules.md; grep -rli 'form_submissions\|landing_pages\|public_form\|web_forms\|captcha\|turnstile' src/ supabase/functions/ → 0 resultados; AppRoutes.tsx só tem rotas públicas de auth (l.217) e report-embed (l.221). lead_routing_rules existe (tables/public/lead_routing_rules.md:7-9, RLS 2 policies) e é usada por src/hooks/useLeadRoutingEngine.ts, mas sem formulário.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** confirmado ausente; nada a refutar.
+- **Evidência:** ausente: ls tables/public| grep -iE '^form\|landing\|submission\|captcha\|web_form\|lead_form' → só lead_routing_log.md e lead_routing_rules.md; grep -rli 'form_submissions\|landing_pages\|public_form\|web_forms\|captcha\|turnstile' src/ supabase/functions/ → 0 resultados; AppRoutes.tsx só tem rotas públicas de auth (l.217) e report-embed (l.221). lead_routing_rules existe (tables/public/lead_routing_rules.md:7-9, RLS 2 policies) e é usada por src/hooks/useLeadRoutingEngine.ts, mas sem formulário. \| cético: src/routes/AppRoutes.tsx:217-221 mostra as únicas rotas públicas (/auth, /reset-password, /embed/report/:token) — sem rota de formulário; grep -rli 'form_submissions\|landing_pages\|public_form\|web_forms\|captcha' src/ supabase/functions/ → 0 resultados.
 
 ### F2399 · Formulários públicos de captura
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Gap.
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:80`
-- **O que falta:** Rota pública com formulário, tabela de submissões com policy anon de INSERT e criação de lead.
-- **Evidência:** ausente: grep -rli 'form_submissions\|lead_capture\|public_form\|web_forms' src/ supabase/ → 0 resultados; nenhuma tabela forms/form_submissions em tables.md; AppRoutes.tsx:217-221 únicas rotas sem auth são login/recovery e /report-embed.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** confirmado ausente.
+- **Evidência:** ausente: grep -rli 'form_submissions\|lead_capture\|public_form\|web_forms' src/ supabase/ → 0 resultados; nenhuma tabela forms/form_submissions em tables.md; AppRoutes.tsx:217-221 únicas rotas sem auth são login/recovery e /report-embed.| cético: mesma busca de F2398 (AppRoutes.tsx:217-221, grep 0 resultados).
 
 ### F2400 · G4 Rotas públicas de forms/landing com RLS anon e anti-spam
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Superfície pública nova em app 100% autenticado; exige revisão de segurança.
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:165`
-- **O que falta:** Rota pública, tabela de submissões com policy anon INSERT restrita, grant anon mínimo e anti-spam (captcha/rate limit).
-- **Evidência:** ausente: nenhuma tabela forms/form_submissions (tables.md); grep -i captcha/turnstile/hcaptcha em src/ supabase/functions/ → 0; policies.md com INSERT para anon: só error_logs (l.366) e sms_verification_codes deny (l.841) — nenhuma de submissões; AppRoutes.tsx sem rota /f/ ou /lp/.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** confirmado ausente.
+- **Evidência:** ausente: nenhuma tabela forms/form_submissions (tables.md); grep -i captcha/turnstile/hcaptcha em src/ supabase/functions/ → 0; policies.md com INSERT para anon: só error_logs (l.366) e sms_verification_codes deny (l.841) — nenhuma de submissões; AppRoutes.tsx sem rota /f/ ou /lp/.| cético: mesma busca; nenhuma tabela forms/form_submissions, nenhuma policy anon de INSERT para submissões, nenhuma rota pública além de auth/embed.
 
 ### F2401 · Landing pages builder
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Falta construtor de landing pages para captura.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:86`
-- **O que falta:** Tabela landing_pages, builder, rota pública de renderização e submissão gerando lead.
-- **Evidência:** ausente: ls tables/public| grep -i landing → 0; grep -rli 'landing_pages\|landing' src/ supabase/functions/ → 0 resultados; grep -i landing src/routes/AppRoutes.tsx → 0.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** confirmado ausente.
+- **Evidência:** ausente: ls tables/public| grep -i landing → 0; grep -rli 'landing_pages\|landing' src/ supabase/functions/ → 0 resultados; grep -i landing src/routes/AppRoutes.tsx → 0. \| cético: ls tables/public \| grep -i landing → 0; grep -rli landing src/ supabase/functions/ → 0.
 
 ### F2403 · UI useStagnantTasks: inbox dedicada "Deals Esquecidos" com bulk actions
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Falta inbox dedicada "Deals Esquecidos" com bulk actions para useStagnantTasks (UI atual: 1 import).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:65`
-- **O que falta:** Página/inbox 'Deals Esquecidos' listando tarefas follow_up de deals estagnados com seleção múltipla e ações em lote (concluir/reatribuir/adiar), rota + menu, estados loading/erro/vazio.
-- **Evidência:** useStagnantTasks continua com 1 único importador: grep -rn useStagnantTasks src/ → apenas src/pages/Tarefas.tsx:5 (botão 'Gerar Tarefas de Follow-up', l.51-60); ausente: grep -rni 'deals esquecidos\|forgotten deals' src/ → 0 resultados; nenhuma rota/inbox dedicada em AppRoutes.tsx.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** confirmado: sem inbox dedicada; mantém NAO_IMPLEMENTADO.
+- **Evidência:** useStagnantTasks continua com 1 único importador: grep -rn useStagnantTasks src/ → apenas src/pages/Tarefas.tsx:5 (botão 'Gerar Tarefas de Follow-up', l.51-60); ausente: grep -rni 'deals esquecidos\|forgotten deals' src/ → 0 resultados; nenhuma rota/inbox dedicada em AppRoutes.tsx.| cético: grep -rn 'useStagnantTasks\|useCreateStagnantTasks' src/ (excl. teste) → único uso em src/pages/Tarefas.tsx:5,14; grep -rni 'deals esquecidos\|forgotten deals' src/ → 0 resultados.
 
 ### F2404 · W3.1 Construtor de formulário público + landing page com roteamento
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Submissão cria lead reaproveitando lead_routing_rules (G4); revisão de segurança anon.
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:202`
-- **O que falta:** Construtor de formulário/landing, rota pública, tabela de submissões com policy anon INSERT + anti-spam e edge function que cria o lead e chama o roteamento (lead_routing_rules/auto_assign_lead).
-- **Evidência:** ausente: nenhuma tabela forms/landing_pages em tables.md (ls tables/public| grep -iE '^form\|landing' → 0); grep -rli 'form_submissions\|landing_pages\|public_form\|web_forms' src/ supabase/functions/ → 0 resultados; AppRoutes.tsx:217-221 sem rota pública de form/landing. Só a peça de roteamento existe: lead_routing_rules (tables/public/lead_routing_rules.md:7-9, RLS) + src/hooks/useLeadRoutingEngine.ts e RPC auto_assign_lead (functions.md:92), sem formulário que a acione. Doc RAMPER_2026-07.md:202 declara planejado.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** confirmado ausente.
+- **Evidência:** ausente: nenhuma tabela forms/landing_pages em tables.md (ls tables/public| grep -iE '^form\|landing' → 0); grep -rli 'form_submissions\|landing_pages\|public_form\|web_forms' src/ supabase/functions/ → 0 resultados; AppRoutes.tsx:217-221 sem rota pública de form/landing. Só a peça de roteamento existe: lead_routing_rules (tables/public/lead_routing_rules.md:7-9, RLS) + src/hooks/useLeadRoutingEngine.ts e RPC auto_assign_lead (functions.md:92), sem formulário que a acione. Doc RAMPER_2026-07.md:202 declara planejado. \| cético: mesmas buscas de F2398-F2401 confirmam ausência de forms/landing_pages; lead_routing_rules existe mas sem formulário que a acione.
 
 ### F3766 · Base de empresas/contatos para gerar listas
 
@@ -223,11 +213,10 @@
 - **Tipo:** Teste
 - **O que os docs afirmam:** Gatilhos em massa com 50+ leads simultâneos operando sem gargalos.
 - **Fontes:** `docs/reports/STRESS_TEST_REPORT.md:10-10`
-- **O que falta:** Teste executável de carga/concorrência que crie 50+ leads e dispare automações (ex.: k6/Playwright/SQL) com asserts de gargalo.
-- **Evidência:** docs/reports/STRESS_TEST_REPORT.md:10 afirma '50+ leads simultâneos' mas não há artefato: grep -rli 'stress\|load test\|k6\|artillery' tests/ supabase/tests/ scripts/ → scripts/load/k6-smoke.js (só GET auth/v1/health e OPTIONS preflight em edge functions, l.52-70; vus default 5), supabase/tests/quote-to-sale-stress.sql (orçamentos→venda, não leads) e tests/migrations/authz_hardening_contract_test.ts (regex); grep -rni '50.*leads\|leads.*50' tests/ supabase/tests/ scripts/ → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** confirmado: nenhum teste de carga/concorrência cria ou dispara automação sobre 50+ leads; o único artefato '50' é sobre quotes/sales, domínio distinto.
+- **Evidência:** docs/reports/STRESS_TEST_REPORT.md:10 afirma '50+ leads simultâneos' mas não há artefato: grep -rli 'stress\|load test\|k6\|artillery' tests/ supabase/tests/ scripts/ → scripts/load/k6-smoke.js (só GET auth/v1/health e OPTIONS preflight em edge functions, l.52-70; vus default 5), supabase/tests/quote-to-sale-stress.sql (orçamentos→venda, não leads) e tests/migrations/authz_hardening_contract_test.ts (regex); grep -rni '50.*leads\|leads.*50' tests/ supabase/tests/ scripts/ → 0 resultados.| cético: scripts/load/k6-smoke.js:1-70 só testa /auth/v1/health e OPTIONS preflight de 4 edge functions genéricas (log-web-vitals, send-multichannel-message, send-transactional-email, detect-client-churn-alerts), vus default 5, nada sobre criar leads; supabase/tests/quote-to-sale-stress.sql:2,76,88 testa 100 conversões quote→sale (50 won + 50 approved), não leads; grep -rni '50.*leads\|leads.*50' tests/…
 
-## Parcial (82)
+## Parcial (96)
 
 ### F2347 · Botão "Rotear leads pendentes" do Pipeline Pulse invoca smart-lead-router inexistente
 
@@ -235,8 +224,7 @@
 - **O que os docs afirmam:** Doc: useQuickAction.ts:21 (fn smart-lead-router), botão QuickActionsPanel.tsx:23-26; sempre falha; não há function de roteamento de leads.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:312-312`
 - **O que falta:** Ligar o botão a roteamento real (ex.: RPC route_unassigned_client_portfolio em lote para client_portfolio sem vendedor, ou useLeadRoutingEngine) ou renomear rótulo/descrição para 'Reconstruir fila de discagem' em QuickActionsPanel.tsx:22-26
-- **Evidência:** src/hooks/pipeline-pulse/useQuickAction.ts:20-23 agora aponta 'route-pending-leads' → fn 'dialer-queue-builder' (existe em supabase/functions/dialer-queue-builder/index.ts e está na allowlist deploy.yml:144), :44-56 busca a dialer_queue mais recente e envia {queue_id}; botão em QuickActionsPanel.tsx:22-26 rotulado 'Rotear leads pendentes — Distribui leads na fila para closers'. Porém dialer-queue-builder/index.ts:57-67 só pega sales do próprio owner da fila (`.eq('salesperson_id', ownerScope)`) e :110-127 regrava dialer_queue_items priorizados — reconstrói fila de discagem, não roteia/distribui leads entre vendedores. grep -rn "smart-lead-router" src/ supabase/ → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** src/hooks/pipeline-pulse/useQuickAction.ts:20-23 agora aponta 'route-pending-leads' → fn 'dialer-queue-builder' (existe em supabase/functions/dialer-queue-builder/index.ts e está na allowlist deploy.yml:144), :44-56 busca a dialer_queue mais recente e envia {queue_id}; botão em QuickActionsPanel.tsx:22-26 rotulado 'Rotear leads pendentes — Distribui leads na fila para closers'. Porém dialer-queue-builder/index.ts:57-67 só pega sales do próprio owner da fila (`.eq('salesperson_id', ownerScope)`) e :110-127 regrava dialer_queue_items priorizados — reconstrói fila de discagem, não roteia/distribui leads entre vendedores. grep -rn "smart-lead-router" src/ supabase/ → 0 resultados.| cético: useQuickAction.ts:20-23 mapeia 'route-pending-leads' -> fn 'dialer-queue-builder'; pasta supabase/functions/dialer-queue-builder existe; deploy.yml:144 lista 'dialer-queue-builder' na ACTIVE allowlist. Bo…
 
 ### F2351 · Quick action route-pending-leads referencia Edge Function smart-lead-router ausente
 
@@ -244,8 +232,7 @@
 - **O que os docs afirmam:** Doc: quick action route-pending-leads invoca smart-lead-router que não existe no repositório.
 - **Fontes:** `docs/auditoria/CONTRATO_ROTEAMENTO_LEADS_2026-08-26.md:99`
 - **O que falta:** Mesmo de F2347: trocar o alvo por roteamento real (route_unassigned_client_portfolio em lote / useLeadRoutingEngine) ou ajustar rótulo e descrição do botão
-- **Evidência:** src/hooks/pipeline-pulse/useQuickAction.ts:20-23,44-56: 'route-pending-leads' não referencia mais smart-lead-router (grep -rn "smart-lead-router" src/ supabase/ → 0); invoca 'dialer-queue-builder' (existe e está na allowlist deploy.yml:144) com queue_id da fila mais recente. Mas supabase/functions/dialer-queue-builder/index.ts:57-67,110-127 só reprioriza sales do dono da fila em dialer_queue_items — não é roteamento de leads pendentes para closers como o rótulo em QuickActionsPanel.tsx:22-26 promete.
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** src/hooks/pipeline-pulse/useQuickAction.ts:20-23,44-56: 'route-pending-leads' não referencia mais smart-lead-router (grep -rn "smart-lead-router" src/ supabase/ → 0); invoca 'dialer-queue-builder' (existe e está na allowlist deploy.yml:144) com queue_id da fila mais recente. Mas supabase/functions/dialer-queue-builder/index.ts:57-67,110-127 só reprioriza sales do dono da fila em dialer_queue_items — não é roteamento de leads pendentes para closers como o rótulo em QuickActionsPanel.tsx:22-26 promete.| cético: Mesma correção de F2347: useQuickAction.ts:20-23 chama 'dialer-queue-builder' (existe e na allowlist, deploy.yml:144). grep -r 'smart-lead-router' em src/, supabase/, .github/ → 0 resultados.
 
 ### F2352 · Quick action smart-lead-router aponta para Edge Function inexistente
 
@@ -253,53 +240,101 @@
 - **O que os docs afirmam:** Quick action aponta para a Edge Function smart-lead-router, inexistente no repo.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:231-234`
 - **O que falta:** Mesmo de F2347/F2351: alvo de roteamento real ou renomear a ação
-- **Evidência:** Nenhuma quick action aponta mais para smart-lead-router: grep -rn "smart-lead-router\|smart_lead_router" src/ supabase/ → 0 resultados; ls supabase/functions/smart-lead-router → não existe. A action 'route-pending-leads' em src/hooks/pipeline-pulse/useQuickAction.ts:20-23 chama 'dialer-queue-builder' (deployada, allowlist deploy.yml:144), porém a function (supabase/functions/dialer-queue-builder/index.ts:57-67) só reconstrói a fila de discagem do próprio owner — não roteia leads, divergindo do rótulo 'Rotear leads pendentes' (QuickActionsPanel.tsx:22-26).
-- **Revisão:** sem contestação cética concluída.
+- **Evidência:** Nenhuma quick action aponta mais para smart-lead-router: grep -rn "smart-lead-router\|smart_lead_router" src/ supabase/ → 0 resultados; ls supabase/functions/smart-lead-router → não existe. A action 'route-pending-leads' em src/hooks/pipeline-pulse/useQuickAction.ts:20-23 chama 'dialer-queue-builder' (deployada, allowlist deploy.yml:144), porém a function (supabase/functions/dialer-queue-builder/index.ts:57-67) só reconstrói a fila de discagem do próprio owner — não roteia leads, divergindo do rótulo 'Rotear leads pendentes' (QuickActionsPanel.tsx:22-26).| cético: Idêntico a F2350/F2347: 0 resultados para 'smart-lead-router' em src/, supabase/functions, .github/workflows. As quick actions de roteamento/saúde hoje apontam para dialer-queue-builder e calculate-deal-health, ambas existentes e na allowlist (deploy.yml:144).
 
 ### F2354 · SDRCommandBar: botão "Log Call"
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Doc: botão sem `onClick`.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:51-51`
-- **O que falta:** Abrir dialog de nova atividade com type='call' (ou navigate('/atividades?novo=call') tratado pela página) persistindo em activities
-- **Evidência:** src/components/sdr/SDRCommandBar.tsx:34-37: botão 'Log Call' tem onClick={() => navigate('/atividades')} — só navega para a página genérica de atividades, sem abrir formulário pré-preenchido (type=call) nem gravar em activities. Montado em src/components/sdr/SDRDashboard.tsx:40-41,215 → rota /sdr src/routes/AppRoutes.tsx:256.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** abrir formulário/dialog de registro de ligação e persistir a atividade; hoje é navegação genérica.
+- **Evidência:** src/components/sdr/SDRCommandBar.tsx:34-37: botão 'Log Call' tem onClick={() => navigate('/atividades')} — só navega para a página genérica de atividades, sem abrir formulário pré-preenchido (type=call) nem gravar em activities. Montado em src/components/sdr/SDRDashboard.tsx:40-41,215 → rota /sdr src/routes/AppRoutes.tsx:256.| cético: src/components/sdr/SDRCommandBar.tsx:30-38, onClick={() => navigate('/atividades')} (linha 34) — corrige a ausência de onClick mas só navega para página genérica, sem abrir formulário de registro de ligação nem persistir atividade diretamente.
 
 ### F2355 · SDRCommandBar: botão "Log Email"
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Doc: botão sem `onClick`.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:51-51`
-- **O que falta:** Abrir dialog de nova atividade com type='email' persistindo em activities
-- **Evidência:** src/components/sdr/SDRCommandBar.tsx:44-47: botão 'Log Email' com onClick={() => navigate('/atividades')} — apenas navegação genérica, não registra e-mail nem abre formulário com tipo pré-definido. Montado em SDRDashboard.tsx:215 → /sdr (AppRoutes.tsx:256).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** implementar registro real de atividade de e-mail em vez de apenas navegar.
+- **Evidência:** src/components/sdr/SDRCommandBar.tsx:44-47: botão 'Log Email' com onClick={() => navigate('/atividades')} — apenas navegação genérica, não registra e-mail nem abre formulário com tipo pré-definido. Montado em SDRDashboard.tsx:215 → /sdr (AppRoutes.tsx:256).| cético: SDRCommandBar.tsx:40-48, onClick={() => navigate('/atividades')} (linha 44), mesmo padrão do 'Log Call'. Não registra atividade de e-mail por si só.
 
 ### F2356 · SDRCommandBar: botão "Log Social"
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Doc: botão sem `onClick`.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:51-51`
-- **O que falta:** Abrir dialog de nova atividade com type='social' persistindo em activities
-- **Evidência:** src/components/sdr/SDRCommandBar.tsx:54-57: botão 'Log Social' com onClick={() => navigate('/atividades')} — navegação genérica, sem registro de atividade social. Montado em SDRDashboard.tsx:215 → /sdr (AppRoutes.tsx:256).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** implementar registro real de atividade social em vez de apenas navegar.
+- **Evidência:** src/components/sdr/SDRCommandBar.tsx:54-57: botão 'Log Social' com onClick={() => navigate('/atividades')} — navegação genérica, sem registro de atividade social. Montado em SDRDashboard.tsx:215 → /sdr (AppRoutes.tsx:256).| cético: SDRCommandBar.tsx:50-58, onClick={() => navigate('/atividades')} (linha 54), mesmo padrão dos outros dois botões. Não registra atividade social.
 
 ### F2357 · SDRCommandBar: botão "Novo Lead"
 
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Doc: botão sem `onClick`.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:51-51`
-- **O que falta:** Abrir o dialog de criação de venda/lead (ex.: navigate('/vendas?novo=1') ou estado compartilhado) em vez de só navegar
-- **Evidência:** src/components/sdr/SDRCommandBar.tsx:22-25: botão 'Novo Lead' com onClick={() => navigate('/vendas')} — leva à lista de vendas, não abre o formulário de novo lead. Montado em SDRDashboard.tsx:215 → /sdr (AppRoutes.tsx:256).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** fazer o botão abrir diretamente o formulário de novo lead (query param ou modal) que persista no Supabase.
+- **Evidência:** src/components/sdr/SDRCommandBar.tsx:22-25: botão 'Novo Lead' com onClick={() => navigate('/vendas')} — leva à lista de vendas, não abre o formulário de novo lead. Montado em SDRDashboard.tsx:215 → /sdr (AppRoutes.tsx:256).| cético: SDRCommandBar.tsx:19-26, onClick={() => navigate('/vendas')} (linha 22) — não passa parâmetro algum para abrir formulário de novo lead automaticamente; só leva ao pipeline geral.
+
+### F5489 · Componente/tela DealCard (8 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Componentes UI com animações integradas automaticamente.| Playbook por estágio no DealCard. UI: src/components/pipeline/DealCard.tsx:32. Hook/Service: src/hooks/usePlaybooks.ts → hooks/playbooks/*. Tabela/Function: playbooks, playbook_items, playbook_progress. Linhas no banco: 0 / 0 / 0. O que falta: Nenhum playbook cadastrado; modal nunca abre com conteúdo \| Cards de deals exibem valor, cliente, vendedor, probabilidade e tempo no estágio. \| Doc lista o componente `DealCard.tsx` — card de negócio no kanban. \| pipeline/DealCard.tsx: glass + hover-lift, gradient-text values, badges condicionais, cadence status dropdown, dark:border-glow, animate-flip-in. \| Card do deal no Kanban. \| DealC…
+- **Fontes:** `docs/DESIGN_SYSTEM.md:398-406,571-575`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:37-37`, `docs/FUNCIONALIDADES_SISTEMA.md:74-74`, `docs/DOCUMENTACAO_SISTEMA.md:253-261`, `docs/DESIGN_SYSTEM.md:714,574,1122`, `docs/FUNCIONALIDADES_COMPLETAS.md:141-141` e mais 2
+- **O que falta:** playbooks/playbook_items/playbook_progress com 0 linhas em produção; modal de playbook no DealCard nunca exibe conteúdo real.
+- **Evidência:** Snapshot real (stats.md): public.playbooks=0, public.playbook_items=0, public.playbook_progress=0 linhas em produção. Card do deal funciona, mas sub-recurso de playbook por estágio não tem dado real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5490 · Componente/tela DealIntelligence (5 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Deal Health Score + histórico. UI: src/pages/DealIntelligence.tsx → health/DealHealthHub.tsx. Hook/Service: src/hooks/deal-intelligence/useDealHealth.ts:53,83,102,120. Tabela/Function: deal_health_scores, deal_health_history, edge calculate-deal-health. Linhas no banco: 900 / 900. Sem lacuna declarada.| Conversão entre estágios / gargalos. UI: src/pages/DealIntelligence.tsx:10 → ConversionOptimizerPanel. Hook/Service: useStageConversion.ts:37,51,65. Tabela/Function: stage_conversion_metrics (6), stage_bottleneck_insights (0). Linhas no banco: parcial. O que falta: Métricas de conversão congeladas em 2026-07-12; gargalos nunca gerados \| Comitê de compra / cobertura. UI: src/pages/DealIntell…
+- **Fontes:** `docs/estado/02_DOMINIO_CRM_PIPELINE.md:72-72`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:76-76`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:77-77`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:79-79`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:75-75`
+- **O que falta:** Submódulo de comitê de compra (UI+2 edge functions) sem nenhum dado real; stage_bottleneck_insights, deal_velocity_alerts e win_loss_insights vazios em produção.
+- **Evidência:** Snapshot real (stats.md) confirma zeradas: buying_committee_members=0, deal_committee_coverage=0, committee_coverage_history=0, committee_extraction_runs=0, stage_bottleneck_insights=0, deal_velocity_alerts=0, win_loss_insights=0.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5492 · Componente/tela FollowUpInteligente (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Follow-up inteligente (leads frios). UI: src/pages/FollowUpInteligente.tsx:63,351. Hook/Service: src/hooks/follow-up/useFollowUpData.ts:22,33,49. Tabela/Function: sales, tasks, activities. Linhas no banco: 954 / 600 / 2.228. O que falta: health_score é fórmula hardcoded (useFollowUpData.ts:75: 100 - dias*5 + score/10), não vem de deal_health_scores| Configurações de follow-up. UI: src/pages/FollowUpInteligente.tsx:21. Hook/Service: useFollowUpData.ts:10. Tabela/Function: follow_up_settings. Linhas no banco: 0. O que falta: maybeSingle() sempre retorna null → defaults implícitos
+- **Fontes:** `docs/estado/02_DOMINIO_CRM_PIPELINE.md:67-67`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:68-68`
+- **O que falta:** health_score ainda é fórmula local (useFollowUpData.ts:87-89), não vem de deal_health_scores; follow_up_settings sem nenhuma linha em produção.
+- **Evidência:** src/hooks/follow-up/useFollowUpData.ts:87-89: healthScore = Math.max(0, Math.min(100, 100 - daysInactive*5 + score/10)) — fórmula local hardcoded, não lê deal_health_scores. Linhas 15-17 consultam 'follow_up_settings' com .maybeSingle(); stats.md confirma follow_up_settings=0 linhas em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5493 · Componente/tela LeadScoring (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Detalhamento dos fatores que compõem o score.| Lead scoring. UI: src/pages/LeadScoring.tsx:5, lead-scoring/LeadScoringDashboard.tsx. Hook: useLeadScoring.ts:102,245. Edge/Tabela: lead-scoring (225 l) / lead_scores, lead_score_history. Linhas no banco: 900 / 1221. Quem dispara: usuário (batch manual). O que falta: Único fio com dado real, mas rodou em só 2 dias (12/jul e 13/ago). Sem cron → score envelhece
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:149-149`, `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:288-288`
+- **O que falta:** Nenhum cron.job dispara a function lead-scoring; score fica desatualizado sem execução periódica.
+- **Evidência:** grep -i 'lead.scoring' em docs/contexto/supabase/cron.md → 0 resultados (nenhum job agendado); public.lead_scores tem ~900 linhas (stats.md) comprovando dado real mas sem agendamento periódico.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5495 · Componente/tela Pipeline (7 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Scroll horizontal com snap em telas pequenas.| Dashboard de SLA de estágio. UI: src/pages/Pipeline.tsx:113 → SLADashboard.tsx:2. Hook/Service: src/hooks/useDealSLAs.ts:39,53. Tabela/Function: deal_stage_history. Linhas no banco: 0. O que falta: Tabela-fonte vazia (todo o histórico real está em deal_stage_transitions, 1.254 linhas, que este hook não lê) \| Painel de inatividade por estágio. UI: src/pages/Pipeline.tsx:116 → InactivityPanel.tsx:2. Hook/Service: src/hooks/useInactiveDeals.ts:49,74,88. Tabela/Function: stage_inactivity_rules, sales, activities. Linhas no banco: 6 regras. Sem lacuna declarada. \| Kanban de pipeline (caminho legado). UI: src/pages/Pipeline.tsx:70 → src/components/…
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:143-143`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:35-35`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:36-36`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:30-30`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:33-33`, `docs/FUNCIONALIDADES_SISTEMA.md:78-78` e mais 1
+- **O que falta:** Kanban principal (usePipeline.ts:11-27) ainda usa estágios hardcoded em vez de tabela pipeline_stages.
+- **Evidência:** src/hooks/usePipeline.ts:11-27 define PIPELINE_STAGES como array hardcoded no próprio arquivo (lead/qualified/proposal/negotiation/won/lost/closed), não lido de pipeline_stages.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5496 · Componente/tela PipelineBoard (11 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** PipelineBoard.tsx:204,213,219 (confete), CadenceSimulationDialog.tsx:116 e DailyActivityRanking.tsx:101 (id local), useQuotes.ts:295 (fallback de crypto.randomUUID para X-Request-Id).| Score de lead no card. UI: src/components/pipeline/PipelineBoard.tsx:44. Hook/Service: src/hooks/useLeadScoring.ts:54,102. Tabela/Function: lead_scores (900), lead_score_trends (0), icp_data (0). Linhas no banco: parcial. O que falta: Scores existem; tendências e ICP nunca populados \| Drag & drop de deal entre estágios. UI: src/components/pipeline/PipelineBoard.tsx. Hook/Service: src/hooks/usePipeline.ts:88 (useMoveDeal). Tabela/Function: sales.status. Linhas no banco: 954. Sem lacuna declarada. \| Multi-pip…
+- **Fontes:** `docs/estado/02_DOMINIO_CRM_PIPELINE.md:190-195`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:38-38`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:31-31`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:32-32`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:184-186`, `docs/DESIGN_SYSTEM.md:716` e mais 5
+- **O que falta:** Refactor multi-pipeline coexiste com board legado sem substituí-lo; DEFAULT_PIPELINE_ID hardcoded não corresponde necessariamente ao id real do único pipeline em produção.
+- **Evidência:** src/components/pipeline/PipelineBoard.tsx:57 hardcoda DEFAULT_PIPELINE_ID = '00000000-0000-0000-0000-000000000001' (seed original); stats.md confirma public.pipelines com exatamente 1 linha em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2361 · Estágios configuráveis do pipeline
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Estágios Lead → Qualificação → Proposta → Negociação → Fechamento configuráveis.
 - **Fontes:** `docs/FUNCIONALIDADES_SISTEMA.md:73-73; docs/FEATURE_SUMMARY.md:110-111`
-- **O que falta:** Tela admin de CRUD de pipelines/pipeline_stages (insert/update/delete via useMultiplePipelines) e migrar o pipeline padrão para ler estágios da tabela
-- **Evidência:** Fonte editável existe no banco: public.pipeline_stages (tables.md:239, RLS sim, 6 policies incl. pipeline_stages_insert/update/delete_admin_manager em tables/public/pipeline_stages.md:59-99; 7 linhas stats.md:153) e public.pipelines (tables.md:240); src/hooks/useMultiplePipelines.ts:48-54 lê pipeline_stages e PipelineBoard.tsx:75-84,116 usa dynamicStages para pipelines não-padrão. Porém o pipeline padrão usa lista hardcoded PIPELINE_STAGES (src/hooks/usePipeline.ts:20-40; PipelineBoard.tsx:107-108) e não há UI de edição: grep -rn "pipeline_stages" src/components src/pages → 0 resultados; nenhum insert/update em pipeline_stages em src/.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** construir UI de administração para CRUD de pipeline_stages; hoje só há leitura e o pipeline padrão é hardcoded.
+- **Evidência:** Fonte editável existe no banco: public.pipeline_stages (tables.md:239, RLS sim, 6 policies incl. pipeline_stages_insert/update/delete_admin_manager em tables/public/pipeline_stages.md:59-99; 7 linhas stats.md:153) e public.pipelines (tables.md:240); src/hooks/useMultiplePipelines.ts:48-54 lê pipeline_stages e PipelineBoard.tsx:75-84,116 usa dynamicStages para pipelines não-padrão. Porém o pipeline padrão usa lista hardcoded PIPELINE_STAGES (src/hooks/usePipeline.ts:20-40; PipelineBoard.tsx:107-108) e não há UI de edição: grep -rn "pipeline_stages" src/components src/pages → 0 resultados; nenhum insert/update em pipeline_stages em src/.| cético: src/hooks/usePipeline.ts:22-59 define PIPELINE_STAGES como constante TS fixa (7 entradas hardcoded), consumida pelo board. Tabela pipeline_stages só é lida em src/hooks/useMultiplePipelines.ts:54 (.from('pipeline_stages').select, sem insert/updat…
 
 ### F3740 · Filtros filter_state, filter_role, cargo/produto da UI de regras sem mapeamento para sales/clients
 
@@ -315,18 +350,44 @@
 - **Tipo:** Componente
 - **O que os docs afirmam:** Sem landing pages, formulários ou coletor; website_visitor_logs sem produtor.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:190`
-- **O que falta:** Coletor (edge function pública/script de site) gravando em website_visitor_logs + formulário inbound que crie lead/cliente
-- **Evidência:** Tabela existe no banco real: public.website_visitor_logs (tables.md:390; RLS sim, 1 policy só de leitura 'Admins e Managers podem ver logs de visitantes' em tables/public/website_visitor_logs.md), 0 linhas (stats.md:335). Nenhum produtor: grep -rn "website_visitor_logs" src/ supabase/functions (excluindo types.ts) → 0 resultados; grep -rln -i "visitor" supabase/functions src/hooks src/pages → só texto em src/components/intelligence/StrategicRecommendations.tsx:22. Sem landing page ou formulário inbound.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** criar o produtor (landing page pública ou webhook/function) que grave em website_visitor_logs; tabela existe mas está órfã.
+- **Evidência:** Tabela existe no banco real: public.website_visitor_logs (tables.md:390; RLS sim, 1 policy só de leitura 'Admins e Managers podem ver logs de visitantes' em tables/public/website_visitor_logs.md), 0 linhas (stats.md:335). Nenhum produtor: grep -rn "website_visitor_logs" src/ supabase/functions (excluindo types.ts) → 0 resultados; grep -rln -i "visitor" supabase/functions src/hooks src/pages → só texto em src/components/intelligence/StrategicRecommendations.tsx:22. Sem landing page ou formulário inbound.| cético: website_visitor_logs só aparece em src/integrations/supabase/types.ts (tipagem gerada); grep 'website_visitor' em src/ e supabase/functions/ não encontra nenhum produtor (landing page, webhook ou function) que grave na tabela.
+
+### F5503 · Transferência de leads em massa com preview de carga
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Modal de transferência de leads em massa com preview de carga; useLeadAssignment só é usado em CapacityDashboard.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:18`
+- **O que falta:** Modal/ação de transferência em massa com preview de carga inexistente; CapacityDashboard é apenas visualização, sem reatribuição.
+- **Evidência:** src/components/lead-routing/CapacityDashboard.tsx (83 linhas, lido na íntegra): apenas lista vendedores (linha 10) e conta deals abertos via query read-only (linhas 12-27); sem Modal/Dialog/mutation. grep -ni 'bulk\|Transfer\|reassign\|Modal\|Dialog' em CapacityDashboard.tsx e useLeadAssignment.ts → 0 resultados.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2365 · UI useLeadAssignment: modal de transferência em massa com preview de carga
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Falta modal de transferência em massa com preview de carga para useLeadAssignment (UI atual: 2 imports).
 - **Fontes:** `docs/FUNCIONALIDADES_SEM_UI.md:64`
-- **O que falta:** Componente BulkTransferDialog em /lead-routing importando useLeadAssignment (preview de carga por vendedor) e chamando uma RPC de transferência em lote (ver F2358), com estados loading/erro/vazio
-- **Evidência:** src/hooks/useLeadAssignment.ts:42-70 existe mas só lista salespeople ativos e calcula round-robin/weighted em memória (assignLeadRoundRobin) — nenhuma escrita; consumido por src/components/lead-routing/CapacityDashboard.tsx, RoutingPerformanceCard.tsx, RoutingHistoryPanel.tsx e src/pages/LeadRoutingPage.tsx (rota /lead-routing AppRoutes.tsx:541). Modal de transferência em massa com preview de carga não existe: grep -rn -i "massa\|bulk\|transfer" src/components/lead-routing src/pages/LeadRoutingPage.tsx → 0 resultados.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Falta criar a própria funcionalidade de transferência em massa (nenhum componente, hook ou handler existe): um modal de bulk-transfer de leads entre vendedores com preview de carga/capacidade resultante. O dashboard de capacidade existe e está integrado ponta a ponta (rota, menu, montagem, dado real do Supabase), mas é apenas leitura — não substitui a ação de transferência pedida. Por isso PARCIAL, não NAO_IMPLEMENTADO (há infraestrutura de capacidade já montada que a nova feature poderia reaproveitar) e não IMPLEMENTADO (a ação central pedida não existe em nenhum arquivo do domínio lead-routing).
+- **Evidência:** Confirmado em código (HEAD atual): CapacityDashboard NÃO é órfão — cadeia completa de montagem: RevenueIntelligenceHub.tsx:75-77 (lazy import de LeadRoutingHub) e :164 (TabsTrigger value="lead-routing" "Smart Routing") e :208-209 (TabsContent value="lead-routing" renderiza <LeadRoutingHub/>); LeadRoutingHub.tsx:4 importa CapacityDashboard e :8 o renderiza dentro de <LeadRoutingHub>; RevenueIntelligence.tsx:2,17 monta <RevenueIntelligenceHub/>; AppRoutes.tsx rota "/revenue-intelligence" (bloco em torno da linha 355-361) renderiza <RevenueIntelligence/> dentro de <Manager>. Ou seja, é alcançável via UI real (menu/rota), contrariando o veredito inicial 'órfão/sem rota'. Porém a funcionalidade pedida — modal de transferência em massa com preview de carga — está de fato ausente: CapacityDashboard.tsx (83 linhas, lido integralmente) só busca contagem de leads abertos por vendedor via useQuery…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Parcial.
+
+### F5504 · Agendamento (cron) auto-reassign-inactive (6 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** Doc: só BackendAutomationMonitor.tsx:59; carteiras inativas não redistribuídas; "round_robin" é sort(()=>Math.random()-0.5) (index.ts:250).| auto-reassign-inactive não tem cron; UI mostra "Configurável". DIVERGENTE. \| auto-reassign-inactive sem cron; só comentário em 20260830000002:197. \| Uma das 64/168 funções sem invocador literal em src/. Grupo: Cron / alertas agendados (INFERIDO). Classificação por grupo deduzida do nome; pg_cron/config.toml não verificados. \| auto-reassign-inactive é edge batch sem cron e sem auth de cron; não tem invoke nenhum (nunca roda). \| AdminSystemStatus.tsx declara auto-reassign-inactive com schedule "6h diário"; cron.job não tem job com esse nome.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:238-238`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:66`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:128`, `docs/estado/09_HOOKS_SERVICES.md:291-311`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:167`, `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:55-66`
+- **O que falta:** Estratégia 'round_robin' é embaralhamento aleatório (Math.random), não rodízio determinístico.
+- **Evidência:** supabase/functions/auto-reassign-inactive/index.ts:259: sortedSalespeople = rankedSalespeople.sort(() => Math.random() - 0.5) no case 'round_robin'. Cron 'auto-reassign-inactive-daily' ativo e function na allowlist ACTIVE (.github/workflows/deploy.yml:144).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5505 · Agendamento (cron) check-lead-sla (9 afirmações nos docs)
+
+- **Tipo:** Agendamento (cron)
+- **O que os docs afirmam:** check-lead-sla importa isAuthorizedCronRequest/X-Cron-Secret mas não tem cron.schedule nem entrada na allowlist de trigger_internal_edge_job (mig/20261002010000:27-38). O SLA de leads não é verificado.| Função periódica sem entrada em cron.job. \| check-lead-sla não tem cron; UI mostra "6h diário". DIVERGENTE. \| check-lead-sla só roda no botão testar. \| Doc: sem cron.schedule nas 644 migrations; só botão BackendAutomationMonitor.tsx:43. SLA de leads não é vigiado. \| AdminSystemStatus.tsx declara check-lead-sla com schedule "Configurável"; cron.job não tem job com esse nome. \| PARCIAL: 12 jobs HTTP agendados; sem cron.schedule: check-lead-sla, sequence-runner, qbr-scheduler, detect-stuck…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:158`, `docs/estado/ESTADO_ATUAL.md:129-130`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:66`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:128`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:228-234`, `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:55-66` e mais 3
+- **O que falta:** Edge function check-lead-sla existe no repo e o cron a chama, mas está fora da allowlist de deploy (linha 144) e não roda em produção.
+- **Evidência:** cron.md linha 44: job 'check-lead-sla-15min' chama trigger_internal_edge_job('check-lead-sla'); função SQL permite esse nome (functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql:31). grep -o 'check-lead-sla' .github/workflows/deploy.yml → 0 ocorrências na allowlist ACTIVE (linha 144), enquanto 'auto-reassign-inactive' e 'deal-risk-digest' constam nela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3741 · Agendamento (cron) detect-stuck-deals (4 afirmações nos docs)
 
@@ -351,9 +412,8 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Doc fixa 5 estágios do pipeline Kanban.
 - **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:243-251`
-- **O que falta:** Atualizar docs/DOCUMENTACAO_SISTEMA.md:243-251 para refletir os 7 estágios/rótulos reais (ou alinhar rótulos da constante ao doc)
-- **Evidência:** Constante PIPELINE_STAGES em src/hooks/usePipeline.ts:20-40 define 7 estágios: lead 'Ativação (SDR)', qualified 'Qualificado', proposal 'Proposta', negotiation 'Negociação', won 'Venda Concluída', lost 'Perdido', closed 'Arquivado'; renderizados por PipelineBoard.tsx:107-108 (currentStages → colunas) via PipelineColumn.tsx. Os 5 estágios do doc existem como ids (lead/qualified/proposal/negotiation/won), mas rótulos 'Lead' e 'Fechado' não correspondem e há 2 colunas extras; tabela pipeline_stages (7 linhas, stats.md:153) cobre pipelines não-padrão.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** nada (divergência de nomenclatura/contagem entre doc e código é cosmética)
+- **Evidência:** Constante PIPELINE_STAGES em src/hooks/usePipeline.ts:20-40 define 7 estágios: lead 'Ativação (SDR)', qualified 'Qualificado', proposal 'Proposta', negotiation 'Negociação', won 'Venda Concluída', lost 'Perdido', closed 'Arquivado'; renderizados por PipelineBoard.tsx:107-108 (currentStages → colunas) via PipelineColumn.tsx. Os 5 estágios do doc existem como ids (lead/qualified/proposal/negotiation/won), mas rótulos 'Lead' e 'Fechado' não correspondem e há 2 colunas extras; tabela pipeline_stages (7 linhas, stats.md:153) cobre pipelines não-padrão.| cético: src/hooks/usePipeline.ts:22-59 define PIPELINE_STAGES (lead/qualified/proposal/negotiation/won/lost/closed, 7 estados) como constante; src/components/pipeline/PipelineBoard.tsx consome PIPELINE_STAGES para montar e renderizar colunas via PipelineColumn. A progressão central do doc (Lead→Qualificado→Proposta→Negociação→Fechado) está pr…
 
 ### F2370 · Runbook deal-risk-digest com nomes de log reais (slack_circuit_open etc.)
 
@@ -380,6 +440,15 @@
 - **O que falta:** Colocar check-lead-sla na allowlist de deploy para o cron de 15 min passar a executar de fato; validar auth do handler.
 - **Evidência:** supabase/functions/check-lead-sla/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| cético: supabase/functions/check-lead-sla/index.ts existe, mas está FORA da allowlist (.github/workflows/deploy.yml:144). Correção à pré-checagem: a função não é órfã. Existe o job pg_cron 81 check-lead-sla-15min (cron.md:44), que chama trigger_internal_edge_job('check-lead-sla'), e o nome está no allowlist dessa função (functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql:31). As execuções aparecem como 'succeeded' (cron-runs.md:331-337), mas isso só confirma o enfileiramento do http_post: a function não está publicada. Também é citada em src/components/admin/BackendAutomationMonitor.tsx:43.
 
+### F5509 · Edge function deal-probability (14 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** NÃO INICIADO: deal-probability ainda lê deal_stage_history (vazia).| 171 linhas; chamador: FE src/hooks/useDealProbability.ts; edge: create-stagnant-tasks:42; verify_jwt true (default); tabelas tocadas (linhas em produção): deal_outcomes(500), deal_stage_history(0), sales(954). Classificação do doc: IMPLEMENTADO_TOTAL. \| supabase/functions/deal-probability existe no repo (citada em src/: sim); sonda OPTIONS em produção: OPTIONS → 200. Status no doc: OK. \| Doc lista a edge function `deal-probability` (#9) — cálculo de probabilidade de deal. Auth: JWT. \| Cálculo de probabilidade de fechamento em tempo real. \| Probabilidade calibrada de deal. UI: src/components/pipeline/PipelineBoard.tsx:4…
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:22`, `docs/estado/10_EDGE_FUNCTIONS.md:352-352`, `docs/prod-readiness.md:306`, `docs/FUNCIONALIDADES_COMPLETAS.md:367-367`, `docs/DOCUMENTACAO_SISTEMA.md:992-1021`, `docs/FUNCIONALIDADES_SISTEMA.md:191-191; docs/FUNCIONALIDADES_SISTEMA.md:516-516; docs/FEATURE_SUMMARY.md:41-41; docs/FEATURE_SUMMARY.md:116-116` e mais 9
+- **O que falta:** deal-probability roda e é chamada, mas não persiste nada em deal_probability_scores (0 linhas em produção).
+- **Evidência:** stats.md: public.deal_probability_scores = 0 linhas em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3746 · Edge function deal-risk-digest (10 afirmações nos docs)
 
 - **Tipo:** Edge function
@@ -387,6 +456,24 @@
 - **Fontes:** `docs/runbooks/deal-risk-digest.md:1-4,13,29`, `docs/prod-readiness.md:307`, `docs/runbooks/deal-risk-digest.md:8-11`, `docs/DEAL_RISK_CRITERIA.md:8-9,20`, `docs/API.md:65-65`, `docs/estado/10_EDGE_FUNCTIONS.md:353-353` e mais 4
 - **O que falta:** Ajustar o job 21 para enviar X-Cron-Secret (coaching_cron_secret) ou usar trigger_internal_edge_job. Confirmar no painel que SLACK_DIGEST_WEBHOOK_URL está configurado (não verificável daqui).
 - **Evidência:** supabase/functions/deal-risk-digest/index.ts existe; está na allowlist de deploy (.github/workflows/deploy.yml:144); ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| cético: A edge existe e está na allowlist. Correção à pré-checagem: a função não é órfã. Existe o job 21 deal-risk-digest-daily '0 11 * * *' (cron.md:22), com execuções 'succeeded' (cron-runs.md:137-143). Porém o cron só envia os headers Content-Type e apikey (anon), e o handler exige isAuthorizedCronRequest (supabase/functions/deal-risk-digest/index.ts:105-117), que aceita apenas Authorization service_role ou X-Cron-Secret (_shared/cron-request-auth.ts:15-20). Resultado: cada execução recebe 401 'unauthorized'. Além disso, o env lido é SLACK_DIGEST_WEBHOOK_URL (index.ts:34), não SLACK_WEBHOOK_URL.
+
+### F5510 · Edge function detect-at-risk-deals (11 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** supabase/functions/detect-at-risk-deals existe no repo (citada em src/: sim); sonda OPTIONS em produção: OPTIONS → 200. Status no doc: OK.| Doc lista a edge function `detect-at-risk-deals` (#11) — detecção de deals em risco. Auth: Service. \| Avaliação preditiva de risco de deals via edge functions. \| Análise por IA de risco de um deal, complementando a heurística local do painel de pipeline. \| Painel de deals em risco. UI: src/pages/Pipeline.tsx:110 → AtRiskDealsPanel.tsx:8. Hook/Service: src/hooks/deal-intelligence/useAtRiskDeals.ts:39,52,164. Tabela/Function: sales, activities, edge detect-at-risk-deals, deal_risk_signals. Linhas no banco: sales/activities OK; deal_risk_signals = 0. O …
+- **Fontes:** `docs/prod-readiness.md:309`, `docs/FUNCIONALIDADES_COMPLETAS.md:377-377`, `docs/DOCUMENTACAO_SISTEMA.md:992-1021`, `docs/FUNCIONALIDADES_SISTEMA.md:190-190; docs/FUNCIONALIDADES_SISTEMA.md:518-518`, `docs/DEAL_RISK_CRITERIA.md:17`, `docs/estado/02_DOMINIO_CRM_PIPELINE.md:34-34` e mais 6
+- **O que falta:** detect-at-risk-deals nunca grava em deal_risk_signals (0 linhas); risco é recalculado localmente no frontend.
+- **Evidência:** stats.md: public.deal_risk_signals = 0 linhas em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F5511 · Edge function detect-stuck-deals (7 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** supabase/functions/detect-stuck-deals existe no repo (citada em src/: sim); sonda OPTIONS em produção: OPTIONS → 200. Status no doc: OK.| Detecta deals cujo tempo no estágio excede p75/p90 da tabela stage_velocity_baselines. \| `StuckDealsPanel.tsx` + `useStageVelocity.ts` → `detect-stuck-deals`; `deal_stage_history` 0. \| Catálogo API.md lista a edge function `detect-stuck-deals` na categoria "CRM / Pipeline" com auth "Bearer manual · verify_jwt", método "qualquer", payload "—" e resposta "JSON {error, ok}". \| 95 linhas; chamador: FE src/hooks/deal-intelligence/useStageVelocity.ts; verify_jwt true (default); tabelas tocadas (linhas em produção): deal_velocity_alerts(0). Classificação do d…
+- **Fontes:** `docs/prod-readiness.md:314`, `docs/DEAL_RISK_CRITERIA.md:18`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:275`, `docs/API.md:67-67`, `docs/estado/10_EDGE_FUNCTIONS.md:360-360`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:89-89` e mais 1
+- **O que falta:** detect-stuck-deals não persiste alertas (0 linhas em deal_velocity_alerts) apesar de haver dado-fonte real.
+- **Evidência:** stats.md: public.deal_velocity_alerts = 0 linhas em produção, enquanto deal_stage_transitions tem ~1.3k linhas — dado-fonte real existe mas nenhum alerta foi persistido.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3747 · Edge function extract-deal-stakeholders (6 afirmações nos docs)
 
@@ -403,6 +490,15 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:22`, `docs/estado/06_DOMINIO_IA_COACHING.md:257`, `docs/FUNCIONALIDADES_COMPLETAS.md:148-148`, `docs/GAPS_CLASSE_MUNDIAL.md:79`, `docs/API.md:209-209`, `docs/DOCUMENTACAO_SISTEMA.md:992-1021` e mais 9
 - **O que falta:** Colocar lead-scoring na allowlist de deploy; falta também o score por conta (account_scores).
 - **Evidência:** supabase/functions/lead-scoring/index.ts existe; FORA da allowlist de deploy (.github/workflows/deploy.yml:144) → não roda em produção; ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| cético: supabase/functions/lead-scoring/index.ts existe, mas está FORA da allowlist (.github/workflows/deploy.yml:144). Correção à pré-checagem: há chamador, src/hooks/useLeadScoring.ts:111 (batch de dealIds) e :268, usado pelo PipelineBoard.tsx e pelos componentes lead-scoring/*. Sem deploy, o hook sempre cai no fallback local (useLeadScoring.ts:115 só usa o resultado se !edgeError). A edge lê deal_stage_history (index.ts:71), tabela que hoje tem cerca de 1,3 mil linhas (stats.md:41), então a afirmação de que está 'vazia' está desatualizada.
+
+### F5513 · Edge function predictive-scoring-explain (5 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** supabase/functions/predictive-scoring-explain existe no repo (citada em src/: sim); sonda OPTIONS em produção: OPTIONS → 200. Status no doc: OK.| 274 linhas; chamador: FE src/hooks/scoring/useExplainBatch.ts +1; verify_jwt true (default); tabelas tocadas (linhas em produção): lead_score_explanations(0). Classificação do doc: PARCIAL. \| Catálogo API.md lista a edge function `predictive-scoring-explain` na categoria "IA / Forecast" com auth "nenhuma detectada no handler · verify_jwt", método "qualquer", payload "sale_id, sale_ids" e resposta "JSON {error}". \| Doc classifica como REAL. Chamador(es): FE hooks/scoring/useExplainBatch.ts:16, useLeadScoreExplanation.ts:28. 7 erros de tipo legado…
+- **Fontes:** `docs/prod-readiness.md:365`, `docs/estado/10_EDGE_FUNCTIONS.md:409-409`, `docs/API.md:175-175`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:140-140`, `docs/GAPS_CLASSE_MUNDIAL.md:171`
+- **O que falta:** predictive-scoring-explain nunca grava em lead_score_explanations (0 linhas); não há histórico de explicações, só a resposta pontual da chamada.
+- **Evidência:** stats.md: public.lead_score_explanations = 0 linhas em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F2371 · IA Predictive Scoring: score de fechamento e análise comportamental
 
@@ -435,6 +531,15 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:86`, `docs/API.md:508-508`
 - **O que falta:** Ter um chamador (trigger, cron ou função viva), ou dropar a função se for legado.
 - **Evidência:** função private.calculate_deal_risk_score existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: private.calculate_deal_risk_score existe no banco (functions.md:35). ausente: grep -rnw calculate_deal_risk_score src supabase/functions → 0 resultados, e nenhuma outra função, trigger ou cron no snapshot a referencia.
+
+### F5514 · Função SQL/RPC calculate_lead_distribution (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Distribuição de leads sem chamador.| API.md lista a function SQL `calculate_lead_distribution` com última definição em 20260513192039_fd28a7be-6453-4c57-8641-e230e85db2f5.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:86`, `docs/API.md:509-509`
+- **O que falta:** Função existe no banco mas não tem nenhum chamador real (nem .rpc(), nem edge function); é código morto.
+- **Evidência:** grep -rn 'calculate_lead_distribution' src supabase → única ocorrência de uso em src/integrations/supabase/types.ts:23890 (declaração de tipo TS gerada automaticamente), não uma chamada real; demais ocorrências são definição da função em migrations/schema.sql. Nenhum '.rpc("calculate_lead_distribution")' encontrado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F5516 · Função SQL/RPC enrich_lead_data (2 afirmações nos docs)
 
@@ -620,27 +725,24 @@
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Integração entre create-stagnant-tasks e a fila de tarefas.
 - **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:193-193`
-- **O que falta:** Geração só ocorre por clique manual em /tarefas (não há pg_cron nem outro chamador para create-stagnant-tasks); origem da tarefa identificável apenas por task_type='follow_up' + prefixo 'Follow-up:' no título (tasks não tem coluna de origem/automation). Para ser 'automática': criar job pg_cron chamando a function e marcar origem (ex.: coluna source).
-- **Evidência:** supabase/functions/create-stagnant-tasks/index.ts:128-141 insere em tasks {title:'Follow-up: <cliente>', task_type:'follow_up', sale_id, due_date:hoje}; .github/workflows/deploy.yml:144 contém create-stagnant-tasks na allowlist ACTIVE; src/hooks/useStagnantTasks.ts:19 invoca a function e invalida ['tasks']; src/pages/Tarefas.tsx:5,14,51,68 monta botão 'Gerar Tarefas de Follow-up' e <TaskQueue/>; src/components/tasks/TaskQueue.tsx:77 usa useTodayTasks; src/hooks/tasks/useTaskQueries.ts:53-58 lê tasks com due_date=hoje; AppRoutes.tsx:287 rota /tarefas; sidebarMenuData.ts:131 menu; tabela tasks com RLS (tables/public/tasks.md:7). Sem agendamento: grep -i stagnant cron.md → 0 resultados; único chamador é o hook da UI.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** confirmado: geração é só por clique manual em /tarefas, sem agendamento; nada de novo para refutar o veredito do verificador.
+- **Evidência:** supabase/functions/create-stagnant-tasks/index.ts:128-141 insere em tasks {title:'Follow-up: <cliente>', task_type:'follow_up', sale_id, due_date:hoje}; .github/workflows/deploy.yml:144 contém create-stagnant-tasks na allowlist ACTIVE; src/hooks/useStagnantTasks.ts:19 invoca a function e invalida ['tasks']; src/pages/Tarefas.tsx:5,14,51,68 monta botão 'Gerar Tarefas de Follow-up' e <TaskQueue/>; src/components/tasks/TaskQueue.tsx:77 usa useTodayTasks; src/hooks/tasks/useTaskQueries.ts:53-58 lê tasks com due_date=hoje; AppRoutes.tsx:287 rota /tarefas; sidebarMenuData.ts:131 menu; tabela tasks com RLS (tables/public/tasks.md:7). Sem agendamento: grep -i stagnant cron.md → 0 resultados; único chamador é o hook da UI.| cético: grep -i stagnant /tmp/.../supabase/cron.md → 0 resultados (nenhum pg_cron chamando create-stagnant-tasks); grep -rn 'useStagnantTasks\|useCreateStagnantTasks' src/ (e…
 
 ### F2396 · W2.4 Coletor de visitantes com consentimento
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Alimenta website_visitor_logs (G7).
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:199`
-- **O que falta:** Não existe script coletor nem endpoint/edge function que grave em website_visitor_logs, nem fluxo de consentimento no site; policy só de SELECT (nenhum INSERT anon/service). Criar edge function pública de coleta com consentimento + snippet JS e policy/grant de INSERT.
-- **Evidência:** Tabela existe no banco real: tables/public/website_visitor_logs.md:7-9 (RLS sim, 1 policy SELECT admin/manager, colunas ip_address, company_name, domain, legal_basis, consent_record_id, retention_expires_at); migrations 20261001150100_lgpd_consent_and_anonymization.sql:158-166 e 20261018190000_lgpd_fixes_consent_anonymize.sql:445-464 só adicionam base legal/anonimização. Nenhum escritor: grep website_visitor_logs em src/ e supabase/functions/ (exceto types.ts) → 0 resultados; grep -i visitor em scripts/ public/ → 0; cron.md → 0; no banco só fn_apply_data_retention e anonymize_data_subject referenciam a tabela.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** nenhuma evidência nova; mantém PARCIAL como no verificador.
+- **Evidência:** Tabela existe no banco real: tables/public/website_visitor_logs.md:7-9 (RLS sim, 1 policy SELECT admin/manager, colunas ip_address, company_name, domain, legal_basis, consent_record_id, retention_expires_at); migrations 20261001150100_lgpd_consent_and_anonymization.sql:158-166 e 20261018190000_lgpd_fixes_consent_anonymize.sql:445-464 só adicionam base legal/anonimização. Nenhum escritor: grep website_visitor_logs em src/ e supabase/functions/ (exceto types.ts) → 0 resultados; grep -i visitor em scripts/ public/ → 0; cron.md → 0; no banco só fn_apply_data_retention e anonymize_data_subject referenciam a tabela.| cético: grep -rli 'form_submissions\|landing_pages\|public_form\|web_forms\|captcha\|turnstile\|hcaptcha' src/ supabase/functions/ → 0 resultados; ls tables/public \| grep -iE '^form\|landing\|submission\|captcha' → 0 (tabela website_visitor_logs em si confere, mas sem escritor).
 
 ### F2397 · Website visitor identification (de-anonymization)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Falta identificação de visitantes do site.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:128`
-- **O que falta:** Script de coleta no site, resolução IP→empresa (provedor externo) e UI de leitura; hoje só o schema existe.
-- **Evidência:** Tabela website_visitor_logs existe com colunas company_name/domain/ip_address (tables/public/website_visitor_logs.md:19-29), mas nenhum código popula ou resolve empresa: grep -rn website_visitor_logs src/ supabase/functions/ (fora types.ts) → 0; grep -i 'de-anonym\|deanonym\|visitor' src/ supabase/functions/ → 0 resultados. Doc fonte GAPS_CLASSE_MUNDIAL.md:128 declara pendente.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** nada novo a acrescentar.
+- **Evidência:** Tabela website_visitor_logs existe com colunas company_name/domain/ip_address (tables/public/website_visitor_logs.md:19-29), mas nenhum código popula ou resolve empresa: grep -rn website_visitor_logs src/ supabase/functions/ (fora types.ts) → 0; grep -i 'de-anonym\|deanonym\|visitor' src/ supabase/functions/ → 0 resultados. Doc fonte GAPS_CLASSE_MUNDIAL.md:128 declara pendente.| cético: mesmas buscas de F2396 confirmam ausência de script coletor/IP→empresa.
 
 ### F5542 · Rota /deal-intelligence (3 afirmações nos docs)
 
@@ -728,9 +830,8 @@
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Migration que abriria a tabela leads para qualquer usuário logado ficou de fora do catch-up de propósito.
 - **Fontes:** `docs/execucao/catchup-migrations-2026-10-20/README.md:180-181`
-- **O que falta:** Remover ou reescrever o arquivo 20260903000001_enable_rls_leads.sql (referencia tabela inexistente e policy aberta) e limpar/justificar a versão 20260903000001 registrada com 0 statements em supabase_migrations.schema_migrations.
-- **Evidência:** Decisão registrada em docs/execucao/catchup-migrations-2026-10-20/README.md:30 (ficou de fora de propósito). Porém o arquivo segue inalterado com policy permissiva: supabase/migrations/20260903000001_enable_rls_leads.sql:5-10 (USING true / WITH CHECK true TO authenticated). E a versão ESTÁ no ledger do banco real: migrations.md:609 '20260903000001| enable_rls_leads \| 0 statements' (snapshot migrations/20260903000001_...sql: 'sem statements registrados'). Agravante: tabela public.leads não existe no banco (grep '[public.leads' tables.md → 0; grep 'TABLE.*leads' supabase/schema.sql → 0) — leads vivem em sales (lints.md:598-603 policies 'Closers can view leads').
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** igual ao apontado: arquivo com policy aberta sobre tabela inexistente ainda não removido/corrigido; versão zerada no ledger não limpa.
+- **Evidência:** Decisão registrada em docs/execucao/catchup-migrations-2026-10-20/README.md:30 (ficou de fora de propósito). Porém o arquivo segue inalterado com policy permissiva: supabase/migrations/20260903000001_enable_rls_leads.sql:5-10 (USING true / WITH CHECK true TO authenticated). E a versão ESTÁ no ledger do banco real: migrations.md:609 '20260903000001| enable_rls_leads \| 0 statements' (snapshot migrations/20260903000001_...sql: 'sem statements registrados'). Agravante: tabela public.leads não existe no banco (grep '[public.leads' tables.md → 0; grep 'TABLE.*leads' supabase/schema.sql → 0) — leads vivem em sales (lints.md:598-603 policies 'Closers can view leads'). \| cético: supabase/migrations/20260903000001_enable_rls_leads.sql:1-10 ainda tem ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY + policy USING(true)/WITH CHECK(true) TO authenticated, referenciando tabela leads que não exist…
 
 ### F5550 · RLS da tabela client_portfolio (5 afirmações nos docs)
 
@@ -926,18 +1027,16 @@
 - **Tipo:** Teste
 - **O que os docs afirmam:** Doc lista 8 cenários verificados localmente (repetição manual, troca sem transferência, auto_assign repetido, CAS, concorrência, negação anon).
 - **Fontes:** `docs/auditoria/CONTRATO_ROTEAMENTO_LEADS_2026-08-26.md:35-46`
-- **O que falta:** Suíte SQL (pgTAP ou asserts em supabase/tests/) reproduzindo idempotência, CAS, concorrência e negação anon das RPCs de roteamento, ligada ao job sql-tests.
-- **Evidência:** Os 8 cenários (CONTRATO_ROTEAMENTO_LEADS_2026-08-26.md:37-46) foram 'simulados localmente' e não há suíte correspondente: ls supabase/tests/ → canonical_post_migration_assertions.sql, canonical_role_simulation.sql, db01_default_acl_assertions.sql, quote-to-sale-stress.sql, rls_test_suite.sql, role_helpers_matrix_assertions.sql — nenhum exercita route_unassigned_client_portfolio/auto_assign_lead (grep → 0 nesses arquivos; canonical_post_migration_assertions.sql:23-80 só checa privilégios anon de outras tabelas/RPCs); tests/migrations/canonical_hardening_contract_test.ts:25 só faz regex no texto da migration; src/hooks/useLeadRouting.test.tsx:11,39-93 é unit test com supabase mockado (vi.mock), sem concorrência/idempotência de banco.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** confirmado: nenhuma suíte SQL reproduz os 8 cenários; apenas checagem de existência de função.
+- **Evidência:** Os 8 cenários (CONTRATO_ROTEAMENTO_LEADS_2026-08-26.md:37-46) foram 'simulados localmente' e não há suíte correspondente: ls supabase/tests/ → canonical_post_migration_assertions.sql, canonical_role_simulation.sql, db01_default_acl_assertions.sql, quote-to-sale-stress.sql, rls_test_suite.sql, role_helpers_matrix_assertions.sql — nenhum exercita route_unassigned_client_portfolio/auto_assign_lead (grep → 0 nesses arquivos; canonical_post_migration_assertions.sql:23-80 só checa privilégios anon de outras tabelas/RPCs); tests/migrations/canonical_hardening_contract_test.ts:25 só faz regex no texto da migration; src/hooks/useLeadRouting.test.tsx:11,39-93 é unit test com supabase mockado (vi.mock), sem concorrência/idempotência de banco.| cético: supabase/tests/canonical_post_migration_assertions.sql:88-93 só verifica to_regprocedure(...) IS NULL (existência das funções), não exercita idempot…
 
 ### F2411 · E2E isolados para UI de roteamento/portfólio, passkeys e estados de pedidos (vazio/erro/detalhe)
 
 - **Tipo:** Teste
 - **O que os docs afirmam:** Doc: faltam E2E isolados para roteamento/portfólio, passkeys e estados vazio/erro/detalhe de pedidos.
 - **Fontes:** `docs/auditoria/VALIDACAO_EXAUSTIVA_ONDA_0_2026-08-26.md:59`
-- **O que falta:** Specs isolados (page.route mocks) para UI de roteamento/portfólio, fluxo de passkeys e estados vazio/erro/detalhe de pedidos.
-- **Evidência:** Roteamento: tests/e2e/pages-admin-config.spec.ts:190-197 só smoke 'carrega página /lead-routing' (h1 visível), exige sessão real (test.skip(!HAS_AUTH), helpers/auth.ts:32) — não isolado por mocks. Pedidos: pages-reports-hubs.spec.ts:284-288 só smoke de /acompanhamento-pedidos, sem estados vazio/erro/detalhe. Passkeys: ausente — grep -rli 'passkey\|webauthn' tests/e2e/ → 0 resultados. Nenhum spec lead-routing*/portfolio*/orders* (ls tests/e2e).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** confirmado ausente: nenhum spec isolado cobrindo roteamento/portfólio/passkeys/estados de pedidos.
+- **Evidência:** Roteamento: tests/e2e/pages-admin-config.spec.ts:190-197 só smoke 'carrega página /lead-routing' (h1 visível), exige sessão real (test.skip(!HAS_AUTH), helpers/auth.ts:32) — não isolado por mocks. Pedidos: pages-reports-hubs.spec.ts:284-288 só smoke de /acompanhamento-pedidos, sem estados vazio/erro/detalhe. Passkeys: ausente — grep -rli 'passkey\|webauthn' tests/e2e/ → 0 resultados. Nenhum spec lead-routing*/portfolio*/orders* (ls tests/e2e).| cético: tests/e2e/ não tem lead-routing*/portfolio*/orders*/passkey*; tests/e2e/quote-to-sale-order-reuse.spec.ts:1-60 é sobre reuso de order em conversão quote→sale (requer sessão real via HAS_AUTH), não é um spec isolado para estados vazio/erro/detalhe de pedidos nem portfólio/roteamento; grep -rli 'passkey\|webauthn' tests/e2e/ → 0 resultados (não achei nenhum arquivo passkey).
 
 ### F3769 · Função de trigger `trigger_recalculate_deal_health`
 

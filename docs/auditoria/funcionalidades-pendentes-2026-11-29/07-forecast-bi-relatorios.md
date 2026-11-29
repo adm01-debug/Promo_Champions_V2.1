@@ -2,7 +2,7 @@
 
 [Voltar ao índice](README.md)
 
-130 itens não implementados, parciais ou não verificáveis neste domínio.
+187 itens não implementados, parciais ou não verificáveis neste domínio.
 
 ## Não implementado (19)
 
@@ -158,7 +158,7 @@
 - **O que falta:** Criar src/hooks/reports/useMonthlySalesBenchmark.test.tsx cobrindo sucesso/erro/null da RPC get_monthly_sales_benchmark.
 - **Evidência:** Mesmo artefato de F0619: src/hooks/reports/useMonthlySalesBenchmark.ts:8-19 existe; nenhum arquivo de teste — `find src tests -name '*useMonthlySalesBenchmark*'` retorna só o hook; `ls src/hooks/reports/` = salesReportHelpers(.test).ts, useMarkupMinSamplePreference(.test).tsx, useMonthlySalesBenchmark.ts, useSalesReport.ts. Pendência registrada em docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:441.| cético: Mesmo artefato de F0619: `grep -rln useMonthlySalesBenchmark src tests e2e supabase` → src/hooks/reports/useMonthlySalesBenchmark.ts e src/pages/HistoricalBenchmark.tsx apenas; nenhum arquivo de teste.
 
-## Parcial (111)
+## Parcial (168)
 
 ### F0539 · Ação "Gerenciar Widgets → Relatório Customizado → Adicionar"
 
@@ -225,6 +225,24 @@
 - **O que falta:** Adicionar exportação PDF e Excel em Relatorios.tsx ou corrigir o doc para 'só CSV'.
 - **Evidência:** Rota: src/routes/AppRoutes.tsx:615 /relatorios → src/pages/Relatorios.tsx. reportsData :34-43 lista 3 relatórios, todos `formato: 'CSV'`; único botão "Baixar" :284-300 chama downloadSalesReport/downloadClientsReport/downloadProductsReport (src/utils/reportDownload.ts:119-120,147-148 → text/csv). ausente: grep -i "pdf\\|excel\\|jspdf\\|exceljs" nos imports de Relatorios.tsx → 0 resultados. jspdf (package.json:125) e exceljs (:119) existem mas não são usados nesta rota.| cético: Confirmado: src/pages/Relatorios.tsx:35-40 os 3 relatórios têm formato 'CSV'. O único botão de download (:287-294) chama downloadSalesReport/downloadClientsReport/downloadProductsReport (CSV). Os imports (:1-31) não trazem jspdf nem excelExporter, e src/components/reports/ReportCharts.tsx não tem export.
 
+### F4380 · AI Performance Insights (useMemo com regras fixas)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** AIPerformanceInsights.tsx:9 usa useSalesData/useSalespeople; "AI" é useMemo com regras fixas (:12).
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:208`
+- **O que falta:** Calcular os 3 insights (variação do ciclo de fechamento, taxa de conversão Lead->MQL, desvio vs. projeção) a partir de sales/salespeople reais; hoje é texto fixo rotulado como IA/tempo real — dado fictício no caminho principal, o que viola o critério de 'funcionalidade pronta' do AGENTS.md §3 (sem mock/hardcode).
+- **Evidência:** src/components/analytics/AIPerformanceInsights.tsx:18-48 — os 3 cards de insight são objetos literais fixos: 'ciclo médio de fechamento aumentou 12%' (linha 32), 'taxa de conversão... subiu para 45%' (linha 42) e '15% acima da projeção' (linha 22); nenhum desses 3 percentuais é calculado a partir de sales/salespeople — o useMemo (linha 13-51) só injeta totalRevenue (linha 16) no template da 1ª frase, e usa sales/salespeople apenas para decidir retornar [] ou não (linha 14). UI rotula isso como 'Insights de IA da Elite' (linha 59) com badge 'Real-Time Analysis' (linhas 61-63). Montado em src/pages/Analytics.tsx:222, rota /analytics confirmada em src/routes/AppRoutes.tsx:559.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4383 · Briefing Executivo (BriefingHub)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** BriefingHub via useLatestBriefing.ts:10 lê executive_briefings / latest_briefing_view (0/0); sem cron.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:146`
+- **O que falta:** Falta job pg_cron agendando a geração diária automática do briefing (ex.: via trigger_internal_edge_job, padrão já usado por outras ~20 functions em cron.md); hoje o briefing só existe quando um admin/gestor clica manualmente em 'Gerar agora'.
+- **Evidência:** docs/contexto/supabase/cron.md não contém nenhuma entrada com 'briefing' (grep -i 'briefing' cron.md → 0 resultados, confirmado nesta sessão). A edge function generate-executive-briefing existe e está na allowlist ACTIVE em .github/workflows/deploy.yml:144 (confirmado), mas o único disparo no código é manual: src/components/executive-briefing/BriefingHub.tsx:48-57 — botão 'Gerar agora' visível só para admin/gestor (linha 23, canGenerate = isAdmin|\| isManager), chamando generate.mutate({force:true}) (linha 50). BriefingHub está montado em src/components/revenue-intelligence/RevenueIntelligenceHub.tsx, rota em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3314 · Closing time analysis
 
 - **Tipo:** Componente
@@ -234,6 +252,24 @@
 - **Evidência:** Existe como src/components/analytics/ClosingTimeChart.tsx:40, aba 'closing' em src/pages/Analytics.tsx:62,104 e rota /analytics/closing-time (src/routes/AppRoutes.tsx:575). Hook src/hooks/useClosingTime.ts:14-17 lê deal_stage_history (RLS sim). Mas ClosingTimeChart.tsx:47-53 devolve dados fixos inventados (Qualificação 5d/45 deals, Proposta 8d/32...) quando a consulta vem vazia, e o cálculo é média por estágio entered_at→exited_at, não created_at→closed_at de vendas ganhas.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
+### F4406 · Componente/tela ABCAnalysis (5 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** ABCAnalysis.tsx (:103) via useABCAnalysis.ts:80-82 com .in([won, completed]) → 461 won.| ABCAnalysis.tsx:73-76,110-111 e useABCAnalysis.ts tinham insights "neurais", selos de versão e automações inexistentes; agora rótulos factuais e severidade pelo limiar de 50% de concentração, coberto por teste (#446). \| Falha de severidade baixa registrada pela validação adversarial, sem correção nesta rodada. \| ABCAnalysis (analytics/ABCAnalysis.tsx): summary cards elevated, hover-lift, gradient icons. \| Doc lista o componente `ABCAnalysis.tsx` — análise ABC (Pareto).
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:181`, `docs/prod-readiness.md:955`, `docs/prod-readiness.md:1006`, `docs/DESIGN_SYSTEM.md:706`, `docs/DOCUMENTACAO_SISTEMA.md:617-644`
+- **O que falta:** Tratar o estado de erro da query de useABCAnalysis em ABCAnalysis.tsx (hoje falha silenciosa vira 0/tabelas vazias); falha de severidade baixa já conhecida e registrada sem correção em docs/prod-readiness.md:1012.
+- **Evidência:** src/components/analytics/ABCAnalysis.tsx:27 — const { data, isLoading } = useABCAnalysis(); nunca desestrutura error, e não há tratamento de estado de erro no componente (só isLoading e fallbacks data?.x|\| [] / \|\| 0, ex. linhas 54,157,167,193,204). src/hooks/bi/useABCAnalysis.ts:132-133 — if (error) throw error; / if (clientError) throw clientError; o erro é lançado mas o componente não o consome, então a tela mostra contagens 0 e tabelas vazias, indistinguível de 'sem vendas'. Isso é exatamente o item registrado e não corrigido em docs/prod-readiness.md:1012 ('#446: Análise ABC mostra contagens 0 e tabelas vazias quando a consulta falha'). O restante da reivindicação (rótulos factuais, severidade calculada por dado real com limiar de 50%) está de fato implementado e testado em src/hooks/bi/useABCAnalysis.ts:43,211-222 e src/hooks/bi/useABCAnalysis.test.tsx:52-121.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4416 · Componente/tela CustomizableDashboard (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc afirma interface drag-and-drop para personalização de widgets.| CustomizableDashboard adiciona widgets mas não usa @dnd-kit.
+- **Fontes:** `docs/auditoria_enterprise_v5.md:32`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:89`
+- **O que falta:** Implementar drag-and-drop real (DndContext/useSortable) no CustomizableDashboard, ou retirar a alegação de 'interface drag-and-drop'/'widgets arrastáveis e redimensionáveis' da documentação. Hoje só há add/remove/toggle de widgets com persistência de layout, sem arrastar/redimensionar.
+- **Evidência:** src/components/dashboard/CustomizableDashboard.tsx (342 linhas): grep 'dnd-kit\|DndContext\|drag\|Drag\|sortable' → 0 resultados (confirmado nesta sessão). package.json:71-73 lista @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities como dependências instaladas mas nunca importadas no componente.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3326 · Componente/tela DemandForecast (2 afirmações nos docs)
 
 - **Tipo:** Componente
@@ -242,6 +278,87 @@
 - **O que falta:** Adicionar /previsao-demanda ao menu em sidebarMenuData.ts; confirmar exibição com demand_forecasts populada (doc cita 0 linhas).
 - **Evidência:** DemandForecast.tsx removido em 89aacaff8 (#285), mas a tela existe como src/components/analytics/DemandForecastDashboard.tsx:40 (useDemandForecast; estado vazio :237); src/hooks/useDemandForecast.ts:49 invoca demand-forecast (na allowlist deploy.yml:144) e :78 lê demand_forecasts (RLS sim, tables/public/demand_forecasts.md:7); montado em src/pages/PrevisaoDemanda.tsx:18, rota /previsao-demanda (AppRoutes.tsx:688). Sem menu: grep -n 'previsao' src/components/layout/sidebar/sidebarMenuData.ts → 0 resultados (só Breadcrumbs.tsx:71 e useMobileNavigation.ts:34).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4418 · Componente/tela DiscountOptimizer (5 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** DiscountOptimizer.tsx tem recomendação fixa e PriceElasticityChart.tsx usa curva aleatória com rótulo "Live Model".| Substituir benchmarks, scores e curvas fabricados por fontes/provenance ou modo demo. Saída esperada: cada card informa fonte e timestamp. Gate: decisão de dados. \| Lógica de elasticidade de desconto é mock → /pricing-intelligence (PricingIntelligenceHub.tsx:309). \| Classificado MORTO: `DiscountOptimizer.tsx:23-31` `// Mock elasticity logic`, constantes hardcoded; montado em `PricingIntelligenceHub.tsx:309` sem props. \| JÁ RESOLVIDO: DiscountOptimizer.tsx:49-64 usa discountElasticity recebido.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:220-220`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:739-739`, `docs/estado/01_FRONTEND_ROTAS.md:347-347`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:224`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:65`
+- **O que falta:** Em PricingIntelligenceHub.tsx, ler `data.optimizer` e passar baseWinRate={data.optimizer?.base_win_rate} etc. para <DiscountOptimizer />. Sem isso, o simulador fica permanentemente na mensagem de 'dados insuficientes' mesmo quando a edge já calculou os números reais.
+- **Evidência:** src/components/pricing/PricingIntelligenceHub.tsx:125-127 monta `<DiscountOptimizer />` dentro de Suspense sem nenhuma prop (confirmado lendo o arquivo). grep 'optimizer' no arquivo → 0 resultados (confirmado nesta sessão). src/components/pricing/DiscountOptimizer.tsx:19-44 define baseWinRate/discountElasticity/avgDealValue/avgMargin como props opcionais; hasData (linha ~38-43) exige todas != null, e sem props elas ficam undefined → hasData sempre false. src/hooks/usePricingIntelligence.ts:66-72 já declara/retorna `optimizer: { base_win_rate, discount_elasticity, avg_deal_value, avg_margin }` no tipo PricingIntelligenceResponse, vindo da edge pricing-intelligence, mas o Hub nunca lê esse campo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4428 · Componente/tela LTVBySegment (4 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** LTVBySegment.tsx:25 (Analytics.tsx:117) query vazia e currentClientLTV=4500 / AvgTicket=1200 renderizados (:147,:156).| src/components/analytics/LTVBySegment.tsx:33 faz .eq(status, completed), retornando sempre vazio. \| NÃO INICIADO: LTVBySegment.tsx:45 .eq(status, completed). \| PARCIAL: query existe mas defaults currentClientLTV=4500, currentClientAvgTicket=1200 ainda renderizados.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:189`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:29-34`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:116`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:126`
+- **O que falta:** Analytics.tsx precisa calcular/passar currentClientLTV e currentClientAvgTicket reais do cliente atual ao montar <LTVBySegment/>, ou remover os defaults fixos do componente. Hoje todo usuário vê sempre R$ 4.500,00 e R$ 1.200,00 fictícios nesses dois cartões de benchmark.
+- **Evidência:** src/pages/Analytics.tsx:216-220 renderiza `<Component />` sem nenhuma prop para todo item de TAB_CONTENT, incluindo 'ltv': LTVBySegment (mapeamento linha 118) — confirmado lendo o trecho 100-230. src/components/analytics/LTVBySegment.tsx:34-37 define defaults `currentClientLTV = 4500` e `currentClientAvgTicket = 1200` na desestruturação de props; linhas 171-179 e 198-200 renderizam esses valores via formatBRL diretamente na UI (ex.: '{formatBRL(currentClientLTV)}' e '{formatBRL(currentClientAvgTicket)}') — confirmado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4433 · Componente/tela PriceElasticityChart (6 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Fila canônica do handoff (onda 8): PriceElasticity dependente de dados/modelo versionado ou rotulado simulação. Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.| Etapa 75 do plano de 100 etapas (auditoria 30/08; = P075 do handoff): Retirada das alegações Live Model/neural sem evidência. \| PriceElasticityChart gera curva aleatória quando não recebe dados, mas mostra Live Model e correlação neural. \| Insights fixos; Price Guard "3 incidentes críticos" fictícios; gráficos de elasticidade e desconto sem props. \| P075 C: PriceElasticityChart.tsx:95; sem rótulo Live Model. \| Classificado MORTO: `PriceElasticityChart.tsx:35-51` gera 25 pontos ale…
+- **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:386-386`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:742-742`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:194-210`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:239`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:109`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:223`
+- **O que falta:** Em PricingIntelligenceHub.tsx, ler `data.elasticity` e passar data={data.elasticity?.points}, optimalPrice={data.elasticity?.optimal_price}, productName={data.elasticity?.product_name} para <PriceElasticityChart />. Sem isso, o gráfico de elasticidade nunca mostra a curva real mesmo com dados suficientes na edge.
+- **Evidência:** src/components/pricing/PricingIntelligenceHub.tsx:120-122 monta `<PriceElasticityChart />` dentro de Suspense sem nenhuma prop (confirmado). grep 'elasticity' no arquivo → 0 resultados (confirmado nesta sessão). src/components/pricing/PriceElasticityChart.tsx:38-40 só calcula `hasData = chartData.length > 0 && optimalPrice != null`; sem props data/optimalPrice, chartData=[] e optimalPrice=undefined → hasData sempre false, exibindo permanentemente 'Histórico insuficiente...' (linhas ~92-96). src/hooks/usePricingIntelligence.ts:62-66 já declara `elasticity: { product_name, points, optimal_price }` no tipo da resposta da edge pricing-intelligence, nunca lido pelo Hub.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4435 · Componente/tela QBRStoryGenerator (3 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** NÃO INICIADO: QBRStoryGenerator.tsx:31.| QBRStoryGenerator.tsx:32 usa totalRevenue > pipelineValue*0.3 (// Simplistic logic) apresentado com ✨. \| Doc: "A IA detectou vazamento em Proposta Técnica" e "10%" fixos.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:139`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:163`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:135-135`
+- **O que falta:** Ou chamar a edge function supabase/functions/qbr-generator (via o padrão já usado em useRevenueIntelligenceHub.ts:201) para gerar a narrativa de fato por IA dentro de QBRStoryGenerator/RelatoriosExecutivos, ou remover o rótulo 'Narrativa gerada por IA' e o ícone Sparkles, deixando claro que é uma regra aritmética simples sobre métricas reais.
+- **Evidência:** src/components/reports/QBRStoryGenerator.tsx:31 — `const isPositiveQuarter = metrics.totalRevenue > metrics.pipelineValue * 0.3; // Simplistic logic` (comentário do próprio código confirma heurística, não IA); linha 42 exibe CardDescription 'Narrativa gerada por IA baseada nos eventos e telemetria de vendas' e linha 34/39 usa ícone Sparkles animado. src/pages/RelatoriosExecutivos.tsx:294-298 monta `<QBRStoryGenerator metrics={metrics} topSellers={topSellers} periodLabel={periodLabel} />` — grep 'qbr-generator\|useRevenueIntelligenceHub\|functions.invoke' em RelatoriosExecutivos.tsx e no próprio componente → 0 resultados (confirmado nesta sessão); a chamada real a 'qbr-generator' só existe em src/hooks/revenue/useRevenueIntelligenceHub.ts:201, que este componente/página não usa.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4442 · Componente/tela ScenarioSimulator (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc: cenários fixos sem base real.| Receita fixa e "plano" inventado substituídos por receita ganha real; plano falso removido (#450).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:68-68`, `docs/prod-readiness.md:959`
+- **O que falta:** ligar os sliders a dados reais de pipeline/sales_goals em vez de estado local arbitrário; calcular confidence/stability dinamicamente em vez de hardcode
+- **Evidência:** src/components/intelligence/ScenarioSimulator.tsx: grep 'supabase' = 0 ocorrências (confirmado por mim). calculateRevenue() em :64-66 usa só sliders locais (pipeline[0]*conversion[0]*dealSize[0]*100), sem leitura de pipeline real. Badges 'CONFIDENCE: 84%' (:216-218) e 'STABILITY: HIGH' (:222-224) são texto fixo no JSX, não calculados a partir da simulação.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4449 · Confidence Scores (ConfidenceScoresTable)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** ConfidenceScoresTable via useConfidenceScores (:74) lê forecast_confidence_scores (0).
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:125`
+- **O que falta:** adicionar compute-forecast-accuracy à allowlist de deploy.yml:144 (ou liberar vaga das 100) e/ou agendar via cron
+- **Evidência:** Único writer de public.forecast_confidence_scores é supabase/functions/compute-forecast-accuracy/index.ts:157. 'compute-forecast-accuracy' NÃO aparece na allowlist ACTIVE de .github/workflows/deploy.yml:144 (grep confirmado: 0 ocorrências) e não tem cron próprio — não roda em produção, tabela não é populada.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4450 · Config de e-mail de relatório (notification_preferences)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** EmailReportConfig.tsx:44 escreve em notification_preferences (0).
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:165`
+- **O que falta:** adicionar send-alert-notifications à allowlist de deploy.yml:144 para o envio automático por e-mail funcionar em produção
+- **Evidência:** src/components/reports/EmailReportConfig.tsx:81-91 grava normalmente em notification_preferences. O consumidor que envia e-mail agendado é supabase/functions/send-alert-notifications/index.ts, que NÃO consta na allowlist de deploy.yml:144 (grep confirmado: 0 ocorrências), apesar do cron ativo a cada 5 min (cron.md:48 'send-alert-notifications-5min').
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4451 · Contribuições por deal (ForecastDealsTable)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** ForecastDealsTable via useForecastContributions (useRevenueForecast.ts:84) lê forecast_deal_contributions (0).
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:122`
+- **O que falta:** adicionar generate-revenue-forecast à allowlist de deploy.yml:144
+- **Evidência:** public.forecast_deal_contributions com 0 linhas (stats.md:280). Único writer: supabase/functions/generate-revenue-forecast/index.ts:265. src/hooks/revenue-intelligence/useRevenueForecast.ts:111 invoca 'generate-revenue-forecast', function que NÃO está na allowlist de deploy.yml:144 (grep confirmado: 0 ocorrências) — invocação falharia em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4453 · Cross-object join (CrossObjectJoinPanel)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** CrossObjectJoinPanel com reportBuilderHelpers.ts; nunca exercitado.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:152`
+- **O que falta:** adicionar report-builder-execute à allowlist de deploy.yml:144
+- **Evidência:** CrossObjectJoinPanel é importado em src/components/reporting/ReportBuilder.tsx:21,181, usado em src/pages/CustomReports.tsx, roteado em src/routes/AppRoutes.tsx:666 (/relatorios-custom) — UI alcançável, confirmado. Mas src/hooks/reporting/useReportExecution.ts:33 invoca 'report-builder-execute', que NÃO está na allowlist de deploy.yml:144 (grep confirmado: 0 ocorrências) — execução falha em produção mesmo com a tela montada.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0554 · Custom Reports/execução/cross-object/embed/tokens/email/Progressive Goals em uso
 
@@ -308,6 +425,42 @@
 - **Evidência:** Existe artefato parcial: src/components/sdr/LeadScoreBreakdown.tsx:66 lê calculated_at de lead_scores e :159-161 exibe 'Score calculado em dd/MM/yyyy às HH:mm pelo motor de lead-scoring' (fonte + timestamp). Em BI e pricing não há: grep -rlniE 'freshness\|DataSource\|LastUpdated\|Fonte:\|provenance\|calculated_at\|generated_at\|updated_at' src/components/bi src/components/pricing → 0 resultados. Modo demo: grep -rln 'isDemo\|demoMode\|DEMO_MODE' src → 0.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
+### F4455 · Execuções agendadas (scheduled_report_runs + bucket report-snapshots)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** ScheduledReportRunsDrawer via useScheduledReportRuns.ts:11 lê scheduled_report_runs (0); bucket report-snapshots privado sem objetos.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:154`
+- **O que falta:** adicionar scheduled-reports-runner à allowlist de deploy.yml:144
+- **Evidência:** Única escrita em public.scheduled_report_runs é supabase/functions/scheduled-reports-runner/index.ts:154-191. Essa function NÃO está na allowlist de deploy.yml:144 (grep confirmado: 0 ocorrências). O cron 'scheduled-reports-runner-hourly' (cron.md:51) só dispara um net.http_post assíncrono fire-and-forget — como a function não está deployada, a chamada falha e a tabela permanece vazia.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4457 · Fatores de impacto (performance_impact_factors)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** WeightedForecastDashboard.tsx:24-28 lê performance_impact_factors; tabela com 0 linhas; bloco renderiza vazio.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:120`
+- **O que falta:** criar edge function/trigger/job que escreva em performance_impact_factors; hoje não existe nenhum escritor
+- **Evidência:** grep 'performance_impact_factors' em src/ e supabase/functions/_/index.ts mostra apenas leitura em src/components/analytics/WeightedForecastDashboard.tsx:50. Nenhum INSERT/UPDATE: grep em supabase/functions/_/index.ts = 0 resultados (confirmado). Tabela com 0 linhas em produção (stats.md:415) — nenhum processo no código atual a popula.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4459 · Forecast vs Realizado / Bias / MAPE por segmento
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** ForecastVsActualChart, ForecastBiasChart, MapeBySegmentChart via useForecastAccuracy.ts:57 lêem forecast_accuracy (0); viés default "Preciso".
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:124`
+- **O que falta:** adicionar compute-forecast-accuracy à allowlist de deploy.yml:144 para a tabela ser populada de fato
+- **Evidência:** public.forecast_accuracy com 0 linhas (stats.md:279). Único writer: supabase/functions/compute-forecast-accuracy/index.ts:93-97. Function NÃO está na allowlist de deploy.yml:144 (grep confirmado: 0 ocorrências) e não tem cron — só chamada manual via src/hooks/revenue-intelligence/useForecastAccuracy.ts:134, que falharia em produção (função inexistente). Os 3 gráficos (ForecastVsActualChart.tsx:61, ForecastBiasChart.tsx:47, MapeBySegmentChart.tsx:45) tratam corretamente o caso vazio ('chartData.length === 0', confirmado nos 3 arquivos).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4461 · Gráficos sem empty-state explícito (calibração, quota, coverage)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** CalibrationCurveChart, CalibratorBucketCurve, QuotaProbabilityChart, QuotaScenarioChart, QuotaRiskHeatmap renderizam vazios sem empty-state.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:334-339`
+- **O que falta:** confirmar/montar QuotaPredictorAdvancedPanel e QuotaAttainmentPredictor em rota alcançável (não confirmado nesta passada que estejam roteados) ou remover código órfão; localizar/criar CalibratorBucketCurve, que não existe no repo
+- **Evidência:** find não encontra nenhum arquivo 'CalibratorBucketCurve' no repo (confirmado, 0 resultados). QuotaProbabilityChart.tsx, QuotaScenarioChart.tsx e QuotaRiskHeatmap.tsx existem em src/components/revenue-intelligence/quota/, mas o grep de uso só retorna arquivos dentro da própria pasta quota/ (QuotaPredictorAdvancedPanel, QuotaAttainmentPredictor e entre si) — nenhum consumidor fora dessa pasta foi encontrado no grep. CalibrationCurveChart.tsx é importado por WinProbabilityCalibrationPanel.tsx (confirmado), que é o caminho efetivamente montado.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0564 · Painel de sinais de risco com resolução manual
 
 - **Tipo:** Componente
@@ -324,6 +477,15 @@
 - **O que falta:** Se o critério 'aba do Analytics' valer, adicionar PipelineHealthScore como aba em src/pages/Analytics.tsx; hoje só aparece na tela de Pipeline.
 - **Evidência:** Existe como src/components/pipeline/PipelineHealthScore.tsx:14, montado em src/pages/Pipeline.tsx:59 e src/components/pipeline/PipelineBoard.tsx:362; src/hooks/pipeline/usePipelineHealthScore.ts:9 lê revenue_forecast_view (sobre sales). Não está no Analytics: TAB_CONTENT de src/pages/Analytics.tsx:98-117 não tem PipelineHealth; ls src/components/analytics| grep -i health → só ClientHealthPanel.tsx.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4466 · Precisão do Forecast (MAPE) com mascaramento de zero
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** ForecastAccuracySummary.tsx:20 via useForecastSummary (useForecastAccuracy.ts:88) lê forecast_accuracy (0); rows.length ? ... : 0 gera MAPE 0,0% → badge Excelente e accuracy_trend 100%.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:123`
+- **O que falta:** adicionar compute-forecast-accuracy à allowlist de deploy.yml:144; e em ForecastAccuracySummary.tsx/forecastHelpers.ts tratar sample_size=0 como empty-state em vez de badge 'Excelente'
+- **Evidência:** public.forecast_accuracy com 0 linhas e seu único writer (compute-forecast-accuracy) fora da allowlist (ver F4459) — nunca roda. src/hooks/revenue-intelligence/useForecastAccuracy.ts:80-81: avgMape = rows.length ? media : 0; :104 sample_size: rows.length. forecastHelpers.ts:24-25: mapeHealth(mape) retorna 'Excelente' para mape<=10, incluindo mape=0. ForecastAccuracySummary.tsx:27 chama mapeHealth(summary.avg_mape) sem nenhum guard para sample_size===0 (confirmado, sem condicional de estado vazio no arquivo) — com 0 amostras reais em produção, exibe '0,0%' com badge 'Excelente' em vez de empty-state.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0566 · Progressive Goals
 
@@ -618,6 +780,15 @@
 - **Evidência:** Na allowlist (deploy.yml:144); meta vem de sales_goals (supabase/functions/revenue-intelligence/index.ts:45,59,75). Mas a inspeção lê pipeline_inspection_snapshots (:39-42), 0 linhas (stats.md:297), populada só pela RPC manual compute_pipeline_inspection (src/hooks/revenue/useRevenueIntelligenceHub.ts:153), sem cron (grep inspection cron.md → 0); deals cortados em 50 (:124). Calibração depende de calibrate-win-probability e qbr-generator, ambos fora da allowlist.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
+### F4498 · Edge function revops-hub (14 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Catálogo API.md lista a edge function `revops-hub` na categoria "Reports / Export" com auth "nenhuma detectada no handler · verify_jwt", método "qualquer", payload "query: horizon" e resposta "JSON {horizon_days, kpis, total_pipeline, weighted_foreca…".| 144 linhas; chamador: FE src/hooks/useRevOpsHub.ts(url); verify_jwt true (default); tabelas tocadas (linhas em produção): activities(2228), commissions(942), sales(954). Classificação do doc: IMPLEMENTADO_TOTAL. \| Doc classifica como PARCIAL. Chamador(es): FE hooks/useRevOpsHub.ts:37. Meta mensal inventada: fechado×1,2 ou R$100.000 (index.ts:113). \| supabase/functions/revops-hub existe no repo (citada em src/: sim); sonda OPTIONS em produ…
+- **Fontes:** `docs/API.md:249-249`, `docs/estado/10_EDGE_FUNCTIONS.md:430-430`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:161-161`, `docs/prod-readiness.md:385`, `docs/estado/09_HOOKS_SERVICES.md:291-311`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:115` e mais 8
+- **O que falta:** corrigir o array de outcomes em index.ts:110 para valores reais do enum (ex.: 'connected','qualified','scheduled','callback'); hoje activity_efficiency fica sempre 0 no KPI principal.
+- **Evidência:** supabase/functions/revops-hub/index.ts:109-110 filtra activities por outcome in ['successful','interested','meeting_scheduled']; o enum real public.activity_outcome (migration supabase/migrations/20251213120556_...sql:5: 'connected','no_answer','scheduled','voicemail','busy','callback','not_interested','qualified' + ALTER TYPE em 20260509183748_...sql:8-10 adicionando 'bad_timing','wrong_person','unsubscribed') não contém nenhum dos 3 valores filtrados. Logo positiveOutcomes (linha 109) é sempre 0 e activity_efficiency (linhas 112-113, exposto na linha 156) é sempre 0% quando há atividades, no caminho principal do dashboard. Confirmado também que as demais partes do endpoint estão corretas e atualizadas: auth real com 401/403 (index.ts:19-41), wonDeals via isWonSaleStatus (index.ts:7,72), stageProbs via getStageProbabilities(supabase) não constante (index.ts:76), goal_source real sem me…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3350 · Edge function scheduled-report-trigger (6 afirmações nos docs)
 
 - **Tipo:** Edge function
@@ -666,6 +837,15 @@
 - **O que falta:** Chamador no front/edge ou remoção.
 - **Evidência:** função public.aggregate_sales_stats existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: functions.md:78 public.aggregate_sales_stats existe; ausente: grep -rn aggregate_sales_stats src supabase/functions → 0.
 
+### F4500 · Função SQL/RPC calculate_source_roi (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** ROI por fonte de lead sem chamador.| API.md lista a function SQL `calculate_source_roi` com última definição em 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:86`, `docs/API.md:511-511`
+- **O que falta:** função existe no banco mas não tem nenhum chamador real (hook/edge function/cron/trigger) — falta integrar a algum fluxo de BI por fonte de lead; hoje é código morto.
+- **Evidência:** public.calculate_source_roi existe no banco real de produção (docs/contexto/supabase/functions.md:113, grants authenticated/service_role, criada na migration 20260513192406). Busca por chamador real: grep -rn "calculate_source_roi" src supabase/functions → só aparece em src/integrations/supabase/types.ts:23891 (tipos gerados, não é invocação); 0 ocorrências de `.rpc('calculate_source_roi'` em src/** ou supabase/functions/**. Ausente também em docs/contexto/supabase/cron.md e triggers.md (grep sem resultados).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3360 · Função SQL/RPC compute_cohort_retention (4 afirmações nos docs)
 
 - **Tipo:** Função SQL/RPC
@@ -689,6 +869,15 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:86`, `docs/API.md:618-618`
 - **O que falta:** Chamador (hook/UI) ou remoção.
 - **Evidência:** função public.get_historical_benchmark existe no banco real (functions.md); sem referência em código, cron, triggers ou outras funções (coluna de uso vazia)| cético: functions.md:226 public.get_historical_benchmark existe; ausente: grep -rn get_historical_benchmark src supabase/functions → 0.
+
+### F4507 · Função SQL/RPC reconcile_forecast_accuracy (2 afirmações nos docs)
+
+- **Tipo:** Função SQL/RPC
+- **O que os docs afirmam:** Deveria fechar o ciclo de acurácia do forecast; sem chamador nem cron.| API.md lista a function SQL `reconcile_forecast_accuracy` com última definição em 20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql, grants "—" e uso no front "—".
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:86,299`, `docs/API.md:703-703`
+- **O que falta:** falta cron ou edge function chamando a função periodicamente; no caminho de execução normal do produto é código morto (nenhum chamador em src/** ou supabase/functions/**).
+- **Evidência:** public.reconcile_forecast_accuracy existe no banco real (docs/contexto/supabase/functions.md:308, grants authenticated/service_role, migration 20260513192524). grep -rn "reconcile_forecast_accuracy" src supabase/functions → só em src/integrations/supabase/types.ts:24914 (tipo gerado); 0 chamadas `.rpc(...)` reais. Ausente em cron.md e triggers.md. Tabela forecast_accuracy (docs/contexto/supabase/tables/public/forecast_accuracy.md) tem RLS habilitada e 3 policies, mas isso não substitui a exigência de um ciclo de reconciliação periódico.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3366 · RPC/função SQL `calculate_team_performance`
 
@@ -715,6 +904,14 @@
 - **Evidência:** Corrigido nos alvos citados: mv_competitive_ranking (views.md:398+) usa status = ANY('completed','won','closed'); supabase/functions/revops-hub/index.ts:69-72 usa isWonSaleStatus/isOpenSaleStatus (_shared/sale-statuses.ts:26), revops-hub na allowlist de .github/workflows/deploy.yml:144. Mas no banco real ainda há filtro só por 'completed': functions/public/get_dashboard_kpis__cd5a80693c4cfb93.sql:20 (chamada por src/hooks/dashboard/useDashboardKPIs.ts:35), functions/public/reconcile_forecast_accuracy__463d4ab7f988f47f.sql:14, view coaching_impact_metrics (views.md:126+, FILTER sa.status='completed').
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
+### F6306 · Comparativo Cliente vs Setor (BI) usa valor do cliente mockado e fallback 100% fictício
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** useClientVsIndustry sempre retorna client: 85 fixo (comentário admite mock) quando há benchmark real de setor; sem dados suficientes (<3 empresas), retorna 4 linhas 100% fictícias com insights de texto fixo.
+- **Fontes:** `src/hooks/bi/useClientVsIndustry.ts:39,46-75`
+- **O que falta:** RPC real para o valor do cliente (client) e remoção do fallback com 4 linhas fictícias (deveria retornar vazio/estado 'sem dados' em vez de dado fabricado).
+- **Evidência:** src/hooks/bi/useClientVsIndustry.ts:39 (client: 85, comentário 'Mock client value for now...') e :46-75 (array estático de fallback)| cético: src/hooks/bi/useClientVsIndustry.ts:39 — 'client: 85, // Mock client value for now as we don't have a specific client metric RPC yet' dentro do ramo que tem benchmark real (hasEnoughIndustryData); :46-75 — array estático de 4 objetos fixos (Volume/Conversão/Frequência/Satisfação com valores e textos de insight hardcoded) retornado quando benchmarks.length === 0.
+
 ### F0583 · Etapa canônica 26/08 nº 73: Eliminar N+1 e agregações no cliente (ranking, vendedores, KPIs)
 
 - **Tipo:** Hook
@@ -722,6 +919,42 @@
 - **Fontes:** `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:228-228`
 - **O que falta:** Mover agregação do ranking de vendedores para RPC/view, eliminar `.map(async` nos hooks citados e definir orçamento de queries por tela.
 - **Evidência:** Agregações já no servidor: ranking competitivo via view competitive_ranking sobre mv_competitive_ranking (contexto/supabase/views.md:206-213) refrescada por trigger trg_refresh_ranking_on_sale (functions.md:361) e lida em src/hooks/useCompetitiveRanking.ts:33; KPIs via RPC get_dashboard_kpis (src/hooks/dashboard/useDashboardKPIs.ts:35; functions.md:220). Ainda no cliente: ranking de vendedores em src/hooks/sales/useSalespeople.ts:84-112 (3 selects em salespeople/sales_goals/sales + reduce por vendedor na página /vendedores, src/pages/Vendedores.tsx:6); 5 hooks com padrão `.map(async` (N+1): useAutoAwardBonuses, useLeadRouting, useCompetitorsRegistry, useCadenceChannelStats, useCadenceReport. Não existe 'orçamento de queries por tela' (`grep -rni 'orçamento de queries\\|query budget' src scripts .github` → 0). Doc: docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:228 (⬜).| cético: Sem evidê…
+
+### F4518 · Hook duplicado useBIDossierExport definido em 2+ arquivos
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Definições: src/hooks/bi/ e src/hooks/dashboard/. AMBOS: bi/ → BusinessIntelligencePage.tsx:16; dashboard/ → IntelligenceZones.tsx:20.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:414`
+- **O que falta:** unificar as duas implementações em uma só definição viva, com os dois componentes importando da mesma fonte.
+- **Evidência:** Duas definições diferentes do mesmo hook: src/hooks/bi/useBIDossierExport.ts (36 linhas) importado por src/pages/BusinessIntelligencePage.tsx:16,44; e src/hooks/dashboard/useBIDossierExport.ts (278 linhas) importado por src/components/dashboard/modules/IntelligenceZones.tsx:20,34. São implementações distintas (assinatura e lógica de exportação de PDF diferentes), não há uma definição única vencedora.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4526 · Hook useClientBI (6 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Mesmo com isMocked=false, recency/lastOrders vêm de MOCK_CLIENT_STATS; topCategories hardcoded; confidence=90 fixo.| JÁ RESOLVIDO. \| Caso vivo adicional: src/hooks/bi/useClientBI.ts:54 (confidence: 90 fabricada). \| src/hooks/bi/useClientBI.ts gera recência, pedidos e categorias artificiais e confiança fixa em 90. \| `src/hooks/bi/useClientBI.ts:4,39,40,45`; consumido por `src/pages/BusinessIntelligencePage.tsx:16`. \| L577 P: RPCs reais; confidence fixa (:54).
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:577-580`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:240`, `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:72-72`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:217-217`, `docs/estado/09_HOOKS_SERVICES.md:354`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:304`
+- **O que falta:** calcular recency real a partir da última venda/atividade, popular lastOrders e topCategories com dados reais, e derivar confidence de algum sinal real em vez do valor fixo 90.
+- **Evidência:** src/hooks/bi/useClientBI.ts não usa mais mock e consulta RPCs reais get_client_top_products/get_client_seasonality (linhas 14-15), mas no caminho principal ainda há dados fixos: linha 43 `recency: 0` (nunca calculado a partir de data real), linha 48 `lastOrders: []` (sempre vazio), linha 51 `topCategories: []` (sempre vazio), linha 54 `confidence: 90` fixo para todo produto sugerido em affinity.suggestedProducts.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4527 · Hook useClientVsIndustry (6 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc: `client: 85` fixo ("Mock … don't have RPC yet") e fallback com array fixo (/ferramentas/bi).| Caso vivo adicional: src/hooks/bi/useClientVsIndustry.ts:39/49 com valor de cliente fixo 85. \| NÃO INICIADO. \| `src/hooks/bi/useClientVsIndustry.ts:39` `// Mock client value for now…`. \| src/hooks/bi/useClientVsIndustry.ts fixa score do cliente em 85 e usa fallback hardcoded. \| NÃO INICIADO: useClientVsIndustry.ts:39 client: 85 // Mock client value.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:35-35`, `docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:72-72`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:241`, `docs/estado/09_HOOKS_SERVICES.md:356`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:216-216`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:60`
+- **O que falta:** implementar cálculo real do valor do cliente (RPC dedicada) em vez do `client: 85` fixo, e remover o fallback com dados fictícios quando não há dados suficientes de indústria.
+- **Evidência:** src/hooks/bi/useClientVsIndustry.ts:39 contém `client: 85, // Mock client value for now as we don't have a specific client metric RPC yet` no ramo principal (quando há benchmarks reais de get_industry_benchmark_stats); e quando hasEnoughIndustryData é falso, linhas 46-75 retornam array 100% hardcoded (Volume/Conversão/Frequência/Satisfação com valores e insights fixos).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4547 · Hook useSalesData (3 afirmações nos docs)
+
+- **Tipo:** Hook
+- **O que os docs afirmam:** Doc lista o hook `useSalesData.ts` — dados de vendas.| useSalesData.ts:6 importa triggerRaceEvent e :43 chama triggerRaceEvent(data.id) no onSuccess da criação de venda. \| useSalesData.ts:29, useClients.ts:26,41, useActivities.ts:426 chamam useIndexEntity(); 3.746 inserções em 23d → 0 linhas em semantic_index.
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:234`, `docs/estado/05_DOMINIO_GAMIFICACAO_RACE.md:81-84`, `docs/estado/06_DOMINIO_IA_COACHING.md:171-180`
+- **O que falta:** deployar supabase/functions/semantic-index-entity/ adicionando-a à allowlist ACTIVE em .github/workflows/deploy.yml:144, ou remover a chamada morta em useIndexEntity.ts; o catch silencioso (linhas 12-15) mascara a falha e impede que ela seja notada sem leitura direta do código/banco
+- **Evidência:** src/hooks/sales/useSalesData.ts:52,63 chama index() de useIndexEntity() ao criar venda. src/hooks/semantic/useIndexEntity.ts:9-15 invoca supabase.functions.invoke('semantic-index-entity', ...) dentro de um .catch que só faz console.warn('[semantic-index] failed', err) (linha 14) — comentário na linha 6 confirma 'Fire-and-forget indexer. Failures are logged but never propagate.'. A edge function existe no repo (supabase/functions/semantic-index-entity/index.ts) mas NÃO está na allowlist ACTIVE de .github/workflows/deploy.yml:144 (lista completa conferida: contém 'semantic-search' e 'process-race-event', mas não 'semantic-index-entity') — logo não é deployada em produção e toda chamada falha silenciosamente (404), mascarada pelo catch. Snapshot real de produção confirma: supabase/stats.md:25 mostra 'public.semantic_index| 0' linhas (tabela vazia), consistente com a função nunca ter rodado…
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3377 · hooks/revenue/useQuotaAttainmentPredictor.ts: .in('forecast_id') com cardinalidade aceita por design
 
@@ -1032,6 +1265,15 @@
 - **Evidência:** A rota literal /scheduled-reports não existe. A tela existe em /relatorios-agendados: src/routes/AppRoutes.tsx:659-663 <Manager><ScheduledReports/></Manager>, menu sidebarMenuData.ts:290. O cron existe: cron.md:51 job 88 'scheduled-reports-runner-hourly' → trigger_internal_edge_job('scheduled-reports-runner'). Porém scheduled-reports-runner NÃO está na allowlist de .github/workflows/deploy.yml:144 (grep -cw → 0), embora exista em supabase/functions/.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
+### F4588 · Rota /usage-analytics (5 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "admin", GET em produção 200. Status no doc: OK| Rota /usage-analytics (AppRoutes.tsx:282) renderiza src/pages/UsageAnalytics.tsx; role: admin. Classificação do doc: IMPLEMENTADO_PARCIAL. Evidência: menu (sidebarMenuData.ts) · sb=1 useQuery=1 mut=0 (árvore 4 arq.) · DADO FICTÍCIO UsageAnalytics.tsx:74 login_count: Math.floor(Math.random()*50)+10; UsageAnalytics.tsx:42-48 comentário diz "Page views from route_analytics" mas agrega sales.status \| A rota /usage-analytics está entre as 26 classificadas como parciais: existe ligação estática, mas a auditoria não a considera pronta (dados mock, ações sem efeito ou contrato quebrado). \| Analytics de us…
+- **Fontes:** `docs/prod-readiness.md:243`, `docs/estado/01_FRONTEND_ROTAS.md:200-200`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:203-205`, `docs/FUNCIONALIDADES_COMPLETAS.md:589-591`, `docs/API.md:441-441`
+- **O que falta:** Policy de leitura ampliada para admin/manager em public.page_analytics, ou função/RPC agregadora SECURITY DEFINER com checagem de role, para a tela cumprir seu propósito (visão de adoção de toda a equipe).
+- **Evidência:** src/hooks/admin/useUsageAnalytics.ts:24-30 faz select simples em public.page_analytics sem RPC/service-role. supabase/migrations/20260404121408_2e483bdf-bf38-4db9-86d3-2a92e8686422.sql:20-24 e o snapshot real .../contexto/supabase/tables/public/page_analytics.md confirmam que a única policy SELECT ("Users can view own analytics") é USING (salesperson_id IN (SELECT id FROM salespeople WHERE auth_user_id = auth.uid())) — sem bypass para admin/manager (as outras 2 policies da tabela são INSERT/UPDATE, igualmente restritas ao próprio usuário). Não há mock/Math.random (o cético confirma isso), mas a tela de uso administrativo, via RLS real de produção, só devolve ao admin os próprios eventos, não os da equipe toda.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0609 · UI useABCAnalysis: página dedicada com curvas A/B/C, exportação e ações em massa
 
 - **Tipo:** Rota/tela
@@ -1064,6 +1306,33 @@
 - **O que falta:** Rejeitar com 400 os campos e operadores inválidos e deployar report-builder-execute.
 - **Evidência:** Allowlist/regex presentes nas duas functions: supabase/functions/report-embed-public/index.ts:16-19 (SAFE_FIELD, SAFE_PREFIXED, ALLOWED_ENTITIES, ALLOWED_OPS), :222-227 entidade fora da lista → 400; supabase/functions/report-builder-execute/index.ts:26-34,51-52 e 400 para entidade (:156-161). Porém campo/operador inválidos são ignorados silenciosamente (`continue`) e não rejeitados com 400 (embed :250-252,262-263; builder :176-178,189); report-builder-execute está fora da allowlist de deploy (deploy.yml:144 → grep 0).| cético: Confirmado: o critério exige erro 400 para campo/operador, mas são descartados com `continue` em supabase/functions/report-embed-public/index.ts:250-252,262-263 e supabase/functions/report-builder-execute/index.ts:176-178,189. report-builder-execute está fora de deploy.yml:144.
 
+### F4591 · RLS da tabela deal_stage_transitions (2 afirmações nos docs)
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela deal_stage_transitions existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.| SELECT USING (true) em deal_stage_transitions revela pipeline inteiro.
+- **Fontes:** `docs/prod-readiness.md:565`, `docs/auditoria/RELATORIO_FALHAS.md:154-157`
+- **O que falta:** Restringir a policy SELECT por dono/time/role (hoje USING(true) para qualquer authenticated).
+- **Evidência:** supabase/migrations/20260418122352_0616b0f7-20cd-4165-b811-f996899f13df.sql:24-25: CREATE POLICY "auth read stage transitions" ON public.deal_stage_transitions FOR SELECT TO authenticated USING (true). Snapshot real de produção .../contexto/supabase/tables/public/deal_stage_transitions.md confirma a mesma policy ativa (USING true, roles authenticated), ao lado de "admin manager write stage transitions" (ALL, restrita a admin/manager) — ou seja, a leitura continua aberta a todo autenticado. docs/auditoria/RELATORIO_FALHAS.md:154-157 já registra esse achado como não corrigido (MÉDIO, vazamento cross-usuário de pipeline).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4592 · RLS da tabela deal_velocity_alerts (2 afirmações nos docs)
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela deal_velocity_alerts existe em produção com RLS on e 2 policies (snapshot contexto 2026-11-12). OK.| SELECT USING (true) em deal_velocity_alerts.
+- **Fontes:** `docs/prod-readiness.md:567`, `docs/auditoria/RELATORIO_FALHAS.md:154-157`
+- **O que falta:** Policy SELECT escopada por dono/time/role (hoje USING(true)).
+- **Evidência:** supabase/migrations/20260418122352_0616b0f7-20cd-4165-b811-f996899f13df.sql:67-68: CREATE POLICY "auth read velocity alerts" ON public.deal_velocity_alerts FOR SELECT TO authenticated USING (true). Snapshot real .../contexto/supabase/tables/public/deal_velocity_alerts.md confirma a mesma policy em produção (USING true), além de "admin manager write velocity alerts" (ALL, restrita). RELATORIO_FALHAS.md:154-157 lista esse mesmo achado como pendente.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4595 · RLS da tabela stage_velocity_baselines (2 afirmações nos docs)
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Tabela stage_velocity_baselines existe em produção com RLS on e 4 policies (snapshot contexto 2026-11-12). OK.| SELECT USING (true) em stage_velocity_baselines.
+- **Fontes:** `docs/prod-readiness.md:780`, `docs/auditoria/RELATORIO_FALHAS.md:154-157`
+- **O que falta:** Policy(ies) SELECT escopadas por dono/time/role — as 2 policies de leitura hoje usam USING(true).
+- **Evidência:** supabase/migrations/20260418122352_0616b0f7-20cd-4165-b811-f996899f13df.sql:46-47: CREATE POLICY "auth read baselines" ON public.stage_velocity_baselines FOR SELECT TO authenticated USING (true). Snapshot real .../contexto/supabase/tables/public/stage_velocity_baselines.md confirma 2 policies de leitura em produção, ambas USING(true): "auth read baselines" e "svb_select_authenticated"; as policies de escrita ("admin manager write baselines", "svb_admin_write") são restritas a admin/manager, mas nenhuma das duas de SELECT filtra por dono/time. RELATORIO_FALHAS.md:154-157 registra o achado como não corrigido.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0614 · C10 dedupe-metricas (#22)
 
 - **Tipo:** Service/lib
@@ -1071,6 +1340,231 @@
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/LEDGER_EXECUCAO_2026-10-14.md:19`
 - **O que falta:** Uma fonte por métrica: unificar forecast em revenue-forecast-ai (remover generate-revenue-forecast e chamadas em src/hooks/revenue-intelligence/useRevenueForecast.ts:111 e src/hooks/pipeline-pulse/useQuickAction.ts:27); unificar workflow em execute-workflow (remover chamada src/hooks/useWorkflows.ts:136); escolher entre extract-deal-stakeholders e extract-committee-from-call; consolidar definição de deal em risco; atualizar LEDGER_EXECUCAO_2026-10-14.md:20.
 - **Evidência:** Item #22 'Números diferentes para a mesma coisa' (docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:136) listava: 2 calibrações de win-probability, 2 forecasts, 2 motores de workflow, 2 de cadência, 2 extrações de stakeholders, 4 definições de deal em risco. Parcialmente resolvido: `calibrate-win-probabilities` e `refresh-stage-baselines` removidos (docs/agentes/mapa-do-sistema.md:42; ausente: `ls supabase/functions| grep -E 'calibrate-win-probabilities\|refresh-stage-baselines'` → 0; só resta src/hooks/revenue/useWinProbabilityCalibration.ts). Ainda duplicados e com chamadores no front: forecast — src/hooks/forecast/useRevenueForecast.ts:57 invoca `revenue-forecast-ai` e src/hooks/revenue-intelligence/useRevenueForecast.ts:111 invoca `generate-revenue-forecast` (só `revenue-forecast-ai` está na allowlist .github/workflows/deploy.yml:144; `generate-revenue-forecast` não roda…
+
+### F4643 · Service/lib forecastEngine (3 afirmações nos docs)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** Forecast roda com history.length>0; <2 pontos → stdDev=0 → P10=P50=P90 rotulado 'Ensemble ML'.| MAPE in-sample do Holt-Winters infla pesos/confiança. \| Funções computeRevenueForecast() e applyWhatIf() em src/lib/revenueForecast/forecastEngine.ts.
+- **Fontes:** `docs/auditoria/RELATORIO_FALHAS.md:567-570`, `docs/auditoria/RELATORIO_FALHAS.md:572-575`, `docs/graphify/BASELINE_AST_SRC_2026-09-11.md:29`
+- **O que falta:** exigir um mínimo de pontos (ex.: >=2) com estado visível de 'dados insuficientes' antes de calcular o forecast, e calcular o MAPE via holdout/validação cruzada em vez de in-sample, para não inflar artificialmente o peso do modelo mais ajustado ao próprio histórico de treino.
+- **Evidência:** src/lib/revenueForecast/forecastEngine.ts:46-47 stdDev() retorna 0 quando arr.length<2, o que colapsa o intervalo P10/P50/P90 para dados insuficientes; forecastEngine.ts:167-169 calcula mapeHw/mapeLin/mapeMc chamando mape(values, hw.fit)/mape(values, lin.fit)/mape(values, mc.fit) — ou seja, o erro é medido contra o próprio ajuste in-sample do mesmo histórico de treino (sem holdout/rolling), usado depois (linhas 172-178) para ponderar o ensemble; src/pages/RevenueForecastV2.tsx:48-53 só exige 'history && history.length > 0' para chamar computeRevenueForecast, e um grep por 'insufic\|vazio\|empty' no arquivo retornou 0 resultados — não há nenhum estado de 'dados insuficientes' na UI.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4644 · Service/lib forecastHelpers (2 afirmações nos docs)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** src/components/forecast/forecastHelpers.ts:9 .format(n|\| 0) e :49 deltaPct retorna 0 sem base. \| forecastHelpers.ts:19 formatMape = (n ?? 0).toFixed(1); :32 mape <= 10 → Excelente verde; sem dado vira badge verde.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:330-331`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:323-324`
+- **O que falta:** em useForecastAccuracy.ts e no card ForecastAccuracySummary.tsx, usar sample_size (já calculado e disponível) para renderizar um estado vazio/'sem dados suficientes' em vez de tratar avg_mape=0 por ausência de amostra como 'Excelente'.
+- **Evidência:** src/hooks/revenue-intelligence/useForecastAccuracy.ts:81-83 'const avgMape = rows.length ? ... : 0' e linha 104 'sample_size: rows.length' — com 0 amostras, avg_mape sai 0 (idêntico a erro perfeito) mas sample_size também fica disponível e não é usado para discriminar o caso; src/components/revenue-intelligence/forecast/forecastHelpers.ts:20 formatMape usa '(n ?? 0)' e :23-31 mapeHealth(mape<=10→'Excelente') não tem nenhum branch para ausência de dado; src/components/revenue-intelligence/forecast/ForecastAccuracySummary.tsx:27 'const health = mapeHealth(summary.avg_mape)' é chamado sem checar summary.sample_size antes — logo com 0 amostras o card exibe selo verde 'Excelente' em vez de um estado vazio; src/components/forecast/forecastHelpers.ts:35-38 deltaPct(value, base) retorna 0 quando base é falsy, mesmo padrão de mascarar ausência de dado como valor neutro/zero.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4645 · Service/lib industryRecommendations (2 afirmações nos docs)
+
+- **Tipo:** Service/lib
+- **O que os docs afirmam:** industryRecommendations.ts:6-27 catálogo fictício de 5 setores e :34-37 fallback (Consultoria de Eficiência etc.).| NÃO INICIADO: industryRecommendations.ts:9,13,49; importado em useClientBI e useIntelligenceZones.
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:293-294`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:128`
+- **O que falta:** substituir o catálogo estático por recomendações derivadas de dado real do cliente (histórico de vendas, segmento calculado) ou remover a seção enquanto isso não existir, já que hoje é texto fixo hardcoded no caminho principal, não dado de negócio.
+- **Evidência:** src/lib/bi/industryRecommendations.ts:6-57 define INDUSTRY_RECOMMENDATIONS como catálogo estático com apenas 5 setores fixos (tecnologia, industria, varejo, servicos, saude), nome e razão hardcoded, e :59-74 getExpertRecommendations faz apenas um match de substring no texto do 'ramo' e cai num fallback genérico fixo ('Consultoria de Eficiência', 'Programa de Fidelidade IA') para qualquer outro caso — nenhuma derivação de dado real de negócio (vendas, histórico, segmento calculado); src/hooks/bi/useClientBI.ts:3 importa getExpertRecommendations e :57 usa 'expertCurated: getExpertRecommendations(ramoAtividade|\| '')' no caminho principal do hook; src/hooks/dashboard/useIntelligenceZones.ts:3 importa a mesma função e :210 usa 'expertCurated: getExpertRecommendations(ramoAtividade \|\| 'geral')', expondo o dado fictício ao usuário final via UI de BI.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4650 · Colunas integralmente nulas em forecast_snapshots: owner_id, segment
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia forecast_snapshots: owner_id, segment. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Incluir snapshot-forecast e/ou compute-forecast-accuracy na allowlist ACTIVE do deploy.yml.
+- **Evidência:** forecast_snapshots.owner_id só é gravado por snapshot-forecast e compute-forecast-accuracy (supabase/functions/snapshot-forecast/index.ts; supabase/functions/compute-forecast-accuracy/index.ts, ambas existentes no repo). grep -o em .github/workflows/deploy.yml confirmou 0 ocorrências de cada nome dentro da string ACTIVE (linha do allowlist).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4651 · Colunas integralmente nulas em revenue_forecasts: owner_id
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia revenue_forecasts: owner_id. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Incluir generate-revenue-forecast na allowlist ACTIVE.
+- **Evidência:** revenue_forecasts.owner_id só é gravado por generate-revenue-forecast/index.ts (existente no repo). grep -o confirmou 0 ocorrências de 'generate-revenue-forecast' na allowlist ACTIVE do deploy.yml. revenue-forecast-ai e forecast-narrative (ativas) apenas leem/atualizam, não inserem owner_id novo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4653 · Feedback de recomendações de cobertura (pipeline_coverage_recommendations.acted_on/_at/_by)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Loop de feedback sem uso.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:211`
+- **O que falta:** Handler/UI para marcar recomendação como atendida (inexistente); incluir analyze-pipeline-coverage na allowlist ACTIVE.
+- **Evidência:** grep -rn acted_on src/ supabase/functions/ só aparece em src/integrations/supabase/types.ts (tipo gerado) — nenhum handler/UI grava acted_on/acted_on_at/acted_on_by. analyze-pipeline-coverage/index.ts só faz INSERT em pipeline_coverage_recommendations, nunca marca como atendida, e está ausente da allowlist ACTIVE (grep -o = 0).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4654 · Tabela cohort_analyses (5 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: cohort de BI; sem produtor. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo. \| O doc lista cohort_analyses entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). compute_cohort_retention movida para private e sem chamador. \| Migration base cria a tabela cohort_analyses (agrupamento de coortes mensais) com RLS. \| Tabela existe em produção com RLS, policies e índ…
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/DEAD_TABLES.md:32`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:37`, `docs/REPORTING_BI_COMPLETE.md:13-25`, `docs/estado/11_DADOS_BANCO.md:171-171`
+- **O que falta:** Nenhum leitor/escritor vivo; falta consumidor real ou decisão de remoção documentada.
+- **Evidência:** grep -rln cohort_analyses src/ supabase/functions/ só retorna src/integrations/supabase/types.ts — nenhum hook, componente ou edge function usa a tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4656 · Tabela demand_forecasts (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Modelo de previsões de demanda por produto/data.| Doc lista a tabela `demand_forecasts` (previsões de demanda) com RLS: Admin/manager write, auth read. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DOCUMENTACAO_SISTEMA.md:811-816,1051`, `docs/DOCUMENTACAO_SISTEMA.md:1026-1083`, `docs/estado/11_DADOS_BANCO.md:177-177`
+- **O que falta:** Adicionar item de menu em sidebarMenuData.ts para /previsao-demanda.
+- **Evidência:** Rota existe (src/routes/AppRoutes.tsx:688, path="/previsao-demanda") e demand-forecast está na allowlist ACTIVE. Porém grep -ni 'demanda\|demand' em src/components/layout/sidebar/sidebarMenuData.ts deu 0 resultados — sem item de menu.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4657 · Tabela embedded_report_tokens (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O doc lista embedded_report_tokens entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Embed de relatório v1; get_embedded_report_by_token morta; app usa report_embed_tokens.| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Estado real 2026-11-20: existe no banco (0 linhas). \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:36`, `docs/DEAD_TABLES.md:59`, `docs/estado/11_DADOS_BANCO.md:180-180`
+- **O que falta:** Nenhum produtor/consumidor vivo; falta decisão de dropar/migrar definitivamente.
+- **Evidência:** grep -rln embedded_report_tokens src/ supabase/functions/ só retorna src/integrations/supabase/types.ts — app usa report_embed_tokens (outra tabela) para o embed real.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4659 · Tabela forecast_accuracy (9 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O dicionário lista a coluna `actual_value` DECIMAL(12,2) em `forecast_accuracy`; não existe no snapshot real (tables/public/forecast_accuracy.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador.| O dicionário lista a coluna `bias_score` DECIMAL(5,2) em `forecast_accuracy`; não existe no snapshot real (tables/public/forecast_accuracy.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador. \| O dicionário lista a coluna `created_at` TIMESTAMP WITH TIME ZONE em `forecast_accuracy`; não existe no snapshot real (tables/public/forecast_accuracy.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerad…
+- **Fontes:** `docs/DATA_DICTIONARY.md:3124`, `docs/DATA_DICTIONARY.md:3126`, `docs/DATA_DICTIONARY.md:3127`, `docs/DATA_DICTIONARY.md:3125`, `docs/DATA_DICTIONARY.md:3123`, `docs/DATA_DICTIONARY.md:3122` e mais 3
+- **O que falta:** Incluir compute-forecast-accuracy na allowlist ACTIVE.
+- **Evidência:** forecast_accuracy só é gravado por compute-forecast-accuracy/index.ts. grep -o confirmou 0 ocorrências de 'compute-forecast-accuracy' na allowlist ACTIVE do deploy.yml, apesar da pasta existir no repo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4660 · Tabela forecast_snapshots (12 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** 6 linhas com created_at 2026-07-12T19:57:48 e valores redondos; não geradas por snapshot-forecast; sem INSERT em migrations.| O dicionário lista a coluna `actual_realized_value` DECIMAL(12,2) em `forecast_snapshots`; não existe no snapshot real (tables/public/forecast_snapshots.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador. \| O dicionário lista a coluna `confidence_at_time` INTEGER em `forecast_snapshots`; não existe no snapshot real (tables/public/forecast_snapshots.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador. \| O dicionário lista a coluna `horizon_days` INTEGER em `forecast_snapshots`; não existe no sn…
+- **Fontes:** `docs/estado/04_DOMINIO_ANALYTICS_BI.md:297`, `docs/DATA_DICTIONARY.md:3198`, `docs/DATA_DICTIONARY.md:3199`, `docs/DATA_DICTIONARY.md:3194`, `docs/DATA_DICTIONARY.md:3200`, `docs/DATA_DICTIONARY.md:3197` e mais 6
+- **O que falta:** Incluir snapshot-forecast e compute-forecast-accuracy na allowlist ACTIVE.
+- **Evidência:** forecast_snapshots é gravado por snapshot-forecast e compute-forecast-accuracy, ambas confirmadas ausentes da allowlist ACTIVE (grep -o = 0 para as duas).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4663 · Tabela public.deal_probability_scores criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:176-176`
+- **O que falta:** Incluir calibrate-win-probability na allowlist ACTIVE.
+- **Evidência:** deal_probability_scores só é gravado por calibrate-win-probability/index.ts. grep -o confirmou 0 ocorrências de 'calibrate-win-probability' na allowlist ACTIVE, apesar da pasta existir no repo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4668 · Tabela public.forecast_confidence_scores criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:183-183`
+- **O que falta:** Incluir compute-forecast-accuracy na allowlist ACTIVE (mesma lacuna).
+- **Evidência:** forecast_confidence_scores só é gravado por compute-forecast-accuracy, mesma function confirmada ausente da allowlist ACTIVE (F4659/F4660).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4669 · Tabela public.forecast_deal_contributions criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:183-183`
+- **O que falta:** Incluir generate-revenue-forecast na allowlist ACTIVE.
+- **Evidência:** forecast_deal_contributions só é gravado por generate-revenue-forecast, mesma function confirmada ausente da allowlist ACTIVE (F4651).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4670 · Tabela public.lead_intelligence_metrics criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:187-187`
+- **O que falta:** Nenhum produtor real da tabela; feature roda só pelo cálculo on-the-fly.
+- **Evidência:** grep -rn lead_intelligence_metrics src/ supabase/functions/ mostra só SELECT em src/hooks/scoring/useLeadScoringMetrics.ts:9 e o tipo gerado; nenhum INSERT/UPSERT em lugar nenhum. O gráfico funciona só por fallback client-side sobre lead_scores.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4672 · Tabela public.quota_attainment_actions criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:196-196`
+- **O que falta:** Incluir predict-quota-attainment na allowlist ACTIVE.
+- **Evidência:** quota_attainment_actions só é gravado por predict-quota-attainment/index.ts. grep -o confirmou 0 ocorrências na allowlist ACTIVE, apesar da pasta existir no repo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4673 · Tabela public.quota_attainment_alerts criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:196-196`
+- **O que falta:** Mesma lacuna do F4672.
+- **Evidência:** quota_attainment_alerts só é gravado pela mesma predict-quota-attainment, confirmada ausente da allowlist ACTIVE (ver F4672).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4674 · Tabela public.quota_attainment_forecasts criada e vazia (0 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:197-197`
+- **O que falta:** Mesma lacuna do F4672/F4673.
+- **Evidência:** quota_attainment_forecasts só é gravado pela mesma predict-quota-attainment, confirmada ausente da allowlist ACTIVE (ver F4672/F4673).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4675 · Tabela public.revenue_forecasts populada (3 linhas)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Censo count(*) real em 2026-08-16: 3 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:127-127`
+- **O que falta:** Incluir generate-revenue-forecast na allowlist ACTIVE para gerar dados reais em produção.
+- **Evidência:** revenue_forecasts só recebe linhas novas via generate-revenue-forecast, mesma function confirmada ausente da allowlist ACTIVE (ver F4651/F4669).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4680 · Tabela quota_attainment_predictions (7 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O dicionário lista a coluna `current_attainment_pct` DECIMAL(5,2) em `quota_attainment_predictions`; não existe no snapshot real (tables/public/quota_attainment_predictions.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador.| O dicionário lista a coluna `last_calculated_at` TIMESTAMP WITH TIME ZONE em `quota_attainment_predictions`; não existe no snapshot real (tables/public/quota_attainment_predictions.md). Pode ter sido renomeada/dropada por migration posterior não refletida pelo gerador. \| O dicionário lista a coluna `pace_status` TEXT em `quota_attainment_predictions`; não existe no snapshot real (tables/public/quota_attainment_predictions.md). Pode…
+- **Fontes:** `docs/DATA_DICTIONARY.md:4610`, `docs/DATA_DICTIONARY.md:4613`, `docs/DATA_DICTIONARY.md:4612`, `docs/DATA_DICTIONARY.md:4609`, `docs/DATA_DICTIONARY.md:4611`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:244` e mais 1
+- **O que falta:** Adicionar 'predict-quota-attainment' à allowlist ACTIVE (.github/workflows/deploy.yml:144); sem isso a edge function não é deployada e o botão de rodar previsão falha em produção (404).
+- **Evidência:** supabase/functions/predict-quota-attainment/index.ts:283-304 grava em quota_attainment_predictions usando as colunas reais confirmadas em tables/public/quota_attainment_predictions.md:19-35 (period_start, period_end, predicted_amount, risk_level, calculated_at), nunca os nomes citados pelo DATA_DICTIONARY.md — ou seja, o dicionário está desatualizado, não o código. src/hooks/revenue/useQuotaAttainment.ts:40-58 lê via realtime; useRunQuotaPrediction (linhas 117-128) chama supabase.functions.invoke('predict-quota-attainment') como único gatilho de escrita. Confirmei: grep em cron.md não acha 'predict-quota-attainment' (sem cron) e o bloco ACTIVE completo de .github/workflows/deploy.yml:144 (100 nomes, li o bloco inteiro) não contém 'predict-quota-attainment'.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4682 · Tabela report_executions (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| O doc lista report_executions entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Execuções de relatório agendado; sem produtor.
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:201-201`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:35`
+- **O que falta:** Nenhum escritor real encontrado para report_executions; implementar o escritor (ex. dentro de scheduled-reports-runner, que hoje grava em scheduled_report_runs, não nesta) ou registrar decisão de descontinuar a tabela.
+- **Evidência:** grep -rn 'report_executions' src/ supabase/functions/ → só src/integrations/supabase/types.ts:15608,15647,15654 (arquivo gerado). Nenhum .from('report_executions') em app ou edge function; functions.md não lista escritor para ela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4683 · Tabela report_schedules (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3). \| O doc lista report_schedules entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Agendamento de relatórios via tabela nunca usado; o edge scheduled-reports-runner usa scheduled_reports. \| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Estado real 2026-11-20: existe no banco (0 linhas).
+- **Fontes:** `docs/estado/09_HOOKS_SERVICES.md:321-336`, `docs/estado/11_DADOS_BANCO.md:201-201`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:35`, `docs/DEAD_TABLES.md:63`
+- **O que falta:** Nenhum consumidor para report_schedules; decidir manter com justificativa ou dropar — o agendamento real passa por scheduled_reports.
+- **Evidência:** grep -rn 'report_schedules' src/ supabase/functions/ → só src/integrations/supabase/types.ts:15657,15662,15713 (gerado). functions.md só lista os triggers genéricos handle_updated_at/update_updated_at_column tocando report_schedules.updated_at (nenhum que crie linhas). O fluxo real de agendamento (src/hooks/reporting/useScheduledReports.ts:13-91, edge functions scheduled-reports-runner/scheduled-report-trigger) usa scheduled_reports, não report_schedules.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4685 · Tabela salesperson_performance_telemetry (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O doc lista salesperson_performance_telemetry entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Telemetria de pace; calculate_performance_pace também morta.| Lista B do doc: alimentada por function/trigger/cron das migrations, mas nada em src/ ou supabase/functions/ consome. Revisar utilidade antes de propor drop. Estado real 2026-11-20: existe no banco (0 linhas). \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:48`, `docs/DEAD_TABLES.md:64`, `docs/estado/11_DADOS_BANCO.md:203-203`
+- **O que falta:** Nenhum escritor encontrado para salesperson_performance_telemetry; decidir drop ou implementar o escritor real.
+- **Evidência:** grep -rn 'salesperson_performance_telemetry' src/ supabase/functions/ → só src/integrations/supabase/types.ts:16978 (gerado). Nenhuma função SQL 'calculate_performance_pace' encontrada em functions.md; nenhum trigger grava na tabela.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4686 · Tabela scheduled_report_runs (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Histórico de execuções dos agendamentos armazenado em scheduled_report_runs.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:204-204`, `docs/REPORTING_BI_COMPLETE.md:26`
+- **O que falta:** Adicionar 'scheduled-reports-runner' à allowlist ACTIVE (deploy.yml:144); sem isso o cron hourly chama function não deployada e scheduled_report_runs não recebe gravação real.
+- **Evidência:** src/hooks/reporting/useScheduledReportRuns.ts:11 lê scheduled_report_runs; único escritor é supabase/functions/scheduled-reports-runner/index.ts:154,173,191. cron.md:51 confirma job hourly 'scheduled-reports-runner-hourly' (10 * * * *) chamando trigger_internal_edge_job('scheduled-reports-runner'). Li o corpo SQL de trigger_internal_edge_job (functions/public/trigger_internal_edge_job__f02f045c8b4350ab.sql:38): 'scheduled-reports-runner' está na allowlist interna da função, então o cron de fato dispara um net.http_post — mas grep no bloco ACTIVE completo de deploy.yml:144 não encontra 'scheduled-reports-runner' entre os 100 nomes deployados, logo o POST bate numa function não deployada (404) e nenhuma linha nova é gravada em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4687 · Tabela scheduled_reports (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| Migration base cria a tabela scheduled_reports (agendamentos de relatórios) com RLS.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:204-204`, `docs/REPORTING_BI_COMPLETE.md:13-26`
+- **O que falta:** Deployar scheduled-reports-runner e scheduled-report-trigger (adicionar à allowlist deploy.yml:144); sem isso 'relatórios agendados' é só a tela de cadastro — o envio automático não roda em produção.
+- **Evidência:** Li src/hooks/reporting/useScheduledReports.ts na íntegra (linhas 13-91): CRUD real (select/insert/delete/update) em scheduled_reports via cliente Supabase — criar/editar/excluir agendamento funciona na UI sem edge function. Porém a execução depende de scheduled-reports-runner (cron hourly, cron.md:51) e scheduled-report-trigger (disparo manual), e nenhuma das duas está no bloco ACTIVE de deploy.yml:144 (confirmado por leitura direta do bloco, 100 nomes).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3403 · Tipos de meta: revenue, deals, calls, meetings, emails
 
@@ -1080,6 +1574,24 @@
 - **O que falta:** Falta um campo goal_type único, com enum ou CHECK, aceitando os 5 tipos (revenue, deals, calls, meetings, emails), e uma tela que crie meta de cada tipo. Hoje a receita fica em sales_goals.goal_amount. progressive_goals é texto livre, sem emails, e não tem tela que crie meta. calls, meetings e emails só existem como metas de atividade (activity_goals). Não há meta editável de deals. Os hooks useGoals.ts e useGoalsDashboard.ts citados na doc não existem.
 - **Evidência:** A tabela sales_goals não tem goal_type. As colunas são id, salesperson_id, month, goal_amount e created_at (snapshot tables/public/sales_goals.md:20-24), então ela guarda só meta de receita. Os tipos aparecem espalhados: progressive_goals.goal_type é text NOT NULL, default 'revenue', sem CHECK, só UNIQUE, com RLS (tables/public/progressive_goals.md:7, 21, 38). Os rótulos ficam em src/hooks/useProgressiveGoals.ts:17-22 e cobrem só revenue, deals, calls e meetings, sem emails. O hook só lê (select em src/hooks/useProgressiveGoals.ts:42-46). activity_goals tem calls_goal, emails_goal e meetings_goal, com RLS (tables/public/activity_goals.md:7, 21-23). A rota /metas existe (src/routes/AppRoutes.tsx:882-887) e /metas-atividades também (AppRoutes.tsx:889). Os hooks que a doc cita (docs/DOCUMENTACAO_SISTEMA.md:433-437) não existem: ls src/hooks/useGoals.ts src/hooks/useGoalsDashboard.ts → arqu…
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4690 · Teste do MarginAlertsCard cobre o estado de erro (#442)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** Falha de severidade baixa registrada pela validação adversarial, sem correção nesta rodada.
+- **Fontes:** `docs/prod-readiness.md:1006`
+- **O que falta:** Adicionar um 3º teste mockando useCriticalMarkupSales com isError:true e asserindo o estado de erro renderizado pelo componente.
+- **Evidência:** Li src/components/pricing/MarginAlertsCard.test.tsx na íntegra: exatamente 2 casos (linha 24: estado vazio isError:false; linha 40: lista com dados isError:false). Não existe nenhum teste com isError:true.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4693 · Teste useDashboardKPIs.contract.test.ts (2 afirmações nos docs)
+
+- **Tipo:** Teste
+- **O que os docs afirmam:** 179 linhas, 5 casos; monta rpcMock (linhas 3-18), configura retorno e asserta o próprio mock; nada de src/ é executado.| src/hooks/dashboard/**tests**/useDashboardKPIs.contract.test.ts não importa o hook que diz testar.
+- **Fontes:** `docs/estado/12_INFRA_CI_TESTES.md:22,155,167-180`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:87`
+- **O que falta:** Reescrever o teste para importar e exercitar useDashboardKPIs.ts de fato (ex.: renderHook com QueryClientProvider) em vez de reafirmar o mock do supabase.rpc.
+- **Evidência:** Li src/hooks/dashboard/**tests**/useDashboardKPIs.contract.test.ts na íntegra: nunca importa useDashboardKPIs de '@/hooks/dashboard/useDashboardKPIs'; só mocka supabase.rpc e chama supabase.rpc('get_dashboard_kpis', ...) manualmente em cada teste (linhas 47,71,98,139,168). Confirmei em src/hooks/dashboard/useDashboardKPIs.ts:35 que o hook real também chama o mesmo rpc, mas o teste nunca invoca o hook — testa o próprio mock, não o hook.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0624 · Testes de BI/relatórios (bi 0/30, analytics 0/54, dashboard 0/66, reports 0/13)
 

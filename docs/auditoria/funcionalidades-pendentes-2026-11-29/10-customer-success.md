@@ -2,7 +2,7 @@
 
 [Voltar ao índice](README.md)
 
-44 itens não implementados, parciais ou não verificáveis neste domínio.
+67 itens não implementados, parciais ou não verificáveis neste domínio.
 
 ## Não implementado (7)
 
@@ -62,7 +62,43 @@
 - **O que falta:** Publicar qbr-generator (allowlist) e criar job pg_cron, ou decidir manter manual.
 - **Evidência:** nenhum job em pg_cron para "qbr-generator" (cron.md, 45 jobs)| cético: cron.md sem qbr-generator (grep -niE qbr cron.md → 0). Function FORA da allowlist deploy.yml:144 (grep -cx qbr-generator → 0); único chamador manual src/hooks/revenue/useRevenueIntelligenceHub.ts:201.
 
-## Parcial (36)
+## Parcial (59)
+
+### F4164 · ChurnRiskDetailDialog com fatores reais por cliente
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc: fatores fixos ("-42% vs mês anterior", "Score 0.22") iguais para todo cliente.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:133-133`
+- **O que falta:** fatores de engajamento e sentimento calculados a partir de dado real por conta (hoje são strings fixas) e handler funcional no botão de agendar call
+- **Evidência:** src/components/customer-success/ChurnRiskDetailDialog.tsx:73-76 e :77-82 — dois dos três 'Fatores de Churn Detectados' são strings fixas ('-42% vs mês anterior', 'Score 0.22'), iguais para qualquer conta; só o terceiro (linha 85-88) usa account.days_since_last_activity. Botão 'Agendar Call de Retenção' (linhas 102-104) é um <button> sem onClick — confirmado, puramente decorativo.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4169 · Componente HelpdeskConnectorPanel (customer-success)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** src/components/customer-success/HelpdeskConnectorPanel.tsx — UI para conectar helpdesk.
+- **Fontes:** `docs/estado/13_INTEGRACOES.md:65`
+- **O que falta:** painel/função precisa resolver e enviar o account_id correto em vez de sempre cair na primeira conta; paginar além de 50 tickets; logar/expor o erro de upsert em vez de só zerar o contador
+- **Evidência:** src/components/customer-success/HelpdeskConnectorPanel.tsx:44 chama supabase.functions.invoke('helpdesk-sync', { body: { provider } }) sem account_id. supabase/functions/helpdesk-sync/index.ts:142-147 cai no fallback accounts LIMIT 1 quando account_id não vem informado — todo ticket sincronizado pela UI é atribuído à mesma conta aleatória. Linhas 18, 35, 54 usam per_page=50 fixo sem paginação. Linhas 162-165: upsertError é computado e só usado para decidir upserted = upsertError ? 0 : tickets.length — nunca é logado (console.error) nem retornado na resposta, é descartado silenciosamente.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4174 · Componente/tela ChurnPredictionPanel (2 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** Doc: Analytics renderiza `<Component />` sem props, então ChurnPredictionPanel mostra sempre `DEFAULT_PREDICTIONS` ("Tech Solutions LTDA", risco 87).| ChurnPredictionPanel.tsx renderizado em Analytics.tsx:113 sem props → DEFAULT_PREDICTIONS (:39) com Tech Solutions LTDA etc.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:37-37`, `docs/estado/04_DOMINIO_ANALYTICS_BI.md:187`
+- **O que falta:** Analytics.tsx precisa passar predictions reais (via hook/edge function) ao montar ChurnPredictionPanel na aba 'Risco Churn'; hoje o caminho principal de produção sempre usa dado fictício fixo
+- **Evidência:** src/pages/Analytics.tsx:113 mapeia 'churn-risk' para ChurnPredictionPanel em TAB_CONTENT; linhas 209-217 renderizam const Component = TAB_CONTENT[value]; ... <Component /> sem nenhuma prop, para qualquer aba inclusive churn-risk. src/components/analytics/ChurnPredictionPanel.tsx:233-239 recebe predictions: externalPredictions via props e faz const predictions = externalPredictions|\| DEFAULT_PREDICTIONS (linha 239); como Analytics.tsx nunca passa a prop, sempre cai em DEFAULT_PREDICTIONS (linha 48 em diante, com contas fictícias fixas).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4175 · Componente/tela OnboardingTracking (5 afirmações nos docs)
+
+- **Tipo:** Componente
+- **O que os docs afirmam:** OnboardingTracking.tsx mantém estado apenas em memória, perdido no refresh.| Estado inicial fictício; nada persiste. \| Doc: trilhas em `useState` com clientes fictícios (Empresa Alpha, Corp Beta); adicionar e concluir não persistem. \| /onboarding-tracking é estado local com clientes fictícios (OnboardingTracking.tsx:42 useState). \| NÃO INICIADO: OnboardingTracking.tsx:31 "Local state — can be migrated to DB later".
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:221-221`, `docs/estado/01_FRONTEND_ROTAS.md:349-349`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/D_frontend.md:134-134`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:243`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/C_estado_runbooks.md:67`
+- **O que falta:** tabela onboarding_* real com RLS e hook lendo/gravando trilhas; hoje é 100% useState local com dados fictícios, sem persistência
+- **Evidência:** src/pages/OnboardingTracking.tsx:31 comentário 'Local state — can be migrated to DB later'; linha 42 useState<OnboardingTrack[]>([...]) com clientes fictícios hardcoded 'Empresa Alpha' (linha 45) e 'Corp Beta' (linha 58) como estado inicial. Arquivo não importa supabase/useQuery/useMutation (imports nas linhas 1-13 confirmam ausência) — nenhuma persistência, estado se perde no refresh.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0077 · CSAT/CES surveys (existe só NPS)
 
@@ -105,6 +141,15 @@
 - **O que falta:** Disparar envio real (e-mail/WhatsApp) com link de resposta após o insert, e criar endpoint/página pública que grave score/responded_at.
 - **Evidência:** Afirmação confirmada: supabase/functions/csat-ces-trigger/index.ts:73-86 faz apenas insert em csat_ces_surveys com sent_at=new Date() e responded_at quando score vem no body; não há nenhuma chamada a provedor (grep -n 'fetch\|send-transactional-email\|send-multichannel\|resend\|whatsapp' supabase/functions/csat-ces-trigger/index.ts → 0). Chamador: src/components/customer-success/SurveyTriggerDialog.tsx:55; toast 'registrado' (:64) em vez de 'enviado'.| cético: Confirmado: supabase/functions/csat-ces-trigger/index.ts:74-96 só insere uma linha e devolve {survey}. Não há fetch nem chamada a send-transactional-email/send-multichannel-message no arquivo.
 
+### F4181 · Edge function csat-ces-trigger (7 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** Catálogo API.md lista a edge function `csat-ces-trigger` na categoria "Customer Success" com auth "nenhuma detectada no handler · verify_jwt", método "qualquer", payload "account_id, contact_email, survey_type, trigger_event, score, comment" e resposta "JSON".| 76 linhas; chamador: FE src/components/customer-success/SurveyTriggerDialog.tsx; verify_jwt true (default); tabelas tocadas (linhas em produção): csat_ces_surveys(108). Classificação do doc: IMPLEMENTADO_TOTAL. \| Doc classifica como PARCIAL. Chamador(es): FE components/customer-success/SurveyTriggerDialog.tsx:55. Grava pesquisa com sent_at=now() mas não envia nada ao contato (sem e-mail/link) (index.ts:76-83). \| supabase/functions/…
+- **Fontes:** `docs/API.md:121-121`, `docs/estado/10_EDGE_FUNCTIONS.md:349-349`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:78-78`, `docs/prod-readiness.md:303`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:250`, `docs/agentes/mapa-do-sistema.md:62` e mais 1
+- **O que falta:** envio real da pesquisa ao contato (e-mail/WhatsApp) e rota pública de resposta; hoje é um registro manual no banco simulando envio/resposta
+- **Evidência:** supabase/functions/csat-ces-trigger/index.ts:74-87 faz apenas INSERT em csat_ces_surveys com sent_at=now() (responded_at só é preenchido se score já vier no próprio payload da requisição, linha 84) — não há chamada a serviço de e-mail/WhatsApp nem geração de link de resposta pública em todo o arquivo. src/components/customer-success/SurveyTriggerDialog.tsx:121 tem campo 'Score (opcional — se já respondido)' preenchido manualmente pelo operador.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3225 · Edge function customer-success-360 (13 afirmações nos docs)
 
 - **Tipo:** Edge function
@@ -121,6 +166,15 @@
 - **O que falta:** Checar .error em customer-success-hub/index.ts:70; adicionar estado de erro em CustomerSuccessHub.tsx; decidir consolidar com customer-success-360.
 - **Evidência:** supabase/functions/customer-success-hub/index.ts existe; está na allowlist de deploy (.github/workflows/deploy.yml:144); ÓRFÃ: nenhum chamador no front, em edges ou em SQL/cron (edge-functions.json)| cético: Não é ÓRFÃ: src/hooks/useCustomerSuccess.ts:39-50 invoca 'customer-success-hub', consumido em src/components/customer-success/CustomerSuccessHub.tsx:20,97, montado em src/pages/CustomerSuccessHub.tsx:9, rota /customer-success (AppRoutes.tsx:763-766), menu sidebarMenuData.ts:307; na allowlist deploy.yml:144; auth admin/manager com 401/403 (customer-success-hub/index.ts:43-67); accounts e account_activities com RLS (tables.md). Lacunas reais: edge engole erro da consulta de accounts (index.ts:70-79: `const { data: accounts }` sem .error, devolve {accounts:[]}) e a UI não trata erro (CustomerSuccessHub.tsx:97 só lê isLoading; sem isError → falha/403 vira painel vazio).
 
+### F4183 · Edge function expansion-detector (6 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** `CS360Tabs.tsx:495` → `expansion-detector` → `expansion_opportunities` (14), `expansion_playbooks` (0).| Catálogo API.md lista a edge function `expansion-detector` na categoria "Customer Success" com auth "nenhuma detectada no handler · verify_jwt", método "qualquer", payload "—" e resposta "JSON {ok, playbooks, accounts, opportunities_created, ski…". \| Doc classifica como REAL. Chamador(es): FE components/customer-success/HelpdeskConnectorPanel.tsx:124. Só manual. \| supabase/functions/expansion-detector existe no repo (citada em src/: sim); sonda OPTIONS em produção: OPTIONS → 200. Status no doc: OK. \| 190 linhas; chamador: FE src/components/customer-success/HelpdeskConnectorPanel.tsx; …
+- **Fontes:** `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:252`, `docs/API.md:124-124`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:106-106`, `docs/prod-readiness.md:331`, `docs/estado/10_EDGE_FUNCTIONS.md:377-377`, `docs/reports/BACKEND_ANALYSIS_REPORT.md:140-140`
+- **O que falta:** cadastrar expansion_playbooks (hoje 0 linhas em produção) para a função gerar qualquer oportunidade nova; sem isso o pipeline está deployado e autenticado mas funcionalmente inerte
+- **Evidência:** supabase/functions/expansion-detector/index.ts:71-93 exige JWT (getUserClient) + RPC is_admin_or_manager com 401/403 — a função TEM autenticação. Linhas 100-114: busca expansion_playbooks com is_active=true e, se vier vazio, retorna {ok:true, playbooks:0, opportunities_created:0} sem criar nada. Confirmado no snapshot real de produção: scratchpad/contexto/docs/contexto/supabase/stats.md:412 mostra 'public.expansion_playbooks| 0' linhas.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F0087 · Edge function health publicada e iniciando
 
 - **Tipo:** Edge function
@@ -128,6 +182,15 @@
 - **Fontes:** `docs/prod-readiness.md:345`
 - **O que falta:** Liberar uma vaga e incluir 'health' na allowlist de deploy.yml:144; tornar o smoke test bloqueante.
 - **Evidência:** supabase/functions/health/index.ts:1-30 existe (retorna {status:'ok',version,timestamp}, sem auth/banco). Não está na allowlist ACTIVE: .github/workflows/deploy.yml:144 expandida contém só 'calculate-deal-health' e 'wal-health-alert', não 'health' → não roda em produção; docs/prod-readiness.md:345 registra OPTIONS → 404 NOT_FOUND. Chamador em src/: grep -rn "functions/v1/health\|invoke('health'" src/ → 0; o único consumidor é o smoke test deploy.yml:177-186, que tolera falha com ::warning.| cético: supabase/functions/health/index.ts existe. 'health' não está na allowlist: a lista ACTIVE extraída de .github/workflows/deploy.yml:144 (100 nomes) com grep -x health → 0. docs/prod-readiness.md:345 registra OPTIONS → 404 NOT_FOUND (BLOQUEADO). O smoke test deploy.yml:177-185 só emite ::warning. Não há chamador em src/.
+
+### F4184 · Edge function helpdesk-sync (11 afirmações nos docs)
+
+- **Tipo:** Edge function
+- **O que os docs afirmam:** helpdesk-sync/index.ts:52 chama {domain}.freshdesk.com/api/v2/tickets; lê FRESHDESK_DOMAIN, FRESHDESK_API_KEY.| helpdesk-sync/index.ts:33 chama api.intercom.io/conversations; lê INTERCOM_ACCESS_TOKEN. \| helpdesk-sync/index.ts:16 chama {domain}.zendesk.com/api/v2/tickets/recent.json; lê ZENDESK_DOMAIN, ZENDESK_EMAIL, ZENDESK_API_TOKEN. \| 133 linhas; chamador: FE src/components/customer-success/HelpdeskConnectorPanel.tsx; verify_jwt true (default); tabelas tocadas (linhas em produção): support_tickets(146). Classificação do doc: IMPLEMENTADO_TOTAL. \| Doc classifica como REAL. Chamador(es): FE components/customer-success/HelpdeskConnectorPanel.tsx:44. Sem cron. Secrets FRESHDESK_*, INTERCOM…
+- **Fontes:** `docs/estado/13_INTEGRACOES.md:67`, `docs/estado/13_INTEGRACOES.md:66`, `docs/estado/13_INTEGRACOES.md:65`, `docs/estado/10_EDGE_FUNCTIONS.md:390-390`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:121-121`, `docs/prod-readiness.md:346` e mais 3
+- **O que falta:** resolver e enviar o account_id correto (hoje sempre cai na primeira conta do banco); paginar além de 50 tickets; registrar/retornar erro de upsert em vez de engolir
+- **Evidência:** Mesmo caso de F4169: supabase/functions/helpdesk-sync/index.ts:142-147 cai no fallback accounts LIMIT 1 quando account_id não é informado, e o único chamador (src/components/customer-success/HelpdeskConnectorPanel.tsx:44-46) nunca o informa — todos os tickets vão para a mesma conta. Linhas 18/35/54: per_page=50 fixo em todos os providers, sem paginação. Linhas 162-165: upsertError é capturado mas nunca logado nem exposto na resposta.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F3227 · Edge function qbr-generator (5 afirmações nos docs)
 
@@ -322,6 +385,87 @@
 - **O que falta:** Entrada de navegação para a página-mãe /admin/alertas-churn no menu.
 - **Evidência:** rota /admin/alertas-churn/historico → src/pages/AdminHistoricoAlertasChurn.tsx (AppRoutes.tsx); sem entrada no menu (sidebarMenuData.ts) → só acessível por URL| cético: Rota em src/routes/AppRoutes.tsx:490-495 (Manager → AdminHistoricoAlertasChurn), lê salespeople e notifications (AdminHistoricoAlertasChurn.tsx:130,149) e exporta CSV (:226). Único link é a partir de AdminAlertasChurn.tsx:206, página que por sua vez não tem entrada no menu (sidebarMenuData.ts → 0 ocorrências de alertas-churn); fica alcançável só por URL.
 
+### F4197 · Rota /customer-success-360 (4 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Rota registrada em AppRoutes.tsx com acesso "admin_ou_gestor", GET em produção 200, chamando as edge functions csat-ces-trigger, customer-success-360, expansion-detector, helpdesk-sync, onboarding-launcher, qbr-scheduler, renewal-automation. Status no doc: BLOQUEADO: edge qbr-scheduler, renewal-automation indisponível| Rota /customer-success-360 (AppRoutes.tsx:228) renderiza src/pages/CustomerSuccess360.tsx; role: admin ou manager. Classificação do doc: IMPLEMENTADO_TOTAL. Evidência: menu (sidebarMenuData.ts) · sb=3 useQuery=2 mut=2 (árvore 11 arq.) \| API.md declara a rota `/customer-success-360` renderizando o componente CustomerSuccess360Page com acesso "admin ou gestor". \| Doc: sobrepo…
+- **Fontes:** `docs/prod-readiness.md:148`, `docs/estado/01_FRONTEND_ROTAS.md:154-154`, `docs/API.md:395-395`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/E_edge_functions.md:330-330`
+- **O que falta:** publicar qbr-scheduler e renewal-automation na allowlist ACTIVE de .github/workflows/deploy.yml:144, ou remover/desabilitar os botões de HelpdeskConnectorPanel.tsx que as chamam, para a tela parar de invocar funções inexistentes em produção
+- **Evidência:** Confirmado por leitura direta: rota /customer-success-360 em src/routes/AppRoutes.tsx:791-797 monta CustomerSuccess360Page -> CustomerSuccess360Hub.tsx (import linha 19, uso linha 391) -> CS360Tabs.tsx (import linha 8, uso linha 504) -> HelpdeskConnectorPanel.tsx, que chama supabase.functions.invoke('renewal-automation') na linha 61 e invoke('qbr-scheduler') na linha 101 (confirmado via grep no arquivo). As pastas supabase/functions/qbr-scheduler e supabase/functions/renewal-automation existem no repo, mas grep -n 'renewal-automation\|qbr-scheduler' em .github/workflows/deploy.yml (allowlist ACTIVE, linha 144) retornou 0 resultados — nenhuma das duas está deployada em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4200 · Rota /onboarding-tracking (6 afirmações nos docs)
+
+- **Tipo:** Rota/tela
+- **O que os docs afirmam:** Acompanhamento de onboarding.| A rota /onboarding-tracking é somente iniciada/UI local; estado só em memória, perdido no refresh. \| OnboardingTracking.tsx:37 "Local state — can be migrated to DB later"; :41-68 "Empresa Alpha"/"Corp Beta"; nada persiste. (ver também docs/estado/01_FRONTEND_ROTAS.md linhas 344) \| Rota registrada em AppRoutes.tsx com acesso "autenticado", GET em produção 200. Status no doc: OK \| Rota /onboarding-tracking (AppRoutes.tsx:258) renderiza src/pages/OnboardingTracking.tsx; sem role explícito (só autenticação global). Classificação do doc: SUGERIDO_OU_INICIADO. Evidência: menu (sidebarMenuData.ts) · sb=0 useQuery=0 mut=0 (árvore 8 arq.) · DADO FICTÍCIO + SEM PERSI…
+- **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:446-448`, `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:207-207`, `docs/estado/01_FRONTEND_ROTAS.md:318-318`, `docs/prod-readiness.md:198`, `docs/estado/01_FRONTEND_ROTAS.md:180-180`, `docs/API.md:421-421`
+- **O que falta:** persistir tracks/milestones em tabela real (onboarding_journeys/onboarding_steps, já com RLS) e remover os dados fictícios 'Empresa Alpha'/'Corp Beta'
+- **Evidência:** Confirmado por leitura direta de src/pages/OnboardingTracking.tsx: linha 31 traz o comentário 'Local state — can be migrated to DB later'; linhas 42-69 hardcodam clientes fictícios 'Empresa Alpha' e 'Corp Beta' em useState; handleAddTrack (linhas 74-95) e toggleMilestone (linhas 97-121) só chamam setTracks/toast, nunca supabase. Não há nenhuma ocorrência de 'supabase' no arquivo — estado é perdido no refresh.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4201 · RLS da tabela nps_surveys (3 afirmações nos docs)
+
+- **Tipo:** Segurança/RLS
+- **O que os docs afirmam:** Todo usuário vê todas as pesquisas NPS. DDL — decisão do dono.| Pesquisas NPS restritas ao dono. \| Tabela nps_surveys existe em produção com RLS on e 8 policies (snapshot contexto 2026-11-12). OK.
+- **Fontes:** `docs/prod-readiness.md:1025`, `docs/RLS_MATRIX.md:20`, `docs/prod-readiness.md:651`
+- **O que falta:** DROP POLICY da policy legada 'Authenticated users can view nps surveys' em produção, mantendo só as policies *_owner_or_manager, para a restrição por vendedor valer de fato
+- **Evidência:** Confirmado no snapshot real do banco (tables/public/nps_surveys.md): a policy legada 'Authenticated users can view nps surveys' (linhas 56-64: SELECT, PERMISSIVE, roles authenticated, USING true) coexiste com a policy restritiva 'nps_surveys_select_owner_or_manager' (linhas 116-124: USING salesperson_id = get_current_salesperson_id() OR is_admin_or_manager). Policies PERMISSIVE do mesmo comando SELECT são combinadas com OR pelo Postgres, logo USING true por si só já libera a leitura de todas as linhas para qualquer usuário authenticated, anulando na prática a restrição por vendedor.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4222 · Coluna nps_surveys.score_ces (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia nps_surveys: score_ces. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.| Colunas sem uso em código ou SQL vivo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:214`
+- **O que falta:** implementar o fluxo que grava nps_surveys.score_ces (captura de CES) ou registrar decisão formal de deprecar a coluna
+- **Evidência:** Confirmado por grep: 'score_ces' aparece só em src/integrations/supabase/types.ts:11142,11156,11170 (tipos gerados do schema), zero ocorrências em código de negócio ou edge functions. supabase/migrations/20260513175936_*.sql contém apenas 'ALTER TABLE public.nps_surveys ADD COLUMN IF NOT EXISTS score_ces INTEGER', sem trigger ou produtor. supabase/functions/csat-ces-trigger/index.ts:81 grava o campo 'score' (NPS/CSAT genérico), nunca 'score_ces'. Coluna existe no banco real mas sem nenhum caminho de código que a preencha.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4223 · Colunas integralmente nulas em account_activities: contact_id, description
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia account_activities: contact_id, description. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Nenhum código (hook/edge/trigger) grava em account_activities.contact_id/description hoje; só existe leitor em customer-success-hub/index.ts:86.
+- **Evidência:** Único hit de 'account_activities' em todo src/ e supabase/functions/ é um SELECT em supabase/functions/customer-success-hub/index.ts:86 (`.select('account_id, occurred_at')`); `grep -rn "account_activities" src/ supabase/functions/` não retorna nenhum insert/update. triggers.md e functions.md (snapshot do banco real) não citam a tabela. Coluna contact_id/description confirmadas em tables/public/account_activities.md:21,25 (schema existe), mas sem produtor orgânico.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4224 · Colunas integralmente nulas em accounts: country, domain, employee_count, last_aggregated_at...
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia accounts: country, domain, employee_count, last_aggregated_at, notes, parent_account_id, website. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Sem produtor para country, domain, notes, parent_account_id, website em accounts (employee_count já tem produtor via UI, ao contrário do que o parecer cético sugeriu para esse campo).
+- **Evidência:** Verificado: src/hooks/abm/useAccounts.ts:178-200 tem insert/update reais em 'accounts' via useCreateAccount/useUpdateAccount, usados em src/pages/AccountBasedSelling.tsx:177-200 (handleSaveAccount). Porém o payload do form (AccountBasedSelling.tsx:180-185) só envia name, tier, industry, annual_revenue, employee_count — NÃO envia country, domain, notes, parent_account_id, website. `grep -rn 'parent_account_id\s*[:=]\|website\s*[:=]\|country\s*[:=]\|domain\s*[:=]\|notes\s*[:=]' src/ supabase/functions/` relacionado a accounts só retorna as declarações de tipo em useAccounts.ts/types.ts, nenhuma atribuição real. account-engagement-aggregator/index.ts:114 grava apenas account_score, coverage, engaged_contacts, champion_count, decision_maker_count, last_aggregated_at.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4226 · Colunas integralmente nulas em client_portfolio: assigned_by, lead_source
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia client_portfolio: assigned_by, lead_source. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Produtor para client_portfolio.lead_source (assigned_by já tem produtor via route_unassigned_client_portfolio, diferente do que o parecer cético alegou).
+- **Evidência:** assigned_by TEM produtor real: a função SQL de produção route_unassigned_client_portfolio (scratchpad/.../functions/public/route_unassigned_client_portfolio__03ea422a19f7614f.sql:136-148) faz `INSERT INTO client_portfolio (..., assigned_by, source, status) VALUES (..., v_actor_salesperson_id, v_strategy, 'active')`, chamada por src/hooks/useLeadRouting.ts:42 e src/hooks/crm/useClientPortfolio.ts:224 (fio de UI). Isso contradiz o parecer cético quanto a assigned_by. Já lead_source: essa mesma função só grava a coluna 'source' (distinta de 'lead_source', confirmado em tables/public/client_portfolio.md:27,31 — colunas separadas); `grep -rn lead_source` não retorna nenhuma gravação em client_portfolio (os hits em CreateClientDialog/EditClientDialog/clientService.ts são da tabela clients, não client_portfolio).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4229 · Colunas integralmente nulas em renewals: notes
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia renewals: notes. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Produtor para renewals.notes; e o único candidato (renewal-automation) não está deployado em produção (fora da allowlist).
+- **Evidência:** Único caminho que toca 'renewals' além de leitura é supabase/functions/renewal-automation/index.ts:59 (`supabase.rpc('detect_renewal_risks')`); o corpo dessa função (scratchpad/.../functions/public/detect_renewal_risks__12ae32cb1ec02d01.sql:10-21) só faz UPDATE de status ('at_risk'/'churned') e updated_at — nunca toca 'notes'. Confirmado também que 'renewal-automation' está ausente da allowlist ACTIVE em .github/workflows/deploy.yml:144 (`grep -c renewal-automation .github/workflows/deploy.yml` → 0), ou seja, não roda em produção.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4230 · Colunas integralmente nulas em support_tickets: assignee_email, description, external_id, requester_email...
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Colunas totalmente nulas na tabela não vazia support_tickets: assignee_email, description, external_id, requester_email, tags. Sinal de contrato não exercitado (fluxo sem produtor), não prova de lixo.
+- **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:775-821`
+- **O que falta:** Produtor para support_tickets.assignee_email e tags (description/external_id/requester_email já têm produtor via helpdesk-sync, que está deployado).
+- **Evidência:** supabase/functions/helpdesk-sync/index.ts:150-163: o payload 'rows' do upsert em support_tickets inclui account_id, external_id, source, subject, description, status, priority, requester_email, created_at, resolved_at — description/external_id/requester_email TÊM produtor real (helpdesk-sync está na allowlist ACTIVE, confirmado `grep -c helpdesk-sync` → 1). Mas assignee_email e tags não aparecem nesse payload nem em nenhum outro ponto (`grep -rn 'assignee_email\|\btags\b' supabase/functions/helpdesk-sync/index.ts` → 0 resultados).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
 ### F3235 · Enum expansion_type valores upsell/cross_sell usados
 
 - **Tipo:** Tabela/view/coluna
@@ -348,6 +492,69 @@
 - **O que falta:** Tela para escolher frequência semestral/anual em qbr_schedule e incluir qbr-scheduler na allowlist de deploy (ou cron que chame schedule_next_qbrs).
 - **Evidência:** O enum public.qbr_frequency (monthly, quarterly, biannual, annual) existe (types-enums.md:19). A função public.schedule_next_qbrs trata biannual como 180 dias e o resto (annual) como 365 (functions/public/schedule_next_qbrs__12ae32cb1ec02d01.sql:14-18) e é chamada por supabase/functions/qbr-scheduler/index.ts:53. Porém qbr-scheduler está fora da allowlist ACTIVE (deploy.yml:144 → 0), então o botão em HelpdeskConnectorPanel.tsx:101 chama uma function que não roda em produção. A UI só mostra o texto das frequências (HelpdeskConnectorPanel.tsx:309-312) e não tem formulário que grave qbr_schedule (grep qbr_schedule em src fora de types.ts → 0).
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
+
+### F4231 · Tabela account_activities (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Censo count(*) real em 2026-08-16: 360 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.| Engajamento por conta: account_activities=360, buying_committee=0.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:73-73`, `docs/estado/03_DOMINIO_SDR_CADENCIAS.md:285-285`
+- **O que falta:** Código (hook/edge/trigger) que grave em account_activities; hoje só existe leitor em customer-success-hub/index.ts:86.
+- **Evidência:** Mesma evidência de F4223: único acesso a account_activities em código é o SELECT em supabase/functions/customer-success-hub/index.ts:86; nenhum insert/update em src/ ou supabase/functions/; sem trigger dedicado (triggers.md sem menção) e sem function dedicada (functions.md sem menção).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4234 · Tabela client_renewals (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O dicionário lista a coluna `canceled` (tipo "probability INTEGER") em `client_renewals`; não existe no banco. Provável artefato do parser do gerador (CHECK/constraint ou enum interpretado como coluna — tipo "probability INTEGER" não é tipo SQL).| O dicionário lista a coluna `high` (tipo "notes TEXT") em `client_renewals`; não existe no banco. Provável artefato do parser do gerador (CHECK/constraint ou enum interpretado como coluna — tipo "notes TEXT" não é tipo SQL). \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/DATA_DICTIONARY.md:1723`, `docs/DATA_DICTIONARY.md:1725`, `docs/estado/11_DADOS_BANCO.md:170-170`
+- **O que falta:** Código (hook/edge/trigger) que grave em client_renewals; hoje só existe leitor em ClientHealthScore.tsx:360.
+- **Evidência:** Único acesso a client_renewals em todo o código é src/pages/ClientHealthScore.tsx:360 (`.from('client_renewals').select(...)`), um SELECT puro dentro de useQuery; `grep -rn client_renewals src/ supabase/functions/` não retorna nenhum insert/update, só esse SELECT e migrations de criação/policy/trigger (20260513175936, 20260706144104).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4235 · Tabela cs_tickets (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** O dicionário lista a coluna `closed` (tipo "priority TEXT") em `cs_tickets`; não existe no banco. Provável artefato do parser do gerador (CHECK/constraint ou enum interpretado como coluna — tipo "priority TEXT" não é tipo SQL).| O dicionário lista a coluna `internal` (tipo "subject TEXT") em `cs_tickets`; não existe no banco. Provável artefato do parser do gerador (CHECK/constraint ou enum interpretado como coluna — tipo "subject TEXT" não é tipo SQL). \| O dicionário lista a coluna `urgent` (tipo "assigned_to UUID") em `cs_tickets`; não existe no banco. Provável artefato do parser do gerador (CHECK/constraint ou enum interpretado como coluna — tipo "assigned_to UUID" não é tipo SQL). \| Ta…
+- **Fontes:** `docs/DATA_DICTIONARY.md:2202`, `docs/DATA_DICTIONARY.md:2199`, `docs/DATA_DICTIONARY.md:2203`, `docs/estado/11_DADOS_BANCO.md:174-174`
+- **O que falta:** Código (hook/edge/trigger) que grave em cs_tickets; hoje só existe leitor em ClientHealthScore.tsx:501.
+- **Evidência:** Único acesso a cs_tickets em todo o código é src/pages/ClientHealthScore.tsx:501 (`.from('cs_tickets').select(...)`), um SELECT puro; `grep -rn cs_tickets src/ supabase/functions/` não retorna nenhum insert/update, só esse SELECT e migrations de criação/policy/FK/trigger.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4237 · Tabela lead_churn_risk (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).| `lead_churn_risk` (0 linhas), sem UI/hook/edge listado.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:186-186`, `docs/estado/07_DOMINIO_WINLOSS_COMPETITIVE.md:249`
+- **O que falta:** Código (hook/edge function/trigger) que grave em lead_churn_risk; hoje só há leitor/subscrição.
+- **Evidência:** Há leitor (src/hooks/useLeadScoring.ts:151, SELECT) e subscrição realtime (src/components/lead-scoring/LeadScoringDashboard.tsx:42), mas `grep -rn lead_churn_risk src/ supabase/functions/ supabase/migrations/` não retorna nenhum insert/update — só esse SELECT, a subscrição e migrations de criação/policy (20260511203820, 20260712192125).
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4240 · Tabela product_usage_events (4 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Sem produtor.| O doc lista product_usage_events entre as 36 tabelas sem nenhum uso (código, edge, SQL vivo, view ou cron). Product analytics (CS) sem produtor. \| Remoção planejada (lista A — zero referência em código e zero escritor SQL interno). Origem/nota do doc: product analytics; sem produtor. Estado real 2026-11-20: tabela ainda existe no banco com 0 linhas (stats.md); nenhuma migration drop_dead_* no repo. \| Tabela existe em produção com RLS, policies e índices e nenhum registro — indício de feature dormente (doc 11 §1.3).
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:244`, `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:46`, `docs/DEAD_TABLES.md:41`, `docs/estado/11_DADOS_BANCO.md:195-195`
+- **O que falta:** Qualquer leitor/escritor vivo, ou execução de uma migration de remoção (nenhuma das duas existe); a tabela está 100% órfã mas sem decisão de remoção formalizada em migration.
+- **Evidência:** `grep -rn product_usage_events src/ supabase/functions/ supabase/migrations/` só retorna as migrations que criaram a tabela/índices (20260416232618, 20260712212305, 20260712212637) — zero leitor/escritor em src/ e supabase/functions/. docs/DEAD_TABLES.md:41 confirma 'sem produtor' e docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:244 lista 'product_usage_events sem produtor. [B]' como pendência conhecida, não como remoção documentada; `grep -rln 'DROP TABLE.*product_usage_events'` → 0 resultados, nenhuma migration de remoção existe.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4246 · Tabela qbr_schedule (2 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Censo count(*) real em 2026-08-16: 20 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100.| Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.
+- **Fontes:** `docs/estado/11_DADOS_BANCO.md:100-100`, `docs/estado/09_HOOKS_SERVICES.md:321-336`
+- **O que falta:** Adicionar 'qbr-scheduler' à allowlist ACTIVE de .github/workflows/deploy.yml, ou a UI depende de uma function inexistente em produção.
+- **Evidência:** UI chama a function: src/components/customer-success/HelpdeskConnectorPanel.tsx:101 (`supabase.functions.invoke('qbr-scheduler', ...)`), montada em src/components/customer-success/CS360Tabs.tsx:504 (`<HelpdeskConnectorPanel />`). Confirmado por `grep -c qbr-scheduler .github/workflows/deploy.yml` → 0: a função não está na allowlist ACTIVE (linha 144), logo não é deployada em produção mesmo existindo em supabase/functions/qbr-scheduler/.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
+
+### F4247 · Tabela renewals (3 afirmações nos docs)
+
+- **Tipo:** Tabela/view/coluna
+- **O que os docs afirmam:** Valor renewed sem ocorrência literal no código (mig/20260416232618:14).| Censo count(*) real em 2026-08-16: 100 linhas. Doc nota assinatura de seed sintético nos blocos 900/600/500/100. \| Uma das 110/432 tabelas de public sem `.from()` em src/ (comm -13). Pode ser escrita só por edge function/trigger; não prova código morto.
+- **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/F_banco_dados.md:222`, `docs/estado/11_DADOS_BANCO.md:90-90`, `docs/estado/09_HOOKS_SERVICES.md:321-336`
+- **O que falta:** Adicionar 'renewal-automation' à allowlist ACTIVE de deploy.yml; e nenhum caminho do código grava status='renewed' em renewals.
+- **Evidência:** UI chama via src/components/customer-success/HelpdeskConnectorPanel.tsx:61, montada em CS360Tabs.tsx:504. `grep -c renewal-automation .github/workflows/deploy.yml` → 0: função fora da allowlist ACTIVE, não roda em produção. Além disso detect_renewal_risks (chamada por renewal-automation/index.ts:59) só seta status='at_risk'/'churned' (functions/public/detect_renewal_risks__...sql:10-11,20-21), nunca 'renewed' — `grep -rn "'renewed'" src/ supabase/functions/` só aparece em definição de enum/type, nunca como atribuição.
+- **Revisão:** decidido pelo juiz após contestação; veredito inicial era Implementado.
 
 ### F0109 · Testes de Customer Success (0/12)
 

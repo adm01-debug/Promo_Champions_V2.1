@@ -2,7 +2,7 @@
 
 [Voltar ao índice](README.md)
 
-153 itens não implementados, parciais ou não verificáveis neste domínio.
+155 itens não implementados, parciais ou não verificáveis neste domínio.
 
 ## Não implementado (21)
 
@@ -20,18 +20,16 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Não iniciado.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:255`
-- **O que falta:** Publicar openapi.json das edge functions públicas (ex.: ranking-api) e gerar SDK a partir dele.
-- **Evidência:** ausente: `find . -iname 'openapi*' -not -path './node_modules/*'` → 0 resultados; `grep -n -i 'openapi\|sdk' docs/API.md` só linha 9 (menção à OpenAPI gerada pelo PostgREST do Supabase, não spec própria). Nenhum SDK no repo.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Publicar openapi.json próprio e gerar SDK.
+- **Evidência:** ausente: `find . -iname 'openapi*' -not -path './node_modules/*'` → 0 resultados; `grep -n -i 'openapi\|sdk' docs/API.md` só linha 9 (menção à OpenAPI gerada pelo PostgREST do Supabase, não spec própria). Nenhum SDK no repo.| cético: Confirmado: `find . -iname 'openapi*' -not -path './node_modules/*'` → 0 resultados; docs/API.md:9 só menciona a OpenAPI gerada automaticamente pelo PostgREST do Supabase, não uma spec própria nem SDK.
 
 ### F2200 · docs/API.md com chave de idempotência de cada edge function pública
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Recomenda documentar em docs/API.md a chave de idempotência esperada por edge function pública.
 - **Fontes:** `docs/reports/BACKEND_DEEP_AUDIT_2026-07-11.md:127-127`
-- **O que falta:** Adicionar em docs/API.md coluna/seção 'Chave de idempotência' por edge function pública (header ou campo do body esperado).
-- **Evidência:** docs/API.md existe (800 linhas) mas `grep -i -c 'idempotency-key\|chave de idempot' docs/API.md` → 0; única ocorrência de 'idempot' é o campo de resposta de notify-quote-conversion (:73) e um nome de migration (:773). Não há seção de chave de idempotência por function.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar seção de chave de idempotência por edge function pública em docs/API.md.
+- **Evidência:** docs/API.md existe (800 linhas) mas `grep -i -c 'idempotency-key\|chave de idempot' docs/API.md` → 0; única ocorrência de 'idempot' é o campo de resposta de notify-quote-conversion (:73) e um nome de migration (:773). Não há seção de chave de idempotência por function.| cético: Confirmado: docs/API.md não tem seção de 'chave de idempotência' por function (busca no arquivo não encontrou tal seção; só menções isoladas não relacionadas).
 
 ### F3716 · Webhook de entrada Bitrix24
 
@@ -145,27 +143,24 @@
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Não iniciado.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:255`
-- **O que falta:** Criar tabela api_request_logs (RLS) gravada pelas edges que validam token, e tela/hook de métricas por token/endpoint; incluir ranking-api na allowlist se o token for usado.
-- **Evidência:** ausente: grep -rniE 'api_request_logs\|api_usage\|api_analytics' src supabase scripts → 0 resultados; contexto/supabase/tables.md não lista tabela api_request_logs/api_usage (grep → 0). Único rastro: coluna usage_count incrementada em validate_api_token (contexto/supabase/functions/public/validate_api_token__969d36e50afbbc55.sql:16), chamada só por supabase/functions/ranking-api/index.ts, que NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144). api_tokens=0 linhas (stats.md:241).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar api_request_logs (RLS) e tela de métricas por token/endpoint; incluir ranking-api na allowlist se usado.
+- **Evidência:** ausente: grep -rniE 'api_request_logs\|api_usage\|api_analytics' src supabase scripts → 0 resultados; contexto/supabase/tables.md não lista tabela api_request_logs/api_usage (grep → 0). Único rastro: coluna usage_count incrementada em validate_api_token (contexto/supabase/functions/public/validate_api_token__969d36e50afbbc55.sql:16), chamada só por supabase/functions/ranking-api/index.ts, que NÃO está na allowlist ACTIVE (.github/workflows/deploy.yml:144). api_tokens=0 linhas (stats.md:241).| cético: grep -riE 'api_request_logs\|api_usage\|api_analytics\|ApiUsage' src → 0 (confirmado); api_tokens=0 linhas (stats.md:241); ranking-api confirmado FORA da allowlist ACTIVE (.github/workflows/deploy.yml:144 — não contém 'ranking-api').
 
 ### F2290 · Reprocesso de falhas do sync Bitrix24
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Sem reprocesso.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:138`
-- **O que falta:** Criar ação 'retry-failed' em bitrix24-sync que releia bitrix24_sync_logs com erro e reprocesse, e botão em BitrixSyncHistory chamando-a.
-- **Evidência:** supabase/functions/bitrix24-sync/index.ts só aceita ações sync-* (l.1054-1066: sync-companies-from-bitrix, sync-companies-to-bitrix, sync-deals-from-bitrix, sync-deals-to-bitrix, sync-all); grep -ni 'retry\|reprocess' no index.ts → só comentário de lock (l.999). src/components/bitrix/BitrixSyncHistory.tsx: grep -i 'button\|mutate\|retry\|reprocess' → 0; src/hooks/useBitrix24.ts:131-134 só dispara sync com action. Nenhum cron de reprocesso (cron.md:37 só bitrix24-sync-hourly).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar ação de retry em bitrix24-sync lendo bitrix24_sync_logs com erro.
+- **Evidência:** supabase/functions/bitrix24-sync/index.ts só aceita ações sync-* (l.1054-1066: sync-companies-from-bitrix, sync-companies-to-bitrix, sync-deals-from-bitrix, sync-deals-to-bitrix, sync-all); grep -ni 'retry\|reprocess' no index.ts → só comentário de lock (l.999). src/components/bitrix/BitrixSyncHistory.tsx: grep -i 'button\|mutate\|retry\|reprocess' → 0; src/hooks/useBitrix24.ts:131-134 só dispara sync com action. Nenhum cron de reprocesso (cron.md:37 só bitrix24-sync-hourly).| cético: Confirmado: grep -i 'retry\|reprocess\|reprocessar' em supabase/functions/bitrix24-sync/index.ts → 0 ocorrências. cron.md:37 job 48 'bitrix24-sync-hourly' só dispara sync normal, sem reprocesso de falhas.
 
 ### F2296 · API analytics dashboard
 
 - **Tipo:** Rota/tela
 - **O que os docs afirmam:** Falta dashboard de uso da API.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:214`
-- **O que falta:** Criar api_request_logs (RLS), gravar por token/endpoint nas edges que validam token e montar página/aba com chamadas por token e endpoint.
-- **Evidência:** Nenhuma rota/componente de analytics de API: grep -rniE 'api_request_logs\|api_usage\|api_analytics\|ApiUsage' src → 0 (só src/hooks/useApiTokens.ts e types.ts por 'api_tokens'). src/components/settings/ApiIntegrationSettings.tsx:195-198 exibe apenas 'Usos: usage_count' e 'Último uso' por token. Tabela api_request_logs ausente em contexto/supabase/tables.md (grep → 0); api_tokens=0 linhas (stats.md:241).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar api_request_logs e tela de analytics por token/endpoint.
+- **Evidência:** Nenhuma rota/componente de analytics de API: grep -rniE 'api_request_logs\|api_usage\|api_analytics\|ApiUsage' src → 0 (só src/hooks/useApiTokens.ts e types.ts por 'api_tokens'). src/components/settings/ApiIntegrationSettings.tsx:195-198 exibe apenas 'Usos: usage_count' e 'Último uso' por token. Tabela api_request_logs ausente em contexto/supabase/tables.md (grep → 0); api_tokens=0 linhas (stats.md:241).| cético: Confirmado: grep -riE 'api_request_logs\|api_usage\|api_analytics\|ApiUsage' em src → 0 resultados (nenhum arquivo encontrado).
 
 ### F2304 · Tokens Bitrix24 criptografados
 
@@ -191,27 +186,24 @@
 - **Tipo:** Ação/botão
 - **O que os docs afirmam:** Gerar tokens de API.
 - **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:599-601`
-- **O que falta:** Armazenar hash (sha256) em api_tokens e mostrar o token só na criação; incluir ranking-api na allowlist de deploy.yml:144 (ou outra function aceitar o token) para que algum endpoint em produção aceite o token.
-- **Evidência:** UI: src/components/settings/ApiIntegrationSettings.tsx:95-115 'Gerar Novo Token', montado em src/pages/Configuracoes.tsx:297 (rota /configuracoes AppRoutes.tsx:953). Hook src/hooks/useApiTokens.ts:29 rpc('generate_api_token') e :39-41 insert token em claro. Banco: tables/public/api_tokens.md:20 coluna `token text` (sem coluna hash), RLS sim 2 policies (:7-9); functions/public/validate_api_token__969d36e50afbbc55.sql compara `t.token = p_token` (texto puro). Token fica visível a qualquer momento (ApiIntegrationSettings.tsx:162-184 toggle olho + copiar), não 'exibido uma vez'. Única validação: supabase/functions/ranking-api/index.ts:22, mas `grep -c ranking-api .github/workflows/deploy.yml` → 0 (fora da allowlist ACTIVE, linha 144).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Hash do token + exibição única; incluir ranking-api (única function que valida api_tokens) na allowlist deploy.yml:144.
+- **Evidência:** UI: src/components/settings/ApiIntegrationSettings.tsx:95-115 'Gerar Novo Token', montado em src/pages/Configuracoes.tsx:297 (rota /configuracoes AppRoutes.tsx:953). Hook src/hooks/useApiTokens.ts:29 rpc('generate_api_token') e :39-41 insert token em claro. Banco: tables/public/api_tokens.md:20 coluna `token text` (sem coluna hash), RLS sim 2 policies (:7-9); functions/public/validate_api_token__969d36e50afbbc55.sql compara `t.token = p_token` (texto puro). Token fica visível a qualquer momento (ApiIntegrationSettings.tsx:162-184 toggle olho + copiar), não 'exibido uma vez'. Única validação: supabase/functions/ranking-api/index.ts:22, mas `grep -c ranking-api .github/workflows/deploy.yml` → 0 (fora da allowlist ACTIVE, linha 144).| cético: Confirmado: tables/public/api_tokens.md:20 coluna `token text` sem hash; src/components/settings/ApiIntegrationSettings.tsx tem Eye/EyeOff (linhas 22…
 
 ### F2184 · Aba N8N em /admin/conexoes
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Página /admin/conexoes tem aba N8N para cadastrar/testar a conexão.
 - **Fontes:** `docs/runbooks/n8n.md:6,20,26,33`
-- **O que falta:** Adicionar 'test-integration-connection' à allowlist ACTIVE em .github/workflows/deploy.yml:144 (liberando vaga) ou apontar o teste para function deployada; opcionalmente botão testar dentro da própria N8nTab.
-- **Evidência:** src/pages/admin/AdminConexoesPage.tsx:106 TabsTrigger 'n8n' e :116-117 monta N8nTab; src/components/admin/connections/N8nTab.tsx:22-31 grava via useCreateConnection kind 'n8n' em integration_connections (src/hooks/admin/useIntegrationConnections.ts:66; tabela RLS sim, 1 policy). N8nTab não tem botão testar (só 'Plus'/criar, :75); o teste existe em ConnectionsOverviewTable.tsx:154 → useTestConnection (useIntegrationConnections.ts:128 invoke 'test-integration-connection'), mas `grep -c test-integration-connection .github/workflows/deploy.yml` → 0: function fora da allowlist, não roda em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar 'test-integration-connection' à allowlist deploy.yml:144 ou apontar o teste para function deployada.
+- **Evidência:** src/pages/admin/AdminConexoesPage.tsx:106 TabsTrigger 'n8n' e :116-117 monta N8nTab; src/components/admin/connections/N8nTab.tsx:22-31 grava via useCreateConnection kind 'n8n' em integration_connections (src/hooks/admin/useIntegrationConnections.ts:66; tabela RLS sim, 1 policy). N8nTab não tem botão testar (só 'Plus'/criar, :75); o teste existe em ConnectionsOverviewTable.tsx:154 → useTestConnection (useIntegrationConnections.ts:128 invoke 'test-integration-connection'), mas `grep -c test-integration-connection .github/workflows/deploy.yml` → 0: function fora da allowlist, não roda em produção.| cético: Confirmado: src/components/admin/connections/N8nTab.tsx:17-80 só tem formulário de cadastro (Plus/'Cadastrar'), sem botão de teste próprio; useTestConnection (src/hooks/admin/useIntegrationConnections.ts:124-129) invoca 'test-integration-connection', que está ausente da allowlist (`grep …
 
 ### F2185 · Analytics de uso da API
 
 - **Tipo:** Componente
 - **O que os docs afirmam:** Só existe api_tokens; não há métrica de uso.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:132`
-- **O que falta:** Criar tabela api_usage (token_id, endpoint, status, created_at) com RLS, registrar em validate_api_token/ranking-api e montar painel de uso por token/período.
-- **Evidência:** Só contador por token: tables/public/api_tokens.md:25-26 colunas last_used_at/usage_count, incrementadas em functions/public/validate_api_token__969d36e50afbbc55.sql (UPDATE usage_count+1); exibidas em src/components/settings/ApiIntegrationSettings.tsx:195-199 ('Usos:'). Ausente: `ls tables/public| grep -i api_usage` → 0; `grep -rn api_usage src supabase/functions` → 0 resultados. Sem série temporal, sem dashboard de requests.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Tabela api_usage + registro por request + painel.
+- **Evidência:** Só contador por token: tables/public/api_tokens.md:25-26 colunas last_used_at/usage_count, incrementadas em functions/public/validate_api_token__969d36e50afbbc55.sql (UPDATE usage_count+1); exibidas em src/components/settings/ApiIntegrationSettings.tsx:195-199 ('Usos:'). Ausente: `ls tables/public| grep -i api_usage` → 0; `grep -rn api_usage src supabase/functions` → 0 resultados. Sem série temporal, sem dashboard de requests. \| cético: Confirmado: `grep -rn api_usage src supabase/functions` → 0 resultados; `ls .../tables/public \| grep -i api` só retorna api_tokens.md. Só existe contador usage_count/last_used_at em api_tokens, sem tabela de uso detalhado.
 
 ### F5405 · AutomationRulesPanel no Admin Dashboard
 
@@ -263,45 +255,40 @@
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Parcial.
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:133`
-- **O que falta:** Deployar ranking-api (allowlist deploy.yml:144) e documentar em docs/API.md os endpoints autenticados por api_tokens com exemplos de request.
-- **Evidência:** api_tokens existe com RLS (tables/public/api_tokens.md:7-9). docs/API.md tem 800 linhas e lista funções (ex.: :154 ranking-api), mas só ranking-api aceita api_tokens (supabase/functions/ranking-api/index.ts:22 validate_api_token) e ela está fora da allowlist (`grep -c ranking-api .github/workflows/deploy.yml` → 0), logo nenhum endpoint documentado funciona com token em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Deployar ranking-api e documentar endpoints autenticados por api_tokens com exemplos.
+- **Evidência:** api_tokens existe com RLS (tables/public/api_tokens.md:7-9). docs/API.md tem 800 linhas e lista funções (ex.: :154 ranking-api), mas só ranking-api aceita api_tokens (supabase/functions/ranking-api/index.ts:22 validate_api_token) e ela está fora da allowlist (`grep -c ranking-api .github/workflows/deploy.yml` → 0), logo nenhum endpoint documentado funciona com token em produção.| cético: api_tokens com RLS confirmado (2 policies, tables/public/api_tokens.md:58-76); docs/API.md tem 800 linhas (`wc -l` confirmado); ranking-api é a única function que usa validate_api_token e está fora da allowlist (confirmado 0 ocorrências em deploy.yml:144).
 
 ### F2191 · API pública documentada (OpenAPI/SDK)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** docs/API.md e ApiIntegrationSettings; validate_api_token só em ranking-api; sem OpenAPI nem SDK.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/B_funcionalidades_docs.md:131`
-- **O que falta:** Spec OpenAPI + SDK, ou mais endpoints autenticados por api_tokens e deployados.
-- **Evidência:** docs/API.md existe (800 linhas); src/components/settings/ApiIntegrationSettings.tsx montado em Configuracoes.tsx:297; validate_api_token existe no banco (functions/public/validate_api_token__969d36e50afbbc55.sql) e é chamada só por supabase/functions/ranking-api/index.ts:22 (`grep -rn validate_api_token supabase/functions` → 1 function). Sem OpenAPI nem SDK (find openapi* → 0). ranking-api fora da allowlist deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** OpenAPI + SDK, ou mais endpoints deployados com api_tokens.
+- **Evidência:** docs/API.md existe (800 linhas); src/components/settings/ApiIntegrationSettings.tsx montado em Configuracoes.tsx:297; validate_api_token existe no banco (functions/public/validate_api_token__969d36e50afbbc55.sql) e é chamada só por supabase/functions/ranking-api/index.ts:22 (`grep -rn validate_api_token supabase/functions` → 1 function). Sem OpenAPI nem SDK (find openapi* → 0). ranking-api fora da allowlist deploy.yml:144.| cético: Mesma evidência de F2189/F2190 confirmada: sem openapi*, ranking-api fora da allowlist.
 
 ### F2196 · Bucket report-exports (privado) existente nos dois ambientes
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Bucket report-exports existe em origem e destino, público=não, 0 objetos; 14 policies de storage iguais.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-30_ATUALIZACAO_PLANO_100_ETAPAS.md:446-456`
-- **O que falta:** Identificar/implementar consumidor real (ex.: export de relatórios gravando em report-exports) ou registrar descontinuação e remover o bucket.
-- **Evidência:** Bucket existe: supabase/storage.md:10 `report-exports` público=não, 50 MB; policies supabase/policies.md:1039-1040 (report_owners_can_read/write_exports por pasta). Consumidor literal: `grep -rn report-exports src supabase/functions` → só supabase/functions/_shared/canonical-hardening_contract_test.ts (teste de contrato), nenhum código de produção grava/lê o bucket; nenhuma decisão de descontinuação documentada encontrada.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Consumidor real ou descontinuação documentada.
+- **Evidência:** Bucket existe: supabase/storage.md:10 `report-exports` público=não, 50 MB; policies supabase/policies.md:1039-1040 (report_owners_can_read/write_exports por pasta). Consumidor literal: `grep -rn report-exports src supabase/functions` → só supabase/functions/_shared/canonical-hardening_contract_test.ts (teste de contrato), nenhum código de produção grava/lê o bucket; nenhuma decisão de descontinuação documentada encontrada.| cético: Bucket confirmado em storage.md:10 (50.0 MB, não público); `grep -rn report-exports src supabase/functions` só retorna supabase/functions/_shared/canonical-hardening_contract_test.ts:195 (arquivo de teste), nenhum código de produção grava/lê o bucket.
 
 ### F2202 · G10 Completar documentação da API pública
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** docs/API.md parcial.
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:171`
-- **O que falta:** Documentar quais endpoints aceitam api_tokens, como obter o token e exemplos; deployar ranking-api.
-- **Evidência:** docs/API.md documenta funções (800 linhas, ex.: :154 ranking-api, :198 test-integration-connection) mas quase todas como 'Bearer manual · verify_jwt' (JWT), não api_tokens; única function com api_tokens é ranking-api (supabase/functions/ranking-api/index.ts:22), fora da allowlist deploy.yml:144.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Documentar endpoints que aceitam api_tokens e deployar ranking-api.
+- **Evidência:** docs/API.md documenta funções (800 linhas, ex.: :154 ranking-api, :198 test-integration-connection) mas quase todas como 'Bearer manual · verify_jwt' (JWT), não api_tokens; única function com api_tokens é ranking-api (supabase/functions/ranking-api/index.ts:22), fora da allowlist deploy.yml:144.| cético: ranking-api confirmada fora da allowlist (deploy.yml:144); é a única function usando api_tokens/validate_api_token.
 
 ### F2203 · Handoff P030: Reconciliar contratos de dados e storage (privacidade, owner-folder, URLs públicas)
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Fila canônica do handoff (onda 3): Reconciliar contratos de dados e storage (privacidade, owner-folder, URLs públicas). Todas as etapas começam pendentes; 0 de 100 executadas na data do handoff. Gate(s) conforme §13.
 - **Fontes:** `docs/handoff/HANDOFF_CLINE_EXECUCAO_PLANO_100_ETAPAS_2026-08-30.md:316-316`
-- **O que falta:** Trocar getPublicUrl por createSignedUrl em receive-quote-webhook/index.ts:285 (ou remover a function obsoleta) e registrar o contrato de storage (privacidade/owner-folder) em docs.
-- **Evidência:** Contrato violado: supabase/functions/receive-quote-webhook/index.ts:285 `storage.from("quote-pdfs").getPublicUrl(pdfPath)` em bucket privado (storage.md:9 público=não) — URL pública inútil/incoerente; a function não está na allowlist deploy.yml:144 (ativa é receive-quote-sync, que não usa storage: grep getPublicUrl → 0). export-winloss-pdf usa createSignedUrl (index.ts:104), coerente. Owner-folder nas policies: policies.md:1027-1040. Nenhum doc registra reconciliação concluída.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Trocar getPublicUrl por createSignedUrl ou remover a function obsoleta; registrar reconciliação do contrato de storage.
+- **Evidência:** Contrato violado: supabase/functions/receive-quote-webhook/index.ts:285 `storage.from("quote-pdfs").getPublicUrl(pdfPath)` em bucket privado (storage.md:9 público=não) — URL pública inútil/incoerente; a function não está na allowlist deploy.yml:144 (ativa é receive-quote-sync, que não usa storage: grep getPublicUrl → 0). export-winloss-pdf usa createSignedUrl (index.ts:104), coerente. Owner-folder nas policies: policies.md:1027-1040. Nenhum doc registra reconciliação concluída.| cético: Confirmado: supabase/functions/receive-quote-webhook/index.ts:285 usa `.getPublicUrl(pdfPath)` no bucket quote-pdfs, que é privado (storage.md:9 público=não); a allowlist deploy.yml:144 tem 'receive-quote-sync' mas não 'receive-quote-webhook' (grep confirma apenas receive-quote-sync na linha).
 
 ### F2204 · Plano 30/08 etapa 30 (P030): Reconciliar contratos de dados e storage (privacidade, owner-folder, URLs públicas)
 
@@ -729,63 +716,56 @@
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Regras gravadas em workflow_rules por /automacoes nunca executam: nenhuma função/cron lê a tabela (só o CREATE TABLE em 20260317184958). B9: decidir construir executor ou retirar a tela.
 - **Fontes:** `docs/prod-readiness.md:124`
-- **O que falta:** Decidir B9: criar edge function/cron que leia workflow_rules ativas e execute ações com log de execução, ou remover a rota/menu /automacoes.
-- **Evidência:** UI existe: src/pages/Automacoes.tsx:1 monta WorkflowBuilder; src/hooks/useWorkflowRules.ts:123,153,185,208 faz CRUD em workflow_rules; rota /automacoes em AppRoutes.tsx:346 e menu sidebarMenuData.ts:120. Executor ausente: grep -rln workflow_rules supabase/functions → 0; contexto/supabase/cron.md e functions/*.sql → só trigger set_updated_at (triggers.md:391). execute-workflow lê automation_workflows, não workflow_rules (supabase/functions/execute-workflow/index.ts:73). docs/prod-readiness.md:1025,1047 registra B9 como decisão pendente, sem remoção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Decidir B9: criar executor para workflow_rules ou remover a tela.
+- **Evidência:** UI existe: src/pages/Automacoes.tsx:1 monta WorkflowBuilder; src/hooks/useWorkflowRules.ts:123,153,185,208 faz CRUD em workflow_rules; rota /automacoes em AppRoutes.tsx:346 e menu sidebarMenuData.ts:120. Executor ausente: grep -rln workflow_rules supabase/functions → 0; contexto/supabase/cron.md e functions/*.sql → só trigger set_updated_at (triggers.md:391). execute-workflow lê automation_workflows, não workflow_rules (supabase/functions/execute-workflow/index.ts:73). docs/prod-readiness.md:1025,1047 registra B9 como decisão pendente, sem remoção.| cético: Confirmado: supabase/functions/execute-workflow/index.ts:72-77 lê tabela 'automation_workflows', não 'workflow_rules'; grep workflow_rules em src → só src/hooks/useWorkflowRules.ts e types.ts (0 em supabase/functions); rota /automacoes confirmada em src/routes/AppRoutes.tsx:346.
 
 ### F2286 · Monitoramento em tempo real de Circuit Breakers e Dead Letter Queues
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Checklist: monitoramento real-time de breakers e DLQ.
 - **Fontes:** `docs/auditoria_enterprise_v5.md:91`
-- **O que falta:** Adicionar check-v4-callback-alerts e winloss-webhook-health-monitor à allowlist (ou retirar os crons 37/42) e criar alerta Slack para transições de circuit_breaker_events.
-- **Evidência:** Dashboard roteado: src/components/debug/CircuitBreakerDashboard.tsx importado em src/pages/AdminDashboard.tsx:18,171 (rota /admin AppRoutes.tsx:957-960) e Configuracoes.tsx:7,350; lê circuit_breaker_events (src/hooks/useCircuitBreakerHistory.ts:22,55; tabela RLS sim/3 policies). Alerta de retry: edge-retry-threshold-alert lê edge_retry_events (index.ts:130) e posta Slack (index.ts:27,193), na allowlist (deploy.yml:144), cron job 40 */15 (cron.md:30, cron-runs.md 'succeeded'). Faltas: nenhuma function alerta sobre circuit_breaker_events (grep -rln circuit_breaker_events supabase/functions → só _shared/circuit-breaker.ts, o gravador); alertas de DLQ check-v4-callback-alerts (cron job 37, cron.md:27) e winloss-webhook-health-monitor (job 42, cron.md:32) NÃO estão na allowlist ACTIVE (grep -c check-v4-callback-alerts deploy.yml → 0), logo os crons chamam funções não deployadas.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar check-v4-callback-alerts e winloss-webhook-health-monitor à allowlist (ou remover os crons 37/42) e criar alerta para circuit_breaker_events.
+- **Evidência:** Dashboard roteado: src/components/debug/CircuitBreakerDashboard.tsx importado em src/pages/AdminDashboard.tsx:18,171 (rota /admin AppRoutes.tsx:957-960) e Configuracoes.tsx:7,350; lê circuit_breaker_events (src/hooks/useCircuitBreakerHistory.ts:22,55; tabela RLS sim/3 policies). Alerta de retry: edge-retry-threshold-alert lê edge_retry_events (index.ts:130) e posta Slack (index.ts:27,193), na allowlist (deploy.yml:144), cron job 40 */15 (cron.md:30, cron-runs.md 'succeeded'). Faltas: nenhuma function alerta sobre circuit_breaker_events (grep -rln circuit_breaker_events supabase/functions → só _shared/circuit-breaker.ts, o gravador); alertas de DLQ check-v4-callback-alerts (cron job 37, cron.md:27) e winloss-webhook-health-monitor (job 42, cron.md:32) NÃO estão na allowlist ACTIVE (grep -c check-v4-callback-alerts deploy.yml → 0), logo os crons chamam funções não deployadas.| cético: Cir…
 
 ### F2287 · Observabilidade de webhooks com dead letters e replay
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Afirma dead letters e replay de webhooks.
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:13`
-- **O que falta:** Incluir winloss-webhook-dispatcher, -replay e -timeline na allowlist (há limite de 100) e ligar o dispatcher a um gatilho real (cron ou trigger em win_loss_analyses).
-- **Evidência:** Tabela winloss_webhook_dead_letters existe (RLS sim, 2 policies — tables/public/winloss_webhook_dead_letters.md:7-9); UI roteada: /admin/webhooks-dead-letters e /admin/webhooks-timeline (AppRoutes.tsx:1061-1075), hook lê a tabela (src/hooks/win-loss/useWebhookDeadLetters.ts:63). Porém replay invoca 'winloss-webhook-replay' (useWebhookDeadLetters.ts:96) e timeline invoca 'winloss-webhook-timeline' (src/hooks/win-loss/useWebhookTimeline.ts:71-72), e nem essas nem winloss-webhook-dispatcher (gravador das dead letters, index.ts:60) estão na allowlist ACTIVE (deploy.yml:144: só analyze-win-loss, detect-winloss-at-risk, export-winloss-pdf, mine-win-loss-patterns). Dispatcher não tem gatilho em produção (grep winloss-webhook em contexto/supabase/functions → só trigger_internal_edge_job, que lista apenas health-monitor; triggers.md só set_updated_at/audit). 0 dead letters (stats.md:235).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Incluir as 3 functions winloss-webhook-* na allowlist e ligar o dispatcher a um gatilho real.
+- **Evidência:** Tabela winloss_webhook_dead_letters existe (RLS sim, 2 policies — tables/public/winloss_webhook_dead_letters.md:7-9); UI roteada: /admin/webhooks-dead-letters e /admin/webhooks-timeline (AppRoutes.tsx:1061-1075), hook lê a tabela (src/hooks/win-loss/useWebhookDeadLetters.ts:63). Porém replay invoca 'winloss-webhook-replay' (useWebhookDeadLetters.ts:96) e timeline invoca 'winloss-webhook-timeline' (src/hooks/win-loss/useWebhookTimeline.ts:71-72), e nem essas nem winloss-webhook-dispatcher (gravador das dead letters, index.ts:60) estão na allowlist ACTIVE (deploy.yml:144: só analyze-win-loss, detect-winloss-at-risk, export-winloss-pdf, mine-win-loss-patterns). Dispatcher não tem gatilho em produção (grep winloss-webhook em contexto/supabase/functions → só trigger_internal_edge_job, que lista apenas health-monitor; triggers.md só set_updated_at/audit). 0 dead letters (stats.md:235).| cétic…
 
 ### F2291 · Retry logic do dispatch-webhook
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Reenvio em falha.
 - **Fontes:** `docs/FUNCIONALIDADES_COMPLETAS.md:411-411`
-- **O que falta:** Implementar tentativas com backoff exponencial (ex.: 3 tentativas) ou fila de reentrega lendo webhook_deliveries com success=false.
-- **Evidência:** supabase/functions/dispatch-webhook/index.ts faz uma única tentativa por webhook (l.166-217: fetchWithTrace dentro de withEdgeCircuitBreaker, sem loop/backoff) e grava webhook_deliveries com success/response_status (l.221-230,254) e failure_count (l.232-246). Não há reenvio: grep -n 'retry\|backoff' em dispatch-webhook/index.ts → 0. Circuit breaker (failureThreshold 5, l.207) não é retry.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Implementar tentativas com backoff exponencial ou fila de reentrega para deliveries com success=false.
+- **Evidência:** supabase/functions/dispatch-webhook/index.ts faz uma única tentativa por webhook (l.166-217: fetchWithTrace dentro de withEdgeCircuitBreaker, sem loop/backoff) e grava webhook_deliveries com success/response_status (l.221-230,254) e failure_count (l.232-246). Não há reenvio: grep -n 'retry\|backoff' em dispatch-webhook/index.ts → 0. Circuit breaker (failureThreshold 5, l.207) não é retry.| cético: Lido supabase/functions/dispatch-webhook/index.ts:166-249 (loop 'Phase 1') por completo: uma única tentativa fetchWithTrace por webhook dentro de withEdgeCircuitBreaker (l.188-208), sem loop de retry/backoff; grava webhook_deliveries (l.254) com success/failure_count (l.232-246). circuitBreaker (failureThreshold 5, l.207) é proteção contra cascata, não reenvio.
 
 ### F2293 · Webhooks de saída (/webhooks, dispatch-webhook, webhook_deliveries)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Paridade.
 - **Fontes:** `docs/benchmark/RAMPER_2026-07.md:130`
-- **O que falta:** Disparar dispatch-webhook a partir de eventos de negócio (ver F2294) para que entregas reais sejam gravadas.
-- **Evidência:** Rota /webhooks registrada (src/routes/AppRoutes.tsx:517-521, guard Manager) e no menu (sidebarMenuData.ts:370); dispatch-webhook na allowlist (deploy.yml:144) e grava webhook_deliveries (index.ts:254); tabelas com RLS (tables/public/webhooks.md e webhook_deliveries.md:7-9). Mas o único chamador é useTestWebhook com event_type 'test.ping' (src/hooks/useWebhooks.ts:173-177) e produção tem webhooks=0 e webhook_deliveries=0 (stats.md:333-334).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Disparar dispatch-webhook a partir de eventos reais de venda/cotação.
+- **Evidência:** Rota /webhooks registrada (src/routes/AppRoutes.tsx:517-521, guard Manager) e no menu (sidebarMenuData.ts:370); dispatch-webhook na allowlist (deploy.yml:144) e grava webhook_deliveries (index.ts:254); tabelas com RLS (tables/public/webhooks.md e webhook_deliveries.md:7-9). Mas o único chamador é useTestWebhook com event_type 'test.ping' (src/hooks/useWebhooks.ts:173-177) e produção tem webhooks=0 e webhook_deliveries=0 (stats.md:333-334).| cético: Confirmado único chamador: grep dispatch-webhook em src → só src/hooks/useWebhooks.ts:173 (supabase.functions.invoke('dispatch-webhook', ...)); dispatch-webhook na allowlist ACTIVE (deploy.yml:144); stats.md:333-334 webhooks=0 e webhook_deliveries=0, confirmando ausência de tráfego real de negócio.
 
 ### F2294 · Webhooks de saída disparam eventos reais
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Só disparam test.ping.
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/README.md:252`
-- **O que falta:** Criar gatilhos (trigger pg_net ou chamadas nas edges de venda/cotação) que invoquem dispatch-webhook com eventos como sale.created, quote.won.
-- **Evidência:** Confirmado: único invocador de dispatch-webhook é src/hooks/useWebhooks.ts:173-177 com event_type 'test.ping'; grep -rn dispatch-webhook src supabase/functions supabase/migrations (fora da própria pasta) → só esse; contexto/supabase/functions/*.sql, triggers.md, cron.md, webhooks.md → 0 chamadas. Função e tabela existem (dispatch-webhook/index.ts:149-154 filtra webhooks por events).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Criar gatilhos de negócio (sale.created, quote.won etc.) que invoquem dispatch-webhook.
+- **Evidência:** Confirmado: único invocador de dispatch-webhook é src/hooks/useWebhooks.ts:173-177 com event_type 'test.ping'; grep -rn dispatch-webhook src supabase/functions supabase/migrations (fora da própria pasta) → só esse; contexto/supabase/functions/*.sql, triggers.md, cron.md, webhooks.md → 0 chamadas. Função e tabela existem (dispatch-webhook/index.ts:149-154 filtra webhooks por events).| cético: Confirmado: grep -rn dispatch-webhook em src/supabase → único resultado é src/hooks/useWebhooks.ts:173 (invoke); nenhuma chamada em outras edges/migrations encontrada.
 
 ### F2295 · Webhooks robustos com retry e DLQ (existe básico)
 
 - **Tipo:** Processo automatizado
 - **O que os docs afirmam:** Existe webhook básico; falta retry e DLQ.
 - **Fontes:** `docs/GAPS_CLASSE_MUNDIAL.md:210`
-- **O que falta:** Adicionar retry/backoff e dead letter ao dispatch-webhook (ou reutilizar retry.ts do dispatcher) e deployar winloss-webhook-dispatcher/replay.
-- **Evidência:** Webhook genérico: dispatch-webhook sem retry/backoff (index.ts:166-217) e sem DLQ (grava só webhook_deliveries, l.254). Retry+DLQ existem apenas no trilho win/loss: winloss-webhook-dispatcher/index.ts:3 (retry.ts, attempts l.66) grava winloss_webhook_dead_letters (l.60), replay em winloss-webhook-replay — mas nenhuma dessas 3 functions está na allowlist ACTIVE (deploy.yml:144) nem tem gatilho em produção.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar retry/DLQ ao dispatch-webhook genérico ou deployar o trilho winloss-webhook-*.
+- **Evidência:** Webhook genérico: dispatch-webhook sem retry/backoff (index.ts:166-217) e sem DLQ (grava só webhook_deliveries, l.254). Retry+DLQ existem apenas no trilho win/loss: winloss-webhook-dispatcher/index.ts:3 (retry.ts, attempts l.66) grava winloss_webhook_dead_letters (l.60), replay em winloss-webhook-replay — mas nenhuma dessas 3 functions está na allowlist ACTIVE (deploy.yml:144) nem tem gatilho em produção.| cético: Confirmado: dispatch-webhook sem retry/DLQ (index.ts:166-254, visto integralmente); winloss-webhook-dispatcher/replay confirmados FORA da allowlist ACTIVE (deploy.yml:144, grep → 0).
 
 ### F3725 · Rota /admin-telemetria (2 afirmações nos docs)
 
@@ -886,18 +866,16 @@
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** JWT, HMAC/provider signature, state/PKCE, anti-replay e rate limit por rota. Saída esperada: threat model e testes negativos. Gate: mudança de config/deploy.
 - **Fontes:** `docs/auditoria/AUDITORIA_EXAUSTIVA_2026-08-26_PLANO_100_ETAPAS.md:715-715`
-- **O que falta:** Escrever o threat model (STRIDE por endpoint externo) em docs/ e vinculá-lo aos testes negativos existentes.
-- **Evidência:** Mecanismos existem: supabase/functions/_shared/webhook-auth.ts (anti-replay isFreshUnixTimestamp l.111-119), oauth-state.ts (state HMAC-SHA256 l.1,31-38), rate-limit.ts usado em 62 index.ts (grep -rln), supabase/config.toml com 22 'verify_jwt = false' de 23; testes negativos em _shared/webhook-auth_test.ts, webhook-auth_twilio_any_test.ts, webhook-integrity_test.ts, oauth-state_test.ts, cron-request-auth_test.ts, internal-service-auth_test.ts. Saída 'threat model' ausente: docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:51 registra 'Threat model (ausente: procurei threat model/STRIDE em docs/)'; grep -rli 'threat model\|modelo de ameaça' docs → só menções nos planos, nenhum documento.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Escrever o documento de threat model (STRIDE) por endpoint externo.
+- **Evidência:** Mecanismos existem: supabase/functions/_shared/webhook-auth.ts (anti-replay isFreshUnixTimestamp l.111-119), oauth-state.ts (state HMAC-SHA256 l.1,31-38), rate-limit.ts usado em 62 index.ts (grep -rln), supabase/config.toml com 22 'verify_jwt = false' de 23; testes negativos em _shared/webhook-auth_test.ts, webhook-auth_twilio_any_test.ts, webhook-integrity_test.ts, oauth-state_test.ts, cron-request-auth_test.ts, internal-service-auth_test.ts. Saída 'threat model' ausente: docs/auditoria/funcionalidades-pendentes-2026-10-12/A_planos_execucao.md:51 registra 'Threat model (ausente: procurei threat model/STRIDE em docs/)'; grep -rli 'threat model\|modelo de ameaça' docs → só menções nos planos, nenhum documento.| cético: Confirmado em docs/auditoria/funcionalidades-pendentes-2026-11-28/11-integracoes-plataforma.md:887-994 (auditoria mais recente que a citada, de 28/11/2026): libs técnicas …
 
 ### F2299 · external-db-bridge checa papel para escrita
 
 - **Tipo:** Segurança/RLS
 - **O que os docs afirmam:** Sem checagem de papel para escrita (index.ts:278-288).
 - **Fontes:** `docs/auditoria/funcionalidades-pendentes-2026-10-12/G_infra_ci_integracoes.md:145`
-- **O que falta:** Adicionar has_role(_user_id,'admin') antes do bloco insert/update/delete (l.319) se a regra de negócio for escrita só para admin; senão, atualizar o doc para 'admin ou gestor'.
-- **Evidência:** supabase/functions/external-db-bridge/index.ts:142-158 exige is_admin_or_manager para TODAS as operações (inclui insert/update/delete em l.319-334) — a lacuna 'sem checagem de papel' do doc já foi fechada, mas o critério 'escrita exige papel admin' não é atendido estritamente: gestor (manager) também pode escrever; não há checagem adicional para operações de escrita (grep -n 'has_role\|admin' → só l.141-153). Function na allowlist (deploy.yml:144).
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Adicionar checagem has_role 'admin' antes do bloco de escrita, se a regra exigir admin estrito; ou corrigir o doc para 'admin ou gestor'.
+- **Evidência:** supabase/functions/external-db-bridge/index.ts:142-158 exige is_admin_or_manager para TODAS as operações (inclui insert/update/delete em l.319-334) — a lacuna 'sem checagem de papel' do doc já foi fechada, mas o critério 'escrita exige papel admin' não é atendido estritamente: gestor (manager) também pode escrever; não há checagem adicional para operações de escrita (grep -n 'has_role\|admin' → só l.141-153). Function na allowlist (deploy.yml:144).| cético: Lido supabase/functions/external-db-bridge/index.ts:140-158 (role check) e :318-341 (insert/update/delete): só exige is_admin_or_manager (l.142-158), sem checagem adicional de papel 'admin' isolado para as operações de escrita em l.319-341.
 
 ### F5436 · RLS da tabela integration_connections (3 afirmações nos docs)
 
@@ -1210,25 +1188,23 @@
 - **Evidência:** scripts/gen-api-catalog.mjs:1-11 existe e docs/API.md:3-4 diz que é gerado por ele. O único registro de uso é manual: scripts/automation.config.json:410-411 e docs/AUTOMACAO_LOCAL.md:84 ('Sem chamador literal; manter manual'). Ausente: grep -rlnE 'gen-api-catalog\|API\.md' .github/workflows → 0 resultados. Ausente: grep -n gen-api-catalog package.json → 0 resultados. Há drift: as pastas supabase/functions/geocode-proxy, health e webvitals-regression-alert existem. Mesmo assim, grep -cE 'geocode-proxy\|webvitals-regression-alert' docs/API.md → 0, e 'health' só aparece como parte de outros nomes (docs/API.md:35,45,62,83). O gerador existe, mas falta o fio com a CI, o que é PARCIAL e não NAO_IMPLEMENTADO.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não implementado.
 
-## Não verificável (13)
+## Não verificável (15)
 
 ### F2188 · ALERT_FROM_EMAIL como remetente; default onboarding@resend.dev só entrega à conta Resend
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Sem ALERT_FROM_EMAIL o código usa 'Alertas <onboarding@resend.dev>', que falha 403 para terceiros; obrigatório em produção.
 - **Fontes:** `docs/runbooks/alertas-operacionais.md:13-17`
-- **O que falta:** Confirmar no painel Supabase (Edge Functions → Secrets) ou via `supabase secrets list` que ALERT_FROM_EMAIL está definido com remetente do domínio verificado no Resend.
-- **Evidência:** Código confirmado: supabase/functions/_shared/alert-escalation.ts:33 `Deno.env.get("ALERT_FROM_EMAIL") ?? "Alertas <onboarding@resend.dev>"`, comentário :11; docs/runbooks/alertas-operacionais.md:13-17 declara obrigatório. O secret em produção não aparece no snapshot (vault.md sem ALERT_FROM_EMAIL) e secrets de Edge Functions não estão acessíveis.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Checar `supabase secrets list` ou painel Supabase para confirmar ALERT_FROM_EMAIL definido.
+- **Evidência:** Código confirmado: supabase/functions/_shared/alert-escalation.ts:33 `Deno.env.get("ALERT_FROM_EMAIL") ?? "Alertas <onboarding@resend.dev>"`, comentário :11; docs/runbooks/alertas-operacionais.md:13-17 declara obrigatório. O secret em produção não aparece no snapshot (vault.md sem ALERT_FROM_EMAIL) e secrets de Edge Functions não estão acessíveis.| cético: Secrets de Edge Functions (ALERT_FROM_EMAIL) não aparecem no snapshot vault.md e não há acesso ao painel Supabase Secrets para confirmar se está configurado em produção; o código com default 'onboarding@resend.dev' está confirmado, mas isso não prova se o secret foi setado.
 
 ### F2199 · Credenciais Bitrix24 configuradas para o job bitrix24-sync-hourly (6× 500) — B18
 
 - **Tipo:** Doc/config
 - **O que os docs afirmam:** Job bitrix24-sync-hourly falha com "Bitrix24 credentials not configured".
 - **Fontes:** `docs/prod-readiness.md:1026`
-- **O que falta:** Rodar `SELECT status, error_message, created_at FROM bitrix24_sync_logs ORDER BY created_at DESC LIMIT 5` no banco oficial e confirmar os secrets BITRIX24_* no painel Supabase.
-- **Evidência:** Cron existe: supabase/cron.md:37 job 48 `bitrix24-sync-hourly` `17 * * * *` → trigger_internal_edge_job('bitrix24-sync'); cron-runs.md:274-276 'succeeded 1 row' (só prova disparo do pg_cron, não o retorno da edge). bitrix24-sync na allowlist deploy.yml:144; credenciais são env BITRIX24_DOMAIN/CLIENT_ID/CLIENT_SECRET (supabase/functions/bitrix24-sync/index.ts:16-18) e o erro em :934. bitrix24_sync_logs ~720 linhas (stats.md:51) mas o snapshot não traz status das linhas; secrets de Edge Functions inacessíveis.
-- **Revisão:** sem contestação cética concluída.
+- **O que falta:** Consultar bitrix24_sync_logs e secrets BITRIX24_* no painel.
+- **Evidência:** Cron existe: supabase/cron.md:37 job 48 `bitrix24-sync-hourly` `17 * * * *` → trigger_internal_edge_job('bitrix24-sync'); cron-runs.md:274-276 'succeeded 1 row' (só prova disparo do pg_cron, não o retorno da edge). bitrix24-sync na allowlist deploy.yml:144; credenciais são env BITRIX24_DOMAIN/CLIENT_ID/CLIENT_SECRET (supabase/functions/bitrix24-sync/index.ts:16-18) e o erro em :934. bitrix24_sync_logs ~720 linhas (stats.md:51) mas o snapshot não traz status das linhas; secrets de Edge Functions inacessíveis.| cético: Cron confirmado: cron.md:37 job 48 bitrix24-sync-hourly `17 * * * *` → trigger_internal_edge_job('bitrix24-sync'); credenciais/secrets BITRIX24_* e o retorno real do último job não são verificáveis sem consulta ao banco/painel de secrets, que não tenho.
 
 ### F2208 · Secret de edge BITRIX24_CLIENT_ID
 
@@ -1318,3 +1294,19 @@
 - **O que falta:** Falta acesso de rede ao host do gateway (ou ao painel Cloudflare, ou ao conector MCP) para confirmar que /health retorna o project usyxfpqlsspldubptrdl na data atual.
 - **Evidência:** O gateway é um Cloudflare Worker externo, sem código no repo. Só há documentação (docs/agentes/banco-e-mcp.md:12) e uma prova antiga, de 2026-09-13 (docs/estado/IDENTIDADE_BANCO_2026-09-13.md:17-20). A 'confirmação indireta' do veredito inicial não procede: o snapshot conecta por SUPABASE_DB_URL (scripts/supabase_snapshot/snapshot.py:22,81), e manifest.json só registra o gerador snapshot.py. A sonda desta sessão, curl https://supabase-promo-champions-v2-mcp.adm01.workers.dev/health, retornou 'CONNECT tunnel failed, response 403' porque o proxy bloqueia o host. Nenhum conector MCP desse gateway está disponível nesta sessão.
 - **Revisão:** decidido pelo juiz após contestação; veredito inicial era Não verificável.
+
+### F6321 · Secrets BITRIX24_* ausentes — integração com Bitrix24 responde 503
+
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** Sem os secrets BITRIX24_* configurados, as edge functions que sincronizam com o Bitrix24 respondem 503 em vez de executar a integração real.
+- **Fontes:** `PENDENCIAS.md:28`
+- **O que falta:** confirmar secrets Bitrix24 e sincronização real.
+- **Evidência:** BITRIX24_* usado em bitrix24-oauth/index.ts e bitrix24-sync/index.ts. Sem acesso a secrets nem ao painel Bitrix24.| cético: Mesma limitação de acesso de F6317.
+
+### F6322 · Secrets SLACK_* ausentes — notificações/alertas Slack respondem 503
+
+- **Tipo:** Integração externa
+- **O que os docs afirmam:** Sem os secrets SLACK_* configurados, as edge functions/workflows que notificam via Slack (ex.: alertas de cron) respondem 503 ou não enviam a notificação real.
+- **Fontes:** `PENDENCIAS.md:28`
+- **O que falta:** confirmar secrets Slack e notificação real.
+- **Evidência:** SLACK_* referenciado em _shared/alert-escalation.ts e várias functions de alerta, e em alguns workflows de CI. Sem acesso a secrets nem ao canal Slack real.| cético: Mesma limitação de acesso de F6317.
