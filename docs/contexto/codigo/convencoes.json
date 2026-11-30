@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#788)",
    "chore(deps): bump aws-actions/configure-aws-credentials (#777)",
    "chore(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#780)",
    "chore(main): release 1.11.0 (#752)",
-   "chore: registra no backlog da UI o playground da ranking-api entregue (#774)",
-   "feat: playground da ranking-api para integradores (#773)"
+   "chore: registra no backlog da UI o playground da ranking-api entregue (#774)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

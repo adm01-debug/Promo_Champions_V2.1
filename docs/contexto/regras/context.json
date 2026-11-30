@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "be242d10aaa343e83580b032f51dad5ea7e79ce3",
+  "sha": "f7733d5ff3bd493876e153109fc2c23e636b6b1c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-11-30 06:32 UTC",
+  "generated_at": "2026-11-30 14:16 UTC",
   "files_total": 3734,
   "code_files": 3378,
   "code_lines": 490121
@@ -303072,10 +303072,19 @@
   }
  },
  "git": {
-  "sha": "be242d10aaa343e83580b032f51dad5ea7e79ce3",
+  "sha": "f7733d5ff3bd493876e153109fc2c23e636b6b1c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f7733d5",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#788)",
+    "files": [
+     "AGENTS.md"
+    ]
+   },
    {
     "sha": "be242d1",
     "date": "2026-11-30",
@@ -303407,15 +303416,6 @@
      ".github/workflows/db-probe.yml",
      "supabase/tests/supply_outbox_estado.sql"
     ]
-   },
-   {
-    "sha": "e8630cc",
-    "date": "2026-11-25",
-    "author": "adm01-debug",
-    "subject": "chore: sonda read-only do estado da outbox no db-probe (#746)",
-    "files": [
-     ".github/workflows/db-probe.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -303472,8 +303472,8 @@
     2
    ],
    [
-    ".github/workflows/db-probe.yml",
-    2
+    "AGENTS.md",
+    1
    ],
    [
     ".github/workflows/db-backup.yml",

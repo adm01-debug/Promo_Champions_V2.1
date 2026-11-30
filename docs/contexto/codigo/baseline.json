@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "be242d10aaa343e83580b032f51dad5ea7e79ce3",
+  "commit": "f7733d5ff3bd493876e153109fc2c23e636b6b1c",
   "branch": "main",
-  "data_commit": "2026-11-30T06:12:56Z",
+  "data_commit": "2026-11-30T10:29:22-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f7733d5",
+    "data": "2026-11-30",
+    "assunto": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#788)"
+   },
    {
     "sha": "be242d1",
     "data": "2026-11-30",
@@ -126,14 +131,9 @@
     "sha": "fd79e14",
     "data": "2026-11-26",
     "assunto": "fix: desafios do vendedor logado e religa paginas sem caminho no menu (#753)"
-   },
-   {
-    "sha": "fd3079d",
-    "data": "2026-11-26",
-    "assunto": "feat: tela de Momentos Críticos para os alertas de chamada (#751)"
    }
   ],
-  "arquivos_mudados_7d": 311,
+  "arquivos_mudados_7d": 281,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -188,25 +188,25 @@
     "mudancas": 38
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 33
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 32
    },
    {
-    "pasta": "package.json",
-    "mudancas": 33
+    "pasta": "package-lock.json",
+    "mudancas": 32
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 32
+   },
+   {
     "arquivo": "package-lock.json",
-    "mudancas": 33
+    "mudancas": 32
    },
    {
     "arquivo": "package.json",
-    "mudancas": 33
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 32
    },
    {
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -246,6 +246,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "AGENTS.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/components/admin/AdminQuickLinks.tsx",
     "mudancas": 5
    },
@@ -256,10 +260,6 @@
    {
     "arquivo": "src/components/pipeline/DealCard.tsx",
     "mudancas": 5
-   },
-   {
-    "arquivo": "AGENTS.md",
-    "mudancas": 4
    },
    {
     "arquivo": "docs/DEPLOYMENT.md",
