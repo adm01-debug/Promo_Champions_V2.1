@@ -66,7 +66,7 @@
     "npm:@types/react@^19.3.0": "19.3.0",
     "npm:@vitejs/plugin-react-swc@^4.3.3": "4.3.3_vite@8.3.8_tsx@4.23.15",
     "npm:@vitest/coverage-v8@^5.1.1": "5.1.1_vitest@5.1.1_jsdom@31.0.1_vite@8.3.8",
-    "npm:@xyflow/react@^12.12.1": "12.12.1_@types+react@19.3.0_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1",
+    "npm:@xyflow/react@^13.0.3": "13.0.3_@types+react@19.3.0_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1",
     "npm:autoprefixer@^10.7.0": "10.7.0_postcss@8.5.33",
     "npm:canvas-confetti@^1.9.4": "1.9.4",
     "npm:class-variance-authority@0.7": "0.7.1",
@@ -3558,8 +3558,8 @@
         "@types/d3-time"
       ]
     },
-    "@types/d3-selection@3.0.12": {
-      "integrity": "sha512-Qe/KWYhEiIIxGs7HrAAjMfShxKldx19SJtr5zu53f3afPsdZNz7HHtdTLXo/kqeiWNXVycI24kSnfzBYkTzpgw=="
+    "@types/d3-selection@3.0.13": {
+      "integrity": "sha512-oXz0iHVpWOhurycj7P8KehdevbbwQfdOyYPd6u5TUcrk6ofXeQfY0e4Ow+0/35arZ24gs6ubpjJX0CuZHV5fdw=="
     },
     "@types/d3-shape@3.2.0": {
       "integrity": "sha512-kVd74ta9eof3eJOvbNd1vGKS/XERRyQbT26Og63hIsvDO84cjD5gEOhsXf26w3FSoNlPVz84DOFcKv/oou+fMw==",
@@ -3852,14 +3852,15 @@
     "@vitest/spy@5.1.1": {
       "integrity": "sha512-6K8C6alQG1/Yc8/ZI22iJS7JEsxPdVzqtqDq+/xM4Z0mGVykemMVjLhqMy/q6/IHYG3kKD8hKSwRen/ZdyI9vQ=="
     },
-    "@xyflow/react@12.12.1_@types+react@19.3.0_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1": {
-      "integrity": "sha512-g41OHmP+GL5wDBQKpgYt8AF6RlB4CrABtiStXhCMqdItK6gPdSpsuDk8V0YtdyvIvMPTjDJvkuLkz0JbSYu5Cw==",
+    "@xyflow/react@13.0.3_@types+react@19.3.0_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1": {
+      "integrity": "sha512-deKfJUYe1aAMd2j6g/LL+5YRbqIeebOXNfwHhdu6qk4L+h7XRY9UcBgqVSYT8WyXSX+3k6ZGr/hnfx7hLfgUtA==",
       "dependencies": [
         "@types/react",
         "@types/react-dom",
         "@xyflow/system",
         "classcat",
         "react@19.3.1",
+        "react-compiler-runtime",
         "react-dom@19.3.1_react@19.3.1",
         "zustand"
       ],
@@ -3868,8 +3869,8 @@
         "@types/react-dom"
       ]
     },
-    "@xyflow/system@0.0.84": {
-      "integrity": "sha512-96zfGFjH3oZ3T0MRdH4gJ0SlXuCIxbBuHVevZ4xry5UTxqjzjt010+LRdholgepq7jhrcaz1JNtzrETscwnkEA==",
+    "@xyflow/system@1.0.1": {
+      "integrity": "sha512-0vMyv9EbnV9lNe15USaIbBxJVuLF2awbzZNT+foIOd59Mpc2rw04oaozoms1TaSetTa376aHl7mJ/YNKqIoqJA==",
       "dependencies": [
         "@types/d3-drag",
         "@types/d3-interpolate",
@@ -6980,6 +6981,12 @@
         "performance-now"
       ]
     },
+    "react-compiler-runtime@1.0.0_react@19.3.1": {
+      "integrity": "sha512-rRfjYv66HlG8896yPUDONgKzG5BxZD1nV9U6rkm+7VCuvQc903C4MjcoZR4zPw53IKSOX9wMQVpA1IAbRtzQ7w==",
+      "dependencies": [
+        "react@19.3.1"
+      ]
+    },
     "react-day-picker@10.0.2_@types+react@19.3.0_react@19.3.1": {
       "integrity": "sha512-QetiKtZWE9Uaw/pM/SYNv6WPYOTRnSJ2puL0GgwkmUFMIwiY0dtjH1W4B7DOVXVNQM0ZOClGpH/heOfBSzWeiA==",
       "dependencies": [
@@ -8642,12 +8649,11 @@
     "zod@4.6.7": {
       "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
     },
-    "zustand@4.5.7_@types+react@19.3.0_react@19.3.1": {
-      "integrity": "sha512-CHOUy7mu3lbD6o6LJLfllpjkzhHXSBlX8B9+qPddUsIfeF5S/UZ5q0kmCsnRqT1UHFQZchNFDDzMbQsuesHWlw==",
+    "zustand@5.1.0_@types+react@19.3.0_react@19.3.1": {
+      "integrity": "sha512-ciJZlP48M1PTQbVQq81CGVFxHTLpZNrFjKqwjtCU34AWuXTZT/jrF3p9+fI84Cf1eSCMLapxqBy/SNTfwOBuqA==",
       "dependencies": [
         "@types/react",
-        "react@19.3.1",
-        "use-sync-external-store"
+        "react@19.3.1"
       ],
       "optionalPeers": [
         "@types/react",
@@ -8836,7 +8842,7 @@
         "npm:@types/react@^19.3.0",
         "npm:@vitejs/plugin-react-swc@^4.3.3",
         "npm:@vitest/coverage-v8@^5.1.1",
-        "npm:@xyflow/react@^12.12.1",
+        "npm:@xyflow/react@^13.0.3",
         "npm:autoprefixer@^10.7.0",
         "npm:canvas-confetti@^1.9.4",
         "npm:class-variance-authority@0.7",
