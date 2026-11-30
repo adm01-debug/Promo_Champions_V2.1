@@ -2,6 +2,18 @@
 
 Regras para qualquer agente de IA. Se `docs/` contradisser este arquivo, **este arquivo vence**. Tudo em PT-BR (respostas, commits, PRs, comentários de código); nunca inglês.
 
+## Onde fica o código nesta máquina (regra do dono)
+
+- Clone oficial: `~/projetos/Promo_Champions_V2.1`. **Não trabalhe nele**: pode ser espelho da `main`, sobrescrito por rotina automática.
+- Trabalho local: **worktree em `~/projetos/_worktrees/Promo_Champions_V2.1/<nome-curto>`**:
+  `git -C ~/projetos/Promo_Champions_V2.1 worktree add ~/projetos/_worktrees/Promo_Champions_V2.1/<nome> -b <branch> origin/main`
+- **Proibido** criar clone ou worktree em `/tmp` (some no reboot), `~/` solto, `~/work`, `~/tmp`,
+  `~/hermes-workspaces`, `C:\`, `C:\Temp`, `D:\` ou dentro de pastas de app (`.copilot`, `.codex`).
+  Pasta fora do lugar se perde ou faz outro agente refazer o trabalho. No Claude Code um hook recusa
+  esses comandos; um vigia diário resgata para o repo oficial o que ficar fora do lugar.
+- Ao terminar: push da branch, PR e `git worktree remove <pasta>`. Não deixe commit só local.
+- Sessão de nuvem (cada sessão com o próprio clone) não usa esta máquina: branch nova basta.
+
 <!-- §1–5: texto-mestre adm01-debug (2026-11-02), condensado. -->
 
 ## 1. Contexto
