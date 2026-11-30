@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7dd5d68ffa8f262f804333692c0f495e85724df3` (2026-11-29T01:33:19Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `be242d10aaa343e83580b032f51dad5ea7e79ce3` (2026-11-30T06:12:56Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -595,7 +595,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 24703 nós · 75600 arestas · 1185 comunidades · grafo do commit `7dd5d68f`
+- 24703 nós · 75600 arestas · 1185 comunidades · grafo do commit `be242d10`
 - comunidades maiores: schema.sql (587), react (511), CardHeader (369), vitest (292), client.ts (276), CardContent (276), Badge (273), public (238), public.register_race_daily_checkin (234), Input (234), getCorsHeaders (231), DialogContent (231)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -780,6 +780,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-11-30 `be242d1` chore(deps): bump aws-actions/configure-aws-credentials (#777)
+- 2026-11-30 `d5f3a27` chore(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#780)
 - 2026-11-29 `7dd5d68` chore(main): release 1.11.0 (#752)
 - 2026-11-28 `92964ce` chore: registra no backlog da UI o playground da ranking-api entregue (#774)
 - 2026-11-28 `c46e5af` feat: playground da ranking-api para integradores (#773)
@@ -793,8 +795,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-26 `d44d566` infra: workflow que provisiona os secrets da integração de crédito (Champions + Finance) (#764)
 - 2026-11-26 `11fd964` chore(types): sincroniza types.ts com o banco oficial [auto] (#765)
 - 2026-11-26 `a751303` feat: análise de crédito da 1ª venda — estado aguardando_credito, outbox e callback do Finance (#761)
-- 2026-11-26 `736d7cc` fix: tolera concorrencia no invariante de sequencia do stress de conversao (#762)
-- 2026-11-26 `9504215` fix: estabiliza guard-rail de soft-delete de activities no CI (#760)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

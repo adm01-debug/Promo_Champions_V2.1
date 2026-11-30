@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7dd5d68ffa8f262f804333692c0f495e85724df3",
+  "commit": "be242d10aaa343e83580b032f51dad5ea7e79ce3",
   "branch": "main",
-  "data_commit": "2026-11-29T01:33:19Z",
+  "data_commit": "2026-11-30T06:12:56Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "be242d1",
+    "data": "2026-11-30",
+    "assunto": "chore(deps): bump aws-actions/configure-aws-credentials (#777)"
+   },
+   {
+    "sha": "d5f3a27",
+    "data": "2026-11-30",
+    "assunto": "chore(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#780)"
+   },
    {
     "sha": "7dd5d68",
     "data": "2026-11-29",
@@ -121,19 +131,9 @@
     "sha": "fd3079d",
     "data": "2026-11-26",
     "assunto": "feat: tela de Momentos Críticos para os alertas de chamada (#751)"
-   },
-   {
-    "sha": "86f0654",
-    "data": "2026-11-26",
-    "assunto": "chore(main): release 1.10.1 (#750)"
-   },
-   {
-    "sha": "b564fa6",
-    "data": "2026-11-26",
-    "assunto": "fix: doc de integracoes descreve o throw que nao existe mais no notify-v4-quote-status (#749)"
    }
   ],
-  "arquivos_mudados_7d": 330,
+  "arquivos_mudados_7d": 311,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 260
+    "commits": 258
    },
    {
     "autor": "github-actions[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 17
+    "commits": 19
    }
   ]
  },
