@@ -31,7 +31,7 @@ export const deployEnv: DeployEnv =
 /** Extrai o ref do projeto de uma URL `https://<ref>.supabase.co`. */
 export function projectRefFromUrl(url: string): string | null {
   const m = /^https:\/\/([a-z0-9]{20})\.supabase\.co/.exec(url.trim());
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 /**
