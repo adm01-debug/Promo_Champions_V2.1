@@ -1,6 +1,7 @@
 import React, { memo, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 // Helper component that implements basic virtualization to avoid
 // direct react-window imports that may fail in some build environments
@@ -101,7 +102,11 @@ export function VirtualizedList<T>({
         if (!item) return null;
 
         return (
-          <div style={style} className="px-1" onClick={() => onItemClick?.(item)}>
+          <div
+            style={style}
+            className="px-1"
+            {...propsClicavel(() => onItemClick?.(item))}
+          >
             <motion.div
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: 0 }}

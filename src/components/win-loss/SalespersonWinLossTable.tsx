@@ -104,11 +104,16 @@ export function SalespersonWinLossTable({ stats, isLoading, onRowClick }: Props)
                           aria-label={`Selecionar ${s.name}`}
                         />
                       </td>
-                      <td
-                        className={`p-2 font-medium ${onRowClick ? 'cursor-pointer' : ''}`}
-                        onClick={() => onRowClick?.(s.salespersonId, s.name)}
-                      >
-                        <div className="flex items-center gap-1.5">
+                      {/* `role="button"` numa <td> quebra a semantica da
+                          tabela para leitor de tela. O acionavel e um <button>
+                          DENTRO da celula, que ja vem com teclado de graca. */}
+                      <td className="p-2 font-medium">
+                        <button
+                          type="button"
+                          disabled={!onRowClick}
+                          onClick={() => onRowClick?.(s.salespersonId, s.name)}
+                          className={`flex items-center gap-1.5 text-left ${onRowClick ? 'cursor-pointer hover:underline' : 'cursor-default'}`}
+                        >
                           {isTop && (
                             <Crown
                               className="h-3.5 w-3.5 text-amber-500"
@@ -116,7 +121,7 @@ export function SalespersonWinLossTable({ stats, isLoading, onRowClick }: Props)
                             />
                           )}
                           {s.name}
-                        </div>
+                        </button>
                       </td>
                       <td className="p-2 text-right">
                         <SalespersonScoreBadge score={scores.get(s.salespersonId)} />

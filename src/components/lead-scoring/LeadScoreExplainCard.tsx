@@ -26,6 +26,7 @@ import { ScoreContributionBar } from './ScoreContributionBar';
 import { ScoreSparkline } from './ScoreSparkline';
 import { formatDelta, priorityBadge } from './predictiveScoringHelpers';
 import { ChurnRisk } from '@/hooks/useLeadScoring';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 interface Props {
   saleId: string;
@@ -185,7 +186,7 @@ export const LeadScoreExplainCard = React.memo(
                 >
                   <div
                     className="flex items-center justify-between cursor-pointer"
-                    onClick={() => setExpandedStep(isExpanded ? null : idx)}
+                    {...propsClicavel(() => setExpandedStep(isExpanded ? null : idx))}
                   >
                     <div className="flex items-center gap-4">
                       <div

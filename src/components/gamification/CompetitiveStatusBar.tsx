@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useNavigate } from 'react-router-dom';
 
 import { formatBRL } from '@/lib/money';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 const RANK_ICONS: Record<number, React.ElementType> = {
   1: Crown,
   2: Swords,
@@ -23,7 +24,7 @@ export function CompetitiveStatusBar() {
     return (
       <div
         className="glass rounded-xl p-4 border border-border/40 dark:border-glow cursor-pointer hover:border-primary/50 hover-lift transition-all card-elevated"
-        onClick={() => navigate('/auth')}
+        {...propsClicavel(() => navigate('/auth'))}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">

@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { formatDistanceToNow, subDays, subMonths, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PeriodFilter } from './constants';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 function HighlightedText({ text, searchTerm }: { text: string; searchTerm: string }) {
   if (!searchTerm.trim()) return <>{text}</>;
@@ -202,10 +203,10 @@ export function ConversationHistory({
                     'p-4 cursor-pointer hover:bg-muted/50 transition-colors group',
                     currentConversationId === conv.id && 'bg-muted/50'
                   )}
-                  onClick={() => {
+                  {...propsClicavel(() => {
                     onSelectConversation(conv.id);
                     onClose();
-                  }}
+                  })}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
