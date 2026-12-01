@@ -185,7 +185,7 @@ export function HelpdeskConnectorPanel() {
           <p className="text-xs text-muted-foreground">
             Configure as secrets em{' '}
             <Badge variant="outline" className="text-[10px]">
-              Lovable Cloud → Secrets
+              Supabase → Edge Functions → Secrets
             </Badge>{' '}
             antes de sincronizar.
           </p>
@@ -217,7 +217,7 @@ export function HelpdeskConnectorPanel() {
             <span className="ml-2">Executar agora</span>
           </Button>
           <p className="text-xs text-muted-foreground">
-            Recomendado agendar via cron diário no painel de Lovable Cloud.
+            Recomendado agendar via cron diário em Supabase → Database → Cron Jobs.
           </p>
         </CardContent>
       </Card>

@@ -25,23 +25,15 @@ const waitForActivation = (worker: ServiceWorker): Promise<void> =>
 
 /**
  * Retorna true quando estamos rodando em contexto não-produção onde o SW
- * pode servir bundles obsoletos (dev local, preview do Lovable, iframe).
+ * pode servir bundles obsoletos (dev local, iframe).
+ *
+ * Nota: preview da Vercel (`*-git-*.vercel.app`) NÃO é detectado por host —
+ * os antigos padrões de host eram da infraestrutura Lovable e nunca casavam
+ * com um host da Vercel, então removê-los não mudou comportamento nenhum.
  */
 const isNonProductionContext = (): boolean => {
   if (typeof window === 'undefined') return false;
   if (import.meta.env.DEV) return true;
-
-  const host = window.location.hostname;
-  if (
-    host.startsWith('id-preview--') ||
-    host.startsWith('preview--') ||
-    host === 'lovableproject.com' ||
-    host.endsWith('.lovableproject.com') ||
-    host === 'lovableproject-dev.com' ||
-    host.endsWith('.lovableproject-dev.com')
-  ) {
-    return true;
-  }
 
   try {
     if (window.self !== window.top) return true;
