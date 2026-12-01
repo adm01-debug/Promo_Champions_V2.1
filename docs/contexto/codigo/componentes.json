@@ -4592,9 +4592,12 @@
     "PerformanceBets"
    ],
    "export_default": null,
-   "linhas": 398,
+   "linhas": 402,
    "dominio": "components/competitive",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useDirtyFields",
+    "useUnsavedDialogGuard"
+   ],
    "tabelas": [
     "performance_bets",
     "salespeople"
@@ -4736,9 +4739,12 @@
     "TournamentBrackets"
    ],
    "export_default": null,
-   "linhas": 523,
+   "linhas": 527,
    "dominio": "components/competitive",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useDirtyFields",
+    "useUnsavedDialogGuard"
+   ],
    "tabelas": [
     "salespeople",
     "tournament_matches",
@@ -8372,9 +8378,12 @@
     "CreateChallengeDialog"
    ],
    "export_default": null,
-   "linhas": 280,
+   "linhas": 295,
    "dominio": "components/gamification",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useDirtyFields",
+    "useUnsavedDialogGuard"
+   ],
    "tabelas": [
     "weekly_challenges"
    ],
@@ -14260,9 +14269,11 @@
     "IPWhitelistManager"
    ],
    "export_default": null,
-   "linhas": 267,
+   "linhas": 271,
    "dominio": "components/security",
    "hooks_locais": [
+    "useDirtyFields",
+    "useUnsavedDialogGuard",
     "useUserRoles"
    ],
    "tabelas": [
@@ -16509,9 +16520,11 @@
     "GoalEditDialog"
    ],
    "export_default": null,
-   "linhas": 202,
+   "linhas": 205,
    "dominio": "components/vendedores",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useUnsavedDialogGuard"
+   ],
    "tabelas": [
     "sales_goals",
     "salespeople"
@@ -16654,9 +16667,11 @@
     "SalespersonRole"
    ],
    "export_default": null,
-   "linhas": 359,
+   "linhas": 368,
    "dominio": "components/vendedores",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useUnsavedDialogGuard"
+   ],
    "tabelas": [
     "sales_goals",
     "salespeople"
@@ -17572,11 +17587,13 @@
     "WinLossSavedViews"
    ],
    "export_default": null,
-   "linhas": 152,
+   "linhas": 156,
    "dominio": "components/win-loss",
    "hooks_locais": [
     "useDeleteWinLossView",
+    "useDirtyFields",
     "useSaveWinLossView",
+    "useUnsavedDialogGuard",
     "useWinLossSavedViews"
    ],
    "tabelas": [],

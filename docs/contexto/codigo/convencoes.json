@@ -11,7 +11,7 @@
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (474)",
+   "src/hooks (475)",
    "src/contexts (6)",
    "src/components (4)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (211)",
+   "co-localizado (*.test) (213)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): diálogo de cadastro para de jogar fora o que foi digitado (#805)",
    "feat(config): avisa quando um deploy de teste fala com o banco de produção (#795)",
    "fix(config): wal-health-alert lia colunas que não existem na view (#797)",
    "fix(ui): o Esc deixa de perder o formulário e de sair do app na home (#804)",
-   "fix(db): pagina consultas truncadas em 1000 linhas e trava com teste (#803)",
-   "fix(ui): fecha XSS armazenado no briefing executivo (#802)"
+   "fix(db): pagina consultas truncadas em 1000 linhas e trava com teste (#803)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

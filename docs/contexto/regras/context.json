@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6212153c28753d1080e74d8d56f0a2f604023c86",
+  "sha": "a91d521c6a19fe05f0e519d6ae958c4bff571b5f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 15:26 UTC",
-  "files_total": 3763,
-  "code_files": 3388,
-  "code_lines": 491108
+  "generated_at": "2026-12-01 15:43 UTC",
+  "files_total": 3766,
+  "code_files": 3391,
+  "code_lines": 491480
  },
  "version": "1.3.2",
- "facts_hash": "f7b00d799b1a076a",
+ "facts_hash": "aeb38123b32e7a0a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,8 +433,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1419,
-   ".ts": 1156,
+   ".tsx": 1420,
+   ".ts": 1158,
    ".sql": 731,
    ".mjs": 72,
    ".js": 6,
@@ -95879,7 +95879,7 @@
      "notify-ranking-position"
     ],
     "rpc_transitive": [],
-    "deps_count": 60
+    "deps_count": 62
    },
    {
     "path": "",
@@ -96091,7 +96091,7 @@
      "spin_prize_wheel",
      "sync_challenge_progress"
     ],
-    "deps_count": 94
+    "deps_count": 96
    },
    {
     "path": "/assistente",
@@ -96429,7 +96429,7 @@
      "verify_mfa_code",
      "verify_reauth_request"
     ],
-    "deps_count": 104
+    "deps_count": 106
    },
    {
     "path": "/conversational-intelligence",
@@ -96624,7 +96624,7 @@
      "winloss-webhook-replay"
     ],
     "rpc_transitive": [],
-    "deps_count": 191
+    "deps_count": 192
    },
    {
     "path": "/desafios",
@@ -96644,7 +96644,7 @@
      "claim_weekly_challenge_reward",
      "sync_challenge_progress"
     ],
-    "deps_count": 27
+    "deps_count": 29
    },
    {
     "path": "/desafios-diarios",
@@ -97561,7 +97561,7 @@
      "winloss-webhook-replay"
     ],
     "rpc_transitive": [],
-    "deps_count": 169
+    "deps_count": 171
    }
   ],
   "edge_functions": [
@@ -103868,7 +103868,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1248,
+  "components_count": 1249,
   "hooks": [
    {
     "name": "useContacts",
@@ -107067,6 +107067,14 @@
     "file": "src/hooks/useUnreadNotificationsCount.ts"
    },
    {
+    "name": "useUnsavedDialogGuard",
+    "file": "src/hooks/useUnsavedDialogGuard.ts"
+   },
+   {
+    "name": "useDirtyFields",
+    "file": "src/hooks/useUnsavedDialogGuard.ts"
+   },
+   {
     "name": "useUserRoles",
     "file": "src/hooks/useUserRoles.ts"
    },
@@ -107848,8 +107856,8 @@
   },
   {
    "module": "src/components",
-   "files": 1248,
-   "lines": 196013,
+   "files": 1249,
+   "lines": 196135,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108182,8 +108190,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 564,
-   "lines": 67007,
+   "files": 566,
+   "lines": 67245,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108656,7 +108664,7 @@
   {
    "module": "src/lib",
    "files": 82,
-   "lines": 8769,
+   "lines": 8781,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -161462,6 +161470,22 @@
     "name": "nao mostra o aviso de parcial quando todas as leituras funcionaram"
    },
    {
+    "file": "src/components/vendedores/GoalEditDialog.test.tsx",
+    "name": "GoalEditDialog — guarda de descarte"
+   },
+   {
+    "file": "src/components/vendedores/GoalEditDialog.test.tsx",
+    "name": "Esc fecha direto quando nada foi alterado"
+   },
+   {
+    "file": "src/components/vendedores/GoalEditDialog.test.tsx",
+    "name": "Esc pergunta antes de descartar depois de o gestor mudar a meta"
+   },
+   {
+    "file": "src/components/vendedores/GoalEditDialog.test.tsx",
+    "name": "aceitar a confirmação fecha o diálogo"
+   },
+   {
     "file": "src/config/deployEnv.test.ts",
     "name": "projectRefFromUrl"
    },
@@ -162044,6 +162068,54 @@
    {
     "file": "src/hooks/useSyncedSetting.test.tsx",
     "name": "reset limpa o cache local e apaga a preferencia no servidor"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "useUnsavedDialogGuard"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "sem nada digitado, fecha direto e não pergunta"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "com dado digitado, clique fora NÃO fecha o diálogo"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "sem dado digitado, clique fora fecha normalmente (comportamento do Radix)"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "com dado digitado, Esc pede confirmação e só fecha se o usuário aceitar"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "com dado digitado, recusar a confirmação mantém o diálogo aberto"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "abrir o diálogo nunca pede confirmação"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "useDirtyFields"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "não marca como sujo só por abrir com campos preenchidos (edição)"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "marca como sujo quando o usuário muda um campo"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "volta a limpo quando o diálogo fecha e reabre"
+   },
+   {
+    "file": "src/hooks/useUnsavedDialogGuard.test.ts",
+    "name": "diálogo fechado nunca é sujo"
    },
    {
     "file": "src/hooks/useUserRoles.test.ts",
@@ -238329,7 +238401,7 @@
   },
   "src/components/competitive/PerformanceBets.tsx": {
    "path": "src/components/competitive/PerformanceBets.tsx",
-   "lines": 398,
+   "lines": 402,
    "exports": [
     "const PerformanceBets"
    ],
@@ -238490,7 +238562,7 @@
   },
   "src/components/competitive/TournamentBrackets.tsx": {
    "path": "src/components/competitive/TournamentBrackets.tsx",
-   "lines": 523,
+   "lines": 527,
    "exports": [
     "const TournamentBrackets"
    ],
@@ -242111,7 +242183,7 @@
   },
   "src/components/gamification/CreateChallengeDialog.tsx": {
    "path": "src/components/gamification/CreateChallengeDialog.tsx",
-   "lines": 280,
+   "lines": 295,
    "exports": [
     "function CreateChallengeDialog"
    ],
@@ -248714,7 +248786,7 @@
   },
   "src/components/security/IPWhitelistManager.tsx": {
    "path": "src/components/security/IPWhitelistManager.tsx",
-   "lines": 267,
+   "lines": 271,
    "exports": [
     "function IPWhitelistManager"
    ],
@@ -250540,9 +250612,23 @@
     "const VendedorHeader"
    ]
   },
+  "src/components/vendedores/GoalEditDialog.test.tsx": {
+   "path": "src/components/vendedores/GoalEditDialog.test.tsx",
+   "lines": 79,
+   "is_test": true,
+   "rule_comments": [
+    "comissão que o gestor tinha digitado, sem perguntar nada."
+   ],
+   "tests": [
+    "GoalEditDialog — guarda de descarte",
+    "Esc fecha direto quando nada foi alterado",
+    "Esc pergunta antes de descartar depois de o gestor mudar a meta",
+    "aceitar a confirmação fecha o diálogo"
+   ]
+  },
   "src/components/vendedores/GoalEditDialog.tsx": {
    "path": "src/components/vendedores/GoalEditDialog.tsx",
-   "lines": 202,
+   "lines": 205,
    "exports": [
     "function GoalEditDialog"
    ],
@@ -250659,7 +250745,7 @@
   },
   "src/components/vendedores/SalespersonForm.tsx": {
    "path": "src/components/vendedores/SalespersonForm.tsx",
-   "lines": 359,
+   "lines": 368,
    "exports": [
     "type SalespersonRole",
     "function SalespersonForm"
@@ -251497,7 +251583,7 @@
   },
   "src/components/win-loss/WinLossSavedViews.tsx": {
    "path": "src/components/win-loss/WinLossSavedViews.tsx",
-   "lines": 152,
+   "lines": 156,
    "exports": [
     "function WinLossSavedViews"
    ]
@@ -257860,6 +257946,37 @@
    ],
    "hooks": [
     "useUnreadNotificationsCount"
+   ]
+  },
+  "src/hooks/useUnsavedDialogGuard.test.ts": {
+   "path": "src/hooks/useUnsavedDialogGuard.test.ts",
+   "lines": 125,
+   "is_test": true,
+   "tests": [
+    "useUnsavedDialogGuard",
+    "sem nada digitado, fecha direto e não pergunta",
+    "com dado digitado, clique fora NÃO fecha o diálogo",
+    "sem dado digitado, clique fora fecha normalmente (comportamento do Radix)",
+    "com dado digitado, Esc pede confirmação e só fecha se o usuário aceitar",
+    "com dado digitado, recusar a confirmação mantém o diálogo aberto",
+    "abrir o diálogo nunca pede confirmação",
+    "useDirtyFields",
+    "não marca como sujo só por abrir com campos preenchidos (edição)",
+    "marca como sujo quando o usuário muda um campo",
+    "volta a limpo quando o diálogo fecha e reabre",
+    "diálogo fechado nunca é sujo"
+   ]
+  },
+  "src/hooks/useUnsavedDialogGuard.ts": {
+   "path": "src/hooks/useUnsavedDialogGuard.ts",
+   "lines": 113,
+   "exports": [
+    "function useUnsavedDialogGuard",
+    "function useDirtyFields"
+   ],
+   "hooks": [
+    "useUnsavedDialogGuard",
+    "useDirtyFields"
    ]
   },
   "src/hooks/useUserRoles.test.ts": {
@@ -273060,7 +273177,7 @@
   },
   "src/lib/navigationGuard.ts": {
    "path": "src/lib/navigationGuard.ts",
-   "lines": 177,
+   "lines": 189,
    "exports": [
     "function registerDirtySource",
     "function unregisterDirtySource",
@@ -273068,6 +273185,7 @@
     "function setConfirmHandler",
     "function setNavigateFn",
     "function setCurrentHref",
+    "function confirmDiscard",
     "function requestNavigation",
     "function handlePopState",
     "function handleDocumentClick"
@@ -303398,10 +303516,29 @@
   }
  },
  "git": {
-  "sha": "6212153c28753d1080e74d8d56f0a2f604023c86",
+  "sha": "a91d521c6a19fe05f0e519d6ae958c4bff571b5f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a91d521",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): diálogo de cadastro para de jogar fora o que foi digitado (#805)",
+    "files": [
+     "src/components/competitive/PerformanceBets.tsx",
+     "src/components/competitive/TournamentBrackets.tsx",
+     "src/components/gamification/CreateChallengeDialog.tsx",
+     "src/components/security/IPWhitelistManager.tsx",
+     "src/components/vendedores/GoalEditDialog.test.tsx",
+     "src/components/vendedores/GoalEditDialog.tsx",
+     "src/components/vendedores/SalespersonForm.tsx",
+     "src/components/win-loss/WinLossSavedViews.tsx",
+     "src/hooks/useUnsavedDialogGuard.test.ts",
+     "src/hooks/useUnsavedDialogGuard.ts",
+     "src/lib/navigationGuard.ts"
+    ]
+   },
    {
     "sha": "6212153",
     "date": "2026-12-01",
@@ -303764,16 +303901,6 @@
     "files": [
      "src/hooks/activities/activitiesSoftDelete.guard.test.ts"
     ]
-   },
-   {
-    "sha": "b224603",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: painel de integracao so aparece para quem pode ler os logs (#759)",
-    "files": [
-     "src/components/dashboard/IntegrationStatusPanel.test.tsx",
-     "src/components/dashboard/IntegrationStatusPanel.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -303814,47 +303941,47 @@
     2
    ],
    [
-    ".gitignore",
+    "src/components/competitive/PerformanceBets.tsx",
     1
    ],
    [
-    "src/components/layout/ProductionDbWarningBanner.tsx",
+    "src/components/competitive/TournamentBrackets.tsx",
     1
    ],
    [
-    "src/config/deployEnv.test.ts",
+    "src/components/gamification/CreateChallengeDialog.tsx",
     1
    ],
    [
-    "src/config/deployEnv.ts",
+    "src/components/security/IPWhitelistManager.tsx",
     1
    ],
    [
-    "src/global.d.ts",
+    "src/components/vendedores/GoalEditDialog.test.tsx",
     1
    ],
    [
-    "vite.config.ts",
+    "src/components/vendedores/GoalEditDialog.tsx",
     1
    ],
    [
-    "supabase/functions/_shared/pg-size.ts",
+    "src/components/vendedores/SalespersonForm.tsx",
     1
    ],
    [
-    "supabase/functions/_shared/pg-size_test.ts",
+    "src/components/win-loss/WinLossSavedViews.tsx",
     1
    ],
    [
-    "src/components/navigation/BackButton.test.tsx",
+    "src/hooks/useUnsavedDialogGuard.test.ts",
     1
    ],
    [
-    "src/components/navigation/BackButton.tsx",
+    "src/hooks/useUnsavedDialogGuard.ts",
     1
    ],
    [
-    "src/hooks/useBackNavigation.test.ts",
+    "src/lib/navigationGuard.ts",
     1
    ]
   ]

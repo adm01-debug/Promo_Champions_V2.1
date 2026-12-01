@@ -2192,6 +2192,7 @@
    "src/components/ui/progress.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/slider.tsx",
+   "src/hooks/useUnsavedDialogGuard.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/components/competitive/PostVictoryForm.tsx": [
@@ -2253,6 +2254,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
+   "src/hooks/useUnsavedDialogGuard.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/utils.ts"
   ],
@@ -3944,6 +3946,7 @@
    "src/components/ui/select.tsx",
    "src/components/ui/textarea.tsx",
    "src/hooks/gamification/useWeeklyChallenges.ts",
+   "src/hooks/useUnsavedDialogGuard.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/date.ts"
   ],
@@ -6592,6 +6595,7 @@
    "src/components/ui/label.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/textarea.tsx",
+   "src/hooks/useUnsavedDialogGuard.ts",
    "src/hooks/useUserRoles.ts",
    "src/integrations/supabase/client.ts"
   ],
@@ -7505,6 +7509,7 @@
    "src/components/ui/form.tsx",
    "src/components/ui/input.tsx",
    "src/hooks/use-toast.ts",
+   "src/hooks/useUnsavedDialogGuard.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/date.ts"
   ],
@@ -7533,6 +7538,7 @@
    "src/components/ui/form.tsx",
    "src/components/ui/input.tsx",
    "src/hooks/use-toast.ts",
+   "src/hooks/useUnsavedDialogGuard.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/date.ts"
   ],
@@ -7988,6 +7994,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/win-loss/winLossFiltersHelpers.ts",
+   "src/hooks/useUnsavedDialogGuard.ts",
    "src/hooks/win-loss/useWinLossSavedViews.ts"
   ],
   "src/components/win-loss/WinLossSectionSkeleton.tsx": [
@@ -9573,6 +9580,9 @@
   "src/hooks/useUnreadNotificationsCount.ts": [
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useUnsavedDialogGuard.ts": [
+   "src/lib/navigationGuard.ts"
   ],
   "src/hooks/useUserRoles.ts": [
    "src/config/queryOptions.ts",

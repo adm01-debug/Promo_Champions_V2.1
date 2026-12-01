@@ -1255,6 +1255,7 @@
    "arquivo": "src/lib/navigationGuard.ts",
    "camada": "lib",
    "exports": [
+    "confirmDiscard",
     "handleDocumentClick",
     "handlePopState",
     "hasDirtySources",
@@ -1266,7 +1267,7 @@
     "unregisterDirtySource"
    ],
    "export_default": null,
-   "linhas": 177,
+   "linhas": 189,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1275,13 +1276,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/command",
     "components/navigation",
     "hooks"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {

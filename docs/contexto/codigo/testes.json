@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 299,
+ "total": 301,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 226
+  "unit": 228
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 211
+   "arquivos": 213
   },
   {
    "padrao": "tests/",
@@ -741,6 +741,16 @@
    "casos": 3
   },
   {
+   "arquivo": "src/components/vendedores/GoalEditDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 79,
+   "testa": [
+    "src/components/vendedores/GoalEditDialog.tsx",
+    "src/lib/navigationGuard.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/config/deployEnv.test.ts",
    "tipo": "unit",
    "linhas": 59,
@@ -1372,6 +1382,16 @@
     "src/hooks/useSyncedSetting.ts"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/hooks/useUnsavedDialogGuard.test.ts",
+   "tipo": "unit",
+   "linhas": 125,
+   "testa": [
+    "src/hooks/useUnsavedDialogGuard.ts",
+    "src/lib/navigationGuard.ts"
+   ],
+   "casos": 10
   },
   {
    "arquivo": "src/hooks/useUserRoles.test.ts",
@@ -2618,6 +2638,7 @@
   "src/components/tasks/CreateTaskDialog.tsx": 1,
   "src/components/ui/tooltip.tsx": 1,
   "src/components/vendedor/EligibleBonusesCard.tsx": 1,
+  "src/components/vendedores/GoalEditDialog.tsx": 1,
   "src/config/deployEnv.ts": 1,
   "src/config/external.ts": 1,
   "src/config/role-permissions.json": 1,
@@ -2702,6 +2723,7 @@
   "src/hooks/useRunRateProjection.ts": 1,
   "src/hooks/useScrollRestoration.ts": 1,
   "src/hooks/useSyncedSetting.ts": 1,
+  "src/hooks/useUnsavedDialogGuard.ts": 1,
   "src/hooks/useUserRoles.ts": 1,
   "src/hooks/useVictoryFeed.ts": 1,
   "src/hooks/win-loss/useSentimentTrend.ts": 1,
@@ -2718,7 +2740,7 @@
   "src/lib/markupHelpers.ts": 2,
   "src/lib/mergeTags.ts": 1,
   "src/lib/money.ts": 1,
-  "src/lib/navigationGuard.ts": 1,
+  "src/lib/navigationGuard.ts": 3,
   "src/lib/orderTracking/stages.ts": 1,
   "src/lib/recordingMime.ts": 1,
   "src/lib/revenueForecast/csvExport.ts": 1,
