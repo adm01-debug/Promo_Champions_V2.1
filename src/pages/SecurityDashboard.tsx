@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { GeoBlockingMap } from '@/components/security/GeoBlockingMap';
+import { BlockedRegionsPanel } from '@/components/security/BlockedRegionsPanel';
 import { MFASetup } from '@/components/security/MFASetup';
 import { BlockedIPsPanel } from '@/components/security/BlockedIPsPanel';
 import { RateLimitDashboard } from '@/components/security/RateLimitDashboard';
@@ -122,7 +122,7 @@ const SecurityDashboard = () => {
               <div className="p-6">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                   <div className="lg:col-span-2">
-                    <GeoBlockingMap />
+                    <BlockedRegionsPanel />
                   </div>
                   <div className="space-y-4">
                     <div className="p-4 rounded-xl bg-white/5 border border-white/5">

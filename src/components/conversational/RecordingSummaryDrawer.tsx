@@ -20,6 +20,8 @@ import { useExtractCommitteeFromCall } from '@/hooks/deal-intelligence/useCommit
 import { SentimentTimelineChart } from './SentimentTimelineChart';
 import { CriticalMomentsList } from './CriticalMomentsList';
 import { useCriticalMoments } from '@/hooks/conversational/useCriticalMoments';
+import { useCompetitorMentions } from '@/hooks/conversational/useCompetitorMentions';
+import { derivarIntents } from './intentHelpers';
 import { ConversationMetricsCard } from './metrics/ConversationMetricsCard';
 import { QuestionQualityCard } from './questions/QuestionQualityCard';
 import { ObjectionHandlingCard } from './objections/ObjectionHandlingCard';
@@ -39,25 +41,13 @@ export const RecordingSummaryDrawer = ({ recordingId, onClose }: Props) => {
   const rec = recordings?.find(r => r.id === recordingId) ?? null;
   const { data: moments } = useCriticalMoments(rec?.id);
 
-  const derivedIntents: Intent[] = ((rec?.objections_summary as Objection[]) ?? []).map(
-    (o, idx) => ({
-      type: o.category === 'preço' ? 'objection' : 'followup',
-      label: o.text,
-      confidence: 0.85,
-      timestamp_sec: 120 + idx * 45, // mock timestamp
-      excerpt: o.text,
-    })
-  );
+  const { data: mencoes } = useCompetitorMentions(rec?.id);
 
-  if (rec?.key_topics?.includes('Competitor')) {
-    derivedIntents.push({
-      type: 'comparison',
-      label: 'Menção a Concorrente',
-      confidence: 0.92,
-      timestamp_sec: 300,
-      excerpt: 'O cliente mencionou o concorrente principal ao falar sobre preço.',
-    });
-  }
+  const derivedIntents: Intent[] = derivarIntents({
+    objections: (rec?.objections_summary as Objection[]) ?? null,
+    momentos: moments ?? null,
+    mencoes: mencoes ?? null,
+  });
 
   return (
     <Sheet open={!!recordingId} onOpenChange={o => !o && onClose()}>

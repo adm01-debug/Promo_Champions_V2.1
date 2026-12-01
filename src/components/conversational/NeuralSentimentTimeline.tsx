@@ -14,9 +14,11 @@ import { TalkRatioBar } from './TalkRatioBar';
 import { DiarizationTimeline } from './DiarizationTimeline';
 import { useCallRecordings } from '@/hooks/conversational/useCallRecordings';
 import { useCriticalMoments } from '@/hooks/conversational/useCriticalMoments';
+import { useCompetitorMentions } from '@/hooks/conversational/useCompetitorMentions';
 import { type DiarizationTurn } from './diarizationHelpers';
 import { type Objection } from './meetingSummaryHelpers';
 import { type Intent } from './IntentTracker';
+import { derivarIntents, formatarInstante } from './intentHelpers';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -30,29 +32,17 @@ export const NeuralSentimentTimeline = ({ recordingId }: Props) => {
   const rec = recordings?.find(r => r.id === recordingId) ?? null;
   const { data: moments } = useCriticalMoments(recordingId);
 
-  const derivedIntents: Intent[] = useMemo(() => {
-    if (!rec) return [];
-    const intents: Intent[] = ((rec.objections_summary as Objection[]) ?? []).map(
-      (o, idx) => ({
-        type: o.category === 'preço' ? 'objection' : 'followup',
-        label: o.text,
-        confidence: 0.85,
-        timestamp_sec: 120 + idx * 45,
-        excerpt: o.text,
-      })
-    );
+  const { data: mencoes } = useCompetitorMentions(recordingId);
 
-    if (rec.key_topics?.includes('Competitor')) {
-      intents.push({
-        type: 'comparison',
-        label: 'Menção a Concorrente',
-        confidence: 0.92,
-        timestamp_sec: 300,
-        excerpt: 'O cliente mencionou o concorrente principal ao falar sobre preço.',
-      });
-    }
-    return intents;
-  }, [rec]);
+  const derivedIntents: Intent[] = useMemo(
+    () =>
+      derivarIntents({
+        objections: (rec?.objections_summary as Objection[]) ?? null,
+        momentos: moments ?? null,
+        mencoes: mencoes ?? null,
+      }),
+    [rec, moments, mencoes]
+  );
 
   if (!rec) return null;
 
@@ -178,8 +168,7 @@ export const NeuralSentimentTimeline = ({ recordingId }: Props) => {
                           {intent.label}
                         </span>
                         <span className="text-[9px] font-mono text-muted-foreground bg-white/5 px-1.5 py-0.5 rounded border border-white/5">
-                          {Math.floor(intent.timestamp_sec / 60)}:
-                          {(intent.timestamp_sec % 60).toString().padStart(2, '0')}
+                          {formatarInstante(intent.timestamp_sec)}
                         </span>
                       </div>
                       <p className="text-[10px] text-muted-foreground italic line-clamp-2 leading-relaxed">
