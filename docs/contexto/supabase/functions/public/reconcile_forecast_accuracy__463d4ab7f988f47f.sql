@@ -6,20 +6,20 @@ AS $function$
 DECLARE
     v_target_date DATE := CURRENT_DATE - (_days || ' days')::interval;
 BEGIN
-    -- Atualiza os snapshots antigos com o valor real realizado no período
+    -- Atualiza os snapshots antigos com o valor real realizado no periodo
     UPDATE public.forecast_snapshots fs
     SET actual_realized_value = (
         SELECT COALESCE(SUM(amount), 0)
         FROM public.sales
-        WHERE status = 'completed'
+        WHERE deal_status = 'completed'
         AND created_at BETWEEN fs.snapshot_date AND (fs.snapshot_date + (fs.horizon_days || ' days')::interval)
     )
     WHERE fs.snapshot_date = v_target_date;
 
-    -- Insere na tabela de precisão
+    -- Insere na tabela de precisao
     INSERT INTO public.forecast_accuracy (period_start, period_end, forecasted_value, actual_value, deviation_pct)
-    SELECT 
-        snapshot_date, 
+    SELECT
+        snapshot_date,
         (snapshot_date + (horizon_days || ' days')::interval),
         realistic_value,
         actual_realized_value,

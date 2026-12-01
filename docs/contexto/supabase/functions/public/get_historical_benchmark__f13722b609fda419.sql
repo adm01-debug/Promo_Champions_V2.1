@@ -23,7 +23,7 @@ BEGIN
     FROM public.sales
     WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id)
     AND created_at BETWEEN p_start_date AND p_end_date
-    AND status = 'won';
+    AND deal_status = 'completed';
 
     -- Previous Period
     SELECT COALESCE(SUM(amount), 0), COUNT(*)
@@ -31,7 +31,7 @@ BEGIN
     FROM public.sales
     WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id)
     AND created_at BETWEEN p_prev_start AND p_prev_end
-    AND status = 'won';
+    AND deal_status = 'completed';
 
     RETURN jsonb_build_object(
         'current', jsonb_build_object('revenue', current_period_revenue, 'deals', current_period_deals),

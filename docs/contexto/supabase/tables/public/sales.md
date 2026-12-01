@@ -162,6 +162,7 @@
 | idx_sales_cost_source | btree | cost_source | não | sim |  | `CREATE INDEX idx_sales_cost_source ON public.sales USING btree (cost_source)` |
 | idx_sales_created_at | btree | created_at | não | sim |  | `CREATE INDEX idx_sales_created_at ON public.sales USING btree (created_at)` |
 | idx_sales_created_at_won | btree | created_at | não | sim | `(status = 'won'::text)` | `CREATE INDEX idx_sales_created_at_won ON public.sales USING btree (created_at) WHERE (status = 'won'::text)` |
+| idx_sales_deal_status_created_at | btree | deal_status, created_at | não | sim |  | `CREATE INDEX idx_sales_deal_status_created_at ON public.sales USING btree (deal_status, created_at)` |
 | idx_sales_deleted_at | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` | `CREATE INDEX idx_sales_deleted_at ON public.sales USING btree (deleted_at) WHERE (deleted_at IS NOT NULL)` |
 | idx_sales_lost_to_competitor_id | btree | lost_to_competitor_id | não | sim |  | `CREATE INDEX idx_sales_lost_to_competitor_id ON public.sales USING btree (lost_to_competitor_id)` |
 | idx_sales_markup_pct | btree | markup_pct | não | sim |  | `CREATE INDEX idx_sales_markup_pct ON public.sales USING btree (markup_pct)` |

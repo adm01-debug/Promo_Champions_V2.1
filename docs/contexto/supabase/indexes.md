@@ -1015,6 +1015,7 @@ Uso e tamanho em `stats.md`.
 | public.sales | idx_sales_cost_source | btree | cost_source | não | sim |  |
 | public.sales | idx_sales_created_at | btree | created_at | não | sim |  |
 | public.sales | idx_sales_created_at_won | btree | created_at | não | sim | `(status = 'won'::text)` |
+| public.sales | idx_sales_deal_status_created_at | btree | deal_status, created_at | não | sim |  |
 | public.sales | idx_sales_deleted_at | btree | deleted_at | não | sim | `(deleted_at IS NOT NULL)` |
 | public.sales | idx_sales_lost_to_competitor_id | btree | lost_to_competitor_id | não | sim |  |
 | public.sales | idx_sales_markup_pct | btree | markup_pct | não | sim |  |

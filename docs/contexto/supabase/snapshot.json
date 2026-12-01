@@ -85158,7 +85158,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "4367148dcc4fae26",
+        "definition_sha": "c84b8ab09ad127af",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -88837,7 +88837,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "c30e9ffae9ef5f1c",
+        "definition_sha": "0404c5060967b2f8",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -89069,7 +89069,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "eb66a0021e6abfac",
+        "definition_sha": "13037d5d7d45f408",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -89575,12 +89575,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "KPIs do dashboard. SECURITY INVOKER: respeita RLS de sales/daily_metrics. Admins/managers veem o agregado global; vendedores veem apenas seus próprios dados. newClients/conversionRate ficam 0 para roles sem acesso a daily_metrics (esperado).",
+        "comment": "KPIs do dashboard. SECURITY INVOKER: respeita RLS de sales/daily_metrics. Admins/managers veem o agregado global; vendedores veem apenas seus proprios dados. Venda ganha e definida por deal_status = 'completed' (cobre completed/won/closed). newClients/conversionRate ficam 0 para roles sem acesso a daily_metrics (esperado).",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "0877f20d79e70090",
+        "definition_sha": "6f2ebe89e0769ff4",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -89788,7 +89788,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "e08eae2529c4f9e3",
+        "definition_sha": "4656cbc2fe2ac8f3",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -93596,7 +93596,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "e9d1eb5f3a2b565f",
+        "definition_sha": "0708931819239d69",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -120134,6 +120134,21 @@
         "method": "btree",
         "name": "idx_sales_created_at_won",
         "predicate": "(status = 'won'::text)",
+        "schema": "public",
+        "table": "sales"
+      },
+      {
+        "columns": [
+          "deal_status",
+          "created_at"
+        ],
+        "definition": "CREATE INDEX idx_sales_deal_status_created_at ON public.sales USING btree (deal_status, created_at)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_sales_deal_status_created_at",
+        "predicate": null,
         "schema": "public",
         "table": "sales"
       },

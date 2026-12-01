@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 02:28 UTC
+
+- **functions** alterado (6): `public.calculate_asset_efficiency(_asset_id uuid)`, `public.get_ab_test_results(_ab_test_id uuid)`, `public.get_cadence_metrics(_cadence_id uuid, _days integer)`, `public.get_dashboard_kpis(start_date date, end_date date)`, `public.get_historical_benchmark(p_salesperson_id uuid, p_start_date timestamp with time zone, p_end_date timestamp with time zone)`, `public.reconcile_forecast_accuracy(_days integer)`
+- **indexes** adicionado (1): `public.idx_sales_deal_status_created_at`
+
 ## 2026-11-29 13:12 UTC
 
 - **realtime** removido (1): `supabase_realtime_messages_publication:realtime.messages_2026_11_25`

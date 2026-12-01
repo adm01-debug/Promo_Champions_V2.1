@@ -52,7 +52,7 @@ BEGIN
       COUNT(DISTINCT pc.sale_id)::INT AS converted
     FROM public.prospect_cadences pc
     JOIN public.sales s ON s.id = pc.sale_id
-    WHERE s.status = 'completed'
+    WHERE s.deal_status = 'completed'
       AND pc.created_at >= now() - (_days || ' days')::INTERVAL
     GROUP BY pc.cadence_id
   )

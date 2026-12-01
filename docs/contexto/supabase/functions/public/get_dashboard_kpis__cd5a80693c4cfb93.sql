@@ -17,7 +17,7 @@ BEGIN
         FROM public.sales
         WHERE created_at >= start_date::timestamp AT TIME ZONE 'UTC'
           AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'
-          AND status = 'completed'
+          AND deal_status = 'completed'
     ),
     period_metrics AS (
         SELECT new_clients, conversion_rate

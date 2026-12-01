@@ -25,7 +25,7 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto` (job `banco`). **N
 | functions | 391 |
 | triggers | 405 |
 | policies (RLS) | 1020 |
-| índices | 1433 |
+| índices | 1434 |
 | tipos/enums | 25 |
 | extensões | 9 |
 | cron jobs | 49 |
