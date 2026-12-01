@@ -217,3 +217,101 @@ BEGIN
   END IF;
 END;
 $$;
+
+-- ============================================================================
+-- Coerencia da gamificacao (guarda do defeito que zerou o XP em producao)
+-- ============================================================================
+-- Por que isso existe: `award_sale_xp` gravava a linha em xp_history e NAO
+-- gravava o total em salesperson_xp (UPDATE numa tabela vazia nao faz nada).
+-- O resultado era /competitivo, ranking, nivel e premio de duelo em zero para
+-- todo mundo, sem nenhum teste vermelho. Corrigido pela 20261202004500
+-- (UPSERT) e o retroativo entrou pela 20261202032000.
+--
+-- Estas asserções falham o CI se o defeito voltar. Todas valem tambem com as
+-- tabelas vazias, logo nao dependem do volume de dado do ambiente.
+DO $$
+DECLARE
+  v_definition text;
+  v_thresholds jsonb;
+  v_sem_credito integer;
+BEGIN
+  -- 1. O agregado tem de ser igual a soma do historico, vendedor por vendedor.
+  -- xp_history e a fonte de verdade (resolve_weekly_matchups tambem soma ela).
+  IF EXISTS (
+    WITH do_historico AS (
+      SELECT h.salesperson_id, SUM(h.xp_amount)::int AS total
+        FROM public.xp_history h
+       GROUP BY h.salesperson_id
+    )
+    SELECT 1
+      FROM do_historico d
+      FULL OUTER JOIN public.salesperson_xp a USING (salesperson_id)
+     WHERE COALESCE(d.total, 0) <> COALESCE(a.total_xp, 0)
+  ) THEN
+    RAISE EXCEPTION 'salesperson_xp_divergente_do_historico';
+  END IF;
+
+  -- 2. O gatilho que credita no servidor tem de estar ligado em sales. Sem ele
+  -- o XP volta a depender de alguem com o dashboard aberto no instante do
+  -- INSERT, que era o estado anterior a 20261201200000.
+  IF NOT EXISTS (
+    SELECT 1
+      FROM pg_trigger t
+     WHERE t.tgrelid = 'public.sales'::regclass
+       AND t.tgname = 'trg_award_sale_xp'
+       AND NOT t.tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'trigger_award_sale_xp_ausente_em_sales';
+  END IF;
+
+  -- 3. award_sale_xp tem de continuar fazendo UPSERT do total. Um UPDATE puro
+  -- e exatamente o defeito original.
+  IF to_regprocedure('public.award_sale_xp(uuid)') IS NOT NULL THEN
+    SELECT pg_get_functiondef('public.award_sale_xp(uuid)'::regprocedure)
+      INTO v_definition;
+    IF v_definition NOT LIKE '%ON CONFLICT%' THEN
+      RAISE EXCEPTION 'award_sale_xp_voltou_a_nao_gravar_total';
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'award_sale_xp_ausente';
+  END IF;
+
+  -- 4. O nivel tem de sair dos thresholds do app_config, nao de escala
+  -- inventada: e o numero que a tela do vendedor mostra.
+  SELECT value INTO v_thresholds FROM public.app_config WHERE key = 'xp.level_thresholds';
+  v_thresholds := COALESCE(v_thresholds,
+    '[0,100,250,500,850,1300,1900,2700,3700,5000,6500,8500,11000,14000,18000,23000,30000,40000,55000,75000]'::jsonb);
+
+  IF EXISTS (
+    SELECT 1
+      FROM public.salesperson_xp a
+     WHERE a.current_level <> GREATEST(
+             (SELECT count(*)
+                FROM jsonb_array_elements_text(v_thresholds) AS t(v)
+               WHERE v::numeric <= a.total_xp),
+             1
+           )
+  ) THEN
+    RAISE EXCEPTION 'salesperson_xp_nivel_incoerente_com_thresholds';
+  END IF;
+
+  -- 5. Informativo, nao falha: vendas ganhas reais que renderiam XP e nao tem
+  -- linha no historico. Com o gatilho ligado isso tende a zero; um numero
+  -- crescendo aqui significa venda ganha sem credito.
+  SELECT count(*) INTO v_sem_credito
+    FROM public.sales s
+   WHERE s.status = ANY (ARRAY['completed', 'won', 'closed'])
+     AND s.salesperson_id IS NOT NULL
+     AND s.deleted_at IS NULL
+     AND COALESCE(s.client_name, '') NOT LIKE '\_\_%\_\_'
+     AND floor(s.amount / 1000) > 0
+     AND NOT EXISTS (
+       SELECT 1 FROM public.xp_history h
+        WHERE h.source_type = 'sale' AND h.source_id = s.id::text
+     );
+
+  IF v_sem_credito > 0 THEN
+    RAISE WARNING 'vendas ganhas reais sem credito de XP: % (esperado 0 com trg_award_sale_xp ligado)', v_sem_credito;
+  END IF;
+END;
+$$;
