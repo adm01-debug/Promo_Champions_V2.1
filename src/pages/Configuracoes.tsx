@@ -118,13 +118,21 @@ export default function Configuracoes() {
                     <Bot className="h-3.5 w-3.5 mr-2" />
                     AI Pilot
                   </TabsTrigger>
-                  <TabsTrigger
-                    value="portfolio"
-                    className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-[10px] font-black uppercase tracking-widest px-6 h-full transition-all duration-300"
-                  >
-                    <Briefcase className="h-3.5 w-3.5 mr-2" />
-                    Portfolio
-                  </TabsTrigger>
+                  {/* Portfolio configura REGRA GLOBAL de rotacao de carteira
+                      (dias de inatividade, reatribuir cliente automaticamente,
+                      estrategia) e a policy do banco so deixa admin escrever
+                      ("Admins can manage portfolio_settings", ALL com
+                      has_role(admin)). Sem esta guarda o vendedor abria a aba,
+                      mexia na regra da empresa e o Salvar falhava. */}
+                  {isAdmin && (
+                    <TabsTrigger
+                      value="portfolio"
+                      className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-[10px] font-black uppercase tracking-widest px-6 h-full transition-all duration-300"
+                    >
+                      <Briefcase className="h-3.5 w-3.5 mr-2" />
+                      Portfolio
+                    </TabsTrigger>
+                  )}
                   <TabsTrigger
                     value="skins"
                     className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-[10px] font-black uppercase tracking-widest px-6 h-full transition-all duration-300"
@@ -266,9 +274,11 @@ export default function Configuracoes() {
               <AIAssistantSettings />
             </TabsContent>
 
-            <TabsContent value="portfolio" className="mt-6">
-              <PortfolioSettings />
-            </TabsContent>
+            {isAdmin && (
+              <TabsContent value="portfolio" className="mt-6">
+                <PortfolioSettings />
+              </TabsContent>
+            )}
 
             <TabsContent value="skins" className="mt-6">
               <ThemeCustomizer />
