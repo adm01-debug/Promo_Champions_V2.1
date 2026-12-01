@@ -709,6 +709,8 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261122000000 | [20261122000000_schedule_semantic_reindex_cron](migrations/20261122000000_20261122000000_schedule_semantic_reindex_cron.sql) | 0 |
 | 20261123000000 | [semantic_index_hnsw_and_status_filters](migrations/20261123000000_semantic_index_hnsw_and_status_filters.sql) | 0 |
 | 20261123000100 | [fix_auth_users_token_columns_and_identities](migrations/20261123000100_fix_auth_users_token_columns_and_identities.sql) | 0 |
+| 20261124120000 | [20261124120000_retry_trigger_internal_edge_job](migrations/20261124120000_20261124120000_retry_trigger_internal_edge_job.sql) | 0 |
+| 20261124130000 | [20261124130000_reconcilia_retry_edge_jobs](migrations/20261124130000_20261124130000_reconcilia_retry_edge_jobs.sql) | 0 |
 | 20261124160000 | [timeout_por_funcao_no_dispatcher](migrations/20261124160000_timeout_por_funcao_no_dispatcher.sql) | 0 |
 | 20261125000000 | [timeout_pgnet_funcoes_com_dns_lento](migrations/20261125000000_timeout_pgnet_funcoes_com_dns_lento.sql) | 0 |
 | 20261125100000 | [cron_job_run_details_sem_seq_scan](migrations/20261125100000_cron_job_run_details_sem_seq_scan.sql) | 0 |
@@ -721,3 +723,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261128120000 | [20261128120000_restaura_escrita_bloqueada_por_rls](migrations/20261128120000_20261128120000_restaura_escrita_bloqueada_por_rls.sql) | 0 |
 | 20261128130000 | [20261128130000_analise_credito_primeira_venda](migrations/20261128130000_20261128130000_analise_credito_primeira_venda.sql) | 0 |
 | 20261128150000 | [20261128150000_revoga_anon_metricas_conversao_e_slo](migrations/20261128150000_20261128150000_revoga_anon_metricas_conversao_e_slo.sql) | 0 |
+| 20261201021500 | [20261201021500_fix_metricas_usam_deal_status](migrations/20261201021500_20261201021500_fix_metricas_usam_deal_status.sql) | 0 |

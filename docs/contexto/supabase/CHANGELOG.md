@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 10:19 UTC
+
+- **migrations** adicionado (3): `20261124120000_20261124120000_retry_trigger_internal_edge_job`, `20261124130000_20261124130000_reconcilia_retry_edge_jobs`, `20261201021500_20261201021500_fix_metricas_usam_deal_status`
+
 ## 2026-12-01 02:28 UTC
 
 - **functions** alterado (6): `public.calculate_asset_efficiency(_asset_id uuid)`, `public.get_ab_test_results(_ab_test_id uuid)`, `public.get_cadence_metrics(_cadence_id uuid, _days integer)`, `public.get_dashboard_kpis(start_date date, end_date date)`, `public.get_historical_benchmark(p_salesperson_id uuid, p_start_date timestamp with time zone, p_end_date timestamp with time zone)`, `public.reconcile_forecast_accuracy(_days integer)`

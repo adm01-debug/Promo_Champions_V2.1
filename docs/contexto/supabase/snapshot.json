@@ -135061,6 +135061,16 @@
         "version": "20261123000100"
       },
       {
+        "name": "20261124120000_retry_trigger_internal_edge_job",
+        "statements": null,
+        "version": "20261124120000"
+      },
+      {
+        "name": "20261124130000_reconcilia_retry_edge_jobs",
+        "statements": null,
+        "version": "20261124130000"
+      },
+      {
         "name": "timeout_por_funcao_no_dispatcher",
         "statements": null,
         "version": "20261124160000"
@@ -135119,6 +135129,11 @@
         "name": "20261128150000_revoga_anon_metricas_conversao_e_slo",
         "statements": null,
         "version": "20261128150000"
+      },
+      {
+        "name": "20261201021500_fix_metricas_usam_deal_status",
+        "statements": null,
+        "version": "20261201021500"
       }
     ],
     "policies": [
