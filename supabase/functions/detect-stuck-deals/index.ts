@@ -2,6 +2,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { chunkedIn } from "../_shared/chunked-in.ts";
 import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
 import { OPEN_SALE_STATUSES } from "../_shared/sale-statuses.ts";
 
@@ -123,13 +124,13 @@ Deno.serve(withRequestId("detect-stuck-deals", async (req, ctx) => {
     const obsoletos = (existentes || [])
       .map((a: { sale_id: string }) => a.sale_id)
       .filter((id: string) => !vigentes.has(id));
-    for (let i = 0; i < obsoletos.length; i += 200) {
-      const { error: delErr } = await supabase
-        .from("deal_velocity_alerts")
-        .delete()
-        .in("sale_id", obsoletos.slice(i, i + 200));
-      if (delErr) throw delErr;
-    }
+    // chunkedIn e nao `.in()` cru: URL do PostgREST estoura acima de ~200 UUIDs
+    // (regra do _shared/chunked_in_lint_test.ts).
+    await chunkedIn<{ sale_id: string }>(
+      obsoletos,
+      (chunk) => supabase.from("deal_velocity_alerts").delete().in("sale_id", chunk),
+      { label: "detect-stuck-deals.limpeza" },
+    );
 
     return jsonResponse({
       alerts: upserts.length,
