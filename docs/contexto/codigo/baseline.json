@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c2b188cd812287d6a97dc93c4dd9a518947fb19f",
+  "commit": "785e85d33a5c5eaef68b47bce8a499004196a1ea",
   "branch": "main",
-  "data_commit": "2026-12-01T19:40:45-03:00",
+  "data_commit": "2026-12-01T19:40:58-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "785e85d",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): battle card da virada de sentimento deixa de ser decorativo (#834)"
+   },
    {
     "sha": "c2b188c",
     "data": "2026-12-01",
@@ -126,11 +131,6 @@
     "sha": "fdad945",
     "data": "2026-12-01",
     "assunto": "fix(ui): botão de escrita trava no clique e não grava duas vezes (#815)"
-   },
-   {
-    "sha": "4155ad9",
-    "data": "2026-12-01",
-    "assunto": "test: destrava o gate Suítes offline, vermelho no main por duas causas (#814)"
    }
   ],
   "arquivos_mudados_7d": 311,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 75
+    "mudancas": 78
    },
    {
     "pasta": "src/components/win-loss",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3798,
   "arquivos_codigo": 2696,
-  "linhas_codigo": 459307,
+  "linhas_codigo": 459433,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -592,7 +592,7 @@
   },
   "src/components": {
    "arquivos": 1260,
-   "linhas": 197197
+   "linhas": 197323
   },
   "src/config": {
    "arquivos": 7,

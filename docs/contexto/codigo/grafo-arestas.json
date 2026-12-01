@@ -2560,11 +2560,13 @@
    "src/components/conversational/BattleCardSuggestion.tsx",
    "src/components/conversational/IntentTracker.tsx",
    "src/components/conversational/criticalMomentsHelpers.ts",
+   "src/components/conversational/intentHelpers.ts",
    "src/components/conversational/sentimentHelpers.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/hooks/conversational/useCompetitorMentions.ts",
    "src/hooks/conversational/useSentimentTimeline.ts",
    "src/lib/utils.ts",
    "src/types/recharts.ts"

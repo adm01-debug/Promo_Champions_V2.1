@@ -435,11 +435,11 @@
   {
    "arquivo": "src/components/conversational/intentHelpers.test.ts",
    "tipo": "unit",
-   "linhas": 133,
+   "linhas": 196,
    "testa": [
     "src/components/conversational/intentHelpers.ts"
    ],
-   "casos": 10
+   "casos": 15
   },
   {
    "arquivo": "src/components/conversational/LiveIntelligenceFeed.test.tsx",

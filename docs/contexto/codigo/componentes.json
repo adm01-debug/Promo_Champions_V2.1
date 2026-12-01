@@ -5610,10 +5610,11 @@
     "SentimentTimelineChart"
    ],
    "export_default": null,
-   "linhas": 263,
+   "linhas": 277,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useAnalyzeSentiment",
+    "useCompetitorMentions",
     "useSentimentTimeline"
    ],
    "tabelas": [],

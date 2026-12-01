@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c2b188cd812287d6a97dc93c4dd9a518947fb19f",
+  "sha": "785e85d33a5c5eaef68b47bce8a499004196a1ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 22:41 UTC",
+  "generated_at": "2026-12-01 22:43 UTC",
   "files_total": 3810,
   "code_files": 3435,
-  "code_lines": 496625
+  "code_lines": 496751
  },
  "version": "1.3.2",
- "facts_hash": "83b32e73d230c96d",
+ "facts_hash": "add008036a52e600",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -108231,7 +108231,7 @@
   {
    "module": "src/components",
    "files": 1260,
-   "lines": 197196,
+   "lines": 197322,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125008,6 +125008,14 @@
    {
     "file": "src/components/competitive/FeatureComparison.tsx",
     "text": "* Market Intel da Arena: mostra apenas dados reais de concorrentes"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.ts",
+    "text": "* Escolhe a mencao a concorrente que o cartao de battle card deve usar numa"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.ts",
+    "text": "* Regra: entre as mencoes que tem battle_card_id, vence a mais proxima do"
    },
    {
     "file": "src/components/dashboard/IntegrationStatusPanel.tsx",
@@ -161557,6 +161565,30 @@
    {
     "file": "src/components/conversational/intentHelpers.test.ts",
     "name": "devolve travessao quando nao ha instante"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "escolherBattleCard — sugestao de battle card na virada de sentimento"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "sem mencao nenhuma devolve null — nao inventa id"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "mencao sem battle_card_id nao serve de sugestao"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "escolhe a mencao com battle card mais proxima do instante da virada"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "sem instante na virada, usa a primeira mencao com battle card"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "mencao com battle card mas sem instante nao vence a que tem instante"
    },
    {
     "file": "src/components/dashboard/IntegrationStatusPanel.test.tsx",
@@ -240569,7 +240601,7 @@
   },
   "src/components/conversational/SentimentTimelineChart.tsx": {
    "path": "src/components/conversational/SentimentTimelineChart.tsx",
-   "lines": 263,
+   "lines": 277,
    "exports": [
     "const SentimentTimelineChart"
    ]
@@ -240696,7 +240728,7 @@
   },
   "src/components/conversational/intentHelpers.test.ts": {
    "path": "src/components/conversational/intentHelpers.test.ts",
-   "lines": 133,
+   "lines": 196,
    "is_test": true,
    "tests": [
     "derivarIntents — intents a partir do banco, sem instante inventado",
@@ -240710,19 +240742,26 @@
     "ordena por instante e joga o que nao tem instante para o fim",
     "formatarInstante",
     "formata mm:ss",
-    "devolve travessao quando nao ha instante"
+    "devolve travessao quando nao ha instante",
+    "escolherBattleCard — sugestao de battle card na virada de sentimento",
+    "sem mencao nenhuma devolve null — nao inventa id",
+    "mencao sem battle_card_id nao serve de sugestao",
+    "escolhe a mencao com battle card mais proxima do instante da virada",
+    "sem instante na virada, usa a primeira mencao com battle card",
+    "mencao com battle card mas sem instante nao vence a que tem instante"
    ]
   },
   "src/components/conversational/intentHelpers.ts": {
    "path": "src/components/conversational/intentHelpers.ts",
-   "lines": 142,
+   "lines": 191,
    "exports": [
     "type IntentType",
     "interface Intent",
     "interface MomentoCritico",
     "interface MencaoConcorrente",
     "function derivarIntents",
-    "function formatarInstante"
+    "function formatarInstante",
+    "function escolherBattleCard"
    ],
    "enums": [
     {
@@ -240736,6 +240775,10 @@
      "value": "comparison",
      "kind": "escreve"
     }
+   ],
+   "rule_comments": [
+    "* Escolhe a mencao a concorrente que o cartao de battle card deve usar numa",
+    "* Regra: entre as mencoes que tem battle_card_id, vence a mais proxima do"
    ]
   },
   "src/components/conversational/meetingSummaryHelpers.ts": {
@@ -305635,10 +305678,21 @@
   }
  },
  "git": {
-  "sha": "c2b188cd812287d6a97dc93c4dd9a518947fb19f",
+  "sha": "785e85d33a5c5eaef68b47bce8a499004196a1ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "785e85d",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): battle card da virada de sentimento deixa de ser decorativo (#834)",
+    "files": [
+     "src/components/conversational/SentimentTimelineChart.tsx",
+     "src/components/conversational/intentHelpers.test.ts",
+     "src/components/conversational/intentHelpers.ts"
+    ]
+   },
    {
     "sha": "c2b188c",
     "date": "2026-12-01",
@@ -306033,26 +306087,24 @@
      "src/pages/Orcamentos.tsx",
      "src/test/icon-button-names.test.ts"
     ]
-   },
-   {
-    "sha": "83a63d9",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): o botão de claro/escuro passa a mudar a tela de verdade (#807)",
-    "files": [
-     "src/components/command/CommandPalette.tsx",
-     "src/components/effects/CyberArenaBackground.test.tsx",
-     "src/components/effects/CyberArenaBackground.tsx",
-     "src/components/keyboard/KeyboardShortcutsProvider.tsx",
-     "src/hooks/useTheme.test.tsx",
-     "src/hooks/useTheme.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/components/notifications/NotificationCenter.tsx",
     3
+   ],
+   [
+    "src/components/conversational/SentimentTimelineChart.tsx",
+    2
+   ],
+   [
+    "src/components/conversational/intentHelpers.test.ts",
+    2
+   ],
+   [
+    "src/components/conversational/intentHelpers.ts",
+    2
    ],
    [
     "src/pages/SecurityDashboard.tsx",
@@ -306116,18 +306168,6 @@
    ],
    [
     "src/pages/AdminDashboard.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20260903000001_enable_rls_leads.sql",
-    1
-   ],
-   [
-    "src/components/conversational/IntentTracker.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/NeuralSentimentTimeline.tsx",
     1
    ]
   ]
