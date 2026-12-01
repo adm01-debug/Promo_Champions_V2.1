@@ -51,7 +51,8 @@ concurrency:
 # que muda sozinho: uma release do Supabase podia quebrar o deploy em produção sem
 # nenhum commit neste repo. 3.0.0 é o que o dist-tag `latest` do npm resolve hoje
 # (`latest=3.0.0`, `v2.stable=2.122.1`), então travar aqui não muda nada do que já roda.
-# O types-sync.yml usa 2.116.0; as duas geram o mesmo types.ts hoje. Ver nota nos outros.
+# O types-sync.yml usa a MESMA versão, de propósito: a 3.0.0 emite ComputedFields e
+# NonNullable<Json> que a 2.x não emite, e divergir derruba o drift de types.
 env:
   SUPABASE_CLI_VERSION: '3.0.0'
 
