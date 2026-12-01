@@ -37,8 +37,8 @@ describe('montarFeed — feed de inteligencia a partir do banco', () => {
     );
 
     expect(feed.map(f => f.type)).toEqual(['objection', 'battlecard', 'sentiment']);
-    expect(feed[0].description).toBe('Preço acima do orçamento');
-    expect(feed[2].title).toBe('Momento-chave em 2:05');
+    expect(feed[0]?.description).toBe('Preço acima do orçamento');
+    expect(feed[2]?.title).toBe('Momento-chave em 2:05');
   });
 
   it('aceita objecao como objeto {text} e descarta item vazio', () => {
@@ -47,7 +47,7 @@ describe('montarFeed — feed de inteligencia a partir do banco', () => {
       []
     );
     expect(feed).toHaveLength(1);
-    expect(feed[0].description).toBe('Sem autoridade');
+    expect(feed[0]?.description).toBe('Sem autoridade');
   });
 
   it('mencao a concorrente entra como prioridade alta e vem primeiro', () => {
@@ -78,8 +78,8 @@ describe('montarFeed — feed de inteligencia a partir do banco', () => {
       []
     );
     expect(cartao).toMatchObject({ type: 'sentiment', priority: 'high' });
-    expect(cartao.description).toContain('-0.62');
-    expect(cartao.description).toContain('limite de alerta');
+    expect(cartao?.description).toContain('-0.62');
+    expect(cartao?.description).toContain('limite de alerta');
   });
 
   it('sentimento saudavel fica em prioridade baixa', () => {
@@ -87,8 +87,8 @@ describe('montarFeed — feed de inteligencia a partir do banco', () => {
       [insight({ sentiment_label: 'positivo', sentiment_score: 0.4 })],
       []
     );
-    expect(cartao.priority).toBe('low');
-    expect(cartao.description).not.toContain('limite de alerta');
+    expect(cartao?.priority).toBe('low');
+    expect(cartao?.description).not.toContain('limite de alerta');
   });
 
   it('ordena por prioridade e, dentro dela, do mais recente para o mais antigo', () => {
@@ -101,7 +101,7 @@ describe('montarFeed — feed de inteligencia a partir do banco', () => {
       []
     );
 
-    expect(feed[0].priority).toBe('high');
+    expect(feed[0]?.priority).toBe('high');
     const objecoes = feed.filter(f => f.type === 'objection');
     expect(objecoes.map(o => o.description)).toEqual(['Objecao nova', 'Objecao velha']);
   });
@@ -124,6 +124,6 @@ describe('montarFeed — feed de inteligencia a partir do banco', () => {
         },
       ]
     );
-    expect(cartao.description).toContain('Abra o battlecard');
+    expect(cartao?.description).toContain('Abra o battlecard');
   });
 });
