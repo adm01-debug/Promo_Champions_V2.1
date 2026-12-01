@@ -3511,15 +3511,13 @@
     "useRefreshStageBaselines",
     "useStageBaselines"
    ],
-   "linhas": 57,
+   "linhas": 71,
    "dominio": "hooks/deal-intelligence",
    "tabelas": [
     "stage_velocity_baselines"
    ],
    "rpcs": [],
-   "edges": [
-    "recompute-stage-baselines"
-   ],
+   "edges": [],
    "hooks_internos": [
     "useMutation",
     "useQuery",
@@ -3572,7 +3570,7 @@
     "useStageBottlenecks",
     "useStuckDeals"
    ],
-   "linhas": 166,
+   "linhas": 199,
    "dominio": "hooks/deal-intelligence",
    "tabelas": [
     "deal_stage_transitions",
@@ -3580,10 +3578,7 @@
     "stage_velocity_baselines"
    ],
    "rpcs": [],
-   "edges": [
-    "detect-stuck-deals",
-    "recompute-stage-baselines"
-   ],
+   "edges": [],
    "hooks_internos": [
     "useMutation",
     "useQuery",

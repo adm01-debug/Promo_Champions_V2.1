@@ -2198,7 +2198,7 @@
    "nome": "detect-stuck-deals",
    "entrada": "supabase/functions/detect-stuck-deals/index.ts",
    "arquivos": 1,
-   "linhas": 112,
+   "linhas": 151,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2220,15 +2220,16 @@
    "hosts_externos": [],
    "usa_shared": [
     "auth-client.ts",
+    "chunked-in.ts",
     "cors.ts",
-    "request-id.ts"
+    "http-envelope.ts",
+    "request-id.ts",
+    "sale-statuses.ts"
    ],
-   "chamada_pelo_front": [
-    "src/hooks/deal-intelligence/useStageVelocity.ts"
-   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": false,
+   "orfa": true,
    "testes": 0
   },
   {
@@ -4785,8 +4786,8 @@
   {
    "nome": "recompute-stage-baselines",
    "entrada": "supabase/functions/recompute-stage-baselines/index.ts",
-   "arquivos": 1,
-   "linhas": 153,
+   "arquivos": 3,
+   "linhas": 259,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -4807,15 +4808,13 @@
     "auth-client.ts",
     "chunked-in.ts",
     "cors.ts",
+    "http-envelope.ts",
     "request-id.ts"
    ],
-   "chamada_pelo_front": [
-    "src/hooks/deal-intelligence/useStageBaselines.ts",
-    "src/hooks/deal-intelligence/useStageVelocity.ts"
-   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": false,
+   "orfa": true,
    "testes": 0
   },
   {

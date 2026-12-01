@@ -2622,12 +2622,10 @@
     "analyze-win-loss",
     "calculate-committee-coverage",
     "calculate-deal-health",
-    "detect-stuck-deals",
     "extract-committee-from-call",
     "extract-deal-stakeholders",
     "mine-win-loss-patterns",
-    "predict-deal-velocity",
-    "recompute-stage-baselines"
+    "predict-deal-velocity"
    ],
    "tabelas": [
     "committee_coverage_history",
@@ -7265,7 +7263,6 @@
     "calculate-deal-health",
     "calibrate-win-probability",
     "compute-forecast-accuracy",
-    "detect-stuck-deals",
     "extract-committee-from-call",
     "extract-deal-stakeholders",
     "generate-executive-briefing",
@@ -7275,7 +7272,6 @@
     "predict-deal-velocity",
     "predict-quota-attainment",
     "qbr-generator",
-    "recompute-stage-baselines",
     "revenue-intelligence",
     "snapshot-forecast"
    ],
@@ -12670,7 +12666,7 @@
    "modulo": "hooks/deal-intelligence",
    "arquivos": 10,
    "testes": 1,
-   "linhas": 1489,
+   "linhas": 1536,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -12721,12 +12717,10 @@
     "calculate-committee-coverage",
     "calculate-deal-health",
     "detect-at-risk-deals",
-    "detect-stuck-deals",
     "extract-committee-from-call",
     "extract-deal-stakeholders",
     "mine-win-loss-patterns",
-    "predict-deal-velocity",
-    "recompute-stage-baselines"
+    "predict-deal-velocity"
    ],
    "tabelas": [
     "activities",
@@ -12764,12 +12758,10 @@
      "calculate-committee-coverage",
      "calculate-deal-health",
      "detect-at-risk-deals",
-     "detect-stuck-deals",
      "extract-committee-from-call",
      "extract-deal-stakeholders",
      "mine-win-loss-patterns",
-     "predict-deal-velocity",
-     "recompute-stage-baselines"
+     "predict-deal-velocity"
     ],
     "tabelas": [
      "activities",
@@ -17363,7 +17355,6 @@
     "detect-coaching-opportunities",
     "detect-competitor-mentions",
     "detect-critical-moments",
-    "detect-stuck-deals",
     "detect-winloss-at-risk",
     "dialer-queue-builder",
     "diarize-call-recording",
@@ -17407,7 +17398,6 @@
     "qbr-generator",
     "qbr-scheduler",
     "race-commentary",
-    "recompute-stage-baselines",
     "renewal-automation",
     "report-builder-execute",
     "report-embed-public",
@@ -19254,7 +19244,6 @@
     "detect-coaching-opportunities",
     "detect-competitor-mentions",
     "detect-critical-moments",
-    "detect-stuck-deals",
     "detect-winloss-at-risk",
     "dialer-queue-builder",
     "diarize-call-recording",
@@ -19301,7 +19290,6 @@
     "qbr-scheduler",
     "race-commentary",
     "ranking-api",
-    "recompute-stage-baselines",
     "renewal-automation",
     "report-builder-execute",
     "report-embed-public",

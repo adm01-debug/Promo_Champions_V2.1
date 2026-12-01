@@ -12869,8 +12869,11 @@
   ],
   "supabase/functions/detect-stuck-deals/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/http-envelope.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/detect-winloss-at-risk/_dump_scenarios.ts": [
    "supabase/functions/detect-winloss-at-risk/fixtures.ts",
@@ -13451,7 +13454,12 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/http-envelope.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/recompute-stage-baselines/janela.ts"
+  ],
+  "supabase/functions/recompute-stage-baselines/janela_test.ts": [
+   "supabase/functions/recompute-stage-baselines/janela.ts"
   ],
   "supabase/functions/renewal-automation/index.ts": [
    "supabase/functions/_shared/auth-client.ts",

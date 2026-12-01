@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a2cee54d44048f8ed649f334e247efc9c61d8ab4",
+  "commit": "56e1d87c9cfeaccf679608d03200ab859f6d5ff1",
   "branch": "main",
-  "data_commit": "2026-12-01T14:16:46-03:00",
+  "data_commit": "2026-12-01T14:32:03-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "56e1d87",
+    "data": "2026-12-01",
+    "assunto": "fix(bi): alerta de negócio travado volta a sair, e sem apontar venda ganha (#813)"
+   },
    {
     "sha": "a2cee54",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "46e61d1",
     "data": "2026-11-28",
     "assunto": "chore: registra no backlog da UI os itens de push e passkey entregues (#772)"
-   },
-   {
-    "sha": "41e6e0e",
-    "data": "2026-11-28",
-    "assunto": "feat: convite para criar a primeira passkey apos o login (#771)"
    }
   ],
-  "arquivos_mudados_7d": 209,
+  "arquivos_mudados_7d": 215,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3762,
-  "arquivos_codigo": 2668,
-  "linhas_codigo": 456478,
+  "arquivos_total": 3764,
+  "arquivos_codigo": 2670,
+  "linhas_codigo": 456670,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -608,7 +608,7 @@
   },
   "src/hooks": {
    "arquivos": 567,
-   "linhas": 67384
+   "linhas": 67431
   },
   "src/integrations": {
    "arquivos": 5,
@@ -647,8 +647,8 @@
    "linhas": 568
   },
   "supabase/functions": {
-   "arquivos": 342,
-   "linhas": 69200
+   "arquivos": 344,
+   "linhas": 69345
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -876,6 +876,7 @@
    "check-quote-expiration",
    "customer-success-360",
    "customer-success-hub",
+   "detect-stuck-deals",
    "elevenlabs-stt",
    "generate-loss-coaching",
    "get-client-ip",
@@ -884,6 +885,7 @@
    "notify-critical-pattern",
    "process-race-event",
    "process-scheduled-sends",
+   "recompute-stage-baselines",
    "run-retry-tests",
    "semantic-coverage",
    "semantic-index-entity",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a2cee54d44` · branch `main` · 2026-12-01 17:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `56e1d87c9c` · branch `main` · 2026-12-01 17:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3239,6 +3239,7 @@ _nenhum item encontrado_
 | `MAX_EXTERNAL_QUOTE_ID_LENGTH` | `128` | `supabase/functions/receive-quote-sync/index.ts` |
 | `MAX_WEBHOOK_BODY_BYTES` | `240` | `supabase/functions/receive-quote-sync/security_test.ts` |
 | `MAX_PDF_BYTES` | `10` | `supabase/functions/receive-quote-webhook/index.ts` |
+| `MS_POR_DIA` | `86` | `supabase/functions/recompute-stage-baselines/janela.ts` |
 | `RATE_LIMIT_MAX` | `60` | `supabase/functions/report-embed-public/index.ts` |
 | `RATE_LIMIT_WINDOW_MS` | `60` | `supabase/functions/report-embed-public/index.ts` |
 | `MAX_ATTEMPTS` | `3` | `supabase/functions/run-retry-tests/retry.ts` |
@@ -3594,9 +3595,9 @@ _nenhum item encontrado_
 | `const since7 = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/pipeline-pulse-aggregator/index.ts` |
 | `const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();` | `supabase/functions/process-race-event/index.ts` |
 | `const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s cap` | `supabase/functions/race-commentary/index.ts` |
-| `const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/recompute-stage-baselines/index.ts` |
 | `const TTL_MS = 5 * 60 * 1000;` | `supabase/functions/semantic-search/index.ts` |
-| … +161 linhas — lista completa em `context.json` | |
+| `const TTL_MS = 2 * 60 * 1000;` | `supabase/functions/semantic-search-universal/index.ts` |
+| … +160 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4208,7 +4209,7 @@ _nenhum item encontrado_
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
 | useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
 | useDashboardTheme must be used within a DashboardThemeProvider | `src/contexts/DashboardThemeContext.tsx` |
-| … +712 linhas — lista completa em `context.json` | |
+| … +715 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4713,9 +4714,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/hooks/deal-intelligence/useDealHealth.ts` |
 | `invoke(` | `src/hooks/deal-intelligence/useDealStakeholders.ts` |
 | `invoke(` | `src/hooks/deal-intelligence/useDealVelocity.ts` |
-| `invoke(` | `src/hooks/deal-intelligence/useStageBaselines.ts` |
 | `invoke(` | `src/hooks/deal-intelligence/useStageConversion.ts` |
-| `invoke(` | `src/hooks/deal-intelligence/useStageVelocity.ts` |
 | `invoke(` | `src/hooks/deal-intelligence/useWinLoss.ts` |
 | `invoke(` | `src/hooks/dialer/useClickToCall.ts` |
 | `invoke(` | `src/hooks/dialer/usePowerDialer.ts` |
@@ -5113,6 +5112,9 @@ _nenhum item encontrado_
 | Pull recent sales (limit to last 3 years to keep memory bounded) | `supabase/functions/detect-client-churn-alerts/index.ts` |
 | Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/detect-coaching-opportunities/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/detect-critical-moments/index.ts` |
+| negócio ganho/perdido/cancelado fica aberta para sempre. Medido em | `supabase/functions/detect-stuck-deals/index.ts` |
+| Alerta é foto do agora: sem esta limpeza a linha de um negócio que foi | `supabase/functions/detect-stuck-deals/index.ts` |
+| (regra do _shared/chunked_in_lint_test.ts). | `supabase/functions/detect-stuck-deals/index.ts` |
 | Singular/plural folding (root must stay ≥4 chars to avoid mangling short stems). | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
 | 1. `string`              — substring must appear (single AND). | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
 | 2. `string[]`            — at least one substring must appear (pure OR). | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
@@ -5158,7 +5160,4 @@ _nenhum item encontrado_
 | Vazão controlada: protege o limite do provedor e a fila compartilhada. | `supabase/functions/email-bulk-send/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/email-composer-bulk/index.ts` |
 | O token limita o efeito, mas a rota ainda é pública e não deve permitir | `supabase/functions/email-unsubscribe/index.ts` |
-| Contract validation | `supabase/functions/execute-workflow/index.ts` |
-| AUD-VALIDACAO: o body chega como { filters }. Validação de entrada antes | `supabase/functions/export-winloss-pdf/index.ts` |
-| Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/extract-coaching-actions/index.ts` |
-| … +155 linhas — lista completa em `context.json` | |
+| … +160 linhas — lista completa em `context.json` | |

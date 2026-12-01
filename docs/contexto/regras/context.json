@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a2cee54d44048f8ed649f334e247efc9c61d8ab4",
+  "sha": "56e1d87c9cfeaccf679608d03200ab859f6d5ff1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 17:17 UTC",
-  "files_total": 3774,
-  "code_files": 3399,
-  "code_lines": 492258
+  "generated_at": "2026-12-01 17:32 UTC",
+  "files_total": 3776,
+  "code_files": 3401,
+  "code_lines": 492450
  },
  "version": "1.3.2",
- "facts_hash": "7ef73469d8a86231",
+ "facts_hash": "038db96f07e97ecc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,7 +434,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1424,
-   ".ts": 1162,
+   ".ts": 1164,
    ".sql": 731,
    ".mjs": 72,
    ".js": 6,
@@ -96614,13 +96614,11 @@
      "analyze-win-loss",
      "calculate-committee-coverage",
      "calculate-deal-health",
-     "detect-stuck-deals",
      "detect-winloss-at-risk",
      "export-winloss-pdf",
      "extract-committee-from-call",
      "extract-deal-stakeholders",
      "mine-win-loss-patterns",
-     "recompute-stage-baselines",
      "winloss-webhook-replay"
     ],
     "rpc_transitive": [],
@@ -98983,6 +98981,7 @@
     "tables": [
      "deal_stage_transitions",
      "deal_velocity_alerts",
+     "sales",
      "stage_velocity_baselines"
     ],
     "env": [
@@ -108192,7 +108191,7 @@
   {
    "module": "src/hooks",
    "files": 567,
-   "lines": 67384,
+   "lines": 67431,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109251,8 +109250,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 342,
-   "lines": 69200,
+   "files": 344,
+   "lines": 69345,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -111212,9 +111211,13 @@
    },
    "deal_velocity_alerts": {
     "select": [
-     "src/hooks/deal-intelligence/useStageVelocity.ts"
+     "src/hooks/deal-intelligence/useStageVelocity.ts",
+     "supabase/functions/detect-stuck-deals/index.ts"
     ],
     "upsert": [
+     "supabase/functions/detect-stuck-deals/index.ts"
+    ],
+    "delete": [
      "supabase/functions/detect-stuck-deals/index.ts"
     ]
    },
@@ -117855,9 +117858,6 @@
     "src/hooks/conversational/useCriticalMoments.ts",
     "src/hooks/conversational/useTranscribeRecording.ts"
    ],
-   "detect-stuck-deals": [
-    "src/hooks/deal-intelligence/useStageVelocity.ts"
-   ],
    "detect-winloss-at-risk": [
     "src/hooks/win-loss/useAtRiskFromPatterns.ts"
    ],
@@ -118011,10 +118011,6 @@
    ],
    "race-commentary": [
     "src/hooks/race/useRaceCommentary.ts"
-   ],
-   "recompute-stage-baselines": [
-    "src/hooks/deal-intelligence/useStageBaselines.ts",
-    "src/hooks/deal-intelligence/useStageVelocity.ts"
    ],
    "renewal-automation": [
     "src/components/customer-success/HelpdeskConnectorPanel.tsx"
@@ -122212,6 +122208,10 @@
     "msg": "Erro ao atualizar baselines"
    },
    {
+    "file": "src/hooks/deal-intelligence/useStageBaselines.ts",
+    "msg": "Nenhuma baseline calculada: sem transição de estágio concluída no histórico"
+   },
+   {
     "file": "src/hooks/deal-intelligence/useStageConversion.ts",
     "msg": "Erro ao analisar conversão"
    },
@@ -122222,6 +122222,14 @@
    {
     "file": "src/hooks/deal-intelligence/useStageVelocity.ts",
     "msg": "Erro ao recalcular baselines"
+   },
+   {
+    "file": "src/hooks/deal-intelligence/useStageVelocity.ts",
+    "msg": "Nenhuma baseline calculada: sem transição de estágio concluída no histórico"
+   },
+   {
+    "file": "src/hooks/deal-intelligence/useStageVelocity.ts",
+    "msg": "Sem baseline para ${semBaseline.join("
    },
    {
     "file": "src/hooks/dialer/useClickToCall.ts",
@@ -125476,6 +125484,18 @@
     "text": "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos"
    },
    {
+    "file": "supabase/functions/detect-stuck-deals/index.ts",
+    "text": "negócio ganho/perdido/cancelado fica aberta para sempre. Medido em"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/index.ts",
+    "text": "Alerta é foto do agora: sem esta limpeza a linha de um negócio que foi"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/index.ts",
+    "text": "(regra do _shared/chunked_in_lint_test.ts)."
+   },
+   {
     "file": "supabase/functions/detect-winloss-at-risk/_testHelpers.ts",
     "text": "Singular/plural folding (root must stay ≥4 chars to avoid mangling short stems)."
    },
@@ -125870,6 +125890,14 @@
    {
     "file": "supabase/functions/recompute-stage-baselines/index.ts",
     "text": "ORDER antes do LIMIT: sem order o Postgres devolve linhas arbitrárias —"
+   },
+   {
+    "file": "supabase/functions/recompute-stage-baselines/janela.ts",
+    "text": "90 dias, e quanto mais tempo o negócio demora, mais garantido é que a amostra"
+   },
+   {
+    "file": "supabase/functions/recompute-stage-baselines/janela.ts",
+    "text": "alerta de negócio travado (detect-stuck-deals descarta o estágio sem p75)."
    },
    {
     "file": "supabase/functions/report-embed-public/index.ts",
@@ -142262,6 +142290,11 @@
     "value": "10"
    },
    {
+    "file": "supabase/functions/recompute-stage-baselines/janela.ts",
+    "name": "MS_POR_DIA",
+    "value": "86"
+   },
+   {
     "file": "supabase/functions/report-embed-public/index.ts",
     "name": "RATE_LIMIT_MAX",
     "value": "60"
@@ -157989,10 +158022,6 @@
     "line": "const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s cap"
    },
    {
-    "file": "supabase/functions/recompute-stage-baselines/index.ts",
-    "line": "const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();"
-   },
-   {
     "file": "supabase/functions/semantic-search/index.ts",
     "line": "const TTL_MS = 5 * 60 * 1000;"
    },
@@ -168425,15 +168454,7 @@
     "call": "invoke("
    },
    {
-    "file": "src/hooks/deal-intelligence/useStageBaselines.ts",
-    "call": "invoke("
-   },
-   {
     "file": "src/hooks/deal-intelligence/useStageConversion.ts",
-    "call": "invoke("
-   },
-   {
-    "file": "src/hooks/deal-intelligence/useStageVelocity.ts",
     "call": "invoke("
    },
    {
@@ -264503,7 +264524,7 @@
   },
   "src/hooks/deal-intelligence/useStageBaselines.ts": {
    "path": "src/hooks/deal-intelligence/useStageBaselines.ts",
-   "lines": 57,
+   "lines": 71,
    "exports": [
     "interface StageBaseline",
     "const useStageBaselines",
@@ -264515,18 +264536,13 @@
      "op": "select"
     }
    ],
-   "invokes": [
-    "recompute-stage-baselines"
-   ],
    "errors": [
-    "Erro ao atualizar baselines"
+    "Erro ao atualizar baselines",
+    "Nenhuma baseline calculada: sem transição de estágio concluída no histórico"
    ],
    "hooks": [
     "useStageBaselines",
     "useRefreshStageBaselines"
-   ],
-   "side_effects": [
-    "invoke("
    ]
   },
   "src/hooks/deal-intelligence/useStageConversion.ts": {
@@ -264566,7 +264582,7 @@
   },
   "src/hooks/deal-intelligence/useStageVelocity.ts": {
    "path": "src/hooks/deal-intelligence/useStageVelocity.ts",
-   "lines": 166,
+   "lines": 199,
    "exports": [
     "interface StageTransition",
     "interface StageBaseline",
@@ -264617,13 +264633,11 @@
      "stage"
     ]
    },
-   "invokes": [
-    "detect-stuck-deals",
-    "recompute-stage-baselines"
-   ],
    "errors": [
     "Erro ao detectar deals presos",
-    "Erro ao recalcular baselines"
+    "Erro ao recalcular baselines",
+    "Nenhuma baseline calculada: sem transição de estágio concluída no histórico",
+    "Sem baseline para ${semBaseline.join("
    ],
    "hooks": [
     "useDealStageVelocity",
@@ -264631,9 +264645,6 @@
     "useStageBottlenecks",
     "useRecomputeBaselines",
     "useDetectStuckDeals"
-   ],
-   "side_effects": [
-    "invoke("
    ]
   },
   "src/hooks/deal-intelligence/useWinLoss.ts": {
@@ -286603,7 +286614,7 @@
   },
   "supabase/functions/detect-stuck-deals/index.ts": {
    "path": "supabase/functions/detect-stuck-deals/index.ts",
-   "lines": 112,
+   "lines": 151,
    "tables": [
     {
      "table": "stage_velocity_baselines",
@@ -286616,6 +286627,14 @@
     {
      "table": "deal_velocity_alerts",
      "op": "upsert"
+    },
+    {
+     "table": "deal_velocity_alerts",
+     "op": "select"
+    },
+    {
+     "table": "deal_velocity_alerts",
+     "op": "delete"
     }
    ],
    "table_cols": {
@@ -286630,6 +286649,9 @@
      "exited_at",
      "sale_id",
      "to_stage"
+    ],
+    "deal_velocity_alerts": [
+     "sale_id"
     ]
    },
    "rpc": [
@@ -286638,6 +286660,11 @@
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
+   ],
+   "rule_comments": [
+    "negócio ganho/perdido/cancelado fica aberta para sempre. Medido em",
+    "Alerta é foto do agora: sem esta limpeza a linha de um negócio que foi",
+    "(regra do _shared/chunked_in_lint_test.ts)."
    ],
    "pagination": [
     "5000"
@@ -293143,7 +293170,7 @@
   },
   "supabase/functions/recompute-stage-baselines/index.ts": {
    "path": "supabase/functions/recompute-stage-baselines/index.ts",
-   "lines": 153,
+   "lines": 169,
    "tables": [
     {
      "table": "deal_stage_transitions",
@@ -293161,7 +293188,7 @@
    "table_cols": {
     "deal_stage_transitions": [
      "duration_hours",
-     "entered_at",
+     "exited_at",
      "sale_id",
      "to_stage"
     ],
@@ -293176,12 +293203,33 @@
    "rule_comments": [
     "ORDER antes do LIMIT: sem order o Postgres devolve linhas arbitrárias —"
    ],
-   "temporal": [
-    "const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();"
-   ],
    "pagination": [
     "50000"
    ]
+  },
+  "supabase/functions/recompute-stage-baselines/janela.ts": {
+   "path": "supabase/functions/recompute-stage-baselines/janela.ts",
+   "lines": 45,
+   "exports": [
+    "const JANELAS_DIAS",
+    "interface AmostraSelecionada",
+    "function selecionaAmostra"
+   ],
+   "params": [
+    {
+     "name": "MS_POR_DIA",
+     "value": "86"
+    }
+   ],
+   "rule_comments": [
+    "90 dias, e quanto mais tempo o negócio demora, mais garantido é que a amostra",
+    "alerta de negócio travado (detect-stuck-deals descarta o estágio sem p75)."
+   ],
+   "doc": "A amostra de um baseline de estágio é uma DURAÇÃO. Filtrar a janela por `entered_at` — como era até aqui — exclui justamente as transições longas: um estágio que começou há 120 dias e terminou ontem ficava fora da janela de 90 dias, e quanto mais tempo o negócio demora, mais garantido é que a amostr …"
+  },
+  "supabase/functions/recompute-stage-baselines/janela_test.ts": {
+   "path": "supabase/functions/recompute-stage-baselines/janela_test.ts",
+   "lines": 45
   },
   "supabase/functions/renewal-automation/index.ts": {
    "path": "supabase/functions/renewal-automation/index.ts",
@@ -303776,10 +303824,24 @@
   }
  },
  "git": {
-  "sha": "a2cee54d44048f8ed649f334e247efc9c61d8ab4",
+  "sha": "56e1d87c9cfeaccf679608d03200ab859f6d5ff1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "56e1d87",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(bi): alerta de negócio travado volta a sair, e sem apontar venda ganha (#813)",
+    "files": [
+     "src/hooks/deal-intelligence/useStageBaselines.ts",
+     "src/hooks/deal-intelligence/useStageVelocity.ts",
+     "supabase/functions/detect-stuck-deals/index.ts",
+     "supabase/functions/recompute-stage-baselines/index.ts",
+     "supabase/functions/recompute-stage-baselines/janela.ts",
+     "supabase/functions/recompute-stage-baselines/janela_test.ts"
+    ]
+   },
    {
     "sha": "a2cee54",
     "date": "2026-12-01",
@@ -304190,28 +304252,9 @@
     "files": [
      "supabase/migrations/20261128150000_revoga_anon_metricas_conversao_e_slo.sql"
     ]
-   },
-   {
-    "sha": "d1aa531",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela admin da fila de análise de crédito da 1ª venda (#766)",
-    "files": [
-     "src/components/admin/AdminQuickLinks.tsx",
-     "src/hooks/admin/useCreditAnalysis.ts",
-     "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
-     "src/pages/admin/AdminCreditAnalysisPage.tsx",
-     "src/routes/AppRoutes.tsx",
-     "src/routes/lazyPages.ts",
-     "src/routes/routeAccess.ts"
-    ]
    }
   ],
   "hot_files": [
-   [
-    "src/routes/AppRoutes.tsx",
-    4
-   ],
    [
     "src/App.tsx",
     3
@@ -304221,11 +304264,7 @@
     3
    ],
    [
-    "src/routes/lazyPages.ts",
-    3
-   ],
-   [
-    "src/routes/routeAccess.ts",
+    "src/routes/AppRoutes.tsx",
     3
    ],
    [
@@ -304253,6 +304292,38 @@
     2
    ],
    [
+    "src/routes/lazyPages.ts",
+    2
+   ],
+   [
+    "src/routes/routeAccess.ts",
+    2
+   ],
+   [
+    "src/hooks/deal-intelligence/useStageBaselines.ts",
+    1
+   ],
+   [
+    "src/hooks/deal-intelligence/useStageVelocity.ts",
+    1
+   ],
+   [
+    "supabase/functions/detect-stuck-deals/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/recompute-stage-baselines/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/recompute-stage-baselines/janela.ts",
+    1
+   ],
+   [
+    "supabase/functions/recompute-stage-baselines/janela_test.ts",
+    1
+   ],
+   [
     "src/components/activities/ActivityItemRow.tsx",
     1
    ],
@@ -304262,30 +304333,6 @@
    ],
    [
     "src/components/admin/MergeConflictsResolver.tsx",
-    1
-   ],
-   [
-    "src/components/assistant/ConversationHistory.tsx",
-    1
-   ],
-   [
-    "src/components/assistant/DealChatHistory.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/CallRecordingUploader.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/DiarizationTimeline.tsx",
-    1
-   ],
-   [
-    "src/components/customer-success/CS360Cohorts.tsx",
-    1
-   ],
-   [
-    "src/components/deal-intelligence/WeakCoverageDealsTable.tsx",
     1
    ]
   ]

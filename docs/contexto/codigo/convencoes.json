@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(bi): alerta de negócio travado volta a sair, e sem apontar venda ganha (#813)",
    "fix(ui): elemento clicável fora de botão passa a responder ao teclado (#811)",
    "fix(ui): ícone do iPhone deixa de ser 404 e ganha teste de existência (#810)",
    "fix(ui): botão só com ícone deixa de ser anunciado como \"botão\" (#809)",
-   "fix(ui): o botão de claro/escuro passa a mudar a tela de verdade (#807)",
-   "fix(ui): falha de leitura deixa de virar tela de \"você não tem nada\" (#806)"
+   "fix(ui): o botão de claro/escuro passa a mudar a tela de verdade (#807)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
