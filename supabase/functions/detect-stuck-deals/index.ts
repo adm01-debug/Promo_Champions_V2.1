@@ -2,6 +2,8 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
+import { OPEN_SALE_STATUSES } from "../_shared/sale-statuses.ts";
 
 
 
@@ -24,7 +26,7 @@ function classify(hours: number, p75: number, p90: number): "watch" | "stuck" | 
   return "watch";
 }
 
-Deno.serve(withRequestId("detect-stuck-deals", async (req, _ctx) => {
+Deno.serve(withRequestId("detect-stuck-deals", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -38,8 +40,8 @@ Deno.serve(withRequestId("detect-stuck-deals", async (req, _ctx) => {
     );
     if (roleError) throw roleError;
     if (!isManager) {
-      return new Response(JSON.stringify({ error: "forbidden" }), {
-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      return errorEnvelope("FORBIDDEN", "apenas admin/manager", {
+        requestId: ctx.requestId,
       });
     }
 
@@ -59,21 +61,37 @@ Deno.serve(withRequestId("detect-stuck-deals", async (req, _ctx) => {
       baselineMap.set(b.stage, { p75: Number(b.p75_hours), p90: Number(b.p90_hours) });
     }
 
+    // `exited_at IS NULL` é "está neste estágio agora" — mas quando a venda
+    // termina nenhuma transição nova fecha a última, então a linha de um
+    // negócio ganho/perdido/cancelado fica aberta para sempre. Medido em
+    // 01/12/2026 no banco oficial: 957 transições abertas, 825 delas em status
+    // encerrado (won 464, cancelled 172, lost 103, closed 86). Sem este filtro
+    // a tela "Deals Presos" alertaria sobre venda JÁ GANHA parada há 2 anos.
+    // OPEN_SALE_STATUSES é a lista canônica (_shared/sale-statuses.ts) e `.in`
+    // também exclui status NULL, de forma explícita.
     const { data: openTransitions, error: trErr } = await supabase
       .from("deal_stage_transitions")
       .select("sale_id, to_stage, entered_at")
       .is("exited_at", null)
+      .in("to_stage", [...OPEN_SALE_STATUSES])
       .limit(5000);
     if (trErr) throw trErr;
 
     const now = Date.now();
     const upserts: Array<Record<string, unknown>> = [];
+    // Estágio sem baseline não é "nada travado": é falta de evidência. Contar
+    // separadamente, porque antes isso saía como `alerts: 0` e a tela dizia
+    // "atualizado" com a tabela vazia.
+    const semBaseline = new Set<string>();
 
     for (const t of openTransitions || []) {
       const hoursInStage = (now - new Date(t.entered_at).getTime()) / 3_600_000;
       const bl = baselineMap.get(t.to_stage) || { p75: 0, p90: 0 };
       const severity = classify(hoursInStage, bl.p75, bl.p90);
-      if (severity === "watch" && bl.p75 === 0) continue;
+      if (severity === "watch" && bl.p75 === 0) {
+        semBaseline.add(t.to_stage);
+        continue;
+      }
 
       upserts.push({
         sale_id: t.sale_id,
@@ -94,18 +112,38 @@ Deno.serve(withRequestId("detect-stuck-deals", async (req, _ctx) => {
       if (upErr) throw upErr;
     }
 
-    return new Response(JSON.stringify({ ok: true, alerts: upserts.length }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    // Alerta é foto do agora: sem esta limpeza a linha de um negócio que foi
+    // fechado (ou destravou) ficaria na tela para sempre, porque o upsert só
+    // escreve e nunca remove.
+    const vigentes = new Set(upserts.map((u) => u.sale_id as string));
+    const { data: existentes, error: exErr } = await supabase
+      .from("deal_velocity_alerts")
+      .select("sale_id");
+    if (exErr) throw exErr;
+    const obsoletos = (existentes || [])
+      .map((a: { sale_id: string }) => a.sale_id)
+      .filter((id: string) => !vigentes.has(id));
+    for (let i = 0; i < obsoletos.length; i += 200) {
+      const { error: delErr } = await supabase
+        .from("deal_velocity_alerts")
+        .delete()
+        .in("sale_id", obsoletos.slice(i, i + 200));
+      if (delErr) throw delErr;
+    }
+
+    return jsonResponse({
+      alerts: upserts.length,
+      avaliados: (openTransitions || []).length,
+      removidos: obsoletos.length,
+      estagios_sem_baseline: [...semBaseline].sort(),
+    }, { requestId: ctx.requestId });
   } catch (e) {
     if (e instanceof UnauthorizedError) {
-      return new Response(JSON.stringify({ error: "unauthorized" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return errorEnvelope("UNAUTHORIZED", e.message, { requestId: ctx.requestId });
     }
-    console.error("detect-stuck-deals error", e);
-    return new Response(JSON.stringify({ error: String(e) }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    ctx.log("error", "detect_falhou", { error: e instanceof Error ? e.message : String(e) });
+    return errorEnvelope("INTERNAL_ERROR", "falha ao detectar deals presos", {
+      requestId: ctx.requestId,
     });
   }
 }));
