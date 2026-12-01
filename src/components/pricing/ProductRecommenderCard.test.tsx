@@ -36,7 +36,8 @@ describe('ProductRecommenderCard — exportar sugestoes de tabela de preco', () 
     await userEvent.click(screen.getByRole('button', { name: /exportar sugestões/i }));
 
     expect(exportToCSV).toHaveBeenCalledTimes(1);
-    const [linhas, arquivo] = exportToCSV.mock.calls[0];
+    const linhas = exportToCSV.mock.calls[0]?.[0] as Record<string, unknown>[];
+    const arquivo = exportToCSV.mock.calls[0]?.[1] as string;
     expect(linhas).toHaveLength(8);
     expect(linhas[0]).toMatchObject({
       Produto: 'Produto 1',

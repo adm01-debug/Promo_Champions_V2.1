@@ -23,10 +23,11 @@ describe('ImprovementPlan — rodape do roadmap', () => {
     );
 
     expect(exportToCSV).toHaveBeenCalledTimes(1);
-    const [linhas, arquivo] = exportToCSV.mock.calls[0];
+    const linhas = exportToCSV.mock.calls[0]?.[0] as Record<string, unknown>[];
+    const arquivo = exportToCSV.mock.calls[0]?.[1] as string;
     expect(linhas).toHaveLength(10);
     expect(linhas[0]).toMatchObject({ Etapa: '01', Foco: 'Lead Discovery' });
-    expect(Object.keys(linhas[0])).toEqual([
+    expect(Object.keys(linhas[0] ?? {})).toEqual([
       'Etapa',
       'Iniciativa',
       'Descricao',
