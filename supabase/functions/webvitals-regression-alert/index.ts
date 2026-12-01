@@ -14,7 +14,9 @@
 // percentis brutos por dia).
 //
 // Auth: X-Cron-Secret (via trigger_internal_edge_job) ou admin/manager.
-// Secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (auto) + SLACK_WEBHOOK_URL.
+// Secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (auto). SLACK_WEBHOOK_URL é
+// opcional — sem ele a regressão ainda é detectada e sai pela escalação
+// (Slack de escalação / e-mail Resend aos admins).
 // Agendado por 'webvitals-regression-alert-daily' (migration 20261002010000).
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -26,6 +28,7 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { withEdgeCircuitBreaker, CircuitBreakerOpenError } from "../_shared/circuit-breaker.ts";
 import { withRetry } from "../_shared/retry.ts";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
+import { escalateCriticalAlert } from "../_shared/alert-escalation.ts";
 import {
   collectErrors,
   validateEnum,
@@ -224,13 +227,10 @@ Deno.serve(withRequestId("webvitals-regression-alert", async (req, ctx) => {
     return json({ error: "service_not_configured" }, 503);
   }
 
+  // Sem SLACK_WEBHOOK_URL a função NÃO para aqui: antes ela devolvia 503
+  // antes de olhar os dados, então nenhuma regressão de Web Vitals chegava a
+  // ninguém. Agora detecta e escala por e-mail.
   const slack = Deno.env.get("SLACK_WEBHOOK_URL");
-  if (!slack) {
-    return json({
-      error: "SLACK_WEBHOOK_URL not configured",
-      hint: "Adicione o secret SLACK_WEBHOOK_URL para habilitar alertas.",
-    }, 503);
-  }
 
   let dryRun = false;
   const rawBody = await req.text();
@@ -329,20 +329,33 @@ Deno.serve(withRequestId("webvitals-regression-alert", async (req, ctx) => {
       return json({ ok: true, dry_run: true, regressions, preview: text });
     }
 
-    await postSlack(slack, text, [
-      { type: "section", text: { type: "mrkdwn", text } },
-      {
-        type: "context",
-        elements: [
-          {
-            type: "mrkdwn",
-            text: `fator=${factor} • min_amostras=${minDaySamples} • baseline≥${minBaselineDays}d • fonte=v_web_vitals_p75`,
-          },
-        ],
-      },
-    ], ctx.requestId);
+    if (slack) {
+      await postSlack(slack, text, [
+        { type: "section", text: { type: "mrkdwn", text } },
+        {
+          type: "context",
+          elements: [
+            {
+              type: "mrkdwn",
+              text: `fator=${factor} • min_amostras=${minDaySamples} • baseline≥${minBaselineDays}d • fonte=v_web_vitals_p75`,
+            },
+          ],
+        },
+      ], ctx.requestId);
+    }
 
-    return json({ ok: true, regressions });
+    const escal = await escalateCriticalAlert({
+      title: `Web Vitals: ${regressions.length} regressão(ões) em ${regressions[0].day}`,
+      lines,
+      runbook: "web-vitals",
+      requestId: ctx.requestId,
+      source: "webvitals-regression-alert",
+    });
+    if (escal.slack === "failed" || escal.email === "failed") {
+      ctx.log("warn", "alert_escalation_partial", { ...escal });
+    }
+
+    return json({ ok: true, regressions, slack_posted: Boolean(slack), escalation: escal });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     if (e instanceof CircuitBreakerOpenError) {

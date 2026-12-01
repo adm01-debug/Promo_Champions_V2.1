@@ -4,7 +4,7 @@
 //
 // Secrets:
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (auto)
-//   SLACK_WEBHOOK_URL (obrigatório)
+//   SLACK_WEBHOOK_URL (opcional — sem ele o alerta sai pela escalação/e-mail)
 //   EDGE_RETRY_EXHAUSTED_THRESHOLD (opcional, default 10)
 //   EDGE_RETRY_ALERT_WINDOW_HOURS (opcional, default 24)
 
@@ -117,13 +117,10 @@ Deno.serve(withRequestId("edge-retry-threshold-alert", async (req, ctx) => {
     );
   }
 
-  if (!webhook) {
-    ctx.log("warn", "slack_webhook_missing");
-    return new Response(
-      JSON.stringify({ skipped: "no_webhook", request_id: ctx.requestId }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
-  }
+  // Sem SLACK_WEBHOOK_URL a função NÃO para aqui: o threshold ainda é
+  // avaliado e o alerta sai por escalateCriticalAlert (e-mail aos admins).
+  // Antes este early-return descartava o alerta em silêncio.
+  if (!webhook) ctx.log("warn", "slack_webhook_missing_usando_escalacao");
 
   const since = new Date(Date.now() - windowH * 60 * 60 * 1000).toISOString();
   const { data, error } = await client
@@ -190,7 +187,7 @@ Deno.serve(withRequestId("edge-retry-threshold-alert", async (req, ctx) => {
   }
 
   try {
-    await postSlack(webhook, text, ctx.requestId);
+    if (webhook) await postSlack(webhook, text, ctx.requestId);
   } catch (err) {
     if (err instanceof CircuitBreakerOpenError) {
       ctx.log("warn", "slack_circuit_open");
