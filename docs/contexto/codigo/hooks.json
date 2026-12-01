@@ -3603,7 +3603,7 @@
     "useWinLossPatterns",
     "useWinLossSummary"
    ],
-   "linhas": 156,
+   "linhas": 168,
    "dominio": "hooks/deal-intelligence",
    "tabelas": [
     "win_loss_analyses",
@@ -11824,7 +11824,7 @@
    "hooks_exportados": [
     "useRunWinLossAnalysis"
    ],
-   "linhas": 59,
+   "linhas": 71,
    "dominio": "hooks/win-loss",
    "tabelas": [],
    "rpcs": [],

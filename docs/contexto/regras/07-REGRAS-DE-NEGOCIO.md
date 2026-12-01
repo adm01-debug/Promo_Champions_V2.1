@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f71161c4f5` · branch `main` · 2026-12-01 18:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `aade15fac4` · branch `main` · 2026-12-01 19:18 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1802,6 +1802,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | RiskReasonCode | STAGNATION_HIGH \| STAGNATION_LOW \| AMOUNT_ALIGNED \| STAGE_STUCK \| COMPETITOR_PRESSURE \| CROSSED_SIGNALS | `supabase/functions/_shared/winloss-contract.ts` |
 | RiskReasonSource | stagnation \| amount \| stage \| competitor \| generic | `supabase/functions/_shared/winloss-contract.ts` |
 | AlertKind | high_failure_rate \| exhausted_spike \| pending_backlog | `supabase/functions/check-v4-callback-alerts/alerts.ts` |
+| ResultadoSubstituicao | substituido \| mantido_sem_conteudo_novo | `supabase/functions/mine-win-loss-patterns/substituir.ts` |
 | AssistantFallbackMode | briefing \| chat \| proactive_nudge | `supabase/functions/personal-assistant-stream/fallback.ts` |
 | LogLevel | info \| warn \| error | `supabase/functions/run-retry-tests/retry.ts` |
 | LogLevel | info \| warn \| error | `supabase/functions/winloss-webhook-dispatcher/retry.ts` |
@@ -2678,7 +2679,7 @@ _nenhum item encontrado_
   ```
 - **generateInsights(patterns: Array<Record<string, unknown>>, totalRows: number,)** — `supabase/functions/mine-win-loss-patterns/index.ts`
   ```
-  if (!LOVABLE_API_KEY || patterns.length === 0) return []; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( "https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json", }, body: JSON.stringify({ model: "google/gemini-2.5-flash", messages: [ { role: "system", content: "Você é um analista de vendas …
+  if (!LOVABLE_API_KEY) return { insights: [], motivo: "sem_chave_de_ia" }; if (patterns.length === 0) return { insights: [], motivo: "sem_padroes" }; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( "https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json", }, body: JSON.stringify({ model: "goog …
   ```
 - **generateEmailHTML(data: NewDeviceAlertRequest)** — `supabase/functions/new-device-alert/index.ts`
   ```
@@ -4209,7 +4210,7 @@ _nenhum item encontrado_
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
 | useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
 | useDashboardTheme must be used within a DashboardThemeProvider | `src/contexts/DashboardThemeContext.tsx` |
-| … +716 linhas — lista completa em `context.json` | |
+| … +718 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5163,4 +5164,4 @@ _nenhum item encontrado_
 | critical must be strictly more urgent than low (real differentiation). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
 | At least one intermediate step must drop (no flat 3,3,3,X scale). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/diarize-call-recording/index.ts` |
-| … +169 linhas — lista completa em `context.json` | |
+| … +170 linhas — lista completa em `context.json` | |

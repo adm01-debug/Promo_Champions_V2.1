@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f71161c4f52aedb7ce537e54f323ccdff9f0d622",
+  "sha": "aade15fac48e48a9f0ee56a485de9f8bbd184dcd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 18:31 UTC",
-  "files_total": 3780,
-  "code_files": 3405,
-  "code_lines": 492901
+  "generated_at": "2026-12-01 19:18 UTC",
+  "files_total": 3782,
+  "code_files": 3407,
+  "code_lines": 493063
  },
  "version": "1.3.2",
- "facts_hash": "27b4c4b5185c2c20",
+ "facts_hash": "4fd7295629941c9d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,7 +434,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1425,
-   ".ts": 1167,
+   ".ts": 1169,
    ".sql": 731,
    ".mjs": 72,
    ".js": 6,
@@ -99878,9 +99878,7 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
-     "win_loss_analyses",
-     "win_loss_insights",
-     "win_loss_patterns"
+     "win_loss_analyses"
     ],
     "env": [
      "OPENROUTER_API_KEY",
@@ -108191,7 +108189,7 @@
   {
    "module": "src/hooks",
    "files": 568,
-   "lines": 67533,
+   "lines": 67557,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109252,8 +109250,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 345,
-   "lines": 69460,
+   "files": 347,
+   "lines": 69598,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -109443,7 +109441,6 @@
     "webhooks",
     "weekly_challenges",
     "win_loss_analyses",
-    "win_loss_insights",
     "win_loss_patterns",
     "win_probability_calibrations",
     "winloss_alert_settings",
@@ -114071,12 +114068,10 @@
    },
    "win_loss_insights": {
     "delete": [
-     "scripts/run-win-loss-analysis.ts",
-     "supabase/functions/mine-win-loss-patterns/index.ts"
+     "scripts/run-win-loss-analysis.ts"
     ],
     "insert": [
-     "scripts/run-win-loss-analysis.ts",
-     "supabase/functions/mine-win-loss-patterns/index.ts"
+     "scripts/run-win-loss-analysis.ts"
     ],
     "update": [
      "src/components/win-loss/ActionableInsightsPanel.tsx",
@@ -114089,12 +114084,10 @@
    },
    "win_loss_patterns": {
     "delete": [
-     "scripts/run-win-loss-analysis.ts",
-     "supabase/functions/mine-win-loss-patterns/index.ts"
+     "scripts/run-win-loss-analysis.ts"
     ],
     "insert": [
-     "scripts/run-win-loss-analysis.ts",
-     "supabase/functions/mine-win-loss-patterns/index.ts"
+     "scripts/run-win-loss-analysis.ts"
     ],
     "select": [
      "src/components/win-loss/WinLossLastRunCard.tsx",
@@ -118213,6 +118206,10 @@
     "count": 4
    },
    {
+    "file": "supabase/functions/mine-win-loss-patterns/index.ts",
+    "count": 2
+   },
+   {
     "file": "supabase/functions/report-builder-execute/index.ts",
     "count": 1
    },
@@ -119999,6 +119996,11 @@
     "file": "supabase/functions/check-v4-callback-alerts/alerts.ts",
     "name": "AlertKind",
     "values": "high_failure_rate | exhausted_spike | pending_backlog"
+   },
+   {
+    "file": "supabase/functions/mine-win-loss-patterns/substituir.ts",
+    "name": "ResultadoSubstituicao",
+    "values": "substituido | mantido_sem_conteudo_novo"
    },
    {
     "file": "supabase/functions/personal-assistant-stream/fallback.ts",
@@ -122238,6 +122240,10 @@
     "msg": "Sem baseline para ${semBaseline.join("
    },
    {
+    "file": "src/hooks/deal-intelligence/useWinLoss.ts",
+    "msg": "${resumo} — ${motivo}"
+   },
+   {
     "file": "src/hooks/dialer/useClickToCall.ts",
     "msg": "Erro: ${e.message}"
    },
@@ -122576,6 +122582,10 @@
    {
     "file": "src/hooks/win-loss/useInsightComments.ts",
     "msg": "Sem insight selecionado"
+   },
+   {
+    "file": "src/hooks/win-loss/useRunWinLossAnalysis.ts",
+    "msg": "${resumo} — ${motivo}"
    },
    {
     "file": "src/hooks/win-loss/useUserDashboardLayout.ts",
@@ -125800,6 +125810,10 @@
    {
     "file": "supabase/functions/mine-win-loss-patterns/index.ts",
     "text": "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos"
+   },
+   {
+    "file": "supabase/functions/mine-win-loss-patterns/substituir.ts",
+    "text": "vazia, `apagarTudo` NÃO pode ser chamado."
    },
    {
     "file": "supabase/functions/multichannel-status-webhook/index.ts",
@@ -156807,7 +156821,7 @@
     "file": "supabase/functions/mine-win-loss-patterns/index.ts",
     "name": "generateInsights",
     "params": "patterns: Array<Record<string, unknown>>, totalRows: number,",
-    "body": "if (!LOVABLE_API_KEY || patterns.length === 0) return []; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( \"https://openrouter.ai/api/v1/chat/completions\", { method: \"POST\", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, \"Content-Type\": \"application/json\", }, body: JSON.stringify({ model: \"google/gemini-2.5-flash\", messages: [ { role: \"system\", content: \"Você é um analista de vendas …"
+    "body": "if (!LOVABLE_API_KEY) return { insights: [], motivo: \"sem_chave_de_ia\" }; if (patterns.length === 0) return { insights: [], motivo: \"sem_padroes\" }; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( \"https://openrouter.ai/api/v1/chat/completions\", { method: \"POST\", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, \"Content-Type\": \"application/json\", }, body: JSON.stringify({ model: \"goog …"
    },
    {
     "file": "supabase/functions/new-device-alert/index.ts",
@@ -230388,6 +230402,13 @@
    },
    {
     "kind": "dinâmico",
+    "msg": "2 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "supabase/functions/mine-win-loss-patterns/index.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "supabase/functions/report-builder-execute/index.ts"
@@ -264742,7 +264763,7 @@
   },
   "src/hooks/deal-intelligence/useWinLoss.ts": {
    "path": "src/hooks/deal-intelligence/useWinLoss.ts",
-   "lines": 156,
+   "lines": 168,
    "exports": [
     "interface WinLossAnalysis",
     "const useWinLossPatterns",
@@ -264777,6 +264798,9 @@
    "invokes": [
     "analyze-win-loss",
     "mine-win-loss-patterns"
+   ],
+   "errors": [
+    "${resumo} — ${motivo}"
    ],
    "hooks": [
     "useWinLossPatterns",
@@ -271903,13 +271927,16 @@
   },
   "src/hooks/win-loss/useRunWinLossAnalysis.ts": {
    "path": "src/hooks/win-loss/useRunWinLossAnalysis.ts",
-   "lines": 59,
+   "lines": 71,
    "exports": [
     "const useRunWinLossAnalysis"
    ],
    "invokes": [
     "analyze-win-loss",
     "mine-win-loss-patterns"
+   ],
+   "errors": [
+    "${resumo} — ${motivo}"
    ],
    "hooks": [
     "useRunWinLossAnalysis"
@@ -289740,27 +289767,11 @@
   },
   "supabase/functions/mine-win-loss-patterns/index.ts": {
    "path": "supabase/functions/mine-win-loss-patterns/index.ts",
-   "lines": 350,
+   "lines": 380,
    "tables": [
     {
      "table": "win_loss_analyses",
      "op": "select"
-    },
-    {
-     "table": "win_loss_patterns",
-     "op": "delete"
-    },
-    {
-     "table": "win_loss_patterns",
-     "op": "insert"
-    },
-    {
-     "table": "win_loss_insights",
-     "op": "delete"
-    },
-    {
-     "table": "win_loss_insights",
-     "op": "insert"
     }
    ],
    "table_cols": {
@@ -289772,14 +289783,9 @@
      "outcome",
      "primary_reason",
      "segment"
-    ],
-    "win_loss_patterns": [
-     "id"
-    ],
-    "win_loss_insights": [
-     "id"
     ]
    },
+   "dyn_from": 2,
    "rpc": [
     "is_admin_or_manager"
    ],
@@ -289855,13 +289861,35 @@
     {
      "name": "generateInsights",
      "params": "patterns: Array<Record<string, unknown>>, totalRows: number,",
-     "body": "if (!LOVABLE_API_KEY || patterns.length === 0) return []; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( \"https://openrouter.ai/api/v1/chat/completions\", { method: \"POST\", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, \"Content-Type\": \"application/json\", }, body: JSON.stringify({ model: \"google/gemini-2.5-flash\", messages: [ { role: \"system\", content: \"Você é um analista de vendas …"
+     "body": "if (!LOVABLE_API_KEY) return { insights: [], motivo: \"sem_chave_de_ia\" }; if (patterns.length === 0) return { insights: [], motivo: \"sem_padroes\" }; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( \"https://openrouter.ai/api/v1/chat/completions\", { method: \"POST\", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, \"Content-Type\": \"application/json\", }, body: JSON.stringify({ model: \"goog …"
     }
    ],
    "pagination": [
     "5000"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/mine-win-loss-patterns/substituir.ts": {
+   "path": "supabase/functions/mine-win-loss-patterns/substituir.ts",
+   "lines": 45,
+   "exports": [
+    "interface IoSubstituicao",
+    "type ResultadoSubstituicao",
+    "function substituiSeTiverConteudo"
+   ],
+   "enums": [
+    {
+     "name": "ResultadoSubstituicao",
+     "values": "substituido | mantido_sem_conteudo_novo"
+    }
+   ],
+   "rule_comments": [
+    "vazia, `apagarTudo` NÃO pode ser chamado."
+   ]
+  },
+  "supabase/functions/mine-win-loss-patterns/substituir_test.ts": {
+   "path": "supabase/functions/mine-win-loss-patterns/substituir_test.ts",
+   "lines": 63
   },
   "supabase/functions/multichannel-status-webhook/index.ts": {
    "path": "supabase/functions/multichannel-status-webhook/index.ts",
@@ -303955,10 +303983,23 @@
   }
  },
  "git": {
-  "sha": "f71161c4f52aedb7ce537e54f323ccdff9f0d622",
+  "sha": "aade15fac48e48a9f0ee56a485de9f8bbd184dcd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "aade15f",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(bi): minerar padrões para de apagar os insights quando a IA não responde (#819)",
+    "files": [
+     "src/hooks/deal-intelligence/useWinLoss.ts",
+     "src/hooks/win-loss/useRunWinLossAnalysis.ts",
+     "supabase/functions/mine-win-loss-patterns/index.ts",
+     "supabase/functions/mine-win-loss-patterns/substituir.ts",
+     "supabase/functions/mine-win-loss-patterns/substituir_test.ts"
+    ]
+   },
    {
     "sha": "f71161c",
     "date": "2026-12-01",
@@ -304399,15 +304440,6 @@
      "src/routes/lazyPages.ts",
      "src/routes/routeAccess.ts"
     ]
-   },
-   {
-    "sha": "46e61d1",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore: registra no backlog da UI os itens de push e passkey entregues (#772)",
-    "files": [
-     "docs/FUNCIONALIDADES_SEM_UI.md"
-    ]
    }
   ],
   "hot_files": [
@@ -304452,8 +304484,24 @@
     2
    ],
    [
-    "docs/FUNCIONALIDADES_SEM_UI.md",
-    2
+    "src/hooks/deal-intelligence/useWinLoss.ts",
+    1
+   ],
+   [
+    "src/hooks/win-loss/useRunWinLossAnalysis.ts",
+    1
+   ],
+   [
+    "supabase/functions/mine-win-loss-patterns/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/mine-win-loss-patterns/substituir.ts",
+    1
+   ],
+   [
+    "supabase/functions/mine-win-loss-patterns/substituir_test.ts",
+    1
    ],
    [
     "src/components/pipeline/PipelineBoard.tsx",
@@ -304473,22 +304521,6 @@
    ],
    [
     "supabase/functions/calibrate-win-probability/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/detect-winloss-at-risk/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/predictive-intelligence/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/territory-optimization/index.ts",
-    1
-   ],
-   [
-    "src/hooks/usePortfolioSettings.test.tsx",
     1
    ]
   ]

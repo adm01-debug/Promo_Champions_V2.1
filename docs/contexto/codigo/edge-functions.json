@@ -3550,16 +3550,14 @@
   {
    "nome": "mine-win-loss-patterns",
    "entrada": "supabase/functions/mine-win-loss-patterns/index.ts",
-   "arquivos": 1,
-   "linhas": 350,
+   "arquivos": 3,
+   "linhas": 488,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
-    "win_loss_analyses",
-    "win_loss_insights",
-    "win_loss_patterns"
+    "win_loss_analyses"
    ],
    "rpcs": [
     "is_admin_or_manager"
@@ -3578,6 +3576,7 @@
     "auth-client.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
+    "http-envelope.ts",
     "rate-limit.ts",
     "request-id.ts"
    ],

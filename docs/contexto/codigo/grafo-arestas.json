@@ -13202,8 +13202,13 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/rate-limit.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/mine-win-loss-patterns/substituir.ts"
+  ],
+  "supabase/functions/mine-win-loss-patterns/substituir_test.ts": [
+   "supabase/functions/mine-win-loss-patterns/substituir.ts"
   ],
   "supabase/functions/multichannel-status-webhook/index.ts": [
    "supabase/functions/_shared/cors.ts",

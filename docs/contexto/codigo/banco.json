@@ -48372,9 +48372,7 @@
    "fks": [],
    "criada_em": "20260418123231_479e5dde-c713-4e98-8e3e-8561e9395b0e.sql",
    "usada_no_front": 4,
-   "usada_em_edges": [
-    "mine-win-loss-patterns"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -48493,8 +48491,7 @@
    "criada_em": "20260418123231_479e5dde-c713-4e98-8e3e-8561e9395b0e.sql",
    "usada_no_front": 2,
    "usada_em_edges": [
-    "detect-winloss-at-risk",
-    "mine-win-loss-patterns"
+    "detect-winloss-at-risk"
    ],
    "triggers": [
     "trg_notify_critical_winloss"
