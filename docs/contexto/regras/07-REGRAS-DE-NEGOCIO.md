@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `535685bdea` · branch `main` · 2026-12-01 15:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6212153c28` · branch `main` · 2026-12-01 15:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1661,6 +1661,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | EmailLength | short \| medium \| long | `src/components/sequences/emailComposerHelpers.ts` |
 | PeriodFilter | week \| month \| quarter | `src/components/vendedores/PeriodFilter.tsx` |
 | SalespersonRole | sdr \| closer \| hybrid | `src/components/vendedores/SalespersonForm.tsx` |
+| DeployEnv | production \| preview \| development \| local | `src/config/deployEnv.ts` |
 | SaleStatus | pending \| lead \| prospecting \| qualified \| proposal \| negotiation \| completed \| won \| closed \| lost \| cancelled \| open | `src/constants/index.ts` |
 | WON_SALE_STATUSES | 'completed', 'won', 'closed' | `src/constants/index.ts` |
 | LOST_SALE_STATUSES | 'lost', 'cancelled' | `src/constants/index.ts` |
@@ -3080,6 +3081,7 @@ _nenhum item encontrado_
 | `ROW_EXPANDED` | `360` | `src/components/win-loss/VirtualDealsList.tsx` |
 | `DEFAULT_THRESHOLD` | `95` | `src/components/win-loss/WebhookHealthPanel.tsx` |
 | `VIRTUAL_HEIGHT` | `560` | `src/components/win-loss/WinLossDealsDrawer.tsx` |
+| `PRODUCTION_PROJECT_REF` | `'usyxfpqlsspldubptrdl'` | `src/config/deployEnv.ts` |
 | `TOAST_LIMIT` | `5` | `src/hooks/use-toast.ts` |
 | `TOAST_REMOVE_DELAY` | `5000` | `src/hooks/use-toast.ts` |
 | `DIALOG_SELECTOR` | `'[role="` | `src/hooks/useBackNavigation.ts` |
@@ -4083,6 +4085,7 @@ _nenhum item encontrado_
 | Twilio não configurado | `src/components/dialer/ClickToCallButton.tsx` |
 | Preencha todos os campos obrigatórios | `src/components/gamification/CreateChallengeDialog.tsx` |
 | Erro ao gerar desafios | `src/components/gamification/DailyChallengesCard.tsx` |
+|        aria-live= | `src/components/layout/ProductionDbWarningBanner.tsx` |
 | Erro na extração de dados. | `src/components/lead-scoring/LeadNeuralDossier.tsx` |
 | Erro ao gerar relatório CSV. | `src/components/lead-scoring/LeadScoringDashboard.tsx` |
 |  \|\| n.metadata?.is_competition_alert;    return (     <div       className={cn(          | `src/components/notifications/NotificationCenter.tsx` |
@@ -4205,8 +4208,7 @@ _nenhum item encontrado_
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
 | useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
 | useDashboardTheme must be used within a DashboardThemeProvider | `src/contexts/DashboardThemeContext.tsx` |
-| Serviço temporariamente indisponível. Tentando novamente em ${resetTimeout / 1000}s... | `src/hooks/circuitBreakerUtils.ts` |
-| … +711 linhas — lista completa em `context.json` | |
+| … +712 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4312,7 +4314,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1902 testes em 259 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1920 testes em 261 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4374,6 +4376,8 @@ _nenhum item encontrado_
 | `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
 | `src/components/sequences/sendTimeHelpers.test.ts` | 9 | formatWindow · formata dia da semana e hora com dois digitos · usa interrogacao para dia fora da faixa · normalizeScore … |
+| `src/config/deployEnv.test.ts` | 9 | projectRefFromUrl · extrai o ref de uma URL de projeto Supabase · devolve null para o que não é projeto Supabase · isNonProductionBuildOnProductionDb … |
+| `src/hooks/useBackNavigation.test.ts` | 9 | resolveBackFallback · sobe um nível quando o último segmento é uuid (página de detalhe) · sobe um nível quando o último segmento é numérico · usa o override quando o prefixo não é rota de listagem … |
 | `src/hooks/useEligibleBonuses.test.ts` | 9 | evaluateBonus · rejects inactive · rejects individual bonus for other salesperson · milestone: achieved when mtdRevenue >= threshold … |
 | `src/hooks/useLoginRateLimiter.test.tsx` | 9 | useLoginRateLimiter · consome somente o resumo agregado e normaliza o e-mail · bloqueia enquanto lockout_until estiver no futuro · falha aberta quando o resumo não está disponível … |
 | `src/hooks/bi/useABCAnalysis.test.tsx` | 9 | useABCAnalysis · calcula a concentração dos maiores clientes a partir das vendas reais · não devolve insights, movimentações nem automações fictícias · concentração até o limiar documentado é informativa, não alerta … |
@@ -4398,7 +4402,7 @@ _nenhum item encontrado_
 | `src/components/activities/ActivityItemRow.test.tsx` | 6 | ActivityItemRow — exclusão · mantém o diálogo aberto com  · mantém o diálogo aberto e mostra o erro quando a exclusão falha · ActivityItemRow — histórico de alterações … |
 | `src/components/admin/AdminQuickLinks.test.tsx` | 6 | AdminQuickLinks — telas de alerta de webhook (etapa 110) · leva às configurações de alerta de webhook · leva ao histórico de alertas de webhook · AdminQuickLinks — telas de conformidade (etapa 111) … |
 | `src/components/dashboard/IntegrationStatusPanel.test.tsx` | 6 | IntegrationStatusPanel · nao consulta o banco nem renderiza para quem nao le os logs de email · le os logs reais de email em vez da tabela sem produtor · mostra o evento de email gravado pelo servidor … |
-| `src/hooks/useBackNavigation.test.ts` | 6 | resolveBackFallback · sobe um nível quando o último segmento é uuid (página de detalhe) · sobe um nível quando o último segmento é numérico · usa o override quando o prefixo não é rota de listagem … |
+| `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
 | `src/hooks/usePipeline.test.tsx` | 6 | saleStatusToStage · mantém status que já são colunas do board · venda concluída vai para  · estágios abertos iniciais e status ausente vão para a primeira coluna … |
 | `src/hooks/useScrollRestoration.test.tsx` | 6 | useScrollRestoration · vai ao topo em navegação PUSH · restaura posição salva ao voltar (POP) · retentativas reaplicam a posição quando não há scroll externo … |
 | `src/hooks/useSyncedSetting.test.tsx` | 6 | useSyncedSetting · A-88: reenvio para o servidor usa o valor corrente, nao o da primeira renderizacao · carimbos iguais entre local e servidor nao disparam upsert · valor do servidor mais novo vence e atualiza o cache local … |
@@ -5039,6 +5043,8 @@ _nenhum item encontrado_
 | inteiro deve falhar (ex.: cron-failure-alerter — nada é melhor que dado ruim). | `supabase/functions/_shared/notification-categories.ts` |
 | * Split-based: separa válidas de inválidas. Use quando o job deve continuar | `supabase/functions/_shared/notification-categories.ts` |
 | Todo edge function que insere em `notifications` DEVE passar por | `supabase/functions/_shared/notification-inserters_test.ts` |
+| `NaN`, e `NaN > limite` é sempre `false` — o alerta nunca disparava. | `supabase/functions/_shared/pg-size.ts` |
+| `NaN > limite` é sempre false — era por isso que o alerta de replication slot | `supabase/functions/_shared/pg-size_test.ts` |
 | * Motivo pelo qual o push deve ser suprimido, ou `null` se pode ser enviado. | `supabase/functions/_shared/push-preferences.ts` |
 | Data local explicita: a regra usa hora local do servidor. | `supabase/functions/_shared/push-preferences_test.ts` |
 | _shared/rate-limit.ts | `supabase/functions/_shared/rate-limit.ts` |
@@ -5146,6 +5152,4 @@ _nenhum item encontrado_
 | AUD-VALIDACAO: o body chega como { filters }. Validação de entrada antes | `supabase/functions/export-winloss-pdf/index.ts` |
 | Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/extract-coaching-actions/index.ts` |
 | Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/extract-committee-from-call/index.ts` |
-| Resolve owner_id (required by deal_stakeholders) | `supabase/functions/extract-committee-from-call/index.ts` |
-| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/extract-deal-stakeholders/index.ts` |
-| … +151 linhas — lista completa em `context.json` | |
+| … +154 linhas — lista completa em `context.json` | |

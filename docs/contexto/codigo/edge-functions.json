@@ -69,6 +69,8 @@
   "supabase/functions/_shared/oauth-state.ts",
   "supabase/functions/_shared/oauth-state_test.ts",
   "supabase/functions/_shared/operational-cron-auth_contract_test.ts",
+  "supabase/functions/_shared/pg-size.ts",
+  "supabase/functions/_shared/pg-size_test.ts",
   "supabase/functions/_shared/pii.ts",
   "supabase/functions/_shared/privileged-churn-auth_contract_test.ts",
   "supabase/functions/_shared/push-preferences.ts",
@@ -6538,7 +6540,7 @@
    "nome": "wal-health-alert",
    "entrada": "supabase/functions/wal-health-alert/index.ts",
    "arquivos": 1,
-   "linhas": 268,
+   "linhas": 299,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -6564,6 +6566,7 @@
     "cors.ts",
     "cron-request-auth.ts",
     "fetch-with-timeout.ts",
+    "pg-size.ts",
     "request-id.ts",
     "retry.ts"
    ],

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "535685bdea6d3379f59ab22df94a38de6f71076a",
+  "sha": "6212153c28753d1080e74d8d56f0a2f604023c86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 15:23 UTC",
-  "files_total": 3757,
-  "code_files": 3382,
-  "code_lines": 490682
+  "generated_at": "2026-12-01 15:26 UTC",
+  "files_total": 3763,
+  "code_files": 3388,
+  "code_lines": 491108
  },
  "version": "1.3.2",
- "facts_hash": "4d34d68251d62da6",
+ "facts_hash": "f7b00d799b1a076a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,8 +433,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1417,
-   ".ts": 1152,
+   ".tsx": 1419,
+   ".ts": 1156,
    ".sql": 731,
    ".mjs": 72,
    ".js": 6,
@@ -103868,7 +103868,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1246,
+  "components_count": 1248,
   "hooks": [
    {
     "name": "useContacts",
@@ -107523,7 +107523,7 @@
   {
    "module": "(raiz)",
    "files": 9,
-   "lines": 1248,
+   "lines": 1255,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -107814,7 +107814,7 @@
   {
    "module": "src",
    "files": 4,
-   "lines": 246,
+   "lines": 255,
    "tables": [],
    "exports": [
     "App.tsx: App"
@@ -107848,8 +107848,8 @@
   },
   {
    "module": "src/components",
-   "files": 1246,
-   "lines": 195876,
+   "files": 1248,
+   "lines": 196013,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108096,11 +108096,12 @@
   },
   {
    "module": "src/config",
-   "files": 4,
-   "lines": 135,
+   "files": 6,
+   "lines": 242,
    "tables": [],
    "exports": [
     "constants.ts: CLIENT_MAP, SECURITY, UI",
+    "deployEnv.ts: PRODUCTION_PROJECT_REF, DeployEnv, deployEnv, projectRefFromUrl, isNonProductionBuildOnProductionDb",
     "external.ts: APP_URL, CANONICAL_URL, WA_ME_URL, DICEBEAR_AVATARS_URL, PRAVATAR_URL, CARBON_FIBRE_TEXTURE_URL",
     "queryOptions.ts: CONFIG_QUERY_OPTIONS"
    ],
@@ -108117,6 +108118,8 @@
    "imports_modules": [],
    "file_list": [
     "src/config/constants.ts",
+    "src/config/deployEnv.test.ts",
+    "src/config/deployEnv.ts",
     "src/config/dominio-publico.test.ts",
     "src/config/external.ts",
     "src/config/queryOptions.ts"
@@ -108180,7 +108183,7 @@
   {
    "module": "src/hooks",
    "files": 564,
-   "lines": 66968,
+   "lines": 67007,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108458,7 +108461,7 @@
     "sessionHelpers.ts: detectDeviceInfo, getStoredSessionId, setStoredSessionId, clearStoredSessionId",
     "useApiTokens.ts: useApiTokens",
     "useAutoAwardBonuses.ts: useAutoAwardBonuses",
-    "useBackNavigation.ts: resolveBackFallback, hasOpenDialog, useBackNavigation",
+    "useBackNavigation.ts: isHomePath, resolveBackFallback, hasOpenDialog, useBackNavigation",
     "useBehavioralAnalysis.ts: BehavioralAnalysis, useBehavioralAnalysis",
     "useBenchmarkData.ts: BenchmarkPeriod, BenchmarkResult, useBenchmarkData",
     "useBitrix24.ts: useBitrix24",
@@ -109237,8 +109240,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 340,
-   "lines": 69073,
+   "files": 342,
+   "lines": 69200,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -109463,6 +109466,7 @@
     "metrics-exporter.ts: OperationalMetric, MetricsExportResult, exportOperationalMetrics",
     "notification-categories.ts: NOTIFICATION_CATEGORIES, NotificationCategory, NOTIFICATION_PRIORITIES, NotificationPriority, notificationCategorySchema, notificationPrioritySchema",
     "oauth-state.ts: base64UrlEncode, base64UrlDecode, SignedOAuthState, createSignedOAuthState, verifySignedOAuthState",
+    "pg-size.ts: parsePgSizePretty",
     "pii.ts: maskEmail, maskPhone, maskDoc, maskFreeText",
     "push-preferences.ts: PUSH_PREFS_KEY, PushPreferences, SuppressReason, suppressReasons, isSuppressed",
     "rate-limit.ts: RateLimitConfig, rateLimitUserKey, RateLimitResult, checkRateLimit, rateLimitHeaders, enforceRateLimit",
@@ -109481,8 +109485,7 @@
     "transactional-email-sender.ts: sendTransactionalEmail",
     "unsubscribe.ts: OptOutFilterResult, normalizeEmail, makeUnsubscribeToken, safeEqual, verifyUnsubscribeToken, buildUnsubscribeUrl",
     "validation.ts: ValidationError, ValidationResult, validateString, validateUUID, validateArray, validateNumber",
-    "webauthn-helpers.ts: bytesToBase64url, base64urlToBytes, expectedOrigins",
-    "webhook-auth.ts: EnvReader, WebhookAuthentication, timingSafeEqual, hmacSha256Hex, hmacSha256Base64, hmacSha1Base64"
+    "webauthn-helpers.ts: bytesToBase64url, base64urlToBytes, expectedOrigins"
    ],
    "docs": [
     "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar, defina o env OPENROUTER_BASE_URL (ex.: \"https://openrouter.ai/api/v1\"). Ambos usam o env OPENROUTER_API_KEY (sk-or-...).",
@@ -109542,6 +109545,8 @@
     "supabase/functions/_shared/oauth-state.ts",
     "supabase/functions/_shared/oauth-state_test.ts",
     "supabase/functions/_shared/operational-cron-auth_contract_test.ts",
+    "supabase/functions/_shared/pg-size.ts",
+    "supabase/functions/_shared/pg-size_test.ts",
     "supabase/functions/_shared/pii.ts",
     "supabase/functions/_shared/privileged-churn-auth_contract_test.ts",
     "supabase/functions/_shared/push-preferences.ts",
@@ -109582,9 +109587,7 @@
     "supabase/functions/_shared/winloss-contract.ts",
     "supabase/functions/access-denied-alerts/config_guard_test.ts",
     "supabase/functions/access-denied-alerts/index.ts",
-    "supabase/functions/account-engagement-aggregator/index.ts",
-    "supabase/functions/activity-goal-alerts/index.ts",
-    "supabase/functions/admin-conversion-trail/index.ts"
+    "supabase/functions/account-engagement-aggregator/index.ts"
    ]
   },
   {
@@ -116013,9 +116016,12 @@
     "sent_ok"
    ],
    "v_platform_wal_health": [
-    "long_running_tx",
+    "active_slots",
+    "inactive_slots",
+    "long_running_tx_count",
     "max_slot_lag_bytes",
-    "wal_size_bytes"
+    "oldest_tx_age_seconds",
+    "wal_dir_size"
    ],
    "v_web_vitals_p75": [
     "budget_p75",
@@ -116980,6 +116986,9 @@
    ],
    "VAPID_SUBJECT": [
     "supabase/functions/send-push-notification/index.ts"
+   ],
+   "VERCEL_ENV": [
+    "vite.config.ts"
    ],
    "VITE_A": [
     "scripts/ai-context/cenarios.mjs"
@@ -119278,6 +119287,11 @@
     "values": "sdr | closer | hybrid"
    },
    {
+    "file": "src/config/deployEnv.ts",
+    "name": "DeployEnv",
+    "values": "production | preview | development | local"
+   },
+   {
     "file": "src/constants/index.ts",
     "name": "SaleStatus",
     "values": "pending | lead | prospecting | qualified | proposal | negotiation | completed | won | closed | lost | cancelled | open"
@@ -120701,6 +120715,10 @@
    {
     "file": "src/components/gamification/DailyChallengesCard.tsx",
     "msg": "Erro ao gerar desafios"
+   },
+   {
+    "file": "src/components/layout/ProductionDbWarningBanner.tsx",
+    "msg": "\n      aria-live="
    },
    {
     "file": "src/components/lead-scoring/LeadNeuralDossier.tsx",
@@ -125203,6 +125221,14 @@
     "text": "Todo edge function que insere em `notifications` DEVE passar por"
    },
    {
+    "file": "supabase/functions/_shared/pg-size.ts",
+    "text": "`NaN`, e `NaN > limite` é sempre `false` — o alerta nunca disparava."
+   },
+   {
+    "file": "supabase/functions/_shared/pg-size_test.ts",
+    "text": "`NaN > limite` é sempre false — era por isso que o alerta de replication slot"
+   },
+   {
     "file": "supabase/functions/_shared/push-preferences.ts",
     "text": "* Motivo pelo qual o push deve ser suprimido, ou `null` se pode ser enviado."
    },
@@ -126005,6 +126031,10 @@
    {
     "file": "supabase/functions/wal-health-alert/index.ts",
     "text": "Autorização: apenas chamada interna (service_role ou X-Cron-Secret do pg_cron)."
+   },
+   {
+    "file": "supabase/functions/wal-health-alert/index.ts",
+    "text": "`NaN > limite` é sempre false: o alerta de lag jamais subia."
    },
    {
     "file": "supabase/functions/wal-health-alert/index.ts",
@@ -141425,6 +141455,11 @@
     "file": "src/components/win-loss/WinLossDealsDrawer.tsx",
     "name": "VIRTUAL_HEIGHT",
     "value": "560"
+   },
+   {
+    "file": "src/config/deployEnv.ts",
+    "name": "PRODUCTION_PROJECT_REF",
+    "value": "'usyxfpqlsspldubptrdl'"
    },
    {
     "file": "src/hooks/use-toast.ts",
@@ -160827,6 +160862,30 @@
     "name": "calcula indicadores a partir da inspeção e do win rate reais"
    },
    {
+    "file": "src/components/navigation/BackButton.test.tsx",
+    "name": "BackButton"
+   },
+   {
+    "file": "src/components/navigation/BackButton.test.tsx",
+    "name": "Esc volta de página numa rota interna"
+   },
+   {
+    "file": "src/components/navigation/BackButton.test.tsx",
+    "name": "Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página"
+   },
+   {
+    "file": "src/components/navigation/BackButton.test.tsx",
+    "name": "Esc não volta quando há modal aberto"
+   },
+   {
+    "file": "src/components/navigation/BackButton.test.tsx",
+    "name": "não renderiza nada na home real do app"
+   },
+   {
+    "file": "src/components/navigation/BackButton.test.tsx",
+    "name": "renderiza o botão numa rota interna"
+   },
+   {
     "file": "src/components/pipeline/DealCard.test.tsx",
     "name": "DealCard — sem dado inventado"
    },
@@ -161403,6 +161462,42 @@
     "name": "nao mostra o aviso de parcial quando todas as leituras funcionaram"
    },
    {
+    "file": "src/config/deployEnv.test.ts",
+    "name": "projectRefFromUrl"
+   },
+   {
+    "file": "src/config/deployEnv.test.ts",
+    "name": "extrai o ref de uma URL de projeto Supabase"
+   },
+   {
+    "file": "src/config/deployEnv.test.ts",
+    "name": "devolve null para o que não é projeto Supabase"
+   },
+   {
+    "file": "src/config/deployEnv.test.ts",
+    "name": "isNonProductionBuildOnProductionDb"
+   },
+   {
+    "file": "src/config/deployEnv.test.ts",
+    "name": "build de produção nunca avisa, mesmo apontando para produção"
+   },
+   {
+    "file": "src/config/deployEnv.test.ts",
+    "name": "preview apontando para o banco de produção avisa"
+   },
+   {
+    "file": "src/config/deployEnv.test.ts",
+    "name": "development e local apontando para produção também avisam"
+   },
+   {
+    "file": "src/config/deployEnv.test.ts",
+    "name": "preview apontando para outro projeto não avisa"
+   },
+   {
+    "file": "src/config/deployEnv.test.ts",
+    "name": "URL vazia ou inválida não avisa (não inventa risco)"
+   },
+   {
     "file": "src/config/dominio-publico.test.ts",
     "name": "domínio público do app"
    },
@@ -161497,6 +161592,18 @@
    {
     "file": "src/hooks/useBackNavigation.test.ts",
     "name": "cai no dashboard em rota de primeiro nível sem padrão conhecido"
+   },
+   {
+    "file": "src/hooks/useBackNavigation.test.ts",
+    "name": "isHomePath"
+   },
+   {
+    "file": "src/hooks/useBackNavigation.test.ts",
+    "name": "reconhece as URLs que o app de fato usa como home"
+   },
+   {
+    "file": "src/hooks/useBackNavigation.test.ts",
+    "name": "não confunde rota interna com a home"
    },
    {
     "file": "src/hooks/useClientsNeedingContact.test.tsx",
@@ -229304,13 +229411,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `preview` para `step` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/pages/ImportExport.tsx"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `any` para `trigger_stage` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/cadences/EnrollmentRulesDialog.tsx",
@@ -230245,7 +230345,7 @@
   },
   "vite.config.ts": {
    "path": "vite.config.ts",
-   "lines": 291,
+   "lines": 298,
    "exports": [
     "default defineConfig"
    ],
@@ -230254,7 +230354,8 @@
     "NODE_ENV",
     "SENTRY_AUTH_TOKEN",
     "SENTRY_ORG",
-    "SENTRY_PROJECT"
+    "SENTRY_PROJECT",
+    "VERCEL_ENV"
    ],
    "rule_comments": [
     "`vendor-????????.js` casa apenas o hash de 8 chars, excluindo os",
@@ -233250,7 +233351,7 @@
   },
   "src/App.tsx": {
    "path": "src/App.tsx",
-   "lines": 140,
+   "lines": 144,
    "exports": [
     "default App"
    ],
@@ -233267,7 +233368,7 @@
   },
   "src/global.d.ts": {
    "path": "src/global.d.ts",
-   "lines": 52,
+   "lines": 57,
    "doc": "Ambient declarations for packages whose type exports are not resolved by TypeScript's \"bundler\" moduleResolution (private-registry builds or missing exports.types field in package.json)."
   },
   "src/main.tsx": {
@@ -242648,6 +242749,16 @@
     "const NavigationHud"
    ]
   },
+  "src/components/layout/ProductionDbWarningBanner.tsx": {
+   "path": "src/components/layout/ProductionDbWarningBanner.tsx",
+   "lines": 37,
+   "exports": [
+    "function ProductionDbWarningBanner"
+   ],
+   "errors": [
+    "\n      aria-live="
+   ]
+  },
   "src/components/layout/sidebar/sidebarMenuData.ts": {
    "path": "src/components/layout/sidebar/sidebarMenuData.ts",
    "lines": 456,
@@ -243166,9 +243277,22 @@
     }
    ]
   },
+  "src/components/navigation/BackButton.test.tsx": {
+   "path": "src/components/navigation/BackButton.test.tsx",
+   "lines": 90,
+   "is_test": true,
+   "tests": [
+    "BackButton",
+    "Esc volta de página numa rota interna",
+    "Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página",
+    "Esc não volta quando há modal aberto",
+    "não renderiza nada na home real do app",
+    "renderiza o botão numa rota interna"
+   ]
+  },
   "src/components/navigation/BackButton.tsx": {
    "path": "src/components/navigation/BackButton.tsx",
-   "lines": 204,
+   "lines": 214,
    "exports": [
     "const BackButton"
    ]
@@ -251438,6 +251562,45 @@
     "TOKEN_REFRESH_INTERVAL_MS: 4 * 60 * 1000,"
    ]
   },
+  "src/config/deployEnv.test.ts": {
+   "path": "src/config/deployEnv.test.ts",
+   "lines": 59,
+   "is_test": true,
+   "tests": [
+    "projectRefFromUrl",
+    "extrai o ref de uma URL de projeto Supabase",
+    "devolve null para o que não é projeto Supabase",
+    "isNonProductionBuildOnProductionDb",
+    "build de produção nunca avisa, mesmo apontando para produção",
+    "preview apontando para o banco de produção avisa",
+    "development e local apontando para produção também avisam",
+    "preview apontando para outro projeto não avisa",
+    "URL vazia ou inválida não avisa (não inventa risco)"
+   ]
+  },
+  "src/config/deployEnv.ts": {
+   "path": "src/config/deployEnv.ts",
+   "lines": 48,
+   "exports": [
+    "const PRODUCTION_PROJECT_REF",
+    "type DeployEnv",
+    "const deployEnv",
+    "function projectRefFromUrl",
+    "function isNonProductionBuildOnProductionDb"
+   ],
+   "enums": [
+    {
+     "name": "DeployEnv",
+     "values": "production | preview | development | local"
+    }
+   ],
+   "params": [
+    {
+     "name": "PRODUCTION_PROJECT_REF",
+     "value": "'usyxfpqlsspldubptrdl'"
+    }
+   ]
+  },
   "src/config/dominio-publico.test.ts": {
    "path": "src/config/dominio-publico.test.ts",
    "lines": 45,
@@ -251877,7 +252040,7 @@
   },
   "src/hooks/useBackNavigation.test.ts": {
    "path": "src/hooks/useBackNavigation.test.ts",
-   "lines": 35,
+   "lines": 62,
    "is_test": true,
    "tests": [
     "resolveBackFallback",
@@ -251885,13 +252048,17 @@
     "sobe um nível quando o último segmento é numérico",
     "usa o override quando o prefixo não é rota de listagem",
     "sobe para a raiz da seção admin em subpágina sem id",
-    "cai no dashboard em rota de primeiro nível sem padrão conhecido"
+    "cai no dashboard em rota de primeiro nível sem padrão conhecido",
+    "isHomePath",
+    "reconhece as URLs que o app de fato usa como home",
+    "não confunde rota interna com a home"
    ]
   },
   "src/hooks/useBackNavigation.ts": {
    "path": "src/hooks/useBackNavigation.ts",
-   "lines": 134,
+   "lines": 146,
    "exports": [
+    "function isHomePath",
     "function resolveBackFallback",
     "function hasOpenDialog",
     "function useBackNavigation"
@@ -280541,6 +280708,23 @@
     "notify"
    ]
   },
+  "supabase/functions/_shared/pg-size.ts": {
+   "path": "supabase/functions/_shared/pg-size.ts",
+   "lines": 46,
+   "exports": [
+    "function parsePgSizePretty"
+   ],
+   "rule_comments": [
+    "`NaN`, e `NaN > limite` é sempre `false` — o alerta nunca disparava."
+   ]
+  },
+  "supabase/functions/_shared/pg-size_test.ts": {
+   "path": "supabase/functions/_shared/pg-size_test.ts",
+   "lines": 50,
+   "rule_comments": [
+    "`NaN > limite` é sempre false — era por isso que o alerta de replication slot"
+   ]
+  },
   "supabase/functions/_shared/pii.ts": {
    "path": "supabase/functions/_shared/pii.ts",
    "lines": 60,
@@ -296015,7 +296199,7 @@
   },
   "supabase/functions/wal-health-alert/index.ts": {
    "path": "supabase/functions/wal-health-alert/index.ts",
-   "lines": 268,
+   "lines": 299,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -296032,9 +296216,12 @@
      "value"
     ],
     "v_platform_wal_health": [
-     "long_running_tx",
+     "active_slots",
+     "inactive_slots",
+     "long_running_tx_count",
      "max_slot_lag_bytes",
-     "wal_size_bytes"
+     "oldest_tx_age_seconds",
+     "wal_dir_size"
     ]
    },
    "env": [
@@ -296087,6 +296274,7 @@
    ],
    "rule_comments": [
     "Autorização: apenas chamada interna (service_role ou X-Cron-Secret do pg_cron).",
+    "`NaN > limite` é sempre false: o alerta de lag jamais subia.",
     "Replication slot lag* — ${bytes(slotLag)} (limite ${",
     "WAL size acima do limite* — ${bytes(walSize)} (limite ${"
    ],
@@ -303210,10 +303398,48 @@
   }
  },
  "git": {
-  "sha": "535685bdea6d3379f59ab22df94a38de6f71076a",
+  "sha": "6212153c28753d1080e74d8d56f0a2f604023c86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6212153",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "feat(config): avisa quando um deploy de teste fala com o banco de produção (#795)",
+    "files": [
+     ".gitignore",
+     "src/App.tsx",
+     "src/components/layout/ProductionDbWarningBanner.tsx",
+     "src/config/deployEnv.test.ts",
+     "src/config/deployEnv.ts",
+     "src/global.d.ts",
+     "vite.config.ts"
+    ]
+   },
+   {
+    "sha": "e06303d",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(config): wal-health-alert lia colunas que não existem na view (#797)",
+    "files": [
+     "supabase/functions/_shared/pg-size.ts",
+     "supabase/functions/_shared/pg-size_test.ts",
+     "supabase/functions/wal-health-alert/index.ts"
+    ]
+   },
+   {
+    "sha": "7cfb3b8",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): o Esc deixa de perder o formulário e de sair do app na home (#804)",
+    "files": [
+     "src/components/navigation/BackButton.test.tsx",
+     "src/components/navigation/BackButton.tsx",
+     "src/hooks/useBackNavigation.test.ts",
+     "src/hooks/useBackNavigation.ts"
+    ]
+   },
    {
     "sha": "535685b",
     "date": "2026-12-01",
@@ -303548,43 +303774,6 @@
      "src/components/dashboard/IntegrationStatusPanel.test.tsx",
      "src/components/dashboard/IntegrationStatusPanel.tsx"
     ]
-   },
-   {
-    "sha": "c720950",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: restaura escrita bloqueada por RLS (cadencia, follow-up, conversas e error_logs) (#756)",
-    "files": [
-     "docs/qa/03-ACHADOS.md",
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/sales/useSalesAssistant.test.tsx",
-     "src/hooks/sales/useSalesAssistant.ts",
-     "src/pages/FollowUpAudit.tsx",
-     "supabase/migrations/20261128120000_restaura_escrita_bloqueada_por_rls.sql"
-    ]
-   },
-   {
-    "sha": "bae0352",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: painel de integracao le os logs reais de email (#758)",
-    "files": [
-     "src/components/dashboard/IntegrationStatusPanel.test.tsx",
-     "src/components/dashboard/IntegrationStatusPanel.tsx"
-    ]
-   },
-   {
-    "sha": "5f1c0cd",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: tira a escrita de log e de tendencia do navegador (etapas 052 e 053) (#757)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/dashboard/IntegrationStatusPanel.tsx",
-     "src/components/lead-scoring/LeadScoringDashboard.tsx",
-     "src/hooks/useLeadScoring.test.tsx",
-     "src/hooks/useLeadScoring.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -303605,8 +303794,12 @@
     3
    ],
    [
-    "src/components/dashboard/IntegrationStatusPanel.tsx",
-    3
+    "src/App.tsx",
+    2
+   ],
+   [
+    "supabase/functions/wal-health-alert/index.ts",
+    2
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -303621,51 +303814,47 @@
     2
    ],
    [
-    "src/components/dashboard/IntegrationStatusPanel.test.tsx",
-    2
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
-    2
-   ],
-   [
-    "src/components/analytics/ClientHealthPanel.tsx",
+    ".gitignore",
     1
    ],
    [
-    "src/components/sdr/TopSDRsRanking.tsx",
+    "src/components/layout/ProductionDbWarningBanner.tsx",
     1
    ],
    [
-    "src/hooks/deal-intelligence/useAtRiskDeals.ts",
+    "src/config/deployEnv.test.ts",
     1
    ],
    [
-    "src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts",
+    "src/config/deployEnv.ts",
     1
    ],
    [
-    "src/hooks/follow-up/useFollowUpData.ts",
+    "src/global.d.ts",
     1
    ],
    [
-    "src/hooks/sales/useSalespersonCoaching.ts",
+    "vite.config.ts",
     1
    ],
    [
-    "src/hooks/tasks/useTaskQueries.ts",
+    "supabase/functions/_shared/pg-size.ts",
     1
    ],
    [
-    "src/hooks/useClosingTime.ts",
+    "supabase/functions/_shared/pg-size_test.ts",
     1
    ],
    [
-    "src/hooks/useDealSLAs.ts",
+    "src/components/navigation/BackButton.test.tsx",
     1
    ],
    [
-    "src/hooks/useInactiveDeals.test.tsx",
+    "src/components/navigation/BackButton.tsx",
+    1
+   ],
+   [
+    "src/hooks/useBackNavigation.test.ts",
     1
    ]
   ]

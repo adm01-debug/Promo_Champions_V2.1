@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1295,
+ "total": 1296,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -90,7 +90,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 140,
+   "linhas": 144,
    "dominio": null,
    "hooks_locais": [],
    "tabelas": [],
@@ -9022,6 +9022,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/layout/ProductionDbWarningBanner.tsx",
+   "exports": [
+    "ProductionDbWarningBanner"
+   ],
+   "export_default": null,
+   "linhas": 37,
+   "dominio": "components/layout",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/lead-routing/CapacityDashboard.tsx",
    "exports": [
     "CapacityDashboard"
@@ -9577,7 +9591,7 @@
     "BackButton"
    ],
    "export_default": null,
-   "linhas": 204,
+   "linhas": 214,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useBackNavigation"

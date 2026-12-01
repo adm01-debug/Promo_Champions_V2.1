@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2363,
- "arestas": 9765,
+ "nos": 2367,
+ "arestas": 9770,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -274,7 +274,7 @@
   {
    "modulo": "integrations/supabase",
    "depende_de": 0,
-   "importado_por": 96
+   "importado_por": 97
   },
   {
    "modulo": "lib/supabase",

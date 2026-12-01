@@ -1,9 +1,9 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 75,
+ "total": 76,
  "por_camada": {
-  "config": 3,
+  "config": 4,
   "contexts": 1,
   "integrations": 4,
   "lib": 54,
@@ -266,6 +266,33 @@
    "orfao": false
   },
   {
+   "arquivo": "src/config/deployEnv.ts",
+   "camada": "config",
+   "exports": [
+    "DeployEnv",
+    "PRODUCTION_PROJECT_REF",
+    "deployEnv",
+    "isNonProductionBuildOnProductionDb",
+    "projectRefFromUrl"
+   ],
+   "export_default": null,
+   "linhas": 48,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/layout"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/config/external.ts",
    "camada": "config",
    "exports": [
@@ -512,8 +539,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 16,
+   "usado_por": 17,
    "usado_por_modulos": [
+    "components/layout",
     "components/search",
     "components/settings",
     "hooks",

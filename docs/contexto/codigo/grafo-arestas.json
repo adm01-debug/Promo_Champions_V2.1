@@ -70,6 +70,7 @@
    "src/components/command/CommandPalette.tsx",
    "src/components/gamification/XPToast.tsx",
    "src/components/keyboard/KeyboardShortcutsProvider.tsx",
+   "src/components/layout/ProductionDbWarningBanner.tsx",
    "src/components/navigation/RouteProgressBar.tsx",
    "src/components/performance/PerformanceMonitor.tsx",
    "src/components/shared/GlobalErrorBoundary.tsx",
@@ -4189,6 +4190,10 @@
    "src/components/ui/dialog.tsx",
    "src/hooks/useGlobalKeyboardShortcuts.ts",
    "src/lib/haptics.ts"
+  ],
+  "src/components/layout/ProductionDbWarningBanner.tsx": [
+   "src/config/deployEnv.ts",
+   "src/integrations/supabase/env.ts"
   ],
   "src/components/lead-routing/CapacityDashboard.tsx": [
    "src/components/lead-routing/routingHelpers.ts",
@@ -12389,6 +12394,9 @@
   "supabase/functions/_shared/oauth-state_test.ts": [
    "supabase/functions/_shared/oauth-state.ts"
   ],
+  "supabase/functions/_shared/pg-size_test.ts": [
+   "supabase/functions/_shared/pg-size.ts"
+  ],
   "supabase/functions/_shared/push-preferences_test.ts": [
    "supabase/functions/_shared/push-preferences.ts"
   ],
@@ -13744,6 +13752,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/pg-size.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/retry.ts"
   ],
