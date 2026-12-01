@@ -123,29 +123,45 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'),
-      // zustand@4.5.7 exports map declares .mjs files (import condition) but ships
-      // only .js files — Rollup fails to resolve during production build. Point all
-      // sub-path imports at the actual ESM files that exist on disk.
-      'zustand/traditional': resolve(
-        __dirname,
-        'node_modules/zustand/esm/traditional.js'
-      ),
-      'zustand/shallow': resolve(__dirname, 'node_modules/zustand/esm/shallow.js'),
-      'zustand/vanilla': resolve(__dirname, 'node_modules/zustand/esm/vanilla.js'),
-      'zustand/middleware': resolve(__dirname, 'node_modules/zustand/esm/middleware.js'),
+      // O exports map do zustand usa curinga ("./*" -> "./esm/*.mjs") e o
+      // bundler nao resolve esse padrao no build de producao: falha com
+      // "No such file or directory". Os aliases apontam direto para o arquivo
+      // ESM que existe em disco.
+      //
+      // DUAS CORRECOES FEITAS EM 2026-12-02, as duas descobertas quando o
+      // @xyflow/react 13 passou a importar zustand/shallow e zustand/vanilla:
+      //
+      // 1. Extensao: os caminhos foram escritos para o zustand 4.5.7, que
+      //    publicava esm/*.js. O zustand 5 publica esm/*.mjs, entao TODOS
+      //    apontavam para arquivo inexistente. Ficou invisivel porque nada
+      //    importava esses sub-caminhos.
+      //
+      // 2. ORDEM: alias do Vite casa por PREFIXO. Com 'zustand/vanilla' antes
+      //    de 'zustand/vanilla/shallow', o import
+      //    `from 'zustand/vanilla/shallow'` (que o proprio
+      //    zustand/esm/shallow.mjs faz) virava
+      //    .../esm/vanilla.mjs/shallow -> "Not a directory". Os sub-caminhos
+      //    mais especificos precisam vir PRIMEIRO. Nao reordene sem rodar
+      //    `npm run build`.
       'zustand/middleware/immer': resolve(
         __dirname,
-        'node_modules/zustand/esm/middleware/immer.js'
+        'node_modules/zustand/esm/middleware/immer.mjs'
       ),
       'zustand/vanilla/shallow': resolve(
         __dirname,
-        'node_modules/zustand/esm/vanilla/shallow.js'
+        'node_modules/zustand/esm/vanilla/shallow.mjs'
       ),
       'zustand/react/shallow': resolve(
         __dirname,
-        'node_modules/zustand/esm/react/shallow.js'
+        'node_modules/zustand/esm/react/shallow.mjs'
       ),
-      'zustand/context': resolve(__dirname, 'node_modules/zustand/esm/context.js'),
+      'zustand/traditional': resolve(
+        __dirname,
+        'node_modules/zustand/esm/traditional.mjs'
+      ),
+      'zustand/shallow': resolve(__dirname, 'node_modules/zustand/esm/shallow.mjs'),
+      'zustand/vanilla': resolve(__dirname, 'node_modules/zustand/esm/vanilla.mjs'),
+      'zustand/middleware': resolve(__dirname, 'node_modules/zustand/esm/middleware.mjs'),
     },
   },
   optimizeDeps: {

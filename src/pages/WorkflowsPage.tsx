@@ -6,13 +6,11 @@ import {
   Controls,
   MiniMap,
   addEdge,
-  applyEdgeChanges,
-  applyNodeChanges,
   type Node,
   type Edge,
   type Connection,
-  type NodeChange,
-  type EdgeChange,
+  type OnNodesChange,
+  type OnEdgesChange,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -87,12 +85,14 @@ export default function WorkflowsPage() {
 
   const { data: executions } = useWorkflowExecutions(editing?.id);
 
-  const onNodesChange = useCallback(
-    (changes: NodeChange[]) => setNodes(nds => applyNodeChanges(changes, nds)),
+  // @xyflow/react 13: o callback recebe um changeset com applyTo, em vez de um
+  // array para applyNodeChanges (que deixou de ser exportado).
+  const onNodesChange = useCallback<OnNodesChange>(
+    changes => setNodes(nds => changes.applyTo(nds)),
     []
   );
-  const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) => setEdges(eds => applyEdgeChanges(changes, eds)),
+  const onEdgesChange = useCallback<OnEdgesChange>(
+    changes => setEdges(eds => changes.applyTo(eds)),
     []
   );
   const onConnect = useCallback(
