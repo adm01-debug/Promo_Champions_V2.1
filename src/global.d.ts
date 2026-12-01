@@ -49,3 +49,8 @@ interface SpeechRecognitionErrorEvent extends Event {
   readonly error: string;
   readonly message: string;
 }
+
+// Injetado em tempo de build por vite.config.ts a partir de VERCEL_ENV
+// ('production' | 'preview' | 'development'); '' fora da Vercel.
+// Ver src/config/deployEnv.ts.
+declare const __DEPLOY_ENV__: string;
