@@ -7545,10 +7545,11 @@
     "CyberArenaBackground"
    ],
    "export_default": null,
-   "linhas": 125,
+   "linhas": 141,
    "dominio": "components/effects",
    "hooks_locais": [
-    "useDashboardTheme"
+    "useDashboardTheme",
+    "useTheme"
    ],
    "tabelas": [],
    "edges": [],

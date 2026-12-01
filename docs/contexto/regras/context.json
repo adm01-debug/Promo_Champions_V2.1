@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b8a1abfae7251e7cb0d912fa1b10ba332486ef18",
+  "sha": "83a63d9c420f9e70bd01be73c4b3dd2001fdbb86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 15:55 UTC",
-  "files_total": 3766,
-  "code_files": 3391,
-  "code_lines": 491588
+  "generated_at": "2026-12-01 16:02 UTC",
+  "files_total": 3768,
+  "code_files": 3393,
+  "code_lines": 491798
  },
  "version": "1.3.2",
- "facts_hash": "80adfa8dd8430e1c",
+ "facts_hash": "ec8ec127fec09ea7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,7 +433,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1420,
+   ".tsx": 1422,
    ".ts": 1158,
    ".sql": 731,
    ".mjs": 72,
@@ -103868,7 +103868,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1249,
+  "components_count": 1250,
   "hooks": [
    {
     "name": "useContacts",
@@ -107856,8 +107856,8 @@
   },
   {
    "module": "src/components",
-   "files": 1249,
-   "lines": 196135,
+   "files": 1250,
+   "lines": 196206,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108190,8 +108190,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 566,
-   "lines": 67245,
+   "files": 567,
+   "lines": 67384,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -159045,6 +159045,10 @@
    },
    {
     "file": "src/components/effects/CyberArenaBackground.tsx",
+    "line": "* porque 40-50% de claro compoe sobre quase-preto. O modo claro nao"
+   },
+   {
+    "file": "src/components/effects/CyberArenaBackground.tsx",
     "line": "speedY: -(Math.random() * 0.5 + 0.2),"
    },
    {
@@ -160810,6 +160814,22 @@
     "name": "exibe ações e raciocínio vindos de deal_health_scores"
    },
    {
+    "file": "src/components/effects/CyberArenaBackground.test.tsx",
+    "name": "CyberArenaBackground"
+   },
+   {
+    "file": "src/components/effects/CyberArenaBackground.test.tsx",
+    "name": "não desenha nada no modo claro, mesmo com o eixo cyber ativo"
+   },
+   {
+    "file": "src/components/effects/CyberArenaBackground.test.tsx",
+    "name": "desenha no modo escuro"
+   },
+   {
+    "file": "src/components/effects/CyberArenaBackground.test.tsx",
+    "name": "não desenha quando o eixo é standard"
+   },
+   {
     "file": "src/components/email/aiEmailComposer.test.ts",
     "name": "AIEmailComposer mapping logic"
    },
@@ -162072,6 +162092,34 @@
    {
     "file": "src/hooks/useSyncedSetting.test.tsx",
     "name": "reset limpa o cache local e apaga a preferencia no servidor"
+   },
+   {
+    "file": "src/hooks/useTheme.test.tsx",
+    "name": "useTheme"
+   },
+   {
+    "file": "src/hooks/useTheme.test.tsx",
+    "name": "lê o tema que já está aplicado no documento"
+   },
+   {
+    "file": "src/hooks/useTheme.test.tsx",
+    "name": "setTheme aplica a classe no <html> e persiste"
+   },
+   {
+    "file": "src/hooks/useTheme.test.tsx",
+    "name": "duas instâncias ficam em sincronia — era o bug"
+   },
+   {
+    "file": "src/hooks/useTheme.test.tsx",
+    "name": "toggleTheme decide pelo documento, não por estado velho"
+   },
+   {
+    "file": "src/hooks/useTheme.test.tsx",
+    "name": "fonte única de tema"
+   },
+   {
+    "file": "src/hooks/useTheme.test.tsx",
+    "name": "nada em src/ importa next-themes (não tem provider, é no-op)"
    },
    {
     "file": "src/hooks/useUnsavedDialogGuard.test.ts",
@@ -241440,13 +241488,28 @@
     }
    ]
   },
+  "src/components/effects/CyberArenaBackground.test.tsx": {
+   "path": "src/components/effects/CyberArenaBackground.test.tsx",
+   "lines": 55,
+   "is_test": true,
+   "rule_comments": [
+    "tema. Decoração escura não pode se desenhar sobre tema claro."
+   ],
+   "tests": [
+    "CyberArenaBackground",
+    "não desenha nada no modo claro, mesmo com o eixo cyber ativo",
+    "desenha no modo escuro",
+    "não desenha quando o eixo é standard"
+   ]
+  },
   "src/components/effects/CyberArenaBackground.tsx": {
    "path": "src/components/effects/CyberArenaBackground.tsx",
-   "lines": 125,
+   "lines": 141,
    "exports": [
     "const CyberArenaBackground"
    ],
    "percents": [
+    "* porque 40-50% de claro compoe sobre quase-preto. O modo claro nao",
     "speedY: -(Math.random() * 0.5 + 0.2),"
    ]
   },
@@ -257867,9 +257930,26 @@
     "staleTime: 5 * 60 * 1000,"
    ]
   },
+  "src/hooks/useTheme.test.tsx": {
+   "path": "src/hooks/useTheme.test.tsx",
+   "lines": 104,
+   "is_test": true,
+   "tests": [
+    "useTheme",
+    "lê o tema que já está aplicado no documento",
+    "setTheme aplica a classe no <html> e persiste",
+    "duas instâncias ficam em sincronia — era o bug",
+    "toggleTheme decide pelo documento, não por estado velho",
+    "fonte única de tema",
+    "nada em src/ importa next-themes (não tem provider, é no-op)"
+   ],
+   "side_effects": [
+    ".add('dark'"
+   ]
+  },
   "src/hooks/useTheme.ts": {
    "path": "src/hooks/useTheme.ts",
-   "lines": 28,
+   "lines": 63,
    "exports": [
     "function useTheme"
    ],
@@ -303533,10 +303613,24 @@
   }
  },
  "git": {
-  "sha": "b8a1abfae7251e7cb0d912fa1b10ba332486ef18",
+  "sha": "83a63d9c420f9e70bd01be73c4b3dd2001fdbb86",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "83a63d9",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): o botão de claro/escuro passa a mudar a tela de verdade (#807)",
+    "files": [
+     "src/components/command/CommandPalette.tsx",
+     "src/components/effects/CyberArenaBackground.test.tsx",
+     "src/components/effects/CyberArenaBackground.tsx",
+     "src/components/keyboard/KeyboardShortcutsProvider.tsx",
+     "src/hooks/useTheme.test.tsx",
+     "src/hooks/useTheme.ts"
+    ]
+   },
    {
     "sha": "b8a1abf",
     "date": "2026-12-01",
@@ -303911,15 +304005,6 @@
      "supabase/functions/receive-credit-decision/index.ts",
      "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql"
     ]
-   },
-   {
-    "sha": "736d7cc",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: tolera concorrencia no invariante de sequencia do stress de conversao (#762)",
-    "files": [
-     "supabase/tests/quote-to-sale-stress.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -303964,6 +304049,30 @@
     2
    ],
    [
+    "src/components/command/CommandPalette.tsx",
+    1
+   ],
+   [
+    "src/components/effects/CyberArenaBackground.test.tsx",
+    1
+   ],
+   [
+    "src/components/effects/CyberArenaBackground.tsx",
+    1
+   ],
+   [
+    "src/components/keyboard/KeyboardShortcutsProvider.tsx",
+    1
+   ],
+   [
+    "src/hooks/useTheme.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/useTheme.ts",
+    1
+   ],
+   [
     "src/pages/Index.test.tsx",
     1
    ],
@@ -303977,30 +304086,6 @@
    ],
    [
     "src/components/gamification/CreateChallengeDialog.tsx",
-    1
-   ],
-   [
-    "src/components/security/IPWhitelistManager.tsx",
-    1
-   ],
-   [
-    "src/components/vendedores/GoalEditDialog.test.tsx",
-    1
-   ],
-   [
-    "src/components/vendedores/GoalEditDialog.tsx",
-    1
-   ],
-   [
-    "src/components/vendedores/SalespersonForm.tsx",
-    1
-   ],
-   [
-    "src/components/win-loss/WinLossSavedViews.tsx",
-    1
-   ],
-   [
-    "src/hooks/useUnsavedDialogGuard.test.ts",
     1
    ]
   ]

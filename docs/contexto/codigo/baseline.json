@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b8a1abfae7251e7cb0d912fa1b10ba332486ef18",
+  "commit": "83a63d9c420f9e70bd01be73c4b3dd2001fdbb86",
   "branch": "main",
-  "data_commit": "2026-12-01T12:55:17-03:00",
+  "data_commit": "2026-12-01T13:02:12-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "83a63d9",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): o botão de claro/escuro passa a mudar a tela de verdade (#807)"
+   },
    {
     "sha": "b8a1abf",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "4f2fc32",
     "data": "2026-11-28",
     "assunto": "fix: da rota e link ao hub de insights conversacionais (#768)"
-   },
-   {
-    "sha": "42e1045",
-    "data": "2026-11-26",
-    "assunto": "fix: tira a leitura anonima das metricas de conversao e do SLO (#763)"
    }
   ],
-  "arquivos_mudados_7d": 157,
+  "arquivos_mudados_7d": 163,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3754,
-  "arquivos_codigo": 2660,
-  "linhas_codigo": 455808,
+  "arquivos_total": 3756,
+  "arquivos_codigo": 2662,
+  "linhas_codigo": 456018,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 422,
   "migrations": 719,
   "cron_jobs": 41,
-  "testes": 301,
+  "testes": 303,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1249,
-   "linhas": 196136
+   "arquivos": 1250,
+   "linhas": 196207
   },
   "src/config": {
    "arquivos": 6,
@@ -607,8 +607,8 @@
    "linhas": 747
   },
   "src/hooks": {
-   "arquivos": 566,
-   "linhas": 67245
+   "arquivos": 567,
+   "linhas": 67384
   },
   "src/integrations": {
    "arquivos": 5,

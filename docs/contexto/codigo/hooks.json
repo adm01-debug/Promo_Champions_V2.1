@@ -240,7 +240,7 @@
     "src/components/organisms/AppSidebar.tsx",
     "src/components/organisms/DesktopTopBar.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/contexts/GamificationContext.tsx",
@@ -11037,20 +11037,24 @@
    "hooks_exportados": [
     "useTheme"
    ],
-   "linhas": 28,
+   "linhas": 63,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
+    "useCallback",
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 4,
    "usado_por_arquivos": [
-    "src/components/atoms/ThemeToggle.tsx"
+    "src/components/atoms/ThemeToggle.tsx",
+    "src/components/command/CommandPalette.tsx",
+    "src/components/effects/CyberArenaBackground.tsx",
+    "src/components/keyboard/KeyboardShortcutsProvider.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useTrendsData.ts",

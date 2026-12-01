@@ -2009,6 +2009,7 @@
    "src/components/ui/command.tsx",
    "src/contexts/I18nContext.tsx",
    "src/hooks/semantic/useSemanticSearch.ts",
+   "src/hooks/useTheme.ts",
    "src/hooks/useUserRoles.ts",
    "src/lib/navigationGuard.ts",
    "src/routes/routeAccess.ts"
@@ -3541,7 +3542,8 @@
    "src/hooks/dialer/usePowerDialer.ts"
   ],
   "src/components/effects/CyberArenaBackground.tsx": [
-   "src/contexts/DashboardThemeContext.tsx"
+   "src/contexts/DashboardThemeContext.tsx",
+   "src/hooks/useTheme.ts"
   ],
   "src/components/email/AIEmailComposerButton.tsx": [
    "src/components/email/AIEmailComposerDialog.tsx",
@@ -4192,6 +4194,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/dialog.tsx",
    "src/hooks/useGlobalKeyboardShortcuts.ts",
+   "src/hooks/useTheme.ts",
    "src/lib/haptics.ts"
   ],
   "src/components/layout/ProductionDbWarningBanner.tsx": [
