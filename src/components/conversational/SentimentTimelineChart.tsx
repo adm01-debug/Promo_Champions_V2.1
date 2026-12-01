@@ -25,6 +25,8 @@ import { severityHexColor, type CriticalMoment } from './criticalMomentsHelpers'
 import type { Intent } from './IntentTracker';
 import { Badge } from '@/components/ui/badge';
 import { BattleCardSuggestion } from './BattleCardSuggestion';
+import { escolherBattleCard } from './intentHelpers';
+import { useCompetitorMentions } from '@/hooks/conversational/useCompetitorMentions';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface Props {
@@ -61,6 +63,7 @@ export const SentimentTimelineChart = ({
   intents = [],
   hideTitle = false,
 }: Props) => {
+  const { data: mencoes } = useCompetitorMentions(recordingId);
   const { data: timeline, isLoading } = useSentimentTimeline(recordingId);
   const analyze = useAnalyzeSentiment();
   const [selectedShift, setSelectedShift] = useState<{
@@ -236,10 +239,21 @@ export const SentimentTimelineChart = ({
                 "
               </p>
 
-              <BattleCardSuggestion
-                battleCardId="mock-id"
-                competitorName="Concorrente Direto"
-              />
+              {/* O battle card sai da mencao real a concorrente nesta
+                  gravacao. Sem mencao com battle_card_id, nao ha cartao a
+                  sugerir — e nao se inventa um id. */}
+              {(() => {
+                const sugestao = escolherBattleCard(
+                  mencoes,
+                  selectedShift.start_sec ?? null
+                );
+                return sugestao ? (
+                  <BattleCardSuggestion
+                    battleCardId={sugestao.battleCardId}
+                    competitorName={sugestao.competitorName}
+                  />
+                ) : null;
+              })()}
             </motion.div>
           )}
         </AnimatePresence>

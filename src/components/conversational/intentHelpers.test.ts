@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { derivarIntents, formatarInstante } from './intentHelpers';
+import { derivarIntents, escolherBattleCard, formatarInstante } from './intentHelpers';
 
 describe('derivarIntents — intents a partir do banco, sem instante inventado', () => {
   it('sem fonte nenhuma devolve lista vazia', () => {
@@ -128,5 +128,68 @@ describe('formatarInstante', () => {
     expect(formatarInstante(null)).toBe('—');
     expect(formatarInstante(-1)).toBe('—');
     expect(formatarInstante(Number.NaN)).toBe('—');
+  });
+});
+
+describe('escolherBattleCard — sugestao de battle card na virada de sentimento', () => {
+  const comCartao = {
+    id: 'm1',
+    competitor_name: 'Concorrente X',
+    timestamp_sec: 100,
+    context_snippet: null,
+    battle_card_id: 'aaaaaaaa-0000-0000-0000-000000000001',
+  };
+  const outroComCartao = {
+    id: 'm2',
+    competitor_name: 'Concorrente Y',
+    timestamp_sec: 300,
+    context_snippet: null,
+    battle_card_id: 'aaaaaaaa-0000-0000-0000-000000000002',
+  };
+  const semCartao = {
+    id: 'm3',
+    competitor_name: 'Concorrente Z',
+    timestamp_sec: 90,
+    context_snippet: null,
+    battle_card_id: null,
+  };
+
+  it('sem mencao nenhuma devolve null — nao inventa id', () => {
+    expect(escolherBattleCard(null, 120)).toBeNull();
+    expect(escolherBattleCard([], 120)).toBeNull();
+  });
+
+  it('mencao sem battle_card_id nao serve de sugestao', () => {
+    expect(escolherBattleCard([semCartao], 90)).toBeNull();
+  });
+
+  it('escolhe a mencao com battle card mais proxima do instante da virada', () => {
+    expect(escolherBattleCard([comCartao, outroComCartao], 280)).toMatchObject({
+      battleCardId: outroComCartao.battle_card_id,
+      competitorName: 'Concorrente Y',
+    });
+    expect(escolherBattleCard([comCartao, outroComCartao], 110)).toMatchObject({
+      competitorName: 'Concorrente X',
+    });
+  });
+
+  it('sem instante na virada, usa a primeira mencao com battle card', () => {
+    expect(
+      escolherBattleCard([semCartao, comCartao, outroComCartao], null)
+    ).toMatchObject({
+      competitorName: 'Concorrente X',
+    });
+  });
+
+  it('mencao com battle card mas sem instante nao vence a que tem instante', () => {
+    const semInstante = {
+      ...comCartao,
+      id: 'm4',
+      timestamp_sec: null,
+      competitor_name: 'Sem hora',
+    };
+    expect(escolherBattleCard([semInstante, outroComCartao], 290)?.competitorName).toBe(
+      'Concorrente Y'
+    );
   });
 });
