@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 294,
+ "total": 295,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 221
+  "unit": 222
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 206
+   "arquivos": 207
   },
   {
    "padrao": "tests/",
@@ -1898,6 +1898,13 @@
     "src/hooks/quoteErrorMessages.ts"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/reduced-motion.test.ts",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [],
+   "casos": 7
   },
   {
    "arquivo": "src/test/regressions.test.ts",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `aa9999b21a` · branch `main` · 2026-12-01 14:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19af388ac3` · branch `main` · 2026-12-01 14:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4312,7 +4312,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1890 testes em 256 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1895 testes em 257 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4447,6 +4447,7 @@ _nenhum item encontrado_
 | `src/test/csv-export.test.ts` | 5 | CSV Export Utils · formatDateForExport should format correctly · formatPercentForExport should format correctly · formatCurrencyForExport should format correctly … |
 | `src/test/feed-batalha-post-unico.test.ts` | 5 | migration feed_batalha_post_unico · remove o trigger duplicado tr_victory_battle de forma idempotente · nenhuma migration posterior recria tr_victory_battle · fn_notify_victory vira o caminho único e idempotente por battle_id … |
 | `src/test/quote-error-messages.test.ts` | 5 | parseConvertQuoteError (módulo standalone) · normaliza espaços em branco antes do prefixo · devolve UNKNOWN para prefixo inválido ou desconhecido · todos os códigos têm mensagem PT-BR não-vazia mapeada … |
+| `src/test/reduced-motion.test.ts` | 5 | preferência de movimento reduzido · a tag MotionConfig do App traz reducedMotion= · o MotionConfig com a prop é o que envolve as rotas · não existe um segundo MotionConfig sem a prop sobrepondo o primeiro … |
 | `src/test/sale-status.test.ts` | 5 | sale status helpers · treats manual and integration successful statuses as won · recognises lost statuses · treats pipeline stages as open (neither won nor lost) … |
 | `src/test/security/accounts-delete-policy.test.ts` | 5 | accounts — RLS de DELETE só para gestor · existe policy viva cobrindo DELETE · nenhuma policy que cobre DELETE aceita o dono (vendedor) · a policy FOR ALL antiga foi removida … |
 | `supabase/functions/create-stagnant-tasks/index.test.ts` | 5 | create-stagnant-tasks - should respond with valid structure · lead-scoring - should respond to invocation · deal-probability - should respond to invocation · next-best-action - should respond to invocation … |
