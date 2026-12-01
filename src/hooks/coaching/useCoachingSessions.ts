@@ -91,7 +91,7 @@ export const useCreateCoachingSession = () => {
           scheduled_at: input.scheduled_at,
           duration_min: input.duration_min,
           focus_skills: input.focus_skills,
-          agenda: (input.agenda ?? {}) as Json,
+          agenda: (input.agenda ?? {}) as NonNullable<Json>,
           coach_id: user.id,
         })
         .select()

@@ -92,7 +92,7 @@ export const useCreateWorkflow = () => {
             name: payload.name,
             description: payload.description,
             trigger_type: payload.trigger_type,
-            trigger_config: payload.trigger_config as Json | undefined,
+            trigger_config: payload.trigger_config as NonNullable<Json> | undefined,
             conditions:
               payload.conditions === undefined ? undefined : toJson(payload.conditions),
             actions: payload.actions === undefined ? undefined : toJson(payload.actions),
@@ -130,7 +130,7 @@ export const useUpdateWorkflow = () => {
             name: payload.name,
             description: payload.description,
             trigger_type: payload.trigger_type,
-            trigger_config: payload.trigger_config as Json | undefined,
+            trigger_config: payload.trigger_config as NonNullable<Json> | undefined,
             conditions:
               payload.conditions === undefined ? undefined : toJson(payload.conditions),
             actions: payload.actions === undefined ? undefined : toJson(payload.actions),
