@@ -42,7 +42,7 @@ import {
   Briefcase,
   TrendingUp,
 } from 'lucide-react';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/hooks/useTheme';
 import { useSemanticSearch } from '@/hooks/semantic/useSemanticSearch';
 import { requestNavigation } from '@/lib/navigationGuard';
 import { useUserRoles } from '@/hooks/useUserRoles';
