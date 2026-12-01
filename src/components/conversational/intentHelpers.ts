@@ -1,5 +1,20 @@
-import type { Intent, IntentType } from './IntentTracker';
 import type { Objection } from './meetingSummaryHelpers';
+
+export type IntentType =
+  'buying_signal' | 'objection' | 'comparison' | 'technical' | 'closing' | 'followup';
+
+export interface Intent {
+  type: IntentType;
+  label: string;
+  /**
+   * Nenhuma fonte do banco grava confianca; fica opcional e so e exibida
+   * quando houver. Antes era 0.85/0.92 fixo e saia na tela como "85% conf.".
+   */
+  confidence?: number;
+  /** null quando a fonte nao tem instante (objections_summary nao tem). */
+  timestamp_sec: number | null;
+  excerpt: string;
+}
 
 /**
  * Monta a lista de "intents" de uma ligacao a partir do que existe no banco.

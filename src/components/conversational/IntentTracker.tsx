@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { formatarInstante } from './intentHelpers';
+import { formatarInstante, type Intent, type IntentType } from './intentHelpers';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -11,21 +11,11 @@ import {
   Repeat,
 } from 'lucide-react';
 
-export type IntentType =
-  'buying_signal' | 'objection' | 'comparison' | 'technical' | 'closing' | 'followup';
-
-export interface Intent {
-  type: IntentType;
-  label: string;
-  /**
-   * Nenhuma fonte do banco grava confianca; fica opcional e so e exibida
-   * quando houver. Antes era 0.85/0.92 fixo e saia na tela como "85% conf.".
-   */
-  confidence?: number;
-  /** null quando a fonte nao tem instante (objections_summary nao tem). */
-  timestamp_sec: number | null;
-  excerpt: string;
-}
+// Os tipos vivem em intentHelpers.ts: este arquivo importa o helper
+// (formatarInstante), e manter o tipo aqui fecharia um ciclo de dependencia
+// entre os dois modulos, que o dependency-cruiser barra. Reexportado para os
+// consumidores que ja importavam `Intent` daqui.
+export type { Intent, IntentType } from './intentHelpers';
 
 interface Props {
   recordingId: string;
