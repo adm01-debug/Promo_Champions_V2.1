@@ -241,3 +241,101 @@ Caso concreto encontrado por essa via: o backfill de `sales.closed_at`
 
 Nada aqui foi inferido: cada afirmação tem consulta e saída. Onde o acesso faltou, está
 escrito que faltou.
+
+---
+
+## Rodada 2026-12-01, 21:10 UTC — agendamento real dos processos periódicos
+
+**Itens fechados (falso positivo):** `F3219`, `F3220`, `F3221`, `F3222`, `F3223`,
+`F3224`, `F3331`, `F3332`, `F3334`, `F3335`, `F3337`, `F3742`, `F3975`, `F3977` e o
+agregado `F1167` ("~40 Edge Functions periódicas nunca agendadas").
+**Item confirmado como pendência real:** `F3776` (`winloss-webhook-dispatcher`).
+
+### Por que a evidência anterior não servia
+
+A auditoria concluiu "nunca agendada" a partir de `grep -rhoE "cron\.schedule\("` em
+`supabase/migrations/`. Esse grep **não responde a pergunta**: boa parte dos jobs deste
+repo é agendada dentro de bloco `DO` com `cron.unschedule` + `cron.schedule`, e o grep
+simples não enxerga. Quatro contraexemplos, todos agendados e todos invisíveis ao grep:
+
+| Job                             | Onde é agendado                                                               |
+| ------------------------------- | ----------------------------------------------------------------------------- |
+| `supply-dispatch-1min`          | `supabase/migrations/20261126090000_champions_supply_outbox.sql:246`          |
+| `credit-dispatch-1min`          | `supabase/migrations/20261128130000_analise_credito_primeira_venda.sql:464`   |
+| `rotate-daily-challenges-daily` | `supabase/migrations/20261014000000_gamificacao_server_side.sql:440`          |
+| `deal-risk-digest-daily`        | `supabase/migrations/20260910153000_reconcile_operational_edge_crons.sql:101` |
+
+### Medição real
+
+Sonda `supabase/tests/cron_jobs_diagnostics.sql`, executada contra o banco oficial pelo
+job `SQL Suites (static + remote)` (run 46744169493, 2026-12-01T21:10:10Z):
+
+```
+## 1. jobs agendados (cron.job)       -> 49 linhas, todas active = t
+## 2. funcoes autorizadas no dispatcher SEM job no cron
+     -> 28 linhas, TODAS com tem_job = t
+```
+
+Ou seja: **as 27 funções autorizadas em `trigger_internal_edge_job` já têm job**, e não
+existe nenhuma "autorizada sem cron".
+
+### O que a auditoria classificou errado
+
+As funções que a auditoria listou como "periódicas sem cron" são, na verdade, **ações
+de admin disparadas pela UI**, não jobs. Agendá-las daria **401 em toda execução**: o
+dispatcher posta com a anon key (`post_internal_edge_job` monta
+`Authorization: Bearer <anon_key>` + `X-Cron-Secret`), e essas funções exigem JWT de
+usuário com papel admin/manager via `getUserClient` — por exemplo
+`supabase/functions/qbr-scheduler/index.ts:20-42`, que responde `401 unauthorized` sem
+JWT de usuário e `403 forbidden` sem `is_admin_or_manager`.
+
+| Função                      | Quem chama de verdade                                                             |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `qbr-scheduler`             | `src/components/customer-success/HelpdeskConnectorPanel.tsx`                      |
+| `renewal-automation`        | `src/components/customer-success/HelpdeskConnectorPanel.tsx`                      |
+| `expansion-detector`        | `src/components/customer-success/HelpdeskConnectorPanel.tsx`                      |
+| `csat-ces-trigger`          | `src/components/customer-success/SurveyTriggerDialog.tsx`                         |
+| `auto-enroll-cadence`       | `src/components/cadences/EnrollmentRulesDialog.tsx`                               |
+| `send-time-optimizer`       | `src/hooks/engagement/useSendTimeOptimization.ts`                                 |
+| `email-engagement-scorer`   | `src/hooks/engagement/useEmailEngagementScore.ts`                                 |
+| `snapshot-forecast`         | `src/hooks/revenue-intelligence/useForecastAccuracy.ts`                           |
+| `compute-forecast-accuracy` | `src/hooks/revenue-intelligence/useForecastAccuracy.ts:137`                       |
+| `recompute-stage-baselines` | `src/hooks/deal-intelligence/useStageVelocity.ts:145` e `useStageBaselines.ts:46` |
+| `calibrate-win-probability` | `src/hooks/revenue/useWinProbabilityCalibration.ts:115`                           |
+| `lead-scoring`              | `src/hooks/useLeadScoring.ts:102` e `:266`                                        |
+
+**Veredito novo desses 12: `IMPLEMENTADO`** — têm gatilho, e o gatilho é a UI. Se o dono
+quiser que rodem sozinhas, isso é **feature nova** (acrescentar caminho de autorização de
+cron em cada uma), não conserto de pendência. Fica registrado como decisão de negócio, não
+como dívida.
+
+### `helpdesk-sync`: pendência de secret, não de cron
+
+`supabase/functions/helpdesk-sync/index.ts` lê `ZENDESK_DOMAIN`, `ZENDESK_EMAIL`,
+`ZENDESK_API_TOKEN`, `FRESHDESK_DOMAIN`, `FRESHDESK_API_KEY` e
+`INTERCOM_ACCESS_TOKEN`. Sem esses secrets, agendar só produziria falha de hora em hora.
+Continua **NÃO IMPLEMENTADO**, com a causa correta: falta credencial do helpdesk, não
+falta cron.
+
+### `generate-executive-briefing`: depende de chave de IA
+
+Lê `OPENROUTER_API_KEY`. Mesma situação: agendar sem a chave gera falha recorrente.
+
+### `winloss-webhook-dispatcher`: esta é pendência real (`F3776`)
+
+É a **única** da lista que foi escrita para ser disparada por cron — usa
+`isAuthorizedCronRequest` (`supabase/functions/winloss-webhook-dispatcher/index.ts:7`) e
+aceita o `X-Cron-Secret` que o dispatcher interno envia — e **não tem job nenhum** nas 49
+linhas de `cron.job`. Varredura no repo inteiro: o único chamador é
+`supabase/functions/winloss-webhook-replay/index.ts:349`, que é o caminho de **replay
+manual**.
+
+Consequência: em operação normal, **nenhum webhook de win/loss é entregue**. O
+`winloss-webhook-health-monitor` está agendado (`3-59/15 * * * *`) e monitora uma
+entrega que nunca acontece.
+
+Falta decidir o gatilho antes de agendar, porque o dispatcher recebe **payload de um
+evento** (`DispatcherPayloadSchema`), não varre fila: ou nasce uma fila/outbox de
+win-loss (o padrão já usado em `supply_outbox` e `credit_outbox`) com um cron drenando,
+ou um gatilho em `sales` posta o evento no fechamento. É trabalho de projeto, não de
+agendamento.

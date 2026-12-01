@@ -1,5 +1,48 @@
 # PENDÊNCIAS — Workflows com bloqueio externo
 
+## Rodada 2026-12-01 — o que saiu da lista e o que sobrou
+
+Medido nesta data, com link do run. Três dos quatro itens da rodada de 27/10 **já não
+existem**; o que sobrou está separado por quem consegue resolver.
+
+### Resolvido — pode riscar
+
+| Item de 27/10                                                                 | Prova                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Cron Monitoring Regression (`SUPABASE_SERVICE_ROLE_KEY` errado)            | 3 runs diários seguidos verdes: [#46589543065](https://github.com/adm01-debug/Promo_Champions_V2.1/actions/runs/46589543065) (01/12), [#46365565217](https://github.com/adm01-debug/Promo_Champions_V2.1/actions/runs/46365565217) (30/11), [#46232489681](https://github.com/adm01-debug/Promo_Champions_V2.1/actions/runs/46232489681) (29/11)                                                                                                                                                                            |
+| 2. DB Backup off-site (`BACKUP_ENCRYPTION_KEY`, `SUPABASE_DB_URL` errado)     | 3 runs diários seguidos verdes: [#46565880765](https://github.com/adm01-debug/Promo_Champions_V2.1/actions/runs/46565880765), [#46344791394](https://github.com/adm01-debug/Promo_Champions_V2.1/actions/runs/46344791394), [#46218623544](https://github.com/adm01-debug/Promo_Champions_V2.1/actions/runs/46218623544). O `SUPABASE_DB_URL` também aponta para o projeto certo: o `apply-migration.yml` aplicou DDL em produção hoje e o `db-probe.yml:40-43` recusa qualquer URL que não contenha `usyxfpqlsspldubptrdl` |
+| 3. Release Please sem permissão de criar PR                                   | O workflow volta verde ([#46750768537](https://github.com/adm01-debug/Promo_Champions_V2.1/actions/runs/46750768537)) e a PR de release existe: adm01-debug/Promo_Champions_V2.1#793                                                                                                                                                                                                                                                                                                                                        |
+| 4a. "Upgrade do plano Supabase: 72 edge functions acima do limite sem deploy" | Falso: 175 no repo × 175 em produção, divergência zero — ver `docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md` §1                                                                                                                                                                                                                                                                                                                                                                |
+| 4b. `LOVABLE_API_KEY`                                                         | O gateway migrou para OpenRouter: `supabase/functions/_shared/ai-gateway.ts:8`, e `grep -rn LOVABLE_API_KEY supabase/functions/` → 0                                                                                                                                                                                                                                                                                                                                                                                        |
+
+### Sobrou, e só o dono resolve (precisa criar credencial)
+
+1. **`BITRIX24_DOMAIN`, `BITRIX24_CLIENT_ID`, `BITRIX24_CLIENT_SECRET`** — **é o item nº 1
+   do sistema.** Sem eles o `bitrix24-sync` falha fechada a cada ~17 min
+   (`bitrix24-sync-hourly`, job 48 do `cron.job`), e o CRM **não recebe venda nova desde
+   06/10**. Molde pronto: `.github/workflows/provisionar-secret-*.yml` (dispatch manual
+   com confirmação `APLICAR`).
+2. **`BULK_EMAIL_FROM`** e **`ALERT_FROM_EMAIL`** — sem o remetente, o
+   `send-transactional-email` responde `email_provider_not_configured` (503) e **nenhum
+   e-mail do sistema sai**: cadência, alerta, churn, relatório agendado. A
+   `RESEND_API_KEY` já está configurada. Precisa de domínio verificado na Resend, por
+   isso é decisão do dono (qual remetente usar).
+3. **`SLACK_WEBHOOK_URL`** — o `wal-health-alert` acumula milhares de falhas
+   `http_5xx_config`: o canal de alerta de saúde do banco está cego.
+4. **Secrets de helpdesk** (`ZENDESK_*`, `FRESHDESK_*`, `INTERCOM_ACCESS_TOKEN`) e
+   **`OPENROUTER_API_KEY`** — sem eles, `helpdesk-sync` e
+   `generate-executive-briefing` não têm como rodar.
+5. **PAT do repositório para o laço do Dependabot** — o
+   `dependabot-fix-lockfile.yml:30,49` empurra o commit do `deno.lock` com
+   `secrets.GITHUB_TOKEN`, e push com esse token **não dispara workflow**: o check
+   obrigatório `CI Gate` nunca roda no novo head e a PR fica `BLOCKED` para sempre (foi o
+   que travou as 11 PRs de 30/11). Um PAT com `contents: write` + `workflows` usado no
+   checkout desse workflow fecha o laço.
+6. **Rotação da senha do admin** exposta anteriormente (Dashboard → Authentication →
+   Users).
+
+---
+
 ## Rodada 2026-10-27 — itens que dependem de você (Joaquim)
 
 ### 1. Cron Monitoring Regression — secret `SUPABASE_SERVICE_ROLE_KEY` errado
