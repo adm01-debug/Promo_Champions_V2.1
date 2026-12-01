@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8f818ce4d3743125f1b678b9ad6d481ead3d9444",
+  "commit": "67abf537924064adc8d03264341e87e017bad58f",
   "branch": "main",
-  "data_commit": "2026-12-01T16:34:56-03:00",
+  "data_commit": "2026-12-01T17:39:14-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "67abf53",
+    "data": "2026-12-01",
+    "assunto": "ci: alinha as versões do codeql-action e agrupa no Dependabot (#801)"
+   },
    {
     "sha": "8f818ce",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "9caed6f",
     "data": "2026-12-01",
     "assunto": "fix(config): alerta crítico deixa de ser descartado sem Slack configurado (#792)"
-   },
-   {
-    "sha": "8dd5a60",
-    "data": "2026-12-01",
-    "assunto": "chore: remove resíduos da Lovable e preserva a doc de outro agente (#791)"
    }
   ],
-  "arquivos_mudados_7d": 260,
+  "arquivos_mudados_7d": 261,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 261
+    "commits": 262
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 23
+    "commits": 22
    },
    {
     "autor": "dependabot[bot]",

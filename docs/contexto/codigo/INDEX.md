@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8f818ce4d3743125f1b678b9ad6d481ead3d9444` (2026-12-01T16:34:56-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `67abf537924064adc8d03264341e87e017bad58f` (2026-12-01T17:39:14-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -595,8 +595,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28025 nós · 79238 arestas · 1247 comunidades · grafo do commit `8f818ce4`
-- comunidades maiores: Card (603), schema.sql (578), Parcial (501) (495), react (358), Parcial (325) (323), Label (321), lucide-react (317), client.ts (306), Button (267), public (252), AccountBasedSelling.tsx (250), getCorsHeaders (246)
+- 28027 nós · 79240 arestas · 1230 comunidades · grafo do commit `67abf537`
+- comunidades maiores: Card (634), schema.sql (590), react (517), Parcial (501) (495), Índice (395), Skeleton (391), vitest (362), client.ts (329), Parcial (325) (323), Button (298), Badge (286), Input (279)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -781,6 +781,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-01 `67abf53` ci: alinha as versões do codeql-action e agrupa no Dependabot (#801)
 - 2026-12-01 `8f818ce` fix(crm): o LTV do Cliente 360 para de contar venda perdida e cancelada (#820)
 - 2026-12-01 `aade15f` fix(bi): minerar padrões para de apagar os insights quando a IA não responde (#819)
 - 2026-12-01 `f71161c` fix(ui): mover negócio de etapa no pipeline passa a funcionar por teclado (#818)
@@ -795,7 +796,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `83a63d9` fix(ui): o botão de claro/escuro passa a mudar a tela de verdade (#807)
 - 2026-12-01 `b8a1abf` fix(ui): falha de leitura deixa de virar tela de "você não tem nada" (#806)
 - 2026-12-01 `a91d521` fix(ui): diálogo de cadastro para de jogar fora o que foi digitado (#805)
-- 2026-12-01 `6212153` feat(config): avisa quando um deploy de teste fala com o banco de produção (#795)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

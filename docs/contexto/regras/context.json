@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "8f818ce4d3743125f1b678b9ad6d481ead3d9444",
+  "sha": "67abf537924064adc8d03264341e87e017bad58f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 19:35 UTC",
+  "generated_at": "2026-12-01 20:40 UTC",
   "files_total": 3784,
   "code_files": 3409,
   "code_lines": 493168
@@ -304056,10 +304056,20 @@
   }
  },
  "git": {
-  "sha": "8f818ce4d3743125f1b678b9ad6d481ead3d9444",
+  "sha": "67abf537924064adc8d03264341e87e017bad58f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "67abf53",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "ci: alinha as versões do codeql-action e agrupa no Dependabot (#801)",
+    "files": [
+     ".github/dependabot.yml",
+     ".github/workflows/codeql.yml"
+    ]
+   },
    {
     "sha": "8f818ce",
     "date": "2026-12-01",
@@ -304498,15 +304508,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "92964ce",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore: registra no backlog da UI o playground da ranking-api entregue (#774)",
-    "files": [
-     "docs/FUNCIONALIDADES_SEM_UI.md"
-    ]
    }
   ],
   "hot_files": [
@@ -304517,6 +304518,10 @@
    [
     "src/App.tsx",
     3
+   ],
+   [
+    ".github/workflows/codeql.yml",
+    2
    ],
    [
     "src/components/competitive/TournamentBrackets.tsx",
@@ -304551,6 +304556,10 @@
     2
    ],
    [
+    ".github/dependabot.yml",
+    1
+   ],
+   [
     "src/hooks/crm/client360Ganhas.test.ts",
     1
    ],
@@ -304580,14 +304589,6 @@
    ],
    [
     "supabase/functions/mine-win-loss-patterns/substituir_test.ts",
-    1
-   ],
-   [
-    "src/components/pipeline/PipelineBoard.tsx",
-    1
-   ],
-   [
-    "src/test/arrastar-com-teclado.test.ts",
     1
    ]
   ]
