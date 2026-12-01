@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `852fe2d306` · branch `main` · 2026-12-01 20:52 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `862414b1e0` · branch `main` · 2026-12-01 20:53 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -636,6 +636,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_supply_enqueue_from_order_item | AFTER INSERT | `order_items` | `tg_supply_enqueue_from_order_item` |  |
 | trg_order_marca_primeira_venda | BEFORE INSERT | `orders` | `tg_order_marca_primeira_venda` |  |
 | trg_credit_enqueue_from_order | AFTER INSERT | `orders` | `tg_credit_enqueue_from_order` |  |
+| trg_award_sale_xp | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_award_sale_xp` |  |
 | set_updated_at | BEFORE UPDATE | `account_contacts` | `handle_updated_at` |  |
 | trg_account_contacts_updated_at | BEFORE UPDATE | `account_contacts` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `account_plans` | `handle_updated_at` |  |
@@ -922,8 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | set_updated_at | BEFORE UPDATE | `sales_streaks` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `sales_territories` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `salespeople` | `handle_updated_at` |  |
-| update_salespeople_updated_at | BEFORE UPDATE | `salespeople` | `update_updated_at_column` |  |
-| … +91 linhas — lista completa em `context.json` | | | | |
+| … +92 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -4320,7 +4320,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1978 testes em 274 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1986 testes em 275 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4392,6 +4392,7 @@ _nenhum item encontrado_
 | `src/components/competitive/LeagueSystem.test.tsx` | 8 | LeagueSystem · não coloca vendedores sem inscrição na Liga Bronze · sem liga cadastrada não oferece botão de entrar e explica o motivo · inscreve o vendedor logado na liga de entrada ao clicar em Entrar na Liga … |
 | `src/components/purchase-intelligence/IntelligenceSettings.test.tsx` | 8 | IntelligenceSettings — diálogo que persiste parâmetros (etapa 107) · exibe os percentuais atuais em vez de texto fixo · salva o novo limiar de churn ao mover o slider · salva a frequência escolhida no seletor … |
 | `src/components/sales/cadence/ContactFrequencyRules.test.tsx` | 8 | ContactFrequencyRules · avisa que as regras ainda não são aplicadas automaticamente · marca os valores como padrão quando nada foi salvo · mostra as regras salvas no banco … |
+| `src/hooks/salesRealtimeUtils.test.ts` | 8 | awardSaleXP quando o servidor creditou primeiro · recupera o XP da venda em vez de devolver null · detecta a subida de nível pelo total menos o XP desta venda · não inventa subida de nível quando o crédito não cruzou limiar … |
 | `src/hooks/useDigitalSignatures.test.tsx` | 8 | useDigitalSignatures sem provedor configurado · não altera o status ao tentar enviar um documento · não permite registrar assinatura ou recusa pelo cliente · useDigitalSignatures — edição e remoção de signatários … |
 | `src/hooks/useFormDraft.test.tsx` | 8 | useFormDraft · restaura rascunho existente uma vez · não restaura nem grava com chave nula · primeira edição antes do debounce é gravada (baseline da montagem) … |
 | `src/lib/draftMigration.test.ts` | 8 | migrateLegacyDraft · retorna none quando não há legado · migra quando o destino não existe · migra por cima de destino que é só baseline vazio … |

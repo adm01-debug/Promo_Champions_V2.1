@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "852fe2d306514a381050233101d7a5cc7512e12a",
+  "sha": "862414b1e0bfa51ddffb43786d005e762ea1aa22",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 20:52 UTC",
-  "files_total": 3786,
-  "code_files": 3411,
-  "code_lines": 493787
+  "generated_at": "2026-12-01 20:53 UTC",
+  "files_total": 3790,
+  "code_files": 3415,
+  "code_lines": 494203
  },
  "version": "1.3.2",
- "facts_hash": "0d0b18195aea9caf",
+ "facts_hash": "678a1604807e785c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,8 +434,8 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1425,
-   ".ts": 1171,
-   ".sql": 733,
+   ".ts": 1172,
+   ".sql": 736,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -43675,6 +43675,15 @@
     "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql"
    },
    {
+    "name": "trg_award_sale_xp",
+    "when": "AFTER INSERT OR UPDATE OF STATUS",
+    "table": "sales",
+    "function": "trg_award_sale_xp",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "account_contacts",
@@ -52987,6 +52996,19 @@
      "supply_outbox",
      "v_email",
      "v_order"
+    ]
+   },
+   "trg_award_sale_xp": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF NEW.status IS NOT NULL AND NEW.status = ANY (ARRAY['completed', 'won', 'closed']) AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM NEW.status) THEN BEGIN PERFORM public.award_sale_xp(NEW.id); EXCEPTION WHEN OTHERS THEN RAISE WARNING 'award_sale_xp falhou para a venda %: % (%)', NEW.id, SQLERRM, SQLSTATE; END; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW"
     ]
    },
    "check_rls": {
@@ -68469,10 +68491,13 @@
    "supabase/migrations/20261128150000_revoga_anon_metricas_conversao_e_slo.sql",
    "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
    "supabase/migrations/20261201103000_backfill_closed_at_e_race_leaderboard_deal_status.sql",
+   "supabase/migrations/20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada.sql",
+   "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/canonical_role_simulation.sql",
+   "supabase/tests/commission_status_transitions_assertions.sql",
    "supabase/tests/db01_default_acl_assertions.sql",
    "supabase/tests/quote-to-sale-stress.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
@@ -74424,6 +74449,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "trg_award_sale_xp",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql"
    },
    {
     "kind": "grant",
@@ -108214,8 +108247,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 570,
-   "lines": 67662,
+   "files": 571,
+   "lines": 67840,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108572,6 +108605,7 @@
     "src/hooks/circuitBreakerUtils.ts",
     "src/hooks/quoteErrorMessages.ts",
     "src/hooks/rolePermissions.test.ts",
+    "src/hooks/salesRealtimeUtils.test.ts",
     "src/hooks/salesRealtimeUtils.ts",
     "src/hooks/sessionHelpers.ts",
     "src/hooks/use-toast.ts",
@@ -108647,8 +108681,7 @@
     "src/hooks/useLeadScoring.ts",
     "src/hooks/useLeadSourceAnalysis.ts",
     "src/hooks/useLoginRateLimiter.test.tsx",
-    "src/hooks/useLoginRateLimiter.ts",
-    "src/hooks/useMFA.ts"
+    "src/hooks/useLoginRateLimiter.ts"
    ]
   },
   {
@@ -109627,8 +109660,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 721,
-   "lines": 61228,
+   "files": 723,
+   "lines": 61410,
    "tables": [
     "user_permissions_cache"
    ],
@@ -109727,8 +109760,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 9,
-   "lines": 1105,
+   "files": 10,
+   "lines": 1161,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -109737,6 +109770,7 @@
    "file_list": [
     "supabase/tests/canonical_post_migration_assertions.sql",
     "supabase/tests/canonical_role_simulation.sql",
+    "supabase/tests/commission_status_transitions_assertions.sql",
     "supabase/tests/db01_default_acl_assertions.sql",
     "supabase/tests/quote-to-sale-stress.sql",
     "supabase/tests/retry_dispatcher_assertions.sql",
@@ -113262,7 +113296,8 @@
     "select": [
      "src/components/competitive/EnhancedTVMode.tsx",
      "src/hooks/gamification/useGamificationData.ts",
-     "src/hooks/gamification/useSalespersonXP.ts"
+     "src/hooks/gamification/useSalespersonXP.ts",
+     "src/hooks/salesRealtimeUtils.ts"
     ]
    },
    "saved_filters": {
@@ -114277,7 +114312,8 @@
    },
    "xp_history": {
     "select": [
-     "src/hooks/gamification/useSalespersonXP.ts"
+     "src/hooks/gamification/useSalespersonXP.ts",
+     "src/hooks/salesRealtimeUtils.ts"
     ]
    }
   },
@@ -116213,7 +116249,10 @@
     "nodes"
    ],
    "xp_history": [
-    "salesperson_id"
+    "salesperson_id",
+    "source_id",
+    "source_type",
+    "xp_amount"
    ]
   },
   "env": {
@@ -161784,6 +161823,38 @@
     "name": "papeis e recursos declarados usam o vocabulário esperado"
    },
    {
+    "file": "src/hooks/salesRealtimeUtils.test.ts",
+    "name": "awardSaleXP quando o servidor creditou primeiro"
+   },
+   {
+    "file": "src/hooks/salesRealtimeUtils.test.ts",
+    "name": "recupera o XP da venda em vez de devolver null"
+   },
+   {
+    "file": "src/hooks/salesRealtimeUtils.test.ts",
+    "name": "detecta a subida de nível pelo total menos o XP desta venda"
+   },
+   {
+    "file": "src/hooks/salesRealtimeUtils.test.ts",
+    "name": "não inventa subida de nível quando o crédito não cruzou limiar"
+   },
+   {
+    "file": "src/hooks/salesRealtimeUtils.test.ts",
+    "name": "devolve null quando não há crédito no histórico"
+   },
+   {
+    "file": "src/hooks/salesRealtimeUtils.test.ts",
+    "name": "não tenta recuperar quando o motivo não é already_awarded"
+   },
+   {
+    "file": "src/hooks/salesRealtimeUtils.test.ts",
+    "name": "o caminho normal (awarded) continua valendo"
+   },
+   {
+    "file": "src/hooks/salesRealtimeUtils.test.ts",
+    "name": "erro da RPC não estoura para o chamador"
+   },
+   {
     "file": "src/hooks/useBackNavigation.test.ts",
     "name": "resolveBackFallback"
    },
@@ -180373,6 +180444,15 @@
     "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql"
    },
    {
+    "name": "trg_award_sale_xp",
+    "when": "AFTER INSERT OR UPDATE OF STATUS",
+    "table": "sales",
+    "function": "trg_award_sale_xp",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "account_contacts",
@@ -189685,6 +189765,19 @@
      "supply_outbox",
      "v_email",
      "v_order"
+    ]
+   },
+   "trg_award_sale_xp": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF NEW.status IS NOT NULL AND NEW.status = ANY (ARRAY['completed', 'won', 'closed']) AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM NEW.status) THEN BEGIN PERFORM public.award_sale_xp(NEW.id); EXCEPTION WHEN OTHERS THEN RAISE WARNING 'award_sale_xp falhou para a venda %: % (%)', NEW.id, SQLERRM, SQLSTATE; END; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW"
     ]
    },
    "check_rls": {
@@ -202037,6 +202130,7 @@
    "supabase/migrations/20261127001000_restaura_timeouts_dns_lento.sql",
    "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql",
    "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
+   "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
@@ -207897,6 +207991,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "trg_award_sale_xp",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql"
    },
    {
     "kind": "grant",
@@ -252401,15 +252503,53 @@
     "papeis e recursos declarados usam o vocabulário esperado"
    ]
   },
+  "src/hooks/salesRealtimeUtils.test.ts": {
+   "path": "src/hooks/salesRealtimeUtils.test.ts",
+   "lines": 106,
+   "is_test": true,
+   "tests": [
+    "awardSaleXP quando o servidor creditou primeiro",
+    "recupera o XP da venda em vez de devolver null",
+    "detecta a subida de nível pelo total menos o XP desta venda",
+    "não inventa subida de nível quando o crédito não cruzou limiar",
+    "devolve null quando não há crédito no histórico",
+    "não tenta recuperar quando o motivo não é already_awarded",
+    "o caminho normal (awarded) continua valendo",
+    "erro da RPC não estoura para o chamador"
+   ]
+  },
   "src/hooks/salesRealtimeUtils.ts": {
    "path": "src/hooks/salesRealtimeUtils.ts",
-   "lines": 141,
+   "lines": 213,
    "exports": [
     "const RANK_TITLES",
     "function getRankTitle",
     "function triggerConfetti",
     "function awardSaleXP"
    ],
+   "tables": [
+    {
+     "table": "xp_history",
+     "op": "select"
+    },
+    {
+     "table": "salesperson_xp",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "xp_history": [
+     "salesperson_id",
+     "source_id",
+     "source_type",
+     "xp_amount"
+    ],
+    "salesperson_xp": [
+     "current_level",
+     "salesperson_id",
+     "total_xp"
+    ]
+   },
    "rpc": [
     "award_sale_xp"
    ],
@@ -302014,6 +302154,15 @@
    "path": "supabase/migrations/20261201103000_backfill_closed_at_e_race_leaderboard_deal_status.sql",
    "lines": 232
   },
+  "supabase/migrations/20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada.sql": {
+   "path": "supabase/migrations/20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada.sql",
+   "lines": 37
+  },
+  "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql": {
+   "path": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
+   "lines": 145,
+   "uses_service_role": true
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 220,
@@ -302027,6 +302176,11 @@
    "temporal": [
     "WHERE created_at >= now() - interval '5 minutes';"
    ]
+  },
+  "supabase/tests/commission_status_transitions_assertions.sql": {
+   "path": "supabase/tests/commission_status_transitions_assertions.sql",
+   "lines": 56,
+   "is_test": true
   },
   "supabase/tests/db01_default_acl_assertions.sql": {
    "path": "supabase/tests/db01_default_acl_assertions.sql",
@@ -304115,10 +304269,43 @@
   }
  },
  "git": {
-  "sha": "852fe2d306514a381050233101d7a5cc7512e12a",
+  "sha": "862414b1e0bfa51ddffb43786d005e762ea1aa22",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "862414b",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "feat(gamification): credita XP de venda no servidor, não só com a tela aberta (#821)",
+    "files": [
+     "src/hooks/salesRealtimeUtils.test.ts",
+     "src/hooks/salesRealtimeUtils.ts",
+     "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql"
+    ]
+   },
+   {
+    "sha": "1b72b49",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(db): comissão paga não pode mais voltar para a fila de pagamento (#808)",
+    "files": [
+     "supabase/migrations/20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada.sql",
+     "supabase/tests/commission_status_transitions_assertions.sql"
+    ]
+   },
+   {
+    "sha": "f992380",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "ci: types-sync passa a gerar o types.ts com a mesma versão do CLI do gate (#812)",
+    "files": [
+     ".github/workflows/deploy.yml",
+     ".github/workflows/migrations-drift.yml",
+     ".github/workflows/pr-checks.yml",
+     ".github/workflows/types-sync.yml"
+    ]
+   },
    {
     "sha": "852fe2d",
     "date": "2026-12-01",
@@ -304522,48 +304709,6 @@
     "files": [
      "package-lock.json"
     ]
-   },
-   {
-    "sha": "9caed6f",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(config): alerta crítico deixa de ser descartado sem Slack configurado (#792)",
-    "files": [
-     "docs/runbooks/web-vitals.md",
-     "supabase/functions/_shared/alert-escalation.ts",
-     "supabase/functions/_shared/alert-escalation_test.ts",
-     "supabase/functions/edge-retry-threshold-alert/index.ts",
-     "supabase/functions/wal-health-alert/index.ts",
-     "supabase/functions/webvitals-regression-alert/index.ts"
-    ]
-   },
-   {
-    "sha": "8dd5a60",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore: remove resíduos da Lovable e preserva a doc de outro agente (#791)",
-    "files": [
-     ".lovable/config.json",
-     ".prettierignore",
-     "docs/WINLOSS_WEBHOOK_OBSERVABILITY.md",
-     "docs/pendencias/backlog-verificado.md",
-     "docs/pendencias/plano-divida-tecnica-tipagem.md",
-     "eslint.config.js",
-     "src/components/customer-success/HelpdeskConnectorPanel.tsx",
-     "src/index.css",
-     "src/integrations/supabase/env.ts",
-     "src/lib/swUpdater.ts",
-     "src/pages/AdminAlertasChurn.tsx"
-    ]
-   },
-   {
-    "sha": "f7733d5",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#788)",
-    "files": [
-     "AGENTS.md"
-    ]
    }
   ],
   "hot_files": [
@@ -304604,8 +304749,40 @@
     2
    ],
    [
-    "supabase/functions/wal-health-alert/index.ts",
-    2
+    "src/hooks/salesRealtimeUtils.test.ts",
+    1
+   ],
+   [
+    "src/hooks/salesRealtimeUtils.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada.sql",
+    1
+   ],
+   [
+    "supabase/tests/commission_status_transitions_assertions.sql",
+    1
+   ],
+   [
+    ".github/workflows/deploy.yml",
+    1
+   ],
+   [
+    ".github/workflows/migrations-drift.yml",
+    1
+   ],
+   [
+    ".github/workflows/pr-checks.yml",
+    1
+   ],
+   [
+    ".github/workflows/types-sync.yml",
+    1
    ],
    [
     "supabase/migrations/20261201103000_backfill_closed_at_e_race_leaderboard_deal_status.sql",
@@ -304613,38 +304790,6 @@
    ],
    [
     "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
-    1
-   ],
-   [
-    ".github/dependabot.yml",
-    1
-   ],
-   [
-    ".github/workflows/codeql.yml",
-    1
-   ],
-   [
-    "src/hooks/crm/client360Ganhas.test.ts",
-    1
-   ],
-   [
-    "src/hooks/crm/client360Ganhas.ts",
-    1
-   ],
-   [
-    "src/hooks/crm/useClient360.ts",
-    1
-   ],
-   [
-    "src/hooks/deal-intelligence/useWinLoss.ts",
-    1
-   ],
-   [
-    "src/hooks/win-loss/useRunWinLossAnalysis.ts",
-    1
-   ],
-   [
-    "supabase/functions/mine-win-loss-patterns/index.ts",
     1
    ]
   ]

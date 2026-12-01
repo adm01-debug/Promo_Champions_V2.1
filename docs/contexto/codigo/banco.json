@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 721,
+ "migrations": 723,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -563,6 +563,7 @@
   "transition_commission_status",
   "transition_sale_status",
   "trg_activities_auto_pause_sequences",
+  "trg_award_sale_xp",
   "trg_deal_stage_history",
   "trg_invalidate_forecast_narrative_cache",
   "trg_process_email_tracking_event",
@@ -1838,6 +1839,13 @@
    "evento": "insert or update of client_name",
    "tabela": "sales",
    "funcao": "auto_link_sale_to_account"
+  },
+  {
+   "nome": "trg_award_sale_xp",
+   "quando": "after",
+   "evento": "insert or update of status",
+   "tabela": "sales",
+   "funcao": "trg_award_sale_xp"
   },
   {
    "nome": "trg_deal_stage_history",
@@ -37012,6 +37020,7 @@
     "trg_auto_enroll_on_sale",
     "trg_auto_forecast_category",
     "trg_auto_link_sale_to_account",
+    "trg_award_sale_xp",
     "trg_deal_stage_history",
     "trg_enforce_status_transition",
     "trg_record_sale_stage_transition",
@@ -38489,7 +38498,7 @@
     "salesperson_id->salespeople"
    ],
    "criada_em": "20251213172816_8f8793bd-13ad-4c30-b65a-1ee3123f793e.sql",
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [],
    "triggers": [
     "update_salesperson_xp_updated_at"
@@ -50237,7 +50246,7 @@
     "salesperson_id->salespeople"
    ],
    "criada_em": "20251213172816_8f8793bd-13ad-4c30-b65a-1ee3123f793e.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "tr_sync_total_xp"

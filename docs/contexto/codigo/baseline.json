@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "852fe2d306514a381050233101d7a5cc7512e12a",
+  "commit": "862414b1e0bfa51ddffb43786d005e762ea1aa22",
   "branch": "main",
-  "data_commit": "2026-12-01T17:51:19-03:00",
+  "data_commit": "2026-12-01T17:52:16-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "862414b",
+    "data": "2026-12-01",
+    "assunto": "feat(gamification): credita XP de venda no servidor, não só com a tela aberta (#821)"
+   },
+   {
+    "sha": "1b72b49",
+    "data": "2026-12-01",
+    "assunto": "fix(db): comissão paga não pode mais voltar para a fila de pagamento (#808)"
+   },
+   {
+    "sha": "f992380",
+    "data": "2026-12-01",
+    "assunto": "ci: types-sync passa a gerar o types.ts com a mesma versão do CLI do gate (#812)"
+   },
    {
     "sha": "852fe2d",
     "data": "2026-12-01",
@@ -116,24 +131,9 @@
     "sha": "535685b",
     "data": "2026-12-01",
     "assunto": "fix(db): pagina consultas truncadas em 1000 linhas e trava com teste (#803)"
-   },
-   {
-    "sha": "9f9935f",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): fecha XSS armazenado no briefing executivo (#802)"
-   },
-   {
-    "sha": "19af388",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): respeitar prefers-reduced-motion em toda a aplicação (#798)"
-   },
-   {
-    "sha": "aa9999b",
-    "data": "2026-12-01",
-    "assunto": "fix(db): regera types.ts com o gerador que a CI usa e corrige os 14 pontos afetados (#800)"
    }
   ],
-  "arquivos_mudados_7d": 263,
+  "arquivos_mudados_7d": 272,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -301,22 +301,22 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 261
+    "commits": 264
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 22
+    "commits": 21
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 17
+    "commits": 15
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 3774,
-  "arquivos_codigo": 2678,
-  "linhas_codigo": 457388,
+  "arquivos_total": 3778,
+  "arquivos_codigo": 2679,
+  "linhas_codigo": 457566,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 487,
   "edge_functions": 175,
   "tabelas": 422,
-  "migrations": 721,
+  "migrations": 723,
   "cron_jobs": 41,
-  "testes": 312,
+  "testes": 314,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -607,8 +607,8 @@
    "linhas": 747
   },
   "src/hooks": {
-   "arquivos": 570,
-   "linhas": 67662
+   "arquivos": 571,
+   "linhas": 67840
   },
   "src/integrations": {
    "arquivos": 5,

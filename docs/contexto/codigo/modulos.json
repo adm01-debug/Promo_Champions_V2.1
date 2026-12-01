@@ -10099,8 +10099,8 @@
   {
    "modulo": "hooks",
    "arquivos": 150,
-   "testes": 28,
-   "linhas": 20805,
+   "testes": 29,
+   "linhas": 20877,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -10876,6 +10876,7 @@
      "sales_streaks",
      "sales_territories",
      "salespeople",
+     "salesperson_xp",
      "saved_filters",
      "score_change_logs",
      "sla_policies",
@@ -10895,7 +10896,8 @@
      "whatsapp_conversations",
      "workflow_executions",
      "workflow_rules",
-     "workflows"
+     "workflows",
+     "xp_history"
     ],
     "rpcs": [
      "award_bonus_if_eligible",
