@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/tooltip';
 import { motion } from 'framer-motion';
 import { LeadScoreBreakdown } from './LeadScoreBreakdown';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 export function RecentProspects({
   onSelectLead,
@@ -210,7 +211,7 @@ export function RecentProspects({
                       : temp.borderColor,
                     temp.glowClass
                   )}
-                  onClick={() => {
+                  {...propsClicavel(() => {
                     if (onSelectLead) {
                       onSelectLead(prospect.id, prospect.client_name, prospect.score);
                     } else {
@@ -218,7 +219,7 @@ export function RecentProspects({
                         currentSelectedId === prospect.id ? null : prospect.id
                       );
                     }
-                  }}
+                  })}
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                   <div className="flex items-center gap-3">

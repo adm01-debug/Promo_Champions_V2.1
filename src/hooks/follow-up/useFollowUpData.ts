@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { differenceInHours } from 'date-fns';
 import {
   getTemperature,
@@ -36,11 +37,16 @@ export function useFollowUpLeads(minDaysInactive: number) {
         .order('updated_at', { ascending: true });
       if (dealsError) throw dealsError;
 
-      const { data: allTasks, error: tasksError } = await supabase
-        .from('tasks')
-        .select('sale_id, status, completed_at')
-        .order('completed_at', { ascending: false });
-      if (tasksError) throw tasksError;
+      // Tabela inteira: 1.554 linhas vivas contra o teto de 1000 do PostgREST.
+      const allTasks = await fetchAllRows(
+        (from, to) =>
+          supabase
+            .from('tasks')
+            .select('sale_id, status, completed_at')
+            .order('completed_at', { ascending: false })
+            .range(from, to),
+        { label: 'useFollowUpData:tasks' }
+      );
 
       const pendingTaskIds = new Set(
         (allTasks || []).filter(t => t.status === 'pending').map(t => t.sale_id)
@@ -52,12 +58,17 @@ export function useFollowUpLeads(minDaysInactive: number) {
           return acc;
         }, {});
 
-      const { data: activities, error: activitiesError } = await supabase
-        .from('activities')
-        .select('sale_id, notes, created_at, activity_type')
-        .is('deleted_at', null)
-        .order('created_at', { ascending: false });
-      if (activitiesError) throw activitiesError;
+      // Tabela inteira: 2.229 linhas vivas contra o teto de 1000 do PostgREST.
+      const activities = await fetchAllRows(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('sale_id, notes, created_at, activity_type')
+            .is('deleted_at', null)
+            .order('created_at', { ascending: false })
+            .range(from, to),
+        { label: 'useFollowUpData:activities' }
+      );
 
       const activitiesMap = (activities || []).reduce(
         (acc: Record<string, (typeof activities)[0]>, act) => {

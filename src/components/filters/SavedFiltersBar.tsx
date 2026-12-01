@@ -62,6 +62,7 @@ export function SavedFiltersBar({
               deleteFilter.mutate(filter.id);
             }}
             aria-label={`Excluir filtro ${filter.name}`}
+            disabled={deleteFilter.isPending}
           >
             <Trash2 className="h-3 w-3" />
           </button>

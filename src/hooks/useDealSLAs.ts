@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { CACHE_TIMES } from '@/constants';
 import { differenceInHours, parseISO } from 'date-fns';
 
@@ -35,13 +36,19 @@ export const useDealSLAs = () => {
   const { data: stageHistory } = useQuery({
     queryKey: ['deal-stage-history-sla'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('deal_stage_history')
-        .select('sale_id, stage, entered_at, exited_at')
-        .is('exited_at', null)
-        .order('entered_at', { ascending: false });
-      if (error) throw error;
-      return data || [];
+      // Etapa aberta de cada deal: 957 linhas em producao (medido 01/12/2026)
+      // contra o teto de 1000 do PostgREST — nao trunca hoje, mas cresce com o
+      // pipeline e passaria a truncar em silencio.
+      return fetchAllRows(
+        (from, to) =>
+          supabase
+            .from('deal_stage_history')
+            .select('sale_id, stage, entered_at, exited_at')
+            .is('exited_at', null)
+            .order('entered_at', { ascending: false })
+            .range(from, to),
+        { label: 'useDealSLAs:stage-history' }
+      );
     },
     staleTime: CACHE_TIMES.STALE_TIME,
   });

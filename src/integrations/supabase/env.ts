@@ -5,7 +5,7 @@ export const SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL ?? 'https://usyxfpqlsspldubptrdl.supabase.co';
 
 // Accept both PUBLISHABLE_KEY (preferred in this codebase) and ANON_KEY
-// (legacy / Lovable-generated .env) so a missing rename doesn't break boot.
+// (legado de .env gerado por ferramenta) so a missing rename doesn't break boot.
 export const SUPABASE_PUBLISHABLE_KEY =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
   import.meta.env.VITE_SUPABASE_ANON_KEY ??

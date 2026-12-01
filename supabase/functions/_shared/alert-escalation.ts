@@ -6,7 +6,13 @@
 //     confundir com SLACK_WEBHOOK_URL, canal operacional já usado pelos
 //     alertas existentes);
 //   • Email via Resend (RESEND_API_KEY) para ALERT_ESCALATION_EMAIL
-//     (fallback: ADMIN_NOTIFICATION_EMAIL).
+//     (fallback 1: ADMIN_NOTIFICATION_EMAIL; fallback 2: os e-mails dos
+//     usuarios com papel admin, lidos do banco — ver resolveAlertRecipients).
+//
+// O fallback para o banco existe porque, em producao, nem
+// ALERT_ESCALATION_EMAIL nem ADMIN_NOTIFICATION_EMAIL estavam configurados:
+// o RESEND_API_KEY estava la, mas sem destinatario a escalacao por e-mail
+// ficava "skipped" em silencio e nenhum alerta critico chegava a ninguem.
 //
 // Remetente Resend: ALERT_FROM_EMAIL deve apontar para um remetente do domínio
 // verificado no Resend (ex.: "Alertas <alertas@promobrindes.com.br>"). Sem a
@@ -33,6 +39,78 @@ export function alertFromEmail(): string {
   return Deno.env.get("ALERT_FROM_EMAIL") ?? "Alertas <onboarding@resend.dev>";
 }
 
+/**
+ * Destinatarios da escalacao por e-mail, em ordem de preferencia:
+ *   1. ALERT_ESCALATION_EMAIL
+ *   2. ADMIN_NOTIFICATION_EMAIL
+ *   3. e-mails dos usuarios com papel `admin` (user_roles -> salespeople)
+ *
+ * O passo 3 usa PostgREST com a service_role (auto-injetada em toda edge
+ * function), entao nao exige secret novo. O resultado fica em cache no isolate
+ * por 5 min, com a chave na URL do projeto, para nao consultar o banco em cada
+ * alerta.
+ *
+ * Resultado VAZIO (ou falha de rede) nao e cacheado de proposito: cachear
+ * ausencia de destinatario silenciaria a escalacao por 5 min justamente quando
+ * o banco teve um soluco, que e quando o alerta mais importa.
+ */
+let recipientCache: { at: number; url: string; emails: string[] } | null = null;
+const RECIPIENT_TTL_MS = 5 * 60 * 1000;
+
+export async function resolveAlertRecipients(): Promise<string[]> {
+  const explicit = Deno.env.get("ALERT_ESCALATION_EMAIL") ??
+    Deno.env.get("ADMIN_NOTIFICATION_EMAIL");
+  if (explicit) {
+    return explicit.split(",").map((e) => e.trim()).filter(Boolean);
+  }
+
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return [];
+
+  const now = Date.now();
+  if (
+    recipientCache &&
+    recipientCache.url === url &&
+    now - recipientCache.at < RECIPIENT_TTL_MS
+  ) {
+    return recipientCache.emails;
+  }
+
+  const base = url.replace(/\/$/, "");
+  const headers = { apikey: key, Authorization: `Bearer ${key}` };
+
+  try {
+    const rolesRes = await fetchWithTimeout(
+      `${base}/rest/v1/user_roles?role=eq.admin&select=user_id`,
+      { headers },
+      6_000,
+    );
+    if (!rolesRes.ok) return [];
+    const roles = await rolesRes.json() as Array<{ user_id?: string }>;
+    const ids = roles.map((r) => r.user_id).filter(Boolean) as string[];
+    if (!ids.length) return [];
+
+    const inList = ids.map((id) => `"${id}"`).join(",");
+    const spRes = await fetchWithTimeout(
+      `${base}/rest/v1/salespeople?auth_user_id=in.(${inList})&email=not.is.null&select=email`,
+      { headers },
+      6_000,
+    );
+    if (!spRes.ok) return [];
+    const people = await spRes.json() as Array<{ email?: string | null }>;
+    const emails = [
+      ...new Set(people.map((p) => p.email).filter(Boolean) as string[]),
+    ];
+
+    // Só cacheia sucesso com destinatário — ver nota acima.
+    if (emails.length) recipientCache = { at: now, url, emails };
+    return emails;
+  } catch {
+    return [];
+  }
+}
+
 export interface EscalationInput {
   /** Título curto do alerta (ex.: "WAL Health — lag de replicação"). */
   title: string;
@@ -49,6 +127,8 @@ export interface EscalationInput {
 export interface EscalationResult {
   slack: "sent" | "skipped" | "failed";
   email: "sent" | "skipped" | "failed";
+  /** Quantos destinatarios receberam o e-mail (0 quando skipped/failed). */
+  emailRecipients?: number;
 }
 
 async function postSlackEscalation(webhook: string, text: string): Promise<void> {
@@ -69,7 +149,7 @@ async function postSlackEscalation(webhook: string, text: string): Promise<void>
 
 async function sendResendEscalation(
   apiKey: string,
-  to: string,
+  to: string[],
   subject: string,
   html: string,
 ): Promise<void> {
@@ -81,7 +161,7 @@ async function sendResendEscalation(
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from: alertFromEmail(), to: [to], subject, html }),
+      body: JSON.stringify({ from: alertFromEmail(), to, subject, html }),
     },
     8_000,
   );
@@ -117,8 +197,8 @@ export async function escalateCriticalAlert(input: EscalationInput): Promise<Esc
   }
 
   const resendKey = Deno.env.get("RESEND_API_KEY");
-  const to = Deno.env.get("ALERT_ESCALATION_EMAIL") ?? Deno.env.get("ADMIN_NOTIFICATION_EMAIL");
-  if (resendKey && to) {
+  const to = resendKey ? await resolveAlertRecipients() : [];
+  if (resendKey && to.length) {
     const items = input.lines.map((l) => `<li>${l}</li>`).join("");
     const html =
       `<h2>🚨 ${input.title}</h2><ul>${items}</ul>` +
@@ -127,6 +207,7 @@ export async function escalateCriticalAlert(input: EscalationInput): Promise<Esc
     try {
       await sendResendEscalation(resendKey, to, `[CRÍTICO] ${input.title}`, html);
       result.email = "sent";
+      result.emailRecipients = to.length;
     } catch {
       result.email = "failed";
     }

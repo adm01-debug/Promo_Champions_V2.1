@@ -170,6 +170,18 @@ describe('Dashboard Integration Tests', () => {
     expect(shimmer).toBeTruthy();
   });
 
+  /**
+   * ATENÇÃO — este teste mudou de expectativa de propósito.
+   *
+   * Antes ele exigia a cópia de ONBOARDING ("Comece sua jornada") com
+   * `isError: true`, ou seja: codificava o bug como comportamento esperado.
+   * Consulta quebrada (RLS, rede) mostrava ao cliente pagante a tela de
+   * "registre seu primeiro faturamento", como se ele não tivesse vendas.
+   *
+   * Agora exige a mensagem de falha. A parte de "recovery" (trocar o período
+   * refaz a consulta) continua sendo verificada, que era o outro valor do
+   * teste original.
+   */
   it('handles data fetch failure and recovery', async () => {
     vi.mocked(useDashboardKPIsPeriod).mockReturnValue(
       queryResult<KPIPeriodResult>({
@@ -182,8 +194,11 @@ describe('Dashboard Integration Tests', () => {
 
     renderWithProviders(<Index />);
 
-    // Check for empty state message using "Comece sua jornada" which is title when hero && type=revenue
-    expect(screen.getByText(/Comece sua jornada/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/não conseguimos carregar seus indicadores/i)
+    ).toBeInTheDocument();
+    // E NÃO a tela de onboarding, que diria ao cliente que ele não tem vendas.
+    expect(screen.queryByText(/Comece sua jornada/i)).not.toBeInTheDocument();
 
     // Recover
     const weekOption = screen.getByRole('button', { name: 'Semana' });
@@ -192,6 +207,47 @@ describe('Dashboard Integration Tests', () => {
     await waitFor(() => {
       expect(useDashboardKPIsPeriod).toHaveBeenCalledWith('week', '123', 'closer');
     });
+  });
+
+  /**
+   * Segundo caminho para a mesma tela errada, que nenhum teste cobria: com
+   * `networkMode: 'offlineFirst'` (App.tsx) e sem internet, a 1ª tentativa
+   * falha e o retry fica PAUSADO — `isError` continua false, `isLoading` false
+   * e `data` undefined. Verificado no fonte instalado:
+   * @tanstack/query-core/src/retryer.ts:183-185 e :277.
+   */
+  it('offline com retry pausado mostra falha, não onboarding', () => {
+    vi.mocked(useDashboardKPIsPeriod).mockReturnValue(
+      queryResult<KPIPeriodResult>({
+        data: null,
+        isLoading: false,
+        isError: false,
+        fetchStatus: 'paused',
+      })
+    );
+
+    renderWithProviders(<Index />);
+
+    expect(
+      screen.getByText(/não conseguimos carregar seus indicadores/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Comece sua jornada/i)).not.toBeInTheDocument();
+  });
+
+  it('sem erro e sem dados, a tela de boas-vindas continua aparecendo', () => {
+    vi.mocked(useDashboardKPIsPeriod).mockReturnValue(
+      queryResult<KPIPeriodResult>({
+        data: null,
+        isLoading: false,
+        isError: false,
+        fetchStatus: 'idle',
+      })
+    );
+
+    renderWithProviders(<Index />);
+
+    // Cliente novo de verdade: o onboarding é o correto aqui.
+    expect(screen.getByText(/Comece sua jornada/i)).toBeInTheDocument();
   });
 
   it('renders correct modules for Closer role', () => {

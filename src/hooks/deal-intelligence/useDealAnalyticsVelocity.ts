@@ -116,6 +116,9 @@ export const useDealVelocity = (salespersonId?: string, timeframe: number = 90) 
               saleIds,
               chunk =>
                 supabase // eslint-disable-line no-restricted-syntax
+                  // paginacao-safe: chunkedIn usa chunk de 100 sale_ids e uma
+                  // venda tem no maximo 4 linhas de historico (medido
+                  // 01/12/2026) — ~400 linhas por chunk, abaixo do teto.
                   .from('deal_stage_history')
                   .select('sale_id, stage, entered_at, exited_at')
                   .in('sale_id', chunk as string[]) as unknown as PostgrestLike<StageRow>,

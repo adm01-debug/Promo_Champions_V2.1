@@ -365,6 +365,7 @@ export default function WorkflowsPage() {
                       await del.mutateAsync(editing.id!);
                       setOpen(false);
                     }}
+                    disabled={del.isPending}
                     className="gap-2 ml-auto"
                   >
                     <Trash2 className="h-4 w-4" /> Excluir

@@ -176,6 +176,7 @@ const CompetitiveChatComponent: FC<CompetitiveChatProps> = ({ salespersonId }) =
                                 ? 'bg-primary/20 border-primary/30'
                                 : 'bg-muted/30 border-border/20 hover:bg-muted/50'
                             )}
+                            disabled={addReaction.isPending}
                           >
                             {emoji} {(users as string[]).length}
                           </button>
@@ -196,6 +197,7 @@ const CompetitiveChatComponent: FC<CompetitiveChatProps> = ({ salespersonId }) =
                               })
                             }
                             className="text-xs hover:scale-125 transition-transform"
+                            disabled={addReaction.isPending}
                           >
                             {emoji}
                           </button>

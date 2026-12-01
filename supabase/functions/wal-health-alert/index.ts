@@ -10,7 +10,8 @@
 //
 // Secrets requeridos:
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   (auto-injetados)
-//   SLACK_WEBHOOK_URL                          (obrigatório)
+//   SLACK_WEBHOOK_URL                          (opcional — sem ele o alerta
+//                                               sai só pela escalação/e-mail)
 //   WAL_MAX_SLOT_LAG_BYTES, WAL_SIZE_ALERT_BYTES (opcionais)
 //
 // Deploy: automaticamente pelo Lovable. Agende via cron pg_cron chamando
@@ -28,6 +29,7 @@ import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 import { escalateCriticalAlert, runbookUrl } from "../_shared/alert-escalation.ts";
+import { parsePgSizePretty } from "../_shared/pg-size.ts";
 const DEFAULT_SLOT_LAG = 64 * 1024 * 1024; // 64 MiB
 const DEFAULT_WAL_SIZE = 500 * 1024 * 1024; // 500 MiB
 
@@ -107,19 +109,6 @@ Deno.serve(
         Deno.env.get("WAL_SIZE_ALERT_BYTES") ?? DEFAULT_WAL_SIZE,
       );
 
-      if (!slack) {
-        return new Response(
-          JSON.stringify({
-            error: "SLACK_WEBHOOK_URL not configured",
-            hint: "Adicione o secret SLACK_WEBHOOK_URL para habilitar alertas.",
-          }),
-          {
-            status: 503,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          },
-        );
-      }
-
       const supabase = createClient(url, serviceKey, {
         auth: { persistSession: false },
       });
@@ -161,20 +150,46 @@ Deno.serve(
       }
 
       // Lê a view (service_role tem SELECT total).
+      //
+      // Os nomes abaixo são os reais da view (migration 20260711134320:123-137
+      // e tipos gerados). O select anterior pedia `wal_size_bytes` e
+      // `long_running_tx`, que NÃO EXISTEM: a view tem `wal_dir_size` e
+      // `long_running_tx_count`. PostgREST devolvia erro de coluna
+      // desconhecida e a função lançava em toda execução — nunca produziu um
+      // alerta de WAL.
       const { data, error } = await supabase
         .from("v_platform_wal_health")
-        .select("max_slot_lag_bytes, wal_size_bytes, long_running_tx")
+        .select(
+          "active_slots, inactive_slots, max_slot_lag_bytes, long_running_tx_count, wal_dir_size, oldest_tx_age_seconds",
+        )
         .maybeSingle();
 
       if (error) throw error;
       if (!data) throw new Error("v_platform_wal_health returned no rows");
 
       const alerts: string[] = [];
-      const slotLag = Number(data.max_slot_lag_bytes ?? 0);
-      const walSize = Number(data.wal_size_bytes ?? 0);
-      const longTx = Number(data.long_running_tx ?? 0);
 
-      if (slotLag > maxLag) {
+      // `max_slot_lag_bytes` e `wal_dir_size` são pg_size_pretty (texto, ex.
+      // "64 MB"), apesar do nome da primeira. Number() devolvia NaN e
+      // `NaN > limite` é sempre false: o alerta de lag jamais subia.
+      const slotLag = parsePgSizePretty(data.max_slot_lag_bytes);
+      const walSize = parsePgSizePretty(data.wal_dir_size);
+      const longTx = Number(data.long_running_tx_count ?? 0);
+      const activeSlots = Number(data.active_slots ?? 0);
+
+      // Parsing falhou = problema de observabilidade, não "está tudo bem".
+      if (slotLag === null || walSize === null) {
+        ctx.log("warn", "wal_health_tamanho_ilegivel", {
+          max_slot_lag_bytes: data.max_slot_lag_bytes,
+          wal_dir_size: data.wal_dir_size,
+        });
+        alerts.push(
+          "⚠️ *Tamanho ilegível na view* — `max_slot_lag_bytes`/`wal_dir_size` " +
+            "não puderam ser convertidos para bytes; limites não foram avaliados",
+        );
+      }
+
+      if (slotLag !== null && slotLag > maxLag) {
         alerts.push(
           `🔴 *Replication slot lag* — ${bytes(slotLag)} (limite ${
             bytes(maxLag)
@@ -184,7 +199,7 @@ Deno.serve(
       if (longTx > 0) {
         alerts.push(`🟠 *Long-running transactions*: ${longTx}`);
       }
-      if (walSize > maxWal) {
+      if (walSize !== null && walSize > maxWal) {
         alerts.push(
           `🟡 *WAL size acima do limite* — ${bytes(walSize)} (limite ${
             bytes(maxWal)
@@ -206,7 +221,12 @@ Deno.serve(
         alerts.join("\n") +
         `\n\nRunbook: ${runbookUrl("wal-health")}`;
 
-      await postSlack(
+      // Sem SLACK_WEBHOOK_URL o alerta NÃO é abortado: segue pela escalação
+      // abaixo (Slack de escalação / e-mail Resend aos admins). Antes esta
+      // função devolvia 503 antes de checar qualquer coisa, então o alerta de
+      // saúde do WAL não chegava a ninguém.
+      if (slack) {
+        await postSlack(
         slack,
         text,
         [
@@ -216,15 +236,20 @@ Deno.serve(
             elements: [
               {
                 type: "mrkdwn",
-                text: `slots=${data.active_slots} • wal=${
-                  bytes(walSize)
-                } • max_lag=${bytes(slotLag)} • long_tx=${longTx}`,
+                text: `slots_ativos=${activeSlots} • slots_inativos=${
+                  Number(data.inactive_slots ?? 0)
+                } • wal=${data.wal_dir_size ?? "?"} • max_lag=${
+                  data.max_slot_lag_bytes ?? "?"
+                } • long_tx=${longTx} • tx_mais_antiga=${
+                  Number(data.oldest_tx_age_seconds ?? 0)
+                }s`,
               },
             ],
           },
         ],
         ctx.requestId,
-      );
+        );
+      }
 
       // ALERT-ESCAL: alertas de WAL são sempre críticos — escala para canal
       // externo dedicado (Slack de escalação / Resend) quando configurado.

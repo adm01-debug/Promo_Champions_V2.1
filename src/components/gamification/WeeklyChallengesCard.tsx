@@ -144,6 +144,7 @@ function ChallengeItem({
         </div>
         {canClaim && (
           <Button
+            aria-label="Resgatar recompensa"
             size="sm"
             variant="secondary"
             onClick={handleClaim}

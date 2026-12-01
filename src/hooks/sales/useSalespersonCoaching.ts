@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { isWonSaleStatus, WIN_LOSS_OUTCOME } from '@/constants';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 
 /**
  * Full coaching data structure used by SalespersonCoaching and CoachingComparison components.
@@ -56,12 +57,19 @@ export const useSalespersonCoaching = (salespersonId: string | null) => {
         .select('outcome, reason')
         .eq('salesperson_id', salespersonId);
 
-      // Get activities
-      const { data: activities } = await supabase
-        .from('activities')
-        .select('id, activity_type, outcome')
-        .is('deleted_at', null)
-        .eq('salesperson_id', salespersonId);
+      // Get activities.
+      // Filtrar por vendedor NAO resolve: um unico vendedor concentra 2.000
+      // das 2.229 atividades vivas, acima do teto de 1000 do PostgREST.
+      const activities = await fetchAllRows(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('id, activity_type, outcome')
+            .is('deleted_at', null)
+            .eq('salesperson_id', salespersonId)
+            .range(from, to),
+        { label: 'useSalespersonCoaching:activities' }
+      );
 
       const { data: allTeamOutcomes } = await supabase
         .from('deal_outcomes')

@@ -667,6 +667,7 @@ export default function AdminComercial() {
                                   status: 'approved',
                                 })
                               }
+                              disabled={processApprovalMutation.isPending}
                             >
                               <Check className="h-3 w-3 mr-2" /> Aprovar Alteração
                             </Button>
@@ -679,6 +680,7 @@ export default function AdminComercial() {
                                   status: 'rejected',
                                 })
                               }
+                              disabled={processApprovalMutation.isPending}
                             >
                               <X className="h-3 w-3 mr-2" /> Rejeitar
                             </Button>

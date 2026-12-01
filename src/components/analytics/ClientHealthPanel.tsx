@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { CACHE_TIMES } from '@/constants';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import {
   Heart,
   TrendingUp,
@@ -93,10 +94,17 @@ const useClientHealthScores = () => {
         .order('total_value', { ascending: false })
         .limit(50);
 
-      const { data: activities } = await supabase
-        .from('activities')
-        .select('sale_id, id')
-        .is('deleted_at', null);
+      // Tabela inteira: 2.229 linhas vivas em producao contra o teto de 1000
+      // do PostgREST — sem paginar, a contagem por cliente saia 55% menor.
+      const activities = await fetchAllRows(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('sale_id, id')
+            .is('deleted_at', null)
+            .range(from, to),
+        { label: 'ClientHealthPanel:activities' }
+      );
 
       const activityMap: Record<string, number> = {};
       (activities || []).forEach(a => {

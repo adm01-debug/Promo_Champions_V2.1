@@ -225,7 +225,7 @@ export function BlockedIPsPanel() {
                   <TableCell>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="sm">
+                        <Button aria-label="Desbloquear IP" variant="ghost" size="sm">
                           <ShieldOff className="h-4 w-4" />
                         </Button>
                       </AlertDialogTrigger>

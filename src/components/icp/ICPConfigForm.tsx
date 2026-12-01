@@ -83,7 +83,12 @@ export function ICPConfigForm() {
                   onChange={e => setNewIndustry(e.target.value)}
                   onKeyPress={e => e.key === 'Enter' && handleAddIndustry()}
                 />
-                <Button size="icon" variant="outline" onClick={handleAddIndustry}>
+                <Button
+                  aria-label="Adicionar setor"
+                  size="icon"
+                  variant="outline"
+                  onClick={handleAddIndustry}
+                >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -117,7 +122,12 @@ export function ICPConfigForm() {
                   onChange={e => setNewNiche(e.target.value)}
                   onKeyPress={e => e.key === 'Enter' && handleAddNiche()}
                 />
-                <Button size="icon" variant="outline" onClick={handleAddNiche}>
+                <Button
+                  aria-label="Adicionar nicho"
+                  size="icon"
+                  variant="outline"
+                  onClick={handleAddNiche}
+                >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>

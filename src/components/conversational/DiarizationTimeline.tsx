@@ -6,6 +6,7 @@ import {
 } from '@/components/ui/tooltip';
 import { type DiarizationTurn, formatSeconds, speakerLabel } from './diarizationHelpers';
 import { cn } from '@/lib/utils';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 interface Props {
   turns: DiarizationTurn[] | null | undefined;
@@ -55,7 +56,7 @@ export function DiarizationTimeline({ turns, totalSeconds, onSeek }: Props) {
               <Tooltip key={i}>
                 <TooltipTrigger asChild>
                   <div
-                    onClick={() => onSeek?.(t.start_estimate)}
+                    {...propsClicavel(() => onSeek?.(t.start_estimate))}
                     className={cn(
                       'h-full transition-all cursor-pointer first:rounded-l-xl last:rounded-r-xl border-r border-white/5 last:border-none hover:scale-y-110 hover:z-10',
                       cls

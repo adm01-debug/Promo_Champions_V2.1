@@ -1,9 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useDashboardTheme } from '@/contexts/DashboardThemeContext';
+import { useTheme } from '@/hooks/useTheme';
 
 export const CyberArenaBackground = React.memo(() => {
   const { theme } = useDashboardTheme();
+  const { theme: modoClaroEscuro } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -70,7 +72,21 @@ export const CyberArenaBackground = React.memo(() => {
     };
   }, [theme]);
 
-  if (theme !== 'cyber') return null;
+  /**
+   * `theme` aqui e o eixo cyber/standard, NAO claro/escuro — sao dois sistemas
+   * diferentes. E 'cyber' e o DEFAULT (DashboardThemeContext).
+   *
+   * Este fundo pinta `bg-[#05060f]` em tela cheia num `z-[-1]`, e a casca por
+   * cima e translucida (`bg-background/50` e `bg-background/40` em
+   * MainLayout). Resultado: o usuario clicava no botao de tema, a classe
+   * `.light` entrava, os tokens claros valiam — e a tela continuava escura,
+   * porque 40-50% de claro compoe sobre quase-preto. O modo claro nao
+   * funcionava para ninguem no estado padrao.
+   *
+   * Decoracao escura nao se desenha sobre tema claro. Sair daqui tambem para a
+   * animacao de canvas, em vez de so esconder com CSS.
+   */
+  if (theme !== 'cyber' || modoClaroEscuro === 'light') return null;
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-[-1] bg-[#05060f]">

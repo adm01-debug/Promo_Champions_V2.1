@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 export const IntelligenceCommandBar = () => {
   const [isFocused, setIsFocused] = useState(false);
@@ -96,10 +97,10 @@ export const IntelligenceCommandBar = () => {
                   <div
                     key={i}
                     className="flex items-center justify-between p-3 rounded-xl hover:bg-primary/10 transition-colors cursor-pointer group"
-                    onClick={() => {
+                    {...propsClicavel(() => {
                       navigate(s.route);
                       setIsFocused(false);
-                    }}
+                    })}
                   >
                     <div className="flex items-center gap-3">
                       <s.icon className="size-4 text-muted-foreground group-hover:text-primary transition-colors" />

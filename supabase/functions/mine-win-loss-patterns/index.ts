@@ -1,10 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
+import { substituiSeTiverConteudo } from "./substituir.ts";
 
 const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
 
@@ -146,11 +148,20 @@ function aggregate(rows: Analysis[]) {
   return patterns;
 }
 
+/** Por que a geração de insights não produziu nada — a resposta precisa dizer. */
+type MotivoInsights = "gerados" | "sem_chave_de_ia" | "sem_padroes" | "falha_na_ia";
+
+interface ResultadoInsights {
+  insights: Array<Record<string, unknown>>;
+  motivo: MotivoInsights;
+}
+
 async function generateInsights(
   patterns: Array<Record<string, unknown>>,
   totalRows: number,
-): Promise<Array<Record<string, unknown>>> {
-  if (!LOVABLE_API_KEY || patterns.length === 0) return [];
+): Promise<ResultadoInsights> {
+  if (!LOVABLE_API_KEY) return { insights: [], motivo: "sem_chave_de_ia" };
+  if (patterns.length === 0) return { insights: [], motivo: "sem_padroes" };
   try {
     const top = patterns
       .slice()
@@ -239,20 +250,26 @@ async function generateInsights(
     const args = JSON.parse(
       data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments ?? "{}",
     );
-    return Array.isArray(args.insights)
+    const gerados = Array.isArray(args.insights)
       ? args.insights.slice(0, 5).map((i: Record<string, unknown>) => ({
         ...i,
         evidence: { sample_size: totalRows, top_patterns: top.slice(0, 5) },
       }))
       : [];
+    // Resposta da IA sem nenhum insight não é "gerado": é falha de conteúdo, e
+    // tratar como sucesso apagaria a tabela (ver substituiSeTiverConteudo).
+    return gerados.length > 0
+      ? { insights: gerados, motivo: "gerados" as const }
+      : { insights: [], motivo: "falha_na_ia" as const };
   } catch (e) {
     console.error("AI insights error", e);
-    return [];
+    return { insights: [], motivo: "falha_na_ia" };
   }
 }
 
+
 Deno.serve(
-  withRequestId("mine-win-loss-patterns", async (req, _ctx) => {
+  withRequestId("mine-win-loss-patterns", async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders });
@@ -275,9 +292,8 @@ Deno.serve(
       );
       if (roleError) throw roleError;
       if (!isManager) {
-        return new Response(JSON.stringify({ error: "forbidden" }), {
-          status: 403,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        return errorEnvelope("FORBIDDEN", "apenas admin/manager", {
+          requestId: ctx.requestId,
         });
       }
 
@@ -285,6 +301,7 @@ Deno.serve(
         Deno.env.get("SUPABASE_URL")!,
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       );
+
       const { data: rows, error } = await admin
         .from("win_loss_analyses")
         .select(
@@ -300,23 +317,34 @@ Deno.serve(
         computed_at: new Date().toISOString(),
       }));
 
-      // Replace patterns: delete then insert
-      await admin
-        .from("win_loss_patterns")
-        .delete()
-        .neq("id", "00000000-0000-0000-0000-000000000000");
-      if (patterns.length) {
-        await admin.from("win_loss_patterns").insert(patterns);
-      }
+      // `substituiSeTiverConteudo` (./substituir.ts) só apaga quando há linha
+      // nova para pôr no lugar, e propaga erro de escrita em vez de engolir.
+      const ioDe = (tabela: "win_loss_patterns" | "win_loss_insights") => ({
+        apagarTudo: async () => {
+          const { error } = await admin
+            .from(tabela)
+            .delete()
+            .neq("id", "00000000-0000-0000-0000-000000000000");
+          return { error };
+        },
+        inserir: async (linhas: readonly Record<string, unknown>[]) => {
+          const { error } = await admin
+            .from(tabela)
+            .insert(linhas as Record<string, unknown>[]);
+          return { error };
+        },
+      });
 
-      const insights = await generateInsights(patterns, analyses.length);
-      await admin
-        .from("win_loss_insights")
-        .delete()
-        .neq("id", "00000000-0000-0000-0000-000000000000");
-      if (insights.length) {
-        await admin.from("win_loss_insights").insert(insights);
-      }
+      const statusPatterns = await substituiSeTiverConteudo(
+        patterns,
+        ioDe("win_loss_patterns"),
+      );
+
+      const { insights, motivo } = await generateInsights(patterns, analyses.length);
+      const statusInsights = await substituiSeTiverConteudo(
+        insights,
+        ioDe("win_loss_insights"),
+      );
 
       return new Response(
         JSON.stringify({
@@ -324,6 +352,11 @@ Deno.serve(
           patterns: patterns.length,
           insights: insights.length,
           analyzed: analyses.length,
+          // Dizer o que aconteceu de verdade: antes, "0 insights" com ok:true
+          // era indistinguível de "a IA está fora do ar e eu apaguei tudo".
+          insights_motivo: motivo,
+          patterns_status: statusPatterns,
+          insights_status: statusInsights,
         }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -331,19 +364,16 @@ Deno.serve(
       );
     } catch (e) {
       if (e instanceof UnauthorizedError) {
-        return new Response(JSON.stringify({ error: "unauthorized" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        return errorEnvelope("UNAUTHORIZED", "unauthorized", {
+          requestId: ctx.requestId,
         });
       }
-      console.error("mine-win-loss-patterns error", e);
-      return new Response(
-        JSON.stringify({ error: e instanceof Error ? e.message : "Unknown" }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      ctx.log("error", "mineracao_falhou", {
+        error: e instanceof Error ? e.message : String(e),
+      });
+      return errorEnvelope("INTERNAL_ERROR", "falha ao minerar padroes", {
+        requestId: ctx.requestId,
+      });
     }
   }),
 );

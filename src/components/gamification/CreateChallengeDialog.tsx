@@ -28,6 +28,7 @@ import {
   type WeeklyChallenge,
 } from '@/hooks/gamification/useWeeklyChallenges';
 import { toBusinessDate } from '@/lib/date';
+import { useDirtyFields, useUnsavedDialogGuard } from '@/hooks/useUnsavedDialogGuard';
 
 const CHALLENGE_TYPES = [
   { value: 'calls', label: 'Ligações' },
@@ -146,8 +147,22 @@ export function CreateChallengeDialog({
     setEndDate(toBusinessDate(endOfWeek));
   };
 
+  const sujo = useDirtyFields(
+    {
+      title,
+      description,
+      challengeType,
+      targetValue,
+      xpReward,
+      startDate,
+      endDate,
+    },
+    open
+  );
+  const guardaDescarte = useUnsavedDialogGuard(sujo, handleOpenChange);
+
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={guardaDescarte.onOpenChange}>
       <DialogTrigger asChild>
         {children || (
           <Button>
@@ -156,7 +171,7 @@ export function CreateChallengeDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent {...guardaDescarte.contentProps} className="sm:max-w-[500px]">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>

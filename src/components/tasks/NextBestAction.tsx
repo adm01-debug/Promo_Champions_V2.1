@@ -259,6 +259,7 @@ export function NextBestAction() {
                             'bg-status-error hover:bg-status-error/90'
                         )}
                         onClick={() => handleCreateTask(suggestion)}
+                        disabled={createTask.isPending}
                       >
                         <Plus className="h-3.5 w-3.5 mr-1" />
                         Agendar

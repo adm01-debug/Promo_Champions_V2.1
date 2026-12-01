@@ -322,11 +322,14 @@ const AdminAlertasChurn = () => {
                         setDraft({ ...draft, email_provider: e.target.value })
                       }
                     >
-                      <option value="lovable">Lovable Emails (domínio próprio)</option>
+                      {/* value mantido como "lovable" por compatibilidade com a linha já
+                          gravada em churn_alert_settings; o envio real sempre usa
+                          Resend (send-transactional-email/index.ts:156). Trocar o
+                          valor exigiria DML em produção. */}
+                      <option value="lovable">Resend (domínio próprio)</option>
                     </select>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Configure o domínio verificado em Cloud → E-mails antes de
-                      habilitar.
+                      Configure o domínio verificado no Resend antes de habilitar.
                     </p>
                   </div>
                   <div>

@@ -38,6 +38,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { differenceInHours } from 'date-fns';
+import { useDirtyFields, useUnsavedDialogGuard } from '@/hooks/useUnsavedDialogGuard';
 
 interface PerformanceBet {
   id: string;
@@ -149,6 +150,9 @@ function PerformanceBetsComponent() {
     0
   );
 
+  const sujo = useDirtyFields(betForm, showCreate);
+  const guardaDescarte = useUnsavedDialogGuard(sujo, setShowCreate);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -160,13 +164,13 @@ function PerformanceBetsComponent() {
             Aposte XP nas suas próprias metas. Ganhe o dobro ou perca tudo!
           </p>
         </div>
-        <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <Dialog open={showCreate} onOpenChange={guardaDescarte.onOpenChange}>
           <DialogTrigger asChild>
             <Button size="sm">
               <Plus className="h-4 w-4 mr-1" /> Nova Aposta
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent {...guardaDescarte.contentProps}>
             <DialogHeader>
               <DialogTitle>🎲 Fazer Aposta</DialogTitle>
             </DialogHeader>

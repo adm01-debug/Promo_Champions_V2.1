@@ -18,6 +18,7 @@ import {
 } from '@/hooks/useDealChatHistory';
 import { Badge } from '@/components/ui/badge';
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 interface DealChatHistoryProps {
   dealId: string;
@@ -89,7 +90,7 @@ export function DealChatHistory({ dealId, onSelectQuestion }: DealChatHistoryPro
                 'group relative p-2 rounded-md border border-border/40 bg-muted/30',
                 'hover:bg-muted/50 transition-colors cursor-pointer'
               )}
-              onClick={() => onSelectQuestion(entry.question)}
+              {...propsClicavel(() => onSelectQuestion(entry.question))}
             >
               <div className="flex items-start gap-2 pr-6">
                 <Badge

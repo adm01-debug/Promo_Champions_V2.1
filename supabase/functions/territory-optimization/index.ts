@@ -1,5 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { errorEnvelope } from '../_shared/http-envelope.ts';
+import { isWonSaleStatus } from '../_shared/sale-statuses.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 
@@ -79,7 +81,7 @@ function healthFromBalance(
 }
 
 Deno.serve(
-  withRequestId('territory-optimization', async (req, _ctx) => {
+  withRequestId('territory-optimization', async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -93,22 +95,20 @@ Deno.serve(
         );
         if (roleError) throw roleError;
         if (!allowed) {
-          return new Response(JSON.stringify({ error: 'forbidden' }), {
-            status: 403,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          return errorEnvelope('FORBIDDEN', 'forbidden', {
+            requestId: ctx.requestId,
           });
         }
       } catch (error) {
         if (error instanceof UnauthorizedError) {
-          return new Response(JSON.stringify({ error: 'unauthorized' }), {
-            status: 401,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          return errorEnvelope('UNAUTHORIZED', 'unauthorized', {
+            requestId: ctx.requestId,
           });
         }
         console.error('territory-optimization authorization failed:', error);
-        return new Response(JSON.stringify({ error: 'authorization_unavailable' }), {
+        return errorEnvelope('INTERNAL_ERROR', 'authorization_unavailable', {
           status: 503,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          requestId: ctx.requestId,
         });
       }
 
@@ -149,9 +149,11 @@ Deno.serve(
       );
 
       // Recent sales per owner
-      const wonSales = (sales ?? []).filter((s: SaleRow) =>
-        ['won', 'completed', 'Fechado'].includes(s.status)
-      );
+      // isWonSaleStatus (_shared/sale-statuses.ts) em vez de lista local: a
+      // lista daqui omitia 'closed' e carregava 'Fechado', que não existe no
+      // domínio do CHECK de sales.status (zero linhas no banco em 01/12/2026).
+      // O buraco tirava 86 vendas ganhas e R$ 442.388,11 da receita por dono.
+      const wonSales = (sales ?? []).filter((s: SaleRow) => isWonSaleStatus(s.status));
       const ownerRevenue = new Map<string, { revenue: number; deals: number }>();
       wonSales.forEach((s: SaleRow) => {
         if (!s.salesperson_id) return;

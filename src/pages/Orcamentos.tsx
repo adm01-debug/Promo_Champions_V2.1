@@ -434,7 +434,11 @@ export default function Orcamentos() {
                           />
                         </div>
                         <div className="col-span-1">
-                          <Button size="icon" onClick={addItem}>
+                          <Button
+                            aria-label="Adicionar item ao orçamento"
+                            size="icon"
+                            onClick={addItem}
+                          >
                             <Plus className="h-4 w-4" />
                           </Button>
                         </div>

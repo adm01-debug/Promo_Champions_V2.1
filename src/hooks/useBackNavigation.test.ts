@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveBackFallback } from './useBackNavigation';
+import { isHomePath, resolveBackFallback } from './useBackNavigation';
 
 describe('resolveBackFallback', () => {
   it('sobe um nível quando o último segmento é uuid (página de detalhe)', () => {
@@ -30,5 +30,32 @@ describe('resolveBackFallback', () => {
   it('cai no dashboard em rota de primeiro nível sem padrão conhecido', () => {
     expect(resolveBackFallback('/ranking')).toBe('/dashboard');
     expect(resolveBackFallback('/')).toBe('/dashboard');
+  });
+});
+
+/**
+ * A home do app não é uma URL fixa: `/` e `/dashboard` redirecionam para
+ * `/dashboard/visao-geral` (AppRoutes.tsx:253-257) e useDashboardRedirect
+ * manda o usuário para `/dashboard/<última seção usada>`. O predicado antigo
+ * (`pathname === '/' || pathname === '/dashboard'`) não reconhecia nenhuma
+ * dessas, então na home o botão Voltar continuava aparecendo e o Esc levava
+ * o usuário para FORA do app.
+ */
+describe('isHomePath', () => {
+  it('reconhece as URLs que o app de fato usa como home', () => {
+    expect(isHomePath('/')).toBe(true);
+    expect(isHomePath('/dashboard')).toBe(true);
+    // destino do redirect de `/` e `/dashboard`
+    expect(isHomePath('/dashboard/visao-geral')).toBe(true);
+    // useDashboardRedirect leva para a última seção que o usuário abriu
+    expect(isHomePath('/dashboard/vendas')).toBe(true);
+    expect(isHomePath('/dashboard/pipeline')).toBe(true);
+  });
+
+  it('não confunde rota interna com a home', () => {
+    expect(isHomePath('/dashboard/visao-geral/detalhe')).toBe(false);
+    expect(isHomePath('/vendas')).toBe(false);
+    expect(isHomePath('/dashboard-executivo')).toBe(false);
+    expect(isHomePath('/pipeline/deals/42')).toBe(false);
   });
 });
