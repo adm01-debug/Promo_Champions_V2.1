@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1d8dcbc16a` · branch `main` · 2026-12-01 22:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `265e02f899` · branch `main` · 2026-12-01 22:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4043,6 +4043,7 @@ _nenhum item encontrado_
 | Erro ao salvar: Ocorreu um erro ao tentar salvar suas configurações. | `src/components/activities/SDRAlertSettings.tsx` |
 | Erro ao executar automação | `src/components/admin/BackendAutomationMonitor.tsx` |
 | Falha:  | `src/components/admin/ExternalDBSettings.tsx` |
+|  className= | `src/components/admin/QuoteToSaleInvariantsCard.tsx` |
 | )         .gte( | `src/components/admin/churn/ChurnHistoryChart.tsx` |
 | Falha ao carregar jobs em dead-letter | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
 | Falha ao reenfileirar | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
@@ -4225,8 +4226,7 @@ _nenhum item encontrado_
 | Falha ao copiar | `src/components/win-loss/WebhookSubscriptionLatestList.tsx` |
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
-| useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
-| … +719 linhas — lista completa em `context.json` | |
+| … +720 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4332,7 +4332,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2032 testes em 282 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2046 testes em 284 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4410,6 +4410,7 @@ _nenhum item encontrado_
 | `src/hooks/salesRealtimeUtils.test.ts` | 8 | awardSaleXP quando o servidor creditou primeiro · recupera o XP da venda em vez de devolver null · detecta a subida de nível pelo total menos o XP desta venda · não inventa subida de nível quando o crédito não cruzou limiar … |
 | `src/hooks/useDigitalSignatures.test.tsx` | 8 | useDigitalSignatures sem provedor configurado · não altera o status ao tentar enviar um documento · não permite registrar assinatura ou recusa pelo cliente · useDigitalSignatures — edição e remoção de signatários … |
 | `src/hooks/useFormDraft.test.tsx` | 8 | useFormDraft · restaura rascunho existente uma vez · não restaura nem grava com chave nula · primeira edição antes do debounce é gravada (baseline da montagem) … |
+| `src/hooks/admin/useQuoteToSaleInvariants.test.ts` | 8 | listarProblemas — invariantes de cotação → pedido · tudo em ordem nao gera problema nenhum · numero de pedido duplicado aparece com a contagem · venda orfa de cotacao e sinalizada … |
 | `src/lib/draftMigration.test.ts` | 8 | migrateLegacyDraft · retorna none quando não há legado · migra quando o destino não existe · migra por cima de destino que é só baseline vazio … |
 | `src/lib/markupSummary.test.ts` | 8 | summarizeMarkup · lista vazia → tudo zerado e sem média · classifica por faixa e ignora nulos na média · mediana com quantidade par usa a média central … |
 | `src/lib/winRate.test.ts` | 8 | winRate — fonte única da fórmula · calcula percentual entre deals decididos · retorna 0 quando não há deals decididos · retorna 100 quando só há vitórias … |
@@ -4427,6 +4428,7 @@ _nenhum item encontrado_
 | `src/lib/winloss/severityFromScore.test.ts` | 7 | severityFromScore · classifica critical em score >= 80 · classifica high entre 65 e 79 · classifica medium entre 50 e 64 … |
 | `src/components/activities/ActivityItemRow.test.tsx` | 6 | ActivityItemRow — exclusão · mantém o diálogo aberto com  · mantém o diálogo aberto e mostra o erro quando a exclusão falha · ActivityItemRow — histórico de alterações … |
 | `src/components/admin/AdminQuickLinks.test.tsx` | 6 | AdminQuickLinks — telas de alerta de webhook (etapa 110) · leva às configurações de alerta de webhook · leva ao histórico de alertas de webhook · AdminQuickLinks — telas de conformidade (etapa 111) … |
+| `src/components/admin/QuoteToSaleInvariantsCard.test.tsx` | 6 | QuoteToSaleInvariantsCard · mostra carregando · mostra erro sem derrubar o painel · tudo ok mostra o selo e a sequence … |
 | `src/components/dashboard/IntegrationStatusPanel.test.tsx` | 6 | IntegrationStatusPanel · nao consulta o banco nem renderiza para quem nao le os logs de email · le os logs reais de email em vez da tabela sem produtor · mostra o evento de email gravado pelo servidor … |
 | `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
 | `src/hooks/usePipeline.test.tsx` | 6 | saleStatusToStage · mantém status que já são colunas do board · venda concluída vai para  · estágios abertos iniciais e status ausente vão para a primeira coluna … |

@@ -473,6 +473,7 @@
     "usePageTransitionConfig",
     "useQuery",
     "useQueryClient",
+    "useQuoteToSaleInvariants",
     "useReducedMotion",
     "useRef",
     "useReindexBatch",
@@ -496,6 +497,7 @@
     "useDeadLettersCounts",
     "useEmailMetrics",
     "useInboundReplyEvents",
+    "useQuoteToSaleInvariants",
     "useReducedMotion",
     "useReindexBatch",
     "useResumeEnrollment",
@@ -524,6 +526,7 @@
     "sequence_enrollments",
     "sequences",
     "user_roles",
+    "v_quote_to_sale_invariants",
     "winloss_webhook_dead_letters"
    ],
    "rpcs": [
@@ -539,6 +542,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button",
     "closer",
     "hybrid",
@@ -546,7 +550,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 59
+   "arquivos_puxados": 61
   },
   {
    "protegida": true,

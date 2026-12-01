@@ -379,6 +379,12 @@
    "src/components/ui/scroll-area.tsx",
    "src/integrations/supabase/client.ts"
   ],
+  "src/components/admin/QuoteToSaleInvariantsCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/admin/useQuoteToSaleInvariants.ts"
+  ],
   "src/components/admin/SemanticReindexPanel.tsx": [
    "src/components/semantic/semanticSearchHelpers.ts",
    "src/components/ui/badge.tsx",
@@ -8137,6 +8143,9 @@
   "src/hooks/admin/usePlatformSLO.ts": [
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/admin/useQuoteToSaleInvariants.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/admin/useUsageAnalytics.ts": [
    "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
@@ -10103,6 +10112,7 @@
    "src/components/admin/ExternalDBSettings.tsx",
    "src/components/admin/InboundReplyLogPanel.tsx",
    "src/components/admin/QuoteSyncLogsPanel.tsx",
+   "src/components/admin/QuoteToSaleInvariantsCard.tsx",
    "src/components/admin/SemanticReindexPanel.tsx",
    "src/components/analytics/EmailMetricsDashboard.tsx",
    "src/components/auth/ProtectedRoute.tsx",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 488,
+ "total": 489,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -843,6 +843,28 @@
     "src/pages/admin/AdminPlatformSLOPage.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useQuoteToSaleInvariants.ts",
+   "hooks_exportados": [
+    "useQuoteToSaleInvariants"
+   ],
+   "linhas": 118,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "v_quote_to_sale_invariants"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/QuoteToSaleInvariantsCard.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/admin/useUsageAnalytics.ts",

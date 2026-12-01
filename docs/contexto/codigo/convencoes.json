@@ -6,12 +6,12 @@
    "src/pages (169)"
   ],
   "componentes": [
-   "src/components (1113)",
+   "src/components (1114)",
    "src/pages (176)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (476)",
+   "src/hooks (477)",
    "src/contexts (6)",
    "src/components (4)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (232)",
+   "co-localizado (*.test) (234)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1296)"
+  ".tsx (1297)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(ui): integridade de cotação → pedido passa a aparecer no painel (#832)",
    "fix(db): a migration de leads deixa de travar o replay do banco do zero (#831)",
    "fix(ui): intents da ligação param de inventar instante e confiança (#829)",
    "docs: fecha 15 itens de cron com medição real e corrige o PENDENCIAS (#828)",
-   "fix(hooks): o feed de inteligência passa a ler o banco em vez de inventar (#826)",
-   "fix(bi): painel cliente × setor passa a medir, em vez de usar constante (#827)"
+   "fix(hooks): o feed de inteligência passa a ler o banco em vez de inventar (#826)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

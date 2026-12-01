@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1296,
+ "total": 1297,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -1180,6 +1180,22 @@
    "tabelas": [
     "quote_sync_logs"
    ],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/QuoteToSaleInvariantsCard.tsx",
+   "exports": [
+    "QuoteToSaleInvariantsCard"
+   ],
+   "export_default": null,
+   "linhas": 105,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useQuoteToSaleInvariants"
+   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -15797,7 +15813,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 559,
+   "usado_por": 560,
    "orfao": false
   },
   {
@@ -15863,7 +15879,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 720,
+   "usado_por": 721,
    "orfao": false
   },
   {
@@ -16250,7 +16266,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 322,
+   "usado_por": 323,
    "orfao": false
   },
   {
@@ -18151,7 +18167,7 @@
     "AdminDashboard"
    ],
    "export_default": "AdminDashboard",
-   "linhas": 224,
+   "linhas": 226,
    "dominio": "pages",
    "hooks_locais": [
     "useAdminStats"
