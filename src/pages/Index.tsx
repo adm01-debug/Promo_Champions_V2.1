@@ -160,8 +160,7 @@ const Index = () => {
    * retry fica pausado — `isError` continua false, `isLoading` false e `data`
    * undefined. Sem este teste, estar offline tambem virava "voce nao tem nada".
    */
-  const kpisIndisponiveis =
-    kpisFalhou || (kpisFetchStatus === 'paused' && kpis === undefined);
+  const kpisIndisponiveis = kpisFalhou || (kpisFetchStatus === 'paused' && !kpis);
 
   const hasRevenue = (kpis?.current.totalRevenue ?? 0) > 0;
   const hasSales = (kpis?.current.totalSales ?? 0) > 0;
