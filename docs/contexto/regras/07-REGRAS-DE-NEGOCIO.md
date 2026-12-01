@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cd6168166a` · branch `main` · 2026-12-01 22:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c2b188cd81` · branch `main` · 2026-12-01 22:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -101,6 +101,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `chat_messages` | Users can delete own chat_messages | DELETE | authenticated | permissive | `conversation_id IN ( SELECT chat_conversations.id FROM chat_conversations WHERE chat_conversations.salesperson_id = get_current_salesperson_id() )` |  |
 | `error_logs` | authenticated can insert error logs | INSERT | authenticated | permissive |  | `(user_id IS NULL) OR (user_id = auth.uid())` |
 | `credit_outbox` | credit_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `winloss_webhook_outbox` | winloss_webhook_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `_internal_secrets` | Deny all access to _internal_secrets | ALL | authenticated, anon | permissive | `false` | `false` |
 | `ab_tests` | Admins and managers can manage ab_tests | ALL | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `access_denied_logs` | Admins can view access logs | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))` |  |
@@ -310,8 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `commercial_approval_requests` | Criar solicitações | INSERT | authenticated | permissive |  | `(auth.uid() = requester_id)` |
 | `commercial_approval_requests` | Only admins and managers can update approval requests | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `commercial_approval_requests` | Users can create approval requests | INSERT | authenticated | permissive |  | `(auth.uid() = requester_id)` |
-| `commercial_approval_requests` | Users can view their own approval requests | SELECT | authenticated | permissive | `((auth.uid() = requester_id) OR is_admin_or_manager(auth.uid()))` |  |
-| … +807 linhas — lista completa em `context.json` | | | | | | |
+| … +808 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `chat_conversations` | `updated_at` | default now() |
 | `chat_messages` | `id` | default gen_random_uuid() |
 | `chat_messages` | `conversation_id` | obrigatório |
-| … +2684 linhas — lista completa em `context.json` | | |
+| … +2695 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -637,6 +637,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_order_marca_primeira_venda | BEFORE INSERT | `orders` | `tg_order_marca_primeira_venda` |  |
 | trg_credit_enqueue_from_order | AFTER INSERT | `orders` | `tg_credit_enqueue_from_order` |  |
 | trg_award_sale_xp | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_award_sale_xp` |  |
+| trg_winloss_outbox_updated_at | BEFORE UPDATE | `winloss_webhook_outbox` | `tg_winloss_outbox_touch_updated_at` |  |
+| trg_winloss_enqueue_from_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `tg_winloss_enqueue_from_sale` |  |
 | set_updated_at | BEFORE UPDATE | `account_contacts` | `handle_updated_at` |  |
 | trg_account_contacts_updated_at | BEFORE UPDATE | `account_contacts` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `account_plans` | `handle_updated_at` |  |
@@ -921,9 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | set_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `handle_updated_at` |  |
 | trg_sea_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `sales_streaks` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `sales_territories` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `salespeople` | `handle_updated_at` |  |
-| … +92 linhas — lista completa em `context.json` | | | | |
+| … +94 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1268,6 +1268,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `plan_rollback_ddl` | `etapa` | **livre (sem enum/CHECK)** |  |
 | `supply_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 | `credit_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
+| `winloss_webhook_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 
 ### E.2 Mapas de transição declarados no código
 
@@ -1507,7 +1508,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `closed` | compara | `supabase/migrations/20260105000004_performance_indexes.sql` |
 | `status` | `closed_lost` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
 | `status` | `closed_won` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
-| `status` | `completed` | compara, escreve, filtra | `src/components/analytics/LTVBySegment.tsx`<br>`src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>… +64 |
+| `status` | `completed` | compara, escreve, filtra | `src/components/analytics/LTVBySegment.tsx`<br>`src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>… +65 |
 | `status` | `confirmed` | compara | `src/components/orders/orderHelpers.ts` |
 | `status` | `correlation_key_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `critical` | compara | `src/components/sdr/PredictiveSuccessMap.tsx`<br>`src/pages/AccountBasedSelling.tsx` |
@@ -3303,6 +3304,8 @@ _nenhum item encontrado_
 | `HARD_CAP_MS` | `8000` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
 | `FAIL_EVERY` | `7` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
 | `RAND` | `0` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
+| `BATCH_SIZE` | `25` | `supabase/functions/winloss-webhook-drain/index.ts` |
+| `DISPATCH_TIMEOUT_MS` | `20` | `supabase/functions/winloss-webhook-drain/index.ts` |
 | `UUID_A` | `"11111111-1111-4111-8111-111111111111"` | `supabase/functions/winloss-webhook-replay/schema_test.ts` |
 | `UUID_B` | `"22222222-2222-4222-8222-222222222222"` | `supabase/functions/winloss-webhook-replay/schema_test.ts` |
 | `UUID_C` | `"33333333-3333-4333-8333-333333333333"` | `supabase/functions/winloss-webhook-replay/schema_test.ts` |
@@ -3614,7 +3617,7 @@ _nenhum item encontrado_
 | `const TTL_MS = 5 * 60 * 1000;` | `supabase/functions/semantic-search/index.ts` |
 | `const TTL_MS = 2 * 60 * 1000;` | `supabase/functions/semantic-search-universal/index.ts` |
 | `const VAPID_EXPIRATION_SECONDS = 12 * 60 * 60;` | `supabase/functions/send-push-notification/index.ts` |
-| … +160 linhas — lista completa em `context.json` | |
+| … +162 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4226,7 +4229,7 @@ _nenhum item encontrado_
 | Falha ao copiar | `src/components/win-loss/WebhookSubscriptionLatestList.tsx` |
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
-| … +720 linhas — lista completa em `context.json` | |
+| … +722 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4332,7 +4335,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2051 testes em 285 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2055 testes em 286 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4520,6 +4523,7 @@ _nenhum item encontrado_
 | `src/test/bi-helpers.test.ts` | 4 | BI Helpers · buildSalespeoplePerformance should calculate correct metrics · computePipelineHealth should calculate health metrics · computeForecast should calculate forecast metrics |
 | `src/utils/dateHelpers.test.ts` | 4 | getLocalISODate · formata data no formato YYYY-MM-DD · usa Date.now() como default · mês/dia com zero-pad |
 | `supabase/functions/forecast-narrative/index.test.ts` | 4 | GET → 405 Method not allowed · OPTIONS → 200 CORS preflight · Sem Authorization → 401 · Bearer inválido → 401 Invalid or expired token |
+| `supabase/functions/winloss-webhook-drain/contract.test.ts` | 4 | buildDispatcherBody repassa o payload com o evento no topo · o evento da linha vence o que estiver no payload · payload nulo ainda produz corpo valido para o schema do dispatcher · isDispatched aceita a faixa 2xx e recusa o resto |
 | `tests/e2e/core-flows.spec.ts` | 4 | Freight Quest - Core User Flows · should navigate to dashboard and check for sale cards · should open AI Insights on a Sale card · should show validation error on invalid login |
 | `tests/e2e/quote-to-sale-audit-log.spec.ts` | 4 | audit_logs: convert_quote_to_sale grava histórico corretamente · reuso (approved/PED-*): grava audit com order_number e reused_order=true · criação (won/ORC-*): grava audit com order_number e reused_order=false · idempotente: 2ª chamada NÃO grava audit_log duplicado |
 | `tests/e2e/reset-password-hibp.spec.ts` | 4 | /reset-password — HIBP end-to-end · senha vazada Password123! é bloqueada com mensagem PT-BR · senha forte é aceita e mostra estado de sucesso · rejeita senha curta antes de chamar backend |
@@ -4886,6 +4890,7 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261125110000_espalha_schedules_cron_evita_startup_timeout.sql` |
 | `notify` | `supabase/migrations/20261126090000_champions_supply_outbox.sql` |
 | `notify` | `supabase/migrations/20261128130000_analise_credito_primeira_venda.sql` |
+| `notify` | `supabase/migrations/20261201234500_winloss_webhook_outbox.sql` |
 | `notify` | `tests/migrations/canonical_hardening_contract_test.ts` |
 
 ## N. Regras citadas em comentários do código
@@ -5192,4 +5197,4 @@ _nenhum item encontrado_
 | 1. Urgency must decrease monotonically as severity drops (lost outcome). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
 | critical must always be the strongest tier (3). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
 | critical must be strictly more urgent than low (real differentiation). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
-| … +172 linhas — lista completa em `context.json` | |
+| … +173 linhas — lista completa em `context.json` | |

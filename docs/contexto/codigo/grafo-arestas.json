@@ -13916,6 +13916,15 @@
   "supabase/functions/winloss-webhook-dispatcher/schema_test.ts": [
    "supabase/functions/winloss-webhook-dispatcher/schema.ts"
   ],
+  "supabase/functions/winloss-webhook-drain/index.ts": [
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/http-envelope.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/winloss-webhook-drain/contract.ts"
+  ],
   "supabase/functions/winloss-webhook-health-monitor/index.ts": [
    "supabase/functions/_shared/alert-escalation.ts",
    "supabase/functions/_shared/auth-client.ts",

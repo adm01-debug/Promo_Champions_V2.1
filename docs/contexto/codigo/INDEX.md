@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cd6168166a8aab5309be2e239ecc3bb594e3f777` (2026-12-01T19:32:11-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c2b188cd812287d6a97dc93c4dd9a518947fb19f` (2026-12-01T19:40:45-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2612), SQL (738), Markdown (246), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2615), SQL (739), Markdown (246), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3794 |
-| arquivos_codigo | 2693 |
-| linhas_codigo | 459059 |
+| arquivos_total | 3798 |
+| arquivos_codigo | 2696 |
+| linhas_codigo | 459307 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -44,11 +44,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | modulos | 177 |
 | componentes | 1297 |
 | hooks | 489 |
-| edge_functions | 175 |
-| tabelas | 422 |
-| migrations | 724 |
-| cron_jobs | 41 |
-| testes | 325 |
+| edge_functions | 176 |
+| tabelas | 423 |
+| migrations | 725 |
+| cron_jobs | 42 |
+| testes | 326 |
 | workflows | 32 |
 | scripts | 78 |
 | docs_md | 246 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1114), src/pages (176), src/contexts (5)
 - hooks: src/hooks (477), src/contexts (6), src/components (4)
 - servicos_logica: src/lib (55), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (235), tests/ (59), outro (19)
+- testes: co-localizado (*.test) (236), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -516,6 +516,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `webvitals-regression-alert` — tabelas: _internal_secrets, v_web_vitals_p75; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `whatsapp-inbound-webhook` (verify_jwt=false) — tabelas: channel_credentials, inbound_reply_events, outbound_messages, sequence_step_executions; chamada por 0 arquivo(s) do front
 - `winloss-webhook-dispatcher` — tabelas: _internal_secrets, winloss_webhook_dead_letters, winloss_webhook_deliveries, winloss_webhook_dispatch_metrics, winloss_webhook_subscriptions; chamada por 0 arquivo(s) do front
+- `winloss-webhook-drain` — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `winloss-webhook-health-monitor` — tabelas: _internal_secrets, winloss_alert_settings, winloss_webhook_alerts, winloss_webhook_deliveries, winloss_webhook_subscriptions; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `winloss-webhook-replay` — tabelas: user_roles, winloss_webhook_dead_letters, winloss_webhook_deliveries, winloss_webhook_replay_audit, winloss_webhook_replay_invocations; chamada por 3 arquivo(s) do front
 - `winloss-webhook-replay-batch` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -563,6 +564,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `weekly-league-reset` 0 0 * * 1 (20260512144635_35f7f178-2af8-41cb-98c9-aabc4cdc043f.sql)
 - `weekly-matchmaking` 1 0 * * 1 (20260512144635_35f7f178-2af8-41cb-98c9-aabc4cdc043f.sql)
 - `weekly-matchups-resolution` 5 0 * * 1 (20261018190100_gamificacao_claim_matchups_rotations.sql)
+- `winloss-webhook-drain-5min` 6-59/5 * * * * (20261201234500_winloss_webhook_outbox.sql)
 - `winloss-webhook-health-monitor-15min` 3-59/15 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 
 ## Integrações externas
@@ -581,7 +583,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - rotas_sem_arquivo: 1 — ex.: /contas/:id
 - componentes_ambiguos: 0
 - menu_sem_destino: 22 — ex.: Análises -> /dashboard/analises, Colete um power-up -> powerup, Competição -> /dashboard/competicao
-- edges_orfas: 33 — ex.: activity-goal-alerts, admin-conversion-trail, ai-agent-orchestrator
+- edges_orfas: 34 — ex.: activity-goal-alerts, admin-conversion-trail, ai-agent-orchestrator
 - edges_chamadas_sem_pasta: 2 — ex.: credito-solicitacao, receive-os-sync
 - tabelas_sem_rls: 6 — ex.: ab_tests, experiment_assignments, experiment_variants
 - tabelas_usadas_sem_definicao: 2 — ex.: table, team_members
@@ -595,8 +597,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28112 nós · 79500 arestas · 1245 comunidades · grafo do commit `cd616816`
-- comunidades maiores: Button (941), Card (920), schema.sql (551), Parcial (501) (495), Índice (395), Skeleton (351), Parcial (325) (323), CardDescription (298), client.ts (297), getCorsHeaders (291), public (258), public.sales (243)
+- 28133 nós · 79566 arestas · 1226 comunidades · grafo do commit `c2b188cd`
+- comunidades maiores: Badge (714), Button (625), schema.sql (580), Parcial (501) (495), Índice (395), vitest (348), getCorsHeaders (323), Parcial (325) (323), client.ts (317), button.tsx (292), CardHeader (260), sonner (259)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -781,6 +783,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-01 `c2b188c` feat(db): webhook de win/loss passa a ser entregue de verdade (#830)
 - 2026-12-01 `cd61681` fix(ui): painel de segurança mostra bloqueio geográfico real, sem mapa falso (#833)
 - 2026-12-01 `265e02f` feat(ui): integridade de cotação → pedido passa a aparecer no painel (#832)
 - 2026-12-01 `1d8dcbc` fix(db): a migration de leads deixa de travar o replay do banco do zero (#831)
@@ -795,7 +798,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `1b72b49` fix(db): comissão paga não pode mais voltar para a fila de pagamento (#808)
 - 2026-12-01 `f992380` ci: types-sync passa a gerar o types.ts com a mesma versão do CLI do gate (#812)
 - 2026-12-01 `852fe2d` fix(db): rankings param de atribuir venda antiga ao mês corrente (#790)
-- 2026-12-01 `e8eef25` chore(deps-dev): bump terser from 5.46.1 to 5.51.4 (#822)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

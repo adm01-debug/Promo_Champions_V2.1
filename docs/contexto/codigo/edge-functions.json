@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 175,
+ "total": 176,
  "verify_jwt_false": [
   "bitrix24-oauth",
   "campaign-health-alert",
@@ -6752,11 +6752,52 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [
+    "winloss-webhook-drain",
     "winloss-webhook-replay"
    ],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 0
+  },
+  {
+   "nome": "winloss-webhook-drain",
+   "entrada": "supabase/functions/winloss-webhook-drain/index.ts",
+   "arquivos": 2,
+   "linhas": 205,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "_internal_secrets"
+   ],
+   "rpcs": [
+    "claim_winloss_outbox",
+    "finish_winloss_outbox"
+   ],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [
+    "winloss-webhook-dispatcher"
+   ],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts",
+    "cron-request-auth.ts",
+    "fetch-with-timeout.ts",
+    "http-envelope.ts",
+    "request-id.ts",
+    "validation.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 1
   },
   {
    "nome": "winloss-webhook-health-monitor",

@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 325,
+ "total": 326,
  "por_tipo": {
-  "contrato": 8,
+  "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "unit": 250
@@ -15,7 +15,7 @@
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 235
+   "arquivos": 236
   },
   {
    "padrao": "tests/",
@@ -2327,6 +2327,15 @@
    "casos": 3
   },
   {
+   "arquivo": "supabase/functions/winloss-webhook-drain/contract.test.ts",
+   "tipo": "contrato",
+   "linhas": 43,
+   "testa": [
+    "supabase/functions/winloss-webhook-drain/contract.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "tests/a11y/axe-sweep.spec.ts",
    "tipo": "unit",
    "linhas": 151,
@@ -3009,7 +3018,8 @@
   "supabase/functions/qbr-scheduler/agenda-event.ts": 1,
   "supabase/functions/receive-credit-decision/contract.ts": 1,
   "supabase/functions/receive-design-sync/mapping.ts": 1,
-  "supabase/functions/supply-dispatch/contract.ts": 1
+  "supabase/functions/supply-dispatch/contract.ts": 1,
+  "supabase/functions/winloss-webhook-drain/contract.ts": 1
  },
  "sem_teste": {
   "telas": [

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cd6168166a8aab5309be2e239ecc3bb594e3f777",
+  "commit": "c2b188cd812287d6a97dc93c4dd9a518947fb19f",
   "branch": "main",
-  "data_commit": "2026-12-01T19:32:11-03:00",
+  "data_commit": "2026-12-01T19:40:45-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c2b188c",
+    "data": "2026-12-01",
+    "assunto": "feat(db): webhook de win/loss passa a ser entregue de verdade (#830)"
+   },
    {
     "sha": "cd61681",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "4155ad9",
     "data": "2026-12-01",
     "assunto": "test: destrava o gate Suítes offline, vermelho no main por duas causas (#814)"
-   },
-   {
-    "sha": "56e1d87",
-    "data": "2026-12-01",
-    "assunto": "fix(bi): alerta de negócio travado volta a sair, e sem apontar venda ganha (#813)"
    }
   ],
-  "arquivos_mudados_7d": 307,
+  "arquivos_mudados_7d": 311,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3794,
-  "arquivos_codigo": 2693,
-  "linhas_codigo": 459059,
+  "arquivos_total": 3798,
+  "arquivos_codigo": 2696,
+  "linhas_codigo": 459307,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,11 +324,11 @@
   "modulos": 177,
   "componentes": 1297,
   "hooks": 489,
-  "edge_functions": 175,
-  "tabelas": 422,
-  "migrations": 724,
-  "cron_jobs": 41,
-  "testes": 325,
+  "edge_functions": 176,
+  "tabelas": 423,
+  "migrations": 725,
+  "cron_jobs": 42,
+  "testes": 326,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -647,8 +647,8 @@
    "linhas": 568
   },
   "supabase/functions": {
-   "arquivos": 347,
-   "linhas": 69611
+   "arquivos": 350,
+   "linhas": 69859
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -895,6 +895,7 @@
    "simulate-load",
    "wal-health-alert",
    "webvitals-regression-alert",
+   "winloss-webhook-drain",
    "winloss-webhook-health-monitor",
    "winloss-webhook-replay-batch",
    "winloss-webhook-timeline"

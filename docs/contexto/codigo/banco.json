@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 724,
+ "migrations": 725,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -303,6 +303,7 @@
   "claim_streak_achievements",
   "claim_supply_outbox",
   "claim_weekly_challenge_reward",
+  "claim_winloss_outbox",
   "cleanup_deleted_records",
   "cleanup_expired_narrative_cache",
   "cleanup_old_audit_logs",
@@ -343,6 +344,7 @@
   "find_matching_cadence_rule",
   "finish_credit_outbox",
   "finish_supply_outbox",
+  "finish_winloss_outbox",
   "fn_admin_cleanup_stale_logs",
   "fn_admin_conversion_trail",
   "fn_admin_cron_alert_breakdown",
@@ -556,6 +558,8 @@
   "tg_credit_enqueue_from_order",
   "tg_order_marca_primeira_venda",
   "tg_supply_enqueue_from_order_item",
+  "tg_winloss_enqueue_from_sale",
+  "tg_winloss_outbox_touch_updated_at",
   "toggle_workflow_active",
   "touch_winloss_alert_settings",
   "track_bulk_draft_recovery",
@@ -1883,6 +1887,13 @@
    "funcao": "trg_sales_stamp_closed_at"
   },
   {
+   "nome": "trg_winloss_enqueue_from_sale",
+   "quando": "after",
+   "evento": "insert or update of status",
+   "tabela": "sales",
+   "funcao": "tg_winloss_enqueue_from_sale"
+  },
+  {
    "nome": "update_bets_on_sale",
    "quando": "after",
    "evento": "insert or update",
@@ -2268,6 +2279,13 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_winloss_outbox_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "winloss_webhook_outbox",
+   "funcao": "tg_winloss_outbox_touch_updated_at"
+  },
+  {
    "nome": "workflows_updated_at",
    "quando": "before",
    "evento": "update",
@@ -2492,6 +2510,11 @@
    "migration": "20261018190100_gamificacao_claim_matchups_rotations.sql"
   },
   {
+   "nome": "winloss-webhook-drain-5min",
+   "agenda": "6-59/5 * * * *",
+   "migration": "20261201234500_winloss_webhook_outbox.sql"
+  },
+  {
    "nome": "winloss-webhook-health-monitor-15min",
    "agenda": "3-59/15 * * * *",
    "migration": "20261125110000_espalha_schedules_cron_evita_startup_timeout.sql"
@@ -2600,6 +2623,7 @@
     "wal-health-alert",
     "webvitals-regression-alert",
     "winloss-webhook-dispatcher",
+    "winloss-webhook-drain",
     "winloss-webhook-health-monitor"
    ],
    "triggers": [],
@@ -37019,6 +37043,7 @@
     "trg_record_sale_stage_transition",
     "trg_refresh_ranking_on_sale_change",
     "trg_sales_stamp_closed_at",
+    "trg_winloss_enqueue_from_sale",
     "update_bets_on_sale",
     "update_sales_updated_at",
     "update_territories_on_sale"
@@ -49345,6 +49370,119 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "winloss_webhook_outbox": {
+   "colunas": {
+    "attempts": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "delivered_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "event": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "last_error": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "next_attempt_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "payload": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sale_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "sales"
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pending'",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "winloss_webhook_outbox_admin_read",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_winloss_outbox_due",
+     "colunas": "next_attempt_at",
+     "unico": false
+    },
+    {
+     "nome": "idx_winloss_outbox_sale",
+     "colunas": "sale_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "sale_id->sales"
+   ],
+   "criada_em": "20261201234500_winloss_webhook_outbox.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_winloss_outbox_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "winloss_webhook_replay_audit": {
    "colunas": {
     "actor_email": {
@@ -50389,6 +50527,11 @@
    "usada_em": 1
   },
   {
+   "nome": "claim_winloss_outbox",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "coaching_progress_by_salesperson",
    "definida": true,
    "usada_em": 1
@@ -50480,6 +50623,11 @@
   },
   {
    "nome": "finish_supply_outbox",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "finish_winloss_outbox",
    "definida": true,
    "usada_em": 1
   },

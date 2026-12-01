@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cd6168166a8aab5309be2e239ecc3bb594e3f777",
+  "sha": "c2b188cd812287d6a97dc93c4dd9a518947fb19f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 22:34 UTC",
-  "files_total": 3806,
-  "code_files": 3431,
-  "code_lines": 496010
+  "generated_at": "2026-12-01 22:41 UTC",
+  "files_total": 3810,
+  "code_files": 3435,
+  "code_lines": 496625
  },
  "version": "1.3.2",
- "facts_hash": "3a350710660fd250",
+ "facts_hash": "83b32e73d230c96d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,8 +434,8 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1432,
-   ".ts": 1179,
-   ".sql": 738,
+   ".ts": 1182,
+   ".sql": 739,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -32472,6 +32472,94 @@
     "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql",
     "comment": "",
     "origin": "migration"
+   },
+   "winloss_webhook_outbox": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     },
+     {
+      "name": "sale_id",
+      "type": "uuid NOT NULL REFERENCES public.sales(id) ON DELETE CASCADE",
+      "fk": "sales.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     },
+     {
+      "name": "event",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     },
+     {
+      "name": "payload",
+      "type": "jsonb NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     },
+     {
+      "name": "status",
+      "type": "text NOT NULL DEFAULT 'pending'",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     },
+     {
+      "name": "attempts",
+      "type": "integer NOT NULL DEFAULT 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     },
+     {
+      "name": "last_error",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     },
+     {
+      "name": "next_attempt_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     },
+     {
+      "name": "delivered_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+     }
+    ],
+    "constraints": [
+     "CONSTRAINT winloss_webhook_outbox_status_check CHECK (status = ANY (ARRAY['pending', 'processing', 'delivered', 'dead']::text[]))",
+     "CONSTRAINT winloss_webhook_outbox_sale_event_key UNIQUE (sale_id, event)"
+    ],
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "comment": "Fila de eventos de fechamento de venda a entregar por winloss-webhook-dispatcher. ",
+    "origin": "migration"
    }
   },
   "policies": [
@@ -33374,6 +33462,16 @@
     "using": "public.is_admin_or_manager(auth.uid())",
     "check": "",
     "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql"
+   },
+   {
+    "name": "winloss_webhook_outbox_admin_read",
+    "table": "winloss_webhook_outbox",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
    },
    {
     "name": "Deny all access to _internal_secrets",
@@ -43674,6 +43772,24 @@
     "src": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql"
    },
    {
+    "name": "trg_winloss_outbox_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "winloss_webhook_outbox",
+    "function": "tg_winloss_outbox_touch_updated_at",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "name": "trg_winloss_enqueue_from_sale",
+    "when": "AFTER INSERT OR UPDATE OF STATUS",
+    "table": "sales",
+    "function": "tg_winloss_enqueue_from_sale",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "account_contacts",
@@ -52822,10 +52938,10 @@
     "args": "p_function_name text",
     "returns": "integer",
     "lang": "sql",
-    "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 ELSE 5000 END;",
+    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 WHEN 'winloss-webhook-drain' THEN 60000 ELSE 5000 END;",
     "raises": [],
     "tables": []
    },
@@ -52999,6 +53115,65 @@
     "raises": [],
     "tables": [
      "NEW"
+    ]
+   },
+   "tg_winloss_outbox_touch_updated_at": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN NEW.updated_at := now(); RETURN NEW; END;",
+    "raises": [],
+    "tables": []
+   },
+   "tg_winloss_enqueue_from_sale": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_event text; v_cliente text; v_vendedor text; BEGIN v_event := CASE NEW.deal_status WHEN 'completed' THEN 'winloss.deal.won' WHEN 'lost' THEN 'winloss.deal.lost' ELSE NULL END; IF v_event IS NULL THEN RETURN NEW; END IF; IF NOT EXISTS ( SELECT 1 FROM public.winloss_webhook_subscriptions s WHERE s.active AND v_event = ANY (s.events) ) THEN RETURN NEW; END IF; SELECT c.name INTO v_cliente FROM public.clients c WHERE c.id = NEW.client_id; SELECT sp.name INTO v_vendedor FROM public.salespeople sp WHERE sp.id = NEW.salesperson_id; INSERT INTO public.winloss_webhook_outbox (sale_id, event, payload) VALUES ( NEW.id, v_event, jsonb_build_object( 'event', v_event, 'deal_id', NEW.id, 'deal_st …",
+    "raises": [],
+    "tables": [
+     "clients",
+     "salespeople",
+     "v_cliente",
+     "v_vendedor",
+     "winloss_webhook_outbox",
+     "winloss_webhook_subscriptions"
+    ]
+   },
+   "claim_winloss_outbox": {
+    "args": "p_limit integer DEFAULT 25",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_rows jsonb; BEGIN WITH due AS ( SELECT o.id FROM public.winloss_webhook_outbox o WHERE (o.status = 'pending' AND o.next_attempt_at <= now()) OR (o.status = 'processing' AND o.updated_at < now() - interval '5 minutes') ORDER BY o.next_attempt_at LIMIT GREATEST(COALESCE(p_limit, 25), 1) FOR UPDATE SKIP LOCKED ), claimed AS ( UPDATE public.winloss_webhook_outbox o SET status = 'processing', attempts = o.attempts + 1, updated_at = now() FROM due WHERE o.id = due.id RETURNING o.id, o.event, o.payload, o.attempts ) SELECT COALESCE( jsonb_agg( jsonb_build_object( 'id', c.id, 'event', c.event, 'payload', c.payload, 'attempts', c.attempts ) ), '[]'::jsonb ) INTO v_rows FROM claimed c; RETUR …",
+    "raises": [],
+    "tables": [
+     "SKIP",
+     "claimed",
+     "due",
+     "v_rows",
+     "winloss_webhook_outbox"
+    ]
+   },
+   "finish_winloss_outbox": {
+    "args": "p_ids uuid[], p_ok boolean, p_error text DEFAULT NULL",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_count integer; BEGIN IF p_ids IS NULL OR array_length(p_ids, 1) IS NULL THEN RETURN 0; END IF; UPDATE public.winloss_webhook_outbox o SET status = CASE WHEN p_ok THEN 'delivered' WHEN o.attempts >= 5 THEN 'dead' ELSE 'pending' END, delivered_at = CASE WHEN p_ok THEN now() ELSE o.delivered_at END, last_error = CASE WHEN p_ok THEN NULL ELSE left(COALESCE(p_error, 'unknown'), 1000) END, next_attempt_at = CASE WHEN p_ok OR o.attempts >= 5 THEN o.next_attempt_at ELSE now() + (least(power(2, greatest(o.attempts, 1))::int, 64) * interval '1 minute') END WHERE o.id = ANY (p_ids); GET DIAGNOSTICS v_count = ROW_COUNT; RETURN v_count; END;",
+    "raises": [],
+    "tables": [
+     "winloss_webhook_outbox"
     ]
    },
    "check_rls": {
@@ -60173,6 +60348,22 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql"
+   },
+   {
+    "name": "idx_winloss_outbox_due",
+    "table": "winloss_webhook_outbox",
+    "columns": "next_attempt_at",
+    "unique": false,
+    "where": "WHERE status = 'pending'",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "name": "idx_winloss_outbox_sale",
+    "table": "winloss_webhook_outbox",
+    "columns": "sale_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
    },
    {
     "name": "account_plans_account_id_key",
@@ -67599,6 +67790,12 @@
     "schedule": "* * * * *",
     "body": "SELECT public.trigger_internal_edge_job(",
     "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql"
+   },
+   {
+    "job": "winloss-webhook-drain-5min",
+    "schedule": "6-59/5 * * * *",
+    "body": "SELECT public.trigger_internal_edge_job(",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
    }
   ],
   "views": {
@@ -68484,6 +68681,7 @@
    "supabase/migrations/20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada.sql",
    "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
    "supabase/migrations/20261201220000_benchmark_setorial_real.sql",
+   "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -68912,6 +69110,7 @@
    "designs_inbound": "enabled",
    "supply_outbox": "enabled",
    "credit_outbox": "enabled",
+   "winloss_webhook_outbox": "enabled",
    "ab_tests": "enabled",
    "experiment_assignments": "enabled",
    "experiment_variants": "enabled",
@@ -74464,6 +74663,86 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261201220000_benchmark_setorial_real.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "winloss_webhook_outbox",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "winloss_webhook_outbox",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "claim_winloss_outbox",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "claim_winloss_outbox",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "finish_winloss_outbox",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "finish_winloss_outbox",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "trigger_internal_edge_job",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "trigger_internal_edge_job",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
    },
    {
     "kind": "grant",
@@ -94528,6 +94807,7 @@
    "table:webhook_allowed_domains": "Allowlist de hosts para webhook de saida. Vazia = nada e permitido (fail-closed). Gerida por admin. A blocklist de rede privada/metadata nao fica aqui: esta no corpo de is_webhook_host_allowed().",
    "table:cron_job_last_run": "Espelho do max(start_time) por cron job. Evita o seq scan em cron.job_run_details (sem indice em jobid, 269k+ linhas) dentro de detect_stalled_cron_jobs().",
    "table:cron_job_last_run_cursor": "Ultimo runid de cron.job_run_details incorporado a public.cron_job_last_run. Permite leitura incremental via pkey em vez de seq scan.",
+   "table:winloss_webhook_outbox": "Fila de eventos de fechamento de venda a entregar por winloss-webhook-dispatcher. ",
    "column:activities.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:client_portfolio.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:products.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
@@ -102071,6 +102351,28 @@
     "idempotency": false
    },
    {
+    "name": "winloss-webhook-drain",
+    "file": "supabase/functions/winloss-webhook-drain/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [
+     "_internal_secrets"
+    ],
+    "env": [
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
     "name": "winloss-webhook-health-monitor",
     "file": "supabase/functions/winloss-webhook-health-monitor/index.ts",
     "methods": [
@@ -109326,8 +109628,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 347,
-   "lines": 69611,
+   "files": 350,
+   "lines": 69859,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -109677,8 +109979,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 724,
-   "lines": 61575,
+   "files": 725,
+   "lines": 61942,
    "tables": [
     "user_permissions_cache"
    ],
@@ -109941,6 +110243,7 @@
      "supabase/functions/wal-health-alert/index.ts",
      "supabase/functions/webvitals-regression-alert/index.ts",
      "supabase/functions/winloss-webhook-dispatcher/index.ts",
+     "supabase/functions/winloss-webhook-drain/index.ts",
      "supabase/functions/winloss-webhook-health-monitor/index.ts"
     ]
    },
@@ -116911,6 +117214,7 @@
     "supabase/functions/whatsapp-inbound-webhook/index.ts",
     "supabase/functions/winloss-webhook-dispatcher/index.ts",
     "supabase/functions/winloss-webhook-dispatcher/retry_persist_status_test.ts",
+    "supabase/functions/winloss-webhook-drain/index.ts",
     "supabase/functions/winloss-webhook-health-monitor/index.ts",
     "supabase/functions/winloss-webhook-replay/index.ts",
     "supabase/functions/winloss-webhook-timeline/index.ts",
@@ -117033,6 +117337,7 @@
     "supabase/functions/whatsapp-inbound-webhook/index.ts",
     "supabase/functions/winloss-webhook-dispatcher/index.ts",
     "supabase/functions/winloss-webhook-dispatcher/retry_persist_status_test.ts",
+    "supabase/functions/winloss-webhook-drain/index.ts",
     "supabase/functions/winloss-webhook-health-monitor/index.ts",
     "supabase/functions/winloss-webhook-replay-batch/index.ts",
     "supabase/functions/winloss-webhook-replay/index.ts",
@@ -117287,6 +117592,9 @@
    "claim_weekly_challenge_reward": [
     "src/hooks/gamification/useWeeklyChallenges.ts"
    ],
+   "claim_winloss_outbox": [
+    "supabase/functions/winloss-webhook-drain/index.ts"
+   ],
    "coaching_progress_by_salesperson": [
     "src/hooks/conversational/useCoachingProgress.ts"
    ],
@@ -117349,6 +117657,9 @@
    ],
    "finish_supply_outbox": [
     "supabase/functions/supply-dispatch/index.ts"
+   ],
+   "finish_winloss_outbox": [
+    "supabase/functions/winloss-webhook-drain/index.ts"
    ],
    "fixture_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -118338,6 +118649,9 @@
    "orders": [
     "supply_outbox",
     "credit_outbox"
+   ],
+   "sales": [
+    "winloss_webhook_outbox"
    ]
   },
   "tables_only_in_code": [
@@ -118448,7 +118762,8 @@
    "website_visitor_logs",
    "win_calibration_buckets",
    "win_loss_insight_comments",
-   "win_probability_deal_calibrations"
+   "win_probability_deal_calibrations",
+   "winloss_webhook_outbox"
   ],
   "columns_unknown": [
    {
@@ -124191,6 +124506,14 @@
     "msg": ",\n      "
    },
    {
+    "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "msg": " THEN 60000\n    WHEN "
+   },
+   {
+    "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "msg": ",\n      "
+   },
+   {
     "file": "tests/migrations/canonical_hardening_contract_test.ts",
     "msg": ",\n  ];\n  for (const endpoint of endpoints) {\n    assertMatch(sql, new RegExp("
    },
@@ -126397,6 +126720,10 @@
    {
     "file": "supabase/functions/winloss-webhook-dispatcher/schema.ts",
     "text": "- `event`                       → string, 1..200 chars (REQUIRED)"
+   },
+   {
+    "file": "supabase/functions/winloss-webhook-drain/index.ts",
+    "text": "Corpo opcional: o cron manda so `scheduled_at`. `limit` serve para"
    },
    {
     "file": "supabase/functions/winloss-webhook-replay/index.ts",
@@ -141411,6 +141738,61 @@
     "table": "credit_outbox",
     "column": "(tabela)",
     "rule": "CONSTRAINT credit_outbox_order_event_key UNIQUE (order_id, event)"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "sale_id",
+    "rule": "obrigatório; FK → sales.id ON DELETE CASCADE"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "event",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "payload",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "status",
+    "rule": "default 'pending'"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "attempts",
+    "rule": "default 0"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "next_attempt_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT winloss_webhook_outbox_status_check CHECK (status = ANY (ARRAY['pending', 'processing', 'delivered', 'dead']::text[]))"
+   },
+   {
+    "table": "winloss_webhook_outbox",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT winloss_webhook_outbox_sale_event_key UNIQUE (sale_id, event)"
    }
   ],
   "params": [
@@ -142728,6 +143110,16 @@
     "file": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
     "name": "RAND",
     "value": "0"
+   },
+   {
+    "file": "supabase/functions/winloss-webhook-drain/index.ts",
+    "name": "BATCH_SIZE",
+    "value": "25"
+   },
+   {
+    "file": "supabase/functions/winloss-webhook-drain/index.ts",
+    "name": "DISPATCH_TIMEOUT_MS",
+    "value": "20"
    },
    {
     "file": "supabase/functions/winloss-webhook-replay/schema_test.ts",
@@ -156053,6 +156445,12 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "field": "status",
+    "value": "completed",
+    "kind": "escreve"
+   },
+   {
     "file": "tests/a11y/routes.ts",
     "field": "lovable_browser_auth_status",
     "value": "injected",
@@ -158879,6 +159277,14 @@
    {
     "file": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
     "line": "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
+   },
+   {
+    "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "line": "+ (least(power(2, greatest(o.attempts, 1))::int, 64) * interval '1 minute')"
+   },
+   {
+    "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "line": "OR (o.status = 'processing' AND o.updated_at < now() - interval '5 minutes')"
    }
   ],
   "percents": [
@@ -166869,6 +167275,22 @@
     "name": "apenas 2xx conta como entregue"
    },
    {
+    "file": "supabase/functions/winloss-webhook-drain/contract.test.ts",
+    "name": "buildDispatcherBody repassa o payload com o evento no topo"
+   },
+   {
+    "file": "supabase/functions/winloss-webhook-drain/contract.test.ts",
+    "name": "o evento da linha vence o que estiver no payload"
+   },
+   {
+    "file": "supabase/functions/winloss-webhook-drain/contract.test.ts",
+    "name": "payload nulo ainda produz corpo valido para o schema do dispatcher"
+   },
+   {
+    "file": "supabase/functions/winloss-webhook-drain/contract.test.ts",
+    "name": "isDispatched aceita a faixa 2xx e recusa o resto"
+   },
+   {
     "file": "tests/a11y/axe-sweep.spec.ts",
     "name": "Onda Q — a11y sweep (axe-core)"
    },
@@ -169581,6 +170003,10 @@
     "call": "notify"
    },
    {
+    "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "call": "notify"
+   },
+   {
     "file": "tests/migrations/canonical_hardening_contract_test.ts",
     "call": "notify"
    }
@@ -170485,6 +170911,16 @@
     "using": "public.is_admin_or_manager(auth.uid())",
     "check": "",
     "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql"
+   },
+   {
+    "name": "winloss_webhook_outbox_admin_read",
+    "table": "winloss_webhook_outbox",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
    },
    {
     "name": "Deny all access to _internal_secrets",
@@ -180785,6 +181221,24 @@
     "src": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql"
    },
    {
+    "name": "trg_winloss_outbox_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "winloss_webhook_outbox",
+    "function": "tg_winloss_outbox_touch_updated_at",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "name": "trg_winloss_enqueue_from_sale",
+    "when": "AFTER INSERT OR UPDATE OF STATUS",
+    "table": "sales",
+    "function": "tg_winloss_enqueue_from_sale",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "account_contacts",
@@ -189933,10 +190387,10 @@
     "args": "p_function_name text",
     "returns": "integer",
     "lang": "sql",
-    "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 ELSE 5000 END;",
+    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 WHEN 'winloss-webhook-drain' THEN 60000 ELSE 5000 END;",
     "raises": [],
     "tables": []
    },
@@ -190110,6 +190564,65 @@
     "raises": [],
     "tables": [
      "NEW"
+    ]
+   },
+   "tg_winloss_outbox_touch_updated_at": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN NEW.updated_at := now(); RETURN NEW; END;",
+    "raises": [],
+    "tables": []
+   },
+   "tg_winloss_enqueue_from_sale": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_event text; v_cliente text; v_vendedor text; BEGIN v_event := CASE NEW.deal_status WHEN 'completed' THEN 'winloss.deal.won' WHEN 'lost' THEN 'winloss.deal.lost' ELSE NULL END; IF v_event IS NULL THEN RETURN NEW; END IF; IF NOT EXISTS ( SELECT 1 FROM public.winloss_webhook_subscriptions s WHERE s.active AND v_event = ANY (s.events) ) THEN RETURN NEW; END IF; SELECT c.name INTO v_cliente FROM public.clients c WHERE c.id = NEW.client_id; SELECT sp.name INTO v_vendedor FROM public.salespeople sp WHERE sp.id = NEW.salesperson_id; INSERT INTO public.winloss_webhook_outbox (sale_id, event, payload) VALUES ( NEW.id, v_event, jsonb_build_object( 'event', v_event, 'deal_id', NEW.id, 'deal_st …",
+    "raises": [],
+    "tables": [
+     "clients",
+     "salespeople",
+     "v_cliente",
+     "v_vendedor",
+     "winloss_webhook_outbox",
+     "winloss_webhook_subscriptions"
+    ]
+   },
+   "claim_winloss_outbox": {
+    "args": "p_limit integer DEFAULT 25",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_rows jsonb; BEGIN WITH due AS ( SELECT o.id FROM public.winloss_webhook_outbox o WHERE (o.status = 'pending' AND o.next_attempt_at <= now()) OR (o.status = 'processing' AND o.updated_at < now() - interval '5 minutes') ORDER BY o.next_attempt_at LIMIT GREATEST(COALESCE(p_limit, 25), 1) FOR UPDATE SKIP LOCKED ), claimed AS ( UPDATE public.winloss_webhook_outbox o SET status = 'processing', attempts = o.attempts + 1, updated_at = now() FROM due WHERE o.id = due.id RETURNING o.id, o.event, o.payload, o.attempts ) SELECT COALESCE( jsonb_agg( jsonb_build_object( 'id', c.id, 'event', c.event, 'payload', c.payload, 'attempts', c.attempts ) ), '[]'::jsonb ) INTO v_rows FROM claimed c; RETUR …",
+    "raises": [],
+    "tables": [
+     "SKIP",
+     "claimed",
+     "due",
+     "v_rows",
+     "winloss_webhook_outbox"
+    ]
+   },
+   "finish_winloss_outbox": {
+    "args": "p_ids uuid[], p_ok boolean, p_error text DEFAULT NULL",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_count integer; BEGIN IF p_ids IS NULL OR array_length(p_ids, 1) IS NULL THEN RETURN 0; END IF; UPDATE public.winloss_webhook_outbox o SET status = CASE WHEN p_ok THEN 'delivered' WHEN o.attempts >= 5 THEN 'dead' ELSE 'pending' END, delivered_at = CASE WHEN p_ok THEN now() ELSE o.delivered_at END, last_error = CASE WHEN p_ok THEN NULL ELSE left(COALESCE(p_error, 'unknown'), 1000) END, next_attempt_at = CASE WHEN p_ok OR o.attempts >= 5 THEN o.next_attempt_at ELSE now() + (least(power(2, greatest(o.attempts, 1))::int, 64) * interval '1 minute') END WHERE o.id = ANY (p_ids); GET DIAGNOSTICS v_count = ROW_COUNT; RETURN v_count; END;",
+    "raises": [],
+    "tables": [
+     "winloss_webhook_outbox"
     ]
    },
    "check_rls": {
@@ -193916,6 +194429,19 @@
      ],
      "default": "pending",
      "type": "text NOT NULL DEFAULT 'pending'"
+    },
+    {
+     "table": "winloss_webhook_outbox",
+     "column": "status",
+     "enum": "",
+     "allowed": [
+      "dead",
+      "delivered",
+      "pending",
+      "processing"
+     ],
+     "default": "pending",
+     "type": "text NOT NULL DEFAULT 'pending'"
     }
    ],
    "usage": {
@@ -195035,6 +195561,7 @@
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
       "escreve:supabase/functions/send-password-reset/index.ts",
       "escreve:supabase/functions/sequence-runner/index.ts",
+      "escreve:supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
       "filtra:src/components/analytics/LTVBySegment.tsx",
       "filtra:src/components/assistant/AssistantTodayTasks.tsx",
       "filtra:src/hooks/cadences/useCadenceChannelStats.ts",
@@ -202024,6 +202551,15 @@
     "UPDATE": [],
     "DELETE": []
    },
+   "winloss_webhook_outbox": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: public.is_admin_or_manager(auth.uid())"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "winloss_webhook_replay_audit": {
     "rls": "enabled",
     "SELECT": [
@@ -202283,6 +202819,7 @@
    "supabase/functions/whatsapp-inbound-webhook/index.ts",
    "supabase/functions/winloss-webhook-dispatcher/index.ts",
    "supabase/functions/winloss-webhook-dispatcher/retry_persist_status_test.ts",
+   "supabase/functions/winloss-webhook-drain/index.ts",
    "supabase/functions/winloss-webhook-health-monitor/index.ts",
    "supabase/functions/winloss-webhook-replay/index.ts",
    "supabase/functions/winloss-webhook-timeline/index.ts",
@@ -202463,6 +203000,7 @@
    "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
    "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
    "supabase/migrations/20261201220000_benchmark_setorial_real.sql",
+   "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
@@ -202524,6 +203062,7 @@
    "claim_streak_achievements",
    "claim_supply_outbox",
    "claim_weekly_challenge_reward",
+   "claim_winloss_outbox",
    "cleanup_expired_narrative_cache",
    "coaching_progress_by_salesperson",
    "complete_agent_run",
@@ -202556,6 +203095,7 @@
    "finalize_race_season",
    "find_matching_cadence_rule",
    "finish_supply_outbox",
+   "finish_winloss_outbox",
    "fn_admin_cleanup_stale_logs",
    "fn_admin_conversion_trail",
    "fn_admin_cron_alert_breakdown",
@@ -202731,6 +203271,7 @@
    "tg_credit_enqueue_from_order",
    "tg_order_marca_primeira_venda",
    "tg_supply_enqueue_from_order_item",
+   "tg_winloss_enqueue_from_sale",
    "toggle_workflow_active",
    "track_deal_health_change",
    "transition_commission_status",
@@ -208347,6 +208888,86 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261201220000_benchmark_setorial_real.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "winloss_webhook_outbox",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "winloss_webhook_outbox",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "claim_winloss_outbox",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "claim_winloss_outbox",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "finish_winloss_outbox",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "finish_winloss_outbox",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "trigger_internal_edge_job",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "trigger_internal_edge_job",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
    },
    {
     "kind": "grant",
@@ -229114,6 +229735,10 @@
    "credit_outbox": [
     "created_at",
     "updated_at"
+   ],
+   "winloss_webhook_outbox": [
+    "created_at",
+    "updated_at"
    ]
   },
   "pii": [
@@ -231141,7 +231766,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "406/415 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
+   "406/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -298459,6 +299084,65 @@
    "path": "supabase/functions/winloss-webhook-dispatcher/schema_test.ts",
    "lines": 129
   },
+  "supabase/functions/winloss-webhook-drain/contract.test.ts": {
+   "path": "supabase/functions/winloss-webhook-drain/contract.test.ts",
+   "lines": 43,
+   "is_test": true,
+   "tests": [
+    "buildDispatcherBody repassa o payload com o evento no topo",
+    "o evento da linha vence o que estiver no payload",
+    "payload nulo ainda produz corpo valido para o schema do dispatcher",
+    "isDispatched aceita a faixa 2xx e recusa o resto"
+   ]
+  },
+  "supabase/functions/winloss-webhook-drain/contract.ts": {
+   "path": "supabase/functions/winloss-webhook-drain/contract.ts",
+   "lines": 31,
+   "exports": [
+    "interface WinlossOutboxRow",
+    "function buildDispatcherBody",
+    "function isDispatched"
+   ],
+   "doc": "Contrato entre `winloss_webhook_outbox` e `winloss-webhook-dispatcher`. Fica separado do index.ts para poder ser testado sem subir servidor nem banco — o mesmo desenho de supply-dispatch/contract.ts."
+  },
+  "supabase/functions/winloss-webhook-drain/index.ts": {
+   "path": "supabase/functions/winloss-webhook-drain/index.ts",
+   "lines": 174,
+   "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ]
+   },
+   "rpc": [
+    "claim_winloss_outbox",
+    "finish_winloss_outbox"
+   ],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "params": [
+    {
+     "name": "BATCH_SIZE",
+     "value": "25"
+    },
+    {
+     "name": "DISPATCH_TIMEOUT_MS",
+     "value": "20"
+    }
+   ],
+   "rule_comments": [
+    "Corpo opcional: o cron manda so `scheduled_at`. `limit` serve para"
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/winloss-webhook-health-monitor/index.ts": {
    "path": "supabase/functions/winloss-webhook-health-monitor/index.ts",
    "lines": 811,
@@ -302814,6 +303498,29 @@
    "lines": 135,
    "uses_service_role": true
   },
+  "supabase/migrations/20261201234500_winloss_webhook_outbox.sql": {
+   "path": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+   "lines": 367,
+   "errors": [
+    " THEN 60000\n    WHEN ",
+    ",\n      "
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "completed",
+     "kind": "escreve"
+    }
+   ],
+   "temporal": [
+    "+ (least(power(2, greatest(o.attempts, 1))::int, 64) * interval '1 minute')",
+    "OR (o.status = 'processing' AND o.updated_at < now() - interval '5 minutes')"
+   ],
+   "side_effects": [
+    "notify"
+   ],
+   "uses_service_role": true
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 220,
@@ -304928,10 +305635,22 @@
   }
  },
  "git": {
-  "sha": "cd6168166a8aab5309be2e239ecc3bb594e3f777",
+  "sha": "c2b188cd812287d6a97dc93c4dd9a518947fb19f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "c2b188c",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "feat(db): webhook de win/loss passa a ser entregue de verdade (#830)",
+    "files": [
+     "supabase/functions/winloss-webhook-drain/contract.test.ts",
+     "supabase/functions/winloss-webhook-drain/contract.ts",
+     "supabase/functions/winloss-webhook-drain/index.ts",
+     "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+    ]
+   },
    {
     "sha": "cd61681",
     "date": "2026-12-01",
@@ -305328,17 +306047,6 @@
      "src/hooks/useTheme.test.tsx",
      "src/hooks/useTheme.ts"
     ]
-   },
-   {
-    "sha": "b8a1abf",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): falha de leitura deixa de virar tela de \"você não tem nada\" (#806)",
-    "files": [
-     "src/App.tsx",
-     "src/pages/Index.test.tsx",
-     "src/pages/Index.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -305361,6 +306069,22 @@
    [
     "src/components/playbooks/PlaybookCard.tsx",
     2
+   ],
+   [
+    "supabase/functions/winloss-webhook-drain/contract.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/winloss-webhook-drain/contract.ts",
+    1
+   ],
+   [
+    "supabase/functions/winloss-webhook-drain/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+    1
    ],
    [
     "src/components/security/BlockedRegionsPanel.test.tsx",
@@ -305404,22 +306128,6 @@
    ],
    [
     "src/components/conversational/NeuralSentimentTimeline.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/RecordingSummaryDrawer.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/SentimentTimelineChart.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/intentHelpers.test.ts",
-    1
-   ],
-   [
-    "src/components/conversational/intentHelpers.ts",
     1
    ]
   ]
