@@ -304,6 +304,7 @@ export function ActivityLogForm({
               variant="ghost"
               size="sm"
               className="h-7 text-[10px] font-black uppercase tracking-tighter hover:bg-primary/10 hover:text-primary transition-all"
+              disabled={createActivity.isPending}
               onClick={() => {
                 const salespersonId =
                   form.getValues('salesperson_id') || authSalesperson?.id;
@@ -321,6 +322,7 @@ export function ActivityLogForm({
               variant="ghost"
               size="sm"
               className="h-7 text-[10px] font-black uppercase tracking-tighter hover:bg-streak/10 hover:text-streak transition-all"
+              disabled={createActivity.isPending}
               onClick={() => {
                 const salespersonId =
                   form.getValues('salesperson_id') || authSalesperson?.id;

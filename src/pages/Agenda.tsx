@@ -306,6 +306,7 @@ function EventCard({
               <Button
                 size="icon"
                 variant="ghost"
+                disabled={complete.isPending}
                 onClick={() => complete.mutate(event.id)}
                 aria-label="Concluir"
               >

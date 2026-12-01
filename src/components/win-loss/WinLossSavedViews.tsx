@@ -90,6 +90,7 @@ export function WinLossSavedViews({ currentFilters, onLoad }: Props) {
               </span>
               <button
                 type="button"
+                disabled={del.isPending}
                 aria-label={`Remover ${v.name}`}
                 className="text-muted-foreground hover:text-destructive transition-colors"
                 onClick={e => {
