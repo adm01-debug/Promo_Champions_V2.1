@@ -177,6 +177,7 @@ export const PlaybookCard = ({ playbook, stageColor, index }: PlaybookCardProps)
             </label>
           </div>
           <Button
+            aria-label="Adicionar item ao playbook"
             size="sm"
             variant="glow"
             onClick={handleAddItem}

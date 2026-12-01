@@ -366,7 +366,12 @@ export function NotificationCenter() {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="icon" variant="ghost" className="h-8 w-8">
+                <Button
+                  aria-label="Filtrar notificações"
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8"
+                >
                   <Filter className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>

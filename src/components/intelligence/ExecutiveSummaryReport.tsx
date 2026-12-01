@@ -87,7 +87,13 @@ export function ExecutiveSummaryReport({ isOpen, onClose }: Props) {
             >
               <Share2 className="h-3.5 w-3.5" /> Atualizar Briefing
             </Button>
-            <Button variant="ghost" size="sm" onClick={onClose} className="h-9 w-9 p-0">
+            <Button
+              aria-label="Fechar relatório"
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="h-9 w-9 p-0"
+            >
               <ChevronRight className="h-5 w-5 rotate-90" />
             </Button>
           </div>

@@ -167,7 +167,12 @@ export const SessionManager = () => {
 
                   <div className="flex gap-2">
                     {isCurrent && (
-                      <Button variant="outline" size="sm" onClick={refreshSession}>
+                      <Button
+                        aria-label="Renovar sessão"
+                        variant="outline"
+                        size="sm"
+                        onClick={refreshSession}
+                      >
                         <RefreshCw className="h-4 w-4" />
                       </Button>
                     )}

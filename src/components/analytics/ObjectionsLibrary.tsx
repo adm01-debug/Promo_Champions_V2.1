@@ -346,6 +346,7 @@ export function ObjectionsLibrary() {
                           className="glass border-border/50"
                         />
                         <Button
+                          aria-label="Adicionar tag"
                           variant="outline"
                           onClick={handleAddTag}
                           className="glass"
