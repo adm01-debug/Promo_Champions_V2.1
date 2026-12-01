@@ -24,7 +24,7 @@ const RevenueLeakageCard = lazy(() =>
 
 export function PricingIntelligenceHub() {
   const [days, setDays] = useState<7 | 30 | 90>(30);
-  const { data, isLoading } = usePricingIntelligence(days);
+  const { data, isLoading, isFetching, refetch } = usePricingIntelligence(days);
 
   const distribution = useMemo(
     () =>
@@ -74,7 +74,12 @@ export function PricingIntelligenceHub() {
       </div>
 
       {/* Header Premium com Efeito Glass e Floating Action */}
-      <PricingHeader days={days} onDaysChange={setDays} />
+      <PricingHeader
+        days={days}
+        onDaysChange={setDays}
+        onAtualizar={() => void refetch()}
+        atualizando={isFetching}
+      />
 
       {/* Health banner Premium */}
       <PricingHealthBanner

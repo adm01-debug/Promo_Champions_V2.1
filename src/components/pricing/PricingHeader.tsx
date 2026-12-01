@@ -6,9 +6,21 @@ import { Button } from '@/components/ui/button';
 interface PricingHeaderProps {
   days: 7 | 30 | 90;
   onDaysChange: (days: 7 | 30 | 90) => void;
+  /**
+   * Recarrega os dados do hub. O botão do raio não tinha ação nenhuma, nem
+   * rótulo, nem `aria-label`: era um alvo de clique invisível para leitor de
+   * tela e inerte para todos. Sem esta prop ele não é renderizado.
+   */
+  onAtualizar?: () => void;
+  atualizando?: boolean;
 }
 
-export function PricingHeader({ days, onDaysChange }: PricingHeaderProps) {
+export function PricingHeader({
+  days,
+  onDaysChange,
+  onAtualizar,
+  atualizando = false,
+}: PricingHeaderProps) {
   return (
     <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 border-b border-white/5 pb-10 relative z-20">
       <div className="space-y-3">
@@ -56,14 +68,28 @@ export function PricingHeader({ days, onDaysChange }: PricingHeaderProps) {
             ))}
           </TabsList>
         </Tabs>
-        <div className="w-px h-8 bg-white/10 mx-1" />
-        <Button
-          variant="outline"
-          size="icon"
-          className="rounded-xl border-white/10 bg-white/5 hover:bg-white/15 hover:scale-105 transition-all group"
-        >
-          <Zap className="h-5 w-5 text-primary group-hover:animate-pulse" />
-        </Button>
+        {onAtualizar && (
+          <>
+            <div className="w-px h-8 bg-white/10 mx-1" />
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={onAtualizar}
+              disabled={atualizando}
+              aria-label="Atualizar dados do Pricing Hub"
+              title="Atualizar dados do Pricing Hub"
+              className="rounded-xl border-white/10 bg-white/5 hover:bg-white/15 hover:scale-105 transition-all group disabled:opacity-60 disabled:hover:scale-100"
+            >
+              <Zap
+                className={
+                  atualizando
+                    ? 'h-5 w-5 text-primary animate-pulse'
+                    : 'h-5 w-5 text-primary group-hover:animate-pulse'
+                }
+              />
+            </Button>
+          </>
+        )}
       </div>
     </header>
   );

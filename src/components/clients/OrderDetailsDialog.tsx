@@ -18,7 +18,11 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { useState } from 'react';
+import { useDealStageVelocity } from '@/hooks/deal-intelligence/useStageVelocity';
+import { exportToPDF } from '@/lib/pdfExporter';
 import { formatCurrency, type SelectedOrder } from './Client360ViewHelpers';
 
 interface OrderDetailsDialogProps {
@@ -26,7 +30,73 @@ interface OrderDetailsDialogProps {
   onClose: () => void;
 }
 
+/** dd/mm/aaaa hh:mm, ou '—' quando a etapa ainda não foi encerrada. */
+const instante = (iso: string | null | undefined): string =>
+  iso
+    ? new Date(iso).toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '—';
+
+const duracao = (horas: number | null | undefined): string => {
+  if (horas === null || horas === undefined) return 'em aberto';
+  if (horas < 24) return `${Math.round(horas)} h`;
+  return `${Math.round(horas / 24)} d`;
+};
+
 export function OrderDetailsDialog({ order, onClose }: OrderDetailsDialogProps) {
+  const [mostrarHistorico, setMostrarHistorico] = useState(false);
+
+  // Reaproveita o hook que já existe e já busca as transições por venda, com
+  // RLS e cache próprios (useStageVelocity.ts:40-65). `enabled` só liga quando
+  // o usuário abre o histórico, então o dialog não paga a consulta à toa.
+  const {
+    data: velocidade,
+    isLoading: carregandoHistorico,
+    error: erroHistorico,
+  } = useDealStageVelocity(mostrarHistorico && order?.id ? String(order.id) : undefined);
+  const transicoes = velocidade?.transitions ?? [];
+
+  /**
+   * Exporta os detalhes do pedido em PDF. Leva só os campos que existem de
+   * verdade em SelectedOrder (Client360ViewHelpers.ts:8-22): não há dado de
+   * pagamento nem fiscal no pedido, por isso o rótulo deixou de ser
+   * "Gerar Comprovante" — não havia comprovante a comprovar.
+   */
+  const exportarDetalhes = () => {
+    if (!order) return;
+    void exportToPDF(
+      [
+        { Campo: 'ID do pedido', Valor: String(order.id ?? '—') },
+        { Campo: 'Status', Valor: String(order.status ?? '—') },
+        { Campo: 'Produto', Valor: String(order.product_name ?? '—') },
+        { Campo: 'SKU', Valor: String(order.sku ?? '—') },
+        { Campo: 'Valor', Valor: formatCurrency(Number(order.amount ?? 0)) },
+        { Campo: 'Origem/Canal', Valor: String(order.source ?? 'Orgânico') },
+        {
+          Campo: 'Primeira compra do cliente',
+          Valor: order.is_first_sale ? 'Sim' : 'Não',
+        },
+        {
+          Campo: 'SDR',
+          Valor: String(order.sdr?.name ?? order.salesperson?.name ?? '—'),
+        },
+        { Campo: 'Closer', Valor: String(order.closer?.name ?? '—') },
+        { Campo: 'Criado em', Valor: instante(order.created_at) },
+      ],
+      `pedido-${order.id ?? 'sem-id'}`,
+      'Detalhes do Pedido',
+      [
+        { header: 'Campo', dataKey: 'Campo' },
+        { header: 'Valor', dataKey: 'Valor' },
+      ]
+    );
+  };
+
   return (
     <Dialog open={!!order} onOpenChange={open => !open && onClose()}>
       <DialogContent className="max-w-2xl bg-black/90 backdrop-blur-2xl border-white/10 rounded-3xl overflow-hidden p-0 shadow-2xl">
@@ -263,15 +333,83 @@ export function OrderDetailsDialog({ order, onClose }: OrderDetailsDialogProps) 
           </div>
 
           <div className="flex gap-3 pt-2">
-            <button className="flex-1 py-4 px-6 rounded-2xl bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-primary/20 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={exportarDetalhes}
+              disabled={!order}
+              className="flex-1 py-4 px-6 rounded-2xl bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-primary/20 flex items-center justify-center gap-2 disabled:opacity-60 disabled:hover:scale-100"
+            >
               <Download className="h-3.5 w-3.5" />
-              Gerar Comprovante
+              Exportar Detalhes (PDF)
             </button>
-            <button className="flex-1 py-4 px-6 rounded-2xl bg-white/5 border border-white/10 text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMostrarHistorico(!mostrarHistorico)}
+              aria-expanded={mostrarHistorico}
+              className={cn(
+                'flex-1 py-4 px-6 rounded-2xl border border-white/10 text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2',
+                mostrarHistorico ? 'bg-white/15' : 'bg-white/5 hover:bg-white/10'
+              )}
+            >
               <HistoryIcon className="h-3.5 w-3.5" />
-              Histórico de Alterações
+              {mostrarHistorico ? 'Ocultar Histórico' : 'Histórico de Etapas'}
             </button>
           </div>
+
+          {/* Era "Histórico de Alterações": não existe auditoria campo-a-campo
+              de venda neste schema (os triggers de audit_trail cobrem deals,
+              clients, users e activities, não public.sales). O que existe e é
+              verificável é a mudança de etapa, em deal_stage_transitions. */}
+          {mostrarHistorico && (
+            <div className="rounded-2xl border border-white/5 bg-white/5 p-6 space-y-3">
+              <div className="flex items-center gap-2">
+                <HistoryIcon className="h-4 w-4 text-primary" />
+                <span className="text-[10px] font-black uppercase tracking-widest">
+                  Histórico de Etapas
+                </span>
+              </div>
+
+              {carregandoHistorico ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              ) : erroHistorico ? (
+                <p className="text-xs text-rose-400">
+                  Não foi possível carregar o histórico de etapas:{' '}
+                  {(erroHistorico as Error).message}
+                </p>
+              ) : transicoes.length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  Nenhuma mudança de etapa registrada para este pedido.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {transicoes.map(t => (
+                    <li
+                      key={t.id}
+                      className="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-4 py-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold uppercase truncate">
+                          {t.from_stage ? `${t.from_stage} → ${t.to_stage}` : t.to_stage}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground">
+                          entrou {instante(t.entered_at)} · saiu {instante(t.exited_at)}
+                        </p>
+                      </div>
+                      <Badge
+                        variant="outline"
+                        className="text-[9px] font-black uppercase h-5 bg-white/5 shrink-0"
+                      >
+                        {duracao(t.duration_hours)}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

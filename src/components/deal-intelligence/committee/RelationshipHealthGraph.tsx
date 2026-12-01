@@ -25,6 +25,14 @@ import {
 } from '@/components/ui/tooltip';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { DealTimelineExpand } from '@/components/win-loss/DealTimelineExpand';
 
 interface Props {
   saleId: string | null | undefined;
@@ -35,6 +43,11 @@ export function RelationshipHealthGraph({ saleId }: Props) {
   const [selectedStakeholder, setSelectedStakeholder] = useState<DealStakeholder | null>(
     null
   );
+  // Timeline POR STAKEHOLDER não existe no schema: deal_stakeholders guarda um
+  // único last_interaction_at e signals[], não um histórico
+  // (useDealStakeholders.ts:12-33). A timeline do DEAL existe e é a informação
+  // útil nesse painel, então o botão abre essa, com o rótulo dizendo qual é.
+  const [timelineAberta, setTimelineAberta] = useState(false);
 
   if (isLoading) {
     return (
@@ -305,9 +318,16 @@ export function RelationshipHealthGraph({ saleId }: Props) {
 
                 <Button
                   size="sm"
-                  className="w-full h-8 text-[10px] font-bold uppercase tracking-widest gap-2 bg-primary"
+                  onClick={() => setTimelineAberta(true)}
+                  disabled={!saleId}
+                  title={
+                    saleId
+                      ? 'Abre a timeline do deal (atividades, mudanças de etapa e desfecho)'
+                      : 'Sem deal selecionado'
+                  }
+                  className="w-full h-8 text-[10px] font-bold uppercase tracking-widest gap-2 bg-primary disabled:opacity-60"
                 >
-                  <Search className="size-3" /> Ver Timeline
+                  <Search className="size-3" /> Ver Timeline do Deal
                 </Button>
               </div>
             </motion.div>
@@ -340,6 +360,22 @@ export function RelationshipHealthGraph({ saleId }: Props) {
           </div>
         </div>
       </CardContent>
+
+      <Dialog open={timelineAberta} onOpenChange={setTimelineAberta}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Timeline do Deal</DialogTitle>
+            <DialogDescription>
+              Atividades, mudanças de etapa, tarefas concluídas e desfecho deste deal.
+            </DialogDescription>
+          </DialogHeader>
+          {saleId ? (
+            <DealTimelineExpand saleId={saleId} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Nenhum deal selecionado.</p>
+          )}
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
