@@ -25,6 +25,7 @@ import { ExternalDBSettings } from '@/components/admin/ExternalDBSettings';
 import { AdminQuickStats } from '@/components/admin/AdminQuickStats';
 import { AdminSecurityPanel } from '@/components/admin/AdminSecurityPanel';
 import { AdminSystemStatus } from '@/components/admin/AdminSystemStatus';
+import { QuoteToSaleInvariantsCard } from '@/components/admin/QuoteToSaleInvariantsCard';
 import { AdminQuickLinks } from '@/components/admin/AdminQuickLinks';
 import { SemanticReindexPanel } from '@/components/admin/SemanticReindexPanel';
 import { useAdminStats } from '@/hooks/admin/useAdminStats';
@@ -168,6 +169,7 @@ function AdminDashboardContent() {
                   Performance & Health
                 </h3>
               </div>
+              <QuoteToSaleInvariantsCard />
               <CircuitBreakerDashboard />
               <ExternalDBSettings />
             </div>
