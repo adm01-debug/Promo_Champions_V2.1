@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 296,
+ "total": 297,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 223
+  "unit": 224
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 208
+   "arquivos": 209
   },
   {
    "padrao": "tests/",
@@ -1232,7 +1232,7 @@
   {
    "arquivo": "src/hooks/useInactiveDeals.test.tsx",
    "tipo": "unit",
-   "linhas": 130,
+   "linhas": 135,
    "testa": [
     "src/hooks/useInactiveDeals.ts"
    ],
@@ -1559,6 +1559,13 @@
     "src/lib/supabase/chunkedIn.ts"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/lib/supabase/pagination-guard.test.ts",
+   "tipo": "unit",
+   "linhas": 112,
+   "testa": [],
+   "casos": 11
   },
   {
    "arquivo": "src/lib/usageAnalytics.test.ts",

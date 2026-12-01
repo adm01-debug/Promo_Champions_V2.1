@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9f9935f1a1ac3461bdba325918cc18a3aaf0978f",
+  "commit": "535685bdea6d3379f59ab22df94a38de6f71076a",
   "branch": "main",
-  "data_commit": "2026-12-01T11:49:00-03:00",
+  "data_commit": "2026-12-01T12:22:15-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "535685b",
+    "data": "2026-12-01",
+    "assunto": "fix(db): pagina consultas truncadas em 1000 linhas e trava com teste (#803)"
+   },
    {
     "sha": "9f9935f",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "736d7cc",
     "data": "2026-11-26",
     "assunto": "fix: tolera concorrencia no invariante de sequencia do stress de conversao (#762)"
-   },
-   {
-    "sha": "9504215",
-    "data": "2026-11-26",
-    "assunto": "fix: estabiliza guard-rail de soft-delete de activities no CI (#760)"
    }
   ],
-  "arquivos_mudados_7d": 123,
+  "arquivos_mudados_7d": 133,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "pasta": "src/components/conversational",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 43
+    "mudancas": 42
    },
    {
     "pasta": "src/components/revenue-intelligence",
@@ -286,7 +286,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/gamification/useLeagues.ts",
+    "arquivo": "src/hooks/sales/useSalespersonCoaching.ts",
     "mudancas": 4
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3744,
-  "arquivos_codigo": 2650,
-  "linhas_codigo": 454734,
+  "arquivos_total": 3745,
+  "arquivos_codigo": 2651,
+  "linhas_codigo": 454907,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 422,
   "migrations": 719,
   "cron_jobs": 41,
-  "testes": 296,
+  "testes": 297,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -592,7 +592,7 @@
   },
   "src/components": {
    "arquivos": 1246,
-   "linhas": 195867
+   "linhas": 195877
   },
   "src/config": {
    "arquivos": 4,
@@ -608,15 +608,15 @@
   },
   "src/hooks": {
    "arquivos": 564,
-   "linhas": 66917
+   "linhas": 66968
   },
   "src/integrations": {
    "arquivos": 5,
    "linhas": 26793
   },
   "src/lib": {
-   "arquivos": 81,
-   "linhas": 8657
+   "arquivos": 82,
+   "linhas": 8769
   },
   "src/main.tsx": {
    "arquivos": 1,

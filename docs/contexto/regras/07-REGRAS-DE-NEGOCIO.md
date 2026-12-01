@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9f9935f1a1` · branch `main` · 2026-12-01 14:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `535685bdea` · branch `main` · 2026-12-01 15:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2733,6 +2733,7 @@ _nenhum item encontrado_
 | `transition={{ delay: idx * 0.05 }}` | `src/components/analytics/BenchmarkPanel.tsx` |
 | `transition={{ delay: i * 0.03 }}` | `src/components/analytics/ChurnPrediction.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/analytics/ChurnPredictionPanel.tsx` |
+| `// do PostgREST — sem paginar, a contagem por cliente saia 55% menor.` | `src/components/analytics/ClientHealthPanel.tsx` |
 | `transition={{ delay: idx * 0.05 }}` | `src/components/analytics/ClientHealthPanel.tsx` |
 | `* 0% → muted, 100% → primary.` | `src/components/analytics/CohortRetentionHeatmap.tsx` |
 | `transition={{ delay: index * 0.05 }}` | `src/components/analytics/CompetencyRadar.tsx` |
@@ -3019,8 +3020,7 @@ _nenhum item encontrado_
 | `Competências acima de 80%` | `src/pages/Competencias.tsx` |
 | `Competências entre 40-60%` | `src/pages/Competencias.tsx` |
 | `transition={{ delay: index * 0.05 }}` | `src/pages/DesafiosSemanais.tsx` |
-| `transition={{ delay: idx * 0.1 }}` | `src/pages/Estoque.tsx` |
-| … +62 linhas — lista completa em `context.json` | |
+| … +63 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -4312,7 +4312,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1899 testes em 258 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1902 testes em 259 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4521,6 +4521,7 @@ _nenhum item encontrado_
 | `src/hooks/win-loss/useSentimentTrend.test.tsx` | 3 | useSentimentTrend · le o sentimento de call_insights e nunca da call_recordings.sentiment_score · agrega por trimestre usando a data da gravacao e resolve o desfecho pela venda |
 | `src/lib/recordingMime.test.ts` | 3 | resolveRecordingMimeType · normaliza %s (%s) para %s · preserva MIME desconhecido para o Storage rejeitá-lo |
 | `src/lib/usageAnalytics.test.ts` | 3 | usage analytics · agrega visualizações a partir de eventos reais · mantém somente a última atividade observada por usuário |
+| `src/lib/supabase/pagination-guard.test.ts` | 3 | guard-rail de paginação (fetchAllRows) · nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows · a lista de tabelas vigiadas não ficou vazia por acidente |
 | `src/pages/AdminSupressaoEmails.test.tsx` | 3 | AdminSupressaoEmails \u2014 remover da supressao · pede confirmacao antes de liberar o e-mail para disparo · cancelar mantem o e-mail suprimido |
 | `src/pages/PowerDialer.test.tsx` | 3 | PowerDialer — permissão de editar/excluir fila · usuário não admin (ex.: gestor) só vê Editar/Excluir nas próprias filas · admin vê Editar/Excluir em todas as filas |
 | `src/services/callFeedbackService.test.ts` | 3 | callFeedbackService.submitCallFeedback · insere evento call_feedback em lead_detailed_logs · propaga erro do insert |
@@ -4946,6 +4947,7 @@ _nenhum item encontrado_
 | Usa contagem exata (head) para não truncar no limite de linhas do PostgREST. | `src/hooks/cadences/useCadenceReport.ts` |
 | Próxima ação sugerida: regra estática baseada só nos dados reais do cliente | `src/hooks/crm/useClient360.ts` |
 | * Dias entre criação e última atualização de um deal ganho (mínimo 1). */ | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
+| venda tem no maximo 4 linhas de historico (medido | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
 | RLS filtra silenciosamente: 0 linhas = sem permissão ou fila inexistente. | `src/hooks/dialer/usePowerDialer.ts` |
 | * Número máximo de tentativas automáticas — espelha MAX_RETRIES do backend. */ | `src/hooks/email/failedDraftsHelpers.ts` |
 | `public.normalize_bulk_failure_reason`; aqui apenas traduzimos os códigos | `src/hooks/email/recoveryRateHelpers.ts` |
@@ -5146,5 +5148,4 @@ _nenhum item encontrado_
 | Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/extract-committee-from-call/index.ts` |
 | Resolve owner_id (required by deal_stakeholders) | `supabase/functions/extract-committee-from-call/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/extract-deal-stakeholders/index.ts` |
-| Auth: requer JWT do usuário. Rate-limit: 20 req/min por usuário. | `supabase/functions/forecast-narrative/index.ts` |
-| … +150 linhas — lista completa em `context.json` | |
+| … +151 linhas — lista completa em `context.json` | |

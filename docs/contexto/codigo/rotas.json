@@ -4576,7 +4576,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 103
+   "arquivos_puxados": 105
   },
   {
    "protegida": false,
@@ -6317,7 +6317,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 37
   },
   {
    "protegida": false,
@@ -6653,7 +6653,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 17
   },
   {
    "protegida": false,

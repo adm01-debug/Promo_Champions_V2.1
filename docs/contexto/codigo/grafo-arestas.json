@@ -819,6 +819,7 @@
    "src/components/ui/badge.tsx",
    "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts",
    "src/lib/utils.ts"
   ],
   "src/components/analytics/ClosingTimeChart.tsx": [
@@ -8454,7 +8455,8 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/deal-intelligence/useAtRiskDeals.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/deal-intelligence/useCommitteeCoverage.ts": [
    "src/components/deal-intelligence/committeeHelpers.ts",
@@ -8578,7 +8580,8 @@
   ],
   "src/hooks/follow-up/useFollowUpData.ts": [
    "src/components/follow-up/types.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/forecast/useRevenueForecast.ts": [
    "src/integrations/supabase/client.ts"
@@ -8986,7 +8989,8 @@
   ],
   "src/hooks/sales/useSalespersonCoaching.ts": [
    "src/constants/index.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/sales/useSalespersonCustomFields.ts": [
    "src/integrations/supabase/client.ts"
@@ -9205,7 +9209,8 @@
   ],
   "src/hooks/useDealSLAs.ts": [
    "src/constants/index.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/useDealTimeline.ts": [
    "src/integrations/supabase/client.ts"
@@ -9263,7 +9268,8 @@
   ],
   "src/hooks/useInactiveDeals.ts": [
    "src/constants/index.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/useInventory.ts": [
    "src/integrations/supabase/client.ts"

@@ -1690,7 +1690,7 @@
     "ClientHealthPanel"
    ],
    "export_default": null,
-   "linhas": 293,
+   "linhas": 301,
    "dominio": "components/analytics",
    "hooks_locais": [],
    "tabelas": [
@@ -14131,7 +14131,7 @@
     "TopSDRsRanking"
    ],
    "export_default": null,
-   "linhas": 238,
+   "linhas": 240,
    "dominio": "components/sdr",
    "hooks_locais": [
     "useAllSalespeopleXP"

@@ -3317,7 +3317,7 @@
     "useAnalyzeAtRiskDeal",
     "useAtRiskDeals"
    ],
-   "linhas": 191,
+   "linhas": 198,
    "dominio": "hooks/deal-intelligence",
    "tabelas": [
     "activities",
@@ -3384,7 +3384,7 @@
    "hooks_exportados": [
     "useDealVelocity"
    ],
-   "linhas": 199,
+   "linhas": 202,
    "dominio": "hooks/deal-intelligence",
    "tabelas": [
     "deal_stage_history",
@@ -4186,7 +4186,7 @@
     "useFollowUpLeads",
     "useFollowUpSettings"
    ],
-   "linhas": 138,
+   "linhas": 149,
    "dominio": "hooks/follow-up",
    "tabelas": [
     "activities",
@@ -6960,7 +6960,7 @@
    "hooks_exportados": [
     "useSalespersonCoaching"
    ],
-   "linhas": 215,
+   "linhas": 223,
    "dominio": "hooks/sales",
    "tabelas": [
     "activities",
@@ -7658,7 +7658,7 @@
     "useTasks",
     "useTodayTasks"
    ],
-   "linhas": 73,
+   "linhas": 75,
    "dominio": "hooks/tasks",
    "tabelas": [
     "tasks"
@@ -8048,7 +8048,7 @@
    "hooks_exportados": [
     "useClosingTime"
    ],
-   "linhas": 66,
+   "linhas": 68,
    "dominio": "hooks",
    "tabelas": [
     "deal_stage_history"
@@ -8502,7 +8502,7 @@
    "hooks_exportados": [
     "useDealSLAs"
    ],
-   "linhas": 114,
+   "linhas": 121,
    "dominio": "hooks",
    "tabelas": [
     "deal_stage_history",
@@ -8968,7 +8968,7 @@
    "hooks_exportados": [
     "useInactiveDeals"
    ],
-   "linhas": 231,
+   "linhas": 237,
    "dominio": "hooks",
    "tabelas": [
     "activities",
