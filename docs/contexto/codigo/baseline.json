@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a91d521c6a19fe05f0e519d6ae958c4bff571b5f",
+  "commit": "b8a1abfae7251e7cb0d912fa1b10ba332486ef18",
   "branch": "main",
-  "data_commit": "2026-12-01T12:42:48-03:00",
+  "data_commit": "2026-12-01T12:55:17-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b8a1abf",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): falha de leitura deixa de virar tela de \"você não tem nada\" (#806)"
+   },
    {
     "sha": "a91d521",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "42e1045",
     "data": "2026-11-26",
     "assunto": "fix: tira a leitura anonima das metricas de conversao e do SLO (#763)"
-   },
-   {
-    "sha": "d1aa531",
-    "data": "2026-11-26",
-    "assunto": "feat: tela admin da fila de análise de crédito da 1ª venda (#766)"
    }
   ],
-  "arquivos_mudados_7d": 156,
+  "arquivos_mudados_7d": 157,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 63
+    "mudancas": 62
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -278,6 +278,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/App.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/pipeline/DealCard.test.tsx",
     "mudancas": 4
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "src/hooks/useEligibleBonuses.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/routes/routeAccess.test.ts",
     "mudancas": 4
    }
   ],
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3754,
   "arquivos_codigo": 2660,
-  "linhas_codigo": 455700,
+  "linhas_codigo": 455808,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -588,7 +588,7 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 144
+   "linhas": 165
   },
   "src/components": {
    "arquivos": 1249,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 191,
-   "linhas": 46711
+   "linhas": 46798
   },
   "src/routes": {
    "arquivos": 5,
@@ -783,7 +783,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 8,
-  "arquivos_acima_500_linhas": 73
+  "arquivos_acima_500_linhas": 74
  },
  "todos": [
   {
@@ -812,7 +812,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linha": 91,
+   "linha": 112,
    "tipo": "TODO",
    "texto": "componente motion respeitar o"
   },

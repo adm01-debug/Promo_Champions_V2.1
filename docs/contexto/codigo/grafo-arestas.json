@@ -10962,6 +10962,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/Index.tsx": [
+   "src/components/QueryErrorState.tsx",
    "src/components/dashboard/DashboardEmptyState.tsx",
    "src/components/dashboard/DashboardHeader.tsx",
    "src/components/dashboard/DevKpiDebugPanel.tsx",

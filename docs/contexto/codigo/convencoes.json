@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): falha de leitura deixa de virar tela de \"você não tem nada\" (#806)",
    "fix(ui): diálogo de cadastro para de jogar fora o que foi digitado (#805)",
    "feat(config): avisa quando um deploy de teste fala com o banco de produção (#795)",
    "fix(config): wal-health-alert lia colunas que não existem na view (#797)",
-   "fix(ui): o Esc deixa de perder o formulário e de sair do app na home (#804)",
-   "fix(db): pagina consultas truncadas em 1000 linhas e trava com teste (#803)"
+   "fix(ui): o Esc deixa de perder o formulário e de sair do app na home (#804)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

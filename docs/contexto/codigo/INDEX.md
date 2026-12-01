@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a91d521c6a19fe05f0e519d6ae958c4bff571b5f` (2026-12-01T12:42:48-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b8a1abfae7251e7cb0d912fa1b10ba332486ef18` (2026-12-01T12:55:17-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3754 |
 | arquivos_codigo | 2660 |
-| linhas_codigo | 455700 |
+| linhas_codigo | 455808 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -595,8 +595,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 27964 nós · 78985 arestas · 1226 comunidades · grafo do commit `a91d521c`
-- comunidades maiores: schema.sql (583), Parcial (501) (495), cn (403), CardHeader (384), Label (357), vitest (339), Parcial (325) (323), DialogContent (317), PageTransition (306), getCorsHeaders (279), client.ts (255), public (245)
+- 27965 nós · 78991 arestas · 1233 comunidades · grafo do commit `b8a1abfa`
+- comunidades maiores: schema.sql (596), Parcial (501) (495), cn (403), CardTitle (388), client.ts (341), Parcial (325) (323), CardContent (315), Card (314), vitest (302), Label (300), SelectContent (274), lucide-react (254)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -781,6 +781,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-01 `b8a1abf` fix(ui): falha de leitura deixa de virar tela de "você não tem nada" (#806)
 - 2026-12-01 `a91d521` fix(ui): diálogo de cadastro para de jogar fora o que foi digitado (#805)
 - 2026-12-01 `6212153` feat(config): avisa quando um deploy de teste fala com o banco de produção (#795)
 - 2026-12-01 `e06303d` fix(config): wal-health-alert lia colunas que não existem na view (#797)
@@ -795,7 +796,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `8dd5a60` chore: remove resíduos da Lovable e preserva a doc de outro agente (#791)
 - 2026-11-30 `f7733d5` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#788)
 - 2026-11-30 `be242d1` chore(deps): bump aws-actions/configure-aws-credentials (#777)
-- 2026-11-30 `d5f3a27` chore(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#780)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -90,7 +90,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 144,
+   "linhas": 165,
    "dominio": null,
    "hooks_locais": [],
    "tabelas": [],
@@ -11000,7 +11000,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "orfao": false
   },
   {
@@ -19454,7 +19454,7 @@
     "Index"
    ],
    "export_default": "Index",
-   "linhas": 477,
+   "linhas": 508,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
