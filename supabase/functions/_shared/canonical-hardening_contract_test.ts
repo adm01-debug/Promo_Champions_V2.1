@@ -50,7 +50,20 @@ Deno.test("default ACL de supabase_admin não concede TRUNCATE futuro", async ()
   assertMatch(sql, /d\.defaclrole\s*=\s*'supabase_admin'::regrole/i);
   assertMatch(sql, /a\.privilege_type\s*=\s*'TRUNCATE'/i);
   assertNotMatch(sql, /\b(GRANT|DROP\s+(TABLE|COLUMN|FUNCTION))\b/i);
-  assertMatch(assertions, /db01_default_acl_truncate_still_present/i);
+  // A suite de pos-condicao foi reescrita em 20261201: o identificador
+  // db01_default_acl_truncate_still_present era UMA assercao dura sobre o
+  // default ACL, que ninguem consegue satisfazer com o usuario `postgres` do
+  // SUPABASE_DB_URL (ver cabecalho da migration acima). Agora sao duas:
+  //   - GATE sobre o grant efetivo das tabelas que existem, que e a exposicao
+  //     real e e corrigivel daqui;
+  //   - AVISO sobre o default ACL, com o motivo de nao dar para revogar.
+  // O contrato aqui passa a exigir as duas, para que nenhuma delas seja
+  // removida por descuido.
+  assertMatch(assertions, /db01_truncate_concedido_a_anon_authenticated/i);
+  assertMatch(assertions, /RAISE\s+EXCEPTION/i);
+  assertMatch(assertions, /db01_default_acl_truncate_ainda_presente/i);
+  assertMatch(assertions, /RAISE\s+WARNING/i);
+  assertMatch(assertions, /privilege_type\s*=\s*'TRUNCATE'/i);
 });
 
 Deno.test("hardening público fecha bypass de views e policies placeholder", async () => {
