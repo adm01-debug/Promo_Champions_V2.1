@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2615)",
-   "SQL (741)",
+   "TypeScript (2617)",
+   "SQL (742)",
    "Markdown (247)",
    "JavaScript (78)",
    "YAML (34)",
@@ -1419,7 +1419,7 @@
   {
    "arquivo": "docs/SECURITY.md",
    "titulo": "Security Guidelines",
-   "linhas": 128
+   "linhas": 135
   },
   {
    "arquivo": "docs/SECURITY_HARDENING.md",
@@ -2081,7 +2081,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 18
+    "ocorrencias": 19
    },
    {
     "papel": "hybrid",
@@ -2462,7 +2462,7 @@
   ]
  },
  "feature_flags": {
-  "total": 5,
+  "total": 6,
   "flags": [
    {
     "flag": "ENABLE_RLS",
@@ -2482,6 +2482,10 @@
    },
    {
     "flag": "novo-inbox",
+    "arquivos": 1
+   },
+   {
+    "flag": "security.mfa_enforced",
     "arquivos": 1
    }
   ],

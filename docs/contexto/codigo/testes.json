@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 327,
+ "total": 328,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 250
+  "unit": 251
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 236
+   "arquivos": 237
   },
   {
    "padrao": "tests/",
@@ -939,6 +939,15 @@
     "src/hooks/assistant/usePersonalAssistantHelpers.ts"
    ],
    "casos": 12
+  },
+  {
+   "arquivo": "src/hooks/auth/useMfaEnforcement.test.ts",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/hooks/auth/useMfaEnforcement.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/hooks/automation/executeWorkflowActions.test.ts",
@@ -2867,6 +2876,7 @@
   "src/hooks/admin/useApprovalWorkflows.ts": 1,
   "src/hooks/admin/useQuoteToSaleInvariants.ts": 2,
   "src/hooks/assistant/usePersonalAssistantHelpers.ts": 1,
+  "src/hooks/auth/useMfaEnforcement.ts": 1,
   "src/hooks/automation/useAutomationWorkflows.ts": 1,
   "src/hooks/bi/useABCAnalysis.ts": 1,
   "src/hooks/bi/useChurnOverdueBySeller.ts": 1,

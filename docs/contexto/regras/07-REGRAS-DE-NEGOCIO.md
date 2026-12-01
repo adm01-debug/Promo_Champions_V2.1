@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b35a6ae8f4` · branch `main` · 2026-12-01 23:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5b01c74234` · branch `main` · 2026-12-01 23:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1714,6 +1714,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CreditOutboxStatus | pending \| processing \| delivered \| dead | `src/hooks/admin/useCreditAnalysis.ts` |
 | V4DeadLetterStatus | pending \| exhausted \| resolved | `src/hooks/admin/useV4Callbacks.ts` |
 | AssistantMode | briefing \| chat \| proactive_nudge | `src/hooks/assistant/usePersonalAssistantHelpers.ts` |
+| ROTAS_ISENTAS_DE_MFA | '/configuracoes', '/auth', '/acesso-negado', '/seguranca', | `src/hooks/auth/useMfaEnforcement.ts` |
 | TriggerType | deal_created \| stage_changed \| activity_logged \| scheduled \| manual \| no_activity_days \| proposal_opened \| price_clicked | `src/hooks/automation/useAutomationWorkflows.ts` |
 | ActionType | create_task \| send_notification \| update_stage \| log_activity \| assign_owner \| create_call_now_task | `src/hooks/automation/useAutomationWorkflows.ts` |
 | PeriodType | today \| yesterday \| last_week \| this_month \| last_month \| last_quarter \| last_semester \| last_year \| this_year \| custom | `src/hooks/bi/useBIFilters.ts` |
@@ -4229,7 +4230,7 @@ _nenhum item encontrado_
 | Falha ao copiar | `src/components/win-loss/WebhookSubscriptionLatestList.tsx` |
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
-| … +722 linhas — lista completa em `context.json` | |
+| … +723 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4335,7 +4336,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2061 testes em 286 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2071 testes em 287 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4396,6 +4397,7 @@ _nenhum item encontrado_
 | `src/services/comboService.test.ts` | 11 | comboService.getComboTier · retorna o maior tier cujo minActions foi atingido · não há gap entre tiers: todo count mapeia para algum tier · comboService.getComboTierIndex … |
 | `tests/e2e/pages-navigation.spec.ts` | 11 | Auth Page · mostra título de login · não redireciona para /auth quando já autenticado (redireciona para /) · Protected Routes — redirect anonymous users to /auth … |
 | `scripts/graphify/extract-code-only.test.mjs` | 10 | publica somente snapshot validado com metadados de origem · aceita escopo de arquivo regular e registra uma única entrada · recusa link simbólico intermediário antes de criar saída externa · recusa link simbólico aninhado no escopo antes de chamar o extrator … |
+| `src/hooks/auth/useMfaEnforcement.test.ts` | 10 | deveExigirCadastroDeFator — guard de 2FA obrigatorio · flag desligada nao exige nada, mesmo sem fator · enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar · com fator verificado nao redireciona … |
 | `src/hooks/conversational/useLiveIntelligenceFeed.test.ts` | 10 | montarFeed — feed de inteligencia a partir do banco · nao inventa nada: sem linha no banco, feed vazio · transforma objecao, dica de coaching e momento-chave em cartoes · aceita objecao como objeto {text} e descarta item vazio … |
 | `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
@@ -4995,6 +4997,8 @@ _nenhum item encontrado_
 | - Limite defensivo de 30 registros para não pesar o Hub. | `src/hooks/assistant/useBriefingHistory.ts` |
 | - staleTime alto pois histórico muda no máximo 1x por dia. | `src/hooks/assistant/useBriefingHistory.ts` |
 | Check if MFA upgrade is required (AAL1 → AAL2) | `src/hooks/auth/useAuthForm.ts` |
+| * Decisao pura: o usuario deve ser levado ao cadastro de fator? | `src/hooks/auth/useMfaEnforcement.ts` |
+| regra ("carregando nao exige", "rota de cadastro nunca redireciona") e o que | `src/hooks/auth/useMfaEnforcement.ts` |
 | * Minimo de empresas no ramo para a media setorial dizer algo. */ | `src/hooks/bi/useClientVsIndustry.ts` |
 | Fonte: view `sales_with_markup` (mascara custos absolutos conforme permissão). | `src/hooks/bi/useMarkupOverview.ts` |
 | Janela de N dias corridos incluindo hoje (data local), mesma regra do | `src/hooks/cadences/useCadenceChannelStats.ts` |
@@ -5195,6 +5199,4 @@ _nenhum item encontrado_
 | - included scenarios must land in a severity bucket that is reachable from | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
 | 1. The computed severity must be reachable from the declared score band. | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
 | 2. The computed severity must be coherent with the actual score: | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| And the bucket must overlap the declared band. | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| 1. Urgency must decrease monotonically as severity drops (lost outcome). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
-| … +175 linhas — lista completa em `context.json` | |
+| … +177 linhas — lista completa em `context.json` | |

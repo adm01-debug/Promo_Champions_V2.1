@@ -887,13 +887,17 @@
    "modulo": "components/auth",
    "arquivos": 5,
    "testes": 0,
-   "linhas": 721,
+   "linhas": 733,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 4,
    "hooks_locais": [
     "useAuth",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useUserRoles"
    ],
@@ -901,6 +905,7 @@
    "edges": [],
    "tabelas": [
     "access_denied_logs",
+    "feature_flags",
     "salespeople",
     "user_roles"
    ],
@@ -913,7 +918,9 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -941,6 +948,7 @@
     "components/ui",
     "contexts",
     "hooks",
+    "hooks/auth",
     "integrations/supabase"
    ],
    "pacotes_externos": [
@@ -4564,6 +4572,7 @@
     "useMarkupOverview",
     "useMediaQuery",
     "useMessageTemplates",
+    "useMfaEnforcement",
     "useMicroGoals",
     "useMoveDeal",
     "useMoveDealMultiPipeline",
@@ -5002,7 +5011,9 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "Roles",
     "admin",
@@ -5541,6 +5552,7 @@
     "useMarkupOverview",
     "useMediaQuery",
     "useMessageTemplates",
+    "useMfaEnforcement",
     "useMicroGoals",
     "useMoveDeal",
     "useMoveDealMultiPipeline",
@@ -5985,7 +5997,9 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "Roles",
     "admin",
@@ -8778,6 +8792,7 @@
     "useMarkupOverview",
     "useMediaQuery",
     "useMessageTemplates",
+    "useMfaEnforcement",
     "useMicroGoals",
     "useMobileNavigation",
     "useMoveDeal",
@@ -9229,7 +9244,9 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "Roles",
     "admin",
@@ -11597,9 +11614,9 @@
   },
   {
    "modulo": "hooks/auth",
-   "arquivos": 1,
-   "testes": 0,
-   "linhas": 229,
+   "arquivos": 2,
+   "testes": 1,
+   "linhas": 315,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -11607,16 +11624,22 @@
    "hooks_locais": [
     "useAuth",
     "useAuthForm",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLoginRateLimiter",
+    "useMfaEnforcement",
     "useWebAuthn"
    ],
    "hooks_definidos": [
-    "useAuthForm"
+    "useAuthForm",
+    "useMfaEnforcement"
    ],
    "edges": [
     "webauthn"
    ],
    "tabelas": [
+    "feature_flags",
     "salespeople"
    ],
    "rpcs": [
@@ -11632,7 +11655,9 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [],
    "diretos": {
     "edges": [],
@@ -11640,6 +11665,7 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/auth",
     "pages"
    ],
    "depende_de_modulos": [
@@ -11649,6 +11675,7 @@
     "integrations/supabase"
    ],
    "pacotes_externos": [
+    "@tanstack/react-query",
     "react-router-dom",
     "sonner",
     "zod"
@@ -16223,7 +16250,7 @@
    "modulo": "pages",
    "arquivos": 161,
    "testes": 12,
-   "linhas": 40149,
+   "linhas": 40175,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -16925,6 +16952,7 @@
     "useMarkupOverview",
     "useMediaQuery",
     "useMessageTemplates",
+    "useMfaEnforcement",
     "useMicroGoals",
     "useMinePatterns",
     "useMonthlyChampion",
@@ -17850,7 +17878,8 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [
-    "experimental_ui"
+    "experimental_ui",
+    "security.mfa_enforced"
    ],
    "papeis": [
     "Roles",
@@ -18140,6 +18169,7 @@
     "useIntegrationHealth",
     "useLatestReplayAuditByDeadLetters",
     "useLeaderTakeoverDetector",
+    "useMfaEnforcement",
     "useMonthlyChampion",
     "useMyRaceCar",
     "useMyRival",
@@ -18284,7 +18314,9 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "alert",
@@ -18795,6 +18827,7 @@
     "useMarkupOverview",
     "useMediaQuery",
     "useMessageTemplates",
+    "useMfaEnforcement",
     "useMicroGoals",
     "useMinePatterns",
     "useMobileNavigation",
@@ -19779,7 +19812,8 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [
-    "experimental_ui"
+    "experimental_ui",
+    "security.mfa_enforced"
    ],
    "papeis": [
     "Roles",

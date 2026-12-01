@@ -465,9 +465,13 @@
     "useDeadLettersCounts",
     "useEffect",
     "useEmailMetrics",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useInboundReplyEvents",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -496,7 +500,11 @@
     "useCountUp",
     "useDeadLettersCounts",
     "useEmailMetrics",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useInboundReplyEvents",
+    "useMfaEnforcement",
     "useQuoteToSaleInvariants",
     "useReducedMotion",
     "useReindexBatch",
@@ -517,6 +525,7 @@
     "email_logs",
     "email_tracking_events",
     "error_logs",
+    "feature_flags",
     "inbound_reply_events",
     "quote_sync_logs",
     "sales",
@@ -539,7 +548,9 @@
     "winloss-webhook-replay"
    ],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "alert",
@@ -550,7 +561,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 61
+   "arquivos_puxados": 63
   },
   {
    "protegida": true,
@@ -660,8 +671,12 @@
     "useContext",
     "useCreditAnalysis",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -675,12 +690,17 @@
    "hooks_locais": [
     "useAuth",
     "useCreditAnalysis",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
     "credit_outbox",
+    "feature_flags",
     "orders",
     "salespeople",
     "user_roles"
@@ -688,7 +708,9 @@
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -697,7 +719,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 24
   },
   {
    "protegida": true,
@@ -830,10 +852,14 @@
     "useDeleteConnection",
     "useDeleteWebhook",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useIntegrationConnections",
     "useIntegrationHealth",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -862,8 +888,12 @@
     "useCronJobStats",
     "useDeleteConnection",
     "useDeleteWebhook",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useIntegrationConnections",
     "useIntegrationHealth",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useRollbackRateSeries",
     "useTestConnection",
@@ -879,6 +909,7 @@
     "bitrix24_sync_logs",
     "call_recording_ingest_jobs",
     "edge_retry_events",
+    "feature_flags",
     "forecast_narrative_dead_letters",
     "integration_autotest_jobs",
     "integration_autotest_settings",
@@ -909,7 +940,9 @@
     "test-integration-connection"
    ],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "alert",
@@ -922,7 +955,7 @@
     "sdr",
     "status"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 71
   },
   {
    "protegida": true,
@@ -944,8 +977,12 @@
     "useContext",
     "useDesignsInbound",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -959,19 +996,26 @@
    "hooks_locais": [
     "useAuth",
     "useDesignsInbound",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
     "designs_inbound",
+    "feature_flags",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -980,7 +1024,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 21
   },
   {
    "protegida": true,
@@ -1180,8 +1224,12 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -1194,11 +1242,16 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "feature_flags",
     "quote_sync_inbound_log",
     "quotes_inbound",
     "salespeople",
@@ -1207,7 +1260,9 @@
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -1216,7 +1271,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 22
   },
   {
    "protegida": true,
@@ -1394,8 +1449,12 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -1409,12 +1468,17 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "feature_flags",
     "salespeople",
     "user_roles"
    ],
@@ -1423,7 +1487,9 @@
     "ranking-api"
    ],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -1432,7 +1498,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,
@@ -1679,8 +1745,12 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -1701,6 +1771,10 @@
    "hooks_locais": [
     "useAuth",
     "useBulkApprovals",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "usePendingApprovals",
     "useReducedMotion",
     "useSalespeopleMin",
@@ -1713,6 +1787,7 @@
    ],
    "tabelas": [
     "access_denied_logs",
+    "feature_flags",
     "salespeople",
     "salespeople_public",
     "squad_members",
@@ -1730,7 +1805,9 @@
    ],
    "edges": [],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -1739,7 +1816,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 45
+   "arquivos_puxados": 47
   },
   {
    "protegida": true,
@@ -1799,8 +1876,12 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -1818,6 +1899,10 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useUserRoles",
     "useV4AlertSettings",
@@ -1828,6 +1913,7 @@
    ],
    "tabelas": [
     "access_denied_logs",
+    "feature_flags",
     "salespeople",
     "user_roles",
     "v4_callback_alert_settings",
@@ -1840,7 +1926,9 @@
     "notify-v4-quote-status"
    ],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -1849,7 +1937,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 30
+   "arquivos_puxados": 32
   },
   {
    "protegida": true,
@@ -1983,9 +2071,13 @@
     "useDeadLetterErrorGroups",
     "useDeadLettersCounts",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLatestReplayAuditByDeadLetters",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -2005,7 +2097,11 @@
     "useAuth",
     "useDeadLetterErrorGroups",
     "useDeadLettersCounts",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLatestReplayAuditByDeadLetters",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useReplayAuditForDeadLetter",
     "useReplayInvocations",
@@ -2015,6 +2111,7 @@
    ],
    "tabelas": [
     "access_denied_logs",
+    "feature_flags",
     "salespeople",
     "user_roles",
     "winloss_webhook_dead_letters",
@@ -2027,7 +2124,9 @@
     "winloss-webhook-replay"
    ],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -2037,7 +2136,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 44
+   "arquivos_puxados": 46
   },
   {
    "protegida": true,
@@ -3196,8 +3295,12 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -3212,12 +3315,17 @@
     "useApplyAutomationTemplate",
     "useAuth",
     "useAutomationIntelligence",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
     "automation_workflows",
+    "feature_flags",
     "salespeople",
     "user_roles"
    ],
@@ -3226,7 +3334,9 @@
     "automation-suggestions"
    ],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -3235,7 +3345,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -4157,8 +4267,12 @@
     "useCreateCoachingSession",
     "useDetectCoachingOpportunities",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -4187,6 +4301,10 @@
     "useCoachingSummary",
     "useCreateCoachingSession",
     "useDetectCoachingOpportunities",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useSalespeople",
     "useSalespeopleRanking",
@@ -4202,6 +4320,7 @@
     "access_denied_logs",
     "coaching_opportunities",
     "coaching_sessions",
+    "feature_flags",
     "sales",
     "sales_goals",
     "salespeople",
@@ -4218,7 +4337,9 @@
     "detect-coaching-opportunities"
    ],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -4227,7 +4348,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 59
+   "arquivos_puxados": 61
   },
   {
    "protegida": false,
@@ -4475,6 +4596,7 @@
     "useSalespeopleRanking",
     "useSalespersonPreferences",
     "useScoreChangeLogs",
+    "useSearchParams",
     "useSecurityAlertSoundSettings",
     "useSoundSettings",
     "useState",
@@ -5061,8 +5183,12 @@
     "useContext",
     "useCustomerSuccess",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -5076,18 +5202,25 @@
    "hooks_locais": [
     "useAuth",
     "useCustomerSuccess",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "feature_flags",
     "salespeople",
     "user_roles"
    ],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "closer",
@@ -5096,7 +5229,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 25
   },
   {
    "protegida": false,
@@ -5118,9 +5251,13 @@
     "useContext",
     "useCustomerSuccess360",
     "useEffect",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useFilteredCS360Data",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -5135,13 +5272,18 @@
    "hooks_locais": [
     "useAuth",
     "useCustomerSuccess360",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useFilteredCS360Data",
+    "useMfaEnforcement",
     "useReducedMotion",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "feature_flags",
     "salespeople",
     "user_roles"
    ],
@@ -5155,7 +5297,9 @@
     "renewal-automation"
    ],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "button",
@@ -5165,7 +5309,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 42
+   "arquivos_puxados": 44
   },
   {
    "protegida": false,
@@ -7490,8 +7634,12 @@
     "useDeleteCommissionBonus",
     "useEffect",
     "useEligibleBonuses",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
     "useLocation",
     "useMemo",
+    "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -7511,6 +7659,10 @@
     "useCommissionBonuses",
     "useDeleteCommissionBonus",
     "useEligibleBonuses",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureGate",
+    "useMfaEnforcement",
     "usePersonalAssistant",
     "useReducedMotion",
     "useRunRateProjection",
@@ -7520,6 +7672,7 @@
    "tabelas": [
     "access_denied_logs",
     "commission_bonuses",
+    "feature_flags",
     "personal_assistant_briefings",
     "personal_assistant_nudges",
     "sales",
@@ -7533,7 +7686,9 @@
     "personal-assistant-stream"
    ],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "security.mfa_enforced"
+   ],
    "papeis": [
     "admin",
     "assistant",
@@ -7544,7 +7699,7 @@
     "sdr",
     "user"
    ],
-   "arquivos_puxados": 29
+   "arquivos_puxados": 31
   },
   {
    "protegida": false,

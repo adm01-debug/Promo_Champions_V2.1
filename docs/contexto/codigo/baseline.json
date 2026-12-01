@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b35a6ae8f42a8b719f1f6b79f5fb13e51e5788e5",
+  "commit": "5b01c74234628eaf95c31827cd0d4b09376d7e5f",
   "branch": "main",
-  "data_commit": "2026-12-01T23:02:04Z",
+  "data_commit": "2026-12-01T20:18:52-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5b01c74",
+    "data": "2026-12-01",
+    "assunto": "feat(auth): 2FA obrigatório por organização passa a existir de verdade (#837)"
+   },
+   {
+    "sha": "7f0d41f",
+    "data": "2026-12-01",
+    "assunto": "docs: re-verifica o backlog curado e derruba 5 falsos positivos (#839)"
+   },
    {
     "sha": "b35a6ae",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "aade15f",
     "data": "2026-12-01",
     "assunto": "fix(bi): minerar padrões para de apagar os insights quando a IA não responde (#819)"
-   },
-   {
-    "sha": "f71161c",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): mover negócio de etapa no pipeline passa a funcionar por teclado (#818)"
-   },
-   {
-    "sha": "3f8ac5a",
-    "data": "2026-12-01",
-    "assunto": "fix(bi): venda ganha como \"closed\" volta a contar em 4 edge functions (#817)"
    }
   ],
-  "arquivos_mudados_7d": 314,
+  "arquivos_mudados_7d": 319,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -222,16 +222,16 @@
     "mudancas": 13
    },
    {
+    "arquivo": "docs/pendencias/backlog-verificado.md",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 8
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 8
-   },
-   {
-    "arquivo": "docs/pendencias/backlog-verificado.md",
-    "mudancas": 7
    },
    {
     "arquivo": "src/routes/lazyPages.ts",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 265
+    "commits": 266
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 22
+    "commits": 21
    },
    {
     "autor": "dependabot[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3801,
-  "arquivos_codigo": 2696,
-  "linhas_codigo": 459496,
+  "arquivos_total": 3804,
+  "arquivos_codigo": 2698,
+  "linhas_codigo": 459684,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
   "modulos": 177,
   "componentes": 1297,
-  "hooks": 489,
+  "hooks": 490,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 726,
+  "migrations": 727,
   "cron_jobs": 42,
-  "testes": 327,
+  "testes": 328,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 247
@@ -592,7 +592,7 @@
   },
   "src/components": {
    "arquivos": 1260,
-   "linhas": 197323
+   "linhas": 197335
   },
   "src/config": {
    "arquivos": 7,
@@ -607,8 +607,8 @@
    "linhas": 747
   },
   "src/hooks": {
-   "arquivos": 576,
-   "linhas": 68508
+   "arquivos": 578,
+   "linhas": 68658
   },
   "src/integrations": {
    "arquivos": 5,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 191,
-   "linhas": 46854
+   "linhas": 46880
   },
   "src/routes": {
    "arquivos": 5,

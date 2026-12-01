@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b35a6ae8f4` · branch `main` · 2026-12-01 23:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5b01c74234` · branch `main` · 2026-12-01 23:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `sale_notifications_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 49 colunas | migration |
 | `sales_battles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| … +338 linhas — lista completa em `context.json` | | | |
+| … +339 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -354,7 +354,7 @@
 | status | valor `expired` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/security/PasswordResetApproval.tsx`<br>`compara:src/hooks/useQuotes.ts`<br>`escreve:supabase/functions/check-quote-expiration/index.ts`<br>`escreve:supabase/functions/send-password-reset/index.ts` |
 | status | valor `exited` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/sequences/sequenceHelpers.ts` |
 | status | valor `signed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/AssinaturaDigital.tsx`<br>`escreve:src/hooks/useDigitalSignatures.ts` |
-| status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMFA.ts` |
+| status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/auth/useMfaEnforcement.ts`<br>`compara:src/hooks/useMFA.ts` |
 | status | valor `replied` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMultichannel.ts` |
 | status | valor `responded` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNPSSurveys.ts`<br>`compara:src/pages/NPSDashboard.tsx`<br>`escreve:src/hooks/useNPSSurveys.ts` |
 | status | valor `Proposta` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNextBestAction.ts` |

@@ -2583,10 +2583,11 @@
     "ProtectedRoute"
    ],
    "export_default": null,
-   "linhas": 77,
+   "linhas": 89,
    "dominio": "components/auth",
    "hooks_locais": [
     "useAuth",
+    "useMfaEnforcement",
     "useUserRoles"
    ],
    "tabelas": [
@@ -17679,7 +17680,7 @@
     "salespeople"
    ],
    "edges": [],
-   "usado_por": 97,
+   "usado_por": 98,
    "orfao": false
   },
   {
@@ -18944,7 +18945,7 @@
     "Configuracoes"
    ],
    "export_default": "Configuracoes",
-   "linhas": 382,
+   "linhas": 408,
    "dominio": "pages",
    "hooks_locais": [
     "useMFA",

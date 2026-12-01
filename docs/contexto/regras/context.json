@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b35a6ae8f42a8b719f1f6b79f5fb13e51e5788e5",
+  "sha": "5b01c74234628eaf95c31827cd0d4b09376d7e5f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 23:16 UTC",
-  "files_total": 3813,
-  "code_files": 3437,
-  "code_lines": 497111
+  "generated_at": "2026-12-01 23:19 UTC",
+  "files_total": 3816,
+  "code_files": 3440,
+  "code_lines": 497339
  },
  "version": "1.3.2",
- "facts_hash": "805c35a06d55baca",
+ "facts_hash": "d65d4fc15e027911",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,8 +434,8 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1432,
-   ".ts": 1182,
-   ".sql": 741,
+   ".ts": 1184,
+   ".sql": 742,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -68683,6 +68683,7 @@
    "supabase/migrations/20261201220000_benchmark_setorial_real.sql",
    "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
    "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
+   "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -94932,6 +94933,7 @@
      "email_logs",
      "email_tracking_events",
      "error_logs",
+     "feature_flags",
      "inbound_reply_events",
      "quote_sync_logs",
      "sales",
@@ -94954,7 +94956,7 @@
      "admin_edge_cron_status",
      "toggle_workflow_active"
     ],
-    "deps_count": 60
+    "deps_count": 62
    },
    {
     "path": "",
@@ -95042,6 +95044,7 @@
     "component": "AdminTasksPage",
     "tables_transitive": [
      "access_denied_logs",
+     "feature_flags",
      "sales",
      "salespeople",
      "salespeople_public",
@@ -95059,7 +95062,7 @@
      "grant_task_xp",
      "manual_xp_adjustment"
     ],
-    "deps_count": 44
+    "deps_count": 46
    },
    {
     "path": "",
@@ -95146,6 +95149,7 @@
     "tables_transitive": [
      "access_denied_logs",
      "automation_workflows",
+     "feature_flags",
      "salespeople",
      "user_roles"
     ],
@@ -95153,7 +95157,7 @@
      "automation-suggestions"
     ],
     "rpc_transitive": [],
-    "deps_count": 18
+    "deps_count": 20
    },
    {
     "path": "",
@@ -95250,6 +95254,7 @@
      "access_denied_logs",
      "coaching_opportunities",
      "coaching_sessions",
+     "feature_flags",
      "sales",
      "sales_goals",
      "salespeople",
@@ -95266,7 +95271,7 @@
      "detect-coaching-opportunities"
     ],
     "rpc_transitive": [],
-    "deps_count": 58
+    "deps_count": 60
    },
    {
     "path": "",
@@ -95326,6 +95331,7 @@
     "component": "CustomerSuccess360",
     "tables_transitive": [
      "access_denied_logs",
+     "feature_flags",
      "salespeople",
      "user_roles"
     ],
@@ -95338,7 +95344,7 @@
      "renewal-automation"
     ],
     "rpc_transitive": [],
-    "deps_count": 41
+    "deps_count": 43
    },
    {
     "path": "",
@@ -95346,12 +95352,13 @@
     "component": "CustomerSuccessHub",
     "tables_transitive": [
      "access_denied_logs",
+     "feature_flags",
      "salespeople",
      "user_roles"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 22
+    "deps_count": 24
    },
    {
     "path": "",
@@ -97371,6 +97378,7 @@
     "tables_transitive": [
      "access_denied_logs",
      "commission_bonuses",
+     "feature_flags",
      "personal_assistant_briefings",
      "personal_assistant_nudges",
      "sales",
@@ -97381,7 +97389,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 28
+    "deps_count": 30
    },
    {
     "path": "/meus-pedidos/:id",
@@ -104595,6 +104603,10 @@
     "file": "src/hooks/auth/useAuthForm.ts"
    },
    {
+    "name": "useMfaEnforcement",
+    "file": "src/hooks/auth/useMfaEnforcement.ts"
+   },
+   {
     "name": "useAutomationIntelligence",
     "file": "src/hooks/automation/useAutomationIntelligence.ts"
    },
@@ -108249,7 +108261,7 @@
   {
    "module": "src/components",
    "files": 1260,
-   "lines": 197322,
+   "lines": 197334,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108583,8 +108595,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 576,
-   "lines": 68508,
+   "files": 578,
+   "lines": 68658,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109229,7 +109241,7 @@
   {
    "module": "src/pages",
    "files": 191,
-   "lines": 46854,
+   "lines": 46880,
    "tables": [
     "achievements",
     "activities",
@@ -109997,8 +110009,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 726,
-   "lines": 62196,
+   "files": 727,
+   "lines": 62236,
    "tables": [
     "user_permissions_cache"
    ],
@@ -119980,6 +119992,11 @@
     "values": "briefing | chat | proactive_nudge"
    },
    {
+    "file": "src/hooks/auth/useMfaEnforcement.ts",
+    "name": "ROTAS_ISENTAS_DE_MFA",
+    "values": "'/configuracoes', '/auth', '/acesso-negado', '/seguranca',"
+   },
+   {
     "file": "src/hooks/automation/useAutomationWorkflows.ts",
     "name": "TriggerType",
     "values": "deal_created | stage_changed | activity_logged | scheduled | manual | no_activity_days | proposal_opened | price_clicked"
@@ -123173,6 +123190,10 @@
     "msg": "Preencha todos os campos"
    },
    {
+    "file": "src/pages/Configuracoes.tsx",
+    "msg": "\n              className="
+   },
+   {
     "file": "src/pages/Deduplication.tsx",
     "msg": "Erro ao mesclar: ${error.message}"
    },
@@ -125335,6 +125356,14 @@
    {
     "file": "src/hooks/auth/useAuthForm.ts",
     "text": "Check if MFA upgrade is required (AAL1 → AAL2)"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.ts",
+    "text": "* Decisao pura: o usuario deve ser levado ao cadastro de fator?"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.ts",
+    "text": "regra (\"carregando nao exige\", \"rota de cadastro nunca redireciona\") e o que"
    },
    {
     "file": "src/hooks/bi/useClientVsIndustry.ts",
@@ -148270,6 +148299,12 @@
     "kind": "escreve"
    },
    {
+    "file": "src/hooks/auth/useMfaEnforcement.ts",
+    "field": "status",
+    "value": "verified",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/bi/useABCAnalysis.ts",
     "field": "type",
     "value": "opportunity",
@@ -163452,6 +163487,46 @@
    {
     "file": "src/hooks/assistant/usePersonalAssistantHelpers.test.ts",
     "name": "mapeia status %i para mensagem acionável"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.test.ts",
+    "name": "deveExigirCadastroDeFator — guard de 2FA obrigatorio"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.test.ts",
+    "name": "flag desligada nao exige nada, mesmo sem fator"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.test.ts",
+    "name": "enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.test.ts",
+    "name": "com fator verificado nao redireciona"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.test.ts",
+    "name": "flag ligada, sem fator, em rota comum: exige o cadastro"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.test.ts",
+    "name": "nunca redireciona nas rotas isentas, senao o cadastro ficaria inalcancavel"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.test.ts",
+    "name": "rota que apenas comeca com o mesmo texto NAO e isenta"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.test.ts",
+    "name": "caminhoIsentoDeMfa"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.test.ts",
+    "name": "cobre a rota exata e as filhas"
+   },
+   {
+    "file": "src/hooks/auth/useMfaEnforcement.test.ts",
+    "name": "nao cobre rota de negocio"
    },
    {
     "file": "src/hooks/automation/executeWorkflowActions.test.ts",
@@ -196109,6 +196184,7 @@
       "escreve:src/hooks/useDigitalSignatures.ts"
      ],
      "verified": [
+      "compara:src/hooks/auth/useMfaEnforcement.ts",
       "compara:src/hooks/useMFA.ts"
      ],
      "replied": [
@@ -230458,6 +230534,7 @@
     "kind": "status",
     "msg": "valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
+     "compara:src/hooks/auth/useMfaEnforcement.ts",
      "compara:src/hooks/useMFA.ts"
     ]
    },
@@ -237714,7 +237791,7 @@
   },
   "src/components/auth/ProtectedRoute.tsx": {
    "path": "src/components/auth/ProtectedRoute.tsx",
-   "lines": 77,
+   "lines": 89,
    "exports": [
     "function ProtectedRoute"
    ],
@@ -262037,6 +262114,53 @@
     "useAuthForm"
    ]
   },
+  "src/hooks/auth/useMfaEnforcement.test.ts": {
+   "path": "src/hooks/auth/useMfaEnforcement.test.ts",
+   "lines": 64,
+   "is_test": true,
+   "tests": [
+    "deveExigirCadastroDeFator — guard de 2FA obrigatorio",
+    "flag desligada nao exige nada, mesmo sem fator",
+    "enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar",
+    "com fator verificado nao redireciona",
+    "flag ligada, sem fator, em rota comum: exige o cadastro",
+    "nunca redireciona nas rotas isentas, senao o cadastro ficaria inalcancavel",
+    "rota que apenas comeca com o mesmo texto NAO e isenta",
+    "caminhoIsentoDeMfa",
+    "cobre a rota exata e as filhas",
+    "nao cobre rota de negocio"
+   ]
+  },
+  "src/hooks/auth/useMfaEnforcement.ts": {
+   "path": "src/hooks/auth/useMfaEnforcement.ts",
+   "lines": 86,
+   "exports": [
+    "const ROTAS_ISENTAS_DE_MFA",
+    "function caminhoIsentoDeMfa",
+    "function deveExigirCadastroDeFator",
+    "function useMfaEnforcement"
+   ],
+   "enums": [
+    {
+     "name": "ROTAS_ISENTAS_DE_MFA",
+     "values": "'/configuracoes', '/auth', '/acesso-negado', '/seguranca',"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "verified",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "* Decisao pura: o usuario deve ser levado ao cadastro de fator?",
+    "regra (\"carregando nao exige\", \"rota de cadastro nunca redireciona\") e o que"
+   ],
+   "hooks": [
+    "useMfaEnforcement"
+   ]
+  },
   "src/hooks/automation/executeWorkflowActions.test.ts": {
    "path": "src/hooks/automation/executeWorkflowActions.test.ts",
    "lines": 56,
@@ -277603,9 +277727,12 @@
   },
   "src/pages/Configuracoes.tsx": {
    "path": "src/pages/Configuracoes.tsx",
-   "lines": 382,
+   "lines": 408,
    "exports": [
     "function Configuracoes"
+   ],
+   "errors": [
+    "\n              className="
    ],
    "rule_comments": [
     "Portfolio configura REGRA GLOBAL de rotacao de carteira"
@@ -303605,6 +303732,10 @@
    "lines": 254,
    "uses_service_role": true
   },
+  "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql": {
+   "path": "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql",
+   "lines": 40
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 220,
@@ -305724,10 +305855,34 @@
   }
  },
  "git": {
-  "sha": "b35a6ae8f42a8b719f1f6b79f5fb13e51e5788e5",
+  "sha": "5b01c74234628eaf95c31827cd0d4b09376d7e5f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "5b01c74",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "feat(auth): 2FA obrigatório por organização passa a existir de verdade (#837)",
+    "files": [
+     "docs/SECURITY.md",
+     "src/components/auth/ProtectedRoute.tsx",
+     "src/hooks/auth/useMfaEnforcement.test.ts",
+     "src/hooks/auth/useMfaEnforcement.ts",
+     "src/pages/Configuracoes.tsx",
+     "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql"
+    ]
+   },
+   {
+    "sha": "7f0d41f",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "docs: re-verifica o backlog curado e derruba 5 falsos positivos (#839)",
+    "files": [
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
+     "docs/pendencias/backlog-verificado.md"
+    ]
+   },
    {
     "sha": "b35a6ae",
     "date": "2026-12-01",
@@ -306068,57 +306223,17 @@
      "inventario/estado/rotas.json",
      "scripts/ci/contexto-indice.unit.mjs"
     ]
-   },
-   {
-    "sha": "56e1d87",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(bi): alerta de negócio travado volta a sair, e sem apontar venda ganha (#813)",
-    "files": [
-     "src/hooks/deal-intelligence/useStageBaselines.ts",
-     "src/hooks/deal-intelligence/useStageVelocity.ts",
-     "supabase/functions/detect-stuck-deals/index.ts",
-     "supabase/functions/recompute-stage-baselines/index.ts",
-     "supabase/functions/recompute-stage-baselines/janela.ts",
-     "supabase/functions/recompute-stage-baselines/janela_test.ts"
-    ]
-   },
-   {
-    "sha": "a2cee54",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): elemento clicável fora de botão passa a responder ao teclado (#811)",
-    "files": [
-     "src/components/activities/ActivityItemRow.tsx",
-     "src/components/admin/AutomationRulesPanel.tsx",
-     "src/components/admin/MergeConflictsResolver.tsx",
-     "src/components/assistant/ConversationHistory.tsx",
-     "src/components/assistant/DealChatHistory.tsx",
-     "src/components/conversational/CallRecordingUploader.tsx",
-     "src/components/conversational/DiarizationTimeline.tsx",
-     "src/components/customer-success/CS360Cohorts.tsx",
-     "src/components/deal-intelligence/WeakCoverageDealsTable.tsx",
-     "src/components/gamification/CompetitiveStatusBar.tsx",
-     "src/components/intelligence/IntelligenceCommandBar.tsx",
-     "src/components/lead-scoring/LeadRankingCard.tsx",
-     "src/components/lead-scoring/LeadScoreExplainCard.tsx",
-     "src/components/notifications/NotificationCenter.tsx",
-     "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
-     "src/components/sdr/RecentProspects.tsx",
-     "src/components/tasks/RescheduleDialog.tsx",
-     "src/components/teams/CreateTeamDialog.tsx",
-     "src/components/ui/virtualized-list.tsx",
-     "src/components/win-loss/SalespersonWinLossTable.tsx",
-     "src/lib/a11y/clicavel.test.tsx",
-     "src/lib/a11y/clicavel.ts",
-     "src/pages/MetasAtividades.tsx",
-     "src/pages/OnboardingTracking.tsx",
-     "src/pages/VictoryFeedPage.tsx",
-     "src/test/clicavel-teclado.test.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/pages/Configuracoes.tsx",
+    2
+   ],
+   [
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
+    2
+   ],
    [
     "scripts/run-sql-tests.sh",
     2
@@ -306144,8 +306259,28 @@
     2
    ],
    [
-    "src/components/notifications/NotificationCenter.tsx",
-    2
+    "docs/SECURITY.md",
+    1
+   ],
+   [
+    "src/components/auth/ProtectedRoute.tsx",
+    1
+   ],
+   [
+    "src/hooks/auth/useMfaEnforcement.test.ts",
+    1
+   ],
+   [
+    "src/hooks/auth/useMfaEnforcement.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql",
+    1
+   ],
+   [
+    "docs/pendencias/backlog-verificado.md",
+    1
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -306169,34 +306304,6 @@
    ],
    [
     "supabase/functions/winloss-webhook-drain/contract.ts",
-    1
-   ],
-   [
-    "supabase/functions/winloss-webhook-drain/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
-    1
-   ],
-   [
-    "src/components/security/BlockedRegionsPanel.test.tsx",
-    1
-   ],
-   [
-    "src/components/security/BlockedRegionsPanel.tsx",
-    1
-   ],
-   [
-    "src/components/security/GeoBlockingMap.tsx",
-    1
-   ],
-   [
-    "src/components/admin/QuoteToSaleInvariantsCard.test.tsx",
-    1
-   ],
-   [
-    "src/components/admin/QuoteToSaleInvariantsCard.tsx",
     1
    ]
   ]

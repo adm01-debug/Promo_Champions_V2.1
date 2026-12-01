@@ -1242,6 +1242,7 @@
   "src/components/auth/ProtectedRoute.tsx": [
    "src/components/skeletons/SmartSkeleton.tsx",
    "src/contexts/AuthContext.tsx",
+   "src/hooks/auth/useMfaEnforcement.ts",
    "src/hooks/useUserRoles.ts",
    "src/integrations/supabase/client.ts"
   ],
@@ -8195,6 +8196,11 @@
    "src/hooks/useLoginRateLimiter.ts",
    "src/hooks/useWebAuthn.ts",
    "src/integrations/lovable/index.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/auth/useMfaEnforcement.ts": [
+   "src/contexts/AuthContext.tsx",
+   "src/hooks/useFeatureFlags.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/automation/useAutomationIntelligence.ts": [

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 489,
+ "total": 490,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -178,7 +178,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 97,
+   "usado_por": 98,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/activities/ActivityGoalForm.tsx",
@@ -1151,6 +1151,28 @@
     "src/pages/Auth.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/auth/useMfaEnforcement.ts",
+   "hooks_exportados": [
+    "useMfaEnforcement"
+   ],
+   "linhas": 86,
+   "dominio": "hooks/auth",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useFeatureFlags",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/auth/ProtectedRoute.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/automation/useAutomationIntelligence.ts",
@@ -8818,9 +8840,10 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/templates/MainLayout.tsx",
+    "src/hooks/auth/useMfaEnforcement.ts",
     "src/hooks/race/useRaceSmartNotifications.ts",
     "src/pages/FeatureFlagsAdmin.tsx"
    ],

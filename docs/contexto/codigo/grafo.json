@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2381,
- "arestas": 9854,
+ "nos": 2382,
+ "arestas": 9858,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -14,7 +14,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 557
+   "importado_por": 558
   },
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -69,11 +69,11 @@
    "importado_por": 104
   },
   {
-   "arquivo": "src/constants/index.ts",
-   "importado_por": 99
+   "arquivo": "src/contexts/AuthContext.tsx",
+   "importado_por": 100
   },
   {
-   "arquivo": "src/contexts/AuthContext.tsx",
+   "arquivo": "src/constants/index.ts",
    "importado_por": 99
   },
   {
