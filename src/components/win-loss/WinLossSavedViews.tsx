@@ -26,6 +26,7 @@ import {
   type SavedView,
 } from '@/hooks/win-loss/useWinLossSavedViews';
 import type { WinLossFilterState } from '@/components/win-loss/winLossFiltersHelpers';
+import { useDirtyFields, useUnsavedDialogGuard } from '@/hooks/useUnsavedDialogGuard';
 
 interface Props {
   currentFilters: WinLossFilterState;
@@ -53,6 +54,9 @@ export function WinLossSavedViews({ currentFilters, onLoad }: Props) {
       }
     );
   };
+
+  const sujo = useDirtyFields({ name, makeDefault }, open);
+  const guardaDescarte = useUnsavedDialogGuard(sujo, setOpen);
 
   return (
     <>
@@ -110,8 +114,8 @@ export function WinLossSavedViews({ currentFilters, onLoad }: Props) {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
+      <Dialog open={open} onOpenChange={guardaDescarte.onOpenChange}>
+        <DialogContent {...guardaDescarte.contentProps} className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Salvar visão atual</DialogTitle>
           </DialogHeader>

@@ -27,6 +27,7 @@ import { toast } from 'sonner';
 import { Shield, Plus, ShieldCheck } from 'lucide-react';
 import { z } from 'zod';
 import { IPWhitelistTable, type WhitelistedIP } from './IPWhitelistTable';
+import { useDirtyFields, useUnsavedDialogGuard } from '@/hooks/useUnsavedDialogGuard';
 
 const ipSchema = z.object({
   ip_address: z
@@ -119,6 +120,9 @@ export function IPWhitelistManager() {
     });
   };
 
+  const sujo = useDirtyFields({ newIP, newDescription }, isAddDialogOpen);
+  const guardaDescarte = useUnsavedDialogGuard(sujo, setIsAddDialogOpen);
+
   if (!isAdmin) {
     return (
       <Card>
@@ -161,14 +165,14 @@ export function IPWhitelistManager() {
               </CardDescription>
             </div>
           </div>
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <Dialog open={isAddDialogOpen} onOpenChange={guardaDescarte.onOpenChange}>
             <DialogTrigger asChild>
               <Button size="sm">
                 <Plus className="h-4 w-4 mr-2" />
                 Adicionar IP
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent {...guardaDescarte.contentProps}>
               <DialogHeader>
                 <DialogTitle>Adicionar IP ao Whitelist</DialogTitle>
                 <DialogDescription>

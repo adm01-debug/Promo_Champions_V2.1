@@ -88,6 +88,18 @@ async function askConfirmation(): Promise<boolean> {
 }
 
 /**
+ * Confirmação de descarte para quem NÃO está navegando: diálogo de cadastro
+ * que vai fechar e jogar fora o que o usuário digitou. Reusa o mesmo
+ * AlertDialog registrado por `setConfirmHandler` (NavigationGuardBridge), em
+ * vez de abrir um `window.confirm` no meio do fluxo SPA.
+ */
+export async function confirmDiscard(
+  message = 'Você digitou dados que ainda não foram salvos. Descartar?'
+): Promise<boolean> {
+  return confirmHandler ? confirmHandler(message) : window.confirm(message);
+}
+
+/**
  * Porta única de saída com verificação de estado sujo.
  * Se houver formulário sujo, pede confirmação antes de executar `action`.
  * Usada para navegações PUSH/REPLACE (links, fallback contextual) — saídas
