@@ -94,11 +94,32 @@ remote_checks() {
   remote_suite_psql quote-to-sale-stress.sql \
     -v admin_uuid="'$ADMIN'" -v salesperson_uuid="'$SP'" || return 1
 
+  echo "[sql-tests] remote — commission_status_transitions_assertions.sql (matriz 4x4 de status de comissão)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/commission_status_transitions_assertions.sql || return 1
+
+  echo "[sql-tests] remote — role_helpers_matrix_assertions.sql (is_admin_or_manager / get_user_role)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/role_helpers_matrix_assertions.sql || return 1
+
+  echo "[sql-tests] remote — db01_default_acl_assertions.sql (default ACL de anon/authenticated)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/db01_default_acl_assertions.sql || return 1
+
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/supply_outbox_diagnostics.sql || return 1
+
+  # Sondas read-only: relatório, não gate (mesma regra do diagnostics acima).
+  echo "[sql-tests] remote — supply_outbox_estado.sql (segredos do dispatcher + backfill pendente)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/supply_outbox_estado.sql || return 1
+
+  echo "[sql-tests] remote — cron_jobs_diagnostics.sql (agendamento real dos processos periódicos)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/cron_jobs_diagnostics.sql || return 1
 }
 
 case "$MODE" in
