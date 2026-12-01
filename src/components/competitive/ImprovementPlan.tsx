@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
+import { exportToCSV } from '@/utils/csvExport';
+import { getLocalISODate } from '@/utils/dateHelpers';
 
 export const ImprovementPlan = () => {
   const steps = [
@@ -127,6 +129,24 @@ export const ImprovementPlan = () => {
     },
   ];
 
+  // O botao do rodape prometia "iniciar transformacao digital" e nao tinha
+  // handler nenhum: o roadmap e estrategico, nao executavel por clique. Passa a
+  // entregar o que o dono consegue usar — o plano em planilha, com foco,
+  // impacto e esforco de cada etapa.
+  const handleExport = () => {
+    exportToCSV(
+      steps.map(s => ({
+        Etapa: s.step,
+        Iniciativa: s.title,
+        Descricao: s.description,
+        Foco: s.focus,
+        Impacto: s.impact,
+        Esforco: s.effort,
+      })),
+      `plano-de-melhoria-${getLocalISODate()}.csv`
+    );
+  };
+
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col space-y-2">
@@ -212,8 +232,11 @@ export const ImprovementPlan = () => {
       </div>
 
       <div className="pt-6 border-t border-white/5 flex justify-center">
-        <Button className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 px-10 h-12 text-xs font-black uppercase tracking-[0.3em] rounded-full shadow-2xl shadow-primary/10">
-          <Sparkles className="size-4 mr-2" /> Iniciar Transformação Digital
+        <Button
+          onClick={handleExport}
+          className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 px-10 h-12 text-xs font-black uppercase tracking-[0.3em] rounded-full shadow-2xl shadow-primary/10"
+        >
+          <Sparkles className="size-4 mr-2" /> Exportar Plano de Ação
         </Button>
       </div>
     </div>

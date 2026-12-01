@@ -10,6 +10,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { exportToCSV } from '@/utils/csvExport';
+import { getLocalISODate } from '@/utils/dateHelpers';
 import { fmtCurrency, fmtPct } from './pricing-ui';
 import type { ProductRecommendation } from '@/hooks/usePricingIntelligence';
 
@@ -18,6 +20,22 @@ export function ProductRecommenderCard({
 }: {
   recommendations: ProductRecommendation[];
 }) {
+  // A tabela mostra 5; o CSV leva a lista inteira, que e o motivo de exportar.
+  const handleExport = () => {
+    exportToCSV(
+      recommendations.map(p => ({
+        Produto: p.product_name,
+        Deals: p.deals_count,
+        'Preco Medio (R$)': p.avg_price,
+        'Preco Mediano (R$)': p.median_price,
+        'Taxa de Ganho (%)': Number((p.win_rate * 100).toFixed(2)),
+        'Preco Recomendado (R$)': p.recommended_price,
+        'Uplift (%)': Number((p.uplift_pct * 100).toFixed(2)),
+      })),
+      `tabela-preco-sugestoes-${getLocalISODate()}.csv`
+    );
+  };
+
   return (
     <Card className="glass border-white/5 shadow-2xl overflow-hidden group">
       <CardHeader className="border-b border-white/5 bg-white/5 pb-6">
@@ -95,14 +113,17 @@ export function ProductRecommenderCard({
             </TableBody>
           </Table>
         )}
-        <div className="p-4 bg-white/5 border-t border-white/5">
-          <Button
-            variant="ghost"
-            className="w-full text-[10px] font-black tracking-widest uppercase text-muted-foreground hover:text-success hover:bg-transparent"
-          >
-            Exportar Sugestões de Tabela de Preço
-          </Button>
-        </div>
+        {recommendations.length > 0 && (
+          <div className="p-4 bg-white/5 border-t border-white/5">
+            <Button
+              variant="ghost"
+              onClick={handleExport}
+              className="w-full text-[10px] font-black tracking-widest uppercase text-muted-foreground hover:text-success hover:bg-transparent"
+            >
+              Exportar Sugestões de Tabela de Preço ({recommendations.length})
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
