@@ -2005,7 +2005,7 @@
     "ObjectionsLibrary"
    ],
    "export_default": null,
-   "linhas": 543,
+   "linhas": 544,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useAddObjection",
@@ -2679,7 +2679,7 @@
     "BIFilterBar"
    ],
    "export_default": null,
-   "linhas": 284,
+   "linhas": 285,
    "dominio": "components/bi",
    "hooks_locais": [],
    "tabelas": [],
@@ -4060,7 +4060,7 @@
     "SessionNotesEditor"
    ],
    "export_default": null,
-   "linhas": 158,
+   "linhas": 163,
    "dominio": "components/coaching",
    "hooks_locais": [
     "useUpdateCoachingSession"
@@ -4777,7 +4777,7 @@
     "VictoryFeedItem"
    ],
    "export_default": null,
-   "linhas": 280,
+   "linhas": 281,
    "dominio": "components/competitive",
    "hooks_locais": [],
    "tabelas": [],
@@ -6405,7 +6405,7 @@
     "Speedometer"
    ],
    "export_default": null,
-   "linhas": 804,
+   "linhas": 805,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useDashboardTheme"
@@ -7845,7 +7845,7 @@
     "BulkDraftRow"
    ],
    "export_default": null,
-   "linhas": 121,
+   "linhas": 126,
    "dominio": "components/engagement",
    "hooks_locais": [
     "useUpdateDraft"
@@ -8595,7 +8595,7 @@
     "WeeklyChallengesCard"
    ],
    "export_default": null,
-   "linhas": 375,
+   "linhas": 376,
    "dominio": "components/gamification",
    "hooks_locais": [
     "useChallengesWithProgress",
@@ -8774,7 +8774,7 @@
     "ICPConfigForm"
    ],
    "export_default": null,
-   "linhas": 204,
+   "linhas": 214,
    "dominio": "components/icp",
    "hooks_locais": [
     "useICPConfig",
@@ -8838,7 +8838,7 @@
     "ICPTable"
    ],
    "export_default": null,
-   "linhas": 171,
+   "linhas": 172,
    "dominio": "components/icp",
    "hooks_locais": [],
    "tabelas": [],
@@ -8868,7 +8868,7 @@
     "ExecutiveSummaryReport"
    ],
    "export_default": null,
-   "linhas": 417,
+   "linhas": 423,
    "dominio": "components/intelligence",
    "hooks_locais": [
     "useDashboardKPIsPeriod",
@@ -9601,7 +9601,7 @@
     "BackButton"
    ],
    "export_default": null,
-   "linhas": 214,
+   "linhas": 215,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useBackNavigation"
@@ -9773,7 +9773,7 @@
     "NotificationCenter"
    ],
    "export_default": null,
-   "linhas": 448,
+   "linhas": 453,
    "dominio": "components/notifications",
    "hooks_locais": [
     "useArchiveNotification",
@@ -10369,7 +10369,7 @@
     "PlaybookCard"
    ],
    "export_default": null,
-   "linhas": 193,
+   "linhas": 194,
    "dominio": "components/playbooks",
    "hooks_locais": [
     "useCreatePlaybookItem",
@@ -11010,7 +11010,7 @@
     "QuoteCard"
    ],
    "export_default": null,
-   "linhas": 236,
+   "linhas": 237,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -14496,7 +14496,7 @@
     "SessionManager"
    ],
    "export_default": null,
-   "linhas": 199,
+   "linhas": 204,
    "dominio": "components/security",
    "hooks_locais": [
     "useSessionManagement"
@@ -14731,7 +14731,7 @@
     "SequenceStepCard"
    ],
    "export_default": null,
-   "linhas": 59,
+   "linhas": 69,
    "dominio": "components/sequences",
    "hooks_locais": [],
    "tabelas": [],
@@ -19748,7 +19748,7 @@
     "Orcamentos"
    ],
    "export_default": "Orcamentos",
-   "linhas": 683,
+   "linhas": 687,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

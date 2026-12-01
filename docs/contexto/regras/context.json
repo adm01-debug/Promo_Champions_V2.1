@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "83a63d9c420f9e70bd01be73c4b3dd2001fdbb86",
+  "sha": "a5770d2f565720a32ae8ed22903ec1b526173ef3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 16:02 UTC",
-  "files_total": 3768,
-  "code_files": 3393,
-  "code_lines": 491798
+  "generated_at": "2026-12-01 16:29 UTC",
+  "files_total": 3770,
+  "code_files": 3395,
+  "code_lines": 491983
  },
  "version": "1.3.2",
- "facts_hash": "ec8ec127fec09ea7",
+ "facts_hash": "2ff741e0b910dae7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,8 +433,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1422,
-   ".ts": 1158,
+   ".tsx": 1423,
+   ".ts": 1159,
    ".sql": 731,
    ".mjs": 72,
    ".js": 6,
@@ -103868,7 +103868,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1250,
+  "components_count": 1251,
   "hooks": [
    {
     "name": "useContacts",
@@ -107856,8 +107856,8 @@
   },
   {
    "module": "src/components",
-   "files": 1250,
-   "lines": 196206,
+   "files": 1251,
+   "lines": 196306,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108835,7 +108835,7 @@
   {
    "module": "src/pages",
    "files": 191,
-   "lines": 46798,
+   "lines": 46802,
    "tables": [
     "achievements",
     "activities",
@@ -109118,8 +109118,8 @@
   },
   {
    "module": "src/test",
-   "files": 18,
-   "lines": 1577,
+   "files": 19,
+   "lines": 1658,
    "tables": [],
    "exports": [
     "consoleGuard.ts: ConsoleLevel, formatConsoleArgs, allowConsoleError, allowConsoleWarn, resetConsoleGuard, unexpectedConsoleOutput",
@@ -109159,6 +109159,7 @@
     "src/test/csv-export.test.ts",
     "src/test/factories.ts",
     "src/test/feed-batalha-post-unico.test.ts",
+    "src/test/icon-button-names.test.ts",
     "src/test/quote-conversion-errors.test.ts",
     "src/test/quote-error-messages.test.ts",
     "src/test/reduced-motion.test.ts",
@@ -161418,6 +161419,14 @@
     "name": "descarta resposta antiga quando o usuário troca durante o fetch"
    },
    {
+    "file": "src/components/sequences/SequenceStepCard.test.tsx",
+    "name": "SequenceStepCard — nome acessível dos botões de ícone"
+   },
+   {
+    "file": "src/components/sequences/SequenceStepCard.test.tsx",
+    "name": "editar e excluir são encontráveis pelo nome, como um leitor de tela faria"
+   },
+   {
     "file": "src/components/sequences/sendTimeHelpers.test.ts",
     "name": "formatWindow"
    },
@@ -165532,6 +165541,14 @@
    {
     "file": "src/test/feed-batalha-post-unico.test.ts",
     "name": "mantém SECURITY INVOKER e search_path fixo"
+   },
+   {
+    "file": "src/test/icon-button-names.test.ts",
+    "name": "nome acessível em botão só de ícone"
+   },
+   {
+    "file": "src/test/icon-button-names.test.ts",
+    "name": "nenhum botão só-ícone com ação fica sem nome acessível"
    },
    {
     "file": "src/test/quote-conversion-errors.test.ts",
@@ -235542,7 +235559,7 @@
   },
   "src/components/analytics/ObjectionsLibrary.tsx": {
    "path": "src/components/analytics/ObjectionsLibrary.tsx",
-   "lines": 543,
+   "lines": 544,
    "exports": [
     "function ObjectionsLibrary"
    ],
@@ -236357,7 +236374,7 @@
   },
   "src/components/bi/BIFilterBar.tsx": {
    "path": "src/components/bi/BIFilterBar.tsx",
-   "lines": 284,
+   "lines": 285,
    "exports": [
     "const BIFilterBar"
    ]
@@ -237824,7 +237841,7 @@
   },
   "src/components/coaching/sessions/SessionNotesEditor.tsx": {
    "path": "src/components/coaching/sessions/SessionNotesEditor.tsx",
-   "lines": 158,
+   "lines": 163,
    "exports": [
     "function SessionNotesEditor"
    ],
@@ -238722,7 +238739,7 @@
   },
   "src/components/competitive/VictoryFeedItem.tsx": {
    "path": "src/components/competitive/VictoryFeedItem.tsx",
-   "lines": 280,
+   "lines": 281,
    "exports": [
     "const VictoryFeedItem"
    ]
@@ -240475,7 +240492,7 @@
   },
   "src/components/dashboard/Speedometer.tsx": {
    "path": "src/components/dashboard/Speedometer.tsx",
-   "lines": 804,
+   "lines": 805,
    "exports": [
     "const Speedometer"
    ],
@@ -241816,7 +241833,7 @@
   },
   "src/components/engagement/BulkComposer/BulkDraftRow.tsx": {
    "path": "src/components/engagement/BulkComposer/BulkDraftRow.tsx",
-   "lines": 121,
+   "lines": 126,
    "exports": [
     "function BulkDraftRow"
    ]
@@ -242496,7 +242513,7 @@
   },
   "src/components/gamification/WeeklyChallengesCard.tsx": {
    "path": "src/components/gamification/WeeklyChallengesCard.tsx",
-   "lines": 375,
+   "lines": 376,
    "exports": [
     "function WeeklyChallengesCard"
    ]
@@ -242636,7 +242653,7 @@
   },
   "src/components/icp/ICPConfigForm.tsx": {
    "path": "src/components/icp/ICPConfigForm.tsx",
-   "lines": 204,
+   "lines": 214,
    "exports": [
     "function ICPConfigForm"
    ],
@@ -242703,7 +242720,7 @@
   },
   "src/components/icp/ICPTable.tsx": {
    "path": "src/components/icp/ICPTable.tsx",
-   "lines": 171,
+   "lines": 172,
    "exports": [
     "const ICPTable"
    ]
@@ -242745,7 +242762,7 @@
   },
   "src/components/intelligence/ExecutiveSummaryReport.tsx": {
    "path": "src/components/intelligence/ExecutiveSummaryReport.tsx",
-   "lines": 417,
+   "lines": 423,
    "exports": [
     "function ExecutiveSummaryReport"
    ]
@@ -243442,7 +243459,7 @@
   },
   "src/components/navigation/BackButton.tsx": {
    "path": "src/components/navigation/BackButton.tsx",
-   "lines": 214,
+   "lines": 215,
    "exports": [
     "const BackButton"
    ]
@@ -243567,7 +243584,7 @@
   },
   "src/components/notifications/NotificationCenter.tsx": {
    "path": "src/components/notifications/NotificationCenter.tsx",
-   "lines": 448,
+   "lines": 453,
    "exports": [
     "function NotificationCenter"
    ],
@@ -244510,7 +244527,7 @@
   },
   "src/components/playbooks/PlaybookCard.tsx": {
    "path": "src/components/playbooks/PlaybookCard.tsx",
-   "lines": 193,
+   "lines": 194,
    "exports": [
     "const PlaybookCard"
    ]
@@ -245226,7 +245243,7 @@
   },
   "src/components/quotes/QuoteCard.tsx": {
    "path": "src/components/quotes/QuoteCard.tsx",
-   "lines": 236,
+   "lines": 237,
    "exports": [
     "const QuoteCard"
    ],
@@ -249132,7 +249149,7 @@
   },
   "src/components/security/SessionManager.tsx": {
    "path": "src/components/security/SessionManager.tsx",
-   "lines": 199,
+   "lines": 204,
    "exports": [
     "const SessionManager"
    ],
@@ -249302,9 +249319,21 @@
     "function SequenceEnrollmentsDrawer"
    ]
   },
+  "src/components/sequences/SequenceStepCard.test.tsx": {
+   "path": "src/components/sequences/SequenceStepCard.test.tsx",
+   "lines": 45,
+   "is_test": true,
+   "rule_comments": [
+    "leitor de tela apenas como \"botão\", e um deles exclui a etapa."
+   ],
+   "tests": [
+    "SequenceStepCard — nome acessível dos botões de ícone",
+    "editar e excluir são encontráveis pelo nome, como um leitor de tela faria"
+   ]
+  },
   "src/components/sequences/SequenceStepCard.tsx": {
    "path": "src/components/sequences/SequenceStepCard.tsx",
-   "lines": 59,
+   "lines": 69,
    "exports": [
     "function SequenceStepCard"
    ]
@@ -276614,7 +276643,7 @@
   },
   "src/pages/Orcamentos.tsx": {
    "path": "src/pages/Orcamentos.tsx",
-   "lines": 683,
+   "lines": 687,
    "exports": [
     "function Orcamentos"
    ],
@@ -279745,6 +279774,18 @@
     "nenhuma migration posterior recria tr_victory_battle",
     "fn_notify_victory vira o caminho único e idempotente por battle_id",
     "mantém SECURITY INVOKER e search_path fixo"
+   ]
+  },
+  "src/test/icon-button-names.test.ts": {
+   "path": "src/test/icon-button-names.test.ts",
+   "lines": 81,
+   "is_test": true,
+   "rule_comments": [
+    "* Sem `aria-label`, o leitor de tela anuncia apenas \"botão\" — quem usa leitor"
+   ],
+   "tests": [
+    "nome acessível em botão só de ícone",
+    "nenhum botão só-ícone com ação fica sem nome acessível"
    ]
   },
   "src/test/quote-conversion-errors.test.ts": {
@@ -303613,10 +303654,38 @@
   }
  },
  "git": {
-  "sha": "83a63d9c420f9e70bd01be73c4b3dd2001fdbb86",
+  "sha": "a5770d2f565720a32ae8ed22903ec1b526173ef3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a5770d2",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): botão só com ícone deixa de ser anunciado como \"botão\" (#809)",
+    "files": [
+     "src/components/analytics/ObjectionsLibrary.tsx",
+     "src/components/bi/BIFilterBar.tsx",
+     "src/components/coaching/sessions/SessionNotesEditor.tsx",
+     "src/components/competitive/VictoryFeedItem.tsx",
+     "src/components/dashboard/Speedometer.tsx",
+     "src/components/engagement/BulkComposer/BulkDraftRow.tsx",
+     "src/components/gamification/WeeklyChallengesCard.tsx",
+     "src/components/icp/ICPConfigForm.tsx",
+     "src/components/icp/ICPTable.tsx",
+     "src/components/intelligence/ExecutiveSummaryReport.tsx",
+     "src/components/navigation/BackButton.tsx",
+     "src/components/notifications/NotificationCenter.tsx",
+     "src/components/playbooks/PlaybookCard.tsx",
+     "src/components/quotes/QuoteCard.tsx",
+     "src/components/security/BlockedIPsPanel.tsx",
+     "src/components/security/SessionManager.tsx",
+     "src/components/sequences/SequenceStepCard.test.tsx",
+     "src/components/sequences/SequenceStepCard.tsx",
+     "src/pages/Orcamentos.tsx",
+     "src/test/icon-button-names.test.ts"
+    ]
+   },
    {
     "sha": "83a63d9",
     "date": "2026-12-01",
@@ -303988,23 +304057,6 @@
     "files": [
      "src/integrations/supabase/types.ts"
     ]
-   },
-   {
-    "sha": "a751303",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: análise de crédito da 1ª venda — estado aguardando_credito, outbox e callback do Finance (#761)",
-    "files": [
-     "src/components/orders/orderHelpers.ts",
-     "src/hooks/orders/useOrder.ts",
-     "src/pages/OrderDetailPage.tsx",
-     "supabase/config.toml",
-     "supabase/functions/credit-dispatch/index.ts",
-     "supabase/functions/receive-credit-decision/contract.test.ts",
-     "supabase/functions/receive-credit-decision/contract.ts",
-     "supabase/functions/receive-credit-decision/index.ts",
-     "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -304029,6 +304081,10 @@
     3
    ],
    [
+    "src/components/navigation/BackButton.tsx",
+    2
+   ],
+   [
     "src/pages/Index.tsx",
     2
    ],
@@ -304049,43 +304105,39 @@
     2
    ],
    [
-    "src/components/command/CommandPalette.tsx",
+    "src/components/analytics/ObjectionsLibrary.tsx",
     1
    ],
    [
-    "src/components/effects/CyberArenaBackground.test.tsx",
+    "src/components/bi/BIFilterBar.tsx",
     1
    ],
    [
-    "src/components/effects/CyberArenaBackground.tsx",
+    "src/components/coaching/sessions/SessionNotesEditor.tsx",
     1
    ],
    [
-    "src/components/keyboard/KeyboardShortcutsProvider.tsx",
+    "src/components/competitive/VictoryFeedItem.tsx",
     1
    ],
    [
-    "src/hooks/useTheme.test.tsx",
+    "src/components/dashboard/Speedometer.tsx",
     1
    ],
    [
-    "src/hooks/useTheme.ts",
+    "src/components/engagement/BulkComposer/BulkDraftRow.tsx",
     1
    ],
    [
-    "src/pages/Index.test.tsx",
+    "src/components/gamification/WeeklyChallengesCard.tsx",
     1
    ],
    [
-    "src/components/competitive/PerformanceBets.tsx",
+    "src/components/icp/ICPConfigForm.tsx",
     1
    ],
    [
-    "src/components/competitive/TournamentBrackets.tsx",
-    1
-   ],
-   [
-    "src/components/gamification/CreateChallengeDialog.tsx",
+    "src/components/icp/ICPTable.tsx",
     1
    ]
   ]

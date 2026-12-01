@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 303,
+ "total": 305,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 230
+  "unit": 232
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 215
+   "arquivos": 217
   },
   {
    "padrao": "tests/",
@@ -722,6 +722,15 @@
     "src/components/sequences/sendTimeHelpers.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/components/sequences/SequenceStepCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 45,
+   "testa": [
+    "src/components/sequences/SequenceStepCard.tsx"
+   ],
+   "casos": 1
   },
   {
    "arquivo": "src/components/settings/FeatureFlagsAdmin.test.tsx",
@@ -1955,6 +1964,13 @@
    "casos": 5
   },
   {
+   "arquivo": "src/test/icon-button-names.test.ts",
+   "tipo": "unit",
+   "linhas": 81,
+   "testa": [],
+   "casos": 4
+  },
+  {
    "arquivo": "src/test/quote-conversion-errors.test.ts",
    "tipo": "unit",
    "linhas": 101,
@@ -2653,6 +2669,7 @@
   "src/components/sales/cadence/ContactFrequencyRules.tsx": 1,
   "src/components/sales/cadence/EliteCadenceAnalytics.tsx": 1,
   "src/components/security/KnownDevices.tsx": 1,
+  "src/components/sequences/SequenceStepCard.tsx": 1,
   "src/components/sequences/sendTimeHelpers.ts": 1,
   "src/components/settings/FeatureFlagsAdmin.tsx": 1,
   "src/components/tasks/CreateTaskDialog.tsx": 1,
