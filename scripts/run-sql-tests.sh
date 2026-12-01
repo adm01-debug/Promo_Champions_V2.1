@@ -47,6 +47,10 @@ remote_suite_psql() {
 }
 
 remote_checks() {
+  # rc acumula: uma suite vermelha NAO pode esconder o resultado das seguintes.
+  # Foi o que aconteceu em 01/12 — db01_default_acl_assertions.sql abortou e as
+  # duas sondas read-only depois dela nem rodaram.
+  local rc=0
   if [ -z "${SUPABASE_DB_URL:-}" ]; then
     echo "::warning::SUPABASE_DB_URL não configurado — suites SQL remotas puladas."
     echo "::warning::Para rodar localmente: SUPABASE_DB_URL=postgres://postgres:<senha>@db.usyxfpqlsspldubptrdl.supabase.co:5432/postgres scripts/run-sql-tests.sh remote"
@@ -68,37 +72,61 @@ remote_checks() {
   fi
 
   echo "[sql-tests] remote — rls_test_suite.sql (transacional, RLS das tabelas críticas)"
-  remote_suite_psql rls_test_suite.sql || return 1
+  remote_suite_psql rls_test_suite.sql || rc=1
 
   echo "[sql-tests] remote — canonical_post_migration_assertions.sql (single-transaction)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
-    -f supabase/tests/canonical_post_migration_assertions.sql || return 1
+    -f supabase/tests/canonical_post_migration_assertions.sql || rc=1
 
   echo "[sql-tests] remote — canonical_role_simulation.sql (single-transaction)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
-    -f supabase/tests/canonical_role_simulation.sql || return 1
+    -f supabase/tests/canonical_role_simulation.sql || rc=1
 
   echo "[sql-tests] remote -- retry_dispatcher_assertions.sql (contrato do dispatcher e do reconciler)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
-    -f supabase/tests/retry_dispatcher_assertions.sql || return 1
+    -f supabase/tests/retry_dispatcher_assertions.sql || rc=1
 
   echo "[sql-tests] remote — quote-to-sale-stress.sql (auto-descobre admin + salesperson)"
   ADMIN=$(psql "$SUPABASE_DB_URL" -tAc \
-    "SELECT user_id FROM public.user_roles WHERE role='admin' LIMIT 1") || return 1
+    "SELECT user_id FROM public.user_roles WHERE role='admin' LIMIT 1") || rc=1
   SP=$(psql "$SUPABASE_DB_URL" -tAc \
-    "SELECT id FROM public.salespeople LIMIT 1") || return 1
+    "SELECT id FROM public.salespeople LIMIT 1") || rc=1
   if [ -z "$ADMIN" ] || [ -z "$SP" ]; then
     echo "::error::Não foi possível descobrir admin/salesperson para o stress de quote→sale."
-    return 1
+    rc=1
+  else
+    remote_suite_psql quote-to-sale-stress.sql \
+      -v admin_uuid="'$ADMIN'" -v salesperson_uuid="'$SP'" || rc=1
   fi
-  remote_suite_psql quote-to-sale-stress.sql \
-    -v admin_uuid="'$ADMIN'" -v salesperson_uuid="'$SP'" || return 1
+
+  echo "[sql-tests] remote — commission_status_transitions_assertions.sql (matriz 4x4 de status de comissão)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/commission_status_transitions_assertions.sql || rc=1
+
+  echo "[sql-tests] remote — role_helpers_matrix_assertions.sql (is_admin_or_manager / get_user_role)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/role_helpers_matrix_assertions.sql || rc=1
+
+  echo "[sql-tests] remote — db01_default_acl_assertions.sql (default ACL de anon/authenticated)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/db01_default_acl_assertions.sql || rc=1
 
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
-    -f supabase/tests/supply_outbox_diagnostics.sql || return 1
+    -f supabase/tests/supply_outbox_diagnostics.sql || rc=1
+
+  # Sondas read-only: relatório, não gate (mesma regra do diagnostics acima).
+  echo "[sql-tests] remote — supply_outbox_estado.sql (segredos do dispatcher + backfill pendente)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/supply_outbox_estado.sql || rc=1
+
+  echo "[sql-tests] remote — cron_jobs_diagnostics.sql (agendamento real dos processos periódicos)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/cron_jobs_diagnostics.sql || rc=1
+
+  return "$rc"
 }
 
 case "$MODE" in
