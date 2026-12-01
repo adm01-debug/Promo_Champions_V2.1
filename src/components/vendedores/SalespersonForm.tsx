@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useUnsavedDialogGuard } from '@/hooks/useUnsavedDialogGuard';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -158,21 +159,29 @@ export function SalespersonForm({ onSuccess }: SalespersonFormProps) {
     createMutation.mutate(data);
   };
 
+  // O fechamento tambem reseta o formulario; a guarda entra na frente para
+  // nao descartar em silencio o que o usuario digitou.
+  const fecharFormulario = useCallback(
+    (aberto: boolean) => {
+      setOpen(aberto);
+      if (!aberto) form.reset();
+    },
+    [form]
+  );
+  const guardaDescarte = useUnsavedDialogGuard(form.formState.isDirty, fecharFormulario);
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={o => {
-        setOpen(o);
-        if (!o) form.reset();
-      }}
-    >
+    <Dialog open={open} onOpenChange={guardaDescarte.onOpenChange}>
       <DialogTrigger asChild>
         <Button className="gap-2 gradient-primary border-0 hover-glow transition-all">
           <UserPlus className="h-4 w-4" />
           Novo Vendedor
         </Button>
       </DialogTrigger>
-      <DialogContent className="glass dark:border-glow border-border/50 animate-fade-in">
+      <DialogContent
+        {...guardaDescarte.contentProps}
+        className="glass dark:border-glow border-border/50 animate-fade-in"
+      >
         <DialogHeader>
           <DialogTitle className="text-section-title flex items-center gap-2">
             <div className="p-1.5 rounded-md bg-linear-to-br from-primary/20 to-primary/5">

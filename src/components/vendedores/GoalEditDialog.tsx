@@ -18,6 +18,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { toBusinessMonthStart } from '@/lib/date';
+import { useUnsavedDialogGuard } from '@/hooks/useUnsavedDialogGuard';
 
 const goalEditSchema = z.object({
   commission_rate: z
@@ -123,11 +124,13 @@ export function GoalEditDialog({ open, onOpenChange, salesperson }: GoalEditDial
     });
   };
 
+  const guardaDescarte = useUnsavedDialogGuard(form.formState.isDirty, onOpenChange);
+
   if (!salesperson) return null;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass border-border/50">
+    <Dialog open={open} onOpenChange={guardaDescarte.onOpenChange}>
+      <DialogContent {...guardaDescarte.contentProps} className="glass border-border/50">
         <DialogHeader>
           <DialogTitle className="text-section-title gradient-text">
             Editar Meta - {salesperson.name}

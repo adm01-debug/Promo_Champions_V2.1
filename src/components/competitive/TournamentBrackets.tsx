@@ -25,6 +25,7 @@ import { Trophy, Swords, Plus, Zap, Users, CheckCircle2 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useDirtyFields, useUnsavedDialogGuard } from '@/hooks/useUnsavedDialogGuard';
 
 interface TournamentParticipant {
   salesperson_id: string;
@@ -186,6 +187,9 @@ function TournamentBracketsComponent() {
     conversion: 'Conversão',
   };
 
+  const sujo = useDirtyFields(newTournament, showCreate);
+  const guardaDescarte = useUnsavedDialogGuard(sujo, setShowCreate);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -197,13 +201,13 @@ function TournamentBracketsComponent() {
             Brackets de eliminação com rounds semanais
           </p>
         </div>
-        <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <Dialog open={showCreate} onOpenChange={guardaDescarte.onOpenChange}>
           <DialogTrigger asChild>
             <Button size="sm">
               <Plus className="h-4 w-4 mr-1" /> Novo Torneio
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent {...guardaDescarte.contentProps}>
             <DialogHeader>
               <DialogTitle>Criar Torneio</DialogTitle>
             </DialogHeader>
