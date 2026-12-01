@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "29165979f05c210e8c139c3f5c29c944c3fde4e1",
+  "commit": "51867ac1a65653ed314539cd660919990f0aea70",
   "branch": "main",
-  "data_commit": "2026-12-01T18:57:00-03:00",
+  "data_commit": "2026-12-01T19:16:55-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "51867ac",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): intents da ligação param de inventar instante e confiança (#829)"
+   },
+   {
+    "sha": "f30a702",
+    "data": "2026-12-01",
+    "assunto": "docs: fecha 15 itens de cron com medição real e corrige o PENDENCIAS (#828)"
+   },
    {
     "sha": "2916597",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "a5770d2",
     "data": "2026-12-01",
     "assunto": "fix(ui): botão só com ícone deixa de ser anunciado como \"botão\" (#809)"
-   },
-   {
-    "sha": "83a63d9",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): o botão de claro/escuro passa a mudar a tela de verdade (#807)"
-   },
-   {
-    "sha": "b8a1abf",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): falha de leitura deixa de virar tela de \"você não tem nada\" (#806)"
    }
   ],
-  "arquivos_mudados_7d": 291,
+  "arquivos_mudados_7d": 298,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 69
+    "mudancas": 75
    },
    {
     "pasta": "src/components/dashboard",
@@ -203,22 +203,22 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 29
    },
    {
     "arquivo": "package.json",
-    "mudancas": 28
+    "mudancas": 27
    },
    {
     "arquivo": "CHANGELOG.md",
     "mudancas": 15
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 14
+    "arquivo": "deno.lock",
+    "mudancas": 13
    },
    {
-    "arquivo": "deno.lock",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 13
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3787,
-  "arquivos_codigo": 2686,
-  "linhas_codigo": 458351,
+  "arquivos_total": 3789,
+  "arquivos_codigo": 2688,
+  "linhas_codigo": 458609,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 422,
   "migrations": 724,
   "cron_jobs": 41,
-  "testes": 321,
+  "testes": 322,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1255,
-   "linhas": 196681
+   "arquivos": 1257,
+   "linhas": 196939
   },
   "src/config": {
    "arquivos": 7,

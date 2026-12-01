@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (231)",
+   "co-localizado (*.test) (232)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): intents da ligação param de inventar instante e confiança (#829)",
+   "docs: fecha 15 itens de cron com medição real e corrige o PENDENCIAS (#828)",
    "fix(hooks): o feed de inteligência passa a ler o banco em vez de inventar (#826)",
    "fix(bi): painel cliente × setor passa a medir, em vez de usar constante (#827)",
-   "test(db): liga as 4 suítes SQL órfãs no runner e sonda o cron real (#824)",
-   "chore(deps): aplica a fila do Dependabot (12 bumps) com gate verde (#823)",
-   "fix(ui): liga os quatro botões que não faziam nada ao serem clicados (#825)"
+   "test(db): liga as 4 suítes SQL órfãs no runner e sonda o cron real (#824)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

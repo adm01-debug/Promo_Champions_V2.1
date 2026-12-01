@@ -2489,6 +2489,7 @@
    "src/hooks/conversational/useDiarizeRecording.ts"
   ],
   "src/components/conversational/IntentTracker.tsx": [
+   "src/components/conversational/intentHelpers.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx"
   ],
@@ -2509,10 +2510,12 @@
    "src/components/conversational/SentimentTimelineChart.tsx",
    "src/components/conversational/TalkRatioBar.tsx",
    "src/components/conversational/diarizationHelpers.ts",
+   "src/components/conversational/intentHelpers.ts",
    "src/components/conversational/meetingSummaryHelpers.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/conversational/useCallRecordings.ts",
+   "src/hooks/conversational/useCompetitorMentions.ts",
    "src/hooks/conversational/useCriticalMoments.ts",
    "src/lib/utils.ts"
   ],
@@ -2534,6 +2537,7 @@
    "src/components/conversational/SentimentTimelineChart.tsx",
    "src/components/conversational/SummarizeButton.tsx",
    "src/components/conversational/coaching/CoachingScorecardCard.tsx",
+   "src/components/conversational/intentHelpers.ts",
    "src/components/conversational/meetingSummaryHelpers.ts",
    "src/components/conversational/metrics/ConversationMetricsCard.tsx",
    "src/components/conversational/objections/ObjectionHandlingCard.tsx",
@@ -2542,6 +2546,7 @@
    "src/components/ui/sheet.tsx",
    "src/components/ui/skeleton.tsx",
    "src/hooks/conversational/useCallRecordings.ts",
+   "src/hooks/conversational/useCompetitorMentions.ts",
    "src/hooks/conversational/useCriticalMoments.ts",
    "src/hooks/deal-intelligence/useCommitteeCoverage.ts"
   ],
@@ -2601,6 +2606,9 @@
   ],
   "src/components/conversational/coaching/ScorecardRadial.tsx": [
    "src/components/conversational/coaching/coachingHelpers.ts"
+  ],
+  "src/components/conversational/intentHelpers.ts": [
+   "src/components/conversational/meetingSummaryHelpers.ts"
   ],
   "src/components/conversational/metrics/ConversationMetricsCard.tsx": [
    "src/components/conversational/metrics/EngagementBreakdown.tsx",

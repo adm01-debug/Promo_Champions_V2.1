@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "29165979f05c210e8c139c3f5c29c944c3fde4e1",
+  "sha": "51867ac1a65653ed314539cd660919990f0aea70",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 21:59 UTC",
-  "files_total": 3799,
-  "code_files": 3424,
-  "code_lines": 495272
+  "generated_at": "2026-12-01 22:17 UTC",
+  "files_total": 3801,
+  "code_files": 3426,
+  "code_lines": 495530
  },
  "version": "1.3.2",
- "facts_hash": "4232fd89a5140614",
+ "facts_hash": "c4ee0b26540d1d35",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,7 +434,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1429,
-   ".ts": 1175,
+   ".ts": 1177,
    ".sql": 738,
    ".mjs": 72,
    ".js": 6,
@@ -96587,7 +96587,7 @@
      "get_current_salesperson_id",
      "search_call_library"
     ],
-    "deps_count": 98
+    "deps_count": 99
    },
    {
     "path": "/corrida/espectador/:seasonId, /race-arena/spectator/:seasonId",
@@ -103942,7 +103942,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1255,
+  "components_count": 1257,
   "hooks": [
    {
     "name": "useContacts",
@@ -107934,8 +107934,8 @@
   },
   {
    "module": "src/components",
-   "files": 1255,
-   "lines": 196680,
+   "files": 1257,
+   "lines": 196938,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -119175,6 +119175,11 @@
     "file": "src/components/conversational/criticalMomentsHelpers.ts",
     "name": "MomentStatus",
     "values": "new | acknowledged | actioned | dismissed"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.ts",
+    "name": "IntentType",
+    "values": "buying_signal | objection | comparison | technical | closing | followup"
    },
    {
     "file": "src/components/conversational/meetingSummaryHelpers.ts",
@@ -144035,12 +144040,6 @@
    {
     "file": "src/components/conversational/NeuralSentimentTimeline.tsx",
     "field": "type",
-    "value": "comparison",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/conversational/NeuralSentimentTimeline.tsx",
-    "field": "type",
     "value": "objection",
     "kind": "compara"
    },
@@ -144067,12 +144066,6 @@
     "field": "type",
     "value": "objection",
     "kind": "compara"
-   },
-   {
-    "file": "src/components/conversational/RecordingSummaryDrawer.tsx",
-    "field": "type",
-    "value": "comparison",
-    "kind": "escreve"
    },
    {
     "file": "src/components/conversational/TranscribeButton.tsx",
@@ -144091,6 +144084,12 @@
     "field": "status",
     "value": "failed",
     "kind": "compara"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.ts",
+    "field": "type",
+    "value": "comparison",
+    "kind": "escreve"
    },
    {
     "file": "src/components/customer-success/CS360Filters.tsx",
@@ -161077,6 +161076,54 @@
    {
     "file": "src/components/conversational/LiveIntelligenceFeed.test.tsx",
     "name": "passa o recordingId para o hook e troca o rotulo do escopo"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "derivarIntents — intents a partir do banco, sem instante inventado"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "sem fonte nenhuma devolve lista vazia"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "objecao entra sem instante, porque objections_summary nao tem timestamp"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "categoria diferente de preço vira followup"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "momento critico usa o timestamp_sec real e o quote do banco"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "momento sem quote cai para o context, e sem os dois e descartado"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "mencao a concorrente usa o nome e o trecho reais"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "nao existe mais o intent fabricado de concorrente"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "ordena por instante e joga o que nao tem instante para o fim"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "formatarInstante"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "formata mm:ss"
+   },
+   {
+    "file": "src/components/conversational/intentHelpers.test.ts",
+    "name": "devolve travessao quando nao ha instante"
    },
    {
     "file": "src/components/dashboard/IntegrationStatusPanel.test.tsx",
@@ -193973,8 +194020,7 @@
       "escreve:src/hooks/conversational/useLiveIntelligenceFeed.ts"
      ],
      "comparison": [
-      "escreve:src/components/conversational/NeuralSentimentTimeline.tsx",
-      "escreve:src/components/conversational/RecordingSummaryDrawer.tsx"
+      "escreve:src/components/conversational/intentHelpers.ts"
      ],
      "start": [
       "compara:src/components/customer-success/CustomerSuccess360Hub.tsx",
@@ -239673,9 +239719,8 @@
   },
   "src/components/conversational/IntentTracker.tsx": {
    "path": "src/components/conversational/IntentTracker.tsx",
-   "lines": 127,
+   "lines": 124,
    "exports": [
-    "interface Intent",
     "const IntentTracker"
    ]
   },
@@ -239738,16 +239783,11 @@
   },
   "src/components/conversational/NeuralSentimentTimeline.tsx": {
    "path": "src/components/conversational/NeuralSentimentTimeline.tsx",
-   "lines": 212,
+   "lines": 201,
    "exports": [
     "const NeuralSentimentTimeline"
    ],
    "status_values": [
-    {
-     "field": "type",
-     "value": "comparison",
-     "kind": "escreve"
-    },
     {
      "field": "type",
      "value": "objection",
@@ -239798,17 +239838,10 @@
   },
   "src/components/conversational/RecordingSummaryDrawer.tsx": {
    "path": "src/components/conversational/RecordingSummaryDrawer.tsx",
-   "lines": 148,
+   "lines": 138,
    "exports": [
     "const RecordingSummaryDrawer",
     "const useRecordingSummaryDrawer"
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "comparison",
-     "kind": "escreve"
-    }
    ],
    "hooks": [
     "useRecordingSummaryDrawer"
@@ -239816,7 +239849,7 @@
   },
   "src/components/conversational/SentimentTimelineChart.tsx": {
    "path": "src/components/conversational/SentimentTimelineChart.tsx",
-   "lines": 256,
+   "lines": 263,
    "exports": [
     "const SentimentTimelineChart"
    ]
@@ -239939,6 +239972,50 @@
     "interface DiarizationTurn",
     "function formatSeconds",
     "function speakerLabel"
+   ]
+  },
+  "src/components/conversational/intentHelpers.test.ts": {
+   "path": "src/components/conversational/intentHelpers.test.ts",
+   "lines": 133,
+   "is_test": true,
+   "tests": [
+    "derivarIntents — intents a partir do banco, sem instante inventado",
+    "sem fonte nenhuma devolve lista vazia",
+    "objecao entra sem instante, porque objections_summary nao tem timestamp",
+    "categoria diferente de preço vira followup",
+    "momento critico usa o timestamp_sec real e o quote do banco",
+    "momento sem quote cai para o context, e sem os dois e descartado",
+    "mencao a concorrente usa o nome e o trecho reais",
+    "nao existe mais o intent fabricado de concorrente",
+    "ordena por instante e joga o que nao tem instante para o fim",
+    "formatarInstante",
+    "formata mm:ss",
+    "devolve travessao quando nao ha instante"
+   ]
+  },
+  "src/components/conversational/intentHelpers.ts": {
+   "path": "src/components/conversational/intentHelpers.ts",
+   "lines": 142,
+   "exports": [
+    "type IntentType",
+    "interface Intent",
+    "interface MomentoCritico",
+    "interface MencaoConcorrente",
+    "function derivarIntents",
+    "function formatarInstante"
+   ],
+   "enums": [
+    {
+     "name": "IntentType",
+     "values": "buying_signal | objection | comparison | technical | closing | followup"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "comparison",
+     "kind": "escreve"
+    }
    ]
   },
   "src/components/conversational/meetingSummaryHelpers.ts": {
@@ -304709,10 +304786,34 @@
   }
  },
  "git": {
-  "sha": "29165979f05c210e8c139c3f5c29c944c3fde4e1",
+  "sha": "51867ac1a65653ed314539cd660919990f0aea70",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "51867ac",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): intents da ligação param de inventar instante e confiança (#829)",
+    "files": [
+     "src/components/conversational/IntentTracker.tsx",
+     "src/components/conversational/NeuralSentimentTimeline.tsx",
+     "src/components/conversational/RecordingSummaryDrawer.tsx",
+     "src/components/conversational/SentimentTimelineChart.tsx",
+     "src/components/conversational/intentHelpers.test.ts",
+     "src/components/conversational/intentHelpers.ts"
+    ]
+   },
+   {
+    "sha": "f30a702",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "docs: fecha 15 itens de cron com medição real e corrige o PENDENCIAS (#828)",
+    "files": [
+     "PENDENCIAS.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md"
+    ]
+   },
    {
     "sha": "2916597",
     "date": "2026-12-01",
@@ -305107,38 +305208,6 @@
      "supabase/functions/_shared/pg-size_test.ts",
      "supabase/functions/wal-health-alert/index.ts"
     ]
-   },
-   {
-    "sha": "7cfb3b8",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): o Esc deixa de perder o formulário e de sair do app na home (#804)",
-    "files": [
-     "src/components/navigation/BackButton.test.tsx",
-     "src/components/navigation/BackButton.tsx",
-     "src/hooks/useBackNavigation.test.ts",
-     "src/hooks/useBackNavigation.ts"
-    ]
-   },
-   {
-    "sha": "535685b",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(db): pagina consultas truncadas em 1000 linhas e trava com teste (#803)",
-    "files": [
-     "src/components/analytics/ClientHealthPanel.tsx",
-     "src/components/sdr/TopSDRsRanking.tsx",
-     "src/hooks/deal-intelligence/useAtRiskDeals.ts",
-     "src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts",
-     "src/hooks/follow-up/useFollowUpData.ts",
-     "src/hooks/sales/useSalespersonCoaching.ts",
-     "src/hooks/tasks/useTaskQueries.ts",
-     "src/hooks/useClosingTime.ts",
-     "src/hooks/useDealSLAs.ts",
-     "src/hooks/useInactiveDeals.test.tsx",
-     "src/hooks/useInactiveDeals.ts",
-     "src/lib/supabase/pagination-guard.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -305171,12 +305240,40 @@
     2
    ],
    [
-    "src/components/navigation/BackButton.tsx",
+    "src/App.tsx",
     2
    ],
    [
-    "src/App.tsx",
-    2
+    "src/components/conversational/IntentTracker.tsx",
+    1
+   ],
+   [
+    "src/components/conversational/NeuralSentimentTimeline.tsx",
+    1
+   ],
+   [
+    "src/components/conversational/RecordingSummaryDrawer.tsx",
+    1
+   ],
+   [
+    "src/components/conversational/SentimentTimelineChart.tsx",
+    1
+   ],
+   [
+    "src/components/conversational/intentHelpers.test.ts",
+    1
+   ],
+   [
+    "src/components/conversational/intentHelpers.ts",
+    1
+   ],
+   [
+    "PENDENCIAS.md",
+    1
+   ],
+   [
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
+    1
    ],
    [
     "src/components/conversational/LiveIntelligenceFeed.test.tsx",
@@ -305192,34 +305289,6 @@
    ],
    [
     "src/hooks/conversational/useLiveIntelligenceFeed.ts",
-    1
-   ],
-   [
-    "src/components/bi/ClientVsIndustryComparison.tsx",
-    1
-   ],
-   [
-    "src/hooks/bi/useClientVsIndustry.test.ts",
-    1
-   ],
-   [
-    "src/hooks/bi/useClientVsIndustry.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261201220000_benchmark_setorial_real.sql",
-    1
-   ],
-   [
-    "scripts/run-sql-tests.sh",
-    1
-   ],
-   [
-    "supabase/functions/_shared/canonical-hardening_contract_test.ts",
-    1
-   ],
-   [
-    "supabase/tests/cron_jobs_diagnostics.sql",
     1
    ]
   ]

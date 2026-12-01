@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `29165979f0` · branch `main` · 2026-12-01 21:59 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `51867ac1a6` · branch `main` · 2026-12-01 22:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1314,7 +1314,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `closing` | escreve | `src/components/assistant/constants.ts` |
 | `type` | `combo_tier` | compara | `src/hooks/race/useRaceSounds.ts` |
 | `type` | `commission` | compara, escreve | `src/pages/admin/AdminComercial.tsx` |
-| `type` | `comparison` | escreve | `src/components/conversational/NeuralSentimentTimeline.tsx`<br>`src/components/conversational/RecordingSummaryDrawer.tsx` |
+| `type` | `comparison` | escreve | `src/components/conversational/intentHelpers.ts` |
 | `type` | `competitor` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx`<br>`src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | `type` | `complaint` | compara | `supabase/functions/_shared/unsubscribe.ts` |
 | `type` | `condition` | compara, escreve | `src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/index.ts` |
@@ -1619,6 +1619,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MomentType | objection \| buying_signal \| price_mention \| discount_request \| churn_signal \| competitor \| commitment \| next_step | `src/components/conversational/criticalMomentsHelpers.ts` |
 | MomentSeverity | low \| medium \| high \| critical | `src/components/conversational/criticalMomentsHelpers.ts` |
 | MomentStatus | new \| acknowledged \| actioned \| dismissed | `src/components/conversational/criticalMomentsHelpers.ts` |
+| IntentType | buying_signal \| objection \| comparison \| technical \| closing \| followup | `src/components/conversational/intentHelpers.ts` |
 | Sentiment | positive \| neutral \| negative \| mixed | `src/components/conversational/meetingSummaryHelpers.ts` |
 | ScorecardHealth | poor \| fair \| good \| excellent | `src/components/conversational/coaching/coachingHelpers.ts` |
 | ObjectionType | price \| timing \| authority \| need \| competition \| trust \| other | `src/components/conversational/objections/objectionHelpers.ts` |
@@ -4331,7 +4332,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2020 testes em 281 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2032 testes em 282 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4375,6 +4376,7 @@ _nenhum item encontrado_
 | `src/lib/validators/brSchemas.test.ts` | 13 | brPhoneField · aceita campo vazio (opcional):  · brCpfOrCnpjField · aceita documento válido: %s … |
 | `supabase/functions/_shared/retry-policy.test.ts` | 13 | erros permanentes são reconhecidos · erros transitórios não são permanentes · já enviado é ignorado · sem erro é ignorado … |
 | `tests/e2e/pages-sales-commerce.spec.ts` | 13 | Orçamentos — CPQ Engine · carrega heading  · title da página correto · mostra filtros de status … |
+| `src/components/conversational/intentHelpers.test.ts` | 12 | derivarIntents — intents a partir do banco, sem instante inventado · sem fonte nenhuma devolve lista vazia · objecao entra sem instante, porque objections_summary nao tem timestamp · categoria diferente de preço vira followup … |
 | `src/components/sales/cadence/CadenceTemplateManager.test.tsx` | 12 | CadenceTemplateManager (message_templates) · mostra estado vazio sem template fictício · mostra erro com opção de tentar novamente · lista os templates reais do banco … |
 | `src/hooks/useUnsavedDialogGuard.test.ts` | 12 | useUnsavedDialogGuard · sem nada digitado, fecha direto e não pergunta · com dado digitado, clique fora NÃO fecha o diálogo · sem dado digitado, clique fora fecha normalmente (comportamento do Radix) … |
 | `src/hooks/useUserRoles.test.ts` | 12 | pickHighestRole · o papel desconhecido do caso vem antes de admin na ordenacao · escolhe admin entre admin e salesperson · ignora papel fora da lista conhecida que viria antes de admin no alfabeto … |

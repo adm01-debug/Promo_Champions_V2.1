@@ -87,13 +87,14 @@
    "hooks_exportados": [
     "useRecordingSummaryDrawer"
    ],
-   "linhas": 148,
+   "linhas": 138,
    "dominio": "components/conversational",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallRecordings",
+    "useCompetitorMentions",
     "useCriticalMoments",
     "useExtractCommitteeFromCall"
    ],
@@ -2503,9 +2504,11 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "usado_por_arquivos": [
-    "src/components/conversational/CompetitorMentionsCard.tsx"
+    "src/components/conversational/CompetitorMentionsCard.tsx",
+    "src/components/conversational/NeuralSentimentTimeline.tsx",
+    "src/components/conversational/RecordingSummaryDrawer.tsx"
    ],
    "coberto_por_testes": 0
   },
