@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
+import { apenasVendasGanhas, somaValor } from './client360Ganhas';
 import { supabase } from '@/integrations/supabase/client';
 
 interface Client360Order {
@@ -52,25 +54,36 @@ export function useClient360(clientName: string | undefined) {
 
       if (error) throw error;
 
-      // Benchmark da base
-      const { data: allSales } = await supabase
-        .from('sales')
-        .select('client_name, amount');
+      // Venda ganha = completed | won | closed (constants/index.ts). Dinheiro e
+      // comportamento de compra só podem olhar o que foi VENDIDO; a lista
+      // completa continua em `orders`, que a tela filtra por status.
+      const vendasGanhas = apenasVendasGanhas(sales);
+
+      // Benchmark da base. `fetchAllRows` porque o PostgREST trunca lista em
+      // ~1000 linhas sem avisar e `sales` já tem 957 — a consulta anterior
+      // estava a uma venda de começar a perder cliente do denominador.
+      const todasAsVendas = await fetchAllRows<{
+        client_name: string;
+        amount: number | null;
+        status: string | null;
+      }>((from, to) =>
+        supabase.from('sales').select('client_name, amount, status').range(from, to)
+      );
       const clientTotals = new Map<string, number>();
       let totalGlobalAmount = 0;
       let totalGlobalOrders = 0;
 
-      allSales?.forEach(s => {
+      apenasVendasGanhas(todasAsVendas).forEach(s => {
         clientTotals.set(
           s.client_name,
-          (clientTotals.get(s.client_name) || 0) + Number(s.amount)
+          (clientTotals.get(s.client_name) || 0) + Number(s.amount || 0)
         );
-        totalGlobalAmount += Number(s.amount);
+        totalGlobalAmount += Number(s.amount || 0);
         totalGlobalOrders++;
       });
 
       const sortedTotals = Array.from(clientTotals.values()).sort((a, b) => a - b);
-      const ltvValue = sales.reduce((acc, sale) => acc + Number(sale.amount || 0), 0);
+      const ltvValue = somaValor(vendasGanhas);
       const rank = sortedTotals.filter(t => t < ltvValue).length;
       const percentile =
         sortedTotals.length > 0 ? Math.round((rank / sortedTotals.length) * 100) : 0;
@@ -81,7 +94,7 @@ export function useClient360(clientName: string | undefined) {
         totalGlobalOrders > 0 ? totalGlobalAmount / totalGlobalOrders : 0;
 
       const ltv = ltvValue;
-      const ordersCount = sales.length;
+      const ordersCount = vendasGanhas.length;
       const averageTicket = ordersCount > 0 ? ltv / ordersCount : 0;
 
       // Fetch activities to calculate engagement ratio
@@ -101,7 +114,7 @@ export function useClient360(clientName: string | undefined) {
       let churnRisk = 0;
 
       if (ordersCount >= 2) {
-        const dates = sales
+        const dates = vendasGanhas
           .map(s => new Date(s.created_at).getTime())
           .sort((a, b) => a - b);
         const intervals = [];
@@ -110,7 +123,7 @@ export function useClient360(clientName: string | undefined) {
         }
         purchaseFrequency = intervals.reduce((a, b) => a + b, 0) / intervals.length;
 
-        const lastPurchaseDate = new Date(sales[0].created_at).getTime();
+        const lastPurchaseDate = new Date(vendasGanhas[0].created_at).getTime();
         const daysSinceLastPurchase =
           (new Date().getTime() - lastPurchaseDate) / (1000 * 60 * 60 * 24);
 
@@ -131,7 +144,7 @@ export function useClient360(clientName: string | undefined) {
       }
 
       const productMap = new Map<string, { count: number; total: number }>();
-      sales.forEach(sale => {
+      vendasGanhas.forEach(sale => {
         if (!sale.product_name) return;
         const existing = productMap.get(sale.product_name) || { count: 0, total: 0 };
         existing.count += 1;
@@ -145,7 +158,7 @@ export function useClient360(clientName: string | undefined) {
 
       // Histórico de gastos e evolução LTV
       let cumulative = 0;
-      const spendingHistory = [...sales]
+      const spendingHistory = [...vendasGanhas]
         .sort(
           (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
         )
@@ -170,8 +183,8 @@ export function useClient360(clientName: string | undefined) {
       const priceVariation =
         ordersCount > 1
           ? Math.sqrt(
-              sales.reduce(
-                (acc, s) => acc + Math.pow(Number(s.amount) - averageTicket, 2),
+              vendasGanhas.reduce(
+                (acc, s) => acc + Math.pow(Number(s.amount || 0) - averageTicket, 2),
                 0
               ) / ordersCount
             ) / averageTicket
@@ -192,7 +205,7 @@ export function useClient360(clientName: string | undefined) {
       const dayCounts = new Array(7).fill(0);
       const hourCounts = new Array(24).fill(0);
 
-      sales.forEach(s => {
+      vendasGanhas.forEach(s => {
         const date = new Date(s.created_at);
         dayCounts[date.getDay()]++;
         hourCounts[date.getHours()]++;
@@ -205,7 +218,7 @@ export function useClient360(clientName: string | undefined) {
 
       // Próxima ação sugerida: regra estática baseada só nos dados reais do cliente
       // (sem ofertas, cupons ou brindes que não existam no sistema).
-      const lastSale = sales[0];
+      const lastSale = vendasGanhas[0];
       const daysSinceLast = lastSale
         ? Math.floor(
             (new Date().getTime() - new Date(lastSale.created_at).getTime()) /
