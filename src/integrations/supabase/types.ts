@@ -22308,6 +22308,64 @@ export type Database = {
         }
         Relationships: []
       }
+      winloss_webhook_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          delivered_at: string | null
+          event: string
+          id: string
+          last_error: string | null
+          next_attempt_at: string
+          payload: NonNullable<Json>
+          sale_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          event: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          payload: NonNullable<Json>
+          sale_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          event?: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          payload?: NonNullable<Json>
+          sale_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "winloss_webhook_outbox_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "winloss_webhook_outbox_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales_with_markup"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       winloss_webhook_replay_audit: {
         Row: {
           actor_email: string | null
@@ -24645,6 +24703,7 @@ export type Database = {
         Args: { p_challenge_id: string }
         Returns: Json
       }
+      claim_winloss_outbox: { Args: { p_limit?: number }; Returns: Json }
       cleanup_deleted_records: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -24808,6 +24867,10 @@ export type Database = {
         Returns: number
       }
       finish_supply_outbox: {
+        Args: { p_error?: string; p_ids: string[]; p_ok: boolean }
+        Returns: number
+      }
+      finish_winloss_outbox: {
         Args: { p_error?: string; p_ids: string[]; p_ok: boolean }
         Returns: number
       }
