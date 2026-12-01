@@ -51,6 +51,8 @@ export const useTodayTasks = (userId?: string) => {
       const today = getLocalISODate();
 
       let query = supabase
+        // paginacao-safe: .eq('due_date', today) recorta um unico dia; as 1.554
+        // tarefas vivas estao espalhadas no calendario.
         .from('tasks')
         .select(TASK_SELECT)
         .is('deleted_at', null)
