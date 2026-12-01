@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9004b917`
+- Built from commit: `082480bf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2570,7 +2570,7 @@ Nodes (15): 05 — Progresso, Achados novos (não planejados), Divergências enc
 
 ### Community 390 - "vite.config.ts"
 Cohesion: 0.12
-Nodes (13): Onda 8 — Higiene, CI e observabilidade, rollup-plugin-visualizer@^7.1.3, @sentry/vite-plugin@^11.12.0, vite@^8.3.8, vite-plugin-pwa@^2.0.0, @vitejs/plugin-react-swc@^4.3.3, rollup-plugin-visualizer, @sentry/vite-plugin (+5 more)
+Nodes (13): Onda 8 — Higiene, CI e observabilidade, rollup-plugin-visualizer@^7.3.0, @sentry/vite-plugin@^11.12.0, vite@^8.4.0, vite-plugin-pwa@^2.0.0, @vitejs/plugin-react-swc@^4.3.3, rollup-plugin-visualizer, @sentry/vite-plugin (+5 more)
 
 ### Community 391 - "Varredura por acao destrutiva sem confirmacao (etapa 177)"
 Cohesion: 0.12

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9004b9173a130a6e42286a713628a1e19778bbe0",
+  "commit": "082480bf635323793f6e1c37a134aaea35d7db05",
   "branch": "main",
-  "data_commit": "2026-12-01T18:36:38-03:00",
+  "data_commit": "2026-12-01T18:56:28-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "082480b",
+    "data": "2026-12-01",
+    "assunto": "chore(deps): aplica a fila do Dependabot (12 bumps) com gate verde (#823)"
+   },
    {
     "sha": "9004b91",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "e06303d",
     "data": "2026-12-01",
     "assunto": "fix(config): wal-health-alert lia colunas que não existem na view (#797)"
-   },
-   {
-    "sha": "7cfb3b8",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): o Esc deixa de perder o formulário e de sair do app na home (#804)"
    }
   ],
-  "arquivos_mudados_7d": 278,
+  "arquivos_mudados_7d": 279,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 32
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "arquivo": "package.json",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 265
+    "commits": 266
    },
    {
     "autor": "github-actions[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 14
+    "commits": 13
    }
   ]
  },

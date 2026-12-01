@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps): aplica a fila do Dependabot (12 bumps) com gate verde (#823)",
    "fix(ui): liga os quatro botões que não faziam nada ao serem clicados (#825)",
    "feat(gamification): credita XP de venda no servidor, não só com a tela aberta (#821)",
    "fix(db): comissão paga não pode mais voltar para a fila de pagamento (#808)",
-   "ci: types-sync passa a gerar o types.ts com a mesma versão do CLI do gate (#812)",
-   "fix(db): rankings param de atribuir venda antiga ao mês corrente (#790)"
+   "ci: types-sync passa a gerar o types.ts com a mesma versão do CLI do gate (#812)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
