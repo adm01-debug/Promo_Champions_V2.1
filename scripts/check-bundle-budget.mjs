@@ -23,7 +23,11 @@ const BUDGETS_KB = {
   'vendor-pdf': 210,       // jspdf + html-to-image (baseline 174)
   'vendor-excel': 400,     // exceljs (lazy)
   'vendor-maps': 65,       // leaflet (baseline 53)
-  'vendor-flow': 50,       // @xyflow (baseline 40)
+  // @xyflow/react 13.0.3 mediu 61,3 KB gzip (a 12.12.1 media ~40). Budget em
+  // 75 = baseline + ~22%, a mesma folga dos demais. E chunk manual separado
+  // (vite.config.ts:232) e so baixa nas duas rotas lazy que usam o canvas
+  // (WorkflowsPage e AutomationBuilder), entao nao pesa no caminho critico.
+  'vendor-flow': 75,       // @xyflow (baseline 61,3 na 13.0.3)
   'vendor-dnd': 40,
   'vendor-date': 40,
   'vendor-icons': 35,      // lucide-react (baseline 25)
