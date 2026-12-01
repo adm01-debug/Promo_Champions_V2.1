@@ -2,6 +2,23 @@
 
 Esta pasta lista tudo o que a documentação do repositório promete e que o sistema não entrega por inteiro. Cada item traz o que os docs afirmam, de onde veio a afirmação, o que falta e a evidência no código ou no banco.
 
+## Adendo de 01/12/2026 — verificações fechadas
+
+Dos **92 itens `NAO_VERIFICAVEL`**, 78 dependiam de acesso a Supabase/Vercel/GitHub, que
+esta auditoria não tinha. Uma sessão posterior com acesso de Management API fechou 17
+deles com medição real e registrou a causa exata dos 9 que seguem abertos:
+
+**[17-verificacoes-fechadas-2026-12-01.md](17-verificacoes-fechadas-2026-12-01.md)**
+
+Dois achados de lá mudam o entendimento de itens desta auditoria:
+
+1. **O teto de 100 edge functions não existe** — 175 no repo, 175 deployadas, zero
+   divergência. `F1657` e `F1635` deixam de ser pendência.
+2. **`version` em `supabase_migrations.schema_migrations` não prova execução neste
+   repositório** — `20261117090000` marcou 594 versões como aplicadas sem rodar nenhuma.
+   Qualquer item cuja evidência seja "a migration está no ledger" precisa ser
+   reverificado olhando o objeto no banco.
+
 ## Base da verificação
 
 - **Código:** `main` no commit `90170947d` (19/11/2026).
