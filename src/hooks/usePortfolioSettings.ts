@@ -57,17 +57,28 @@ export function useUpdatePortfolioSetting() {
         .single();
 
       if (existing) {
-        // Update existing
-        const { error } = await supabase
+        // `.select()` no fim do update NÃO é enfeite: a policy de escrita exige
+        // admin ("Admins can manage portfolio_settings") e um UPDATE que a RLS
+        // esconde afeta ZERO linha SEM erro — diferente do INSERT, que levanta
+        // 42501. Sem conferir a linha devolvida, quem não é admin veria o toast
+        // verde "Configuração salva com sucesso" com a regra da empresa
+        // intacta. Medido no banco oficial em 01/12/2026.
+        const { data: alteradas, error } = await supabase
           .from('portfolio_settings')
           .update({
             setting_value: value,
             description: description || null,
             updated_at: new Date().toISOString(),
           })
-          .eq('setting_key', key);
+          .eq('setting_key', key)
+          .select('id');
 
         if (error) throw error;
+        if (!alteradas || alteradas.length === 0) {
+          throw new Error(
+            `Nenhuma linha alterada para "${key}" — sem permissão de admin para gravar a regra de carteira.`
+          );
+        }
       } else {
         // Insert new
         const { error } = await supabase.from('portfolio_settings').insert({

@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Upload, FileAudio, X } from 'lucide-react';
 import { useUploadCallRecording } from '@/hooks/conversational/useUploadCallRecording';
 import { toast } from 'sonner';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 const ACCEPTED = [
   'audio/mpeg',
@@ -88,7 +89,7 @@ export function CallRecordingUploader({
             setDragOver(false);
             handleFile(e.dataTransfer.files?.[0] ?? null);
           }}
-          onClick={() => inputRef.current?.click()}
+          {...propsClicavel(() => inputRef.current?.click())}
           className={`flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 cursor-pointer transition-colors ${
             dragOver
               ? 'border-primary bg-primary/5'

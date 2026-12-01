@@ -19,6 +19,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Loader2, Phone, Handshake, X } from 'lucide-react';
 import { useCreateTeam, useAvailableClosers } from '@/hooks/useTeams';
 import { useSalespeople } from '@/hooks/sales/useSalespeople';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 import {
   Form,
   FormControl,
@@ -233,7 +234,7 @@ export function CreateTeamDialog({ open, onOpenChange }: CreateTeamDialogProps) 
                     <div
                       key={closer.id}
                       className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 cursor-pointer"
-                      onClick={() => toggleCloser(closer.id)}
+                      {...propsClicavel(() => toggleCloser(closer.id))}
                     >
                       <Checkbox
                         checked={selectedClosers.includes(closer.id)}

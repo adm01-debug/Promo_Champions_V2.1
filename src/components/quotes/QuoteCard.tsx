@@ -205,6 +205,7 @@ export const QuoteCard = React.memo(function QuoteCard({
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button
+                aria-label="Excluir orçamento"
                 size="sm"
                 variant="ghost"
                 className="text-muted-foreground hover:text-destructive"

@@ -6,6 +6,13 @@ import { toast } from 'sonner';
  * Roda analyze-win-loss + mine-win-loss-patterns em paralelo,
  * mostra toast com progresso e invalida queries do módulo.
  */
+/** Texto do motivo devolvido por mine-win-loss-patterns (campo insights_motivo). */
+const MOTIVO_INSIGHTS: Record<string, string> = {
+  sem_chave_de_ia: 'insights não gerados: chave de IA ausente no servidor',
+  sem_padroes: 'insights não gerados: nenhum padrão para analisar',
+  falha_na_ia: 'insights não gerados: a IA não respondeu',
+};
+
 export const useRunWinLossAnalysis = () => {
   const qc = useQueryClient();
   return useMutation({
@@ -18,10 +25,15 @@ export const useRunWinLossAnalysis = () => {
         ]);
         if (a.error) throw a.error;
         if (m.error) throw m.error;
-        toast.success(
-          `${a.data?.processed ?? 0} deals · ${m.data?.patterns ?? 0} padrões · ${m.data?.insights ?? 0} insights`,
-          { id: tId }
-        );
+        // "0 insights" com sucesso era indistinguível de "a IA caiu": a função
+        // passou a devolver insights_motivo, e a tela diz o motivo.
+        const motivo = MOTIVO_INSIGHTS[m.data?.insights_motivo as string];
+        const resumo = `${a.data?.processed ?? 0} deals · ${m.data?.patterns ?? 0} padrões · ${m.data?.insights ?? 0} insights`;
+        if (motivo) {
+          toast.warning(`${resumo} — ${motivo}`, { id: tId });
+        } else {
+          toast.success(resumo, { id: tId });
+        }
         // Discrete celebration confetti — dynamic import keeps initial bundle lean.
         try {
           const reduce =

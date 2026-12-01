@@ -119,6 +119,7 @@ export const PlaybookCard = ({ playbook, stageColor, index }: PlaybookCardProps)
             aria-label="Copiar"
             className="h-8 w-8 hover:bg-primary/10"
             onClick={() => duplicatePlaybook.mutate(playbook.id)}
+            disabled={duplicatePlaybook.isPending}
             title="Duplicar playbook"
           >
             <Copy className="h-4 w-4 text-muted-foreground" />
@@ -177,6 +178,7 @@ export const PlaybookCard = ({ playbook, stageColor, index }: PlaybookCardProps)
             </label>
           </div>
           <Button
+            aria-label="Adicionar item ao playbook"
             size="sm"
             variant="glow"
             onClick={handleAddItem}

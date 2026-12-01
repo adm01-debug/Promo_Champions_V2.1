@@ -59,3 +59,8 @@ playwright/.cache/
 # Estado local privado dos novos adaptadores de automação
 /.tools/repo-automation/
 /.tools/graphify/local-state/
+
+# Bytecode do Python — as suites de scripts/regras_negocio/ e scripts/ci/ geram
+# __pycache__ a cada execucao local; nao e artefato de codigo.
+__pycache__/
+*.py[cod]

@@ -72,6 +72,7 @@ function ABTestResults({ testId }: { testId: string }) {
                 size="sm"
                 variant="ghost"
                 className="h-6 px-2 text-[10px]"
+                disabled={declareWinner.isPending}
                 onClick={() => declareWinner.mutate({ id: testId, winner: r.variant })}
               >
                 Declarar vencedor
@@ -277,6 +278,7 @@ export function ABTestDialog() {
                           size="sm"
                           variant="ghost"
                           className="h-7 gap-1"
+                          disabled={updateStatus.isPending}
                           onClick={() =>
                             updateStatus.mutate({ id: test.id, status: 'running' })
                           }
@@ -289,6 +291,7 @@ export function ABTestDialog() {
                           size="sm"
                           variant="ghost"
                           className="h-7 gap-1"
+                          disabled={updateStatus.isPending}
                           onClick={() =>
                             updateStatus.mutate({ id: test.id, status: 'paused' })
                           }
@@ -302,6 +305,7 @@ export function ABTestDialog() {
                             size="sm"
                             variant="ghost"
                             className="h-7 gap-1"
+                            disabled={updateStatus.isPending}
                             onClick={() =>
                               updateStatus.mutate({ id: test.id, status: 'completed' })
                             }

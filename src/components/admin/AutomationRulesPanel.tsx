@@ -13,6 +13,7 @@ import {
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Activity, AlertCircle, CheckCircle2, Clock, Zap } from 'lucide-react';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 export function AutomationRulesPanel() {
   const [selectedRule, setSelectedRule] = useState<string | undefined>();
@@ -68,7 +69,7 @@ export function AutomationRulesPanel() {
                     <div
                       key={rule.id}
                       className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/30 transition-colors cursor-pointer"
-                      onClick={() => setSelectedRule(rule.id)}
+                      {...propsClicavel(() => setSelectedRule(rule.id))}
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">

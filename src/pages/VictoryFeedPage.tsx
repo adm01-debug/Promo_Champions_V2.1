@@ -17,6 +17,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 import { formatBRL } from '@/lib/money';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 const REACTION_EMOJIS = ['🔥', '👏', '🎉', '💪', '❤️', '🏆'];
 
 const EVENT_ICONS: Record<string, { icon: React.ElementType; color: string }> = {
@@ -111,9 +112,10 @@ const VictoryFeedPage = () => {
                         <div className="flex-1 min-w-0">
                           <div
                             className="font-bold text-sm cursor-pointer hover:text-primary transition-colors flex items-center gap-1.5"
-                            onClick={() =>
-                              (window.location.href = `/vendedor/${item.salesperson_id}`)
-                            }
+                            {...propsClicavel(
+                              () =>
+                                (window.location.href = `/vendedor/${item.salesperson_id}`)
+                            )}
                           >
                             {item.salespeople?.name || 'Vendedor'}
                             <Badge

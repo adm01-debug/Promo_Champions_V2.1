@@ -9,6 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Calendar, Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getLocalISODate } from '@/utils/dateHelpers';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 interface RescheduleDialogProps {
   task: Task | null;
@@ -135,7 +136,7 @@ export function RescheduleDialog({ task, onClose, allTasks }: RescheduleDialogPr
                   <div
                     key={t.id}
                     className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 cursor-pointer"
-                    onClick={() => handleToggleTask(t.id)}
+                    {...propsClicavel(() => handleToggleTask(t.id))}
                   >
                     <Checkbox
                       checked={selectedTasks.includes(t.id)}

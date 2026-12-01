@@ -150,6 +150,7 @@ export const BackButton: FC<BackButtonProps> = memo(
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
+                        aria-label="Abrir histórico de navegação"
                         variant={variant}
                         size="icon-sm"
                         className={cn(

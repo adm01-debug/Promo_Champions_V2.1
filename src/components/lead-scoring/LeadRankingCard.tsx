@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 import type { ScoredLead } from '@/hooks/useLeadScoring';
 import { LEAD_CATEGORY_CONFIG, FactorBar, ScoreRing } from './scoring-ui';
 import type { LeadConnectionStatus } from './scoring-ui';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 interface LeadRankingCardProps {
   leads: ScoredLead[];
@@ -168,7 +169,7 @@ export function LeadRankingCard({
               return (
                 <div
                   key={lead.id}
-                  onClick={() => onSelectLead(lead.id)}
+                  {...propsClicavel(() => onSelectLead(lead.id))}
                   className={cn(
                     'group relative flex items-center gap-6 p-5 transition-all duration-500 cursor-pointer',
                     'hover:bg-primary/4 hover:backdrop-blur-md',

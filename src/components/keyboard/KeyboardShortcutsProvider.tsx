@@ -11,7 +11,7 @@ import {
   useGlobalKeyboardShortcuts,
   useKeyboardShortcutHint,
 } from '@/hooks/useGlobalKeyboardShortcuts';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/hooks/useTheme';
 import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';

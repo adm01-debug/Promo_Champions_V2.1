@@ -2,6 +2,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
+/** Texto do motivo devolvido por mine-win-loss-patterns (campo insights_motivo). */
+const MOTIVO_INSIGHTS: Record<string, string> = {
+  sem_chave_de_ia: 'insights não gerados: chave de IA ausente no servidor',
+  sem_padroes: 'insights não gerados: nenhum padrão para analisar',
+  falha_na_ia: 'insights não gerados: a IA não respondeu',
+};
+
 export interface WinLossAnalysis {
   id: string;
   sale_id: string;
@@ -145,7 +152,12 @@ export const useMinePatterns = () => {
       return data;
     },
     onSuccess: d => {
-      toast.success(`${d?.patterns ?? 0} padrões e ${d?.insights ?? 0} insights gerados`);
+      // Idem useRunWinLossAnalysis: dizer por que não veio insight, em vez de
+      // anunciar "0 insights gerados" como se fosse sucesso.
+      const motivo = MOTIVO_INSIGHTS[d?.insights_motivo as string];
+      const resumo = `${d?.patterns ?? 0} padrões e ${d?.insights ?? 0} insights gerados`;
+      if (motivo) toast.warning(`${resumo} — ${motivo}`);
+      else toast.success(resumo);
       qc.invalidateQueries({ queryKey: ['win-loss-patterns'] });
       qc.invalidateQueries({ queryKey: ['win-loss-insights'] });
       qc.invalidateQueries({ queryKey: ['win-loss-summary'] });

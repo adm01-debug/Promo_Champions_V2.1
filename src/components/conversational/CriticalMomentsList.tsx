@@ -104,6 +104,7 @@ export const CriticalMomentsList = ({ recordingId, onSeek }: Props) => {
                         className="h-6 w-6 p-0"
                         title="Marcar como tratado"
                         onClick={() => update.mutate({ id: m.id, status: 'actioned' })}
+                        disabled={update.isPending}
                       >
                         <Check className="h-3.5 w-3.5 text-status-success" />
                       </Button>
@@ -115,6 +116,7 @@ export const CriticalMomentsList = ({ recordingId, onSeek }: Props) => {
                         className="h-6 w-6 p-0"
                         title="Descartar"
                         onClick={() => update.mutate({ id: m.id, status: 'dismissed' })}
+                        disabled={update.isPending}
                       >
                         <CircleSlash className="h-3.5 w-3.5 text-muted-foreground" />
                       </Button>

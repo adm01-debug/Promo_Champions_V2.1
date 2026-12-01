@@ -1,3 +1,4 @@
+import { propsClicavel } from '@/lib/a11y/clicavel';
 import {
   Card,
   CardContent,
@@ -156,7 +157,7 @@ export function CS360Cohorts({
               <div
                 key={s.key}
                 className="flex items-center justify-between p-2 rounded-lg border border-border/40 hover:bg-muted/50 cursor-pointer transition-colors"
-                onClick={() => onStatusClick(s.key)}
+                {...propsClicavel(() => onStatusClick(s.key))}
               >
                 <div className="flex items-center gap-2">
                   <div

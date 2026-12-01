@@ -61,3 +61,11 @@ updates:
           - "denoland/*"
           - "astral-sh/*"
           - "supabase/*"
+      # init e analyze vivem no mesmo monorepo e precisam subir juntos: se um
+      # sobe sozinho, o analyze recusa a config gravada pelo init e o job morre
+      # com "configuration error". Ja aconteceu em 22/10 (PENDENCIAS.md:180) e
+      # de novo em 30/11 com o bump do init em #780.
+      codeql:
+        patterns:
+          - "github/codeql-action"
+          - "github/codeql-action/*"

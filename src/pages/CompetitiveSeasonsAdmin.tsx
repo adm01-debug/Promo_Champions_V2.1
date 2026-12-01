@@ -169,7 +169,11 @@ const CompetitiveSeasonsAdmin = () => {
                   >
                     Cancelar
                   </Button>
-                  <Button size="sm" onClick={() => createMutation.mutate()}>
+                  <Button
+                    size="sm"
+                    onClick={() => createMutation.mutate()}
+                    disabled={createMutation.isPending}
+                  >
                     Criar Temporada
                   </Button>
                 </div>
@@ -262,6 +266,7 @@ const CompetitiveSeasonsAdmin = () => {
                             variant="outline"
                             size="sm"
                             className="text-xs"
+                            disabled={statusMutation.isPending}
                             onClick={() =>
                               statusMutation.mutate({ id: season.id, status: 'active' })
                             }
@@ -274,6 +279,7 @@ const CompetitiveSeasonsAdmin = () => {
                             variant="outline"
                             size="sm"
                             className="text-xs"
+                            disabled={statusMutation.isPending}
                             onClick={() =>
                               statusMutation.mutate({
                                 id: season.id,

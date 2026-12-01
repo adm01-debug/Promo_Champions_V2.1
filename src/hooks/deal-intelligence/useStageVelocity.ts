@@ -124,19 +124,39 @@ export const useStageBottlenecks = () =>
     staleTime: CACHE_TIMES.STALE_TIME,
   });
 
+interface RespostaRecalculo {
+  data?: { baselines?: number; estagios?: number };
+}
+
+interface RespostaDeteccao {
+  data?: {
+    alerts?: number;
+    avaliados?: number;
+    removidos?: number;
+    estagios_sem_baseline?: string[];
+  };
+}
+
 export const useRecomputeBaselines = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke(
+      const { data, error } = await supabase.functions.invoke<RespostaRecalculo>(
         'recompute-stage-baselines',
         { body: {} }
       );
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
-      toast.success('Baselines recalculadas');
+    onSuccess: resposta => {
+      const total = resposta?.data?.baselines ?? 0;
+      if (total === 0) {
+        toast.warning(
+          'Nenhuma baseline calculada: sem transição de estágio concluída no histórico'
+        );
+      } else {
+        toast.success(`${total} baselines recalculadas`);
+      }
       qc.invalidateQueries({ queryKey: ['stage-baselines'] });
       qc.invalidateQueries({ queryKey: ['stage-bottlenecks'] });
     },
@@ -148,14 +168,27 @@ export const useDetectStuckDeals = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke('detect-stuck-deals', {
-        body: {},
-      });
+      const { data, error } = await supabase.functions.invoke<RespostaDeteccao>(
+        'detect-stuck-deals',
+        { body: {} }
+      );
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
-      toast.success('Deals presos atualizados');
+    // Zero alerta tem duas causas opostas: nada travado, ou nenhum estágio com
+    // baseline para comparar. A resposta separa as duas — a tela precisa também.
+    onSuccess: resposta => {
+      const alertas = resposta?.data?.alerts ?? 0;
+      const semBaseline = resposta?.data?.estagios_sem_baseline ?? [];
+      if (alertas === 0 && semBaseline.length > 0) {
+        toast.warning(
+          `Sem baseline para ${semBaseline.join(', ')} — recalcule as baselines antes`
+        );
+      } else if (alertas === 0) {
+        toast.success('Nenhum negócio travado');
+      } else {
+        toast.success(`${alertas} negócio(s) travado(s)`);
+      }
       qc.invalidateQueries({ queryKey: ['stuck-deals'] });
       qc.invalidateQueries({ queryKey: ['deal-stage-velocity'] });
       qc.invalidateQueries({ queryKey: ['stage-bottlenecks'] });

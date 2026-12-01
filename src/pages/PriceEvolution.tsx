@@ -134,6 +134,7 @@ const PriceEvolution = () => {
                   size="sm"
                   className="gap-2"
                   onClick={() => markAllAsRead.mutate()}
+                  disabled={markAllAsRead.isPending}
                 >
                   <Bell className="h-4 w-4 text-status-warning" />
                   {unreadCount} alerta{unreadCount > 1 ? 's' : ''}
