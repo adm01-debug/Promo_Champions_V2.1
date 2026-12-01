@@ -19,6 +19,7 @@ import { ApiIntegrationSettings } from '@/components/settings/ApiIntegrationSett
 import { CustomFieldsManager } from '@/components/settings/CustomFieldsManager';
 import { FeatureFlagsAdmin } from '@/components/settings/FeatureFlagsAdmin';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -45,6 +46,7 @@ import {
   RefreshCw,
   Smartphone,
   Lock,
+  ShieldAlert,
 } from 'lucide-react';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { useUserRoles } from '@/hooks/useUserRoles';
@@ -56,6 +58,11 @@ import { FollowUpTerritoryRules } from '@/components/settings/FollowUpTerritoryR
 export default function Configuracoes() {
   const { isAdmin } = useUserRoles();
   const { isMFAEnabled, isLoading: mfaLoading } = useMFA();
+  const [searchParams] = useSearchParams();
+  // O guard de 2FA obrigatorio (ProtectedRoute) manda para ca com
+  // ?mfa=obrigatorio. Sem explicar, o usuario e jogado numa tela de
+  // configuracoes sem saber por que saiu de onde estava.
+  const mfaObrigatorio = searchParams.get('mfa') === 'obrigatorio';
   const [mfaVerified, setMfaVerified] = useState(false);
   const [reauthOpen, setReauthOpen] = useState(false);
   const [adminReauthVerified, setAdminReauthVerified] = useState(false);
@@ -92,7 +99,26 @@ export default function Configuracoes() {
             </div>
           </div>
 
-          <Tabs defaultValue="roles" className="w-full">
+          {mfaObrigatorio && (
+            <div
+              role="alert"
+              className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4"
+            >
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+              <div className="space-y-1">
+                <p className="text-sm font-semibold">
+                  Segundo fator obrigatório nesta organização
+                </p>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Cadastre o autenticador na aba <strong>Passkeys &amp; 2FA</strong> para
+                  voltar a usar o restante do sistema. Sua sessão continua ativa — nada
+                  foi perdido.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <Tabs defaultValue={mfaObrigatorio ? 'passkeys' : 'roles'} className="w-full">
             <div className="bg-muted/20 border border-border/10 p-1.5 rounded-2xl mb-8 overflow-hidden">
               <ScrollArea className="w-full whitespace-nowrap">
                 <TabsList className="inline-flex w-max gap-2 bg-transparent h-12">

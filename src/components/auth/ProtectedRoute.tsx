@@ -4,6 +4,7 @@ import { useUserRoles, AppRole } from '@/hooks/useUserRoles';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { SmartSkeleton } from '@/components/skeletons/SmartSkeleton';
+import { useMfaEnforcement } from '@/hooks/auth/useMfaEnforcement';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -21,6 +22,10 @@ export function ProtectedRoute({
   const { user, isLoading: isAuthLoading } = useAuth();
   const { currentUserRole, isLoadingCurrentRole, isAdminOrManager } = useUserRoles();
   const location = useLocation();
+  // 2FA obrigatorio por organizacao (docs/SECURITY.md:17). Com a flag
+  // `security.mfa_enforced` desligada — o estado de hoje — este hook nao faz
+  // nenhuma consulta e `precisaCadastrar` e sempre false.
+  const { precisaCadastrar } = useMfaEnforcement(location.pathname);
   const hasLoggedRef = useRef(false);
   const needsRoleCheck = requireAdminOrManager || Boolean(requiredRole);
 
@@ -53,6 +58,13 @@ export function ProtectedRoute({
   // Redirect to auth if not logged in (preserve original destination for deep links)
   if (!user) {
     return <Navigate to="/auth" replace state={{ from: location }} />;
+  }
+
+  // 2FA obrigatorio: leva ao cadastro em vez de bloquear. Nao derruba sessao e
+  // nao vale para as rotas isentas (senao o proprio cadastro ficaria
+  // inalcancavel) — ver ROTAS_ISENTAS_DE_MFA.
+  if (precisaCadastrar) {
+    return <Navigate to="/configuracoes?mfa=obrigatorio" replace />;
   }
 
   // Check for admin or manager requirement
