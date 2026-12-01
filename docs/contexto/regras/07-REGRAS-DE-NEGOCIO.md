@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3f8ac5a55d` · branch `main` · 2026-12-01 18:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f71161c4f5` · branch `main` · 2026-12-01 18:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4315,7 +4315,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1969 testes em 272 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1972 testes em 273 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4538,6 +4538,7 @@ _nenhum item encontrado_
 | `src/pages/PowerDialer.test.tsx` | 3 | PowerDialer — permissão de editar/excluir fila · usuário não admin (ex.: gestor) só vê Editar/Excluir nas próprias filas · admin vê Editar/Excluir em todas as filas |
 | `src/services/callFeedbackService.test.ts` | 3 | callFeedbackService.submitCallFeedback · insere evento call_feedback em lead_detailed_logs · propaga erro do insert |
 | `src/test/activities-soft-delete-functions.test.ts` | 3 | funções SQL ignoram activities apagadas (soft delete) · %s: toda leitura de activities filtra deleted_at IS NULL · a correção não desfaz o status canônico nem o alias anti-ambiguidade |
+| `src/test/arrastar-com-teclado.test.ts` | 3 | arrastar com teclado · toda superfície de arrastar registra KeyboardSensor · o KeyboardSensor recebe o coordinateGetter de lista ordenável |
 | `src/test/security/battle-participants-insert-policy.test.ts` | 3 | battle_participants — INSERT para admin/gestor · existe policy de INSERT viva liberando is_admin_or_manager(auth.uid()) · vendedor continua limitado à auto-inscrição |
 | `supabase/functions/receive-credit-decision/contract.test.ts` | 3 | assinatura HMAC confere com vetor conhecido · payload aprovado com limite e parcelas passa · decisao fora de aprovado/reprovado e pedido sem UUID sao rejeitados |
 | `supabase/functions/supply-dispatch/contract.test.ts` | 3 | assinatura HMAC confere com vetor conhecido · envelope preserva payload e usa id da fila como correlation_key · apenas 2xx conta como entregue |
@@ -4888,6 +4889,8 @@ _nenhum item encontrado_
 | Generate 7-day mini heatmap data (must be before early returns) | `src/components/gamification/StreakWidget.tsx` |
 | Preferência salva só vale se o papel atual tiver permissão para o modo. | `src/components/organisms/AppSidebar.tsx` |
 | Date + historico do negocio. A timeline so consulta o banco quando | `src/components/pipeline/DealCard.tsx` |
+| KeyboardSensor junto do PointerSensor: sem ele, mover negócio de etapa só | `src/components/pipeline/PipelineBoard.tsx` |
+| funciona com mouse — e mover negócio de etapa é a ação central do pipeline. | `src/components/pipeline/PipelineBoard.tsx` |
 | TabsList escondida — usada apenas para a11y (linkagem tab↔panel) */} | `src/components/playbooks/PlaybooksManager.tsx` |
 | * Win-rate medido na faixa de ~0% de desconto (0-1). */ | `src/components/pricing/DiscountOptimizer.tsx` |
 | * Variação de win-rate por ponto percentual de desconto (slope medido). */ | `src/components/pricing/DiscountOptimizer.tsx` |
@@ -5160,6 +5163,4 @@ _nenhum item encontrado_
 | critical must be strictly more urgent than low (real differentiation). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
 | At least one intermediate step must drop (no flat 3,3,3,X scale). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/diarize-call-recording/index.ts` |
-| Guard-rail estático: disparos externos não podem voltar a aceitar somente | `supabase/functions/dispatch-webhook/authz_test.ts` |
-| mesma regra antes de usar service_role e disparar destinos externos. | `supabase/functions/dispatch-webhook/index.ts` |
-| … +167 linhas — lista completa em `context.json` | |
+| … +169 linhas — lista completa em `context.json` | |

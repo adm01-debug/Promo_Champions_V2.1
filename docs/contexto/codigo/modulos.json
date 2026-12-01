@@ -6070,7 +6070,7 @@
    "modulo": "components/pipeline",
    "arquivos": 18,
    "testes": 3,
-   "linhas": 3642,
+   "linhas": 3651,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19914,7 +19914,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 21,
+   "testes": 22,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

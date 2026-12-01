@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 310,
+ "total": 311,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 237
+  "unit": 238
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 222
+   "arquivos": 223
   },
   {
    "padrao": "tests/",
@@ -1938,6 +1938,13 @@
    "linhas": 75,
    "testa": [],
    "casos": 2
+  },
+  {
+   "arquivo": "src/test/arrastar-com-teclado.test.ts",
+   "tipo": "unit",
+   "linhas": 54,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/bi-helpers.test.ts",

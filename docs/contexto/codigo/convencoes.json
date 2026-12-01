@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (222)",
+   "co-localizado (*.test) (223)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): mover negócio de etapa no pipeline passa a funcionar por teclado (#818)",
    "fix(bi): venda ganha como \"closed\" volta a contar em 4 edge functions (#817)",
    "fix(ui): regra global de carteira sai da aba de quem não é admin (#816)",
    "fix(ui): botão de escrita trava no clique e não grava duas vezes (#815)",
-   "test: destrava o gate Suítes offline, vermelho no main por duas causas (#814)",
-   "fix(bi): alerta de negócio travado volta a sair, e sem apontar venda ganha (#813)"
+   "test: destrava o gate Suítes offline, vermelho no main por duas causas (#814)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
