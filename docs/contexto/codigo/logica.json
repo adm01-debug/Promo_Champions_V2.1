@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 76,
+ "total": 77,
  "por_camada": {
   "config": 4,
   "contexts": 1,
   "integrations": 4,
-  "lib": 54,
+  "lib": 55,
   "python": 3,
   "services": 6,
   "utils": 4
@@ -597,6 +597,48 @@
     "lib/supabase",
     "pages/admin",
     "types"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/a11y/clicavel.ts",
+   "camada": "lib",
+   "exports": [
+    "propsClicavel"
+   ],
+   "export_default": null,
+   "linhas": 38,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [
+    "react"
+   ],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [
+    "button"
+   ],
+   "usado_por": 21,
+   "usado_por_modulos": [
+    "components/activities",
+    "components/admin",
+    "components/assistant",
+    "components/conversational",
+    "components/customer-success",
+    "components/deal-intelligence",
+    "components/gamification",
+    "components/intelligence",
+    "components/lead-scoring",
+    "components/notifications",
+    "components/purchase-intelligence",
+    "components/sdr",
+    "components/tasks",
+    "components/teams",
+    "components/ui",
+    "pages"
    ],
    "coberto_por_testes": 1,
    "orfao": false

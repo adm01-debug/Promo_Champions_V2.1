@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4806eaabc0b936aa59ae7cae10e281459de2c8c0",
+  "commit": "a2cee54d44048f8ed649f334e247efc9c61d8ab4",
   "branch": "main",
-  "data_commit": "2026-12-01T13:29:10-03:00",
+  "data_commit": "2026-12-01T14:16:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a2cee54",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): elemento clicável fora de botão passa a responder ao teclado (#811)"
+   },
    {
     "sha": "4806eaa",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "41e6e0e",
     "data": "2026-11-28",
     "assunto": "feat: convite para criar a primeira passkey apos o login (#771)"
-   },
-   {
-    "sha": "dc8ce3c",
-    "data": "2026-11-28",
-    "assunto": "feat: preferencias de push (categorias e horario de silencio) (#770)"
    }
   ],
-  "arquivos_mudados_7d": 184,
+  "arquivos_mudados_7d": 209,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 73
+    "mudancas": 75
    },
    {
     "pasta": "src/components/dashboard",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/win-loss",
-    "mudancas": 68
+    "mudancas": 69
    },
    {
     "pasta": "src/components/analytics",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 62
+    "mudancas": 64
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/components/deal-intelligence",
-    "mudancas": 49
+    "mudancas": 50
    },
    {
     "pasta": "src/hooks/race",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 47
+    "mudancas": 48
    },
    {
     "pasta": "src/components/competitive",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3759,
-  "arquivos_codigo": 2665,
-  "linhas_codigo": 456240,
+  "arquivos_total": 3762,
+  "arquivos_codigo": 2668,
+  "linhas_codigo": 456478,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
-  "modulos": 176,
+  "modulos": 177,
   "componentes": 1296,
   "hooks": 487,
   "edge_functions": 175,
   "tabelas": 422,
   "migrations": 719,
   "cron_jobs": 41,
-  "testes": 306,
+  "testes": 308,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -592,7 +592,7 @@
   },
   "src/components": {
    "arquivos": 1251,
-   "linhas": 196307
+   "linhas": 196336
   },
   "src/config": {
    "arquivos": 7,
@@ -615,8 +615,8 @@
    "linhas": 26793
   },
   "src/lib": {
-   "arquivos": 82,
-   "linhas": 8781
+   "arquivos": 84,
+   "linhas": 8867
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 191,
-   "linhas": 46802
+   "linhas": 46812
   },
   "src/routes": {
    "arquivos": 5,
@@ -635,8 +635,8 @@
    "linhas": 1330
   },
   "src/test": {
-   "arquivos": 19,
-   "linhas": 1658
+   "arquivos": 20,
+   "linhas": 1771
   },
   "src/types": {
    "arquivos": 4,

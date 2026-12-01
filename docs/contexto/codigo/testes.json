@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 306,
+ "total": 308,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 233
+  "unit": 235
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 218
+   "arquivos": 220
   },
   {
    "padrao": "tests/",
@@ -1473,6 +1473,15 @@
    "casos": 10
   },
   {
+   "arquivo": "src/lib/a11y/clicavel.test.tsx",
+   "tipo": "unit",
+   "linhas": 48,
+   "testa": [
+    "src/lib/a11y/clicavel.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/lib/auth/passwordErrorMessages.test.ts",
    "tipo": "unit",
    "linhas": 87,
@@ -1929,6 +1938,13 @@
     "src/utils/bi-helpers.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/clicavel-teclado.test.ts",
+   "tipo": "unit",
+   "linhas": 113,
+   "testa": [],
+   "casos": 6
   },
   {
    "arquivo": "src/test/consoleGuard.test.ts",
@@ -2777,6 +2793,7 @@
   "src/integrations/supabase/client.ts": 3,
   "src/integrations/supabase/env.ts": 1,
   "src/integrations/supabase/types.ts": 1,
+  "src/lib/a11y/clicavel.ts": 1,
   "src/lib/auth/passwordErrorMessages.ts": 1,
   "src/lib/bi/markupOverviewHelpers.ts": 1,
   "src/lib/draftMigration.ts": 1,

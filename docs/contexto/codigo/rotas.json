@@ -539,13 +539,14 @@
    "flags": [],
    "papeis": [
     "admin",
+    "button",
     "closer",
     "hybrid",
     "manager",
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 58
+   "arquivos_puxados": 59
   },
   {
    "protegida": true,
@@ -2972,6 +2973,7 @@
    "papeis": [
     "admin",
     "assistant",
+    "button",
     "closer",
     "hybrid",
     "manager",
@@ -2980,7 +2982,7 @@
     "status",
     "user"
    ],
-   "arquivos_puxados": 42
+   "arquivos_puxados": 43
   },
   {
    "protegida": false,
@@ -3066,10 +3068,11 @@
    "flags": [],
    "papeis": [
     "admin",
+    "button",
     "combobox",
     "navigation"
    ],
-   "arquivos_puxados": 68
+   "arquivos_puxados": 69
   },
   {
    "protegida": false,
@@ -4772,13 +4775,14 @@
    "flags": [],
    "papeis": [
     "admin",
+    "button",
     "closer",
     "hybrid",
     "manager",
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 102
+   "arquivos_puxados": 103
   },
   {
    "protegida": false,
@@ -4849,9 +4853,10 @@
    "flags": [],
    "papeis": [
     "alertdialog",
+    "button",
     "dialog"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 36
   },
   {
    "protegida": false,
@@ -5017,13 +5022,14 @@
    "flags": [],
    "papeis": [
     "admin",
+    "button",
     "closer",
     "hybrid",
     "manager",
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 102
+   "arquivos_puxados": 103
   },
   {
    "protegida": false,
@@ -5142,13 +5148,14 @@
    "flags": [],
    "papeis": [
     "admin",
+    "button",
     "closer",
     "hybrid",
     "manager",
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 41
+   "arquivos_puxados": 42
   },
   {
    "protegida": false,
@@ -5382,6 +5389,7 @@
    "papeis": [
     "admin",
     "alert",
+    "button",
     "champion",
     "closer",
     "columnheader",
@@ -5405,7 +5413,7 @@
     "technical",
     "toolbar"
    ],
-   "arquivos_puxados": 199
+   "arquivos_puxados": 200
   },
   {
    "protegida": false,
@@ -5450,9 +5458,10 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
-    "admin"
+    "admin",
+    "button"
    ],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -6879,10 +6888,11 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "button",
     "closer",
     "sdr"
    ],
-   "arquivos_puxados": 29
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,
@@ -6942,8 +6952,10 @@
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 41
+   "papeis": [
+    "button"
+   ],
+   "arquivos_puxados": 42
   },
   {
    "protegida": false,
@@ -7001,9 +7013,10 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
-    "alert"
+    "alert",
+    "button"
    ],
-   "arquivos_puxados": 30
+   "arquivos_puxados": 31
   },
   {
    "protegida": false,
@@ -7203,8 +7216,10 @@
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 37
+   "papeis": [
+    "button"
+   ],
+   "arquivos_puxados": 38
   },
   {
    "protegida": false,
@@ -7851,13 +7866,14 @@
    "flags": [],
    "papeis": [
     "admin",
+    "button",
     "closer",
     "hybrid",
     "manager",
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 53
   },
   {
    "protegida": false,
@@ -7907,8 +7923,10 @@
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 15
+   "papeis": [
+    "button"
+   ],
+   "arquivos_puxados": 16
   },
   {
    "protegida": false,
@@ -7942,8 +7960,10 @@
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 9
+   "papeis": [
+    "button"
+   ],
+   "arquivos_puxados": 10
   },
   {
    "protegida": false,
@@ -8064,8 +8084,10 @@
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 51
+   "papeis": [
+    "button"
+   ],
+   "arquivos_puxados": 52
   },
   {
    "protegida": false,
@@ -10879,13 +10901,14 @@
    "flags": [],
    "papeis": [
     "admin",
+    "button",
     "closer",
     "hybrid",
     "manager",
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 67
+   "arquivos_puxados": 68
   },
   {
    "protegida": false,
@@ -11061,10 +11084,11 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "button",
     "hybrid",
     "sdr"
    ],
-   "arquivos_puxados": 33
+   "arquivos_puxados": 34
   },
   {
    "protegida": false,
@@ -11322,8 +11346,10 @@
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 21
+   "papeis": [
+    "button"
+   ],
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,

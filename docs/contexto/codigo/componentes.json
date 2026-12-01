@@ -313,7 +313,7 @@
     "ActivityItemRow"
    ],
    "export_default": null,
-   "linhas": 299,
+   "linhas": 301,
    "dominio": "components/activities",
    "hooks_locais": [
     "useDeleteActivity"
@@ -564,7 +564,7 @@
     "AutomationRulesPanel"
    ],
    "export_default": null,
-   "linhas": 178,
+   "linhas": 179,
    "dominio": "components/admin",
    "hooks_locais": [
     "useAutomationLogs",
@@ -1146,7 +1146,7 @@
     "MergeConflictsResolver"
    ],
    "export_default": null,
-   "linhas": 183,
+   "linhas": 184,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -2301,7 +2301,7 @@
     "ConversationHistory"
    ],
    "export_default": null,
-   "linhas": 277,
+   "linhas": 278,
    "dominio": "components/assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -2315,7 +2315,7 @@
     "DealChatHistory"
    ],
    "export_default": null,
-   "linhas": 158,
+   "linhas": 159,
    "dominio": "components/assistant",
    "hooks_locais": [
     "useDealChatHistory"
@@ -4973,7 +4973,7 @@
     "CallRecordingUploader"
    ],
    "export_default": null,
-   "linhas": 161,
+   "linhas": 162,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useUploadCallRecording"
@@ -5228,7 +5228,7 @@
     "DiarizationTimeline"
    ],
    "export_default": null,
-   "linhas": 91,
+   "linhas": 92,
    "dominio": "components/conversational",
    "hooks_locais": [],
    "tabelas": [],
@@ -5684,7 +5684,7 @@
     "OrdersByStatus"
    ],
    "export_default": null,
-   "linhas": 177,
+   "linhas": 178,
    "dominio": "components/customer-success",
    "hooks_locais": [],
    "tabelas": [],
@@ -7268,7 +7268,7 @@
     "WeakCoverageDealsTable"
    ],
    "export_default": null,
-   "linhas": 99,
+   "linhas": 100,
    "dominio": "components/deal-intelligence",
    "hooks_locais": [
     "useWeakCoverageDeals"
@@ -8362,7 +8362,7 @@
     "CompetitiveStatusBar"
    ],
    "export_default": null,
-   "linhas": 199,
+   "linhas": 200,
    "dominio": "components/gamification",
    "hooks_locais": [
     "useAuth",
@@ -8917,7 +8917,7 @@
     "IntelligenceCommandBar"
    ],
    "export_default": null,
-   "linhas": 131,
+   "linhas": 132,
    "dominio": "components/intelligence",
    "hooks_locais": [],
    "tabelas": [],
@@ -9160,7 +9160,7 @@
     "LeadRankingCard"
    ],
    "export_default": null,
-   "linhas": 431,
+   "linhas": 432,
    "dominio": "components/lead-scoring",
    "hooks_locais": [],
    "tabelas": [],
@@ -9190,7 +9190,7 @@
     "LeadScoreExplainCard"
    ],
    "export_default": null,
-   "linhas": 398,
+   "linhas": 399,
    "dominio": "components/lead-scoring",
    "hooks_locais": [
     "useLeadScoreExplanation",
@@ -9773,7 +9773,7 @@
     "NotificationCenter"
    ],
    "export_default": null,
-   "linhas": 453,
+   "linhas": 454,
    "dominio": "components/notifications",
    "hooks_locais": [
     "useArchiveNotification",
@@ -10858,7 +10858,7 @@
     "ClientPurchaseHistory"
    ],
    "export_default": null,
-   "linhas": 539,
+   "linhas": 540,
    "dominio": "components/purchase-intelligence",
    "hooks_locais": [
     "usePurchaseHistory"
@@ -13880,7 +13880,7 @@
     "RecentProspects"
    ],
    "export_default": null,
-   "linhas": 344,
+   "linhas": 345,
    "dominio": "components/sdr",
    "hooks_locais": [
     "useLeadEnrichment"
@@ -15534,7 +15534,7 @@
     "RescheduleDialog"
    ],
    "export_default": null,
-   "linhas": 181,
+   "linhas": 182,
    "dominio": "components/tasks",
    "hooks_locais": [
     "useToast",
@@ -15598,7 +15598,7 @@
     "CreateTeamDialog"
    ],
    "export_default": null,
-   "linhas": 290,
+   "linhas": 291,
    "dominio": "components/teams",
    "hooks_locais": [
     "useAvailableClosers",
@@ -16415,7 +16415,7 @@
     "VirtualizedList"
    ],
    "export_default": null,
-   "linhas": 144,
+   "linhas": 149,
    "dominio": "components/ui",
    "hooks_locais": [],
    "tabelas": [],
@@ -17108,7 +17108,7 @@
     "SalespersonWinLossTable"
    ],
    "export_default": null,
-   "linhas": 169,
+   "linhas": 174,
    "dominio": "components/win-loss",
    "hooks_locais": [
     "useWinLossSalespersonScore"
@@ -19582,7 +19582,7 @@
     "MetasAtividades"
    ],
    "export_default": "MetasAtividades",
-   "linhas": 648,
+   "linhas": 653,
    "dominio": "pages",
    "hooks_locais": [
     "useActivityGoalProgress",
@@ -19734,7 +19734,7 @@
     "OnboardingTracking"
    ],
    "export_default": "OnboardingTracking",
-   "linhas": 265,
+   "linhas": 268,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -20629,7 +20629,7 @@
     "VictoryFeedPage"
    ],
    "export_default": "VictoryFeedPage",
-   "linhas": 307,
+   "linhas": 309,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

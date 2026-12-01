@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4806eaabc0b936aa59ae7cae10e281459de2c8c0",
+  "sha": "a2cee54d44048f8ed649f334e247efc9c61d8ab4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 16:31 UTC",
-  "files_total": 3771,
-  "code_files": 3396,
-  "code_lines": 492020
+  "generated_at": "2026-12-01 17:17 UTC",
+  "files_total": 3774,
+  "code_files": 3399,
+  "code_lines": 492258
  },
  "version": "1.3.2",
- "facts_hash": "5b025de859df2fd1",
+ "facts_hash": "7ef73469d8a86231",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,8 +433,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1423,
-   ".ts": 1160,
+   ".tsx": 1424,
+   ".ts": 1162,
    ".sql": 731,
    ".mjs": 72,
    ".js": 6,
@@ -94589,7 +94589,7 @@
      "admin_edge_cron_status",
      "toggle_workflow_active"
     ],
-    "deps_count": 57
+    "deps_count": 58
    },
    {
     "path": "",
@@ -94973,7 +94973,7 @@
      "renewal-automation"
     ],
     "rpc_transitive": [],
-    "deps_count": 40
+    "deps_count": 41
    },
    {
     "path": "",
@@ -95021,7 +95021,7 @@
     "rpc_transitive": [
      "merge_clients"
     ],
-    "deps_count": 19
+    "deps_count": 20
    },
    {
     "path": "",
@@ -95247,7 +95247,7 @@
      "get_active_salespeople",
      "get_dashboard_kpis"
     ],
-    "deps_count": 59
+    "deps_count": 60
    },
    {
     "path": "",
@@ -95846,7 +95846,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 32
+    "deps_count": 33
    },
    {
     "path": "",
@@ -96111,7 +96111,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 40
+    "deps_count": 41
    },
    {
     "path": "/atividades",
@@ -96134,7 +96134,7 @@
     "rpc_transitive": [
      "merge_clients"
     ],
-    "deps_count": 67
+    "deps_count": 68
    },
    {
     "path": "/auth",
@@ -96459,7 +96459,7 @@
     "rpc_transitive": [
      "get_current_salesperson_id"
     ],
-    "deps_count": 34
+    "deps_count": 35
    },
    {
     "path": "/conversational-intelligence/insights",
@@ -96510,7 +96510,7 @@
      "get_current_salesperson_id",
      "search_call_library"
     ],
-    "deps_count": 96
+    "deps_count": 97
    },
    {
     "path": "/corrida/espectador/:seasonId, /race-arena/spectator/:seasonId",
@@ -96547,7 +96547,7 @@
      "get_active_salespeople",
      "get_dashboard_kpis"
     ],
-    "deps_count": 61
+    "deps_count": 62
    },
    {
     "path": "/dashboard-custom",
@@ -96624,7 +96624,7 @@
      "winloss-webhook-replay"
     ],
     "rpc_transitive": [],
-    "deps_count": 192
+    "deps_count": 193
    },
    {
     "path": "/desafios",
@@ -96862,7 +96862,7 @@
      "generate-executive-briefing"
     ],
     "rpc_transitive": [],
-    "deps_count": 28
+    "deps_count": 29
    },
    {
     "path": "/inteligencia-compras",
@@ -96884,7 +96884,7 @@
      "get_client_purchase_heatmap",
      "get_purchase_intelligence_summary"
     ],
-    "deps_count": 40
+    "deps_count": 41
    },
    {
     "path": "/inteligencia-preditiva",
@@ -96905,7 +96905,7 @@
     "rpc_transitive": [
      "get_score_trend"
     ],
-    "deps_count": 29
+    "deps_count": 30
    },
    {
     "path": "/kanban-clientes",
@@ -96953,7 +96953,7 @@
     "rpc_transitive": [
      "get_score_trend"
     ],
-    "deps_count": 36
+    "deps_count": 37
    },
    {
     "path": "/mapa-clientes",
@@ -97105,7 +97105,7 @@
      "mark_all_notifications_read",
      "send_notification"
     ],
-    "deps_count": 51
+    "deps_count": 52
    },
    {
     "path": "/nps",
@@ -97118,7 +97118,7 @@
     "rpc_transitive": [
      "get_current_salesperson_id"
     ],
-    "deps_count": 14
+    "deps_count": 15
    },
    {
     "path": "/onboarding-tracking",
@@ -97127,7 +97127,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 9
+    "deps_count": 10
    },
    {
     "path": "/orcamentos",
@@ -97155,7 +97155,7 @@
      "get_auto_paused_count",
      "transition_sale_status"
     ],
-    "deps_count": 39
+    "deps_count": 40
    },
    {
     "path": "/perfil-gamer",
@@ -97380,7 +97380,7 @@
      "log_audit_event",
      "next_dialer_item"
     ],
-    "deps_count": 92
+    "deps_count": 93
    },
    {
     "path": "/tarefas",
@@ -97408,7 +97408,7 @@
      "get_current_salesperson_id",
      "merge_clients"
     ],
-    "deps_count": 61
+    "deps_count": 62
    },
    {
     "path": "/team-activity",
@@ -97522,7 +97522,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 20
+    "deps_count": 21
    },
    {
     "path": "/win-loss-intelligence",
@@ -107857,7 +107857,7 @@
   {
    "module": "src/components",
    "files": 1251,
-   "lines": 196306,
+   "lines": 196335,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108664,8 +108664,8 @@
   },
   {
    "module": "src/lib",
-   "files": 82,
-   "lines": 8781,
+   "files": 84,
+   "lines": 8867,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -108704,6 +108704,7 @@
     "utils.ts: cn",
     "webVitals.ts: reportWebVitals",
     "winRate.ts: winRate",
+    "clicavel.ts: propsClicavel",
     "passwordErrorMessages.ts: classifyPasswordError",
     "dossierPdfGenerator.ts: generateDossierPDF",
     "industryRecommendations.ts: getExpertRecommendations",
@@ -108714,8 +108715,7 @@
     "easings.ts: EASE_F1_BRAKE",
     "salesReportPdf.ts: generateSalesReportPdf",
     "csvExport.ts: buildRevenueForecastCsv",
-    "forecastEngine.ts: HistoricalPoint, ForecastResult, computeRevenueForecast, incrementPeriod, applyWhatIf",
-    "chunkedIn.ts: PostgrestLike, chunkedIn"
+    "forecastEngine.ts: HistoricalPoint, ForecastResult, computeRevenueForecast, incrementPeriod, applyWhatIf"
    ],
    "docs": [
     "analytics.ts: Product Analytics — lightweight client-side tracker. Estratégia otimizada: mantém a sessão de página em memória e grava UMA única linha no flush (saída/troca de rota). Isso substitui o antigo par INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50% das chamadas ao Postgres e eli …",
@@ -108791,6 +108791,8 @@
     "src/lib/webVitals.ts",
     "src/lib/winRate.test.ts",
     "src/lib/winRate.ts",
+    "src/lib/a11y/clicavel.test.tsx",
+    "src/lib/a11y/clicavel.ts",
     "src/lib/auth/passwordErrorMessages.test.ts",
     "src/lib/auth/passwordErrorMessages.ts",
     "src/lib/bi/dossierPdfGenerator.ts",
@@ -108828,15 +108830,13 @@
     "src/lib/winloss/riskReasons.ts",
     "src/lib/winloss/riskSeverity.test.ts",
     "src/lib/winloss/riskSeverity.ts",
-    "src/lib/winloss/scenarioChartKey.test.ts",
-    "src/lib/winloss/scenarioChartKey.ts",
-    "src/lib/winloss/severityFromScore.test.ts"
+    "src/lib/winloss/scenarioChartKey.test.ts"
    ]
   },
   {
    "module": "src/pages",
    "files": 191,
-   "lines": 46802,
+   "lines": 46812,
    "tables": [
     "achievements",
     "activities",
@@ -109119,8 +109119,8 @@
   },
   {
    "module": "src/test",
-   "files": 19,
-   "lines": 1658,
+   "files": 20,
+   "lines": 1771,
    "tables": [],
    "exports": [
     "consoleGuard.ts: ConsoleLevel, formatConsoleArgs, allowConsoleError, allowConsoleWarn, resetConsoleGuard, unexpectedConsoleOutput",
@@ -109155,6 +109155,7 @@
     "src/test/activities-bets-migration.test.ts",
     "src/test/activities-soft-delete-functions.test.ts",
     "src/test/bi-helpers.test.ts",
+    "src/test/clicavel-teclado.test.ts",
     "src/test/consoleGuard.test.ts",
     "src/test/consoleGuard.ts",
     "src/test/csv-export.test.ts",
@@ -124993,6 +124994,10 @@
    {
     "file": "src/lib/webVitals.ts",
     "text": "swallow — telemetry must never break UX */"
+   },
+   {
+    "file": "src/lib/a11y/clicavel.ts",
+    "text": "notificação, escolher negócio na tabela de cobertura."
    },
    {
     "file": "src/lib/bi/markupOverviewHelpers.ts",
@@ -148976,6 +148981,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/lib/a11y/clicavel.ts",
+    "field": "role",
+    "value": "button",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/a11y/clicavel.ts",
+    "field": "role",
+    "value": "button",
+    "kind": "escreve"
+   },
+   {
     "file": "src/lib/revenueForecast/csvExport.ts",
     "field": "type",
     "value": "history",
@@ -164236,6 +164253,30 @@
     "name": "aceita decimais de entrada (pesos/ponderações)"
    },
    {
+    "file": "src/lib/a11y/clicavel.test.tsx",
+    "name": "propsClicavel"
+   },
+   {
+    "file": "src/lib/a11y/clicavel.test.tsx",
+    "name": "expõe o elemento como botão alcançável por teclado"
+   },
+   {
+    "file": "src/lib/a11y/clicavel.test.tsx",
+    "name": "Enter ativa"
+   },
+   {
+    "file": "src/lib/a11y/clicavel.test.tsx",
+    "name": "Espaço ativa e não rola a página"
+   },
+   {
+    "file": "src/lib/a11y/clicavel.test.tsx",
+    "name": "outras teclas não ativam"
+   },
+   {
+    "file": "src/lib/a11y/clicavel.test.tsx",
+    "name": "clique de mouse continua funcionando"
+   },
+   {
     "file": "src/lib/auth/passwordErrorMessages.test.ts",
     "name": "classifyPasswordError"
    },
@@ -165490,6 +165531,14 @@
    {
     "file": "src/test/bi-helpers.test.ts",
     "name": "computeForecast should calculate forecast metrics"
+   },
+   {
+    "file": "src/test/clicavel-teclado.test.ts",
+    "name": "acionável por teclado"
+   },
+   {
+    "file": "src/test/clicavel-teclado.test.ts",
+    "name": "nenhum elemento clicável fora de <button> fica sem acesso por teclado"
    },
    {
     "file": "src/test/consoleGuard.test.ts",
@@ -195368,6 +195417,9 @@
      ],
      "gestao": [
       "compara:src/hooks/dashboard/useDashboardPriorities.ts"
+     ],
+     "button": [
+      "escreve:src/lib/a11y/clicavel.ts"
      ],
      "authenticated": [
       "compara:supabase/functions/_shared/auth-client.ts",
@@ -233706,7 +233758,7 @@
   },
   "src/components/activities/ActivityItemRow.tsx": {
    "path": "src/components/activities/ActivityItemRow.tsx",
-   "lines": 299,
+   "lines": 301,
    "exports": [
     "const ActivityItemRow"
    ],
@@ -234014,7 +234066,7 @@
   },
   "src/components/admin/AutomationRulesPanel.tsx": {
    "path": "src/components/admin/AutomationRulesPanel.tsx",
-   "lines": 178,
+   "lines": 179,
    "exports": [
     "function AutomationRulesPanel"
    ]
@@ -234087,7 +234139,7 @@
   },
   "src/components/admin/MergeConflictsResolver.tsx": {
    "path": "src/components/admin/MergeConflictsResolver.tsx",
-   "lines": 183,
+   "lines": 184,
    "exports": [
     "const MergeConflictsResolver"
    ]
@@ -235873,7 +235925,7 @@
   },
   "src/components/assistant/ConversationHistory.tsx": {
    "path": "src/components/assistant/ConversationHistory.tsx",
-   "lines": 277,
+   "lines": 278,
    "exports": [
     "function ConversationHistory"
    ],
@@ -235895,7 +235947,7 @@
   },
   "src/components/assistant/DealChatHistory.tsx": {
    "path": "src/components/assistant/DealChatHistory.tsx",
-   "lines": 158,
+   "lines": 159,
    "exports": [
     "function DealChatHistory"
    ]
@@ -238907,7 +238959,7 @@
   },
   "src/components/conversational/CallRecordingUploader.tsx": {
    "path": "src/components/conversational/CallRecordingUploader.tsx",
-   "lines": 161,
+   "lines": 162,
    "exports": [
     "function CallRecordingUploader"
    ],
@@ -239065,7 +239117,7 @@
   },
   "src/components/conversational/DiarizationTimeline.tsx": {
    "path": "src/components/conversational/DiarizationTimeline.tsx",
-   "lines": 91,
+   "lines": 92,
    "exports": [
     "function DiarizationTimeline"
    ]
@@ -239609,7 +239661,7 @@
   },
   "src/components/customer-success/CS360Cohorts.tsx": {
    "path": "src/components/customer-success/CS360Cohorts.tsx",
-   "lines": 177,
+   "lines": 178,
    "exports": [
     "interface CohortData",
     "interface OrdersByStatus",
@@ -241047,7 +241099,7 @@
   },
   "src/components/deal-intelligence/WeakCoverageDealsTable.tsx": {
    "path": "src/components/deal-intelligence/WeakCoverageDealsTable.tsx",
-   "lines": 99,
+   "lines": 100,
    "exports": [
     "function WeakCoverageDealsTable"
    ]
@@ -242280,7 +242332,7 @@
   },
   "src/components/gamification/CompetitiveStatusBar.tsx": {
    "path": "src/components/gamification/CompetitiveStatusBar.tsx",
-   "lines": 199,
+   "lines": 200,
    "exports": [
     "function CompetitiveStatusBar"
    ],
@@ -242801,7 +242853,7 @@
   },
   "src/components/intelligence/IntelligenceCommandBar.tsx": {
    "path": "src/components/intelligence/IntelligenceCommandBar.tsx",
-   "lines": 131,
+   "lines": 132,
    "exports": [
     "const IntelligenceCommandBar"
    ]
@@ -243052,7 +243104,7 @@
   },
   "src/components/lead-scoring/LeadRankingCard.tsx": {
    "path": "src/components/lead-scoring/LeadRankingCard.tsx",
-   "lines": 431,
+   "lines": 432,
    "exports": [
     "function LeadRankingCard"
    ]
@@ -243066,7 +243118,7 @@
   },
   "src/components/lead-scoring/LeadScoreExplainCard.tsx": {
    "path": "src/components/lead-scoring/LeadScoreExplainCard.tsx",
-   "lines": 398,
+   "lines": 399,
    "exports": [
     "const LeadScoreExplainCard"
    ]
@@ -243597,7 +243649,7 @@
   },
   "src/components/notifications/NotificationCenter.tsx": {
    "path": "src/components/notifications/NotificationCenter.tsx",
-   "lines": 453,
+   "lines": 454,
    "exports": [
     "function NotificationCenter"
    ],
@@ -244993,7 +245045,7 @@
   },
   "src/components/purchase-intelligence/ClientPurchaseHistory.tsx": {
    "path": "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
-   "lines": 539,
+   "lines": 540,
    "exports": [
     "function ClientPurchaseHistory"
    ],
@@ -248329,7 +248381,7 @@
   },
   "src/components/sdr/RecentProspects.tsx": {
    "path": "src/components/sdr/RecentProspects.tsx",
-   "lines": 344,
+   "lines": 345,
    "exports": [
     "function RecentProspects"
    ],
@@ -250185,7 +250237,7 @@
   },
   "src/components/tasks/RescheduleDialog.tsx": {
    "path": "src/components/tasks/RescheduleDialog.tsx",
-   "lines": 181,
+   "lines": 182,
    "exports": [
     "function RescheduleDialog"
    ],
@@ -250234,7 +250286,7 @@
   },
   "src/components/teams/CreateTeamDialog.tsx": {
    "path": "src/components/teams/CreateTeamDialog.tsx",
-   "lines": 290,
+   "lines": 291,
    "exports": [
     "function CreateTeamDialog"
    ],
@@ -250640,7 +250692,7 @@
   },
   "src/components/ui/virtualized-list.tsx": {
    "path": "src/components/ui/virtualized-list.tsx",
-   "lines": 144,
+   "lines": 149,
    "exports": [
     "function VirtualizedList"
    ],
@@ -251361,7 +251413,7 @@
   },
   "src/components/win-loss/SalespersonWinLossTable.tsx": {
    "path": "src/components/win-loss/SalespersonWinLossTable.tsx",
-   "lines": 169,
+   "lines": 174,
    "exports": [
     "function SalespersonWinLossTable"
    ]
@@ -273602,6 +273654,41 @@
     "const winRate"
    ]
   },
+  "src/lib/a11y/clicavel.test.tsx": {
+   "path": "src/lib/a11y/clicavel.test.tsx",
+   "lines": 48,
+   "is_test": true,
+   "tests": [
+    "propsClicavel",
+    "expõe o elemento como botão alcançável por teclado",
+    "Enter ativa",
+    "Espaço ativa e não rola a página",
+    "outras teclas não ativam",
+    "clique de mouse continua funcionando"
+   ]
+  },
+  "src/lib/a11y/clicavel.ts": {
+   "path": "src/lib/a11y/clicavel.ts",
+   "lines": 38,
+   "exports": [
+    "function propsClicavel"
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "button",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "button",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "notificação, escolher negócio na tabela de cobertura."
+   ]
+  },
   "src/lib/auth/passwordErrorMessages.test.ts": {
    "path": "src/lib/auth/passwordErrorMessages.test.ts",
    "lines": 87,
@@ -276387,7 +276474,7 @@
   },
   "src/pages/MetasAtividades.tsx": {
    "path": "src/pages/MetasAtividades.tsx",
-   "lines": 648,
+   "lines": 653,
    "exports": [
     "function MetasAtividades"
    ],
@@ -276609,7 +276696,7 @@
   },
   "src/pages/OnboardingTracking.tsx": {
    "path": "src/pages/OnboardingTracking.tsx",
-   "lines": 265,
+   "lines": 268,
    "exports": [
     "default OnboardingTracking"
    ],
@@ -277432,7 +277519,7 @@
   },
   "src/pages/VictoryFeedPage.tsx": {
    "path": "src/pages/VictoryFeedPage.tsx",
-   "lines": 307,
+   "lines": 309,
    "exports": [
     "default VictoryFeedPage"
    ]
@@ -279692,6 +279779,18 @@
     "buildSalespeoplePerformance should calculate correct metrics",
     "computePipelineHealth should calculate health metrics",
     "computeForecast should calculate forecast metrics"
+   ]
+  },
+  "src/test/clicavel-teclado.test.ts": {
+   "path": "src/test/clicavel-teclado.test.ts",
+   "lines": 113,
+   "is_test": true,
+   "rule_comments": [
+    "assim — selecionar lead, abrir notificação, escolher negócio na tabela de"
+   ],
+   "tests": [
+    "acionável por teclado",
+    "nenhum elemento clicável fora de <button> fica sem acesso por teclado"
    ]
   },
   "src/test/consoleGuard.test.ts": {
@@ -303677,10 +303776,44 @@
   }
  },
  "git": {
-  "sha": "4806eaabc0b936aa59ae7cae10e281459de2c8c0",
+  "sha": "a2cee54d44048f8ed649f334e247efc9c61d8ab4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a2cee54",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): elemento clicável fora de botão passa a responder ao teclado (#811)",
+    "files": [
+     "src/components/activities/ActivityItemRow.tsx",
+     "src/components/admin/AutomationRulesPanel.tsx",
+     "src/components/admin/MergeConflictsResolver.tsx",
+     "src/components/assistant/ConversationHistory.tsx",
+     "src/components/assistant/DealChatHistory.tsx",
+     "src/components/conversational/CallRecordingUploader.tsx",
+     "src/components/conversational/DiarizationTimeline.tsx",
+     "src/components/customer-success/CS360Cohorts.tsx",
+     "src/components/deal-intelligence/WeakCoverageDealsTable.tsx",
+     "src/components/gamification/CompetitiveStatusBar.tsx",
+     "src/components/intelligence/IntelligenceCommandBar.tsx",
+     "src/components/lead-scoring/LeadRankingCard.tsx",
+     "src/components/lead-scoring/LeadScoreExplainCard.tsx",
+     "src/components/notifications/NotificationCenter.tsx",
+     "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
+     "src/components/sdr/RecentProspects.tsx",
+     "src/components/tasks/RescheduleDialog.tsx",
+     "src/components/teams/CreateTeamDialog.tsx",
+     "src/components/ui/virtualized-list.tsx",
+     "src/components/win-loss/SalespersonWinLossTable.tsx",
+     "src/lib/a11y/clicavel.test.tsx",
+     "src/lib/a11y/clicavel.ts",
+     "src/pages/MetasAtividades.tsx",
+     "src/pages/OnboardingTracking.tsx",
+     "src/pages/VictoryFeedPage.tsx",
+     "src/test/clicavel-teclado.test.ts"
+    ]
+   },
    {
     "sha": "4806eaa",
     "date": "2026-12-01",
@@ -304072,15 +304205,6 @@
      "src/routes/lazyPages.ts",
      "src/routes/routeAccess.ts"
     ]
-   },
-   {
-    "sha": "d44d566",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "infra: workflow que provisiona os secrets da integração de crédito (Champions + Finance) (#764)",
-    "files": [
-     ".github/workflows/provisionar-secret-finance-credito.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -304105,6 +304229,10 @@
     3
    ],
    [
+    "src/components/notifications/NotificationCenter.tsx",
+    2
+   ],
+   [
     "src/components/navigation/BackButton.tsx",
     2
    ],
@@ -304125,43 +304253,39 @@
     2
    ],
    [
-    "index.html",
+    "src/components/activities/ActivityItemRow.tsx",
     1
    ],
    [
-    "src/config/assets-referenciados.test.ts",
+    "src/components/admin/AutomationRulesPanel.tsx",
     1
    ],
    [
-    "src/components/analytics/ObjectionsLibrary.tsx",
+    "src/components/admin/MergeConflictsResolver.tsx",
     1
    ],
    [
-    "src/components/bi/BIFilterBar.tsx",
+    "src/components/assistant/ConversationHistory.tsx",
     1
    ],
    [
-    "src/components/coaching/sessions/SessionNotesEditor.tsx",
+    "src/components/assistant/DealChatHistory.tsx",
     1
    ],
    [
-    "src/components/competitive/VictoryFeedItem.tsx",
+    "src/components/conversational/CallRecordingUploader.tsx",
     1
    ],
    [
-    "src/components/dashboard/Speedometer.tsx",
+    "src/components/conversational/DiarizationTimeline.tsx",
     1
    ],
    [
-    "src/components/engagement/BulkComposer/BulkDraftRow.tsx",
+    "src/components/customer-success/CS360Cohorts.tsx",
     1
    ],
    [
-    "src/components/gamification/WeeklyChallengesCard.tsx",
-    1
-   ],
-   [
-    "src/components/icp/ICPConfigForm.tsx",
+    "src/components/deal-intelligence/WeakCoverageDealsTable.tsx",
     1
    ]
   ]

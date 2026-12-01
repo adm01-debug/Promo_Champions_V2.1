@@ -131,7 +131,7 @@
    "modulo": "components/activities",
    "arquivos": 21,
    "testes": 2,
-   "linhas": 4834,
+   "linhas": 4836,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -189,6 +189,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "button",
     "combobox",
     "navigation"
    ],
@@ -218,6 +219,7 @@
     "hooks/sales",
     "integrations/supabase",
     "lib",
+    "lib/a11y",
     "utils"
    ],
    "pacotes_externos": [
@@ -239,7 +241,7 @@
    "modulo": "components/admin",
    "arquivos": 60,
    "testes": 4,
-   "linhas": 8295,
+   "linhas": 8297,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -404,6 +406,7 @@
     "hooks/win-loss",
     "integrations/supabase",
     "lib",
+    "lib/a11y",
     "lib/supabase"
    ],
    "pacotes_externos": [
@@ -720,7 +723,7 @@
    "modulo": "components/assistant",
    "arquivos": 13,
    "testes": 1,
-   "linhas": 2544,
+   "linhas": 2546,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -777,6 +780,7 @@
     "admin",
     "alert",
     "assistant",
+    "button",
     "closer",
     "hybrid",
     "manager",
@@ -810,7 +814,8 @@
     "hooks/sales",
     "hooks/tasks",
     "integrations/supabase",
-    "lib"
+    "lib",
+    "lib/a11y"
    ],
    "pacotes_externos": [
     "@tanstack/react-query",
@@ -2026,7 +2031,7 @@
    "modulo": "components/conversational",
    "arquivos": 59,
    "testes": 2,
-   "linhas": 6269,
+   "linhas": 6271,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2145,6 +2150,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "button",
     "closer",
     "hybrid",
     "manager",
@@ -2171,6 +2177,7 @@
     "hooks/sales",
     "integrations/supabase",
     "lib",
+    "lib/a11y",
     "services",
     "types"
    ],
@@ -2188,7 +2195,7 @@
    "modulo": "components/customer-success",
    "arquivos": 12,
    "testes": 0,
-   "linhas": 2740,
+   "linhas": 2741,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2218,7 +2225,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "button"
+   ],
    "diretos": {
     "edges": [
      "csat-ces-trigger",
@@ -2240,6 +2249,7 @@
     "hooks/customer-success",
     "integrations/supabase",
     "lib",
+    "lib/a11y",
     "utils"
    ],
    "pacotes_externos": [
@@ -2491,6 +2501,7 @@
    "papeis": [
     "admin",
     "assistant",
+    "button",
     "closer",
     "hybrid",
     "listbox",
@@ -2568,7 +2579,7 @@
    "modulo": "components/deal-intelligence",
    "arquivos": 47,
    "testes": 1,
-   "linhas": 4753,
+   "linhas": 4754,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2645,6 +2656,7 @@
    ],
    "flags": [],
    "papeis": [
+    "button",
     "champion",
     "economic",
     "technical"
@@ -2668,6 +2680,7 @@
     "contexts",
     "hooks/deal-intelligence",
     "lib",
+    "lib/a11y",
     "types"
    ],
    "pacotes_externos": [
@@ -3502,7 +3515,7 @@
    "modulo": "components/gamification",
    "arquivos": 24,
    "testes": 0,
-   "linhas": 4445,
+   "linhas": 4446,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3574,6 +3587,7 @@
    ],
    "flags": [],
    "papeis": [
+    "button",
     "listbox",
     "status"
    ],
@@ -3605,6 +3619,7 @@
     "hooks/gamification",
     "integrations/supabase",
     "lib",
+    "lib/a11y",
     "lib/supabase",
     "services"
    ],
@@ -3777,7 +3792,7 @@
    "modulo": "components/intelligence",
    "arquivos": 10,
    "testes": 1,
-   "linhas": 1867,
+   "linhas": 1868,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3820,6 +3835,7 @@
    ],
    "flags": [],
    "papeis": [
+    "button",
     "closer",
     "sdr"
    ],
@@ -3842,7 +3858,8 @@
     "hooks/executive-briefing",
     "hooks/revenue",
     "integrations/supabase",
-    "lib"
+    "lib",
+    "lib/a11y"
    ],
    "pacotes_externos": [
     "@tanstack/react-query",
@@ -3997,7 +4014,7 @@
    "modulo": "components/lead-scoring",
    "arquivos": 13,
    "testes": 0,
-   "linhas": 2251,
+   "linhas": 2253,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4034,7 +4051,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "button"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -4051,6 +4070,7 @@
     "hooks/scoring",
     "integrations/supabase",
     "lib",
+    "lib/a11y",
     "lib/supabase",
     "utils"
    ],
@@ -5083,7 +5103,7 @@
    "modulo": "components/notifications",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 750,
+   "linhas": 751,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5123,7 +5143,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "button"
+   ],
    "diretos": {
     "edges": [
      "send-alert-notifications"
@@ -5141,7 +5163,8 @@
     "hooks",
     "hooks/sales",
     "integrations/supabase",
-    "lib"
+    "lib",
+    "lib/a11y"
    ],
    "pacotes_externos": [
     "date-fns",
@@ -6456,7 +6479,8 @@
    ],
    "flags": [],
    "papeis": [
-    "alert"
+    "alert",
+    "button"
    ],
    "diretos": {
     "edges": [],
@@ -6637,7 +6661,7 @@
    "modulo": "components/purchase-intelligence",
    "arquivos": 10,
    "testes": 5,
-   "linhas": 2668,
+   "linhas": 2669,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6675,7 +6699,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "button"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [
@@ -6697,6 +6723,7 @@
     "hooks/purchase-intelligence",
     "integrations/supabase",
     "lib",
+    "lib/a11y",
     "utils"
    ],
    "pacotes_externos": [
@@ -7634,7 +7661,7 @@
    "modulo": "components/sdr",
    "arquivos": 26,
    "testes": 0,
-   "linhas": 5318,
+   "linhas": 5319,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7704,6 +7731,7 @@
    ],
    "flags": [],
    "papeis": [
+    "button",
     "closer",
     "hybrid"
    ],
@@ -7745,6 +7773,7 @@
     "hooks/sequences",
     "integrations/supabase",
     "lib",
+    "lib/a11y",
     "utils"
    ],
    "pacotes_externos": [
@@ -8370,7 +8399,7 @@
    "modulo": "components/tasks",
    "arquivos": 7,
    "testes": 1,
-   "linhas": 1555,
+   "linhas": 1556,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8428,6 +8457,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "button",
     "closer",
     "hybrid",
     "manager",
@@ -8451,6 +8481,7 @@
     "hooks/crm",
     "hooks/sales",
     "lib",
+    "lib/a11y",
     "utils"
    ],
    "pacotes_externos": [
@@ -8468,7 +8499,7 @@
    "modulo": "components/teams",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 820,
+   "linhas": 821,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8500,6 +8531,7 @@
    ],
    "flags": [],
    "papeis": [
+    "button",
     "hybrid",
     "sdr"
    ],
@@ -8515,7 +8547,8 @@
     "components/ui",
     "hooks",
     "hooks/sales",
-    "lib"
+    "lib",
+    "lib/a11y"
    ],
    "pacotes_externos": [
     "@hookform/resolvers",
@@ -9390,7 +9423,7 @@
    "modulo": "components/ui",
    "arquivos": 45,
    "testes": 0,
-   "linhas": 4790,
+   "linhas": 4795,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -9414,6 +9447,7 @@
    "flags": [],
    "papeis": [
     "alert",
+    "button",
     "link",
     "navigation",
     "presentation"
@@ -9529,7 +9563,8 @@
    ],
    "depende_de_modulos": [
     "hooks",
-    "lib"
+    "lib",
+    "lib/a11y"
    ],
    "pacotes_externos": [
     "@radix-ui/react-alert-dialog",
@@ -9706,7 +9741,7 @@
    "modulo": "components/win-loss",
    "arquivos": 62,
    "testes": 0,
-   "linhas": 11101,
+   "linhas": 11106,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -15710,6 +15745,53 @@
    ]
   },
   {
+   "modulo": "lib/a11y",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 38,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [
+    "button"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/activities",
+    "components/admin",
+    "components/assistant",
+    "components/conversational",
+    "components/customer-success",
+    "components/deal-intelligence",
+    "components/gamification",
+    "components/intelligence",
+    "components/lead-scoring",
+    "components/notifications",
+    "components/purchase-intelligence",
+    "components/sdr",
+    "components/tasks",
+    "components/teams",
+    "components/ui",
+    "pages"
+   ],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
    "modulo": "lib/auth",
    "arquivos": 1,
    "testes": 1,
@@ -16131,7 +16213,7 @@
    "modulo": "pages",
    "arquivos": 161,
    "testes": 12,
-   "linhas": 40107,
+   "linhas": 40117,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -17963,6 +18045,7 @@
     "hooks/win-loss",
     "integrations/supabase",
     "lib",
+    "lib/a11y",
     "lib/auth",
     "lib/reports",
     "lib/revenueForecast",
@@ -19843,7 +19926,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 19,
+   "testes": 20,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
