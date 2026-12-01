@@ -14,7 +14,14 @@
 - TOTP-based (Time-based One-Time Password)
 - QR code generation for easy setup
 - Backup codes available
-- Can be enforced organization-wide
+- **Pode ser exigido para toda a organização** pela feature flag
+  `security.mfa_enforced` (cadastrada desligada em
+  `supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql`; liga-se na tela
+  de Feature Flags, sem deploy). Com a flag ligada, quem não tem fator
+  verificado é levado para `/configuracoes?mfa=obrigatorio` para cadastrar —
+  o guard **não** derruba sessão nem bloqueia login, e as rotas
+  `/configuracoes`, `/auth`, `/seguranca` e `/acesso-negado` ficam isentas para
+  o cadastro continuar possível (`src/hooks/auth/useMfaEnforcement.ts`).
 
 ### Session Management
 
