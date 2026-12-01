@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { TrendingDown, ShieldCheck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -14,7 +15,12 @@ import { cn } from '@/lib/utils';
 import { fmtCurrency, fmtPct } from './pricing-ui';
 import type { TopDiscounter } from '@/hooks/usePricingIntelligence';
 
+const PREVIEW = 5;
+
 export function TopDiscountersCard({ discounters }: { discounters: TopDiscounter[] }) {
+  const [verTodos, setVerTodos] = useState(false);
+  const visiveis = verTodos ? discounters : discounters.slice(0, PREVIEW);
+
   return (
     <Card className="glass border-white/5 shadow-2xl overflow-hidden group">
       <CardHeader className="border-b border-white/5 bg-white/5 pb-6">
@@ -62,7 +68,7 @@ export function TopDiscountersCard({ discounters }: { discounters: TopDiscounter
               </TableRow>
             </TableHeader>
             <TableBody>
-              {discounters.slice(0, 5).map((s, idx) => (
+              {visiveis.map((s, idx) => (
                 <TableRow
                   key={s.salesperson_id}
                   className="border-white/5 hover:bg-white/3 transition-all group/row"
@@ -97,14 +103,20 @@ export function TopDiscountersCard({ discounters }: { discounters: TopDiscounter
             </TableBody>
           </Table>
         )}
-        <div className="p-4 bg-white/5 border-t border-white/5">
-          <Button
-            variant="ghost"
-            className="w-full text-[10px] font-black tracking-widest uppercase text-muted-foreground hover:text-primary hover:bg-transparent"
-          >
-            Ver Ranking Completo de Erosão
-          </Button>
-        </div>
+        {discounters.length > PREVIEW && (
+          <div className="p-4 bg-white/5 border-t border-white/5">
+            <Button
+              variant="ghost"
+              onClick={() => setVerTodos(v => !v)}
+              aria-expanded={verTodos}
+              className="w-full text-[10px] font-black tracking-widest uppercase text-muted-foreground hover:text-primary hover:bg-transparent"
+            >
+              {verTodos
+                ? `Mostrar Apenas o Top ${PREVIEW}`
+                : `Ver Ranking Completo de Erosão (${discounters.length})`}
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
