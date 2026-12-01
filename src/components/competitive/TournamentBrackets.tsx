@@ -341,6 +341,7 @@ function TournamentBracketsComponent() {
                           size="sm"
                           className="shadow-lg shadow-primary/20 font-black uppercase tracking-widest text-[10px] italic h-9 px-5 rounded-xl animate-pulse-subtle"
                           onClick={() => startTournament.mutate(t.id)}
+                          disabled={startTournament.isPending}
                         >
                           <Zap className="h-4 w-4 mr-2" /> Iniciar Copa
                         </Button>

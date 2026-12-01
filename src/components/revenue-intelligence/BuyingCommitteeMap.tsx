@@ -207,6 +207,7 @@ export const BuyingCommitteeMap: FC<Props> = ({ saleId }) => {
                     size="icon"
                     variant="ghost"
                     aria-label="Remover membro"
+                    disabled={del.isPending}
                     onClick={() => del.mutate(m.id)}
                   >
                     <Trash2 className="h-4 w-4" />

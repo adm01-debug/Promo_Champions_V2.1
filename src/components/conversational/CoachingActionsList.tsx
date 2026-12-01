@@ -166,6 +166,7 @@ function ActionRow({
             variant="ghost"
             className="h-7 text-xs"
             onClick={() => update.mutate({ id: action.id, status: 'accepted' })}
+            disabled={update.isPending}
           >
             <Check className="h-3 w-3 mr-1" /> Aceitar
           </Button>
@@ -174,6 +175,7 @@ function ActionRow({
             variant="ghost"
             className="h-7 text-xs"
             onClick={() => update.mutate({ id: action.id, status: 'practiced' })}
+            disabled={update.isPending}
           >
             <Dumbbell className="h-3 w-3 mr-1" /> Pratiquei
           </Button>
@@ -182,6 +184,7 @@ function ActionRow({
             variant="ghost"
             className="h-7 text-xs text-muted-foreground"
             onClick={() => update.mutate({ id: action.id, status: 'dismissed' })}
+            disabled={update.isPending}
           >
             <X className="h-3 w-3 mr-1" /> Dispensar
           </Button>
@@ -215,6 +218,7 @@ function ActionRow({
               update.mutate({ id: action.id, manager_note: note || null });
               setNoteOpen(false);
             }}
+            disabled={update.isPending}
           >
             Salvar nota
           </Button>

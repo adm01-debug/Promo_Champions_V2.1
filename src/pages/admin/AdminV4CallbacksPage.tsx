@@ -260,7 +260,12 @@ function AdminV4CallbacksContent() {
                     <Send className="h-4 w-4 mr-1" />
                     Reprocessar
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => reset.mutate(ids())}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => reset.mutate(ids())}
+                    disabled={reset.isPending}
+                  >
                     <RotateCcw className="h-4 w-4 mr-1" />
                     Resetar tentativas
                   </Button>
@@ -268,6 +273,7 @@ function AdminV4CallbacksContent() {
                     size="sm"
                     variant="outline"
                     onClick={() => archive.mutate(ids())}
+                    disabled={archive.isPending}
                   >
                     <Archive className="h-4 w-4 mr-1" />
                     Arquivar
@@ -439,6 +445,7 @@ function AdminV4CallbacksContent() {
                     reset.mutate([detail.id]);
                     setDetail(null);
                   }}
+                  disabled={reset.isPending}
                 >
                   <RotateCcw className="h-4 w-4 mr-1" />
                   Resetar
@@ -450,6 +457,7 @@ function AdminV4CallbacksContent() {
                     archive.mutate([detail.id]);
                     setDetail(null);
                   }}
+                  disabled={archive.isPending}
                 >
                   <Archive className="h-4 w-4 mr-1" />
                   Arquivar
