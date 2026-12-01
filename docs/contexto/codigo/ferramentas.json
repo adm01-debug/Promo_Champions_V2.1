@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (2567)",
    "SQL (731)",
-   "Markdown (228)",
+   "Markdown (246)",
    "JavaScript (78)",
    "YAML (34)",
    "JSON (33)",
@@ -1500,7 +1500,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/auditoria",
-   "arquivos_md": 27
+   "arquivos_md": 45
   },
   {
    "pasta": "docs/estado",

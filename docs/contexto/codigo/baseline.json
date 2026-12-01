@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9caed6f1b1de4fee5e7bc5d473b411a1cde1b704",
+  "commit": "2a78e1e72e2a999d04677f043969780d39d59821",
   "branch": "main",
-  "data_commit": "2026-12-01T07:54:42-03:00",
+  "data_commit": "2026-12-01T08:32:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "2a78e1e",
+    "data": "2026-12-01",
+    "assunto": "docs: resgata a auditoria de 29/11 (9,4 MB) e fecha 17 itens não verificáveis (#796)"
+   },
+   {
+    "sha": "ce3e7b3",
+    "data": "2026-12-01",
+    "assunto": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#794)"
+   },
    {
     "sha": "9caed6f",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "bae0352",
     "data": "2026-11-26",
     "assunto": "fix: painel de integracao le os logs reais de email (#758)"
-   },
-   {
-    "sha": "5f1c0cd",
-    "data": "2026-11-26",
-    "assunto": "fix: tira a escrita de log e de tendencia do navegador (etapas 052 e 053) (#757)"
-   },
-   {
-    "sha": "d2fad00",
-    "data": "2026-11-26",
-    "assunto": "fix: conserta contratos do front que consultavam relacoes inexistentes (#755)"
    }
   ],
-  "arquivos_mudados_7d": 105,
+  "arquivos_mudados_7d": 122,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -181,28 +181,28 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 44
+    "mudancas": 43
    },
    {
     "pasta": "src/components/revenue-intelligence",
     "mudancas": 38
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 32
+    "pasta": "package-lock.json",
+    "mudancas": 33
    },
    {
-    "pasta": "package-lock.json",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 32
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 32
+    "arquivo": "package-lock.json",
+    "mudancas": 33
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 32
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3723,
+  "arquivos_total": 3742,
   "arquivos_codigo": 2648,
   "linhas_codigo": 454053,
   "rotas": 174,
@@ -331,7 +331,7 @@
   "testes": 294,
   "workflows": 32,
   "scripts": 78,
-  "docs_md": 228
+  "docs_md": 246
  },
  "por_pasta": {
   "commitlint.config.js": {

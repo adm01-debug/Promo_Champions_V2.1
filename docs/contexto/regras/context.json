@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "9caed6f1b1de4fee5e7bc5d473b411a1cde1b704",
+  "sha": "2a78e1e72e2a999d04677f043969780d39d59821",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 11:00 UTC",
-  "files_total": 3735,
+  "generated_at": "2026-12-01 12:29 UTC",
+  "files_total": 3754,
   "code_files": 3379,
   "code_lines": 490373
  },
@@ -303116,10 +303116,46 @@
   }
  },
  "git": {
-  "sha": "9caed6f1b1de4fee5e7bc5d473b411a1cde1b704",
+  "sha": "2a78e1e72e2a999d04677f043969780d39d59821",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "2a78e1e",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "docs: resgata a auditoria de 29/11 (9,4 MB) e fecha 17 itens não verificáveis (#796)",
+    "files": [
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/01-crm-core.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/02-pipeline-leads.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/03-sdr-cadencias-email.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/04-vendas-cotacoes-pedidos.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/05-whatsapp-multicanal-voz.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/06-ia-coaching-assistente.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/07-forecast-bi-relatorios.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/08-gamificacao-race.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/09-winloss-competitivo.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/10-customer-success.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/11-integracoes-plataforma.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/12-seguranca-lgpd-admin.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/13-dados-banco.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/14-infra-ci-testes-deploy.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/15-frontend-ux-transversal.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/16-outros.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/README.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/itens.csv"
+    ]
+   },
+   {
+    "sha": "ce3e7b3",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#794)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "9caed6f",
     "date": "2026-12-01",
@@ -303450,27 +303486,6 @@
      "src/routes/AppRoutes.tsx",
      "src/routes/lazyPages.ts"
     ]
-   },
-   {
-    "sha": "86f0654",
-    "date": "2026-11-26",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.10.1 (#750)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "b564fa6",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: doc de integracoes descreve o throw que nao existe mais no notify-v4-quote-status (#749)",
-    "files": [
-     "docs/estado/13_INTEGRACOES.md"
-    ]
    }
   ],
   "hot_files": [
@@ -303499,19 +303514,7 @@
     3
    ],
    [
-    ".release-please-manifest.json",
-    2
-   ],
-   [
-    "CHANGELOG.md",
-    2
-   ],
-   [
     "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
     2
    ],
    [
@@ -303527,31 +303530,43 @@
     2
    ],
    [
-    "docs/runbooks/web-vitals.md",
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/01-crm-core.md",
     1
    ],
    [
-    "supabase/functions/_shared/alert-escalation.ts",
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/02-pipeline-leads.md",
     1
    ],
    [
-    "supabase/functions/_shared/alert-escalation_test.ts",
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/03-sdr-cadencias-email.md",
     1
    ],
    [
-    "supabase/functions/edge-retry-threshold-alert/index.ts",
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/04-vendas-cotacoes-pedidos.md",
     1
    ],
    [
-    "supabase/functions/wal-health-alert/index.ts",
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/05-whatsapp-multicanal-voz.md",
     1
    ],
    [
-    "supabase/functions/webvitals-regression-alert/index.ts",
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/06-ia-coaching-assistente.md",
     1
    ],
    [
-    ".lovable/config.json",
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/07-forecast-bi-relatorios.md",
+    1
+   ],
+   [
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/08-gamificacao-race.md",
+    1
+   ],
+   [
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/09-winloss-competitivo.md",
+    1
+   ],
+   [
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/10-customer-success.md",
     1
    ]
   ]
