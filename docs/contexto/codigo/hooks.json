@@ -2826,7 +2826,7 @@
    "hooks_exportados": [
     "useClient360"
    ],
-   "linhas": 262,
+   "linhas": 275,
    "dominio": "hooks/crm",
    "tabelas": [
     "activities",

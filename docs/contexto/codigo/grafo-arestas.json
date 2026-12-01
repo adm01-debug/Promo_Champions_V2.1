@@ -8415,8 +8415,13 @@
    "src/integrations/supabase/client.ts",
    "src/lib/recordingMime.ts"
   ],
+  "src/hooks/crm/client360Ganhas.ts": [
+   "src/constants/index.ts"
+  ],
   "src/hooks/crm/useClient360.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/hooks/crm/client360Ganhas.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/crm/useClientKanban.ts": [
    "src/integrations/supabase/client.ts"

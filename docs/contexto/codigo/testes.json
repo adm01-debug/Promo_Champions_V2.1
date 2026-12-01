@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 311,
+ "total": 312,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 238
+  "unit": 239
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 223
+   "arquivos": 224
   },
   {
    "padrao": "tests/",
@@ -928,6 +928,15 @@
     "src/hooks/conversational/useCompetitorsRegistry.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/crm/client360Ganhas.test.ts",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [
+    "src/hooks/crm/client360Ganhas.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/hooks/crm/useClientPortfolio.test.tsx",
@@ -2744,6 +2753,7 @@
   "src/hooks/cadences/useCadenceQueries.ts": 1,
   "src/hooks/cadences/useCadenceReport.ts": 2,
   "src/hooks/conversational/useCompetitorsRegistry.ts": 2,
+  "src/hooks/crm/client360Ganhas.ts": 1,
   "src/hooks/crm/useClient360.ts": 1,
   "src/hooks/crm/useClientPortfolio.ts": 1,
   "src/hooks/dashboard/useDashboardKPIsPeriod.ts": 2,

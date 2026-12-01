@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `aade15fac48e48a9f0ee56a485de9f8bbd184dcd` (2026-12-01T16:17:22-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8f818ce4d3743125f1b678b9ad6d481ead3d9444` (2026-12-01T16:34:56-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2595), SQL (731), Markdown (246), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2597), SQL (731), Markdown (246), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3770 |
-| arquivos_codigo | 2676 |
-| linhas_codigo | 457283 |
+| arquivos_total | 3772 |
+| arquivos_codigo | 2678 |
+| linhas_codigo | 457388 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 422 |
 | migrations | 719 |
 | cron_jobs | 41 |
-| testes | 311 |
+| testes | 312 |
 | workflows | 32 |
 | scripts | 78 |
 | docs_md | 246 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1113), src/pages (176), src/contexts (5)
 - hooks: src/hooks (475), src/contexts (6), src/components (4)
 - servicos_logica: src/lib (55), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (223), tests/ (59), outro (19)
+- testes: co-localizado (*.test) (224), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -133,7 +133,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/bi | 0 | 0 | 19 | 12 | 0 | 16 |
 | hooks/cadences | 0 | 0 | 19 | 50 | 0 | 9 |
 | hooks/conversational | 0 | 0 | 17 | 41 | 12 | 17 |
-| hooks/crm | 0 | 0 | 6 | 7 | 0 | 5 |
+| hooks/crm | 0 | 0 | 7 | 7 | 0 | 5 |
 | hooks/dashboard | 0 | 0 | 11 | 9 | 0 | 12 |
 | hooks/deal-intelligence | 0 | 0 | 10 | 2 | 9 | 17 |
 | hooks/email | 0 | 0 | 12 | 15 | 3 | 3 |
@@ -595,16 +595,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28020 nós · 79221 arestas · 1233 comunidades · grafo do commit `aade15fa`
-- comunidades maiores: Card (605), schema.sql (593), Parcial (501) (495), Button (451), client.ts (425), react (382), lucide-react (379), Badge (356), card.tsx (324), Parcial (325) (323), PageTransition (300), useUserRoles (274)
+- 28025 nós · 79238 arestas · 1247 comunidades · grafo do commit `8f818ce4`
+- comunidades maiores: Card (603), schema.sql (578), Parcial (501) (495), react (358), Parcial (325) (323), Label (321), lucide-react (317), client.ts (306), Button (267), public (252), AccountBasedSelling.tsx (250), getCorsHeaders (246)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
-- package-lock.json (31)
-- package.json (30)
-- CHANGELOG.md (16)
+- package-lock.json (30)
+- package.json (29)
+- CHANGELOG.md (15)
 - src/integrations/supabase/types.ts (15)
 - deno.lock (12)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
@@ -781,6 +781,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-01 `8f818ce` fix(crm): o LTV do Cliente 360 para de contar venda perdida e cancelada (#820)
 - 2026-12-01 `aade15f` fix(bi): minerar padrões para de apagar os insights quando a IA não responde (#819)
 - 2026-12-01 `f71161c` fix(ui): mover negócio de etapa no pipeline passa a funcionar por teclado (#818)
 - 2026-12-01 `3f8ac5a` fix(bi): venda ganha como "closed" volta a contar em 4 edge functions (#817)
@@ -795,7 +796,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `b8a1abf` fix(ui): falha de leitura deixa de virar tela de "você não tem nada" (#806)
 - 2026-12-01 `a91d521` fix(ui): diálogo de cadastro para de jogar fora o que foi digitado (#805)
 - 2026-12-01 `6212153` feat(config): avisa quando um deploy de teste fala com o banco de produção (#795)
-- 2026-12-01 `e06303d` fix(config): wal-health-alert lia colunas que não existem na view (#797)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

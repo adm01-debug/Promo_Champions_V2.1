@@ -1731,11 +1731,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 14,
+   "usado_por": 15,
    "usado_por_modulos": [
     "components/analytics",
     "components/dashboard",
     "hooks",
+    "hooks/crm",
     "hooks/deal-intelligence",
     "hooks/follow-up",
     "hooks/forecast",

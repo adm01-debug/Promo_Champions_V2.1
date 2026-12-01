@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (223)",
+   "co-localizado (*.test) (224)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(crm): o LTV do Cliente 360 para de contar venda perdida e cancelada (#820)",
    "fix(bi): minerar padrões para de apagar os insights quando a IA não responde (#819)",
    "fix(ui): mover negócio de etapa no pipeline passa a funcionar por teclado (#818)",
    "fix(bi): venda ganha como \"closed\" volta a contar em 4 edge functions (#817)",
-   "fix(ui): regra global de carteira sai da aba de quem não é admin (#816)",
-   "fix(ui): botão de escrita trava no clique e não grava duas vezes (#815)"
+   "fix(ui): regra global de carteira sai da aba de quem não é admin (#816)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
