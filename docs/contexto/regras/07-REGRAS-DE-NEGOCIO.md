@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8dd5a605b5` · branch `main` · 2026-12-01 10:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9caed6f1b1` · branch `main` · 2026-12-01 11:00 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3161,6 +3161,7 @@ _nenhum item encontrado_
 | `PAGE_SIZE` | `10` | `src/pages/MinhasPremiacoes.tsx` |
 | `ROTATION_MS` | `30` | `src/pages/RaceArenaTV.tsx` |
 | `AI_EMBEDDING_DIMENSIONS` | `768` | `supabase/functions/_shared/ai-gateway.ts` |
+| `RECIPIENT_TTL_MS` | `5` | `supabase/functions/_shared/alert-escalation.ts` |
 | `BUSINESS_TZ` | `"America/Sao_Paulo"` | `supabase/functions/_shared/business-date.ts` |
 | `CANONICAL_FILE` | `"_shared/cors.ts"` | `supabase/functions/_shared/cors_lint_test.ts` |
 | `MS_PER_DAY` | `1000` | `supabase/functions/_shared/deal-probability-calc.ts` |
@@ -3557,6 +3558,7 @@ _nenhum item encontrado_
 | `const prevMonthEnd = endOfMonth(subMonths(now, 1));` | `src/services/biService.ts` |
 | `const prevMonthStart = startOfMonth(subMonths(now, 1));` | `src/services/biService.ts` |
 | `const thirtyDaysAgo = format(subDays(now, 30), 'yyyy-MM-dd');` | `src/services/biService.ts` |
+| `const RECIPIENT_TTL_MS = 5 * 60 * 1000;` | `supabase/functions/_shared/alert-escalation.ts` |
 | `const MS_PER_DAY = 1000 * 60 * 60 * 24;` | `supabase/functions/_shared/deal-probability-calc.ts` |
 | `const DAY_MS = 1000 * 60 * 60 * 24;` | `supabase/functions/_shared/deal-probability-calc_test.ts` |
 | `const CACHE_TTL_MS = 5 * 60 * 1000;` | `supabase/functions/_shared/stage-probabilities.ts` |
@@ -3592,8 +3594,7 @@ _nenhum item encontrado_
 | `const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s cap` | `supabase/functions/race-commentary/index.ts` |
 | `const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/recompute-stage-baselines/index.ts` |
 | `const TTL_MS = 5 * 60 * 1000;` | `supabase/functions/semantic-search/index.ts` |
-| `const TTL_MS = 2 * 60 * 1000;` | `supabase/functions/semantic-search-universal/index.ts` |
-| … +160 linhas — lista completa em `context.json` | |
+| … +161 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4205,7 +4206,7 @@ _nenhum item encontrado_
 | useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
 | useDashboardTheme must be used within a DashboardThemeProvider | `src/contexts/DashboardThemeContext.tsx` |
 | Serviço temporariamente indisponível. Tentando novamente em ${resetTimeout / 1000}s... | `src/hooks/circuitBreakerUtils.ts` |
-| … +710 linhas — lista completa em `context.json` | |
+| … +711 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4999,6 +5000,7 @@ _nenhum item encontrado_
 | * Representa uma oportunidade de negócio no pipeline de vendas | `src/types/index.ts` |
 | * Representa uma oportunidade de negócio no pipeline de vendas | `src/types/index.ts` |
 | // Remetente Resend: ALERT_FROM_EMAIL deve apontar para um remetente do domínio | `supabase/functions/_shared/alert-escalation.ts` |
+| Alerta nunca deve morrer por causa do canal de alerta. | `supabase/functions/_shared/alert-escalation_test.ts` |
 | // Regra de bolso: | `supabase/functions/_shared/auth-client.ts` |
 | em tabelas de auditoria que o usuário não pode escrever direto) → | `supabase/functions/_shared/auth-client.ts` |
 | * Client com service_role. USE APENAS quando o fluxo precisa bypass de RLS | `supabase/functions/_shared/auth-client.ts` |
@@ -5143,5 +5145,4 @@ _nenhum item encontrado_
 | Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/extract-committee-from-call/index.ts` |
 | Resolve owner_id (required by deal_stakeholders) | `supabase/functions/extract-committee-from-call/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/extract-deal-stakeholders/index.ts` |
-| Auth: requer JWT do usuário. Rate-limit: 20 req/min por usuário. | `supabase/functions/forecast-narrative/index.ts` |
-| … +150 linhas — lista completa em `context.json` | |
+| … +151 linhas — lista completa em `context.json` | |

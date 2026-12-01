@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8dd5a605b5ce2cd60b3f7eae7e59748dc625dca2",
+  "commit": "9caed6f1b1de4fee5e7bc5d473b411a1cde1b704",
   "branch": "main",
-  "data_commit": "2026-12-01T07:36:14-03:00",
+  "data_commit": "2026-12-01T07:54:42-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9caed6f",
+    "data": "2026-12-01",
+    "assunto": "fix(config): alerta crítico deixa de ser descartado sem Slack configurado (#792)"
+   },
    {
     "sha": "8dd5a60",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "d2fad00",
     "data": "2026-11-26",
     "assunto": "fix: conserta contratos do front que consultavam relacoes inexistentes (#755)"
-   },
-   {
-    "sha": "c69ce04",
-    "data": "2026-11-26",
-    "assunto": "fix: religa no menu 9 paginas de gestao e admin sem caminho na UI (#754)"
    }
   ],
-  "arquivos_mudados_7d": 99,
+  "arquivos_mudados_7d": 105,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 79
+    "mudancas": 81
    },
    {
     "pasta": "src/components/admin",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 45
+    "mudancas": 44
    },
    {
     "pasta": "src/components/revenue-intelligence",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3721,
-  "arquivos_codigo": 2647,
-  "linhas_codigo": 453795,
+  "arquivos_total": 3723,
+  "arquivos_codigo": 2648,
+  "linhas_codigo": 454053,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -331,7 +331,7 @@
   "testes": 294,
   "workflows": 32,
   "scripts": 78,
-  "docs_md": 227
+  "docs_md": 228
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -647,8 +647,8 @@
    "linhas": 568
   },
   "supabase/functions": {
-   "arquivos": 339,
-   "linhas": 68815
+   "arquivos": 340,
+   "linhas": 69073
   },
   "tailwind.config.ts": {
    "arquivos": 1,

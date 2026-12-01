@@ -12330,6 +12330,9 @@
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/trace.ts"
   ],
+  "supabase/functions/_shared/alert-escalation_test.ts": [
+   "supabase/functions/_shared/alert-escalation.ts"
+  ],
   "supabase/functions/_shared/chunked-in_smoke_test.ts": [
    "supabase/functions/_shared/chunked-in.ts"
   ],
@@ -13746,6 +13749,7 @@
    "supabase/functions/_shared/webauthn-helpers.ts"
   ],
   "supabase/functions/webvitals-regression-alert/index.ts": [
+   "supabase/functions/_shared/alert-escalation.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/circuit-breaker.ts",
    "supabase/functions/_shared/cors.ts",

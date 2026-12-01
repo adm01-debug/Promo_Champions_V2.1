@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8dd5a605b5` · branch `main` · 2026-12-01 10:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9caed6f1b1` · branch `main` · 2026-12-01 11:00 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 338 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 340 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -341,6 +341,8 @@
 - `src/hooks/activities/activitiesSoftDelete.guard.test.ts`
 - `src/hooks/engagement/useEngagementScore.ts`
 - `src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts`
+- `supabase/functions/_shared/alert-escalation.ts`
+- `supabase/functions/_shared/alert-escalation_test.ts`
 - `supabase/functions/_shared/auth-client.ts`
 - `supabase/functions/_shared/canonical-hardening_contract_test.ts`
 - `supabase/functions/_shared/circuit-breaker.ts`
@@ -470,9 +472,7 @@
 - `supabase/functions/territory-optimization/index.ts`
 - `supabase/functions/test-integration-connection/index.ts`
 - `supabase/functions/twilio-call-status/index.ts`
-- `supabase/functions/twilio-call-twiml/index.ts`
-- `supabase/functions/twilio-click-to-call/index.ts`
-- … +188 (lista completa em `context.json`)
+- … +190 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2566)",
+   "TypeScript (2567)",
    "SQL (731)",
-   "Markdown (227)",
+   "Markdown (228)",
    "JavaScript (78)",
    "YAML (34)",
    "JSON (33)",
@@ -1508,7 +1508,7 @@
   },
   {
    "pasta": "docs/runbooks",
-   "arquivos_md": 16
+   "arquivos_md": 17
   },
   {
    "pasta": "docs/agentes",
@@ -1929,6 +1929,18 @@
    },
    {
     "host": "production.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "projeto-admins.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "projeto-que-cai.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "projeto-sem-admin.supabase.co",
     "arquivos": 1
    },
    {

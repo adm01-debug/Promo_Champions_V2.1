@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8dd5a605b5ce2cd60b3f7eae7e59748dc625dca2",
+  "sha": "9caed6f1b1de4fee5e7bc5d473b411a1cde1b704",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 10:36 UTC",
-  "files_total": 3733,
-  "code_files": 3378,
-  "code_lines": 490115
+  "generated_at": "2026-12-01 11:00 UTC",
+  "files_total": 3735,
+  "code_files": 3379,
+  "code_lines": 490373
  },
  "version": "1.3.2",
- "facts_hash": "b8d259e49173135c",
+ "facts_hash": "1645a73439a16bf8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,7 +434,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1416,
-   ".ts": 1149,
+   ".ts": 1150,
    ".sql": 731,
    ".mjs": 72,
    ".js": 6,
@@ -99103,7 +99103,7 @@
     ],
     "external": [],
     "invokes": [],
-    "doc": "P16 — Alerta de threshold para retries exauridos. Agenda via pg_cron (ex.: a cada 15min). Consulta `edge_retry_events` das últimas 24h e dispara Slack se `exhausted_count > EDGE_RETRY_EXHAUSTED_THRESHOLD` (default 10). Secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (auto) SLACK_WEBHOOK_URL (obriga …",
+    "doc": "P16 — Alerta de threshold para retries exauridos. Agenda via pg_cron (ex.: a cada 15min). Consulta `edge_retry_events` das últimas 24h e dispara Slack se `exhausted_count > EDGE_RETRY_EXHAUSTED_THRESHOLD` (default 10). Secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (auto) SLACK_WEBHOOK_URL (opcion …",
     "errors": [
      ",\n          operation: ",
      ",\n    async () => {\n      await withRetry(async (_a, signal) => {\n        const res = await fetchWithTrace(webhook, {\n          method: ",
@@ -101944,6 +101944,7 @@
      " });\n      return json({ ok: false, degraded: true, reason: ",
      ",\n          operation: ",
      ",\n    async () => {\n      await withRetry(async (_attempt, signal) => {\n        const res = await fetchWithTimeout(webhook, {\n          method: ",
+     ",\n    });\n    if (escal.slack === ",
      ", async (req, ctx) => {\n  const corsHeaders = getCorsHeaders(req);\n  if (req.method === ",
      "slack webhook ${res.status}: ${body.slice(0, 200)}"
     ],
@@ -109235,8 +109236,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 339,
-   "lines": 68815,
+   "files": 340,
+   "lines": 69073,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -109442,7 +109443,7 @@
    ],
    "exports": [
     "ai-gateway.ts: AI_EMBEDDING_MODEL, AI_EMBEDDING_DIMENSIONS, LOVABLE_AI_CHAT_COMPLETIONS_URL, LOVABLE_AI_EMBEDDINGS_URL",
-    "alert-escalation.ts: runbookUrl, alertFromEmail, EscalationInput, EscalationResult, escalateCriticalAlert",
+    "alert-escalation.ts: runbookUrl, alertFromEmail, resolveAlertRecipients, EscalationInput, EscalationResult, escalateCriticalAlert",
     "auth-client.ts: AuthenticatedContext, UnauthorizedError, getUserClient, getServiceClient, requireAdmin",
     "business-date.ts: BUSINESS_TZ, toBusinessDate, usecaseDate, toBusinessMonth, toBusinessMonthStart, businessMonthStartInstant",
     "campaign-health.ts: CampaignAlertType, CampaignAlertSeverity, CampaignSnapshot, CampaignAlertThresholds, DEFAULT_THRESHOLDS, CampaignAlert",
@@ -109505,6 +109506,7 @@
    "file_list": [
     "supabase/functions/_shared/ai-gateway.ts",
     "supabase/functions/_shared/alert-escalation.ts",
+    "supabase/functions/_shared/alert-escalation_test.ts",
     "supabase/functions/_shared/auth-client.ts",
     "supabase/functions/_shared/business-date.ts",
     "supabase/functions/_shared/campaign-health.test.ts",
@@ -109581,8 +109583,7 @@
     "supabase/functions/access-denied-alerts/index.ts",
     "supabase/functions/account-engagement-aggregator/index.ts",
     "supabase/functions/activity-goal-alerts/index.ts",
-    "supabase/functions/admin-conversion-trail/index.ts",
-    "supabase/functions/aggregate-coaching-scorecard/index.ts"
+    "supabase/functions/admin-conversion-trail/index.ts"
    ]
   },
   {
@@ -116704,6 +116705,7 @@
    ],
    "SUPABASE_SERVICE_ROLE_KEY": [
     "scripts/deno-test-suite.mjs",
+    "supabase/functions/_shared/alert-escalation.ts",
     "supabase/functions/_shared/auth-client.ts",
     "supabase/functions/_shared/circuit-breaker.ts",
     "supabase/functions/_shared/internal-service-auth.ts",
@@ -116810,6 +116812,7 @@
    ],
    "SUPABASE_URL": [
     "scripts/ai-context/cenarios.mjs",
+    "supabase/functions/_shared/alert-escalation.ts",
     "supabase/functions/_shared/auth-client.ts",
     "supabase/functions/_shared/circuit-breaker.ts",
     "supabase/functions/_shared/rate-limit.ts",
@@ -123816,6 +123819,10 @@
    },
    {
     "file": "supabase/functions/webvitals-regression-alert/index.ts",
+    "msg": ",\n    });\n    if (escal.slack === "
+   },
+   {
+    "file": "supabase/functions/webvitals-regression-alert/index.ts",
     "msg": ", async (req, ctx) => {\n  const corsHeaders = getCorsHeaders(req);\n  if (req.method === "
    },
    {
@@ -125049,6 +125056,10 @@
    {
     "file": "supabase/functions/_shared/alert-escalation.ts",
     "text": "// Remetente Resend: ALERT_FROM_EMAIL deve apontar para um remetente do domínio"
+   },
+   {
+    "file": "supabase/functions/_shared/alert-escalation_test.ts",
+    "text": "Alerta nunca deve morrer por causa do canal de alerta."
    },
    {
     "file": "supabase/functions/_shared/auth-client.ts",
@@ -141820,6 +141831,11 @@
     "value": "768"
    },
    {
+    "file": "supabase/functions/_shared/alert-escalation.ts",
+    "name": "RECIPIENT_TTL_MS",
+    "value": "5"
+   },
+   {
     "file": "supabase/functions/_shared/business-date.ts",
     "name": "BUSINESS_TZ",
     "value": "\"America/Sao_Paulo\""
@@ -157772,6 +157788,10 @@
    {
     "file": "src/services/biService.ts",
     "line": "const thirtyDaysAgo = format(subDays(now, 30), 'yyyy-MM-dd');"
+   },
+   {
+    "file": "supabase/functions/_shared/alert-escalation.ts",
+    "line": "const RECIPIENT_TTL_MS = 5 * 60 * 1000;"
    },
    {
     "file": "supabase/functions/_shared/deal-probability-calc.ts",
@@ -201151,6 +201171,8 @@
    "src/hooks/activities/activitiesSoftDelete.guard.test.ts",
    "src/hooks/engagement/useEngagementScore.ts",
    "src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts",
+   "supabase/functions/_shared/alert-escalation.ts",
+   "supabase/functions/_shared/alert-escalation_test.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/canonical-hardening_contract_test.ts",
    "supabase/functions/_shared/circuit-breaker.ts",
@@ -279678,10 +279700,11 @@
   },
   "supabase/functions/_shared/alert-escalation.ts": {
    "path": "supabase/functions/_shared/alert-escalation.ts",
-   "lines": 137,
+   "lines": 218,
    "exports": [
     "function runbookUrl",
     "function alertFromEmail",
+    "function resolveAlertRecipients",
     "interface EscalationInput",
     "interface EscalationResult",
     "function escalateCriticalAlert"
@@ -279691,16 +279714,36 @@
     "ALERT_ESCALATION_EMAIL",
     "ALERT_FROM_EMAIL",
     "RESEND_API_KEY",
-    "SLACK_ALERT_WEBHOOK_URL"
+    "SLACK_ALERT_WEBHOOK_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
    ],
    "errors": [
     "resend ${res.status}: ${body.slice(0, 200)}",
     "slack ${res.status}: ${body.slice(0, 200)}"
    ],
+   "params": [
+    {
+     "name": "RECIPIENT_TTL_MS",
+     "value": "5"
+    }
+   ],
    "rule_comments": [
     "// Remetente Resend: ALERT_FROM_EMAIL deve apontar para um remetente do domínio"
    ],
-   "doc": "ALERT-ESCAL — Escalação de alertas operacionais críticos para canais externos. Quando um alerta tem severity=critical e um canal externo está configurado, além do fluxo interno (notifications/email aos admins) o alerta vai para: • Slack via SLACK_ALERT_WEBHOOK_URL (canal dedicado de escalação — não …"
+   "doc": "ALERT-ESCAL — Escalação de alertas operacionais críticos para canais externos. Quando um alerta tem severity=critical e um canal externo está configurado, além do fluxo interno (notifications/email aos admins) o alerta vai para: • Slack via SLACK_ALERT_WEBHOOK_URL (canal dedicado de escalação — não …",
+   "temporal": [
+    "const RECIPIENT_TTL_MS = 5 * 60 * 1000;"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/_shared/alert-escalation_test.ts": {
+   "path": "supabase/functions/_shared/alert-escalation_test.ts",
+   "lines": 173,
+   "rule_comments": [
+    "Alerta nunca deve morrer por causa do canal de alerta."
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/_shared/auth-client.ts": {
    "path": "supabase/functions/_shared/auth-client.ts",
@@ -286590,7 +286633,7 @@
   },
   "supabase/functions/edge-retry-threshold-alert/index.ts": {
    "path": "supabase/functions/edge-retry-threshold-alert/index.ts",
-   "lines": 236,
+   "lines": 233,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -286629,7 +286672,7 @@
     ", async (req, ctx) => {\n  const corsHeaders = getCorsHeaders(req);\n  if (req.method === ",
     "slack ${res.status}: ${body.slice(0, 200)}"
    ],
-   "doc": "P16 — Alerta de threshold para retries exauridos. Agenda via pg_cron (ex.: a cada 15min). Consulta `edge_retry_events` das últimas 24h e dispara Slack se `exhausted_count > EDGE_RETRY_EXHAUSTED_THRESHOLD` (default 10). Secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (auto) SLACK_WEBHOOK_URL (obriga …",
+   "doc": "P16 — Alerta de threshold para retries exauridos. Agenda via pg_cron (ex.: a cada 15min). Consulta `edge_retry_events` das últimas 24h e dispara Slack se `exhausted_count > EDGE_RETRY_EXHAUSTED_THRESHOLD` (default 10). Secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (auto) SLACK_WEBHOOK_URL (opcion …",
    "temporal": [
     "const since = new Date(Date.now() - windowH * 60 * 60 * 1000).toISOString();"
    ],
@@ -295878,7 +295921,7 @@
   },
   "supabase/functions/wal-health-alert/index.ts": {
    "path": "supabase/functions/wal-health-alert/index.ts",
-   "lines": 274,
+   "lines": 268,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -296090,7 +296133,7 @@
   },
   "supabase/functions/webvitals-regression-alert/index.ts": {
    "path": "supabase/functions/webvitals-regression-alert/index.ts",
-   "lines": 356,
+   "lines": 369,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -296131,6 +296174,7 @@
     " });\n      return json({ ok: false, degraded: true, reason: ",
     ",\n          operation: ",
     ",\n    async () => {\n      await withRetry(async (_attempt, signal) => {\n        const res = await fetchWithTimeout(webhook, {\n          method: ",
+    ",\n    });\n    if (escal.slack === ",
     ", async (req, ctx) => {\n  const corsHeaders = getCorsHeaders(req);\n  if (req.method === ",
     "slack webhook ${res.status}: ${body.slice(0, 200)}"
    ],
@@ -303072,10 +303116,24 @@
   }
  },
  "git": {
-  "sha": "8dd5a605b5ce2cd60b3f7eae7e59748dc625dca2",
+  "sha": "9caed6f1b1de4fee5e7bc5d473b411a1cde1b704",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "9caed6f",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(config): alerta crítico deixa de ser descartado sem Slack configurado (#792)",
+    "files": [
+     "docs/runbooks/web-vitals.md",
+     "supabase/functions/_shared/alert-escalation.ts",
+     "supabase/functions/_shared/alert-escalation_test.ts",
+     "supabase/functions/edge-retry-threshold-alert/index.ts",
+     "supabase/functions/wal-health-alert/index.ts",
+     "supabase/functions/webvitals-regression-alert/index.ts"
+    ]
+   },
    {
     "sha": "8dd5a60",
     "date": "2026-12-01",
@@ -303413,18 +303471,6 @@
     "files": [
      "docs/estado/13_INTEGRACOES.md"
     ]
-   },
-   {
-    "sha": "f63bfae",
-    "date": "2026-11-25",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.10.0 (#739)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -303441,22 +303487,6 @@
     4
    ],
    [
-    ".release-please-manifest.json",
-    3
-   ],
-   [
-    "CHANGELOG.md",
-    3
-   ],
-   [
-    "package-lock.json",
-    3
-   ],
-   [
-    "package.json",
-    3
-   ],
-   [
     "docs/FUNCIONALIDADES_SEM_UI.md",
     3
    ],
@@ -303467,6 +303497,22 @@
    [
     "src/components/dashboard/IntegrationStatusPanel.tsx",
     3
+   ],
+   [
+    ".release-please-manifest.json",
+    2
+   ],
+   [
+    "CHANGELOG.md",
+    2
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
    ],
    [
     "src/components/dashboard/IntegrationStatusPanel.test.tsx",
@@ -303481,31 +303527,31 @@
     2
    ],
    [
+    "docs/runbooks/web-vitals.md",
+    1
+   ],
+   [
+    "supabase/functions/_shared/alert-escalation.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/alert-escalation_test.ts",
+    1
+   ],
+   [
+    "supabase/functions/edge-retry-threshold-alert/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/wal-health-alert/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/webvitals-regression-alert/index.ts",
+    1
+   ],
+   [
     ".lovable/config.json",
-    1
-   ],
-   [
-    ".prettierignore",
-    1
-   ],
-   [
-    "docs/WINLOSS_WEBHOOK_OBSERVABILITY.md",
-    1
-   ],
-   [
-    "docs/pendencias/backlog-verificado.md",
-    1
-   ],
-   [
-    "docs/pendencias/plano-divida-tecnica-tipagem.md",
-    1
-   ],
-   [
-    "eslint.config.js",
-    1
-   ],
-   [
-    "src/components/customer-success/HelpdeskConnectorPanel.tsx",
     1
    ]
   ]

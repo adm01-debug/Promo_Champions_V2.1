@@ -34,6 +34,7 @@
  "shared": [
   "supabase/functions/_shared/ai-gateway.ts",
   "supabase/functions/_shared/alert-escalation.ts",
+  "supabase/functions/_shared/alert-escalation_test.ts",
   "supabase/functions/_shared/auth-client.ts",
   "supabase/functions/_shared/business-date.ts",
   "supabase/functions/_shared/campaign-health.test.ts",
@@ -2377,7 +2378,7 @@
    "nome": "edge-retry-threshold-alert",
    "entrada": "supabase/functions/edge-retry-threshold-alert/index.ts",
    "arquivos": 1,
-   "linhas": 236,
+   "linhas": 233,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -6537,7 +6538,7 @@
    "nome": "wal-health-alert",
    "entrada": "supabase/functions/wal-health-alert/index.ts",
    "arquivos": 1,
-   "linhas": 274,
+   "linhas": 268,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -6612,7 +6613,7 @@
    "nome": "webvitals-regression-alert",
    "entrada": "supabase/functions/webvitals-regression-alert/index.ts",
    "arquivos": 1,
-   "linhas": 356,
+   "linhas": 369,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -6637,6 +6638,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "alert-escalation.ts",
     "auth-client.ts",
     "circuit-breaker.ts",
     "cors.ts",
