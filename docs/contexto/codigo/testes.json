@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 295,
+ "total": 296,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 222
+  "unit": 223
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 207
+   "arquivos": 208
   },
   {
    "padrao": "tests/",
@@ -450,6 +450,15 @@
     "src/hooks/sales/useSalesEnablement.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/executive-briefing/BriefingNarrative.test.tsx",
+   "tipo": "unit",
+   "linhas": 73,
+   "testa": [
+    "src/components/executive-briefing/BriefingNarrative.tsx"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/components/intelligence/PipelineStrategicReview.test.tsx",
@@ -2552,6 +2561,7 @@
   "src/components/deal-intelligence/NextBestActionPanel.tsx": 1,
   "src/components/email/aiEmailHelpers.ts": 1,
   "src/components/enablement/SalesEnablementHub.tsx": 1,
+  "src/components/executive-briefing/BriefingNarrative.tsx": 1,
   "src/components/intelligence/PipelineStrategicReview.tsx": 1,
   "src/components/layout/sidebar/sidebarMenuData.ts": 1,
   "src/components/pipeline/DealCard.tsx": 1,

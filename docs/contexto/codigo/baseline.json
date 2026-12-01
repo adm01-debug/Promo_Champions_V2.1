@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "19af388ac3c678a874199884c6fd2d13d2c7a75e",
+  "commit": "9f9935f1a1ac3461bdba325918cc18a3aaf0978f",
   "branch": "main",
-  "data_commit": "2026-12-01T11:38:47-03:00",
+  "data_commit": "2026-12-01T11:49:00-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9f9935f",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): fecha XSS armazenado no briefing executivo (#802)"
+   },
    {
     "sha": "19af388",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "9504215",
     "data": "2026-11-26",
     "assunto": "fix: estabiliza guard-rail de soft-delete de activities no CI (#760)"
-   },
-   {
-    "sha": "b224603",
-    "data": "2026-11-26",
-    "assunto": "fix: painel de integracao so aparece para quem pode ler os logs (#759)"
    }
   ],
-  "arquivos_mudados_7d": 121,
+  "arquivos_mudados_7d": 123,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3743,
-  "arquivos_codigo": 2649,
-  "linhas_codigo": 454695,
+  "arquivos_total": 3744,
+  "arquivos_codigo": 2650,
+  "linhas_codigo": 454734,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 422,
   "migrations": 719,
   "cron_jobs": 41,
-  "testes": 295,
+  "testes": 296,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -591,8 +591,8 @@
    "linhas": 140
   },
   "src/components": {
-   "arquivos": 1245,
-   "linhas": 195828
+   "arquivos": 1246,
+   "linhas": 195867
   },
   "src/config": {
    "arquivos": 4,

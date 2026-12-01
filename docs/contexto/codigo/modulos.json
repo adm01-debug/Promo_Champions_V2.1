@@ -3183,8 +3183,8 @@
   {
    "modulo": "components/executive-briefing",
    "arquivos": 6,
-   "testes": 0,
-   "linhas": 553,
+   "testes": 1,
+   "linhas": 519,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3232,7 +3232,8 @@
    ],
    "pacotes_externos": [
     "framer-motion",
-    "lucide-react"
+    "lucide-react",
+    "react-markdown"
    ]
   },
   {

@@ -21,7 +21,7 @@
    "src/integrations (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (207)",
+   "co-localizado (*.test) (208)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): fecha XSS armazenado no briefing executivo (#802)",
    "fix(ui): respeitar prefers-reduced-motion em toda a aplicação (#798)",
    "fix(db): regera types.ts com o gerador que a CI usa e corrige os 14 pontos afetados (#800)",
    "docs: resgata a auditoria de 29/11 (9,4 MB) e fecha 17 itens não verificáveis (#796)",
-   "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#794)",
-   "fix(config): alerta crítico deixa de ser descartado sem Slack configurado (#792)"
+   "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#794)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

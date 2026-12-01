@@ -3795,7 +3795,6 @@
    "src/hooks/usePermissions.ts"
   ],
   "src/components/executive-briefing/BriefingNarrative.tsx": [
-   "src/components/executive-briefing/briefingHelpers.ts",
    "src/components/ui/card.tsx"
   ],
   "src/components/filters/SavedFiltersBar.tsx": [
