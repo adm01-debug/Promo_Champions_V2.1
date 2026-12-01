@@ -36,6 +36,8 @@ function TopSDRsRankingImpl() {
         .in('salesperson_id', sdrIds);
 
       const { data: tasks } = await supabase
+        // paginacao-safe: task_type='meeting' tem 0 linhas em producao (medido
+        // 01/12/2026); o filtro mantem o resultado muito abaixo do teto de 1000.
         .from('tasks')
         .select('salesperson_id, task_type')
         .eq('task_type', 'meeting')

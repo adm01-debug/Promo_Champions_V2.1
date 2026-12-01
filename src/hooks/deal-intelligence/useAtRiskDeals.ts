@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { differenceInHours, differenceInDays } from 'date-fns';
 
 export interface AtRiskDeal {
@@ -49,14 +50,20 @@ export function useAtRiskDeals() {
 
       if (salesError) throw salesError;
 
-      // Fetch activities for these deals
-      const { data: activities, error: activitiesError } = await supabase
-        .from('activities')
-        .select('*')
-        .is('deleted_at', null)
-        .order('created_at', { ascending: false });
-
-      if (activitiesError) throw activitiesError;
+      // Fetch activities for these deals.
+      // Tabela inteira: 2.229 linhas vivas contra o teto de 1000 do PostgREST
+      // — sem paginar, deal antigo aparecia como "sem atividade" e entrava na
+      // lista de risco por engano.
+      const activities = await fetchAllRows(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('*')
+            .is('deleted_at', null)
+            .order('created_at', { ascending: false })
+            .range(from, to),
+        { label: 'useAtRiskDeals:activities' }
+      );
 
       const now = new Date();
       const atRiskDeals: AtRiskDeal[] = [];

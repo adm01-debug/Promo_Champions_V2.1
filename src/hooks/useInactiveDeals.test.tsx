@@ -19,6 +19,11 @@ vi.mock('@/integrations/supabase/client', () => ({
         not: () => query,
         is: () => query,
         order: () => query,
+        // A leitura de `activities` pagina com fetchAllRows (a tabela tem 2.229
+        // linhas vivas em producao, acima do teto de 1000 do PostgREST), entao
+        // o mock precisa aceitar `.range()`. O stub devolve sempre o mesmo lote;
+        // como ele tem menos de 1000 linhas, fetchAllRows para na 1a pagina.
+        range: () => query,
         then: (resolve: (value: Result) => unknown, reject?: (e: unknown) => unknown) =>
           Promise.resolve(responses[table] ?? { data: [], error: null }).then(
             resolve,

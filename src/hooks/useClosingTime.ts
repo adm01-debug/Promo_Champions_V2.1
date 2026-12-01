@@ -12,6 +12,8 @@ export const useClosingTime = () => {
     queryKey: ['closing-time'],
     queryFn: async () => {
       const { data: stageHistory, error } = await supabase
+        // paginacao-safe: exited_at NOT NULL tem 472 linhas em producao
+        // (medido 01/12/2026), abaixo do teto de 1000.
         .from('deal_stage_history')
         .select('stage, entered_at, exited_at, sale_id')
         .not('exited_at', 'is', null);

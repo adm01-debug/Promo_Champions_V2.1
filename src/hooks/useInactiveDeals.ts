@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { useCallback, useMemo } from 'react';
 import { differenceInDays, parseISO } from 'date-fns';
 import { CACHE_TIMES } from '@/constants';
@@ -145,13 +146,18 @@ export const useInactiveDeals = () => {
   } = useQuery({
     queryKey: ['activities-latest-per-sale'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('activities')
-        .select('sale_id, created_at')
-        .is('deleted_at', null)
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data || [];
+      // Tabela inteira: 2.229 linhas vivas contra o teto de 1000 do PostgREST
+      // — sem paginar, deal com atividade antiga era contado como inativo.
+      return fetchAllRows(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('sale_id, created_at')
+            .is('deleted_at', null)
+            .order('created_at', { ascending: false })
+            .range(from, to),
+        { label: 'useInactiveDeals:activities' }
+      );
     },
     staleTime: CACHE_TIMES.STALE_TIME,
   });
