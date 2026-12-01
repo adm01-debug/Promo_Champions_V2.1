@@ -55,6 +55,8 @@ export interface MencaoConcorrente {
   competitor_name: string;
   timestamp_sec: number | null;
   context_snippet: string | null;
+  /** Ativo de enablement sugerido para esse concorrente, quando houver. */
+  battle_card_id?: string | null;
 }
 
 /** moment_type do banco -> tipo de intent da UI. */
@@ -138,4 +140,46 @@ export function formatarInstante(segundos: number | null): string {
   const m = Math.floor(segundos / 60);
   const s = Math.floor(segundos % 60);
   return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+/**
+ * Escolhe a mencao a concorrente que o cartao de battle card deve usar numa
+ * virada de sentimento.
+ *
+ * Antes, SentimentTimelineChart.tsx:240 passava `battleCardId="mock-id"` e
+ * `competitorName="Concorrente Direto"` fixos. 'mock-id' nao e UUID: a consulta
+ * em sales_enablement_assets nunca casa, o componente cai no
+ * `if (isLoading || !asset) return null` e o cartao NUNCA aparece — a sugestao
+ * de battle card era decorativa.
+ *
+ * Regra: entre as mencoes que tem battle_card_id, vence a mais proxima do
+ * instante da virada; sem instante na virada, vence a primeira da ligacao.
+ * Sem mencao com battle card, devolve null e o cartao simplesmente nao e
+ * renderizado — em vez de ser renderizado com id falso.
+ */
+export function escolherBattleCard(
+  mencoes: MencaoConcorrente[] | null | undefined,
+  instanteDaVirada: number | null
+): { battleCardId: string; competitorName: string } | null {
+  const comCartao = (mencoes ?? []).filter(
+    (m): m is MencaoConcorrente & { battle_card_id: string } =>
+      typeof m.battle_card_id === 'string' && m.battle_card_id.length > 0
+  );
+  if (comCartao.length === 0) return null;
+
+  let escolhida = comCartao[0];
+  if (instanteDaVirada !== null) {
+    const distancia = (m: MencaoConcorrente) =>
+      m.timestamp_sec === null
+        ? Number.POSITIVE_INFINITY
+        : Math.abs(m.timestamp_sec - instanteDaVirada);
+    for (const m of comCartao) {
+      if (distancia(m) < distancia(escolhida)) escolhida = m;
+    }
+  }
+
+  return {
+    battleCardId: escolhida.battle_card_id,
+    competitorName: escolhida.competitor_name,
+  };
 }
