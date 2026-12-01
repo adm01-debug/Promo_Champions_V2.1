@@ -33,7 +33,11 @@ export function parseRow<T>(data: unknown): T | null {
  * toJson — adapta um valor de domínio para uma coluna `Json` do PostgREST.
  * Preferível a `x as unknown as Json`: centraliza a única asserção
  * estruturalmente necessária (interfaces não têm index signature).
+ *
+ * Retorna `NonNullable<Json>` porque o gerador de tipos da Supabase (CLI 3.x)
+ * passou a tipar coluna json/jsonb NOT NULL assim. `NonNullable<Json>` é um
+ * subconjunto de `Json`, então continua servindo para coluna que aceita nulo.
  */
-export function toJson(value: unknown): Json {
-  return value as Json;
+export function toJson(value: unknown): NonNullable<Json> {
+  return value as NonNullable<Json>;
 }

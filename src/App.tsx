@@ -87,7 +87,14 @@ const App = () => {
     <React.StrictMode>
       <HelmetProvider>
         <QueryClientProvider client={queryClient}>
+          {/* reducedMotion="user" faz TODO componente motion respeitar o
+              prefers-reduced-motion do sistema. O padrão do framer-motion é
+              "never": sem esta prop, os 376 arquivos que animam ignoravam a
+              preferência de acessibilidade do usuário, e só um punhado a
+              tratava à mão. docs/accessibility-checklist.md:25 já prometia
+              esse comportamento. */}
           <MotionConfig
+            reducedMotion="user"
             transition={{ type: 'spring', stiffness: 300, damping: 30, restDelta: 0.001 }}
           >
             <TooltipProvider delayDuration={0}>
