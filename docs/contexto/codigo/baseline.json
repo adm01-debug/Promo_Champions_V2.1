@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "56e1d87c9cfeaccf679608d03200ab859f6d5ff1",
+  "commit": "fdad9450fb8013b66e05ea25bf72708639dd54d0",
   "branch": "main",
-  "data_commit": "2026-12-01T14:32:03-03:00",
+  "data_commit": "2026-12-01T15:01:26-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "fdad945",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): botão de escrita trava no clique e não grava duas vezes (#815)"
+   },
+   {
+    "sha": "4155ad9",
+    "data": "2026-12-01",
+    "assunto": "test: destrava o gate Suítes offline, vermelho no main por duas causas (#814)"
+   },
    {
     "sha": "56e1d87",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "92964ce",
     "data": "2026-11-28",
     "assunto": "chore: registra no backlog da UI o playground da ranking-api entregue (#774)"
-   },
-   {
-    "sha": "c46e5af",
-    "data": "2026-11-28",
-    "assunto": "feat: playground da ranking-api para integradores (#773)"
-   },
-   {
-    "sha": "46e61d1",
-    "data": "2026-11-28",
-    "assunto": "chore: registra no backlog da UI os itens de push e passkey entregues (#772)"
    }
   ],
-  "arquivos_mudados_7d": 215,
+  "arquivos_mudados_7d": 241,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -145,23 +145,23 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 75
+    "mudancas": 76
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 71
+    "mudancas": 72
    },
    {
     "pasta": "src/components/win-loss",
-    "mudancas": 69
+    "mudancas": 70
+   },
+   {
+    "pasta": "src/components/conversational",
+    "mudancas": 67
    },
    {
     "pasta": "src/components/analytics",
     "mudancas": 65
-   },
-   {
-    "pasta": "src/components/conversational",
-    "mudancas": 64
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -181,11 +181,11 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 45
+    "mudancas": 47
    },
    {
     "pasta": "src/components/revenue-intelligence",
-    "mudancas": 37
+    "mudancas": 38
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -270,15 +270,11 @@
     "mudancas": 4
    },
    {
-    "arquivo": "docs/prod-readiness.md",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/App.tsx",
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/pipeline/DealCard.tsx",
+    "arquivo": "src/components/notifications/NotificationCenter.tsx",
     "mudancas": 4
    },
    {
@@ -287,6 +283,10 @@
    },
    {
     "arquivo": "src/hooks/useEligibleBonuses.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/FeatureFlagsAdmin.tsx",
     "mudancas": 4
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3764,
-  "arquivos_codigo": 2670,
-  "linhas_codigo": 456670,
+  "arquivos_total": 3765,
+  "arquivos_codigo": 2671,
+  "linhas_codigo": 456831,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 422,
   "migrations": 719,
   "cron_jobs": 41,
-  "testes": 308,
+  "testes": 309,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -420,7 +420,7 @@
   },
   "scripts/ci": {
    "arquivos": 14,
-   "linhas": 1683
+   "linhas": 1688
   },
   "scripts/codemod-money.mjs": {
    "arquivos": 1,
@@ -592,7 +592,7 @@
   },
   "src/components": {
    "arquivos": 1251,
-   "linhas": 196336
+   "linhas": 196381
   },
   "src/config": {
    "arquivos": 7,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 191,
-   "linhas": 46812
+   "linhas": 46839
   },
   "src/routes": {
    "arquivos": 5,
@@ -635,8 +635,8 @@
    "linhas": 1330
   },
   "src/test": {
-   "arquivos": 20,
-   "linhas": 1771
+   "arquivos": 21,
+   "linhas": 1855
   },
   "src/types": {
    "arquivos": 4,
@@ -734,7 +734,7 @@
   },
   {
    "arquivo": "src/pages/admin/AdminComercial.tsx",
-   "linhas": 872
+   "linhas": 874
   },
   {
    "arquivo": "scripts/maintenance/lib.mjs",
@@ -766,7 +766,7 @@
   },
   {
    "arquivo": "src/components/activities/ActivityLogForm.tsx",
-   "linhas": 774
+   "linhas": 776
   },
   {
    "arquivo": "src/components/win-loss/ScenarioForecastChart.tsx",

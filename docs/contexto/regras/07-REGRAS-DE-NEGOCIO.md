@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `56e1d87c9c` · branch `main` · 2026-12-01 17:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fdad9450fb` · branch `main` · 2026-12-01 18:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4315,7 +4315,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1964 testes em 270 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1966 testes em 271 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4563,6 +4563,7 @@ _nenhum item encontrado_
 | `src/pages/EvolutionCurvesPage.test.tsx` | 2 | EvolutionCurvesPage · mostra a receita de cada vendedor homônimo separadamente, sem botões sem ação |
 | `src/pages/MetasAtividades.test.tsx` | 2 | MetasAtividades · mostra indicadores calculados das metas reais, sem valores fixos |
 | `src/pages/RaceSpectator.test.tsx` | 2 | RaceSpectator — canais de tempo real liberados (etapa 138) · remove o canal ao desmontar a tela |
+| `src/test/botao-escrita-travado.test.ts` | 2 | botão de escrita travado · nenhum botão chama .mutate() sem disabled no clique |
 | `src/test/clicavel-teclado.test.ts` | 2 | acionável por teclado · nenhum elemento clicável fora de <button> fica sem acesso por teclado |
 | `src/test/icon-button-names.test.ts` | 2 | nome acessível em botão só de ícone · nenhum botão só-ícone com ação fica sem nome acessível |
 | `src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts` | 2 | has_function_privilege confirma bloqueio de anon/authenticated/public e permite service_role · anon executando fn_cleanup_webhook_dedupe recebe permission denied |

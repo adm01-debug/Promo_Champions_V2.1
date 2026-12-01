@@ -365,7 +365,7 @@
     "ActivityLogForm"
    ],
    "export_default": null,
-   "linhas": 774,
+   "linhas": 776,
    "dominio": "components/activities",
    "hooks_locais": [
     "useAuth",
@@ -1239,7 +1239,7 @@
     "SquadManager"
    ],
    "export_default": null,
-   "linhas": 270,
+   "linhas": 271,
    "dominio": "components/admin",
    "hooks_locais": [
     "useSalespeopleMin",
@@ -3081,7 +3081,7 @@
     "ABTestDialog"
    ],
    "export_default": null,
-   "linhas": 330,
+   "linhas": 334,
    "dominio": "components/cadences",
    "hooks_locais": [
     "useABTestResults",
@@ -4377,7 +4377,7 @@
     "CompetitiveChat"
    ],
    "export_default": null,
-   "linhas": 284,
+   "linhas": 286,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useCompetitiveChat",
@@ -4739,7 +4739,7 @@
     "TournamentBrackets"
    ],
    "export_default": null,
-   "linhas": 527,
+   "linhas": 528,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useDirtyFields",
@@ -5079,7 +5079,7 @@
     "CoachingActionsList"
    ],
    "export_default": null,
-   "linhas": 226,
+   "linhas": 230,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useCoachingActions",
@@ -5131,7 +5131,7 @@
     "CompetitorsAdminDialog"
    ],
    "export_default": null,
-   "linhas": 150,
+   "linhas": 155,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useCompetitorsRegistry",
@@ -5196,7 +5196,7 @@
     "CriticalMomentsList"
    ],
    "export_default": null,
-   "linhas": 132,
+   "linhas": 134,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useCriticalMoments",
@@ -6258,7 +6258,7 @@
     "MyAssignedTasks"
    ],
    "export_default": null,
-   "linhas": 138,
+   "linhas": 140,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useAuth",
@@ -7492,7 +7492,7 @@
     "CurrentCallCard"
    ],
    "export_default": null,
-   "linhas": 136,
+   "linhas": 137,
    "dominio": "components/dialer",
    "hooks_locais": [
     "useCallLogsForSale",
@@ -7845,7 +7845,7 @@
     "BulkDraftRow"
    ],
    "export_default": null,
-   "linhas": 126,
+   "linhas": 127,
    "dominio": "components/engagement",
    "hooks_locais": [
     "useUpdateDraft"
@@ -8075,7 +8075,7 @@
     "SavedFiltersBar"
    ],
    "export_default": null,
-   "linhas": 116,
+   "linhas": 117,
    "dominio": "components/filters",
    "hooks_locais": [
     "useSavedFilters"
@@ -9455,7 +9455,7 @@
     "ChannelCredentialsManager"
    ],
    "export_default": null,
-   "linhas": 86,
+   "linhas": 91,
    "dominio": "components/multichannel",
    "hooks_locais": [
     "useChannelCredentials",
@@ -9773,7 +9773,7 @@
     "NotificationCenter"
    ],
    "export_default": null,
-   "linhas": 454,
+   "linhas": 464,
    "dominio": "components/notifications",
    "hooks_locais": [
     "useArchiveNotification",
@@ -10369,7 +10369,7 @@
     "PlaybookCard"
    ],
    "export_default": null,
-   "linhas": 194,
+   "linhas": 195,
    "dominio": "components/playbooks",
    "hooks_locais": [
     "useCreatePlaybookItem",
@@ -12946,7 +12946,7 @@
     "BuyingCommitteeMap"
    ],
    "export_default": null,
-   "linhas": 223,
+   "linhas": 224,
    "dominio": "components/revenue-intelligence",
    "hooks_locais": [
     "useBuyingCommittee",
@@ -15502,7 +15502,7 @@
     "NextBestAction"
    ],
    "export_default": null,
-   "linhas": 277,
+   "linhas": 278,
    "dominio": "components/tasks",
    "hooks_locais": [
     "useCreateTask",
@@ -17588,7 +17588,7 @@
     "WinLossSavedViews"
    ],
    "export_default": null,
-   "linhas": 156,
+   "linhas": 157,
    "dominio": "components/win-loss",
    "hooks_locais": [
     "useDeleteWinLossView",
@@ -17840,7 +17840,7 @@
     "AdminComercial"
    ],
    "export_default": "AdminComercial",
-   "linhas": 872,
+   "linhas": 874,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -17973,7 +17973,7 @@
     "AdminV4CallbacksPage"
    ],
    "export_default": "AdminV4CallbacksPage",
-   "linhas": 655,
+   "linhas": 663,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useV4AlertSettings",
@@ -18201,7 +18201,7 @@
     "AdminPremiacoes"
    ],
    "export_default": "AdminPremiacoes",
-   "linhas": 477,
+   "linhas": 478,
    "dominio": "pages",
    "hooks_locais": [
     "useCommissionBonuses",
@@ -18305,7 +18305,7 @@
     "Agenda"
    ],
    "export_default": "Agenda",
-   "linhas": 410,
+   "linhas": 411,
    "dominio": "pages",
    "hooks_locais": [
     "useAgendaEvents",
@@ -18908,7 +18908,7 @@
     "CompetitiveSeasonsAdmin"
    ],
    "export_default": "CompetitiveSeasonsAdmin",
-   "linhas": 301,
+   "linhas": 307,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -18941,7 +18941,7 @@
     "ConversationalIntelligence"
    ],
    "export_default": "ConversationalIntelligence",
-   "linhas": 426,
+   "linhas": 427,
    "dominio": "pages",
    "hooks_locais": [
     "useCallInsight",
@@ -19212,7 +19212,7 @@
     "FeatureFlagsAdmin"
    ],
    "export_default": "FeatureFlagsAdmin",
-   "linhas": 342,
+   "linhas": 347,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateFeatureFlag",
@@ -19875,7 +19875,7 @@
     "PriceEvolution"
    ],
    "export_default": "PriceEvolution",
-   "linhas": 349,
+   "linhas": 350,
    "dominio": "pages",
    "hooks_locais": [
     "usePriceAlerts",
@@ -20408,7 +20408,7 @@
     "SequencesPage"
    ],
    "export_default": "SequencesPage",
-   "linhas": 276,
+   "linhas": 277,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateSequence",
@@ -20714,7 +20714,7 @@
     "WorkflowsPage"
    ],
    "export_default": "WorkflowsPage",
-   "linhas": 426,
+   "linhas": 427,
    "dominio": "pages",
    "hooks_locais": [
     "useDeleteWorkflow",

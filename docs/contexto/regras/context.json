@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "56e1d87c9cfeaccf679608d03200ab859f6d5ff1",
+  "sha": "fdad9450fb8013b66e05ea25bf72708639dd54d0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 17:32 UTC",
-  "files_total": 3776,
-  "code_files": 3401,
-  "code_lines": 492450
+  "generated_at": "2026-12-01 18:02 UTC",
+  "files_total": 3777,
+  "code_files": 3402,
+  "code_lines": 492611
  },
  "version": "1.3.2",
- "facts_hash": "038db96f07e97ecc",
+ "facts_hash": "0b397c19b9d4281c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,7 +434,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1424,
-   ".ts": 1164,
+   ".ts": 1165,
    ".sql": 731,
    ".mjs": 72,
    ".js": 6,
@@ -107611,7 +107611,7 @@
   {
    "module": "scripts",
    "files": 97,
-   "lines": 24308,
+   "lines": 24313,
    "tables": [
     "a",
     "achievements",
@@ -107856,7 +107856,7 @@
   {
    "module": "src/components",
    "files": 1251,
-   "lines": 196335,
+   "lines": 196380,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108835,7 +108835,7 @@
   {
    "module": "src/pages",
    "files": 191,
-   "lines": 46812,
+   "lines": 46839,
    "tables": [
     "achievements",
     "activities",
@@ -109118,8 +109118,8 @@
   },
   {
    "module": "src/test",
-   "files": 20,
-   "lines": 1771,
+   "files": 21,
+   "lines": 1855,
    "tables": [],
    "exports": [
     "consoleGuard.ts: ConsoleLevel, formatConsoleArgs, allowConsoleError, allowConsoleWarn, resetConsoleGuard, unexpectedConsoleOutput",
@@ -109154,6 +109154,7 @@
     "src/test/activities-bets-migration.test.ts",
     "src/test/activities-soft-delete-functions.test.ts",
     "src/test/bi-helpers.test.ts",
+    "src/test/botao-escrita-travado.test.ts",
     "src/test/clicavel-teclado.test.ts",
     "src/test/consoleGuard.test.ts",
     "src/test/consoleGuard.ts",
@@ -165560,6 +165561,14 @@
    {
     "file": "src/test/bi-helpers.test.ts",
     "name": "computeForecast should calculate forecast metrics"
+   },
+   {
+    "file": "src/test/botao-escrita-travado.test.ts",
+    "name": "botão de escrita travado"
+   },
+   {
+    "file": "src/test/botao-escrita-travado.test.ts",
+    "name": "nenhum botão chama .mutate() sem disabled no clique"
    },
    {
     "file": "src/test/clicavel-teclado.test.ts",
@@ -232207,7 +232216,7 @@
   },
   "scripts/ci/contexto-indice.unit.mjs": {
    "path": "scripts/ci/contexto-indice.unit.mjs",
-   "lines": 135,
+   "lines": 140,
    "rule_comments": [
     "Erros\\n\\n| seção | erro |\\n|---|---|\\n| db_stats | permissão negada |\\n');"
    ]
@@ -233825,7 +233834,7 @@
   },
   "src/components/activities/ActivityLogForm.tsx": {
    "path": "src/components/activities/ActivityLogForm.tsx",
-   "lines": 774,
+   "lines": 776,
    "exports": [
     "function ActivityLogForm"
    ],
@@ -234855,7 +234864,7 @@
   },
   "src/components/admin/task-console/SquadManager.tsx": {
    "path": "src/components/admin/task-console/SquadManager.tsx",
-   "lines": 270,
+   "lines": 271,
    "exports": [
     "function SquadManager"
    ]
@@ -236751,7 +236760,7 @@
   },
   "src/components/cadences/ABTestDialog.tsx": {
    "path": "src/components/cadences/ABTestDialog.tsx",
-   "lines": 330,
+   "lines": 334,
    "exports": [
     "function ABTestDialog"
    ],
@@ -238243,7 +238252,7 @@
   },
   "src/components/competitive/CompetitiveChat.tsx": {
    "path": "src/components/competitive/CompetitiveChat.tsx",
-   "lines": 284,
+   "lines": 286,
    "exports": [
     "const CompetitiveChat"
    ],
@@ -238728,7 +238737,7 @@
   },
   "src/components/competitive/TournamentBrackets.tsx": {
    "path": "src/components/competitive/TournamentBrackets.tsx",
-   "lines": 527,
+   "lines": 528,
    "exports": [
     "const TournamentBrackets"
    ],
@@ -239004,7 +239013,7 @@
   },
   "src/components/conversational/CoachingActionsList.tsx": {
    "path": "src/components/conversational/CoachingActionsList.tsx",
-   "lines": 226,
+   "lines": 230,
    "exports": [
     "const CoachingActionsList"
    ],
@@ -239047,7 +239056,7 @@
   },
   "src/components/conversational/CompetitorsAdminDialog.tsx": {
    "path": "src/components/conversational/CompetitorsAdminDialog.tsx",
-   "lines": 150,
+   "lines": 155,
    "exports": [
     "function CompetitorsAdminDialog"
    ]
@@ -239087,7 +239096,7 @@
   },
   "src/components/conversational/CriticalMomentsList.tsx": {
    "path": "src/components/conversational/CriticalMomentsList.tsx",
-   "lines": 132,
+   "lines": 134,
    "exports": [
     "const CriticalMomentsList"
    ],
@@ -240446,7 +240455,7 @@
   },
   "src/components/dashboard/MyAssignedTasks.tsx": {
    "path": "src/components/dashboard/MyAssignedTasks.tsx",
-   "lines": 138,
+   "lines": 140,
    "exports": [
     "function MyAssignedTasks"
    ],
@@ -241521,7 +241530,7 @@
   },
   "src/components/dialer/CurrentCallCard.tsx": {
    "path": "src/components/dialer/CurrentCallCard.tsx",
-   "lines": 136,
+   "lines": 137,
    "exports": [
     "const CurrentCallCard"
    ],
@@ -241919,7 +241928,7 @@
   },
   "src/components/engagement/BulkComposer/BulkDraftRow.tsx": {
    "path": "src/components/engagement/BulkComposer/BulkDraftRow.tsx",
-   "lines": 126,
+   "lines": 127,
    "exports": [
     "function BulkDraftRow"
    ]
@@ -242096,7 +242105,7 @@
   },
   "src/components/filters/SavedFiltersBar.tsx": {
    "path": "src/components/filters/SavedFiltersBar.tsx",
-   "lines": 116,
+   "lines": 117,
    "exports": [
     "function SavedFiltersBar"
    ]
@@ -243435,7 +243444,7 @@
   },
   "src/components/multichannel/ChannelCredentialsManager.tsx": {
    "path": "src/components/multichannel/ChannelCredentialsManager.tsx",
-   "lines": 86,
+   "lines": 91,
    "exports": [
     "function ChannelCredentialsManager"
    ]
@@ -243670,7 +243679,7 @@
   },
   "src/components/notifications/NotificationCenter.tsx": {
    "path": "src/components/notifications/NotificationCenter.tsx",
-   "lines": 454,
+   "lines": 464,
    "exports": [
     "function NotificationCenter"
    ],
@@ -244613,7 +244622,7 @@
   },
   "src/components/playbooks/PlaybookCard.tsx": {
    "path": "src/components/playbooks/PlaybookCard.tsx",
-   "lines": 194,
+   "lines": 195,
    "exports": [
     "const PlaybookCard"
    ]
@@ -247310,7 +247319,7 @@
   },
   "src/components/revenue-intelligence/BuyingCommitteeMap.tsx": {
    "path": "src/components/revenue-intelligence/BuyingCommitteeMap.tsx",
-   "lines": 223,
+   "lines": 224,
    "exports": [
     "const BuyingCommitteeMap"
    ]
@@ -250196,7 +250205,7 @@
   },
   "src/components/tasks/NextBestAction.tsx": {
    "path": "src/components/tasks/NextBestAction.tsx",
-   "lines": 277,
+   "lines": 278,
    "exports": [
     "function NextBestAction"
    ],
@@ -251776,7 +251785,7 @@
   },
   "src/components/win-loss/WinLossSavedViews.tsx": {
    "path": "src/components/win-loss/WinLossSavedViews.tsx",
-   "lines": 156,
+   "lines": 157,
    "exports": [
     "function WinLossSavedViews"
    ]
@@ -275047,7 +275056,7 @@
   },
   "src/pages/AdminPremiacoes.tsx": {
    "path": "src/pages/AdminPremiacoes.tsx",
-   "lines": 477,
+   "lines": 478,
    "exports": [
     "function AdminPremiacoes"
    ],
@@ -275250,7 +275259,7 @@
   },
   "src/pages/Agenda.tsx": {
    "path": "src/pages/Agenda.tsx",
-   "lines": 410,
+   "lines": 411,
    "exports": [
     "function Agenda"
    ],
@@ -275795,7 +275804,7 @@
   },
   "src/pages/CompetitiveSeasonsAdmin.tsx": {
    "path": "src/pages/CompetitiveSeasonsAdmin.tsx",
-   "lines": 301,
+   "lines": 307,
    "exports": [
     "default CompetitiveSeasonsAdmin"
    ],
@@ -275883,7 +275892,7 @@
   },
   "src/pages/ConversationalIntelligence.tsx": {
    "path": "src/pages/ConversationalIntelligence.tsx",
-   "lines": 426,
+   "lines": 427,
    "exports": [
     "function ConversationalIntelligence"
    ],
@@ -276061,7 +276070,7 @@
   },
   "src/pages/FeatureFlagsAdmin.tsx": {
    "path": "src/pages/FeatureFlagsAdmin.tsx",
-   "lines": 342,
+   "lines": 347,
    "exports": [
     "default FeatureFlagsAdmin"
    ],
@@ -276860,7 +276869,7 @@
   },
   "src/pages/PriceEvolution.tsx": {
    "path": "src/pages/PriceEvolution.tsx",
-   "lines": 349,
+   "lines": 350,
    "exports": [
     "default PriceEvolution"
    ],
@@ -277362,7 +277371,7 @@
   },
   "src/pages/SequencesPage.tsx": {
    "path": "src/pages/SequencesPage.tsx",
-   "lines": 276,
+   "lines": 277,
    "exports": [
     "function SequencesPage"
    ]
@@ -277587,7 +277596,7 @@
   },
   "src/pages/WorkflowsPage.tsx": {
    "path": "src/pages/WorkflowsPage.tsx",
-   "lines": 426,
+   "lines": 427,
    "exports": [
     "function WorkflowsPage"
    ],
@@ -277662,7 +277671,7 @@
   },
   "src/pages/admin/AdminComercial.tsx": {
    "path": "src/pages/admin/AdminComercial.tsx",
-   "lines": 872,
+   "lines": 874,
    "exports": [
     "function AdminComercial"
    ],
@@ -278045,7 +278054,7 @@
   },
   "src/pages/admin/AdminV4CallbacksPage.tsx": {
    "path": "src/pages/admin/AdminV4CallbacksPage.tsx",
-   "lines": 655,
+   "lines": 663,
    "exports": [
     "function AdminV4CallbacksPage"
    ],
@@ -279790,6 +279799,15 @@
     "buildSalespeoplePerformance should calculate correct metrics",
     "computePipelineHealth should calculate health metrics",
     "computeForecast should calculate forecast metrics"
+   ]
+  },
+  "src/test/botao-escrita-travado.test.ts": {
+   "path": "src/test/botao-escrita-travado.test.ts",
+   "lines": 84,
+   "is_test": true,
+   "tests": [
+    "botão de escrita travado",
+    "nenhum botão chama .mutate() sem disabled no clique"
    ]
   },
   "src/test/clicavel-teclado.test.ts": {
@@ -303824,10 +303842,58 @@
   }
  },
  "git": {
-  "sha": "56e1d87c9cfeaccf679608d03200ab859f6d5ff1",
+  "sha": "fdad9450fb8013b66e05ea25bf72708639dd54d0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "fdad945",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): botão de escrita trava no clique e não grava duas vezes (#815)",
+    "files": [
+     "src/components/activities/ActivityLogForm.tsx",
+     "src/components/admin/task-console/SquadManager.tsx",
+     "src/components/cadences/ABTestDialog.tsx",
+     "src/components/competitive/CompetitiveChat.tsx",
+     "src/components/competitive/TournamentBrackets.tsx",
+     "src/components/conversational/CoachingActionsList.tsx",
+     "src/components/conversational/CompetitorsAdminDialog.tsx",
+     "src/components/conversational/CriticalMomentsList.tsx",
+     "src/components/dashboard/MyAssignedTasks.tsx",
+     "src/components/dialer/CurrentCallCard.tsx",
+     "src/components/engagement/BulkComposer/BulkDraftRow.tsx",
+     "src/components/filters/SavedFiltersBar.tsx",
+     "src/components/multichannel/ChannelCredentialsManager.tsx",
+     "src/components/notifications/NotificationCenter.tsx",
+     "src/components/playbooks/PlaybookCard.tsx",
+     "src/components/revenue-intelligence/BuyingCommitteeMap.tsx",
+     "src/components/tasks/NextBestAction.tsx",
+     "src/components/win-loss/WinLossSavedViews.tsx",
+     "src/pages/AdminPremiacoes.tsx",
+     "src/pages/Agenda.tsx",
+     "src/pages/CompetitiveSeasonsAdmin.tsx",
+     "src/pages/ConversationalIntelligence.tsx",
+     "src/pages/FeatureFlagsAdmin.tsx",
+     "src/pages/PriceEvolution.tsx",
+     "src/pages/SequencesPage.tsx",
+     "src/pages/WorkflowsPage.tsx",
+     "src/pages/admin/AdminComercial.tsx",
+     "src/pages/admin/AdminV4CallbacksPage.tsx",
+     "src/test/botao-escrita-travado.test.ts"
+    ]
+   },
+   {
+    "sha": "4155ad9",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "test: destrava o gate Suítes offline, vermelho no main por duas causas (#814)",
+    "files": [
+     ".gitignore",
+     "inventario/estado/rotas.json",
+     "scripts/ci/contexto-indice.unit.mjs"
+    ]
+   },
    {
     "sha": "56e1d87",
     "date": "2026-12-01",
@@ -304231,30 +304297,13 @@
      "src/routes/AppRoutes.tsx",
      "src/routes/routeAccess.ts"
     ]
-   },
-   {
-    "sha": "4f2fc32",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: da rota e link ao hub de insights conversacionais (#768)",
-    "files": [
-     "src/components/layout/sidebar/sidebarMenuData.ts",
-     "src/pages/ConversationalIntelligenceHub.tsx",
-     "src/routes/AppRoutes.tsx",
-     "src/routes/lazyPages.ts"
-    ]
-   },
-   {
-    "sha": "42e1045",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: tira a leitura anonima das metricas de conversao e do SLO (#763)",
-    "files": [
-     "supabase/migrations/20261128150000_revoga_anon_metricas_conversao_e_slo.sql"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/components/notifications/NotificationCenter.tsx",
+    3
+   ],
    [
     "src/App.tsx",
     3
@@ -304264,11 +304313,23 @@
     3
    ],
    [
-    "src/routes/AppRoutes.tsx",
-    3
+    "src/components/competitive/TournamentBrackets.tsx",
+    2
    ],
    [
-    "src/components/notifications/NotificationCenter.tsx",
+    "src/components/engagement/BulkComposer/BulkDraftRow.tsx",
+    2
+   ],
+   [
+    "src/components/playbooks/PlaybookCard.tsx",
+    2
+   ],
+   [
+    "src/components/win-loss/WinLossSavedViews.tsx",
+    2
+   ],
+   [
+    ".gitignore",
     2
    ],
    [
@@ -304288,11 +304349,7 @@
     2
    ],
    [
-    "src/components/layout/sidebar/sidebarMenuData.ts",
-    2
-   ],
-   [
-    "src/routes/lazyPages.ts",
+    "src/routes/AppRoutes.tsx",
     2
    ],
    [
@@ -304300,39 +304357,27 @@
     2
    ],
    [
-    "src/hooks/deal-intelligence/useStageBaselines.ts",
+    "src/components/activities/ActivityLogForm.tsx",
     1
    ],
    [
-    "src/hooks/deal-intelligence/useStageVelocity.ts",
+    "src/components/admin/task-console/SquadManager.tsx",
     1
    ],
    [
-    "supabase/functions/detect-stuck-deals/index.ts",
+    "src/components/cadences/ABTestDialog.tsx",
     1
    ],
    [
-    "supabase/functions/recompute-stage-baselines/index.ts",
+    "src/components/competitive/CompetitiveChat.tsx",
     1
    ],
    [
-    "supabase/functions/recompute-stage-baselines/janela.ts",
+    "src/components/conversational/CoachingActionsList.tsx",
     1
    ],
    [
-    "supabase/functions/recompute-stage-baselines/janela_test.ts",
-    1
-   ],
-   [
-    "src/components/activities/ActivityItemRow.tsx",
-    1
-   ],
-   [
-    "src/components/admin/AutomationRulesPanel.tsx",
-    1
-   ],
-   [
-    "src/components/admin/MergeConflictsResolver.tsx",
+    "src/components/conversational/CompetitorsAdminDialog.tsx",
     1
    ]
   ]
