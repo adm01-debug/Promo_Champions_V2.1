@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 305,
+ "total": 306,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 232
+  "unit": 233
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 217
+   "arquivos": 218
   },
   {
    "padrao": "tests/",
@@ -768,6 +768,13 @@
     "src/lib/navigationGuard.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/config/assets-referenciados.test.ts",
+   "tipo": "unit",
+   "linhas": 37,
+   "testa": [],
+   "casos": 2
   },
   {
    "arquivo": "src/config/deployEnv.test.ts",

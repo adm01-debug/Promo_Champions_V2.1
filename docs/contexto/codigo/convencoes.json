@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (217)",
+   "co-localizado (*.test) (218)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): ícone do iPhone deixa de ser 404 e ganha teste de existência (#810)",
    "fix(ui): botão só com ícone deixa de ser anunciado como \"botão\" (#809)",
    "fix(ui): o botão de claro/escuro passa a mudar a tela de verdade (#807)",
    "fix(ui): falha de leitura deixa de virar tela de \"você não tem nada\" (#806)",
-   "fix(ui): diálogo de cadastro para de jogar fora o que foi digitado (#805)",
-   "feat(config): avisa quando um deploy de teste fala com o banco de produção (#795)"
+   "fix(ui): diálogo de cadastro para de jogar fora o que foi digitado (#805)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

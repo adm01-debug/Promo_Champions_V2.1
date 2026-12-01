@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a5770d2f56` · branch `main` · 2026-12-01 16:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4806eaabc0` · branch `main` · 2026-12-01 16:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4314,7 +4314,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1953 testes em 267 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1956 testes em 268 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4512,6 +4512,7 @@ _nenhum item encontrado_
 | `src/components/sales/cadence/ApprovalQueue.test.tsx` | 3 | Filas de aprovação de cadência · ApprovalQueue mostra estado vazio sem leads fictícios nem botões falsos · aba Fila de Aprovação do gerenciador não exibe itens fictícios |
 | `src/components/settings/FeatureFlagsAdmin.test.tsx` | 3 | FeatureFlagsAdmin — excluir flag · pede confirmacao citando a chave antes de excluir a flag · cancelar nao exclui a flag |
 | `src/components/tasks/CreateTaskDialog.test.tsx` | 3 | CreateTaskDialog — opções de responsável · vendedor só pode escolher a si mesmo (a policy recusa outro responsável) · admin/gestor continua vendo todos os vendedores |
+| `src/config/assets-referenciados.test.ts` | 3 | assets referenciados existem em public/ · index.html não aponta para arquivo inexistente · manifest.json não aponta para arquivo inexistente |
 | `src/hooks/useEvolutionCurves.test.tsx` | 3 | useEvolutionCurves · indexa a receita acumulada pelo id, sem somar vendedores homônimos · filtra pelos ids selecionados |
 | `src/hooks/useMultichannel.test.tsx` | 3 | useUpdateTemplate · atualiza a linha em message_templates pelo id · propaga erro do banco sem toast de sucesso |
 | `src/hooks/useNPSSurveys.test.tsx` | 3 | useCreateNPSSurvey · grava a pesquisa no vendedor logado quando a tela não informa o dono · respeita o salesperson_id explícito sem consultar o vendedor logado |

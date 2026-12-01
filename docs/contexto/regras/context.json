@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a5770d2f565720a32ae8ed22903ec1b526173ef3",
+  "sha": "4806eaabc0b936aa59ae7cae10e281459de2c8c0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 16:29 UTC",
-  "files_total": 3770,
-  "code_files": 3395,
-  "code_lines": 491983
+  "generated_at": "2026-12-01 16:31 UTC",
+  "files_total": 3771,
+  "code_files": 3396,
+  "code_lines": 492020
  },
  "version": "1.3.2",
- "facts_hash": "2ff741e0b910dae7",
+ "facts_hash": "5b025de859df2fd1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,7 +434,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1423,
-   ".ts": 1159,
+   ".ts": 1160,
    ".sql": 731,
    ".mjs": 72,
    ".js": 6,
@@ -108104,8 +108104,8 @@
   },
   {
    "module": "src/config",
-   "files": 6,
-   "lines": 242,
+   "files": 7,
+   "lines": 279,
    "tables": [],
    "exports": [
     "constants.ts: CLIENT_MAP, SECURITY, UI",
@@ -108125,6 +108125,7 @@
    ],
    "imports_modules": [],
    "file_list": [
+    "src/config/assets-referenciados.test.ts",
     "src/config/constants.ts",
     "src/config/deployEnv.test.ts",
     "src/config/deployEnv.ts",
@@ -161517,6 +161518,18 @@
    {
     "file": "src/components/vendedores/GoalEditDialog.test.tsx",
     "name": "aceitar a confirmação fecha o diálogo"
+   },
+   {
+    "file": "src/config/assets-referenciados.test.ts",
+    "name": "assets referenciados existem em public/"
+   },
+   {
+    "file": "src/config/assets-referenciados.test.ts",
+    "name": "index.html não aponta para arquivo inexistente"
+   },
+   {
+    "file": "src/config/assets-referenciados.test.ts",
+    "name": "manifest.json não aponta para arquivo inexistente"
    },
    {
     "file": "src/config/deployEnv.test.ts",
@@ -251737,6 +251750,16 @@
     "function WebhookDeliveryRow"
    ]
   },
+  "src/config/assets-referenciados.test.ts": {
+   "path": "src/config/assets-referenciados.test.ts",
+   "lines": 37,
+   "is_test": true,
+   "tests": [
+    "assets referenciados existem em public/",
+    "index.html não aponta para arquivo inexistente",
+    "manifest.json não aponta para arquivo inexistente"
+   ]
+  },
   "src/config/constants.ts": {
    "path": "src/config/constants.ts",
    "lines": 49,
@@ -303654,10 +303677,20 @@
   }
  },
  "git": {
-  "sha": "a5770d2f565720a32ae8ed22903ec1b526173ef3",
+  "sha": "4806eaabc0b936aa59ae7cae10e281459de2c8c0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "4806eaa",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): ícone do iPhone deixa de ser 404 e ganha teste de existência (#810)",
+    "files": [
+     "index.html",
+     "src/config/assets-referenciados.test.ts"
+    ]
+   },
    {
     "sha": "a5770d2",
     "date": "2026-12-01",
@@ -304048,15 +304081,6 @@
     "files": [
      ".github/workflows/provisionar-secret-finance-credito.yml"
     ]
-   },
-   {
-    "sha": "11fd964",
-    "date": "2026-11-26",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#765)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -304093,16 +304117,20 @@
     2
    ],
    [
-    "src/integrations/supabase/types.ts",
-    2
-   ],
-   [
     "package-lock.json",
     2
    ],
    [
     "src/components/layout/sidebar/sidebarMenuData.ts",
     2
+   ],
+   [
+    "index.html",
+    1
+   ],
+   [
+    "src/config/assets-referenciados.test.ts",
+    1
    ],
    [
     "src/components/analytics/ObjectionsLibrary.tsx",
@@ -304134,10 +304162,6 @@
    ],
    [
     "src/components/icp/ICPConfigForm.tsx",
-    1
-   ],
-   [
-    "src/components/icp/ICPTable.tsx",
     1
    ]
   ]
