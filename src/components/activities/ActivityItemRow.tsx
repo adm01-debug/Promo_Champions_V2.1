@@ -23,6 +23,7 @@ import {
 } from '@/hooks/activities/useActivities';
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { ActivityEditDialog } from './ActivityEditDialog';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 interface AuditLog {
   id: string;
@@ -245,9 +246,10 @@ const ActivityItemRowComponent = ({ activity, salesperson }: ActivityItemRowProp
         <div className="pl-11 pr-2">
           <div
             className={`text-xs text-muted-foreground bg-muted/20 rounded-md px-3 py-2 cursor-pointer hover:bg-muted/40 transition-colors relative ${!expanded && activity.notes.length > 100 ? 'line-clamp-2' : ''}`}
-            onClick={() =>
-              activity.notes && activity.notes.length > 100 && setExpanded(!expanded)
-            }
+            {...propsClicavel(
+              () =>
+                activity.notes && activity.notes.length > 100 && setExpanded(!expanded)
+            )}
           >
             {activity.notes}
             {activity.notes.length > 100 && (

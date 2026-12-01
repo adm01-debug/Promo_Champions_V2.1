@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Users, AlertTriangle } from 'lucide-react';
 import { useWeakCoverageDeals } from '@/hooks/deal-intelligence/useCommitteeCoverage';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 import {
   tierBadgeClass,
   tierLabel,
@@ -57,7 +58,7 @@ export function WeakCoverageDealsTable({
                   'flex items-center gap-3 p-3 rounded-lg glass border transition-all cursor-pointer',
                   'border-border/30 hover:border-primary/50'
                 )}
-                onClick={() => onSelectDeal?.(row.sale_id)}
+                {...propsClicavel(() => onSelectDeal?.(row.sale_id))}
               >
                 <div className="shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-muted">
                   <span className="font-display font-bold text-sm tabular-nums">

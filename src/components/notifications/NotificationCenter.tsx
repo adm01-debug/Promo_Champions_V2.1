@@ -49,6 +49,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUpdateSalesperson } from '@/hooks/sales/useSalespeople';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 import {
   useNotifications,
   useMarkNotificationRead,
@@ -122,7 +123,7 @@ function NotificationItem({
         PRIORITY_STYLES[n.priority as NotificationPriority],
         isUnread ? 'bg-accent/40 hover:bg-accent/60' : 'bg-card hover:bg-accent/30'
       )}
-      onClick={() => onClick(n)}
+      {...propsClicavel(() => onClick(n))}
     >
       <div
         className={cn(

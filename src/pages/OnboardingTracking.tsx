@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { Rocket, Check, Plus, ChevronDown, ChevronUp, Users, Target } from 'lucide-react';
 import { toast } from 'sonner';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 interface OnboardingMilestone {
   id: string;
@@ -197,7 +198,9 @@ const OnboardingTracking = () => {
               <Card key={track.id} className="glass border-border/40 overflow-hidden">
                 <div
                   className="p-4 flex items-center gap-4 cursor-pointer"
-                  onClick={() => setExpandedId(expandedId === track.id ? null : track.id)}
+                  {...propsClicavel(() =>
+                    setExpandedId(expandedId === track.id ? null : track.id)
+                  )}
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">

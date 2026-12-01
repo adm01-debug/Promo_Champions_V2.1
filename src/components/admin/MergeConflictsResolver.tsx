@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { Merge, AlertTriangle } from 'lucide-react';
 
 import { formatBRL } from '@/lib/money';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 interface Client {
   id: string;
   name: string;
@@ -102,7 +103,7 @@ export const MergeConflictsResolver = ({
                       ? 'bg-primary/10 border-primary/40 shadow-lg shadow-primary/5'
                       : 'bg-white/5 border-white/5 hover:bg-white/10'
                   )}
-                  onClick={() => setTargetId(client.id)}
+                  {...propsClicavel(() => setTargetId(client.id))}
                 >
                   <div className="flex items-center gap-3">
                     <RadioGroupItem value={client.id} id={client.id} />
@@ -144,9 +145,9 @@ export const MergeConflictsResolver = ({
                               ? 'bg-primary/20 border-primary/40 text-primary font-bold'
                               : 'bg-white/5 border-white/5 text-muted-foreground hover:border-white/20'
                           )}
-                          onClick={() =>
+                          {...propsClicavel(() =>
                             setPreferredFields(prev => ({ ...prev, [field.key]: value }))
-                          }
+                          )}
                         >
                           {value}
                         </div>
