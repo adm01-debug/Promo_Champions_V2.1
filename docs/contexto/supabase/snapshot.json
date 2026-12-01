@@ -84809,11 +84809,17 @@
             {
               "file": "supabase/migrations/20261019153000_lgpd_gamificacao_r2.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.trg_award_sale_xp"
+          ],
           "triggers": [],
           "views": []
         },
@@ -92099,9 +92105,13 @@
             {
               "file": "supabase/migrations/20261002020100_transition_sale_status_closer_owner.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.enforce_status_transition",
@@ -94275,9 +94285,13 @@
             {
               "file": "supabase/migrations/20261018190100_gamificacao_claim_matchups_rotations.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "49:weekly-matchups-resolution"
           ],
@@ -95686,6 +95700,43 @@
         "returns": "void",
         "schema": "public",
         "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_award_sale_xp"
+          ],
+          "views": []
+        },
+        "comment": "Credita XP de venda no servidor chamando award_sale_xp. Idempotente pela própria RPC. Falha de XP vira WARNING: nunca aborta o INSERT/UPDATE da venda. Substitui a dependência do navegador em useSalesRealtime.ts:110.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "21434ba11e28c945",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "trg_award_sale_xp",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -135145,6 +135196,16 @@
         "name": "20261201103000_backfill_closed_at_e_race_leaderboard_deal_status",
         "statements": null,
         "version": "20261201103000"
+      },
+      {
+        "name": "20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada",
+        "statements": null,
+        "version": "20261201160000"
+      },
+      {
+        "name": "20261201200000_credita_xp_de_venda_no_servidor",
+        "statements": null,
+        "version": "20261201200000"
       }
     ],
     "policies": [
@@ -157540,6 +157601,17 @@
         "status": "enabled",
         "table": "sales",
         "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_award_sale_xp AFTER INSERT OR UPDATE OF status ON sales FOR EACH ROW EXECUTE FUNCTION trg_award_sale_xp()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.trg_award_sale_xp",
+        "level": "ROW",
+        "name": "trg_award_sale_xp",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
       },
       {
         "definition": "CREATE TRIGGER trg_broadcast_sale_completed AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON sales FOR EACH ROW EXECUTE FUNCTION broadcast_sale_completed()",

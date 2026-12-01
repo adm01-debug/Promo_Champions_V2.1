@@ -725,3 +725,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261128150000 | [20261128150000_revoga_anon_metricas_conversao_e_slo](migrations/20261128150000_20261128150000_revoga_anon_metricas_conversao_e_slo.sql) | 0 |
 | 20261201021500 | [20261201021500_fix_metricas_usam_deal_status](migrations/20261201021500_20261201021500_fix_metricas_usam_deal_status.sql) | 0 |
 | 20261201103000 | [20261201103000_backfill_closed_at_e_race_leaderboard_deal_status](migrations/20261201103000_20261201103000_backfill_closed_at_e_race_leaderboard_deal_status.sql) | 0 |
+| 20261201160000 | [20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada](migrations/20261201160000_20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada.sql) | 0 |
+| 20261201200000 | [20261201200000_credita_xp_de_venda_no_servidor](migrations/20261201200000_20261201200000_credita_xp_de_venda_no_servidor.sql) | 0 |

@@ -344,6 +344,7 @@
 | trg_auto_enroll_on_sale | AFTER | INSERT OR UPDATE | ROW | enabled | private.auto_enroll_in_cadence |
 | trg_auto_forecast_category | BEFORE | INSERT OR UPDATE | ROW | enabled | private.auto_set_forecast_category |
 | trg_auto_link_sale_to_account | BEFORE | INSERT OR UPDATE | ROW | enabled | private.auto_link_sale_to_account |
+| trg_award_sale_xp | AFTER | INSERT OR UPDATE | ROW | enabled | public.trg_award_sale_xp |
 | trg_broadcast_sale_completed | AFTER | INSERT OR UPDATE | ROW | enabled | public.broadcast_sale_completed |
 | trg_deal_stage_history | AFTER | INSERT OR UPDATE | ROW | enabled | public.trg_deal_stage_history |
 | trg_enforce_status_transition | BEFORE | UPDATE | ROW | enabled | public.enforce_status_transition |

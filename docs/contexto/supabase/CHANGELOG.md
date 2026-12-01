@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 21:17 UTC
+
+- **functions** adicionado (1): `public.trg_award_sale_xp()`
+- **functions** alterado (3): `public.award_sale_xp(p_sale_id uuid)`, `public.is_valid_status_transition(p_entity text, p_origem text, p_destino text)`, `public.resolve_weekly_matchups()`
+- **migrations** adicionado (2): `20261201160000_20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada`, `20261201200000_20261201200000_credita_xp_de_venda_no_servidor`
+- **triggers** adicionado (1): `public.sales.trg_award_sale_xp`
+
 ## 2026-12-01 13:20 UTC
 
 - **realtime** removido (2): `supabase_realtime_messages_publication:realtime.messages_2026_11_26`, `supabase_realtime_messages_publication:realtime.messages_2026_11_27`
