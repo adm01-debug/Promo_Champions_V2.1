@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `862414b1e0` · branch `main` · 2026-12-01 20:53 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9004b9173a` · branch `main` · 2026-12-01 21:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3055,6 +3055,7 @@ _nenhum item encontrado_
 | `DEFAULT_FPS_THRESHOLD` | `45` | `src/components/performance/PerformanceMonitor.tsx` |
 | `DEFAULT_RENDER_THRESHOLD` | `32` | `src/components/performance/PerformanceMonitor.tsx` |
 | `ALERTS_LIMIT` | `10` | `src/components/pricing/MarginAlertsCard.tsx` |
+| `PREVIEW` | `5` | `src/components/pricing/TopDiscountersCard.tsx` |
 | `SLIDE_DURATION` | `1400` | `src/components/race/DailyBriefingModal.tsx` |
 | `PROGRESS_TO_SECONDS` | `45` | `src/components/race/LeaderGapIndicator.tsx` |
 | `DURATION_MS` | `2800` | `src/components/race/LeaderTakeoverCelebration.tsx` |
@@ -4320,7 +4321,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1986 testes em 275 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1994 testes em 278 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4515,6 +4516,8 @@ _nenhum item encontrado_
 | `src/components/intelligence/PipelineStrategicReview.test.tsx` | 3 | PipelineStrategicReview · mostra estado vazio sem inspeção nem win rate (sem números inventados) · calcula indicadores a partir da inspeção e do win rate reais |
 | `src/components/pricing/MarginAlertsCard.test.tsx` | 3 | MarginAlertsCard · mostra estado vazio quando não há vendas com markup crítico · lista vendas reais com markup crítico e conta os incidentes |
 | `src/components/pricing/PricingHealthBanner.test.tsx` | 3 | PricingHealthBanner — exportação da auditoria (etapa 103) · exporta resumo, faixas, vendedores e produtos em CSV · exporta apenas o resumo quando o hub não passa os detalhes |
+| `src/components/pricing/ProductRecommenderCard.test.tsx` | 3 | ProductRecommenderCard — exportar sugestoes de tabela de preco · exporta a lista INTEIRA, nao apenas as 5 linhas visiveis na tabela · nao oferece exportacao quando nao existe recomendacao |
+| `src/components/pricing/TopDiscountersCard.test.tsx` | 3 | TopDiscountersCard — ver ranking completo de erosao · abre o ranking inteiro e volta para o top 5 · nao mostra o botao quando a lista cabe no top 5 |
 | `src/components/purchase-intelligence/EmptyStateGuide.test.tsx` | 3 | EmptyStateGuide — guia de estado vazio com ações reais (etapa 105) · leva para a configuração ao clicar em Começar Configuração · leva para a documentação ao clicar em Ver Documentação |
 | `src/components/purchase-intelligence/PurchaseHeatmapGrid.test.tsx` | 3 | PurchaseHeatmapGrid — exportação do mapa de compras (etapa 104) · exporta em CSV as células visíveis, somando receita por cliente e mês · mostra estado vazio, sem exportação, quando não há compras no período |
 | `src/components/reporting/EmbedTokenManagerDialog.test.tsx` | 3 | EmbedTokenManagerDialog — revogar e excluir token · pede confirmacao antes de revogar o link publico · pede confirmacao antes de excluir o token e cancelar nao apaga |
@@ -4554,6 +4557,7 @@ _nenhum item encontrado_
 | `tests/e2e/quote-to-sale-won-path.spec.ts` | 3 | Path novo (won): RPC cria ORC-* e avança sequence · won: 1 conversão gera ORC-* e sequence +1 · won x3 quotes independentes: sequence avança exatamente +3, números únicos |
 | `tests/e2e/smoke.spec.ts` | 3 | Smoke Tests · should load the home page · should redirect to auth if not logged in |
 | `src/components/competitive/BattleArena.test.tsx` | 2 | BattleArena — gerenciar batalhas · mostra editar/cancelar só na batalha ativa, nunca na finalizada |
+| `src/components/competitive/ImprovementPlan.test.tsx` | 2 | ImprovementPlan — rodape do roadmap · exporta as 10 etapas do plano em vez de um botao sem acao |
 | `src/components/conversational/ConversationalIntelligenceHub.test.tsx` | 2 | ConversationalIntelligenceHub — KPIs · mostra os valores reais sem tendência inventada ao lado |
 | `src/components/playbooks/PlaybookItemRow.test.tsx` | 2 | PlaybookItemRow - confirmacao de exclusao · pede confirmacao antes de remover o item |
 | `src/components/pricing/RevenueLeakageCard.test.tsx` | 2 | RevenueLeakageCard · leva às vendas com markup crítico em vez de só exibir um toast |

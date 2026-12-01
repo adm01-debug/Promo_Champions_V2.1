@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "862414b1e0bfa51ddffb43786d005e762ea1aa22",
+  "commit": "9004b9173a130a6e42286a713628a1e19778bbe0",
   "branch": "main",
-  "data_commit": "2026-12-01T17:52:16-03:00",
+  "data_commit": "2026-12-01T18:36:38-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9004b91",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): liga os quatro botões que não faziam nada ao serem clicados (#825)"
+   },
    {
     "sha": "862414b",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "7cfb3b8",
     "data": "2026-12-01",
     "assunto": "fix(ui): o Esc deixa de perder o formulário e de sair do app na home (#804)"
-   },
-   {
-    "sha": "535685b",
-    "data": "2026-12-01",
-    "assunto": "fix(db): pagina consultas truncadas em 1000 linhas e trava com teste (#803)"
    }
   ],
-  "arquivos_mudados_7d": 272,
+  "arquivos_mudados_7d": 278,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 44
+    "mudancas": 46
    },
    {
     "pasta": "src/components/revenue-intelligence",
@@ -294,14 +294,14 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/routes/routeAccess.test.ts",
+    "arquivo": "src/pages/SecurityDashboard.tsx",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 264
+    "commits": 265
    },
    {
     "autor": "github-actions[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 15
+    "commits": 14
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 3778,
-  "arquivos_codigo": 2679,
-  "linhas_codigo": 457566,
+  "arquivos_total": 3781,
+  "arquivos_codigo": 2682,
+  "linhas_codigo": 457771,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 422,
   "migrations": 723,
   "cron_jobs": 41,
-  "testes": 314,
+  "testes": 317,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1251,
-   "linhas": 196390
+   "arquivos": 1254,
+   "linhas": 196592
   },
   "src/config": {
    "arquivos": 7,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 191,
-   "linhas": 46849
+   "linhas": 46852
   },
   "src/routes": {
    "arquivos": 5,

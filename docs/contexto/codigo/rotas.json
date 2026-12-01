@@ -2838,7 +2838,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 98
+   "arquivos_puxados": 99
   },
   {
    "protegida": false,
@@ -10547,6 +10547,7 @@
     "useMFA",
     "useMemo",
     "useMutation",
+    "useNavigate",
     "useNavigationType",
     "usePageTransitionConfig",
     "useQuery",

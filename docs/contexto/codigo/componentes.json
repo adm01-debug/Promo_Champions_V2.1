@@ -4544,7 +4544,7 @@
     "ImprovementPlan"
    ],
    "export_default": null,
-   "linhas": 222,
+   "linhas": 245,
    "dominio": "components/competitive",
    "hooks_locais": [],
    "tabelas": [],
@@ -10764,7 +10764,7 @@
     "ProductRecommenderCard"
    ],
    "export_default": null,
-   "linhas": 110,
+   "linhas": 131,
    "dominio": "components/pricing",
    "hooks_locais": [],
    "tabelas": [],
@@ -10792,7 +10792,7 @@
     "TopDiscountersCard"
    ],
    "export_default": null,
-   "linhas": 112,
+   "linhas": 124,
    "dominio": "components/pricing",
    "hooks_locais": [],
    "tabelas": [],
@@ -20356,7 +20356,7 @@
     "SecurityDashboard"
    ],
    "export_default": "SecurityDashboard",
-   "linhas": 294,
+   "linhas": 297,
    "dominio": "pages",
    "hooks_locais": [
     "useCircuitBreakerHistory",

@@ -2168,7 +2168,9 @@
   "src/components/competitive/ImprovementPlan.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx"
+   "src/components/ui/card.tsx",
+   "src/utils/csvExport.ts",
+   "src/utils/dateHelpers.ts"
   ],
   "src/components/competitive/LeagueSystem.tsx": [
    "src/components/ui/avatar.tsx",
@@ -5065,7 +5067,9 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/table.tsx",
-   "src/hooks/usePricingIntelligence.ts"
+   "src/hooks/usePricingIntelligence.ts",
+   "src/utils/csvExport.ts",
+   "src/utils/dateHelpers.ts"
   ],
   "src/components/pricing/RevenueLeakageCard.tsx": [
    "src/components/ui/badge.tsx",

@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 2375,
- "arestas": 9823,
+ "arestas": 9827,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -121,16 +121,16 @@
    "importado_por": 42
   },
   {
+   "arquivo": "src/utils/dateHelpers.ts",
+   "importado_por": 42
+  },
+  {
    "arquivo": "supabase/functions/_shared/ai-gateway.ts",
    "importado_por": 41
   },
   {
    "arquivo": "supabase/functions/_shared/chunked-in.ts",
    "importado_por": 41
-  },
-  {
-   "arquivo": "src/utils/dateHelpers.ts",
-   "importado_por": 40
   },
   {
    "arquivo": "supabase/functions/_shared/business-date.ts",
@@ -294,14 +294,14 @@
    "importado_por": 21
   },
   {
+   "modulo": "utils",
+   "depende_de": 3,
+   "importado_por": 30
+  },
+  {
    "modulo": "constants",
    "depende_de": 0,
    "importado_por": 32
-  },
-  {
-   "modulo": "utils",
-   "depende_de": 3,
-   "importado_por": 29
   },
   {
    "modulo": "components/dashboard",

@@ -9920,7 +9920,7 @@
     "src/components/pricing/TopDiscountersCard.tsx",
     "src/components/pricing/pricing-ui.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/useProductRecommendations.ts",
