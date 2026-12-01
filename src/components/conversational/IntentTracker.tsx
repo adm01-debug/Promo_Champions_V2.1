@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { formatarInstante, type Intent, type IntentType } from './intentHelpers';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -10,16 +11,11 @@ import {
   Repeat,
 } from 'lucide-react';
 
-type IntentType =
-  'buying_signal' | 'objection' | 'comparison' | 'technical' | 'closing' | 'followup';
-
-export interface Intent {
-  type: IntentType;
-  label: string;
-  confidence: number;
-  timestamp_sec: number;
-  excerpt: string;
-}
+// Os tipos vivem em intentHelpers.ts: este arquivo importa o helper
+// (formatarInstante), e manter o tipo aqui fecharia um ciclo de dependencia
+// entre os dois modulos, que o dependency-cruiser barra. Reexportado para os
+// consumidores que ja importavam `Intent` daqui.
+export type { Intent, IntentType } from './intentHelpers';
 
 interface Props {
   recordingId: string;
@@ -103,17 +99,18 @@ export const IntentTracker = ({ intents = [] }: Props) => {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold">{config.label}</span>
-                  <Badge variant="outline" className="text-[10px] py-0 h-4">
-                    {Math.round(intent.confidence * 100)}% conf.
-                  </Badge>
+                  {intent.confidence !== undefined && (
+                    <Badge variant="outline" className="text-[10px] py-0 h-4">
+                      {Math.round(intent.confidence * 100)}% conf.
+                    </Badge>
+                  )}
                 </div>
                 <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
                   "{intent.excerpt}"
                 </p>
                 <div className="mt-1 flex items-center gap-2">
                   <span className="text-[10px] font-mono text-muted-foreground">
-                    {Math.floor(intent.timestamp_sec / 60)}:
-                    {(intent.timestamp_sec % 60).toString().padStart(2, '0')}
+                    {formatarInstante(intent.timestamp_sec)}
                   </span>
                 </div>
               </div>

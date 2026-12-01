@@ -194,17 +194,24 @@ export const SentimentTimelineChart = ({
                     strokeDasharray="3 2"
                   />
                 ))}
-              {intents.map((intent, i) => (
-                <ReferenceDot
-                  key={`intent-${i}`}
-                  x={intent.timestamp_sec}
-                  y={0.5} // High up to avoid clashing with sentiment
-                  r={4}
-                  fill="hsl(var(--primary))"
-                  stroke="hsl(var(--background))"
-                  strokeWidth={1}
-                />
-              ))}
+              {/* Intent sem instante (objecao, que nao tem timestamp no banco)
+                  nao tem onde ser plotada: antes entrava num ponto inventado. */}
+              {intents
+                .filter(
+                  (intent): intent is typeof intent & { timestamp_sec: number } =>
+                    intent.timestamp_sec !== null
+                )
+                .map((intent, i) => (
+                  <ReferenceDot
+                    key={`intent-${i}`}
+                    x={intent.timestamp_sec}
+                    y={0.5} // High up to avoid clashing with sentiment
+                    r={4}
+                    fill="hsl(var(--primary))"
+                    stroke="hsl(var(--background))"
+                    strokeWidth={1}
+                  />
+                ))}
             </AreaChart>
           </ResponsiveContainer>
         )}
