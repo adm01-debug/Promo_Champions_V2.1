@@ -9828,7 +9828,7 @@
     "usePortfolioSettings",
     "useUpdatePortfolioSetting"
    ],
-   "linhas": 103,
+   "linhas": 114,
    "dominio": "hooks",
    "tabelas": [
     "portfolio_settings"
@@ -9845,7 +9845,7 @@
    "usado_por_arquivos": [
     "src/components/settings/PortfolioSettings.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/usePredictiveIntelligence.ts",

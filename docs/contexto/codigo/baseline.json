@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fdad9450fb8013b66e05ea25bf72708639dd54d0",
+  "commit": "107ae02fecc127384ff4f0de79a058698109bb09",
   "branch": "main",
-  "data_commit": "2026-12-01T15:01:26-03:00",
+  "data_commit": "2026-12-01T15:07:12-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "107ae02",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): regra global de carteira sai da aba de quem não é admin (#816)"
+   },
    {
     "sha": "fdad945",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "7dd5d68",
     "data": "2026-11-29",
     "assunto": "chore(main): release 1.11.0 (#752)"
-   },
-   {
-    "sha": "92964ce",
-    "data": "2026-11-28",
-    "assunto": "chore: registra no backlog da UI o playground da ranking-api entregue (#774)"
    }
   ],
-  "arquivos_mudados_7d": 241,
+  "arquivos_mudados_7d": 244,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3765,
-  "arquivos_codigo": 2671,
-  "linhas_codigo": 456831,
+  "arquivos_total": 3766,
+  "arquivos_codigo": 2672,
+  "linhas_codigo": 456943,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 422,
   "migrations": 719,
   "cron_jobs": 41,
-  "testes": 309,
+  "testes": 310,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -607,8 +607,8 @@
    "linhas": 747
   },
   "src/hooks": {
-   "arquivos": 567,
-   "linhas": 67431
+   "arquivos": 568,
+   "linhas": 67533
   },
   "src/integrations": {
    "arquivos": 5,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 191,
-   "linhas": 46839
+   "linhas": 46849
   },
   "src/routes": {
    "arquivos": 5,

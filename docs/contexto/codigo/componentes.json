@@ -18924,7 +18924,7 @@
     "Configuracoes"
    ],
    "export_default": "Configuracoes",
-   "linhas": 372,
+   "linhas": 382,
    "dominio": "pages",
    "hooks_locais": [
     "useMFA",

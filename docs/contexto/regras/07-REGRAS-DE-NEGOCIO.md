@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fdad9450fb` · branch `main` · 2026-12-01 18:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `107ae02fec` · branch `main` · 2026-12-01 18:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4209,7 +4209,7 @@ _nenhum item encontrado_
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
 | useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
 | useDashboardTheme must be used within a DashboardThemeProvider | `src/contexts/DashboardThemeContext.tsx` |
-| … +715 linhas — lista completa em `context.json` | |
+| … +716 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4315,7 +4315,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1966 testes em 271 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1969 testes em 272 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4519,6 +4519,7 @@ _nenhum item encontrado_
 | `src/hooks/useMultichannel.test.tsx` | 3 | useUpdateTemplate · atualiza a linha em message_templates pelo id · propaga erro do banco sem toast de sucesso |
 | `src/hooks/useNPSSurveys.test.tsx` | 3 | useCreateNPSSurvey · grava a pesquisa no vendedor logado quando a tela não informa o dono · respeita o salesperson_id explícito sem consultar o vendedor logado |
 | `src/hooks/useNotificationPreferences.test.tsx` | 3 | useCreateNotificationPreference · envia user_id do usuário logado (RLS exige user_id = auth.uid()) · não chama o banco sem usuário autenticado |
+| `src/hooks/usePortfolioSettings.test.tsx` | 3 | useUpdatePortfolioSetting · falha quando o update não altera linha nenhuma (RLS de não-admin) · conclui quando o update devolve a linha alterada (admin) |
 | `src/hooks/useProductRecommendations.test.tsx` | 3 | useProductRecommendations — regressão Onda J/K · particiona 250 client IDs em 3 chunks (100/100/50) via chunkedIn · agrega counts ignorando product_id null e tolera product_name/amount nulos |
 | `src/hooks/activities/activitiesSoftDelete.guard.test.ts` | 3 | soft-delete de activities — guard-rail · toda leitura de activities no front filtra deleted_at IS NULL · toda leitura de activities nas edge functions filtra deleted_at IS NULL |
 | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.test.ts` | 3 | computeSalespersonVelocity · calcula média de dias até o ganho por vendedor, do mais rápido ao mais lento · ignora vendedores sem deal ganho e vendas sem vendedor |
@@ -4929,6 +4930,7 @@ _nenhum item encontrado_
 | e-mail — a resposta tardia da primeira não pode sobrescrever a segunda). | `src/hooks/useLoginRateLimiter.ts` |
 | Falha de fetch não pode parecer "MFA inativo" — expõe o erro. | `src/hooks/useMFA.ts` |
 | QueryClient global nao pode servir dados da sessao anterior. | `src/hooks/usePipelineVelocity.ts` |
+| verde "Configuração salva com sucesso" com a regra da empresa | `src/hooks/usePortfolioSettings.ts` |
 | Request notification permission | `src/hooks/usePushNotifications.ts` |
 | payload de `send-push-notification` (`data.category`) e por isso não pode | `src/hooks/usePushPreferences.ts` |
 | * Verdadeiro quando o envio deve ser suprimido pelas preferências do usuário. | `src/hooks/usePushPreferences.ts` |
@@ -5010,6 +5012,7 @@ _nenhum item encontrado_
 | Cases here should ALL be excluded — pipeline não pode marcar deals saudáveis | `src/lib/winloss/atRiskFixtures.ts` |
 | * Substring that must appear in `result.matched_pattern` for every | `src/lib/winloss/atRiskFixtures.ts` |
 | * Plain-text expression of the rule, monospace-friendly. */ | `src/lib/winloss/riskSeverity.ts` |
+| Portfolio configura REGRA GLOBAL de rotacao de carteira | `src/pages/Configuracoes.tsx` |
 | Front-end validation mirroring DB CHECK constraints | `src/pages/admin/WebhookAlertSettingsPage.tsx` |
 | * ''/undefined = todas exceto 'lost'; 'lost' = apenas perdidas; demais = eq. */ | `src/services/salesService.ts` |
 | Seleciona apenas `markup_pct` e percorre janelas de `.range()`. | `src/services/salesService.ts` |
@@ -5159,6 +5162,4 @@ _nenhum item encontrado_
 | Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/elevenlabs-voice/index.ts` |
 | Filtra antes do LIMIT para que reprocessamentos futuros não ocupem a | `supabase/functions/email-bulk-retry/index.ts` |
 | Vazão controlada: protege o limite do provedor e a fila compartilhada. | `supabase/functions/email-bulk-send/index.ts` |
-| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/email-composer-bulk/index.ts` |
-| O token limita o efeito, mas a rota ainda é pública e não deve permitir | `supabase/functions/email-unsubscribe/index.ts` |
-| … +160 linhas — lista completa em `context.json` | |
+| … +162 linhas — lista completa em `context.json` | |
