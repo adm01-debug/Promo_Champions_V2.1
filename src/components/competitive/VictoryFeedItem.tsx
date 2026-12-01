@@ -257,6 +257,7 @@ export const VictoryFeedItem: FC<VictoryFeedItemProps> = React.memo(
                         className="flex-1 text-xs bg-transparent rounded-lg px-4 py-2 border-none outline-none focus:ring-0"
                       />
                       <Button
+                        aria-label="Enviar comentário"
                         size="icon"
                         variant="ghost"
                         className="h-8 w-8 rounded-xl hover:bg-primary/20 hover:text-primary"

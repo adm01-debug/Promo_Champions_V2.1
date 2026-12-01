@@ -268,6 +268,7 @@ export const BIFilterBar: FC<BIFilterBarProps> = ({
         {/* Refresh Button */}
         <div className="ml-auto">
           <Button
+            aria-label="Atualizar dados"
             variant="ghost"
             size="sm"
             onClick={onRefresh}

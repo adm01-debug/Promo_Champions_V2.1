@@ -72,7 +72,12 @@ export function BulkDraftRow({ draft }: Props) {
       <TableCell className="w-20 text-right">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon-sm" disabled={sent}>
+            <Button
+              aria-label="Editar rascunho"
+              variant="ghost"
+              size="icon-sm"
+              disabled={sent}
+            >
               <Pencil className="h-4 w-4" />
             </Button>
           </PopoverTrigger>

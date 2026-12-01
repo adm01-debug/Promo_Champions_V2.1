@@ -570,6 +570,7 @@ export const Speedometer = memo(
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
+                        aria-label="Exportar dados"
                         variant="outline"
                         size="icon"
                         className="h-9 w-9 bg-background/40 border-border/40"

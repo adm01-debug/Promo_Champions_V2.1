@@ -122,6 +122,7 @@ export const ICPTable = React.memo(function ICPTable({
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
+                        aria-label="Ver como o score foi calculado"
                         variant="ghost"
                         size="icon"
                         className="h-6 w-6 rounded-full"

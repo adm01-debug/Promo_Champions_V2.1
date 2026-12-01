@@ -109,7 +109,12 @@ export function SessionNotesEditor({ session, open, onOpenChange }: Props) {
                   placeholder="Nova ação..."
                   onKeyDown={e => e.key === 'Enter' && addAction()}
                 />
-                <Button variant="outline" size="icon" onClick={addAction}>
+                <Button
+                  aria-label="Adicionar ação"
+                  variant="outline"
+                  size="icon"
+                  onClick={addAction}
+                >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
