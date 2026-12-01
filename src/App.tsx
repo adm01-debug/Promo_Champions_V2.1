@@ -2,7 +2,7 @@ import React from 'react';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as SonnerComponent, toast } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { MotionConfig } from 'framer-motion';
@@ -20,7 +20,7 @@ import { AppRoutes } from '@/routes/AppRoutes';
 import { RouteProgressBar } from '@/components/navigation/RouteProgressBar';
 import { PerformanceMonitor } from '@/components/performance/PerformanceMonitor';
 import { DevOnly } from '@/components/auth/DevOnly';
-import { initErrorTracking, captureException } from '@/lib/errorTracking';
+import { initErrorTracking, captureError, captureException } from '@/lib/errorTracking';
 
 // Initialize error tracking on app load
 initErrorTracking();
@@ -31,7 +31,28 @@ interface AppQueryError {
   name?: string;
 }
 
+/**
+ * Falha de LEITURA era 100% silenciosa: o `onError` global abaixo é de
+ * mutation, e nenhum dos 263 hooks de `useQuery` do app reportava erro ao
+ * tracking. Resultado: a tela mostrava "você não tem nada" e ninguém ficava
+ * sabendo que a consulta tinha quebrado. Este `QueryCache` cobre os 263 de
+ * uma vez, sem tocar em hook nenhum.
+ *
+ * Não emite toast: query roda em background e em paralelo, e um toast por
+ * consulta transformaria uma queda de rede em enxurrada. Quem decide o que
+ * mostrar é a tela, via `isError` — o papel daqui é não perder o evento.
+ */
+const queryCache = new QueryCache({
+  onError: (error, query) => {
+    captureError(error instanceof Error ? error : String(error), {
+      component: 'GlobalQueryError',
+      metadata: { queryKey: JSON.stringify(query.queryKey).slice(0, 200) },
+    });
+  },
+});
+
 const queryClient = new QueryClient({
+  queryCache,
   defaultOptions: {
     queries: {
       staleTime: 60 * 1000, // 1 minute
