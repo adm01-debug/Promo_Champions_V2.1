@@ -3,7 +3,19 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { requestNavigation } from '@/lib/navigationGuard';
 import { trackInteraction } from '@/lib/analytics';
 
-const HOME_PATHS = new Set(['/', '/dashboard']);
+/**
+ * A home do app NAO e uma URL fixa. `/` e `/dashboard` redirecionam para
+ * `/dashboard/visao-geral` (AppRoutes.tsx:253-257) e useDashboardRedirect
+ * manda o usuario para `/dashboard/<ultima secao que ele usou>`. O conjunto
+ * antigo (`/` e `/dashboard`) nao reconhecia nenhuma dessas, e na home o
+ * Voltar continuava aparecendo e o Esc levava o usuario para FORA do app.
+ */
+const HOME_PATTERN = /^\/$|^\/dashboard(\/[^/]+)?$/;
+
+/** Esta rota e a home do app? (exportado: BackButton usa o mesmo critério) */
+export function isHomePath(pathname: string): boolean {
+  return HOME_PATTERN.test(pathname);
+}
 
 /**
  * Rotas de detalhe cujo caminho-mãe não é o prefixo da rota.
@@ -98,7 +110,7 @@ export function useBackNavigation(options?: BackNavigationOptions) {
   const location = useLocation();
   const { pathname } = location;
 
-  const isHomePage = HOME_PATHS.has(pathname);
+  const isHomePage = isHomePath(pathname);
   const fallback = options?.fallbackPath ?? resolveBackFallback(pathname);
   // A entrada atual foi criada por um voltar-fallback anterior? Sem esta
   // marca, deep-link → detalhe → voltar (fallback p/ lista) → voltar de

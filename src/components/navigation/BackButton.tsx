@@ -1,6 +1,6 @@
 import { FC, memo, useCallback, useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { hasOpenDialog, useBackNavigation } from '@/hooks/useBackNavigation';
+import { hasOpenDialog, isHomePath, useBackNavigation } from '@/hooks/useBackNavigation';
 import { ArrowLeft, ChevronDown, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -40,7 +40,7 @@ export const BackButton: FC<BackButtonProps> = memo(
     const navigate = useNavigate();
     const location = useLocation();
     const [history, setHistory] = useState<{ path: string; title: string }[]>([]);
-    const isHomePage = location.pathname === '/' || location.pathname === '/dashboard';
+    const isHomePage = isHomePath(location.pathname);
 
     // Load and update history
     useEffect(() => {
@@ -83,6 +83,16 @@ export const BackButton: FC<BackButtonProps> = memo(
     // o acelerador nativo de voltar antes da página e a aba sai do app.)
     useEffect(() => {
       const handleKeyDown = (e: KeyboardEvent) => {
+        // Alguem acima ja tratou este Esc. O DismissableLayer do Radix escuta
+        // em CAPTURE e chama preventDefault() ao fechar a camada do topo
+        // (@radix-ui/react-dismissable-layer, handleKeyDown). Sem esta guarda,
+        // um Esc dentro de um Select (role=listbox) ou DropdownMenu
+        // (role=menu) — 243 gatilhos no app, nenhum deles coberto por
+        // DIALOG_SELECTOR, que só vê dialog/alertdialog — fechava a lista E
+        // voltava de página no mesmo aperto, levando embora o formulário que
+        // o usuário estava preenchendo.
+        if (e.defaultPrevented) return;
+
         // Ignore if user is in an input
         const target = e.target as HTMLElement;
         const isInput =
