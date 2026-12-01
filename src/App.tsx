@@ -10,6 +10,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { I18nProvider } from '@/contexts/I18nContext';
 import { DashboardThemeProvider } from '@/contexts/DashboardThemeContext';
 import { AudioProvider } from '@/contexts/AudioContext';
+import { ProductionDbWarningBanner } from '@/components/layout/ProductionDbWarningBanner';
 import { GlobalErrorBoundary } from '@/components/shared/GlobalErrorBoundary';
 import { XPToastProvider } from '@/components/gamification/XPToast';
 import { CommandPalette } from '@/components/command/CommandPalette';
@@ -109,6 +110,9 @@ const App = () => {
                     theme="dark"
                   />
                   <BrowserRouter>
+                    {/* Faixa de aviso quando um build de preview fala com o
+                        banco de producao. Nao renderiza nada em producao. */}
+                    <ProductionDbWarningBanner />
                     <KeyboardShortcutsProvider>
                       <AuthProvider>
                         <I18nProvider>

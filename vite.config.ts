@@ -8,6 +8,13 @@ import { sentryVitePlugin } from '@sentry/vite-plugin';
 
 // https://vite.dev/config/
 export default defineConfig({
+  // VERCEL_ENV ('production' | 'preview' | 'development') só existe no build da
+  // Vercel e não tem prefixo VITE_, então precisa vir por define. Consumido em
+  // src/config/deployEnv.ts para avisar quando um preview fala com o banco de
+  // produção.
+  define: {
+    __DEPLOY_ENV__: JSON.stringify(process.env.VERCEL_ENV ?? ''),
+  },
   plugins: [
     react(),
     VitePWA({
