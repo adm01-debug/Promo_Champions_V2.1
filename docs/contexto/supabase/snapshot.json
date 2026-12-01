@@ -95903,12 +95903,12 @@
           ],
           "views": []
         },
-        "comment": null,
+        "comment": "Estampa sales.closed_at. Fechamento novo -> now(). Linha já ganha com closed_at NULL editada por outro motivo -> preserva a data anterior (OLD.updated_at/created_at), para a edição não reposicionar a venda no mês corrente de mv_competitive_ranking.",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8a707b33c02e98c6",
+        "definition_sha": "813b88191cf6f8e7",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": true,
@@ -126162,6 +126162,12 @@
     ],
     "lints": [
       {
+        "code": "view_security_definer",
+        "detail": "View em public sem security_invoker: executa como owner e ignora RLS das tabelas base.",
+        "object": "public.race_leaderboard_view",
+        "severity": "ALTA"
+      },
+      {
         "code": "rls_no_policies",
         "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
         "object": "public.cron_job_last_run",
@@ -135134,6 +135140,11 @@
         "name": "20261201021500_fix_metricas_usam_deal_status",
         "statements": null,
         "version": "20261201021500"
+      },
+      {
+        "name": "20261201103000_backfill_closed_at_e_race_leaderboard_deal_status",
+        "statements": null,
+        "version": "20261201103000"
       }
     ],
     "policies": [
@@ -147825,6 +147836,16 @@
           "publication": "supabase_realtime_messages_publication",
           "schema": "realtime",
           "table": "messages_2026_12_02"
+        },
+        {
+          "publication": "supabase_realtime_messages_publication",
+          "schema": "realtime",
+          "table": "messages_2026_12_03"
+        },
+        {
+          "publication": "supabase_realtime_messages_publication",
+          "schema": "realtime",
+          "table": "messages_2026_12_04"
         }
       ]
     },
@@ -159402,8 +159423,8 @@
         "security_invoker": false
       },
       {
-        "comment": null,
-        "definition": " WITH season_metrics AS (\n         SELECT rs.id AS season_id,\n            rs.role_type,\n            rs.start_date,\n            rs.end_date,\n            rs.goal_amount,\n            rc.id AS car_id,\n            rc.salesperson_id,\n            sp.name AS salesperson_name,\n            sp.avatar_url,\n            rc.car_number,\n            rc.primary_color,\n            rc.secondary_color,\n            rc.car_style,\n            rc.nickname,\n            COALESCE(sum(s.amount) FILTER (WHERE s.status = ANY (ARRAY['won'::text, 'completed'::text])), 0::numeric) AS sales_value_raw,\n            count(s.id) FILTER (WHERE s.status = ANY (ARRAY['won'::text, 'completed'::text]))::numeric AS deals_count_raw,\n            count(DISTINCT s.client_name) FILTER (WHERE s.status = ANY (ARRAY['won'::text, 'completed'::text]))::numeric AS new_clients_raw,\n            ( SELECT count(*)::numeric AS count\n                   FROM activities a\n                  WHERE a.salesperson_id = rc.salesperson_id AND a.created_at::date >= rs.start_date AND a.created_at::date <= rs.end_date AND a.deleted_at IS NULL) AS activities_raw,\n            ( SELECT count(*)::numeric AS count\n                   FROM activities a\n                  WHERE a.salesperson_id = rc.salesperson_id AND a.created_at::date >= rs.start_date AND a.created_at::date <= rs.end_date AND a.deleted_at IS NULL AND (a.outcome = ANY (ARRAY['connected'::activity_outcome, 'qualified'::activity_outcome, 'scheduled'::activity_outcome, 'callback'::activity_outcome]))) AS conversations_raw\n           FROM race_seasons rs\n             CROSS JOIN race_cars rc\n             JOIN salespeople sp ON sp.id = rc.salesperson_id\n             LEFT JOIN sales s ON s.salesperson_id = rc.salesperson_id AND s.created_at::date >= rs.start_date AND s.created_at::date <= rs.end_date\n          WHERE rs.status = 'active'::text AND (sp.role::text = rs.role_type OR sp.role::text = 'hybrid'::text)\n          GROUP BY rs.id, rs.role_type, rs.start_date, rs.end_date, rs.goal_amount, rc.id, rc.salesperson_id, sp.name, sp.avatar_url, rc.car_number, rc.primary_color, rc.secondary_color, rc.car_style, rc.nickname\n        ), scored AS (\n         SELECT sm.season_id,\n            sm.role_type,\n            sm.start_date,\n            sm.end_date,\n            sm.goal_amount,\n            sm.car_id,\n            sm.salesperson_id,\n            sm.salesperson_name,\n            sm.avatar_url,\n            sm.car_number,\n            sm.primary_color,\n            sm.secondary_color,\n            sm.car_style,\n            sm.nickname,\n            sm.sales_value_raw,\n            sm.deals_count_raw,\n            sm.new_clients_raw,\n            sm.activities_raw,\n            sm.conversations_raw,\n            COALESCE(( SELECT sum(\n                        CASE rsr.metric_code\n                            WHEN 'sales_value'::text THEN sm.sales_value_raw\n                            WHEN 'sales_value_originated'::text THEN sm.sales_value_raw\n                            WHEN 'new_clients_activated'::text THEN sm.new_clients_raw\n                            WHEN 'stakeholders_captured'::text THEN sm.new_clients_raw\n                            WHEN 'routine_compliance'::text THEN sm.activities_raw\n                            WHEN 'conversations_initiated'::text THEN sm.conversations_raw\n                            WHEN 'markup_pct'::text THEN sm.sales_value_raw * 0.3\n                            ELSE 0::numeric\n                        END * rsr.points_per_unit * rsr.weight) AS sum\n                   FROM race_scoring_rules rsr\n                  WHERE rsr.season_id = sm.season_id), sm.sales_value_raw) AS score_raw\n           FROM season_metrics sm\n        )\n SELECT season_id,\n    car_id,\n    salesperson_id,\n    salesperson_name,\n    avatar_url,\n    car_number,\n    primary_color,\n    secondary_color,\n    car_style,\n    nickname,\n    role_type,\n    sales_value_raw AS total_sales,\n    deals_count_raw::bigint AS deals_count,\n    new_clients_raw AS new_clients_count,\n    activities_raw AS activities_count,\n    conversations_raw AS conversations_count,\n    score_raw AS score,\n        CASE\n            WHEN goal_amount > 0::numeric THEN LEAST(1.0, score_raw / goal_amount)\n            ELSE 0::numeric\n        END AS progress\n   FROM scored;",
+        "comment": "Placar da corrida por temporada ativa. Venda ganha = deal_status 'completed' (cobre completed/won/closed). Antes filtrava status IN ('won','completed'), o que descartava 86 vendas 'closed' / R$ 442.388,11.",
+        "definition": " WITH season_metrics AS (\n         SELECT rs.id AS season_id,\n            rs.role_type,\n            rs.start_date,\n            rs.end_date,\n            rs.goal_amount,\n            rc.id AS car_id,\n            rc.salesperson_id,\n            sp.name AS salesperson_name,\n            sp.avatar_url,\n            rc.car_number,\n            rc.primary_color,\n            rc.secondary_color,\n            rc.car_style,\n            rc.nickname,\n            COALESCE(sum(s.amount) FILTER (WHERE s.deal_status = 'completed'::deal_status), 0::numeric) AS sales_value_raw,\n            count(s.id) FILTER (WHERE s.deal_status = 'completed'::deal_status)::numeric AS deals_count_raw,\n            count(DISTINCT s.client_name) FILTER (WHERE s.deal_status = 'completed'::deal_status)::numeric AS new_clients_raw,\n            ( SELECT count(*)::numeric AS count\n                   FROM activities a\n                  WHERE a.salesperson_id = rc.salesperson_id AND a.created_at::date >= rs.start_date AND a.created_at::date <= rs.end_date AND a.deleted_at IS NULL) AS activities_raw,\n            ( SELECT count(*)::numeric AS count\n                   FROM activities a\n                  WHERE a.salesperson_id = rc.salesperson_id AND a.created_at::date >= rs.start_date AND a.created_at::date <= rs.end_date AND a.deleted_at IS NULL AND (a.outcome = ANY (ARRAY['connected'::activity_outcome, 'qualified'::activity_outcome, 'scheduled'::activity_outcome, 'callback'::activity_outcome]))) AS conversations_raw\n           FROM race_seasons rs\n             CROSS JOIN race_cars rc\n             JOIN salespeople sp ON sp.id = rc.salesperson_id\n             LEFT JOIN sales s ON s.salesperson_id = rc.salesperson_id AND s.created_at::date >= rs.start_date AND s.created_at::date <= rs.end_date\n          WHERE rs.status = 'active'::text AND (sp.role::text = rs.role_type OR sp.role::text = 'hybrid'::text)\n          GROUP BY rs.id, rs.role_type, rs.start_date, rs.end_date, rs.goal_amount, rc.id, rc.salesperson_id, sp.name, sp.avatar_url, rc.car_number, rc.primary_color, rc.secondary_color, rc.car_style, rc.nickname\n        ), scored AS (\n         SELECT sm.season_id,\n            sm.role_type,\n            sm.start_date,\n            sm.end_date,\n            sm.goal_amount,\n            sm.car_id,\n            sm.salesperson_id,\n            sm.salesperson_name,\n            sm.avatar_url,\n            sm.car_number,\n            sm.primary_color,\n            sm.secondary_color,\n            sm.car_style,\n            sm.nickname,\n            sm.sales_value_raw,\n            sm.deals_count_raw,\n            sm.new_clients_raw,\n            sm.activities_raw,\n            sm.conversations_raw,\n            COALESCE(( SELECT sum(\n                        CASE rsr.metric_code\n                            WHEN 'sales_value'::text THEN sm.sales_value_raw\n                            WHEN 'sales_value_originated'::text THEN sm.sales_value_raw\n                            WHEN 'new_clients_activated'::text THEN sm.new_clients_raw\n                            WHEN 'stakeholders_captured'::text THEN sm.new_clients_raw\n                            WHEN 'routine_compliance'::text THEN sm.activities_raw\n                            WHEN 'conversations_initiated'::text THEN sm.conversations_raw\n                            WHEN 'markup_pct'::text THEN sm.sales_value_raw * 0.3\n                            ELSE 0::numeric\n                        END * rsr.points_per_unit * rsr.weight) AS sum\n                   FROM race_scoring_rules rsr\n                  WHERE rsr.season_id = sm.season_id), sm.sales_value_raw) AS score_raw\n           FROM season_metrics sm\n        )\n SELECT season_id,\n    car_id,\n    salesperson_id,\n    salesperson_name,\n    avatar_url,\n    car_number,\n    primary_color,\n    secondary_color,\n    car_style,\n    nickname,\n    role_type,\n    sales_value_raw AS total_sales,\n    deals_count_raw::bigint AS deals_count,\n    new_clients_raw AS new_clients_count,\n    activities_raw AS activities_count,\n    conversations_raw AS conversations_count,\n    score_raw AS score,\n        CASE\n            WHEN goal_amount > 0::numeric THEN LEAST(1.0, score_raw / goal_amount)\n            ELSE 0::numeric\n        END AS progress\n   FROM scored;",
         "depends_on": [
           "public.activities",
           "public.race_cars",
@@ -159414,13 +159435,11 @@
         ],
         "kind": "view",
         "name": "race_leaderboard_view",
-        "options": [
-          "security_invoker=true"
-        ],
+        "options": null,
         "owner": "postgres",
         "populated": null,
         "schema": "public",
-        "security_invoker": true
+        "security_invoker": false
       },
       {
         "comment": "Pares de vendedores com >= 3 ultrapassagens entre si na mesma temporada (rivalidades).",

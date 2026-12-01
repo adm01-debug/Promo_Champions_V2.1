@@ -441,11 +441,11 @@ WITH monthly_sales AS (
 | campo | valor |
 |---|---|
 | owner | postgres |
-| security_invoker | sim |
-| opções | security_invoker=true |
+| security_invoker | não |
+| opções |  |
 | depende de | public.activities, public.race_cars, public.race_scoring_rules, public.race_seasons, public.sales, public.salespeople |
 | populada | n/a |
-| comentário |  |
+| comentário | Placar da corrida por temporada ativa. Venda ganha = deal_status 'completed' (cobre completed/won/closed). Antes filtrava status IN ('won','completed'), o que descartava 86 vendas 'closed' / R$ 442.388,11. |
 
 
 ```sql
@@ -464,9 +464,9 @@ WITH season_metrics AS (
             rc.secondary_color,
             rc.car_style,
             rc.nickname,
-            COALESCE(sum(s.amount) FILTER (WHERE s.status = ANY (ARRAY['won'::text, 'completed'::text])), 0::numeric) AS sales_value_raw,
-            count(s.id) FILTER (WHERE s.status = ANY (ARRAY['won'::text, 'completed'::text]))::numeric AS deals_count_raw,
-            count(DISTINCT s.client_name) FILTER (WHERE s.status = ANY (ARRAY['won'::text, 'completed'::text]))::numeric AS new_clients_raw,
+            COALESCE(sum(s.amount) FILTER (WHERE s.deal_status = 'completed'::deal_status), 0::numeric) AS sales_value_raw,
+            count(s.id) FILTER (WHERE s.deal_status = 'completed'::deal_status)::numeric AS deals_count_raw,
+            count(DISTINCT s.client_name) FILTER (WHERE s.deal_status = 'completed'::deal_status)::numeric AS new_clients_raw,
             ( SELECT count(*)::numeric AS count
                    FROM activities a
                   WHERE a.salesperson_id = rc.salesperson_id AND a.created_at::date >= rs.start_date AND a.created_at::date <= rs.end_date AND a.deleted_at IS NULL) AS activities_raw,

@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 11:19 UTC
+
+- **functions** alterado (1): `public.trg_sales_stamp_closed_at()`
+- **lints** adicionado (1): `view_security_definer:public.race_leaderboard_view`
+- **migrations** adicionado (1): `20261201103000_20261201103000_backfill_closed_at_e_race_leaderboard_deal_status`
+- **realtime** adicionado (2): `supabase_realtime_messages_publication:realtime.messages_2026_12_03`, `supabase_realtime_messages_publication:realtime.messages_2026_12_04`
+- **views** alterado (1): `public.race_leaderboard_view`
+
 ## 2026-12-01 10:19 UTC
 
 - **migrations** adicionado (3): `20261124120000_20261124120000_retry_trigger_internal_edge_job`, `20261124130000_20261124130000_reconcilia_retry_edge_jobs`, `20261201021500_20261201021500_fix_metricas_usam_deal_status`

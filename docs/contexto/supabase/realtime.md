@@ -95,6 +95,8 @@
 | supabase_realtime_messages_publication | realtime.messages_2026_11_30 |  |
 | supabase_realtime_messages_publication | realtime.messages_2026_12_01 |  |
 | supabase_realtime_messages_publication | realtime.messages_2026_12_02 |  |
+| supabase_realtime_messages_publication | realtime.messages_2026_12_03 |  |
+| supabase_realtime_messages_publication | realtime.messages_2026_12_04 |  |
 
 ## Broadcast / Presence (policies em realtime.messages)
 

@@ -724,3 +724,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261128130000 | [20261128130000_analise_credito_primeira_venda](migrations/20261128130000_20261128130000_analise_credito_primeira_venda.sql) | 0 |
 | 20261128150000 | [20261128150000_revoga_anon_metricas_conversao_e_slo](migrations/20261128150000_20261128150000_revoga_anon_metricas_conversao_e_slo.sql) | 0 |
 | 20261201021500 | [20261201021500_fix_metricas_usam_deal_status](migrations/20261201021500_20261201021500_fix_metricas_usam_deal_status.sql) | 0 |
+| 20261201103000 | [20261201103000_backfill_closed_at_e_race_leaderboard_deal_status](migrations/20261201103000_20261201103000_backfill_closed_at_e_race_leaderboard_deal_status.sql) | 0 |
