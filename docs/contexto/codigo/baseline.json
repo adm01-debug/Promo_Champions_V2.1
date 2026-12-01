@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a5ec288cf5fbd7427f14fb64d3a40a09383cc968",
+  "commit": "fb0ebbb0f975d7b10aa8a8ea872ee1fe490f2126",
   "branch": "main",
-  "data_commit": "2026-12-01T20:29:29-03:00",
+  "data_commit": "2026-12-01T20:51:38-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "fb0ebbb",
+    "data": "2026-12-01",
+    "assunto": "test(db): adiciona invariantes de gamificação ao gate de SQL (#841)"
+   },
    {
     "sha": "a5ec288",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "8f145fd",
     "data": "2026-12-01",
     "assunto": "fix(db): métricas do dashboard voltam a enxergar venda ganha (deal_status) (#789)"
-   },
-   {
-    "sha": "67abf53",
-    "data": "2026-12-01",
-    "assunto": "ci: alinha as versões do codeql-action e agrupa no Dependabot (#801)"
    }
   ],
-  "arquivos_mudados_7d": 321,
+  "arquivos_mudados_7d": 322,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a5ec288cf5fbd7427f14fb64d3a40a09383cc968",
+  "sha": "fb0ebbb0f975d7b10aa8a8ea872ee1fe490f2126",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 23:30 UTC",
+  "generated_at": "2026-12-01 23:52 UTC",
   "files_total": 3817,
   "code_files": 3441,
-  "code_lines": 497529
+  "code_lines": 497627
  },
  "version": "1.3.2",
- "facts_hash": "026bb6dbc6579ef1",
+ "facts_hash": "3d633914db15ee14",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -110111,7 +110111,7 @@
   {
    "module": "supabase/tests",
    "files": 12,
-   "lines": 1416,
+   "lines": 1514,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -303746,7 +303746,7 @@
   },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
-   "lines": 220,
+   "lines": 318,
    "is_test": true,
    "uses_service_role": true
   },
@@ -305863,10 +305863,19 @@
   }
  },
  "git": {
-  "sha": "a5ec288cf5fbd7427f14fb64d3a40a09383cc968",
+  "sha": "fb0ebbb0f975d7b10aa8a8ea872ee1fe490f2126",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "fb0ebbb",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "test(db): adiciona invariantes de gamificação ao gate de SQL (#841)",
+    "files": [
+     "supabase/tests/canonical_post_migration_assertions.sql"
+    ]
+   },
    {
     "sha": "a5ec288",
     "date": "2026-12-01",
@@ -306195,17 +306204,6 @@
      "supabase/functions/predictive-intelligence/index.ts",
      "supabase/functions/territory-optimization/index.ts"
     ]
-   },
-   {
-    "sha": "107ae02",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): regra global de carteira sai da aba de quem não é admin (#816)",
-    "files": [
-     "src/hooks/usePortfolioSettings.test.tsx",
-     "src/hooks/usePortfolioSettings.ts",
-     "src/pages/Configuracoes.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -306219,10 +306217,6 @@
    ],
    [
     "package.json",
-    2
-   ],
-   [
-    "src/pages/Configuracoes.tsx",
     2
    ],
    [
@@ -306248,6 +306242,10 @@
    [
     "src/pages/SecurityDashboard.tsx",
     2
+   ],
+   [
+    "supabase/tests/canonical_post_migration_assertions.sql",
+    1
    ],
    [
     "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql",
@@ -306282,11 +306280,11 @@
     1
    ],
    [
-    "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql",
+    "src/pages/Configuracoes.tsx",
     1
    ],
    [
-    "docs/pendencias/backlog-verificado.md",
+    "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql",
     1
    ]
   ]
