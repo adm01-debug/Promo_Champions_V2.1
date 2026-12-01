@@ -1,5 +1,8 @@
 import { supabase } from '@/integrations/supabase/client';
-import { getLevelInfo } from '@/hooks/gamification/useSalespersonXP';
+import {
+  calculateLevelFromXP,
+  getLevelInfo,
+} from '@/hooks/gamification/useSalespersonXP';
 import { toast } from 'sonner';
 
 export const RANK_TITLES = {
@@ -83,6 +86,56 @@ export async function triggerConfetti(saleAmount: number) {
   }
 }
 
+/**
+ * Recupera o resultado quando o XP JÁ foi creditado por outro caminho.
+ *
+ * Com o gatilho de servidor (migration 20261201200000) o crédito acontece na
+ * mesma transação do INSERT da venda, então a chamada do navegador chega depois
+ * e a RPC responde `already_awarded` — sem valor de XP e sem informação de
+ * nível. Antes desta função, isso fazia `awardSaleXP` devolver null, o toast
+ * perder o "+N XP" e a animação de subida de nível nunca disparar: eu teria
+ * consertado o servidor tirando uma funcionalidade da tela.
+ *
+ * Então lê a verdade do banco: o XP desta venda está em `xp_history`
+ * (source_type='sale', source_id=saleId, única por venda) e o total está em
+ * `salesperson_xp`. O nível anterior sai de (total - XP desta venda), que é
+ * exato quando este crédito é o mais recente — é o caso, porque a chamada
+ * acontece milissegundos depois do INSERT.
+ */
+async function recuperaCreditoJaFeito(saleId: string): Promise<{
+  leveledUp: boolean;
+  newLevel: number;
+  previousLevel: number;
+  xpAwarded: number;
+} | null> {
+  const { data: credito } = await supabase
+    .from('xp_history')
+    .select('xp_amount, salesperson_id')
+    .eq('source_type', 'sale')
+    .eq('source_id', saleId)
+    .maybeSingle();
+  if (!credito || !credito.salesperson_id) return null;
+
+  const { data: totais } = await supabase
+    .from('salesperson_xp')
+    .select('total_xp, current_level')
+    .eq('salesperson_id', credito.salesperson_id)
+    .maybeSingle();
+  if (!totais) return null;
+
+  const totalAtual = Number(totais.total_xp ?? 0);
+  const xpDaVenda = Number(credito.xp_amount ?? 0);
+  const nivelAtual = Number(totais.current_level ?? 1);
+  const nivelAnterior = calculateLevelFromXP(Math.max(0, totalAtual - xpDaVenda)).level;
+
+  return {
+    leveledUp: nivelAtual > nivelAnterior,
+    newLevel: nivelAtual,
+    previousLevel: nivelAnterior,
+    xpAwarded: xpDaVenda,
+  };
+}
+
 export async function awardSaleXP(
   saleId: string,
   salespersonName: string
@@ -106,13 +159,32 @@ export async function awardSaleXP(
 
     const result = data as {
       awarded: boolean;
+      reason?: string;
       xp_awarded?: number;
       leveled_up?: boolean;
       new_level?: number;
       previous_level?: number;
     };
 
-    if (!result.awarded) return null;
+    // `already_awarded` = o gatilho de servidor creditou primeiro. Não é
+    // "nada aconteceu": é "aconteceu antes de eu chegar". Os outros motivos
+    // (sale_not_won, no_salesperson, no_xp) seguem devolvendo null.
+    if (!result.awarded) {
+      if (result.reason !== 'already_awarded') return null;
+      const recuperado = await recuperaCreditoJaFeito(saleId);
+      if (!recuperado) return null;
+      if (recuperado.leveledUp) {
+        const info = getLevelInfo(recuperado.newLevel);
+        toast.success(
+          `${info?.emoji ?? '🎉'} ${salespersonName} subiu para o nível ${recuperado.newLevel}!`,
+          {
+            description: info?.title ? `Novo título: ${info.title}` : undefined,
+            duration: 6000,
+          }
+        );
+      }
+      return recuperado;
+    }
 
     const newLevel = result.new_level ?? 1;
 
