@@ -1,7 +1,7 @@
 # Graph Report - Promo_Champions_V2.1  (2026-12-01)
 
 ## Corpus Check
-- 3758 files · ~2,975,705 words
+- 3758 files · ~2,975,886 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 30 file(s) not represented in the graph (top: (none) 16, .toml 6, .lock 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5b01c742`
+- Built from commit: `ad77c900`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1317,7 +1317,7 @@ Nodes (70): RFC-4180, AwardDestructiveDialogsProps, AwardRowActions(), AwardRowA
 
 ### Community 68 - "WorkflowsPage.tsx"
 Cohesion: 0.05
-Nodes (68): @xyflow/react@^12.12.1, @xyflow/react, PersonalAssistantDrawer(), formatRunDuration(), formatScheduleSummary(), FREQUENCY_LABELS, ScheduledReport, ScheduledReportRun (+60 more)
+Nodes (68): @xyflow/react@^13.0.3, @xyflow/react, PersonalAssistantDrawer(), formatRunDuration(), formatScheduleSummary(), FREQUENCY_LABELS, ScheduledReport, ScheduledReportRun (+60 more)
 
 ### Community 69 - "Parcial (82)"
 Cohesion: 0.02

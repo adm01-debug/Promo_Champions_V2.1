@@ -78,7 +78,7 @@
   {
    "arquivo": "scripts/check-bundle-budget.mjs",
    "descricao": "* Onda O — Bundle-size budget guard.",
-   "linhas": 108,
+   "linhas": 112,
    "env": [],
    "npm_scripts": [
     "ci"

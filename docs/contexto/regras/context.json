@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5b01c74234628eaf95c31827cd0d4b09376d7e5f",
+  "sha": "ad77c900edcac16c79ca2ba3535da3006d6c7db8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 23:19 UTC",
+  "generated_at": "2026-12-01 23:21 UTC",
   "files_total": 3816,
   "code_files": 3440,
-  "code_lines": 497339
+  "code_lines": 497359
  },
  "version": "1.3.2",
- "facts_hash": "d65d4fc15e027911",
+ "facts_hash": "384dc68d98b933aa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -107935,7 +107935,7 @@
   {
    "module": "(raiz)",
    "files": 9,
-   "lines": 1255,
+   "lines": 1271,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -108016,7 +108016,7 @@
   {
    "module": "scripts",
    "files": 97,
-   "lines": 24313,
+   "lines": 24317,
    "tables": [
     "a",
     "achievements",
@@ -231977,7 +231977,7 @@
   },
   "vite.config.ts": {
    "path": "vite.config.ts",
-   "lines": 298,
+   "lines": 314,
    "exports": [
     "default defineConfig"
    ],
@@ -232125,9 +232125,10 @@
   },
   "scripts/check-bundle-budget.mjs": {
    "path": "scripts/check-bundle-budget.mjs",
-   "lines": 108,
+   "lines": 112,
    "doc": "!/usr/bin/env node",
    "percents": [
+    "// 75 = baseline + ~22%, a mesma folga dos demais. E chunk manual separado",
     "// Teto em KB gzip por chunk. Baseline medido em 2026-07-22 + ~15% de margem",
     "// tela branca/NO_FCP. Baseline medido em 2026-09-07: 284,4 KB + ~16% de margem."
    ]
@@ -305855,10 +305856,24 @@
   }
  },
  "git": {
-  "sha": "5b01c74234628eaf95c31827cd0d4b09376d7e5f",
+  "sha": "ad77c900edcac16c79ca2ba3535da3006d6c7db8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ad77c90",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "chore(deps): sobe o @xyflow/react para 13 e conserta o alias do zustand (#838)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json",
+     "scripts/check-bundle-budget.mjs",
+     "src/pages/WorkflowsPage.tsx",
+     "vite.config.ts"
+    ]
+   },
    {
     "sha": "5b01c74",
     "date": "2026-12-01",
@@ -306212,20 +306227,25 @@
      "src/pages/admin/AdminV4CallbacksPage.tsx",
      "src/test/botao-escrita-travado.test.ts"
     ]
-   },
-   {
-    "sha": "4155ad9",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "test: destrava o gate Suítes offline, vermelho no main por duas causas (#814)",
-    "files": [
-     ".gitignore",
-     "inventario/estado/rotas.json",
-     "scripts/ci/contexto-indice.unit.mjs"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "package-lock.json",
+    3
+   ],
+   [
+    "deno.lock",
+    2
+   ],
+   [
+    "package.json",
+    2
+   ],
+   [
+    "src/pages/WorkflowsPage.tsx",
+    2
+   ],
    [
     "src/pages/Configuracoes.tsx",
     2
@@ -306255,8 +306275,12 @@
     2
    ],
    [
-    "package-lock.json",
-    2
+    "scripts/check-bundle-budget.mjs",
+    1
+   ],
+   [
+    "vite.config.ts",
+    1
    ],
    [
     "docs/SECURITY.md",
@@ -306284,26 +306308,6 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    1
-   ],
-   [
-    "docs/runbooks/xp-backfill.md",
-    1
-   ],
-   [
-    "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
-    1
-   ],
-   [
-    "supabase/tests/dados_de_teste_diagnostics.sql",
-    1
-   ],
-   [
-    "supabase/functions/winloss-webhook-drain/contract.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/winloss-webhook-drain/contract.ts",
     1
    ]
   ]

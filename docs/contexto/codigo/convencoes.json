@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps): sobe o @xyflow/react para 13 e conserta o alias do zustand (#838)",
    "feat(auth): 2FA obrigatório por organização passa a existir de verdade (#837)",
    "docs: re-verifica o backlog curado e derruba 5 falsos positivos (#839)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#836)",
-   "fix(db): award_sale_xp passa a gravar o total do vendedor (#835)",
-   "fix(ui): battle card da virada de sentimento deixa de ser decorativo (#834)"
+   "fix(db): award_sale_xp passa a gravar o total do vendedor (#835)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
