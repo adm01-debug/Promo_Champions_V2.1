@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ShoppingBag, ArrowUpRight } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface BIProductCardProps {
@@ -10,7 +9,6 @@ interface BIProductCardProps {
   growth?: string;
   confidence?: number;
   imageUrl?: string;
-  productId?: string;
   className?: string;
 }
 
@@ -20,7 +18,6 @@ export const BIProductCard = ({
   growth,
   confidence,
   imageUrl,
-  productId,
   className,
 }: BIProductCardProps) => {
   return (
@@ -66,15 +63,6 @@ export const BIProductCard = ({
           <Badge className="bg-emerald-500/10 text-emerald-500 border-none font-black text-[10px]">
             {growth}
           </Badge>
-        )}
-        {productId && (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-primary/20 text-primary hover:bg-primary hover:text-white"
-          >
-            <ArrowUpRight className="size-4" />
-          </Button>
         )}
       </div>
     </motion.div>
