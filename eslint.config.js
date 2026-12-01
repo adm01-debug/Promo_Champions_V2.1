@@ -13,7 +13,6 @@ export default tseslint.config(
       'node_modules',
       'playwright-report',
       'test-results',
-      '.lovable',
       'bun.lock',
       'package-lock.json',
       'supabase/functions/**',
