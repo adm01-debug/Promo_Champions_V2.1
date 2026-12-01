@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { useNavigate } from 'react-router-dom';
 import { PageTransition, itemVariants } from '@/components/transitions/PageTransition';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
@@ -31,6 +32,7 @@ import { SessionManager } from '@/components/security/SessionManager';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const SecurityDashboard = () => {
+  const navigate = useNavigate();
   const { data: stats, isLoading: statsLoading } = useSecurityStats();
   const { data: loginAttempts, isLoading: loginsLoading } = useLoginAttempts({
     limit: 30,
@@ -152,6 +154,7 @@ const SecurityDashboard = () => {
                     </div>
                     <Button
                       variant="outline"
+                      onClick={() => navigate('/audit-logs')}
                       className="w-full h-12 border-primary/20 bg-primary/10 text-primary hover:bg-primary/20 text-xs font-black uppercase tracking-widest rounded-xl transition-all"
                     >
                       Ver Logs Detalhados

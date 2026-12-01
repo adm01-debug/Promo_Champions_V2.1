@@ -37,7 +37,8 @@ concurrency:
 # `latest=3.0.0`) e uma release do Supabase muda o CLI sem nenhum commit neste repo.
 # 3.0.0 é exatamente o que `latest` resolve agora, então travar aqui não altera o que
 # já roda — e `supabase migration list --remote` só existe na 3.x. O types-sync.yml
-# usa 2.116.0 e gera o mesmo types.ts; unificar as duas é decisão à parte.
+# usa a MESMA versão: a 3.0.0 emite ComputedFields e NonNullable<Json> que a 2.x não
+# emite, então gerar com versões diferentes deixa o drift de types vermelho.
 env:
   SUPABASE_CLI_VERSION: '3.0.0'
 
