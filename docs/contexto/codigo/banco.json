@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 719,
+ "migrations": 720,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -36851,6 +36851,11 @@
     {
      "nome": "idx_sales_created_at_won",
      "colunas": "created_at",
+     "unico": false
+    },
+    {
+     "nome": "idx_sales_deal_status_created_at",
+     "colunas": "deal_status, created_at",
      "unico": false
     },
     {

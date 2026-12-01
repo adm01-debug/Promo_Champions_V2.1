@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "67abf537924064adc8d03264341e87e017bad58f",
+  "commit": "8f145fd2af064a4ee81b880ed272bbecff0b9f0e",
   "branch": "main",
-  "data_commit": "2026-12-01T17:39:14-03:00",
+  "data_commit": "2026-12-01T17:42:33-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8f145fd",
+    "data": "2026-12-01",
+    "assunto": "fix(db): métricas do dashboard voltam a enxergar venda ganha (deal_status) (#789)"
+   },
    {
     "sha": "67abf53",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "ce3e7b3",
     "data": "2026-12-01",
     "assunto": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#794)"
-   },
-   {
-    "sha": "9caed6f",
-    "data": "2026-12-01",
-    "assunto": "fix(config): alerta crítico deixa de ser descartado sem Slack configurado (#792)"
    }
   ],
-  "arquivos_mudados_7d": 261,
+  "arquivos_mudados_7d": 262,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3772,
+  "arquivos_total": 3773,
   "arquivos_codigo": 2678,
   "linhas_codigo": 457388,
   "rotas": 174,
@@ -326,7 +326,7 @@
   "hooks": 487,
   "edge_functions": 175,
   "tabelas": 422,
-  "migrations": 719,
+  "migrations": 720,
   "cron_jobs": 41,
   "testes": 312,
   "workflows": 32,

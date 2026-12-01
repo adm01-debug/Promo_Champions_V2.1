@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `67abf53792` · branch `main` · 2026-12-01 20:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8f145fd2af` · branch `main` · 2026-12-01 20:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3602,7 +3602,7 @@ _nenhum item encontrado_
 | `const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s cap` | `supabase/functions/race-commentary/index.ts` |
 | `const TTL_MS = 5 * 60 * 1000;` | `supabase/functions/semantic-search/index.ts` |
 | `const TTL_MS = 2 * 60 * 1000;` | `supabase/functions/semantic-search-universal/index.ts` |
-| … +160 linhas — lista completa em `context.json` | |
+| … +161 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

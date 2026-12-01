@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): métricas do dashboard voltam a enxergar venda ganha (deal_status) (#789)",
    "ci: alinha as versões do codeql-action e agrupa no Dependabot (#801)",
    "fix(crm): o LTV do Cliente 360 para de contar venda perdida e cancelada (#820)",
    "fix(bi): minerar padrões para de apagar os insights quando a IA não responde (#819)",
-   "fix(ui): mover negócio de etapa no pipeline passa a funcionar por teclado (#818)",
-   "fix(bi): venda ganha como \"closed\" volta a contar em 4 edge functions (#817)"
+   "fix(ui): mover negócio de etapa no pipeline passa a funcionar por teclado (#818)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "67abf537924064adc8d03264341e87e017bad58f",
+  "sha": "8f145fd2af064a4ee81b880ed272bbecff0b9f0e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 20:40 UTC",
-  "files_total": 3784,
-  "code_files": 3409,
-  "code_lines": 493168
+  "generated_at": "2026-12-01 20:43 UTC",
+  "files_total": 3785,
+  "code_files": 3410,
+  "code_lines": 493555
  },
  "version": "1.3.2",
- "facts_hash": "49c733caa4b9881a",
+ "facts_hash": "469a3605cc8cc870",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   "languages": {
    ".tsx": 1425,
    ".ts": 1171,
-   ".sql": 731,
+   ".sql": 732,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -60155,6 +60155,14 @@
     "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql"
    },
    {
+    "name": "idx_sales_deal_status_created_at",
+    "table": "sales",
+    "columns": "deal_status, created_at",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql"
+   },
+   {
     "name": "account_plans_account_id_key",
     "table": "account_plans",
     "columns": "account_id",
@@ -68459,6 +68467,7 @@
    "supabase/migrations/20261128120000_restaura_escrita_bloqueada_por_rls.sql",
    "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql",
    "supabase/migrations/20261128150000_revoga_anon_metricas_conversao_e_slo.sql",
+   "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -74398,6 +74407,22 @@
     "objkind": "table",
     "roles": "anon",
     "src": "supabase/migrations/20261128150000_revoga_anon_metricas_conversao_e_slo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_dashboard_kpis",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_dashboard_kpis",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql"
    },
    {
     "kind": "grant",
@@ -109601,8 +109626,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 719,
-   "lines": 60609,
+   "files": 720,
+   "lines": 60996,
    "tables": [
     "user_permissions_cache"
    ],
@@ -158728,6 +158753,10 @@
    {
     "file": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql",
     "line": "OR (o.status = 'processing' AND o.updated_at < now() - interval '5 minutes')"
+   },
+   {
+    "file": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
+    "line": "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
    }
   ],
   "percents": [
@@ -202006,6 +202035,7 @@
    "supabase/migrations/20261127000000_supply_dispatch_timeout_60s.sql",
    "supabase/migrations/20261127001000_restaura_timeouts_dns_lento.sql",
    "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql",
+   "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
@@ -207850,6 +207880,22 @@
     "objkind": "table",
     "roles": "anon",
     "src": "supabase/migrations/20261128150000_revoga_anon_metricas_conversao_e_slo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_dashboard_kpis",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_dashboard_kpis",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql"
    },
    {
     "kind": "grant",
@@ -301955,6 +302001,14 @@
    "path": "supabase/migrations/20261128150000_revoga_anon_metricas_conversao_e_slo.sql",
    "lines": 57
   },
+  "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql": {
+   "path": "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
+   "lines": 387,
+   "temporal": [
+    "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
+   ],
+   "uses_service_role": true
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 220,
@@ -304056,10 +304110,19 @@
   }
  },
  "git": {
-  "sha": "67abf537924064adc8d03264341e87e017bad58f",
+  "sha": "8f145fd2af064a4ee81b880ed272bbecff0b9f0e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "8f145fd",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(db): métricas do dashboard voltam a enxergar venda ganha (deal_status) (#789)",
+    "files": [
+     "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql"
+    ]
+   },
    {
     "sha": "67abf53",
     "date": "2026-12-01",
@@ -304496,18 +304559,6 @@
     "files": [
      ".github/workflows/codeql.yml"
     ]
-   },
-   {
-    "sha": "7dd5d68",
-    "date": "2026-11-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.11.0 (#752)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -304552,8 +304603,8 @@
     2
    ],
    [
-    "package-lock.json",
-    2
+    "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
+    1
    ],
    [
     ".github/dependabot.yml",
