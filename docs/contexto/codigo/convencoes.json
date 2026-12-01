@@ -11,7 +11,7 @@
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (475)",
+   "src/hooks (476)",
    "src/contexts (6)",
    "src/components (4)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (228)",
+   "co-localizado (*.test) (231)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(hooks): o feed de inteligência passa a ler o banco em vez de inventar (#826)",
+   "fix(bi): painel cliente × setor passa a medir, em vez de usar constante (#827)",
+   "test(db): liga as 4 suítes SQL órfãs no runner e sonda o cron real (#824)",
    "chore(deps): aplica a fila do Dependabot (12 bumps) com gate verde (#823)",
-   "fix(ui): liga os quatro botões que não faziam nada ao serem clicados (#825)",
-   "feat(gamification): credita XP de venda no servidor, não só com a tela aberta (#821)",
-   "fix(db): comissão paga não pode mais voltar para a fila de pagamento (#808)",
-   "ci: types-sync passa a gerar o types.ts com a mesma versão do CLI do gate (#812)"
+   "fix(ui): liga os quatro botões que não faziam nada ao serem clicados (#825)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

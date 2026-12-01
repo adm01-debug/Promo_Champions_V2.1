@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 723,
+ "migrations": 724,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -8624,7 +8624,7 @@
     "recording_id->call_recordings"
    ],
    "criada_em": "20260416195445_1055a333-92bf-4deb-93aa-d42127aa91fa.sql",
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "analyze-call",
     "conversational-intelligence",
@@ -14091,7 +14091,7 @@
     "recording_id->call_recordings"
    ],
    "criada_em": "20260417193322_744fd297-7c0e-4c6d-8ce7-79fb68e00dca.sql",
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "calculate-deal-health",
     "detect-competitor-mentions"

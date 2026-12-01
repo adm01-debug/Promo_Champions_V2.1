@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `082480bf63` · branch `main` · 2026-12-01 21:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `29165979f0` · branch `main` · 2026-12-01 21:59 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1296,7 +1296,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `at_risk_goal` | escreve | `src/hooks/notifications/useAlerts.ts`<br>`supabase/functions/send-alert-notifications/index.ts` |
 | `type` | `authentication` | escreve | `supabase/functions/webauthn/index.ts` |
 | `type` | `badge` | escreve | `src/hooks/gamification/usePrizeWheel.ts` |
-| `type` | `battlecard` | escreve | `src/components/conversational/LiveIntelligenceFeed.tsx` |
+| `type` | `battlecard` | escreve | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | `type` | `bool` | escreve | `src/hooks/reporting/reportBuilderHelpers.ts` |
 | `type` | `boolean` | compara, escreve | `src/components/engagement/PulseSurveyWidget.tsx` |
 | `type` | `boost` | compara | `src/hooks/race/useRaceSounds.ts` |
@@ -1315,7 +1315,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `combo_tier` | compara | `src/hooks/race/useRaceSounds.ts` |
 | `type` | `commission` | compara, escreve | `src/pages/admin/AdminComercial.tsx` |
 | `type` | `comparison` | escreve | `src/components/conversational/NeuralSentimentTimeline.tsx`<br>`src/components/conversational/RecordingSummaryDrawer.tsx` |
-| `type` | `competitor` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx` |
+| `type` | `competitor` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx`<br>`src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | `type` | `complaint` | compara | `supabase/functions/_shared/unsubscribe.ts` |
 | `type` | `condition` | compara, escreve | `src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/index.ts` |
 | `type` | `context` | escreve | `supabase/functions/wal-health-alert/index.ts`<br>`supabase/functions/webvitals-regression-alert/index.ts` |
@@ -1384,7 +1384,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `note` | compara | `supabase/functions/_shared/semantic-content.ts` |
 | `type` | `number` | escreve | `src/hooks/reporting/reportBuilderHelpers.ts`<br>`supabase/functions/ai-agent-orchestrator/index.ts`<br>`supabase/functions/analyze-pipeline-coverage/index.ts`<br>`supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/analyze-skill-gaps/index.ts`<br>… +7 |
 | `type` | `object` | escreve | `supabase/functions/ai-agent-orchestrator/index.ts`<br>`supabase/functions/ai-email-composer/index.ts`<br>`supabase/functions/analyze-pipeline-coverage/index.ts`<br>`supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/analyze-skill-gaps/index.ts`<br>… +23 |
-| `type` | `objection` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx`<br>`src/components/conversational/NeuralSentimentTimeline.tsx` |
+| `type` | `objection` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx`<br>`src/components/conversational/NeuralSentimentTimeline.tsx`<br>`src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | `type` | `objections` | escreve | `src/components/assistant/constants.ts` |
 | `type` | `opportunity` | compara, escreve | `src/components/analytics/ABCNeuralInsights.tsx`<br>`src/components/intelligence/PipelineStrategicReview.tsx`<br>`src/hooks/bi/useABCAnalysis.ts` |
 | `type` | `order` | compara | `supabase/functions/external-db-bridge/index.ts` |
@@ -1423,7 +1423,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `section` | escreve | `supabase/functions/wal-health-alert/index.ts`<br>`supabase/functions/webvitals-regression-alert/index.ts` |
 | `type` | `sector` | compara, escreve | `src/components/race/raceTrackHelpers.ts`<br>`src/hooks/race/useRaceDetection.ts` |
 | `type` | `send_notification` | escreve | `supabase/functions/automation-suggestions/index.ts` |
-| `type` | `sentiment` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx` |
+| `type` | `sentiment` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx`<br>`src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | `type` | `shield` | escreve | `supabase/functions/start-race-season/index.ts` |
 | `type` | `social` | compara, escreve | `src/components/activities/ArenaPulseFeed.tsx` |
 | `type` | `spamreport` | compara | `supabase/functions/_shared/webhook-integrity.ts` |
@@ -1727,6 +1727,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CoachingSeverity | low \| medium \| high \| critical | `src/hooks/coaching/useCoachingOpportunities.ts` |
 | CoachingSkillFocus | discovery \| qualification \| objection_handling \| closing \| prospecting \| negotiation | `src/hooks/coaching/useCoachingOpportunities.ts` |
 | CoachingSessionStatus | scheduled \| completed \| canceled | `src/hooks/coaching/useCoachingSessions.ts` |
+| LiveInsightType | battlecard \| objection \| sentiment \| competitor | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | KPIPeriod | week \| current_month \| last_month \| quarter \| year | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
 | HealthTier | healthy \| watch \| at_risk \| critical | `src/hooks/deal-intelligence/useDealHealth.ts` |
 | DeliveryHealth | ok \| lento \| travado \| falhando | `src/hooks/email/campaignDeliveryHelpers.ts` |
@@ -2384,6 +2385,10 @@ _nenhum item encontrado_
 - **invalidateQuoteCadences(qc: ReturnType<typeof useQueryClient>)** — `src/hooks/cadences/useQuoteCadenceMutations.ts`
   ```
   qc.invalidateQueries({ queryKey: ['quote-cadences'] }); qc.invalidateQueries({ queryKey: ['quote-cadence-stats'] }); qc.invalidateQueries({ queryKey: ['cadence-tasks-by-enrollment'] }); qc.invalidateQueries({ queryKey: ['todays-cadence-tasks'] });
+  ```
+- **montarFeed(insights: InsightRow[], mencoes: MentionRow[])** — `src/hooks/conversational/useLiveIntelligenceFeed.ts`
+  ```
+  const feed: LiveInsight[] = []; for (const m of mencoes) { feed.push({ id: `competitor:${m.id}`, type: 'competitor', title: `Concorrente citado: ${m.competitor_name}`, description: m.context_snippet?.trim() || 'Mencao detectada na ligacao. Abra o battlecard do concorrente.', timestamp: m.created_at, priority: 'high', }); } for (const i of insights) { textos(i.objections).forEach((texto, idx) => { feed.push({ id: `objection:${i.id}:${idx}`, type: 'objection', title: 'Objecao registrada', descript …
   ```
 - **somaValor(registros: readonly { amount?: number | string | null }[])** — `src/hooks/crm/client360Ganhas.ts`
   ```
@@ -3105,7 +3110,12 @@ _nenhum item encontrado_
 | `CONCENTRATION_WARNING_THRESHOLD_PCT` | `50` | `src/hooks/bi/useABCAnalysis.ts` |
 | `ABC_WINDOW_DAYS` | `365` | `src/hooks/bi/useABCAnalysis.ts` |
 | `DEFAULT_DAYS` | `30` | `src/hooks/bi/useChurnPeriodPreference.ts` |
+| `MIN_EMPRESAS_SETOR` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
+| `JANELA_DIAS` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `CALL_RECORDINGS_PAGE_SIZE` | `50` | `src/hooks/conversational/useCallRecordings.ts` |
+| `LIGACOES_RECENTES` | `5` | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
+| `MAX_INSIGHTS` | `12` | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
+| `SENTIMENTO_CRITICO` | `-0.3` | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | `BASE_SALARY_MONTHLY` | `3500` | `src/hooks/dashboard/useROIDashboard.ts` |
 | `DAY_MS` | `86` | `src/hooks/email/emailOptOutMetricsHelpers.ts` |
 | `MAX_RETRIES` | `4` | `src/hooks/email/failedDraftsHelpers.ts` |
@@ -3334,7 +3344,6 @@ _nenhum item encontrado_
 | `staleTime: 5 * 60 * 1000,` | `src/components/competitive/PerformanceBets.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/components/competitive/TerritoryWars.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/components/competitive/TournamentBrackets.tsx` |
-| `const timer = setTimeout(() => { setInsights(mockInsights); }, 1000);` | `src/components/conversational/LiveIntelligenceFeed.tsx` |
 | `return Math.floor((new Date(date).getTime() - Date.now()) / (1000 * 60 * 60 * 24));` | `src/components/customer-success/cs360Helpers.ts` |
 | `const nextWeek = format(addDays(new Date(), 7), 'yyyy-MM-dd');` | `src/components/dashboard/widgets/CalendarPreviewWidget.tsx` |
 | `new Date(Date.now() + horizon * 24 * 60 * 60 * 1000)` | `src/components/forecast/RevenueForecastHub.tsx` |
@@ -3603,7 +3612,8 @@ _nenhum item encontrado_
 | `const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s cap` | `supabase/functions/race-commentary/index.ts` |
 | `const TTL_MS = 5 * 60 * 1000;` | `supabase/functions/semantic-search/index.ts` |
 | `const TTL_MS = 2 * 60 * 1000;` | `supabase/functions/semantic-search-universal/index.ts` |
-| … +161 linhas — lista completa em `context.json` | |
+| `const VAPID_EXPIRATION_SECONDS = 12 * 60 * 60;` | `supabase/functions/send-push-notification/index.ts` |
+| … +160 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4077,6 +4087,7 @@ _nenhum item encontrado_
 | Por favor, adicione um comentário. | `src/components/conversational/CallFeedbackForm.tsx` |
 | Arquivo excede 50MB | `src/components/conversational/CallRecordingUploader.tsx` |
 | Formato não suportado. Use MP3, WAV, WEBM, OGG ou M4A. | `src/components/conversational/CallRecordingUploader.tsx` |
+|              className= | `src/components/conversational/LiveIntelligenceFeed.tsx` |
 | Intervalo inválido | `src/components/customer-success/CustomerSuccess360Hub.tsx` |
 | Falha em ${provider}: ${err instanceof Error ? err.message :  | `src/components/customer-success/HelpdeskConnectorPanel.tsx` |
 | Falha: ${err instanceof Error ? err.message :  | `src/components/customer-success/HelpdeskConnectorPanel.tsx` |
@@ -4214,8 +4225,7 @@ _nenhum item encontrado_
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
 | useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
-| useDashboardTheme must be used within a DashboardThemeProvider | `src/contexts/DashboardThemeContext.tsx` |
-| … +718 linhas — lista completa em `context.json` | |
+| … +719 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4321,7 +4331,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (1994 testes em 278 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2020 testes em 281 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4381,6 +4391,7 @@ _nenhum item encontrado_
 | `src/services/comboService.test.ts` | 11 | comboService.getComboTier · retorna o maior tier cujo minActions foi atingido · não há gap entre tiers: todo count mapeia para algum tier · comboService.getComboTierIndex … |
 | `tests/e2e/pages-navigation.spec.ts` | 11 | Auth Page · mostra título de login · não redireciona para /auth quando já autenticado (redireciona para /) · Protected Routes — redirect anonymous users to /auth … |
 | `scripts/graphify/extract-code-only.test.mjs` | 10 | publica somente snapshot validado com metadados de origem · aceita escopo de arquivo regular e registra uma única entrada · recusa link simbólico intermediário antes de criar saída externa · recusa link simbólico aninhado no escopo antes de chamar o extrator … |
+| `src/hooks/conversational/useLiveIntelligenceFeed.test.ts` | 10 | montarFeed — feed de inteligencia a partir do banco · nao inventa nada: sem linha no banco, feed vazio · transforma objecao, dica de coaching e momento-chave em cartoes · aceita objecao como objeto {text} e descarta item vazio … |
 | `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
 | `src/components/sequences/sendTimeHelpers.test.ts` | 9 | formatWindow · formata dia da semana e hora com dois digitos · usa interrogacao para dia fora da faixa · normalizeScore … |
@@ -4389,6 +4400,7 @@ _nenhum item encontrado_
 | `src/hooks/useEligibleBonuses.test.ts` | 9 | evaluateBonus · rejects inactive · rejects individual bonus for other salesperson · milestone: achieved when mtdRevenue >= threshold … |
 | `src/hooks/useLoginRateLimiter.test.tsx` | 9 | useLoginRateLimiter · consome somente o resumo agregado e normaliza o e-mail · bloqueia enquanto lockout_until estiver no futuro · falha aberta quando o resumo não está disponível … |
 | `src/hooks/bi/useABCAnalysis.test.tsx` | 9 | useABCAnalysis · calcula a concentração dos maiores clientes a partir das vendas reais · não devolve insights, movimentações nem automações fictícias · concentração até o limiar documentado é informativa, não alerta … |
+| `src/hooks/bi/useClientVsIndustry.test.ts` | 9 | combinar — cliente x setor a partir da mesma RPC · cruza as metricas pelo nome e calcula o insight com a diferenca real · descarta metrica que existe num lado e nao no outro · descarta linha com valor nulo ou nao numerico em vez de virar NaN na tela … |
 | `src/components/analytics/ABCMatrixShift.test.ts` | 8 | buildAbcMatrixShifts · não gera nada quando falta uma das janelas · ignora cliente que não mudou de classe · ignora cliente ausente de uma das janelas (sem comparação possível) … |
 | `src/components/competitive/LeagueSystem.test.tsx` | 8 | LeagueSystem · não coloca vendedores sem inscrição na Liga Bronze · sem liga cadastrada não oferece botão de entrar e explica o motivo · inscreve o vendedor logado na liga de entrada ao clicar em Entrar na Liga … |
 | `src/components/purchase-intelligence/IntelligenceSettings.test.tsx` | 8 | IntelligenceSettings — diálogo que persiste parâmetros (etapa 107) · exibe os percentuais atuais em vez de texto fixo · salva o novo limiar de churn ao mover o slider · salva a frequência escolhida no seletor … |
@@ -4400,6 +4412,7 @@ _nenhum item encontrado_
 | `src/lib/markupSummary.test.ts` | 8 | summarizeMarkup · lista vazia → tudo zerado e sem média · classifica por faixa e ignora nulos na média · mediana com quantidade par usa a média central … |
 | `src/lib/winRate.test.ts` | 8 | winRate — fonte única da fórmula · calcula percentual entre deals decididos · retorna 0 quando não há deals decididos · retorna 100 quando só há vitórias … |
 | `src/pages/Index.test.tsx` | 8 | Dashboard Integration Tests · recalculates KPIs when period is changed · shows skeleton states while loading · handles data fetch failure and recovery … |
+| `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
 | `src/hooks/usePushPreferences.test.ts` | 7 | sanitizePushPreferences · devolve os padrões quando nada foi gravado · preserva escolhas válidas e descarta lixo · isPushSuppressed … |
 | `src/hooks/useTheme.test.tsx` | 7 | useTheme · lê o tema que já está aplicado no documento · setTheme aplica a classe no <html> e persiste · duas instâncias ficam em sincronia — era o bug … |
 | `src/hooks/admin/rankingApiCatalog.test.ts` | 7 | catálogo da ranking-api · cobre exatamente as rotas registradas no handler · marca como exclusiva de time toda rota que devolve 400 sem team_id · montagem da requisição … |
@@ -4970,6 +4983,7 @@ _nenhum item encontrado_
 | - Limite defensivo de 30 registros para não pesar o Hub. | `src/hooks/assistant/useBriefingHistory.ts` |
 | - staleTime alto pois histórico muda no máximo 1x por dia. | `src/hooks/assistant/useBriefingHistory.ts` |
 | Check if MFA upgrade is required (AAL1 → AAL2) | `src/hooks/auth/useAuthForm.ts` |
+| * Minimo de empresas no ramo para a media setorial dizer algo. */ | `src/hooks/bi/useClientVsIndustry.ts` |
 | Fonte: view `sales_with_markup` (mascara custos absolutos conforme permissão). | `src/hooks/bi/useMarkupOverview.ts` |
 | Janela de N dias corridos incluindo hoje (data local), mesma regra do | `src/hooks/cadences/useCadenceChannelStats.ts` |
 | tarefas com vencimento entre (hoje - dias + 1) e hoje, e quantas foram concluídas. | `src/hooks/cadences/useCadenceReport.ts` |
@@ -5173,5 +5187,4 @@ _nenhum item encontrado_
 | 1. Urgency must decrease monotonically as severity drops (lost outcome). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
 | critical must always be the strongest tier (3). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
 | critical must be strictly more urgent than low (real differentiation). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
-| At least one intermediate step must drop (no flat 3,3,3,X scale). | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
-| … +171 linhas — lista completa em `context.json` | |
+| … +172 linhas — lista completa em `context.json` | |

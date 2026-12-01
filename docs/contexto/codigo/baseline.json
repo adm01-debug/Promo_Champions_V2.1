@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "082480bf635323793f6e1c37a134aaea35d7db05",
+  "commit": "29165979f05c210e8c139c3f5c29c944c3fde4e1",
   "branch": "main",
-  "data_commit": "2026-12-01T18:56:28-03:00",
+  "data_commit": "2026-12-01T18:57:00-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "2916597",
+    "data": "2026-12-01",
+    "assunto": "fix(hooks): o feed de inteligência passa a ler o banco em vez de inventar (#826)"
+   },
+   {
+    "sha": "44670c2",
+    "data": "2026-12-01",
+    "assunto": "fix(bi): painel cliente × setor passa a medir, em vez de usar constante (#827)"
+   },
+   {
+    "sha": "47edec1",
+    "data": "2026-12-01",
+    "assunto": "test(db): liga as 4 suítes SQL órfãs no runner e sonda o cron real (#824)"
+   },
    {
     "sha": "082480b",
     "data": "2026-12-01",
@@ -116,24 +131,9 @@
     "sha": "b8a1abf",
     "data": "2026-12-01",
     "assunto": "fix(ui): falha de leitura deixa de virar tela de \"você não tem nada\" (#806)"
-   },
-   {
-    "sha": "a91d521",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): diálogo de cadastro para de jogar fora o que foi digitado (#805)"
-   },
-   {
-    "sha": "6212153",
-    "data": "2026-12-01",
-    "assunto": "feat(config): avisa quando um deploy de teste fala com o banco de produção (#795)"
-   },
-   {
-    "sha": "e06303d",
-    "data": "2026-12-01",
-    "assunto": "fix(config): wal-health-alert lia colunas que não existem na view (#797)"
    }
   ],
-  "arquivos_mudados_7d": 279,
+  "arquivos_mudados_7d": 291,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,11 +141,15 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 85
+    "mudancas": 86
    },
    {
     "pasta": "src/components/admin",
     "mudancas": 76
+   },
+   {
+    "pasta": "src/components/conversational",
+    "mudancas": 69
    },
    {
     "pasta": "src/components/dashboard",
@@ -154,10 +158,6 @@
    {
     "pasta": "src/components/win-loss",
     "mudancas": 69
-   },
-   {
-    "pasta": "src/components/conversational",
-    "mudancas": 67
    },
    {
     "pasta": "src/components/analytics",
@@ -192,7 +192,7 @@
     "mudancas": 32
    },
    {
-    "pasta": "package-lock.json",
+    "pasta": "src/components/bi",
     "mudancas": 32
    }
   ],
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 32
+    "mudancas": 30
    },
    {
     "arquivo": "package.json",
-    "mudancas": 30
+    "mudancas": 28
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -270,6 +270,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/App.tsx",
     "mudancas": 4
    },
@@ -292,10 +296,6 @@
    {
     "arquivo": "src/pages/Index.tsx",
     "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/SecurityDashboard.tsx",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3781,
-  "arquivos_codigo": 2682,
-  "linhas_codigo": 457771,
+  "arquivos_total": 3787,
+  "arquivos_codigo": 2686,
+  "linhas_codigo": 458351,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
   "modulos": 177,
   "componentes": 1296,
-  "hooks": 487,
+  "hooks": 488,
   "edge_functions": 175,
   "tabelas": 422,
-  "migrations": 723,
+  "migrations": 724,
   "cron_jobs": 41,
-  "testes": 317,
+  "testes": 321,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 246
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1254,
-   "linhas": 196592
+   "arquivos": 1255,
+   "linhas": 196681
   },
   "src/config": {
    "arquivos": 7,
@@ -607,8 +607,8 @@
    "linhas": 747
   },
   "src/hooks": {
-   "arquivos": 571,
-   "linhas": 67840
+   "arquivos": 574,
+   "linhas": 68318
   },
   "src/integrations": {
    "arquivos": 5,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 347,
-   "linhas": 69598
+   "linhas": 69611
   },
   "tailwind.config.ts": {
    "arquivos": 1,

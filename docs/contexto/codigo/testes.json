@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 317,
+ "total": 321,
  "por_tipo": {
   "contrato": 8,
   "e2e": 54,
   "pytest": 2,
-  "unit": 243
+  "unit": 246
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 228
+   "arquivos": 231
   },
   {
    "padrao": "tests/",
@@ -421,6 +421,16 @@
     "src/components/conversational/ConversationalIntelligenceHub.tsx"
    ],
    "casos": 1
+  },
+  {
+   "arquivo": "src/components/conversational/LiveIntelligenceFeed.test.tsx",
+   "tipo": "unit",
+   "linhas": 88,
+   "testa": [
+    "src/components/conversational/LiveIntelligenceFeed.tsx",
+    "src/hooks/conversational/useLiveIntelligenceFeed.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/components/dashboard/IntegrationStatusPanel.test.tsx",
@@ -931,6 +941,15 @@
    "casos": 1
   },
   {
+   "arquivo": "src/hooks/bi/useClientVsIndustry.test.ts",
+   "tipo": "unit",
+   "linhas": 80,
+   "testa": [
+    "src/hooks/bi/useClientVsIndustry.ts"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "src/hooks/cadences/useCadenceChannelStats.test.ts",
    "tipo": "unit",
    "linhas": 124,
@@ -957,6 +976,15 @@
     "src/hooks/conversational/useCompetitorsRegistry.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/conversational/useLiveIntelligenceFeed.test.ts",
+   "tipo": "unit",
+   "linhas": 130,
+   "testa": [
+    "src/hooks/conversational/useLiveIntelligenceFeed.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/hooks/crm/client360Ganhas.test.ts",
@@ -2685,6 +2713,7 @@
   "supabase/tests/canonical_post_migration_assertions.sql",
   "supabase/tests/canonical_role_simulation.sql",
   "supabase/tests/commission_status_transitions_assertions.sql",
+  "supabase/tests/cron_jobs_diagnostics.sql",
   "supabase/tests/db01_default_acl_assertions.sql",
   "supabase/tests/quote-to-sale-stress.sql",
   "supabase/tests/retry_dispatcher_assertions.sql",
@@ -2732,6 +2761,7 @@
   "src/components/competitive/LeagueSystem.tsx": 1,
   "src/components/conversational/BattleCardSuggestion.tsx": 1,
   "src/components/conversational/ConversationalIntelligenceHub.tsx": 1,
+  "src/components/conversational/LiveIntelligenceFeed.tsx": 1,
   "src/components/dashboard/IntegrationStatusPanel.tsx": 1,
   "src/components/deal-intelligence/NextBestActionPanel.tsx": 1,
   "src/components/effects/CyberArenaBackground.tsx": 1,
@@ -2789,12 +2819,14 @@
   "src/hooks/automation/useAutomationWorkflows.ts": 1,
   "src/hooks/bi/useABCAnalysis.ts": 1,
   "src/hooks/bi/useChurnOverdueBySeller.ts": 1,
+  "src/hooks/bi/useClientVsIndustry.ts": 1,
   "src/hooks/bi/useCriticalMarkupSales.ts": 1,
   "src/hooks/cadences/useCadenceChannelStats.ts": 2,
   "src/hooks/cadences/useCadenceMetrics.ts": 1,
   "src/hooks/cadences/useCadenceQueries.ts": 1,
   "src/hooks/cadences/useCadenceReport.ts": 2,
   "src/hooks/conversational/useCompetitorsRegistry.ts": 2,
+  "src/hooks/conversational/useLiveIntelligenceFeed.ts": 2,
   "src/hooks/crm/client360Ganhas.ts": 1,
   "src/hooks/crm/useClient360.ts": 1,
   "src/hooks/crm/useClientPortfolio.ts": 1,
@@ -3142,7 +3174,6 @@
    "src/hooks/bi/useChurnTaskCompletion.ts",
    "src/hooks/bi/useClientBI.ts",
    "src/hooks/bi/useClientSearch.ts",
-   "src/hooks/bi/useClientVsIndustry.ts",
    "src/hooks/bi/useIndustryTrends.ts",
    "src/hooks/bi/useMarkupOverview.ts",
    "src/hooks/cadences/useABTests.ts",

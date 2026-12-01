@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 487,
+ "total": 488,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -1550,7 +1550,7 @@
    "hooks_exportados": [
     "useClientVsIndustry"
    ],
-   "linhas": 79,
+   "linhas": 128,
    "dominio": "hooks/bi",
    "tabelas": [
     "clients"
@@ -1567,7 +1567,7 @@
    "usado_por_arquivos": [
     "src/pages/BusinessIntelligencePage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/bi/useCriticalMarkupSales.ts",
@@ -2647,6 +2647,29 @@
     "src/components/conversational/DiarizeButton.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/conversational/useLiveIntelligenceFeed.ts",
+   "hooks_exportados": [
+    "useLiveIntelligenceFeed"
+   ],
+   "linhas": 219,
+   "dominio": "hooks/conversational",
+   "tabelas": [
+    "call_insights",
+    "competitor_mentions"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/conversational/LiveIntelligenceFeed.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/conversational/useObjectionAnalysis.ts",

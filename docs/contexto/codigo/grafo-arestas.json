@@ -2494,7 +2494,9 @@
   ],
   "src/components/conversational/LiveIntelligenceFeed.tsx": [
    "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx"
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/conversational/useLiveIntelligenceFeed.ts"
   ],
   "src/components/conversational/MeetingSummaryCard.tsx": [
    "src/components/conversational/meetingSummaryHelpers.ts",
@@ -8392,6 +8394,9 @@
    "src/lib/supabase/realtime.ts"
   ],
   "src/hooks/conversational/useDiarizeRecording.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/conversational/useLiveIntelligenceFeed.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/conversational/useObjectionAnalysis.ts": [

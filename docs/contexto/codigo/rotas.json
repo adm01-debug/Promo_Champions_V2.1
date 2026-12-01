@@ -4657,6 +4657,7 @@
     "useExtractCoaching",
     "useExtractCommitteeFromCall",
     "useInfiniteQuery",
+    "useLiveIntelligenceFeed",
     "useMemo",
     "useMutation",
     "useMyCriticalMomentsFeed",
@@ -4709,6 +4710,7 @@
     "useDetectCriticalMoments",
     "useExtractCoaching",
     "useExtractCommitteeFromCall",
+    "useLiveIntelligenceFeed",
     "useMyCriticalMomentsFeed",
     "useObjectionAnalysis",
     "useObjectionLibrary",
@@ -4775,6 +4777,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button",
     "closer",
     "hybrid",
@@ -4782,7 +4785,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 103
+   "arquivos_puxados": 104
   },
   {
    "protegida": false,
@@ -4904,6 +4907,7 @@
     "useExtractCoaching",
     "useExtractCommitteeFromCall",
     "useInfiniteQuery",
+    "useLiveIntelligenceFeed",
     "useMemo",
     "useMutation",
     "useMyCriticalMomentsFeed",
@@ -4956,6 +4960,7 @@
     "useDetectCriticalMoments",
     "useExtractCoaching",
     "useExtractCommitteeFromCall",
+    "useLiveIntelligenceFeed",
     "useMyCriticalMomentsFeed",
     "useObjectionAnalysis",
     "useObjectionLibrary",
@@ -5022,6 +5027,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button",
     "closer",
     "hybrid",
@@ -5029,7 +5035,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 103
+   "arquivos_puxados": 104
   },
   {
    "protegida": false,
