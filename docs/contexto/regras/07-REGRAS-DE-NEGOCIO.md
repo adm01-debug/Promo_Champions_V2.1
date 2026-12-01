@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `107ae02fec` · branch `main` · 2026-12-01 18:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3f8ac5a55d` · branch `main` · 2026-12-01 18:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1507,7 +1507,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `closed` | compara | `supabase/migrations/20260105000004_performance_indexes.sql` |
 | `status` | `closed_lost` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
 | `status` | `closed_won` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
-| `status` | `completed` | compara, escreve, filtra | `src/components/analytics/LTVBySegment.tsx`<br>`src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>… +65 |
+| `status` | `completed` | compara, escreve, filtra | `src/components/analytics/LTVBySegment.tsx`<br>`src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>… +64 |
 | `status` | `confirmed` | compara | `src/components/orders/orderHelpers.ts` |
 | `status` | `correlation_key_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `critical` | compara | `src/components/sdr/PredictiveSuccessMap.tsx`<br>`src/pages/AccountBasedSelling.tsx` |
@@ -3021,7 +3021,7 @@ _nenhum item encontrado_
 | `levando 40% a mais que a média histórica. Recomendamos revisar o` | `src/pages/ClosingTimePage.tsx` |
 | `regras aplicáveis, o padrão é <strong>5%</strong>.` | `src/pages/CommissionRules.tsx` |
 | `Competências acima de 80%` | `src/pages/Competencias.tsx` |
-| … +65 linhas — lista completa em `context.json` | |
+| … +66 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -5047,7 +5047,8 @@ _nenhum item encontrado_
 | 1. The canonical declaration must exist. | `supabase/functions/_shared/cors_lint_test.ts` |
 | * Heurística (somente sinais já persistidos): | `supabase/functions/_shared/deal-probability-calc.ts` |
 | 2 entradas não acionam o fator (regra exige > 2 registros) | `supabase/functions/_shared/deal-probability-calc_test.ts` |
-| ["']forbidden["']/); | `supabase/functions/_shared/edge-runtime-regressions_contract_test.ts` |
+| corpo cru `error: 'forbidden'`, que o envelope substituiu — a intenção | `supabase/functions/_shared/edge-runtime-regressions_contract_test.ts` |
+| ["']FORBIDDEN["']/); | `supabase/functions/_shared/edge-runtime-regressions_contract_test.ts` |
 | Validação de "magic bytes" (assinatura binária) para uploads. | `supabase/functions/_shared/file-signature.ts` |
 | O Content-Type declarado pelo cliente é apenas um header — o servidor | `supabase/functions/_shared/file-signature.ts` |
 | Regra: assinatura conhecida fora do conjunto OU assinatura desconhecida | `supabase/functions/_shared/file-signature.ts` |
@@ -5068,6 +5069,8 @@ _nenhum item encontrado_
 | mensagem real ("simulated_failure") vai apenas para o log estruturado. | `supabase/functions/_shared/request-id-fuzz_test.ts` |
 | Serve apenas para correlação em logs — nunca para decisão de autorização. | `supabase/functions/_shared/request-id.ts` |
 | * Número máximo de tentativas adicionais após a falha inicial. */ | `supabase/functions/_shared/retry-policy.ts` |
+| * Lint test: lista de status "venda ganha" escrita à mão não pode omitir | `supabase/functions/_shared/sale_status_won_lint_test.ts` |
+| * Regra: **todo array literal que contiver 'won' deve conter também | `supabase/functions/_shared/sale_status_won_lint_test.ts` |
 | 'unsafe-inline' apenas para style (as páginas usam <style>/style=). | `supabase/functions/_shared/security-headers.ts` |
 | * Objetivo: nunca estourar o limite por minuto do provedor nem monopolizar a | `supabase/functions/_shared/send-pacer.ts` |
 | * Máximo de mensagens enfileiradas por minuto. */ | `supabase/functions/_shared/send-pacer.ts` |
@@ -5104,6 +5107,7 @@ _nenhum item encontrado_
 | não pode apagar o lock do run que o herdou. | `supabase/functions/bitrix24-sync/index.ts` |
 | A consulta com o JWT do chamador aplica RLS e prova acesso ao negócio | `supabase/functions/calculate-committee-coverage/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/calculate-deal-health/index.ts` |
+| essas 86 vendas GANHAS caíam no balde de negócio ABERTO e ganhavam linha em | `supabase/functions/calibrate-win-probability/index.ts` |
 | ["']forbidden["']/.test(source), | `supabase/functions/campaign-health-alert/authz_test.ts` |
 | Autorização: apenas chamada interna (service_role ou X-Cron-Secret do pg_cron). | `supabase/functions/check-quote-expiration/index.ts` |
 | Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/coaching-session-prep/index.ts` |
@@ -5138,6 +5142,7 @@ _nenhum item encontrado_
 | outcome must NOT be "won" (which would override to win-string) | `supabase/functions/detect-winloss-at-risk/fallback_determinism_test.ts` |
 | * History-driven catalog validation. For each family in `DEAL_HISTORY_FIXTURES` | `supabase/functions/detect-winloss-at-risk/history_catalog_test.ts` |
 | Either explicit override or group default must be non-empty. | `supabase/functions/detect-winloss-at-risk/history_catalog_test.ts` |
+| 'closed' (86 vendas ganhas) e 'cancelled' (172) entravam como negócio aberto | `supabase/functions/detect-winloss-at-risk/index.ts` |
 | (1) Every included case must declare patternTypeOneOf. | `supabase/functions/detect-winloss-at-risk/lse_fixtures_test.ts` |
 | (2) Declared union must equal expected set (no extras, no omissions). | `supabase/functions/detect-winloss-at-risk/lse_fixtures_test.ts` |
 | * End-to-end scenario validation: each fixture deal goes through `computeDealRisk` | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
@@ -5157,9 +5162,4 @@ _nenhum item encontrado_
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/diarize-call-recording/index.ts` |
 | Guard-rail estático: disparos externos não podem voltar a aceitar somente | `supabase/functions/dispatch-webhook/authz_test.ts` |
 | mesma regra antes de usar service_role e disparar destinos externos. | `supabase/functions/dispatch-webhook/index.ts` |
-| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/elevenlabs-stt/index.ts` |
-| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/elevenlabs-tts/index.ts` |
-| Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/elevenlabs-voice/index.ts` |
-| Filtra antes do LIMIT para que reprocessamentos futuros não ocupem a | `supabase/functions/email-bulk-retry/index.ts` |
-| Vazão controlada: protege o limite do provedor e a fila compartilhada. | `supabase/functions/email-bulk-send/index.ts` |
-| … +162 linhas — lista completa em `context.json` | |
+| … +167 linhas — lista completa em `context.json` | |

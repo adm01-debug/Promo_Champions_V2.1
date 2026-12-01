@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "107ae02fecc127384ff4f0de79a058698109bb09",
+  "commit": "3f8ac5a55d4c50f55bb5d4fd391f120a91a85181",
   "branch": "main",
-  "data_commit": "2026-12-01T15:07:12-03:00",
+  "data_commit": "2026-12-01T15:25:47-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "3f8ac5a",
+    "data": "2026-12-01",
+    "assunto": "fix(bi): venda ganha como \"closed\" volta a contar em 4 edge functions (#817)"
+   },
    {
     "sha": "107ae02",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "d5f3a27",
     "data": "2026-11-30",
     "assunto": "chore(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#780)"
-   },
-   {
-    "sha": "7dd5d68",
-    "data": "2026-11-29",
-    "assunto": "chore(main): release 1.11.0 (#752)"
    }
   ],
-  "arquivos_mudados_7d": 244,
+  "arquivos_mudados_7d": 250,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 83
+    "mudancas": 85
    },
    {
     "pasta": "src/components/admin",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3766,
-  "arquivos_codigo": 2672,
-  "linhas_codigo": 456943,
+  "arquivos_total": 3767,
+  "arquivos_codigo": 2673,
+  "linhas_codigo": 457058,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -647,8 +647,8 @@
    "linhas": 568
   },
   "supabase/functions": {
-   "arquivos": 344,
-   "linhas": 69345
+   "arquivos": 345,
+   "linhas": 69460
   },
   "tailwind.config.ts": {
    "arquivos": 1,

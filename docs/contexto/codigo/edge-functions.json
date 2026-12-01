@@ -87,6 +87,7 @@
   "supabase/functions/_shared/retry.ts",
   "supabase/functions/_shared/retry_test.ts",
   "supabase/functions/_shared/sale-statuses.ts",
+  "supabase/functions/_shared/sale_status_won_lint_test.ts",
   "supabase/functions/_shared/secret-refs.ts",
   "supabase/functions/_shared/security-headers.ts",
   "supabase/functions/_shared/semantic-content.ts",
@@ -1207,7 +1208,7 @@
    "nome": "calibrate-win-probability",
    "entrada": "supabase/functions/calibrate-win-probability/index.ts",
    "arquivos": 1,
-   "linhas": 210,
+   "linhas": 220,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1231,7 +1232,9 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
+    "http-envelope.ts",
     "request-id.ts",
+    "sale-statuses.ts",
     "stage-probabilities.ts"
    ],
    "chamada_pelo_front": [
@@ -2236,7 +2239,7 @@
    "nome": "detect-winloss-at-risk",
    "entrada": "supabase/functions/detect-winloss-at-risk/index.ts",
    "arquivos": 20,
-   "linhas": 4065,
+   "linhas": 4073,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2257,7 +2260,9 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
+    "http-envelope.ts",
     "request-id.ts",
+    "sale-statuses.ts",
     "winloss-contract.ts"
    ],
    "chamada_pelo_front": [
@@ -4123,7 +4128,7 @@
    "nome": "predictive-intelligence",
    "entrada": "supabase/functions/predictive-intelligence/index.ts",
    "arquivos": 1,
-   "linhas": 352,
+   "linhas": 357,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -4145,8 +4150,10 @@
     "auth-client.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
+    "http-envelope.ts",
     "rate-limit.ts",
     "request-id.ts",
+    "sale-statuses.ts",
     "stage-probabilities.ts"
    ],
    "chamada_pelo_front": [
@@ -6259,7 +6266,7 @@
    "nome": "territory-optimization",
    "entrada": "supabase/functions/territory-optimization/index.ts",
    "arquivos": 1,
-   "linhas": 379,
+   "linhas": 381,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -6282,7 +6289,9 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
-    "request-id.ts"
+    "http-envelope.ts",
+    "request-id.ts",
+    "sale-statuses.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useTerritoryOptimization.ts"
