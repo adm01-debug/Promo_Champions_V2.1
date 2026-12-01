@@ -61,3 +61,9 @@ updates:
           - "denoland/*"
           - "astral-sh/*"
           - "supabase/*"
+      # init e analyze do CodeQL precisam da MESMA versao: subir um sem o outro
+      # derruba o job ("Loaded a configuration file for version ...").
+      codeql:
+        patterns:
+          - "github/codeql-action"
+          - "github/codeql-action/*"
