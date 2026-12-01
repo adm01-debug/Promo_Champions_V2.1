@@ -165,18 +165,23 @@ export function escolherBattleCard(
     (m): m is MencaoConcorrente & { battle_card_id: string } =>
       typeof m.battle_card_id === 'string' && m.battle_card_id.length > 0
   );
-  if (comCartao.length === 0) return null;
+  // Desestruturar em vez de indexar: com noUncheckedIndexedAccess,
+  // comCartao[0] seria T | undefined.
+  const [primeira, ...resto] = comCartao;
+  if (!primeira) return null;
 
-  let escolhida = comCartao[0];
-  if (instanteDaVirada !== null) {
-    const distancia = (m: MencaoConcorrente) =>
-      m.timestamp_sec === null
-        ? Number.POSITIVE_INFINITY
-        : Math.abs(m.timestamp_sec - instanteDaVirada);
-    for (const m of comCartao) {
-      if (distancia(m) < distancia(escolhida)) escolhida = m;
-    }
-  }
+  const distancia = (m: MencaoConcorrente) =>
+    m.timestamp_sec === null || instanteDaVirada === null
+      ? Number.POSITIVE_INFINITY
+      : Math.abs(m.timestamp_sec - instanteDaVirada);
+
+  const escolhida =
+    instanteDaVirada === null
+      ? primeira
+      : resto.reduce(
+          (melhor, m) => (distancia(m) < distancia(melhor) ? m : melhor),
+          primeira
+        );
 
   return {
     battleCardId: escolhida.battle_card_id,
