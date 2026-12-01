@@ -169,69 +169,31 @@ COMMENT ON FUNCTION public.award_sale_xp(uuid) IS
   'service_role chama em nome do dono.';
 
 -- ============================================================================
--- 2. Backfill das vendas ganhas que ja existem
+-- 2. Backfill retroativo: NAO entra aqui, e o motivo esta medido
 -- ============================================================================
--- Medido em 2026-12-01 no banco oficial: 550 vendas com status ganho,
--- xp_history com 0 linhas, salesperson_xp com 0 linhas, 63 weekly_matchups
--- 'finished' com winner_id NULL de 07/09 a 23/11. O gatilho de servidor
--- (20261201200000) resolve a venda NOVA; a historia continuaria em zero, e com
--- ela nivel, liga, ranking e o premio dos duelos.
+-- A tentacao era creditar as 550 vendas ganhas de uma vez, para a gamificacao
+-- deixar de mostrar zero. Nao entra nesta migration por uma razao concreta:
+-- parte das vendas de producao pode ser dado SEMEADO por script, nao venda
+-- real. scripts/seed-august-sales.ts:52,72 insere linhas com
+-- client_name = '__aug2026__', status 'won'/'lost' e amount sintetico, e a
+-- auditoria de 29/11 (item F0369) afirma que a receita esta dominada por
+-- registro de teste — sem numero medido.
 --
--- DECISAO: rodar o backfill. A alternativa e um modulo de gamificacao inteiro
--- mostrando zero para todos — o dono le isso como sistema quebrado, e nao e
--- isso que o dado diz. O credito e idempotente (advisory lock por sale_id +
--- checagem em xp_history), entao rodar de novo nao duplica.
+-- Creditar XP retroativo em cima de venda semeada contaminaria nivel, liga,
+-- ranking e o premio dos duelos de todo mundo, e desfazer isso depois exige
+-- mexer em dado de negocio. Entao primeiro se mede: a sonda
+-- supabase/tests/dados_de_teste_diagnostics.sql, que entra nesta PR, roda
+-- contra o banco oficial pelo job SQL Suites e diz quantas vendas ganhas tem
+-- marca de semeadura, quanto representam em receita e quanto XP cada caminho
+-- geraria.
 --
--- O que NAO muda: os 63 duelos ja encerrados continuam encerrados —
--- resolve_weekly_matchups so apura matchup com status proprio, e esta migration
--- nao mexe em weekly_matchups. O XP retroativo entra no total e no nivel, nao
--- reabre duelo.
+-- Com esse numero na mao, o backfill vira uma migration propria, com o recorte
+-- certo (excluir a marca de semeadura ou nao) e a decisao registrada. O script
+-- pronto esta em docs/runbooks/xp-backfill.md.
 --
--- Por que o set_config: award_sale_xp exige auth.role() = 'service_role' ou
--- auth.uid() nao nulo, e o apply-migration.yml roda via psql como `postgres`,
--- onde os dois sao nulos — sem isto, o backfill levantaria 28000 em toda
--- venda. O mesmo recurso e usado pelas suites do repo
--- (supabase/tests/canonical_role_simulation.sql:9).
-DO $$
-DECLARE
-  v_sale record;
-  v_resultado jsonb;
-  v_creditadas integer := 0;
-  v_ja_tinham integer := 0;
-  v_sem_xp integer := 0;
-  v_sem_vendedor integer := 0;
-BEGIN
-  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
-
-  FOR v_sale IN
-    SELECT id
-      FROM public.sales
-     WHERE status = ANY (ARRAY['completed', 'won', 'closed'])
-       AND salesperson_id IS NOT NULL
-       AND deleted_at IS NULL
-     ORDER BY created_at
-  LOOP
-    v_resultado := public.award_sale_xp(v_sale.id);
-
-    IF (v_resultado ->> 'awarded')::boolean THEN
-      v_creditadas := v_creditadas + 1;
-    ELSIF v_resultado ->> 'reason' = 'already_awarded' THEN
-      v_ja_tinham := v_ja_tinham + 1;
-    ELSIF v_resultado ->> 'reason' = 'no_xp' THEN
-      v_sem_xp := v_sem_xp + 1;
-    ELSIF v_resultado ->> 'reason' = 'no_salesperson' THEN
-      v_sem_vendedor := v_sem_vendedor + 1;
-    END IF;
-  END LOOP;
-
-  RAISE NOTICE 'backfill de XP: % creditadas, % ja tinham, % sem XP (valor < R$ 1.000), % sem vendedor',
-    v_creditadas, v_ja_tinham, v_sem_xp, v_sem_vendedor;
-  RAISE NOTICE 'estado final: % linhas em salesperson_xp, % XP somado, % linhas em xp_history',
-    (SELECT count(*) FROM public.salesperson_xp),
-    (SELECT COALESCE(sum(total_xp), 0) FROM public.salesperson_xp),
-    (SELECT count(*) FROM public.xp_history);
-END;
-$$;
+-- O que JA fica resolvido sem backfill: o gatilho de 20261201200000 passa a
+-- creditar corretamente TODA venda nova, agregado incluido, por causa da
+-- secao 1.
 
 -- ============================================================================
 -- 3. Reconciliacao: salesperson_xp = soma de xp_history

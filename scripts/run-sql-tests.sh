@@ -126,6 +126,10 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/cron_jobs_diagnostics.sql || rc=1
 
+  echo "[sql-tests] remote — dados_de_teste_diagnostics.sql (peso do dado semeado na receita)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/dados_de_teste_diagnostics.sql || rc=1
+
   return "$rc"
 }
 
