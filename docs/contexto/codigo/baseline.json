@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8f145fd2af064a4ee81b880ed272bbecff0b9f0e",
+  "commit": "852fe2d306514a381050233101d7a5cc7512e12a",
   "branch": "main",
-  "data_commit": "2026-12-01T17:42:33-03:00",
+  "data_commit": "2026-12-01T17:51:19-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "852fe2d",
+    "data": "2026-12-01",
+    "assunto": "fix(db): rankings param de atribuir venda antiga ao mês corrente (#790)"
+   },
+   {
+    "sha": "e8eef25",
+    "data": "2026-12-01",
+    "assunto": "chore(deps-dev): bump terser from 5.46.1 to 5.51.4 (#822)"
+   },
    {
     "sha": "8f145fd",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "aa9999b",
     "data": "2026-12-01",
     "assunto": "fix(db): regera types.ts com o gerador que a CI usa e corrige os 14 pontos afetados (#800)"
-   },
-   {
-    "sha": "2a78e1e",
-    "data": "2026-12-01",
-    "assunto": "docs: resgata a auditoria de 29/11 (9,4 MB) e fecha 17 itens não verificáveis (#796)"
-   },
-   {
-    "sha": "ce3e7b3",
-    "data": "2026-12-01",
-    "assunto": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#794)"
    }
   ],
-  "arquivos_mudados_7d": 262,
+  "arquivos_mudados_7d": 263,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 72
+    "mudancas": 69
    },
    {
     "pasta": "src/components/win-loss",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 65
+    "mudancas": 62
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 45
+    "mudancas": 44
    },
    {
     "pasta": "src/components/revenue-intelligence",
@@ -192,7 +192,7 @@
     "mudancas": 32
    },
    {
-    "pasta": "src/components/bi",
+    "pasta": "package-lock.json",
     "mudancas": 31
    }
   ],
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "package.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": "deno.lock",
@@ -282,10 +282,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/sales/useSalespersonCoaching.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/hooks/useEligibleBonuses.ts",
     "mudancas": 4
    },
@@ -296,12 +292,16 @@
    {
     "arquivo": "src/pages/Index.tsx",
     "mudancas": 4
+   },
+   {
+    "arquivo": "src/routes/routeAccess.test.ts",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 262
+    "commits": 261
    },
    {
     "autor": "github-actions[bot]",
@@ -309,12 +309,12 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 16
+    "commits": 17
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 3773,
+  "arquivos_total": 3774,
   "arquivos_codigo": 2678,
   "linhas_codigo": 457388,
   "rotas": 174,
@@ -326,7 +326,7 @@
   "hooks": 487,
   "edge_functions": 175,
   "tabelas": 422,
-  "migrations": 720,
+  "migrations": 721,
   "cron_jobs": 41,
   "testes": 312,
   "workflows": 32,

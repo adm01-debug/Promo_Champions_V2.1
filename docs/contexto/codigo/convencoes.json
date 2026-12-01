@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): rankings param de atribuir venda antiga ao mês corrente (#790)",
+   "chore(deps-dev): bump terser from 5.46.1 to 5.51.4 (#822)",
    "fix(db): métricas do dashboard voltam a enxergar venda ganha (deal_status) (#789)",
    "ci: alinha as versões do codeql-action e agrupa no Dependabot (#801)",
-   "fix(crm): o LTV do Cliente 360 para de contar venda perdida e cancelada (#820)",
-   "fix(bi): minerar padrões para de apagar os insights quando a IA não responde (#819)",
-   "fix(ui): mover negócio de etapa no pipeline passa a funcionar por teclado (#818)"
+   "fix(crm): o LTV do Cliente 360 para de contar venda perdida e cancelada (#820)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

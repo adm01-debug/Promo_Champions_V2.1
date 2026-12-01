@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8f145fd2af064a4ee81b880ed272bbecff0b9f0e",
+  "sha": "852fe2d306514a381050233101d7a5cc7512e12a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 20:43 UTC",
-  "files_total": 3785,
-  "code_files": 3410,
-  "code_lines": 493555
+  "generated_at": "2026-12-01 20:52 UTC",
+  "files_total": 3786,
+  "code_files": 3411,
+  "code_lines": 493787
  },
  "version": "1.3.2",
- "facts_hash": "469a3605cc8cc870",
+ "facts_hash": "0d0b18195aea9caf",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   "languages": {
    ".tsx": 1425,
    ".ts": 1171,
-   ".sql": 732,
+   ".sql": 733,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -68468,6 +68468,7 @@
    "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql",
    "supabase/migrations/20261128150000_revoga_anon_metricas_conversao_e_slo.sql",
    "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
+   "supabase/migrations/20261201103000_backfill_closed_at_e_race_leaderboard_deal_status.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -109626,8 +109627,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 720,
-   "lines": 60996,
+   "files": 721,
+   "lines": 61228,
    "tables": [
     "user_permissions_cache"
    ],
@@ -302009,6 +302010,10 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261201103000_backfill_closed_at_e_race_leaderboard_deal_status.sql": {
+   "path": "supabase/migrations/20261201103000_backfill_closed_at_e_race_leaderboard_deal_status.sql",
+   "lines": 232
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 220,
@@ -304110,10 +304115,28 @@
   }
  },
  "git": {
-  "sha": "8f145fd2af064a4ee81b880ed272bbecff0b9f0e",
+  "sha": "852fe2d306514a381050233101d7a5cc7512e12a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "852fe2d",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(db): rankings param de atribuir venda antiga ao mês corrente (#790)",
+    "files": [
+     "supabase/migrations/20261201103000_backfill_closed_at_e_race_leaderboard_deal_status.sql"
+    ]
+   },
+   {
+    "sha": "e8eef25",
+    "date": "2026-12-01",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev): bump terser from 5.46.1 to 5.51.4 (#822)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "8f145fd",
     "date": "2026-12-01",
@@ -304541,24 +304564,6 @@
     "files": [
      "AGENTS.md"
     ]
-   },
-   {
-    "sha": "be242d1",
-    "date": "2026-11-30",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump aws-actions/configure-aws-credentials (#777)",
-    "files": [
-     ".github/workflows/db-backup.yml"
-    ]
-   },
-   {
-    "sha": "d5f3a27",
-    "date": "2026-11-30",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#780)",
-    "files": [
-     ".github/workflows/codeql.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -304571,7 +304576,7 @@
     3
    ],
    [
-    ".github/workflows/codeql.yml",
+    "package-lock.json",
     2
    ],
    [
@@ -304603,11 +304608,19 @@
     2
    ],
    [
+    "supabase/migrations/20261201103000_backfill_closed_at_e_race_leaderboard_deal_status.sql",
+    1
+   ],
+   [
     "supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql",
     1
    ],
    [
     ".github/dependabot.yml",
+    1
+   ],
+   [
+    ".github/workflows/codeql.yml",
     1
    ],
    [
@@ -304632,14 +304645,6 @@
    ],
    [
     "supabase/functions/mine-win-loss-patterns/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/mine-win-loss-patterns/substituir.ts",
-    1
-   ],
-   [
-    "supabase/functions/mine-win-loss-patterns/substituir_test.ts",
     1
    ]
   ]
