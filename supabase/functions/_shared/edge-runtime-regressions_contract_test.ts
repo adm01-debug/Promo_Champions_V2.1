@@ -43,7 +43,12 @@ Deno.test("funções globais provam autorização antes do service_role", async 
     const roleGate = source.indexOf("is_admin_or_manager");
     const adminClient = source.indexOf("const supabase = createClient");
     assert(roleGate >= 0 && roleGate < adminClient, `${name}: RBAC ocorre tarde demais`);
-    assertMatch(source, /error:\s*["']forbidden["']/);
-    assertMatch(source, /error:\s*["']unauthorized["']/);
+    // Formato de erro: envelope de _shared/http-envelope.ts, exigido pelo
+    // AGENTS.md §7 para função nova ou tocada. As asserções antigas pediam o
+    // corpo cru `error: 'forbidden'`, que o envelope substituiu — a intenção
+    // (negar com 403/401 explícitos) continua coberta, agora pelo código do
+    // envelope, que é verificável sem ambiguidade.
+    assertMatch(source, /errorEnvelope\(\s*["']FORBIDDEN["']/);
+    assertMatch(source, /errorEnvelope\(\s*["']UNAUTHORIZED["']/);
   }
 });

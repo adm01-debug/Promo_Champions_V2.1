@@ -27,7 +27,12 @@ function fixture(t, manifest = {}) {
 
 test('fonte recente sem erro continua disponível como ok', (t) => {
   const f = fixture(t, { erros: [] });
-  assert.match(f.run(), /\| ok · \d+ min atrás \|/);
+  // O estado traz a idade relativa E o carimbo absoluto da coleta — indice.py
+  // passou a anexar `(coleta <data> UTC)` de propósito (ver o comentário em
+  // scripts/regras_negocio/indice.py:200-203: só "15 min atrás" faz o agente
+  // confiar em dado velho). A asserção antiga exigia `min atrás |` grudado no
+  // fim da célula e falhava desde então.
+  assert.match(f.run(), /\| ok · \d+ min atrás \(coleta \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\) \|/);
 });
 
 for (const key of ['erros', 'errors', 'erros_do_gerador']) {

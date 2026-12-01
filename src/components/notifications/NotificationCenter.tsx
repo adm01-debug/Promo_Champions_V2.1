@@ -49,6 +49,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUpdateSalesperson } from '@/hooks/sales/useSalespeople';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 import {
   useNotifications,
   useMarkNotificationRead,
@@ -102,6 +103,11 @@ interface NotificationItemProps {
   onMarkRead: (id: string) => void;
   onArchive: (id: string) => void;
   onDelete: (id: string) => void;
+  /** Alguma mutation de notificação em voo: trava os três botões de ação para
+   *  o duplo clique não disparar marcar/arquivar/excluir duas vezes. As
+   *  mutations vivem no pai e chegam aqui só como callback, então o estado
+   *  pendente precisa vir junto. */
+  acaoEmVoo: boolean;
 }
 
 function NotificationItem({
@@ -110,6 +116,7 @@ function NotificationItem({
   onMarkRead,
   onArchive,
   onDelete,
+  acaoEmVoo,
 }: NotificationItemProps) {
   const Icon = CATEGORY_ICONS[n.category] ?? Bell;
   const isUnread = !n.read_at;
@@ -122,7 +129,7 @@ function NotificationItem({
         PRIORITY_STYLES[n.priority as NotificationPriority],
         isUnread ? 'bg-accent/40 hover:bg-accent/60' : 'bg-card hover:bg-accent/30'
       )}
-      onClick={() => onClick(n)}
+      {...propsClicavel(() => onClick(n))}
     >
       <div
         className={cn(
@@ -193,6 +200,7 @@ function NotificationItem({
               e.stopPropagation();
               onMarkRead(n.id);
             }}
+            disabled={acaoEmVoo}
             title="Marcar como lida"
           >
             <Check className="h-3 w-3" />
@@ -206,6 +214,7 @@ function NotificationItem({
             e.stopPropagation();
             onArchive(n.id);
           }}
+          disabled={acaoEmVoo}
           title="Arquivar"
         >
           <Archive className="h-3 w-3" />
@@ -218,6 +227,7 @@ function NotificationItem({
             e.stopPropagation();
             onDelete(n.id);
           }}
+          disabled={acaoEmVoo}
           title="Excluir"
         >
           <Trash2 className="h-3 w-3" />
@@ -435,6 +445,7 @@ export function NotificationCenter() {
                   onMarkRead={id => markRead.mutate(id)}
                   onArchive={id => archive.mutate(id)}
                   onDelete={id => remove.mutate(id)}
+                  acaoEmVoo={markRead.isPending || archive.isPending || remove.isPending}
                 />
               ))}
             </div>

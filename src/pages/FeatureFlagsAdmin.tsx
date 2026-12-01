@@ -128,7 +128,11 @@ const FeatureFlagsAdmin = () => {
                   <Button variant="outline" size="sm" onClick={() => setShowAdd(false)}>
                     Cancelar
                   </Button>
-                  <Button size="sm" onClick={handleCreate}>
+                  <Button
+                    size="sm"
+                    onClick={handleCreate}
+                    disabled={createFlag.isPending}
+                  >
                     Criar
                   </Button>
                 </div>
@@ -230,6 +234,7 @@ const FeatureFlagsAdmin = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
+                              disabled={updateFlag.isPending}
                               onClick={() => {
                                 const roles = prompt(
                                   'Cargos permitidos (separados por vírgula):',

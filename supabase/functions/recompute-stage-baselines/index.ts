@@ -6,6 +6,8 @@ import {
   getUserClient,
   UnauthorizedError,
 } from "../_shared/auth-client.ts";
+import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
+import { selecionaAmostra } from "./janela.ts";
 
 function percentile(sorted: number[], p: number): number {
   if (!sorted.length) return 0;
@@ -33,7 +35,7 @@ function toRow(stage: string, segment: string, ownerId: string | null, hours: nu
   };
 }
 
-Deno.serve(withRequestId("recompute-stage-baselines", async (req, _ctx) => {
+Deno.serve(withRequestId("recompute-stage-baselines", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -44,9 +46,7 @@ Deno.serve(withRequestId("recompute-stage-baselines", async (req, _ctx) => {
       caller = await getUserClient(req);
     } catch (authErr) {
       const msg = authErr instanceof UnauthorizedError ? authErr.message : "unauthorized";
-      return new Response(JSON.stringify({ error: msg }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return errorEnvelope("UNAUTHORIZED", msg, { requestId: ctx.requestId });
     }
     const { data: isPrivileged, error: roleError } = await caller.client.rpc(
       "is_admin_or_manager" as never,
@@ -54,8 +54,8 @@ Deno.serve(withRequestId("recompute-stage-baselines", async (req, _ctx) => {
     );
     if (roleError) throw roleError;
     if (!isPrivileged) {
-      return new Response(JSON.stringify({ error: "forbidden" }), {
-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      return errorEnvelope("FORBIDDEN", "apenas admin/manager", {
+        requestId: ctx.requestId,
       });
     }
 
@@ -64,16 +64,17 @@ Deno.serve(withRequestId("recompute-stage-baselines", async (req, _ctx) => {
       "baselines de velocidade cobrem historico de estagios de toda a equipe",
     );
 
-    const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+    // A janela deixou de ser filtro de SQL: ela é escolhida por estágio em
+    // janela.ts, sobre `exited_at` (ver o comentário de lá — filtrar por
+    // `entered_at` esvaziava a amostra e, em cascata, os alertas de deal preso).
     // ORDER antes do LIMIT: sem order o Postgres devolve linhas arbitrárias —
-    // o corte em 50k precisa ser determinístico (as transições mais recentes
-    // da janela de 90d, que são as relevantes para o baseline).
+    // o corte em 50k precisa ser determinístico (as transições que fecharam
+    // mais recentemente, que são as relevantes para o baseline).
     const { data: transitions, error } = await supabase
       .from("deal_stage_transitions")
-      .select("sale_id, to_stage, duration_hours")
+      .select("sale_id, to_stage, duration_hours, exited_at")
       .not("duration_hours", "is", null)
-      .gte("entered_at", since)
-      .order("entered_at", { ascending: false })
+      .order("exited_at", { ascending: false })
       .limit(50000);
 
     if (error) throw error;
@@ -105,32 +106,46 @@ Deno.serve(withRequestId("recompute-stage-baselines", async (req, _ctx) => {
       }
     }
 
-    const byStage = new Map<string, number[]>();
-    const byStageOwner = new Map<string, number[]>();
+    type Amostra = { dur: number; exited_at: string | null };
+    const byStage = new Map<string, Amostra[]>();
+    const byStageOwner = new Map<string, Amostra[]>();
     for (const t of transitions || []) {
       const dur = Number(t.duration_hours);
       if (!isFinite(dur) || dur < 0) continue;
+      const amostra: Amostra = { dur, exited_at: t.exited_at };
       if (!byStage.has(t.to_stage)) byStage.set(t.to_stage, []);
-      byStage.get(t.to_stage)!.push(dur);
+      byStage.get(t.to_stage)!.push(amostra);
       const owner = ownerBySale.get(t.sale_id) ?? null;
       if (owner) {
         const key = `${t.to_stage}|${owner}`;
         if (!byStageOwner.has(key)) byStageOwner.set(key, []);
-        byStageOwner.get(key)!.push(dur);
+        byStageOwner.get(key)!.push(amostra);
       }
     }
 
+    const agoraMs = Date.now();
+    const horasDaJanela = (arr: Amostra[]) => {
+      const { janelaDias, usadas } = selecionaAmostra(arr, agoraMs);
+      return { janelaDias, horas: usadas.map((a) => a.dur).sort((a, b) => a - b) };
+    };
+
     const upserts: Array<Record<string, unknown>> = [];
+    // Janela usada por estágio: vai na resposta para quem clicou saber que
+    // amostra sustenta o baseline (e que ela pode ser antiga).
+    const janelas: Record<string, number | null> = {};
     for (const [stage, arr] of byStage.entries()) {
-      arr.sort((a, b) => a - b);
-      upserts.push(toRow(stage, "all", null, arr));
+      const { janelaDias, horas } = horasDaJanela(arr);
+      if (!horas.length) continue;
+      janelas[stage] = janelaDias;
+      upserts.push(toRow(stage, "all", null, horas));
     }
     for (const [key, arr] of byStageOwner.entries()) {
       const sep = key.indexOf("|");
       const stage = key.slice(0, sep);
       const owner = key.slice(sep + 1);
-      arr.sort((a, b) => a - b);
-      upserts.push(toRow(stage, `owner:${owner}`, owner, arr));
+      const { horas } = horasDaJanela(arr);
+      if (!horas.length) continue;
+      upserts.push(toRow(stage, `owner:${owner}`, owner, horas));
     }
 
     if (upserts.length) {
@@ -140,13 +155,14 @@ Deno.serve(withRequestId("recompute-stage-baselines", async (req, _ctx) => {
       if (upErr) throw upErr;
     }
 
-    return new Response(JSON.stringify({ ok: true, baselines: upserts.length }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse(
+      { baselines: upserts.length, estagios: Object.keys(janelas).length, janelas },
+      { requestId: ctx.requestId },
+    );
   } catch (e) {
-    console.error("recompute-stage-baselines error", e);
-    return new Response(JSON.stringify({ error: String(e) }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    ctx.log("error", "recompute_falhou", { error: e instanceof Error ? e.message : String(e) });
+    return errorEnvelope("INTERNAL_ERROR", "falha ao recalcular baselines", {
+      requestId: ctx.requestId,
     });
   }
 }));

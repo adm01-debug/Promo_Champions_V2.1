@@ -122,6 +122,7 @@ export const CurrentCallCard = ({ itemId, saleId, score, onSkip }: Props) => {
             variant="outline"
             size="sm"
             onClick={() => snooze.mutate({ item_id: itemId, snooze_minutes: 60 })}
+            disabled={snooze.isPending}
           >
             <Clock className="h-4 w-4 mr-1" /> Adiar 1h
           </Button>

@@ -77,6 +77,7 @@ export function MyAssignedTasks() {
                   size="sm"
                   variant="outline"
                   onClick={() => updateStatus.mutate({ id: a.id, status: 'in_progress' })}
+                  disabled={updateStatus.isPending}
                 >
                   <PlayCircle className="mr-1 h-4 w-4" /> Iniciar
                 </Button>
@@ -126,6 +127,7 @@ export function MyAssignedTasks() {
                   setSubmitting(null);
                 }
               }}
+              disabled={updateStatus.isPending}
             >
               Enviar
             </Button>

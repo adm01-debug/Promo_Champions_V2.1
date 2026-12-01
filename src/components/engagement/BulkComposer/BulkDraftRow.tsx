@@ -113,6 +113,7 @@ export function BulkDraftRow({ draft }: Props) {
                     { onSuccess: () => setOpen(false) }
                   );
                 }}
+                disabled={update.isPending}
               >
                 Salvar
               </Button>

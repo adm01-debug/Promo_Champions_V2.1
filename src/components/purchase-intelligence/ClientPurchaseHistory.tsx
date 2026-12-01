@@ -35,6 +35,7 @@ import {
 import { statusTone, statusLabel } from '../orders/orderHelpers';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import { propsClicavel } from '@/lib/a11y/clicavel';
 
 interface Props {
   clientId?: string;
@@ -273,7 +274,7 @@ export function ClientPurchaseHistory({ clientId }: Props) {
               <div
                 key={order.id}
                 className="group p-4 hover:bg-primary/5 transition-all cursor-pointer relative overflow-hidden"
-                onClick={() => setSelectedOrder(order)}
+                {...propsClicavel(() => setSelectedOrder(order))}
               >
                 <div className="flex items-center justify-between relative z-10">
                   <div className="flex items-center gap-4">

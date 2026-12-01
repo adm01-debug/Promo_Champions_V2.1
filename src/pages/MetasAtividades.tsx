@@ -351,6 +351,11 @@ export default function MetasAtividades() {
                                 Ritmo Coletivo
                               </span>
                               <div className="flex items-center gap-2">
+                                {/* clicavel-safe: decoracao. handleStatInteraction
+                                    solta um emoji em e.clientX/clientY — efeito
+                                    visual sem equivalente por teclado e sem
+                                    funcao. Virar botao poria um item inutil na
+                                    ordem de tabulacao. */}
                                 <span
                                   className="text-5xl font-display font-black text-foreground leading-none tracking-tighter drop-shadow-glow cursor-pointer hover:scale-110 transition-transform select-none active:scale-95"
                                   onClick={e => handleStatInteraction(e, 'ritmo')}

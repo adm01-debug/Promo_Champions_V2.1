@@ -213,6 +213,7 @@ export function SquadManager() {
                         <Button
                           size="sm"
                           variant="outline"
+                          disabled={addMember.isPending}
                           onClick={() =>
                             addMember.mutate({ squad_id: activeSquad, user_id: s.id })
                           }

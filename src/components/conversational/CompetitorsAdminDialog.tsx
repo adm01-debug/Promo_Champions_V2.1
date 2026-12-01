@@ -82,7 +82,12 @@ export function CompetitorsAdminDialog() {
                     <Button size="sm" variant="ghost" onClick={() => startEdit(c)}>
                       Editar
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => del.mutate(c.id)}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => del.mutate(c.id)}
+                      disabled={del.isPending}
+                    >
                       <Trash2 className="h-3 w-3 text-destructive" />
                     </Button>
                   </div>

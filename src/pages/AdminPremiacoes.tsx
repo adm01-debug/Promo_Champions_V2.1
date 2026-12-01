@@ -296,6 +296,7 @@ export default function AdminPremiacoes() {
                         <Button
                           size="sm"
                           variant="ghost"
+                          disabled={del.isPending}
                           onClick={() => {
                             if (confirm(`Remover a premiação "${b.name}"?`)) {
                               del.mutate(b.id);

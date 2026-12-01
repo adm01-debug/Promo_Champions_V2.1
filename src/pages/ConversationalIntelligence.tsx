@@ -239,6 +239,7 @@ export default function ConversationalIntelligence() {
                   variant="ghost"
                   className="h-7 w-7 text-destructive"
                   onClick={() => del.mutate(selected)}
+                  disabled={del.isPending}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
