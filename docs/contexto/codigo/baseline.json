@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ad77c900edcac16c79ca2ba3535da3006d6c7db8",
+  "commit": "a5ec288cf5fbd7427f14fb64d3a40a09383cc968",
   "branch": "main",
-  "data_commit": "2026-12-01T20:19:01-03:00",
+  "data_commit": "2026-12-01T20:29:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a5ec288",
+    "data": "2026-12-01",
+    "assunto": "feat(gamification): credita o XP retroativo das vendas reais (#840)"
+   },
    {
     "sha": "ad77c90",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "67abf53",
     "data": "2026-12-01",
     "assunto": "ci: alinha as versões do codeql-action e agrupa no Dependabot (#801)"
-   },
-   {
-    "sha": "8f818ce",
-    "data": "2026-12-01",
-    "assunto": "fix(crm): o LTV do Cliente 360 para de contar venda perdida e cancelada (#820)"
    }
   ],
-  "arquivos_mudados_7d": 320,
+  "arquivos_mudados_7d": 321,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3804,
+  "arquivos_total": 3805,
   "arquivos_codigo": 2698,
   "linhas_codigo": 459704,
   "rotas": 174,
@@ -326,7 +326,7 @@
   "hooks": 490,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 727,
+  "migrations": 728,
   "cron_jobs": 42,
   "testes": 328,
   "workflows": 32,

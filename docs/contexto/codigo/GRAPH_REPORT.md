@@ -1,17 +1,17 @@
 # Graph Report - Promo_Champions_V2.1  (2026-12-01)
 
 ## Corpus Check
-- 3758 files · ~2,975,886 words
+- 3759 files · ~2,976,824 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 30 file(s) not represented in the graph (top: (none) 16, .toml 6, .lock 2)
 
 ## Summary
-- 28160 nodes · 79626 edges · 1261 communities (932 shown, 329 thin omitted)
+- 28161 nodes · 79626 edges · 1262 communities (932 shown, 330 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1045 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ad77c900`
+- Built from commit: `a5ec288c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1041,7 +1041,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (1261 total, 329 thin omitted)
+## Communities (1262 total, 330 thin omitted)
 
 ### Community 0 - "schema.sql"
 Cohesion: 0.01
@@ -4773,14 +4773,14 @@ Nodes (3): idx_experiment_variants_experiment_id_fk, idx_experiment_variants_exp
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `PATH`, `@/views/Home.vue`, `RFC-4180`, `ADR-0010`, `RFC-8058` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 11976 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **329 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 11977 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **330 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `Card`, `Skeleton`, `CredentialsSourceFilterContext.tsx`, `Input`, `ChatInputArea.tsx`, `CardTitle`, `TableRow`, `useAutomationWorkflows.test.tsx`, `client.ts`, `useFeatureFlags.ts`, `formatBRL`, `lucide-react`, `useSalesEnablement.test.tsx`, `Button`, `CardHeader`, `DialogContent`, `constants/index.ts`, `lazyPages.ts`, `ActivityList.tsx`, `Badge`, `package.json`, `Clientes.tsx`, `TooltipContent`, `ScoreContributionBar.tsx`, `RaceCalmContext.tsx`, `useWinLossViewPrefs.ts`, `vitest`, `EditCadenceDialog.tsx`, `ArenaCompetitiva.tsx`, `AIEmailComposerDialog.tsx`, `PipelineBoard.tsx`, `AppSidebar.tsx`, `useToast`, `AdminConexoesPage.tsx`, `NotificationCenter.tsx`, `RaceArena.tsx`, `AdminAuditoriaPremiacoes.tsx`, `WorkflowsPage.tsx`, `App.tsx`, `CriticalDealsTable.tsx`, `@testing-library/dom`, `ClickToCallButton.tsx`, `CohortHeatmap.tsx`, `gamified-toast.tsx`, `MainLayout.tsx`, `race/index.ts`, `usePowerDialer.test.tsx`, `useSalesAssistant.test.tsx`, `useRevenueIntelligenceHub.ts`, `useAsyncReplayQueue.ts`, `raceTrackHelpers.ts`, `AdminSupressaoEmails.tsx`, `chunkedIn.ts`, `ClientPurchaseHistory.tsx`, `RaceArenaHub.tsx`, `DealIntelligence.tsx`, `fetchAllRows`, `useUserRoles`, `errorTracking.ts`, `useNextBestAction.ts`, `deal-intelligence/BuyingCommitteeCard.tsx`, `Auth.tsx`, `RaceLeaderboardEntry`, `useSalesBattles.test.tsx`, `useSupplierMutations.test.tsx`, `BIGestor.tsx`, `consoleGuard.ts`, `PageLoadingSkeleton.tsx`, `AdminV4CallbacksPage.tsx`, `useReportData.ts`, `Client360View.tsx`, `SalesForecast.tsx`, `useDashboardKPIsPeriod.ts`, `QuoteCadencesPage.tsx`, `BISDR.tsx`, `useAtRiskSettings.ts`, `CS360Tabs.tsx`, `ActivityItemRow.test.tsx`, `EdgeRetryTimeSeriesChart.tsx`, `ObjectionHandlingCard.tsx`, `QuestionQualityCard.tsx`, `Fireworks.tsx`, `RaceCar.tsx`, `AdminRankingApiPlaygroundPage.tsx`, `useCompetitorMarketIntel.test.tsx`, `useWeeklyChallenges.test.tsx`, `ProtectedRoute`, `BriefingHub.tsx`, `ReportBuilder.tsx`, `useSessionManagement.ts`, `TaskQueue.tsx`, `CoachingGapByRepTable.tsx`, `useRetryMutation.ts`, `SkillMaturityMatrix.tsx`, `CoachingScorecardCard.tsx`, `DealTimeline.tsx`, `QuotaPredictorAdvancedPanel.tsx`, `useWinLossScenarios.ts`, `ConfidenceScoresTable.tsx`, `MeuAssistente.tsx`, `RevenueIntelligenceHub.tsx`, `enablement/SalesEnablementHub.tsx`, `MomentosCriticos.tsx`, `staleAssetRecovery.ts`, `BackButton.tsx`, `biService.ts`, `CoachingActionsList.tsx`, `dateHelpers.ts`, `PurchasePredictionCard.tsx`, `WinLossSavedViews.tsx`, `ChurnHistoryChart.tsx`, `useApprovalWorkflows.test.tsx`, `useLeagues.test.tsx`, `useMarkupMinSamplePreference.ts`, `useDigitalSignatures.test.tsx`, `useSeasonComparison.ts`, `WebhookDeadLetterPanel.tsx`, `CadenceReportPanel.tsx`, `useContactFrequencyRules.ts`, `StepVariantsManager.tsx`, `navigationGuard.ts`, `FailedDraftsCard.tsx`, `LeadScoringDashboard.tsx`, `playbooks/PlaybookCard.tsx`, `SequencesPage.tsx`, `ProspectCadenceControls.tsx`, `useMultichannel.test.tsx`, `useChurnPeriodPreference.ts`, `useDealProbability.test.tsx`, `useNotificationPreferences.test.tsx`, `BusinessIntelligencePage.tsx`, `nlqHelpers.ts`, `AdminSolicitacoesTitular.tsx`, `useScoreTrend.ts`, `conversational/useCriticalMoments.ts`, `useWebhookReplayPersistence.ts`, `useFormDraft.test.tsx`, `InactivityPanel.test.tsx`, `useFunnelComparison.ts`, `useWebAuthn.ts`, `toast.tsx`, `DevKpiDebugPanel.tsx`, `RaceArenaHeader.tsx`, `SequenceStepCard.tsx`, `settings/FeatureFlagsAdmin.tsx`, `SemanticSearch.tsx`, `WorkflowBuilder.tsx`, `ScoringRulesEditor.tsx`, `RaceCarsLayer.tsx`, `RevenueForecastCard.tsx`, `SDRConversionEvolution.tsx`, `chart.tsx`, `ObjectionsLibrary.tsx`, `SDRActivityTrend.tsx`, `global.d.ts`, `useAccounts.test.tsx`, `toggle-group.tsx`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **What connects `PATH`, `@/views/Home.vue`, `RFC-4180` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `schema.sql` be split into smaller, more focused modules?**

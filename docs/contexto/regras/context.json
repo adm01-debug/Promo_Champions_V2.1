@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ad77c900edcac16c79ca2ba3535da3006d6c7db8",
+  "sha": "a5ec288cf5fbd7427f14fb64d3a40a09383cc968",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 23:21 UTC",
-  "files_total": 3816,
-  "code_files": 3440,
-  "code_lines": 497359
+  "generated_at": "2026-12-01 23:30 UTC",
+  "files_total": 3817,
+  "code_files": 3441,
+  "code_lines": 497529
  },
  "version": "1.3.2",
- "facts_hash": "384dc68d98b933aa",
+ "facts_hash": "026bb6dbc6579ef1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   "languages": {
    ".tsx": 1432,
    ".ts": 1184,
-   ".sql": 742,
+   ".sql": 743,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -68684,6 +68684,7 @@
    "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
    "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
    "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql",
+   "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -110009,8 +110010,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 727,
-   "lines": 62236,
+   "files": 728,
+   "lines": 62406,
    "tables": [
     "user_permissions_cache"
    ],
@@ -203129,6 +203130,7 @@
    "supabase/migrations/20261201220000_benchmark_setorial_real.sql",
    "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
    "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
+   "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
@@ -303737,6 +303739,11 @@
    "path": "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql",
    "lines": 40
   },
+  "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql": {
+   "path": "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql",
+   "lines": 170,
+   "uses_service_role": true
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 220,
@@ -305856,10 +305863,19 @@
   }
  },
  "git": {
-  "sha": "ad77c900edcac16c79ca2ba3535da3006d6c7db8",
+  "sha": "a5ec288cf5fbd7427f14fb64d3a40a09383cc968",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a5ec288",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "feat(gamification): credita o XP retroativo das vendas reais (#840)",
+    "files": [
+     "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql"
+    ]
+   },
    {
     "sha": "ad77c90",
     "date": "2026-12-01",
@@ -306190,43 +306206,6 @@
      "src/hooks/usePortfolioSettings.ts",
      "src/pages/Configuracoes.tsx"
     ]
-   },
-   {
-    "sha": "fdad945",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): botão de escrita trava no clique e não grava duas vezes (#815)",
-    "files": [
-     "src/components/activities/ActivityLogForm.tsx",
-     "src/components/admin/task-console/SquadManager.tsx",
-     "src/components/cadences/ABTestDialog.tsx",
-     "src/components/competitive/CompetitiveChat.tsx",
-     "src/components/competitive/TournamentBrackets.tsx",
-     "src/components/conversational/CoachingActionsList.tsx",
-     "src/components/conversational/CompetitorsAdminDialog.tsx",
-     "src/components/conversational/CriticalMomentsList.tsx",
-     "src/components/dashboard/MyAssignedTasks.tsx",
-     "src/components/dialer/CurrentCallCard.tsx",
-     "src/components/engagement/BulkComposer/BulkDraftRow.tsx",
-     "src/components/filters/SavedFiltersBar.tsx",
-     "src/components/multichannel/ChannelCredentialsManager.tsx",
-     "src/components/notifications/NotificationCenter.tsx",
-     "src/components/playbooks/PlaybookCard.tsx",
-     "src/components/revenue-intelligence/BuyingCommitteeMap.tsx",
-     "src/components/tasks/NextBestAction.tsx",
-     "src/components/win-loss/WinLossSavedViews.tsx",
-     "src/pages/AdminPremiacoes.tsx",
-     "src/pages/Agenda.tsx",
-     "src/pages/CompetitiveSeasonsAdmin.tsx",
-     "src/pages/ConversationalIntelligence.tsx",
-     "src/pages/FeatureFlagsAdmin.tsx",
-     "src/pages/PriceEvolution.tsx",
-     "src/pages/SequencesPage.tsx",
-     "src/pages/WorkflowsPage.tsx",
-     "src/pages/admin/AdminComercial.tsx",
-     "src/pages/admin/AdminV4CallbacksPage.tsx",
-     "src/test/botao-escrita-travado.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -306240,10 +306219,6 @@
    ],
    [
     "package.json",
-    2
-   ],
-   [
-    "src/pages/WorkflowsPage.tsx",
     2
    ],
    [
@@ -306275,7 +306250,15 @@
     2
    ],
    [
+    "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql",
+    1
+   ],
+   [
     "scripts/check-bundle-budget.mjs",
+    1
+   ],
+   [
+    "src/pages/WorkflowsPage.tsx",
     1
    ],
    [
@@ -306304,10 +306287,6 @@
    ],
    [
     "docs/pendencias/backlog-verificado.md",
-    1
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     1
    ]
   ]
