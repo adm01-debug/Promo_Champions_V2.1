@@ -1,8 +1,7 @@
 import React, { useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Zap, ArrowUpRight, BrainCircuit } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Zap, BrainCircuit } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
@@ -20,41 +19,13 @@ interface IntelligenceAlertsProps {
   customAlerts?: Alert[];
 }
 
-const staticAlerts: Alert[] = [
-  {
-    id: 1,
-    title: 'Oportunidade de Upsell Iminente',
-    description: '5 clientes VIP atingiram 85% do ciclo de vida do produto atual.',
-    priority: 'high',
-    impact: '+R$ 45.000',
-    category: 'Retenção',
-  },
-  {
-    id: 2,
-    title: 'Anomalia Detectada: Ciclo de Compra',
-    description: "Aumento repentino no tempo de decisão na categoria 'Eletrônicos'.",
-    priority: 'medium',
-    impact: '-12% Conversão',
-    category: 'Análise',
-  },
-  {
-    id: 3,
-    title: "Lead 'Hot' Identificado",
-    description: 'Empresa XPTO realizou 12 interações nas últimas 2 horas.',
-    priority: 'high',
-    impact: 'Lead Scoring: 98',
-    category: 'Vendas',
-  },
-];
-
 export const IntelligenceAlerts = React.memo(
   ({ customAlerts }: IntelligenceAlertsProps) => {
-    const displayAlerts = useMemo(() => {
-      if (customAlerts && customAlerts.length > 0) {
-        return [...customAlerts, ...staticAlerts].slice(0, 5);
-      }
-      return staticAlerts;
-    }, [customAlerts]);
+    // Antes isto concatenava `staticAlerts` — tres alertas com valores em R$
+    // inventados — e os mostrava mesmo quando o chamador tinha dado real.
+    // Agora o cartao mostra EXATAMENTE o que foi medido, e nada quando nao ha
+    // medicao.
+    const displayAlerts = useMemo(() => (customAlerts ?? []).slice(0, 5), [customAlerts]);
 
     return (
       <Card className="h-full border-white/5 bg-black/40 backdrop-blur-xl overflow-hidden group">
@@ -66,15 +37,22 @@ export const IntelligenceAlerts = React.memo(
               </div>
               Intelligence Hub Alerts
             </CardTitle>
-            <Badge
-              variant="outline"
-              className="bg-primary/5 text-primary border-primary/20 animate-pulse"
-            >
-              Live Updates
-            </Badge>
+            {displayAlerts.length > 0 && (
+              <Badge
+                variant="outline"
+                className="bg-primary/5 text-primary border-primary/20"
+              >
+                {displayAlerts.length} {displayAlerts.length === 1 ? 'alerta' : 'alertas'}
+              </Badge>
+            )}
           </div>
         </CardHeader>
         <CardContent className="p-4 space-y-4">
+          {displayAlerts.length === 0 && (
+            <p className="text-[11px] text-muted-foreground leading-relaxed py-6 text-center">
+              Nenhum alerta de inteligência para este cliente.
+            </p>
+          )}
           <AnimatePresence>
             {displayAlerts.map((alert, index) => (
               <motion.div
@@ -111,13 +89,6 @@ export const IntelligenceAlerts = React.memo(
                       </div>
                     </div>
                   </div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-8 w-8 rounded-full hover:bg-primary/20 hover:text-primary transition-all"
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Button>
                 </div>
 
                 <div
