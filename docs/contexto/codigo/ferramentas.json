@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (2566)",
    "SQL (731)",
-   "Markdown (225)",
+   "Markdown (227)",
    "JavaScript (78)",
    "YAML (34)",
    "JSON (33)",
@@ -1457,6 +1457,11 @@
    "linhas": 104
   },
   {
+   "arquivo": "docs/WINLOSS_WEBHOOK_OBSERVABILITY.md",
+   "titulo": null,
+   "linhas": 38
+  },
+  {
    "arquivo": "docs/ZERO_DOWNTIME_MIGRATIONS.md",
    "titulo": "Migrations sem downtime — disciplina expand-contract",
    "linhas": 69
@@ -1531,7 +1536,7 @@
   },
   {
    "pasta": "docs/pendencias",
-   "arquivos_md": 5
+   "arquivos_md": 6
   },
   {
    "pasta": "docs/contexto",

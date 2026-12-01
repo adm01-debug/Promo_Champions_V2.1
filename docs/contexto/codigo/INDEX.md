@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f7733d5ff3bd493876e153109fc2c23e636b6b1c` (2026-11-30T10:29:22-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8dd5a605b5ce2cd60b3f7eae7e59748dc625dca2` (2026-12-01T07:36:14-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2566), SQL (731), Markdown (225), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2566), SQL (731), Markdown (227), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3719 |
+| arquivos_total | 3721 |
 | arquivos_codigo | 2647 |
-| linhas_codigo | 453801 |
+| linhas_codigo | 453795 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 294 |
 | workflows | 32 |
 | scripts | 78 |
-| docs_md | 225 |
+| docs_md | 227 |
 
 ## Onde ficam as coisas
 - telas: src/pages (169)
@@ -62,7 +62,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
-- docs: docs (46), (raiz) (11), .github (2)
+- docs: docs (47), (raiz) (11), .github (2)
 - nomenclatura: {"componentes":"PascalCase (97%)","hooks":"use + PascalCase","servicos":"camelCase (96%)","edge_functions":"kebab-case (99%)","tabelas":"snake_case (92%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
@@ -595,8 +595,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 24704 nós · 75601 arestas · 1238 comunidades · grafo do commit `f7733d5f`
-- comunidades maiores: react (804), Button (773), Card (736), schema.sql (576), lazyPages.ts (429), client.ts (344), vitest (305), public (258), TabsTrigger (237), public.sales (226), getCorsHeaders (222), set_updated_at (218)
+- 24704 nós · 75601 arestas · 1225 comunidades · grafo do commit `8dd5a605`
+- comunidades maiores: schema.sql (591), Card (582), Input (423), Button (372), react (339), vitest (333), badge.tsx (329), client.ts (299), TableRow (263), public (250), public.sales (229), framer-motion (227)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -610,8 +610,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/AppRoutes.tsx (8)
 - .github/workflows/deploy.yml (7)
+- docs/pendencias/backlog-verificado.md (7)
 - src/routes/lazyPages.ts (7)
-- docs/pendencias/backlog-verificado.md (6)
 - src/routes/routeAccess.ts (6)
 - AGENTS.md (5)
 - src/components/admin/AdminQuickLinks.tsx (5)
@@ -769,6 +769,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/TECH_DEBT.md` — Quadro de débito técnico — Promo Champions V2.1 (52 linhas)
 - `docs/TELEMETRY_MODULE_DOCS.md` — 📊 Módulo de Telemetria de Queries — Documentação Completa (909 linhas)
 - `docs/TYPE_DEBT.md` — TYPE_DEBT — débito de tipagem do frontend (104 linhas)
+- `docs/WINLOSS_WEBHOOK_OBSERVABILITY.md` (38 linhas)
 - `docs/ZERO_DOWNTIME_MIGRATIONS.md` — Migrations sem downtime — disciplina expand-contract (69 linhas)
 - `docs/accessibility-checklist.md` — ♿ Accessibility Checklist — Promo Champions v2 (55 linhas)
 - `docs/auditoria_enterprise_v5.md` — 🏆 PROMO CHAMPIONS - RELATÓRIO DE AUDITORIA ENTERPRISE (V5.0) (95 linhas)
@@ -776,10 +777,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/prod-readiness.md` — Prontidão para produção — Promo_Champions_V2.1 (1065 linhas)
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
-- subpastas de docs/: docs/auditoria (27), docs/estado (19), docs/runbooks (16), docs/agentes (12), docs/decisions (11), docs/reports (11), docs/graphify (9), docs/execucao (8), docs/qa (8), docs/pendencias (5), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (27), docs/estado (19), docs/runbooks (16), docs/agentes (12), docs/decisions (11), docs/reports (11), docs/graphify (9), docs/execucao (8), docs/qa (8), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-01 `8dd5a60` chore: remove resíduos da Lovable e preserva a doc de outro agente (#791)
 - 2026-11-30 `f7733d5` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#788)
 - 2026-11-30 `be242d1` chore(deps): bump aws-actions/configure-aws-credentials (#777)
 - 2026-11-30 `d5f3a27` chore(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#780)
@@ -794,7 +796,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-26 `42e1045` fix: tira a leitura anonima das metricas de conversao e do SLO (#763)
 - 2026-11-26 `d1aa531` feat: tela admin da fila de análise de crédito da 1ª venda (#766)
 - 2026-11-26 `d44d566` infra: workflow que provisiona os secrets da integração de crédito (Champions + Finance) (#764)
-- 2026-11-26 `11fd964` chore(types): sincroniza types.ts com o banco oficial [auto] (#765)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

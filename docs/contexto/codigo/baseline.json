@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f7733d5ff3bd493876e153109fc2c23e636b6b1c",
+  "commit": "8dd5a605b5ce2cd60b3f7eae7e59748dc625dca2",
   "branch": "main",
-  "data_commit": "2026-11-30T10:29:22-03:00",
+  "data_commit": "2026-12-01T07:36:14-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8dd5a60",
+    "data": "2026-12-01",
+    "assunto": "chore: remove resíduos da Lovable e preserva a doc de outro agente (#791)"
+   },
    {
     "sha": "f7733d5",
     "data": "2026-11-30",
@@ -126,14 +131,9 @@
     "sha": "c69ce04",
     "data": "2026-11-26",
     "assunto": "fix: religa no menu 9 paginas de gestao e admin sem caminho na UI (#754)"
-   },
-   {
-    "sha": "fd79e14",
-    "data": "2026-11-26",
-    "assunto": "fix: desafios do vendedor logado e religa paginas sem caminho no menu (#753)"
    }
   ],
-  "arquivos_mudados_7d": 281,
+  "arquivos_mudados_7d": 99,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -234,12 +234,12 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/routes/lazyPages.ts",
+    "arquivo": "docs/pendencias/backlog-verificado.md",
     "mudancas": 7
    },
    {
-    "arquivo": "docs/pendencias/backlog-verificado.md",
-    "mudancas": 6
+    "arquivo": "src/routes/lazyPages.ts",
+    "mudancas": 7
    },
    {
     "arquivo": "src/routes/routeAccess.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 258
+    "commits": 259
    },
    {
     "autor": "github-actions[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 19
+    "commits": 18
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 3719,
+  "arquivos_total": 3721,
   "arquivos_codigo": 2647,
-  "linhas_codigo": 453801,
+  "linhas_codigo": 453795,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -331,7 +331,7 @@
   "testes": 294,
   "workflows": 32,
   "scripts": 78,
-  "docs_md": 225
+  "docs_md": 227
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -344,7 +344,7 @@
   },
   "eslint.config.js": {
    "arquivos": 1,
-   "linhas": 92
+   "linhas": 91
   },
   "playwright.a11y.config.ts": {
    "arquivos": 1,
@@ -616,7 +616,7 @@
   },
   "src/lib": {
    "arquivos": 81,
-   "linhas": 8661
+   "linhas": 8653
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 191,
-   "linhas": 46708
+   "linhas": 46711
   },
   "src/routes": {
    "arquivos": 5,
