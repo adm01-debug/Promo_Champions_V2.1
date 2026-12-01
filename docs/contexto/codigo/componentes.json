@@ -14223,6 +14223,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/security/BlockedRegionsPanel.tsx",
+   "exports": [
+    "BlockedRegionsPanel"
+   ],
+   "export_default": null,
+   "linhas": 135,
+   "dominio": "components/security",
+   "hooks_locais": [],
+   "tabelas": [
+    "geo_blocked_regions"
+   ],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/security/geo/GeoAccessLogs.tsx",
    "exports": [
     "GeoAccessLogs"
@@ -14261,22 +14277,6 @@
    "hooks_locais": [],
    "tabelas": [
     "geo_access_logs",
-    "geo_blocked_regions"
-   ],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/security/GeoBlockingMap.tsx",
-   "exports": [
-    "GeoBlockingMap"
-   ],
-   "export_default": null,
-   "linhas": 152,
-   "dominio": "components/security",
-   "hooks_locais": [],
-   "tabelas": [
     "geo_blocked_regions"
    ],
    "edges": [],
@@ -15813,7 +15813,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 560,
+   "usado_por": 561,
    "orfao": false
   },
   {
@@ -15847,7 +15847,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 548,
+   "usado_por": 549,
    "orfao": false
   },
   {
@@ -16143,7 +16143,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 103,
+   "usado_por": 104,
    "orfao": false
   },
   {
@@ -16266,7 +16266,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 323,
+   "usado_por": 324,
    "orfao": false
   },
   {

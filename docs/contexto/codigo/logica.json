@@ -1956,7 +1956,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 394,
+   "usado_por": 393,
    "usado_por_modulos": [
     "components/accessibility",
     "components/activities",
@@ -2012,7 +2012,6 @@
     "components/roi",
     "components/sales",
     "components/sdr",
-    "components/security",
     "components/semantic",
     "components/settings",
     "components/shared",

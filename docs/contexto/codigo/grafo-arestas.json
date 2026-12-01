@@ -6608,6 +6608,13 @@
    "src/components/ui/textarea.tsx",
    "src/hooks/useIPBlocking.ts"
   ],
+  "src/components/security/BlockedRegionsPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
   "src/components/security/GeoBlockingManager.tsx": [
    "src/components/security/geo/GeoAccessLogs.tsx",
    "src/components/security/geo/GeoStatsCards.tsx",
@@ -6622,10 +6629,6 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/switch.tsx",
    "src/integrations/supabase/client.ts"
-  ],
-  "src/components/security/GeoBlockingMap.tsx": [
-   "src/integrations/supabase/client.ts",
-   "src/lib/utils.ts"
   ],
   "src/components/security/IPWhitelistManager.tsx": [
    "src/components/security/IPWhitelistTable.tsx",
@@ -11657,7 +11660,7 @@
   ],
   "src/pages/SecurityDashboard.tsx": [
    "src/components/security/BlockedIPsPanel.tsx",
-   "src/components/security/GeoBlockingMap.tsx",
+   "src/components/security/BlockedRegionsPanel.tsx",
    "src/components/security/MFASetup.tsx",
    "src/components/security/RateLimitDashboard.tsx",
    "src/components/security/SessionManager.tsx",

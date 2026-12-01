@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 2379,
- "arestas": 9842,
+ "arestas": 9845,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 560
+   "importado_por": 561
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
@@ -18,15 +18,15 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 548
+   "importado_por": 549
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 395
+   "importado_por": 394
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 323
+   "importado_por": 324
   },
   {
    "arquivo": "src/lib/money.ts",
@@ -66,7 +66,7 @@
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 103
+   "importado_por": 104
   },
   {
    "arquivo": "src/constants/index.ts",
@@ -261,7 +261,7 @@
   {
    "modulo": "lib",
    "depende_de": 6,
-   "importado_por": 103
+   "importado_por": 102
   },
   {
    "modulo": "components/ui",

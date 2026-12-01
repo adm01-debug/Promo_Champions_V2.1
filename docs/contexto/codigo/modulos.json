@@ -7839,8 +7839,8 @@
   {
    "modulo": "components/security",
    "arquivos": 20,
-   "testes": 1,
-   "linhas": 4230,
+   "testes": 2,
+   "linhas": 4213,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7944,7 +7944,6 @@
     "contexts",
     "hooks",
     "integrations/supabase",
-    "lib",
     "services"
    ],
    "pacotes_externos": [
@@ -7953,6 +7952,7 @@
     "fuse.js",
     "lucide-react",
     "qrcode",
+    "react-router-dom",
     "sonner",
     "zod"
    ]
@@ -15699,7 +15699,6 @@
     "components/sales",
     "components/sdr",
     "components/search",
-    "components/security",
     "components/semantic",
     "components/settings",
     "components/shared",

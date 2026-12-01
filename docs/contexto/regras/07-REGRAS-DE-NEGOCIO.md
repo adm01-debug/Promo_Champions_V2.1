@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `265e02f899` · branch `main` · 2026-12-01 22:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cd6168166a` · branch `main` · 2026-12-01 22:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4172,10 +4172,10 @@ _nenhum item encontrado_
 | Imagem muito grande | `src/components/search/VisualSearchButton.tsx` |
 | Endereço IP inválido | `src/components/security/BlockedIPsPanel.tsx` |
 | Informe o motivo do bloqueio | `src/components/security/BlockedIPsPanel.tsx` |
+|  className= | `src/components/security/BlockedRegionsPanel.tsx` |
 | Erro ao atualizar:  | `src/components/security/GeoBlockingManager.tsx` |
 | Erro ao remover país:  | `src/components/security/GeoBlockingManager.tsx` |
 | País não encontrado | `src/components/security/GeoBlockingManager.tsx` |
-| Erro: ${error.message} | `src/components/security/GeoBlockingMap.tsx` |
 | Erro ao remover IP | `src/components/security/IPWhitelistManager.tsx` |
 | ; import { knownDeviceService } from  | `src/components/security/KnownDevices.tsx` |
 | Erro ao atualizar dispositivo | `src/components/security/KnownDevices.tsx` |
@@ -4332,7 +4332,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2046 testes em 284 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2051 testes em 285 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4460,6 +4460,7 @@ _nenhum item encontrado_
 | `src/components/purchase-intelligence/DuplicateBlockAudit.test.tsx` | 5 | DuplicateBlockAudit — busca e erro da consulta (etapa 106) · filtra a lista pelo termo digitado · mostra erro da consulta em vez de lista vazia · filtra por status e exporta apenas as linhas filtradas … |
 | `src/components/sales/SaleHUDCard.test.tsx` | 5 | SaleHUDCard · renders sale information correctly · shows AI insights when brain icon is clicked · applies correct color for high prediction scores … |
 | `src/components/sales/cadence/CadenceReportPanel.test.tsx` | 5 | CadenceReportPanel · busca o período semanal (7 dias) por padrão · sem dados mostra estado vazio honesto e nenhum valor fixo antigo · mostra métricas consolidadas e execução por canal vindas do banco … |
+| `src/components/security/BlockedRegionsPanel.test.tsx` | 5 | BlockedRegionsPanel · sem pais bloqueado, diz que o acesso e liberado · lista os paises bloqueados de verdade, com codigo e motivo · erro de leitura aparece sem derrubar o painel … |
 | `src/components/security/KnownDevices.test.tsx` | 5 | KnownDevices · sai do estado de loading quando não há usuário autenticado · lista dispositivos quando o usuário está autenticado · não atualiza estado quando o componente desmonta durante o fetch … |
 | `src/config/dominio-publico.test.ts` | 5 | domínio público do app · %s não referencia domínio legado da Lovable · APP_URL padrão é o domínio de produção · canonical, og:url, twitter:url e imagens do index.html usam o domínio de produção … |
 | `src/contexts/DashboardThemeContext.test.tsx` | 5 | DashboardThemeContext · usa cyber como padrão quando não há preferência salva · respeita a preferência salva ao montar · alterna, aplica a classe e grava a preferência para a próxima sessão … |
