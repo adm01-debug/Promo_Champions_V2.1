@@ -339,3 +339,63 @@ evento** (`DispatcherPayloadSchema`), não varre fila: ou nasce uma fila/outbox 
 win-loss (o padrão já usado em `supply_outbox` e `credit_outbox`) com um cron drenando,
 ou um gatilho em `sales` posta o evento no fechamento. É trabalho de projeto, não de
 agendamento.
+
+---
+
+## Rodada 2026-12-02 — falsos positivos derrubados com código na mão
+
+Medido no HEAD de 02/12. Cada item abaixo constava como pendência e **não é**.
+
+### F5424, F5425, F5426 — "hooks duplicados"
+
+A auditoria aponta `useCreateWorkflow`, `useExecuteWorkflow` e
+`useWebhookDeliveries` como duplicados. **São sistemas diferentes com nome
+igual**, cada um ligado ponta a ponta:
+
+| Hook                   | Arquivo                                              | Fonte de dado                       |
+| ---------------------- | ---------------------------------------------------- | ----------------------------------- |
+| `useCreateWorkflow`    | `src/hooks/admin/useApprovalWorkflows.ts:144`        | tabela `approval_workflows`         |
+| `useCreateWorkflow`    | `src/hooks/automation/useAutomationWorkflows.ts:82`  | tabela `automation_workflows`       |
+| `useExecuteWorkflow`   | `src/hooks/automation/useAutomationWorkflows.ts:196` | edge function `execute-workflow`    |
+| `useExecuteWorkflow`   | `src/hooks/useWorkflows.ts:126`                      | edge function `workflow-executor`   |
+| `useWebhookDeliveries` | `src/hooks/win-loss/useWebhookDeliveries.ts:19`      | tabela `winloss_webhook_deliveries` |
+| `useWebhookDeliveries` | `src/hooks/useWebhooks.ts:67`                        | tabela `webhook_deliveries`         |
+
+As 5 tabelas e as 2 edge functions existem. Os consumidores são telas
+distintas: `WorkflowsPage.tsx` usa um par, `AutomationBuilder.tsx` o outro.
+**Veredito novo: `IMPLEMENTADO`.** Unificar seria renomear por estética e mexer
+em dois produtos — churn sem ganho, contra o AGENTS.md §2.4.
+
+### F1036 — "Meu Rival nunca tem dado"
+
+A tabela `race_rivalries_persistent` de fato não tem produtor, mas o hook **não
+depende dela**: `src/hooks/race/useMyRival.ts:46-50` tem fallback documentado —
+sem rivalidade salva, escolhe o **adjacente no ranking** (o de cima; se for
+líder, o de baixo). A feature funciona.
+
+**Veredito novo: `IMPLEMENTADO`.** O que não existe é a UI para _fixar_ um rival
+manualmente (o override persistente) — isso é feature nova, não trabalho pela
+metade.
+
+### C10 do relatório de mocks — "XP com seeds hardcoded"
+
+`src/hooks/gamification/useSalespersonXP.ts:105` tem, no próprio código, a
+explicação: os valores são **defaults**, sobrescritos in-place pelos valores
+vivos de `public.app_config` (`xp.level_thresholds`, `xp.level_info`,
+`xp.rewards`). É configuração com fallback, não mock.
+
+### Catálogo de mocks de 12/10 — praticamente zerado
+
+Varredura por `\bmock|\bsimulated\b|\bstub\b|\bfake\b|hardcoded|TODO:|FIXME`
+em `src/` (fora de teste e do `types.ts` gerado) sobra, depois das correções de
+01-02/12:
+
+- `FollowUpSettings.tsx:368` e `FollowUpInteligente.tsx:580` — "WHATSAPP MOCKUP"
+  é o rótulo de um **preview visual** de mensagem, declarado como tal na tela;
+- `useBIDossierExport.ts:66` — "KPI Boxes (Simulated with Rects)" descreve como
+  as caixas são **desenhadas** no PDF (retângulos), não dado simulado;
+- `ActivityVersusDuel.tsx:2` — comentário solto sem efeito.
+
+Os que eram dado inventado em tela saíram: `useClientVsIndustry` (#827),
+`LiveIntelligenceFeed` (#826), instante/confiança dos intents (#829),
+`GeoBlockingMap` (#833) e o `battleCardId="mock-id"` (#834).
