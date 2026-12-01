@@ -65,7 +65,7 @@ export function useSavedFilters(entityType: string) {
           name,
           entity_type: entityType,
           // eslint-disable-next-line no-restricted-syntax
-          filters: filterValues as unknown as Json,
+          filters: filterValues as unknown as NonNullable<Json>,
           is_default: isDefault,
           user_id: user.id,
         })
@@ -96,7 +96,7 @@ export function useSavedFilters(entityType: string) {
       if (updates.name !== undefined) payload.name = updates.name;
       if (updates.filters !== undefined)
         // eslint-disable-next-line no-restricted-syntax
-        payload.filters = updates.filters as unknown as Json;
+        payload.filters = updates.filters as unknown as NonNullable<Json>;
       if (updates.is_default !== undefined) payload.is_default = updates.is_default;
 
       const { error } = await supabase.from('saved_filters').update(payload).eq('id', id);
