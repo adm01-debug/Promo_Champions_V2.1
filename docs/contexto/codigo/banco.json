@@ -13,7 +13,7 @@
   "supabase/seed.sql"
  ],
  "avisos": [
-  "62 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "63 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -25225,14 +25225,7 @@
   "leads": {
    "colunas": {},
    "rls": true,
-   "policies": [
-    {
-     "nome": "leads_authenticated_all",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    }
-   ],
+   "policies": [],
    "indices": [],
    "fks": [],
    "criada_em": null,

@@ -1,17 +1,17 @@
 # Graph Report - Promo_Champions_V2.1  (2026-12-01)
 
 ## Corpus Check
-- 3743 files · ~2,966,062 words
+- 3743 files · ~2,966,272 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 30 file(s) not represented in the graph (top: (none) 16, .toml 6, .lock 2)
 
 ## Summary
-- 28095 nodes · 79430 edges · 1237 communities (911 shown, 326 thin omitted)
+- 28094 nodes · 79430 edges · 1236 communities (911 shown, 325 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1044 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `51867ac1`
+- Built from commit: `1d8dcbc1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1017,7 +1017,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (1237 total, 326 thin omitted)
+## Communities (1236 total, 325 thin omitted)
 
 ### Community 0 - "schema.sql"
 Cohesion: 0.01
@@ -4665,23 +4665,23 @@ Nodes (3): idx_experiment_variants_experiment_id_fk, idx_experiment_variants_exp
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `PATH`, `@/views/Home.vue`, `RFC-4180`, `ADR-0010`, `RFC-8058` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 11951 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **326 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 11950 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **325 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `Card`, `Badge`, `SelectContent`, `vitest`, `cn`, `lucide-react`, `DialogContent`, `client.ts`, `useDigitalSignatures.ts`, `Button`, `Skeleton`, `button.tsx`, `formatBRL`, `useReportData.ts`, `lazyPages.ts`, `useAuth`, `RecordingSummaryDrawer.tsx`, `date-fns`, `WinLossIntelligence.tsx`, `AccountBasedSelling.tsx`, `constants/index.ts`, `package.json`, `RateLimitDashboard.tsx`, `TableRow`, `NPSDashboard.tsx`, `getLocalISODate`, `card.tsx`, `Progress`, `useWinLossAggregations.ts`, `RaceArena.tsx`, `fetchAllRows`, `AIEmailComposerDialog.tsx`, `SequencesPage.tsx`, `AppSidebar.tsx`, `env.ts`, `react-router-dom`, `PipelineBoard.tsx`, `AIAgents.tsx`, `EnrollmentRulesDialog.tsx`, `useScrollRestoration.ts`, `propsClicavel`, `SalesReportPage.tsx`, `PopoverContent`, `WebhookDeadLetterPanel.tsx`, `RaceArenaView.tsx`, `WorkflowsPage.tsx`, `enablement/SalesEnablementHub.tsx`, `consoleGuard.ts`, `sonner`, `useSalespersonXP.ts`, `deal-intelligence/BuyingCommitteeCard.tsx`, `LeadScoringDashboard.tsx`, `WebhookHealthPanel.tsx`, `Anexo B — Funcionalidades prometidas × código (docs de funcionalidades, gaps e débito)`, `MainLayout.tsx`, `RevenueIntelligenceHub.tsx`, `ArenaCompetitiva.tsx`, `HistoricoDesafiosDiarios.tsx`, `ScenarioForecastChart.tsx`, `App.tsx`, `DesktopTopBar.tsx`, `Clientes.tsx`, `CriticalDealsTable.tsx`, `RaceArenaHub.tsx`, `ConnectionsOverviewTable.tsx`, `PageLoadingSkeleton.tsx`, `useDashboardKPIsPeriod.ts`, `Speedometer.tsx`, `RaceLeaderboardEntry`, `RevenueForecastV2.tsx`, `EdgeRetryTimeSeriesChart.tsx`, `Auth.tsx`, `Fireworks.tsx`, `NotificationBadge.tsx`, `EngagementLeaderboardWidget.tsx`, `AtRiskSettingsPopover.tsx`, `Client360View.tsx`, `RevenueForecastHub.tsx`, `ProductRecommenderCard.tsx`, `ObjectionHandlingCard.tsx`, `Relatorios.tsx`, `IntelligenceCockpit.tsx`, `raceTrackHelpers.ts`, `playbooks/PlaybookCard.tsx`, `AdminAuditoriaPremiacoes.tsx`, `QuestionQualityCard.tsx`, `PipelinePulseHub.tsx`, `RaceCar.tsx`, `AdminRankingApiPlaygroundPage.tsx`, `2.3 Candidatos a órfão de 2º grau — 15 de 857 (1,8%)`, `errorTracking.ts`, `FailedDraftsCard.tsx`, `FunnelReportView.tsx`, `ForecastDealsTable.tsx`, `useRetryMutation.ts`, `CoachingScorecardCard.tsx`, `SkillMaturityMatrix.tsx`, `ProviderConnectionDialog.tsx`, `DealTimeline.tsx`, `navigationGuard.ts`, `TaskCatalogManager.tsx`, `CommandPalette.tsx`, `CS360Tabs.tsx`, `MomentosCriticos.tsx`, `biService.ts`, `CoachingActionsList.tsx`, `RecoveryRateCard.tsx`, `ClientsMap.tsx`, `AdminCreditAnalysisPage.tsx`, `staleAssetRecovery.ts`, `ProtectedRoute`, `haptics.ts`, `RaceEventTicker.tsx`, `useTaskMutations.ts`, `CadenceReportPanel.tsx`, `ScheduledReports.tsx`, `WinLossFilterState`, `useBackNavigation.ts`, `DealVelocityCard.tsx`, `DashboardThemeContext.tsx`, `CampaignDeliveryLatencyCard.tsx`, `QuotaAttainmentPredictor.tsx`, `useSyncedSetting.ts`, `ActivityList.tsx`, `BusinessIntelligencePage.tsx`, `QuoteCadenceCard.tsx`, `NotificationCenter.tsx`, `CalibrationVarianceTable.tsx`, `ConfidenceScoresTable.tsx`, `nlqHelpers.ts`, `GamificationContext.tsx`, `useRaceSmartNotifications.ts`, `PortfolioTable.tsx`, `useRaceSeasonByRole.ts`, `DealCard.test.tsx`, `useQueryPerformance.ts`, `CommissionRules.tsx`, `useContactFrequencyRules.ts`, `RaceCarsLayer.tsx`, `useFeatureFlags.ts`, `chart.tsx`, `SLATrackingPage.tsx`, `RiskCompareModal.tsx`, `useWinLossViewPrefs.ts`, `global.d.ts`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **What connects `PATH`, `@/views/Home.vue`, `RFC-4180` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `schema.sql` be split into smaller, more focused modules?**
   _Cohesion score 0.005855075773434576 - nodes in this community are weakly interconnected._
-- **Why does `cn()` connect `cn` to `Card`, `ArenaCompetitiva.tsx`, `Badge`, `43. Utilitários & Bibliotecas`, `SelectContent`, `HistoricoDesafiosDiarios.tsx`, `lucide-react`, `DialogContent`, `CoachingActionsList.tsx`, `client.ts`, `Button`, `App.tsx`, `Skeleton`, `button.tsx`, `DesktopTopBar.tsx`, `Clientes.tsx`, `formatBRL`, `CriticalDealsTable.tsx`, `SendTimeOptimization.tsx`, `haptics.ts`, `OrderDetailPage.tsx`, `useAuth`, `RecordingSummaryDrawer.tsx`, `PageLoadingSkeleton.tsx`, `date-fns`, `useDashboardKPIsPeriod.ts`, `WinLossIntelligence.tsx`, `AccountBasedSelling.tsx`, `Speedometer.tsx`, `TableRow`, `NPSDashboard.tsx`, `getLocalISODate`, `EngagementLeaderboardWidget.tsx`, `NotificationBadge.tsx`, `gen-data-dict.mjs`, `react`, `AtRiskSettingsPopover.tsx`, `ScheduledReports.tsx`, `card.tsx`, `Client360View.tsx`, `RevenueForecastHub.tsx`, `Progress`, `ProductRecommenderCard.tsx`, `Relatorios.tsx`, `IntelligenceCockpit.tsx`, `playbooks/PlaybookCard.tsx`, `AccountDetail.tsx`, `AppSidebar.tsx`, `PipelinePulseHub.tsx`, `RaceCar.tsx`, `ActivityList.tsx`, `chart.tsx`, `SLATrackingPage.tsx`, `NotificationCenter.tsx`, `FailedDraftsCard.tsx`, `FunnelReportView.tsx`, `react-router-dom`, `PipelineBoard.tsx`, `EnrollmentRulesDialog.tsx`, `propsClicavel`, `SalesReportPage.tsx`, `RiskCompareModal.tsx`, `PopoverContent`, `WebhookDeadLetterPanel.tsx`, `RaceArenaView.tsx`, `WorkflowsPage.tsx`, `enablement/SalesEnablementHub.tsx`, `DealTimeline.tsx`, `LeadScoringDashboard.tsx`, `WebhookHealthPanel.tsx`, `CommandPalette.tsx`, `MainLayout.tsx`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
-- **Should `Card` be split into smaller, more focused modules?**
-  _Cohesion score 0.012617774382480264 - nodes in this community are weakly interconnected._
 - **Why does `Parcial (501)` connect `Parcial (501)` to `F2095 · Bundle budget 2.423 KiB gzip em 414 chunks aprovado`, `gerar-banco.mjs`, `graphify-utils.mjs`, `HAS_AUTH`, `funcionalidades-pendentes-2026-11-29/README.md`, `useRetryMutation.ts`?**
   _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Should `Card` be split into smaller, more focused modules?**
+  _Cohesion score 0.012617774382480264 - nodes in this community are weakly interconnected._
+- **Why does `cn()` connect `cn` to `Card`, `ArenaCompetitiva.tsx`, `Badge`, `43. Utilitários & Bibliotecas`, `SelectContent`, `HistoricoDesafiosDiarios.tsx`, `lucide-react`, `DialogContent`, `CoachingActionsList.tsx`, `client.ts`, `Button`, `App.tsx`, `Skeleton`, `button.tsx`, `DesktopTopBar.tsx`, `Clientes.tsx`, `formatBRL`, `CriticalDealsTable.tsx`, `SendTimeOptimization.tsx`, `haptics.ts`, `OrderDetailPage.tsx`, `useAuth`, `RecordingSummaryDrawer.tsx`, `PageLoadingSkeleton.tsx`, `date-fns`, `useDashboardKPIsPeriod.ts`, `WinLossIntelligence.tsx`, `AccountBasedSelling.tsx`, `Speedometer.tsx`, `TableRow`, `NPSDashboard.tsx`, `getLocalISODate`, `EngagementLeaderboardWidget.tsx`, `NotificationBadge.tsx`, `gen-data-dict.mjs`, `react`, `AtRiskSettingsPopover.tsx`, `ScheduledReports.tsx`, `card.tsx`, `Client360View.tsx`, `RevenueForecastHub.tsx`, `Progress`, `ProductRecommenderCard.tsx`, `Relatorios.tsx`, `IntelligenceCockpit.tsx`, `playbooks/PlaybookCard.tsx`, `AccountDetail.tsx`, `AppSidebar.tsx`, `PipelinePulseHub.tsx`, `RaceCar.tsx`, `ActivityList.tsx`, `chart.tsx`, `SLATrackingPage.tsx`, `NotificationCenter.tsx`, `FailedDraftsCard.tsx`, `FunnelReportView.tsx`, `react-router-dom`, `PipelineBoard.tsx`, `EnrollmentRulesDialog.tsx`, `propsClicavel`, `SalesReportPage.tsx`, `RiskCompareModal.tsx`, `PopoverContent`, `WebhookDeadLetterPanel.tsx`, `RaceArenaView.tsx`, `WorkflowsPage.tsx`, `enablement/SalesEnablementHub.tsx`, `DealTimeline.tsx`, `LeadScoringDashboard.tsx`, `WebhookHealthPanel.tsx`, `CommandPalette.tsx`, `MainLayout.tsx`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Should `Parcial (501)` be split into smaller, more focused modules?**
   _Cohesion score 0.00404040404040404 - nodes in this community are weakly interconnected._

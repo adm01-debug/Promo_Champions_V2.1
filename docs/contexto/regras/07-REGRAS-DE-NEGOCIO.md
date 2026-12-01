@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `51867ac1a6` · branch `main` · 2026-12-01 22:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1d8dcbc16a` · branch `main` · 2026-12-01 22:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -93,7 +93,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `storage.objects` | Salespeople upload own call audio | INSERT | authenticated | permissive |  | `bucket_id = 'call-recordings' AND auth.uid()::text = (storage.foldername(name))[1]` |
 | `storage.objects` | owner can read own report snapshots | SELECT | authenticated | permissive | `bucket_id = 'report-snapshots' AND ( public.is_admin_or_manager(auth.uid()) OR (storage.foldername(name))[1] = auth.uid()::text )` |  |
 | `storage.objects` | report_owners_can_write_exports | INSERT | authenticated | permissive |  | `bucket_id = 'report-exports' AND auth.uid()::text = (storage.foldername(name))[1]` |
-| `leads` | leads_authenticated_all | ALL | authenticated | permissive | `true` | `true` |
 | `designs_inbound` | Admins e managers podem ler designs_inbound | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::app_role) OR public.has_role(auth.uid(), 'manager'::app_role) OR seller_email = auth.jwt() ->> 'email'` |  |
 | `supply_outbox` | supply_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `cadence_alert_templates` | Admins/managers can manage alert templates | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
@@ -311,7 +310,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `commercial_approval_requests` | Criar solicitações | INSERT | authenticated | permissive |  | `(auth.uid() = requester_id)` |
 | `commercial_approval_requests` | Only admins and managers can update approval requests | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `commercial_approval_requests` | Users can create approval requests | INSERT | authenticated | permissive |  | `(auth.uid() = requester_id)` |
-| … +808 linhas — lista completa em `context.json` | | | | | | |
+| `commercial_approval_requests` | Users can view their own approval requests | SELECT | authenticated | permissive | `((auth.uid() = requester_id) OR is_admin_or_manager(auth.uid()))` |  |
+| … +807 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "51867ac1a65653ed314539cd660919990f0aea70",
+  "commit": "1d8dcbc16aef66e8c49b25ecd5cc352ea094de83",
   "branch": "main",
-  "data_commit": "2026-12-01T19:16:55-03:00",
+  "data_commit": "2026-12-01T19:17:05-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1d8dcbc",
+    "data": "2026-12-01",
+    "assunto": "fix(db): a migration de leads deixa de travar o replay do banco do zero (#831)"
+   },
    {
     "sha": "51867ac",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "4806eaa",
     "data": "2026-12-01",
     "assunto": "fix(ui): ícone do iPhone deixa de ser 404 e ganha teste de existência (#810)"
-   },
-   {
-    "sha": "a5770d2",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): botão só com ícone deixa de ser anunciado como \"botão\" (#809)"
    }
   ],
-  "arquivos_mudados_7d": 298,
+  "arquivos_mudados_7d": 299,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -152,12 +152,12 @@
     "mudancas": 75
    },
    {
-    "pasta": "src/components/dashboard",
+    "pasta": "src/components/win-loss",
     "mudancas": 69
    },
    {
-    "pasta": "src/components/win-loss",
-    "mudancas": 69
+    "pasta": "src/components/dashboard",
+    "mudancas": 68
    },
    {
     "pasta": "src/components/analytics",

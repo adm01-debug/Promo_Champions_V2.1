@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 22:19 UTC
+
+- **functions** alterado (1): `public.get_industry_benchmark_stats(_company_ids uuid[], _days integer)`
+- **migrations** adicionado (1): `20261201220000_20261201220000_benchmark_setorial_real`
+
 ## 2026-12-01 21:17 UTC
 
 - **functions** adicionado (1): `public.trg_award_sale_xp()`

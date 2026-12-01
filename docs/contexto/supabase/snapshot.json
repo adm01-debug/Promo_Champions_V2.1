@@ -89815,7 +89815,7 @@
           "code": [
             {
               "file": "src/hooks/bi/useClientVsIndustry.ts",
-              "hits": 1
+              "hits": 2
             },
             {
               "file": "src/hooks/dashboard/useIntelligenceZones.ts",
@@ -89832,17 +89832,17 @@
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "Media por empresa das 4 metricas de benchmark no periodo, calculada de quotes/quote_items/orders/nps_surveys. Chamar com ARRAY[cliente] da o valor do proprio cliente; com os clientes do ramo, a media do setor. Metrica sem dado na janela nao e devolvida (nunca devolve constante). SECURITY DEFINER: agrega varias empresas e devolve apenas media, nunca linha.",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "b00208e2b1888dad",
+        "definition_sha": "029f0660decad7ac",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
-        "language": "plpgsql",
+        "language": "sql",
         "leakproof": false,
         "name": "get_industry_benchmark_stats",
         "owner": "postgres",
@@ -89850,7 +89850,7 @@
         "schema": "public",
         "security_definer": true,
         "strict": false,
-        "volatility": "volatile"
+        "volatility": "stable"
       },
       {
         "args": "_company_ids uuid[], _months integer",
@@ -135206,6 +135206,11 @@
         "name": "20261201200000_credita_xp_de_venda_no_servidor",
         "statements": null,
         "version": "20261201200000"
+      },
+      {
+        "name": "20261201220000_benchmark_setorial_real",
+        "statements": null,
+        "version": "20261201220000"
       }
     ],
     "policies": [
