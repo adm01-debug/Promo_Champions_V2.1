@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "785e85d33a5c5eaef68b47bce8a499004196a1ea",
+  "sha": "192dd98ccee3eb0ae787719aefc468089cf18c1f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 22:43 UTC",
-  "files_total": 3810,
-  "code_files": 3435,
-  "code_lines": 496751
+  "generated_at": "2026-12-01 22:51 UTC",
+  "files_total": 3813,
+  "code_files": 3437,
+  "code_lines": 497111
  },
  "version": "1.3.2",
- "facts_hash": "add008036a52e600",
+ "facts_hash": "805c35a06d55baca",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   "languages": {
    ".tsx": 1432,
    ".ts": 1182,
-   ".sql": 739,
+   ".sql": 741,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -68682,12 +68682,14 @@
    "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
    "supabase/migrations/20261201220000_benchmark_setorial_real.sql",
    "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+   "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/canonical_role_simulation.sql",
    "supabase/tests/commission_status_transitions_assertions.sql",
    "supabase/tests/cron_jobs_diagnostics.sql",
+   "supabase/tests/dados_de_teste_diagnostics.sql",
    "supabase/tests/db01_default_acl_assertions.sql",
    "supabase/tests/quote-to-sale-stress.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
@@ -74743,6 +74745,22 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "award_sale_xp",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "award_sale_xp",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql"
    },
    {
     "kind": "grant",
@@ -109979,8 +109997,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 725,
-   "lines": 61942,
+   "files": 726,
+   "lines": 62196,
    "tables": [
     "user_permissions_cache"
    ],
@@ -110079,8 +110097,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 11,
-   "lines": 1310,
+   "files": 12,
+   "lines": 1416,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -110091,6 +110109,7 @@
     "supabase/tests/canonical_role_simulation.sql",
     "supabase/tests/commission_status_transitions_assertions.sql",
     "supabase/tests/cron_jobs_diagnostics.sql",
+    "supabase/tests/dados_de_teste_diagnostics.sql",
     "supabase/tests/db01_default_acl_assertions.sql",
     "supabase/tests/quote-to-sale-stress.sql",
     "supabase/tests/retry_dispatcher_assertions.sql",
@@ -203033,6 +203052,7 @@
    "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
    "supabase/migrations/20261201220000_benchmark_setorial_real.sql",
    "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+   "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
@@ -209000,6 +209020,22 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "award_sale_xp",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "award_sale_xp",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql"
    },
    {
     "kind": "grant",
@@ -303564,6 +303600,11 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql": {
+   "path": "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
+   "lines": 254,
+   "uses_service_role": true
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 220,
@@ -303590,6 +303631,11 @@
    "temporal": [
     "AND r.start_time > now() - interval '7 days'"
    ]
+  },
+  "supabase/tests/dados_de_teste_diagnostics.sql": {
+   "path": "supabase/tests/dados_de_teste_diagnostics.sql",
+   "lines": 106,
+   "is_test": true
   },
   "supabase/tests/db01_default_acl_assertions.sql": {
    "path": "supabase/tests/db01_default_acl_assertions.sql",
@@ -305678,10 +305724,22 @@
   }
  },
  "git": {
-  "sha": "785e85d33a5c5eaef68b47bce8a499004196a1ea",
+  "sha": "192dd98ccee3eb0ae787719aefc468089cf18c1f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "192dd98",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(db): award_sale_xp passa a gravar o total do vendedor (#835)",
+    "files": [
+     "docs/runbooks/xp-backfill.md",
+     "scripts/run-sql-tests.sh",
+     "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
+     "supabase/tests/dados_de_teste_diagnostics.sql"
+    ]
+   },
    {
     "sha": "785e85d",
     "date": "2026-12-01",
@@ -306059,40 +306117,12 @@
      "index.html",
      "src/config/assets-referenciados.test.ts"
     ]
-   },
-   {
-    "sha": "a5770d2",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): botão só com ícone deixa de ser anunciado como \"botão\" (#809)",
-    "files": [
-     "src/components/analytics/ObjectionsLibrary.tsx",
-     "src/components/bi/BIFilterBar.tsx",
-     "src/components/coaching/sessions/SessionNotesEditor.tsx",
-     "src/components/competitive/VictoryFeedItem.tsx",
-     "src/components/dashboard/Speedometer.tsx",
-     "src/components/engagement/BulkComposer/BulkDraftRow.tsx",
-     "src/components/gamification/WeeklyChallengesCard.tsx",
-     "src/components/icp/ICPConfigForm.tsx",
-     "src/components/icp/ICPTable.tsx",
-     "src/components/intelligence/ExecutiveSummaryReport.tsx",
-     "src/components/navigation/BackButton.tsx",
-     "src/components/notifications/NotificationCenter.tsx",
-     "src/components/playbooks/PlaybookCard.tsx",
-     "src/components/quotes/QuoteCard.tsx",
-     "src/components/security/BlockedIPsPanel.tsx",
-     "src/components/security/SessionManager.tsx",
-     "src/components/sequences/SequenceStepCard.test.tsx",
-     "src/components/sequences/SequenceStepCard.tsx",
-     "src/pages/Orcamentos.tsx",
-     "src/test/icon-button-names.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "src/components/notifications/NotificationCenter.tsx",
-    3
+    "scripts/run-sql-tests.sh",
+    2
    ],
    [
     "src/components/conversational/SentimentTimelineChart.tsx",
@@ -306115,12 +306145,20 @@
     2
    ],
    [
-    "src/components/engagement/BulkComposer/BulkDraftRow.tsx",
+    "src/components/notifications/NotificationCenter.tsx",
     2
    ],
    [
-    "src/components/playbooks/PlaybookCard.tsx",
-    2
+    "docs/runbooks/xp-backfill.md",
+    1
+   ],
+   [
+    "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
+    1
+   ],
+   [
+    "supabase/tests/dados_de_teste_diagnostics.sql",
+    1
    ],
    [
     "supabase/functions/winloss-webhook-drain/contract.test.ts",
@@ -306160,14 +306198,6 @@
    ],
    [
     "src/hooks/admin/useQuoteToSaleInvariants.test.ts",
-    1
-   ],
-   [
-    "src/hooks/admin/useQuoteToSaleInvariants.ts",
-    1
-   ],
-   [
-    "src/pages/AdminDashboard.tsx",
     1
    ]
   ]

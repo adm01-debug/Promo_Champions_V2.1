@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `785e85d33a5c5eaef68b47bce8a499004196a1ea` (2026-12-01T19:40:58-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `192dd98ccee3eb0ae787719aefc468089cf18c1f` (2026-12-01T19:51:07-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2615), SQL (739), Markdown (246), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2615), SQL (741), Markdown (247), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3798 |
+| arquivos_total | 3801 |
 | arquivos_codigo | 2696 |
 | linhas_codigo | 459433 |
 | rotas | 174 |
@@ -46,12 +46,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 489 |
 | edge_functions | 176 |
 | tabelas | 423 |
-| migrations | 725 |
+| migrations | 726 |
 | cron_jobs | 42 |
-| testes | 326 |
+| testes | 327 |
 | workflows | 32 |
 | scripts | 78 |
-| docs_md | 246 |
+| docs_md | 247 |
 
 ## Onde ficam as coisas
 - telas: src/pages (169)
@@ -597,15 +597,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28134 nós · 79574 arestas · 1240 comunidades · grafo do commit `785e85d3`
-- comunidades maiores: schema.sql (562), Card (528), Parcial (501) (495), Badge (416), formatBRL (391), Skeleton (355), getCorsHeaders (335), Parcial (325) (323), react (313), SelectContent (311), Button (281), client.ts (278)
+- 28145 nós · 79593 arestas · 1242 comunidades · grafo do commit `192dd98c`
+- comunidades maiores: Card (799), Button (722), react (692), schema.sql (574), Parcial (501) (495), Badge (435), Índice (395), client.ts (379), cn (355), vitest (350), Parcial (325) (323), getCorsHeaders (310)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
-- package-lock.json (29)
-- package.json (27)
+- package-lock.json (28)
+- package.json (26)
 - CHANGELOG.md (15)
 - deno.lock (13)
 - src/integrations/supabase/types.ts (13)
@@ -616,8 +616,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/deploy.yml (6)
 - src/routes/routeAccess.ts (6)
 - AGENTS.md (5)
+- scripts/run-sql-tests.sh (5)
 - src/components/admin/AdminQuickLinks.tsx (5)
-- src/components/dashboard/IntegrationStatusPanel.tsx (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -779,10 +779,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/prod-readiness.md` — Prontidão para produção — Promo_Champions_V2.1 (1065 linhas)
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
-- subpastas de docs/: docs/auditoria (45), docs/estado (19), docs/runbooks (17), docs/agentes (12), docs/decisions (11), docs/reports (11), docs/graphify (9), docs/execucao (8), docs/qa (8), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (45), docs/estado (19), docs/runbooks (18), docs/agentes (12), docs/decisions (11), docs/reports (11), docs/graphify (9), docs/execucao (8), docs/qa (8), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-01 `192dd98` fix(db): award_sale_xp passa a gravar o total do vendedor (#835)
 - 2026-12-01 `785e85d` fix(ui): battle card da virada de sentimento deixa de ser decorativo (#834)
 - 2026-12-01 `c2b188c` feat(db): webhook de win/loss passa a ser entregue de verdade (#830)
 - 2026-12-01 `cd61681` fix(ui): painel de segurança mostra bloqueio geográfico real, sem mapa falso (#833)
@@ -797,7 +798,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `9004b91` fix(ui): liga os quatro botões que não faziam nada ao serem clicados (#825)
 - 2026-12-01 `862414b` feat(gamification): credita XP de venda no servidor, não só com a tela aberta (#821)
 - 2026-12-01 `1b72b49` fix(db): comissão paga não pode mais voltar para a fila de pagamento (#808)
-- 2026-12-01 `f992380` ci: types-sync passa a gerar o types.ts com a mesma versão do CLI do gate (#812)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

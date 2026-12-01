@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 725,
+ "migrations": 726,
  "seeds": [
   "supabase/seed.sql"
  ],

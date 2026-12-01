@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 326,
+ "total": 327,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
@@ -2760,6 +2760,7 @@
   "supabase/tests/canonical_role_simulation.sql",
   "supabase/tests/commission_status_transitions_assertions.sql",
   "supabase/tests/cron_jobs_diagnostics.sql",
+  "supabase/tests/dados_de_teste_diagnostics.sql",
   "supabase/tests/db01_default_acl_assertions.sql",
   "supabase/tests/quote-to-sale-stress.sql",
   "supabase/tests/retry_dispatcher_assertions.sql",

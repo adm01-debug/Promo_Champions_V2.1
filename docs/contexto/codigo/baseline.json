@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "785e85d33a5c5eaef68b47bce8a499004196a1ea",
+  "commit": "192dd98ccee3eb0ae787719aefc468089cf18c1f",
   "branch": "main",
-  "data_commit": "2026-12-01T19:40:58-03:00",
+  "data_commit": "2026-12-01T19:51:07-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "192dd98",
+    "data": "2026-12-01",
+    "assunto": "fix(db): award_sale_xp passa a gravar o total do vendedor (#835)"
+   },
    {
     "sha": "785e85d",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "107ae02",
     "data": "2026-12-01",
     "assunto": "fix(ui): regra global de carteira sai da aba de quem não é admin (#816)"
-   },
-   {
-    "sha": "fdad945",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): botão de escrita trava no clique e não grava duas vezes (#815)"
    }
   ],
-  "arquivos_mudados_7d": 311,
+  "arquivos_mudados_7d": 314,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 29
+    "mudancas": 28
    },
    {
     "arquivo": "package.json",
-    "mudancas": 27
+    "mudancas": 26
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -250,6 +250,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/components/admin/AdminQuickLinks.tsx",
     "mudancas": 5
    },
@@ -271,10 +275,6 @@
    },
    {
     "arquivo": "docs/agentes/branches-encerradas-261117.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 4
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3798,
+  "arquivos_total": 3801,
   "arquivos_codigo": 2696,
   "linhas_codigo": 459433,
   "rotas": 174,
@@ -326,12 +326,12 @@
   "hooks": 489,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 725,
+  "migrations": 726,
   "cron_jobs": 42,
-  "testes": 326,
+  "testes": 327,
   "workflows": 32,
   "scripts": 78,
-  "docs_md": 246
+  "docs_md": 247
  },
  "por_pasta": {
   "commitlint.config.js": {
