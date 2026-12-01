@@ -10839,7 +10839,7 @@
    "hooks_exportados": [
     "useSyncedSetting"
    ],
-   "linhas": 252,
+   "linhas": 254,
    "dominio": "hooks",
    "tabelas": [
     "user_app_settings"

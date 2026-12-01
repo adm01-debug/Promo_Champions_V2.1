@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2a78e1e72e2a999d04677f043969780d39d59821` (2026-12-01T08:32:39-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `aa9999b21a448ce16051a6ed05b477c3ae1daa4a` (2026-12-01T11:21:43-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3742 |
 | arquivos_codigo | 2648 |
-| linhas_codigo | 454053 |
+| linhas_codigo | 454604 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -595,7 +595,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 27924 nós · 78845 arestas · 1238 comunidades · grafo do commit `2a78e1e7`
+- 27924 nós · 78845 arestas · 1238 comunidades · grafo do commit `aa9999b2`
 - comunidades maiores: schema.sql (579), Parcial (501) (495), CardContent (488), Button (451), Badge (450), client.ts (413), Parcial (325) (323), Card (284), DialogContent (278), public (254), public.sales (234), framer-motion (230)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -605,8 +605,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/qa/05-PROGRESSO.md (32)
 - package.json (32)
 - CHANGELOG.md (16)
+- src/integrations/supabase/types.ts (15)
 - deno.lock (14)
-- src/integrations/supabase/types.ts (14)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/AppRoutes.tsx (8)
 - .github/workflows/deploy.yml (7)
@@ -781,6 +781,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-01 `aa9999b` fix(db): regera types.ts com o gerador que a CI usa e corrige os 14 pontos afetados (#800)
 - 2026-12-01 `2a78e1e` docs: resgata a auditoria de 29/11 (9,4 MB) e fecha 17 itens não verificáveis (#796)
 - 2026-12-01 `ce3e7b3` fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#794)
 - 2026-12-01 `9caed6f` fix(config): alerta crítico deixa de ser descartado sem Slack configurado (#792)
@@ -795,7 +796,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `41e6e0e` feat: convite para criar a primeira passkey apos o login (#771)
 - 2026-11-28 `dc8ce3c` feat: preferencias de push (categorias e horario de silencio) (#770)
 - 2026-11-28 `4dbfb77` fix: relatorios de funil e cohort em rotas proprias (#769)
-- 2026-11-28 `4f2fc32` fix: da rota e link ao hub de insights conversacionais (#768)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

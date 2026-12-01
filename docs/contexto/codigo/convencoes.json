@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): regera types.ts com o gerador que a CI usa e corrige os 14 pontos afetados (#800)",
    "docs: resgata a auditoria de 29/11 (9,4 MB) e fecha 17 itens não verificáveis (#796)",
    "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#794)",
    "fix(config): alerta crítico deixa de ser descartado sem Slack configurado (#792)",
-   "chore: remove resíduos da Lovable e preserva a doc de outro agente (#791)",
-   "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#788)"
+   "chore: remove resíduos da Lovable e preserva a doc de outro agente (#791)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
