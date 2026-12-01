@@ -61,7 +61,9 @@ describe('preferência de movimento reduzido', () => {
     for (const arquivo of arquivosFonte(path.join(raiz, 'src'))) {
       const codigo = readFileSync(arquivo, 'utf8');
       for (const m of codigo.matchAll(/<MotionConfig\b([^>]*)>/g)) {
-        if (!/reducedMotion=/.test(m[1])) {
+        // `m[1]` e `string | undefined` sob noUncheckedIndexedAccess; tag sem
+        // atributo nenhum conta como sem a prop, que e o que queremos pegar.
+        if (!/reducedMotion=/.test(m[1] ?? '')) {
           semProp.push(arquivo.replace(raiz + '/', ''));
         }
       }
