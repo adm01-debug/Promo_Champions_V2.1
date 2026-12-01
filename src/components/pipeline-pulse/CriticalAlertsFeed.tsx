@@ -4,11 +4,16 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, ChevronRight } from 'lucide-react';
-import { severityToken, moduleLabel, type PulseAlert } from './pulseHelpers';
+import { severityToken, moduleLabel, abaDoModulo, type PulseAlert } from './pulseHelpers';
 import { cn } from '@/lib/utils';
 
 interface Props {
   alerts: PulseAlert[];
+  /**
+   * Abre a aba do módulo do alerta. Sem ela a seta não é renderizada: um
+   * alerta crítico que não leva a lugar nenhum é pior do que alerta sem seta.
+   */
+  onNavigate?: (tab: string) => void;
 }
 
 const FILTERS: Array<{ id: PulseAlert['module'] | 'all'; label: string }> = [
@@ -20,7 +25,7 @@ const FILTERS: Array<{ id: PulseAlert['module'] | 'all'; label: string }> = [
   { id: 'conversation', label: 'Conversas' },
 ];
 
-export const CriticalAlertsFeed: FC<Props> = ({ alerts }) => {
+export const CriticalAlertsFeed: FC<Props> = ({ alerts, onNavigate }) => {
   const [filter, setFilter] = useState<PulseAlert['module'] | 'all'>('all');
   const filtered = filter === 'all' ? alerts : alerts.filter(a => a.module === filter);
 
@@ -84,9 +89,16 @@ export const CriticalAlertsFeed: FC<Props> = ({ alerts }) => {
                         → {alert.suggested_action}
                       </p>
                     </div>
-                    <Button size="icon-sm" variant="ghost">
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
+                    {onNavigate && (
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        onClick={() => onNavigate(abaDoModulo(alert.module))}
+                        aria-label={`Abrir ${moduleLabel(alert.module)}`}
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    )}
                   </div>
                 </motion.div>
               );

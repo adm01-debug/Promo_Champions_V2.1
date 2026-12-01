@@ -14,10 +14,12 @@ import {
   ShieldAlert,
   Search,
   Zap,
-  CheckCircle2,
+  Download,
   Clock,
 } from 'lucide-react';
 import { useCustomerSuccess, type AccountHealth } from '@/hooks/useCustomerSuccess';
+import { useGenerateQBR } from '@/hooks/revenue/useRevenueIntelligenceHub';
+import { exportToCSV, formatCurrencyForExport } from '@/utils/csvExport';
 import { motion } from 'framer-motion';
 import { Input } from '@/components/ui/input';
 import { useState, useMemo } from 'react';
@@ -112,6 +114,32 @@ export function CustomerSuccessHub() {
         a.tier.toLowerCase().includes(search.toLowerCase())
     );
   }, [data, search]);
+
+  const gerarQbr = useGenerateQBR();
+
+  /**
+   * Exporta a carteira do filtro atual. Leva as contas filtradas inteiras, não
+   * só as visíveis na tela — ter a lista completa é o motivo de existir um
+   * botão de exportar. `exportToCSV` neutraliza injeção de fórmula
+   * (sanitizeCsvCell, CWE-1236).
+   */
+  const exportarCarteira = () => {
+    if (filteredAccounts.length === 0) return;
+    exportToCSV(
+      filteredAccounts.map(a => ({
+        Conta: a.account_name,
+        Tier: a.tier,
+        Saúde: a.health_status,
+        'Score de saúde': a.health_score,
+        'Risco de churn': a.churn_risk,
+        'Potencial de expansão': formatCurrencyForExport(a.expansion_potential),
+        'Dias sem atividade': a.days_since_last_activity,
+        'Receita total': formatCurrencyForExport(a.total_revenue),
+        'Ação recomendada': a.recommended_action,
+      })),
+      'carteira-customer-success'
+    );
+  };
 
   if (isLoading) {
     return (
@@ -386,11 +414,31 @@ export function CustomerSuccessHub() {
 
       {/* Botões de Ação Global */}
       <div className="flex justify-center gap-4">
-        <button className="px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-all flex items-center gap-2">
-          <Zap className="size-4" /> Gerar QBR Automatizada
+        <button
+          type="button"
+          onClick={() => gerarQbr.mutate({})}
+          disabled={gerarQbr.isPending}
+          className="px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-all flex items-center gap-2 disabled:opacity-60 disabled:hover:scale-100 disabled:cursor-not-allowed"
+        >
+          <Zap className="size-4" />{' '}
+          {gerarQbr.isPending ? 'Gerando QBR...' : 'Gerar QBR Automatizada'}
         </button>
-        <button className="px-6 py-3 rounded-2xl bg-muted border border-border/50 font-bold hover:bg-muted/80 transition-all flex items-center gap-2">
-          <CheckCircle2 className="size-4" /> Validar Health Score
+        {/* Era "Validar Health Score": não existe validação de health de conta
+            no sistema (o score vem pronto da edge function customer-success-hub),
+            então o rótulo prometia o que não se cumpre. Exportar a carteira
+            entrega valor real com o dado que já está em memória. */}
+        <button
+          type="button"
+          onClick={exportarCarteira}
+          disabled={filteredAccounts.length === 0}
+          className="px-6 py-3 rounded-2xl bg-muted border border-border/50 font-bold hover:bg-muted/80 transition-all flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          title={
+            filteredAccounts.length === 0
+              ? 'Nenhuma conta no filtro atual'
+              : `Exporta as ${filteredAccounts.length} contas do filtro atual`
+          }
+        >
+          <Download className="size-4" /> Exportar Carteira ({filteredAccounts.length})
         </button>
       </div>
       <ChurnRiskDetailDialog

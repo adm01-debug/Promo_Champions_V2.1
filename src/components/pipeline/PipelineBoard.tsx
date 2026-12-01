@@ -206,6 +206,22 @@ export const PipelineBoard = () => {
     return mapped;
   }, [leadScoresData]);
 
+  // Etapa 7b: filtro "Alta Prioridade" — mostra só os deals que o score de
+  // lead classificou como 'hot'. O dado já está carregado em leadScores; sem
+  // ele o filtro esvaziaria o quadro, por isso o botão fica desabilitado até
+  // os scores chegarem.
+  const [soAltaPrioridade, setSoAltaPrioridade] = useState(false);
+
+  const dealsExibidosPorEtapa = useMemo(() => {
+    if (!currentDealsByStage) return currentDealsByStage;
+    if (!soAltaPrioridade || !leadScores) return currentDealsByStage;
+    const filtrado: Record<string, Deal[]> = {};
+    for (const [etapa, deals] of Object.entries(currentDealsByStage)) {
+      filtrado[etapa] = deals.filter(d => leadScores[d.id]?.category === 'hot');
+    }
+    return filtrado;
+  }, [currentDealsByStage, soAltaPrioridade, leadScores]);
+
   useEffect(() => {
     if (isDefaultPipeline && allDealIds.length > 0 && !leadScoresData) {
       calculateScores.mutate(allDealIds);
@@ -397,7 +413,18 @@ export const PipelineBoard = () => {
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 text-[10px] font-bold uppercase tracking-tighter hover:bg-primary/5"
+            className={cn(
+              'h-8 text-[10px] font-bold uppercase tracking-tighter hover:bg-primary/5',
+              soAltaPrioridade ? 'bg-primary/20' : ''
+            )}
+            onClick={() => setSoAltaPrioridade(!soAltaPrioridade)}
+            disabled={!leadScores}
+            aria-pressed={soAltaPrioridade}
+            title={
+              leadScores
+                ? 'Mostra só os deals classificados como quentes pelo score de lead'
+                : 'Aguardando o score de lead para poder filtrar'
+            }
           >
             Alta Prioridade
           </Button>
@@ -581,7 +608,7 @@ export const PipelineBoard = () => {
                 <div key={stage.id} className="2xl:min-w-0">
                   <PipelineColumn
                     stage={stage}
-                    deals={currentDealsByStage?.[stage.id] || []}
+                    deals={dealsExibidosPorEtapa?.[stage.id] || []}
                     probabilities={isDefaultPipeline ? probabilities : undefined}
                     leadScores={isDefaultPipeline ? leadScores : undefined}
                     activeCadences={isDefaultPipeline ? activeCadences : undefined}

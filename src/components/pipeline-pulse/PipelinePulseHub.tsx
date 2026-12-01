@@ -64,7 +64,10 @@ export const PipelinePulseHub: FC<Props> = ({ onNavigateTab }) => {
       />
       <PulseKpiGrid kpis={data.kpis} />
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <CriticalAlertsFeed alerts={data.alerts} />
+        <CriticalAlertsFeed
+          alerts={data.alerts}
+          onNavigate={onNavigateTab ? tab => onNavigateTab(tab) : undefined}
+        />
         <QuickActionsPanel />
       </div>
       <ModuleDrillCards onNavigate={tab => onNavigateTab?.(tab)} />
