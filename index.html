@@ -12,7 +12,10 @@
     
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+    <!-- O arquivo e /icon-192.png (public/icon-192.png); nao existe public/icons/.
+         Apontava para /icons/icon-192x192.png e dava 404: o iPhone caia no
+         print da tela ao salvar o app na tela inicial. -->
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json" />
