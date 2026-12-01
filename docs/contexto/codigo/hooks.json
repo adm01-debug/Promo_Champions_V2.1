@@ -6650,8 +6650,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_arquivos": [
+    "src/components/customer-success/CustomerSuccessHub.tsx",
     "src/components/intelligence/PipelineStrategicReview.tsx",
     "src/components/revenue-intelligence/BuyingCommitteeMap.tsx",
     "src/components/revenue-intelligence/ForecastCategoriesPanel.tsx",
@@ -8488,7 +8489,7 @@
     "src/components/customer-success/ChurnRiskDetailDialog.tsx",
     "src/components/customer-success/CustomerSuccessHub.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useCustomTheme.ts",

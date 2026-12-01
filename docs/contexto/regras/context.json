@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fb0ebbb0f975d7b10aa8a8ea872ee1fe490f2126",
+  "sha": "1128284f755162ff038caf8d5ec39670c6ccca68",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 23:52 UTC",
-  "files_total": 3817,
-  "code_files": 3441,
-  "code_lines": 497627
+  "generated_at": "2026-12-01 23:54 UTC",
+  "files_total": 3819,
+  "code_files": 3443,
+  "code_lines": 497967
  },
  "version": "1.3.2",
- "facts_hash": "3d633914db15ee14",
+ "facts_hash": "31723e6b2f413698",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,7 +433,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1432,
+   ".tsx": 1434,
    ".ts": 1184,
    ".sql": 743,
    ".mjs": 72,
@@ -95353,13 +95353,19 @@
     "component": "CustomerSuccessHub",
     "tables_transitive": [
      "access_denied_logs",
+     "buying_committee_members",
      "feature_flags",
+     "qbr_reports",
      "salespeople",
      "user_roles"
     ],
-    "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 24
+    "invokes_transitive": [
+     "qbr-generator"
+    ],
+    "rpc_transitive": [
+     "compute_pipeline_inspection"
+    ],
+    "deps_count": 26
    },
    {
     "path": "",
@@ -104261,7 +104267,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1260,
+  "components_count": 1262,
   "hooks": [
    {
     "name": "useContacts",
@@ -108261,8 +108267,8 @@
   },
   {
    "module": "src/components",
-   "files": 1260,
-   "lines": 197334,
+   "files": 1262,
+   "lines": 197674,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125057,6 +125063,10 @@
    {
     "file": "src/components/conversational/intentHelpers.ts",
     "text": "* Regra: entre as mencoes que tem battle_card_id, vence a mais proxima do"
+   },
+   {
+    "file": "src/components/customer-success/CustomerSuccessHub.tsx",
+    "text": "Era \"Validar Health Score\": não existe validação de health de conta"
    },
    {
     "file": "src/components/dashboard/IntegrationStatusPanel.tsx",
@@ -161646,6 +161656,26 @@
     "name": "mencao com battle card mas sem instante nao vence a que tem instante"
    },
    {
+    "file": "src/components/customer-success/CustomerSuccessHub.test.tsx",
+    "name": "CustomerSuccessHub — acoes globais"
+   },
+   {
+    "file": "src/components/customer-success/CustomerSuccessHub.test.tsx",
+    "name": "o botao de QBR dispara a geracao de verdade"
+   },
+   {
+    "file": "src/components/customer-success/CustomerSuccessHub.test.tsx",
+    "name": "exporta as contas do filtro atual, com os campos de negocio"
+   },
+   {
+    "file": "src/components/customer-success/CustomerSuccessHub.test.tsx",
+    "name": "a exportacao respeita a busca, levando so o que esta filtrado"
+   },
+   {
+    "file": "src/components/customer-success/CustomerSuccessHub.test.tsx",
+    "name": "nao oferece exportacao quando nao ha conta no filtro"
+   },
+   {
     "file": "src/components/dashboard/IntegrationStatusPanel.test.tsx",
     "name": "IntegrationStatusPanel"
    },
@@ -161880,6 +161910,30 @@
    {
     "file": "src/components/pipeline/PipelineBoard.test.tsx",
     "name": "não inventa número enquanto carrega ou quando a consulta falha"
+   },
+   {
+    "file": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
+    "name": "abaDoModulo"
+   },
+   {
+    "file": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
+    "name": "mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence"
+   },
+   {
+    "file": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
+    "name": "CriticalAlertsFeed — a seta leva o alerta ao modulo"
+   },
+   {
+    "file": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
+    "name": "chama onNavigate com a aba do modulo do alerta clicado"
+   },
+   {
+    "file": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
+    "name": "nao renderiza a seta quando nao ha para onde navegar"
+   },
+   {
+    "file": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
+    "name": "mantem o filtro por modulo funcionando com a seta ligada"
    },
    {
     "file": "src/components/playbooks/PlaybookItemRow.test.tsx",
@@ -239620,7 +239674,7 @@
   },
   "src/components/competitive/BattleArena.tsx": {
    "path": "src/components/competitive/BattleArena.tsx",
-   "lines": 331,
+   "lines": 344,
    "exports": [
     "const BattleArena"
    ],
@@ -241290,9 +241344,21 @@
     }
    ]
   },
+  "src/components/customer-success/CustomerSuccessHub.test.tsx": {
+   "path": "src/components/customer-success/CustomerSuccessHub.test.tsx",
+   "lines": 126,
+   "is_test": true,
+   "tests": [
+    "CustomerSuccessHub — acoes globais",
+    "o botao de QBR dispara a geracao de verdade",
+    "exporta as contas do filtro atual, com os campos de negocio",
+    "a exportacao respeita a busca, levando so o que esta filtrado",
+    "nao oferece exportacao quando nao ha conta no filtro"
+   ]
+  },
   "src/components/customer-success/CustomerSuccessHub.tsx": {
    "path": "src/components/customer-success/CustomerSuccessHub.tsx",
-   "lines": 404,
+   "lines": 452,
    "exports": [
     "function CustomerSuccessHub"
    ],
@@ -241307,6 +241373,9 @@
      "value": "warning",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Era \"Validar Health Score\": não existe validação de health de conta"
    ],
    "percents": [
     "transition={{ delay: i * 0.05 }}",
@@ -244178,7 +244247,7 @@
   },
   "src/components/goals/GoalDistributionChart.tsx": {
    "path": "src/components/goals/GoalDistributionChart.tsx",
-   "lines": 228,
+   "lines": 234,
    "exports": [
     "const GoalDistributionChart"
    ]
@@ -245716,7 +245785,7 @@
   },
   "src/components/pipeline/PipelineBoard.tsx": {
    "path": "src/components/pipeline/PipelineBoard.tsx",
-   "lines": 622,
+   "lines": 649,
    "exports": [
     "const PipelineBoard"
    ],
@@ -246007,9 +246076,22 @@
     "const FILTER_TABS"
    ]
   },
+  "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx": {
+   "path": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
+   "lines": 85,
+   "is_test": true,
+   "tests": [
+    "abaDoModulo",
+    "mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence",
+    "CriticalAlertsFeed — a seta leva o alerta ao modulo",
+    "chama onNavigate com a aba do modulo do alerta clicado",
+    "nao renderiza a seta quando nao ha para onde navegar",
+    "mantem o filtro por modulo funcionando com a seta ligada"
+   ]
+  },
   "src/components/pipeline-pulse/CriticalAlertsFeed.tsx": {
    "path": "src/components/pipeline-pulse/CriticalAlertsFeed.tsx",
-   "lines": 100,
+   "lines": 112,
    "exports": [
     "const CriticalAlertsFeed"
    ],
@@ -246026,7 +246108,7 @@
   },
   "src/components/pipeline-pulse/PipelinePulseHub.tsx": {
    "path": "src/components/pipeline-pulse/PipelinePulseHub.tsx",
-   "lines": 74,
+   "lines": 77,
    "exports": [
     "const PipelinePulseHub"
    ]
@@ -246057,7 +246139,7 @@
   },
   "src/components/pipeline-pulse/pulseHelpers.ts": {
    "path": "src/components/pipeline-pulse/pulseHelpers.ts",
-   "lines": 79,
+   "lines": 99,
    "exports": [
     "interface PulseKpi",
     "interface PulseAlert",
@@ -246065,7 +246147,8 @@
     "const formatKpi",
     "const statusToToken",
     "const severityToken",
-    "const moduleLabel"
+    "const moduleLabel",
+    "const abaDoModulo"
    ],
    "status_values": [
     {
@@ -305863,10 +305946,27 @@
   }
  },
  "git": {
-  "sha": "fb0ebbb0f975d7b10aa8a8ea872ee1fe490f2126",
+  "sha": "1128284f755162ff038caf8d5ec39670c6ccca68",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "1128284",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): liga os botões sem ação do pulso, pipeline, arena e CS (#842)",
+    "files": [
+     "src/components/competitive/BattleArena.tsx",
+     "src/components/customer-success/CustomerSuccessHub.test.tsx",
+     "src/components/customer-success/CustomerSuccessHub.tsx",
+     "src/components/goals/GoalDistributionChart.tsx",
+     "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
+     "src/components/pipeline-pulse/CriticalAlertsFeed.tsx",
+     "src/components/pipeline-pulse/PipelinePulseHub.tsx",
+     "src/components/pipeline-pulse/pulseHelpers.ts",
+     "src/components/pipeline/PipelineBoard.tsx"
+    ]
+   },
    {
     "sha": "fb0ebbb",
     "date": "2026-12-01",
@@ -306190,26 +306290,16 @@
      "src/components/pipeline/PipelineBoard.tsx",
      "src/test/arrastar-com-teclado.test.ts"
     ]
-   },
-   {
-    "sha": "3f8ac5a",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(bi): venda ganha como \"closed\" volta a contar em 4 edge functions (#817)",
-    "files": [
-     "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
-     "supabase/functions/_shared/sale_status_won_lint_test.ts",
-     "supabase/functions/calibrate-win-probability/index.ts",
-     "supabase/functions/detect-winloss-at-risk/index.ts",
-     "supabase/functions/predictive-intelligence/index.ts",
-     "supabase/functions/territory-optimization/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
     3
+   ],
+   [
+    "src/components/pipeline/PipelineBoard.tsx",
+    2
    ],
    [
     "deno.lock",
@@ -306244,47 +306334,43 @@
     2
    ],
    [
+    "src/components/competitive/BattleArena.tsx",
+    1
+   ],
+   [
+    "src/components/customer-success/CustomerSuccessHub.test.tsx",
+    1
+   ],
+   [
+    "src/components/customer-success/CustomerSuccessHub.tsx",
+    1
+   ],
+   [
+    "src/components/goals/GoalDistributionChart.tsx",
+    1
+   ],
+   [
+    "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
+    1
+   ],
+   [
+    "src/components/pipeline-pulse/CriticalAlertsFeed.tsx",
+    1
+   ],
+   [
+    "src/components/pipeline-pulse/PipelinePulseHub.tsx",
+    1
+   ],
+   [
+    "src/components/pipeline-pulse/pulseHelpers.ts",
+    1
+   ],
+   [
     "supabase/tests/canonical_post_migration_assertions.sql",
     1
    ],
    [
     "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql",
-    1
-   ],
-   [
-    "scripts/check-bundle-budget.mjs",
-    1
-   ],
-   [
-    "src/pages/WorkflowsPage.tsx",
-    1
-   ],
-   [
-    "vite.config.ts",
-    1
-   ],
-   [
-    "docs/SECURITY.md",
-    1
-   ],
-   [
-    "src/components/auth/ProtectedRoute.tsx",
-    1
-   ],
-   [
-    "src/hooks/auth/useMfaEnforcement.test.ts",
-    1
-   ],
-   [
-    "src/hooks/auth/useMfaEnforcement.ts",
-    1
-   ],
-   [
-    "src/pages/Configuracoes.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql",
     1
    ]
   ]

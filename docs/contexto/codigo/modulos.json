@@ -1823,7 +1823,7 @@
    "modulo": "components/competitive",
    "arquivos": 34,
    "testes": 4,
-   "linhas": 8228,
+   "linhas": 8241,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2207,17 +2207,24 @@
   {
    "modulo": "components/customer-success",
    "arquivos": 12,
-   "testes": 0,
-   "linhas": 2741,
+   "testes": 1,
+   "linhas": 2789,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 11,
    "hooks_locais": [
+    "useBuyingCommittee",
     "useCustomerSuccess",
     "useCustomerSuccess360",
+    "useDeleteCommitteeMember",
     "useFilteredCS360Data",
-    "useToast"
+    "useGenerateQBR",
+    "useQBRReports",
+    "useRevenueIntelligenceHub",
+    "useRunPipelineInspection",
+    "useToast",
+    "useUpsertCommitteeMember"
    ],
    "hooks_definidos": [],
    "edges": [
@@ -2225,11 +2232,18 @@
     "expansion-detector",
     "helpdesk-sync",
     "onboarding-launcher",
+    "qbr-generator",
     "qbr-scheduler",
-    "renewal-automation"
+    "renewal-automation",
+    "revenue-intelligence"
    ],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "buying_committee_members",
+    "qbr_reports"
+   ],
+   "rpcs": [
+    "compute_pipeline_inspection"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -2260,6 +2274,7 @@
     "components/ui",
     "hooks",
     "hooks/customer-success",
+    "hooks/revenue",
     "integrations/supabase",
     "lib",
     "lib/a11y",
@@ -3649,7 +3664,7 @@
    "modulo": "components/goals",
    "arquivos": 6,
    "testes": 0,
-   "linhas": 1608,
+   "linhas": 1614,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6093,7 +6108,7 @@
    "modulo": "components/pipeline",
    "arquivos": 18,
    "testes": 3,
-   "linhas": 3651,
+   "linhas": 3678,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6274,8 +6289,8 @@
   {
    "modulo": "components/pipeline-pulse",
    "arquivos": 7,
-   "testes": 0,
-   "linhas": 543,
+   "testes": 1,
+   "linhas": 578,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -14498,6 +14513,7 @@
     ]
    },
    "importado_por_outros_modulos": [
+    "components/customer-success",
     "components/intelligence",
     "components/revenue-intelligence",
     "pages"

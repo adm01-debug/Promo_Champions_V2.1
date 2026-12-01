@@ -5179,44 +5179,65 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useBuyingCommittee",
     "useCallback",
     "useContext",
     "useCustomerSuccess",
+    "useDeleteCommitteeMember",
     "useEffect",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useGenerateQBR",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
+    "useQBRReports",
     "useQuery",
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useRevenueIntelligenceHub",
+    "useRunPipelineInspection",
     "useState",
+    "useUpsertCommitteeMember",
     "useUserRoles"
    ],
    "hooks_locais": [
     "useAuth",
+    "useBuyingCommittee",
     "useCustomerSuccess",
+    "useDeleteCommitteeMember",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useGenerateQBR",
     "useMfaEnforcement",
+    "useQBRReports",
     "useReducedMotion",
+    "useRevenueIntelligenceHub",
+    "useRunPipelineInspection",
+    "useUpsertCommitteeMember",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "buying_committee_members",
     "feature_flags",
+    "qbr_reports",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "compute_pipeline_inspection"
+   ],
+   "edges": [
+    "qbr-generator",
+    "revenue-intelligence"
+   ],
    "canais_realtime": [],
    "flags": [
     "security.mfa_enforced"
@@ -5229,7 +5250,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,

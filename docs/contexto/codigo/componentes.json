@@ -4347,7 +4347,7 @@
     "BattleArena"
    ],
    "export_default": null,
-   "linhas": 331,
+   "linhas": 344,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useSalesBattles",
@@ -5808,10 +5808,11 @@
     "CustomerSuccessHub"
    ],
    "export_default": null,
-   "linhas": 404,
+   "linhas": 452,
    "dominio": "components/customer-success",
    "hooks_locais": [
-    "useCustomerSuccess"
+    "useCustomerSuccess",
+    "useGenerateQBR"
    ],
    "tabelas": [],
    "edges": [],
@@ -8723,7 +8724,7 @@
     "GoalDistributionChart"
    ],
    "export_default": null,
-   "linhas": 228,
+   "linhas": 234,
    "dominio": "components/goals",
    "hooks_locais": [],
    "tabelas": [],
@@ -9985,7 +9986,7 @@
     "CriticalAlertsFeed"
    ],
    "export_default": null,
-   "linhas": 100,
+   "linhas": 112,
    "dominio": "components/pipeline-pulse",
    "hooks_locais": [],
    "tabelas": [],
@@ -10013,7 +10014,7 @@
     "PipelinePulseHub"
    ],
    "export_default": null,
-   "linhas": 74,
+   "linhas": 77,
    "dominio": "components/pipeline-pulse",
    "hooks_locais": [
     "usePipelinePulse"
@@ -10222,7 +10223,7 @@
     "PipelineBoard"
    ],
    "export_default": null,
-   "linhas": 622,
+   "linhas": 649,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
