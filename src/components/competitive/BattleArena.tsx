@@ -48,6 +48,10 @@ const BattleArenaComponent: FC<BattleArenaProps> = ({ className }) => {
   const [editingBattle, setEditingBattle] = useState<Battle | null>(null);
   const [showEdit, setShowEdit] = useState(false);
   const [cancelingBattle, setCancelingBattle] = useState<Battle | null>(null);
+  // O arquivo de batalhas cortava em 4 sem nenhuma forma de ver o resto; as
+  // encerradas já chegam todas no cliente (useSalesBattles), então expandir é
+  // local, sem rota nem query nova.
+  const [mostrarTodoHistorico, setMostrarTodoHistorico] = useState(false);
 
   // RLS de sales_battles: só admin/gestor edita ou cancela.
   const manageProps = isAdminOrManager
@@ -265,18 +269,27 @@ const BattleArenaComponent: FC<BattleArenaProps> = ({ className }) => {
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Finalizadas são histórico: sem editar/cancelar (o hook também só altera 'active'). */}
-            {completedBattles.slice(0, 4).map((b: Battle) => (
-              <BattleCardItem key={b.id} battle={b} />
-            ))}
+            {(mostrarTodoHistorico ? completedBattles : completedBattles.slice(0, 4)).map(
+              (b: Battle) => (
+                <BattleCardItem key={b.id} battle={b} />
+              )
+            )}
           </div>
-          <div className="flex justify-center pt-4">
-            <Button
-              variant="ghost"
-              className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 hover:text-primary transition-colors"
-            >
-              Ver Histórico de Batalhas <TrendingUp className="size-3 ml-2" />
-            </Button>
-          </div>
+          {completedBattles.length > 4 && (
+            <div className="flex justify-center pt-4">
+              <Button
+                variant="ghost"
+                className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 hover:text-primary transition-colors"
+                onClick={() => setMostrarTodoHistorico(!mostrarTodoHistorico)}
+                aria-expanded={mostrarTodoHistorico}
+              >
+                {mostrarTodoHistorico
+                  ? 'Mostrar Apenas as 4 Últimas'
+                  : `Ver Histórico de Batalhas (${completedBattles.length})`}{' '}
+                <TrendingUp className="size-3 ml-2" />
+              </Button>
+            </div>
+          )}
         </div>
       )}
 

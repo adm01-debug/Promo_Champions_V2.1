@@ -193,7 +193,13 @@ export const GoalDistributionChart: FC<GoalDistributionChartProps> = ({
           {data.map((entry, i) => (
             <button
               key={i}
+              type="button"
               onMouseEnter={() => setActiveIndex(i)}
+              // Só onMouseEnter deixava a legenda inacessível por toque e por
+              // teclado: no celular e no Tab a fatia nunca era destacada.
+              onFocus={() => setActiveIndex(i)}
+              onClick={() => setActiveIndex(i)}
+              aria-pressed={activeIndex === i}
               className={cn(
                 'flex items-center justify-between p-3 rounded-xl border transition-all text-left group/btn',
                 activeIndex === i

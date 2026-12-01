@@ -76,3 +76,23 @@ export const moduleLabel = (m: PulseAlert['module']) => {
   };
   return map[m];
 };
+
+/**
+ * Aba do Revenue Intelligence correspondente a cada módulo de alerta.
+ *
+ * O alerta do pulso traz `module`, não rota: sem esse mapa a seta do
+ * CriticalAlertsFeed não tem para onde ir. Os cinco valores existem como aba em
+ * src/components/revenue-intelligence/RevenueIntelligenceHub.tsx:160-164, que é
+ * a própria página onde o feed é montado — logo quem vê o alerta alcança o
+ * destino, sem mudança de papel.
+ */
+export const abaDoModulo = (m: PulseAlert['module']): string => {
+  const map: Record<PulseAlert['module'], string> = {
+    health: 'deal-health',
+    winloss: 'win-loss',
+    forecast: 'ai-forecast',
+    routing: 'lead-routing',
+    conversation: 'conversations',
+  };
+  return map[m];
+};
