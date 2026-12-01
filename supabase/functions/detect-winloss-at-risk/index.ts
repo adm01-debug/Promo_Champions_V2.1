@@ -1,9 +1,16 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
+import { OPEN_SALE_STATUSES } from "../_shared/sale-statuses.ts";
 import { computeAtRiskDeals, type LossPattern, type OpenDeal } from "./scoring.ts";
 
-const EXCLUDED_STATUSES = ["won", "lost", "completed"];
+// Lista branca de status ABERTO (_shared/sale-statuses.ts) em vez de excluir à
+// mão: o `.not('status','in',...)` de antes listava só won/lost/completed, então
+// 'closed' (86 vendas ganhas) e 'cancelled' (172) entravam como negócio aberto
+// "em risco" — 390 linhas onde só 132 estão de fato abertas, medido no banco em
+// 01/12/2026. `.in()` também exclui status NULL de forma explícita, em vez de
+// deixar o NOT IN avaliar NULL e descartar calado.
 
 interface RequestBody {
   force?: boolean;
@@ -15,7 +22,7 @@ function log(event: string, data: Record<string, unknown>) {
   console.info(JSON.stringify({ fn: "detect-winloss-at-risk", event, ...data }));
 }
 
-Deno.serve(withRequestId("detect-winloss-at-risk", async (req, _ctx) => {
+Deno.serve(withRequestId("detect-winloss-at-risk", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -56,7 +63,7 @@ Deno.serve(withRequestId("detect-winloss-at-risk", async (req, _ctx) => {
       supabase
         .from("sales")
         .select("id, client_name, amount, status, category, source, updated_at, created_at")
-        .not("status", "in", `(${EXCLUDED_STATUSES.join(",")})`)
+        .in("status", [...OPEN_SALE_STATUSES])
         .order("updated_at", { ascending: true })
         .limit(300),
     ]);
@@ -92,16 +99,17 @@ Deno.serve(withRequestId("detect-winloss-at-risk", async (req, _ctx) => {
     );
   } catch (e) {
     if (e instanceof UnauthorizedError) {
-      return new Response(JSON.stringify({ error: "unauthorized" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      return errorEnvelope("UNAUTHORIZED", "unauthorized", {
+        requestId: ctx.requestId,
       });
     }
-    console.error('detect-winloss-at-risk error:', e);
     const message = e instanceof Error ? e.message : "unknown";
     log("error", { message, duration_ms: Date.now() - startedAt });
-    return new Response(JSON.stringify({ error: message, deals: [] }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    // O detalhe fica no log estruturado; a resposta leva código opaco +
+    // request_id (o chamador já trata 500 pelo `error` do supabase-js, então o
+    // `deals: []` que ficava aqui nunca chegava ao hook).
+    return errorEnvelope("INTERNAL_ERROR", "falha ao detectar risco", {
+      requestId: ctx.requestId,
     });
   }
 }));

@@ -1,8 +1,14 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getStageProbabilities } from "../_shared/stage-probabilities.ts";
+import {
+  isLostSaleStatus,
+  isOpenSaleStatus,
+  isWonSaleStatus,
+} from "../_shared/sale-statuses.ts";
 
 
 
@@ -21,9 +27,14 @@ interface SaleRow {
   updated_at: string;
 }
 
-const isWon = (s: string) => ["completed", "won"].includes(s);
-const isLost = (s: string) => ["lost", "cancelled"].includes(s);
-const isOpen = (s: string) => !isWon(s) && !isLost(s);
+// Classificação de status vem de _shared/sale-statuses.ts. A versão local
+// omitia 'closed' do conjunto "ganha" — e o sync Bitrix24 grava ganho como
+// 'won' OU 'closed' (86 vendas assim no banco em 01/12/2026). Com o buraco,
+// essas 86 vendas GANHAS caíam no balde de negócio ABERTO e ganhavam linha em
+// deal_probability_scores como se ainda estivessem em disputa.
+const isWon = isWonSaleStatus;
+const isLost = isLostSaleStatus;
+const isOpen = isOpenSaleStatus;
 
 function blendProbability(baseline: number, winRate: number, confidence: number): number {
   // calibrated = baseline*0.3 + winRate*0.7*confidence + baseline*(1-confidence)*0.7
@@ -31,13 +42,13 @@ function blendProbability(baseline: number, winRate: number, confidence: number)
   return Math.max(0, Math.min(100, Math.round(w * 100) / 100));
 }
 
-Deno.serve(withRequestId("calibrate-win-probability", async (req, _ctx) => {
+Deno.serve(withRequestId("calibrate-win-probability", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "method_not_allowed" }), {
+    return errorEnvelope("BAD_REQUEST", "method_not_allowed", {
       status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      requestId: ctx.requestId,
     });
   }
 
@@ -49,9 +60,8 @@ Deno.serve(withRequestId("calibrate-win-probability", async (req, _ctx) => {
     );
     if (roleError) throw roleError;
     if (!isManager) {
-      return new Response(JSON.stringify({ error: "forbidden" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      return errorEnvelope("FORBIDDEN", "apenas admin/manager", {
+        requestId: ctx.requestId,
       });
     }
 
@@ -194,16 +204,16 @@ Deno.serve(withRequestId("calibrate-win-probability", async (req, _ctx) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
-    console.error("calibrate-win-probability error:", e);
     if (e instanceof UnauthorizedError) {
-      return new Response(JSON.stringify({ error: "unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      return errorEnvelope("UNAUTHORIZED", "unauthorized", {
+        requestId: ctx.requestId,
       });
     }
-    return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    ctx.log("error", "calibracao_falhou", {
+      error: e instanceof Error ? e.message : String(e),
+    });
+    return errorEnvelope("INTERNAL_ERROR", "falha ao calibrar probabilidades", {
+      requestId: ctx.requestId,
+    });
   }
 }));
