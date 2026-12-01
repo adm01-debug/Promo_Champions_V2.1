@@ -1,4 +1,5 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { errorEnvelope } from '../_shared/http-envelope.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
@@ -7,6 +8,11 @@ import {
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
 import { getStageProbabilities } from '../_shared/stage-probabilities.ts';
+import {
+  isWonSaleStatus,
+  LOST_SALE_STATUSES,
+  WON_SALE_STATUSES,
+} from '../_shared/sale-statuses.ts';
 import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
 
 
@@ -57,7 +63,7 @@ interface PredictiveSnapshot {
 }
 
 Deno.serve(
-  withRequestId('predictive-intelligence', async (req, _ctx) => {
+  withRequestId('predictive-intelligence', async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -68,15 +74,16 @@ Deno.serve(
       caller = await getUserClient(req);
     } catch (error) {
       if (error instanceof UnauthorizedError) {
-        return new Response(JSON.stringify({ error: 'unauthorized' }), {
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        return errorEnvelope('UNAUTHORIZED', 'unauthorized', {
+          requestId: ctx.requestId,
         });
       }
-      console.error('predictive-intelligence authorization failed:', error);
-      return new Response(JSON.stringify({ error: 'authorization_unavailable' }), {
+      ctx.log('error', 'authorization_failed', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return errorEnvelope('INTERNAL_ERROR', 'authorization_unavailable', {
         status: 503,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        requestId: ctx.requestId,
       });
     }
 
@@ -113,7 +120,10 @@ Deno.serve(
         supabase
           .from('sales')
           .select('id, amount, status, created_at, updated_at')
-          .in('status', ['completed', 'won', 'cancelled', 'lost'])
+          // Listas canônicas de _shared/sale-statuses.ts: a lista escrita à mão
+          // aqui omitia 'closed', e o sync Bitrix24 grava ganho como
+          // 'won' OU 'closed' (86 vendas assim no banco em 01/12/2026).
+          .in('status', [...WON_SALE_STATUSES, ...LOST_SALE_STATUSES])
           .gte('created_at', past90.toISOString())
           .limit(1000),
         supabase.from('clients').select('id, name, total_value, updated_at').limit(500),
@@ -203,17 +213,15 @@ Deno.serve(
 
       // TRENDS
       const won30 = closedDeals.filter(
-        d => ['completed', 'won'].includes(d.status) && new Date(d.created_at) >= past30
+        d => isWonSaleStatus(d.status) && new Date(d.created_at) >= past30
       ).length;
       const total30 = closedDeals.filter(d => new Date(d.created_at) >= past30).length;
-      const won90 = closedDeals.filter(d =>
-        ['completed', 'won'].includes(d.status)
-      ).length;
+      const won90 = closedDeals.filter(d => isWonSaleStatus(d.status)).length;
       const total90 = closedDeals.length;
       const winRate30 = total30 ? (won30 / total30) * 100 : 0;
       const winRate90 = total90 ? (won90 / total90) * 100 : 0;
       const cycles = closedDeals
-        .filter(d => ['completed', 'won'].includes(d.status))
+        .filter(d => isWonSaleStatus(d.status))
         .map(
           d =>
             (new Date(d.updated_at).getTime() - new Date(d.created_at).getTime()) /
@@ -333,19 +341,16 @@ Deno.serve(
       });
     } catch (e) {
       if (e instanceof UnauthorizedError) {
-        return new Response(JSON.stringify({ error: 'unauthorized' }), {
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        return errorEnvelope('UNAUTHORIZED', 'unauthorized', {
+          requestId: ctx.requestId,
         });
       }
-      console.error('predictive-intelligence error:', e);
-      return new Response(
-        JSON.stringify({ error: e instanceof Error ? e.message : 'Unknown' }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
-      );
+      ctx.log('error', 'predictive_falhou', {
+        error: e instanceof Error ? e.message : String(e),
+      });
+      return errorEnvelope('INTERNAL_ERROR', 'falha ao calcular a previsão', {
+        requestId: ctx.requestId,
+      });
     }
   })
 );
