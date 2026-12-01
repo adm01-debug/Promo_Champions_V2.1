@@ -51,58 +51,57 @@ function arquivosFonte(dir: string, out: string[] = []) {
   return out;
 }
 
+/** Há `// paginacao-safe:` no bloco de comentário imediatamente acima? */
+function temEscape(linhas: string[], i: number): boolean {
+  for (let k = i - 1; k >= 0; k--) {
+    const t = (linhas[k] ?? '').trim();
+    if (t === '') continue;
+    if (!t.startsWith('//')) return false;
+    if (/paginacao-safe:/i.test(t)) return true;
+  }
+  return false;
+}
+
+/** Texto da cadeia, do `.from(...)` até o primeiro `;`. */
+function cadeiaDesde(linhas: string[], i: number): string {
+  const trecho: string[] = [];
+  for (let k = i; k < Math.min(i + 20, linhas.length); k++) {
+    trecho.push(linhas[k] ?? '');
+    if ((linhas[k] ?? '').includes(';')) break;
+  }
+  return trecho.join('\n');
+}
+
+/** A cadeia lê a tabela inteira e pode ser truncada em 1000 linhas? */
+function leTabelaInteira(txt: string): boolean {
+  if (!txt.includes('.select(')) return false;
+  if (RE_ESCRITA.test(txt)) return false;
+  if (RE_SEGURO.test(txt)) return false;
+  if (RE_JANELA_DATA.test(txt)) return false;
+  if (RE_EQ_REGISTRO.test(txt)) return false;
+  return true;
+}
+
+function infratoresEm(arquivo: string): string[] {
+  const src = readFileSync(arquivo, 'utf8');
+  if (!RE_FROM.test(src)) return [];
+  if (arquivo.endsWith('fetchAllRows.ts')) return [];
+
+  const linhas = src.split('\n');
+  const achados: string[] = [];
+  for (let i = 0; i < linhas.length; i++) {
+    const linha = linhas[i] ?? '';
+    if (!RE_FROM.test(linha)) continue;
+    if (temEscape(linhas, i)) continue;
+    if (!leTabelaInteira(cadeiaDesde(linhas, i))) continue;
+    achados.push(`${arquivo}:${i + 1}  →  ${linha.trim().slice(0, 120)}`);
+  }
+  return achados;
+}
+
 describe('guard-rail de paginação (fetchAllRows)', () => {
   it('nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows', () => {
-    const infratores: string[] = [];
-
-    for (const arquivo of arquivosFonte('src')) {
-      const src = readFileSync(arquivo, 'utf8');
-      if (!RE_FROM.test(src)) continue;
-      if (arquivo.endsWith('fetchAllRows.ts')) continue;
-
-      const linhas = src.split('\n');
-      for (let i = 0; i < linhas.length; i++) {
-        if (!RE_FROM.test(linhas[i] ?? '')) continue;
-
-        // escape explícito no bloco de comentário imediatamente acima
-        // (o motivo medido costuma ocupar mais de uma linha)
-        let anterior = i - 1;
-        let escapou = false;
-        while (anterior >= 0) {
-          const t = (linhas[anterior] ?? '').trim();
-          if (t === '') {
-            anterior--;
-            continue;
-          }
-          if (!t.startsWith('//')) break;
-          if (/paginacao-safe:/i.test(t)) {
-            escapou = true;
-            break;
-          }
-          anterior--;
-        }
-        if (escapou) continue;
-
-        // a cadeia vai do .from(...) até o primeiro ';'
-        const cadeia: string[] = [];
-        for (let j = i; j < Math.min(i + 20, linhas.length); j++) {
-          cadeia.push(linhas[j] ?? '');
-          if ((linhas[j] ?? '').includes(';')) break;
-        }
-        const txt = cadeia.join('\n');
-
-        if (!txt.includes('.select(')) continue;
-        if (RE_ESCRITA.test(txt)) continue;
-        if (RE_SEGURO.test(txt)) continue;
-        if (RE_JANELA_DATA.test(txt)) continue;
-        if (RE_EQ_REGISTRO.test(txt)) continue;
-
-        infratores.push(
-          `${arquivo}:${i + 1}  →  ${(linhas[i] ?? '').trim().slice(0, 120)}`
-        );
-      }
-    }
-
+    const infratores = arquivosFonte('src').flatMap(infratoresEm);
     expect(infratores).toEqual([]);
   });
 
