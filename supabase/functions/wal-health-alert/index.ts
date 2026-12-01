@@ -10,7 +10,8 @@
 //
 // Secrets requeridos:
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   (auto-injetados)
-//   SLACK_WEBHOOK_URL                          (obrigatório)
+//   SLACK_WEBHOOK_URL                          (opcional — sem ele o alerta
+//                                               sai só pela escalação/e-mail)
 //   WAL_MAX_SLOT_LAG_BYTES, WAL_SIZE_ALERT_BYTES (opcionais)
 //
 // Deploy: automaticamente pelo Lovable. Agende via cron pg_cron chamando
@@ -107,19 +108,6 @@ Deno.serve(
         Deno.env.get("WAL_SIZE_ALERT_BYTES") ?? DEFAULT_WAL_SIZE,
       );
 
-      if (!slack) {
-        return new Response(
-          JSON.stringify({
-            error: "SLACK_WEBHOOK_URL not configured",
-            hint: "Adicione o secret SLACK_WEBHOOK_URL para habilitar alertas.",
-          }),
-          {
-            status: 503,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          },
-        );
-      }
-
       const supabase = createClient(url, serviceKey, {
         auth: { persistSession: false },
       });
@@ -206,7 +194,12 @@ Deno.serve(
         alerts.join("\n") +
         `\n\nRunbook: ${runbookUrl("wal-health")}`;
 
-      await postSlack(
+      // Sem SLACK_WEBHOOK_URL o alerta NÃO é abortado: segue pela escalação
+      // abaixo (Slack de escalação / e-mail Resend aos admins). Antes esta
+      // função devolvia 503 antes de checar qualquer coisa, então o alerta de
+      // saúde do WAL não chegava a ninguém.
+      if (slack) {
+        await postSlack(
         slack,
         text,
         [
@@ -224,7 +217,8 @@ Deno.serve(
           },
         ],
         ctx.requestId,
-      );
+        );
+      }
 
       // ALERT-ESCAL: alertas de WAL são sempre críticos — escala para canal
       // externo dedicado (Slack de escalação / Resend) quando configurado.
