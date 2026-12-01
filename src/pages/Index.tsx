@@ -50,6 +50,7 @@ import { Button } from '@/components/ui/button';
 import { DevKpiDebugPanel } from '@/components/dashboard/DevKpiDebugPanel';
 
 import { formatBRL } from '@/lib/money';
+import { QueryErrorState } from '@/components/QueryErrorState';
 // Lazy-loaded modules for better performance
 const OverviewModule = lazy(() =>
   import('@/components/dashboard/modules/OverviewModule').then(m => ({
@@ -113,11 +114,14 @@ const Index = () => {
   const [period, setPeriod] = useState<KPIPeriod>('current_month');
   const { salesperson } = useAuth();
 
-  const { data: kpis, isLoading } = useDashboardKPIsPeriod(
-    period,
-    salesperson?.id,
-    salesperson?.role
-  );
+  const {
+    data: kpis,
+    isLoading,
+    isError: kpisFalhou,
+    error: kpisErro,
+    fetchStatus: kpisFetchStatus,
+    refetch: recarregarKpis,
+  } = useDashboardKPIsPeriod(period, salesperson?.id, salesperson?.role);
   const { data: goalsData } = useGoalsDashboard();
   const { data: salesTrend } = useSalesChartData('30d');
   const priorities = useDashboardPriorities();
@@ -144,6 +148,19 @@ const Index = () => {
   }
 
   const isSDR = salesperson?.role === 'sdr';
+
+  /**
+   * `?? 0` em cima de uma consulta que QUEBROU dava zero, e zero caía no
+   * DashboardEmptyState — cuja copia e de onboarding ("Registre seu primeiro
+   * faturamento"). Cliente pagante com falha de RLS ou de rede via tela de
+   * boas-vindas em vez de "deu erro".
+   *
+   * `fetchStatus === 'paused'` cobre o segundo caminho: com
+   * networkMode 'offlineFirst' (App.tsx) e sem internet, a tentativa falha e o
+   * retry fica pausado — `isError` continua false, `isLoading` false e `data`
+   * undefined. Sem este teste, estar offline tambem virava "voce nao tem nada".
+   */
+  const kpisIndisponiveis = kpisFalhou || (kpisFetchStatus === 'paused' && !kpis);
 
   const hasRevenue = (kpis?.current.totalRevenue ?? 0) > 0;
   const hasSales = (kpis?.current.totalSales ?? 0) > 0;
@@ -242,7 +259,21 @@ const Index = () => {
         <SkeletonTransition isLoading={isLoading} skeleton={<DashboardLoadingSkeleton />}>
           <div className="space-y-8">
             {/* KPI Overview */}
-            {!hasRevenue && !hasSales && !hasClients ? (
+            {kpisIndisponiveis ? (
+              <motion.div
+                variants={itemVariants}
+                initial="hidden"
+                animate="visible"
+                className="w-full"
+              >
+                <QueryErrorState
+                  error={kpisErro}
+                  variant="full"
+                  message="Não conseguimos carregar seus indicadores agora. Isto não significa que você não tem vendas."
+                  onRetry={() => void recarregarKpis()}
+                />
+              </motion.div>
+            ) : !hasRevenue && !hasSales && !hasClients ? (
               <motion.div
                 variants={itemVariants}
                 initial="hidden"
