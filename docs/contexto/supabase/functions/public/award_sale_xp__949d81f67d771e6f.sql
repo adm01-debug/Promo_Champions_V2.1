@@ -29,14 +29,10 @@ BEGIN
     RAISE EXCEPTION 'Venda não encontrada' USING ERRCODE = 'P0002';
   END IF;
 
-  -- Posse: todo cliente recebe o broadcast e pode disparar o crédito
-  -- (idempotente por sale_id), mas só o dono da venda, admin/manager ou
-  -- service_role recebem os totais — os demais recebem {'awarded': true}.
   v_full_result := auth.role() = 'service_role'
     OR public.is_admin_or_manager(auth.uid())
     OR v_sale.salesperson_id = public.get_current_salesperson_id();
 
-  -- Status ganho canônico: WON/COUNTED = ('completed','won','closed').
   IF v_sale.status IS NULL
      OR NOT (v_sale.status = ANY (ARRAY['completed','won','closed'])) THEN
     RETURN jsonb_build_object('awarded', false, 'reason', 'sale_not_won');
@@ -56,8 +52,6 @@ BEGIN
     RETURN jsonb_build_object('awarded', false, 'reason', 'no_xp', 'xp_awarded', 0);
   END IF;
 
-  -- Idempotência: N clientes recebem o broadcast e chamam juntos — o lock
-  -- por sale_id serializa e o check em xp_history credita uma única vez.
   PERFORM pg_advisory_xact_lock(hashtext('award_sale_xp:' || p_sale_id::text));
 
   IF EXISTS (
@@ -81,8 +75,6 @@ BEGIN
               THEN ' — ' || v_sale.client_name ELSE '' END
   );
 
-  -- Nível pelos thresholds vivos do app_config (mesma regra do frontend:
-  -- nível = quantidade de thresholds <= total_xp).
   SELECT value INTO v_thresholds
     FROM public.app_config WHERE key = 'xp.level_thresholds';
   v_thresholds := COALESCE(v_thresholds,
@@ -97,10 +89,14 @@ BEGIN
    WHERE v::numeric <= v_old_xp;
   v_prev_level := GREATEST(v_prev_level, 1);
 
-  UPDATE public.salesperson_xp
-     SET current_level = GREATEST(current_level, v_new_level),
-         updated_at = now()
-   WHERE salesperson_id = v_sale.salesperson_id;
+  -- AQUI ESTA A CORRECAO: era UPDATE puro, que nao fazia nada quando o
+  -- vendedor ainda nao tinha linha no agregado.
+  INSERT INTO public.salesperson_xp (salesperson_id, total_xp, current_level, updated_at)
+  VALUES (v_sale.salesperson_id, v_new_xp, v_new_level, now())
+  ON CONFLICT (salesperson_id) DO UPDATE
+    SET total_xp = EXCLUDED.total_xp,
+        current_level = GREATEST(public.salesperson_xp.current_level, EXCLUDED.current_level),
+        updated_at = now();
 
   IF NOT v_full_result THEN
     RETURN jsonb_build_object('awarded', true);

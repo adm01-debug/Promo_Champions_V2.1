@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#836)",
    "fix(db): award_sale_xp passa a gravar o total do vendedor (#835)",
    "fix(ui): battle card da virada de sentimento deixa de ser decorativo (#834)",
    "feat(db): webhook de win/loss passa a ser entregue de verdade (#830)",
-   "fix(ui): painel de segurança mostra bloqueio geográfico real, sem mapa falso (#833)",
-   "feat(ui): integridade de cotação → pedido passa a aparecer no painel (#832)"
+   "fix(ui): painel de segurança mostra bloqueio geográfico real, sem mapa falso (#833)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

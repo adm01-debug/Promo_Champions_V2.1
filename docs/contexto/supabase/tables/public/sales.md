@@ -148,6 +148,7 @@
 | public.whatsapp_conversations | whatsapp_conversations_sale_id_fkey | sale_id | CASCADE |
 | public.win_loss_analyses | win_loss_analyses_sale_id_fkey | sale_id | CASCADE |
 | public.win_probability_deal_calibrations | win_probability_deal_calibrations_sale_id_fkey | sale_id | CASCADE |
+| public.winloss_webhook_outbox | winloss_webhook_outbox_sale_id_fkey | sale_id | CASCADE |
 
 
 ## Índices
@@ -352,6 +353,7 @@
 | trg_record_sale_stage_transition | AFTER | INSERT OR UPDATE | ROW | enabled | public.record_sale_stage_transition |
 | trg_refresh_ranking_on_sale_change | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | public.trg_refresh_ranking_on_sale |
 | trg_sales_stamp_closed_at | BEFORE | INSERT OR UPDATE | ROW | enabled | public.trg_sales_stamp_closed_at |
+| trg_winloss_enqueue_from_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_winloss_enqueue_from_sale |
 | update_bets_on_sale | AFTER | INSERT OR UPDATE | ROW | enabled | private.trigger_update_performance_bets |
 | update_sales_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 | update_territories_on_sale | AFTER | INSERT OR UPDATE | ROW | enabled | private.trigger_update_territories |

@@ -33,7 +33,8 @@ BEGIN
       'bitrix24-sync',
       'semantic-reindex-batch',
       'supply-dispatch',
-      'credit-dispatch'
+      'credit-dispatch',
+      'winloss-webhook-drain'
     ]::text[])
   ) THEN
     RAISE EXCEPTION 'internal_edge_job_not_allowed';

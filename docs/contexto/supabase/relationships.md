@@ -420,6 +420,7 @@
 | public.winloss_webhook_alerts | subscription_id | public.winloss_webhook_subscriptions | id | CASCADE | NO ACTION |
 | public.winloss_webhook_dead_letters | subscription_id | public.winloss_webhook_subscriptions | id | CASCADE | NO ACTION |
 | public.winloss_webhook_deliveries | subscription_id | public.winloss_webhook_subscriptions | id | CASCADE | NO ACTION |
+| public.winloss_webhook_outbox | sale_id | public.sales | id | CASCADE | NO ACTION |
 | public.winloss_webhook_replay_audit | dead_letter_id | public.winloss_webhook_dead_letters | id | CASCADE | NO ACTION |
 | public.workflow_executions | workflow_id | public.workflows | id | CASCADE | NO ACTION |
 | public.workflow_rules | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |

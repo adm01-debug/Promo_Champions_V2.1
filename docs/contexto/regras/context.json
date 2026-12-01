@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "192dd98ccee3eb0ae787719aefc468089cf18c1f",
+  "sha": "b35a6ae8f42a8b719f1f6b79f5fb13e51e5788e5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 22:51 UTC",
+  "generated_at": "2026-12-01 23:16 UTC",
   "files_total": 3813,
   "code_files": 3437,
   "code_lines": 497111
@@ -305724,10 +305724,19 @@
   }
  },
  "git": {
-  "sha": "192dd98ccee3eb0ae787719aefc468089cf18c1f",
+  "sha": "b35a6ae8f42a8b719f1f6b79f5fb13e51e5788e5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b35a6ae",
+    "date": "2026-12-01",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#836)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
    {
     "sha": "192dd98",
     "date": "2026-12-01",
@@ -306107,16 +306116,6 @@
      "src/pages/VictoryFeedPage.tsx",
      "src/test/clicavel-teclado.test.ts"
     ]
-   },
-   {
-    "sha": "4806eaa",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): ícone do iPhone deixa de ser 404 e ganha teste de existência (#810)",
-    "files": [
-     "index.html",
-     "src/config/assets-referenciados.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -306147,6 +306146,10 @@
    [
     "src/components/notifications/NotificationCenter.tsx",
     2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    1
    ],
    [
     "docs/runbooks/xp-backfill.md",
@@ -306194,10 +306197,6 @@
    ],
    [
     "src/components/admin/QuoteToSaleInvariantsCard.tsx",
-    1
-   ],
-   [
-    "src/hooks/admin/useQuoteToSaleInvariants.test.ts",
     1
    ]
   ]

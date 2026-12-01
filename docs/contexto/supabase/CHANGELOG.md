@@ -2,6 +2,21 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 23:15 UTC
+
+- **colunas** adicionado (11): `public.winloss_webhook_outbox.attempts`, `public.winloss_webhook_outbox.created_at`, `public.winloss_webhook_outbox.delivered_at`, `public.winloss_webhook_outbox.event`, `public.winloss_webhook_outbox.id`, `public.winloss_webhook_outbox.last_error`, `public.winloss_webhook_outbox.next_attempt_at`, `public.winloss_webhook_outbox.payload`, `public.winloss_webhook_outbox.sale_id`, `public.winloss_webhook_outbox.status`, `public.winloss_webhook_outbox.updated_at`
+- **constraints** adicionado (4): `public.winloss_webhook_outbox.winloss_webhook_outbox_pkey`, `public.winloss_webhook_outbox.winloss_webhook_outbox_sale_event_key`, `public.winloss_webhook_outbox.winloss_webhook_outbox_sale_id_fkey`, `public.winloss_webhook_outbox.winloss_webhook_outbox_status_check`
+- **cron jobs** adicionado (1): `127:winloss-webhook-drain-5min`
+- **functions** adicionado (4): `public.claim_winloss_outbox(p_limit integer)`, `public.finish_winloss_outbox(p_ids uuid[], p_ok boolean, p_error text)`, `public.tg_winloss_enqueue_from_sale()`, `public.tg_winloss_outbox_touch_updated_at()`
+- **functions** alterado (8): `public.award_sale_xp(p_sale_id uuid)`, `public.award_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_description text, p_source_type text, p_source_id uuid)`, `public.get_current_salesperson_id()`, `public.internal_edge_job_timeout_ms(p_function_name text)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.post_internal_edge_job(p_function_name text, p_attempt integer, p_max_attempts integer)`, `public.trigger_internal_edge_job(p_function_name text)`
+- **grants** adicionado (2): `public.winloss_webhook_outbox:authenticated`, `public.winloss_webhook_outbox:service_role`
+- **indexes** adicionado (4): `public.idx_winloss_outbox_due`, `public.idx_winloss_outbox_sale`, `public.winloss_webhook_outbox_pkey`, `public.winloss_webhook_outbox_sale_event_key`
+- **lints** adicionado (1): `policy_auth_fn_not_wrapped:public.winloss_webhook_outbox.winloss_webhook_outbox_admin_read`
+- **migrations** adicionado (2): `20261201234500_20261201234500_winloss_webhook_outbox`, `20261202004500_20261202004500_award_sale_xp_mantem_total_e_backfill`
+- **policies (RLS)** adicionado (1): `public.winloss_webhook_outbox.winloss_webhook_outbox_admin_read`
+- **tabelas** adicionado (1): `public.winloss_webhook_outbox`
+- **triggers** adicionado (2): `public.sales.trg_winloss_enqueue_from_sale`, `public.winloss_webhook_outbox.trg_winloss_outbox_updated_at`
+
 ## 2026-12-01 22:19 UTC
 
 - **functions** alterado (1): `public.get_industry_benchmark_stats(_company_ids uuid[], _days integer)`

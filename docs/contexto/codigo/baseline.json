@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "192dd98ccee3eb0ae787719aefc468089cf18c1f",
+  "commit": "b35a6ae8f42a8b719f1f6b79f5fb13e51e5788e5",
   "branch": "main",
-  "data_commit": "2026-12-01T19:51:07-03:00",
+  "data_commit": "2026-12-01T23:02:04Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b35a6ae",
+    "data": "2026-12-01",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#836)"
+   },
    {
     "sha": "192dd98",
     "data": "2026-12-01",
@@ -126,11 +131,6 @@
     "sha": "3f8ac5a",
     "data": "2026-12-01",
     "assunto": "fix(bi): venda ganha como \"closed\" volta a contar em 4 edge functions (#817)"
-   },
-   {
-    "sha": "107ae02",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): regra global de carteira sai da aba de quem não é admin (#816)"
    }
   ],
   "arquivos_mudados_7d": 314,
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 266
+    "commits": 265
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 21
+    "commits": 22
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3801,
   "arquivos_codigo": 2696,
-  "linhas_codigo": 459433,
+  "linhas_codigo": 459496,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -612,7 +612,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 26793
+   "linhas": 26856
   },
   "src/lib": {
    "arquivos": 84,
@@ -678,7 +678,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26400
+   "linhas": 26463
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

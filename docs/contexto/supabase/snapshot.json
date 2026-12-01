@@ -57739,6 +57739,149 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "sale_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "event",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "payload",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": "'pending'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "status",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "attempts",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "last_error",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "next_attempt_at",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "delivered_at",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 10,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 11,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Coluna id da tabela public.winloss_webhook_replay_audit. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -80911,6 +81054,77 @@
       },
       {
         "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "winloss_webhook_outbox_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "sale_id",
+          "event"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (sale_id, event)",
+        "name": "winloss_webhook_outbox_sale_event_key",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
+          "sale_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE",
+        "name": "winloss_webhook_outbox_sale_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "sales",
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "status"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'processing'::text, 'delivered'::text, 'dead'::text]))",
+        "name": "winloss_webhook_outbox_status_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "dead_letter_id"
         ],
         "deferrable": false,
@@ -81652,6 +81866,15 @@
           "jobid": 126,
           "jobname": "credit-dispatch-1min",
           "schedule": "* * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('winloss-webhook-drain');",
+          "database": "postgres",
+          "jobid": 127,
+          "jobname": "winloss-webhook-drain-5min",
+          "schedule": "6-59/5 * * * *",
           "username": "postgres"
         }
       ]
@@ -84813,9 +85036,13 @@
             {
               "file": "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.trg_award_sale_xp"
@@ -84823,12 +85050,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Credita XP de venda com amount derivado do banco (nunca do cliente). Idempotente por sale_id. Caller que não é o dono/admin recebe retorno mínimo; service_role chama em nome do dono.",
+        "comment": "Credita XP de venda com amount derivado do banco (nunca do cliente). Idempotente por sale_id. Grava historico em xp_history E o agregado em salesperson_xp (UPSERT: antes era UPDATE puro e nao criava a linha do vendedor sem agregado). Caller que nao e dono/admin recebe retorno minimo; service_role chama em nome do dono.",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "9a203148ae1d7d5e",
+        "definition_sha": "f25839f76c01f936",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -84846,8 +85073,13 @@
       {
         "args": "p_salesperson_id uuid, p_xp_amount integer, p_description text, p_source_type text, p_source_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -85955,6 +86187,41 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "claim_weekly_challenge_reward",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_limit integer",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/winloss-webhook-drain/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "190ea17793cf6d3e",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "claim_winloss_outbox",
         "owner": "postgres",
         "returns": "jsonb",
         "schema": "public",
@@ -87242,6 +87509,41 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "finish_supply_outbox",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_ids uuid[], p_ok boolean, p_error text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/winloss-webhook-drain/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "2807a895f7bf006f",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "finish_winloss_outbox",
         "owner": "postgres",
         "returns": "integer",
         "schema": "public",
@@ -89453,7 +89755,7 @@
               "hits": 8
             }
           ],
-          "code_total_files": 82,
+          "code_total_files": 83,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -91355,7 +91657,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "02a5953a5e090c1c",
+        "definition_sha": "de6d6a19edae4342",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -91495,7 +91797,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 191,
+          "code_total_files": 193,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -91683,7 +91985,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 191,
+          "code_total_files": 193,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -93113,9 +93415,13 @@
             {
               "file": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.retry_pending_internal_edge_jobs",
@@ -95497,6 +95803,80 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_winloss_enqueue_from_sale"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "29fb3c4d96e8ab79",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_winloss_enqueue_from_sale",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.winloss_webhook_outbox.trg_winloss_outbox_updated_at"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "82af4b47d0feaca4",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_winloss_outbox_touch_updated_at",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_workflow_id uuid, p_active boolean",
         "callers": {
           "code": [
@@ -96177,9 +96557,13 @@
             {
               "file": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 13,
+          "code_total_files": 14,
           "cron": [
             "36:notify-v4-quote-status-every-5min",
             "37:check-v4-callback-alerts-every-5min",
@@ -96205,7 +96589,8 @@
             "88:scheduled-reports-runner-hourly",
             "95:semantic-reindex-daily",
             "125:supply-dispatch-1min",
-            "126:credit-dispatch-1min"
+            "126:credit-dispatch-1min",
+            "127:winloss-webhook-drain-5min"
           ],
           "db": [
             "public.admin_edge_cron_status"
@@ -96218,7 +96603,7 @@
           "search_path=public, net"
         ],
         "definition": null,
-        "definition_sha": "174eefca9920cf59",
+        "definition_sha": "f1c80d513a15721f",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -105547,6 +105932,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "winloss_webhook_dispatch_metrics"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "winloss_webhook_outbox"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "winloss_webhook_outbox"
         },
         {
           "grantee": "anon",
@@ -125858,6 +126255,63 @@
       },
       {
         "columns": [
+          "next_attempt_at"
+        ],
+        "definition": "CREATE INDEX idx_winloss_outbox_due ON public.winloss_webhook_outbox USING btree (next_attempt_at) WHERE (status = 'pending'::text)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_winloss_outbox_due",
+        "predicate": "(status = 'pending'::text)",
+        "schema": "public",
+        "table": "winloss_webhook_outbox"
+      },
+      {
+        "columns": [
+          "sale_id"
+        ],
+        "definition": "CREATE INDEX idx_winloss_outbox_sale ON public.winloss_webhook_outbox USING btree (sale_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_winloss_outbox_sale",
+        "predicate": null,
+        "schema": "public",
+        "table": "winloss_webhook_outbox"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX winloss_webhook_outbox_pkey ON public.winloss_webhook_outbox USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "winloss_webhook_outbox_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "winloss_webhook_outbox"
+      },
+      {
+        "columns": [
+          "sale_id",
+          "event"
+        ],
+        "definition": "CREATE UNIQUE INDEX winloss_webhook_outbox_sale_event_key ON public.winloss_webhook_outbox USING btree (sale_id, event)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "winloss_webhook_outbox_sale_event_key",
+        "predicate": null,
+        "schema": "public",
+        "table": "winloss_webhook_outbox"
+      },
+      {
+        "columns": [
           "created_at"
         ],
         "definition": "CREATE INDEX idx_wh_replay_audit_created ON public.winloss_webhook_replay_audit USING btree (created_at DESC)",
@@ -131069,6 +131523,12 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.winloss_webhook_outbox.winloss_webhook_outbox_admin_read",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.winloss_webhook_replay_audit.Admins/Managers can view replay audit",
         "severity": "BAIXA"
       },
@@ -135211,6 +135671,16 @@
         "name": "20261201220000_benchmark_setorial_real",
         "statements": null,
         "version": "20261201220000"
+      },
+      {
+        "name": "20261201234500_winloss_webhook_outbox",
+        "statements": null,
+        "version": "20261201234500"
+      },
+      {
+        "name": "20261202004500_award_sale_xp_mantem_total_e_backfill",
+        "statements": null,
+        "version": "20261202004500"
       }
     ],
     "policies": [
@@ -147124,6 +147594,18 @@
       },
       {
         "cmd": "SELECT",
+        "name": "winloss_webhook_outbox_admin_read",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "winloss_webhook_outbox",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
         "name": "Admins/Managers can view replay audit",
         "permissive": "PERMISSIVE",
         "roles": [
@@ -154384,6 +154866,21 @@
         "schema": "public"
       },
       {
+        "comment": "Fila de eventos de fechamento de venda a entregar por winloss-webhook-dispatcher. Produtor: trigger trg_winloss_enqueue_from_sale. Consumidor: edge function winloss-webhook-drain, agendada em winloss-webhook-drain-1min.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "winloss_webhook_outbox",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": "Tabela public.winloss_webhook_replay_audit. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), dead_letter_id uuid NULLABLE, delivery_id uuid NULLABLE, source text NOT NULL, request_id uuid NOT NULL, actor_user_id uuid NOT NULL, actor_email text NULLABLE, succeeded boolean NOT NULL, status_label text NOT NULL, http_status integer NOT NULL DEFAULT 0, error text NULLABLE, attempts integer NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: dead_letter_id → public.winloss_webhook_dead_letters(id).",
         "from_extension": false,
         "is_partition": false,
@@ -157696,6 +158193,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_winloss_enqueue_from_sale AFTER INSERT OR UPDATE OF status ON sales FOR EACH ROW EXECUTE FUNCTION tg_winloss_enqueue_from_sale()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.tg_winloss_enqueue_from_sale",
+        "level": "ROW",
+        "name": "trg_winloss_enqueue_from_sale",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER update_bets_on_sale AFTER INSERT OR UPDATE ON sales FOR EACH ROW EXECUTE FUNCTION private.trigger_update_performance_bets()",
         "events": "INSERT OR UPDATE",
         "function": "private.trigger_update_performance_bets",
@@ -158793,6 +159301,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "winloss_webhook_dead_letters",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_winloss_outbox_updated_at BEFORE UPDATE ON winloss_webhook_outbox FOR EACH ROW EXECUTE FUNCTION tg_winloss_outbox_touch_updated_at()",
+        "events": "UPDATE",
+        "function": "public.tg_winloss_outbox_touch_updated_at",
+        "level": "ROW",
+        "name": "trg_winloss_outbox_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "winloss_webhook_outbox",
         "timing": "BEFORE"
       },
       {

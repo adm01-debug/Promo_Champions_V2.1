@@ -1413,6 +1413,10 @@ Uso e tamanho em `stats.md`.
 | public.winloss_webhook_dispatch_metrics | idx_winloss_webhook_dispatch_metrics_event_created | btree | event, created_at | não | sim |  |
 | public.winloss_webhook_dispatch_metrics | idx_winloss_webhook_dispatch_metrics_metric_created | btree | metric, created_at | não | sim |  |
 | public.winloss_webhook_dispatch_metrics | winloss_webhook_dispatch_metrics_pkey | btree | id | sim | sim |  |
+| public.winloss_webhook_outbox | idx_winloss_outbox_due | btree | next_attempt_at | não | sim | `(status = 'pending'::text)` |
+| public.winloss_webhook_outbox | idx_winloss_outbox_sale | btree | sale_id | não | sim |  |
+| public.winloss_webhook_outbox | winloss_webhook_outbox_pkey | btree | id | sim | sim |  |
+| public.winloss_webhook_outbox | winloss_webhook_outbox_sale_event_key | btree | sale_id, event | sim | sim |  |
 | public.winloss_webhook_replay_audit | idx_wh_replay_audit_created | btree | created_at | não | sim |  |
 | public.winloss_webhook_replay_audit | idx_wh_replay_audit_dead_letter | btree | dead_letter_id, created_at | não | sim |  |
 | public.winloss_webhook_replay_audit | idx_wh_replay_audit_delivery | btree | delivery_id, created_at | não | sim |  |

@@ -1280,6 +1280,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.winloss_webhook_dispatch_metrics | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.winloss_webhook_dispatch_metrics | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.winloss_webhook_dispatch_metrics | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.winloss_webhook_outbox | authenticated | SELECT |
+| public.winloss_webhook_outbox | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.winloss_webhook_replay_audit | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.winloss_webhook_replay_audit | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.winloss_webhook_replay_audit | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

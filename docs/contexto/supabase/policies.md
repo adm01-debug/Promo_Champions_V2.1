@@ -997,6 +997,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.winloss_webhook_dead_letters | Admins can view dead letters | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.winloss_webhook_deliveries | Admins read webhook deliveries | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.winloss_webhook_dispatch_metrics | Admins can view dispatch metrics | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| public.winloss_webhook_outbox | winloss_webhook_outbox_admin_read | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.winloss_webhook_replay_audit | Admins/Managers can view replay audit | SELECT | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
 | public.winloss_webhook_replay_invocations | Admins/Managers can view replay invocations | SELECT | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
 | public.winloss_webhook_subscriptions | admin manage webhooks | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |

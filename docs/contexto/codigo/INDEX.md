@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `192dd98ccee3eb0ae787719aefc468089cf18c1f` (2026-12-01T19:51:07-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b35a6ae8f42a8b719f1f6b79f5fb13e51e5788e5` (2026-12-01T23:02:04Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3801 |
 | arquivos_codigo | 2696 |
-| linhas_codigo | 459433 |
+| linhas_codigo | 459496 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -597,7 +597,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28145 nós · 79593 arestas · 1242 comunidades · grafo do commit `192dd98c`
+- 28145 nós · 79593 arestas · 1242 comunidades · grafo do commit `b35a6ae8`
 - comunidades maiores: Card (799), Button (722), react (692), schema.sql (574), Parcial (501) (495), Badge (435), Índice (395), client.ts (379), cn (355), vitest (350), Parcial (325) (323), getCorsHeaders (310)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -783,6 +783,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-01 `b35a6ae` chore(types): sincroniza types.ts com o banco oficial [auto] (#836)
 - 2026-12-01 `192dd98` fix(db): award_sale_xp passa a gravar o total do vendedor (#835)
 - 2026-12-01 `785e85d` fix(ui): battle card da virada de sentimento deixa de ser decorativo (#834)
 - 2026-12-01 `c2b188c` feat(db): webhook de win/loss passa a ser entregue de verdade (#830)
@@ -797,7 +798,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `082480b` chore(deps): aplica a fila do Dependabot (12 bumps) com gate verde (#823)
 - 2026-12-01 `9004b91` fix(ui): liga os quatro botões que não faziam nada ao serem clicados (#825)
 - 2026-12-01 `862414b` feat(gamification): credita XP de venda no servidor, não só com a tela aberta (#821)
-- 2026-12-01 `1b72b49` fix(db): comissão paga não pode mais voltar para a fila de pagamento (#808)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
