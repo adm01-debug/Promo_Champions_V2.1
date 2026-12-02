@@ -185,8 +185,13 @@ export function PermissionMatrix() {
 
   const getPermissionStats = useCallback(
     (role: AppRole) => {
-      const total = permissions?.length ?? 0;
-      const granted = permissions?.filter(p => hasRolePermission(role, p.id)).length ?? 0;
+      // A permissão curinga '*' (migration 20261202200000) é sentinela de
+      // mecanismo, não uma permissão a conceder. Contá-la no total faria os
+      // cartões de papel caírem de 10/10 para 10/11 ("91% ativo") para gerente
+      // e de 6/10 para 6/11 para vendedor, sem nenhuma concessão ter mudado.
+      const elegiveis = permissions?.filter(p => p.resource !== '*') ?? [];
+      const total = elegiveis.length;
+      const granted = elegiveis.filter(p => hasRolePermission(role, p.id)).length;
       return {
         total,
         granted,

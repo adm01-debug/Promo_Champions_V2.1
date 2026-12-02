@@ -142,6 +142,25 @@ describe('usePermissions', () => {
     expect(result.current.isAdmin).toBe(true);
   });
 
+  // Este caso é o que PROVA a troca de fonte. O anterior (admin + curinga) passa
+  // igual com o código antigo, porque src/config/role-permissions.json:4 já dá
+  // admin = ["*"] — ele guarda a regressão "admin não perde acesso", não a fonte.
+  // Vendedor NÃO tem '*' no JSON, então ver '*' aqui só é possível lendo o banco.
+  it('a lista vem da RPC, não do JSON: vendedor com curinga no banco recebe curinga', async () => {
+    linhaDePapel = { role: 'salesperson' };
+    linhasDaRpc = [{ permission_name: '*', resource: '*', action: '*' }];
+
+    const { result } = renderHook(() => usePermissions(), {
+      wrapper: montarWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.role).toBe('salesperson'));
+
+    expect(result.current.permissions).toEqual(['*']);
+    expect(result.current.hasPermission('clients:delete')).toBe(true);
+    expect(result.current.isAdmin).toBe(false);
+  });
+
   it('RPC fora do ar cai no JSON do papel (não tranca todo mundo)', async () => {
     linhaDePapel = { role: 'salesperson' };
     erroDaRpc = { message: 'network error' };
