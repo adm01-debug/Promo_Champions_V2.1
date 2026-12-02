@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2396,
+ "nos": 2397,
  "arestas": 9892,
  "hubs": [
   {
@@ -255,6 +255,7 @@
   "supabase/functions/winloss-webhook-replay-batch/schema_test.ts",
   "supabase/functions/winloss-webhook-replay/request_id_consistency_test.ts",
   "supabase/functions/winloss-webhook-replay/schema_test.ts",
+  "supabase/functions/workflow-executor/contrato_test.ts",
   "supabase/functions/workflow-executor/passos_test.ts"
  ],
  "modulos_mais_acoplados": [

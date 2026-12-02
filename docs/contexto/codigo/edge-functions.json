@@ -2792,7 +2792,7 @@
    "nome": "execute-workflow",
    "entrada": "supabase/functions/execute-workflow/index.ts",
    "arquivos": 3,
-   "linhas": 262,
+   "linhas": 273,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -6964,8 +6964,8 @@
   {
    "nome": "workflow-executor",
    "entrada": "supabase/functions/workflow-executor/index.ts",
-   "arquivos": 3,
-   "linhas": 616,
+   "arquivos": 4,
+   "linhas": 724,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

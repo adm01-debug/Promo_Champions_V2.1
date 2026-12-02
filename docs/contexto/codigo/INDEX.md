@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1e888d1f7169a9f7fe12dae1e8975b0708d55300` (2026-12-02T02:44:07Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7d2b962b7dfa4b6cd727ca5c8b3d252c8596de3e` (2026-12-02T02:44:09Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2639), SQL (746), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2640), SQL (746), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3831 |
-| arquivos_codigo | 2720 |
-| linhas_codigo | 463387 |
+| arquivos_total | 3832 |
+| arquivos_codigo | 2721 |
+| linhas_codigo | 463506 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -597,8 +597,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28312 nós · 80027 arestas · 1236 comunidades · grafo do commit `1e888d1f`
-- comunidades maiores: schema.sql (554), Parcial (501) (495), lucide-react (352), Button (344), Input (343), vitest (337), Parcial (325) (323), CardDescription (279), public (257), utils.ts (247), CardHeader (242), ui/skeleton.tsx (235)
+- 28315 nós · 80029 arestas · 1263 comunidades · grafo do commit `7d2b962b`
+- comunidades maiores: Card (596), schema.sql (543), Parcial (501) (495), cn (398), Índice (395), Skeleton (388), Input (345), Label (338), Parcial (325) (323), getCorsHeaders (301), public.sales (254), client.ts (250)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -784,6 +784,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-02 `7d2b962` fix(services): mudança de estágio do workflow deixa de mentir quando a RLS barra (#865)
 - 2026-12-02 `1e888d1` fix(services): reserva atômica antes de reenviar e-mail em lote (#857)
 - 2026-12-02 `d21b512` docs: corrige a classificacao de 3 itens que eu dei como meus (#866)
 - 2026-12-02 `5f30723` fix(services): auto-enroll diz por que nao inscreveu ninguem (#861)
@@ -798,7 +799,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `ff3652d` fix(services): nota de coaching sem placeholder de 50 e 60 (#852)
 - 2026-12-01 `512f24f` fix: workflow-executor executa as ações em vez de simular (#850)
 - 2026-12-01 `d01e520` docs: teto de edge functions medido (pro = 500, 176 em uso) (#851)
-- 2026-12-01 `81eeff0` fix(services): fator Suporte volta, agora medido por support_tickets (#849)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

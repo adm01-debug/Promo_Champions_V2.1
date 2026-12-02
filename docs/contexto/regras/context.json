@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1e888d1f7169a9f7fe12dae1e8975b0708d55300",
+  "sha": "7d2b962b7dfa4b6cd727ca5c8b3d252c8596de3e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 02:49 UTC",
-  "files_total": 3843,
-  "code_files": 3466,
-  "code_lines": 501685
+  "generated_at": "2026-12-02 02:52 UTC",
+  "files_total": 3844,
+  "code_files": 3467,
+  "code_lines": 501804
  },
  "version": "1.3.2",
- "facts_hash": "ee0eec6d72e764c6",
+ "facts_hash": "6c85f7533e1b4d9e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,7 +434,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1438,
-   ".ts": 1200,
+   ".ts": 1201,
    ".sql": 746,
    ".mjs": 72,
    ".js": 6,
@@ -109734,8 +109734,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 360,
-   "lines": 71422,
+   "files": 361,
+   "lines": 71541,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -113379,6 +113379,7 @@
      "supabase/functions/detect-winloss-at-risk/index.ts",
      "supabase/functions/dialer-queue-builder/index.ts",
      "supabase/functions/email-composer-bulk/index.ts",
+     "supabase/functions/execute-workflow/index.ts",
      "supabase/functions/extract-committee-from-call/index.ts",
      "supabase/functions/extract-deal-stakeholders/index.ts",
      "supabase/functions/generate-revenue-forecast/index.ts",
@@ -113406,6 +113407,7 @@
      "supabase/functions/snapshot-forecast/index.ts",
      "supabase/functions/summarize-call-recording/index.ts",
      "supabase/functions/territory-optimization/index.ts",
+     "supabase/functions/workflow-executor/index.ts",
      "tests/e2e/helpers/quote-to-sale-helpers.ts",
      "tests/e2e/quote-to-sale-approved-reuse.spec.ts",
      "tests/e2e/quote-to-sale-cleanup-contract.spec.ts",
@@ -113438,10 +113440,14 @@
      "src/pages/FollowUpInteligente.tsx",
      "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/execute-workflow/index.ts",
+     "supabase/functions/workflow-executor/contrato_test.ts",
      "supabase/functions/workflow-executor/index.ts"
     ],
     "upsert": [
      "supabase/functions/bitrix24-sync/index.ts"
+    ],
+    "ref": [
+     "supabase/functions/workflow-executor/contrato_test.ts"
     ]
    },
    "sales_battles": {
@@ -118754,6 +118760,10 @@
    },
    {
     "file": "supabase/functions/semantic-reindex-batch/index.ts",
+    "count": 1
+   },
+   {
+    "file": "supabase/functions/workflow-executor/contrato_test.ts",
     "count": 1
    },
    {
@@ -126445,6 +126455,10 @@
     "text": "Contract validation"
    },
    {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "text": "afetadas, uma venda que o chamador não pode alterar voltava com"
+   },
+   {
     "file": "supabase/functions/export-winloss-pdf/index.ts",
     "text": "AUD-VALIDACAO: o body chega como { filters }. Validação de entrada antes"
    },
@@ -127019,6 +127033,10 @@
    {
     "file": "supabase/functions/workflow-executor/index.ts",
     "text": "do chamador pelo JWT — IDOR prevention, nunca pelo payload. Mesma regra da"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/index.ts",
+    "text": "linhas afetadas, uma venda que o usuário não pode alterar (ou que"
    },
    {
     "file": "supabase/functions/workflow-executor/passos.ts",
@@ -153237,6 +153255,12 @@
    {
     "file": "supabase/functions/execute-workflow/index.ts",
     "field": "status",
+    "value": "success",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
     "value": "failed",
     "kind": "escreve"
    },
@@ -156569,6 +156593,12 @@
     "field": "role",
     "value": "admin",
     "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/contrato_test.ts",
+    "field": "status",
+    "value": "ok",
+    "kind": "escreve"
    },
    {
     "file": "supabase/functions/workflow-executor/index.ts",
@@ -196425,6 +196455,7 @@
       "escreve:supabase/functions/external-db-bridge/index.ts",
       "escreve:supabase/functions/health/index.ts",
       "escreve:supabase/functions/receive-quote-sync/index.ts",
+      "escreve:supabase/functions/workflow-executor/contrato_test.ts",
       "escreve:supabase/functions/workflow-executor/index.ts",
       "escreve:supabase/functions/workflow-executor/passos.ts"
      ],
@@ -232800,6 +232831,13 @@
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "supabase/functions/semantic-reindex-batch/index.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "supabase/functions/workflow-executor/contrato_test.ts"
     ]
    },
    {
@@ -291318,7 +291356,7 @@
   },
   "supabase/functions/execute-workflow/index.ts": {
    "path": "supabase/functions/execute-workflow/index.ts",
-   "lines": 192,
+   "lines": 203,
    "tables": [
     {
      "table": "automation_workflows",
@@ -291342,7 +291380,7 @@
     },
     {
      "table": "sales",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "automation_runs",
@@ -291407,6 +291445,11 @@
     },
     {
      "field": "status",
+     "value": "success",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
      "value": "failed",
      "kind": "escreve"
     },
@@ -291442,7 +291485,8 @@
     }
    ],
    "rule_comments": [
-    "Contract validation"
+    "Contract validation",
+    "afetadas, uma venda que o chamador não pode alterar voltava com"
    ]
   },
   "supabase/functions/expansion-detector/index.ts": {
@@ -301321,9 +301365,35 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/workflow-executor/contrato_test.ts": {
+   "path": "supabase/functions/workflow-executor/contrato_test.ts",
+   "lines": 91,
+   "tables": [
+    {
+     "table": "sales",
+     "op": "ref"
+    },
+    {
+     "table": "sales",
+     "op": "ref"
+    },
+    {
+     "table": "sales",
+     "op": "update"
+    }
+   ],
+   "dyn_from": 1,
+   "status_values": [
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "escreve"
+    }
+   ]
+  },
   "supabase/functions/workflow-executor/index.ts": {
    "path": "supabase/functions/workflow-executor/index.ts",
-   "lines": 234,
+   "lines": 251,
    "tables": [
     {
      "table": "workflows",
@@ -301339,7 +301409,7 @@
     },
     {
      "table": "sales",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "workflow_executions",
@@ -301437,7 +301507,8 @@
     }
    ],
    "rule_comments": [
-    "do chamador pelo JWT — IDOR prevention, nunca pelo payload. Mesma regra da"
+    "do chamador pelo JWT — IDOR prevention, nunca pelo payload. Mesma regra da",
+    "linhas afetadas, uma venda que o usuário não pode alterar (ou que"
    ],
    "uses_service_role": true
   },
@@ -307778,10 +307849,21 @@
   }
  },
  "git": {
-  "sha": "1e888d1f7169a9f7fe12dae1e8975b0708d55300",
+  "sha": "7d2b962b7dfa4b6cd727ca5c8b3d252c8596de3e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "7d2b962",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(services): mudança de estágio do workflow deixa de mentir quando a RLS barra (#865)",
+    "files": [
+     "supabase/functions/execute-workflow/index.ts",
+     "supabase/functions/workflow-executor/contrato_test.ts",
+     "supabase/functions/workflow-executor/index.ts"
+    ]
+   },
    {
     "sha": "1e888d1",
     "date": "2026-12-01",
@@ -308118,20 +308200,13 @@
      "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
      "supabase/tests/dados_de_teste_diagnostics.sql"
     ]
-   },
-   {
-    "sha": "785e85d",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): battle card da virada de sentimento deixa de ser decorativo (#834)",
-    "files": [
-     "src/components/conversational/SentimentTimelineChart.tsx",
-     "src/components/conversational/intentHelpers.test.ts",
-     "src/components/conversational/intentHelpers.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "supabase/functions/workflow-executor/index.ts",
+    2
+   ],
    [
     "docs/DECISOES_PENDENTES_DO_DONO.md",
     2
@@ -308169,6 +308244,14 @@
     2
    ],
    [
+    "supabase/functions/execute-workflow/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/workflow-executor/contrato_test.ts",
+    1
+   ],
+   [
     "supabase/functions/email-bulk-retry/authz_test.ts",
     1
    ],
@@ -308198,18 +308281,6 @@
    ],
    [
     "src/pages/LeadRoutingPage.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261202060000_auto_assign_lead_filtros_de_contato.sql",
-    1
-   ],
-   [
-    "supabase/functions/_shared/cors.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/webauthn-helpers.ts",
     1
    ]
   ]

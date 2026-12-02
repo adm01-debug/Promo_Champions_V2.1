@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1e888d1f71` · branch `main` · 2026-12-02 02:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7d2b962b7d` · branch `main` · 2026-12-02 02:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1567,7 +1567,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `no-answer` | compara | `supabase/functions/twilio-call-status/index.ts` |
 | `status` | `no-data` | compara, escreve | `src/components/race/GhostCar.tsx`<br>`src/components/race/GhostStatusBadge.tsx`<br>`src/hooks/race/useGhostCar.ts` |
 | `status` | `offline` | compara | `src/components/arena/ArenaStatusBadge.tsx` |
-| `status` | `ok` | compara, escreve | `src/components/admin/AdminSystemStatus.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/pipeline/SLADashboard.tsx`<br>… +8 |
+| `status` | `ok` | compara, escreve | `src/components/admin/AdminSystemStatus.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/pipeline/SLADashboard.tsx`<br>… +9 |
 | `status` | `online` | escreve | `src/components/arena/ArenaStatusBadge.tsx` |
 | `status` | `open` | compara, filtra | `src/pages/ClientHealthScore.tsx`<br>`supabase/functions/ai-copilot/index.ts`<br>`supabase/functions/customer-success-360/index.ts` |
 | `status` | `overdue` | escreve | `src/components/bi/ChurnTaskCompletionCard.tsx` |
@@ -5221,4 +5221,4 @@ _nenhum item encontrado_
 | breakdown deve expor matches do competitor com pelo menos uma keyword. | `supabase/functions/detect-winloss-at-risk/competitor_critical_test.ts` |
 | The suggested action MUST contain at least one of the canonical imperative | `supabase/functions/detect-winloss-at-risk/critical_imperative_tokens_test.ts` |
 | Per-family fragments that MUST appear, and fragments that must NOT appear | `supabase/functions/detect-winloss-at-risk/fallback_determinism_test.ts` |
-| … +196 linhas — lista completa em `context.json` | |
+| … +198 linhas — lista completa em `context.json` | |
