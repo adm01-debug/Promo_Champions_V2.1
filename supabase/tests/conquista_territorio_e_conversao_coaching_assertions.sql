@@ -1,0 +1,122 @@
+-- Conquista de território e as CTEs de conversão do coaching enxergam a venda
+-- gravada como `closed`.
+--
+-- Em produção as 550 vendas ganhas estão como `won` (464) e `closed` (86), e
+-- ZERO como `completed` (medição citada em
+-- supabase/migrations/20261201021500_fix_metricas_usam_deal_status.sql,
+-- comentário linhas 10-14). Dois objetos filtravam o status cru e por isso
+-- ignoravam as 86 `closed`:
+--   - trigger public.tr_territory_conquest (WHEN com 'won' OR 'completed');
+--   - view public.coaching_impact_metrics (FILTER com status = 'completed',
+--     que em produção casa com nada).
+-- Corrigidos em 20261202210000_conquista_e_conversao_usam_deal_status.sql
+-- para a coluna GENERATED `sales.deal_status`.
+--
+-- Este arquivo é comportamental: grava uma venda `closed` de verdade e cobra o
+-- efeito. Roda inteiro dentro de BEGIN/ROLLBACK — não suja produção.
+--
+-- Uso:
+--   psql -f supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql
+
+\set ON_ERROR_STOP on
+
+BEGIN;
+
+-- Serializa execuções simultâneas (CI de várias PRs no mesmo banco).
+SELECT pg_advisory_xact_lock(hashtext('supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql'));
+
+DO $$
+DECLARE
+  v_salesperson_id UUID;
+  v_coach_id UUID := gen_random_uuid();
+  v_territory_id UUID;
+  v_session_id UUID;
+  v_owner_id UUID;
+  v_historico INT;
+  v_pre NUMERIC;
+  v_post NUMERIC;
+  v_pre_ticket NUMERIC;
+BEGIN
+  SELECT id INTO v_salesperson_id FROM public.salespeople ORDER BY created_at LIMIT 1;
+  IF v_salesperson_id IS NULL THEN
+    RAISE EXCEPTION 'sem_vendedor_para_o_teste: public.salespeople está vazia';
+  END IF;
+
+  -- --------------------------------------------------------------------------
+  -- 1. Venda `closed` conquista território
+  --    Antes do conserto: o WHEN do trigger só aceitava 'won'/'completed',
+  --    então nada rodava e current_owner_id ficava NULL.
+  -- --------------------------------------------------------------------------
+  INSERT INTO public.territories (name, total_revenue, total_deals)
+  VALUES ('territorio-teste-deal-status-' || gen_random_uuid()::text, 0, 0)
+  RETURNING id INTO v_territory_id;
+
+  INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, territory_id)
+  VALUES ('Cliente Teste deal_status', 'Produto Teste deal_status', 1234.56, 'closed', 'subscription', v_salesperson_id, v_territory_id);
+
+  SELECT current_owner_id INTO v_owner_id FROM public.territories WHERE id = v_territory_id;
+  IF v_owner_id IS DISTINCT FROM v_salesperson_id THEN
+    RAISE EXCEPTION 'venda_closed_nao_conquistou_territorio: current_owner_id=% esperado=%', v_owner_id, v_salesperson_id;
+  END IF;
+
+  SELECT count(*) INTO v_historico FROM public.territory_history WHERE territory_id = v_territory_id;
+  IF v_historico <> 1 THEN
+    RAISE EXCEPTION 'historico_de_conquista_nao_gravado: % linhas em territory_history (esperado 1)', v_historico;
+  END IF;
+
+  -- --------------------------------------------------------------------------
+  -- 2. CTEs pre/pos conversão do coaching contam a venda `closed`
+  --    Antes do conserto: FILTER (WHERE sa.status = 'completed') em produção
+  --    casa com zero linha, então pre/post_conversion e os tickets vinham 0.
+  -- --------------------------------------------------------------------------
+  INSERT INTO public.coaching_sessions (salesperson_id, coach_id, scheduled_at, status, completed_at, outcome_rating)
+  VALUES (v_salesperson_id, v_coach_id, now() - interval '15 days', 'completed', now() - interval '15 days', 4)
+  RETURNING id INTO v_session_id;
+
+  -- uma venda `closed` nos 30 dias ANTES da sessão
+  INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, created_at)
+  VALUES ('Cliente Pre deal_status', 'Produto Pre', 1000.00, 'closed', 'subscription', v_salesperson_id, now() - interval '20 days');
+
+  -- uma venda `closed` nos 30 dias DEPOIS da sessão
+  INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, created_at)
+  VALUES ('Cliente Pos deal_status', 'Produto Pos', 2000.00, 'closed', 'subscription', v_salesperson_id, now() - interval '5 days');
+
+  SELECT pre_conversion, post_conversion, pre_ticket
+    INTO v_pre, v_post, v_pre_ticket
+  FROM public.coaching_impact_metrics
+  WHERE session_id = v_session_id;
+
+  IF v_pre IS NULL THEN
+    RAISE EXCEPTION 'sessao_ausente_da_view: coaching_impact_metrics não devolveu a sessão %', v_session_id;
+  END IF;
+  IF v_pre <= 0 THEN
+    RAISE EXCEPTION 'pre_conversion_ignorou_venda_closed: pre_conversion=% (esperado > 0)', v_pre;
+  END IF;
+  IF v_post <= 0 THEN
+    RAISE EXCEPTION 'post_conversion_ignorou_venda_closed: post_conversion=% (esperado > 0)', v_post;
+  END IF;
+  IF v_pre_ticket <= 0 THEN
+    RAISE EXCEPTION 'pre_ticket_ignorou_venda_closed: pre_ticket=% (esperado > 0)', v_pre_ticket;
+  END IF;
+
+  -- --------------------------------------------------------------------------
+  -- 3. Contraprova: venda perdida NÃO conquista território
+  --    `deal_status` mapeia lost/cancelled para 'lost', então o WHEN novo
+  --    continua recusando — o conserto alargou o filtro, não o abriu.
+  -- --------------------------------------------------------------------------
+  INSERT INTO public.territories (name, total_revenue, total_deals)
+  VALUES ('territorio-teste-perdido-' || gen_random_uuid()::text, 0, 0)
+  RETURNING id INTO v_territory_id;
+
+  INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, territory_id)
+  VALUES ('Cliente Perdido deal_status', 'Produto Perdido', 999.00, 'lost', 'subscription', v_salesperson_id, v_territory_id);
+
+  SELECT current_owner_id INTO v_owner_id FROM public.territories WHERE id = v_territory_id;
+  IF v_owner_id IS NOT NULL THEN
+    RAISE EXCEPTION 'venda_perdida_conquistou_territorio: current_owner_id=% (esperado NULL)', v_owner_id;
+  END IF;
+
+  RAISE NOTICE 'OK: venda closed conquistou territorio e entrou nas CTEs de conversao (pre=%, post=%, pre_ticket=%)', v_pre, v_post, v_pre_ticket;
+END $$;
+
+ROLLBACK;
