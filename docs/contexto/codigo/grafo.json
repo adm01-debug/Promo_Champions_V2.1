@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2399,
- "arestas": 9900,
+ "nos": 2404,
+ "arestas": 9920,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 721
+   "importado_por": 722
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 548
+   "importado_por": 550
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 325
+   "importado_por": 326
   },
   {
    "arquivo": "src/lib/money.ts",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 191
+   "importado_por": 192
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
@@ -46,11 +46,11 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 143
+   "importado_por": 144
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 133
+   "importado_por": 134
   },
   {
    "arquivo": "src/components/transitions/PageTransition.tsx",
@@ -58,7 +58,7 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 122
+   "importado_por": 123
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
@@ -70,7 +70,7 @@
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 100
+   "importado_por": 101
   },
   {
    "arquivo": "src/constants/index.ts",
@@ -102,7 +102,7 @@
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 65
+   "importado_por": 66
   },
   {
    "arquivo": "supabase/functions/_shared/rate-limit.ts",
@@ -118,7 +118,7 @@
   },
   {
    "arquivo": "src/hooks/useUserRoles.ts",
-   "importado_por": 42
+   "importado_por": 43
   },
   {
    "arquivo": "src/utils/dateHelpers.ts",
@@ -233,6 +233,7 @@
   "supabase/functions/receive-design-sync/contract_test.ts",
   "supabase/functions/receive-quote-sync/security_test.ts",
   "supabase/functions/recompute-stage-baselines/janela_test.ts",
+  "supabase/functions/scheduled-reports-runner/entrega_test.ts",
   "supabase/functions/send-alert-notifications/config_guard_test.ts",
   "supabase/functions/send-multichannel-message/authz_test.ts",
   "supabase/functions/send-password-reset/authz_test.ts",
@@ -261,7 +262,7 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 130,
+   "depende_de": 131,
    "importado_por": 1
   },
   {

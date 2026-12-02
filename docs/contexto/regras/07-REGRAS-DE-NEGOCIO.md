@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5f9161a46b` · branch `main` · 2026-12-02 05:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `515cefcb12` · branch `main` · 2026-12-02 12:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -102,6 +102,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `error_logs` | authenticated can insert error logs | INSERT | authenticated | permissive |  | `(user_id IS NULL) OR (user_id = auth.uid())` |
 | `credit_outbox` | credit_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `winloss_webhook_outbox` | winloss_webhook_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `page_analytics` | Admins can view all analytics | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
 | `_internal_secrets` | Deny all access to _internal_secrets | ALL | authenticated, anon | permissive | `false` | `false` |
 | `ab_tests` | Admins and managers can manage ab_tests | ALL | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `access_denied_logs` | Admins can view access logs | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))` |  |
@@ -310,8 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `combo_tracking` | Users can update own combo_tracking | UPDATE | authenticated | permissive | `(salesperson_id = ( SELECT s.id FROM salespeople s WHERE (s.auth_user_id = auth.uid()) LIMIT 1))` | `(salesperson_id = ( SELECT s.id FROM salespeople s WHERE (s.auth_user_id = auth.uid()) LIMIT 1))` |
 | `commercial_approval_requests` | Criar solicitações | INSERT | authenticated | permissive |  | `(auth.uid() = requester_id)` |
 | `commercial_approval_requests` | Only admins and managers can update approval requests | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `commercial_approval_requests` | Users can create approval requests | INSERT | authenticated | permissive |  | `(auth.uid() = requester_id)` |
-| … +808 linhas — lista completa em `context.json` | | | | | | |
+| … +809 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -639,6 +639,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_award_sale_xp | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_award_sale_xp` |  |
 | trg_winloss_outbox_updated_at | BEFORE UPDATE | `winloss_webhook_outbox` | `tg_winloss_outbox_touch_updated_at` |  |
 | trg_winloss_enqueue_from_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `tg_winloss_enqueue_from_sale` |  |
+| trg_auto_assign_lead_on_sale | AFTER INSERT | `sales` | `tg_auto_assign_lead_on_sale` | `NEW.salesperson_id IS NULL` |
 | set_updated_at | BEFORE UPDATE | `account_contacts` | `handle_updated_at` |  |
 | trg_account_contacts_updated_at | BEFORE UPDATE | `account_contacts` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `account_plans` | `handle_updated_at` |  |
@@ -922,8 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | on_asset_ai_activation | AFTER UPDATE OF VIEW_COUNT | `sales_enablement_assets` | `notify_asset_ai_status` |  |
 | set_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `handle_updated_at` |  |
 | trg_sea_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `sales_streaks` | `handle_updated_at` |  |
-| … +94 linhas — lista completa em `context.json` | | | | |
+| … +95 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -2017,6 +2017,7 @@ _nenhum item encontrado_
 | `min_employees` | min, type=number, min | `src/components/icp/ICPConfigForm.tsx` |
 | `capital` | type=number | `src/components/icp/ICPEditDialog.tsx` |
 | `colaboradores` | type=number | `src/components/icp/ICPEditDialog.tsx` |
+| `regra-prioridade` | type=number, min=0 | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | `car-nick` | max | `src/components/race/CarCustomizer.tsx` |
 | `password` | type=password | `src/components/security/ReauthDialog.tsx` |
 | `spike-threshold` | type=number, min=1, max=100 | `src/components/settings/SecurityAlertSettings.tsx` |
@@ -2730,6 +2731,10 @@ _nenhum item encontrado_
   ```
   const supabase = createClient( Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")! ); const { data, error } = await supabase.rpc("validate_api_token", { p_token: token }); if (error || !data || data.length === 0) return null; return data[0];
   ```
+- **destinatariosValidos(recipients: unknown)** — `supabase/functions/scheduled-reports-runner/entrega.ts`
+  ```
+  if (!Array.isArray(recipients)) return []; const vistos = new Set<string>(); for (const bruto of recipients) { if (typeof bruto !== 'string') continue; const e = bruto.trim().toLowerCase(); // Checagem mínima de forma: algo@algo.algo, sem espaço. if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) continue; vistos.add(e); } return [...vistos];
+  ```
 - **generateEmbedding(text: string, apiKey: string)** — `supabase/functions/semantic-index-entity/index.ts`
   ```
   const payload = JSON.stringify({ model: AI_EMBEDDING_MODEL, input: text.slice(0, 8000), dimensions: AI_EMBEDDING_DIMENSIONS, }); let res: Response | null = null; for (let attempt = 0; attempt < 3; attempt++) { res = await fetchWithTimeout(LOVABLE_AI_EMBEDDINGS_URL, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: payload, }); // 429/5xx em reindexação em lote é transitório (limite de taxa do provider). if (res.ok || (res.status !== 429 & …
@@ -3281,6 +3286,7 @@ _nenhum item encontrado_
 | `RATE_LIMIT_WINDOW_MS` | `60` | `supabase/functions/report-embed-public/index.ts` |
 | `MAX_ATTEMPTS` | `3` | `supabase/functions/run-retry-tests/retry.ts` |
 | `TIMEOUT_MS` | `8000` | `supabase/functions/run-retry-tests/retry.ts` |
+| `DIAS_DE_VALIDADE` | `7` | `supabase/functions/scheduled-reports-runner/index.ts` |
 | `PAGE` | `1000` | `supabase/functions/scheduled-reports-runner/index.ts` |
 | `EMBED_CHUNK` | `50` | `supabase/functions/semantic-reindex-batch/index.ts` |
 | `PAGE_SIZE` | `200` | `supabase/functions/semantic-reindex-batch/index.ts` |
@@ -3635,10 +3641,10 @@ _nenhum item encontrado_
 | `const since7 = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/pipeline-pulse-aggregator/index.ts` |
 | `const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();` | `supabase/functions/process-race-event/index.ts` |
 | `const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s cap` | `supabase/functions/race-commentary/index.ts` |
+| `.createSignedUrl(path, DIAS_DE_VALIDADE * 24 * 60 * 60);` | `supabase/functions/scheduled-reports-runner/index.ts` |
 | `const TTL_MS = 5 * 60 * 1000;` | `supabase/functions/semantic-search/index.ts` |
 | `const TTL_MS = 2 * 60 * 1000;` | `supabase/functions/semantic-search-universal/index.ts` |
-| `const VAPID_EXPIRATION_SECONDS = 12 * 60 * 60;` | `supabase/functions/send-push-notification/index.ts` |
-| … +163 linhas — lista completa em `context.json` | |
+| … +164 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4250,7 +4256,7 @@ _nenhum item encontrado_
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
 | useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
-| … +726 linhas — lista completa em `context.json` | |
+| … +729 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4356,7 +4362,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2157 testes em 297 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2179 testes em 300 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4419,6 +4425,7 @@ _nenhum item encontrado_
 | `src/services/comboService.test.ts` | 11 | comboService.getComboTier · retorna o maior tier cujo minActions foi atingido · não há gap entre tiers: todo count mapeia para algum tier · comboService.getComboTierIndex … |
 | `tests/e2e/pages-navigation.spec.ts` | 11 | Auth Page · mostra título de login · não redireciona para /auth quando já autenticado (redireciona para /) · Protected Routes — redirect anonymous users to /auth … |
 | `scripts/graphify/extract-code-only.test.mjs` | 10 | publica somente snapshot validado com metadados de origem · aceita escopo de arquivo regular e registra uma única entrada · recusa link simbólico intermediário antes de criar saída externa · recusa link simbólico aninhado no escopo antes de chamar o extrator … |
+| `src/components/analytics/semNumeroInventado.test.tsx` | 10 | painel de churn sem massa inventada · estado vazio em vez de cliente de exemplo · sem prop nenhuma também não inventa cliente · mostra o cliente medido quando existe risco … |
 | `src/components/customer-success/ChurnRiskDetailDialog.test.tsx` | 10 | ChurnRiskDetailDialog — fatores medidos, nao literais · mostra os fatores que a edge function calculou · nao mostra mais os tres fatores inventados · nao finge comparacao com benchmark de tier … |
 | `src/hooks/auth/useMfaEnforcement.test.ts` | 10 | deveExigirCadastroDeFator — guard de 2FA obrigatorio · flag desligada nao exige nada, mesmo sem fator · enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar · com fator verificado nao redireciona … |
 | `src/hooks/conversational/useLiveIntelligenceFeed.test.ts` | 10 | montarFeed — feed de inteligencia a partir do banco · nao inventa nada: sem linha no banco, feed vazio · transforma objecao, dica de coaching e momento-chave em cartoes · aceita objecao como objeto {text} e descarta item vazio … |
@@ -4446,6 +4453,7 @@ _nenhum item encontrado_
 | `src/lib/winRate.test.ts` | 8 | winRate — fonte única da fórmula · calcula percentual entre deals decididos · retorna 0 quando não há deals decididos · retorna 100 quando só há vitórias … |
 | `src/pages/Index.test.tsx` | 8 | Dashboard Integration Tests · recalculates KPIs when period is changed · shows skeleton states while loading · handles data fetch failure and recovery … |
 | `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
+| `src/hooks/useLeadRoutingEngine.test.ts` | 7 | regras de roteamento — RLS não pode passar por sucesso · criar regra barrada pela RLS (0 linhas) acusa falta de permissão · criar regra com permissão devolve o id e avisa que já vale · desligar regra barrada pela RLS acusa em vez de dizer  … |
 | `src/hooks/usePushPreferences.test.ts` | 7 | sanitizePushPreferences · devolve os padrões quando nada foi gravado · preserva escolhas válidas e descarta lixo · isPushSuppressed … |
 | `src/hooks/useTheme.test.tsx` | 7 | useTheme · lê o tema que já está aplicado no documento · setTheme aplica a classe no <html> e persiste · duas instâncias ficam em sincronia — era o bug … |
 | `src/hooks/admin/rankingApiCatalog.test.ts` | 7 | catálogo da ranking-api · cobre exatamente as rotas registradas no handler · marca como exclusiva de time toda rota que devolve 400 sem team_id · montagem da requisição … |
@@ -4501,6 +4509,7 @@ _nenhum item encontrado_
 | `src/hooks/useCriticalMoments.test.tsx` | 5 | useCriticalMoments · entrega o momento com gravação, vendedor e estado de leitura resolvidos · aplica o filtro de status na consulta em vez de filtrar no cliente · propaga erro de permissão em vez de devolver lista vazia … |
 | `src/hooks/useDealProbability.test.tsx` | 5 | useDealProbability — origem do número (etapa 117) · marca a análise vinda do servidor como  · marca a heurística local como  · marca como  … |
 | `src/hooks/useInactiveDeals.test.tsx` | 5 | useInactiveDeals · começa carregando e expõe o vendedor real do deal para notificação · sinaliza erro quando a consulta de vendas falha (não mostra  · começa em loading e termina com os deals inativos reais … |
+| `src/hooks/useSessionManagement.sessao.test.ts` | 5 | useSessionManagement — contrato de segurança · encerrar outras sessões revoga no servidor, não só apaga linha · a revogação acusa erro em vez de dizer sucesso · validateSession separa  … |
 | `src/hooks/admin/useApprovalWorkflows.test.tsx` | 5 | CRUD de workflows de aprovação · atualiza os campos editáveis do workflow · ativa/desativa via is_active e falha quando RLS não altera nenhuma linha · exclui workflow sem solicitações vinculadas … |
 | `src/hooks/automation/executeWorkflowActions.test.ts` | 5 | execute-workflow — log_activity · usa um outcome que existe no enum activity_outcome · grava o salespeople.id recebido e um activity_type válido · execute-workflow — create_task … |
 | `src/hooks/conversational/useCompetitorMarketIntel.test.tsx` | 5 | useCompetitorMarketIntel · combina registro, contagem de menções e battle card, ordenando por menções · mutations de concorrente · salvar concorrente invalida também a Market Intel … |
@@ -4957,6 +4966,12 @@ _nenhum item encontrado_
 | envio de email estava parado. Sem permissao de leitura, nao ha o que exibir. | `src/components/dashboard/IntegrationStatusPanel.tsx` |
 | Enquanto o papel nao resolve, e para quem nao pode ler os logs, nao renderiza | `src/components/dashboard/IntegrationStatusPanel.tsx` |
 | Generate 7-day mini heatmap data (must be before early returns) | `src/components/gamification/StreakWidget.tsx` |
+| * Criar e editar regra de roteamento de lead. | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| Sem regra, `auto_assign_lead` não tem o que aplicar e o roteamento | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| valor fá-la-ia levantar "Estratégia de regra não suportada". | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| guarda UF do cliente, então regra com UF preenchida não casa com nada | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| (migration 20261202060000). Oferecer o campo seria oferecer uma regra morta. | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| * Quando informada, o diálogo edita esta regra em vez de criar uma nova. */ | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | Preferência salva só vale se o papel atual tiver permissão para o modo. | `src/components/organisms/AppSidebar.tsx` |
 | Date + historico do negocio. A timeline so consulta o banco quando | `src/components/pipeline/DealCard.tsx` |
 | KeyboardSensor junto do PointerSensor: sem ele, mover negócio de etapa só | `src/components/pipeline/PipelineBoard.tsx` |
@@ -4998,6 +5013,10 @@ _nenhum item encontrado_
 | SEM .limit deliberadamente: Estoque.tsx calcula criticalCount/lowCount/ | `src/hooks/useInventory.ts` |
 | * Calcula somente uma sugestão para a interface. A atribuição persistente de | `src/hooks/useLeadAssignment.ts` |
 | leads deve passar pela RPC `auto_assign_lead`, que serializa a estratégia | `src/hooks/useLeadAssignment.ts` |
+| do cliente, então `auto_assign_lead` passou a NÃO casar regra com UF | `src/hooks/useLeadRoutingEngine.ts` |
+| Deixar o campo na tela criaria regra que nunca roteia nada. | `src/hooks/useLeadRoutingEngine.ts` |
+| zero linha: sem conferir, desligar uma regra sem permissão aparecia | `src/hooks/useLeadRoutingEngine.ts` |
+| como sucesso e a regra continuava valendo. | `src/hooks/useLeadRoutingEngine.ts` |
 | Limit batch size | `src/hooks/useLeadScoring.ts` |
 | Contrato do webhook aceita no máximo 500 dealIds por chamada. | `src/hooks/useLeadScoring.ts` |
 | do e-mail anterior não pode sobrescrever o status do e-mail atual. | `src/hooks/useLoginRateLimiter.ts` |
@@ -5219,14 +5238,4 @@ _nenhum item encontrado_
 | 3. `{ all; anyOf? }`     — every `all` substring must appear AND, when | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
 | Use this when an action must mention a core | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
 | concept ("desconto") together with one of | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
-| 2. Token fallback — every significant token of the expected label must | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
-| 'desconto' (required) + at least one of [ROI, valor] | `supabase/functions/detect-winloss-at-risk/_testHelpers_test.ts` |
-| missing required token | `supabase/functions/detect-winloss-at-risk/_testHelpers_test.ts` |
-| required token present but no anyOf qualifier → still fails | `supabase/functions/detect-winloss-at-risk/_testHelpers_test.ts` |
-| Calibration: medium/low must NEVER carry urgency markers. | `supabase/functions/detect-winloss-at-risk/action_matrix_combinations_test.ts` |
-| mas ainda deve carregar prazo concreto | `supabase/functions/detect-winloss-at-risk/competitor_critical_test.ts` |
-| Engine deve calcular severity critical (score alto + confidence alta). | `supabase/functions/detect-winloss-at-risk/competitor_critical_test.ts` |
-| breakdown deve expor matches do competitor com pelo menos uma keyword. | `supabase/functions/detect-winloss-at-risk/competitor_critical_test.ts` |
-| The suggested action MUST contain at least one of the canonical imperative | `supabase/functions/detect-winloss-at-risk/critical_imperative_tokens_test.ts` |
-| Per-family fragments that MUST appear, and fragments that must NOT appear | `supabase/functions/detect-winloss-at-risk/fallback_determinism_test.ts` |
-| … +198 linhas — lista completa em `context.json` | |
+| … +210 linhas — lista completa em `context.json` | |

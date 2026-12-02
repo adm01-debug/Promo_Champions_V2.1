@@ -825,6 +825,10 @@
    "src/components/ui/skeleton.tsx",
    "src/lib/utils.ts"
   ],
+  "src/components/analytics/ChurnPredictionPanelConectado.tsx": [
+   "src/components/analytics/ChurnPredictionPanel.tsx",
+   "src/components/analytics/useChurnPrediction.ts"
+  ],
   "src/components/analytics/ClientHealthPanel.tsx": [
    "src/components/ui/badge.tsx",
    "src/constants/index.ts",
@@ -878,6 +882,13 @@
    "src/components/ui/card.tsx",
    "src/lib/utils.ts",
    "src/types/recharts.ts"
+  ],
+  "src/components/analytics/CompetencyRadarConectado.tsx": [
+   "src/components/analytics/CompetencyRadar.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/contexts/AuthContext.tsx",
+   "src/hooks/useCompetencyData.ts"
   ],
   "src/components/analytics/ConversionFunnel.tsx": [
    "src/components/ui/badge.tsx",
@@ -4277,6 +4288,15 @@
   "src/components/lead-routing/RoutingPerformanceCard.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/hooks/useLeadRoutingEngine.ts"
+  ],
+  "src/components/lead-routing/RoutingRuleDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/textarea.tsx",
    "src/hooks/useLeadRoutingEngine.ts"
   ],
   "src/components/lead-routing/RoutingRulesPanel.tsx": [
@@ -10294,12 +10314,12 @@
    "src/components/analytics/ActivityHeatmap.tsx",
    "src/components/analytics/AnimatedTabContent.tsx",
    "src/components/analytics/ChurnPrediction.tsx",
-   "src/components/analytics/ChurnPredictionPanel.tsx",
+   "src/components/analytics/ChurnPredictionPanelConectado.tsx",
    "src/components/analytics/ClosingTimeChart.tsx",
    "src/components/analytics/CoachingComparison.tsx",
    "src/components/analytics/CohortAnalysis.tsx",
    "src/components/analytics/CohortRetentionHeatmap.tsx",
-   "src/components/analytics/CompetencyRadar.tsx",
+   "src/components/analytics/CompetencyRadarConectado.tsx",
    "src/components/analytics/ConversionFunnel.tsx",
    "src/components/analytics/DealVelocityChart.tsx",
    "src/components/analytics/LTVBySegment.tsx",
@@ -11116,13 +11136,16 @@
    "src/components/ui/dialog.tsx"
   ],
   "src/pages/LeadRoutingPage.tsx": [
+   "src/components/lead-routing/RoutingRuleDialog.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/switch.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/useLeadRoutingEngine.ts",
+   "src/hooks/useUserRoles.ts",
    "src/lib/money.ts"
   ],
   "src/pages/LeadScoring.tsx": [
@@ -13670,11 +13693,16 @@
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
+  "supabase/functions/scheduled-reports-runner/entrega_test.ts": [
+   "supabase/functions/scheduled-reports-runner/entrega.ts"
+  ],
   "supabase/functions/scheduled-reports-runner/index.ts": [
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/transactional-email-sender.ts",
+   "supabase/functions/scheduled-reports-runner/entrega.ts"
   ],
   "supabase/functions/sdr-consecutive-alerts/index.ts": [
    "supabase/functions/_shared/alert-escalation.ts",

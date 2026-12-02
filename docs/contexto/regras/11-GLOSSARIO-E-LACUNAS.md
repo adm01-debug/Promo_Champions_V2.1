@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5f9161a46b` · branch `main` · 2026-12-02 05:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `515cefcb12` · branch `main` · 2026-12-02 12:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -232,7 +232,7 @@
 | `order_status_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `orders` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
 | `outbound_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
-| `page_analytics` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `page_analytics` | Uso do sistema por vendedor. Cada pessoa lê e grava o próprio uso; admin lê tudo (policy "Admins can view all analytics", 20261202100000), porque /usage-analytics é rota de admin e mostrava só os próprios acessos. | 12 colunas | migration |
 | `password_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `password_reset_requests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `performance_bets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
@@ -686,7 +686,7 @@
 - `status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 406/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
+- 405/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

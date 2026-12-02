@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5f9161a46b3b4c28b8d44835cc7aabef67240725",
+  "sha": "515cefcb12f16475bd81d0ef3f3f94630bbd3980",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 05:33 UTC",
-  "files_total": 3841,
-  "code_files": 3472,
-  "code_lines": 502625
+  "generated_at": "2026-12-02 12:47 UTC",
+  "files_total": 3852,
+  "code_files": 3483,
+  "code_lines": 504289
  },
  "version": "1.3.2",
- "facts_hash": "1f88d379548510ee",
+ "facts_hash": "70ccf9e359a8c258",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,9 +433,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1441,
-   ".ts": 1202,
-   ".sql": 747,
+   ".tsx": 1445,
+   ".ts": 1206,
+   ".sql": 750,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -10764,7 +10764,7 @@
     ],
     "constraints": [],
     "src": "supabase/schema.sql",
-    "comment": "",
+    "comment": "Uso do sistema por vendedor. Cada pessoa lê e grava o próprio uso; admin lê tudo (policy \"Admins can view all analytics\", 20261202100000), porque /usage-analytics é rota de admin e mostrava só os próprios acessos.",
     "origin": "migration"
    },
    "message_templates": {
@@ -33474,6 +33474,16 @@
     "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
    },
    {
+    "name": "Admins can view all analytics",
+    "table": "page_analytics",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin'::public.app_role)",
+    "check": "",
+    "src": "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql"
+   },
+   {
     "name": "Deny all access to _internal_secrets",
     "table": "_internal_secrets",
     "cmd": "ALL",
@@ -43790,6 +43800,15 @@
     "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
    },
    {
+    "name": "trg_auto_assign_lead_on_sale",
+    "when": "AFTER INSERT",
+    "table": "sales",
+    "function": "tg_auto_assign_lead_on_sale",
+    "condition": "NEW.salesperson_id IS NULL",
+    "each": "row",
+    "src": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "account_contacts",
@@ -53233,6 +53252,17 @@
      "salespeople",
      "v_revogados"
     ]
+   },
+   "tg_auto_assign_lead_on_sale": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN BEGIN PERFORM public.auto_assign_lead(NEW.id); EXCEPTION WHEN OTHERS THEN RAISE WARNING 'auto_assign_lead falhou para a venda % (%): %', NEW.id, SQLSTATE, SQLERRM; END; RETURN NULL; END;",
+    "raises": [],
+    "tables": []
    },
    "check_rls": {
     "args": "tbl_name text",
@@ -68747,6 +68777,9 @@
    "supabase/migrations/20261202060000_auto_assign_lead_filtros_de_contato.sql",
    "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
    "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
+   "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
+   "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql",
+   "supabase/migrations/20261202110000_scheduled_report_runs_entrega.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -74873,6 +74906,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_auto_assign_lead_on_sale",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql"
    },
    {
     "kind": "grant",
@@ -94979,6 +95020,9 @@
    "column:salesperson_coaching_aggregates.avg_objections": "Média de objection_score ignorando as não medidas. NULL = nenhuma medição no período.",
    "column:salesperson_coaching_aggregates.avg_sentiment": "Média de sentiment_score ignorando as não medidas. NULL = nenhuma medição no período.",
    "column:salesperson_coaching_aggregates.trend_delta": "Diferença entre a média dos últimos 30 dias e a dos 30 anteriores. NULL = falta um dos dois períodos, em vez de 0 (\"estável\") inventado.",
+   "table:page_analytics": "Uso do sistema por vendedor. Cada pessoa lê e grava o próprio uso; admin lê tudo (policy \"Admins can view all analytics\", 20261202100000), porque /usage-analytics é rota de admin e mostrava só os próprios acessos.",
+   "column:scheduled_report_runs.recipients_sent": "Quantos e-mails de entrega saíram nesta execução. NULL = execução anterior à entrega por e-mail (20261202110000); 0 com delivery_error = tentou e falhou; 0 sem erro = agendamento sem destinatário.",
+   "column:scheduled_report_runs.delivery_error": "Motivo da falha de entrega, por destinatário (amostra de até 5). NULL = nada falhou.",
    "column:activities.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:client_portfolio.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:products.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
@@ -95249,7 +95293,7 @@
      "compute_salesperson_retention_cohort",
      "get_current_salesperson_id"
     ],
-    "deps_count": 91
+    "deps_count": 94
    },
    {
     "path": "",
@@ -95788,11 +95832,13 @@
     "component": "LeadRoutingPage",
     "tables_transitive": [
      "lead_assignments",
-     "lead_routing_rules"
+     "lead_routing_rules",
+     "salespeople",
+     "user_roles"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 12
+    "deps_count": 22
    },
    {
     "path": "",
@@ -103226,7 +103272,7 @@
    },
    {
     "path": "/audit-logs",
-    "component": "Manager",
+    "component": "Admin",
     "guard": "",
     "roles": [],
     "file": "src/routes/AppRoutes.tsx"
@@ -104439,7 +104485,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1269,
+  "components_count": 1273,
   "hooks": [
    {
     "name": "useContacts",
@@ -107130,6 +107176,18 @@
     "file": "src/hooks/useLeadRoutingEngine.ts"
    },
    {
+    "name": "useCreateRoutingRule",
+    "file": "src/hooks/useLeadRoutingEngine.ts"
+   },
+   {
+    "name": "useUpdateRoutingRule",
+    "file": "src/hooks/useLeadRoutingEngine.ts"
+   },
+   {
+    "name": "useDeleteRoutingRule",
+    "file": "src/hooks/useLeadRoutingEngine.ts"
+   },
+   {
     "name": "useLeadScoring",
     "file": "src/hooks/useLeadScoring.ts"
    },
@@ -108459,8 +108517,8 @@
   },
   {
    "module": "src/components",
-   "files": 1269,
-   "lines": 199226,
+   "files": 1273,
+   "lines": 199741,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108794,8 +108852,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 583,
-   "lines": 69257,
+   "files": 585,
+   "lines": 69572,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109225,12 +109283,12 @@
     "src/hooks/useLeadEnrichment.ts",
     "src/hooks/useLeadRouting.test.tsx",
     "src/hooks/useLeadRouting.ts",
+    "src/hooks/useLeadRoutingEngine.test.ts",
     "src/hooks/useLeadRoutingEngine.ts",
     "src/hooks/useLeadScoring.test.tsx",
     "src/hooks/useLeadScoring.ts",
     "src/hooks/useLeadSourceAnalysis.ts",
-    "src/hooks/useLoginRateLimiter.test.tsx",
-    "src/hooks/useLoginRateLimiter.ts"
+    "src/hooks/useLoginRateLimiter.test.tsx"
    ]
   },
   {
@@ -109441,7 +109499,7 @@
   {
    "module": "src/pages",
    "files": 191,
-   "lines": 46926,
+   "lines": 46986,
    "tables": [
     "achievements",
     "activities",
@@ -109638,7 +109696,7 @@
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 1969,
+   "lines": 1975,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -109858,8 +109916,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 361,
-   "lines": 71541,
+   "files": 363,
+   "lines": 71825,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -110211,8 +110269,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 732,
-   "lines": 62952,
+   "files": 735,
+   "lines": 63286,
    "tables": [
     "user_permissions_cache"
    ],
@@ -110312,7 +110370,7 @@
   {
    "module": "supabase/tests",
    "files": 12,
-   "lines": 1515,
+   "lines": 1598,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -110336,8 +110394,9 @@
   {
    "module": "tests",
    "files": 59,
-   "lines": 8241,
+   "lines": 8308,
    "tables": [
+    "accounts",
     "audit_logs",
     "orders",
     "quote_items",
@@ -110542,7 +110601,9 @@
      "supabase/functions/helpdesk-sync/index.ts",
      "supabase/functions/next-best-action/index.ts",
      "supabase/functions/onboarding-launcher/index.ts",
-     "supabase/functions/qbr-scheduler/index.ts"
+     "supabase/functions/qbr-scheduler/index.ts",
+     "tests/e2e/helpers/quote-to-sale-helpers.ts",
+     "tests/e2e/quote-to-sale-cleanup-contract.spec.ts"
     ],
     "insert": [
      "src/hooks/abm/useAccounts.ts"
@@ -110551,7 +110612,8 @@
      "src/hooks/abm/useAccounts.ts"
     ],
     "delete": [
-     "src/hooks/abm/useAccounts.ts"
+     "src/hooks/abm/useAccounts.ts",
+     "tests/e2e/helpers/quote-to-sale-helpers.ts"
     ],
     "upsert": [
      "supabase/functions/account-engagement-aggregator/index.ts"
@@ -112422,6 +112484,12 @@
      "src/hooks/useLeadRoutingEngine.ts"
     ],
     "update": [
+     "src/hooks/useLeadRoutingEngine.ts"
+    ],
+    "insert": [
+     "src/hooks/useLeadRoutingEngine.ts"
+    ],
+    "delete": [
      "src/hooks/useLeadRoutingEngine.ts"
     ]
    },
@@ -119558,6 +119626,11 @@
     "rules": "type=number"
    },
    {
+    "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
+    "field": "regra-prioridade",
+    "rules": "type=number, min=0"
+   },
+   {
     "file": "src/components/race/CarCustomizer.tsx",
     "field": "car-nick",
     "rules": "max"
@@ -122100,6 +122173,18 @@
    {
     "file": "src/hooks/useLeadRouting.ts",
     "msg": "O servidor não retornou o resultado do roteamento."
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.ts",
+    "msg": "Erro ao criar regra: ${e.message}"
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.ts",
+    "msg": "Erro ao remover regra: ${e.message}"
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.ts",
+    "msg": "Erro ao salvar regra: ${e.message}"
    },
    {
     "file": "src/hooks/useLeadRoutingEngine.ts",
@@ -125378,6 +125463,30 @@
     "text": "Generate 7-day mini heatmap data (must be before early returns)"
    },
    {
+    "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
+    "text": "* Criar e editar regra de roteamento de lead."
+   },
+   {
+    "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
+    "text": "Sem regra, `auto_assign_lead` não tem o que aplicar e o roteamento"
+   },
+   {
+    "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
+    "text": "valor fá-la-ia levantar \"Estratégia de regra não suportada\"."
+   },
+   {
+    "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
+    "text": "guarda UF do cliente, então regra com UF preenchida não casa com nada"
+   },
+   {
+    "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
+    "text": "(migration 20261202060000). Oferecer o campo seria oferecer uma regra morta."
+   },
+   {
+    "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
+    "text": "* Quando informada, o diálogo edita esta regra em vez de criar uma nova. */"
+   },
+   {
     "file": "src/components/organisms/AppSidebar.tsx",
     "text": "Preferência salva só vale se o papel atual tiver permissão para o modo."
    },
@@ -125540,6 +125649,22 @@
    {
     "file": "src/hooks/useLeadAssignment.ts",
     "text": "leads deve passar pela RPC `auto_assign_lead`, que serializa a estratégia"
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.ts",
+    "text": "do cliente, então `auto_assign_lead` passou a NÃO casar regra com UF"
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.ts",
+    "text": "Deixar o campo na tela criaria regra que nunca roteia nada."
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.ts",
+    "text": "zero linha: sem conferir, desligar uma regra sem permissão aparecia"
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.ts",
+    "text": "como sucesso e a regra continuava valendo."
    },
    {
     "file": "src/hooks/useLeadScoring.ts",
@@ -127248,6 +127373,14 @@
    {
     "file": "supabase/migrations/20261128120000_restaura_escrita_bloqueada_por_rls.sql",
     "text": "chat_messages: DELETE apenas para o dono da conversa"
+   },
+   {
+    "file": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
+    "text": "*A guarda de permissão abortaria o INSERT.** A função exige"
+   },
+   {
+    "file": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
+    "text": "*Falha de roteamento não pode derrubar a venda.** A função levanta"
    },
    {
     "file": "tests/migrations/authz_hardening_contract_test.ts",
@@ -143348,6 +143481,11 @@
    },
    {
     "file": "supabase/functions/scheduled-reports-runner/index.ts",
+    "name": "DIAS_DE_VALIDADE",
+    "value": "7"
+   },
+   {
+    "file": "supabase/functions/scheduled-reports-runner/index.ts",
     "name": "PAGE",
     "value": "1000"
    },
@@ -155802,6 +155940,12 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/functions/scheduled-reports-runner/entrega.ts",
+    "field": "status",
+    "value": "success",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/scheduled-reports-runner/index.ts",
     "field": "status",
     "value": "running",
@@ -155810,14 +155954,20 @@
    {
     "file": "supabase/functions/scheduled-reports-runner/index.ts",
     "field": "status",
-    "value": "success",
+    "value": "failed",
     "kind": "escreve"
    },
    {
     "file": "supabase/functions/scheduled-reports-runner/index.ts",
     "field": "status",
     "value": "failed",
-    "kind": "escreve"
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/scheduled-reports-runner/index.ts",
+    "field": "status",
+    "value": "success",
+    "kind": "compara"
    },
    {
     "file": "supabase/functions/sdr-consecutive-alerts/index.ts",
@@ -158300,6 +158450,12 @@
     "body": "const supabase = createClient( Deno.env.get(\"SUPABASE_URL\")!, Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\")! ); const { data, error } = await supabase.rpc(\"validate_api_token\", { p_token: token }); if (error || !data || data.length === 0) return null; return data[0];"
    },
    {
+    "file": "supabase/functions/scheduled-reports-runner/entrega.ts",
+    "name": "destinatariosValidos",
+    "params": "recipients: unknown",
+    "body": "if (!Array.isArray(recipients)) return []; const vistos = new Set<string>(); for (const bruto of recipients) { if (typeof bruto !== 'string') continue; const e = bruto.trim().toLowerCase(); // Checagem mínima de forma: algo@algo.algo, sem espaço. if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(e)) continue; vistos.add(e); } return [...vistos];"
+   },
+   {
     "file": "supabase/functions/semantic-index-entity/index.ts",
     "name": "generateEmbedding",
     "params": "text: string, apiKey: string",
@@ -159512,6 +159668,10 @@
    {
     "file": "supabase/functions/race-commentary/index.ts",
     "line": "const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s cap"
+   },
+   {
+    "file": "supabase/functions/scheduled-reports-runner/index.ts",
+    "line": ".createSignedUrl(path, DIAS_DE_VALIDADE * 24 * 60 * 60);"
    },
    {
     "file": "supabase/functions/semantic-search/index.ts",
@@ -162210,6 +162370,46 @@
     "name": "não divide por zero quando a janela anterior tinha receita 0"
    },
    {
+    "file": "src/components/analytics/semNumeroInventado.test.tsx",
+    "name": "painel de churn sem massa inventada"
+   },
+   {
+    "file": "src/components/analytics/semNumeroInventado.test.tsx",
+    "name": "estado vazio em vez de cliente de exemplo"
+   },
+   {
+    "file": "src/components/analytics/semNumeroInventado.test.tsx",
+    "name": "sem prop nenhuma também não inventa cliente"
+   },
+   {
+    "file": "src/components/analytics/semNumeroInventado.test.tsx",
+    "name": "mostra o cliente medido quando existe risco"
+   },
+   {
+    "file": "src/components/analytics/semNumeroInventado.test.tsx",
+    "name": "paraOPainel deixa fora risco baixo e cliente sem fator medido"
+   },
+   {
+    "file": "src/components/analytics/semNumeroInventado.test.tsx",
+    "name": "paraOPainel carrega as ações sugeridas medidas, não texto genérico"
+   },
+   {
+    "file": "src/components/analytics/semNumeroInventado.test.tsx",
+    "name": "radar de competências sem notas inventadas"
+   },
+   {
+    "file": "src/components/analytics/semNumeroInventado.test.tsx",
+    "name": "estado vazio em vez das seis competências literais"
+   },
+   {
+    "file": "src/components/analytics/semNumeroInventado.test.tsx",
+    "name": "sem prop nenhuma também não inventa competência"
+   },
+   {
+    "file": "src/components/analytics/semNumeroInventado.test.tsx",
+    "name": "mostra a competência medida quando existe"
+   },
+   {
     "file": "src/components/assistant/DealChatHistory.test.tsx",
     "name": "DealChatHistory — apagar pergunta"
    },
@@ -163854,6 +164054,34 @@
     "name": "recusa estratégia sem implementação no servidor em vez de escolher um vendedor arbitrário"
    },
    {
+    "file": "src/hooks/useLeadRoutingEngine.test.ts",
+    "name": "regras de roteamento — RLS não pode passar por sucesso"
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.test.ts",
+    "name": "criar regra barrada pela RLS (0 linhas) acusa falta de permissão"
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.test.ts",
+    "name": "criar regra com permissão devolve o id e avisa que já vale"
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.test.ts",
+    "name": "desligar regra barrada pela RLS acusa em vez de dizer "
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.test.ts",
+    "name": "editar regra barrada pela RLS acusa"
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.test.ts",
+    "name": "remover regra barrada pela RLS acusa"
+   },
+   {
+    "file": "src/hooks/useLeadRoutingEngine.test.ts",
+    "name": "erro de banco de verdade continua subindo como erro"
+   },
+   {
     "file": "src/hooks/useLeadScoring.test.tsx",
     "name": "useLeadScoring"
    },
@@ -164076,6 +164304,26 @@
    {
     "file": "src/hooks/useScrollRestoration.test.tsx",
     "name": "vai ao topo no POP quando não há posição salva"
+   },
+   {
+    "file": "src/hooks/useSessionManagement.sessao.test.ts",
+    "name": "useSessionManagement — contrato de segurança"
+   },
+   {
+    "file": "src/hooks/useSessionManagement.sessao.test.ts",
+    "name": "encerrar outras sessões revoga no servidor, não só apaga linha"
+   },
+   {
+    "file": "src/hooks/useSessionManagement.sessao.test.ts",
+    "name": "a revogação acusa erro em vez de dizer sucesso"
+   },
+   {
+    "file": "src/hooks/useSessionManagement.sessao.test.ts",
+    "name": "validateSession separa "
+   },
+   {
+    "file": "src/hooks/useSessionManagement.sessao.test.ts",
+    "name": "sem sessão a verificação cria, não desloga"
    },
    {
     "file": "src/hooks/useSyncedSetting.test.tsx",
@@ -172212,6 +172460,16 @@
     "using": "public.is_admin_or_manager(auth.uid())",
     "check": "",
     "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
+   },
+   {
+    "name": "Admins can view all analytics",
+    "table": "page_analytics",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin'::public.app_role)",
+    "check": "",
+    "src": "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql"
    },
    {
     "name": "Deny all access to _internal_secrets",
@@ -182530,6 +182788,15 @@
     "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql"
    },
    {
+    "name": "trg_auto_assign_lead_on_sale",
+    "when": "AFTER INSERT",
+    "table": "sales",
+    "function": "tg_auto_assign_lead_on_sale",
+    "condition": "NEW.salesperson_id IS NULL",
+    "each": "row",
+    "src": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "account_contacts",
@@ -191974,6 +192241,17 @@
      "v_revogados"
     ]
    },
+   "tg_auto_assign_lead_on_sale": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN BEGIN PERFORM public.auto_assign_lead(NEW.id); EXCEPTION WHEN OTHERS THEN RAISE WARNING 'auto_assign_lead falhou para a venda % (%): %', NEW.id, SQLSTATE, SQLERRM; END; RETURN NULL; END;",
+    "raises": [],
+    "tables": []
+   },
    "check_rls": {
     "args": "tbl_name text",
     "returns": "boolean",
@@ -196746,6 +197024,7 @@
       "compara:src/pages/ClosingTimePage.tsx",
       "compara:src/pages/FollowUpAudit.tsx",
       "compara:src/pages/WorkflowsPage.tsx",
+      "compara:supabase/functions/scheduled-reports-runner/index.ts",
       "compara:supabase/functions/test-integration-connection/index.ts",
       "escreve:src/components/admin/BackendAutomationMonitor.tsx",
       "escreve:src/components/agents/agentHelpers.ts",
@@ -196761,7 +197040,7 @@
       "escreve:supabase/functions/execute-workflow/index.ts",
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
       "escreve:supabase/functions/receive-quote-webhook/index.ts",
-      "escreve:supabase/functions/scheduled-reports-runner/index.ts",
+      "escreve:supabase/functions/scheduled-reports-runner/entrega.ts",
       "escreve:supabase/functions/test-integration-connection/index.ts"
      ],
      "error": [
@@ -197206,6 +197485,7 @@
       "compara:src/pages/AutomationBuilder.tsx",
       "compara:src/pages/FollowUpAudit.tsx",
       "compara:supabase/functions/run-retry-tests/index.ts",
+      "compara:supabase/functions/scheduled-reports-runner/index.ts",
       "compara:supabase/functions/twilio-call-status/index.ts",
       "escreve:src/hooks/win-loss/useAsyncReplayQueue.ts",
       "escreve:supabase/functions/analyze-call/index.ts",
@@ -201495,6 +201775,7 @@
    "page_analytics": {
     "rls": "enabled",
     "SELECT": [
+     "authenticated: public.has_role(auth.uid(), 'admin'::public.app_role)",
      "authenticated: (salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))"
     ],
     "INSERT": [
@@ -204452,6 +204733,7 @@
    "supabase/migrations/20261202060000_auto_assign_lead_filtros_de_contato.sql",
    "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
    "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
+   "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
@@ -204722,6 +205004,7 @@
    "sync_territory_ownership",
    "sync_total_xp",
    "sync_weekly_xp",
+   "tg_auto_assign_lead_on_sale",
    "tg_credit_enqueue_from_order",
    "tg_order_marca_primeira_venda",
    "tg_supply_enqueue_from_order_item",
@@ -210486,6 +210769,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tg_auto_assign_lead_on_sale",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql"
    },
    {
     "kind": "grant",
@@ -233310,7 +233601,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "406/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
+   "405/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -238123,13 +238414,21 @@
   },
   "src/components/analytics/ChurnPredictionPanel.tsx": {
    "path": "src/components/analytics/ChurnPredictionPanel.tsx",
-   "lines": 329,
+   "lines": 316,
    "exports": [
     "interface ChurnPrediction",
     "function ChurnPredictionPanel"
    ],
    "percents": [
     "transition={{ delay: index * 0.1 }}"
+   ]
+  },
+  "src/components/analytics/ChurnPredictionPanelConectado.tsx": {
+   "path": "src/components/analytics/ChurnPredictionPanelConectado.tsx",
+   "lines": 48,
+   "exports": [
+    "function paraOPainel",
+    "function ChurnPredictionPanelConectado"
    ]
   },
   "src/components/analytics/ClientHealthPanel.tsx": {
@@ -238290,13 +238589,20 @@
   },
   "src/components/analytics/CompetencyRadar.tsx": {
    "path": "src/components/analytics/CompetencyRadar.tsx",
-   "lines": 224,
+   "lines": 241,
    "exports": [
     "interface CompetencyData",
     "function CompetencyRadar"
    ],
    "percents": [
     "transition={{ delay: index * 0.05 }}"
+   ]
+  },
+  "src/components/analytics/CompetencyRadarConectado.tsx": {
+   "path": "src/components/analytics/CompetencyRadarConectado.tsx",
+   "lines": 70,
+   "exports": [
+    "function CompetencyRadarConectado"
    ]
   },
   "src/components/analytics/ConversionFunnel.tsx": {
@@ -238602,10 +238908,28 @@
     "/analytics/win-loss"
    ]
   },
+  "src/components/analytics/semNumeroInventado.test.tsx": {
+   "path": "src/components/analytics/semNumeroInventado.test.tsx",
+   "lines": 103,
+   "is_test": true,
+   "tests": [
+    "painel de churn sem massa inventada",
+    "estado vazio em vez de cliente de exemplo",
+    "sem prop nenhuma também não inventa cliente",
+    "mostra o cliente medido quando existe risco",
+    "paraOPainel deixa fora risco baixo e cliente sem fator medido",
+    "paraOPainel carrega as ações sugeridas medidas, não texto genérico",
+    "radar de competências sem notas inventadas",
+    "estado vazio em vez das seis competências literais",
+    "sem prop nenhuma também não inventa competência",
+    "mostra a competência medida quando existe"
+   ]
+  },
   "src/components/analytics/useChurnPrediction.ts": {
    "path": "src/components/analytics/useChurnPrediction.ts",
-   "lines": 79,
+   "lines": 98,
    "exports": [
+    "interface ChurnPredictionItem",
     "const useChurnPrediction"
    ],
    "tables": [
@@ -246051,6 +246375,27 @@
    "lines": 65,
    "exports": [
     "function RoutingPerformanceCard"
+   ]
+  },
+  "src/components/lead-routing/RoutingRuleDialog.tsx": {
+   "path": "src/components/lead-routing/RoutingRuleDialog.tsx",
+   "lines": 271,
+   "exports": [
+    "function RoutingRuleDialog"
+   ],
+   "html_constraints": [
+    {
+     "field": "regra-prioridade",
+     "rules": "type=number, min=0"
+    }
+   ],
+   "rule_comments": [
+    "* Criar e editar regra de roteamento de lead.",
+    "Sem regra, `auto_assign_lead` não tem o que aplicar e o roteamento",
+    "valor fá-la-ia levantar \"Estratégia de regra não suportada\".",
+    "guarda UF do cliente, então regra com UF preenchida não casa com nada",
+    "(migration 20261202060000). Oferecer o campo seria oferecer uma regra morta.",
+    "* Quando informada, o diálogo edita esta regra em vez de criar uma nova. */"
    ]
   },
   "src/components/lead-routing/RoutingRulesPanel.tsx": {
@@ -257902,15 +258247,36 @@
     "50"
    ]
   },
+  "src/hooks/useLeadRoutingEngine.test.ts": {
+   "path": "src/hooks/useLeadRoutingEngine.test.ts",
+   "lines": 129,
+   "is_test": true,
+   "rule_comments": [
+    "linha, criar ou desligar uma regra sem permissão aparecia como sucesso na"
+   ],
+   "tests": [
+    "regras de roteamento — RLS não pode passar por sucesso",
+    "criar regra barrada pela RLS (0 linhas) acusa falta de permissão",
+    "criar regra com permissão devolve o id e avisa que já vale",
+    "desligar regra barrada pela RLS acusa em vez de dizer ",
+    "editar regra barrada pela RLS acusa",
+    "remover regra barrada pela RLS acusa",
+    "erro de banco de verdade continua subindo como erro"
+   ]
+  },
   "src/hooks/useLeadRoutingEngine.ts": {
    "path": "src/hooks/useLeadRoutingEngine.ts",
-   "lines": 74,
+   "lines": 164,
    "exports": [
     "interface RoutingRule",
     "interface LeadAssignment",
     "function useRoutingRules",
     "function useLeadAssignments",
-    "function useToggleRoutingRule"
+    "interface EntradaDeRegra",
+    "function useToggleRoutingRule",
+    "function useCreateRoutingRule",
+    "function useUpdateRoutingRule",
+    "function useDeleteRoutingRule"
    ],
    "tables": [
     {
@@ -257923,7 +258289,19 @@
     },
     {
      "table": "lead_routing_rules",
-     "op": "update"
+     "op": "select,update"
+    },
+    {
+     "table": "lead_routing_rules",
+     "op": "insert,select"
+    },
+    {
+     "table": "lead_routing_rules",
+     "op": "select,update"
+    },
+    {
+     "table": "lead_routing_rules",
+     "op": "delete,select"
     }
    ],
    "table_cols": {
@@ -257932,12 +258310,24 @@
     ]
    },
    "errors": [
+    "Erro ao criar regra: ${e.message}",
+    "Erro ao remover regra: ${e.message}",
+    "Erro ao salvar regra: ${e.message}",
     "Erro: ${e.message}"
+   ],
+   "rule_comments": [
+    "do cliente, então `auto_assign_lead` passou a NÃO casar regra com UF",
+    "Deixar o campo na tela criaria regra que nunca roteia nada.",
+    "zero linha: sem conferir, desligar uma regra sem permissão aparecia",
+    "como sucesso e a regra continuava valendo."
    ],
    "hooks": [
     "useRoutingRules",
     "useLeadAssignments",
-    "useToggleRoutingRule"
+    "useToggleRoutingRule",
+    "useCreateRoutingRule",
+    "useUpdateRoutingRule",
+    "useDeleteRoutingRule"
    ]
   },
   "src/hooks/useLeadScoring.test.tsx": {
@@ -260709,9 +261099,21 @@
     "useSemanticSearch"
    ]
   },
+  "src/hooks/useSessionManagement.sessao.test.ts": {
+   "path": "src/hooks/useSessionManagement.sessao.test.ts",
+   "lines": 67,
+   "is_test": true,
+   "tests": [
+    "useSessionManagement — contrato de segurança",
+    "encerrar outras sessões revoga no servidor, não só apaga linha",
+    "a revogação acusa erro em vez de dizer sucesso",
+    "validateSession separa ",
+    "sem sessão a verificação cria, não desloga"
+   ]
+  },
   "src/hooks/useSessionManagement.ts": {
    "path": "src/hooks/useSessionManagement.ts",
-   "lines": 310,
+   "lines": 339,
    "exports": [
     "const useSessionManagement"
    ],
@@ -280109,7 +280511,7 @@
   },
   "src/pages/LeadRoutingPage.tsx": {
    "path": "src/pages/LeadRoutingPage.tsx",
-   "lines": 220,
+   "lines": 280,
    "exports": [
     "default LeadRoutingPage"
    ]
@@ -281811,7 +282213,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1185,
+   "lines": 1191,
    "exports": [
     "function AppRoutes"
    ],
@@ -282250,7 +282652,7 @@
     },
     {
      "path": "/audit-logs",
-     "component": "Manager",
+     "component": "Admin",
      "guard": "",
      "roles": []
     },
@@ -298046,9 +298448,42 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/scheduled-reports-runner/entrega.ts": {
+   "path": "supabase/functions/scheduled-reports-runner/entrega.ts",
+   "lines": 103,
+   "exports": [
+    "interface DadosDoEmail",
+    "function destinatariosValidos",
+    "function assuntoDoEmail",
+    "function escaparHtml",
+    "function corpoDoEmail",
+    "interface ResultadoDaEntrega",
+    "function statusDaExecucao",
+    "function erroDaEntrega"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "success",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "Entrega do relatório agendado aos destinatários. POR QUE ISSO EXISTE O runner gerava o relatório, subia o arquivo no bucket `report-snapshots`, gravava `scheduled_report_runs` com `status: 'success'` e atualizava `last_run_at` — e **nunca usava o campo `recipients`**. Quem cadastrou um agendamento c …",
+   "calc_fns": [
+    {
+     "name": "destinatariosValidos",
+     "params": "recipients: unknown",
+     "body": "if (!Array.isArray(recipients)) return []; const vistos = new Set<string>(); for (const bruto of recipients) { if (typeof bruto !== 'string') continue; const e = bruto.trim().toLowerCase(); // Checagem mínima de forma: algo@algo.algo, sem espaço. if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(e)) continue; vistos.add(e); } return [...vistos];"
+    }
+   ]
+  },
+  "supabase/functions/scheduled-reports-runner/entrega_test.ts": {
+   "path": "supabase/functions/scheduled-reports-runner/entrega_test.ts",
+   "lines": 114
+  },
   "supabase/functions/scheduled-reports-runner/index.ts": {
    "path": "supabase/functions/scheduled-reports-runner/index.ts",
-   "lines": 258,
+   "lines": 325,
    "tables": [
     {
      "table": "custom_reports",
@@ -298148,6 +298583,10 @@
    ],
    "params": [
     {
+     "name": "DIAS_DE_VALIDADE",
+     "value": "7"
+    },
+    {
      "name": "PAGE",
      "value": "1000"
     }
@@ -298160,18 +298599,26 @@
     },
     {
      "field": "status",
-     "value": "success",
+     "value": "failed",
      "kind": "escreve"
     },
     {
      "field": "status",
      "value": "failed",
-     "kind": "escreve"
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "success",
+     "kind": "compara"
     }
    ],
    "rule_comments": [
     "divide em lotes; depois dedupe por id e o limit do cfg no merge.",
     "Autorização: apenas chamada interna (service_role ou X-Cron-Secret do pg_cron)."
+   ],
+   "temporal": [
+    ".createSignedUrl(path, DIAS_DE_VALIDADE * 24 * 60 * 60);"
    ],
    "pagination": [
     "50"
@@ -306093,6 +306540,23 @@
    "lines": 172,
    "uses_service_role": true
   },
+  "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql": {
+   "path": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
+   "lines": 261,
+   "rule_comments": [
+    "*A guarda de permissão abortaria o INSERT.** A função exige",
+    "*Falha de roteamento não pode derrubar a venda.** A função levanta"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql": {
+   "path": "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql",
+   "lines": 37
+  },
+  "supabase/migrations/20261202110000_scheduled_report_runs_entrega.sql": {
+   "path": "supabase/migrations/20261202110000_scheduled_report_runs_entrega.sql",
+   "lines": 36
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 318,
@@ -306122,7 +306586,7 @@
   },
   "supabase/tests/dados_de_teste_diagnostics.sql": {
    "path": "supabase/tests/dados_de_teste_diagnostics.sql",
-   "lines": 106,
+   "lines": 189,
    "is_test": true
   },
   "supabase/tests/db01_default_acl_assertions.sql": {
@@ -306951,7 +307415,7 @@
   },
   "tests/e2e/quote-to-sale-cleanup-contract.spec.ts": {
    "path": "tests/e2e/quote-to-sale-cleanup-contract.spec.ts",
-   "lines": 84,
+   "lines": 104,
    "is_test": true,
    "tables": [
     {
@@ -306961,6 +307425,10 @@
     {
      "table": "quotes",
      "op": "select"
+    },
+    {
+     "table": "accounts",
+     "op": "select"
     }
    ],
    "table_cols": {
@@ -306969,6 +307437,10 @@
     ],
     "quotes": [
      "id"
+    ],
+    "accounts": [
+     "created_at",
+     "name"
     ]
    },
    "dyn_from": 1,
@@ -308058,7 +308530,7 @@
   },
   "tests/e2e/helpers/quote-to-sale-helpers.ts": {
    "path": "tests/e2e/helpers/quote-to-sale-helpers.ts",
-   "lines": 254,
+   "lines": 301,
    "is_test": true,
    "exports": [
     "const ORDER_NUMBER_REGEX",
@@ -308105,6 +308577,18 @@
      "op": "delete"
     },
     {
+     "table": "accounts",
+     "op": "select"
+    },
+    {
+     "table": "sales",
+     "op": "select"
+    },
+    {
+     "table": "accounts",
+     "op": "delete,select"
+    },
+    {
      "table": "orders",
      "op": "delete"
     },
@@ -308140,10 +308624,16 @@
      "quote_id"
     ],
     "sales": [
+     "account_id",
      "client_name",
      "created_at",
      "id",
      "source"
+    ],
+    "accounts": [
+     "created_at",
+     "id",
+     "name"
     ],
     "quote_items": [
      "quote_id"
@@ -308156,11 +308646,13 @@
     "get_current_salesperson_id"
    ],
    "errors": [
+    "cleanupQuote: falha ao deletar account ${conta.name}: ${dErr.message}",
     "cleanupQuote: falha ao deletar orders: ${oErr.message}",
     "cleanupQuote: falha ao deletar quote: ${qErr.message}",
     "cleanupQuote: falha ao deletar quote_items: ${iErr.message}",
     "cleanupQuote: falha ao deletar sales: ${error.message}",
     "cleanupQuote: falha ao limpar ${t}: ${error.message}",
+    "cleanupQuote: falha ao listar accounts ",
     "cleanupQuote: falha ao listar sales ",
     "cleanupQuote: falha ao nullificar sale_id: ${error.message}",
     "cleanupQuote: orders órfãs para ${quoteId}",
@@ -308212,10 +308704,74 @@
   }
  },
  "git": {
-  "sha": "5f9161a46b3b4c28b8d44835cc7aabef67240725",
+  "sha": "515cefcb12f16475bd81d0ef3f3f94630bbd3980",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "515cefc",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "feat(services): relatorio agendado passa a chegar no e-mail do destinatario (#881)",
+    "files": [
+     "supabase/functions/scheduled-reports-runner/entrega.ts",
+     "supabase/functions/scheduled-reports-runner/entrega_test.ts",
+     "supabase/functions/scheduled-reports-runner/index.ts",
+     "supabase/migrations/20261202110000_scheduled_report_runs_entrega.sql"
+    ]
+   },
+   {
+    "sha": "e97de32",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(auth): revogacao de sessao que revoga, e login que nao se derruba (#879)",
+    "files": [
+     "src/hooks/useSessionManagement.sessao.test.ts",
+     "src/hooks/useSessionManagement.ts",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/routeAccess.ts",
+     "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql"
+    ]
+   },
+   {
+    "sha": "05e2d24",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "feat(crm): roteamento de lead passa a disparar e a ter como cadastrar regra (#878)",
+    "files": [
+     "src/components/lead-routing/RoutingRuleDialog.tsx",
+     "src/hooks/useLeadRoutingEngine.test.ts",
+     "src/hooks/useLeadRoutingEngine.ts",
+     "src/pages/LeadRoutingPage.tsx",
+     "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql"
+    ]
+   },
+   {
+    "sha": "3b8b4a7",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(ui): analytics deixa de mostrar cliente e nota inventados (#876)",
+    "files": [
+     "src/components/analytics/ChurnPredictionPanel.tsx",
+     "src/components/analytics/ChurnPredictionPanelConectado.tsx",
+     "src/components/analytics/CompetencyRadar.tsx",
+     "src/components/analytics/CompetencyRadarConectado.tsx",
+     "src/components/analytics/semNumeroInventado.test.tsx",
+     "src/components/analytics/useChurnPrediction.ts",
+     "src/pages/Analytics.tsx",
+     "supabase/tests/dados_de_teste_diagnostics.sql"
+    ]
+   },
+   {
+    "sha": "bcd151a",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(hooks): limpeza do e2e apaga a conta que o trigger cria (#873)",
+    "files": [
+     "tests/e2e/helpers/quote-to-sale-helpers.ts",
+     "tests/e2e/quote-to-sale-cleanup-contract.spec.ts"
+    ]
+   },
    {
     "sha": "5f9161a",
     "date": "2026-12-02",
@@ -308503,72 +309059,6 @@
      "supabase/functions/customer-success-hub/recommended-action.ts",
      "supabase/functions/customer-success-hub/recommended-action_test.ts"
     ]
-   },
-   {
-    "sha": "804211c",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "feat(crm): churn mostra o que foi medido e agenda a call de verdade (#846)",
-    "files": [
-     "src/components/customer-success/ChurnRiskDetailDialog.test.tsx",
-     "src/components/customer-success/ChurnRiskDetailDialog.tsx",
-     "src/hooks/customer-success/useAgendarRetencao.ts"
-    ]
-   },
-   {
-    "sha": "0289c87",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(crm): remove dado fabricado do dialog de pedido (#845)",
-    "files": [
-     "src/components/clients/Client360ViewHelpers.ts",
-     "src/components/clients/OrderDetailsDialog.test.tsx",
-     "src/components/clients/OrderDetailsDialog.tsx"
-    ]
-   },
-   {
-    "sha": "f802ffc",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(bi): alertas de inteligência passam a vir do banco, não de literais (#844)",
-    "files": [
-     "src/components/dashboard/modules/IntelligenceAlerts.tsx",
-     "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
-     "src/hooks/intelligence/useClientIntelligenceAlerts.test.ts",
-     "src/hooks/intelligence/useClientIntelligenceAlerts.ts"
-    ]
-   },
-   {
-    "sha": "a856da3",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): troca promessa vazia por ação verificável em 4 telas (#843)",
-    "files": [
-     "src/components/bi/BIProductCard.tsx",
-     "src/components/clients/OrderDetailsDialog.test.tsx",
-     "src/components/clients/OrderDetailsDialog.tsx",
-     "src/components/dashboard/modules/BIProductCard.tsx",
-     "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx",
-     "src/components/pricing/PricingHeader.tsx",
-     "src/components/pricing/PricingIntelligenceHub.tsx"
-    ]
-   },
-   {
-    "sha": "1128284",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): liga os botões sem ação do pulso, pipeline, arena e CS (#842)",
-    "files": [
-     "src/components/competitive/BattleArena.tsx",
-     "src/components/customer-success/CustomerSuccessHub.test.tsx",
-     "src/components/customer-success/CustomerSuccessHub.tsx",
-     "src/components/goals/GoalDistributionChart.tsx",
-     "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
-     "src/components/pipeline-pulse/CriticalAlertsFeed.tsx",
-     "src/components/pipeline-pulse/PipelinePulseHub.tsx",
-     "src/components/pipeline-pulse/pulseHelpers.ts",
-     "src/components/pipeline/PipelineBoard.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -308579,6 +309069,10 @@
    [
     "src/integrations/supabase/types.ts",
     3
+   ],
+   [
+    "src/pages/LeadRoutingPage.tsx",
+    2
    ],
    [
     "supabase/.temp/cli-latest",
@@ -308593,63 +309087,59 @@
     2
    ],
    [
-    "src/components/customer-success/CustomerSuccessHub.tsx",
-    2
-   ],
-   [
     "supabase/functions/customer-success-hub/index.ts",
     2
    ],
    [
-    "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
-    2
-   ],
-   [
-    "src/components/clients/OrderDetailsDialog.test.tsx",
-    2
-   ],
-   [
-    "src/components/clients/OrderDetailsDialog.tsx",
-    2
-   ],
-   [
-    ".gitignore",
+    "supabase/functions/scheduled-reports-runner/entrega.ts",
     1
    ],
    [
-    "supabase/.temp/gotrue-version",
+    "supabase/functions/scheduled-reports-runner/entrega_test.ts",
     1
    ],
    [
-    "supabase/.temp/linked-project.json",
+    "supabase/functions/scheduled-reports-runner/index.ts",
     1
    ],
    [
-    "supabase/.temp/pooler-url",
+    "supabase/migrations/20261202110000_scheduled_report_runs_entrega.sql",
     1
    ],
    [
-    "supabase/.temp/postgres-version",
+    "src/hooks/useSessionManagement.sessao.test.ts",
     1
    ],
    [
-    "supabase/.temp/project-ref",
+    "src/hooks/useSessionManagement.ts",
     1
    ],
    [
-    "supabase/.temp/rest-version",
+    "src/routes/AppRoutes.tsx",
     1
    ],
    [
-    "supabase/.temp/storage-migration",
+    "src/routes/routeAccess.ts",
     1
    ],
    [
-    "supabase/.temp/storage-version",
+    "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql",
     1
    ],
    [
-    "src/components/dialer/ClickToCallButton.test.tsx",
+    "src/components/lead-routing/RoutingRuleDialog.tsx",
+    1
+   ],
+   [
+    "src/hooks/useLeadRoutingEngine.test.ts",
+    1
+   ],
+   [
+    "src/hooks/useLeadRoutingEngine.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
     1
    ]
   ]

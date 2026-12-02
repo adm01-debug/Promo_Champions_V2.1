@@ -5277,8 +5277,8 @@
   {
    "nome": "scheduled-reports-runner",
    "entrada": "supabase/functions/scheduled-reports-runner/index.ts",
-   "arquivos": 1,
-   "linhas": 258,
+   "arquivos": 3,
+   "linhas": 542,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5301,12 +5301,15 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "exemplo.test"
+   ],
    "usa_shared": [
     "chunked-in.ts",
     "cors.ts",
     "cron-request-auth.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "transactional-email-sender.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [

@@ -67,7 +67,7 @@
    "hooks_exportados": [
     "useChurnPrediction"
    ],
-   "linhas": 79,
+   "linhas": 98,
    "dominio": "components/analytics",
    "tabelas": [
     "clients"
@@ -76,11 +76,12 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/components/analytics/ChurnPrediction.tsx"
+    "src/components/analytics/ChurnPrediction.tsx",
+    "src/components/analytics/ChurnPredictionPanelConectado.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/conversational/RecordingSummaryDrawer.tsx",
@@ -178,13 +179,14 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 98,
+   "usado_por": 99,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/activities/ActivityGoalForm.tsx",
     "src/components/activities/ActivityLogForm.tsx",
     "src/components/activities/ActivityStats.tsx",
     "src/components/analytics/ActivityHeatmap.tsx",
+    "src/components/analytics/CompetencyRadarConectado.tsx",
     "src/components/analytics/RouteTracker.tsx",
     "src/components/assistant/PersonalAssistantDrawer.tsx",
     "src/components/assistant/SalesAssistantChat.tsx",
@@ -208,8 +210,7 @@
     "src/components/dashboard/widgets/CalendarPreviewWidget.tsx",
     "src/components/dashboard/widgets/MicroGoalsWidget.tsx",
     "src/components/dashboard/widgets/RecentActivitiesWidget.tsx",
-    "src/components/dashboard/widgets/SelfBenchmarkWidget.tsx",
-    "src/components/deal-intelligence/health/CriticalDealsTable.tsx"
+    "src/components/dashboard/widgets/SelfBenchmarkWidget.tsx"
    ],
    "coberto_por_testes": 2
   },
@@ -8381,8 +8382,9 @@
     "useAuth"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/analytics/CompetencyRadarConectado.tsx",
     "src/components/dashboard/modules/IntelligenceModule.tsx",
     "src/pages/Competencias.tsx"
    ],
@@ -9302,11 +9304,14 @@
   {
    "arquivo": "src/hooks/useLeadRoutingEngine.ts",
    "hooks_exportados": [
+    "useCreateRoutingRule",
+    "useDeleteRoutingRule",
     "useLeadAssignments",
     "useRoutingRules",
-    "useToggleRoutingRule"
+    "useToggleRoutingRule",
+    "useUpdateRoutingRule"
    ],
-   "linhas": 74,
+   "linhas": 164,
    "dominio": "hooks",
    "tabelas": [
     "lead_assignments",
@@ -9320,14 +9325,15 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "src/components/lead-routing/RoutingHistoryPanel.tsx",
     "src/components/lead-routing/RoutingPerformanceCard.tsx",
+    "src/components/lead-routing/RoutingRuleDialog.tsx",
     "src/components/lead-routing/RoutingRulesPanel.tsx",
     "src/pages/LeadRoutingPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useLeadScoring.ts",
@@ -10811,7 +10817,7 @@
    "hooks_exportados": [
     "useSessionManagement"
    ],
-   "linhas": 310,
+   "linhas": 339,
    "dominio": "hooks",
    "tabelas": [
     "active_sessions"
@@ -11301,7 +11307,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 41,
+   "usado_por": 42,
    "usado_por_arquivos": [
     "src/components/assistant/SalesAssistantChat.tsx",
     "src/components/auth/ProtectedRoute.tsx",

@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 732,
+ "migrations": 735,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -558,6 +558,7 @@
   "sync_territory_ownership",
   "sync_total_xp",
   "sync_weekly_xp",
+  "tg_auto_assign_lead_on_sale",
   "tg_credit_enqueue_from_order",
   "tg_order_marca_primeira_venda",
   "tg_supply_enqueue_from_order_item",
@@ -1818,6 +1819,13 @@
    "evento": "update",
    "tabela": "sales",
    "funcao": "auto_victory_post"
+  },
+  {
+   "nome": "trg_auto_assign_lead_on_sale",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "sales",
+   "funcao": "tg_auto_assign_lead_on_sale"
   },
   {
    "nome": "trg_auto_create_commission",
@@ -28176,6 +28184,12 @@
    "rls": true,
    "policies": [
     {
+     "nome": "Admins can view all analytics",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users can insert own analytics",
      "comando": "insert",
      "para": "authenticated",
@@ -37039,6 +37053,7 @@
     "tr_update_client_value",
     "tr_update_product_stock",
     "tr_victory_sale",
+    "trg_auto_assign_lead_on_sale",
     "trg_auto_create_commission",
     "trg_auto_enroll_on_sale",
     "trg_auto_forecast_category",
@@ -38691,6 +38706,13 @@
   },
   "scheduled_report_runs": {
    "colunas": {
+    "delivery_error": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "error_message": {
      "tipo": "text",
      "nn": false,
@@ -38717,6 +38739,13 @@
      "nn": false,
      "pk": true,
      "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "recipients_sent": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "rows_count": {

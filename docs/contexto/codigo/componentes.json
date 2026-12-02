@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1299,
+ "total": 1302,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -1692,9 +1692,25 @@
     "ChurnPredictionPanel"
    ],
    "export_default": null,
-   "linhas": 329,
+   "linhas": 316,
    "dominio": "components/analytics",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/analytics/ChurnPredictionPanelConectado.tsx",
+   "exports": [
+    "ChurnPredictionPanelConectado"
+   ],
+   "export_default": null,
+   "linhas": 48,
+   "dominio": "components/analytics",
+   "hooks_locais": [
+    "useChurnPrediction"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -1832,12 +1848,29 @@
     "CompetencyRadar"
    ],
    "export_default": null,
-   "linhas": 224,
+   "linhas": 241,
    "dominio": "components/analytics",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 4,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/analytics/CompetencyRadarConectado.tsx",
+   "exports": [
+    "CompetencyRadarConectado"
+   ],
+   "export_default": null,
+   "linhas": 70,
+   "dominio": "components/analytics",
+   "hooks_locais": [
+    "useAuth",
+    "useCompetencyData"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -9154,6 +9187,23 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/lead-routing/RoutingRuleDialog.tsx",
+   "exports": [
+    "RoutingRuleDialog"
+   ],
+   "export_default": null,
+   "linhas": 271,
+   "dominio": "components/lead-routing",
+   "hooks_locais": [
+    "useCreateRoutingRule",
+    "useUpdateRoutingRule"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/lead-routing/RoutingRulesPanel.tsx",
    "exports": [
     "RoutingRulesPanel"
@@ -15876,7 +15926,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 548,
+   "usado_por": 550,
    "orfao": false
   },
   {
@@ -15908,7 +15958,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 721,
+   "usado_por": 722,
    "orfao": false
   },
   {
@@ -15979,7 +16029,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 122,
+   "usado_por": 123,
    "orfao": false
   },
   {
@@ -16050,7 +16100,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 191,
+   "usado_por": 192,
    "orfao": false
   },
   {
@@ -16064,7 +16114,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 143,
+   "usado_por": 144,
    "orfao": false
   },
   {
@@ -16204,7 +16254,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 133,
+   "usado_por": 134,
    "orfao": false
   },
   {
@@ -16295,7 +16345,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 325,
+   "usado_por": 326,
    "orfao": false
   },
   {
@@ -16373,7 +16423,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 65,
+   "usado_por": 66,
    "orfao": false
   },
   {
@@ -17722,7 +17772,7 @@
     "salespeople"
    ],
    "edges": [],
-   "usado_por": 98,
+   "usado_por": 99,
    "orfao": false
   },
   {
@@ -19582,12 +19632,13 @@
     "LeadRoutingPage"
    ],
    "export_default": "LeadRoutingPage",
-   "linhas": 220,
+   "linhas": 280,
    "dominio": "pages",
    "hooks_locais": [
     "useLeadAssignments",
     "useRoutingRules",
-    "useToggleRoutingRule"
+    "useToggleRoutingRule",
+    "useUserRoles"
    ],
    "tabelas": [],
    "edges": [],
@@ -20797,7 +20848,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1185,
+   "linhas": 1191,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

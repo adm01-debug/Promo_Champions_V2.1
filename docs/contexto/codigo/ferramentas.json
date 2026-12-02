@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2644)",
-   "SQL (747)",
+   "TypeScript (2652)",
+   "SQL (750)",
    "Markdown (248)",
    "JavaScript (78)",
    "YAML (34)",
@@ -1786,6 +1786,10 @@
     "arquivos": 3
    },
    {
+    "host": "exemplo.test",
+    "arquivos": 3
+   },
+   {
     "host": "promochampions.com.br",
     "arquivos": 3
    },
@@ -1807,10 +1811,6 @@
    },
    {
     "host": "c.test",
-    "arquivos": 2
-   },
-   {
-    "host": "exemplo.test",
     "arquivos": 2
    },
    {
@@ -2328,7 +2328,7 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/navigation/NavigationGuard.tsx"
   ],
-  "rotas_protegidas": 38,
+  "rotas_protegidas": 39,
   "rotas_publicas": [
    "/*",
    "/abm",
@@ -2349,7 +2349,6 @@
    "/assinatura-digital",
    "/assistente",
    "/atividades",
-   "/audit-logs",
    "/automacao-inteligente",
    "/automacoes",
    "/benchmarking",
