@@ -47,8 +47,26 @@ export interface Activity {
   deal_id?: string;
   user_id: string;
   duration_seconds?: number;
+  /**
+   * Espelha o enum public.activity_outcome do banco.
+   *
+   * Os valores anteriores ('successful', 'meeting_scheduled') NAO existem no
+   * enum, e foi dessa divergencia que nasceu o filtro morto de
+   * supabase/functions/revops-hub/index.ts:110 — o typecheck nao tinha como
+   * pegar, porque o tipo dizia que aqueles rotulos eram validos.
+   */
   outcome?:
-    'successful' | 'no_answer' | 'callback' | 'not_interested' | 'meeting_scheduled';
+    | 'connected'
+    | 'no_answer'
+    | 'scheduled'
+    | 'voicemail'
+    | 'busy'
+    | 'callback'
+    | 'not_interested'
+    | 'qualified'
+    | 'bad_timing'
+    | 'wrong_person'
+    | 'unsubscribed';
   notes?: string;
   scheduled_at?: string;
   completed_at?: string;

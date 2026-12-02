@@ -106,8 +106,25 @@ Deno.serve(withRequestId("revops-hub", async (req, _ctx) => {
     });
 
     // Activity efficiency
+    // Os tres rotulos que estavam aqui — "successful", "interested" e
+    // "meeting_scheduled" — NAO EXISTEM no enum public.activity_outcome, cujos
+    // valores sao: connected, no_answer, scheduled, voicemail, busy, callback,
+    // not_interested, qualified, bad_timing, wrong_person, unsubscribed. O
+    // filtro nunca casava, entao activity_efficiency era 0 por construcao — e
+    // esse numero chega na tela como KPI "Eficiencia Atividades"
+    // (src/components/revops/RevOpsHub.tsx:191-195).
+    //
+    // O vocabulario morto vinha do tipo TS de src/types/index.ts, que declarava
+    // rotulos de outro desenho; por isso o typecheck nao pegava.
+    //
+    // ['connected','scheduled','qualified'] nao e regra nova: e a definicao de
+    // "atividade produtiva" que o sistema ja repete em
+    // src/components/activities/ActivityHeatmap.tsx:48,
+    // src/hooks/bi/useBISDRTransformers.ts:103 e :116 e
+    // src/components/dashboard/widgets/ActivitiesTodayWidget.tsx:36-38.
+    // 'callback' fica de fora de proposito: recontato prometido nao e avanco.
     const positiveOutcomes = activities.filter((a) =>
-      ["successful", "interested", "meeting_scheduled"].includes(a.outcome),
+      ["connected", "scheduled", "qualified"].includes(a.outcome),
     ).length;
     const activityEfficiency =
       activities.length > 0 ? (positiveOutcomes / activities.length) * 100 : 0;
