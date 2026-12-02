@@ -10,6 +10,7 @@ import { classifySuppression } from '../_shared/unsubscribe.ts';
 import { authenticateInboundEmailWebhook } from '../_shared/webhook-auth.ts';
 import { readUtf8BodyWithinLimit } from '../_shared/request-body.ts';
 import {
+  contactEmailForEvent,
   type InboundEmailPayload,
   isEmailTelemetryEvent,
   type ParsedInboundEmailEvent,
@@ -273,9 +274,14 @@ Deno.serve(
           continue;
         }
 
+        // Endereço do contato: em bounce/reclamação/descadastro do Resend o
+        // `fromEmail` é o NOSSO remetente, então suprimir ou casar inscrição
+        // por ele erra o alvo nos dois sentidos (ver contactEmailForEvent).
+        const contactEmail = contactEmailForEvent(event);
+
         let matchedEnrollmentId: string | null = null;
         const affectsEnrollment = shouldMatchAndPauseEnrollment(event.eventType);
-        if (affectsEnrollment && event.fromEmail) {
+        if (affectsEnrollment && contactEmail) {
           // Falha aqui não derruba o evento inteiro. match_reply_to_enrollment
           // é uma RPC de banco: quando ela quebra (foi o caso até
           // 20261117200000, que consultava sales.email, coluna inexistente —
@@ -288,7 +294,7 @@ Deno.serve(
           const { data: matched, error: matchError } = await admin.rpc(
             'match_reply_to_enrollment',
             {
-              _contact_email: event.fromEmail,
+              _contact_email: contactEmail,
               _received_at: event.receivedAt,
             }
           );
@@ -331,9 +337,9 @@ Deno.serve(
         // Supressão automática: hard bounce, reclamação de spam e descadastro do
         // provedor entram na lista de opt-out (soft bounce é preservado).
         const suppression = classifySuppression(event.eventType, event.payload);
-        if (suppression && event.fromEmail) {
+        if (suppression && contactEmail) {
           const { error: supErr } = await admin.rpc('record_email_opt_out', {
-            _email: event.fromEmail,
+            _email: contactEmail,
             _reason: suppression,
             _source: `webhook:${event.provider}`,
             _owner_id: null,
@@ -343,6 +349,15 @@ Deno.serve(
             } as never,
           } as never);
           if (supErr) throw supErr;
+        } else if (suppression) {
+          // Falha segura: sem endereço de contato não se suprime ninguém (é
+          // melhor não suprimir do que suprimir o nosso próprio remetente), e
+          // o payload fica visível no log em vez de sumir calado.
+          ctx.log('error', 'supressao_sem_destinatario', {
+            provider: event.provider,
+            event_type: event.eventType,
+            message_id: event.messageId,
+          });
         }
 
         // Sinal de engajamento da resposta: vale com ou sem inscrição casada,
