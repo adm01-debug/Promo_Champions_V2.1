@@ -41,7 +41,16 @@ função fora do ar por limite de plano**. O `F1635` ("upgrade de plano Supabase
 
 Isso também confirma o que o próprio `AGENTS.md §7` já alertava: _"O limite de funções
 deployadas do plano **não está verificado** neste projeto — não trate '100' como teto
-real nem o repita como fato."_ Agora está verificado, e o teto não existe.
+real nem o repita como fato."_ Agora está verificado, e o "100" é falso.
+
+**Precisão acrescentada em 02/12/2026** (a Management API voltou a responder 200): o teto
+existe, só é muito maior. `GET /v1/organizations/vercel_icfg_…` → `"plan":"pro"`, e o teto
+por plano é **Free 100 · Pro 500 · Team 1000 · Enterprise ilimitado**
+(<https://supabase.com/docs/guides/functions/limits>). Nova contagem: **176 no repo = 176
+`ACTIVE` em produção**, zero órfã, zero sem deploy — **35% do teto, 324 vagas livres**.
+Duas functions que o doc dava como "não publicada; limite de 100 funções do plano" estão
+no ar: `health` (versão 18) e `check-v4-callback-alerts` (versão 21) — todo item da
+auditoria que se apoia nesse motivo está desatualizado. Secrets: 19 de 100.
 
 ---
 
