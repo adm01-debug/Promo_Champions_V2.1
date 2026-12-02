@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Helmet } from 'react-helmet-async';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -30,7 +32,28 @@ import { formatBRL } from '@/lib/money';
 import { useClientIntelligenceAlerts } from '@/hooks/intelligence/useClientIntelligenceAlerts';
 export function PurchaseIntelligenceHub() {
   const [clientId, setClientId] = useState<string | undefined>();
-  const [hasData, _setHasData] = useState(true); // Toggle to test empty state
+  /**
+   * O EmptyStateGuide — um guia completo de primeiros passos, com navegação —
+   * estava inalcançável: `hasData` era `useState(true)` com o setter nunca
+   * chamado, marcado no código como "Toggle to test empty state". Em produção
+   * a condição `!hasData` nunca era verdadeira, então o guia que alguém
+   * escreveu nunca apareceu para ninguém.
+   *
+   * Agora o sinal é real: sem nenhum cliente cadastrado não há o que analisar
+   * aqui, e o guia aparece. `head: true` traz só a contagem, sem linhas.
+   */
+  const { data: totalDeClientes, isLoading: contandoClientes } = useQuery({
+    queryKey: ['purchase-intelligence-tem-clientes'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('clients')
+        .select('id', { count: 'exact', head: true });
+      if (error) throw error;
+      return count ?? 0;
+    },
+    staleTime: 5 * 60_000,
+  });
+  const hasData = contandoClientes || (totalDeClientes ?? 0) > 0;
   const { data: alertasDoCliente = [] } = useClientIntelligenceAlerts(clientId);
 
   return (
