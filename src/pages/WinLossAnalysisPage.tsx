@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { WinLossAnalysis } from '@/components/analytics/WinLossAnalysis';
 import { PageTransition } from '@/components/transitions/PageTransition';
-import { Trophy, ShieldCheck, Filter, Download, LineChart, X } from 'lucide-react';
+import { Trophy, Filter, Download, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -13,6 +12,8 @@ import { useWinLossAnalysis } from '@/hooks/useWinLossAnalysis';
 import { exportToCSV, formatDateForExport } from '@/utils/csvExport';
 import { getLocalISODate } from '@/utils/dateHelpers';
 import { WIN_LOSS_OUTCOME } from '@/constants';
+import { destaqueDeGanho, projecaoDeMelhoria, vulnerabilidade } from './winLossInsights';
+import { InsightsDaLateral } from '@/components/winloss/InsightsDaLateral';
 
 const OUTCOME_OPTIONS = [
   { value: 'all' as const, label: 'Todos' },
@@ -39,6 +40,17 @@ export default function WinLossAnalysisPage() {
   );
 
   const activeFilters = (outcome === 'all' ? 0 : 1) + (salesperson === 'all' ? 0 : 1);
+
+  // Os três insights da lateral saem do dado medido (ver winLossInsights.ts).
+  // Antes eram frases fixas com números inventados, ao lado de gráficos reais.
+  const insights = useMemo(() => {
+    if (!data) return null;
+    return {
+      ganho: destaqueDeGanho(data),
+      perda: vulnerabilidade(data),
+      projecao: projecaoDeMelhoria(data),
+    };
+  }, [data]);
 
   const clearFilters = () => {
     setOutcome('all');
@@ -187,52 +199,15 @@ export default function WinLossAnalysisPage() {
                 <WinLossAnalysis details={filteredDetails} />
               </div>
 
-              <div className="space-y-6">
-                <Card className="glass border-border/40">
-                  <CardHeader>
-                    <CardTitle className="text-section-title text-sm flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-primary" />
-                      Estratégia de Defesa
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
-                      <p className="text-xs font-semibold text-primary uppercase mb-1">
-                        Destaque de Ganho
-                      </p>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        A "Rapidez na Resposta" foi citada em 70% das vitórias deste mês.
-                        Mantenha os SLAs agressivos.
-                      </p>
-                    </div>
-                    <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20">
-                      <p className="text-xs font-semibold text-destructive uppercase mb-1">
-                        Vulnerabilidade
-                      </p>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        "Falta de Integração" é a principal razão de perda contra o Player
-                        Y (30% dos casos).
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="glass border-primary/20 bg-primary/5">
-                  <CardHeader>
-                    <CardTitle className="text-section-title text-sm flex items-center gap-2 text-primary">
-                      <LineChart className="h-4 w-4" />
-                      Projeção de Melhoria
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      Se reduzirmos as perdas por "Preço" em 10% via novos bundles, o Win
-                      Rate geral subirá para{' '}
-                      <span className="text-foreground font-semibold">68%</span>.
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
+              {insights && (
+                <InsightsDaLateral
+                  ganho={insights.ganho}
+                  perda={insights.perda}
+                  projecao={insights.projecao}
+                  totalWins={data?.totalWins ?? 0}
+                  totalLosses={data?.totalLosses ?? 0}
+                />
+              )}
             </div>
           </div>
         </div>
