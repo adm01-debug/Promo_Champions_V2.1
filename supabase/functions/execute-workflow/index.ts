@@ -145,10 +145,14 @@ Deno.serve(withRequestId('execute-workflow', async (req, _ctx) => {
     const [taskRes, activityRes, ...stageResults] = await Promise.all([
       taskRows.length > 0 ? supabase.from("agenda_events").insert(taskRows) : Promise.resolve({ error: null }),
       activityRows.length > 0 ? supabase.from("activities").insert(activityRows) : Promise.resolve({ error: null }),
+      // `.select("id")` é o que torna a mudança de estágio verificável: a RLS
+      // de `sales` FILTRA linhas, não devolve erro. Sem olhar as linhas
+      // afetadas, uma venda que o chamador não pode alterar voltava com
+      // `error: null` e entrava no histórico como `status: "success"`.
       ...stageUpdates.map((u) =>
         trigger_payload.sale_id
-          ? callerClient.from("sales").update({ stage: u.stage }).eq("id", trigger_payload.sale_id)
-          : Promise.resolve({ error: null })
+          ? callerClient.from("sales").update({ stage: u.stage }).eq("id", trigger_payload.sale_id).select("id")
+          : Promise.resolve({ error: null, data: [] })
       ),
     ]);
 
@@ -158,7 +162,14 @@ Deno.serve(withRequestId('execute-workflow', async (req, _ctx) => {
       let err: string | undefined;
       if (em.action === "create_task") { err = taskRes.error?.message; taskIdx++; }
       else if (em.action === "log_activity") { err = activityRes.error?.message; actIdx++; }
-      else if (em.action === "update_stage") { err = stageResults[stageIdx]?.error?.message; stageIdx++; }
+      else if (em.action === "update_stage") {
+        const r = stageResults[stageIdx];
+        err = r?.error?.message ??
+          (((r as { data?: unknown[] } | undefined)?.data ?? []).length === 0
+            ? `venda ${String(trigger_payload.sale_id)} não foi alterada: não existe ou a RLS não permite para este usuário`
+            : undefined);
+        stageIdx++;
+      }
       if (err) { hasFailure = true; executed.push({ action: em.action, status: "failed", error: err }); }
       else executed.push({ action: em.action, status: "success" });
     }
