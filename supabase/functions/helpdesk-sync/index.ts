@@ -220,11 +220,11 @@ Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
         );
       } catch (contatosError) {
         console.error("helpdesk-sync account_contacts lookup failed:", contatosError);
+        // A mensagem do erro fica so no log do servidor: devolve-la no corpo
+        // expoe nome de tabela, coluna e texto do Postgres para quem chama
+        // (CodeQL js/stack-trace-exposure) — e o repo e publico.
         return new Response(
-          JSON.stringify({
-            error: "account_lookup_failed",
-            detail: contatosError instanceof Error ? contatosError.message : String(contatosError),
-          }),
+          JSON.stringify({ error: "account_lookup_failed" }),
           { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
       }
@@ -250,7 +250,9 @@ Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
       if (upsertError) {
         console.error("helpdesk-sync upsert failed:", upsertError);
         return new Response(
-          JSON.stringify({ error: "upsert_failed", detail: upsertError.message, fetched: tickets.length }),
+          // Sem `detail`: ver o comentario do account_lookup_failed acima. O
+          // `fetched` fica, porque e contagem, nao texto do banco.
+          JSON.stringify({ error: "upsert_failed", fetched: tickets.length }),
           { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
       }
@@ -272,7 +274,7 @@ Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
     );
   } catch (err) {
     console.error('helpdesk-sync error:', err);
-    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "unknown" }), {
+    return new Response(JSON.stringify({ error: "internal_error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
