@@ -32,8 +32,6 @@ export interface ChurnPrediction {
   riskScore: number;
   riskLevel: 'high' | 'medium';
   daysSinceLastPurchase: number;
-  daysSinceLastContact: number;
-  purchaseFrequencyDrop: number;
   factors: string[];
   suggestedActions: string[];
 }
@@ -44,50 +42,6 @@ interface ChurnPredictionPanelProps {
   onRefresh?: () => void;
   className?: string;
 }
-
-const DEFAULT_PREDICTIONS: ChurnPrediction[] = [
-  {
-    clientId: '1',
-    displayName: 'Tech Solutions LTDA',
-    riskScore: 87,
-    riskLevel: 'high',
-    daysSinceLastPurchase: 95,
-    daysSinceLastContact: 45,
-    purchaseFrequencyDrop: 60,
-    factors: [
-      'Sem compras há 95 dias',
-      'Frequência caiu 60%',
-      'Último contato há 45 dias',
-    ],
-    suggestedActions: [
-      'Agendar reunião de reativação',
-      'Oferecer desconto especial',
-      'Enviar case de sucesso relevante',
-    ],
-  },
-  {
-    clientId: '2',
-    displayName: 'Inovação Digital SA',
-    riskScore: 72,
-    riskLevel: 'medium',
-    daysSinceLastPurchase: 60,
-    daysSinceLastContact: 30,
-    purchaseFrequencyDrop: 35,
-    factors: ['Ticket médio caiu 35%', 'Menor engajamento'],
-    suggestedActions: ['Follow-up personalizado', 'Apresentar novos produtos'],
-  },
-  {
-    clientId: '3',
-    displayName: 'Global Services ME',
-    riskScore: 65,
-    riskLevel: 'medium',
-    daysSinceLastPurchase: 50,
-    daysSinceLastContact: 20,
-    purchaseFrequencyDrop: 25,
-    factors: ['Compras menos frequentes', 'Concorrência identificada'],
-    suggestedActions: ['Análise competitiva', 'Proposta de valor diferenciada'],
-  },
-];
 
 const RiskBadge = ({ level }: { level: 'high' | 'medium' }) => {
   const config = {
@@ -236,7 +190,7 @@ export function ChurnPredictionPanel({
   onRefresh,
   className,
 }: ChurnPredictionPanelProps) {
-  const predictions = externalPredictions || DEFAULT_PREDICTIONS;
+  const predictions = useMemo(() => externalPredictions ?? [], [externalPredictions]);
   const sortedPredictions = useMemo(
     () => [...predictions].sort((a, b) => b.riskScore - a.riskScore),
     [predictions]
@@ -255,6 +209,39 @@ export function ChurnPredictionPanel({
           {[1, 2, 3].map(i => (
             <Skeleton key={i} className="h-20 w-full" />
           ))}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Estado vazio explícito. Antes daqui existia uma massa fixa de exemplo
+  // ('Tech Solutions LTDA' e mais dois clientes inventados, com score e fatores
+  // literais) que aparecia sempre que ninguém passava `predictions` — e nenhum
+  // montador passava. A tela de /analytics exibia isso como risco de churn de
+  // cliente de verdade. Sem dado medido, a tela diz que não há dado.
+  if (predictions.length === 0) {
+    return (
+      <Card className={className}>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-section-title flex items-center gap-2">
+            <Brain className="h-4 w-4 text-primary" />
+            Predição de Churn
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center gap-2 py-8 text-center">
+          <Shield className="h-8 w-8 text-muted-foreground" />
+          <p className="text-sm font-medium">Nenhum cliente em risco de churn</p>
+          <p className="text-xs text-muted-foreground max-w-sm">
+            O risco é calculado a partir da última interação registrada e da completude do
+            cadastro do cliente. Sem cliente que atenda a esses critérios, não há o que
+            mostrar aqui.
+          </p>
+          {onRefresh && (
+            <Button variant="outline" size="sm" className="mt-2" onClick={onRefresh}>
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Recalcular
+            </Button>
+          )}
         </CardContent>
       </Card>
     );
