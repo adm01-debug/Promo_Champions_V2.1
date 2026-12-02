@@ -12,9 +12,9 @@ import { SalespersonCoaching } from '@/components/analytics/SalespersonCoaching'
 import { CoachingComparison } from '@/components/analytics/CoachingComparison';
 import { PerformanceComparison } from '@/components/analytics/PerformanceComparison';
 import { ActivityHeatmap } from '@/components/analytics/ActivityHeatmap';
-import { CompetencyRadar } from '@/components/analytics/CompetencyRadar';
+import { CompetencyRadarConectado } from '@/components/analytics/CompetencyRadarConectado';
 import { WeeklyPerformanceComparison } from '@/components/analytics/WeeklyPerformanceComparison';
-import { ChurnPredictionPanel } from '@/components/analytics/ChurnPredictionPanel';
+import { ChurnPredictionPanelConectado } from '@/components/analytics/ChurnPredictionPanelConectado';
 import { CohortAnalysis } from '@/components/analytics/CohortAnalysis';
 import { LTVBySegment } from '@/components/analytics/LTVBySegment';
 import { AIPerformanceInsights } from '@/components/analytics/AIPerformanceInsights';
@@ -108,9 +108,9 @@ const TAB_CONTENT: Record<string, React.FC> = {
   comparison: CoachingComparison,
   benchmark: PerformanceComparison,
   heatmap: ActivityHeatmap,
-  competency: CompetencyRadar,
+  competency: CompetencyRadarConectado,
   weekly: WeeklyPerformanceComparison,
-  'churn-risk': ChurnPredictionPanel,
+  'churn-risk': ChurnPredictionPanelConectado,
   cohort: CohortAnalysis,
   'cohort-heatmap': CohortRetentionHeatmap,
   ltv: LTVBySegment,

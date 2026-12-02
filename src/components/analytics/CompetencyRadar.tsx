@@ -32,15 +32,6 @@ interface CompetencyRadarProps {
   className?: string;
 }
 
-const DEFAULT_DATA: CompetencyData[] = [
-  { area: 'Prospecção', value: 72, maxValue: 100, previousValue: 65 },
-  { area: 'Negociação', value: 85, maxValue: 100, previousValue: 80 },
-  { area: 'Fechamento', value: 60, maxValue: 100, previousValue: 55 },
-  { area: 'Follow-up', value: 90, maxValue: 100, previousValue: 85 },
-  { area: 'Qualificação', value: 78, maxValue: 100, previousValue: 70 },
-  { area: 'Apresentação', value: 65, maxValue: 100, previousValue: 62 },
-];
-
 const renderCustomTooltip = ({ active, payload }: RechartsTooltipProps) => {
   if (active && payload && payload.length) {
     // eslint-disable-next-line no-restricted-syntax
@@ -79,7 +70,7 @@ export function CompetencyRadar({
   className,
 }: CompetencyRadarProps) {
   const [showComparison, setShowComparison] = useState(false);
-  const data = externalData || DEFAULT_DATA;
+  const data = externalData ?? [];
 
   const chartData = data.map(d => ({
     subject: d.area,
@@ -98,6 +89,32 @@ export function CompetencyRadar({
   const _improvements = data.filter(
     d => d.previousValue && d.value > d.previousValue
   ).length;
+
+  // Estado vazio explícito. Até aqui existia um DEFAULT_DATA com seis
+  // competências e notas literais (Prospecção 72, Negociação 85, ...) que
+  // aparecia sempre que ninguém passava `data` — e nenhum montador passava.
+  // A aba "Competências" de /analytics exibia isso como avaliação do vendedor.
+  if (data.length === 0) {
+    return (
+      <Card className={className}>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-section-title flex items-center gap-2">
+            <Brain className="h-4 w-4 text-primary" />
+            {title}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center gap-2 py-8 text-center">
+          <Target className="h-8 w-8 text-muted-foreground" />
+          <p className="text-sm font-medium">Nenhuma competência medida</p>
+          <p className="text-xs text-muted-foreground max-w-sm">
+            As notas vêm da análise de call (talk ratio, qualidade de perguntas,
+            tratamento de objeções e sentimento). Enquanto nenhuma call for analisada, não
+            há competência para pontuar.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className={className}>
