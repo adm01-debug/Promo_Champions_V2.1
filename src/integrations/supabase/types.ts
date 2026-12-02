@@ -2586,15 +2586,15 @@ export type Database = {
           factors: NonNullable<Json>
           health: string
           id: string
-          moments_score: number
-          objection_score: number
+          moments_score: number | null
+          objection_score: number | null
           overall_score: number
-          question_score: number
+          question_score: number | null
           recommendations: NonNullable<Json>
           recording_id: string
           salesperson_id: string | null
-          sentiment_score: number
-          talk_score: number
+          sentiment_score: number | null
+          talk_score: number | null
           top_gaps: NonNullable<Json>
           top_strengths: NonNullable<Json>
         }
@@ -2604,15 +2604,15 @@ export type Database = {
           factors?: NonNullable<Json>
           health?: string
           id?: string
-          moments_score?: number
-          objection_score?: number
+          moments_score?: number | null
+          objection_score?: number | null
           overall_score?: number
-          question_score?: number
+          question_score?: number | null
           recommendations?: NonNullable<Json>
           recording_id: string
           salesperson_id?: string | null
-          sentiment_score?: number
-          talk_score?: number
+          sentiment_score?: number | null
+          talk_score?: number | null
           top_gaps?: NonNullable<Json>
           top_strengths?: NonNullable<Json>
         }
@@ -2621,15 +2621,15 @@ export type Database = {
           factors?: NonNullable<Json>
           health?: string
           id?: string
-          moments_score?: number
-          objection_score?: number
+          moments_score?: number | null
+          objection_score?: number | null
           overall_score?: number
-          question_score?: number
+          question_score?: number | null
           recommendations?: NonNullable<Json>
           recording_id?: string
           salesperson_id?: string | null
-          sentiment_score?: number
-          talk_score?: number
+          sentiment_score?: number | null
+          talk_score?: number | null
           top_gaps?: NonNullable<Json>
           top_strengths?: NonNullable<Json>
         }
@@ -17204,11 +17204,11 @@ export type Database = {
       }
       salesperson_coaching_aggregates: {
         Row: {
-          avg_objections: number
-          avg_overall: number
-          avg_questions: number
-          avg_sentiment: number
-          avg_talk: number
+          avg_objections: number | null
+          avg_overall: number | null
+          avg_questions: number | null
+          avg_sentiment: number | null
+          avg_talk: number | null
           calls_analyzed: number
           id: string
           last_calculated_at: string
@@ -17216,16 +17216,16 @@ export type Database = {
           period_start: string
           salesperson_id: string
           top_recurring_gap: string | null
-          trend_delta: number
+          trend_delta: number | null
           trend_direction: string
         }
         ComputedFields: never
         Insert: {
-          avg_objections?: number
-          avg_overall?: number
-          avg_questions?: number
-          avg_sentiment?: number
-          avg_talk?: number
+          avg_objections?: number | null
+          avg_overall?: number | null
+          avg_questions?: number | null
+          avg_sentiment?: number | null
+          avg_talk?: number | null
           calls_analyzed?: number
           id?: string
           last_calculated_at?: string
@@ -17233,15 +17233,15 @@ export type Database = {
           period_start: string
           salesperson_id: string
           top_recurring_gap?: string | null
-          trend_delta?: number
+          trend_delta?: number | null
           trend_direction?: string
         }
         Update: {
-          avg_objections?: number
-          avg_overall?: number
-          avg_questions?: number
-          avg_sentiment?: number
-          avg_talk?: number
+          avg_objections?: number | null
+          avg_overall?: number | null
+          avg_questions?: number | null
+          avg_sentiment?: number | null
+          avg_talk?: number | null
           calls_analyzed?: number
           id?: string
           last_calculated_at?: string
@@ -17249,7 +17249,7 @@ export type Database = {
           period_start?: string
           salesperson_id?: string
           top_recurring_gap?: string | null
-          trend_delta?: number
+          trend_delta?: number | null
           trend_direction?: string
         }
         Relationships: []

@@ -312,7 +312,11 @@ export function CustomerSuccessHub() {
                         <div className="flex items-center gap-1.5">
                           <DollarSign className="size-3.5 text-success" />
                           <span className="font-medium">
-                            ARR:{' '}
+                            {/* O campo e clients.total_value acumulado, nao
+                                receita recorrente anual. O proprio CSV deste
+                                arquivo (linha 137) ja chama de "Receita
+                                total". */}
+                            Receita total:{' '}
                             <span className="text-foreground">
                               {formatBRL(acc.total_revenue)}
                             </span>

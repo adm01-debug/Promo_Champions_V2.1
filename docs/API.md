@@ -214,7 +214,7 @@ Total: 169 functions.
 
 | Function                      | Auth exigida                                                                                 | Método   | Payload (campos principais)                                                | Resposta              |
 | ----------------------------- | -------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------- | --------------------- |
-| `multichannel-status-webhook` | assinatura do provedor · verify_jwt off                                                      | só POST  | ts, entry, messageId, id, status, form-urlencoded/texto                    | JSON                  |
+| `multichannel-status-webhook` | assinatura do provedor (Twilio/Meta/HMAC) ou `?zapi_token=` para Z-API · verify_jwt off      | só POST  | ts, entry, messageId, id, status, form-urlencoded/texto                    | JSON                  |
 | `push-subscribe`              | JWT do usuário · verify_jwt                                                                  | qualquer | Deno, user_id, action                                                      | JSON                  |
 | `send-multichannel-message`   | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST  | trim, length, enrollmentId, stepId, ownerId, channel, to, body, templateId | JSON                  |
 | `send-push-notification`      | JWT do usuário · verify_jwt                                                                  | qualquer | supabaseServiceKey, title, body, icon, tag, data                           | JSON {error, success} |

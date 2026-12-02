@@ -5,6 +5,7 @@ import {
 import {
   authenticateInboundEmailWebhook,
   authenticateMultichannelStatusWebhook,
+  extractZapiToken,
   hmacSha1Base64,
   hmacSha256Base64,
   hmacSha256Hex,
@@ -13,6 +14,8 @@ import {
   verifyMetaWebhookHandshake,
   verifyResendSvixSignature,
   verifySendGridSignature,
+  verifyZapiToken,
+  ZAPI_TOKEN_PARAM,
 } from "./webhook-auth.ts";
 
 const encoder = new TextEncoder();
@@ -275,4 +278,103 @@ Deno.test("guard-rails: autenticação antecede service_role e endpoints públic
       "[functions.multichannel-status-webhook]\nverify_jwt = false",
     ),
   );
+});
+
+
+// ─── Z-API ──────────────────────────────────────────────────────────────────
+// A Z-API nao assina o callback e o console dela so permite configurar a URL,
+// entao o segredo vai na query string. Antes disto, todo callback da Z-API
+// caia em signature_missing (401) e o status de entrega/leitura do WhatsApp
+// por Z-API era perdido — com a function se declarando "Twilio / Meta Cloud /
+// Z-API".
+
+const URL_ZAPI = (token?: string) =>
+  `https://projeto.supabase.co/functions/v1/multichannel-status-webhook${
+    token === undefined ? "" : `?${ZAPI_TOKEN_PARAM}=${token}`
+  }`;
+
+const envComToken = (valor: string) => (name: string) =>
+  name === "ZAPI_WEBHOOK_TOKEN" ? valor : undefined;
+
+Deno.test("extractZapiToken le o token da query e nada mais", () => {
+  assertEquals(extractZapiToken(URL_ZAPI("abc123")), "abc123");
+  assertEquals(extractZapiToken(URL_ZAPI()), null);
+  assertEquals(extractZapiToken(URL_ZAPI("")), null);
+  assertEquals(extractZapiToken("nao-e-url"), null);
+});
+
+Deno.test("verifyZapiToken compara em tempo constante e aceita rotacao", () => {
+  assertEquals(verifyZapiToken("segredo", "segredo"), true);
+  assertEquals(verifyZapiToken("segredo", "segred"), false);
+  assertEquals(verifyZapiToken("segredo", "segredoX"), false);
+  assertEquals(verifyZapiToken("segredo", null), false);
+  assertEquals(verifyZapiToken(undefined, "segredo"), false);
+  assertEquals(verifyZapiToken("", "segredo"), false);
+  // Rotacao: o antigo e o novo valem ao mesmo tempo.
+  assertEquals(verifyZapiToken("antigo, novo", "novo"), true);
+  assertEquals(verifyZapiToken("antigo, novo", "antigo"), true);
+  assertEquals(verifyZapiToken(" , ", "qualquer"), false);
+});
+
+Deno.test("callback da Z-API com o token certo e autenticado", async () => {
+  const resultado = await authenticateMultichannelStatusWebhook(
+    new Headers({ "content-type": "application/json" }),
+    JSON.stringify({ messageId: "m-1", status: "SENT" }),
+    URL_ZAPI("token-certo"),
+    envComToken("token-certo"),
+  );
+  assertEquals(resultado, { ok: true, provider: "zapi" });
+});
+
+Deno.test("token errado da Z-API e 401, nao 200", async () => {
+  const resultado = await authenticateMultichannelStatusWebhook(
+    new Headers({ "content-type": "application/json" }),
+    "{}",
+    URL_ZAPI("token-errado"),
+    envComToken("token-certo"),
+  );
+  assertEquals(resultado.ok, false);
+  if (!resultado.ok) {
+    assertEquals(resultado.status, 401);
+    assertEquals(resultado.code, "invalid_signature");
+  }
+});
+
+Deno.test("sem segredo configurado a Z-API recusa, sem bypass", async () => {
+  const resultado = await authenticateMultichannelStatusWebhook(
+    new Headers({ "content-type": "application/json" }),
+    "{}",
+    URL_ZAPI("qualquer"),
+    () => undefined,
+  );
+  assertEquals(resultado.ok, false);
+  if (!resultado.ok) {
+    assertEquals(resultado.status, 503);
+    assertEquals(resultado.code, "webhook_not_configured");
+  }
+});
+
+Deno.test("token da Z-API junto de assinatura de outro provedor e ambiguo", async () => {
+  const resultado = await authenticateMultichannelStatusWebhook(
+    new Headers({
+      "content-type": "application/json",
+      "x-twilio-signature": "qualquer",
+    }),
+    "{}",
+    URL_ZAPI("token-certo"),
+    envComToken("token-certo"),
+  );
+  assertEquals(resultado.ok, false);
+  if (!resultado.ok) assertEquals(resultado.code, "ambiguous_signature");
+});
+
+Deno.test("sem token e sem assinatura continua signature_missing", async () => {
+  const resultado = await authenticateMultichannelStatusWebhook(
+    new Headers({ "content-type": "application/json" }),
+    "{}",
+    URL_ZAPI(),
+    envComToken("token-certo"),
+  );
+  assertEquals(resultado.ok, false);
+  if (!resultado.ok) assertEquals(resultado.code, "signature_missing");
 });
