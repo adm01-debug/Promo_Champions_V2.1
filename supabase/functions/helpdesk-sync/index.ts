@@ -4,10 +4,16 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
+import {
+  emailsDosTickets,
+  paginar,
+  paginarPorCursor,
+  resolverVinculo,
+  TAMANHO_DA_PAGINA,
+  type TicketBruto,
+} from "./vinculo.ts";
 
 type Provider = "zendesk" | "intercom" | "freshdesk";
-
-const PAGE_LIMIT = 50;
 
 function requireArray(value: unknown, label: string): Record<string, unknown>[] {
   if (!Array.isArray(value)) {
@@ -24,13 +30,20 @@ interface SyncRequest {
 
 async function fetchZendesk(domain: string, email: string, token: string) {
   const auth = btoa(`${email}/token:${token}`);
-  const url = `https://${domain}.zendesk.com/api/v2/tickets/recent.json?per_page=50`;
-  const r = await fetchWithTimeout(url, { headers: { Authorization: `Basic ${auth}` } });
-  if (!r.ok) throw new Error(`Zendesk ${r.status}`);
-  const j = await r.json();
-  const tickets = requireArray(j.tickets, "Zendesk tickets");
-  if (tickets.length >= PAGE_LIMIT) console.warn(JSON.stringify({ msg: "zendesk_page_limit_hit", count: tickets.length }));
-  return tickets.map((t: Record<string, unknown>) => ({
+  // `/tickets.json` pagina de verdade (o /recent.json nao); ordenado por
+  // atualizacao para a primeira pagina trazer o que mudou agora.
+  const { itens, truncado, paginas } = await paginar<Record<string, unknown>>(
+    async (pagina) => {
+      const url =
+        `https://${domain}.zendesk.com/api/v2/tickets.json` +
+        `?per_page=${TAMANHO_DA_PAGINA}&page=${pagina}&sort_by=updated_at&sort_order=desc`;
+      const r = await fetchWithTimeout(url, { headers: { Authorization: `Basic ${auth}` } });
+      if (!r.ok) throw new Error(`Zendesk ${r.status}`);
+      const j = await r.json();
+      return requireArray(j.tickets, "Zendesk tickets");
+    },
+  );
+  const tickets: TicketBruto[] = itens.map((t: Record<string, unknown>) => ({
     external_id: String(t.id),
     subject: String(t.subject ?? "(sem assunto)"),
     description: String(t.description ?? ""),
@@ -40,17 +53,27 @@ async function fetchZendesk(domain: string, email: string, token: string) {
     created_at: t.created_at,
     resolved_at: ["solved", "closed"].includes(String(t.status)) ? t.updated_at : null,
   }));
+  return { tickets, truncado, paginas };
 }
 
 async function fetchIntercom(token: string) {
-  const r = await fetchWithTimeout("https://api.intercom.io/conversations?per_page=50", {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "Intercom-Version": "2.11" },
-  });
-  if (!r.ok) throw new Error(`Intercom ${r.status}`);
-  const j = await r.json();
-  const conversations = requireArray(j.conversations, "Intercom conversations");
-  if (conversations.length >= PAGE_LIMIT) console.warn(JSON.stringify({ msg: "intercom_page_limit_hit", count: conversations.length }));
-  return conversations.map((c: Record<string, unknown>) => ({
+  const { itens, truncado, paginas } = await paginarPorCursor<Record<string, unknown>>(
+    async (cursor) => {
+      const url = new URL("https://api.intercom.io/conversations");
+      url.searchParams.set("per_page", String(TAMANHO_DA_PAGINA));
+      if (cursor) url.searchParams.set("starting_after", cursor);
+      const r = await fetchWithTimeout(url.toString(), {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "Intercom-Version": "2.11" },
+      });
+      if (!r.ok) throw new Error(`Intercom ${r.status}`);
+      const j = await r.json();
+      const itensDaPagina = requireArray(j.conversations, "Intercom conversations");
+      // Paginacao por cursor do Intercom: pages.next.starting_after.
+      const next = (j.pages as { next?: { starting_after?: string } | null } | undefined)?.next;
+      return { itens: itensDaPagina, proximo: next?.starting_after ?? null };
+    },
+  );
+  const tickets: TicketBruto[] = itens.map((c: Record<string, unknown>) => ({
     external_id: String(c.id),
     subject: String((c.source as { subject?: string } | undefined)?.subject ?? "Conversa Intercom"),
     description: String((c.source as { body?: string } | undefined)?.body ?? "").replace(/<[^>]+>/g, "").slice(0, 500),
@@ -60,28 +83,37 @@ async function fetchIntercom(token: string) {
     created_at: new Date(((c.created_at as number) ?? 0) * 1000).toISOString(),
     resolved_at: c.state === "closed" ? new Date(((c.updated_at as number) ?? 0) * 1000).toISOString() : null,
   }));
+  return { tickets, truncado, paginas };
 }
 
 async function fetchFreshdesk(domain: string, apiKey: string) {
   const auth = btoa(`${apiKey}:X`);
-  const r = await fetchWithTimeout(`https://${domain}.freshdesk.com/api/v2/tickets?per_page=50&order_by=updated_at&order_type=desc`, {
-    headers: { Authorization: `Basic ${auth}` },
-  });
-  if (!r.ok) throw new Error(`Freshdesk ${r.status}`);
-  const arr = requireArray(await r.json(), "Freshdesk tickets");
-  if (arr.length >= PAGE_LIMIT) console.warn(JSON.stringify({ msg: "freshdesk_page_limit_hit", count: arr.length }));
+  const { itens, truncado, paginas } = await paginar<Record<string, unknown>>(
+    async (pagina) => {
+      const r = await fetchWithTimeout(
+        `https://${domain}.freshdesk.com/api/v2/tickets` +
+          `?per_page=${TAMANHO_DA_PAGINA}&page=${pagina}&order_by=updated_at&order_type=desc`,
+        { headers: { Authorization: `Basic ${auth}` } },
+      );
+      if (!r.ok) throw new Error(`Freshdesk ${r.status}`);
+      return requireArray(await r.json(), "Freshdesk tickets");
+    },
+  );
   const statusMap: Record<number, string> = { 2: "open", 3: "pending", 4: "resolved", 5: "closed" };
   const prioMap: Record<number, string> = { 1: "low", 2: "normal", 3: "high", 4: "urgent" };
-  return arr.map((t: Record<string, unknown>) => ({
+  const tickets: TicketBruto[] = itens.map((t: Record<string, unknown>) => ({
     external_id: String(t.id),
     subject: String(t.subject ?? "(sem assunto)"),
     description: String(t.description_text ?? "").slice(0, 500),
     status: statusMap[t.status as number] ?? "open",
     priority: prioMap[t.priority as number] ?? "normal",
-    requester_email: null,
+    // A lista do Freshdesk nao traz o e-mail do solicitante; sem ele o ticket
+    // nao tem como ser vinculado a conta (ver vinculo.ts).
+    requester_email: typeof t.requester_email === "string" ? t.requester_email : null,
     created_at: t.created_at,
     resolved_at: [4, 5].includes(t.status as number) ? t.updated_at : null,
   }));
+  return { tickets, truncado, paginas };
 }
 
 Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
@@ -134,53 +166,97 @@ Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
     const body = (await req.json().catch(() => ({}))) as SyncRequest;
     const { provider, account_id } = body;
     if (!provider) return new Response(JSON.stringify({ error: "provider required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    // `account_id` vira a conta de TODOS os tickets da chamada; valor torto
+    // gravaria o lote inteiro no lugar errado, então é recusado antes de bater
+    // no provedor externo.
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (account_id !== undefined && (typeof account_id !== "string" || !UUID_RE.test(account_id))) {
+      return new Response(JSON.stringify({ error: "account_id_invalido" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
-    let tickets: Array<Record<string, unknown>> = [];
+    let coletado: { tickets: TicketBruto[]; truncado: boolean; paginas: number } = {
+      tickets: [],
+      truncado: false,
+      paginas: 0,
+    };
     if (provider === "zendesk") {
       const domain = Deno.env.get("ZENDESK_DOMAIN");
       const email = Deno.env.get("ZENDESK_EMAIL");
       const token = Deno.env.get("ZENDESK_API_TOKEN");
       if (!domain || !email || !token) throw new Error("Zendesk não configurado (ZENDESK_DOMAIN/EMAIL/API_TOKEN)");
-      tickets = await fetchZendesk(domain, email, token);
+      coletado = await fetchZendesk(domain, email, token);
     } else if (provider === "intercom") {
       const token = Deno.env.get("INTERCOM_ACCESS_TOKEN");
       if (!token) throw new Error("Intercom não configurado (INTERCOM_ACCESS_TOKEN)");
-      tickets = await fetchIntercom(token);
+      coletado = await fetchIntercom(token);
     } else if (provider === "freshdesk") {
       const domain = Deno.env.get("FRESHDESK_DOMAIN");
       const apiKey = Deno.env.get("FRESHDESK_API_KEY");
       if (!domain || !apiKey) throw new Error("Freshdesk não configurado (FRESHDESK_DOMAIN/API_KEY)");
-      tickets = await fetchFreshdesk(domain, apiKey);
+      coletado = await fetchFreshdesk(domain, apiKey);
     }
 
-    // Resolver account_id padrão (primeira conta) caso não informado
-    let targetAccountId = account_id ?? null;
-    if (!targetAccountId) {
-      const { data: a } = await supabase.from("accounts").select("id").limit(1).maybeSingle();
-      targetAccountId = a?.id ?? null;
+    const tickets = coletado.tickets;
+
+    // Vinculo ticket -> conta pelo e-mail de quem abriu. Antes daqui havia um
+    // fallback `.limit(1)` que mandava TODO ticket para a primeira conta do
+    // banco, sem erro: dado corrompido em silencio. Ver vinculo.ts.
+    const emails = emailsDosTickets(tickets);
+    const mapaEmailConta = new Map<string, string>();
+    if (!account_id && emails.length > 0) {
+      const { data: contatos, error: contatosError } = await supabase
+        .from("account_contacts")
+        .select("email, account_id")
+        .in("email", emails);
+      if (contatosError) {
+        console.error("helpdesk-sync account_contacts lookup failed:", contatosError);
+        return new Response(
+          JSON.stringify({ error: "account_lookup_failed", detail: contatosError.message }),
+          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+      for (const c of (contatos ?? []) as Array<{ email: string | null; account_id: string | null }>) {
+        const chave = (c.email ?? "").trim().toLowerCase();
+        if (chave && c.account_id && !mapaEmailConta.has(chave)) {
+          mapaEmailConta.set(chave, c.account_id);
+        }
+      }
     }
-    if (!targetAccountId) throw new Error("Nenhuma conta disponível para vincular tickets");
 
-    const rows = tickets.map(t => ({
-      account_id: targetAccountId,
-      external_id: t.external_id,
-      source: provider,
-      subject: t.subject,
-      description: t.description,
-      status: t.status,
-      priority: t.priority,
-      requester_email: t.requester_email,
-      created_at: t.created_at,
-      resolved_at: t.resolved_at,
-    }));
-    const { error: upsertError } = await supabase
-      .from("support_tickets")
-      .upsert(rows, { onConflict: "source,external_id" });
-    const upserted = upsertError ? 0 : tickets.length;
+    const { linhas, sem_conta } = resolverVinculo(tickets, mapaEmailConta, provider, account_id ?? null);
 
-    return new Response(JSON.stringify({ ok: true, provider, fetched: tickets.length, upserted }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    let upserted = 0;
+    if (linhas.length > 0) {
+      const { data: gravadas, error: upsertError } = await supabase
+        .from("support_tickets")
+        .upsert(linhas, { onConflict: "source,external_id" })
+        .select("id");
+      // O erro do upsert era engolido: `upserted` virava 0 e a resposta seguia
+      // `ok: true`. Com o indice unico parcial, o onConflict nem inferia o
+      // indice (42P10) e o sync nao gravava nada "com sucesso".
+      if (upsertError) {
+        console.error("helpdesk-sync upsert failed:", upsertError);
+        return new Response(
+          JSON.stringify({ error: "upsert_failed", detail: upsertError.message, fetched: tickets.length }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+      upserted = (gravadas ?? []).length;
+    }
+
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        provider,
+        fetched: tickets.length,
+        upserted,
+        sem_conta: sem_conta.length,
+        emails_sem_conta: [...new Set(sem_conta.map(s => s.requester_email).filter(Boolean))].slice(0, 20),
+        paginas: coletado.paginas,
+        truncado: coletado.truncado,
+      }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
   } catch (err) {
     console.error('helpdesk-sync error:', err);
     return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "unknown" }), {
