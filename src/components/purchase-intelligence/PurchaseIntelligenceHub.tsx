@@ -3,16 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Helmet } from 'react-helmet-async';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  Brain,
-  Flame,
-  CalendarDays,
-  Users,
-  Target,
-  ShieldCheck,
-  ShieldAlert,
-  TrendingUp,
-} from 'lucide-react';
+import { Brain, Flame, CalendarDays, Users, ShieldAlert, TrendingUp } from 'lucide-react';
 import { ClientSelector } from './ClientSelector';
 import { PurchaseHeatmapGrid } from './PurchaseHeatmapGrid';
 import { PurchasePredictionCard } from './PurchasePredictionCard';
@@ -20,7 +11,6 @@ import { SeasonalityHeatmap } from './SeasonalityHeatmap';
 import { IntelligenceAlerts } from '../dashboard/modules/IntelligenceAlerts';
 import { EmptyStateGuide } from './EmptyStateGuide';
 import { motion } from 'framer-motion';
-import { Badge } from '@/components/ui/badge';
 import { DuplicateBlockAudit } from './DuplicateBlockAudit';
 import { IntelligenceSettings } from './IntelligenceSettings';
 import { ClientPurchaseHistory } from './ClientPurchaseHistory';
@@ -30,6 +20,8 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recha
 
 import { formatBRL } from '@/lib/money';
 import { useClientIntelligenceAlerts } from '@/hooks/intelligence/useClientIntelligenceAlerts';
+import { useResumoDeCompras } from '@/hooks/intelligence/useResumoDeCompras';
+import { CartoesDoCabecalho } from './CartoesDoCabecalho';
 export function PurchaseIntelligenceHub() {
   const [clientId, setClientId] = useState<string | undefined>();
   /**
@@ -55,6 +47,12 @@ export function PurchaseIntelligenceHub() {
   });
   const hasData = contandoClientes || (totalDeClientes ?? 0) > 0;
   const { data: alertasDoCliente = [] } = useClientIntelligenceAlerts(clientId);
+  /**
+   * Os dois cartoes do cabecalho e o grafico mensal saiam de numeros fixos no
+   * codigo (88.4 / 92% / +4.2% / Jan a Jun). Agora saem das vendas ganhas; sem
+   * base o cartao diz isso em vez de inventar.
+   */
+  const { data: resumo, isLoading: carregandoResumo } = useResumoDeCompras(clientId);
 
   return (
     <div className="container mx-auto py-8 space-y-8 max-w-[1600px]">
@@ -92,32 +90,7 @@ export function PurchaseIntelligenceHub() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
-            <div className="flex flex-col gap-1 p-4 rounded-xl bg-primary/5 border border-primary/10">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/70">
-                <Target className="h-3 w-3" /> Score Médio
-              </div>
-              <div className="text-2xl font-bold">88.4</div>
-              <Badge
-                variant="outline"
-                className="w-fit text-[10px] bg-primary/10 border-primary/20"
-              >
-                Alta Precisão
-              </Badge>
-            </div>
-            <div className="flex flex-col gap-1 p-4 rounded-xl bg-success/5 border border-success/10">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-success/70">
-                <ShieldCheck className="h-3 w-3" /> Retenção IA
-              </div>
-              <div className="text-2xl font-bold text-success">92%</div>
-              <Badge
-                variant="outline"
-                className="w-fit text-[10px] bg-success/10 border-success/20 text-success"
-              >
-                +4.2% mês
-              </Badge>
-            </div>
-          </div>
+          <CartoesDoCabecalho resumo={resumo} carregando={carregandoResumo} />
           <div className="flex items-center gap-2 mt-4 md:mt-0">
             <IntelligenceSettings />
           </div>
@@ -198,43 +171,42 @@ export function PurchaseIntelligenceHub() {
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="p-0">
-                      <ResponsiveContainer width="100%" height={300}>
-                        <BarChart
-                          data={[
-                            { month: 'Jan', gastado: 4500, ltv: 12000 },
-                            { month: 'Fev', gastado: 5200, ltv: 14500 },
-                            { month: 'Mar', gastado: 4800, ltv: 18000 },
-                            { month: 'Abr', gastado: 6100, ltv: 22000 },
-                            { month: 'Mai', gastado: 5900, ltv: 25000 },
-                            { month: 'Jun', gastado: 7200, ltv: 31000 },
-                          ]}
-                        >
-                          <XAxis
-                            dataKey="month"
-                            fontSize={12}
-                            stroke="hsl(var(--muted-foreground))"
-                          />
-                          <YAxis
-                            fontSize={12}
-                            stroke="hsl(var(--muted-foreground))"
-                            tickFormatter={v => `R$${v / 1000}k`}
-                          />
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: 'hsl(var(--card))',
-                              border: '1px solid hsl(var(--border))',
-                              borderRadius: '8px',
-                            }}
-                            formatter={value => [`${formatBRL(Number(value))}`]}
-                          />
-                          <Bar
-                            dataKey="gastado"
-                            fill="hsl(var(--primary))"
-                            radius={[4, 4, 0, 0]}
-                            name="Gastos Mensais"
-                          />
-                        </BarChart>
-                      </ResponsiveContainer>
+                      {!carregandoResumo && (resumo?.meses.length ?? 0) === 0 ? (
+                        <p className="py-16 text-center text-sm text-muted-foreground">
+                          Nenhuma venda ganha nos últimos 6 meses
+                          {clientId ? ' para este cliente' : ''}. O gráfico aparece quando
+                          houver faturamento no período.
+                        </p>
+                      ) : (
+                        <ResponsiveContainer width="100%" height={300}>
+                          <BarChart data={resumo?.meses ?? []}>
+                            <XAxis
+                              dataKey="month"
+                              fontSize={12}
+                              stroke="hsl(var(--muted-foreground))"
+                            />
+                            <YAxis
+                              fontSize={12}
+                              stroke="hsl(var(--muted-foreground))"
+                              tickFormatter={v => `R$${v / 1000}k`}
+                            />
+                            <Tooltip
+                              contentStyle={{
+                                backgroundColor: 'hsl(var(--card))',
+                                border: '1px solid hsl(var(--border))',
+                                borderRadius: '8px',
+                              }}
+                              formatter={value => [`${formatBRL(Number(value))}`]}
+                            />
+                            <Bar
+                              dataKey="gastado"
+                              fill="hsl(var(--primary))"
+                              radius={[4, 4, 0, 0]}
+                              name="Gastos Mensais"
+                            />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      )}
                     </CardContent>
                   </Card>
                 </div>
