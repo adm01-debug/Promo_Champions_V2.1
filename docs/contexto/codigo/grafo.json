@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 2382,
- "arestas": 9860,
+ "arestas": 9863,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 549
+   "importado_por": 547
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 324
+   "importado_por": 325
   },
   {
    "arquivo": "src/lib/money.ts",
@@ -58,7 +58,7 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 120
+   "importado_por": 121
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",

@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 330,
+ "total": 331,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 253
+  "unit": 254
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 239
+   "arquivos": 240
   },
   {
    "padrao": "tests/",
@@ -375,6 +375,16 @@
     "src/integrations/supabase/client.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/clients/OrderDetailsDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 166,
+   "testa": [
+    "src/components/clients/Client360ViewHelpers.ts",
+    "src/components/clients/OrderDetailsDialog.tsx"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/components/competitive/BattleArena.test.tsx",
@@ -2833,6 +2843,8 @@
   "src/components/cadences/ContactRulesDialog.tsx": 1,
   "src/components/cadences/EnrollCadenceDialog.tsx": 1,
   "src/components/clients/Client360HealthNbaSection.tsx": 1,
+  "src/components/clients/Client360ViewHelpers.ts": 1,
+  "src/components/clients/OrderDetailsDialog.tsx": 1,
   "src/components/competitive/BattleArena.tsx": 1,
   "src/components/competitive/FeatureComparison.tsx": 1,
   "src/components/competitive/ImprovementPlan.tsx": 1,

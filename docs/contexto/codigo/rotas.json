@@ -4165,6 +4165,7 @@
     "useCountUp",
     "useCreateClient",
     "useCreateTask",
+    "useDealStageVelocity",
     "useDebouncedValue",
     "useDeleteClient",
     "useEffect",
@@ -4201,6 +4202,7 @@
     "useCountUp",
     "useCreateClient",
     "useCreateTask",
+    "useDealStageVelocity",
     "useDebouncedValue",
     "useDeleteClient",
     "useICPByClientName",
@@ -4218,8 +4220,11 @@
     "client_churn_alerts_state",
     "client_interactions",
     "clients",
+    "deal_stage_transitions",
+    "deal_velocity_alerts",
     "icp_data",
     "sales",
+    "stage_velocity_baselines",
     "tasks"
    ],
    "rpcs": [
@@ -4238,7 +4243,7 @@
     "navigation",
     "region"
    ],
-   "arquivos_puxados": 80
+   "arquivos_puxados": 83
   },
   {
    "protegida": false,

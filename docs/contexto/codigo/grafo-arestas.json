@@ -1316,7 +1316,6 @@
   ],
   "src/components/bi/BIProductCard.tsx": [
    "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
    "src/lib/utils.ts"
   ],
   "src/components/bi/BIProjectionCard.tsx": [
@@ -1777,6 +1776,9 @@
    "src/components/clients/Client360ViewHelpers.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/dialog.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/deal-intelligence/useStageVelocity.ts",
+   "src/lib/pdfExporter.ts",
    "src/lib/utils.ts"
   ],
   "src/components/clients/OrdersTable.tsx": [
@@ -3039,7 +3041,6 @@
   ],
   "src/components/dashboard/modules/BIProductCard.tsx": [
    "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
    "src/lib/utils.ts"
   ],
   "src/components/dashboard/modules/CompetitionModule.tsx": [
@@ -3380,8 +3381,10 @@
   "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tooltip.tsx",
+   "src/components/win-loss/DealTimelineExpand.tsx",
    "src/hooks/deal-intelligence/useDealStakeholders.ts",
    "src/lib/utils.ts"
   ],

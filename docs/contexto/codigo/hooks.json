@@ -3656,8 +3656,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_arquivos": [
+    "src/components/clients/OrderDetailsDialog.tsx",
     "src/components/deal-intelligence/velocity/StageBottlenecksChart.tsx",
     "src/components/deal-intelligence/velocity/StageTransitionsTimeline.tsx",
     "src/components/deal-intelligence/velocity/StageVelocityCard.tsx",

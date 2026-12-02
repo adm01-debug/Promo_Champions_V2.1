@@ -2739,7 +2739,7 @@
     "BIProductCard"
    ],
    "export_default": null,
-   "linhas": 84,
+   "linhas": 71,
    "dominio": "components/bi",
    "hooks_locais": [],
    "tabelas": [],
@@ -3731,9 +3731,11 @@
     "OrderDetailsDialog"
    ],
    "export_default": null,
-   "linhas": 280,
+   "linhas": 418,
    "dominio": "components/clients",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useDealStageVelocity"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -6162,7 +6164,7 @@
     "BIProductCard"
    ],
    "export_default": null,
-   "linhas": 83,
+   "linhas": 71,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [],
@@ -6843,7 +6845,7 @@
     "RelationshipHealthGraph"
    ],
    "export_default": null,
-   "linhas": 353,
+   "linhas": 389,
    "dominio": "components/deal-intelligence",
    "hooks_locais": [
     "useDealStakeholders"
@@ -10728,7 +10730,7 @@
     "PricingHeader"
    ],
    "export_default": null,
-   "linhas": 71,
+   "linhas": 97,
    "dominio": "components/pricing",
    "hooks_locais": [],
    "tabelas": [],
@@ -10756,7 +10758,7 @@
     "PricingIntelligenceHub"
    ],
    "export_default": null,
-   "linhas": 160,
+   "linhas": 165,
    "dominio": "components/pricing",
    "hooks_locais": [
     "usePricingIntelligence"
@@ -15850,7 +15852,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 549,
+   "usado_por": 547,
    "orfao": false
   },
   {
@@ -15953,7 +15955,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 120,
+   "usado_por": 121,
    "orfao": false
   },
   {
@@ -16269,7 +16271,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 324,
+   "usado_por": 325,
    "orfao": false
   },
   {
@@ -16870,7 +16872,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {

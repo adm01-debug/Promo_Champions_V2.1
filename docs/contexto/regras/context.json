@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1128284f755162ff038caf8d5ec39670c6ccca68",
+  "sha": "a856da3540033fddadf08133989a7a88d70db401",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-01 23:54 UTC",
-  "files_total": 3819,
-  "code_files": 3443,
-  "code_lines": 497967
+  "generated_at": "2026-12-01 23:59 UTC",
+  "files_total": 3820,
+  "code_files": 3444,
+  "code_lines": 498313
  },
  "version": "1.3.2",
- "facts_hash": "31723e6b2f413698",
+ "facts_hash": "b5f4c588065ff2fb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,7 +433,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1434,
+   ".tsx": 1435,
    ".ts": 1184,
    ".sql": 743,
    ".mjs": 72,
@@ -96688,8 +96688,11 @@
      "activities",
      "client_churn_alerts_state",
      "clients",
+     "deal_stage_transitions",
+     "deal_velocity_alerts",
      "icp_data",
      "sales",
+     "stage_velocity_baselines",
      "tabela",
      "tasks",
      "teams"
@@ -96704,7 +96707,7 @@
      "get_current_salesperson_id",
      "merge_clients"
     ],
-    "deps_count": 79
+    "deps_count": 82
    },
    {
     "path": "/closer",
@@ -96958,11 +96961,15 @@
     "file": "src/pages/DealIntelligence.tsx",
     "component": "DealIntelligence",
     "tables_transitive": [
+     "activities",
      "call_insights",
      "committee_coverage_history",
+     "deal_chat_history",
      "deal_committee_coverage",
      "deal_health_history",
      "deal_health_scores",
+     "deal_outcomes",
+     "deal_stage_history",
      "deal_stage_transitions",
      "deal_stakeholders",
      "deal_velocity_alerts",
@@ -97001,7 +97008,7 @@
      "winloss-webhook-replay"
     ],
     "rpc_transitive": [],
-    "deps_count": 193
+    "deps_count": 194
    },
    {
     "path": "/desafios",
@@ -104267,7 +104274,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1262,
+  "components_count": 1263,
   "hooks": [
    {
     "name": "useContacts",
@@ -108267,8 +108274,8 @@
   },
   {
    "module": "src/components",
-   "files": 1262,
-   "lines": 197674,
+   "files": 1263,
+   "lines": 198020,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -161466,6 +161473,38 @@
    {
     "file": "src/components/clients/Client360HealthNbaSection.test.tsx",
     "name": "não cria tarefa e avisa quando o vendedor não pode ser identificado"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "OrderDetailsDialog — exportar detalhes"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "exporta os campos que existem de verdade no pedido"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "nao promete comprovante: o rotulo diz o que o botao entrega"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "OrderDetailsDialog — historico de etapas"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "so consulta o historico depois que o usuario abre"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "lista as transicoes de etapa com entrada, saida e duracao"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "diz que nao ha registro em vez de mostrar lista vazia"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "mostra o erro em vez de fingir que nao ha historico"
    },
    {
     "file": "src/components/competitive/BattleArena.test.tsx",
@@ -237975,7 +238014,7 @@
   },
   "src/components/bi/BIProductCard.tsx": {
    "path": "src/components/bi/BIProductCard.tsx",
-   "lines": 84,
+   "lines": 71,
    "exports": [
     "const BIProductCard"
    ]
@@ -238973,9 +239012,24 @@
     "function LtvChart"
    ]
   },
+  "src/components/clients/OrderDetailsDialog.test.tsx": {
+   "path": "src/components/clients/OrderDetailsDialog.test.tsx",
+   "lines": 166,
+   "is_test": true,
+   "tests": [
+    "OrderDetailsDialog — exportar detalhes",
+    "exporta os campos que existem de verdade no pedido",
+    "nao promete comprovante: o rotulo diz o que o botao entrega",
+    "OrderDetailsDialog — historico de etapas",
+    "so consulta o historico depois que o usuario abre",
+    "lista as transicoes de etapa com entrada, saida e duracao",
+    "diz que nao ha registro em vez de mostrar lista vazia",
+    "mostra o erro em vez de fingir que nao ha historico"
+   ]
+  },
   "src/components/clients/OrderDetailsDialog.tsx": {
    "path": "src/components/clients/OrderDetailsDialog.tsx",
-   "lines": 280,
+   "lines": 418,
    "exports": [
     "function OrderDetailsDialog"
    ],
@@ -242193,7 +242247,7 @@
   },
   "src/components/dashboard/modules/BIProductCard.tsx": {
    "path": "src/components/dashboard/modules/BIProductCard.tsx",
-   "lines": 83,
+   "lines": 71,
    "exports": [
     "const BIProductCard"
    ]
@@ -242789,7 +242843,7 @@
   },
   "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx": {
    "path": "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx",
-   "lines": 353,
+   "lines": 389,
    "exports": [
     "function RelationshipHealthGraph"
    ],
@@ -246476,7 +246530,7 @@
   },
   "src/components/pricing/PricingHeader.tsx": {
    "path": "src/components/pricing/PricingHeader.tsx",
-   "lines": 71,
+   "lines": 97,
    "exports": [
     "function PricingHeader"
    ]
@@ -246500,7 +246554,7 @@
   },
   "src/components/pricing/PricingIntelligenceHub.tsx": {
    "path": "src/components/pricing/PricingIntelligenceHub.tsx",
-   "lines": 160,
+   "lines": 165,
    "exports": [
     "function PricingIntelligenceHub"
    ],
@@ -305946,10 +306000,25 @@
   }
  },
  "git": {
-  "sha": "1128284f755162ff038caf8d5ec39670c6ccca68",
+  "sha": "a856da3540033fddadf08133989a7a88d70db401",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a856da3",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ui): troca promessa vazia por ação verificável em 4 telas (#843)",
+    "files": [
+     "src/components/bi/BIProductCard.tsx",
+     "src/components/clients/OrderDetailsDialog.test.tsx",
+     "src/components/clients/OrderDetailsDialog.tsx",
+     "src/components/dashboard/modules/BIProductCard.tsx",
+     "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx",
+     "src/components/pricing/PricingHeader.tsx",
+     "src/components/pricing/PricingIntelligenceHub.tsx"
+    ]
+   },
    {
     "sha": "1128284",
     "date": "2026-12-01",
@@ -306280,26 +306349,12 @@
      "supabase/functions/mine-win-loss-patterns/substituir.ts",
      "supabase/functions/mine-win-loss-patterns/substituir_test.ts"
     ]
-   },
-   {
-    "sha": "f71161c",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): mover negócio de etapa no pipeline passa a funcionar por teclado (#818)",
-    "files": [
-     "src/components/pipeline/PipelineBoard.tsx",
-     "src/test/arrastar-com-teclado.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
     3
-   ],
-   [
-    "src/components/pipeline/PipelineBoard.tsx",
-    2
    ],
    [
     "deno.lock",
@@ -306334,6 +306389,34 @@
     2
    ],
    [
+    "src/components/bi/BIProductCard.tsx",
+    1
+   ],
+   [
+    "src/components/clients/OrderDetailsDialog.test.tsx",
+    1
+   ],
+   [
+    "src/components/clients/OrderDetailsDialog.tsx",
+    1
+   ],
+   [
+    "src/components/dashboard/modules/BIProductCard.tsx",
+    1
+   ],
+   [
+    "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx",
+    1
+   ],
+   [
+    "src/components/pricing/PricingHeader.tsx",
+    1
+   ],
+   [
+    "src/components/pricing/PricingIntelligenceHub.tsx",
+    1
+   ],
+   [
     "src/components/competitive/BattleArena.tsx",
     1
    ],
@@ -306347,30 +306430,6 @@
    ],
    [
     "src/components/goals/GoalDistributionChart.tsx",
-    1
-   ],
-   [
-    "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
-    1
-   ],
-   [
-    "src/components/pipeline-pulse/CriticalAlertsFeed.tsx",
-    1
-   ],
-   [
-    "src/components/pipeline-pulse/PipelinePulseHub.tsx",
-    1
-   ],
-   [
-    "src/components/pipeline-pulse/pulseHelpers.ts",
-    1
-   ],
-   [
-    "supabase/tests/canonical_post_migration_assertions.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql",
     1
    ]
   ]

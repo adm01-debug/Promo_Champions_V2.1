@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1128284f755162ff038caf8d5ec39670c6ccca68",
+  "commit": "a856da3540033fddadf08133989a7a88d70db401",
   "branch": "main",
-  "data_commit": "2026-12-01T20:51:45-03:00",
+  "data_commit": "2026-12-01T20:58:27-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a856da3",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): troca promessa vazia por ação verificável em 4 telas (#843)"
+   },
    {
     "sha": "1128284",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "852fe2d",
     "data": "2026-12-01",
     "assunto": "fix(db): rankings param de atribuir venda antiga ao mês corrente (#790)"
-   },
-   {
-    "sha": "e8eef25",
-    "data": "2026-12-01",
-    "assunto": "chore(deps-dev): bump terser from 5.46.1 to 5.51.4 (#822)"
    }
   ],
-  "arquivos_mudados_7d": 330,
+  "arquivos_mudados_7d": 337,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -149,11 +149,11 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 78
+    "mudancas": 77
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 68
+    "mudancas": 69
    },
    {
     "pasta": "src/components/win-loss",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/components/deal-intelligence",
-    "mudancas": 50
+    "mudancas": 51
    },
    {
     "pasta": "src/hooks/race",
@@ -188,11 +188,11 @@
     "mudancas": 38
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 32
+    "pasta": "src/components/bi",
+    "mudancas": 33
    },
    {
-    "pasta": "src/components/bi",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 32
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3807,
-  "arquivos_codigo": 2700,
-  "linhas_codigo": 460044,
+  "arquivos_total": 3808,
+  "arquivos_codigo": 2701,
+  "linhas_codigo": 460390,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 423,
   "migrations": 728,
   "cron_jobs": 42,
-  "testes": 330,
+  "testes": 331,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 247
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1262,
-   "linhas": 197675
+   "arquivos": 1263,
+   "linhas": 198021
   },
   "src/config": {
    "arquivos": 7,
