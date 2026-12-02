@@ -22,10 +22,26 @@
 --    R$ 1.000, três UPDATEs, `total_revenue = 3000.00` e `total_deals = 3`.
 --    Por isso (a) vem antes de (b): sem recomputo, (b) é pior que o defeito.
 --
--- O QUE MUDA: duas funções e um trigger. Nenhuma DDL de tabela, nenhum
--- backfill, nenhuma linha de dado reescrita fora do recomputo que a própria
--- função faz quando dispara. As vendas já fechadas continuam não conquistando
--- retroativamente — isso é escrita em produção e decisão do dono (AGENTS §5.8).
+-- O QUE MUDA: duas funções e um trigger. Nenhuma DDL de tabela e nenhum DML de
+-- topo nesta migration.
+--
+-- MAS ATENÇÃO, E ISSO É DECISÃO DO DONO (AGENTS §5.8): o recomputo soma TODAS
+-- as vendas fechadas do território, não só a que disparou. Então o PRIMEIRO
+-- disparo em qualquer venda de um território converge aquele território para a
+-- soma real — e isso reescreve public.territories e grava public.territory_history,
+-- podendo TROCAR O DONO. Medido em Postgres 16 local: território com R$ 14.000
+-- de vendas won/closed pré-existentes e totais zerados; UMA venda nova de R$ 10
+-- virando closed por UPDATE levou o território a total_revenue = 14010,00,
+-- total_deals = 3 e dono = Ana, que não vendeu nada novo, e gravou histórico com
+-- revenue_contribution = 14000,00.
+--
+-- Eu afirmava, erradamente, que "nenhuma linha de dado é reescrita" e que "as
+-- vendas já fechadas continuam não conquistando retroativamente". As duas eram
+-- falsas, e a revisão adversarial as derrubou com medição. O comportamento novo
+-- é aritmeticamente CORRETO — o total de um território deve ser a soma das suas
+-- vendas ganhas, e os zeros de hoje são o defeito — mas é mudança visível para o
+-- negócio, com transferência de propriedade de território. Por isso esta PR fica
+-- ABERTA para o dono decidir, e não se mergeia dizendo que não reescreve dado.
 -- Assinaturas, SECURITY DEFINER e search_path preservados; CREATE OR REPLACE
 -- mantém os grants (schema.sql:34016-34017 e 34072), então nenhum GRANT novo.
 -- Nenhum índice novo: o recomputo filtra por territory_id, já coberto por
@@ -86,6 +102,15 @@ BEGIN
         FROM public.sales
         WHERE territory_id = v_territory_id
           AND deal_status = 'completed'::public.deal_status
+          -- Mesmo filtro da função irmã (20261005210000:44). Sem ele, venda sem
+          -- vendedor que seja a maior do território faz o grupo NULL ganhar o
+          -- ORDER BY, v_top_salesperson_id fica NULL e o território não troca de
+          -- dono — enquanto a irmã, que filtra, elege o segundo colocado. Medido:
+          -- território com R$ 8.000 sem vendedor + R$ 1.000 do Bruno dava
+          -- 9000,00/2/(sem dono) por ID contra 9000,00/2/Bruno por NOME, com
+          -- população IDÊNTICA. É exatamente a divergência que (c) existe para
+          -- fechar, e ela só fecha com as duas filtrando igual.
+          AND salesperson_id IS NOT NULL
         GROUP BY salesperson_id
         ORDER BY revenue DESC
         LIMIT 1
@@ -153,15 +178,29 @@ CREATE TRIGGER tr_territory_conquest
 -- de comportamento = decisão do dono (AGENTS §5.8). São TRÊS escritores de
 -- public.territories, todos disparados pela mesma DML em public.sales:
 --   tr_sync_territory            (schema.sql:25205 -> public.sync_territory_ownership,
---                                 schema.sql:21350) escreve por NOME; já usa deal_status;
+--                                 schema.sql:21350) — ver abaixo: é INERTE;
 --   tr_territory_conquest        (este) escreve por ID;
 --   update_territories_on_sale   (schema.sql:25246 -> private.trigger_update_territories
 --                                 -> private.update_territory_conquests) escreve por NOME.
+--
+-- CORREÇÃO, achada pela revisão adversarial e reconferida por mim: eu descrevia
+-- tr_sync_territory como "escreve por NOME e perde para os dois". Ele não
+-- escreve NADA de dono nem de totais. public.sync_territory_ownership faz
+-- `SELECT id INTO v_territory_id FROM public.sales_territories WHERE name =
+-- v_territory_name` (schema.sql:21382), mas a coluna de public.sales_territories
+-- é `territory_name`, não `name` (schema.sql:4411-4413) — logo 42703, e o bloco
+-- inteiro está dentro de `EXCEPTION WHEN OTHERS THEN NULL` (schema.sql:21416-21418).
+-- Tudo depois daquela linha é inalcançável: o lost_at do histórico, a troca de
+-- dono e o `UPDATE public.territories SET total_revenue, total_deals` do fim.
+-- O trigger que existe para sincronizar dono de território não sincroniza nada.
+-- NÃO conserto aqui (uma tarefa, uma branch — AGENTS §2.6): vai para
+-- "Próximos passos". O efeito no raciocínio desta migration é simplificar —
+-- são DOIS escritores de fato, não três.
+--
 -- QUEM VENCE HOJE: `update_territories_on_sale`. O Postgres dispara triggers de
 -- linha do mesmo evento em ordem alfabética de nome, e `update_...` vem depois
 -- de `tr_...`, então ele escreve por último e sobrepõe o dono e os totais que o
--- trigger por ID acabou de gravar (e `tr_sync_territory` escreve primeiro, logo
--- perde para os dois).
+-- trigger por ID acabou de gravar.
 -- QUEM DEVERIA VENCER: o de ID. `sales.territory_id` é a relação declarada
 -- (FK sales_territory_id_fkey, schema.sql:36186) e territory_history.territory_id
 -- também aponta para territories(id) (schema.sql:36296); as duas fontes por NOME

@@ -166,6 +166,18 @@ BEGIN
   END IF;
 
   -- B4) recompute por NOME e trigger por ID chegam ao MESMO dono e total
+  --
+  -- LIMITE DECLARADO deste caso, apontado pela revisão adversarial: o fixture
+  -- monta product_name = category = nome do território = o território apontado
+  -- por territory_id, então a população por NOME e a população por ID são a
+  -- MESMA por construção, e a comparação só prova convergência NESSE cenário
+  -- alinhado. Com populações divergentes (venda com o mesmo product_name e
+  -- territory_id NULL) as duas fontes calculam coisas diferentes e quem escreve
+  -- por último — o recompute por NOME — apaga o resultado do trigger por ID.
+  -- Esse cenário NÃO está travado aqui: unificar as duas fontes é aposentar uma
+  -- delas, que é deleção de comportamento e decisão do dono (AGENTS §5.8).
+  -- O que este caso prova de fato: o filtro de status das duas é o mesmo, que é
+  -- o que (c) muda.
   PERFORM private.update_territory_conquests();
 
   SELECT total_revenue, current_owner_id INTO v_rev_nome, v_dono_nome
