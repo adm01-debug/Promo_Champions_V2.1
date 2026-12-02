@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9202f7ec634083f7e72e3ccc5ec71687f7a99c85",
+  "commit": "aeccd1cbf250df6e14ecd0b44abf8294f9326cb8",
   "branch": "main",
-  "data_commit": "2026-12-02T03:39:28Z",
+  "data_commit": "2026-12-02T03:46:51Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "aeccd1c",
+    "data": "2026-12-02",
+    "assunto": "docs: corrige o bloco 12, o CHANGELOG do repo privado e mede as cadências (#871)"
+   },
    {
     "sha": "9202f7e",
     "data": "2026-12-02",
@@ -126,11 +131,6 @@
     "sha": "1128284",
     "data": "2026-12-01",
     "assunto": "fix(ui): liga os botões sem ação do pulso, pipeline, arena e CS (#842)"
-   },
-   {
-    "sha": "fb0ebbb",
-    "data": "2026-12-01",
-    "assunto": "test(db): adiciona invariantes de gamificação ao gate de SQL (#841)"
    }
   ],
   "arquivos_mudados_7d": 397,
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "deno.lock",

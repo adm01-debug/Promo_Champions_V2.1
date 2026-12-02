@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "9202f7ec634083f7e72e3ccc5ec71687f7a99c85",
+  "sha": "aeccd1cbf250df6e14ecd0b44abf8294f9326cb8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 03:41 UTC",
+  "generated_at": "2026-12-02 04:27 UTC",
   "files_total": 3845,
   "code_files": 3467,
   "code_lines": 501804
@@ -307849,10 +307849,20 @@
   }
  },
  "git": {
-  "sha": "9202f7ec634083f7e72e3ccc5ec71687f7a99c85",
+  "sha": "aeccd1cbf250df6e14ecd0b44abf8294f9326cb8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "aeccd1c",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "docs: corrige o bloco 12, o CHANGELOG do repo privado e mede as cadências (#871)",
+    "files": [
+     "CHANGELOG.md",
+     "docs/DECISOES_PENDENTES_DO_DONO.md"
+    ]
+   },
    {
     "sha": "9202f7e",
     "date": "2026-12-02",
@@ -308190,18 +308200,13 @@
      "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
      "docs/pendencias/backlog-verificado.md"
     ]
-   },
-   {
-    "sha": "b35a6ae",
-    "date": "2026-12-01",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#836)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "docs/DECISOES_PENDENTES_DO_DONO.md",
+    3
+   ],
    [
     "AGENTS.md",
     2
@@ -308211,15 +308216,7 @@
     2
    ],
    [
-    "docs/DECISOES_PENDENTES_DO_DONO.md",
-    2
-   ],
-   [
     "src/components/customer-success/CustomerSuccessHub.tsx",
-    2
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     2
    ],
    [
@@ -308245,6 +308242,10 @@
    [
     "src/components/clients/OrderDetailsDialog.tsx",
     2
+   ],
+   [
+    "CHANGELOG.md",
+    1
    ],
    [
     "docs/agentes/banco-e-mcp.md",

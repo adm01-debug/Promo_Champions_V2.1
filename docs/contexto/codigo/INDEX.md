@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9202f7ec634083f7e72e3ccc5ec71687f7a99c85` (2026-12-02T03:39:28Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `aeccd1cbf250df6e14ecd0b44abf8294f9326cb8` (2026-12-02T03:46:51Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -597,8 +597,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28318 nós · 80032 arestas · 1240 comunidades · grafo do commit `9202f7ec`
-- comunidades maiores: schema.sql (585), Parcial (501) (495), client.ts (471), cn (414), SelectContent (413), Índice (395), CardHeader (342), Parcial (325) (323), CardTitle (310), react (307), Button (303), getCorsHeaders (301)
+- 28322 nós · 80037 arestas · 1258 comunidades · grafo do commit `aeccd1cb`
+- comunidades maiores: schema.sql (586), Parcial (501) (495), react (471), CardContent (438), Índice (395), Label (327), Parcial (325) (323), getCorsHeaders (315), Skeleton (305), Input (297), CardTitle (277), public (261)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -606,7 +606,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/qa/05-PROGRESSO.md (32)
 - package-lock.json (29)
 - package.json (27)
-- CHANGELOG.md (15)
+- CHANGELOG.md (16)
 - deno.lock (13)
 - src/integrations/supabase/types.ts (13)
 - docs/pendencias/backlog-verificado.md (8)
@@ -722,7 +722,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/ENVIRONMENTS.md` — GitHub Environments — Modelo de Segurança (73 linhas)
 - `.github/pull_request_template.md` (84 linhas)
 - `AGENTS.md` — AGENTS.md — Promo_Champions_V2.1 (87 linhas)
-- `CHANGELOG.md` — Changelog (398 linhas)
+- `CHANGELOG.md` — Changelog (383 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CODE_OF_CONDUCT.md` — Código de Conduta — Promo Champions (38 linhas)
 - `CONTRIBUTING.md` — Contribuindo com Promo Champions v2 (78 linhas)
@@ -740,7 +740,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/DATA_RETENTION.md` — DATA RETENTION — Política de retenção e purge (90 linhas)
 - `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (151 linhas)
 - `docs/DEAL_RISK_CRITERIA.md` — Critério canônico de "deal em risco" (26 linhas)
-- `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (246 linhas)
+- `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (347 linhas)
 - `docs/DEPLOYMENT.md` — Deploy — Promo Champions V2.1 (112 linhas)
 - `docs/DESIGN_SYSTEM.md` — Design System - Promo Champions (1183 linhas)
 - `docs/DOCUMENTACAO_SISTEMA.md` — 📋 Documentação Completa do Sistema — Promo Champions (Sales Arena) (1741 linhas)
@@ -784,6 +784,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-02 `aeccd1c` docs: corrige o bloco 12, o CHANGELOG do repo privado e mede as cadências (#871)
 - 2026-12-02 `9202f7e` docs: confere a identidade do banco antes de escrever (#869)
 - 2026-12-02 `7d2b962` fix(services): mudança de estágio do workflow deixa de mentir quando a RLS barra (#865)
 - 2026-12-02 `1e888d1` fix(services): reserva atômica antes de reenviar e-mail em lote (#857)
@@ -798,7 +799,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `913fde1` fix(services): ranking-api usa o time que existe no banco (#854)
 - 2026-12-01 `8a846ba` fix(ui): radar de concorrencia para de inventar 4 produtos com preco (#853)
 - 2026-12-01 `ff3652d` fix(services): nota de coaching sem placeholder de 50 e 60 (#852)
-- 2026-12-01 `512f24f` fix: workflow-executor executa as ações em vez de simular (#850)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
