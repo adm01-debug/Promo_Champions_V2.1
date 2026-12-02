@@ -4,6 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
+import { chunkedIn } from "../_shared/chunked-in.ts";
 import {
   emailsDosTickets,
   paginar,
@@ -204,18 +205,30 @@ Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
     const emails = emailsDosTickets(tickets);
     const mapaEmailConta = new Map<string, string>();
     if (!account_id && emails.length > 0) {
-      const { data: contatos, error: contatosError } = await supabase
-        .from("account_contacts")
-        .select("email, account_id")
-        .in("email", emails);
-      if (contatosError) {
+      // `chunkedIn` e não `.in(...)` direto: dez páginas de cem tickets dão até
+      // mil e-mails distintos, e `?email=in.(...)` com essa lista estoura o
+      // limite de ~8KB de URL do PostgREST (o edge runtime derruba a conexão).
+      let contatos: Array<{ email: string | null; account_id: string | null }> = [];
+      try {
+        contatos = await chunkedIn<{ email: string | null; account_id: string | null }>(
+          emails,
+          // O parametro se chama `chunk` porque o lint de chunkedIn
+          // (_shared/chunked_in_lint_test.ts:60) reconhece o uso correto por
+          // esse nome.
+          (chunk) => supabase.from("account_contacts").select("email, account_id").in("email", chunk),
+          { label: "helpdesk-sync account_contacts" },
+        );
+      } catch (contatosError) {
         console.error("helpdesk-sync account_contacts lookup failed:", contatosError);
         return new Response(
-          JSON.stringify({ error: "account_lookup_failed", detail: contatosError.message }),
+          JSON.stringify({
+            error: "account_lookup_failed",
+            detail: contatosError instanceof Error ? contatosError.message : String(contatosError),
+          }),
           { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
       }
-      for (const c of (contatos ?? []) as Array<{ email: string | null; account_id: string | null }>) {
+      for (const c of contatos) {
         const chave = (c.email ?? "").trim().toLowerCase();
         if (chave && c.account_id && !mapaEmailConta.has(chave)) {
           mapaEmailConta.set(chave, c.account_id);
