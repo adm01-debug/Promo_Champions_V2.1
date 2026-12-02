@@ -98,8 +98,14 @@ O drill, a cada execução:
    de RLS, functions, e as contagens de `sales`, `clients` e `salespeople`,
    contra a referência medida em produção em 2026-12-02 (**414 tabelas, 1021
    policies, 396 functions**);
-6. falha o job — e **impede o upload do artifact** — se a restauração não
-   trouxe o banco de volta.
+6. falha o job, em voz alta, se a restauração não trouxe o banco de volta.
+
+**O drill roda DEPOIS de publicar o artifact e de enviar para o off-site**, de
+propósito: um backup que não restaura precisa gritar, não desaparecer. Na
+primeira versão o drill vinha antes do upload, e qualquer indisponibilidade do
+runner (docker, imagem, rede) descartava o backup do dia — o teste da cópia
+destruía a cópia. Artifact publicado em job que depois falha continua retido
+pelo GitHub, então a falha do drill é visível sem custar o backup.
 
 **Por que o passo 3 existe (medido, não suposto):** policy de RLS referencia
 role (`... TO authenticated`), e `CREATE POLICY` **falha** quando o role não
