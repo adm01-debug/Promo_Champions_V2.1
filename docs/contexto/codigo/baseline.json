@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ff3652d53b8f342882126f9538d40abad20bc20a",
+  "commit": "8a846ba729ac51cfabd808f05df3b4f55d7468b6",
   "branch": "main",
-  "data_commit": "2026-12-01T22:20:09-03:00",
+  "data_commit": "2026-12-01T22:23:05-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8a846ba",
+    "data": "2026-12-01",
+    "assunto": "fix(ui): radar de concorrencia para de inventar 4 produtos com preco (#853)"
+   },
    {
     "sha": "ff3652d",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "51867ac",
     "data": "2026-12-01",
     "assunto": "fix(ui): intents da ligação param de inventar instante e confiança (#829)"
-   },
-   {
-    "sha": "f30a702",
-    "data": "2026-12-01",
-    "assunto": "docs: fecha 15 itens de cron com medição real e corrige o PENDENCIAS (#828)"
    }
   ],
-  "arquivos_mudados_7d": 370,
+  "arquivos_mudados_7d": 372,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "docs/pendencias/backlog-verificado.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3825,
-  "arquivos_codigo": 2717,
-  "linhas_codigo": 462624,
+  "arquivos_total": 3826,
+  "arquivos_codigo": 2718,
+  "linhas_codigo": 462749,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 423,
   "migrations": 729,
   "cron_jobs": 42,
-  "testes": 335,
+  "testes": 336,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 247
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1266,
-   "linhas": 198720
+   "arquivos": 1267,
+   "linhas": 198845
   },
   "src/config": {
    "arquivos": 7,

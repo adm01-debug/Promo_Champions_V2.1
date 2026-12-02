@@ -10660,7 +10660,7 @@
     "CompetitorRadarCard"
    ],
    "export_default": null,
-   "linhas": 117,
+   "linhas": 150,
    "dominio": "components/pricing",
    "hooks_locais": [],
    "tabelas": [],

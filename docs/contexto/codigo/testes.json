@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 335,
+ "total": 336,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 258
+  "unit": 259
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 244
+   "arquivos": 245
   },
   {
    "padrao": "tests/",
@@ -625,6 +625,15 @@
    "testa": [
     "src/components/predictive/PredictiveScenarioPlanner.tsx",
     "src/hooks/forecast/useScenarioBaseline.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/components/pricing/CompetitorRadarCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 92,
+   "testa": [
+    "src/components/pricing/CompetitorRadarCard.tsx"
    ],
    "casos": 4
   },
@@ -2910,6 +2919,7 @@
   "src/components/pipeline/PipelineBoard.tsx": 1,
   "src/components/playbooks/PlaybookItemRow.tsx": 1,
   "src/components/predictive/PredictiveScenarioPlanner.tsx": 1,
+  "src/components/pricing/CompetitorRadarCard.tsx": 1,
   "src/components/pricing/MarginAlertsCard.tsx": 1,
   "src/components/pricing/PricingHealthBanner.tsx": 1,
   "src/components/pricing/ProductRecommenderCard.tsx": 1,
