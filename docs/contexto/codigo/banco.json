@@ -43478,6 +43478,7 @@
    "usada_no_front": 0,
    "usada_em_edges": [
     "customer-success-360",
+    "customer-success-hub",
     "helpdesk-sync"
    ],
    "triggers": [

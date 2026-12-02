@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0d3059519e` · branch `main` · 2026-12-02 00:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `81eeff0a77` · branch `main` · 2026-12-02 00:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1499,6 +1499,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `ativo` | escreve | `src/hooks/useProducts.ts` |
 | `status` | `attempted` | escreve | `src/pages/FollowUpInteligente.tsx` |
 | `status` | `awaiting_approval` | compara | `src/pages/AIAgents.tsx` |
+| `status` | `bad` | escreve | `supabase/functions/customer-success-hub/fator-suporte.ts`<br>`supabase/functions/customer-success-hub/fator-suporte_test.ts` |
 | `status` | `behind` | compara | `src/components/race/GhostStatusBadge.tsx` |
 | `status` | `breached` | compara | `src/components/pipeline/SLADashboard.tsx`<br>`src/hooks/useDealSLAs.ts` |
 | `status` | `busy` | compara | `supabase/functions/twilio-call-status/index.ts` |
@@ -1536,7 +1537,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `fired` | compara | `src/hooks/win-loss/useWebhookAlertHistory.ts` |
 | `status` | `fulfilled` | compara | `supabase/functions/process-call-recording-ingest/index.ts`<br>`supabase/functions/send-push-notification/index.ts` |
 | `status` | `generating` | escreve | `supabase/functions/email-composer-bulk/index.ts` |
-| `status` | `good` | compara, escreve | `src/components/customer-success/ChurnRiskDetailDialog.tsx`<br>`src/components/customer-success/CustomerSuccessHub.tsx`<br>`src/hooks/useCustomerSuccess.ts`<br>`supabase/functions/customer-success-hub/index.ts` |
+| `status` | `good` | compara, escreve | `src/components/customer-success/ChurnRiskDetailDialog.tsx`<br>`src/components/customer-success/CustomerSuccessHub.tsx`<br>`src/hooks/useCustomerSuccess.ts`<br>`supabase/functions/customer-success-hub/fator-suporte.ts`<br>`supabase/functions/customer-success-hub/fator-suporte_test.ts`<br>… +1 |
 | `status` | `healthy` | compara, escreve | `src/components/atoms/SystemHealthBadge.tsx`<br>`src/components/pipeline-pulse/pulseHelpers.ts`<br>`src/pages/AccountBasedSelling.tsx`<br>`supabase/functions/territory-optimization/index.ts` |
 | `status` | `high` | compara | `src/components/dashboard/modules/OverviewModule.tsx`<br>`src/components/sdr/PredictiveSuccessMap.tsx` |
 | `status` | `hmac_mismatch` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
@@ -1580,8 +1581,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `permanent` | compara | `src/hooks/email/failedDraftsHelpers.ts` |
 | `status` | `practiced` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/hooks/conversational/useCoachingActions.ts` |
 | `status` | `preparing` | compara | `src/components/orders/orderHelpers.ts` |
-| `status` | `processed` | escreve | `supabase/functions/receive-design-sync/index.ts`<br>`supabase/functions/receive-quote-sync/index.ts` |
-| … +133 linhas — lista completa em `context.json` | | | |
+| … +134 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -5169,6 +5169,7 @@ _nenhum item encontrado_
 | anon key deve receber 401. | `supabase/functions/csat-ces-trigger/index.ts` |
 | name/company casa com accounts.name (mesma regra do trigger | `supabase/functions/customer-success-360/index.ts` |
 | continuaria resolvendo para null. Busca separada, sem limite. | `supabase/functions/customer-success-360/index.ts` |
+| * `open` e `pending` contam como aberto — mesma regra da customer-success-360. */ | `supabase/functions/customer-success-hub/fator-suporte.ts` |
 | 1. Pull all at-risk deals with owner (RLS bypassed via service role — required for cross-user cron). | `supabase/functions/deal-risk-digest/index.ts` |
 | Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/detect-at-risk-deals/index.ts` |
 | Pull recent sales (limit to last 3 years to keep memory bounded) | `supabase/functions/detect-client-churn-alerts/index.ts` |
@@ -5204,5 +5205,4 @@ _nenhum item encontrado_
 | Limit is respected | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
 | reasonsInclude → all needles must hit some reason (AND). | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
 | Sanity invariants — must always hold. | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| - excluded scenarios (filtered at threshold=40) must resolve to "low" | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| … +180 linhas — lista completa em `context.json` | |
+| … +181 linhas — lista completa em `context.json` | |

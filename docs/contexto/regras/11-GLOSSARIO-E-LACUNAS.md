@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0d3059519e` · branch `main` · 2026-12-02 00:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `81eeff0a77` · branch `main` · 2026-12-02 00:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -377,6 +377,7 @@
 | status | valor `identified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/customer-success-360/index.ts`<br>`escreve:supabase/functions/expansion-detector/index.ts`<br>`filtra:supabase/functions/expansion-detector/index.ts` |
 | status | valor `proposed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/customer-success-360/index.ts` |
 | status | valor `churned` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/customer-success-360/index.ts` |
+| status | valor `bad` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/customer-success-hub/fator-suporte.ts`<br>`escreve:supabase/functions/customer-success-hub/fator-suporte_test.ts` |
 | status | valor `unknown_xyz` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/detect-winloss-at-risk/breakdown_invariants_test.ts` |
 | status | valor `totally_unknown` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/detect-winloss-at-risk/breakdown_invariants_test.ts` |
 | status | valor `Vendido` para `status` usado no código não existe em nenhum enum do banco/TS | `filtra:supabase/functions/dialer-queue-builder/index.ts` |

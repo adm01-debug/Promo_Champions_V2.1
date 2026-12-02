@@ -1854,15 +1854,16 @@
   {
    "nome": "customer-success-hub",
    "entrada": "supabase/functions/customer-success-hub/index.ts",
-   "arquivos": 3,
-   "linhas": 302,
+   "arquivos": 5,
+   "linhas": 432,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "account_activities",
-    "accounts"
+    "accounts",
+    "support_tickets"
    ],
    "rpcs": [
     "is_admin_or_manager"

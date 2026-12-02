@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(services): fator Suporte volta, agora medido por support_tickets (#849)",
    "fix(ui): liga flags que nunca mudavam e deixavam UI morta (#848)",
    "fix(services): ação recomendada da conta deixa de ser frase única (#847)",
    "feat(crm): churn mostra o que foi medido e agenda a call de verdade (#846)",
-   "fix(crm): remove dado fabricado do dialog de pedido (#845)",
-   "fix(bi): alertas de inteligência passam a vir do banco, não de literais (#844)"
+   "fix(crm): remove dado fabricado do dialog de pedido (#845)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

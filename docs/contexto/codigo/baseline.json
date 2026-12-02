@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0d3059519ee3cda832d4982335c5dffd0f49a387",
+  "commit": "81eeff0a77124355336ae13718985b49ec0b6e53",
   "branch": "main",
-  "data_commit": "2026-12-01T21:34:05-03:00",
+  "data_commit": "2026-12-01T21:54:34-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "81eeff0",
+    "data": "2026-12-01",
+    "assunto": "fix(services): fator Suporte volta, agora medido por support_tickets (#849)"
+   },
    {
     "sha": "0d30595",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "47edec1",
     "data": "2026-12-01",
     "assunto": "test(db): liga as 4 suítes SQL órfãs no runner e sonda o cron real (#824)"
-   },
-   {
-    "sha": "082480b",
-    "data": "2026-12-01",
-    "assunto": "chore(deps): aplica a fila do Dependabot (12 bumps) com gate verde (#823)"
    }
   ],
-  "arquivos_mudados_7d": 353,
+  "arquivos_mudados_7d": 355,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3814,
-  "arquivos_codigo": 2707,
-  "linhas_codigo": 461047,
+  "arquivos_total": 3816,
+  "arquivos_codigo": 2709,
+  "linhas_codigo": 461177,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -647,8 +647,8 @@
    "linhas": 568
   },
   "supabase/functions": {
-   "arquivos": 352,
-   "linhas": 69980
+   "arquivos": 354,
+   "linhas": 70110
   },
   "tailwind.config.ts": {
    "arquivos": 1,
