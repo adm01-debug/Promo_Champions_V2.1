@@ -7086,6 +7086,7 @@
    "redireciona": null,
    "hooks": [
     "useCallback",
+    "useClientIntelligenceAlerts",
     "useContext",
     "useEffect",
     "useGlobalSeasonality",
@@ -7104,6 +7105,7 @@
     "useState"
    ],
    "hooks_locais": [
+    "useClientIntelligenceAlerts",
     "useGlobalSeasonality",
     "useOrder",
     "usePurchaseHeatmap",
@@ -7112,6 +7114,7 @@
     "useReducedMotion"
    ],
    "tabelas": [
+    "client_churn_alerts_state",
     "client_purchase_seasonality",
     "clients",
     "duplicate_block_logs",
@@ -7133,7 +7136,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 42
+   "arquivos_puxados": 43
   },
   {
    "protegida": false,

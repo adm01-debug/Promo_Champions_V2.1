@@ -3060,7 +3060,6 @@
   ],
   "src/components/dashboard/modules/IntelligenceAlerts.tsx": [
    "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/lib/utils.ts"
   ],
@@ -5209,6 +5208,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/tabs.tsx",
+   "src/hooks/intelligence/useClientIntelligenceAlerts.ts",
    "src/lib/money.ts"
   ],
   "src/components/purchase-intelligence/PurchasePredictionCard.tsx": [
@@ -8737,6 +8737,9 @@
   ],
   "src/hooks/gamification/useWeeklyRanking.ts": [
    "src/constants/index.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/intelligence/useClientIntelligenceAlerts.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/multichannel/useChannelCredentials.ts": [

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a856da3540033fddadf08133989a7a88d70db401",
+  "commit": "f802ffca0eb17c98c46d2481830dfc0782b22ec2",
   "branch": "main",
-  "data_commit": "2026-12-01T20:58:27-03:00",
+  "data_commit": "2026-12-01T21:06:04-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f802ffc",
+    "data": "2026-12-01",
+    "assunto": "fix(bi): alertas de inteligência passam a vir do banco, não de literais (#844)"
+   },
    {
     "sha": "a856da3",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "f992380",
     "data": "2026-12-01",
     "assunto": "ci: types-sync passa a gerar o types.ts com a mesma versão do CLI do gate (#812)"
-   },
-   {
-    "sha": "852fe2d",
-    "data": "2026-12-01",
-    "assunto": "fix(db): rankings param de atribuir venda antiga ao mês corrente (#790)"
    }
   ],
-  "arquivos_mudados_7d": 337,
+  "arquivos_mudados_7d": 341,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 69
+    "mudancas": 70
    },
    {
     "pasta": "src/components/win-loss",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3808,
-  "arquivos_codigo": 2701,
-  "linhas_codigo": 460390,
+  "arquivos_total": 3810,
+  "arquivos_codigo": 2703,
+  "linhas_codigo": 460542,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
-  "modulos": 177,
+  "modulos": 178,
   "componentes": 1297,
-  "hooks": 490,
+  "hooks": 491,
   "edge_functions": 176,
   "tabelas": 423,
   "migrations": 728,
   "cron_jobs": 42,
-  "testes": 331,
+  "testes": 332,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 247
@@ -592,7 +592,7 @@
   },
   "src/components": {
    "arquivos": 1263,
-   "linhas": 198021
+   "linhas": 197973
   },
   "src/config": {
    "arquivos": 7,
@@ -607,8 +607,8 @@
    "linhas": 747
   },
   "src/hooks": {
-   "arquivos": 578,
-   "linhas": 68658
+   "arquivos": 580,
+   "linhas": 68858
   },
   "src/integrations": {
    "arquivos": 5,

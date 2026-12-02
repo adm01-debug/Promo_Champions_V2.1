@@ -2301,7 +2301,7 @@
    "modulo": "components/dashboard",
    "arquivos": 57,
    "testes": 1,
-   "linhas": 10392,
+   "linhas": 10363,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6717,12 +6717,13 @@
    "modulo": "components/purchase-intelligence",
    "arquivos": 10,
    "testes": 5,
-   "linhas": 2669,
+   "linhas": 2650,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 9,
    "hooks_locais": [
+    "useClientIntelligenceAlerts",
     "useGlobalSeasonality",
     "useOrder",
     "usePurchaseHeatmap",
@@ -6734,6 +6735,7 @@
     "purchase-intelligence-forecast"
    ],
    "tabelas": [
+    "client_churn_alerts_state",
     "client_purchase_seasonality",
     "clients",
     "duplicate_block_logs",
@@ -6775,6 +6777,7 @@
     "components/orders",
     "components/ui",
     "hooks",
+    "hooks/intelligence",
     "hooks/orders",
     "hooks/purchase-intelligence",
     "integrations/supabase",
@@ -13618,6 +13621,54 @@
    ]
   },
   {
+   "modulo": "hooks/intelligence",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 116,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useClientIntelligenceAlerts"
+   ],
+   "hooks_definidos": [
+    "useClientIntelligenceAlerts"
+   ],
+   "edges": [],
+   "tabelas": [
+    "client_churn_alerts_state",
+    "clients"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "client_churn_alerts_state",
+     "clients"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/purchase-intelligence"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query"
+   ]
+  },
+  {
    "modulo": "hooks/multichannel",
    "arquivos": 2,
    "testes": 0,
@@ -15592,6 +15643,7 @@
     "hooks/follow-up",
     "hooks/forecast",
     "hooks/gamification",
+    "hooks/intelligence",
     "hooks/multichannel",
     "hooks/nlq",
     "hooks/notifications",
@@ -16710,6 +16762,7 @@
     "useClient360",
     "useClientBI",
     "useClientByName",
+    "useClientIntelligenceAlerts",
     "useClientKanban",
     "useClientPhonesByIds",
     "useClientPortfolio",
@@ -18573,6 +18626,7 @@
     "useClient360",
     "useClientBI",
     "useClientByName",
+    "useClientIntelligenceAlerts",
     "useClientKanban",
     "useClientPhonesByIds",
     "useClientPortfolio",

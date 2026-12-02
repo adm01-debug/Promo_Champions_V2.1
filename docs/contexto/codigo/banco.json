@@ -11300,7 +11300,7 @@
     "last_task_id->tasks"
    ],
    "criada_em": "20260723145549_1d9beb05-6f0b-4c9e-8f9f-985fc1c9d301.sql",
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "detect-client-churn-alerts"
    ],
@@ -12005,7 +12005,7 @@
     "user_id->auth"
    ],
    "criada_em": "20251214012659_3118d383-73c6-4815-a245-4105e62cb87b.sql",
-   "usada_no_front": 25,
+   "usada_no_front": 26,
    "usada_em_edges": [
     "ai-email-composer",
     "bitrix24-sync",

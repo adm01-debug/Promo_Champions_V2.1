@@ -11,7 +11,7 @@
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (478)",
+   "src/hooks (479)",
    "src/contexts (6)",
    "src/components (4)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (240)",
+   "co-localizado (*.test) (241)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(bi): alertas de inteligência passam a vir do banco, não de literais (#844)",
    "fix(ui): troca promessa vazia por ação verificável em 4 telas (#843)",
    "fix(ui): liga os botões sem ação do pulso, pipeline, arena e CS (#842)",
    "test(db): adiciona invariantes de gamificação ao gate de SQL (#841)",
-   "feat(gamification): credita o XP retroativo das vendas reais (#840)",
-   "chore(deps): sobe o @xyflow/react para 13 e conserta o alias do zustand (#838)"
+   "feat(gamification): credita o XP retroativo das vendas reais (#840)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

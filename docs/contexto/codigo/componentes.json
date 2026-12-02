@@ -6206,7 +6206,7 @@
     "IntelligenceAlerts"
    ],
    "export_default": null,
-   "linhas": 139,
+   "linhas": 110,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [],
@@ -10974,9 +10974,11 @@
     "PurchaseIntelligenceHub"
    ],
    "export_default": null,
-   "linhas": 263,
+   "linhas": 244,
    "dominio": "components/purchase-intelligence",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useClientIntelligenceAlerts"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -15852,7 +15854,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 547,
+   "usado_por": 546,
    "orfao": false
   },
   {

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a856da3540` · branch `main` · 2026-12-01 23:59 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f802ffca0e` · branch `main` · 2026-12-02 00:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3731,6 +3731,7 @@ _nenhum item encontrado_
 | 1 | `src/hooks/gamification/useLeagues.ts` |
 | 10 | `src/hooks/gamification/usePrizeWheel.ts` |
 | 50 | `src/hooks/gamification/useSalespersonXP.ts` |
+| 1 | `src/hooks/intelligence/useClientIntelligenceAlerts.ts` |
 | 100 | `src/hooks/orders/useOrderTracking.ts` |
 | 1 | `src/hooks/pipeline-pulse/useQuickAction.ts` |
 | 10 | `src/hooks/race/useGhostCar.ts` |
@@ -3923,8 +3924,7 @@ _nenhum item encontrado_
 | 500 | `supabase/functions/report-embed-public/index.ts` |
 | 500 | `supabase/functions/revenue-forecast-ai/index.ts` |
 | 200 | `supabase/functions/revenue-intelligence/index.ts` |
-| 5000 | `supabase/functions/revenue-intelligence/index.ts` |
-| … +40 linhas — lista completa em `context.json` | |
+| … +41 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4123,7 +4123,6 @@ _nenhum item encontrado_
 | Erro ao encaminhar lead | `src/components/pipeline/QuickActionsMenu.tsx` |
 | Erro ao executar macro | `src/components/pipeline/QuickActionsMenu.tsx` |
 | >             Não foi possível carregar a receita ganha dos últimos {SCENARIO_BASELINE_DAYS}{ | `src/components/predictive/PredictiveScenarioPlanner.tsx` |
-| ,                               title:  | `src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx` |
 | Falha ao enviar orçamento: ${e instanceof Error ? e.message :  | `src/components/quotes/QuoteCard.tsx` |
 | Orçamento não enviado — ${detail \|\|  | `src/components/quotes/QuoteCard.tsx` |
 | Sem acesso ao PDF desta cotação | `src/components/quotes/QuoteDetailDialog.tsx` |
@@ -4230,7 +4229,8 @@ _nenhum item encontrado_
 | Falha ao copiar | `src/components/win-loss/WebhookSubscriptionLatestList.tsx` |
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
-| … +723 linhas — lista completa em `context.json` | |
+| useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
+| … +722 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4336,7 +4336,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2090 testes em 290 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2097 testes em 291 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4428,6 +4428,7 @@ _nenhum item encontrado_
 | `src/hooks/automation/useAutomationWorkflows.test.tsx` | 7 | useUpdateWorkflow · atualiza o mesmo registro com os campos do construtor · mostra toast de erro quando o banco recusa · trata UPDATE sem linha afetada (RLS) como erro de permissão, não sucesso … |
 | `src/hooks/cadences/useCadenceReport.test.tsx` | 7 | aggregateCadenceReport · sem linhas devolve zeros (sem número inventado) · pondera resposta/conversão pelo número de inscritos de cada cadência · useCadenceChannelExecution … |
 | `src/hooks/dashboard/__tests__/useDashboardKPIs.contract.test.ts` | 7 | get_dashboard_kpis RPC contract · returns a fully-shaped KPI payload for authorized callers · surfaces  · returns zeroed metrics for a salesperson with no own sales (RLS scoping) … |
+| `src/hooks/intelligence/useClientIntelligenceAlerts.test.ts` | 7 | montarAlertas · nao devolve alerta nenhum sem medicao · todo numero do alerta vem da linha medida · omite a parte do intervalo ou do limite quando o motor nao mediu … |
 | `src/hooks/race/useCalmMode.test.tsx` | 7 | useCalmMode · lê a preferência salva na montagem · assume desligado quando não há preferência ou o valor é inválido · alterna, grava e sincroniza as outras instâncias pela mesma fonte … |
 | `src/hooks/win-loss/useWinLossAggregations.test.ts` | 7 | aggregateBySalesperson (usa lib winRate) · calcula winRate = wins/(wins+losses) por vendedor · vendedor sem deals decididos não aparece (sale_id sem mapa é ignorado) · 0 wins e 0 losses → winRate 0 … |
 | `src/integrations/supabase/contracts.test.ts` | 7 | contratos do front com o banco · encontra o catalogo gerado do banco · nao consulta tabela/view ausente do types.ts · nao chama RPC ausente do types.ts … |
@@ -5020,6 +5021,7 @@ _nenhum item encontrado_
 | * Limite defensivo para não trazer páginas gigantes ao cliente. */ | `src/hooks/email/useEmailOptOutMetrics.ts` |
 | * Ganhas / (ganhas + perdidas) em %, ou null sem negócio fechado. */ | `src/hooks/forecast/useScenarioBaseline.ts` |
 | RLS bloqueia sem erro: 0 linhas afetadas = sem permissão. | `src/hooks/gamification/useWeeklyChallenges.ts` |
+| última compra, qual é o intervalo médio dele e qual limite disparou o alerta. | `src/hooks/intelligence/useClientIntelligenceAlerts.ts` |
 | * Lista somente pedidos existentes e autorizados pelas políticas RLS. | `src/hooks/orders/useOrderTracking.ts` |
 | sem depender do limite da listagem. | `src/hooks/orders/useOrderTracking.ts` |
 | revenue-forecast-ai é somente leitura e não "atualiza" nada. | `src/hooks/pipeline-pulse/useQuickAction.ts` |
@@ -5201,5 +5203,4 @@ _nenhum item encontrado_
 | Sanity invariants — must always hold. | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
 | - excluded scenarios (filtered at threshold=40) must resolve to "low" | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
 | - included scenarios must land in a severity bucket that is reachable from | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| 1. The computed severity must be reachable from the declared score band. | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| … +178 linhas — lista completa em `context.json` | |
+| … +179 linhas — lista completa em `context.json` | |
