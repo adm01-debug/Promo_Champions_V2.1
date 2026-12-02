@@ -6588,7 +6588,7 @@
    "nome": "webauthn",
    "entrada": "supabase/functions/webauthn/index.ts",
    "arquivos": 1,
-   "linhas": 418,
+   "linhas": 441,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -6601,7 +6601,8 @@
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
+    "SUPABASE_URL",
+    "WEBAUTHN_RP_IDS"
    ],
    "buckets": [],
    "chama_edges": [],

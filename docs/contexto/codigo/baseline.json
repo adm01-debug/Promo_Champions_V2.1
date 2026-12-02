@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a6b4fe95862d6a0596ecd3c6c7080addc282befb",
+  "commit": "184b8786a37f041db17200158d774b3066689a2f",
   "branch": "main",
-  "data_commit": "2026-12-02T01:39:59Z",
+  "data_commit": "2026-12-02T01:57:49Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "184b878",
+    "data": "2026-12-02",
+    "assunto": "fix(auth): o servidor decide o RP ID do WebAuthn, nao o cliente (#858)"
+   },
    {
     "sha": "a6b4fe9",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "c2b188c",
     "data": "2026-12-01",
     "assunto": "feat(db): webhook de win/loss passa a ser entregue de verdade (#830)"
-   },
-   {
-    "sha": "cd61681",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): painel de segurança mostra bloqueio geográfico real, sem mapa falso (#833)"
    }
   ],
-  "arquivos_mudados_7d": 379,
+  "arquivos_mudados_7d": 383,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 88
+    "mudancas": 91
    },
    {
     "pasta": "src/components/conversational",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3828,
   "arquivos_codigo": 2720,
-  "linhas_codigo": 463106,
+  "linhas_codigo": 463293,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 360,
-   "linhas": 71160
+   "linhas": 71347
   },
   "tailwind.config.ts": {
    "arquivos": 1,

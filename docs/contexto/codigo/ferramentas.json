@@ -1653,6 +1653,7 @@
    "VITE_SUPABASE_URL",
    "WAL_MAX_SLOT_LAG_BYTES",
    "WAL_SIZE_ALERT_BYTES",
+   "WEBAUTHN_RP_IDS",
    "WEBVITALS_MIN_BASELINE_DAYS",
    "WEBVITALS_MIN_DAY_SAMPLES",
    "WEBVITALS_REGRESSION_FACTOR",
@@ -1769,7 +1770,7 @@
    },
    {
     "host": "promo-champions-v2-1.vercel.app",
-    "arquivos": 4
+    "arquivos": 5
    },
    {
     "host": "usyxfpqlsspldubptrdl.supabase.co",
@@ -1777,6 +1778,10 @@
    },
    {
     "host": "api.elevenlabs.io",
+    "arquivos": 3
+   },
+   {
+    "host": "promochampions.com.br",
     "arquivos": 3
    },
    {
@@ -1804,11 +1809,11 @@
     "arquivos": 2
    },
    {
-    "host": "promochampions.com.br",
+    "host": "wa.me",
     "arquivos": 2
    },
    {
-    "host": "wa.me",
+    "host": "www.promochampions.com.br",
     "arquivos": 2
    },
    {
@@ -1912,6 +1917,10 @@
     "arquivos": 1
    },
    {
+    "host": "ignorado.com",
+    "arquivos": 1
+   },
+   {
     "host": "lmypcdfsrgfftzhxawao.supabase.co",
     "arquivos": 1
    },
@@ -1977,10 +1986,6 @@
    },
    {
     "host": "test.supabase.co",
-    "arquivos": 1
-   },
-   {
-    "host": "www.promochampions.com.br",
     "arquivos": 1
    },
    {
