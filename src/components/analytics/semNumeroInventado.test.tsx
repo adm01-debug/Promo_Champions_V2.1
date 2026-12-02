@@ -61,12 +61,17 @@ describe('painel de churn sem massa inventada', () => {
   });
 
   it('paraOPainel carrega as ações sugeridas medidas, não texto genérico', () => {
-    const [p] = paraOPainel([item()]);
-    expect(p.suggestedActions).toEqual([
-      'Ligar para reativar: mais de 90 dias sem interação',
-    ]);
-    expect(p.displayName).toBe('Cliente Um');
-    expect(p.daysSinceLastPurchase).toBe(120);
+    const saida = paraOPainel([item()]);
+    expect(saida).toHaveLength(1);
+    expect(saida[0]).toEqual({
+      clientId: 'c1',
+      displayName: 'Cliente Um',
+      riskScore: 70,
+      riskLevel: 'high',
+      daysSinceLastPurchase: 120,
+      factors: ['Sem atividade há mais de 90 dias'],
+      suggestedActions: ['Ligar para reativar: mais de 90 dias sem interação'],
+    });
   });
 });
 
