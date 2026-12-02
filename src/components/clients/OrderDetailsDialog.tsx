@@ -1,13 +1,11 @@
 import {
   Calendar,
-  CreditCard,
-  DollarSign,
+  CheckCircle2,
   Download,
   Info,
   Package,
   ShoppingBag,
   User,
-  Zap,
   History as HistoryIcon,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -195,11 +193,17 @@ export function OrderDetailsDialog({ order, onClose }: OrderDetailsDialogProps) 
             <div className="flex items-center gap-2 mb-2">
               <div className="flex-1 h-px bg-white/5" />
               <span className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em]">
-                Fluxo Logístico & Pagamento
+                Marcos do Pedido
               </span>
               <div className="flex-1 h-px bg-white/5" />
             </div>
-            <div className="flex justify-between px-2">
+            {/* Este fluxo tinha 4 etapas e 3 eram inventadas: "Pagamento" e
+                "Faturamento" exibiam a DATA DE CRIAÇÃO quando o status era
+                'completed', e "Entrega" ficava eternamente pendente. O sistema
+                não tem tabela de pagamento, faturamento nem entrega — só
+                webhook_deliveries, que é outra coisa. Sobram os dois marcos que
+                a tabela sales registra de verdade: created_at e closed_at. */}
+            <div className="flex justify-around px-2">
               {[
                 {
                   label: 'Criação',
@@ -208,18 +212,11 @@ export function OrderDetailsDialog({ order, onClose }: OrderDetailsDialogProps) 
                   done: true,
                 },
                 {
-                  label: 'Pagamento',
-                  date: order?.status === 'completed' ? order?.created_at : null,
-                  icon: CreditCard,
-                  done: order?.status === 'completed',
+                  label: 'Fechamento',
+                  date: order?.closed_at ?? null,
+                  icon: CheckCircle2,
+                  done: !!order?.closed_at,
                 },
-                {
-                  label: 'Faturamento',
-                  date: order?.status === 'completed' ? order?.created_at : null,
-                  icon: DollarSign,
-                  done: order?.status === 'completed',
-                },
-                { label: 'Entrega', date: null, icon: Package, done: false },
               ].map((step, i) => (
                 <div key={i} className="flex flex-col items-center gap-2 group/step">
                   <div
@@ -267,12 +264,16 @@ export function OrderDetailsDialog({ order, onClose }: OrderDetailsDialogProps) 
                   Discriminação de Itens
                 </span>
               </div>
-              <Badge
-                variant="outline"
-                className="text-[9px] font-mono border-white/10 uppercase"
-              >
-                v.{order?.version || '1.0'}
-              </Badge>
+              {/* `version` e coluna real (integer) em sales. O fallback '1.0'
+                  era invencao: pedido sem versao passava a ter uma. */}
+              {order?.version !== undefined && order?.version !== null && (
+                <Badge
+                  variant="outline"
+                  className="text-[9px] font-mono border-white/10 uppercase"
+                >
+                  v.{String(order.version)}
+                </Badge>
+              )}
             </div>
 
             <div className="space-y-4 relative z-10">
@@ -285,48 +286,28 @@ export function OrderDetailsDialog({ order, onClose }: OrderDetailsDialogProps) 
                     <span className="text-[10px] font-bold text-muted-foreground uppercase opacity-60">
                       SKU: {order?.sku || 'N/A'}
                     </span>
-                    <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
-                    <span className="text-[10px] font-bold text-primary uppercase">
-                      Garantia Vitalícia
-                    </span>
                   </div>
                 </div>
                 <div className="text-right">
                   <span className="text-sm font-black text-foreground">
                     {formatCurrency(Number(order?.amount))}
                   </span>
-                  <p className="text-[8px] font-bold text-muted-foreground uppercase">
-                    unid: 1.0
-                  </p>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/10 space-y-2.5">
-                <div className="flex justify-between items-center text-muted-foreground">
-                  <span className="text-[10px] font-bold uppercase">Subtotal Bruto:</span>
-                  <span className="text-xs font-bold">
+              {/* O bloco de totais mostrava "Subtotal Bruto", "Desconto de
+                  Campanha: - R$ 0,00" e "IVA Inc. / Faturado". Nao existe
+                  coluna de desconto nem de imposto em sales, e o subtotal era
+                  o MESMO numero do total — tres linhas que davam aparencia de
+                  nota fiscal a um registro que so tem `amount`. */}
+              <div className="pt-4 border-t border-white/10">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-black uppercase tracking-widest">
+                    Valor do Pedido:
+                  </span>
+                  <span className="text-xl font-black text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.3)]">
                     {formatCurrency(Number(order?.amount))}
                   </span>
-                </div>
-                <div className="flex justify-between items-center text-emerald-500">
-                  <span className="text-[10px] font-bold uppercase flex items-center gap-1.5">
-                    <Zap className="h-3 w-3 fill-emerald-500" />
-                    Desconto de Campanha:
-                  </span>
-                  <span className="text-xs font-bold">- R$ 0,00</span>
-                </div>
-                <div className="flex justify-between items-center pt-4 mt-2 border-t border-white/20">
-                  <span className="text-xs font-black uppercase tracking-widest">
-                    Investimento Final:
-                  </span>
-                  <div className="text-right">
-                    <span className="text-xl font-black text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.3)]">
-                      {formatCurrency(Number(order?.amount))}
-                    </span>
-                    <p className="text-[8px] font-bold text-muted-foreground uppercase mt-0.5">
-                      IVA Inc. / Faturado
-                    </p>
-                  </div>
                 </div>
               </div>
             </div>

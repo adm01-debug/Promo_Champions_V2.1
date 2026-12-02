@@ -163,3 +163,83 @@ describe('OrderDetailsDialog — historico de etapas', () => {
     expect(screen.getByText(/permissao negada/)).toBeInTheDocument();
   });
 });
+
+describe('OrderDetailsDialog — nada de dado fabricado', () => {
+  beforeEach(() => {
+    exportToPDF.mockClear();
+    useDealStageVelocity.mockReset();
+    semHistorico();
+  });
+
+  it('nao afirma garantia, desconto, imposto nem quantidade que o banco nao tem', () => {
+    render(<OrderDetailsDialog order={pedido} onClose={() => {}} />);
+
+    // sales nao tem coluna de garantia, desconto, imposto ou quantidade.
+    expect(screen.queryByText(/garantia vitalícia/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/desconto de campanha/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/- R\$ 0,00/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/iva inc/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/unid: 1\.0/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/subtotal bruto/i)).not.toBeInTheDocument();
+
+    // O valor continua visível, uma vez só, com o rótulo honesto.
+    expect(screen.getByText(/valor do pedido/i)).toBeInTheDocument();
+  });
+
+  it('nao finge etapa de pagamento, faturamento nem entrega', () => {
+    render(<OrderDetailsDialog order={pedido} onClose={() => {}} />);
+
+    // Pagamento e Faturamento exibiam a DATA DE CRIAÇÃO; Entrega ficava
+    // eternamente pendente. Nenhuma das tres tem tabela no sistema.
+    expect(screen.queryByText('Pagamento')).not.toBeInTheDocument();
+    expect(screen.queryByText('Faturamento')).not.toBeInTheDocument();
+    expect(screen.queryByText('Entrega')).not.toBeInTheDocument();
+    expect(screen.queryByText(/fluxo logístico/i)).not.toBeInTheDocument();
+
+    expect(screen.getByText('Criação')).toBeInTheDocument();
+    expect(screen.getByText('Fechamento')).toBeInTheDocument();
+    expect(screen.getByText('Marcos do Pedido')).toBeInTheDocument();
+  });
+
+  it('o marco de fechamento usa closed_at, nao a data de criacao', () => {
+    render(
+      <OrderDetailsDialog
+        order={{
+          ...pedido,
+          created_at: '2026-11-20T13:45:00.000Z',
+          closed_at: '2026-11-28T09:00:00.000Z',
+        }}
+        onClose={() => {}}
+      />
+    );
+
+    // 20/nov é a criação; 28/nov é o fechamento. Antes as duas datas eram
+    // iguais porque o fluxo copiava created_at.
+    expect(screen.getByText('20 de nov.')).toBeInTheDocument();
+    expect(screen.getByText('28 de nov.')).toBeInTheDocument();
+  });
+
+  it('sem closed_at o fechamento aparece pendente, sem data inventada', () => {
+    render(
+      <OrderDetailsDialog order={{ ...pedido, closed_at: null }} onClose={() => {}} />
+    );
+
+    expect(screen.getByText('Fechamento')).toBeInTheDocument();
+    // Só a data de criação aparece.
+    expect(screen.getAllByText('20 de nov.')).toHaveLength(1);
+  });
+
+  it('o selo de versao so aparece quando a venda tem versao', () => {
+    const { unmount } = render(
+      <OrderDetailsDialog order={{ ...pedido, version: 3 }} onClose={() => {}} />
+    );
+    expect(screen.getByText('v.3')).toBeInTheDocument();
+    unmount();
+
+    render(
+      <OrderDetailsDialog order={{ ...pedido, version: null }} onClose={() => {}} />
+    );
+    // Antes um pedido sem versao passava a ter "v.1.0".
+    expect(screen.queryByText(/^v\./)).not.toBeInTheDocument();
+  });
+});
