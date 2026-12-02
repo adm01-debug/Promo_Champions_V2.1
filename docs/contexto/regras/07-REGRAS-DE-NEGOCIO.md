@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8a846ba729` · branch `main` · 2026-12-02 01:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `913fde1b3d` · branch `main` · 2026-12-02 01:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1814,6 +1814,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AlertKind | high_failure_rate \| exhausted_spike \| pending_backlog | `supabase/functions/check-v4-callback-alerts/alerts.ts` |
 | ResultadoSubstituicao | substituido \| mantido_sem_conteudo_novo | `supabase/functions/mine-win-loss-patterns/substituir.ts` |
 | AssistantFallbackMode | briefing \| chat \| proactive_nudge | `supabase/functions/personal-assistant-stream/fallback.ts` |
+| PapelNoTime | sdr \| closer \| hybrid | `supabase/functions/ranking-api/time.ts` |
 | LogLevel | info \| warn \| error | `supabase/functions/run-retry-tests/retry.ts` |
 | LogLevel | info \| warn \| error | `supabase/functions/winloss-webhook-dispatcher/retry.ts` |
 | TipoDeNo | trigger \| condition \| action | `supabase/functions/workflow-executor/passos.ts` |
@@ -3259,6 +3260,7 @@ _nenhum item encontrado_
 | `QBR_EVENT_TYPE` | `"meeting"` | `supabase/functions/qbr-scheduler/agenda-event.ts` |
 | `QBR_EVENT_STATUS` | `"pending"` | `supabase/functions/qbr-scheduler/agenda-event.ts` |
 | `COMMENTARY_CACHE_TTL_MS` | `60` | `supabase/functions/race-commentary/index.ts` |
+| `SDR` | `'sdr-1'` | `supabase/functions/ranking-api/time_test.ts` |
 | `CREDIT_DECISION_EVENT` | `"credito.decidido"` | `supabase/functions/receive-credit-decision/contract.ts` |
 | `MAX_WEBHOOK_BODY_BYTES` | `64` | `supabase/functions/receive-credit-decision/index.ts` |
 | `MAX_WEBHOOK_BODY_BYTES` | `240` | `supabase/functions/receive-design-sync/index.ts` |

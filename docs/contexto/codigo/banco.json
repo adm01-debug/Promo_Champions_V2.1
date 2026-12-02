@@ -44109,7 +44109,9 @@
    ],
    "criada_em": "20251214172514_c1966e7a-669e-4dd9-9967-5bc3a36a8192.sql",
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "ranking-api"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -50390,8 +50392,7 @@
   }
  },
  "tabelas_usadas_no_codigo_sem_definicao": [
-  "table",
-  "team_members"
+  "table"
  ],
  "rpcs_usadas_no_codigo": [
   {

@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2637)",
+   "TypeScript (2639)",
    "SQL (744)",
    "Markdown (247)",
    "JavaScript (78)",
@@ -2077,7 +2077,7 @@
    },
    {
     "papel": "sdr",
-    "ocorrencias": 22
+    "ocorrencias": 23
    },
    {
     "papel": "alert",

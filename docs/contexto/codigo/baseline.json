@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8a846ba729ac51cfabd808f05df3b4f55d7468b6",
+  "commit": "913fde1b3d8a3f377a042dbdfd98c980ab9039ca",
   "branch": "main",
-  "data_commit": "2026-12-01T22:23:05-03:00",
+  "data_commit": "2026-12-02T01:31:21Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "913fde1",
+    "data": "2026-12-02",
+    "assunto": "fix(services): ranking-api usa o time que existe no banco (#854)"
+   },
    {
     "sha": "8a846ba",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "1d8dcbc",
     "data": "2026-12-01",
     "assunto": "fix(db): a migration de leads deixa de travar o replay do banco do zero (#831)"
-   },
-   {
-    "sha": "51867ac",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): intents da ligação param de inventar instante e confiança (#829)"
    }
   ],
-  "arquivos_mudados_7d": 372,
+  "arquivos_mudados_7d": 375,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 266
+    "commits": 267
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 21
+    "commits": 20
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3826,
-  "arquivos_codigo": 2718,
-  "linhas_codigo": 462749,
+  "arquivos_total": 3828,
+  "arquivos_codigo": 2720,
+  "linhas_codigo": 462940,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -647,8 +647,8 @@
    "linhas": 568
   },
   "supabase/functions": {
-   "arquivos": 358,
-   "linhas": 70803
+   "arquivos": 360,
+   "linhas": 70994
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -913,8 +913,7 @@
    "security_events"
   ],
   "tabelas_usadas_sem_definicao": [
-   "table",
-   "team_members"
+   "table"
   ],
   "tabelas_com_drift_migration_vs_types": [],
   "rpcs_sem_definicao": [],

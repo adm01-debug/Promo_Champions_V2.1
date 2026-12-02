@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8a846ba729` · branch `main` · 2026-12-02 01:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `913fde1b3d` · branch `main` · 2026-12-02 01:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `sale_notifications_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 49 colunas | migration |
 | `sales_battles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| … +347 linhas — lista completa em `context.json` | | | |
+| … +348 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -457,7 +457,6 @@
 | coluna | coluna `temperature` usada no código não existe no schema de `lead_scores` |  |
 | coluna | coluna `total_score` usada no código não existe no schema de `lead_scores` |  |
 | coluna | coluna `salesperson_id` usada no código não existe no schema de `sequence_enrollments` |  |
-| coluna | coluna `description` usada no código não existe no schema de `teams` |  |
 | coluna | coluna `started_at` usada no código não existe no schema de `bitrix24_sync_logs` |  |
 | coluna | coluna `sale_id` usada no código não existe no schema de `coaching_actions` |  |
 | tabela | tabela `...` usada no código não existe nas migrations/types do repo | `src/integrations/supabase/contracts.test.ts` |
@@ -484,7 +483,7 @@
 | tabela | tabela `t1` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs`<br>`scripts/ci/inventario-rotas.unit.mjs` |
 | tabela | tabela `tabela` usada no código não existe nas migrations/types do repo | `scripts/inventario/gerar-banco.mjs`<br>`scripts/inventario/gerar-repo.mjs`<br>`src/lib/supabase/parseRows.ts` |
 | tabela | tabela `table` usada no código não existe nas migrations/types do repo | `supabase/functions/_shared/chunked_in_lint_test.ts` |
-| tabela | tabela `team_members` usada no código não existe nas migrations/types do repo | `supabase/functions/ranking-api/index.ts` |
+| tabela | tabela `team_members` usada no código não existe nas migrations/types do repo | `supabase/functions/ranking-api/time.ts` |
 | tabela | tabela `tools_runtime` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `tx` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `user_permissions_cache` usada no código não existe nas migrations/types do repo | `supabase/migrations/20251228000002_advanced_permissions.sql` |

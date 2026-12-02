@@ -4595,8 +4595,8 @@
   {
    "nome": "ranking-api",
    "entrada": "supabase/functions/ranking-api/index.ts",
-   "arquivos": 1,
-   "linhas": 425,
+   "arquivos": 3,
+   "linhas": 616,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -4608,8 +4608,8 @@
     "salespeople",
     "salesperson_custom_field_values",
     "score_change_logs",
+    "team_closers",
     "team_custom_fields",
-    "team_members",
     "teams"
    ],
    "rpcs": [

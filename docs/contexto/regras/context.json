@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8a846ba729ac51cfabd808f05df3b4f55d7468b6",
+  "sha": "913fde1b3d8a3f377a042dbdfd98c980ab9039ca",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 01:24 UTC",
-  "files_total": 3838,
-  "code_files": 3462,
-  "code_lines": 500734
+  "generated_at": "2026-12-02 01:33 UTC",
+  "files_total": 3840,
+  "code_files": 3464,
+  "code_lines": 500925
  },
  "version": "1.3.2",
- "facts_hash": "6020eedd4a69a71e",
+ "facts_hash": "9b6f4aed27175337",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,7 +434,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1438,
-   ".ts": 1198,
+   ".ts": 1200,
    ".sql": 744,
    ".mjs": 72,
    ".js": 6,
@@ -100970,6 +100970,7 @@
      "salespeople",
      "salesperson_custom_field_values",
      "score_change_logs",
+     "team_closers",
      "team_custom_fields",
      "team_members",
      "teams"
@@ -109698,8 +109699,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 358,
-   "lines": 70803,
+   "files": 360,
+   "lines": 70994,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -109870,6 +109871,7 @@
     "support_tickets",
     "table",
     "tasks",
+    "team_closers",
     "team_custom_fields",
     "team_members",
     "teams",
@@ -114184,6 +114186,9 @@
     ],
     "delete": [
      "src/hooks/useTeams.ts"
+    ],
+    "select": [
+     "supabase/functions/ranking-api/index.ts"
     ]
    },
    "team_custom_fields": {
@@ -114200,18 +114205,18 @@
     ]
    },
    "team_members": {
-    "select": [
-     "supabase/functions/ranking-api/index.ts"
+    "ref": [
+     "supabase/functions/ranking-api/time.ts"
     ]
    },
    "teams": {
     "select": [
      "src/components/settings/CustomFieldsManager.tsx",
-     "src/hooks/useTeams.ts",
-     "supabase/functions/ranking-api/index.ts"
+     "src/hooks/useTeams.ts"
     ],
     "ref": [
-     "src/hooks/useTeams.ts"
+     "src/hooks/useTeams.ts",
+     "supabase/functions/ranking-api/index.ts"
     ],
     "insert": [
      "src/hooks/useTeams.ts"
@@ -116414,6 +116419,7 @@
     "title"
    ],
    "team_closers": [
+    "closer_id",
     "team_id"
    ],
    "team_custom_fields": [
@@ -116424,14 +116430,7 @@
     "is_active",
     "team_id"
    ],
-   "team_members": [
-    "role",
-    "salesperson_id",
-    "team_id"
-   ],
    "teams": [
-    "created_at",
-    "description",
     "id",
     "name"
    ],
@@ -118935,10 +118934,6 @@
     "column": "salesperson_id"
    },
    {
-    "table": "teams",
-    "column": "description"
-   },
-   {
     "table": "bitrix24_sync_logs",
     "column": "started_at"
    },
@@ -120553,6 +120548,11 @@
     "file": "supabase/functions/personal-assistant-stream/fallback.ts",
     "name": "AssistantFallbackMode",
     "values": "briefing | chat | proactive_nudge"
+   },
+   {
+    "file": "supabase/functions/ranking-api/time.ts",
+    "name": "PapelNoTime",
+    "values": "sdr | closer | hybrid"
    },
    {
     "file": "supabase/functions/run-retry-tests/retry.ts",
@@ -143043,6 +143043,11 @@
     "value": "60"
    },
    {
+    "file": "supabase/functions/ranking-api/time_test.ts",
+    "name": "SDR",
+    "value": "'sdr-1'"
+   },
+   {
     "file": "supabase/functions/receive-credit-decision/contract.ts",
     "name": "CREDIT_DECISION_EVENT",
     "value": "\"credito.decidido\""
@@ -154966,6 +154971,12 @@
     "field": "type",
     "value": "ADD",
     "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/ranking-api/time_test.ts",
+    "field": "role",
+    "value": "sdr",
+    "kind": "escreve"
    },
    {
     "file": "supabase/functions/receive-credit-decision/index.ts",
@@ -197511,6 +197522,7 @@
       "compara:src/pages/Index.tsx",
       "compara:supabase/functions/sales-assistant-chat/index.ts",
       "escreve:src/pages/RaceArenaHub.tsx",
+      "escreve:supabase/functions/ranking-api/time_test.ts",
       "filtra:src/components/sdr/SDRConversionEvolution.tsx",
       "filtra:src/components/sdr/SDRConversionRanking.tsx",
       "filtra:src/components/sdr/TopSDRsRanking.tsx",
@@ -232160,11 +232172,6 @@
    },
    {
     "kind": "coluna",
-    "msg": "coluna `description` usada no código não existe no schema de `teams`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
     "msg": "coluna `started_at` usada no código não existe no schema de `bitrix24_sync_logs`",
     "where": []
    },
@@ -232348,7 +232355,7 @@
     "kind": "tabela",
     "msg": "tabela `team_members` usada no código não existe nas migrations/types do repo",
     "where": [
-     "supabase/functions/ranking-api/index.ts"
+     "supabase/functions/ranking-api/time.ts"
     ]
    },
    {
@@ -295739,14 +295746,18 @@
   },
   "supabase/functions/ranking-api/index.ts": {
    "path": "supabase/functions/ranking-api/index.ts",
-   "lines": 425,
+   "lines": 447,
    "tables": [
     {
-     "table": "salespeople",
+     "table": "teams",
+     "op": "ref"
+    },
+    {
+     "table": "team_closers",
      "op": "select"
     },
     {
-     "table": "team_members",
+     "table": "salespeople",
      "op": "select"
     },
     {
@@ -295762,15 +295773,7 @@
      "op": "insert,select"
     },
     {
-     "table": "teams",
-     "op": "select"
-    },
-    {
-     "table": "team_members",
-     "op": "select"
-    },
-    {
-     "table": "team_members",
+     "table": "salespeople",
      "op": "select"
     },
     {
@@ -295786,20 +295789,12 @@
      "op": "select"
     },
     {
-     "table": "team_members",
-     "op": "select"
-    },
-    {
      "table": "salespeople",
      "op": "update"
     },
     {
      "table": "score_change_logs",
      "op": "insert"
-    },
-    {
-     "table": "team_members",
-     "op": "select"
     },
     {
      "table": "salesperson_custom_field_values",
@@ -295814,10 +295809,6 @@
      "op": "insert"
     },
     {
-     "table": "team_members",
-     "op": "select"
-    },
-    {
      "table": "salespeople",
      "op": "select"
     },
@@ -295827,6 +295818,10 @@
     }
    ],
    "table_cols": {
+    "team_closers": [
+     "closer_id",
+     "team_id"
+    ],
     "salespeople": [
      "avatar_url",
      "email",
@@ -295835,17 +295830,6 @@
      "name",
      "role",
      "score_total"
-    ],
-    "team_members": [
-     "role",
-     "salesperson_id",
-     "team_id"
-    ],
-    "teams": [
-     "created_at",
-     "description",
-     "id",
-     "name"
     ],
     "score_change_logs": [
      "change_value",
@@ -295921,6 +295905,48 @@
     "500"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/ranking-api/time.ts": {
+   "path": "supabase/functions/ranking-api/time.ts",
+   "lines": 99,
+   "exports": [
+    "type PapelNoTime",
+    "interface PessoaDoTime",
+    "interface MembroDoTime",
+    "function idsDoTime",
+    "function papelNoTime",
+    "function ehMembroDoTime",
+    "function montarMembros"
+   ],
+   "tables": [
+    {
+     "table": "team_members",
+     "op": "ref"
+    }
+   ],
+   "enums": [
+    {
+     "name": "PapelNoTime",
+     "values": "sdr | closer | hybrid"
+    }
+   ]
+  },
+  "supabase/functions/ranking-api/time_test.ts": {
+   "path": "supabase/functions/ranking-api/time_test.ts",
+   "lines": 70,
+   "params": [
+    {
+     "name": "SDR",
+     "value": "'sdr-1'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "sdr",
+     "kind": "escreve"
+    }
+   ]
   },
   "supabase/functions/receive-credit-decision/contract.test.ts": {
    "path": "supabase/functions/receive-credit-decision/contract.test.ts",
@@ -307592,10 +307618,22 @@
   }
  },
  "git": {
-  "sha": "8a846ba729ac51cfabd808f05df3b4f55d7468b6",
+  "sha": "913fde1b3d8a3f377a042dbdfd98c980ab9039ca",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "913fde1",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(services): ranking-api usa o time que existe no banco (#854)",
+    "files": [
+     "src/hooks/admin/rankingApiCatalog.ts",
+     "supabase/functions/ranking-api/index.ts",
+     "supabase/functions/ranking-api/time.ts",
+     "supabase/functions/ranking-api/time_test.ts"
+    ]
+   },
    {
     "sha": "8a846ba",
     "date": "2026-12-01",
@@ -307944,17 +307982,6 @@
      "supabase/tests/cron_jobs_diagnostics.sql",
      "supabase/tests/db01_default_acl_assertions.sql"
     ]
-   },
-   {
-    "sha": "082480b",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(deps): aplica a fila do Dependabot (12 bumps) com gate verde (#823)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -307983,18 +308010,6 @@
     2
    ],
    [
-    "deno.lock",
-    2
-   ],
-   [
-    "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
-    2
-   ],
-   [
     "scripts/run-sql-tests.sh",
     2
    ],
@@ -308009,6 +308024,22 @@
    [
     "src/components/conversational/intentHelpers.ts",
     2
+   ],
+   [
+    "src/hooks/admin/rankingApiCatalog.ts",
+    1
+   ],
+   [
+    "supabase/functions/ranking-api/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/ranking-api/time.ts",
+    1
+   ],
+   [
+    "supabase/functions/ranking-api/time_test.ts",
+    1
    ],
    [
     "src/components/pricing/CompetitorRadarCard.test.tsx",
@@ -308032,10 +308063,6 @@
    ],
    [
     "src/components/conversational/coaching/coachingHelpers.test.ts",
-    1
-   ],
-   [
-    "src/components/conversational/coaching/coachingHelpers.ts",
     1
    ]
   ]
