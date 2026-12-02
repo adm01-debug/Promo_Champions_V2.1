@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "184b8786a37f041db17200158d774b3066689a2f",
+  "commit": "09a12ef9db9672a41927514092ace26d58ec4062",
   "branch": "main",
-  "data_commit": "2026-12-02T01:57:49Z",
+  "data_commit": "2026-12-02T02:01:35Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "09a12ef",
+    "data": "2026-12-02",
+    "assunto": "fix(db): roteamento aplica cargo e papel do contato, e nao ignora a UF calado (#859)"
+   },
+   {
+    "sha": "54664c1",
+    "data": "2026-12-02",
+    "assunto": "docs: lista as 21 decisoes que dependem do dono para fechar 100% (#862)"
+   },
    {
     "sha": "184b878",
     "data": "2026-12-02",
@@ -121,19 +131,9 @@
     "sha": "192dd98",
     "data": "2026-12-01",
     "assunto": "fix(db): award_sale_xp passa a gravar o total do vendedor (#835)"
-   },
-   {
-    "sha": "785e85d",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): battle card da virada de sentimento deixa de ser decorativo (#834)"
-   },
-   {
-    "sha": "c2b188c",
-    "data": "2026-12-01",
-    "assunto": "feat(db): webhook de win/loss passa a ser entregue de verdade (#830)"
    }
   ],
-  "arquivos_mudados_7d": 383,
+  "arquivos_mudados_7d": 387,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3828,
+  "arquivos_total": 3830,
   "arquivos_codigo": 2720,
-  "linhas_codigo": 463293,
+  "linhas_codigo": 463305,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,12 +326,12 @@
   "hooks": 492,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 729,
+  "migrations": 730,
   "cron_jobs": 42,
   "testes": 336,
   "workflows": 32,
   "scripts": 78,
-  "docs_md": 247
+  "docs_md": 248
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -592,7 +592,7 @@
   },
   "src/components": {
    "arquivos": 1267,
-   "linhas": 198845
+   "linhas": 198852
   },
   "src/config": {
    "arquivos": 7,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 191,
-   "linhas": 46921
+   "linhas": 46926
   },
   "src/routes": {
    "arquivos": 5,

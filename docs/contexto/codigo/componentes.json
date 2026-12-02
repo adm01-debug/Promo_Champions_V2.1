@@ -9141,7 +9141,7 @@
     "RoutingRulesPanel"
    ],
    "export_default": null,
-   "linhas": 74,
+   "linhas": 81,
    "dominio": "components/lead-routing",
    "hooks_locais": [
     "useRoutingRules",
@@ -19564,7 +19564,7 @@
     "LeadRoutingPage"
    ],
    "export_default": "LeadRoutingPage",
-   "linhas": 215,
+   "linhas": 220,
    "dominio": "pages",
    "hooks_locais": [
     "useLeadAssignments",

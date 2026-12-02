@@ -4,8 +4,8 @@
  "stack": {
   "linguagens": [
    "TypeScript (2639)",
-   "SQL (744)",
-   "Markdown (247)",
+   "SQL (745)",
+   "Markdown (248)",
    "JavaScript (78)",
    "YAML (34)",
    "JSON (33)",
@@ -1300,6 +1300,11 @@
    "arquivo": "docs/DEAL_RISK_CRITERIA.md",
    "titulo": "Critério canônico de \"deal em risco\"",
    "linhas": 26
+  },
+  {
+   "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
+   "titulo": "Decisões pendentes do dono — 02/12/2026",
+   "linhas": 176
   },
   {
    "arquivo": "docs/DEPLOYMENT.md",

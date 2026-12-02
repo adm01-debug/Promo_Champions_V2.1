@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `184b8786a3` · branch `main` · 2026-12-02 01:59 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `09a12ef9db` · branch `main` · 2026-12-02 02:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 347 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 348 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -472,7 +472,7 @@
 - `supabase/functions/territory-optimization/index.ts`
 - `supabase/functions/test-integration-connection/index.ts`
 - `supabase/functions/twilio-call-status/index.ts`
-- … +197 (lista completa em `context.json`)
+- … +198 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

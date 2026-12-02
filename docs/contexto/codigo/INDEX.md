@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `184b8786a37f041db17200158d774b3066689a2f` (2026-12-02T01:57:49Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `09a12ef9db9672a41927514092ace26d58ec4062` (2026-12-02T02:01:35Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2639), SQL (744), Markdown (247), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2639), SQL (745), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3828 |
+| arquivos_total | 3830 |
 | arquivos_codigo | 2720 |
-| linhas_codigo | 463293 |
+| linhas_codigo | 463305 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,12 +46,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 492 |
 | edge_functions | 176 |
 | tabelas | 423 |
-| migrations | 729 |
+| migrations | 730 |
 | cron_jobs | 42 |
 | testes | 336 |
 | workflows | 32 |
 | scripts | 78 |
-| docs_md | 247 |
+| docs_md | 248 |
 
 ## Onde ficam as coisas
 - telas: src/pages (169)
@@ -62,7 +62,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
-- docs: docs (47), (raiz) (11), .github (2)
+- docs: docs (48), (raiz) (11), .github (2)
 - nomenclatura: {"componentes":"PascalCase (97%)","hooks":"use + PascalCase","servicos":"camelCase (96%)","edge_functions":"kebab-case (99%)","tabelas":"snake_case (92%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
@@ -597,8 +597,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28290 nós · 79994 arestas · 1244 comunidades · grafo do commit `184b8786`
-- comunidades maiores: schema.sql (1132), react (557), public.sales (553), Parcial (501) (495), CardContent (484), Badge (405), vitest (347), Parcial (325) (323), getCorsHeaders (322), Card (320), client.ts (309), public.register_race_daily_checkin (309)
+- 28306 nós · 80017 arestas · 1304 comunidades · grafo do commit `09a12ef9`
+- comunidades maiores: schema.sql (579), Parcial (501) (495), CardContent (455), lucide-react (451), formatBRL (436), client.ts (399), Índice (395), Badge (325), Parcial (325) (323), Input (300), PageTransition (262), public (252)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -740,6 +740,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/DATA_RETENTION.md` — DATA RETENTION — Política de retenção e purge (90 linhas)
 - `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (151 linhas)
 - `docs/DEAL_RISK_CRITERIA.md` — Critério canônico de "deal em risco" (26 linhas)
+- `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (176 linhas)
 - `docs/DEPLOYMENT.md` — Deploy — Promo Champions V2.1 (112 linhas)
 - `docs/DESIGN_SYSTEM.md` — Design System - Promo Champions (1183 linhas)
 - `docs/DOCUMENTACAO_SISTEMA.md` — 📋 Documentação Completa do Sistema — Promo Champions (Sales Arena) (1741 linhas)
@@ -783,6 +784,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-02 `09a12ef` fix(db): roteamento aplica cargo e papel do contato, e nao ignora a UF calado (#859)
+- 2026-12-02 `54664c1` docs: lista as 21 decisoes que dependem do dono para fechar 100% (#862)
 - 2026-12-02 `184b878` fix(auth): o servidor decide o RP ID do WebAuthn, nao o cliente (#858)
 - 2026-12-02 `a6b4fe9` fix(services): autentica o callback da Z-API, hoje recusado com 401 (#856)
 - 2026-12-02 `8a089b8` chore(types): sincroniza types.ts com o banco oficial [auto] (#855)
@@ -796,8 +799,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `38e6865` fix(services): ação recomendada da conta deixa de ser frase única (#847)
 - 2026-12-01 `804211c` feat(crm): churn mostra o que foi medido e agenda a call de verdade (#846)
 - 2026-12-01 `0289c87` fix(crm): remove dado fabricado do dialog de pedido (#845)
-- 2026-12-01 `f802ffc` fix(bi): alertas de inteligência passam a vir do banco, não de literais (#844)
-- 2026-12-01 `a856da3` fix(ui): troca promessa vazia por ação verificável em 4 telas (#843)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

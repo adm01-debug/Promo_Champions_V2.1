@@ -3998,7 +3998,7 @@
    "modulo": "components/lead-routing",
    "arquivos": 6,
    "testes": 0,
-   "linhas": 365,
+   "linhas": 372,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -16441,7 +16441,7 @@
    "modulo": "pages",
    "arquivos": 161,
    "testes": 12,
-   "linhas": 40216,
+   "linhas": 40221,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
