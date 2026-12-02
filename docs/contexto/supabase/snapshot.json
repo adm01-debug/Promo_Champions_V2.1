@@ -84777,8 +84777,13 @@
       {
         "args": "_sale_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -91358,7 +91363,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 162,
+          "code_total_files": 163,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
@@ -91853,7 +91858,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 195,
+          "code_total_files": 196,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -92043,7 +92048,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 195,
+          "code_total_files": 196,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",

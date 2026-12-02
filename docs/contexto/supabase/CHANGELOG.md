@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-02 13:26 UTC
+
+- **functions** alterado (4): `public.auto_assign_lead(_sale_id uuid)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`
+
 ## 2026-12-02 06:30 UTC
 
 - **functions** adicionado (2): `public.register_voice_recording_consent(p_phone text, p_evidence text)`, `public.revoke_voice_recording_consent(p_phone text)`
