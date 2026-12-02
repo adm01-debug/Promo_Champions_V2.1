@@ -25827,6 +25827,10 @@ export type Database = {
         Args: { _salesperson_id: string; _season_id: string }
         Returns: Json
       }
+      register_voice_recording_consent: {
+        Args: { p_evidence?: string; p_phone: string }
+        Returns: Json
+      }
       reindex_tables: { Args: Record<PropertyKey, never>; Returns: undefined }
       release_edge_job_lock: {
         Args: { _job_name: string; _request_id: string }
@@ -25850,6 +25854,10 @@ export type Database = {
       }
       retry_pending_internal_edge_jobs: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      revoke_voice_recording_consent: {
+        Args: { p_phone: string }
         Returns: Json
       }
       route_unassigned_client_portfolio: {
