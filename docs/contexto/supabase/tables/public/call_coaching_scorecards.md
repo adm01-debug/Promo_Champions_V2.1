@@ -22,12 +22,12 @@
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  | Coluna id da tabela public.call_coaching_scorecards. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid(). |
 | 2 | `recording_id` | `uuid` | não |  |  | Coluna recording_id da tabela public.call_coaching_scorecards. Tipo PostgreSQL: uuid. Não aceita NULL. Referência FK: public.call_recordings(id). |
 | 3 | `salesperson_id` | `uuid` | sim |  |  | Coluna salesperson_id da tabela public.call_coaching_scorecards. Tipo PostgreSQL: uuid. Aceita NULL. |
-| 4 | `overall_score` | `numeric` | não | `0` |  | Coluna overall_score da tabela public.call_coaching_scorecards. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
-| 5 | `talk_score` | `numeric` | não | `0` |  | Coluna talk_score da tabela public.call_coaching_scorecards. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
-| 6 | `question_score` | `numeric` | não | `0` |  | Coluna question_score da tabela public.call_coaching_scorecards. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
-| 7 | `objection_score` | `numeric` | não | `0` |  | Coluna objection_score da tabela public.call_coaching_scorecards. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
-| 8 | `sentiment_score` | `numeric` | não | `0` |  | Coluna sentiment_score da tabela public.call_coaching_scorecards. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
-| 9 | `moments_score` | `numeric` | não | `0` |  | Coluna moments_score da tabela public.call_coaching_scorecards. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
+| 4 | `overall_score` | `numeric` | não | `0` |  | Média ponderada SÓ das dimensões medidas, com pesos renormalizados. factors.cobertura_do_peso diz quanto do peso original isso representa; factors.dimensoes_medidas lista quais entraram. |
+| 5 | `talk_score` | `numeric` | sim | `0` |  | Nota 0-100 de talk ratio/pace. NULL = call_conversation_metrics não analisou esta gravação (nunca 0 por ausência). |
+| 6 | `question_score` | `numeric` | sim | `0` |  | Nota 0-100 de qualidade de perguntas. NULL = call_question_analysis não analisou esta gravação. |
+| 7 | `objection_score` | `numeric` | sim | `0` |  | Nota 0-100 de tratamento de objeções. NULL = call_objection_analysis não analisou esta gravação. |
+| 8 | `sentiment_score` | `numeric` | sim | `0` |  | Nota 0-100 de sentimento. NULL = sem timeline de sentimento e sem sentimento na gravação. |
+| 9 | `moments_score` | `numeric` | sim | `0` |  | Nota 0-100 de momentos críticos. NULL = análise não terminou (call_recordings.status <> 'ready') e nenhum momento registrado. |
 | 10 | `health` | `text` | não | `'fair'::text` |  | Coluna health da tabela public.call_coaching_scorecards. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'fair'::text. Validação CHECK: CHECK (health = ANY (ARRAY['poor'::text, 'fair'::text, 'good'::text, 'excellent'::text])). |
 | 11 | `top_strengths` | `jsonb` | não | `'[]'::jsonb` |  | Coluna top_strengths da tabela public.call_coaching_scorecards. Tipo PostgreSQL: jsonb. Não aceita NULL. Valor padrão: '[]'::jsonb. |
 | 12 | `top_gaps` | `jsonb` | não | `'[]'::jsonb` |  | Coluna top_gaps da tabela public.call_coaching_scorecards. Tipo PostgreSQL: jsonb. Não aceita NULL. Valor padrão: '[]'::jsonb. |

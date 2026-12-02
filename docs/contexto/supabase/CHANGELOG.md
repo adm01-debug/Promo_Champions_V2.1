@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-02 01:27 UTC
+
+- **colunas** alterado (12): `public.call_coaching_scorecards.moments_score`, `public.call_coaching_scorecards.objection_score`, `public.call_coaching_scorecards.overall_score`, `public.call_coaching_scorecards.question_score`, `public.call_coaching_scorecards.sentiment_score`, `public.call_coaching_scorecards.talk_score`, `public.salesperson_coaching_aggregates.avg_objections`, `public.salesperson_coaching_aggregates.avg_overall`, `public.salesperson_coaching_aggregates.avg_questions`, `public.salesperson_coaching_aggregates.avg_sentiment`, `public.salesperson_coaching_aggregates.avg_talk`, `public.salesperson_coaching_aggregates.trend_delta`
+- **migrations** adicionado (1): `20261202041500_20261202041500_coaching_dimensao_nao_medida`
+
 ## 2026-12-02 00:43 UTC
 
 - **functions** alterado (2): `public.award_sale_xp(p_sale_id uuid)`, `public.get_current_salesperson_id()`

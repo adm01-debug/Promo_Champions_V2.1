@@ -23,13 +23,13 @@
 | 3 | `period_start` | `date` | não |  |  | Coluna period_start da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: date. Não aceita NULL. |
 | 4 | `period_end` | `date` | não |  |  | Coluna period_end da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: date. Não aceita NULL. |
 | 5 | `calls_analyzed` | `integer` | não | `0` |  | Coluna calls_analyzed da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: integer. Não aceita NULL. Valor padrão: 0. |
-| 6 | `avg_overall` | `numeric` | não | `0` |  | Coluna avg_overall da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
-| 7 | `avg_talk` | `numeric` | não | `0` |  | Coluna avg_talk da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
-| 8 | `avg_questions` | `numeric` | não | `0` |  | Coluna avg_questions da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
-| 9 | `avg_objections` | `numeric` | não | `0` |  | Coluna avg_objections da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
-| 10 | `avg_sentiment` | `numeric` | não | `0` |  | Coluna avg_sentiment da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
+| 6 | `avg_overall` | `numeric` | sim | `0` |  | Coluna avg_overall da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
+| 7 | `avg_talk` | `numeric` | sim | `0` |  | Média de talk_score nas calls do período, ignorando as não medidas. NULL = nenhuma call do período teve essa dimensão medida. |
+| 8 | `avg_questions` | `numeric` | sim | `0` |  | Média de question_score ignorando as não medidas. NULL = nenhuma medição no período. |
+| 9 | `avg_objections` | `numeric` | sim | `0` |  | Média de objection_score ignorando as não medidas. NULL = nenhuma medição no período. |
+| 10 | `avg_sentiment` | `numeric` | sim | `0` |  | Média de sentiment_score ignorando as não medidas. NULL = nenhuma medição no período. |
 | 11 | `trend_direction` | `text` | não | `'flat'::text` |  | Coluna trend_direction da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'flat'::text. Validação CHECK: CHECK (trend_direction = ANY (ARRAY['up'::text, 'flat'::text, 'down'::text])). |
-| 12 | `trend_delta` | `numeric` | não | `0` |  | Coluna trend_delta da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: numeric. Não aceita NULL. Valor padrão: 0. |
+| 12 | `trend_delta` | `numeric` | sim | `0` |  | Diferença entre a média dos últimos 30 dias e a dos 30 anteriores. NULL = falta um dos dois períodos, em vez de 0 ("estável") inventado. |
 | 13 | `top_recurring_gap` | `text` | sim |  |  | Coluna top_recurring_gap da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: text. Aceita NULL. |
 | 14 | `last_calculated_at` | `timestamp with time zone` | não | `now()` |  | Coluna last_calculated_at da tabela public.salesperson_coaching_aggregates. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
 
