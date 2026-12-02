@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "d61e7f0ddf5e2c891aa7b8fcaefa79af29520309",
+  "sha": "3a30507bbde6cf9b47bbb3d472caf44199503803",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 05:14 UTC",
+  "generated_at": "2026-12-02 05:27 UTC",
   "files_total": 3845,
   "code_files": 3467,
   "code_lines": 501804
@@ -307849,10 +307849,21 @@
   }
  },
  "git": {
-  "sha": "d61e7f0ddf5e2c891aa7b8fcaefa79af29520309",
+  "sha": "3a30507bbde6cf9b47bbb3d472caf44199503803",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "3a30507",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "chore(deps): typescript 5.9 para 6.0 (resgate da #779 congelada) (#868)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "d61e7f0",
     "date": "2026-12-02",
@@ -308180,20 +308191,6 @@
     "files": [
      "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql"
     ]
-   },
-   {
-    "sha": "ad77c90",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(deps): sobe o @xyflow/react para 13 e conserta o alias do zustand (#838)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json",
-     "scripts/check-bundle-budget.mjs",
-     "src/pages/WorkflowsPage.tsx",
-     "vite.config.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -308218,10 +308215,6 @@
     2
    ],
    [
-    "src/pages/WorkflowsPage.tsx",
-    2
-   ],
-   [
     "supabase/functions/customer-success-hub/index.ts",
     2
    ],
@@ -308236,6 +308229,18 @@
    [
     "src/components/clients/OrderDetailsDialog.tsx",
     2
+   ],
+   [
+    "deno.lock",
+    1
+   ],
+   [
+    "package-lock.json",
+    1
+   ],
+   [
+    "package.json",
+    1
    ],
    [
     "CHANGELOG.md",
@@ -308267,14 +308272,6 @@
    ],
    [
     "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
-    1
-   ],
-   [
-    "supabase/tests/retry_dispatcher_assertions.sql",
-    1
-   ],
-   [
-    "supabase/functions/auto-enroll-cadence/index.ts",
     1
    ]
   ]

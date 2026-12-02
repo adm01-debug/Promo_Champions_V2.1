@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d61e7f0ddf5e2c891aa7b8fcaefa79af29520309` (2026-12-02T05:13:17Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3a30507bbde6cf9b47bbb3d472caf44199503803` (2026-12-02T05:16:25Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -597,18 +597,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28326 nós · 80041 arestas · 1272 comunidades · grafo do commit `d61e7f0d`
+- 28326 nós · 80041 arestas · 1272 comunidades · grafo do commit `3a30507b`
 - comunidades maiores: schema.sql (590), Card (564), Parcial (501) (495), Button (375), lucide-react (323), Parcial (325) (323), client.ts (283), button.tsx (268), Skeleton (264), Badge (263), Label (260), public (252)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
-- package-lock.json (29)
-- package.json (27)
+- package-lock.json (30)
+- package.json (28)
 - CHANGELOG.md (16)
+- deno.lock (14)
 - src/integrations/supabase/types.ts (14)
-- deno.lock (13)
 - docs/pendencias/backlog-verificado.md (8)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/AppRoutes.tsx (8)
@@ -784,6 +784,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-02 `3a30507` chore(deps): typescript 5.9 para 6.0 (resgate da #779 congelada) (#868)
 - 2026-12-02 `d61e7f0` chore(db): types.ts com a RPC de claim do e-mail em lote (#872)
 - 2026-12-02 `639d691` docs: o banco de produção não tem nenhum dado real (corrige o bloco 2) (#874)
 - 2026-12-02 `aeccd1c` docs: corrige o bloco 12, o CHANGELOG do repo privado e mede as cadências (#871)
@@ -798,7 +799,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `184b878` fix(auth): o servidor decide o RP ID do WebAuthn, nao o cliente (#858)
 - 2026-12-02 `a6b4fe9` fix(services): autentica o callback da Z-API, hoje recusado com 401 (#856)
 - 2026-12-02 `8a089b8` chore(types): sincroniza types.ts com o banco oficial [auto] (#855)
-- 2026-12-02 `913fde1` fix(services): ranking-api usa o time que existe no banco (#854)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

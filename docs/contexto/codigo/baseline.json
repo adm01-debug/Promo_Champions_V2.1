@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d61e7f0ddf5e2c891aa7b8fcaefa79af29520309",
+  "commit": "3a30507bbde6cf9b47bbb3d472caf44199503803",
   "branch": "main",
-  "data_commit": "2026-12-02T05:13:17Z",
+  "data_commit": "2026-12-02T05:16:25Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "3a30507",
+    "data": "2026-12-02",
+    "assunto": "chore(deps): typescript 5.9 para 6.0 (resgate da #779 congelada) (#868)"
+   },
    {
     "sha": "d61e7f0",
     "data": "2026-12-02",
@@ -126,11 +131,6 @@
     "sha": "0289c87",
     "data": "2026-12-01",
     "assunto": "fix(crm): remove dado fabricado do dialog de pedido (#845)"
-   },
-   {
-    "sha": "f802ffc",
-    "data": "2026-12-01",
-    "assunto": "fix(bi): alertas de inteligência passam a vir do banco, não de literais (#844)"
    }
   ],
   "arquivos_mudados_7d": 397,
@@ -203,23 +203,23 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "arquivo": "package.json",
-    "mudancas": 27
+    "mudancas": 28
    },
    {
     "arquivo": "CHANGELOG.md",
     "mudancas": 16
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "deno.lock",
     "mudancas": 14
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 13
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 14
    },
    {
     "arquivo": "docs/pendencias/backlog-verificado.md",
