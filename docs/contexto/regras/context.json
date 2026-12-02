@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "7d2b962b7dfa4b6cd727ca5c8b3d252c8596de3e",
+  "sha": "9202f7ec634083f7e72e3ccc5ec71687f7a99c85",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 02:52 UTC",
-  "files_total": 3844,
+  "generated_at": "2026-12-02 03:41 UTC",
+  "files_total": 3845,
   "code_files": 3467,
   "code_lines": 501804
  },
@@ -307849,10 +307849,21 @@
   }
  },
  "git": {
-  "sha": "7d2b962b7dfa4b6cd727ca5c8b3d252c8596de3e",
+  "sha": "9202f7ec634083f7e72e3ccc5ec71687f7a99c85",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "9202f7e",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "docs: confere a identidade do banco antes de escrever (#869)",
+    "files": [
+     "AGENTS.md",
+     "docs/agentes/banco-e-mcp.md",
+     "supabase/.temp/cli-latest"
+    ]
+   },
    {
     "sha": "7d2b962",
     "date": "2026-12-01",
@@ -308188,21 +308199,13 @@
     "files": [
      "src/integrations/supabase/types.ts"
     ]
-   },
-   {
-    "sha": "192dd98",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(db): award_sale_xp passa a gravar o total do vendedor (#835)",
-    "files": [
-     "docs/runbooks/xp-backfill.md",
-     "scripts/run-sql-tests.sh",
-     "supabase/migrations/20261202004500_award_sale_xp_mantem_total_e_backfill.sql",
-     "supabase/tests/dados_de_teste_diagnostics.sql"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "AGENTS.md",
+    2
+   ],
    [
     "supabase/functions/workflow-executor/index.ts",
     2
@@ -308244,6 +308247,14 @@
     2
    ],
    [
+    "docs/agentes/banco-e-mcp.md",
+    1
+   ],
+   [
+    "supabase/.temp/cli-latest",
+    1
+   ],
+   [
     "supabase/functions/execute-workflow/index.ts",
     1
    ],
@@ -308269,18 +308280,6 @@
    ],
    [
     "supabase/functions/auto-enroll-cadence/index.ts",
-    1
-   ],
-   [
-    "src/components/customer-success/CustomerSuccess360Hub.tsx",
-    1
-   ],
-   [
-    "src/components/lead-routing/RoutingRulesPanel.tsx",
-    1
-   ],
-   [
-    "src/pages/LeadRoutingPage.tsx",
     1
    ]
   ]

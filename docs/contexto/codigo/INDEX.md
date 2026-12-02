@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7d2b962b7dfa4b6cd727ca5c8b3d252c8596de3e` (2026-12-02T02:44:09Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9202f7ec634083f7e72e3ccc5ec71687f7a99c85` (2026-12-02T03:39:28Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -597,8 +597,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28315 nós · 80029 arestas · 1263 comunidades · grafo do commit `7d2b962b`
-- comunidades maiores: Card (596), schema.sql (543), Parcial (501) (495), cn (398), Índice (395), Skeleton (388), Input (345), Label (338), Parcial (325) (323), getCorsHeaders (301), public.sales (254), client.ts (250)
+- 28318 nós · 80032 arestas · 1240 comunidades · grafo do commit `9202f7ec`
+- comunidades maiores: schema.sql (585), Parcial (501) (495), client.ts (471), cn (414), SelectContent (413), Índice (395), CardHeader (342), Parcial (325) (323), CardTitle (310), react (307), Button (303), getCorsHeaders (301)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -612,9 +612,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/pendencias/backlog-verificado.md (8)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/AppRoutes.tsx (8)
+- AGENTS.md (7)
 - src/routes/lazyPages.ts (7)
 - .github/workflows/deploy.yml (6)
-- AGENTS.md (6)
 - src/routes/routeAccess.ts (6)
 - scripts/run-sql-tests.sh (5)
 - src/components/admin/AdminQuickLinks.tsx (5)
@@ -721,7 +721,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Documentos (raiz e docs/)
 - `.github/ENVIRONMENTS.md` — GitHub Environments — Modelo de Segurança (73 linhas)
 - `.github/pull_request_template.md` (84 linhas)
-- `AGENTS.md` — AGENTS.md — Promo_Champions_V2.1 (86 linhas)
+- `AGENTS.md` — AGENTS.md — Promo_Champions_V2.1 (87 linhas)
 - `CHANGELOG.md` — Changelog (398 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CODE_OF_CONDUCT.md` — Código de Conduta — Promo Champions (38 linhas)
@@ -784,6 +784,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-02 `9202f7e` docs: confere a identidade do banco antes de escrever (#869)
 - 2026-12-02 `7d2b962` fix(services): mudança de estágio do workflow deixa de mentir quando a RLS barra (#865)
 - 2026-12-02 `1e888d1` fix(services): reserva atômica antes de reenviar e-mail em lote (#857)
 - 2026-12-02 `d21b512` docs: corrige a classificacao de 3 itens que eu dei como meus (#866)
@@ -798,7 +799,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `8a846ba` fix(ui): radar de concorrencia para de inventar 4 produtos com preco (#853)
 - 2026-12-01 `ff3652d` fix(services): nota de coaching sem placeholder de 50 e 60 (#852)
 - 2026-12-01 `512f24f` fix: workflow-executor executa as ações em vez de simular (#850)
-- 2026-12-01 `d01e520` docs: teto de edge functions medido (pro = 500, 176 em uso) (#851)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

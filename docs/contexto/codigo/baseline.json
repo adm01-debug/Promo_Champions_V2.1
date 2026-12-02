@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7d2b962b7dfa4b6cd727ca5c8b3d252c8596de3e",
+  "commit": "9202f7ec634083f7e72e3ccc5ec71687f7a99c85",
   "branch": "main",
-  "data_commit": "2026-12-02T02:44:09Z",
+  "data_commit": "2026-12-02T03:39:28Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9202f7e",
+    "data": "2026-12-02",
+    "assunto": "docs: confere a identidade do banco antes de escrever (#869)"
+   },
    {
     "sha": "7d2b962",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "fb0ebbb",
     "data": "2026-12-01",
     "assunto": "test(db): adiciona invariantes de gamificação ao gate de SQL (#841)"
-   },
-   {
-    "sha": "a5ec288",
-    "data": "2026-12-01",
-    "assunto": "feat(gamification): credita o XP retroativo das vendas reais (#840)"
    }
   ],
-  "arquivos_mudados_7d": 395,
+  "arquivos_mudados_7d": 397,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 62
+    "mudancas": 61
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -234,15 +234,15 @@
     "mudancas": 8
    },
    {
+    "arquivo": "AGENTS.md",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 7
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "AGENTS.md",
     "mudancas": 6
    },
    {
