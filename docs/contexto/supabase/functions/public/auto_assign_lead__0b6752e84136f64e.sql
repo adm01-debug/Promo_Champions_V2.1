@@ -10,7 +10,13 @@ DECLARE
   v_existing public.lead_assignments%ROWTYPE;
   v_chosen uuid;
 BEGIN
-  IF auth.role() <> 'service_role'
+  -- `pg_trigger_depth() > 0` = a chamada vem do trigger
+  -- `trg_auto_assign_lead_on_sale`, não de uma requisição de usuário. Sem esta
+  -- saída, criar venda como vendedor comum dispararia o trigger, o trigger
+  -- chamaria esta função com auth.uid() de quem não é gestor e o 42501
+  -- abortaria o INSERT da venda — o roteamento quebraria a criação de venda.
+  IF pg_trigger_depth() = 0
+    AND auth.role() <> 'service_role'
     AND (auth.uid() IS NULL OR NOT public.is_admin_or_manager(auth.uid())) THEN
     RAISE EXCEPTION 'Apenas administradores e gestores podem atribuir leads'
       USING ERRCODE = '42501';

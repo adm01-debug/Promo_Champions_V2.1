@@ -341,6 +341,7 @@
 | tr_update_client_value | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.update_client_total_value |
 | tr_update_product_stock | AFTER | INSERT OR UPDATE | ROW | enabled | public.update_product_stock |
 | tr_victory_sale | AFTER | UPDATE | ROW | enabled | public.auto_victory_post |
+| trg_auto_assign_lead_on_sale | AFTER | INSERT | ROW | enabled | public.tg_auto_assign_lead_on_sale |
 | trg_auto_create_commission | AFTER | INSERT OR UPDATE | ROW | disabled | private.auto_create_commission |
 | trg_auto_enroll_on_sale | AFTER | INSERT OR UPDATE | ROW | enabled | private.auto_enroll_in_cadence |
 | trg_auto_forecast_category | BEFORE | INSERT OR UPDATE | ROW | enabled | private.auto_set_forecast_category |

@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-02 14:23 UTC
+
+- **functions** adicionado (1): `public.tg_auto_assign_lead_on_sale()`
+- **functions** alterado (1): `public.auto_assign_lead(_sale_id uuid)`
+- **migrations** adicionado (1): `20261202090000_20261202090000_roteamento_de_lead_dispara_na_venda`
+- **triggers** adicionado (1): `public.sales.trg_auto_assign_lead_on_sale`
+
 ## 2026-12-02 13:26 UTC
 
 - **functions** alterado (4): `public.auto_assign_lead(_sale_id uuid)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`

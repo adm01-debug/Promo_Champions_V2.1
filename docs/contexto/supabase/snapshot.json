@@ -84785,7 +84785,9 @@
           ],
           "code_total_files": 1,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.tg_auto_assign_lead_on_sale"
+          ],
           "triggers": [],
           "views": []
         },
@@ -84794,7 +84796,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "358cbce1d50df262",
+        "definition_sha": "9620bd6b0c887c4e",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -95819,6 +95821,43 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "sync_total_xp",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_auto_assign_lead_on_sale"
+          ],
+          "views": []
+        },
+        "comment": "Chama auto_assign_lead na venda nova sem vendedor. Engole qualquer exceção de propósito: falha de roteamento não pode abortar a criação da venda.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "dd253bda2306e364",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_auto_assign_lead_on_sale",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
@@ -135846,6 +135885,11 @@
         "name": "20261202073000_consentimento_de_gravacao_pelo_dialer",
         "statements": null,
         "version": "20261202073000"
+      },
+      {
+        "name": "20261202090000_roteamento_de_lead_dispara_na_venda",
+        "statements": null,
+        "version": "20261202090000"
       }
     ],
     "policies": [
@@ -158220,6 +158264,17 @@
         "function": "public.auto_victory_post",
         "level": "ROW",
         "name": "tr_victory_sale",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_auto_assign_lead_on_sale AFTER INSERT ON sales FOR EACH ROW WHEN (new.salesperson_id IS NULL) EXECUTE FUNCTION tg_auto_assign_lead_on_sale()",
+        "events": "INSERT",
+        "function": "public.tg_auto_assign_lead_on_sale",
+        "level": "ROW",
+        "name": "trg_auto_assign_lead_on_sale",
         "schema": "public",
         "status": "enabled",
         "table": "sales",
