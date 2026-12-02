@@ -69,6 +69,20 @@ obrigatório: sem ele a CLI 3.x recusa com `HostedMutationConsentRequiredError` 
 - Supabase self-hosted VPS AtomicaBR
 - Qualquer outro projeto Supabase da lista do usuário
 
+## Como a DDL chega em produção (conferido em 2026-12-02)
+
+Não aplique DDL à mão. `supabase/migrations/*.sql` mergeado na `main` dispara
+`.github/workflows/auto-apply-migrations.yml`, que encadeia o `apply-migration.yml` canônico para cada
+arquivo do push; ele valida o nome, confere o ledger `supabase_migrations.schema_migrations` e não
+reaplica versão já registrada. É por isso que o `name` do ledger em produção é o nome COMPLETO do
+arquivo (`20261202070000_claim_email_bulk_drafts_for_retry`): quem registrou foi o workflow, não um
+agente. Linha de ledger com nome curto é sinal de DDL aplicada à mão — foi o que delatou o incidente
+do banco errado.
+
+Depois do merge, confirme pelo canal de leitura: `select version, name from
+supabase_migrations.schema_migrations order by version desc limit 3` e uma consulta ao catálogo que
+prove o efeito (coluna, policy, grant da function).
+
 ## Regras de migration (cópia integral)
 
 1. Usar `db_query` no MCP com DDL direto — NÃO usar `supabase_apply_migration`.
