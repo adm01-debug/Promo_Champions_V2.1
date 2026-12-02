@@ -41,6 +41,8 @@ import {
   useWorkflowExecutions,
   type Workflow,
 } from '@/hooks/useWorkflows';
+import InspetorDeNo from '@/components/workflows/InspetorDeNo';
+import { rotuloDoNo, tipoDoNo, type DadosDoNo } from '@/lib/workflows/nos';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -60,7 +62,9 @@ const initialNodes: Node[] = [
     id: 'trigger-1',
     type: 'default',
     position: { x: 250, y: 40 },
-    data: { label: '⚡ Trigger: Manual' },
+    // `kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que
+    // só aceita os tipos que ele mesmo conhece. A edge function lê `kind`.
+    data: { kind: 'trigger', label: rotuloDoNo('trigger', {}) },
     style: {
       background: 'hsl(var(--primary) / 0.15)',
       border: '1px solid hsl(var(--primary))',
@@ -82,6 +86,7 @@ export default function WorkflowsPage() {
   const [editing, setEditing] = useState<Partial<Workflow> | null>(null);
   const [nodes, setNodes] = useState<Node[]>(initialNodes);
   const [edges, setEdges] = useState<Edge[]>([]);
+  const [noSelecionado, setNoSelecionado] = useState<string | null>(null);
 
   const { data: executions } = useWorkflowExecutions(editing?.id);
 
@@ -117,6 +122,7 @@ export default function WorkflowsPage() {
     });
     setNodes(initialNodes);
     setEdges([]);
+    setNoSelecionado(null);
     setOpen(true);
   };
 
@@ -124,18 +130,18 @@ export default function WorkflowsPage() {
     setEditing(wf);
     setNodes(wf.nodes?.length ? wf.nodes : initialNodes);
     setEdges(wf.edges ?? []);
+    setNoSelecionado(null);
     setOpen(true);
   };
 
   const addNode = (type: 'trigger' | 'condition' | 'action') => {
     const item = NODE_PALETTE.find(n => n.type === type)!;
+    const id = `${type}-${Date.now()}`;
     const newNode: Node = {
-      id: `${type}-${Date.now()}`,
+      id,
       type: 'default',
       position: { x: 200 + Math.random() * 200, y: 150 + nodes.length * 80 },
-      data: {
-        label: `${type === 'trigger' ? '⚡' : type === 'condition' ? '🔀' : '⚙️'} ${item.label}`,
-      },
+      data: { kind: type, label: rotuloDoNo(type, {}) },
       style: {
         background: `${item.color.replace(')', ' / 0.15)')}`,
         border: `1px solid ${item.color}`,
@@ -146,7 +152,26 @@ export default function WorkflowsPage() {
       },
     };
     setNodes(nds => [...nds, newNode]);
+    setNoSelecionado(id);
   };
+
+  /**
+   * Grava a configuração no nó e recalcula o rótulo, para o canvas mostrar o
+   * que o nó realmente faz (e deixar visível o que ainda está sem configurar).
+   */
+  const atualizarNo = useCallback((id: string, mudanca: Partial<DadosDoNo>) => {
+    setNodes(nds =>
+      nds.map(n => {
+        if (n.id !== id) return n;
+        const dados = { ...(n.data as DadosDoNo), ...mudanca };
+        const tipo = tipoDoNo({ id: n.id, type: n.type, data: dados });
+        return {
+          ...n,
+          data: { ...dados, label: tipo ? rotuloDoNo(tipo, dados) : dados.label },
+        } as Node;
+      })
+    );
+  }, []);
 
   const handleSave = async () => {
     if (!editing) return;
@@ -334,6 +359,8 @@ export default function WorkflowsPage() {
                   onNodesChange={onNodesChange}
                   onEdgesChange={onEdgesChange}
                   onConnect={onConnect}
+                  onNodeClick={(_, n) => setNoSelecionado(n.id)}
+                  onPaneClick={() => setNoSelecionado(null)}
                   fitView
                   proOptions={{ hideAttribution: true }}
                 >
@@ -341,6 +368,14 @@ export default function WorkflowsPage() {
                   <Controls />
                   <MiniMap zoomable pannable />
                 </ReactFlow>
+              </div>
+
+              <div className="border rounded-lg p-3 space-y-2">
+                <Label className="block">Configuração do nó</Label>
+                <InspetorDeNo
+                  no={nodes.find(n => n.id === noSelecionado) ?? null}
+                  aoAtualizar={atualizarNo}
+                />
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -381,7 +416,13 @@ export default function WorkflowsPage() {
                       <Card key={e.id} className="p-3 text-xs">
                         <div className="flex items-center justify-between">
                           <Badge
-                            variant={e.status === 'success' ? 'default' : 'destructive'}
+                            variant={
+                              e.status === 'success'
+                                ? 'default'
+                                : e.status === 'partial' || e.status === 'running'
+                                  ? 'secondary'
+                                  : 'destructive'
+                            }
                           >
                             {e.status}
                           </Badge>

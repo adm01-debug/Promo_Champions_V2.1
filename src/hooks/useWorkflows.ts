@@ -36,6 +36,18 @@ interface WorkflowExecution {
   finished_at: string | null;
 }
 
+/** Resposta de supabase/functions/workflow-executor. */
+interface ResultadoDaExecucao {
+  execution_id: string;
+  status: 'success' | 'partial' | 'error';
+  duration_ms: number;
+  resumo?: {
+    acoes_executadas: number;
+    acoes_puladas: number;
+    acoes_com_erro: number;
+  };
+}
+
 export const useWorkflows = () =>
   useQuery({
     queryKey: ['workflows'],
@@ -137,12 +149,22 @@ export const useExecuteWorkflow = () => {
         body: { workflow_id: workflowId, input_payload: payload ?? {} },
       });
       if (error) throw error;
-      return data;
+      return data as ResultadoDaExecucao;
     },
-    onSuccess: (_, vars) => {
+    onSuccess: (data, vars) => {
       qc.invalidateQueries({ queryKey: ['workflow-executions', vars.workflowId] });
       qc.invalidateQueries({ queryKey: ['workflows'] });
-      toast.success('Execução concluída');
+      // O toast segue o que a execução fez de fato: antes dizia sempre
+      // "Execução concluída", inclusive quando nenhuma ação foi executada.
+      const r = data?.resumo;
+      const detalhe = r
+        ? `${r.acoes_executadas} ação(ões) executada(s), ${r.acoes_puladas} pulada(s), ${r.acoes_com_erro} com erro`
+        : undefined;
+      if (data?.status === 'error')
+        toast.error('Execução com erro', { description: detalhe });
+      else if (data?.status === 'partial')
+        toast.warning('Execução parcial', { description: detalhe });
+      else toast.success('Execução concluída', { description: detalhe });
     },
     onError: (e: Error) => toast.error('Falha na execução', { description: e.message }),
   });
