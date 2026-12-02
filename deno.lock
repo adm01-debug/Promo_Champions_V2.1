@@ -118,8 +118,8 @@
     "npm:tailwindcss-animate@^1.0.7": "1.0.7_tailwindcss@4.3.5",
     "npm:tailwindcss@^4.3.5": "4.3.5",
     "npm:tsx@^4.23.15": "4.23.15",
-    "npm:typescript-eslint@^8.74.0": "8.74.0_eslint@10.15.0_typescript@5.9.3",
-    "npm:typescript@^5.9.3": "5.9.3",
+    "npm:typescript-eslint@^8.74.0": "8.74.0_eslint@10.15.0_typescript@6.0.3",
+    "npm:typescript@^6.0.3": "6.0.3",
     "npm:vaul@^1.1.2": "1.1.2_react@19.3.1_react-dom@19.3.1_@types+react@19.3.3",
     "npm:vite-plugin-pwa@2": "2.0.0_vite@8.4.0_tsx@4.23.15",
     "npm:vite@^8.4.0": "8.4.0_tsx@4.23.15",
@@ -3675,7 +3675,7 @@
         "@types/node"
       ]
     },
-    "@typescript-eslint/eslint-plugin@8.74.0_@typescript-eslint+parser@8.74.0_eslint@10.15.0_typescript@5.9.3": {
+    "@typescript-eslint/eslint-plugin@8.74.0_@typescript-eslint+parser@8.74.0__eslint@10.15.0__typescript@6.0.3_eslint@10.15.0_typescript@6.0.3": {
       "integrity": "sha512-z3KXk1+Vm+d82ZRplOoC89ho4Rf1da5ju6sx8//92GnN532U62DGPjECXkkVqtYzIv0zoJlpO39SX2Z9tk6LVw==",
       "dependencies": [
         "@eslint-community/regexpp",
@@ -3688,10 +3688,10 @@
         "ignore@7.0.14",
         "natural-compare",
         "ts-api-utils",
-        "typescript@5.9.3"
+        "typescript@6.0.3"
       ]
     },
-    "@typescript-eslint/parser@8.74.0_eslint@10.15.0_typescript@5.9.3": {
+    "@typescript-eslint/parser@8.74.0_eslint@10.15.0_typescript@6.0.3": {
       "integrity": "sha512-ecr8AYdig7avVkxaHdQvxHnIJ/mOyliO4Gv/uWF8q69vBew/z3sexqBwHUZX5Vql+Ns0w4sH6gBLkICGbOvJkA==",
       "dependencies": [
         "@typescript-eslint/scope-manager",
@@ -3700,16 +3700,16 @@
         "@typescript-eslint/visitor-keys",
         "debug",
         "eslint@10.15.0",
-        "typescript@5.9.3"
+        "typescript@6.0.3"
       ]
     },
-    "@typescript-eslint/project-service@8.74.0_typescript@5.9.3": {
+    "@typescript-eslint/project-service@8.74.0_typescript@7.0.2": {
       "integrity": "sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==",
       "dependencies": [
         "@typescript-eslint/tsconfig-utils",
         "@typescript-eslint/types",
         "debug",
-        "typescript@5.9.3"
+        "typescript@7.0.2"
       ]
     },
     "@typescript-eslint/scope-manager@8.74.0": {
@@ -3719,13 +3719,13 @@
         "@typescript-eslint/visitor-keys"
       ]
     },
-    "@typescript-eslint/tsconfig-utils@8.74.0_typescript@5.9.3": {
+    "@typescript-eslint/tsconfig-utils@8.74.0_typescript@7.0.2": {
       "integrity": "sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==",
       "dependencies": [
-        "typescript@5.9.3"
+        "typescript@7.0.2"
       ]
     },
-    "@typescript-eslint/type-utils@8.74.0_eslint@10.15.0_typescript@5.9.3": {
+    "@typescript-eslint/type-utils@8.74.0_eslint@10.15.0_typescript@6.0.3": {
       "integrity": "sha512-CV3Y3la8l3F9ANfxcfpgSSiQgJTe4IeLEoZV4O/gcW86Ugp8X6SKiQ0vm+QegXaRIbbDMokZZSF3A1CgiU/kPw==",
       "dependencies": [
         "@typescript-eslint/types",
@@ -3734,13 +3734,13 @@
         "debug",
         "eslint@10.15.0",
         "ts-api-utils",
-        "typescript@5.9.3"
+        "typescript@6.0.3"
       ]
     },
     "@typescript-eslint/types@8.74.0": {
       "integrity": "sha512-MpnMrJCVNpP1iVL8NiHkQZgQqIMBH5ewDGUPBh1pqQXwFtMFjsl1M03QcYPXmv6stCKEiF0PN7CGbU1ZbXFzEA=="
     },
-    "@typescript-eslint/typescript-estree@8.74.0_typescript@7.0.2_typescript@5.9.3": {
+    "@typescript-eslint/typescript-estree@8.74.0_typescript@7.0.2_typescript@6.0.3": {
       "integrity": "sha512-wL348k6l92DNG+kPP5rVpKwNBoz7a3xRZy3TPKc1uymQttd7u7gcMv3eENmcuh4CjC4mO3FTM0DYstFXMyDLuw==",
       "dependencies": [
         "@typescript-eslint/project-service",
@@ -3753,13 +3753,13 @@
         "semver@7.8.6",
         "tinyglobby",
         "ts-api-utils",
-        "typescript@5.9.3"
+        "typescript@6.0.3"
       ],
       "optionalPeers": [
         "@typescript/native@npm:typescript@7.0.2"
       ]
     },
-    "@typescript-eslint/utils@8.74.0_eslint@10.15.0_typescript@5.9.3": {
+    "@typescript-eslint/utils@8.74.0_eslint@10.15.0_typescript@6.0.3": {
       "integrity": "sha512-IpWXPxXXomzxyTcvjhZJexgdvtTR1TooLAPpuxzaGqQ8BHll1lf4Ysp/BTE/l0U5TJ+x1j7B4bEM8pLRrvY+XA==",
       "dependencies": [
         "@eslint-community/eslint-utils@4.10.1_eslint@10.15.0",
@@ -3767,7 +3767,7 @@
         "@typescript-eslint/types",
         "@typescript-eslint/typescript-estree",
         "eslint@10.15.0",
-        "typescript@5.9.3"
+        "typescript@6.0.3"
       ]
     },
     "@typescript-eslint/visitor-keys@8.74.0": {
@@ -8098,7 +8098,7 @@
         "reflect.getprototypeof"
       ]
     },
-    "typescript-eslint@8.74.0_eslint@10.15.0_typescript@5.9.3": {
+    "typescript-eslint@8.74.0_eslint@10.15.0_typescript@6.0.3": {
       "integrity": "sha512-OsWQlsedt1ZpZXfZZMNK3m4SoQONFFcy4h/uRznsCeRfVuEic3gh4KGUs2pJJ5o0Jj0Jr7keUHQGN1Ns9aDw7Q==",
       "dependencies": [
         "@typescript-eslint/eslint-plugin",
@@ -8106,11 +8106,11 @@
         "@typescript-eslint/typescript-estree",
         "@typescript-eslint/utils",
         "eslint@10.15.0",
-        "typescript@5.9.3"
+        "typescript@6.0.3"
       ]
     },
-    "typescript@5.9.3": {
-      "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+    "typescript@6.0.3": {
+      "integrity": "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==",
       "bin": true
     },
     "typescript@7.0.2": {
@@ -9002,7 +9002,7 @@
         "npm:tailwindcss@^4.3.5",
         "npm:tsx@^4.23.15",
         "npm:typescript-eslint@^8.74.0",
-        "npm:typescript@^5.9.3",
+        "npm:typescript@^6.0.3",
         "npm:vaul@^1.1.2",
         "npm:vite-plugin-pwa@2",
         "npm:vite@^8.4.0",
