@@ -24688,6 +24688,20 @@ export type Database = {
         Args: { p_challenge_id: string }
         Returns: Json
       }
+      claim_email_bulk_drafts_for_retry: {
+        Args: { p_lease?: string; p_limit?: number; p_now?: string }
+        Returns: {
+          body: string
+          error: string
+          id: string
+          job_id: string
+          next_retry_at: string
+          recipient_email: string
+          retry_count: number
+          sent_at: string
+          subject: string
+        }[]
+      }
       claim_pending_cadence_tasks: {
         Args: { p_limit?: number; p_today: string }
         Returns: {
