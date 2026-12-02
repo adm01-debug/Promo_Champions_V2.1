@@ -108,13 +108,51 @@ jobs:
           echo "BACKUP_FILE=$FILE" >> "$GITHUB_ENV"
           ls -lh "$FILE"
 
+      - name: Upload artifact (retenção 7 dias)
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: promo-champions-db-*.dump*
+          retention-days: 7
+
+      # Off-site AWS (S3): roda SO quando os 4 valores AWS existirem (2 secrets + 2 vars).
+      # Com o secret ausente o passo e pulado -> a PR pode ser mergeada antes
+      # dos secrets existirem e o schedule sai verde sem custo AWS.
+      # Decisao: aws-actions/configure-aws-credentials@v4 (pinado por SHA de COMMIT,
+      # nao o SHA do objeto da tag) em passo normal do runner: upload-artifact ja roda
+      # no runner e a imagem postgres (container) nao tem aws cli.
+      - name: Configurar credenciais AWS (off-site)
+        if: steps.gate.outputs.run == 'true' && env.AWS_BACKUP_ACCESS_KEY_ID != '' && env.AWS_BACKUP_SECRET_ACCESS_KEY != '' && env.AWS_BACKUP_REGION != '' && env.AWS_BACKUP_BUCKET != ''
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_BACKUP_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_BACKUP_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_BACKUP_REGION }}
+
+      - name: Upload para bucket off-site (S3)
+        if: steps.gate.outputs.run == 'true' && env.AWS_BACKUP_ACCESS_KEY_ID != '' && env.AWS_BACKUP_SECRET_ACCESS_KEY != '' && env.AWS_BACKUP_REGION != '' && env.AWS_BACKUP_BUCKET != ''
+        run: |
+          set -euo pipefail
+          # --only-show-errors: sem o progresso (que imprimiria o key no log).
+          # O valor do secret e mascarado automaticamente pelo runner.
+          aws s3 cp "$BACKUP_FILE" "s3://${AWS_BACKUP_BUCKET}/db/$BACKUP_FILE" --only-show-errors
+
+
+      # ORDEM IMPORTA: o drill roda DEPOIS de publicar o artifact e de subir
+      # para o S3. Antes ele rodava antes, e qualquer falha dele (docker
+      # indisponivel no runner, imagem fora do ar) abortava o job e o backup do
+      # dia nao era publicado — o teste da copia destruia a copia. Agora a
+      # falha do drill continua reprovando o job em voz alta, mas o backup ja
+      # esta guardado quando isso acontece.
       - name: Restaurar o dump de verdade num Postgres descartável (DR drill)
         if: steps.gate.outputs.run == 'true'
         run: |
           set -euo pipefail
           # Descriptografa com a MESMA chave do secret. Chave trocada desde o
-          # dump ou arquivo corrompido -> openssl falha aqui e o artifact NÃO é
-          # publicado.
+          # dump ou arquivo corrompido -> openssl falha aqui e o job reprova com
+          # o erro na cara, mas o artifact ja esta publicado: um backup que nao
+          # restaura precisa gritar, nao desaparecer.
           CHECK=/tmp/restore-check.dump
           openssl enc -d -aes-256-cbc -pbkdf2 -in "$BACKUP_FILE" -out "$CHECK" \
             -pass env:BACKUP_ENCRYPTION_KEY
@@ -200,33 +238,3 @@ jobs:
       - name: Derrubar o Postgres do drill
         if: always()
         run: docker rm -f dr-drill >/dev/null 2>&1 || true
-
-      - name: Upload artifact (retenção 7 dias)
-        if: steps.gate.outputs.run == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: db-backup-${{ github.run_id }}
-          path: promo-champions-db-*.dump*
-          retention-days: 7
-
-      # Off-site AWS (S3): roda SO quando os 4 valores AWS existirem (2 secrets + 2 vars).
-      # Com o secret ausente o passo e pulado -> a PR pode ser mergeada antes
-      # dos secrets existirem e o schedule sai verde sem custo AWS.
-      # Decisao: aws-actions/configure-aws-credentials@v4 (pinado por SHA de COMMIT,
-      # nao o SHA do objeto da tag) em passo normal do runner: upload-artifact ja roda
-      # no runner e a imagem postgres (container) nao tem aws cli.
-      - name: Configurar credenciais AWS (off-site)
-        if: steps.gate.outputs.run == 'true' && env.AWS_BACKUP_ACCESS_KEY_ID != '' && env.AWS_BACKUP_SECRET_ACCESS_KEY != '' && env.AWS_BACKUP_REGION != '' && env.AWS_BACKUP_BUCKET != ''
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
-        with:
-          aws-access-key-id: ${{ secrets.AWS_BACKUP_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_BACKUP_SECRET_ACCESS_KEY }}
-          aws-region: ${{ vars.AWS_BACKUP_REGION }}
-
-      - name: Upload para bucket off-site (S3)
-        if: steps.gate.outputs.run == 'true' && env.AWS_BACKUP_ACCESS_KEY_ID != '' && env.AWS_BACKUP_SECRET_ACCESS_KEY != '' && env.AWS_BACKUP_REGION != '' && env.AWS_BACKUP_BUCKET != ''
-        run: |
-          set -euo pipefail
-          # --only-show-errors: sem o progresso (que imprimiria o key no log).
-          # O valor do secret e mascarado automaticamente pelo runner.
-          aws s3 cp "$BACKUP_FILE" "s3://${AWS_BACKUP_BUCKET}/db/$BACKUP_FILE" --only-show-errors
