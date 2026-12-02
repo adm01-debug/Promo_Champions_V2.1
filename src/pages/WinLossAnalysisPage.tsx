@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { WinLossAnalysis } from '@/components/analytics/WinLossAnalysis';
 import { PageTransition } from '@/components/transitions/PageTransition';
-import { Trophy, ShieldCheck, Filter, Download, LineChart, X } from 'lucide-react';
+import { Trophy, Filter, Download, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -14,6 +13,7 @@ import { exportToCSV, formatDateForExport } from '@/utils/csvExport';
 import { getLocalISODate } from '@/utils/dateHelpers';
 import { WIN_LOSS_OUTCOME } from '@/constants';
 import { destaqueDeGanho, projecaoDeMelhoria, vulnerabilidade } from './winLossInsights';
+import { InsightsDaLateral } from '@/components/winloss/InsightsDaLateral';
 
 const OUTCOME_OPTIONS = [
   { value: 'all' as const, label: 'Todos' },
@@ -199,88 +199,15 @@ export default function WinLossAnalysisPage() {
                 <WinLossAnalysis details={filteredDetails} />
               </div>
 
-              <div className="space-y-6">
-                <Card className="glass border-border/40">
-                  <CardHeader>
-                    <CardTitle className="text-section-title text-sm flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-primary" />
-                      Estratégia de Defesa
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
-                      <p className="text-xs font-semibold text-primary uppercase mb-1">
-                        Destaque de Ganho
-                      </p>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {insights?.ganho.motivo ? (
-                          <>
-                            <span className="text-foreground font-semibold">
-                              &quot;{insights.ganho.motivo}&quot;
-                            </span>{' '}
-                            aparece em {insights.ganho.percentual}% das vitórias
-                            registradas ({insights.ganho.ocorrencias} de{' '}
-                            {data?.totalWins ?? 0}).
-                          </>
-                        ) : (
-                          'Nenhuma vitória com motivo registrado ainda. O motivo é preenchido no desfecho do negócio.'
-                        )}
-                      </p>
-                    </div>
-                    <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20">
-                      <p className="text-xs font-semibold text-destructive uppercase mb-1">
-                        Vulnerabilidade
-                      </p>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {insights?.perda.motivo ? (
-                          <>
-                            <span className="text-foreground font-semibold">
-                              &quot;{insights.perda.motivo}&quot;
-                            </span>{' '}
-                            é o motivo mais citado nas perdas: {insights.perda.percentual}
-                            % delas ({insights.perda.ocorrencias} de{' '}
-                            {data?.totalLosses ?? 0}).
-                          </>
-                        ) : (
-                          'Nenhuma perda com motivo registrado ainda.'
-                        )}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="glass border-primary/20 bg-primary/5">
-                  <CardHeader>
-                    <CardTitle className="text-section-title text-sm flex items-center gap-2 text-primary">
-                      <LineChart className="h-4 w-4" />
-                      Projeção de Melhoria
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {insights?.projecao.winRateProjetado !== null &&
-                      insights?.projecao.motivo ? (
-                        <>
-                          Simulação: recuperar{' '}
-                          {Math.round(insights.projecao.reducao * 100)}% das perdas por{' '}
-                          <span className="text-foreground font-semibold">
-                            &quot;{insights.projecao.motivo}&quot;
-                          </span>{' '}
-                          ({insights.projecao.negociosRecuperados} negócio
-                          {insights.projecao.negociosRecuperados === 1 ? '' : 's'})
-                          levaria o win rate de {insights.projecao.winRateAtual}% para{' '}
-                          <span className="text-foreground font-semibold">
-                            {insights.projecao.winRateProjetado}%
-                          </span>
-                          .
-                        </>
-                      ) : (
-                        'Sem perdas com motivo registrado, não há o que simular aqui.'
-                      )}
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
+              {insights && (
+                <InsightsDaLateral
+                  ganho={insights.ganho}
+                  perda={insights.perda}
+                  projecao={insights.projecao}
+                  totalWins={data?.totalWins ?? 0}
+                  totalLosses={data?.totalLosses ?? 0}
+                />
+              )}
             </div>
           </div>
         </div>
