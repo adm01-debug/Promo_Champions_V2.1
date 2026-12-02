@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `515cefcb12` · branch `main` · 2026-12-02 12:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0c1f14d622` · branch `main` · 2026-12-02 12:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3056,7 +3056,7 @@ _nenhum item encontrado_
 | `delay: index * 0.05,` | `src/pages/Clientes.tsx` |
 | `levando 40% a mais que a média histórica. Recomendamos revisar o` | `src/pages/ClosingTimePage.tsx` |
 | `regras aplicáveis, o padrão é <strong>5%</strong>.` | `src/pages/CommissionRules.tsx` |
-| … +65 linhas — lista completa em `context.json` | |
+| … +66 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -4362,7 +4362,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2179 testes em 300 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2194 testes em 301 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4395,6 +4395,7 @@ _nenhum item encontrado_
 | `src/services/salesService.test.ts` | 16 | salesService.getSales · mapeia rows do Supabase para o formato do domínio · faz fallback para client_name/product_name quando joins vêm nulos · sanitiza o searchTerm (remove vírgulas/parênteses) e chama .or() … |
 | `supabase/functions/cron-failure-alerter/index.test.ts` | 16 | fn_cron_expected_interval → cada schedule mapeia para o intervalo correto · fn_cron_stalled_threshold → 5min job usa piso de 30min · fn_cron_stalled_threshold → 15min job usa 30min (2× intervalo) · fn_cron_stalled_threshold → 30min job usa 60min (2× intervalo) … |
 | `src/lib/winloss/riskReasons.test.ts` | 15 | getReasonKindMeta · todos os códigos retornam meta com label + variant · STAGNATION_HIGH tem contribMax=50 e source=stagnation · COMPETITOR_PRESSURE tem source=competitor e variant=destructive … |
+| `src/pages/winLossInsights.test.ts` | 15 | percentual · arredonda para inteiro · não divide por zero nem devolve NaN · destaque de ganho … |
 | `src/test/quote-conversion-errors.test.ts` | 15 | parseConvertQuoteError · extrai código de  · devolve UNKNOWN para mensagens sem prefixo, vazias ou desconhecidas · tolera espaços em branco antes do prefixo … |
 | `src/components/clients/OrderDetailsDialog.test.tsx` | 14 | OrderDetailsDialog — exportar detalhes · exporta os campos que existem de verdade no pedido · nao promete comprovante: o rotulo diz o que o botao entrega · OrderDetailsDialog — historico de etapas … |
 | `src/components/pipeline/DealCard.test.tsx` | 14 | DealCard — sem dado inventado · não mostra comitê fictício, selo RevOps nem ações falsas · mostra a contagem real de stakeholders do deal · abre o WhatsApp com o telefone cadastrado do cliente … |
@@ -4665,7 +4666,7 @@ _nenhum item encontrado_
 | `tests/e2e/quote-to-sale-ui-plus-rpc.spec.ts` | 2 | Concorrência: UI + RPC direta no mesmo quote · UI + RPC simultâneos convergem para o mesmo order/sale |
 | `tests/e2e/quote-to-sale.spec.ts` | 2 | Fluxo: aprovar orçamento e converter em venda · converte via UI e é idempotente na segunda chamada |
 | `tests/e2e/security-definer-rpc-access.spec.ts` | 2 | SEC-01/02 — SECURITY DEFINER access matrix · anon é bloqueado em toda função internal/user e não é bloqueado em funções públicas |
-| `tests/a11y/axe-sweep.spec.ts` | 1 | Onda Q — a11y sweep (axe-core) |
+| … +1 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5115,6 +5116,8 @@ _nenhum item encontrado_
 | * Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual), | `src/lib/workflows/nos.ts` |
 | Portfolio configura REGRA GLOBAL de rotacao de carteira | `src/pages/Configuracoes.tsx` |
 | `kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que | `src/pages/WorkflowsPage.tsx` |
+| Em produção isso aparecia como leitura do próprio negócio, ao lado de | `src/pages/winLossInsights.ts` |
+| * `Math.floor` nos negócios recuperados: meio negócio não existe, e arredondar | `src/pages/winLossInsights.ts` |
 | Front-end validation mirroring DB CHECK constraints | `src/pages/admin/WebhookAlertSettingsPage.tsx` |
 | * ''/undefined = todas exceto 'lost'; 'lost' = apenas perdidas; demais = eq. */ | `src/services/salesService.ts` |
 | Seleciona apenas `markup_pct` e percorre janelas de `.range()`. | `src/services/salesService.ts` |
@@ -5236,6 +5239,4 @@ _nenhum item encontrado_
 | 1. `string`              — substring must appear (single AND). | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
 | 2. `string[]`            — at least one substring must appear (pure OR). | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
 | 3. `{ all; anyOf? }`     — every `all` substring must appear AND, when | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
-| Use this when an action must mention a core | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
-| concept ("desconto") together with one of | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
-| … +210 linhas — lista completa em `context.json` | |
+| … +212 linhas — lista completa em `context.json` | |

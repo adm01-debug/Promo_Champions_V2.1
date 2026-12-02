@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "515cefcb12f16475bd81d0ef3f3f94630bbd3980",
+  "sha": "0c1f14d622cfd845c4e246a218d6b898851edd67",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 12:47 UTC",
-  "files_total": 3852,
-  "code_files": 3483,
-  "code_lines": 504289
+  "generated_at": "2026-12-02 12:54 UTC",
+  "files_total": 3855,
+  "code_files": 3486,
+  "code_lines": 504639
  },
  "version": "1.3.2",
- "facts_hash": "70ccf9e359a8c258",
+ "facts_hash": "e9686aefbcd5552b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,8 +433,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1445,
-   ".ts": 1206,
+   ".tsx": 1446,
+   ".ts": 1208,
    ".sql": 750,
    ".mjs": 72,
    ".js": 6,
@@ -96486,7 +96486,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 22
+    "deps_count": 24
    },
    {
     "path": "",
@@ -96497,7 +96497,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 21
+    "deps_count": 23
    },
    {
     "path": "",
@@ -104485,7 +104485,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1273,
+  "components_count": 1274,
   "hooks": [
    {
     "name": "useContacts",
@@ -108517,8 +108517,8 @@
   },
   {
    "module": "src/components",
-   "files": 1273,
-   "lines": 199741,
+   "files": 1274,
+   "lines": 199850,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108673,6 +108673,7 @@
     "src/hooks",
     "src/integrations",
     "src/lib",
+    "src/pages",
     "src/routes",
     "src/services",
     "src/styles",
@@ -109498,8 +109499,8 @@
   },
   {
    "module": "src/pages",
-   "files": 191,
-   "lines": 46986,
+   "files": 193,
+   "lines": 47227,
    "tables": [
     "achievements",
     "activities",
@@ -126057,6 +126058,14 @@
    {
     "file": "src/pages/WorkflowsPage.tsx",
     "text": "`kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que"
+   },
+   {
+    "file": "src/pages/winLossInsights.ts",
+    "text": "Em produção isso aparecia como leitura do próprio negócio, ao lado de"
+   },
+   {
+    "file": "src/pages/winLossInsights.ts",
+    "text": "* `Math.floor` nos negócios recuperados: meio negócio não existe, e arredondar"
    },
    {
     "file": "src/pages/admin/WebhookAlertSettingsPage.tsx",
@@ -161584,16 +161593,20 @@
     "line": "transition={{ delay: i * 0.1 }}"
    },
    {
-    "file": "src/pages/WinLossAnalysisPage.tsx",
-    "line": "A \"Rapidez na Resposta\" foi citada em 70% das vitórias deste mês."
+    "file": "src/pages/winLossInsights.ts",
+    "line": "* (30% dos casos).»"
    },
    {
-    "file": "src/pages/WinLossAnalysisPage.tsx",
-    "line": "Se reduzirmos as perdas por \"Preço\" em 10% via novos bundles, o Win"
+    "file": "src/pages/winLossInsights.ts",
+    "line": "* para 68%.»"
    },
    {
-    "file": "src/pages/WinLossAnalysisPage.tsx",
-    "line": "Y (30% dos casos)."
+    "file": "src/pages/winLossInsights.ts",
+    "line": "* «A \"Rapidez na Resposta\" foi citada em 70% das vitórias deste mês.»"
+   },
+   {
+    "file": "src/pages/winLossInsights.ts",
+    "line": "* «Se reduzirmos as perdas por \"Preço\" em 10% ... o Win Rate geral subirá"
    },
    {
     "file": "src/pages/admin/AdminPlatformSLOPage.tsx",
@@ -167756,6 +167769,66 @@
    {
     "file": "src/pages/WinLossAnalysisPage.test.tsx",
     "name": "filtra por vendedor e limpa os filtros"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "percentual"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "arredonda para inteiro"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "não divide por zero nem devolve NaN"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "destaque de ganho"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "usa o motivo mais citado e o peso dele nas vitórias"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "sem vitória registrada não devolve motivo nem número"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "motivo contado sem total de vitórias não inventa percentual"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "vulnerabilidade"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "usa o motivo mais citado nas perdas"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "sem perda registrada não devolve motivo"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "projeção de melhoria"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "recalcula o win rate recuperando parte das perdas do motivo principal"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "não arredonda negócio para cima (meio negócio não existe)"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "sem perda com motivo não simula nada"
+   },
+   {
+    "file": "src/pages/winLossInsights.test.ts",
+    "name": "redução zero ou negativa não gera projeção"
    },
    {
     "file": "src/pages/admin/AdminComercial.test.tsx",
@@ -255213,6 +255286,14 @@
     "function WebhookDeliveryRow"
    ]
   },
+  "src/components/winloss/InsightsDaLateral.tsx": {
+   "path": "src/components/winloss/InsightsDaLateral.tsx",
+   "lines": 109,
+   "exports": [
+    "interface InsightsDaLateralProps",
+    "function InsightsDaLateral"
+   ]
+  },
   "src/components/workflows/InspetorDeNo.tsx": {
    "path": "src/components/workflows/InspetorDeNo.tsx",
    "lines": 286,
@@ -281647,14 +281728,9 @@
   },
   "src/pages/WinLossAnalysisPage.tsx": {
    "path": "src/pages/WinLossAnalysisPage.tsx",
-   "lines": 243,
+   "lines": 218,
    "exports": [
     "function WinLossAnalysisPage"
-   ],
-   "percents": [
-    "A \"Rapidez na Resposta\" foi citada em 70% das vitórias deste mês.",
-    "Se reduzirmos as perdas por \"Preço\" em 10% via novos bundles, o Win",
-    "Y (30% dos casos)."
    ]
   },
   "src/pages/WinLossIntelligence.tsx": {
@@ -281732,6 +281808,55 @@
    ],
    "rule_comments": [
     "`kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que"
+   ]
+  },
+  "src/pages/winLossInsights.test.ts": {
+   "path": "src/pages/winLossInsights.test.ts",
+   "lines": 139,
+   "is_test": true,
+   "rule_comments": [
+    "6 perdas por Preço, 10% = 0,6 → floor = 0 negócio: não dá para simular."
+   ],
+   "tests": [
+    "percentual",
+    "arredonda para inteiro",
+    "não divide por zero nem devolve NaN",
+    "destaque de ganho",
+    "usa o motivo mais citado e o peso dele nas vitórias",
+    "sem vitória registrada não devolve motivo nem número",
+    "motivo contado sem total de vitórias não inventa percentual",
+    "vulnerabilidade",
+    "usa o motivo mais citado nas perdas",
+    "sem perda registrada não devolve motivo",
+    "projeção de melhoria",
+    "recalcula o win rate recuperando parte das perdas do motivo principal",
+    "não arredonda negócio para cima (meio negócio não existe)",
+    "sem perda com motivo não simula nada",
+    "redução zero ou negativa não gera projeção"
+   ]
+  },
+  "src/pages/winLossInsights.ts": {
+   "path": "src/pages/winLossInsights.ts",
+   "lines": 127,
+   "exports": [
+    "interface MotivoContado",
+    "interface EntradaDeInsights",
+    "interface Insight",
+    "function percentual",
+    "function destaqueDeGanho",
+    "function vulnerabilidade",
+    "interface Projecao",
+    "function projecaoDeMelhoria"
+   ],
+   "rule_comments": [
+    "Em produção isso aparecia como leitura do próprio negócio, ao lado de",
+    "* `Math.floor` nos negócios recuperados: meio negócio não existe, e arredondar"
+   ],
+   "percents": [
+    "* (30% dos casos).»",
+    "* para 68%.»",
+    "* «A \"Rapidez na Resposta\" foi citada em 70% das vitórias deste mês.»",
+    "* «Se reduzirmos as perdas por \"Preço\" em 10% ... o Win Rate geral subirá"
    ]
   },
   "src/pages/admin/AdminComercial.test.tsx": {
@@ -308704,10 +308829,22 @@
   }
  },
  "git": {
-  "sha": "515cefcb12f16475bd81d0ef3f3f94630bbd3980",
+  "sha": "0c1f14d622cfd845c4e246a218d6b898851edd67",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "0c1f14d",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(ui): insights de win/loss saem do dado, não de frase escrita à mão (#880)",
+    "files": [
+     "src/components/winloss/InsightsDaLateral.tsx",
+     "src/pages/WinLossAnalysisPage.tsx",
+     "src/pages/winLossInsights.test.ts",
+     "src/pages/winLossInsights.ts"
+    ]
+   },
    {
     "sha": "515cefc",
     "date": "2026-12-02",
@@ -309047,18 +309184,6 @@
      "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
      "src/hooks/useElevenLabsVoice.ts"
     ]
-   },
-   {
-    "sha": "38e6865",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(services): ação recomendada da conta deixa de ser frase única (#847)",
-    "files": [
-     "src/hooks/useCustomerSuccess.ts",
-     "supabase/functions/customer-success-hub/index.ts",
-     "supabase/functions/customer-success-hub/recommended-action.ts",
-     "supabase/functions/customer-success-hub/recommended-action_test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -309087,8 +309212,20 @@
     2
    ],
    [
-    "supabase/functions/customer-success-hub/index.ts",
-    2
+    "src/components/winloss/InsightsDaLateral.tsx",
+    1
+   ],
+   [
+    "src/pages/WinLossAnalysisPage.tsx",
+    1
+   ],
+   [
+    "src/pages/winLossInsights.test.ts",
+    1
+   ],
+   [
+    "src/pages/winLossInsights.ts",
+    1
    ],
    [
     "supabase/functions/scheduled-reports-runner/entrega.ts",
@@ -309128,18 +309265,6 @@
    ],
    [
     "src/components/lead-routing/RoutingRuleDialog.tsx",
-    1
-   ],
-   [
-    "src/hooks/useLeadRoutingEngine.test.ts",
-    1
-   ],
-   [
-    "src/hooks/useLeadRoutingEngine.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
     1
    ]
   ]

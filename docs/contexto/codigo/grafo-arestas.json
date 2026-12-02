@@ -8106,6 +8106,10 @@
    "src/hooks/win-loss/useWebhookDeliveries.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/winloss/InsightsDaLateral.tsx": [
+   "src/components/ui/card.tsx",
+   "src/pages/winLossInsights.ts"
+  ],
   "src/components/workflows/InspetorDeNo.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/input.tsx",
@@ -11937,10 +11941,11 @@
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
    "src/components/ui/popover.tsx",
+   "src/components/winloss/InsightsDaLateral.tsx",
    "src/constants/index.ts",
    "src/hooks/useWinLossAnalysis.ts",
+   "src/pages/winLossInsights.ts",
    "src/utils/csvExport.ts",
    "src/utils/dateHelpers.ts"
   ],

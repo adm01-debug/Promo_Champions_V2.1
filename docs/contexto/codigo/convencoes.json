@@ -6,7 +6,7 @@
    "src/pages (169)"
   ],
   "componentes": [
-   "src/components (1119)",
+   "src/components (1120)",
    "src/pages (176)",
    "src/contexts (5)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (250)",
+   "co-localizado (*.test) (251)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1302)"
+  ".tsx (1303)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): insights de win/loss saem do dado, não de frase escrita à mão (#880)",
    "feat(services): relatorio agendado passa a chegar no e-mail do destinatario (#881)",
    "fix(auth): revogacao de sessao que revoga, e login que nao se derruba (#879)",
    "feat(crm): roteamento de lead passa a disparar e a ter como cadastrar regra (#878)",
-   "fix(ui): analytics deixa de mostrar cliente e nota inventados (#876)",
-   "fix(hooks): limpeza do e2e apaga a conta que o trigger cria (#873)"
+   "fix(ui): analytics deixa de mostrar cliente e nota inventados (#876)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

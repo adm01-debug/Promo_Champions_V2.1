@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "515cefcb12f16475bd81d0ef3f3f94630bbd3980",
+  "commit": "0c1f14d622cfd845c4e246a218d6b898851edd67",
   "branch": "main",
-  "data_commit": "2026-12-02T09:27:36-03:00",
+  "data_commit": "2026-12-02T09:51:28-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "0c1f14d",
+    "data": "2026-12-02",
+    "assunto": "fix(ui): insights de win/loss saem do dado, não de frase escrita à mão (#880)"
+   },
    {
     "sha": "515cefc",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "8a846ba",
     "data": "2026-12-01",
     "assunto": "fix(ui): radar de concorrencia para de inventar 4 produtos com preco (#853)"
-   },
-   {
-    "sha": "ff3652d",
-    "data": "2026-12-01",
-    "assunto": "fix(services): nota de coaching sem placeholder de 50 e 60 (#852)"
    }
   ],
-  "arquivos_mudados_7d": 431,
+  "arquivos_mudados_7d": 435,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3848,
-  "arquivos_codigo": 2733,
-  "linhas_codigo": 465424,
+  "arquivos_total": 3851,
+  "arquivos_codigo": 2736,
+  "linhas_codigo": 465774,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
-  "modulos": 180,
-  "componentes": 1302,
+  "modulos": 181,
+  "componentes": 1303,
   "hooks": 493,
   "edge_functions": 176,
   "tabelas": 423,
   "migrations": 735,
   "cron_jobs": 42,
-  "testes": 341,
+  "testes": 342,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 248
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1273,
-   "linhas": 199742
+   "arquivos": 1274,
+   "linhas": 199851
   },
   "src/config": {
    "arquivos": 7,
@@ -623,8 +623,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 191,
-   "linhas": 46986
+   "arquivos": 193,
+   "linhas": 47227
   },
   "src/routes": {
    "arquivos": 5,

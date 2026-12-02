@@ -9657,6 +9657,7 @@
     "components/vendedor",
     "components/vendedores",
     "components/win-loss",
+    "components/winloss",
     "components/workflows",
     "contexts",
     "hooks",
@@ -10007,6 +10008,41 @@
     "react-window",
     "recharts",
     "sonner"
+   ]
+  },
+  {
+   "modulo": "components/winloss",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 109,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "pages"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
    ]
   },
   {
@@ -16486,9 +16522,9 @@
   },
   {
    "modulo": "pages",
-   "arquivos": 161,
-   "testes": 12,
-   "linhas": 40281,
+   "arquivos": 162,
+   "testes": 13,
+   "linhas": 40383,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -18212,6 +18248,7 @@
     ]
    },
    "importado_por_outros_modulos": [
+    "components/winloss",
     "routes"
    ],
    "depende_de_modulos": [
@@ -18301,6 +18338,7 @@
     "components/vendedor",
     "components/vendedores",
     "components/win-loss",
+    "components/winloss",
     "components/workflows",
     "config",
     "constants",
