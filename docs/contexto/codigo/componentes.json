@@ -2303,7 +2303,7 @@
     "ChatInputArea"
    ],
    "export_default": null,
-   "linhas": 128,
+   "linhas": 125,
    "dominio": "components/assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -2412,7 +2412,7 @@
     "SalesAssistantChat"
    ],
    "export_default": null,
-   "linhas": 389,
+   "linhas": 387,
    "dominio": "components/assistant",
    "hooks_locais": [
     "useAuth",
@@ -2435,7 +2435,7 @@
     "VoiceControls"
    ],
    "export_default": null,
-   "linhas": 115,
+   "linhas": 113,
    "dominio": "components/assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -10976,12 +10976,14 @@
     "PurchaseIntelligenceHub"
    ],
    "export_default": null,
-   "linhas": 244,
+   "linhas": 267,
    "dominio": "components/purchase-intelligence",
    "hooks_locais": [
     "useClientIntelligenceAlerts"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "clients"
+   ],
    "edges": [],
    "usado_por": 1,
    "orfao": false

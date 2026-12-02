@@ -8751,7 +8751,7 @@
    "hooks_exportados": [
     "useElevenLabsVoice"
    ],
-   "linhas": 309,
+   "linhas": 327,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

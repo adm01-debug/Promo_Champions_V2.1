@@ -5214,6 +5214,7 @@
    "src/components/ui/card.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/intelligence/useClientIntelligenceAlerts.ts",
+   "src/integrations/supabase/client.ts",
    "src/lib/money.ts"
   ],
   "src/components/purchase-intelligence/PurchasePredictionCard.tsx": [
