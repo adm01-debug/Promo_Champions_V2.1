@@ -3,6 +3,18 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 import { chunkedIn, type PostgrestLike } from "../_shared/chunked-in.ts";
+import { sendTransactionalEmail } from "../_shared/transactional-email-sender.ts";
+import {
+  assuntoDoEmail,
+  corpoDoEmail,
+  destinatariosValidos,
+  erroDaEntrega,
+  statusDaExecucao,
+  type ResultadoDaEntrega,
+} from "./entrega.ts";
+
+/** Validade do link assinado do relatório, em dias. */
+const DIAS_DE_VALIDADE = 7;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -169,13 +181,60 @@ async function processSchedule(admin: ReturnType<typeof createClient>, s: Schedu
       });
     if (upErr) throw new Error(`Upload: ${upErr.message}`);
 
+    // Entrega aos destinatários. Antes daqui o runner ignorava `recipients`:
+    // quem cadastrava e-mails via "sucesso" em toda execução e nunca recebia
+    // nada, porque o arquivo ficava só no bucket.
+    const destinatarios = destinatariosValidos(s.recipients);
+    const entrega: ResultadoDaEntrega = { enviados: 0, falhas: [] };
+
+    if (destinatarios.length > 0) {
+      const { data: assinado, error: signErr } = await admin.storage
+        .from("report-snapshots")
+        .createSignedUrl(path, DIAS_DE_VALIDADE * 24 * 60 * 60);
+
+      if (signErr || !assinado?.signedUrl) {
+        const motivo = signErr?.message ?? "link assinado não foi gerado";
+        for (const para of destinatarios) entrega.falhas.push({ para, motivo });
+      } else {
+        const dados = {
+          nomeDoAgendamento: s.name,
+          formato: s.format,
+          linhas: rows.length,
+          url: assinado.signedUrl,
+          diasDeValidade: DIAS_DE_VALIDADE,
+        };
+        for (const para of destinatarios) {
+          const { error: mailErr } = await sendTransactionalEmail({
+            supabaseUrl: Deno.env.get("SUPABASE_URL")!,
+            serviceRoleKey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+            to: para,
+            subject: assuntoDoEmail(dados),
+            html: corpoDoEmail(dados),
+            purpose: "transactional",
+          });
+          if (mailErr) entrega.falhas.push({ para, motivo: mailErr.message });
+          else entrega.enviados += 1;
+        }
+      }
+    }
+
+    const status = statusDaExecucao(destinatarios.length, entrega);
+    const delivery_error = erroDaEntrega(entrega);
+
     await admin
       .from("scheduled_report_runs")
       .update({
-        status: "success",
+        status,
         finished_at: new Date().toISOString(),
         rows_count: rows.length,
         file_path: path,
+        recipients_sent: entrega.enviados,
+        delivery_error,
+        // Com destinatário cadastrado e nenhum envio concluído a execução
+        // falhou, mesmo com o arquivo gerado: o agendamento serve para
+        // entregar. `error_message` repete o motivo para quem só olha a coluna
+        // de erro.
+        ...(status === "failed" ? { error_message: delivery_error } : {}),
       })
       .eq("id", run!.id);
 
@@ -184,7 +243,15 @@ async function processSchedule(admin: ReturnType<typeof createClient>, s: Schedu
       .update({ last_run_at: new Date().toISOString() })
       .eq("id", s.id);
 
-    return { ok: true, schedule_id: s.id, rows: rows.length, path };
+    return {
+      ok: status === "success",
+      schedule_id: s.id,
+      rows: rows.length,
+      path,
+      recipients: destinatarios.length,
+      recipients_sent: entrega.enviados,
+      delivery_error,
+    };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Erro desconhecido";
     await admin
