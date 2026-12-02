@@ -157,3 +157,67 @@ desatualizado. Medido em 02/12/2026: **24 contas** com prefixo `E2E`, sendo 1
 `E2E Cleanup Contract`, e 3 vendas E2E. A mais recente é de **2026-10-13**, ou
 seja, o resíduo **parou de crescer** há quase dois meses. A decisão de limpeza
 continua sendo do dono, mas sobre um número cinco vezes menor.
+
+## A9 — replay ponta a ponta EXECUTADO, e o bloqueio tem nome (02/12/2026)
+
+O item A9 ("reconciliar `schema_migrations` + replay em banco efêmero") estava
+como ⚪ NÃO VERIFICADO, com a observação de que "o replay completo ainda não foi
+executado ponta a ponta". **Foi executado agora**, em PostgreSQL 16.15 local, e
+o resultado dá o motivo pelo qual ele nunca fechava.
+
+**Como foi medido:** banco efêmero criado do zero, com o mínimo que o Supabase
+provê e um Postgres cru não tem (schemas `extensions`, `auth`, `storage`,
+`realtime`, `vault`, `private`, `supabase_migrations`; extensões `pgcrypto`,
+`uuid-ossp`, `pg_trgm`; papéis `anon`, `authenticated`, `service_role`,
+`authenticator`, `supabase_admin`; `auth.users`, `auth.uid()`, `auth.role()`,
+`auth.jwt()`). Depois, as 735 migrations aplicadas uma a uma em ordem de versão.
+
+**Resultado bruto: 440 OK, 295 com erro.** Esse número NÃO é o veredito — a
+grande maioria dos erros é lacuna do harness, não do repo: 39 por `publication`
+(o `supabase_realtime` não existe em Postgres cru), 28 por `relation`
+(tabelas de `auth`/`storage`/`realtime` e falhas em cascata), 11 por `schema`,
+10 por `extension` e 1 por `type vector` (pgvector, pg_net, pg_cron não estão
+instalados aqui). Um replay conclusivo exige um banco Supabase efêmero (branch
+do projeto), e isso depende da Management API, que nesta sessão responde 403.
+
+**O que o replay revelou e NÃO depende de plataforma — dois arquivos com SQL
+inválido, que nunca aplicaram em lugar nenhum:**
+
+| migration                                              | erro                                                                                          | o que ela tentava fazer                                                                                              |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `20260530000002_enable_rls_and_remove_env_risk.sql:51` | `syntax error at or near "NOT"` — PostgreSQL **não suporta** `CREATE POLICY IF NOT EXISTS`    | criar 10 policies em `sales`, `activities`, `sales_goals`, `activity_goals`, `achievements`, `conversation_analyses` |
+| `20261013120000_agenda_crons_maquina_vendas.sql:125`   | `syntax error at or near "LOOP"` — `FOREACH v_job SLICE 1 LOOP` **sem a cláusula `IN ARRAY`** | agendar 12 crons da "máquina de vendas"                                                                              |
+
+**Nenhuma das duas deixou lacuna hoje**, e isso foi conferido:
+
+- as seis tabelas da primeira estão protegidas por outras policies, com RLS
+  ligado: `sales` 12 policies, `sales_goals` 4, `activity_goals` 4,
+  `conversation_analyses` 4, `activities` 3, `achievements` 2 (contado em
+  `supabase/schema.sql`, que reflete o banco vivo). Nenhum dos 10 nomes que a
+  migration quebrada tentava criar existe lá — ou seja ela falhou mesmo, e
+  outras migrations cobriram o terreno com nomes diferentes;
+- os crons da segunda foram agendados por
+  `20261112224500_fix_agenda_crons_maquina_vendas.sql` — o próprio nome do
+  arquivo diz "fix" — e a sonda de 01/12 achou 49 jobs em `cron.job`, todos
+  ativos.
+
+**O que fazer com os dois arquivos é DECISÃO DO DONO, e consertar é mais
+perigoso que deixar.** Os dois estão (presumivelmente) registrados em
+`supabase_migrations.schema_migrations`, então editá-los não reaplica nada em
+produção — o valor seria só tornar o conjunto replayável, o que interessa ao
+plano de recuperação de desastre (`docs/DR_PLAN.md`: sem replay, não se
+reconstrói o banco a partir do repo). Mas se eles **não** estiverem no ledger,
+corrigir a sintaxe os torna aplicáveis no próximo push, e aí:
+
+- a primeira acrescentaria `sales_select_policy ... FOR SELECT TO authenticated
+USING (true)` por cima das 12 policies atuais de `sales`. Policies são **OR**:
+  uma permissiva com `USING (true)` **abre a tabela inteira** para qualquer
+  usuário autenticado. O mesmo nas outras cinco;
+- a segunda reagendaria os 12 crons, e `cron.schedule` com `jobname` existente
+  **atualiza no lugar** — foi exatamente assim que uma regressão de cron entrou
+  em silêncio em `20261125110000` (ver o conserto de 02/12 na #894).
+
+Logo, a ordem correta é: **primeiro ler o ledger** (`SELECT version FROM
+supabase_migrations.schema_migrations WHERE version IN ('20260530000002',
+'20261013120000')`) e só então decidir. Enquanto o acesso ao banco estiver em
+403, nada a fazer nos dois arquivos — e eu não os toquei.
