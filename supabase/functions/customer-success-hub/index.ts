@@ -3,6 +3,7 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { recommendedAction } from "./recommended-action.ts";
 
 interface HealthFactor {
   label: string;
@@ -22,12 +23,6 @@ interface AccountHealth {
   total_revenue: number;
   recommended_action: string;
   health_factors?: HealthFactor[];
-  engagement_radar?: {
-    usage: number;
-    sentiment: number;
-    support: number;
-    financial: number;
-  };
 }
 
 Deno.serve(withRequestId("customer-success-hub", async (req, _ctx) => {
@@ -111,7 +106,18 @@ Deno.serve(withRequestId("customer-success-hub", async (req, _ctx) => {
           Math.min(100, score - daysSince + (acc.tier === 'enterprise' ? 20 : 0))
         );
 
-        const action = 'Manter cadência regular';
+        // Antes: `const action = 'Manter cadência regular'` — a MESMA frase
+        // para toda conta do sistema, exibida na tela como se fosse plano por
+        // conta. Agora cada frase cita os números medidos desta conta.
+        const action = recommendedAction({ churnRisk, daysSince, score, expansionPotential });
+
+        // O fator 'Suporte' era `{ status: 'good', value: 'Normal' }` fixo:
+        // não existe fonte de dado de suporte neste sistema, então afirmar
+        // que o suporte está normal é inventar. Saiu.
+        //
+        // 'Score da conta' entra no lugar com o número real de account_score,
+        // e o rótulo diz o que é — o antigo 'Sentimento' derivava do mesmo
+        // account_score, não de sentimento nenhum.
         const factors: HealthFactor[] = [
           {
             label: 'Atividade',
@@ -119,19 +125,11 @@ Deno.serve(withRequestId("customer-success-hub", async (req, _ctx) => {
             value: `${daysSince}d`,
           },
           {
-            label: 'Sentimento',
+            label: 'Score da conta',
             status: score < 40 ? 'bad' : score < 70 ? 'warning' : 'good',
-            value: score > 70 ? 'Positivo' : score > 40 ? 'Neutro' : 'Negativo',
+            value: `${score}/100`,
           },
-          { label: 'Suporte', status: 'good', value: 'Normal' },
         ];
-
-        const radar = {
-          usage: Math.round(score * 0.8),
-          sentiment: score,
-          support: 90,
-          financial: 100,
-        };
 
         return {
           account_id: acc.id,
@@ -145,7 +143,6 @@ Deno.serve(withRequestId("customer-success-hub", async (req, _ctx) => {
           total_revenue: acc.annual_revenue ?? 0,
           recommended_action: action,
           health_factors: factors,
-          engagement_radar: radar,
         };
       });
 

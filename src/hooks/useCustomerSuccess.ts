@@ -19,12 +19,6 @@ export interface AccountHealth {
   total_revenue: number;
   recommended_action: string;
   health_factors?: HealthFactor[];
-  engagement_radar?: {
-    usage: number;
-    sentiment: number;
-    support: number;
-    financial: number;
-  };
 }
 
 interface CustomerSuccessSummary {
