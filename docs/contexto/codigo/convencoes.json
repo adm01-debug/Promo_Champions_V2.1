@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(db): types.ts com a RPC de claim do e-mail em lote (#872)",
+   "docs: o banco de produção não tem nenhum dado real (corrige o bloco 2) (#874)",
    "docs: corrige o bloco 12, o CHANGELOG do repo privado e mede as cadências (#871)",
    "docs: confere a identidade do banco antes de escrever (#869)",
-   "fix(services): mudança de estágio do workflow deixa de mentir quando a RLS barra (#865)",
-   "fix(services): reserva atômica antes de reenviar e-mail em lote (#857)",
-   "docs: corrige a classificacao de 3 itens que eu dei como meus (#866)"
+   "fix(services): mudança de estágio do workflow deixa de mentir quando a RLS barra (#865)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

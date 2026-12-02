@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "aeccd1cbf250df6e14ecd0b44abf8294f9326cb8",
+  "commit": "d61e7f0ddf5e2c891aa7b8fcaefa79af29520309",
   "branch": "main",
-  "data_commit": "2026-12-02T03:46:51Z",
+  "data_commit": "2026-12-02T05:13:17Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d61e7f0",
+    "data": "2026-12-02",
+    "assunto": "chore(db): types.ts com a RPC de claim do e-mail em lote (#872)"
+   },
+   {
+    "sha": "639d691",
+    "data": "2026-12-02",
+    "assunto": "docs: o banco de produção não tem nenhum dado real (corrige o bloco 2) (#874)"
+   },
    {
     "sha": "aeccd1c",
     "data": "2026-12-02",
@@ -121,16 +131,6 @@
     "sha": "f802ffc",
     "data": "2026-12-01",
     "assunto": "fix(bi): alertas de inteligência passam a vir do banco, não de literais (#844)"
-   },
-   {
-    "sha": "a856da3",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): troca promessa vazia por ação verificável em 4 telas (#843)"
-   },
-   {
-    "sha": "1128284",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): liga os botões sem ação do pulso, pipeline, arena e CS (#842)"
    }
   ],
   "arquivos_mudados_7d": 397,
@@ -160,12 +160,12 @@
     "mudancas": 68
    },
    {
-    "pasta": "src/components/analytics",
-    "mudancas": 61
-   },
-   {
     "pasta": "src/hooks/win-loss",
     "mudancas": 60
+   },
+   {
+    "pasta": "src/components/analytics",
+    "mudancas": 59
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -214,11 +214,11 @@
     "mudancas": 16
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 13
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 14
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "deno.lock",
     "mudancas": 13
    },
    {
@@ -266,6 +266,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
+    "mudancas": 4
+   },
+   {
     "arquivo": "docs/DEPLOYMENT.md",
     "mudancas": 4
    },
@@ -292,10 +296,6 @@
    {
     "arquivo": "src/pages/FeatureFlagsAdmin.tsx",
     "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/Index.tsx",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3832,
   "arquivos_codigo": 2721,
-  "linhas_codigo": 463506,
+  "linhas_codigo": 463520,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -612,7 +612,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 26856
+   "linhas": 26870
   },
   "src/lib": {
    "arquivos": 86,
@@ -678,7 +678,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26463
+   "linhas": 26477
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

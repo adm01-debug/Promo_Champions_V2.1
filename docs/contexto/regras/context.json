@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "aeccd1cbf250df6e14ecd0b44abf8294f9326cb8",
+  "sha": "d61e7f0ddf5e2c891aa7b8fcaefa79af29520309",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 04:27 UTC",
+  "generated_at": "2026-12-02 05:14 UTC",
   "files_total": 3845,
   "code_files": 3467,
   "code_lines": 501804
@@ -307849,10 +307849,28 @@
   }
  },
  "git": {
-  "sha": "aeccd1cbf250df6e14ecd0b44abf8294f9326cb8",
+  "sha": "d61e7f0ddf5e2c891aa7b8fcaefa79af29520309",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d61e7f0",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "chore(db): types.ts com a RPC de claim do e-mail em lote (#872)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
+   {
+    "sha": "639d691",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "docs: o banco de produção não tem nenhum dado real (corrige o bloco 2) (#874)",
+    "files": [
+     "docs/DECISOES_PENDENTES_DO_DONO.md"
+    ]
+   },
    {
     "sha": "aeccd1c",
     "date": "2026-12-02",
@@ -308176,36 +308194,16 @@
      "src/pages/WorkflowsPage.tsx",
      "vite.config.ts"
     ]
-   },
-   {
-    "sha": "5b01c74",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "feat(auth): 2FA obrigatório por organização passa a existir de verdade (#837)",
-    "files": [
-     "docs/SECURITY.md",
-     "src/components/auth/ProtectedRoute.tsx",
-     "src/hooks/auth/useMfaEnforcement.test.ts",
-     "src/hooks/auth/useMfaEnforcement.ts",
-     "src/pages/Configuracoes.tsx",
-     "supabase/migrations/20261202013500_flag_mfa_obrigatorio.sql"
-    ]
-   },
-   {
-    "sha": "7f0d41f",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "docs: re-verifica o backlog curado e derruba 5 falsos positivos (#839)",
-    "files": [
-     "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
-     "docs/pendencias/backlog-verificado.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/DECISOES_PENDENTES_DO_DONO.md",
-    3
+    4
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
    ],
    [
     "AGENTS.md",
@@ -308221,10 +308219,6 @@
    ],
    [
     "src/pages/WorkflowsPage.tsx",
-    2
-   ],
-   [
-    "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
     2
    ],
    [
