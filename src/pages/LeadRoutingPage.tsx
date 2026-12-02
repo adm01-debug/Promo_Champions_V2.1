@@ -152,7 +152,12 @@ const LeadRoutingPage = () => {
                                 </Badge>
                               )}
                               {r.filter_state && (
-                                <Badge variant="outline">UF: {r.filter_state}</Badge>
+                                <Badge
+                                  variant="destructive"
+                                  title="O filtro de UF não é aplicado: o sistema não guarda estado/UF do cliente. A regra com UF preenchida não casa com nenhuma venda."
+                                >
+                                  UF: {r.filter_state} (não aplicado)
+                                </Badge>
                               )}
                               {r.filter_source && (
                                 <Badge variant="outline">Fonte: {r.filter_source}</Badge>
