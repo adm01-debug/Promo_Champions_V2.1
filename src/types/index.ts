@@ -50,10 +50,15 @@ export interface Activity {
   /**
    * Espelha o enum public.activity_outcome do banco.
    *
-   * Os valores anteriores ('successful', 'meeting_scheduled') NAO existem no
-   * enum, e foi dessa divergencia que nasceu o filtro morto de
-   * supabase/functions/revops-hub/index.ts:110 — o typecheck nao tinha como
-   * pegar, porque o tipo dizia que aqueles rotulos eram validos.
+   * Os valores anteriores ('successful', 'no_answer', 'callback',
+   * 'not_interested', 'meeting_scheduled') eram de outro desenho: 'successful'
+   * e 'meeting_scheduled' nao existem no enum.
+   *
+   * ISSO NAO FOI A CAUSA do filtro morto do revops-hub — esta interface nao tem
+   * UM consumidor no repositorio, e `supabase/functions/` esta fora do projeto
+   * tsc (tsconfig.app.json: include ["src"]), entao ela nunca alcancaria aquele
+   * arquivo. Esta corrigida aqui so porque uma declaracao que contradiz o banco
+   * e uma armadilha para quem venha a usa-la.
    */
   outcome?:
     | 'connected'

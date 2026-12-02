@@ -114,8 +114,11 @@ Deno.serve(withRequestId("revops-hub", async (req, _ctx) => {
     // esse numero chega na tela como KPI "Eficiencia Atividades"
     // (src/components/revops/RevOpsHub.tsx:191-195).
     //
-    // O vocabulario morto vinha do tipo TS de src/types/index.ts, que declarava
-    // rotulos de outro desenho; por isso o typecheck nao pegava.
+    // Por que o typecheck nunca pegou: supabase/functions/ esta FORA do projeto
+    // tsc (tsconfig.app.json tem include: ["src"]) e o client desta function e
+    // destipado, entao `a.outcome` e string solta aqui. Nao ha type checking
+    // nenhum sobre este literal — nao foi o tipo de src/types/index.ts que
+    // falhou, ele nem alcanca este arquivo.
     //
     // ['connected','scheduled','qualified'] nao e regra nova: e a definicao de
     // "atividade produtiva" que o sistema ja repete em
