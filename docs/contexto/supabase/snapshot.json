@@ -84789,7 +84789,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "010d6f5efc3de21e",
+        "definition_sha": "358cbce1d50df262",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -91801,7 +91801,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 193,
+          "code_total_files": 194,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -91989,7 +91989,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 193,
+          "code_total_files": 194,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -135700,6 +135700,11 @@
         "name": "20261202041500_coaching_dimensao_nao_medida",
         "statements": null,
         "version": "20261202041500"
+      },
+      {
+        "name": "20261202060000_auto_assign_lead_filtros_de_contato",
+        "statements": null,
+        "version": "20261202060000"
       }
     ],
     "policies": [

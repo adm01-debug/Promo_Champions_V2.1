@@ -49,16 +49,61 @@ BEGIN
     RETURN;
   END IF;
 
-  SELECT *
+  SELECT r.*
   INTO v_rule
-  FROM public.lead_routing_rules
-  WHERE is_active IS TRUE
-    AND (filter_min_value IS NULL OR v_sale.amount >= filter_min_value)
-    AND (filter_source IS NULL OR filter_source = v_sale.source)
-  ORDER BY priority ASC, created_at ASC, id ASC
+  FROM public.lead_routing_rules AS r
+  WHERE r.is_active IS TRUE
+    AND (r.filter_min_value IS NULL OR v_sale.amount >= r.filter_min_value)
+    AND (r.filter_source IS NULL OR r.filter_source = v_sale.source)
+    -- Cargo do contato (filter_job_titles): a regra casa se ALGUM contato da
+    -- venda tiver um dos cargos listados. Comparação sem caixa e sem espaço
+    -- nas pontas, porque cargo é texto digitado.
+    AND (
+      r.filter_job_titles IS NULL
+      OR cardinality(r.filter_job_titles) = 0
+      OR EXISTS (
+        SELECT 1
+        FROM public.account_contacts AS ac
+        WHERE ac.sale_id = v_sale.id
+          AND ac.job_title IS NOT NULL
+          AND lower(btrim(ac.job_title)) IN (
+            SELECT lower(btrim(t)) FROM unnest(r.filter_job_titles) AS t
+          )
+      )
+    )
+    -- Papel de compra do contato (filter_role → account_contacts.buying_role).
+    AND (
+      r.filter_role IS NULL
+      OR btrim(r.filter_role) = ''
+      OR EXISTS (
+        SELECT 1
+        FROM public.account_contacts AS ac
+        WHERE ac.sale_id = v_sale.id
+          AND ac.buying_role IS NOT NULL
+          AND lower(btrim(ac.buying_role)) = lower(btrim(r.filter_role))
+      )
+    )
+    -- filter_state (UF) NÃO É AVALIÁVEL: não existe UF em nenhuma tabela do
+    -- banco (varredura nas 450 tabelas do types.ts gerado: nem clients, nem
+    -- accounts, nem sales guardam estado/UF; accounts só tem country). Antes
+    -- desta migration o predicado simplesmente não existia, então uma regra
+    -- com UF preenchida casava como se não tivesse filtro nenhum e mandava
+    -- lead de qualquer estado para o vendedor daquela UF, em silêncio. Agora
+    -- a regra com UF não casa, e o erro abaixo diz o motivo. Para a UF voltar
+    -- a valer é preciso primeiro passar a guardar UF do cliente.
+    AND COALESCE(btrim(r.filter_state), '') = ''
+  ORDER BY r.priority ASC, r.created_at ASC, r.id ASC
   LIMIT 1;
 
   IF NOT FOUND THEN
+    IF EXISTS (
+      SELECT 1 FROM public.lead_routing_rules
+      WHERE is_active IS TRUE
+        AND COALESCE(btrim(filter_state), '') <> ''
+    ) THEN
+      RAISE EXCEPTION 'Nenhuma regra ativa é compatível: existe regra com filtro de UF, que o sistema não avalia porque não há UF cadastrada no cliente'
+        USING ERRCODE = 'P0001';
+    END IF;
     RAISE EXCEPTION 'Nenhuma regra ativa é compatível com a venda'
       USING ERRCODE = 'P0001';
   END IF;
