@@ -70,3 +70,21 @@ Deno.test('execution_count entra no select, senao o contador volta a 1', async (
     'sem execution_count no select, (wf.execution_count ?? 0) + 1 grava sempre 1',
   );
 });
+
+// O executor irmao (execute-workflow) tinha a MESMA linha com o mesmo defeito:
+// callerClient.from("sales").update(...).eq(...) sem olhar linha afetada, e o
+// histórico em automation_runs registrava status "success" para venda que a
+// RLS barrou.
+Deno.test('execute-workflow tambem verifica a linha afetada no estagio', async () => {
+  const s = await Deno.readTextFile(new URL('../execute-workflow/index.ts', import.meta.url));
+  const update = s.indexOf('.update({ stage: u.stage })');
+  assert(update >= 0, 'a mudanca de estagio precisa continuar existindo');
+  assert(
+    s.slice(update, update + 200).includes('.select("id")'),
+    'sem .select("id") a RLS barrada passaria como sucesso',
+  );
+  assert(
+    /\.length === 0/.test(s.slice(s.indexOf('em.action === "update_stage"'), s.indexOf('em.action === "update_stage"') + 500)),
+    'zero linha afetada precisa virar erro no resultado da acao',
+  );
+});
