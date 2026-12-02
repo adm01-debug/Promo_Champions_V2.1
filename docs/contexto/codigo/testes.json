@@ -379,12 +379,12 @@
   {
    "arquivo": "src/components/clients/OrderDetailsDialog.test.tsx",
    "tipo": "unit",
-   "linhas": 166,
+   "linhas": 246,
    "testa": [
     "src/components/clients/Client360ViewHelpers.ts",
     "src/components/clients/OrderDetailsDialog.tsx"
    ],
-   "casos": 6
+   "casos": 11
   },
   {
    "arquivo": "src/components/competitive/BattleArena.test.tsx",

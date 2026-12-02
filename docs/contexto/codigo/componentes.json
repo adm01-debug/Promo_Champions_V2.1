@@ -3731,7 +3731,7 @@
     "OrderDetailsDialog"
    ],
    "export_default": null,
-   "linhas": 418,
+   "linhas": 399,
    "dominio": "components/clients",
    "hooks_locais": [
     "useDealStageVelocity"

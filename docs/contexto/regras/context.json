@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f802ffca0eb17c98c46d2481830dfc0782b22ec2",
+  "sha": "0289c8782d3a6c75852e8761a40a3da1ac0cbc7f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 00:06 UTC",
+  "generated_at": "2026-12-02 00:17 UTC",
   "files_total": 3822,
   "code_files": 3446,
-  "code_lines": 498465
+  "code_lines": 498529
  },
  "version": "1.3.2",
- "facts_hash": "665c631f59a2730b",
+ "facts_hash": "d6c77557e6943206",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -108280,7 +108280,7 @@
   {
    "module": "src/components",
    "files": 1263,
-   "lines": 197972,
+   "lines": 198036,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -125062,6 +125062,10 @@
    {
     "file": "src/components/clients/Client360ViewHelpers.ts",
     "text": "Extracted to keep the main component below the 400-LoC limit."
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.tsx",
+    "text": "O bloco de totais mostrava \"Subtotal Bruto\", \"Desconto de"
    },
    {
     "file": "src/components/competitive/FeatureComparison.tsx",
@@ -144137,30 +144141,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/clients/OrderDetailsDialog.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/clients/OrderDetailsDialog.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/clients/OrderDetailsDialog.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/clients/OrderDetailsDialog.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
     "file": "src/components/clients/OrdersTable.tsx",
     "field": "status",
     "value": "completed",
@@ -161513,6 +161493,30 @@
    {
     "file": "src/components/clients/OrderDetailsDialog.test.tsx",
     "name": "mostra o erro em vez de fingir que nao ha historico"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "OrderDetailsDialog — nada de dado fabricado"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "nao afirma garantia, desconto, imposto nem quantidade que o banco nao tem"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "nao finge etapa de pagamento, faturamento nem entrega"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "o marco de fechamento usa closed_at, nao a data de criacao"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "sem closed_at o fechamento aparece pendente, sem data inventada"
+   },
+   {
+    "file": "src/components/clients/OrderDetailsDialog.test.tsx",
+    "name": "o selo de versao so aparece quando a venda tem versao"
    },
    {
     "file": "src/components/competitive/BattleArena.test.tsx",
@@ -238899,7 +238903,7 @@
   },
   "src/components/clients/Client360ViewHelpers.ts": {
    "path": "src/components/clients/Client360ViewHelpers.ts",
-   "lines": 70,
+   "lines": 73,
    "exports": [
     "interface SelectedOrder",
     "const formatCurrency",
@@ -239054,8 +239058,11 @@
   },
   "src/components/clients/OrderDetailsDialog.test.tsx": {
    "path": "src/components/clients/OrderDetailsDialog.test.tsx",
-   "lines": 166,
+   "lines": 246,
    "is_test": true,
+   "rule_comments": [
+    "sales nao tem coluna de garantia, desconto, imposto ou quantidade."
+   ],
    "tests": [
     "OrderDetailsDialog — exportar detalhes",
     "exporta os campos que existem de verdade no pedido",
@@ -239064,12 +239071,18 @@
     "so consulta o historico depois que o usuario abre",
     "lista as transicoes de etapa com entrada, saida e duracao",
     "diz que nao ha registro em vez de mostrar lista vazia",
-    "mostra o erro em vez de fingir que nao ha historico"
+    "mostra o erro em vez de fingir que nao ha historico",
+    "OrderDetailsDialog — nada de dado fabricado",
+    "nao afirma garantia, desconto, imposto nem quantidade que o banco nao tem",
+    "nao finge etapa de pagamento, faturamento nem entrega",
+    "o marco de fechamento usa closed_at, nao a data de criacao",
+    "sem closed_at o fechamento aparece pendente, sem data inventada",
+    "o selo de versao so aparece quando a venda tem versao"
    ]
   },
   "src/components/clients/OrderDetailsDialog.tsx": {
    "path": "src/components/clients/OrderDetailsDialog.tsx",
-   "lines": 418,
+   "lines": 399,
    "exports": [
     "function OrderDetailsDialog"
    ],
@@ -239088,27 +239101,10 @@
      "field": "status",
      "value": "completed",
      "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "O bloco de totais mostrava \"Subtotal Bruto\", \"Desconto de"
    ]
   },
   "src/components/clients/OrdersTable.tsx": {
@@ -306094,10 +306090,21 @@
   }
  },
  "git": {
-  "sha": "f802ffca0eb17c98c46d2481830dfc0782b22ec2",
+  "sha": "0289c8782d3a6c75852e8761a40a3da1ac0cbc7f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "0289c87",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(crm): remove dado fabricado do dialog de pedido (#845)",
+    "files": [
+     "src/components/clients/Client360ViewHelpers.ts",
+     "src/components/clients/OrderDetailsDialog.test.tsx",
+     "src/components/clients/OrderDetailsDialog.tsx"
+    ]
+   },
    {
     "sha": "f802ffc",
     "date": "2026-12-01",
@@ -306431,23 +306438,20 @@
      ".github/dependabot.yml",
      ".github/workflows/codeql.yml"
     ]
-   },
-   {
-    "sha": "8f818ce",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(crm): o LTV do Cliente 360 para de contar venda perdida e cancelada (#820)",
-    "files": [
-     "src/hooks/crm/client360Ganhas.test.ts",
-     "src/hooks/crm/client360Ganhas.ts",
-     "src/hooks/crm/useClient360.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
     3
+   ],
+   [
+    "src/components/clients/OrderDetailsDialog.test.tsx",
+    2
+   ],
+   [
+    "src/components/clients/OrderDetailsDialog.tsx",
+    2
    ],
    [
     "deno.lock",
@@ -306482,6 +306486,10 @@
     2
    ],
    [
+    "src/components/clients/Client360ViewHelpers.ts",
+    1
+   ],
+   [
     "src/components/dashboard/modules/IntelligenceAlerts.tsx",
     1
    ],
@@ -306502,14 +306510,6 @@
     1
    ],
    [
-    "src/components/clients/OrderDetailsDialog.test.tsx",
-    1
-   ],
-   [
-    "src/components/clients/OrderDetailsDialog.tsx",
-    1
-   ],
-   [
     "src/components/dashboard/modules/BIProductCard.tsx",
     1
    ],
@@ -306519,10 +306519,6 @@
    ],
    [
     "src/components/pricing/PricingHeader.tsx",
-    1
-   ],
-   [
-    "src/components/pricing/PricingIntelligenceHub.tsx",
     1
    ]
   ]
