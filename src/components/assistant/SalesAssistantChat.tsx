@@ -83,7 +83,6 @@ export function SalesAssistantChat() {
     isListening,
     isProcessingSTT,
     transcript,
-    isApiConfigured,
   } = useElevenLabsVoice({
     defaultVoiceId: savedVoiceId,
     onSpeakStart: () => {},
@@ -380,7 +379,6 @@ export function SalesAssistantChat() {
           onToggleListening={handleToggleListening}
           isProcessingSTT={isProcessingSTT}
           responseMode={responseMode}
-          isApiConfigured={isApiConfigured}
         />
       </CardContent>
     </Card>

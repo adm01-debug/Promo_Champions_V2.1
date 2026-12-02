@@ -21,7 +21,6 @@ interface ChatInputAreaProps {
   onToggleListening: () => void;
   isProcessingSTT: boolean;
   responseMode: 'text' | 'audio' | 'both';
-  isApiConfigured: boolean;
 }
 
 export function ChatInputArea({
@@ -38,7 +37,6 @@ export function ChatInputArea({
   onToggleListening,
   isProcessingSTT,
   responseMode,
-  isApiConfigured,
 }: ChatInputAreaProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -101,7 +99,6 @@ export function ChatInputArea({
               onToggleListening={onToggleListening}
               isProcessingSTT={isProcessingSTT}
               responseMode={responseMode}
-              isApiConfigured={isApiConfigured}
             />
           </div>
         </div>

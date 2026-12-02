@@ -22,7 +22,6 @@ interface VoiceControlsProps {
   showSpeakButton?: boolean;
 
   // Status
-  isApiConfigured?: boolean;
   responseMode?: 'text' | 'audio' | 'both';
 
   className?: string;
@@ -36,7 +35,6 @@ export function VoiceControls({
   isLoadingTTS,
   onManualSpeak,
   showSpeakButton,
-  isApiConfigured: _isApiConfigured,
   responseMode = 'text',
   className,
 }: VoiceControlsProps) {
