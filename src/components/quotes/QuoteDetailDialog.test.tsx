@@ -92,6 +92,26 @@ describe('QuoteDetailDialog — botão PDF Original', () => {
     expect(createSignedUrl).not.toHaveBeenCalled();
   });
 
+  // O caso DIFÍCIL, que o teste acima não cobria: host de terceiro QUE CONTÉM o
+  // caminho do bucket. É o que de fato fecha o redirecionamento aberto — o
+  // front nunca abre o endereço recebido, só a URL que ele mesmo assina no
+  // storage do projeto.
+  it('host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto', async () => {
+    createSignedUrl.mockResolvedValue({
+      data: { signedUrl: 'https://assinada.example/x.pdf' },
+      error: null,
+    });
+    renderDialog('https://evil.example/storage/v1/object/public/quote-pdfs/x.pdf');
+
+    fireEvent.click(screen.getByText('PDF Original'));
+
+    await waitFor(() => expect(openSpy).toHaveBeenCalled());
+
+    const abertos = openSpy.mock.calls.map(c => String(c[0]));
+    expect(abertos.some(u => u.includes('evil.example'))).toBe(false);
+    expect(abertos.every(u => u.startsWith('https://assinada.example/'))).toBe(true);
+  });
+
   it('assina o caminho e abre a URL assinada quando o pdf_url é do bucket', async () => {
     createSignedUrl.mockResolvedValue({
       data: { signedUrl: 'https://test.supabase.co/assinada.pdf' },

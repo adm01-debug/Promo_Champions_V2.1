@@ -111,3 +111,34 @@ Deno.test("extrairCaminhoPdf: null quando não há caminho utilizável", () => {
   // `..` escaparia do prefixo do dono, que é o que as policies de storage usam.
   assertEquals(extrairCaminhoPdf("/storage/v1/object/public/quote-pdfs/../outro/x.pdf"), null);
 });
+
+// Os dois casos abaixo guardam defeitos que a revisão adversarial achou
+// EXECUTANDO o validador — não por leitura. Antes do conserto, os dois
+// devolviam `true` e um caminho, o que dava confiança falsa de que a checagem
+// de bucket e a de caminho existiam.
+Deno.test("extrairCaminhoPdf: query e fragmento não entram no caminho do objeto", () => {
+  // Antes: "real.pdf?download=1" — ehUrlPdfDoProjeto aprovava (ela já olhava
+  // url.pathname) e createSignedUrl nunca achava o objeto.
+  assertEquals(
+    extrairCaminhoPdf(`${PROJETO}/storage/v1/object/public/quote-pdfs/real.pdf?download=1`),
+    "real.pdf",
+  );
+  assertEquals(
+    extrairCaminhoPdf(`${PROJETO}/storage/v1/object/public/quote-pdfs/real.pdf#frag`),
+    "real.pdf",
+  );
+});
+
+Deno.test("quote-pdfs tem de ser o SEGMENTO de bucket, não um marcador em qualquer posição", () => {
+  // Antes: true / "evil.pdf", porque o marcador "/quote-pdfs/" era procurado
+  // com indexOf em qualquer posição do caminho.
+  const disfarcada = `${PROJETO}/storage/v1/object/public/avatars/x/quote-pdfs/evil.pdf`;
+  assertEquals(extrairCaminhoPdf(disfarcada), null);
+  assertEquals(ehUrlPdfDoProjeto(disfarcada, PROJETO), false);
+});
+
+Deno.test("formato de legado /quote-pdfs/<caminho> continua extraindo", () => {
+  // Não é regressão aceitável quebrar linha antiga: o conserto ancora o padrão
+  // no início mas mantém o prefixo de storage OPCIONAL.
+  assertEquals(extrairCaminhoPdf("/quote-pdfs/u/ORC-9.pdf"), "u/ORC-9.pdf");
+});

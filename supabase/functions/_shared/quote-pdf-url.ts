@@ -15,7 +15,18 @@
  */
 
 const PREFIXO_STORAGE = "/storage/v1/object/";
-const MARCADOR_BUCKET = "/quote-pdfs/";
+
+/**
+ * O bucket tem de ser o SEGMENTO de bucket, não um marcador em qualquer
+ * posição. Com `indexOf("/quote-pdfs/")` a URL
+ * `<origem>/storage/v1/object/public/avatars/x/quote-pdfs/evil.pdf` era
+ * aprovada e o caminho extraído virava `evil.pdf` — o guard parecia fechado e
+ * não estava. Ancorado no início, e com o prefixo de storage opcional porque
+ * `receive-quote-webhook/index.ts:310` grava a URL pública completa enquanto
+ * valores de legado podem vir como `/quote-pdfs/<caminho>`.
+ */
+const PADRAO_CAMINHO =
+  /^(?:\/storage\/v1\/object\/(?:public|sign|authenticated))?\/quote-pdfs\/(.+)$/;
 
 /** Tamanho máximo aceito, para não gravar texto arbitrário na coluna. */
 export const MAX_PDF_URL_LENGTH = 1024;
@@ -64,10 +75,24 @@ export function ehUrlPdfDoProjeto(valor: unknown, supabaseUrl: string | undefine
  *          `createSignedUrl("")`, que falha com erro obscuro.
  */
 export function extrairCaminhoPdf(caminhoOuUrl: string): string | null {
-  const i = caminhoOuUrl.indexOf(MARCADOR_BUCKET);
-  if (i < 0) return null;
+  if (typeof caminhoOuUrl !== "string" || caminhoOuUrl.length === 0) return null;
 
-  const bruto = caminhoOuUrl.slice(i + MARCADOR_BUCKET.length);
+  // Query e fragmento não fazem parte do caminho do objeto. Sem normalizar,
+  // `.../real.pdf?download=1` extraía `real.pdf?download=1`: `ehUrlPdfDoProjeto`
+  // aprovava (ela já olhava `url.pathname`) e `createSignedUrl` nunca achava o
+  // objeto — guard aprovado e assinatura que nunca sai.
+  let caminho: string;
+  try {
+    caminho = new URL(caminhoOuUrl).pathname;
+  } catch {
+    // Não é URL absoluta: trata como caminho e corta query/fragmento à mão.
+    caminho = caminhoOuUrl.split("#")[0].split("?")[0];
+  }
+
+  const casado = PADRAO_CAMINHO.exec(caminho);
+  if (!casado) return null;
+
+  const bruto = casado[1];
   if (bruto.length === 0) return null;
 
   let decodificado: string;

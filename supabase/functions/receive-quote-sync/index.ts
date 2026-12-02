@@ -194,9 +194,17 @@ async function handleV4(
     !ehUrlPdfDoProjeto(pdfUrlRecebida, Deno.env.get("SUPABASE_URL"))
   ) {
     await logInbound(supabase, {
-      status: "pdf_url_invalid", http_status: 400, event, correlation_key,
+      // 'bad_request' e nao 'pdf_url_invalid': o CHECK
+      // chk_qs_inbound_log_status_allowed (migration 20260707114811:15-17)
+      // so aceita accepted|duplicate|rejected|error|ignored|processed|
+      // method_not_allowed|unauthorized|not_found|bad_request. Com rotulo fora
+      // da lista o INSERT era recusado e logInbound engole a excecao no
+      // try/catch — a recusa ficaria INVISIVEL, exatamente o oposto do que
+      // este bloco existe para fazer. O rotulo especifico vai em error_message.
+      status: "bad_request", http_status: 400, event, correlation_key,
       external_quote_id: externalQuoteId,
-      error_message: "pdf_url precisa ser objeto do bucket quote-pdfs deste projeto",
+      error_message:
+        "pdf_url_invalid: precisa ser objeto do bucket quote-pdfs deste projeto",
       payload: parsed, source: "v4",
     });
     return json(req, { error: "pdf_url_invalid" }, 400);
