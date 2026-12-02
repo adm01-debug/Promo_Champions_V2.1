@@ -111,6 +111,10 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/db01_default_acl_assertions.sql || rc=1
 
+  # Transacional (BEGIN/ROLLBACK proprio), por isso sem --single-transaction.
+  echo "[sql-tests] remote — conquista_territorio_recomputo_assertions.sql (conquista em UPDATE sem contar receita 2x)"
+  remote_suite_psql conquista_territorio_recomputo_assertions.sql || rc=1
+
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"
