@@ -13,6 +13,7 @@ import { useWinLossAnalysis } from '@/hooks/useWinLossAnalysis';
 import { exportToCSV, formatDateForExport } from '@/utils/csvExport';
 import { getLocalISODate } from '@/utils/dateHelpers';
 import { WIN_LOSS_OUTCOME } from '@/constants';
+import { destaqueDeGanho, projecaoDeMelhoria, vulnerabilidade } from './winLossInsights';
 
 const OUTCOME_OPTIONS = [
   { value: 'all' as const, label: 'Todos' },
@@ -39,6 +40,17 @@ export default function WinLossAnalysisPage() {
   );
 
   const activeFilters = (outcome === 'all' ? 0 : 1) + (salesperson === 'all' ? 0 : 1);
+
+  // Os três insights da lateral saem do dado medido (ver winLossInsights.ts).
+  // Antes eram frases fixas com números inventados, ao lado de gráficos reais.
+  const insights = useMemo(() => {
+    if (!data) return null;
+    return {
+      ganho: destaqueDeGanho(data),
+      perda: vulnerabilidade(data),
+      projecao: projecaoDeMelhoria(data),
+    };
+  }, [data]);
 
   const clearFilters = () => {
     setOutcome('all');
@@ -201,8 +213,18 @@ export default function WinLossAnalysisPage() {
                         Destaque de Ganho
                       </p>
                       <p className="text-xs text-muted-foreground leading-relaxed">
-                        A "Rapidez na Resposta" foi citada em 70% das vitórias deste mês.
-                        Mantenha os SLAs agressivos.
+                        {insights?.ganho.motivo ? (
+                          <>
+                            <span className="text-foreground font-semibold">
+                              &quot;{insights.ganho.motivo}&quot;
+                            </span>{' '}
+                            aparece em {insights.ganho.percentual}% das vitórias
+                            registradas ({insights.ganho.ocorrencias} de{' '}
+                            {data?.totalWins ?? 0}).
+                          </>
+                        ) : (
+                          'Nenhuma vitória com motivo registrado ainda. O motivo é preenchido no desfecho do negócio.'
+                        )}
                       </p>
                     </div>
                     <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20">
@@ -210,8 +232,18 @@ export default function WinLossAnalysisPage() {
                         Vulnerabilidade
                       </p>
                       <p className="text-xs text-muted-foreground leading-relaxed">
-                        "Falta de Integração" é a principal razão de perda contra o Player
-                        Y (30% dos casos).
+                        {insights?.perda.motivo ? (
+                          <>
+                            <span className="text-foreground font-semibold">
+                              &quot;{insights.perda.motivo}&quot;
+                            </span>{' '}
+                            é o motivo mais citado nas perdas: {insights.perda.percentual}
+                            % delas ({insights.perda.ocorrencias} de{' '}
+                            {data?.totalLosses ?? 0}).
+                          </>
+                        ) : (
+                          'Nenhuma perda com motivo registrado ainda.'
+                        )}
                       </p>
                     </div>
                   </CardContent>
@@ -226,9 +258,25 @@ export default function WinLossAnalysisPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      Se reduzirmos as perdas por "Preço" em 10% via novos bundles, o Win
-                      Rate geral subirá para{' '}
-                      <span className="text-foreground font-semibold">68%</span>.
+                      {insights?.projecao.winRateProjetado !== null &&
+                      insights?.projecao.motivo ? (
+                        <>
+                          Simulação: recuperar{' '}
+                          {Math.round(insights.projecao.reducao * 100)}% das perdas por{' '}
+                          <span className="text-foreground font-semibold">
+                            &quot;{insights.projecao.motivo}&quot;
+                          </span>{' '}
+                          ({insights.projecao.negociosRecuperados} negócio
+                          {insights.projecao.negociosRecuperados === 1 ? '' : 's'})
+                          levaria o win rate de {insights.projecao.winRateAtual}% para{' '}
+                          <span className="text-foreground font-semibold">
+                            {insights.projecao.winRateProjetado}%
+                          </span>
+                          .
+                        </>
+                      ) : (
+                        'Sem perdas com motivo registrado, não há o que simular aqui.'
+                      )}
                     </p>
                   </CardContent>
                 </Card>
