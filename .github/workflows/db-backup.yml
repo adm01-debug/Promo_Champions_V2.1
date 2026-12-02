@@ -108,21 +108,98 @@ jobs:
           echo "BACKUP_FILE=$FILE" >> "$GITHUB_ENV"
           ls -lh "$FILE"
 
-      - name: Validar restauração do dump (chave + integridade)
+      - name: Restaurar o dump de verdade num Postgres descartável (DR drill)
         if: steps.gate.outputs.run == 'true'
         run: |
           set -euo pipefail
-          # Descriptografa com a MESMA chave do secret e abre o índice com
-          # pg_restore --list: prova que o upload sobe um dump restaurabil.
-          # Chave trocada desde o dump ou arquivo corrompido -> openssl ou
-          # pg_restore falha aqui e o artifact NÃO é publicado.
+          # Descriptografa com a MESMA chave do secret. Chave trocada desde o
+          # dump ou arquivo corrompido -> openssl falha aqui e o artifact NÃO é
+          # publicado.
           CHECK=/tmp/restore-check.dump
           openssl enc -d -aes-256-cbc -pbkdf2 -in "$BACKUP_FILE" -out "$CHECK" \
             -pass env:BACKUP_ENCRYPTION_KEY
+
+          # 1) Índice do dump (o que este passo já fazia).
           docker run --rm -v "$CHECK:/check.dump:ro" postgres:17.6 \
             pg_restore --list /check.dump | sed -n '1,14p'
+
+          # 2) RESTAURAÇÃO DE VERDADE. Abrir o índice prova que o arquivo
+          # não está corrompido; não prova que o banco volta. Este passo sobe
+          # um Postgres descartável no próprio runner e restaura o dump nele —
+          # custo zero, sem projeto Supabase extra, e roda todo dia junto do
+          # backup. docs/DR_PLAN.md §4 pedia esse teste "trimestralmente em
+          # staging" e ele nunca havia sido feito.
+          #
+          # Imagem com pgvector: o dump tem colunas `vector` (busca semântica),
+          # e num Postgres pelado o CREATE EXTENSION falharia e levaria embora
+          # as tabelas que usam o tipo.
+          docker run -d --name dr-drill \
+            -e POSTGRES_PASSWORD=drill -e POSTGRES_DB=drill \
+            pgvector/pgvector:pg17 >/dev/null
+          for _ in $(seq 1 45); do
+            docker exec dr-drill pg_isready -U postgres -q && break
+            sleep 2
+          done
+
+          # Os roles do Supabase não existem aqui, e CREATE POLICY ... TO
+          # authenticated FALHA sem o role: sem isto a restauração perderia as
+          # ~1021 policies de RLS e o drill mediria um banco sem segurança.
+          docker exec dr-drill psql -U postgres -d drill -q -c "
+            DO \$\$
+            DECLARE r text;
+            BEGIN
+              FOREACH r IN ARRAY ARRAY['anon','authenticated','service_role',
+                'authenticator','dashboard_user','pgbouncer','supabase_admin',
+                'supabase_auth_admin','supabase_storage_admin',
+                'supabase_functions_admin','supabase_read_only_user',
+                'supabase_realtime_admin','pgsodium_keyholder'] LOOP
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+                  EXECUTE format('CREATE ROLE %I NOLOGIN NOINHERIT', r);
+                END IF;
+              END LOOP;
+            END \$\$;"
+
+          docker cp "$CHECK" dr-drill:/tmp/d.dump
           rm -f "$CHECK"
-          echo "restore check OK: $BACKUP_FILE abre como dump válido"
+
+          INICIO=$(date -u +%s)
+          # --no-owner: os objetos passam a ser do postgres local. Erros de
+          # extensão ausente (pg_cron, pg_net, pgsodium) e de GRANT são
+          # esperados e não invalidam o dado; o que vale é a medição abaixo.
+          docker exec dr-drill sh -c \
+            'pg_restore -U postgres -d drill --no-owner /tmp/d.dump' \
+            > /tmp/drill.out 2> /tmp/drill.err || true
+          RTO=$(( $(date -u +%s) - INICIO ))
+
+          q() { docker exec dr-drill psql -U postgres -d drill -tAc "$1"; }
+          TABELAS=$(q "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'")
+          POLICIES=$(q "SELECT count(*) FROM pg_policies WHERE schemaname='public'")
+          FUNCOES=$(q "SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public'")
+          VENDAS=$(q "SELECT count(*) FROM public.sales")
+          CLIENTES=$(q "SELECT count(*) FROM public.clients")
+          VENDEDORES=$(q "SELECT count(*) FROM public.salespeople")
+          ERROS=$(grep -c "^pg_restore: error" /tmp/drill.err || true)
+
+          echo "::notice::DR drill — RTO ${RTO}s · tabelas ${TABELAS}/414 · policies RLS ${POLICIES}/1021 · functions ${FUNCOES}/396 · sales ${VENDAS} · clients ${CLIENTES} · salespeople ${VENDEDORES} · erros de restore ${ERROS}"
+          echo "RPO: o dump deste run é de agora; o pior caso em produção é o intervalo do cron (24h)."
+          echo "--- primeiros erros de restore (extensão/role ausente é esperado):"
+          sed -n '1,25p' /tmp/drill.err || true
+
+          # Pisos conservadores: abaixo disto a restauração não trouxe o banco
+          # de volta, e falhar aqui impede o artifact de subir como se
+          # estivesse bom. Os números de referência acima (414/1021/396) são a
+          # produção medida em 2026-12-02; o primeiro run mostra quanto um
+          # Postgres sem as extensões do Supabase consegue recuperar, e os
+          # pisos sobem com essa medida na mão.
+          test "$TABELAS"    -ge 50 || { echo "::error::restauração trouxe só $TABELAS tabelas"; exit 1; }
+          test "$POLICIES"   -ge 1  || { echo "::error::nenhuma policy de RLS restaurada"; exit 1; }
+          test "$FUNCOES"    -ge 1  || { echo "::error::nenhuma function restaurada"; exit 1; }
+          test "$VENDEDORES" -ge 1  || { echo "::error::nenhum vendedor restaurado"; exit 1; }
+          echo "DR drill OK: o dump restaura num Postgres limpo e o conteúdo está lá."
+
+      - name: Derrubar o Postgres do drill
+        if: always()
+        run: docker rm -f dr-drill >/dev/null 2>&1 || true
 
       - name: Upload artifact (retenção 7 dias)
         if: steps.gate.outputs.run == 'true'
