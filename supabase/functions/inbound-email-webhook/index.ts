@@ -80,9 +80,16 @@ async function recordReplyEngagement(
   // deno-lint-ignore no-explicit-any -- clientes Supabase têm generics variados por function
   admin: SupabaseClient<any, any, any>,
   event: ParsedInboundEmailEvent,
+  // Endereço do contato já resolvido pelo chamador. Recebido por parâmetro em
+  // vez de lido de `event.fromEmail` para o conceito valer nos TRÊS pontos que
+  // tocam o contato (supressão, inscrição e este). Em 'reply' os dois quase
+  // sempre coincidem, menos quando `from` vem sem endereço ("Cliente X" sem
+  // <>): aí contactEmail é null e consultar `clients` com a string crua só
+  // gastaria uma query para nunca casar.
+  contactEmail: string | null,
 ): Promise<boolean> {
-  if (!event.fromEmail) return false;
-  const { client } = await resolveClientByEmail(admin, event.fromEmail);
+  if (!contactEmail) return false;
+  const { client } = await resolveClientByEmail(admin, contactEmail);
   if (!client) return false;
   const { error } = await admin.rpc('record_engagement_signal', {
     _contact_id: client.id,
@@ -364,7 +371,7 @@ Deno.serve(
         // e roda só para evento recém-persistido (o guard de upsert acima),
         // então reentrega assinada não conta a mesma resposta duas vezes.
         if (event.eventType === 'reply') {
-          const gravou = await recordReplyEngagement(admin, event);
+          const gravou = await recordReplyEngagement(admin, event, contactEmail);
           if (gravou) {
             replySignals += 1;
           } else {

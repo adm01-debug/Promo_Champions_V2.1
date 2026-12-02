@@ -41,7 +41,7 @@ Deno.test("inbound-email-webhook: falha da busca de inscrição não derruba o e
 
 Deno.test("inbound-email-webhook: sinal de resposta não depende de inscrição casada", async () => {
   const source = await read("./index.ts");
-  const sinal = source.indexOf("recordReplyEngagement(admin, event)");
+  const sinal = source.indexOf("recordReplyEngagement(admin, event, contactEmail)");
   const pausa = source.indexOf("if (matchedEnrollmentId && affectsEnrollment)");
   assert(sinal > 0, "o sinal de resposta deve ser gravado");
   assert(pausa > 0, "a pausa da cadência deve existir");
@@ -58,7 +58,7 @@ Deno.test("inbound-email-webhook: sinal de resposta não depende de inscrição 
 Deno.test("inbound-email-webhook: efeitos só rodam para evento recém-persistido", async () => {
   const source = await read("./index.ts");
   const guard = source.indexOf("if (!insertedRows?.length) continue;");
-  const sinal = source.indexOf("recordReplyEngagement(admin, event)");
+  const sinal = source.indexOf("recordReplyEngagement(admin, event, contactEmail)");
   assert(guard > 0, "o guard de upsert deve existir");
   assert(
     guard < sinal,

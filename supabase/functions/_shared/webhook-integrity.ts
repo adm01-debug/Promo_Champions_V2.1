@@ -230,6 +230,14 @@ export function isEmailTelemetryEvent(
  *   `fromEmail` aqui põe o nosso próprio endereço na lista de opt-out e deixa
  *   o endereço que deu bounce recebendo e-mail para sempre.
  *
+ * Limite conhecido, hoje inofensivo: em bounce do Resend o contato sai do
+ * PRIMEIRO endereço de `data.to`, que é a lista original da mensagem, não
+ * necessariamente o endereço que deu bounce. Todo envio nosso é de um
+ * destinatário só (`send-transactional-email/index.ts` manda `to: [payload.to]`),
+ * então o primeiro é o único. Um envio futuro com 2+ destinatários suprimiria o
+ * contato errado — nesse dia, preferir o endereço que o próprio evento de bounce
+ * carrega.
+ *
  * Devolve null quando o candidato não parece endereço (`data.to` pode vir como
  * "Cliente X" ou "undisclosed-recipients:;", e `recipientEmail` não passa pelo
  * contrato de validação). Null é falha segura: o chamador registra em log e não
