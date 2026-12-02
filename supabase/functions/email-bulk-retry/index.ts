@@ -90,20 +90,23 @@ Deno.serve(withRequestId("email-bulk-retry", async (req, ctx) => {
   try {
     const now = new Date();
 
-    // Só rascunhos aprovados, não enviados e com erro registrado interessam.
-    const { data: rows, error: readError } = await admin
-      .from("email_bulk_drafts")
-      .select(
-        "id, job_id, recipient_email, subject, body, error, retry_count, sent_at, next_retry_at",
-      )
-      .is("sent_at", null)
-      .eq("approved", true)
-      .not("error", "is", null)
-      // Filtra antes do LIMIT para que reprocessamentos futuros não ocupem a
-      // janela e deixem rascunhos já vencidos sem oportunidade de execução.
-      .or(`next_retry_at.is.null,next_retry_at.lte.${now.toISOString()}`)
-      .order("last_error_at", { ascending: true, nullsFirst: true })
-      .limit(SCAN_LIMIT);
+    // RESERVA ANTES DE ENVIAR. Antes isto era um SELECT puro: entre a leitura e
+    // a gravação de `sent_at` (que só acontece depois do envio) não havia
+    // reserva, então duas execuções simultâneas — o cron sobrepondo a anterior,
+    // ou um disparo manual junto do cron — selecionavam as MESMAS linhas e o
+    // cliente recebia o mesmo e-mail duas vezes.
+    //
+    // A RPC (migration 20261202050000) faz o claim com FOR UPDATE SKIP LOCKED e
+    // empurra `next_retry_at` como reserva com prazo: se esta execução morrer
+    // no meio, a linha volta a ser elegível quando a reserva vence, em vez de
+    // ficar presa. Mesmo padrão de claim_pending_cadence_tasks.
+    //
+    // Os critérios de elegibilidade e a ordem (erro mais antigo primeiro) são
+    // os mesmos de antes, agora dentro da RPC.
+    const { data: rows, error: readError } = await admin.rpc(
+      "claim_email_bulk_drafts_for_retry" as never,
+      { p_now: now.toISOString(), p_limit: SCAN_LIMIT } as never,
+    );
 
     if (readError) throw new Error(readError.message);
 
