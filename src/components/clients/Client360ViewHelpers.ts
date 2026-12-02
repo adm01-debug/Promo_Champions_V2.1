@@ -14,7 +14,10 @@ export interface SelectedOrder {
   source?: string;
   is_first_sale?: boolean;
   created_at?: string;
-  version?: string;
+  /** Data real de fechamento (coluna closed_at em sales), nao a de criacao. */
+  closed_at?: string | null;
+  /** Coluna `version` em sales e integer; aqui aceita os dois por seguranca. */
+  version?: number | string | null;
   product_name?: string;
   sku?: string;
   amount?: number | string;
