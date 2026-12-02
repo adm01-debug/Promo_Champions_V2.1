@@ -32,6 +32,9 @@ export const roleConfig: Record<AppRole, RoleConfig> = {
 };
 
 export const resourceLabels: Record<string, string> = {
+  // Permissão curinga (`*`) cadastrada por
+  // supabase/migrations/20261202200000_role_permissions_admin_curinga.sql.
+  '*': 'Acesso total (curinga)',
   dashboard: 'Dashboard',
   analytics: 'Analytics',
   sales: 'Vendas',
@@ -48,6 +51,7 @@ export const resourceLabels: Record<string, string> = {
 };
 
 export const actionLabels: Record<string, string> = {
+  '*': 'Todas as ações',
   view: 'Visualizar',
   create: 'Criar',
   update: 'Editar',

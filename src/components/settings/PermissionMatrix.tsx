@@ -46,6 +46,19 @@ interface RolePermission {
   permission_id: string;
 }
 
+/**
+ * O curinga do admin não pode ser revogado por esta tela.
+ *
+ * `src/hooks/usePermissions.ts` lê a permissão `*` como acesso total; sem esta
+ * travinha um admin se tranca fora de todas as permissões com um clique (ou com
+ * o botão "Desativar Todas" do grupo do curinga). A travinha anterior comparava
+ * com 'manage_roles', nome que não existe em public.permissions, e por isso não
+ * protegia nada.
+ */
+function isPermissaoTravada(role: AppRole, permissionName: string): boolean {
+  return role === 'admin' && permissionName === '*';
+}
+
 export function PermissionMatrix() {
   const { isAdmin } = useUserRoles();
   const queryClient = useQueryClient();
@@ -124,7 +137,10 @@ export function PermissionMatrix() {
         perm => enable && !hasRolePermission(role, perm.id)
       );
       const toDelete = resourcePerms.filter(
-        perm => !enable && hasRolePermission(role, perm.id)
+        perm =>
+          !enable &&
+          hasRolePermission(role, perm.id) &&
+          !isPermissaoTravada(role, perm.name)
       );
 
       if (toInsert.length > 0) {
@@ -269,6 +285,11 @@ export function PermissionMatrix() {
                 resource
               );
               const allEnabled = granted === total;
+              // Grupo onde toda permissão é travada (o curinga do admin) não
+              // pode ser desativado em lote.
+              const grupoTravado = perms.every(perm =>
+                isPermissaoTravada(selectedRole, perm.name)
+              );
 
               return (
                 <Card key={resource} className="border">
@@ -310,7 +331,11 @@ export function PermissionMatrix() {
                                 enable: false,
                               })
                             }
-                            disabled={granted === 0 || bulkToggleMutation.isPending}
+                            disabled={
+                              granted === 0 ||
+                              grupoTravado ||
+                              bulkToggleMutation.isPending
+                            }
                             className="text-xs"
                           >
                             <ToggleLeft className="h-3 w-3 mr-1" />
@@ -325,8 +350,7 @@ export function PermissionMatrix() {
                       {perms.map(perm => {
                         const hasPerm = hasRolePermission(selectedRole, perm.id);
                         const isDisabled =
-                          !isAdmin ||
-                          (selectedRole === 'admin' && perm.name === 'manage_roles');
+                          !isAdmin || isPermissaoTravada(selectedRole, perm.name);
 
                         return (
                           <div
