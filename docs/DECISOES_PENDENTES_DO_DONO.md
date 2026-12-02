@@ -239,6 +239,107 @@ quero sua ciência antes.
 
 ---
 
+## 13. Mais duas correções e um fato novo (02/12, madrugada)
+
+Continuei medindo depois de publicar o bloco 12. Dois itens que eu deixei na sua
+mão **não são mais sua decisão** — um porque eu estava olhando o arquivo errado,
+outro porque eu entendi errado onde está o controle. E um fato que muda o
+tamanho do que falta no módulo de cadências.
+
+### 13.1 CSP: a proteção que eu disse que faltava **já existe** (corrige o 12.3)
+
+No bloco 12.3 escrevi que a CSP tem _"só `frame-ancestors 'self'`, sem
+`script-src`"_, e que eu faria o endurecimento quando você liberasse, porque
+_"CSP errada derruba o app em produção"_.
+
+Eu olhei só o `vercel.json`. A CSP real do app está em `index.html:59`, desde
+24/08, e é estrita:
+
+```
+default-src 'self'; script-src 'self'; worker-src 'self' blob:;
+style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:;
+connect-src 'self' https://*.supabase.co wss://*.supabase.co
+            https://fonts.googleapis.com https://api.pwnedpasswords.com;
+base-uri 'self'; form-action 'self';
+```
+
+`script-src 'self'` **sem** `'unsafe-inline'` e **sem** `'unsafe-eval'` — ou seja,
+exatamente a mitigação que eu prometi. O comentário acima da linha mostra que
+foi feita de propósito: o único `<script>` inline que existia (registro do
+service worker) foi extraído para `register-sw.js` só para poder fechar essa
+diretiva. O `vercel.json` cuida do que `<meta>` não aceita (`frame-ancestors`,
+HSTS, `X-Frame-Options`).
+
+**Nada a decidir.** O token em `localStorage` continua sendo o risco de fundo
+(12.3), e tirá-lo de lá continua sendo mudança de arquitetura — mas o XSS que o
+roubaria já está travado. Única melhora possível, pequena e minha: mandar a
+mesma CSP como **header** no `vercel.json` em vez de `<meta>`, porque header vale
+desde o primeiro byte da página. Não é urgente.
+
+### 13.2 Consentimento de gravação: o discador **é** ponto de controle (corrige o 12.2)
+
+No bloco 12.2 eu disse que o diálogo no discador _"daria uma sensação de
+conformidade sem cobrir o caminho real"_, porque o front não grava áudio.
+
+A primeira parte está certa: não existe `getUserMedia` nem `MediaRecorder` no
+front. A conclusão estava errada. Quem decide gravar é a **Twilio**, e quem manda
+a Twilio gravar é uma function deste sistema:
+`supabase/functions/twilio-call-twiml/index.ts:137-150` responde `do-not-record`
+e só troca por gravação quando `has_phone_consent(telefone,'voice_recording')`
+responde `true`. Então o discador é, sim, onde o consentimento é usado — e não
+havia **nenhuma** tela no sistema capaz de registrar esse consentimento
+(`select count(*) from consent_records` = 0). A gravação estava desligada para
+sempre.
+
+**Já implementei** (PR #870): as RPCs `register_voice_recording_consent` e
+`revoke_voice_recording_consent`, o hook e o diálogo que aparece ao clicar em
+**Ligar** — com "Ligar sem gravar" sempre disponível, para o diálogo nunca
+impedir a ligação. Resolve o lado do vendedor sem policy frouxa: a RPC exige ser
+vendedor cadastrado ou admin/gestor, e cobre todos os clientes com aquele
+telefone, porque a `has_phone_consent` barra a gravação se **qualquer** titular
+daquele número não tiver consentido.
+
+**O que ainda é seu, e é só uma frase:** o texto que o vendedor marca. Entrei com
+um provisório — _"O titular foi informado e autorizou a gravação desta
+chamada."_ — porque sem texto nenhum a tela não existia. Se o seu jurídico quiser
+outra redação (ou outra `legal_basis` que não `consent`), me manda a frase e eu
+troco em um commit.
+
+Continua aberto o **outro** caminho: a gravação/transcrição que entra de fora pelo
+`useCreateRecordingWithAnalysis` não passa por esse portão. Para fechar também
+ali eu preciso saber de onde vem esse áudio hoje (fornecedor, se já coleta
+consentimento).
+
+### 13.3 Cadências: o banco não tem zero regra — tem zero cadência
+
+No bloco 11 registrei _"o banco tem zero regra de inscrição"_. Medi o resto do
+módulo e é mais fundo (produção, 02/12 02:52 UTC):
+
+| tabela                     | linhas |
+| -------------------------- | ------ |
+| `cadences`                 | **0**  |
+| `cadence_enrollment_rules` | **0**  |
+| `prospect_cadences`        | **0**  |
+
+Não é só a regra de automação que falta: **nenhuma cadência existe**. Criar a
+regra primeiro não resolveria nada, porque regra aponta para uma cadência.
+
+A tela existe e está no menu (**Cadências**, `/cadencias`), o motor existe
+(`auto-enroll-cadence` roda e desde a #861 avisa no log que não há regra) e o
+envio existe (`email-bulk-retry`, com reserva atômica desde a #857). Falta o
+**conteúdo**: a sequência de toques — quantos dias depois, e-mail ou ligação, e o
+texto de cada e-mail. Isso é seu, não meu: é o que o cliente lê, assinado pela
+sua empresa.
+
+**Minha recomendação:** comece com uma cadência de 4 toques (D+0 e-mail, D+2
+ligação, D+5 e-mail, D+9 e-mail último contato) e uma regra só para o estágio de
+lead. Me manda os textos dos três e-mails e eu cadastro tudo — cadência, passos e
+regra — e te mostro funcionando numa venda de teste antes de ligar para a base
+real.
+
+---
+
 ## 14. O banco de produção não tem nenhum dado real (02/12, medido)
 
 Isto corrige e substitui o bloco 2, que falava de "receita inflada em 28,6%".
