@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b79f907fd01472e2680edd0376535f1fa45322f7",
+  "sha": "5f30723dcfb4510796284fb545863fa508ea9440",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 02:07 UTC",
+  "generated_at": "2026-12-02 02:30 UTC",
   "files_total": 3842,
   "code_files": 3465,
-  "code_lines": 501511
+  "code_lines": 501553
  },
  "version": "1.3.2",
- "facts_hash": "eb8750470f018fa3",
+ "facts_hash": "2c3cfb7927b5ec51",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -98458,6 +98458,7 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "cadence_enrollment_rules",
      "cadence_steps",
      "cadence_tasks",
      "prospect_cadences",
@@ -109702,7 +109703,7 @@
   {
    "module": "supabase/functions",
    "files": 360,
-   "lines": 71347,
+   "lines": 71389,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -109722,6 +109723,7 @@
     "automation_runs",
     "automation_workflows",
     "bitrix24_sync_logs",
+    "cadence_enrollment_rules",
     "cadence_steps",
     "cadence_tasks",
     "call_coaching_scorecards",
@@ -110771,7 +110773,8 @@
    },
    "cadence_enrollment_rules": {
     "select": [
-     "src/hooks/cadences/useEnrollmentRules.ts"
+     "src/hooks/cadences/useEnrollmentRules.ts",
+     "supabase/functions/auto-enroll-cadence/index.ts"
     ],
     "insert": [
      "src/hooks/cadences/useEnrollmentRules.ts"
@@ -114916,7 +114919,8 @@
     "type"
    ],
    "cadence_enrollment_rules": [
-    "id"
+    "id",
+    "is_active"
    ],
    "cadence_funnel_rules": [
     "id"
@@ -126076,6 +126080,22 @@
    {
     "file": "supabase/functions/auto-enroll-cadence/index.ts",
     "text": "Phase 1: run all rule-match RPCs in parallel (was sequential per saleId)"
+   },
+   {
+    "file": "supabase/functions/auto-enroll-cadence/index.ts",
+    "text": "Falha na consulta da regra NÃO é \"nenhuma regra casou\": antes as duas"
+   },
+   {
+    "file": "supabase/functions/auto-enroll-cadence/index.ts",
+    "text": "esconde erro de banco atrás de um resultado de negócio."
+   },
+   {
+    "file": "supabase/functions/auto-enroll-cadence/index.ts",
+    "text": "Por que nenhuma venda foi inscrita? Sem isto, \"nenhuma regra casou\" e"
+   },
+   {
+    "file": "supabase/functions/auto-enroll-cadence/index.ts",
+    "text": "\"não existe regra cadastrada\" eram indistinguíveis — e hoje, em"
    },
    {
     "file": "supabase/functions/automation-suggestions/index.ts",
@@ -286913,10 +286933,14 @@
   },
   "supabase/functions/auto-enroll-cadence/index.ts": {
    "path": "supabase/functions/auto-enroll-cadence/index.ts",
-   "lines": 196,
+   "lines": 238,
    "tables": [
     {
      "table": "sales",
+     "op": "select"
+    },
+    {
+     "table": "cadence_enrollment_rules",
      "op": "select"
     },
     {
@@ -286942,6 +286966,10 @@
      "salesperson_id",
      "status"
     ],
+    "cadence_enrollment_rules": [
+     "id",
+     "is_active"
+    ],
     "cadence_steps": [
      "cadence_id",
      "day_number",
@@ -286958,7 +286986,11 @@
     "is_admin_or_manager"
    ],
    "rule_comments": [
-    "Phase 1: run all rule-match RPCs in parallel (was sequential per saleId)"
+    "Phase 1: run all rule-match RPCs in parallel (was sequential per saleId)",
+    "Falha na consulta da regra NÃO é \"nenhuma regra casou\": antes as duas",
+    "esconde erro de banco atrás de um resultado de negócio.",
+    "Por que nenhuma venda foi inscrita? Sem isto, \"nenhuma regra casou\" e",
+    "\"não existe regra cadastrada\" eram indistinguíveis — e hoje, em"
    ],
    "temporal": [
     ".gte(\"updated_at\", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())"
@@ -307660,10 +307692,19 @@
   }
  },
  "git": {
-  "sha": "b79f907fd01472e2680edd0376535f1fa45322f7",
+  "sha": "5f30723dcfb4510796284fb545863fa508ea9440",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "5f30723",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(services): auto-enroll diz por que nao inscreveu ninguem (#861)",
+    "files": [
+     "supabase/functions/auto-enroll-cadence/index.ts"
+    ]
+   },
    {
     "sha": "b79f907",
     "date": "2026-12-01",
@@ -308005,19 +308046,6 @@
      "src/components/security/GeoBlockingMap.tsx",
      "src/pages/SecurityDashboard.tsx"
     ]
-   },
-   {
-    "sha": "265e02f",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "feat(ui): integridade de cotação → pedido passa a aparecer no painel (#832)",
-    "files": [
-     "src/components/admin/QuoteToSaleInvariantsCard.test.tsx",
-     "src/components/admin/QuoteToSaleInvariantsCard.tsx",
-     "src/hooks/admin/useQuoteToSaleInvariants.test.ts",
-     "src/hooks/admin/useQuoteToSaleInvariants.ts",
-     "src/pages/AdminDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -308052,6 +308080,10 @@
    [
     "src/components/clients/OrderDetailsDialog.tsx",
     2
+   ],
+   [
+    "supabase/functions/auto-enroll-cadence/index.ts",
+    1
    ],
    [
     "src/components/customer-success/CustomerSuccess360Hub.tsx",
@@ -308095,10 +308127,6 @@
    ],
    [
     "supabase/functions/_shared/webhook-auth.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/webhook-auth_test.ts",
     1
    ]
   ]

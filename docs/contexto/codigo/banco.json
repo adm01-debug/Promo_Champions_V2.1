@@ -7411,7 +7411,9 @@
    ],
    "criada_em": "20260416194432_c11a9419-4322-4cbb-a68e-c82a354b1440.sql",
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "auto-enroll-cadence"
+   ],
    "triggers": [
     "update_enrollment_rules_updated_at"
    ],

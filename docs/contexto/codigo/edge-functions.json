@@ -839,13 +839,14 @@
    "nome": "auto-enroll-cadence",
    "entrada": "supabase/functions/auto-enroll-cadence/index.ts",
    "arquivos": 1,
-   "linhas": 196,
+   "linhas": 238,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [
+    "cadence_enrollment_rules",
     "cadence_steps",
     "cadence_tasks",
     "prospect_cadences",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b79f907fd01472e2680edd0376535f1fa45322f7",
+  "commit": "5f30723dcfb4510796284fb545863fa508ea9440",
   "branch": "main",
-  "data_commit": "2026-12-02T02:06:19Z",
+  "data_commit": "2026-12-02T02:29:23Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5f30723",
+    "data": "2026-12-02",
+    "assunto": "fix(services): auto-enroll diz por que nao inscreveu ninguem (#861)"
+   },
    {
     "sha": "b79f907",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "7f0d41f",
     "data": "2026-12-01",
     "assunto": "docs: re-verifica o backlog curado e derruba 5 falsos positivos (#839)"
-   },
-   {
-    "sha": "b35a6ae",
-    "data": "2026-12-01",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#836)"
    }
   ],
-  "arquivos_mudados_7d": 388,
+  "arquivos_mudados_7d": 389,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3830,
   "arquivos_codigo": 2720,
-  "linhas_codigo": 463312,
+  "linhas_codigo": 463354,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 360,
-   "linhas": 71347
+   "linhas": 71389
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b79f907fd0` · branch `main` · 2026-12-02 02:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5f30723dcf` · branch `main` · 2026-12-02 02:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5172,6 +5172,10 @@ _nenhum item encontrado_
 | Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/analyze-stage-conversion/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/analyze-win-loss/index.ts` |
 | Phase 1: run all rule-match RPCs in parallel (was sequential per saleId) | `supabase/functions/auto-enroll-cadence/index.ts` |
+| Falha na consulta da regra NÃO é "nenhuma regra casou": antes as duas | `supabase/functions/auto-enroll-cadence/index.ts` |
+| esconde erro de banco atrás de um resultado de negócio. | `supabase/functions/auto-enroll-cadence/index.ts` |
+| Por que nenhuma venda foi inscrita? Sem isto, "nenhuma regra casou" e | `supabase/functions/auto-enroll-cadence/index.ts` |
+| "não existe regra cadastrada" eram indistinguíveis — e hoje, em | `supabase/functions/auto-enroll-cadence/index.ts` |
 | 86400000).toISOString()).limit(50), | `supabase/functions/automation-suggestions/index.ts` |
 | 86400000).toISOString()).limit(10000), | `supabase/functions/automation-suggestions/index.ts` |
 | Autenticação antes do limite: o bucket é chaveado pelo usuário, porque o | `supabase/functions/behavioral-analysis/index.ts` |
@@ -5217,8 +5221,4 @@ _nenhum item encontrado_
 | breakdown deve expor matches do competitor com pelo menos uma keyword. | `supabase/functions/detect-winloss-at-risk/competitor_critical_test.ts` |
 | The suggested action MUST contain at least one of the canonical imperative | `supabase/functions/detect-winloss-at-risk/critical_imperative_tokens_test.ts` |
 | Per-family fragments that MUST appear, and fragments that must NOT appear | `supabase/functions/detect-winloss-at-risk/fallback_determinism_test.ts` |
-| outcome must NOT be "won" (which would override to win-string) | `supabase/functions/detect-winloss-at-risk/fallback_determinism_test.ts` |
-| * History-driven catalog validation. For each family in `DEAL_HISTORY_FIXTURES` | `supabase/functions/detect-winloss-at-risk/history_catalog_test.ts` |
-| Either explicit override or group default must be non-empty. | `supabase/functions/detect-winloss-at-risk/history_catalog_test.ts` |
-| 'closed' (86 vendas ganhas) e 'cancelled' (172) entravam como negócio aberto | `supabase/functions/detect-winloss-at-risk/index.ts` |
-| … +190 linhas — lista completa em `context.json` | |
+| … +194 linhas — lista completa em `context.json` | |
