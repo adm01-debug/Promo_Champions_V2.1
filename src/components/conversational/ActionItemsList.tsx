@@ -30,7 +30,7 @@ export const ActionItemsList = ({ recordingId, items }: Props) => {
             onClick={() => createMutation.mutate(recordingId)}
           >
             <Plus className="size-3.5" />
-            Criar atividades
+            Criar tarefas
           </Button>
         </div>
       </CardHeader>
