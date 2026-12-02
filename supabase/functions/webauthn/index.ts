@@ -24,7 +24,7 @@ import type {
   AuthenticationResponseJSON,
   RegistrationResponseJSON,
 } from 'npm:@simplewebauthn/server@14.0.3';
-import { getCorsHeaders } from '../_shared/cors.ts';
+import { allowedOriginPatterns, getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import {
   collectErrors,
@@ -37,6 +37,8 @@ import {
   base64urlToBytes,
   bytesToBase64url,
   expectedOrigins,
+  resolverRpId,
+  rpIdsPermitidos,
 } from '../_shared/webauthn-helpers.ts';
 
 const RP_NAME = 'PROMO CHAMPIONS';
@@ -141,7 +143,28 @@ const handler = async (req: Request): Promise<Response> => {
       return validationErrorResponse(validationErrors, corsHeaders);
     }
 
-    const rpId = body.rpId || req.headers.get(RP_ID_HEADER) || new URL(req.url).hostname;
+    // O RP ID é decidido pelo SERVIDOR. Antes vinha do cliente
+    // (`body.rpId || header || hostname do request`) e era usado como `rpID` ao
+    // gerar as options e como `expectedRPID` ao verificar: quem escolhia o
+    // domínio da credencial era quem chamava. Agora a lista permitida sai da
+    // mesma allowlist de origens do sistema (cors.ts), com WEBAUTHN_RP_IDS para
+    // sobrepor; pedido fora da lista é recusado em vez de aceito.
+    const permitidos = rpIdsPermitidos(
+      Deno.env.get('WEBAUTHN_RP_IDS'),
+      allowedOriginPatterns(),
+    );
+    const resolucao = resolverRpId(
+      body.rpId || req.headers.get(RP_ID_HEADER),
+      permitidos,
+    );
+    if (!resolucao.ok) {
+      return jsonResponse(
+        { error: resolucao.motivo },
+        corsHeaders,
+        resolucao.motivo === 'rp_id_nao_configurado' ? 503 : 400,
+      );
+    }
+    const rpId = resolucao.rpId;
     const origins = expectedOrigins(req.headers.get('Origin'), rpId);
 
     console.info('WebAuthn action:', body.action, 'RP ID:', rpId);
