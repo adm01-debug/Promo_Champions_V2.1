@@ -168,16 +168,33 @@ Deno.serve(withRequestId('deal-risk-digest', async (req, ctx) => {
   }
 
   // 3. Map salesperson_id → user_id (auth uid) via salespeople table.
+  //
+  // A coluna e `auth_user_id`, NAO `user_id`: public.salespeople tem
+  // (id, name, email, avatar_url, commission_rate, is_active, created_at,
+  // updated_at, role, auth_user_id, score_total, squad_id,
+  // notify_sales_in_app, notify_sales_email). Pedir `user_id` devolvia 42703
+  // do PostgREST, e `chunkedIn` com `parallel: true` LANCA nesse caso
+  // (_shared/chunked-in.ts:72) — fora de qualquer try/catch aqui. Ou seja: o
+  // digest quebrava com 500 ANTES de criar uma notificacao, independente do
+  // 401 do cron. Das 28 chamadas a from('salespeople') nas functions, esta era
+  // a unica que pedia `user_id`.
+  //
+  // A chave interna do mapa segue chamando `user_id` de proposito: dali para
+  // baixo (linhas ~211 e ~219) `user_id` designa o uid do auth, que e
+  // exatamente o que `auth_user_id` guarda. Renomear mexeria em pontos que o
+  // conserto nao precisa tocar.
   const sellerIds = Array.from(bySeller.keys());
-  const sellers = await chunkedIn<{ id: string; user_id: string | null; name: string | null }>(
+  const sellers = await chunkedIn<
+    { id: string; auth_user_id: string | null; name: string | null }
+  >(
     sellerIds,
-    (chunk) => admin.from('salespeople').select('id, user_id, name').in('id', chunk),
+    (chunk) => admin.from('salespeople').select('id, auth_user_id, name').in('id', chunk),
     { parallel: true, label: 'deal-risk-digest.sellers' },
   );
 
   const sellerMap = new Map<string, { user_id: string | null; name: string | null }>();
   for (const s of sellers) {
-    sellerMap.set(s.id, { user_id: s.user_id, name: s.name });
+    sellerMap.set(s.id, { user_id: s.auth_user_id, name: s.name });
   }
 
   // 4. Idempotency guard — pull today's digests already sent.
