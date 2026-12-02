@@ -290,10 +290,26 @@ Deno.serve(
           return { executed: true };
         }
         if (name === 'update_lead_score' && targetType === 'lead' && targetId) {
-          await admin
-            .from('leads')
-            .update({ score: args.score })
-            .eq('id', targetId);
+          // `public.leads` NAO EXISTE neste banco: a tabela de score e
+          // `lead_scores`, chaveada por `sale_id` (um lead e uma linha de
+          // `sales`), e e nela que `lead-scoring/index.ts:218` grava. O
+          // `.from('leads').update(...)` anterior falhava em toda execucao, e
+          // o erro era descartado porque ninguem lia o retorno: a run ficava
+          // marcada como executada sem ter escrito nada.
+          //
+          // `factors` e NOT NULL, entao registra de onde veio o score em vez
+          // de gravar `{}` — o explain (predictive-scoring-explain) le esse
+          // campo.
+          const { error: scoreError } = await admin.from('lead_scores').upsert(
+            {
+              sale_id: targetId,
+              score: args.score,
+              factors: { origem: 'ai-agent-orchestrator', tool: name },
+              calculated_at: new Date().toISOString(),
+            },
+            { onConflict: 'sale_id' },
+          );
+          if (scoreError) throw new Error(`update_lead_score_failed: ${scoreError.code}`);
           return { executed: true };
         }
         return null;

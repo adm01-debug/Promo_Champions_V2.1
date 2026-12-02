@@ -127,15 +127,20 @@ Deno.serve(
           .gte('created_at', past90.toISOString())
           .limit(1000),
         supabase.from('clients').select('id, name, total_value, updated_at').limit(500),
-        supabase.from('lead_scores').select('sale_id, total_score').limit(500),
+        // `score`, nao `total_score`: a coluna chama-se `score` em
+        // public.lead_scores (lead-scoring/index.ts:211 grava nela). Pedir
+        // `total_score` fazia o PostgREST devolver 42703 e o `?? []` abaixo
+        // transformava isso em lista vazia — todo deal ficava com score 0 no
+        // forecast, em silencio.
+        supabase.from('lead_scores').select('sale_id, score').limit(500),
       ]);
 
       const openDeals = openDealsRes.data ?? [];
       const closedDeals = allClosedRes.data ?? [];
       const clients = clientsRes.data ?? [];
       const scoreMap = new Map<string, number>();
-      (leadScoresRes.data ?? []).forEach((r: { sale_id: string; total_score: number }) =>
-        scoreMap.set(r.sale_id, r.total_score)
+      (leadScoresRes.data ?? []).forEach((r: { sale_id: string; score: number }) =>
+        scoreMap.set(r.sale_id, r.score)
       );
 
       // FORECAST — probabilidades por estágio vêm de public.stage_probabilities
