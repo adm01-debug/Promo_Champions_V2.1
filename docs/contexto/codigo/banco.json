@@ -12005,7 +12005,7 @@
     "user_id->auth"
    ],
    "criada_em": "20251214012659_3118d383-73c6-4815-a245-4105e62cb87b.sql",
-   "usada_no_front": 26,
+   "usada_no_front": 27,
    "usada_em_edges": [
     "ai-email-composer",
     "bitrix24-sync",
@@ -44018,7 +44018,7 @@
     "source_insight_id->win_loss_insights"
    ],
    "criada_em": "20251213012228_118199a5-ff1f-4d60-b0ed-0ab60e9bfd22.sql",
-   "usada_no_front": 14,
+   "usada_no_front": 15,
    "usada_em_edges": [
     "ai-copilot",
     "create-stagnant-tasks",
@@ -50749,7 +50749,7 @@
   {
    "nome": "get_current_salesperson_id",
    "definida": true,
-   "usada_em": 10
+   "usada_em": 11
   },
   {
    "nome": "get_dashboard_kpis",

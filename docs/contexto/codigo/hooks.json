@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 491,
+ "total": 492,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -3056,6 +3056,32 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/pages/Deduplication.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/customer-success/useAgendarRetencao.ts",
+   "hooks_exportados": [
+    "useAgendarRetencao"
+   ],
+   "linhas": 84,
+   "dominio": "hooks/customer-success",
+   "tabelas": [
+    "clients",
+    "tasks"
+   ],
+   "rpcs": [
+    "get_current_salesperson_id"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/customer-success/ChurnRiskDetailDialog.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -8513,7 +8539,7 @@
     "src/components/customer-success/ChurnRiskDetailDialog.tsx",
     "src/components/customer-success/CustomerSuccessHub.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useCustomTheme.ts",

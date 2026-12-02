@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 332,
+ "total": 333,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 255
+  "unit": 256
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 241
+   "arquivos": 242
   },
   {
    "padrao": "tests/",
@@ -460,6 +460,16 @@
     "src/hooks/conversational/useLiveIntelligenceFeed.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/components/customer-success/ChurnRiskDetailDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 126,
+   "testa": [
+    "src/components/customer-success/ChurnRiskDetailDialog.tsx",
+    "src/hooks/useCustomerSuccess.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/components/customer-success/CustomerSuccessHub.test.tsx",
@@ -2862,6 +2872,7 @@
   "src/components/conversational/ConversationalIntelligenceHub.tsx": 1,
   "src/components/conversational/LiveIntelligenceFeed.tsx": 1,
   "src/components/conversational/intentHelpers.ts": 1,
+  "src/components/customer-success/ChurnRiskDetailDialog.tsx": 1,
   "src/components/customer-success/CustomerSuccessHub.tsx": 1,
   "src/components/dashboard/IntegrationStatusPanel.tsx": 1,
   "src/components/deal-intelligence/NextBestActionPanel.tsx": 1,
@@ -2977,7 +2988,7 @@
   "src/hooks/useCommissionBonuses.ts": 1,
   "src/hooks/useCommissions.ts": 1,
   "src/hooks/useCriticalMoments.ts": 1,
-  "src/hooks/useCustomerSuccess.ts": 1,
+  "src/hooks/useCustomerSuccess.ts": 2,
   "src/hooks/useDealProbability.ts": 1,
   "src/hooks/useDigitalSignatures.ts": 1,
   "src/hooks/useEligibleBonuses.ts": 1,
@@ -3328,6 +3339,7 @@
    "src/hooks/crm/useClientPredictions.ts",
    "src/hooks/crm/useClients.ts",
    "src/hooks/crm/useDeduplicationScan.ts",
+   "src/hooks/customer-success/useAgendarRetencao.ts",
    "src/hooks/customer-success/useCustomerSuccess360.ts",
    "src/hooks/customer-success/useFilteredCS360Data.ts",
    "src/hooks/dashboard/useBIDossierExport.ts",

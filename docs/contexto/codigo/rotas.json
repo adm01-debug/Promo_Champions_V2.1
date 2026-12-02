@@ -5183,6 +5183,7 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAgendarRetencao",
     "useAuth",
     "useBuyingCommittee",
     "useCallback",
@@ -5212,6 +5213,7 @@
     "useUserRoles"
    ],
    "hooks_locais": [
+    "useAgendarRetencao",
     "useAuth",
     "useBuyingCommittee",
     "useCustomerSuccess",
@@ -5231,13 +5233,16 @@
    "tabelas": [
     "access_denied_logs",
     "buying_committee_members",
+    "clients",
     "feature_flags",
     "qbr_reports",
     "salespeople",
+    "tasks",
     "user_roles"
    ],
    "rpcs": [
-    "compute_pipeline_inspection"
+    "compute_pipeline_inspection",
+    "get_current_salesperson_id"
    ],
    "edges": [
     "qbr-generator",
@@ -5255,7 +5260,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,

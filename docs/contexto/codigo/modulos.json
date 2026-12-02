@@ -2212,13 +2212,14 @@
   {
    "modulo": "components/customer-success",
    "arquivos": 12,
-   "testes": 1,
-   "linhas": 2789,
+   "testes": 2,
+   "linhas": 2871,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 11,
    "hooks_locais": [
+    "useAgendarRetencao",
     "useBuyingCommittee",
     "useCustomerSuccess",
     "useCustomerSuccess360",
@@ -2244,10 +2245,13 @@
    ],
    "tabelas": [
     "buying_committee_members",
-    "qbr_reports"
+    "clients",
+    "qbr_reports",
+    "tasks"
    ],
    "rpcs": [
-    "compute_pipeline_inspection"
+    "compute_pipeline_inspection",
+    "get_current_salesperson_id"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -12584,24 +12588,31 @@
   },
   {
    "modulo": "hooks/customer-success",
-   "arquivos": 2,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 216,
+   "linhas": 300,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
    "hooks_locais": [
+    "useAgendarRetencao",
     "useCustomerSuccess360",
     "useFilteredCS360Data"
    ],
    "hooks_definidos": [
+    "useAgendarRetencao",
     "useCustomerSuccess360",
     "useFilteredCS360Data"
    ],
    "edges": [],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "clients",
+    "tasks"
+   ],
+   "rpcs": [
+    "get_current_salesperson_id"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -12613,8 +12624,13 @@
    "papeis": [],
    "diretos": {
     "edges": [],
-    "tabelas": [],
-    "rpcs": []
+    "tabelas": [
+     "clients",
+     "tasks"
+    ],
+    "rpcs": [
+     "get_current_salesperson_id"
+    ]
    },
    "importado_por_outros_modulos": [
     "components/customer-success"
@@ -12624,7 +12640,8 @@
    ],
    "pacotes_externos": [
     "@tanstack/react-query",
-    "date-fns"
+    "date-fns",
+    "sonner"
    ]
   },
   {
@@ -16658,6 +16675,7 @@
     "useAdminFeatureFlags",
     "useAdminStats",
     "useAgendaEvents",
+    "useAgendarRetencao",
     "useAgentRunDetails",
     "useAgentRuns",
     "useAggregateCoachingScorecard",
@@ -18521,6 +18539,7 @@
     "useAdminFeatureFlags",
     "useAdminStats",
     "useAgendaEvents",
+    "useAgendarRetencao",
     "useAgentRunDetails",
     "useAgentRuns",
     "useAggregateCoachingScorecard",

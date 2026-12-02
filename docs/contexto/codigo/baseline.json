@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0289c8782d3a6c75852e8761a40a3da1ac0cbc7f",
+  "commit": "804211c2cde2ba00d280d64388976a5c7efda0d8",
   "branch": "main",
-  "data_commit": "2026-12-01T21:16:25-03:00",
+  "data_commit": "2026-12-01T21:18:36-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "804211c",
+    "data": "2026-12-01",
+    "assunto": "feat(crm): churn mostra o que foi medido e agenda a call de verdade (#846)"
+   },
    {
     "sha": "0289c87",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "862414b",
     "data": "2026-12-01",
     "assunto": "feat(gamification): credita XP de venda no servidor, não só com a tela aberta (#821)"
-   },
-   {
-    "sha": "1b72b49",
-    "data": "2026-12-01",
-    "assunto": "fix(db): comissão paga não pode mais voltar para a fila de pagamento (#808)"
    }
   ],
-  "arquivos_mudados_7d": 342,
+  "arquivos_mudados_7d": 345,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3810,
-  "arquivos_codigo": 2703,
-  "linhas_codigo": 460606,
+  "arquivos_total": 3812,
+  "arquivos_codigo": 2705,
+  "linhas_codigo": 460898,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
   "modulos": 178,
   "componentes": 1297,
-  "hooks": 491,
+  "hooks": 492,
   "edge_functions": 176,
   "tabelas": 423,
   "migrations": 728,
   "cron_jobs": 42,
-  "testes": 332,
+  "testes": 333,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 247
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1263,
-   "linhas": 198037
+   "arquivos": 1264,
+   "linhas": 198245
   },
   "src/config": {
    "arquivos": 7,
@@ -607,8 +607,8 @@
    "linhas": 747
   },
   "src/hooks": {
-   "arquivos": 580,
-   "linhas": 68858
+   "arquivos": 581,
+   "linhas": 68942
   },
   "src/integrations": {
    "arquivos": 5,

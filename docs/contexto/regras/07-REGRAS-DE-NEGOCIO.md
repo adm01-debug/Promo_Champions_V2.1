@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0289c8782d` · branch `main` · 2026-12-02 00:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `804211c2cd` · branch `main` · 2026-12-02 00:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1536,7 +1536,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `fired` | compara | `src/hooks/win-loss/useWebhookAlertHistory.ts` |
 | `status` | `fulfilled` | compara | `supabase/functions/process-call-recording-ingest/index.ts`<br>`supabase/functions/send-push-notification/index.ts` |
 | `status` | `generating` | escreve | `supabase/functions/email-composer-bulk/index.ts` |
-| `status` | `good` | compara, escreve | `src/components/customer-success/CustomerSuccessHub.tsx`<br>`src/hooks/useCustomerSuccess.ts`<br>`supabase/functions/customer-success-hub/index.ts` |
+| `status` | `good` | compara, escreve | `src/components/customer-success/ChurnRiskDetailDialog.tsx`<br>`src/components/customer-success/CustomerSuccessHub.tsx`<br>`src/hooks/useCustomerSuccess.ts`<br>`supabase/functions/customer-success-hub/index.ts` |
 | `status` | `healthy` | compara, escreve | `src/components/atoms/SystemHealthBadge.tsx`<br>`src/components/pipeline-pulse/pulseHelpers.ts`<br>`src/pages/AccountBasedSelling.tsx`<br>`supabase/functions/territory-optimization/index.ts` |
 | `status` | `high` | compara | `src/components/dashboard/modules/OverviewModule.tsx`<br>`src/components/sdr/PredictiveSuccessMap.tsx` |
 | `status` | `hmac_mismatch` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
@@ -1575,7 +1575,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
 | `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
 | `status` | `pendente` | compara | `src/components/admin/AdminSystemStatus.tsx` |
-| `status` | `pending` | compara, escreve, filtra | `src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>`src/components/clients/OrdersTimeline.tsx`<br>… +57 |
+| `status` | `pending` | compara, escreve, filtra | `src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>`src/components/clients/OrdersTimeline.tsx`<br>… +58 |
 | `status` | `pending_approval` | compara, filtra | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | `status` | `permanent` | compara | `src/hooks/email/failedDraftsHelpers.ts` |
 | `status` | `practiced` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/hooks/conversational/useCoachingActions.ts` |
@@ -1991,6 +1991,7 @@ _nenhum item encontrado_
 | `email` | type=email | `src/components/auth/AuthFormCard.tsx` |
 | `when` | type=datetime-local | `src/components/coaching/sessions/SessionScheduleDialog.tsx` |
 | `dur` | type=number, min=15, max=240, step=15 | `src/components/coaching/sessions/SessionScheduleDialog.tsx` |
+| `retencao-data` | type=date | `src/components/customer-success/ChurnRiskDetailDialog.tsx` |
 | `sh-email` | type=email | `src/components/deal-intelligence/StakeholderFormDialog.tsx` |
 | `ai-to` | type=email | `src/components/email/AIEmailComposerDialog.tsx` |
 | `target` | type=number, min=1 | `src/components/gamification/CreateChallengeDialog.tsx` |
@@ -3719,6 +3720,7 @@ _nenhum item encontrado_
 | 500 | `src/hooks/coaching/useSkillGapAnalyzer.ts` |
 | 50 | `src/hooks/conversational/useConversationMetrics.ts` |
 | 1000 | `src/hooks/crm/useDeduplicationScan.ts` |
+| 1 | `src/hooks/customer-success/useAgendarRetencao.ts` |
 | 50 | `src/hooks/deal-intelligence/useCommitteeCoverage.ts` |
 | 100 | `src/hooks/deal-intelligence/useDealHealth.ts` |
 | 30 | `src/hooks/deal-intelligence/useDealHealth.ts` |
@@ -3923,8 +3925,7 @@ _nenhum item encontrado_
 | 1000 | `supabase/functions/renewal-automation/index.ts` |
 | 500 | `supabase/functions/report-embed-public/index.ts` |
 | 500 | `supabase/functions/revenue-forecast-ai/index.ts` |
-| 200 | `supabase/functions/revenue-intelligence/index.ts` |
-| … +41 linhas — lista completa em `context.json` | |
+| … +42 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4336,7 +4337,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2103 testes em 291 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2113 testes em 292 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4398,6 +4399,7 @@ _nenhum item encontrado_
 | `src/services/comboService.test.ts` | 11 | comboService.getComboTier · retorna o maior tier cujo minActions foi atingido · não há gap entre tiers: todo count mapeia para algum tier · comboService.getComboTierIndex … |
 | `tests/e2e/pages-navigation.spec.ts` | 11 | Auth Page · mostra título de login · não redireciona para /auth quando já autenticado (redireciona para /) · Protected Routes — redirect anonymous users to /auth … |
 | `scripts/graphify/extract-code-only.test.mjs` | 10 | publica somente snapshot validado com metadados de origem · aceita escopo de arquivo regular e registra uma única entrada · recusa link simbólico intermediário antes de criar saída externa · recusa link simbólico aninhado no escopo antes de chamar o extrator … |
+| `src/components/customer-success/ChurnRiskDetailDialog.test.tsx` | 10 | ChurnRiskDetailDialog — fatores medidos, nao literais · mostra os fatores que a edge function calculou · nao mostra mais os tres fatores inventados · nao finge comparacao com benchmark de tier … |
 | `src/hooks/auth/useMfaEnforcement.test.ts` | 10 | deveExigirCadastroDeFator — guard de 2FA obrigatorio · flag desligada nao exige nada, mesmo sem fator · enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar · com fator verificado nao redireciona … |
 | `src/hooks/conversational/useLiveIntelligenceFeed.test.ts` | 10 | montarFeed — feed de inteligencia a partir do banco · nao inventa nada: sem linha no banco, feed vazio · transforma objecao, dica de coaching e momento-chave em cartoes · aceita objecao como objeto {text} e descarta item vazio … |
 | `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |

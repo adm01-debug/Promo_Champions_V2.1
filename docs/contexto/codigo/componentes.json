@@ -5691,9 +5691,11 @@
     "ChurnRiskDetailDialog"
    ],
    "export_default": null,
-   "linhas": 142,
+   "linhas": 224,
    "dominio": "components/customer-success",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAgendarRetencao"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -15854,7 +15856,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 546,
+   "usado_por": 547,
    "orfao": false
   },
   {
@@ -16028,7 +16030,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 189,
+   "usado_por": 190,
    "orfao": false
   },
   {
@@ -16042,7 +16044,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 140,
+   "usado_por": 141,
    "orfao": false
   },
   {
