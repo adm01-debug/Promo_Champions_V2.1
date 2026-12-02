@@ -2,13 +2,23 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { usePlaybooks } from '@/hooks/usePlaybooks';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, Search, Users, Star, FileText, Handshake } from 'lucide-react';
+import {
+  BookOpen,
+  Search,
+  Users,
+  Star,
+  FileText,
+  Handshake,
+  PlusCircle,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PlaybookCard } from './PlaybookCard';
 import { PlaybookAdherenceStats } from './PlaybookAdherenceStats';
 import { PlaybookEmptyState } from './PlaybookEmptyState';
+import { PlaybookFormDialog } from './PlaybookFormDialog';
 
 const stageConfig = {
   lead: { label: 'Lead', icon: Users, color: 'bg-muted-foreground' },
@@ -23,6 +33,7 @@ export const PlaybooksManager = () => {
   const { data: playbooks, isLoading } = usePlaybooks();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeStage, setActiveStage] = useState<(typeof stages)[number]>('lead');
+  const [createOpen, setCreateOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -77,14 +88,22 @@ export const PlaybooksManager = () => {
           </div>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Buscar playbooks ou itens..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            className="pl-9 border-border/40 focus:border-primary/50"
-          />
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar playbooks ou itens..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="pl-9 border-border/40 focus:border-primary/50"
+            />
+          </div>
+          {/* Único ponto de entrada da criação quando já existem playbooks —
+              o empty state não aparece nesse caso. Rota é Manager-only. */}
+          <Button onClick={() => setCreateOpen(true)} className="min-h-11 gap-2 shrink-0">
+            <PlusCircle className="h-4 w-4" aria-hidden="true" />
+            Criar Playbook
+          </Button>
         </div>
       </div>
 
@@ -187,6 +206,7 @@ export const PlaybooksManager = () => {
                 <PlaybookEmptyState
                   stageLabel={config.label}
                   isSearching={!!searchQuery.trim()}
+                  onCreate={() => setCreateOpen(true)}
                   onClearSearch={() => setSearchQuery('')}
                 />
               ) : (
@@ -203,6 +223,12 @@ export const PlaybooksManager = () => {
           );
         })}
       </Tabs>
+
+      <PlaybookFormDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        defaultStage={activeStage}
+      />
     </div>
   );
 };
