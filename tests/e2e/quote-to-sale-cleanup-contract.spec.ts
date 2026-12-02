@@ -12,7 +12,7 @@ import { cleanupQuote, convert, seedQuote } from './helpers/quote-to-sale-helper
 /**
  * Contract test para `cleanupQuote`: garante que a ordem de deleção FK-safe
  * remove 100% dos filhos gerados por triggers (sale_notifications_audit,
- * follow_up_notifications, follow_up_audit_logs) sem deixar órfãos.
+ * follow_up_notifications, follow_up_audit_logs, accounts) sem deixar órfãos.
  *
  * Regressão: qualquer nova FK dependente de `sales` que não seja tratada
  * aqui deve quebrar este spec — bloqueando merge silencioso.
@@ -37,6 +37,12 @@ test.describe('Contract: cleanupQuote não deixa órfãos após triggers', () =>
   });
 
   test('cleanup remove sale_notifications_audit, follow_up_notifications e follow_up_audit_logs', async () => {
+    // Marca o inicio para a invariante de `accounts` olhar SO o que esta
+    // execucao criou. O cleanup apaga conta dentro da janela `since` (3h); o
+    // banco tem conta de E2E de execucoes antigas, cuja purga e decisao do
+    // dono, nao deste contrato.
+    const inicioDoTeste = new Date(Date.now() - 60_000).toISOString();
+
     const seed = await seedQuote(client, {
       status: 'won',
       total: 555,
@@ -79,5 +85,19 @@ test.describe('Contract: cleanupQuote não deixa órfãos após triggers', () =>
       .select('*', { count: 'exact', head: true })
       .eq('id', quoteId);
     expect(quotesRem).toBe(0);
+
+    // A conta que o trigger trg_auto_link_sale_to_account criou a partir do
+    // client_name tem de ir junto. Sem esta invariante, cada execução deixava
+    // uma conta em produção: medido em 02/12, 124 de 124 contas do banco eram
+    // sobra de E2E.
+    const { count: contasRem } = await client
+      .from('accounts')
+      .select('*', { count: 'exact', head: true })
+      .like('name', 'E2E Cleanup Contract%')
+      .gte('created_at', inicioDoTeste);
+    expect(
+      contasRem,
+      'accounts criada pelo trigger nesta execucao deveria ir no cleanup'
+    ).toBe(0);
   });
 });

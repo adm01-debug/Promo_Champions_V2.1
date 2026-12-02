@@ -138,6 +138,10 @@ export async function seedQuote(
  *   5. Deletar `sales` (demais filhos caem via CASCADE)
  *   6. Deletar `orders` (FK quote_id -> quotes é SET NULL, precisa delete explícito)
  *   7. Deletar `quotes` (CASCADE remove `quote_items`; delete explícito é defensivo)
+ *   8. Deletar as `accounts` que o trigger `trg_auto_link_sale_to_account`
+ *      criou a partir do `client_name` da sale — a sale morre no passo 5 e a
+ *      conta ficava órfã. Só conta que casa o prefixo, está na janela e não
+ *      tem mais sale apontando para ela.
  * Todos os DELETEs têm erro verificado — silenciar aqui deixava vendas de
  * teste órfãs em produção (invariante orphan_sales do CI).
  * Se `strict=true`, verifica ao final que não sobraram linhas.
@@ -194,6 +198,49 @@ export async function cleanupQuote(
     }
     const { error } = await client.from('sales').delete().in('id', ids);
     if (error) throw new Error(`cleanupQuote: falha ao deletar sales: ${error.message}`);
+  }
+
+  // 8. Contas criadas pelo trigger `trg_auto_link_sale_to_account`, que insere
+  //    em `accounts` (name = trim(client_name)) a cada sale nova. A sale morre
+  //    no passo 5 e a conta ficava: medido em produção em 02/12, 124 de 124
+  //    contas eram sobra de E2E ("E2E SDR Test Lead", "E2E Won Multi 1"...).
+  //    Só apaga conta que casa o prefixo semeado, está na janela `since` e NÃO
+  //    tem mais nenhuma sale apontando para ela.
+  for (const prefix of opts.clientNames ?? []) {
+    const { data: contas, error: cErr } = await client
+      .from('accounts')
+      .select('id, name')
+      .like('name', `${prefix}%`)
+      .gte('created_at', since);
+    if (cErr)
+      throw new Error(
+        `cleanupQuote: falha ao listar accounts '${prefix}%': ${cErr.message}`
+      );
+    for (const conta of contas ?? []) {
+      const { count: vivas } = await client
+        .from('sales')
+        .select('*', { count: 'exact', head: true })
+        .eq('account_id', conta.id as string);
+      if ((vivas ?? 0) > 0) continue;
+      // `.select('id')` porque RLS que barra DELETE devolve erro NULO com 0
+      // linhas: sem conferir, a sobra voltaria a passar silenciosa.
+      const { data: apagadas, error: dErr } = await client
+        .from('accounts')
+        .delete()
+        .eq('id', conta.id as string)
+        .select('id');
+      if (dErr)
+        throw new Error(
+          `cleanupQuote: falha ao deletar account ${conta.name}: ${dErr.message}`
+        );
+      if ((apagadas ?? []).length === 0) {
+        const aviso =
+          `cleanupQuote: account '${conta.name}' não foi apagada (RLS exige admin/gestor: ` +
+          `policy "Managers can delete accounts")`;
+        if (opts.strict) throw new Error(aviso);
+        console.warn(aviso);
+      }
+    }
   }
 
   const { error: oErr } = await client.from('orders').delete().eq('quote_id', quoteId);
