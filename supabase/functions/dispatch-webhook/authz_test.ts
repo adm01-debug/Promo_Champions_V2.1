@@ -29,3 +29,23 @@ Deno.test("dispatch-webhook rejeita chamador sem role operacional", async () => 
   assertStringIncludes(source, "status: 403");
   assertStringIncludes(source, "req.method !== 'POST'");
 });
+
+Deno.test("dispatch-webhook só dispensa o JWT para a service_role", async () => {
+  const source = await Deno.readTextFile(sourceUrl);
+  // O drain da fila webhook_outbox é máquina-a-máquina e não tem JWT de
+  // usuário a propagar (o evento nasce numa trigger). O único atalho aceito é
+  // a service_role, comparada em tempo constante e sem tocar no banco — se
+  // alguém trocar isso por um header solto, este teste quebra.
+  assertStringIncludes(source, "isInternalServiceRequest(req)");
+  assert(
+    !source.includes("req.headers.get('X-Cron-Secret')"),
+    "o atalho interno não deve voltar a aceitar segredo de header neste caminho",
+  );
+  // E o atalho não pode aparecer depois do client de serviço: isso
+  // significaria service_role criado antes de qualquer autorização.
+  assert(
+    source.indexOf("isInternalServiceRequest(req)") <
+      source.indexOf("getServiceClient("),
+    "a autorização interna deve vir antes de criar o client de serviço",
+  );
+});

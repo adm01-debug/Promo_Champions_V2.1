@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { FilaDeEventos } from '@/components/webhooks/FilaDeEventos';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -276,6 +277,7 @@ const WebhooksPage = () => {
             <TabsList>
               <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
               <TabsTrigger value="deliveries">Entregas Recentes</TabsTrigger>
+              <TabsTrigger value="fila">Fila de Eventos</TabsTrigger>
             </TabsList>
 
             <TabsContent value="webhooks" className="space-y-3 mt-4">
@@ -447,6 +449,14 @@ const WebhooksPage = () => {
                   </Card>
                 ))
               )}
+            </TabsContent>
+
+            {/* A fila e o produtor dos nove eventos de negocio (migration
+                20261202130000). Antes dela, so o "test.ping" do botao de teste
+                era entregue: os eventos oferecidos na aba Webhooks nao tinham
+                emissor nenhum. */}
+            <TabsContent value="fila" className="space-y-2 mt-4">
+              <FilaDeEventos />
             </TabsContent>
           </Tabs>
         </motion.div>
