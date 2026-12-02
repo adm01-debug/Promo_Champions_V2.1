@@ -4,6 +4,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { recommendedAction } from "./recommended-action.ts";
+import { fatorDeSuporte, TICKET_ABERTO } from "./fator-suporte.ts";
 
 interface HealthFactor {
   label: string;
@@ -81,6 +82,23 @@ Deno.serve(withRequestId("customer-success-hub", async (req, _ctx) => {
       (chunk) => supabase.from('account_activities').select('account_id, occurred_at').in('account_id', chunk).order('occurred_at', { ascending: false }).limit(chunk.length * 50),
       { parallel: true, label: 'customer-success-hub.activities' },
     );
+    // Tickets de suporte por conta. A #847 removeu o fator "Suporte" alegando
+    // que nao havia fonte; havia — support_tickets, ja consultada pela
+    // customer-success-360. Aqui ele volta medido.
+    const allTickets = await chunkedIn<{ account_id: string; status: string; priority: string }>(
+      accountIds,
+      (chunk) => supabase.from('support_tickets').select('account_id, status, priority').in('account_id', chunk),
+      { parallel: true, label: 'customer-success-hub.tickets' },
+    );
+    const ticketsPorConta = new Map<string, { abertos: number; urgentes: number }>();
+    for (const t of allTickets) {
+      if (!TICKET_ABERTO.includes(t.status)) continue;
+      const cur = ticketsPorConta.get(t.account_id) ?? { abertos: 0, urgentes: 0 };
+      cur.abertos += 1;
+      if (t.priority === 'urgent') cur.urgentes += 1;
+      ticketsPorConta.set(t.account_id, cur);
+    }
+
     const lastActivityByAccount = new Map<string, string>();
     for (const act of allActivities) {
       const cur = lastActivityByAccount.get(act.account_id);
@@ -129,6 +147,7 @@ Deno.serve(withRequestId("customer-success-hub", async (req, _ctx) => {
             status: score < 40 ? 'bad' : score < 70 ? 'warning' : 'good',
             value: `${score}/100`,
           },
+          fatorDeSuporte(ticketsPorConta.get(acc.id) ?? { abertos: 0, urgentes: 0 }),
         ];
 
         return {
