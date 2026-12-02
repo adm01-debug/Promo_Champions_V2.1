@@ -26,6 +26,8 @@
 | 6 | `rows_count` | `integer` | sim |  |  | Coluna rows_count da tabela public.scheduled_report_runs. Tipo PostgreSQL: integer. Aceita NULL. |
 | 7 | `file_path` | `text` | sim |  |  | Coluna file_path da tabela public.scheduled_report_runs. Tipo PostgreSQL: text. Aceita NULL. |
 | 8 | `error_message` | `text` | sim |  |  | Coluna error_message da tabela public.scheduled_report_runs. Tipo PostgreSQL: text. Aceita NULL. |
+| 9 | `recipients_sent` | `integer` | sim |  |  | Quantos e-mails de entrega saíram nesta execução. NULL = execução anterior à entrega por e-mail (20261202110000); 0 com delivery_error = tentou e falhou; 0 sem erro = agendamento sem destinatário. |
+| 10 | `delivery_error` | `text` | sim |  |  | Motivo da falha de entrega, por destinatário (amostra de até 5). NULL = nada falhou. |
 
 
 ## Constraints

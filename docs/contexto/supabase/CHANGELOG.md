@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-02 15:53 UTC
+
+- **colunas** adicionado (2): `public.scheduled_report_runs.delivery_error`, `public.scheduled_report_runs.recipients_sent`
+- **migrations** adicionado (1): `20261202110000_20261202110000_scheduled_report_runs_entrega`
+
 ## 2026-12-02 14:23 UTC
 
 - **functions** adicionado (1): `public.tg_auto_assign_lead_on_sale()`

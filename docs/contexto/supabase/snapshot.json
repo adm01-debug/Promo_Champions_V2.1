@@ -43062,6 +43062,32 @@
         "type": "text"
       },
       {
+        "comment": "Quantos e-mails de entrega saíram nesta execução. NULL = execução anterior à entrega por e-mail (20261202110000); 0 com delivery_error = tentou e falhou; 0 sem erro = agendamento sem destinatário.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "recipients_sent",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "scheduled_report_runs",
+        "type": "integer"
+      },
+      {
+        "comment": "Motivo da falha de entrega, por destinatário (amostra de até 5). NULL = nada falhou.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "delivery_error",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "scheduled_report_runs",
+        "type": "text"
+      },
+      {
         "comment": "Coluna id da tabela public.scheduled_reports. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -135890,6 +135916,11 @@
         "name": "20261202090000_roteamento_de_lead_dispara_na_venda",
         "statements": null,
         "version": "20261202090000"
+      },
+      {
+        "name": "20261202110000_scheduled_report_runs_entrega",
+        "statements": null,
+        "version": "20261202110000"
       }
     ],
     "policies": [

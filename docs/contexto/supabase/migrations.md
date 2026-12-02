@@ -737,3 +737,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261202070000 | [20261202070000_claim_email_bulk_drafts_for_retry](migrations/20261202070000_20261202070000_claim_email_bulk_drafts_for_retry.sql) | 0 |
 | 20261202073000 | [20261202073000_consentimento_de_gravacao_pelo_dialer](migrations/20261202073000_20261202073000_consentimento_de_gravacao_pelo_dialer.sql) | 0 |
 | 20261202090000 | [20261202090000_roteamento_de_lead_dispara_na_venda](migrations/20261202090000_20261202090000_roteamento_de_lead_dispara_na_venda.sql) | 0 |
+| 20261202110000 | [20261202110000_scheduled_report_runs_entrega](migrations/20261202110000_20261202110000_scheduled_report_runs_entrega.sql) | 0 |
