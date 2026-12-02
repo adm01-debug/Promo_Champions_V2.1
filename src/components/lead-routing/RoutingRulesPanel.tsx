@@ -55,7 +55,14 @@ export function RoutingRulesPanel() {
                   {rule.filter_min_value && (
                     <span>Min: {formatBRL(rule.filter_min_value)}</span>
                   )}
-                  {rule.filter_state && <span>UF: {rule.filter_state}</span>}
+                  {rule.filter_state && (
+                    <span
+                      className="text-destructive"
+                      title="O filtro de UF não é aplicado: o sistema não guarda estado/UF do cliente. A regra com UF preenchida não casa com nenhuma venda."
+                    >
+                      UF: {rule.filter_state} (não aplicado)
+                    </span>
+                  )}
                   {rule.filter_source && <span>Origem: {rule.filter_source}</span>}
                 </div>
               </div>

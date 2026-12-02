@@ -19,7 +19,7 @@ interface EnrollResult {
   reason?: string;
 }
 
-Deno.serve(withRequestId('auto-enroll-cadence', async (req, _ctx) => {
+Deno.serve(withRequestId('auto-enroll-cadence', async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -85,12 +85,42 @@ Deno.serve(withRequestId('auto-enroll-cadence', async (req, _ctx) => {
 
     const matched: Array<{ saleId: string; rule_id: string; cadence_id: string; rule_name: string }> = [];
     const noMatchIds: string[] = [];
+    // Falha na consulta da regra NÃO é "nenhuma regra casou": antes as duas
+    // situações caíam no mesmo balde e saíam como `reason: "no_match"`, o que
+    // esconde erro de banco atrás de um resultado de negócio.
+    const lookupFailures: Array<{ saleId: string; motivo: string }> = [];
     for (const r of ruleMatchResults) {
-      if (r.error || !r.data || r.data.length === 0) {
+      if (r.error) {
+        lookupFailures.push({ saleId: r.saleId, motivo: r.error.message });
+      } else if (!r.data || r.data.length === 0) {
         noMatchIds.push(r.saleId);
       } else {
         matched.push({ saleId: r.saleId, ...r.data[0] });
       }
+    }
+
+    // Por que nenhuma venda foi inscrita? Sem isto, "nenhuma regra casou" e
+    // "não existe regra cadastrada" eram indistinguíveis — e hoje, em
+    // produção, cadence_enrollment_rules está vazia, então o auto-enroll
+    // nunca inscreve ninguém e isso não aparecia em lugar nenhum.
+    let regrasAtivas: number | null = null;
+    if (noMatchIds.length > 0 || lookupFailures.length > 0) {
+      const { count } = await supabase
+        .from("cadence_enrollment_rules")
+        .select("id", { count: "exact", head: true })
+        .eq("is_active", true);
+      regrasAtivas = count ?? 0;
+      ctx.log(
+        regrasAtivas === 0 || lookupFailures.length > 0 ? "warn" : "info",
+        "auto_enroll_sem_inscricao",
+        {
+          vendas_avaliadas: saleIds.length,
+          sem_regra_compativel: noMatchIds.length,
+          falha_na_consulta: lookupFailures.length,
+          regras_ativas_cadastradas: regrasAtivas,
+          primeiro_erro: lookupFailures[0]?.motivo ?? null,
+        },
+      );
     }
 
     // Phase 2: batch-fetch salesperson_ids for all matched sales (was N queries)
@@ -171,6 +201,11 @@ Deno.serve(withRequestId('auto-enroll-cadence', async (req, _ctx) => {
     // Build consolidated results
     const results: EnrollResult[] = [
       ...noMatchIds.map((saleId) => ({ sale_id: saleId, enrolled: false, reason: "no_match" })),
+      ...lookupFailures.map((f) => ({
+        sale_id: f.saleId,
+        enrolled: false,
+        reason: `rule_lookup_failed: ${f.motivo}`,
+      })),
       ...enrollmentInserts.map((ins) => {
         if (ins.error || !ins.data) {
           return { sale_id: ins.m.saleId, enrolled: false, reason: ins.error?.message ?? "insert_failed" };
@@ -182,7 +217,14 @@ Deno.serve(withRequestId('auto-enroll-cadence', async (req, _ctx) => {
     const enrolledCount = results.filter((r) => r.enrolled).length;
 
     return new Response(
-      JSON.stringify({ processed: results.length, enrolled: enrolledCount, results }),
+      JSON.stringify({
+        processed: results.length,
+        enrolled: enrolledCount,
+        // Quem chama passa a ver o motivo real de zero inscrição.
+        active_rules: regrasAtivas,
+        lookup_failures: lookupFailures.length,
+        results,
+      }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 },
     );
   } catch (e) {
