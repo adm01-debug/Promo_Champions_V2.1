@@ -5794,7 +5794,7 @@
     "CustomerSuccess360Hub"
    ],
    "export_default": null,
-   "linhas": 426,
+   "linhas": 429,
    "dominio": "components/customer-success",
    "hooks_locais": [
     "useCustomerSuccess360",
@@ -5812,7 +5812,7 @@
     "CustomerSuccessHub"
    ],
    "export_default": null,
-   "linhas": 452,
+   "linhas": 456,
    "dominio": "components/customer-success",
    "hooks_locais": [
     "useCustomerSuccess",
