@@ -730,3 +730,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261201220000 | [20261201220000_benchmark_setorial_real](migrations/20261201220000_20261201220000_benchmark_setorial_real.sql) | 0 |
 | 20261201234500 | [20261201234500_winloss_webhook_outbox](migrations/20261201234500_20261201234500_winloss_webhook_outbox.sql) | 0 |
 | 20261202004500 | [20261202004500_award_sale_xp_mantem_total_e_backfill](migrations/20261202004500_20261202004500_award_sale_xp_mantem_total_e_backfill.sql) | 0 |
+| 20261202013500 | [20261202013500_flag_mfa_obrigatorio](migrations/20261202013500_20261202013500_flag_mfa_obrigatorio.sql) | 0 |
+| 20261202032000 | [20261202032000_backfill_xp_vendas_reais](migrations/20261202032000_20261202032000_backfill_xp_vendas_reais.sql) | 0 |

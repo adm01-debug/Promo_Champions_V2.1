@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-02 00:43 UTC
+
+- **functions** alterado (2): `public.award_sale_xp(p_sale_id uuid)`, `public.get_current_salesperson_id()`
+- **migrations** adicionado (2): `20261202013500_20261202013500_flag_mfa_obrigatorio`, `20261202032000_20261202032000_backfill_xp_vendas_reais`
+- **realtime** adicionado (1): `supabase_realtime_messages_publication:realtime.messages_2026_12_05`
+- **realtime** removido (1): `supabase_realtime_messages_publication:realtime.messages_2026_11_28`
+
 ## 2026-12-01 23:15 UTC
 
 - **colunas** adicionado (11): `public.winloss_webhook_outbox.attempts`, `public.winloss_webhook_outbox.created_at`, `public.winloss_webhook_outbox.delivered_at`, `public.winloss_webhook_outbox.event`, `public.winloss_webhook_outbox.id`, `public.winloss_webhook_outbox.last_error`, `public.winloss_webhook_outbox.next_attempt_at`, `public.winloss_webhook_outbox.payload`, `public.winloss_webhook_outbox.sale_id`, `public.winloss_webhook_outbox.status`, `public.winloss_webhook_outbox.updated_at`
