@@ -2534,7 +2534,7 @@
    "nome": "email-bulk-retry",
    "entrada": "supabase/functions/email-bulk-retry/index.ts",
    "arquivos": 2,
-   "linhas": 277,
+   "linhas": 310,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2546,6 +2546,7 @@
     "email_bulk_drafts"
    ],
    "rpcs": [
+    "claim_email_bulk_drafts_for_retry",
     "is_admin_or_manager"
    ],
    "env": [

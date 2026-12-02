@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 730,
+ "migrations": 731,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -299,6 +299,7 @@
   "check_webhook_rate_limit",
   "claim_credit_outbox",
   "claim_daily_challenge_reward",
+  "claim_email_bulk_drafts_for_retry",
   "claim_pending_cadence_tasks",
   "claim_streak_achievements",
   "claim_supply_outbox",
@@ -50511,6 +50512,11 @@
    "nome": "claim_daily_challenge_reward",
    "definida": true,
    "usada_em": 2
+  },
+  {
+   "nome": "claim_email_bulk_drafts_for_retry",
+   "definida": true,
+   "usada_em": 1
   },
   {
    "nome": "claim_pending_cadence_tasks",

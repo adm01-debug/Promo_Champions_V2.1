@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5f30723dcfb4510796284fb545863fa508ea9440",
+  "commit": "1e888d1f7169a9f7fe12dae1e8975b0708d55300",
   "branch": "main",
-  "data_commit": "2026-12-02T02:29:23Z",
+  "data_commit": "2026-12-02T02:44:07Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1e888d1",
+    "data": "2026-12-02",
+    "assunto": "fix(services): reserva atômica antes de reenviar e-mail em lote (#857)"
+   },
+   {
+    "sha": "d21b512",
+    "data": "2026-12-02",
+    "assunto": "docs: corrige a classificacao de 3 itens que eu dei como meus (#866)"
+   },
    {
     "sha": "5f30723",
     "data": "2026-12-02",
@@ -121,19 +131,9 @@
     "sha": "ad77c90",
     "data": "2026-12-01",
     "assunto": "chore(deps): sobe o @xyflow/react para 13 e conserta o alias do zustand (#838)"
-   },
-   {
-    "sha": "5b01c74",
-    "data": "2026-12-01",
-    "assunto": "feat(auth): 2FA obrigatório por organização passa a existir de verdade (#837)"
-   },
-   {
-    "sha": "7f0d41f",
-    "data": "2026-12-01",
-    "assunto": "docs: re-verifica o backlog curado e derruba 5 falsos positivos (#839)"
    }
   ],
-  "arquivos_mudados_7d": 389,
+  "arquivos_mudados_7d": 393,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3830,
+  "arquivos_total": 3831,
   "arquivos_codigo": 2720,
-  "linhas_codigo": 463354,
+  "linhas_codigo": 463387,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 492,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 730,
+  "migrations": 731,
   "cron_jobs": 42,
   "testes": 336,
   "workflows": 32,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 360,
-   "linhas": 71389
+   "linhas": 71422
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5f30723dcf` · branch `main` · 2026-12-02 02:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1e888d1f71` · branch `main` · 2026-12-02 02:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3632,7 +3632,7 @@ _nenhum item encontrado_
 | `const TTL_MS = 5 * 60 * 1000;` | `supabase/functions/semantic-search/index.ts` |
 | `const TTL_MS = 2 * 60 * 1000;` | `supabase/functions/semantic-search-universal/index.ts` |
 | `const VAPID_EXPIRATION_SECONDS = 12 * 60 * 60;` | `supabase/functions/send-push-notification/index.ts` |
-| … +162 linhas — lista completa em `context.json` | |
+| … +163 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -5221,4 +5221,4 @@ _nenhum item encontrado_
 | breakdown deve expor matches do competitor com pelo menos uma keyword. | `supabase/functions/detect-winloss-at-risk/competitor_critical_test.ts` |
 | The suggested action MUST contain at least one of the canonical imperative | `supabase/functions/detect-winloss-at-risk/critical_imperative_tokens_test.ts` |
 | Per-family fragments that MUST appear, and fragments that must NOT appear | `supabase/functions/detect-winloss-at-risk/fallback_determinism_test.ts` |
-| … +194 linhas — lista completa em `context.json` | |
+| … +196 linhas — lista completa em `context.json` | |
