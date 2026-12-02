@@ -153,3 +153,22 @@ Deno.test("as seis ações da tela têm ramo próprio no executor", async () => 
     'sem .select("id") a reatribuição barrada pela RLS passaria como sucesso',
   );
 });
+
+Deno.test("'Ligar Agora' vai em lote próprio de agenda_events", async () => {
+  // A linha de create_call_now_task leva `priority` a mais que a de
+  // create_task. O PostgREST recusa insert em lote com objetos de chaves
+  // diferentes, então os dois tipos não podem compartilhar o mesmo array.
+  const fonte = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  assert(
+    fonte.includes("callTaskRows.push("),
+    "create_call_now_task precisa de array próprio, não taskRows",
+  );
+  assert(
+    fonte.includes('callTaskRows.length > 0\n        ? supabase.from("agenda_events").insert(callTaskRows)'),
+    "o lote de 'Ligar Agora' precisa do próprio insert em agenda_events",
+  );
+  assert(
+    fonte.includes("err = callTaskRes.error?.message"),
+    "o erro do lote de 'Ligar Agora' precisa virar falha da ação",
+  );
+});

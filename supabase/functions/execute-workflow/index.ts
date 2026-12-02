@@ -264,13 +264,17 @@ Deno.serve(withRequestId('execute-workflow', async (req, _ctx) => {
             .select("id")
         ),
       ),
+      callTaskRows.length > 0
+        ? supabase.from("agenda_events").insert(callTaskRows)
+        : Promise.resolve({ error: null }),
     ]);
 
     // Resolve execution results
     let taskIdx = 0, actIdx = 0, stageIdx = 0, notifIdx = 0, ownerIdx = 0;
     for (const em of executedMap) {
       let err: string | undefined;
-      if (em.action === "create_task" || em.action === "create_call_now_task") { err = taskRes.error?.message; taskIdx++; }
+      if (em.action === "create_task") { err = taskRes.error?.message; taskIdx++; }
+      else if (em.action === "create_call_now_task") { err = callTaskRes.error?.message; }
       else if (em.action === "log_activity") { err = activityRes.error?.message; actIdx++; }
       else if (em.action === "update_stage") {
         const r = stageResults[stageIdx];
