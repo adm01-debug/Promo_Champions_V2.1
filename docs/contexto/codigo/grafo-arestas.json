@@ -3551,6 +3551,7 @@
   ],
   "src/components/dialer/ClickToCallButton.tsx": [
    "src/components/dialer/CallStatusBadge.tsx",
+   "src/components/dialer/VoiceConsentDialog.tsx",
    "src/components/ui/button.tsx",
    "src/hooks/dialer/useClickToCall.ts"
   ],
@@ -3579,6 +3580,14 @@
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
    "src/hooks/dialer/usePowerDialer.ts"
+  ],
+  "src/components/dialer/VoiceConsentDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/dialer/useVoiceConsent.ts"
   ],
   "src/components/effects/CyberArenaBackground.tsx": [
    "src/contexts/DashboardThemeContext.tsx",
@@ -8609,6 +8618,9 @@
   ],
   "src/hooks/dialer/usePowerDialer.ts": [
    "src/hooks/use-toast.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/dialer/useVoiceConsent.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/email/emailOptOutMetricsHelpers.ts": [

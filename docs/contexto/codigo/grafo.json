@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2397,
- "arestas": 9892,
+ "nos": 2399,
+ "arestas": 9900,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -14,11 +14,11 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 561
+   "importado_por": 562
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 547
+   "importado_por": 548
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -46,7 +46,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 142
+   "importado_por": 143
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -58,7 +58,7 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 121
+   "importado_por": 122
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
@@ -102,7 +102,7 @@
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 64
+   "importado_por": 65
   },
   {
    "arquivo": "supabase/functions/_shared/rate-limit.ts",

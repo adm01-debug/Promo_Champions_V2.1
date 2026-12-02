@@ -6063,12 +6063,15 @@
     "useQueryClient",
     "useQueueStats",
     "useRebuildQueue",
+    "useRegisterVoiceConsent",
+    "useRevokeVoiceConsent",
     "useSnoozeItem",
     "useState",
     "useToast",
     "useTwilioCredentialsCheck",
     "useUpdateQueue",
-    "useUserRoles"
+    "useUserRoles",
+    "useVoiceRecordingConsent"
    ],
    "hooks_locais": [
     "useAuth",
@@ -6082,11 +6085,14 @@
     "useNextItem",
     "useQueueStats",
     "useRebuildQueue",
+    "useRegisterVoiceConsent",
+    "useRevokeVoiceConsent",
     "useSnoozeItem",
     "useToast",
     "useTwilioCredentialsCheck",
     "useUpdateQueue",
-    "useUserRoles"
+    "useUserRoles",
+    "useVoiceRecordingConsent"
    ],
    "tabelas": [
     "account_contacts",
@@ -6101,7 +6107,10 @@
    ],
    "rpcs": [
     "get_dialer_queue_stats",
-    "next_dialer_item"
+    "has_phone_consent",
+    "next_dialer_item",
+    "register_voice_recording_consent",
+    "revoke_voice_recording_consent"
    ],
    "edges": [
     "dialer-queue-builder",
@@ -6117,7 +6126,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 29
+   "arquivos_puxados": 32
   },
   {
    "protegida": false,

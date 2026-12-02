@@ -6,12 +6,12 @@
    "src/pages (169)"
   ],
   "componentes": [
-   "src/components (1115)",
+   "src/components (1116)",
    "src/pages (176)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (480)",
+   "src/hooks (481)",
    "src/contexts (6)",
    "src/components (4)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (245)",
+   "co-localizado (*.test) (247)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1298)"
+  ".tsx (1299)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(config): para de versionar o cache da CLI do Supabase (#875)",
+   "feat(ui): consentimento de gravação de voz registrável na ligação (#870)",
    "chore(deps): typescript 5.9 para 6.0 (resgate da #779 congelada) (#868)",
    "chore(db): types.ts com a RPC de claim do e-mail em lote (#872)",
-   "docs: o banco de produção não tem nenhum dado real (corrige o bloco 2) (#874)",
-   "docs: corrige o bloco 12, o CHANGELOG do repo privado e mede as cadências (#871)",
-   "docs: confere a identidade do banco antes de escrever (#869)"
+   "docs: o banco de produção não tem nenhum dado real (corrige o bloco 2) (#874)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

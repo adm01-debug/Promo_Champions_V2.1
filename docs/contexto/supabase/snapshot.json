@@ -85661,9 +85661,13 @@
             {
               "file": "supabase/migrations/20261027140000_lgpd_gamificacao_r3.sql",
               "hits": 27
+            },
+            {
+              "file": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
+              "hits": 7
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.anonymize_data_subject",
@@ -91178,6 +91182,10 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/dialer/useVoiceConsent.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/functions/twilio-call-twiml/index.ts",
               "hits": 1
             },
@@ -91188,9 +91196,13 @@
             {
               "file": "supabase/migrations/20261018120000_lgpd_consent_e_optout_por_telefone.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -91836,7 +91848,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 194,
+          "code_total_files": 195,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -92024,7 +92036,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 194,
+          "code_total_files": 195,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",

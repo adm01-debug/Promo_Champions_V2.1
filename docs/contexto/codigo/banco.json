@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 731,
+ "migrations": 732,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -521,6 +521,7 @@
   "refresh_session",
   "regenerate_backup_codes",
   "register_race_daily_checkin",
+  "register_voice_recording_consent",
   "reindex_tables",
   "release_edge_job_lock",
   "reset_pg_stat_statements_weekly",
@@ -528,6 +529,7 @@
   "restore_deleted_record",
   "restore_record",
   "retry_pending_internal_edge_jobs",
+  "revoke_voice_recording_consent",
   "route_unassigned_client_portfolio",
   "schedule_next_qbrs",
   "search_call_library",
@@ -50846,7 +50848,7 @@
   {
    "nome": "has_phone_consent",
    "definida": true,
-   "usada_em": 2
+   "usada_em": 3
   },
   {
    "nome": "has_role",
@@ -50999,7 +51001,17 @@
    "usada_em": 1
   },
   {
+   "nome": "register_voice_recording_consent",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "release_edge_job_lock",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "revoke_voice_recording_consent",
    "definida": true,
    "usada_em": 1
   },

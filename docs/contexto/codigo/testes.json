@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 336,
+ "total": 338,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 259
+  "unit": 261
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 245
+   "arquivos": 247
   },
   {
    "padrao": "tests/",
@@ -509,6 +509,16 @@
     "src/hooks/deal-intelligence/useDealHealth.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/components/dialer/ClickToCallButton.test.tsx",
+   "tipo": "unit",
+   "linhas": 172,
+   "testa": [
+    "src/components/dialer/ClickToCallButton.tsx",
+    "src/hooks/dialer/useClickToCall.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/effects/CyberArenaBackground.test.tsx",
@@ -1145,6 +1155,15 @@
     "src/hooks/dialer/usePowerDialer.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/dialer/useVoiceConsent.test.tsx",
+   "tipo": "unit",
+   "linhas": 149,
+   "testa": [
+    "src/hooks/dialer/useVoiceConsent.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/hooks/email/campaignDeliveryHelpers.test.ts",
@@ -2905,6 +2924,7 @@
   "src/components/customer-success/CustomerSuccessHub.tsx": 1,
   "src/components/dashboard/IntegrationStatusPanel.tsx": 1,
   "src/components/deal-intelligence/NextBestActionPanel.tsx": 1,
+  "src/components/dialer/ClickToCallButton.tsx": 1,
   "src/components/effects/CyberArenaBackground.tsx": 1,
   "src/components/email/aiEmailHelpers.ts": 1,
   "src/components/enablement/SalesEnablementHub.tsx": 1,
@@ -2981,7 +3001,9 @@
   "src/hooks/dashboard/useGoalsDashboard.ts": 1,
   "src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts": 1,
   "src/hooks/deal-intelligence/useDealHealth.ts": 1,
+  "src/hooks/dialer/useClickToCall.ts": 1,
   "src/hooks/dialer/usePowerDialer.ts": 1,
+  "src/hooks/dialer/useVoiceConsent.ts": 1,
   "src/hooks/email/campaignDeliveryHelpers.ts": 1,
   "src/hooks/email/emailOptOutMetricsHelpers.ts": 1,
   "src/hooks/email/failedDraftsHelpers.ts": 1,
@@ -3392,7 +3414,6 @@
    "src/hooks/deal-intelligence/useStageVelocity.ts",
    "src/hooks/deal-intelligence/useWinLoss.ts",
    "src/hooks/designs-inbound/useDesignsInbound.ts",
-   "src/hooks/dialer/useClickToCall.ts",
    "src/hooks/email/useCampaignDeliveryStats.ts",
    "src/hooks/email/useCampaignHealthAlerts.ts",
    "src/hooks/email/useCampaignOptOutRates.ts",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1298,
+ "total": 1299,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -7500,7 +7500,7 @@
     "ClickToCallButton"
    ],
    "export_default": null,
-   "linhas": 108,
+   "linhas": 128,
    "dominio": "components/dialer",
    "hooks_locais": [
     "useCallSession",
@@ -7559,6 +7559,24 @@
    "hooks_locais": [
     "useCreateQueue",
     "useUpdateQueue"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/dialer/VoiceConsentDialog.tsx",
+   "exports": [
+    "VoiceConsentDialog"
+   ],
+   "export_default": null,
+   "linhas": 176,
+   "dominio": "components/dialer",
+   "hooks_locais": [
+    "useRegisterVoiceConsent",
+    "useRevokeVoiceConsent",
+    "useVoiceRecordingConsent"
    ],
    "tabelas": [],
    "edges": [],
@@ -15858,7 +15876,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 547,
+   "usado_por": 548,
    "orfao": false
   },
   {
@@ -15920,7 +15938,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 25,
+   "usado_por": 26,
    "orfao": false
   },
   {
@@ -15961,7 +15979,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 121,
+   "usado_por": 122,
    "orfao": false
   },
   {
@@ -16046,7 +16064,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 142,
+   "usado_por": 143,
    "orfao": false
   },
   {
@@ -16355,7 +16373,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 64,
+   "usado_por": 65,
    "orfao": false
   },
   {

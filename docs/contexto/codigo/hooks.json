@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 492,
+ "total": 493,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -3782,7 +3782,7 @@
    "usado_por_arquivos": [
     "src/components/dialer/ClickToCallButton.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/dialer/usePowerDialer.ts",
@@ -3826,6 +3826,34 @@
     "src/components/dialer/QueueBuilderDialog.tsx",
     "src/pages/PowerDialer.tsx",
     "src/pages/SDRDashboard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/dialer/useVoiceConsent.ts",
+   "hooks_exportados": [
+    "useRegisterVoiceConsent",
+    "useRevokeVoiceConsent",
+    "useVoiceRecordingConsent"
+   ],
+   "linhas": 132,
+   "dominio": "hooks/dialer",
+   "tabelas": [],
+   "rpcs": [
+    "has_phone_consent",
+    "register_voice_recording_consent",
+    "revoke_voice_recording_consent"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/dialer/VoiceConsentDialog.tsx"
    ],
    "coberto_por_testes": 1
   },

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3a30507bbde6cf9b47bbb3d472caf44199503803",
+  "sha": "5f9161a46b3b4c28b8d44835cc7aabef67240725",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 05:27 UTC",
-  "files_total": 3845,
-  "code_files": 3467,
-  "code_lines": 501804
+  "generated_at": "2026-12-02 05:33 UTC",
+  "files_total": 3841,
+  "code_files": 3472,
+  "code_lines": 502625
  },
  "version": "1.3.2",
- "facts_hash": "6c85f7533e1b4d9e",
+ "facts_hash": "1f88d379548510ee",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,9 +433,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1438,
-   ".ts": 1201,
-   ".sql": 746,
+   ".tsx": 1441,
+   ".ts": 1202,
+   ".sql": 747,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -53191,6 +53191,49 @@
      "reservados"
     ]
    },
+   "register_voice_recording_consent": {
+    "args": "p_phone text, p_evidence text DEFAULT NULL",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_clientes integer := 0; v_novos integer := 0; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'nao_autenticado'; END IF; IF NOT ( public.is_admin_or_manager(v_uid) OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = v_uid) ) THEN RAISE EXCEPTION 'sem_permissao_para_registrar_consentimento'; END IF; IF p_phone IS NULL OR COALESCE(public.canonical_phone_key(p_phone), '') = '' THEN RAISE EXCEPTION 'telefone_invalido'; END IF; WITH titulares AS ( SELECT cl.id FROM public.clients cl WHERE cl.phone IS NOT NULL AND cl.deleted_at IS NULL AND public.canonical_phone_key(cl.phone) = public.canonical_phone_key(p_phone) ), novos AS ( INSERT INTO public.cons …",
+    "raises": [
+     "nao_autenticado",
+     "sem_permissao_para_registrar_consentimento",
+     "telefone_invalido"
+    ],
+    "tables": [
+     "clients",
+     "consent_records",
+     "novos",
+     "salespeople",
+     "titulares",
+     "v_clientes"
+    ]
+   },
+   "revoke_voice_recording_consent": {
+    "args": "p_phone text",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_revogados integer := 0; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'nao_autenticado'; END IF; IF NOT ( public.is_admin_or_manager(v_uid) OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = v_uid) ) THEN RAISE EXCEPTION 'sem_permissao_para_revogar_consentimento'; END IF; IF p_phone IS NULL OR COALESCE(public.canonical_phone_key(p_phone), '') = '' THEN RAISE EXCEPTION 'telefone_invalido'; END IF; WITH revogados AS ( UPDATE public.consent_records c SET revoked_at = now(), updated_at = now(), metadata = c.metadata || jsonb_build_object('revoked_by', v_uid) WHERE c.purpose = 'voice_recording' AND c.revoked_at IS NULL AND c.subject_client_id IN …",
+    "raises": [
+     "nao_autenticado",
+     "sem_permissao_para_revogar_consentimento",
+     "telefone_invalido"
+    ],
+    "tables": [
+     "clients",
+     "consent_records",
+     "revogados",
+     "salespeople",
+     "v_revogados"
+    ]
+   },
    "check_rls": {
     "args": "tbl_name text",
     "returns": "boolean",
@@ -68703,6 +68746,7 @@
    "supabase/migrations/20261202041500_coaching_dimensao_nao_medida.sql",
    "supabase/migrations/20261202060000_auto_assign_lead_filtros_de_contato.sql",
    "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
+   "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -74797,6 +74841,38 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "register_voice_recording_consent",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "revoke_voice_recording_consent",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "register_voice_recording_consent",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "revoke_voice_recording_consent",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
    },
    {
     "kind": "grant",
@@ -93880,6 +93956,36 @@
     "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql"
    },
    {
+    "function": "register_voice_recording_consent",
+    "msg": "nao_autenticado",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "register_voice_recording_consent",
+    "msg": "sem_permissao_para_registrar_consentimento",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "register_voice_recording_consent",
+    "msg": "telefone_invalido",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "revoke_voice_recording_consent",
+    "msg": "nao_autenticado",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "revoke_voice_recording_consent",
+    "msg": "sem_permissao_para_revogar_consentimento",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "revoke_voice_recording_consent",
+    "msg": "telefone_invalido",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
     "function": "compute_cohort_retention",
     "msg": "Cohort não encontrado ou sem permissão",
     "src": "supabase/schema.sql"
@@ -95799,7 +95905,7 @@
      "get_dialer_queue_stats",
      "next_dialer_item"
     ],
-    "deps_count": 29
+    "deps_count": 30
    },
    {
     "path": "",
@@ -97191,9 +97297,12 @@
     ],
     "rpc_transitive": [
      "get_dialer_queue_stats",
-     "next_dialer_item"
+     "has_phone_consent",
+     "next_dialer_item",
+     "register_voice_recording_consent",
+     "revoke_voice_recording_consent"
     ],
-    "deps_count": 28
+    "deps_count": 31
    },
    {
     "path": "/engagement/email-scoring",
@@ -97811,10 +97920,13 @@
     ],
     "rpc_transitive": [
      "get_dialer_queue_stats",
+     "has_phone_consent",
      "log_audit_event",
-     "next_dialer_item"
+     "next_dialer_item",
+     "register_voice_recording_consent",
+     "revoke_voice_recording_consent"
     ],
-    "deps_count": 93
+    "deps_count": 97
    },
    {
     "path": "/tarefas",
@@ -104327,7 +104439,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1267,
+  "components_count": 1269,
   "hooks": [
    {
     "name": "useContacts",
@@ -105548,6 +105660,18 @@
    {
     "name": "useCallLogsForSale",
     "file": "src/hooks/dialer/usePowerDialer.ts"
+   },
+   {
+    "name": "useVoiceRecordingConsent",
+    "file": "src/hooks/dialer/useVoiceConsent.ts"
+   },
+   {
+    "name": "useRegisterVoiceConsent",
+    "file": "src/hooks/dialer/useVoiceConsent.ts"
+   },
+   {
+    "name": "useRevokeVoiceConsent",
+    "file": "src/hooks/dialer/useVoiceConsent.ts"
    },
    {
     "name": "useCampaignDeliveryStats",
@@ -108335,8 +108459,8 @@
   },
   {
    "module": "src/components",
-   "files": 1267,
-   "lines": 198858,
+   "files": 1269,
+   "lines": 199226,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108670,8 +108794,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 581,
-   "lines": 68976,
+   "files": 583,
+   "lines": 69257,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110087,8 +110211,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 731,
-   "lines": 62780,
+   "files": 732,
+   "lines": 62952,
    "tables": [
     "user_permissions_cache"
    ],
@@ -117968,6 +118092,7 @@
     "src/hooks/admin-tasks/usePendingApprovals.ts"
    ],
    "has_phone_consent": [
+    "src/hooks/dialer/useVoiceConsent.ts",
     "supabase/functions/twilio-call-twiml/index.ts",
     "supabase/functions/twilio-click-to-call/index.ts"
    ],
@@ -118154,8 +118279,14 @@
    "register_race_daily_checkin": [
     "src/hooks/race/useDailyRaceCheckin.ts"
    ],
+   "register_voice_recording_consent": [
+    "src/hooks/dialer/useVoiceConsent.ts"
+   ],
    "release_edge_job_lock": [
     "supabase/functions/bitrix24-sync/index.ts"
+   ],
+   "revoke_voice_recording_consent": [
+    "src/hooks/dialer/useVoiceConsent.ts"
    ],
    "route_unassigned_client_portfolio": [
     "src/hooks/crm/useClientPortfolio.ts",
@@ -122881,6 +123012,18 @@
    {
     "file": "src/hooks/dialer/usePowerDialer.ts",
     "msg": "Not authenticated"
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.ts",
+    "msg": "Este telefone não está em nenhum cliente cadastrado — sem titular, não há consentimento a registrar."
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.ts",
+    "msg": "Não foi possível registrar: ${e.message}"
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.ts",
+    "msg": "Não foi possível revogar: ${e.message}"
    },
    {
     "file": "src/hooks/email/useComposeEmail.ts",
@@ -162511,6 +162654,22 @@
     "name": "exibe ações e raciocínio vindos de deal_health_scores"
    },
    {
+    "file": "src/components/dialer/ClickToCallButton.test.tsx",
+    "name": "ClickToCallButton — portão de consentimento de gravação"
+   },
+   {
+    "file": "src/components/dialer/ClickToCallButton.test.tsx",
+    "name": "não disca direto: abre o diálogo de consentimento primeiro"
+   },
+   {
+    "file": "src/components/dialer/ClickToCallButton.test.tsx",
+    "name": "registra o consentimento e disca quando o vendedor confirma"
+   },
+   {
+    "file": "src/components/dialer/ClickToCallButton.test.tsx",
+    "name": "telefone já consentido não pede consentimento de novo"
+   },
+   {
     "file": "src/components/effects/CyberArenaBackground.test.tsx",
     "name": "CyberArenaBackground"
    },
@@ -164741,6 +164900,38 @@
    {
     "file": "src/hooks/dialer/usePowerDialer.test.tsx",
     "name": "mostra erro ao excluir quando o banco retorna falha"
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.test.tsx",
+    "name": "useVoiceConsent"
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.test.tsx",
+    "name": "lê o consentimento pela mesma função que a edge function usa"
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.test.tsx",
+    "name": "não consulta nada quando o telefone é ausente"
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.test.tsx",
+    "name": "recusa quando o telefone não resolve nenhum titular"
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.test.tsx",
+    "name": "registra o consentimento com a evidência e invalida a leitura do telefone"
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.test.tsx",
+    "name": "avisa sem erro quando o consentimento já existia (idempotente)"
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.test.tsx",
+    "name": "revoga e relata quantos registros foram carimbados"
+   },
+   {
+    "file": "src/hooks/dialer/useVoiceConsent.test.tsx",
+    "name": "não inventa número quando o jsonb volta fora do formato"
    },
    {
     "file": "src/hooks/email/campaignDeliveryHelpers.test.ts",
@@ -191740,6 +191931,49 @@
      "reservados"
     ]
    },
+   "register_voice_recording_consent": {
+    "args": "p_phone text, p_evidence text DEFAULT NULL",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_clientes integer := 0; v_novos integer := 0; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'nao_autenticado'; END IF; IF NOT ( public.is_admin_or_manager(v_uid) OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = v_uid) ) THEN RAISE EXCEPTION 'sem_permissao_para_registrar_consentimento'; END IF; IF p_phone IS NULL OR COALESCE(public.canonical_phone_key(p_phone), '') = '' THEN RAISE EXCEPTION 'telefone_invalido'; END IF; WITH titulares AS ( SELECT cl.id FROM public.clients cl WHERE cl.phone IS NOT NULL AND cl.deleted_at IS NULL AND public.canonical_phone_key(cl.phone) = public.canonical_phone_key(p_phone) ), novos AS ( INSERT INTO public.cons …",
+    "raises": [
+     "nao_autenticado",
+     "sem_permissao_para_registrar_consentimento",
+     "telefone_invalido"
+    ],
+    "tables": [
+     "clients",
+     "consent_records",
+     "novos",
+     "salespeople",
+     "titulares",
+     "v_clientes"
+    ]
+   },
+   "revoke_voice_recording_consent": {
+    "args": "p_phone text",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_revogados integer := 0; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'nao_autenticado'; END IF; IF NOT ( public.is_admin_or_manager(v_uid) OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = v_uid) ) THEN RAISE EXCEPTION 'sem_permissao_para_revogar_consentimento'; END IF; IF p_phone IS NULL OR COALESCE(public.canonical_phone_key(p_phone), '') = '' THEN RAISE EXCEPTION 'telefone_invalido'; END IF; WITH revogados AS ( UPDATE public.consent_records c SET revoked_at = now(), updated_at = now(), metadata = c.metadata || jsonb_build_object('revoked_by', v_uid) WHERE c.purpose = 'voice_recording' AND c.revoked_at IS NULL AND c.subject_client_id IN …",
+    "raises": [
+     "nao_autenticado",
+     "sem_permissao_para_revogar_consentimento",
+     "telefone_invalido"
+    ],
+    "tables": [
+     "clients",
+     "consent_records",
+     "revogados",
+     "salespeople",
+     "v_revogados"
+    ]
+   },
    "check_rls": {
     "args": "tbl_name text",
     "returns": "boolean",
@@ -191887,6 +192121,36 @@
     "function": "aplicar_decisao_credito",
     "msg": "decisao_invalida",
     "src": "supabase/migrations/20261128130000_analise_credito_primeira_venda.sql"
+   },
+   {
+    "function": "register_voice_recording_consent",
+    "msg": "nao_autenticado",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "register_voice_recording_consent",
+    "msg": "sem_permissao_para_registrar_consentimento",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "register_voice_recording_consent",
+    "msg": "telefone_invalido",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "revoke_voice_recording_consent",
+    "msg": "nao_autenticado",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "revoke_voice_recording_consent",
+    "msg": "sem_permissao_para_revogar_consentimento",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "revoke_voice_recording_consent",
+    "msg": "telefone_invalido",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
    },
    {
     "function": "compute_cohort_retention",
@@ -204187,6 +204451,7 @@
    "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql",
    "supabase/migrations/20261202060000_auto_assign_lead_filtros_de_contato.sql",
    "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
+   "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
@@ -204425,12 +204690,14 @@
    "refresh_session",
    "regenerate_backup_codes",
    "register_race_daily_checkin",
+   "register_voice_recording_consent",
    "release_edge_job_lock",
    "reset_pg_stat_statements_weekly",
    "resolve_weekly_matchups",
    "restore_deleted_record",
    "restore_record",
    "retry_pending_internal_edge_jobs",
+   "revoke_voice_recording_consent",
    "route_unassigned_client_portfolio",
    "schedule_next_qbrs",
    "search_call_library",
@@ -210187,6 +210454,38 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "register_voice_recording_consent",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "revoke_voice_recording_consent",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "register_voice_recording_consent",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "revoke_voice_recording_consent",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
    },
    {
     "kind": "grant",
@@ -244159,9 +244458,20 @@
     "const CallStatusBadge"
    ]
   },
+  "src/components/dialer/ClickToCallButton.test.tsx": {
+   "path": "src/components/dialer/ClickToCallButton.test.tsx",
+   "lines": 172,
+   "is_test": true,
+   "tests": [
+    "ClickToCallButton — portão de consentimento de gravação",
+    "não disca direto: abre o diálogo de consentimento primeiro",
+    "registra o consentimento e disca quando o vendedor confirma",
+    "telefone já consentido não pede consentimento de novo"
+   ]
+  },
   "src/components/dialer/ClickToCallButton.tsx": {
    "path": "src/components/dialer/ClickToCallButton.tsx",
-   "lines": 108,
+   "lines": 128,
    "exports": [
     "const ClickToCallButton"
    ],
@@ -244214,6 +244524,13 @@
    "lines": 139,
    "exports": [
     "const QueueBuilderDialog"
+   ]
+  },
+  "src/components/dialer/VoiceConsentDialog.tsx": {
+   "path": "src/components/dialer/VoiceConsentDialog.tsx",
+   "lines": 176,
+   "exports": [
+    "const VoiceConsentDialog"
    ]
   },
   "src/components/dialer/dialerHelpers.ts": {
@@ -268031,6 +268348,47 @@
    ],
    "pagination": [
     "5"
+   ]
+  },
+  "src/hooks/dialer/useVoiceConsent.test.tsx": {
+   "path": "src/hooks/dialer/useVoiceConsent.test.tsx",
+   "lines": 149,
+   "is_test": true,
+   "tests": [
+    "useVoiceConsent",
+    "lê o consentimento pela mesma função que a edge function usa",
+    "não consulta nada quando o telefone é ausente",
+    "recusa quando o telefone não resolve nenhum titular",
+    "registra o consentimento com a evidência e invalida a leitura do telefone",
+    "avisa sem erro quando o consentimento já existia (idempotente)",
+    "revoga e relata quantos registros foram carimbados",
+    "não inventa número quando o jsonb volta fora do formato"
+   ]
+  },
+  "src/hooks/dialer/useVoiceConsent.ts": {
+   "path": "src/hooks/dialer/useVoiceConsent.ts",
+   "lines": 132,
+   "exports": [
+    "interface RegistroDeConsentimento",
+    "interface RevogacaoDeConsentimento",
+    "const useVoiceRecordingConsent",
+    "const useRegisterVoiceConsent",
+    "const useRevokeVoiceConsent"
+   ],
+   "rpc": [
+    "has_phone_consent",
+    "register_voice_recording_consent",
+    "revoke_voice_recording_consent"
+   ],
+   "errors": [
+    "Este telefone não está em nenhum cliente cadastrado — sem titular, não há consentimento a registrar.",
+    "Não foi possível registrar: ${e.message}",
+    "Não foi possível revogar: ${e.message}"
+   ],
+   "hooks": [
+    "useVoiceRecordingConsent",
+    "useRegisterVoiceConsent",
+    "useRevokeVoiceConsent"
    ]
   },
   "src/hooks/email/campaignDeliveryHelpers.test.ts": {
@@ -305730,6 +306088,11 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql": {
+   "path": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
+   "lines": 172,
+   "uses_service_role": true
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 318,
@@ -307849,10 +308212,43 @@
   }
  },
  "git": {
-  "sha": "3a30507bbde6cf9b47bbb3d472caf44199503803",
+  "sha": "5f9161a46b3b4c28b8d44835cc7aabef67240725",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "5f9161a",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "chore(config): para de versionar o cache da CLI do Supabase (#875)",
+    "files": [
+     ".gitignore",
+     "supabase/.temp/cli-latest",
+     "supabase/.temp/gotrue-version",
+     "supabase/.temp/linked-project.json",
+     "supabase/.temp/pooler-url",
+     "supabase/.temp/postgres-version",
+     "supabase/.temp/project-ref",
+     "supabase/.temp/rest-version",
+     "supabase/.temp/storage-migration",
+     "supabase/.temp/storage-version"
+    ]
+   },
+   {
+    "sha": "7b26339",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "feat(ui): consentimento de gravação de voz registrável na ligação (#870)",
+    "files": [
+     "src/components/dialer/ClickToCallButton.test.tsx",
+     "src/components/dialer/ClickToCallButton.tsx",
+     "src/components/dialer/VoiceConsentDialog.tsx",
+     "src/hooks/dialer/useVoiceConsent.test.tsx",
+     "src/hooks/dialer/useVoiceConsent.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+    ]
+   },
    {
     "sha": "3a30507",
     "date": "2026-12-02",
@@ -308173,24 +308569,6 @@
      "src/components/pipeline-pulse/pulseHelpers.ts",
      "src/components/pipeline/PipelineBoard.tsx"
     ]
-   },
-   {
-    "sha": "fb0ebbb",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "test(db): adiciona invariantes de gamificação ao gate de SQL (#841)",
-    "files": [
-     "supabase/tests/canonical_post_migration_assertions.sql"
-    ]
-   },
-   {
-    "sha": "a5ec288",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "feat(gamification): credita o XP retroativo das vendas reais (#840)",
-    "files": [
-     "supabase/migrations/20261202032000_backfill_xp_vendas_reais.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -308200,6 +308578,10 @@
    ],
    [
     "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
+    "supabase/.temp/cli-latest",
     2
    ],
    [
@@ -308231,47 +308613,43 @@
     2
    ],
    [
-    "deno.lock",
+    ".gitignore",
     1
    ],
    [
-    "package-lock.json",
+    "supabase/.temp/gotrue-version",
     1
    ],
    [
-    "package.json",
+    "supabase/.temp/linked-project.json",
     1
    ],
    [
-    "CHANGELOG.md",
+    "supabase/.temp/pooler-url",
     1
    ],
    [
-    "docs/agentes/banco-e-mcp.md",
+    "supabase/.temp/postgres-version",
     1
    ],
    [
-    "supabase/.temp/cli-latest",
+    "supabase/.temp/project-ref",
     1
    ],
    [
-    "supabase/functions/execute-workflow/index.ts",
+    "supabase/.temp/rest-version",
     1
    ],
    [
-    "supabase/functions/workflow-executor/contrato_test.ts",
+    "supabase/.temp/storage-migration",
     1
    ],
    [
-    "supabase/functions/email-bulk-retry/authz_test.ts",
+    "supabase/.temp/storage-version",
     1
    ],
    [
-    "supabase/functions/email-bulk-retry/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
+    "src/components/dialer/ClickToCallButton.test.tsx",
     1
    ]
   ]

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3a30507bbd` · branch `main` · 2026-12-02 05:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5f9161a46b` · branch `main` · 2026-12-02 05:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -932,6 +932,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/migrations/20261124160000_timeout_por_funcao_no_dispatcher.sql` |
 | `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/migrations/20261124160000_timeout_por_funcao_no_dispatcher.sql` |
 | `aplicar_decisao_credito` | decisao_invalida | `supabase/migrations/20261128130000_analise_credito_primeira_venda.sql` |
+| `register_voice_recording_consent` | nao_autenticado | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `register_voice_recording_consent` | sem_permissao_para_registrar_consentimento | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `register_voice_recording_consent` | telefone_invalido | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `revoke_voice_recording_consent` | nao_autenticado | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `revoke_voice_recording_consent` | sem_permissao_para_revogar_consentimento | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `revoke_voice_recording_consent` | telefone_invalido | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
 | `compute_cohort_retention` | Cohort não encontrado ou sem permissão | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
@@ -4244,7 +4250,7 @@ _nenhum item encontrado_
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
 | useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
-| … +723 linhas — lista completa em `context.json` | |
+| … +726 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4350,7 +4356,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2145 testes em 295 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2157 testes em 297 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4434,6 +4440,7 @@ _nenhum item encontrado_
 | `src/hooks/useDigitalSignatures.test.tsx` | 8 | useDigitalSignatures sem provedor configurado · não altera o status ao tentar enviar um documento · não permite registrar assinatura ou recusa pelo cliente · useDigitalSignatures — edição e remoção de signatários … |
 | `src/hooks/useFormDraft.test.tsx` | 8 | useFormDraft · restaura rascunho existente uma vez · não restaura nem grava com chave nula · primeira edição antes do debounce é gravada (baseline da montagem) … |
 | `src/hooks/admin/useQuoteToSaleInvariants.test.ts` | 8 | listarProblemas — invariantes de cotação → pedido · tudo em ordem nao gera problema nenhum · numero de pedido duplicado aparece com a contagem · venda orfa de cotacao e sinalizada … |
+| `src/hooks/dialer/useVoiceConsent.test.tsx` | 8 | useVoiceConsent · lê o consentimento pela mesma função que a edge function usa · não consulta nada quando o telefone é ausente · recusa quando o telefone não resolve nenhum titular … |
 | `src/lib/draftMigration.test.ts` | 8 | migrateLegacyDraft · retorna none quando não há legado · migra quando o destino não existe · migra por cima de destino que é só baseline vazio … |
 | `src/lib/markupSummary.test.ts` | 8 | summarizeMarkup · lista vazia → tudo zerado e sem média · classifica por faixa e ignora nulos na média · mediana com quantidade par usa a média central … |
 | `src/lib/winRate.test.ts` | 8 | winRate — fonte única da fórmula · calcula percentual entre deals decididos · retorna 0 quando não há deals decididos · retorna 100 quando só há vitórias … |
@@ -4524,6 +4531,7 @@ _nenhum item encontrado_
 | `src/components/cadences/EnrollCadenceDialog.test.tsx` | 4 | EnrollCadenceDialog — responsável da inscrição · vendedor sem escolher responsável inscreve com o próprio salesperson_id · vendedor só vê a si mesmo na lista de responsáveis · admin/gestor continua vendo todos os vendedores |
 | `src/components/competitive/FeatureComparison.test.tsx` | 4 | FeatureComparison (Market Intel) · mostra estado vazio honesto quando não há concorrentes cadastrados · lista concorrentes reais com menções e battle card vinculado · mostra erro com ação de tentar novamente |
 | `src/components/conversational/BattleCardSuggestion.test.tsx` | 4 | BattleCardSuggestion · busca só battle card ativo (arquivado não é sugerido) · não renderiza nada quando o material não volta (arquivado ou inexistente) · mostra o material ativo sugerido |
+| `src/components/dialer/ClickToCallButton.test.tsx` | 4 | ClickToCallButton — portão de consentimento de gravação · não disca direto: abre o diálogo de consentimento primeiro · registra o consentimento e disca quando o vendedor confirma · telefone já consentido não pede consentimento de novo |
 | `src/components/effects/CyberArenaBackground.test.tsx` | 4 | CyberArenaBackground · não desenha nada no modo claro, mesmo com o eixo cyber ativo · desenha no modo escuro · não desenha quando o eixo é standard |
 | `src/components/email/aiEmailComposer.test.ts` | 4 | AIEmailComposer mapping logic · should map form values to API input correctly · should include contact_context for manual recipient type · should use fallback values for missing fields |
 | `src/components/executive-briefing/BriefingNarrative.test.tsx` | 4 | BriefingNarrative · não cria elemento nem handler a partir de HTML no texto do briefing · não executa HTML cru nem em heading nem em item de lista · continua renderizando o markdown que o briefing realmente usa |

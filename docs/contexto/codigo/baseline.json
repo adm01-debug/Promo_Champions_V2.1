@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3a30507bbde6cf9b47bbb3d472caf44199503803",
+  "commit": "5f9161a46b3b4c28b8d44835cc7aabef67240725",
   "branch": "main",
-  "data_commit": "2026-12-02T05:16:25Z",
+  "data_commit": "2026-12-02T05:16:47Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5f9161a",
+    "data": "2026-12-02",
+    "assunto": "chore(config): para de versionar o cache da CLI do Supabase (#875)"
+   },
+   {
+    "sha": "7b26339",
+    "data": "2026-12-02",
+    "assunto": "feat(ui): consentimento de gravação de voz registrável na ligação (#870)"
+   },
    {
     "sha": "3a30507",
     "data": "2026-12-02",
@@ -121,19 +131,9 @@
     "sha": "38e6865",
     "data": "2026-12-01",
     "assunto": "fix(services): ação recomendada da conta deixa de ser frase única (#847)"
-   },
-   {
-    "sha": "804211c",
-    "data": "2026-12-01",
-    "assunto": "feat(crm): churn mostra o que foi medido e agenda a call de verdade (#846)"
-   },
-   {
-    "sha": "0289c87",
-    "data": "2026-12-01",
-    "assunto": "fix(crm): remove dado fabricado do dialog de pedido (#845)"
    }
   ],
-  "arquivos_mudados_7d": 397,
+  "arquivos_mudados_7d": 411,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -214,11 +214,11 @@
     "mudancas": 16
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 14
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 15
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "deno.lock",
     "mudancas": 14
    },
    {
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3832,
-  "arquivos_codigo": 2721,
-  "linhas_codigo": 463520,
+  "arquivos_total": 3837,
+  "arquivos_codigo": 2725,
+  "linhas_codigo": 464177,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
   "modulos": 180,
-  "componentes": 1298,
-  "hooks": 492,
+  "componentes": 1299,
+  "hooks": 493,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 731,
+  "migrations": 732,
   "cron_jobs": 42,
-  "testes": 336,
+  "testes": 338,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 248
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1267,
-   "linhas": 198859
+   "arquivos": 1269,
+   "linhas": 199227
   },
   "src/config": {
    "arquivos": 7,
@@ -607,12 +607,12 @@
    "linhas": 747
   },
   "src/hooks": {
-   "arquivos": 581,
-   "linhas": 68976
+   "arquivos": 583,
+   "linhas": 69257
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 26870
+   "linhas": 26878
   },
   "src/lib": {
    "arquivos": 86,
@@ -678,7 +678,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26477
+   "linhas": 26485
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
