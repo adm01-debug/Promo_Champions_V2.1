@@ -64,3 +64,10 @@ playwright/.cache/
 # __pycache__ a cada execucao local; nao e artefato de codigo.
 __pycache__/
 *.py[cod]
+
+# Cache local da CLI do Supabase. Nao versionar: muda a cada `supabase link`,
+# `functions deploy` ou `gen types` de qualquer agente, e `supabase link
+# --password` grava a senha do banco em supabase/.temp/pooler-url — num repo
+# PUBLICO. Conferido em 02/12/2026: o pooler-url versionado nao tinha senha
+# (postgresql://postgres.<ref>@host:5432/postgres), mas a proxima vez podia ter.
+supabase/.temp/
