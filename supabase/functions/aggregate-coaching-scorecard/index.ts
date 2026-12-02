@@ -2,16 +2,17 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import {
+  classificarSaude,
+  consolidar,
+  forcasEBrechas,
+  mediaIgnorandoNulo,
+  notaDaSaude,
+  notaDoSentimento,
+  type Medidas,
+} from "./pontuacao.ts";
 
 interface Body { recording_id: string }
-
-const DIM_LABELS: Record<string, string> = {
-  talk: "Talk Ratio & Pace",
-  questions: "Qualidade de Perguntas",
-  objections: "Tratamento de Objeções",
-  sentiment: "Sentimento da Call",
-  moments: "Momentos Críticos",
-};
 
 const RECS: Record<string, string[]> = {
   talk: [
@@ -41,17 +42,6 @@ const RECS: Record<string, string[]> = {
   ],
 };
 
-function classifyHealth(s: number): "poor"|"fair"|"good"|"excellent" {
-  if (s >= 80) return "excellent";
-  if (s >= 60) return "good";
-  if (s >= 40) return "fair";
-  return "poor";
-}
-
-function metricsHealthScore(h: string | null | undefined): number {
-  return ({ excellent: 90, good: 70, fair: 50, poor: 25 } as Record<string, number>)[h ?? ""] ?? 50;
-}
-
 Deno.serve(withRequestId('aggregate-coaching-scorecard', async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -70,7 +60,7 @@ Deno.serve(withRequestId('aggregate-coaching-scorecard', async (req, _ctx) => {
     const supabase = getServiceClient("recomputa scorecards e agregados de coaching de qualquer vendedor");
 
     const [recRes, metricsRes, qRes, objRes, sentRes, momRes] = await Promise.all([
-      supabase.from("call_recordings").select("id, salesperson_id, sentiment").eq("id", recording_id).maybeSingle(),
+      supabase.from("call_recordings").select("id, salesperson_id, sentiment, status").eq("id", recording_id).maybeSingle(),
       supabase.from("call_conversation_metrics").select("engagement_score, pace_score, health").eq("recording_id", recording_id).maybeSingle(),
       supabase.from("call_question_analysis").select("quality_score, health").eq("recording_id", recording_id).maybeSingle(),
       supabase.from("call_objection_analysis").select("handling_score, health").eq("recording_id", recording_id).maybeSingle(),
@@ -106,44 +96,60 @@ Deno.serve(withRequestId('aggregate-coaching-scorecard', async (req, _ctx) => {
       }
     }
 
-    const talk_score = metricsRes.data
-      ? Math.round((Number(metricsRes.data.engagement_score ?? 0) + Number(metricsRes.data.pace_score ?? 0)) / 2)
-      : metricsHealthScore(metricsRes.data?.health);
-    const question_score = qRes.data ? Number(qRes.data.quality_score ?? 0) : 50;
-    const objection_score = objRes.data ? Number(objRes.data.handling_score ?? 0) : 60;
+    // Cada dimensão só tem nota se foi medida: `null` significa "sem análise",
+    // nunca 0 nem um valor padrão. Ver pontuacao.ts para o motivo.
+    const met = metricsRes.data;
+    const notasDeMetrica = met
+      ? [met.engagement_score, met.pace_score].filter((v): v is number => v !== null && v !== undefined)
+      : [];
+    const talk_score: number | null = notasDeMetrica.length > 0
+      ? Math.round(notasDeMetrica.reduce((s, v) => s + Number(v), 0) / notasDeMetrica.length)
+      : notaDaSaude(met?.health);
+
+    const question_score: number | null = qRes.data?.quality_score !== null && qRes.data?.quality_score !== undefined
+      ? Number(qRes.data.quality_score)
+      : notaDaSaude(qRes.data?.health);
+
+    const objection_score: number | null = objRes.data?.handling_score !== null && objRes.data?.handling_score !== undefined
+      ? Number(objRes.data.handling_score)
+      : notaDaSaude(objRes.data?.health);
 
     const sentRows = sentRes.data ?? [];
-    const sentiment_score = sentRows.length > 0
+    const sentiment_score: number | null = sentRows.length > 0
       ? Math.round(((sentRows.reduce((s, r) => s + Number(r.score ?? 0), 0) / sentRows.length) + 1) * 50)
-      : ({ positive: 80, neutral: 55, negative: 30 } as Record<string, number>)[rec.sentiment ?? "neutral"] ?? 55;
+      : notaDoSentimento(rec.sentiment);
 
     const moments = momRes.data ?? [];
     const critical = moments.filter((m) => m.severity === "critical").length;
     const warnings = moments.filter((m) => m.severity === "warning").length;
-    const moments_score = Math.max(0, 100 - critical * 20 - warnings * 8);
+    // "Zero momento crítico" só vale como nota 100 quando a análise terminou
+    // (`call_recordings.status = 'ready'`). Numa gravação ainda em análise a
+    // ausência de linha não é desempenho perfeito.
+    const moments_score: number | null = moments.length > 0 || rec.status === "ready"
+      ? Math.max(0, 100 - critical * 20 - warnings * 8)
+      : null;
 
-    const overall_score = Math.round(
-      talk_score * 0.20 + question_score * 0.25 + objection_score * 0.25 +
-      sentiment_score * 0.15 + moments_score * 0.15,
-    );
-    const health = classifyHealth(overall_score);
+    const medidas: Medidas = {
+      talk: talk_score,
+      questions: question_score,
+      objections: objection_score,
+      sentiment: sentiment_score,
+      moments: moments_score,
+    };
+    const consolidado = consolidar(medidas);
 
-    const dims = [
-      { key: "talk", score: talk_score },
-      { key: "questions", score: question_score },
-      { key: "objections", score: objection_score },
-      { key: "sentiment", score: sentiment_score },
-      { key: "moments", score: moments_score },
-    ];
-    const sortedDesc = [...dims].sort((a, b) => b.score - a.score);
-    const sortedAsc = [...dims].sort((a, b) => a.score - b.score);
+    if (consolidado.overall === null) {
+      // Nenhuma dimensão medida: não há nota a gravar, e inventar uma era
+      // exatamente o defeito. A tela mostra "Scorecard não calculado".
+      return new Response(JSON.stringify({
+        error: "sem_analise_para_pontuar",
+        message: "Nenhuma dimensão desta call foi analisada ainda — não há nota a calcular.",
+      }), { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
-    const top_strengths = sortedDesc.slice(0, 2).map((d) => ({
-      key: d.key, label: DIM_LABELS[d.key], score: d.score,
-    }));
-    const top_gaps = sortedAsc.slice(0, 2).map((d) => ({
-      key: d.key, label: DIM_LABELS[d.key], score: d.score,
-    }));
+    const overall_score = consolidado.overall;
+    const health = classificarSaude(overall_score);
+    const { forcas: top_strengths, brechas: top_gaps } = forcasEBrechas(medidas);
 
     const recommendations: { category: string; tip: string; priority: number }[] = [];
     top_gaps.forEach((g, idx) => {
@@ -158,7 +164,16 @@ Deno.serve(withRequestId('aggregate-coaching-scorecard', async (req, _ctx) => {
       overall_score, talk_score, question_score, objection_score, sentiment_score, moments_score,
       health,
       top_strengths, top_gaps, recommendations: recommendations.slice(0, 5),
-      factors: { critical_moments: critical, warning_moments: warnings, sentiment_samples: sentRows.length },
+      factors: {
+        critical_moments: critical,
+        warning_moments: warnings,
+        sentiment_samples: sentRows.length,
+        // Quais dimensões entraram na nota, para a tela não apresentar como
+        // desempenho do vendedor o que ninguém mediu.
+        dimensoes_medidas: consolidado.medidas,
+        dimensoes_nao_medidas: consolidado.nao_medidas,
+        cobertura_do_peso: consolidado.cobertura_do_peso,
+      },
       calculated_at: new Date().toISOString(),
     }, { onConflict: "recording_id" });
 
@@ -179,13 +194,19 @@ Deno.serve(withRequestId('aggregate-coaching-scorecard', async (req, _ctx) => {
       const recent = all.filter((s) => new Date(s.calculated_at) >= start);
       const prior = all.filter((s) => new Date(s.calculated_at) < start);
 
-      const avg = (arr: typeof all, k: keyof typeof all[number]) =>
-        arr.length ? arr.reduce((s, r) => s + Number(r[k] ?? 0), 0) / arr.length : 0;
+      // Dimensão não medida é `null` e fica FORA da média: o cálculo antigo
+      // fazia `Number(null ?? 0)` e puxava a média do vendedor para baixo.
+      const media = (arr: typeof all, k: keyof typeof all[number]) =>
+        mediaIgnorandoNulo(arr.map((r) => r[k] as number | null));
 
-      const avg_overall = avg(recent, "overall_score");
-      const prev_overall = avg(prior, "overall_score");
-      const trend_delta = avg_overall - prev_overall;
-      const trend_direction = trend_delta > 3 ? "up" : trend_delta < -3 ? "down" : "flat";
+      const avg_overall = media(recent, "overall_score");
+      const prev_overall = media(prior, "overall_score");
+      const trend_delta = avg_overall !== null && prev_overall !== null
+        ? Math.round((avg_overall - prev_overall) * 10) / 10
+        : null;
+      const trend_direction = trend_delta === null
+        ? "flat"
+        : trend_delta > 3 ? "up" : trend_delta < -3 ? "down" : "flat";
 
       const gapCounts = new Map<string, number>();
       recent.forEach((s) => {
@@ -199,19 +220,25 @@ Deno.serve(withRequestId('aggregate-coaching-scorecard', async (req, _ctx) => {
         period_start: toBusinessDate(start),
         period_end: toBusinessDate(now),
         calls_analyzed: recent.length,
-        avg_overall: Math.round(avg_overall * 10) / 10,
-        avg_talk: Math.round(avg(recent, "talk_score") * 10) / 10,
-        avg_questions: Math.round(avg(recent, "question_score") * 10) / 10,
-        avg_objections: Math.round(avg(recent, "objection_score") * 10) / 10,
-        avg_sentiment: Math.round(avg(recent, "sentiment_score") * 10) / 10,
+        avg_overall,
+        avg_talk: media(recent, "talk_score"),
+        avg_questions: media(recent, "question_score"),
+        avg_objections: media(recent, "objection_score"),
+        avg_sentiment: media(recent, "sentiment_score"),
         trend_direction,
-        trend_delta: Math.round(trend_delta * 10) / 10,
+        trend_delta,
         top_recurring_gap,
         last_calculated_at: new Date().toISOString(),
       }, { onConflict: "salesperson_id" });
     }
 
-    return new Response(JSON.stringify({ recording_id, overall_score, health }), {
+    return new Response(JSON.stringify({
+      recording_id,
+      overall_score,
+      health,
+      dimensoes_medidas: consolidado.medidas,
+      cobertura_do_peso: consolidado.cobertura_do_peso,
+    }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

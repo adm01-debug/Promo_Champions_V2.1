@@ -38,7 +38,10 @@ const Row = ({
   rank: number;
   variant: 'top' | 'bottom';
 }) => {
-  const health = classifyHealth(agg.avg_overall);
+  // avg_overall é null quando nenhuma call do período teve dimensão medida;
+  // o painel não inventa nota nem posição para esse vendedor (ver o filtro em
+  // CoachingLeaderboardPanel).
+  const health = classifyHealth(agg.avg_overall ?? 0);
   return (
     <div className="flex items-center gap-2 p-2 rounded-md bg-muted/30 border border-border/40 hover:bg-muted/50 transition-colors">
       <div className="flex items-center justify-center h-7 w-7 rounded-full bg-background text-xs font-bold tabular-nums">
@@ -52,7 +55,7 @@ const Row = ({
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-medium truncate">{name}</span>
           <TrendIcon dir={agg.trend_direction} />
-          {agg.trend_delta !== 0 && (
+          {agg.trend_delta !== null && agg.trend_delta !== 0 && (
             <span
               className={`text-[10px] tabular-nums ${agg.trend_delta > 0 ? 'text-success' : 'text-destructive'}`}
             >
@@ -79,7 +82,7 @@ const Row = ({
           className="text-base font-bold tabular-nums"
           style={{ color: healthHsl(health) }}
         >
-          {Math.round(agg.avg_overall)}
+          {Math.round(agg.avg_overall ?? 0)}
         </span>
         <Badge
           variant={
@@ -105,10 +108,14 @@ export const CoachingLeaderboardPanel = () => {
   }, [salespeople]);
 
   const { top, bottom } = useMemo(() => {
-    const rows = (data ?? []).filter(a => a.calls_analyzed > 0);
+    // Sem nota medida não há ranking: vendedor com avg_overall null fica fora
+    // em vez de entrar como 0 e aparecer no fundo do placar.
+    const rows = (data ?? []).filter(a => a.calls_analyzed > 0 && a.avg_overall !== null);
     return {
       top: rows.slice(0, 5),
-      bottom: [...rows].sort((a, b) => a.avg_overall - b.avg_overall).slice(0, 5),
+      bottom: [...rows]
+        .sort((a, b) => (a.avg_overall ?? 0) - (b.avg_overall ?? 0))
+        .slice(0, 5),
     };
   }, [data]);
 
