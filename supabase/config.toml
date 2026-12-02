@@ -110,3 +110,18 @@ verify_jwt = false
 # Não lê banco nem dados do usuário — resposta é apenas {status, version, timestamp}.
 [functions.health]
 verify_jwt = false
+
+# A ranking-api e uma API para consumidor EXTERNO: ela le o PROPRIO token no
+# cabecalho Authorization e valida com public.validate_api_token (is_active +
+# expires_at + escopo por time). Com verify_jwt = true o gateway do Supabase
+# tentava interpretar esse token como JWT e respondia 401
+# UNAUTHORIZED_INVALID_JWT_FORMAT ANTES de a function rodar — medido em
+# producao em 02/12/2026 com o mesmo cabecalho que a tela
+# /admin/ranking-api envia (src/hooks/admin/rankingApiPlayground.ts:54).
+# Resultado: a API inteira e a tela de teste eram inalcancaveis.
+#
+# Controles que ficam no lugar do JWT: token proprio com is_active e
+# expires_at, escopo por time em toda rota, e rate limit de 60 req/min por
+# chamador (ranking-api/index.ts:67-71).
+[functions.ranking-api]
+verify_jwt = false
