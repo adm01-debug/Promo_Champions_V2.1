@@ -85,7 +85,7 @@ export function normalizeMessageStatus(
 // Webhook público para Twilio / Meta Cloud / Z-API.
 // Cada callback precisa ser autenticado antes de acessar o banco com service_role.
 Deno.serve(
-  withRequestId("multichannel-status-webhook", async (req, _ctx) => {
+  withRequestId("multichannel-status-webhook", async (req, ctx) => {
     if (req.method === "OPTIONS") {
       return new Response(null, { headers: getCorsHeaders(req) });
     }
@@ -150,6 +150,16 @@ Deno.serve(
 
     const normalized = normalizeMessageStatus(event.status);
     if (!event.providerMessageId || !normalized) {
+      // Antes isto respondia 200 em silêncio: um status que a
+      // `normalizeMessageStatus` não conhece (vocabulário de um provedor novo,
+      // por exemplo) desaparecia sem deixar rastro. O log registra o status
+      // cru e o provedor — nada de segredo — para o vocabulário real aparecer
+      // em vez de ser adivinhado.
+      ctx.log("warn", "status_ignorado", {
+        provider: authentication.provider,
+        status_cru: event.status,
+        tem_id_do_provedor: Boolean(event.providerMessageId),
+      });
       return json(req, { ok: true, ignored: true });
     }
 

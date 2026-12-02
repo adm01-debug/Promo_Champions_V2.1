@@ -423,23 +423,77 @@ export async function authenticateInboundEmailWebhook(
     : failure(401, "invalid_signature");
 }
 
+/**
+ * Nome do parâmetro que carrega o segredo do webhook da Z-API.
+ *
+ * POR QUE NA URL: a Z-API não assina o callback (não há HMAC) e o console dela
+ * só permite configurar a URL — não há cabeçalho customizável. Então o segredo
+ * vai na própria URL que a Z-API chama:
+ *
+ *   https://<projeto>.supabase.co/functions/v1/multichannel-status-webhook?zapi_token=<segredo>
+ *
+ * Antes disto, callback da Z-API caía em `signature_missing` (401) e todo
+ * status de entrega/leitura do WhatsApp por Z-API era perdido, mesmo a function
+ * se declarando "Webhook público para Twilio / Meta Cloud / Z-API".
+ */
+export const ZAPI_TOKEN_PARAM = "zapi_token";
+
+/** Lê o token da query string. Devolve `null` quando não veio. */
+export function extractZapiToken(requestUrl: string): string | null {
+  try {
+    const value = new URL(requestUrl).searchParams.get(ZAPI_TOKEN_PARAM);
+    return value && value.length > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Compara o token recebido com os configurados, em tempo constante. Aceita
+ * vários separados por vírgula para permitir rotação sem janela de queda; o
+ * valor nunca é registrado em log.
+ */
+export function verifyZapiToken(
+  configured: string | undefined,
+  received: string | null,
+): boolean {
+  if (!configured || !received) return false;
+  return configured
+    .split(",")
+    .map((token) => token.trim())
+    .filter((token) => token.length > 0)
+    .some((token) => timingSafeEqual(token, received));
+}
+
 export async function authenticateMultichannelStatusWebhook(
   headers: Headers,
   rawBody: string,
   requestUrl: string,
   env: EnvReader,
-): Promise<WebhookAuthentication<"twilio" | "meta_cloud" | "generic">> {
+): Promise<
+  WebhookAuthentication<"twilio" | "meta_cloud" | "zapi" | "generic">
+> {
+  const zapiToken = extractZapiToken(requestUrl);
   const scheme = oneSignatureScheme([
     { name: "twilio", present: Boolean(headers.get("x-twilio-signature")) },
     {
       name: "meta_cloud",
       present: Boolean(headers.get("x-hub-signature-256")),
     },
+    { name: "zapi", present: zapiToken !== null },
     { name: "generic", present: Boolean(headers.get("x-webhook-signature")) },
   ]);
 
   if (scheme === null) return failure(401, "signature_missing");
   if (scheme === "ambiguous") return failure(401, "ambiguous_signature");
+
+  if (scheme === "zapi") {
+    const configured = configuredSecret(env, "ZAPI_WEBHOOK_TOKEN");
+    if (!configured) return failure(503, "webhook_not_configured");
+    return verifyZapiToken(configured, zapiToken)
+      ? { ok: true, provider: "zapi" }
+      : failure(401, "invalid_signature");
+  }
 
   if (scheme === "twilio") {
     const authToken = configuredSecret(env, "TWILIO_AUTH_TOKEN");
