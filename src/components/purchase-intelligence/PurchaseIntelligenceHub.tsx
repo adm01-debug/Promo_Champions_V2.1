@@ -27,9 +27,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 import { formatBRL } from '@/lib/money';
+import { useClientIntelligenceAlerts } from '@/hooks/intelligence/useClientIntelligenceAlerts';
 export function PurchaseIntelligenceHub() {
   const [clientId, setClientId] = useState<string | undefined>();
   const [hasData, _setHasData] = useState(true); // Toggle to test empty state
+  const { data: alertasDoCliente = [] } = useClientIntelligenceAlerts(clientId);
 
   return (
     <div className="container mx-auto py-8 space-y-8 max-w-[1600px]">
@@ -149,32 +151,11 @@ export function PurchaseIntelligenceHub() {
                 <div className="space-y-6">
                   <PurchasePredictionCard clientId={clientId} />
                   <LTVBySegment />
-                  <IntelligenceAlerts
-                    customAlerts={
-                      clientId
-                        ? [
-                            {
-                              id: 'ltv-alert',
-                              title: 'LTV vs Segmento',
-                              description:
-                                'O LTV deste cliente está 15% acima da média do seu segmento de atuação.',
-                              priority: 'medium',
-                              impact: '+R$ 12.400',
-                              category: 'Insight',
-                            },
-                            {
-                              id: 'ticket-drop-alert',
-                              title: 'Queda de Ticket Médio',
-                              description:
-                                'Redução de 8% no ticket médio detectada nos últimos 3 meses.',
-                              priority: 'high',
-                              impact: '-R$ 1.200/mês',
-                              category: 'Alerta',
-                            },
-                          ]
-                        : []
-                    }
-                  />
+                  {/* Antes isto passava dois alertas com valores inventados
+                      ("+R$ 12.400", "-R$ 1.200/mês"). Agora vem do motor de
+                      churn que existe de verdade: dias desde a última compra,
+                      intervalo médio do cliente e limite que disparou. */}
+                  <IntelligenceAlerts customAlerts={alertasDoCliente} />
                 </div>
               </motion.div>
               <motion.div
