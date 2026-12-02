@@ -310,7 +310,10 @@ export const CustomerSuccess360Hub = memo(function CustomerSuccess360Hub() {
       a.next_renewal,
     ]);
     doc.autoTable({
-      head: [['Conta', 'Tier', 'Health', 'ARR', 'Renovação']],
+      // A coluna traz accounts.annual_revenue, que o formulario de conta
+      // chama de "Receita Anual (R$)" (AccountBasedSelling.tsx:348) — e
+      // faturamento informado da conta, nao ARR de contrato.
+      head: [['Conta', 'Tier', 'Health', 'Receita anual', 'Renovação']],
       body: tableData,
       startY: 20,
     });
