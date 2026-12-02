@@ -12583,7 +12583,11 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/aggregate-coaching-scorecard/pontuacao.ts"
+  ],
+  "supabase/functions/aggregate-coaching-scorecard/pontuacao_test.ts": [
+   "supabase/functions/aggregate-coaching-scorecard/pontuacao.ts"
   ],
   "supabase/functions/ai-agent-orchestrator/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",

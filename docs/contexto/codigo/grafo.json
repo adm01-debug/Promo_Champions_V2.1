@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2392,
- "arestas": 9888,
+ "nos": 2394,
+ "arestas": 9890,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -190,6 +190,7 @@
   "public/sw.js",
   "src/lib/orderTracking/stages.ts",
   "supabase/functions/access-denied-alerts/config_guard_test.ts",
+  "supabase/functions/aggregate-coaching-scorecard/pontuacao_test.ts",
   "supabase/functions/auto-reassign-inactive/contract_test.ts",
   "supabase/functions/bitrix24-sync/config_guard_test.ts",
   "supabase/functions/campaign-health-alert/authz_test.ts",

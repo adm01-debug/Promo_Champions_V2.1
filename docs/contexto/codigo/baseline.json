@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "512f24f6e6d6206d5dd178d15c00c37e198ceb21",
+  "commit": "ff3652d53b8f342882126f9538d40abad20bc20a",
   "branch": "main",
-  "data_commit": "2026-12-01T22:10:32-03:00",
+  "data_commit": "2026-12-01T22:20:09-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ff3652d",
+    "data": "2026-12-01",
+    "assunto": "fix(services): nota de coaching sem placeholder de 50 e 60 (#852)"
+   },
    {
     "sha": "512f24f",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "f30a702",
     "data": "2026-12-01",
     "assunto": "docs: fecha 15 itens de cron com medição real e corrige o PENDENCIAS (#828)"
-   },
-   {
-    "sha": "2916597",
-    "data": "2026-12-01",
-    "assunto": "fix(hooks): o feed de inteligência passa a ler o banco em vez de inventar (#826)"
    }
   ],
-  "arquivos_mudados_7d": 362,
+  "arquivos_mudados_7d": 370,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -144,12 +144,12 @@
     "mudancas": 86
    },
    {
-    "pasta": "src/components/admin",
-    "mudancas": 78
+    "pasta": "src/components/conversational",
+    "mudancas": 82
    },
    {
-    "pasta": "src/components/conversational",
-    "mudancas": 77
+    "pasta": "src/components/admin",
+    "mudancas": 78
    },
    {
     "pasta": "src/components/dashboard",
@@ -274,10 +274,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "docs/agentes/branches-encerradas-261117.md",
-    "mudancas": 4
-   },
-   {
     "arquivo": "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
     "mudancas": 4
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "src/pages/FeatureFlagsAdmin.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/Index.tsx",
     "mudancas": 4
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3821,
-  "arquivos_codigo": 2714,
-  "linhas_codigo": 462184,
+  "arquivos_total": 3825,
+  "arquivos_codigo": 2717,
+  "linhas_codigo": 462624,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 492,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 728,
+  "migrations": 729,
   "cron_jobs": 42,
-  "testes": 334,
+  "testes": 335,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 247
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1265,
-   "linhas": 198547
+   "arquivos": 1266,
+   "linhas": 198720
   },
   "src/config": {
    "arquivos": 7,
@@ -647,8 +647,8 @@
    "linhas": 568
   },
   "supabase/functions": {
-   "arquivos": 356,
-   "linhas": 70536
+   "arquivos": 358,
+   "linhas": 70803
   },
   "tailwind.config.ts": {
    "arquivos": 1,

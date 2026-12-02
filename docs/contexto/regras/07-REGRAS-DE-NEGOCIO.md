@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `512f24f6e6` · branch `main` · 2026-12-02 01:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ff3652d53b` · branch `main` · 2026-12-02 01:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1623,6 +1623,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | IntentType | buying_signal \| objection \| comparison \| technical \| closing \| followup | `src/components/conversational/intentHelpers.ts` |
 | Sentiment | positive \| neutral \| negative \| mixed | `src/components/conversational/meetingSummaryHelpers.ts` |
 | ScorecardHealth | poor \| fair \| good \| excellent | `src/components/conversational/coaching/coachingHelpers.ts` |
+| DIMENSOES_DO_SCORECARD | 'talk', 'questions', 'objections', 'sentiment', 'moments', | `src/components/conversational/coaching/coachingHelpers.ts` |
 | ObjectionType | price \| timing \| authority \| need \| competition \| trust \| other | `src/components/conversational/objections/objectionHelpers.ts` |
 | QuestionCategory | open \| closed \| discovery \| impact \| leading \| other | `src/components/conversational/questions/questionHelpers.ts` |
 | DMURole | decision_maker \| economic_buyer \| champion \| influencer \| user \| blocker \| unknown | `src/components/deal-intelligence/committeeHelpers.ts` |
@@ -1809,6 +1810,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | RiskSeverity | low \| medium \| high \| critical | `supabase/functions/_shared/winloss-contract.ts` |
 | RiskReasonCode | STAGNATION_HIGH \| STAGNATION_LOW \| AMOUNT_ALIGNED \| STAGE_STUCK \| COMPETITOR_PRESSURE \| CROSSED_SIGNALS | `supabase/functions/_shared/winloss-contract.ts` |
 | RiskReasonSource | stagnation \| amount \| stage \| competitor \| generic | `supabase/functions/_shared/winloss-contract.ts` |
+| DIMENSOES | 'talk', 'questions', 'objections', 'sentiment', 'moments' | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
 | AlertKind | high_failure_rate \| exhausted_spike \| pending_backlog | `supabase/functions/check-v4-callback-alerts/alerts.ts` |
 | ResultadoSubstituicao | substituido \| mantido_sem_conteudo_novo | `supabase/functions/mine-win-loss-patterns/substituir.ts` |
 | AssistantFallbackMode | briefing \| chat \| proactive_nudge | `supabase/functions/personal-assistant-stream/fallback.ts` |
@@ -2155,7 +2157,7 @@ _nenhum item encontrado_
   ```
 - **ScorecardDimensionsBar({ talk, questions, objections, sentiment, moments, }: Props)** — `src/components/conversational/coaching/ScorecardDimensionsBar.tsx`
   ```
-  const rows = [ { key: 'talk', score: talk }, { key: 'questions', score: questions }, { key: 'objections', score: objections }, { key: 'sentiment', score: sentiment }, { key: 'moments', score: moments }, ]; return ( <div className="space-y-2"> {rows.map(r => { const h = classifyHealth(r.score); const pct = Math.max(0, Math.min(100, r.score)); return ( <div key={r.key} className="flex items-center gap-2"> <span className="text-xs w-28 shrink-0 text-muted-foreground"> {DIMENSION_LABELS[r.key]} </sp …
+  const rows = [ { key: 'talk', score: talk }, { key: 'questions', score: questions }, { key: 'objections', score: objections }, { key: 'sentiment', score: sentiment }, { key: 'moments', score: moments }, ]; return ( <div className="space-y-2"> {rows.map(r => { const medido = typeof r.score === 'number' && Number.isFinite(r.score); const pct = medido ? Math.max(0, Math.min(100, r.score as number)) : 0; return ( <div key={r.key} className="flex items-center gap-2"> <span className="text-xs w-28 shr …
   ```
 - **ScorecardRadial({ score, health, size = 160 }: Props)** — `src/components/conversational/coaching/ScorecardRadial.tsx`
   ```
@@ -3042,7 +3044,7 @@ _nenhum item encontrado_
 | `delay: index * 0.05,` | `src/pages/Clientes.tsx` |
 | `levando 40% a mais que a média histórica. Recomendamos revisar o` | `src/pages/ClosingTimePage.tsx` |
 | `regras aplicáveis, o padrão é <strong>5%</strong>.` | `src/pages/CommissionRules.tsx` |
-| … +66 linhas — lista completa em `context.json` | |
+| … +65 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -4346,7 +4348,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2131 testes em 293 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2140 testes em 294 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4414,6 +4416,7 @@ _nenhum item encontrado_
 | `src/hooks/conversational/useLiveIntelligenceFeed.test.ts` | 10 | montarFeed — feed de inteligencia a partir do banco · nao inventa nada: sem linha no banco, feed vazio · transforma objecao, dica de coaching e momento-chave em cartoes · aceita objecao como objeto {text} e descarta item vazio … |
 | `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
+| `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
 | `src/components/sequences/sendTimeHelpers.test.ts` | 9 | formatWindow · formata dia da semana e hora com dois digitos · usa interrogacao para dia fora da faixa · normalizeScore … |
 | `src/config/deployEnv.test.ts` | 9 | projectRefFromUrl · extrai o ref de uma URL de projeto Supabase · devolve null para o que não é projeto Supabase · isNonProductionBuildOnProductionDb … |
 | `src/hooks/useBackNavigation.test.ts` | 9 | resolveBackFallback · sobe um nível quando o último segmento é uuid (página de detalhe) · sobe um nível quando o último segmento é numérico · usa o override quando o prefixo não é rota de listagem … |
@@ -5150,6 +5153,8 @@ _nenhum item encontrado_
 | * Testes do validador compartilhado de payloads (AUD-VALIDACAO). | `supabase/functions/_shared/validation_test.ts` |
 | * A validação precisa ocorrer sobre o corpo bruto, antes de qualquer parse ou | `supabase/functions/_shared/webhook-auth.ts` |
 | * Score mínimo para um deal entrar na lista de at-risk (lente win-loss | `supabase/functions/_shared/winloss-contract.ts` |
+| * Regra nova: **dimensão sem medição é `null`, não um número.** A nota final sai | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
+| * Forças e brechas saem apenas das dimensões medidas: dimensão sem medição não | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-copilot/index.ts` |
 | Contract validation | `supabase/functions/ai-copilot/index.ts` |
@@ -5213,6 +5218,4 @@ _nenhum item encontrado_
 | * History-driven catalog validation. For each family in `DEAL_HISTORY_FIXTURES` | `supabase/functions/detect-winloss-at-risk/history_catalog_test.ts` |
 | Either explicit override or group default must be non-empty. | `supabase/functions/detect-winloss-at-risk/history_catalog_test.ts` |
 | 'closed' (86 vendas ganhas) e 'cancelled' (172) entravam como negócio aberto | `supabase/functions/detect-winloss-at-risk/index.ts` |
-| (1) Every included case must declare patternTypeOneOf. | `supabase/functions/detect-winloss-at-risk/lse_fixtures_test.ts` |
-| (2) Declared union must equal expected set (no extras, no omissions). | `supabase/functions/detect-winloss-at-risk/lse_fixtures_test.ts` |
-| … +188 linhas — lista completa em `context.json` | |
+| … +190 linhas — lista completa em `context.json` | |

@@ -276,8 +276,8 @@
   {
    "nome": "aggregate-coaching-scorecard",
    "entrada": "supabase/functions/aggregate-coaching-scorecard/index.ts",
-   "arquivos": 1,
-   "linhas": 229,
+   "arquivos": 3,
+   "linhas": 496,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

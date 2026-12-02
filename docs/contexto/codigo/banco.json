@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 728,
+ "migrations": 729,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -8099,14 +8099,14 @@
     },
     "moments_score": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null
     },
     "objection_score": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null
@@ -8120,7 +8120,7 @@
     },
     "question_score": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null
@@ -8148,14 +8148,14 @@
     },
     "sentiment_score": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null
     },
     "talk_score": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null
@@ -37886,35 +37886,35 @@
    "colunas": {
     "avg_objections": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null
     },
     "avg_overall": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null
     },
     "avg_questions": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null
     },
     "avg_sentiment": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null
     },
     "avg_talk": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null
@@ -37970,7 +37970,7 @@
     },
     "trend_delta": {
      "tipo": "numeric",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": "0",
      "ref": null

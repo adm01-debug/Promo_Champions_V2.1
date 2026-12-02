@@ -5022,7 +5022,7 @@
     "CoachingLeaderboardPanel"
    ],
    "export_default": null,
-   "linhas": 179,
+   "linhas": 186,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useCoachingLeaderboard",
@@ -5039,7 +5039,7 @@
     "CoachingScorecardCard"
    ],
    "export_default": null,
-   "linhas": 125,
+   "linhas": 135,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useAggregateCoachingScorecard",
@@ -5070,7 +5070,7 @@
     "ScorecardDimensionsBar"
    ],
    "export_default": null,
-   "linhas": 50,
+   "linhas": 69,
    "dominio": "components/conversational",
    "hooks_locais": [],
    "tabelas": [],

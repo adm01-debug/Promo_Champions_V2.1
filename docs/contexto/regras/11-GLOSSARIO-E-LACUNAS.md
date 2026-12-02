@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `512f24f6e6` · branch `main` · 2026-12-02 01:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ff3652d53b` · branch `main` · 2026-12-02 01:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `sale_notifications_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 49 colunas | migration |
 | `sales_battles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| … +345 linhas — lista completa em `context.json` | | | |
+| … +347 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -359,7 +359,7 @@
 | status | valor `responded` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNPSSurveys.ts`<br>`compara:src/pages/NPSDashboard.tsx`<br>`escreve:src/hooks/useNPSSurveys.ts` |
 | status | valor `Proposta` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNextBestAction.ts` |
 | status | valor `ativo` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/useProducts.ts` |
-| status | valor `ready` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ConversationalIntelligence.tsx`<br>`escreve:src/hooks/conversational/useUploadCallRecording.ts`<br>`escreve:supabase/functions/analyze-call/index.ts`<br>`escreve:supabase/functions/email-composer-bulk/index.ts` |
+| status | valor `ready` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ConversationalIntelligence.tsx`<br>`compara:supabase/functions/aggregate-coaching-scorecard/index.ts`<br>`escreve:src/hooks/conversational/useUploadCallRecording.ts`<br>`escreve:supabase/functions/analyze-call/index.ts` |
 | status | valor `snoozed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/dialer/usePowerDialer.ts` |
 | status | valor `queued` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/multichannel/useOutboundMessages.ts` |
 | status | valor `fired` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/win-loss/useWebhookAlertHistory.ts` |

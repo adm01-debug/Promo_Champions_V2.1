@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (243)",
+   "co-localizado (*.test) (244)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(services): nota de coaching sem placeholder de 50 e 60 (#852)",
    "fix: workflow-executor executa as ações em vez de simular (#850)",
    "docs: teto de edge functions medido (pro = 500, 176 em uso) (#851)",
    "fix(services): fator Suporte volta, agora medido por support_tickets (#849)",
-   "fix(ui): liga flags que nunca mudavam e deixavam UI morta (#848)",
-   "fix(services): ação recomendada da conta deixa de ser frase única (#847)"
+   "fix(ui): liga flags que nunca mudavam e deixavam UI morta (#848)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
