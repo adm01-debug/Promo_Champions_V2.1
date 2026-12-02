@@ -96,7 +96,7 @@ Deno.serve(withRequestId("email-bulk-retry", async (req, ctx) => {
     // ou um disparo manual junto do cron — selecionavam as MESMAS linhas e o
     // cliente recebia o mesmo e-mail duas vezes.
     //
-    // A RPC (migration 20261202050000) faz o claim com FOR UPDATE SKIP LOCKED e
+    // A RPC (migration 20261202070000) faz o claim com FOR UPDATE SKIP LOCKED e
     // empurra `next_retry_at` como reserva com prazo: se esta execução morrer
     // no meio, a linha volta a ser elegível quando a reserva vence, em vez de
     // ficar presa. Mesmo padrão de claim_pending_cadence_tasks.

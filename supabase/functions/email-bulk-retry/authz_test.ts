@@ -29,7 +29,7 @@ Deno.test("email-bulk-retry exige POST e autorização interna ou de gestão", a
 });
 
 // O filtro de vencimento saiu do cliente e foi para o SQL do claim atômico
-// (migration 20261202050000): antes a function fazia
+// (migration 20261202070000): antes a function fazia
 // `.or("next_retry_at.is.null,next_retry_at.lte.…").limit(SCAN_LIMIT)` num
 // SELECT puro, que não reservava nada e deixava duas execuções simultâneas
 // reenviarem o mesmo e-mail. O teste segue cobrando a mesma garantia, agora no
@@ -52,7 +52,7 @@ Deno.test("email-bulk-retry reserva o lote antes de enviar", async () => {
 Deno.test("o claim mantém o filtro de vencimento e é atômico", async () => {
   const migration = await Deno.readTextFile(
     new URL(
-      "../../migrations/20261202050000_claim_email_bulk_drafts_for_retry.sql",
+      "../../migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
       import.meta.url,
     ),
   );
