@@ -169,6 +169,76 @@ e você confirmar o apagamento — é dado de autenticação, sem volta.
 
 ---
 
+## 12. Os três itens que eu disse que eram meus e não são (correção)
+
+Quando publiquei este arquivo, classifiquei 11 itens como "execução minha". Olhei
+os três que faltavam com mais cuidado e **dois mudaram de categoria**. Registro a
+correção porque a classificação errada custa trabalho a quem vier depois.
+
+### 12.1 Tokens do Bitrix24 — a parte perigosa **já está protegida** (item F2304)
+
+A auditoria dizia: _"a policy frouxa CONTINUA na produção"_, deixando qualquer
+usuário autenticado ler os tokens OAuth do Bitrix24, que ficam em texto puro em
+`portfolio_settings`.
+
+**Conferi no catálogo de produção e isso está errado.** A policy frouxa não
+existe mais; o que há são três policies, e a de usuário comum exclui
+explicitamente chaves com `%token%`, `%secret%`, `%webhook%`, `%api_key%`,
+`%password%`, `%credential%` e `%private%`. As três chaves que a integração
+grava — `bitrix24_access_token`, `bitrix24_refresh_token`,
+`bitrix24_token_expires` — **todas contêm `token`**, então caem no filtro: só
+admin lê.
+
+O que sobra é menor e é seu: os tokens continuam **em claro no banco**, então
+quem tem a `service_role` (ou acesso ao dump) os vê. Cifrar exige o **Vault do
+Supabase**, que não está habilitado (`vault: nenhum`, `pgsodium` ausente no
+snapshot de 02/12). Decisão de habilitar o Vault → bloco 1 e 4 deste arquivo.
+
+### 12.2 Consentimento de gravação de voz (item F3075) — achei o lugar errado no pedido
+
+A auditoria pede um diálogo de consentimento **antes da ligação**, no
+`ClickToCallButton`. Olhando o código: **este sistema não grava áudio.** Não há
+`getUserMedia` nem `MediaRecorder` em nenhum lugar do front; a gravação e a
+transcrição vêm de fora e entram pelo `useCreateRecordingWithAnalysis`, que
+recebe o **texto da transcrição** e cria a linha em `call_recordings`.
+
+Então o ponto de controle não é o botão de ligar — é **o momento em que a
+conversa do cliente entra no sistema**. Pôr o diálogo no dialer daria uma
+sensação de conformidade sem cobrir o caminho real.
+
+Dois detalhes que eu já verifiquei, para a implementação sair certa:
+
+- a tabela **existe** (`consent_records`, com `purpose`, `legal_basis`,
+  `subject_client_id`, `granted_by`, `revoked_at`) — não precisa criar nada;
+- **a policy de INSERT de hoje impede o vendedor** de registrar: ela exige
+  `subject_id = auth.uid()` ou o e-mail do próprio titular, ou seja, só o
+  titular registra o próprio consentimento, e só admin/gestor registra por
+  outro. Quem está na ligação é o vendedor. Precisa de uma policy nova e
+  estreita (`purpose = 'voice_recording'` + `subject_client_id` preenchido +
+  `granted_by = auth.uid()` + ser vendedor ativo).
+
+**O que preciso de você:** o **texto da declaração** que o vendedor marca. É
+declaração jurídica, não cópia minha. Algo como _"confirmo que informei o
+cliente de que a conversa seria registrada e ele concordou"_ — com as suas
+palavras e a base legal que o seu jurídico usa (`legal_basis`). Com o texto, eu
+faço a policy, o diálogo e o bloqueio do caminho.
+
+### 12.3 Sessão em cookie httpOnly (item F2674) — é arquitetura, não conserto
+
+Hoje `src/integrations/supabase/client.ts:11` usa `storage: localStorage`. Token
+em `localStorage` é legível por qualquer XSS. Tirar de lá num SPA com Supabase
+exige um servidor no meio (backend-for-frontend) para guardar o cookie — é
+**mudança de arquitetura**, não ajuste de configuração, e muda o caminho de
+login inteiro.
+
+**A mitigação que cabe hoje, e é minha:** a CSP em `vercel.json:22-23` tem só
+`frame-ancestors 'self'`, **sem `script-src`**. Com `script-src` restritivo, o
+XSS que roubaria o token fica muito mais difícil — sem tocar na arquitetura.
+Isso eu faço quando você liberar, porque CSP errada derruba o app em produção e
+quero sua ciência antes.
+
+---
+
 ## Como me responder
 
 Pelo número do bloco. "1 e 2 opção 1" já é suficiente — eu executo na ordem, sem
