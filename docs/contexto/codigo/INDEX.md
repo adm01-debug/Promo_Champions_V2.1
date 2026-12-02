@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `804211c2cde2ba00d280d64388976a5c7efda0d8` (2026-12-01T21:18:36-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `38e6865020cf265c751501aac91d3d26f58fa045` (2026-12-01T21:27:03-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2624), SQL (743), Markdown (247), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2626), SQL (743), Markdown (247), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3812 |
-| arquivos_codigo | 2705 |
-| linhas_codigo | 460898 |
+| arquivos_total | 3814 |
+| arquivos_codigo | 2707 |
+| linhas_codigo | 461013 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -597,8 +597,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28195 nós · 79745 arestas · 1245 comunidades · grafo do commit `804211c2`
-- comunidades maiores: schema.sql (550), Parcial (501) (495), cn (393), vitest (357), CardContent (339), Parcial (325) (323), Input (322), CardDescription (315), DialogContent (313), getCorsHeaders (311), client.ts (306), Badge (276)
+- 28198 nós · 79751 arestas · 1272 comunidades · grafo do commit `38e68650`
+- comunidades maiores: schema.sql (589), Parcial (501) (495), client.ts (342), Parcial (325) (323), Input (322), DialogContent (319), vitest (310), Card (302), PageTransition (290), public (251), public.sales (239), framer-motion (237)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -783,6 +783,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-01 `38e6865` fix(services): ação recomendada da conta deixa de ser frase única (#847)
 - 2026-12-01 `804211c` feat(crm): churn mostra o que foi medido e agenda a call de verdade (#846)
 - 2026-12-01 `0289c87` fix(crm): remove dado fabricado do dialog de pedido (#845)
 - 2026-12-01 `f802ffc` fix(bi): alertas de inteligência passam a vir do banco, não de literais (#844)
@@ -797,7 +798,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `192dd98` fix(db): award_sale_xp passa a gravar o total do vendedor (#835)
 - 2026-12-01 `785e85d` fix(ui): battle card da virada de sentimento deixa de ser decorativo (#834)
 - 2026-12-01 `c2b188c` feat(db): webhook de win/loss passa a ser entregue de verdade (#830)
-- 2026-12-01 `cd61681` fix(ui): painel de segurança mostra bloqueio geográfico real, sem mapa falso (#833)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

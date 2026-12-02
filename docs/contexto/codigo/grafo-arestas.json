@@ -12861,7 +12861,11 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/customer-success-hub/recommended-action.ts"
+  ],
+  "supabase/functions/customer-success-hub/recommended-action_test.ts": [
+   "supabase/functions/customer-success-hub/recommended-action.ts"
   ],
   "supabase/functions/deal-probability/index.ts": [
    "supabase/functions/_shared/auth-client.ts",

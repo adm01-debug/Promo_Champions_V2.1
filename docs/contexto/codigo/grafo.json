@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2384,
- "arestas": 9870,
+ "nos": 2386,
+ "arestas": 9872,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -194,6 +194,7 @@
   "supabase/functions/bitrix24-sync/config_guard_test.ts",
   "supabase/functions/campaign-health-alert/authz_test.ts",
   "supabase/functions/check-lead-sla/embed_fk_test.ts",
+  "supabase/functions/customer-success-hub/recommended-action_test.ts",
   "supabase/functions/detect-winloss-at-risk/_dump_scenarios.ts",
   "supabase/functions/detect-winloss-at-risk/_testHelpers_test.ts",
   "supabase/functions/detect-winloss-at-risk/action_matrix_combinations_test.ts",

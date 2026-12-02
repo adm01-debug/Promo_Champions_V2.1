@@ -8525,7 +8525,7 @@
    "hooks_exportados": [
     "useCustomerSuccess"
    ],
-   "linhas": 53,
+   "linhas": 47,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

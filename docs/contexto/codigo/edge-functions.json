@@ -1854,8 +1854,8 @@
   {
    "nome": "customer-success-hub",
    "entrada": "supabase/functions/customer-success-hub/index.ts",
-   "arquivos": 1,
-   "linhas": 181,
+   "arquivos": 3,
+   "linhas": 302,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

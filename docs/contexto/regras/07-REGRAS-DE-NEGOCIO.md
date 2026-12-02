@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `804211c2cd` · branch `main` · 2026-12-02 00:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `38e6865020` · branch `main` · 2026-12-02 00:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3035,7 +3035,7 @@ _nenhum item encontrado_
 | `delay: index * 0.05,` | `src/pages/Clientes.tsx` |
 | `levando 40% a mais que a média histórica. Recomendamos revisar o` | `src/pages/ClosingTimePage.tsx` |
 | `regras aplicáveis, o padrão é <strong>5%</strong>.` | `src/pages/CommissionRules.tsx` |
-| … +67 linhas — lista completa em `context.json` | |
+| … +66 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
