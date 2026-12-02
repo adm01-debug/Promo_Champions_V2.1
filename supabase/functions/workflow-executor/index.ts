@@ -147,9 +147,26 @@ Deno.serve(withRequestId('workflow-executor', async (req, ctx) => {
           // Grava de verdade. Tarefa e atividade pelo client de serviço (motor de
           // automação), mas sempre com o salesperson_id do chamador; mudança de
           // estágio pelo client do usuário, para a RLS de sales continuar valendo.
-          const { error } = plano.tipo === "insert"
-            ? await admin.from(plano.tabela).insert(plano.linha)
-            : await userClient.from("sales").update({ stage: plano.stage }).eq("id", plano.saleId);
+          let error: { message: string } | null = null;
+          if (plano.tipo === "insert") {
+            ({ error } = await admin.from(plano.tabela).insert(plano.linha));
+          } else {
+            // `.select("id")` é o que torna a mudança de estágio verificável:
+            // a RLS de `sales` FILTRA linhas, não devolve erro. Sem olhar as
+            // linhas afetadas, uma venda que o usuário não pode alterar (ou que
+            // não existe) voltava com `error: null` e o passo era marcado "ok"
+            // dizendo "Venda movida para o estágio X" — a mesma mentira que
+            // esta function existe para não contar.
+            const r = await userClient
+              .from("sales")
+              .update({ stage: plano.stage })
+              .eq("id", plano.saleId)
+              .select("id");
+            error = r.error ??
+              ((r.data ?? []).length === 0
+                ? { message: `venda ${plano.saleId} não foi alterada: não existe ou a RLS não permite para este usuário` }
+                : null);
+          }
 
           if (error) {
             acoesComErro++;
