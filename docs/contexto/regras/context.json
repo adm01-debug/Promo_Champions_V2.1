@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "81eeff0a77124355336ae13718985b49ec0b6e53",
+  "sha": "512f24f6e6d6206d5dd178d15c00c37e198ceb21",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 00:55 UTC",
-  "files_total": 3828,
-  "code_files": 3452,
-  "code_lines": 499100
+  "generated_at": "2026-12-02 01:11 UTC",
+  "files_total": 3833,
+  "code_files": 3457,
+  "code_lines": 500107
  },
  "version": "1.3.2",
- "facts_hash": "f80c7fa48ed10bda",
+ "facts_hash": "8a810057946c2801",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,8 +433,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1436,
-   ".ts": 1191,
+   ".tsx": 1437,
+   ".ts": 1195,
    ".sql": 743,
    ".mjs": 72,
    ".js": 6,
@@ -96314,7 +96314,7 @@
      "workflow-executor"
     ],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 18
    },
    {
     "path": "*, /dashboard/*",
@@ -102541,6 +102541,8 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "sales",
+     "salespeople",
      "workflow_executions",
      "workflows"
     ],
@@ -102551,9 +102553,7 @@
     "external": [],
     "invokes": [],
     "doc": "",
-    "errors": [
-     "Workflow sem nó trigger"
-    ],
+    "errors": [],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -104279,7 +104279,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1264,
+  "components_count": 1265,
   "hooks": [
    {
     "name": "useContacts",
@@ -108287,8 +108287,8 @@
   },
   {
    "module": "src/components",
-   "files": 1264,
-   "lines": 198260,
+   "files": 1265,
+   "lines": 198546,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108623,7 +108623,7 @@
   {
    "module": "src/hooks",
    "files": 581,
-   "lines": 68954,
+   "lines": 68976,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109097,8 +109097,8 @@
   },
   {
    "module": "src/lib",
-   "files": 84,
-   "lines": 8867,
+   "files": 86,
+   "lines": 9099,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -109269,7 +109269,7 @@
   {
    "module": "src/pages",
    "files": 191,
-   "lines": 46880,
+   "lines": 46921,
    "tables": [
     "achievements",
     "activities",
@@ -109686,8 +109686,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 354,
-   "lines": 70110,
+   "files": 356,
+   "lines": 70536,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -113386,7 +113386,8 @@
      "src/hooks/useWhatsApp.ts",
      "src/pages/FollowUpInteligente.tsx",
      "supabase/functions/bitrix24-sync/index.ts",
-     "supabase/functions/execute-workflow/index.ts"
+     "supabase/functions/execute-workflow/index.ts",
+     "supabase/functions/workflow-executor/index.ts"
     ],
     "upsert": [
      "supabase/functions/bitrix24-sync/index.ts"
@@ -113594,7 +113595,8 @@
      "supabase/functions/send-transactional-email/index.ts",
      "supabase/functions/sequence-runner/index.ts",
      "supabase/functions/start-race-season/index.ts",
-     "supabase/functions/transcribe-call-recording/index.ts"
+     "supabase/functions/transcribe-call-recording/index.ts",
+     "supabase/functions/workflow-executor/index.ts"
     ],
     "update": [
      "scripts/seed-fake-data.ts",
@@ -114681,8 +114683,7 @@
    },
    "workflows": {
     "select": [
-     "src/hooks/useWorkflows.ts",
-     "supabase/functions/workflow-executor/index.ts"
+     "src/hooks/useWorkflows.ts"
     ],
     "update": [
      "src/hooks/useWorkflows.ts",
@@ -114693,6 +114694,9 @@
     ],
     "delete": [
      "src/hooks/useWorkflows.ts"
+    ],
+    "ref": [
+     "supabase/functions/workflow-executor/index.ts"
     ]
    },
    "xp_adjustments": {
@@ -116640,10 +116644,7 @@
     "id"
    ],
    "workflows": [
-    "edges",
-    "id",
-    "is_active",
-    "nodes"
+    "id"
    ],
    "xp_history": [
     "salesperson_id",
@@ -118701,6 +118702,10 @@
     "count": 1
    },
    {
+    "file": "supabase/functions/workflow-executor/index.ts",
+    "count": 1
+   },
+   {
     "file": "tests/e2e/quote-to-sale-cleanup-contract.spec.ts",
     "count": 1
    },
@@ -119394,6 +119399,11 @@
     "file": "src/components/win-loss/WebhookHealthPanel.tsx",
     "field": "webhook-success-threshold",
     "rules": "type=number, min=0, max=100, step=1"
+   },
+   {
+    "file": "src/components/workflows/InspetorDeNo.tsx",
+    "field": "acao-prazo",
+    "rules": "type=number, min=0"
    },
    {
     "file": "src/pages/AdminFilaTarefasAutomaticas.tsx",
@@ -120378,6 +120388,26 @@
     "values": "matrix | win-override | default-fallback"
    },
    {
+    "file": "src/lib/workflows/nos.ts",
+    "name": "TipoDeNo",
+    "values": "trigger | condition | action"
+   },
+   {
+    "file": "src/lib/workflows/nos.ts",
+    "name": "TIPOS_DE_ACAO",
+    "values": "'create_task', 'log_activity', 'update_stage'"
+   },
+   {
+    "file": "src/lib/workflows/nos.ts",
+    "name": "OPERADORES",
+    "values": "{ valor: 'eq', rotulo: 'é igual a' }, { valor: 'neq', rotulo: 'é diferente de' }, { valor: 'contains', rotulo: 'contém' }, { valor: 'gt', rotulo: 'é maior que' }, { valor: 'lt', rotulo: 'é menor que' },"
+   },
+   {
+    "file": "src/lib/workflows/nos.ts",
+    "name": "TIPOS_DE_ATIVIDADE",
+    "values": "'call', 'email', 'meeting', 'whatsapp', 'linkedin', 'note', 'other',"
+   },
+   {
     "file": "src/services/clientService.ts",
     "name": "ClientSortKey",
     "values": "name_asc | name_desc | value_desc | value_asc | date_desc | date_asc"
@@ -120511,6 +120541,16 @@
     "file": "supabase/functions/winloss-webhook-dispatcher/retry.ts",
     "name": "LogLevel",
     "values": "info | warn | error"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "name": "TipoDeNo",
+    "values": "trigger | condition | action"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "name": "ACOES_SUPORTADAS",
+    "values": "\"create_task\", \"log_activity\", \"update_stage\""
    }
   ],
   "error_messages": [
@@ -122229,6 +122269,14 @@
    {
     "file": "src/hooks/useWorkflows.ts",
     "msg": "Erro ao salvar"
+   },
+   {
+    "file": "src/hooks/useWorkflows.ts",
+    "msg": "Execução com erro"
+   },
+   {
+    "file": "src/hooks/useWorkflows.ts",
+    "msg": "Execução parcial"
    },
    {
     "file": "src/hooks/useWorkflows.ts",
@@ -124419,10 +124467,6 @@
     "msg": ",\n        kind: "
    },
    {
-    "file": "supabase/functions/workflow-executor/index.ts",
-    "msg": "Workflow sem nó trigger"
-   },
-   {
     "file": "supabase/migrations/20260508140523_28e78fde-2027-440d-b35a-5630b561af6d.sql",
     "msg": ",\n                        "
    },
@@ -125223,6 +125267,10 @@
     "text": "* Bloco visível APENAS na impressão (CSS @media print)."
    },
    {
+    "file": "src/components/workflows/InspetorDeNo.tsx",
+    "text": "gate de complexidade do CI (`npm run lint:complexity`, máximo 20)."
+   },
+   {
     "file": "src/config/constants.ts",
     "text": "* Intervalo entre geocodificações (ms) — respeita rate limit Nominatim */"
    },
@@ -125647,8 +125695,24 @@
     "text": "* Plain-text expression of the rule, monospace-friendly. */"
    },
    {
+    "file": "src/lib/workflows/nos.ts",
+    "text": "sincronia: a tela não pode oferecer uma ação que o executor não executa."
+   },
+   {
+    "file": "src/lib/workflows/nos.ts",
+    "text": "`'default'`), então o tipo de negócio do nó vive em `data.kind`."
+   },
+   {
+    "file": "src/lib/workflows/nos.ts",
+    "text": "* Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual),"
+   },
+   {
     "file": "src/pages/Configuracoes.tsx",
     "text": "Portfolio configura REGRA GLOBAL de rotacao de carteira"
+   },
+   {
+    "file": "src/pages/WorkflowsPage.tsx",
+    "text": "`kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que"
    },
    {
     "file": "src/pages/admin/WebhookAlertSettingsPage.tsx",
@@ -126853,6 +126917,14 @@
    {
     "file": "supabase/functions/winloss-webhook-replay/schema_test.ts",
     "text": "não deve lançar"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/index.ts",
+    "text": "do chamador pelo JWT — IDOR prevention, nunca pelo payload. Mesma regra da"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "text": "* Tipo de negócio do nó, com as três fontes em ordem de confiança:"
    },
    {
     "file": "supabase/migrations/20260417173508_8c5e3567-b605-4680-883e-e4e336d4b305.sql",
@@ -143259,6 +143331,16 @@
     "file": "supabase/functions/winloss-webhook-replay-batch/schema.ts",
     "name": "DEFAULT_CHUNK_SIZE",
     "value": "25"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "name": "VENDEDOR",
+    "value": "'11111111-1111-1111-1111-111111111111'"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "name": "VENDA",
+    "value": "'22222222-2222-2222-2222-222222222222'"
    }
   ],
   "transition_maps": [
@@ -147356,6 +147438,24 @@
     "kind": "escreve"
    },
    {
+    "file": "src/components/workflows/InspetorDeNo.tsx",
+    "field": "tipo",
+    "value": "trigger",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/workflows/InspetorDeNo.tsx",
+    "field": "tipo",
+    "value": "condition",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/workflows/InspetorDeNo.tsx",
+    "field": "tipo",
+    "value": "action",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/circuitBreakerUtils.ts",
     "field": "state",
     "value": "CLOSED",
@@ -148212,6 +148312,24 @@
     "field": "whatsapp_status",
     "value": "active",
     "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/useWorkflows.ts",
+    "field": "status",
+    "value": "success",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/useWorkflows.ts",
+    "field": "status",
+    "value": "error",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/useWorkflows.ts",
+    "field": "status",
+    "value": "partial",
+    "kind": "compara"
    },
    {
     "file": "src/hooks/admin/useAdminStats.ts",
@@ -149978,6 +150096,36 @@
     "kind": "compara"
    },
    {
+    "file": "src/lib/workflows/nos.ts",
+    "field": "type",
+    "value": "default",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/workflows/nos.ts",
+    "field": "tipo",
+    "value": "trigger",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/workflows/nos.ts",
+    "field": "tipo",
+    "value": "condition",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/workflows/nos.ts",
+    "field": "tipo",
+    "value": "trigger",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/workflows/nos.ts",
+    "field": "tipo",
+    "value": "condition",
+    "kind": "compara"
+   },
+   {
     "file": "src/pages/AIAgents.tsx",
     "field": "status",
     "value": "awaiting_approval",
@@ -150831,20 +150979,20 @@
    },
    {
     "file": "src/pages/WorkflowsPage.tsx",
-    "field": "type",
-    "value": "trigger",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/WorkflowsPage.tsx",
-    "field": "type",
-    "value": "condition",
+    "field": "status",
+    "value": "success",
     "kind": "compara"
    },
    {
     "file": "src/pages/WorkflowsPage.tsx",
     "field": "status",
-    "value": "success",
+    "value": "partial",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/WorkflowsPage.tsx",
+    "field": "status",
+    "value": "running",
     "kind": "compara"
    },
    {
@@ -156303,12 +156451,6 @@
    },
    {
     "file": "supabase/functions/workflow-executor/index.ts",
-    "field": "type",
-    "value": "trigger",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/workflow-executor/index.ts",
     "field": "status",
     "value": "ok",
     "kind": "escreve"
@@ -156328,37 +156470,331 @@
    {
     "file": "supabase/functions/workflow-executor/index.ts",
     "field": "status",
+    "value": "error",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/index.ts",
+    "field": "status",
     "value": "ok",
     "kind": "escreve"
    },
    {
     "file": "supabase/functions/workflow-executor/index.ts",
     "field": "status",
-    "value": "success",
+    "value": "skipped",
     "kind": "escreve"
    },
    {
     "file": "supabase/functions/workflow-executor/index.ts",
     "field": "status",
-    "value": "success",
+    "value": "error",
     "kind": "escreve"
    },
    {
     "file": "supabase/functions/workflow-executor/index.ts",
-    "field": "type",
-    "value": "trigger",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/workflow-executor/index.ts",
-    "field": "type",
+    "field": "tipo",
     "value": "condition",
     "kind": "compara"
    },
    {
     "file": "supabase/functions/workflow-executor/index.ts",
-    "field": "type",
+    "field": "tipo",
     "value": "action",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/index.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/index.ts",
+    "field": "status",
+    "value": "error",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/index.ts",
+    "field": "tipo",
+    "value": "insert",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "status",
+    "value": "ok",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "type",
+    "value": "default",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "status",
+    "value": "ok",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "status",
+    "value": "skipped",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "status",
+    "value": "skipped",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "insert",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "update_stage",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "status",
+    "value": "skipped",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "status",
+    "value": "skipped",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "status",
+    "value": "skipped",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "status",
+    "value": "error",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "insert",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "insert",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "status",
+    "value": "error",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "status",
+    "value": "error",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "tipo",
+    "value": "update_stage",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "type",
+    "value": "trigger",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "type",
+    "value": "default",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos.ts",
+    "field": "stage",
+    "value": "string",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "type",
+    "value": "default",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "type",
+    "value": "default",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "type",
+    "value": "default",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "type",
+    "value": "default",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "type",
+    "value": "default",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "type",
+    "value": "default",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "stage",
+    "value": "won",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "stage",
+    "value": "won",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "stage",
+    "value": "lost",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "stage",
+    "value": "won",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "stage",
+    "value": "won",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "stage",
+    "value": "negotiation",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "tipo",
+    "value": "insert",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "tipo",
+    "value": "insert",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "tipo",
+    "value": "nao_executado",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/workflow-executor/passos_test.ts",
+    "field": "tipo",
+    "value": "update_stage",
     "kind": "compara"
    },
    {
@@ -166434,6 +166870,78 @@
    {
     "file": "src/lib/winloss/winlossContract.test.ts",
     "name": "STUCK_STATUSES do contrato (usado por stageMatchScore na edge)"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "vocabulário front × edge"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "oferece exatamente as ações que o executor suporta"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "oferece estágios de venda reais"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "tipoDoNo"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "lê o kind escrito pela tela"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "ainda reconhece workflow salvo antes, pelo prefixo do id"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "não adivinha tipo quando não há sinal"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "rotuloDoNo"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "diz quando a ação está sem configurar"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "diz quando a condição está sem configurar"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "descreve a condição configurada em português"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "descreve a ação configurada com o complemento"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "nunca chama de executada uma ação de tipo inventado"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "noEstaConfigurado"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "ação sem tipo não está configurada"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "mover estágio sem estágio não está configurada"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "condição exige campo"
+   },
+   {
+    "file": "src/lib/workflows/nos.test.ts",
+    "name": "trigger é sempre manual, logo configurado"
    },
    {
     "file": "src/pages/AccountBasedSelling.test.tsx",
@@ -195355,6 +195863,13 @@
       "compara:src/lib/winloss/riskSeverity.ts",
       "compara:supabase/functions/detect-winloss-at-risk/action_matrix_combinations_test.ts"
      ],
+     "default": [
+      "compara:src/lib/workflows/nos.ts",
+      "compara:supabase/functions/workflow-executor/passos.ts",
+      "escreve:src/pages/WorkflowsPage.tsx",
+      "escreve:supabase/functions/workflow-executor/passos.ts",
+      "escreve:supabase/functions/workflow-executor/passos_test.ts"
+     ],
      "inactivity_alert": [
       "escreve:src/pages/InactivityTriggers.tsx"
      ],
@@ -195362,21 +195877,13 @@
       "compara:src/pages/MetasAtividades.tsx"
      ],
      "trigger": [
-      "compara:src/pages/WorkflowsPage.tsx",
-      "compara:supabase/functions/workflow-executor/index.ts",
-      "escreve:src/pages/WorkflowsPage.tsx",
-      "escreve:supabase/functions/workflow-executor/index.ts"
+      "compara:supabase/functions/workflow-executor/passos.ts",
+      "escreve:src/pages/WorkflowsPage.tsx"
      ],
      "condition": [
-      "compara:src/pages/WorkflowsPage.tsx",
-      "compara:supabase/functions/workflow-executor/index.ts",
       "escreve:src/pages/WorkflowsPage.tsx"
      ],
      "action": [
-      "compara:supabase/functions/workflow-executor/index.ts",
-      "escreve:src/pages/WorkflowsPage.tsx"
-     ],
-     "default": [
       "escreve:src/pages/WorkflowsPage.tsx"
      ],
      "goal": [
@@ -195726,7 +196233,8 @@
       "escreve:supabase/functions/external-db-bridge/index.ts",
       "escreve:supabase/functions/health/index.ts",
       "escreve:supabase/functions/receive-quote-sync/index.ts",
-      "escreve:supabase/functions/workflow-executor/index.ts"
+      "escreve:supabase/functions/workflow-executor/index.ts",
+      "escreve:supabase/functions/workflow-executor/passos.ts"
      ],
      "erro": [
       "compara:src/components/admin/AdminSystemStatus.tsx"
@@ -195757,6 +196265,7 @@
       "escreve:src/components/dashboard/IntegrationStatusPanel.tsx",
       "escreve:src/components/pricing/DiscountOptimizer.tsx",
       "escreve:src/hooks/useQueryPerformance.ts",
+      "escreve:src/hooks/useWorkflows.ts",
       "escreve:src/pages/ClosingTimePage.tsx",
       "escreve:src/pages/FollowUpInteligente.tsx",
       "escreve:supabase/functions/ai-agent-orchestrator/index.ts",
@@ -195766,22 +196275,25 @@
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
       "escreve:supabase/functions/receive-quote-webhook/index.ts",
       "escreve:supabase/functions/scheduled-reports-runner/index.ts",
-      "escreve:supabase/functions/test-integration-connection/index.ts",
-      "escreve:supabase/functions/workflow-executor/index.ts"
+      "escreve:supabase/functions/test-integration-connection/index.ts"
      ],
      "error": [
       "compara:src/components/admin/QuoteSyncLogsPanel.tsx",
       "compara:src/components/dashboard/DevKpiDebugPanel.tsx",
       "compara:src/components/dashboard/IntegrationStatusPanel.tsx",
       "compara:src/hooks/useQueryPerformance.ts",
+      "compara:src/hooks/useWorkflows.ts",
       "compara:src/pages/ClosingTimePage.tsx",
       "compara:supabase/functions/cron-failure-alerter/index.ts",
       "compara:supabase/functions/external-db-bridge/index.ts",
+      "compara:supabase/functions/workflow-executor/index.ts",
       "escreve:src/components/admin/BackendAutomationMonitor.tsx",
       "escreve:src/components/dashboard/DevKpiDebugPanel.tsx",
       "escreve:src/pages/ClosingTimePage.tsx",
       "escreve:supabase/functions/bitrix24-sync/index.ts",
-      "escreve:supabase/functions/process-cadence-tasks/index.ts"
+      "escreve:supabase/functions/process-cadence-tasks/index.ts",
+      "escreve:supabase/functions/workflow-executor/index.ts",
+      "escreve:supabase/functions/workflow-executor/passos.ts"
      ],
      "succeeded": [
       "compara:src/components/admin/connections/CronJobsPanel.tsx",
@@ -195797,6 +196309,7 @@
       "compara:src/components/cadences/ABTestDialog.tsx",
       "compara:src/components/reporting/ScheduledReportRunsDrawer.tsx",
       "compara:src/hooks/cadences/useABTests.ts",
+      "compara:src/pages/WorkflowsPage.tsx",
       "compara:supabase/functions/ai-agent-orchestrator/index.ts",
       "escreve:src/components/admin/connections/SmokeTestChecklist.tsx",
       "escreve:src/components/cadences/ABTestDialog.tsx",
@@ -196122,7 +196635,9 @@
       "escreve:src/hooks/cadences/useCadenceTaskMutations.ts",
       "escreve:supabase/functions/bitrix24-sync/index.ts",
       "escreve:supabase/functions/execute-workflow/index.ts",
-      "escreve:supabase/functions/process-cadence-tasks/index.ts"
+      "escreve:supabase/functions/process-cadence-tasks/index.ts",
+      "escreve:supabase/functions/workflow-executor/index.ts",
+      "escreve:supabase/functions/workflow-executor/passos.ts"
      ],
      "qualified": [
       "compara:src/components/pipeline/DealSummaryCard.tsx",
@@ -196478,6 +196993,10 @@
       "compara:src/hooks/admin/useV4Callbacks.ts",
       "escreve:src/hooks/useSLATracking.ts"
      ],
+     "partial": [
+      "compara:src/hooks/useWorkflows.ts",
+      "compara:src/pages/WorkflowsPage.tsx"
+     ],
      "dead": [
       "compara:src/hooks/admin/useCreditAnalysis.ts",
       "compara:src/pages/admin/AdminCreditAnalysisPage.tsx"
@@ -196772,15 +197291,18 @@
      ],
      "negotiation": [
       "escreve:src/hooks/useDealSLAs.ts",
-      "escreve:src/hooks/useInactiveDeals.ts"
+      "escreve:src/hooks/useInactiveDeals.ts",
+      "escreve:supabase/functions/workflow-executor/passos_test.ts"
      ],
      "won": [
       "escreve:src/hooks/useDealSLAs.ts",
-      "escreve:src/hooks/useInactiveDeals.ts"
+      "escreve:src/hooks/useInactiveDeals.ts",
+      "escreve:supabase/functions/workflow-executor/passos_test.ts"
      ],
      "lost": [
       "escreve:src/hooks/useDealSLAs.ts",
-      "escreve:src/hooks/useInactiveDeals.ts"
+      "escreve:src/hooks/useInactiveDeals.ts",
+      "escreve:supabase/functions/workflow-executor/passos_test.ts"
      ],
      "Leads": [
       "escreve:src/hooks/sdr/useProspectingFunnel.ts",
@@ -196792,7 +197314,8 @@
       "escreve:src/hooks/useSDRMetrics.ts"
      ],
      "string": [
-      "compara:supabase/functions/nlq-query/queryResolvers.ts"
+      "compara:supabase/functions/nlq-query/queryResolvers.ts",
+      "compara:supabase/functions/workflow-executor/passos.ts"
      ]
     },
     "role": {
@@ -197153,6 +197676,44 @@
       "escreve:src/components/sales/cadence/CadenceOutcomeConfig.tsx"
      ]
     },
+    "tipo": {
+     "trigger": [
+      "compara:src/components/workflows/InspetorDeNo.tsx",
+      "compara:src/lib/workflows/nos.ts"
+     ],
+     "condition": [
+      "compara:src/components/workflows/InspetorDeNo.tsx",
+      "compara:src/lib/workflows/nos.ts",
+      "compara:supabase/functions/workflow-executor/index.ts"
+     ],
+     "action": [
+      "compara:src/components/workflows/InspetorDeNo.tsx",
+      "compara:supabase/functions/workflow-executor/index.ts"
+     ],
+     "Vendas": [
+      "escreve:src/pages/Relatorios.tsx"
+     ],
+     "Clientes": [
+      "escreve:src/pages/Relatorios.tsx"
+     ],
+     "Produtos": [
+      "escreve:src/pages/Relatorios.tsx"
+     ],
+     "nao_executado": [
+      "compara:supabase/functions/workflow-executor/index.ts",
+      "compara:supabase/functions/workflow-executor/passos_test.ts",
+      "escreve:supabase/functions/workflow-executor/passos.ts"
+     ],
+     "insert": [
+      "compara:supabase/functions/workflow-executor/index.ts",
+      "compara:supabase/functions/workflow-executor/passos_test.ts",
+      "escreve:supabase/functions/workflow-executor/passos.ts"
+     ],
+     "update_stage": [
+      "compara:supabase/functions/workflow-executor/passos_test.ts",
+      "escreve:supabase/functions/workflow-executor/passos.ts"
+     ]
+    },
     "new_status": {
      "converted": [
       "escreve:src/hooks/useQuotes.ts"
@@ -197179,17 +197740,6 @@
     "funnel_stage": {
      "new": [
       "escreve:src/hooks/cadences/useCadenceQueries.ts"
-     ]
-    },
-    "tipo": {
-     "Vendas": [
-      "escreve:src/pages/Relatorios.tsx"
-     ],
-     "Clientes": [
-      "escreve:src/pages/Relatorios.tsx"
-     ],
-     "Produtos": [
-      "escreve:src/pages/Relatorios.tsx"
      ]
     },
     "resolution_status": {
@@ -231296,7 +231846,8 @@
     "kind": "status",
     "msg": "valor `string` para `stage` usado no código não existe em nenhum enum do banco/TS",
     "where": [
-     "compara:supabase/functions/nlq-query/queryResolvers.ts"
+     "compara:supabase/functions/nlq-query/queryResolvers.ts",
+     "compara:supabase/functions/workflow-executor/passos.ts"
     ]
    },
    {
@@ -232031,6 +232582,13 @@
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "supabase/functions/semantic-reindex-batch/index.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "supabase/functions/workflow-executor/index.ts"
     ]
    },
    {
@@ -253701,6 +254259,41 @@
     "function WebhookDeliveryRow"
    ]
   },
+  "src/components/workflows/InspetorDeNo.tsx": {
+   "path": "src/components/workflows/InspetorDeNo.tsx",
+   "lines": 286,
+   "exports": [
+    "interface NoSelecionado",
+    "function InspetorDeNo"
+   ],
+   "html_constraints": [
+    {
+     "field": "acao-prazo",
+     "rules": "type=number, min=0"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "tipo",
+     "value": "trigger",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "condition",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "action",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "gate de complexidade do CI (`npm run lint:complexity`, máximo 20)."
+   ],
+   "doc": "Painel de configuração do nó selecionado no builder de workflows. POR QUE ISSO EXISTE: a paleta criava nós só com um rótulo (\"⚙️ Ação\"), sem nenhum campo para dizer o que a ação faz nem o que a condição compara — não havia como montar uma automação de verdade na tela. Os nomes dos campos aqui são ex …"
+  },
   "src/config/assets-referenciados.test.ts": {
    "path": "src/config/assets-referenciados.test.ts",
    "lines": 37,
@@ -260758,7 +261351,7 @@
   },
   "src/hooks/useWorkflows.ts": {
    "path": "src/hooks/useWorkflows.ts",
-   "lines": 150,
+   "lines": 172,
    "exports": [
     "interface Workflow",
     "const useWorkflows",
@@ -260802,7 +261395,26 @@
    ],
    "errors": [
     "Erro ao salvar",
+    "Execução com erro",
+    "Execução parcial",
     "Falha na execução"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "success",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "error",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "partial",
+     "kind": "compara"
+    }
    ],
    "hooks": [
     "useWorkflows",
@@ -276977,6 +277589,104 @@
     "STUCK_STATUSES do contrato (usado por stageMatchScore na edge)"
    ]
   },
+  "src/lib/workflows/nos.test.ts": {
+   "path": "src/lib/workflows/nos.test.ts",
+   "lines": 104,
+   "is_test": true,
+   "rule_comments": [
+    "A tela não pode oferecer uma ação que a edge function não executa, nem"
+   ],
+   "tests": [
+    "vocabulário front × edge",
+    "oferece exatamente as ações que o executor suporta",
+    "oferece estágios de venda reais",
+    "tipoDoNo",
+    "lê o kind escrito pela tela",
+    "ainda reconhece workflow salvo antes, pelo prefixo do id",
+    "não adivinha tipo quando não há sinal",
+    "rotuloDoNo",
+    "diz quando a ação está sem configurar",
+    "diz quando a condição está sem configurar",
+    "descreve a condição configurada em português",
+    "descreve a ação configurada com o complemento",
+    "nunca chama de executada uma ação de tipo inventado",
+    "noEstaConfigurado",
+    "ação sem tipo não está configurada",
+    "mover estágio sem estágio não está configurada",
+    "condição exige campo",
+    "trigger é sempre manual, logo configurado"
+   ]
+  },
+  "src/lib/workflows/nos.ts": {
+   "path": "src/lib/workflows/nos.ts",
+   "lines": 128,
+   "exports": [
+    "type TipoDeNo",
+    "const TIPOS_DE_ACAO",
+    "type TipoDeAcao",
+    "const ROTULO_DA_ACAO",
+    "const EMOJI_DO_NO",
+    "const OPERADORES",
+    "const ROTULO_DO_OPERADOR",
+    "const TIPOS_DE_ATIVIDADE",
+    "const ESTAGIOS_DE_VENDA",
+    "interface DadosDoNo",
+    "function tipoDoNo",
+    "function rotuloDoNo",
+    "function noEstaConfigurado"
+   ],
+   "enums": [
+    {
+     "name": "TipoDeNo",
+     "values": "trigger | condition | action"
+    },
+    {
+     "name": "TIPOS_DE_ACAO",
+     "values": "'create_task', 'log_activity', 'update_stage'"
+    },
+    {
+     "name": "OPERADORES",
+     "values": "{ valor: 'eq', rotulo: 'é igual a' }, { valor: 'neq', rotulo: 'é diferente de' }, { valor: 'contains', rotulo: 'contém' }, { valor: 'gt', rotulo: 'é maior que' }, { valor: 'lt', rotulo: 'é menor que' },"
+    },
+    {
+     "name": "TIPOS_DE_ATIVIDADE",
+     "values": "'call', 'email', 'meeting', 'whatsapp', 'linkedin', 'note', 'other',"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "default",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "trigger",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "condition",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "trigger",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "condition",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "sincronia: a tela não pode oferecer uma ação que o executor não executa.",
+    "`'default'`), então o tipo de negócio do nó vive em `data.kind`.",
+    "* Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual),"
+   ],
+   "doc": "Vocabulário dos nós do builder visual de workflows. Espelho no front de `supabase/functions/workflow-executor/passos.ts` (a edge function que executa). `nos.test.ts` compara os dois para que não saiam de sincronia: a tela não pode oferecer uma ação que o executor não executa. O @xyflow/react exige ` …"
+  },
   "src/pages/ABCAnalysisPage.tsx": {
    "path": "src/pages/ABCAnalysisPage.tsx",
    "lines": 39,
@@ -279907,7 +280617,7 @@
   },
   "src/pages/WorkflowsPage.tsx": {
    "path": "src/pages/WorkflowsPage.tsx",
-   "lines": 427,
+   "lines": 468,
    "exports": [
     "function WorkflowsPage"
    ],
@@ -279943,18 +280653,18 @@
      "kind": "escreve"
     },
     {
-     "field": "type",
-     "value": "trigger",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "condition",
+     "field": "status",
+     "value": "success",
      "kind": "compara"
     },
     {
      "field": "status",
-     "value": "success",
+     "value": "partial",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "running",
      "kind": "compara"
     },
     {
@@ -279967,6 +280677,9 @@
      "value": "skipped",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "`kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que"
    ]
   },
   "src/pages/admin/AdminComercial.test.tsx": {
@@ -300272,15 +300985,27 @@
   },
   "supabase/functions/workflow-executor/index.ts": {
    "path": "supabase/functions/workflow-executor/index.ts",
-   "lines": 190,
+   "lines": 234,
    "tables": [
     {
      "table": "workflows",
+     "op": "ref"
+    },
+    {
+     "table": "salespeople",
      "op": "select"
     },
     {
      "table": "workflow_executions",
      "op": "insert,select"
+    },
+    {
+     "table": "sales",
+     "op": "update"
+    },
+    {
+     "table": "workflow_executions",
+     "op": "update"
     },
     {
      "table": "workflow_executions",
@@ -300292,29 +301017,26 @@
     }
    ],
    "table_cols": {
-    "workflows": [
-     "edges",
-     "id",
-     "is_active",
-     "nodes"
+    "salespeople": [
+     "auth_user_id",
+     "id"
     ],
     "workflow_executions": [
      "id"
+    ],
+    "sales": [
+     "id"
+    ],
+    "workflows": [
+     "id"
     ]
    },
+   "dyn_from": 1,
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
-   "errors": [
-    "Workflow sem nó trigger"
-   ],
    "status_values": [
-    {
-     "field": "type",
-     "value": "trigger",
-     "kind": "escreve"
-    },
     {
      "field": "status",
      "value": "ok",
@@ -300332,17 +301054,191 @@
     },
     {
      "field": "status",
+     "value": "error",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
      "value": "ok",
      "kind": "escreve"
     },
     {
      "field": "status",
-     "value": "success",
+     "value": "skipped",
      "kind": "escreve"
     },
     {
      "field": "status",
-     "value": "success",
+     "value": "error",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "condition",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "action",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "error",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "insert",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "do chamador pelo JWT — IDOR prevention, nunca pelo payload. Mesma regra da"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/workflow-executor/passos.ts": {
+   "path": "supabase/functions/workflow-executor/passos.ts",
+   "lines": 213,
+   "exports": [
+    "const ACOES_SUPORTADAS",
+    "type TipoDeAcao",
+    "type TipoDeNo",
+    "interface DadosDoNo",
+    "interface NoDeWorkflow",
+    "function tipoDoNo",
+    "function comparar",
+    "interface ResultadoDaCondicao",
+    "function avaliarCondicao",
+    "type PlanoDeAcao",
+    "interface EntradaDoPlano",
+    "function planejarAcao"
+   ],
+   "enums": [
+    {
+     "name": "TipoDeNo",
+     "values": "trigger | condition | action"
+    },
+    {
+     "name": "ACOES_SUPORTADAS",
+     "values": "\"create_task\", \"log_activity\", \"update_stage\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "default",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "skipped",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "skipped",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "insert",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "update_stage",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "skipped",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "skipped",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "skipped",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "error",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "insert",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "insert",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "error",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "error",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "update_stage",
      "kind": "escreve"
     },
     {
@@ -300352,16 +301248,139 @@
     },
     {
      "field": "type",
-     "value": "condition",
+     "value": "default",
      "kind": "compara"
     },
     {
-     "field": "type",
-     "value": "action",
+     "field": "stage",
+     "value": "string",
      "kind": "compara"
     }
    ],
-   "uses_service_role": true
+   "rule_comments": [
+    "* Tipo de negócio do nó, com as três fontes em ordem de confiança:"
+   ]
+  },
+  "supabase/functions/workflow-executor/passos_test.ts": {
+   "path": "supabase/functions/workflow-executor/passos_test.ts",
+   "lines": 169,
+   "params": [
+    {
+     "name": "VENDEDOR",
+     "value": "'11111111-1111-1111-1111-111111111111'"
+    },
+    {
+     "name": "VENDA",
+     "value": "'22222222-2222-2222-2222-222222222222'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "default",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "default",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "default",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "default",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "default",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "default",
+     "kind": "escreve"
+    },
+    {
+     "field": "stage",
+     "value": "won",
+     "kind": "escreve"
+    },
+    {
+     "field": "stage",
+     "value": "won",
+     "kind": "escreve"
+    },
+    {
+     "field": "stage",
+     "value": "lost",
+     "kind": "escreve"
+    },
+    {
+     "field": "stage",
+     "value": "won",
+     "kind": "escreve"
+    },
+    {
+     "field": "stage",
+     "value": "won",
+     "kind": "escreve"
+    },
+    {
+     "field": "stage",
+     "value": "negotiation",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "insert",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "insert",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "nao_executado",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "update_stage",
+     "kind": "compara"
+    }
+   ]
   },
   "supabase/migrations/20241231000000_saved_filters.sql": {
    "path": "supabase/migrations/20241231000000_saved_filters.sql",
@@ -306404,10 +307423,36 @@
   }
  },
  "git": {
-  "sha": "81eeff0a77124355336ae13718985b49ec0b6e53",
+  "sha": "512f24f6e6d6206d5dd178d15c00c37e198ceb21",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "512f24f",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix: workflow-executor executa as ações em vez de simular (#850)",
+    "files": [
+     "src/components/workflows/InspetorDeNo.tsx",
+     "src/hooks/useWorkflows.ts",
+     "src/lib/workflows/nos.test.ts",
+     "src/lib/workflows/nos.ts",
+     "src/pages/WorkflowsPage.tsx",
+     "supabase/functions/workflow-executor/index.ts",
+     "supabase/functions/workflow-executor/passos.ts",
+     "supabase/functions/workflow-executor/passos_test.ts"
+    ]
+   },
+   {
+    "sha": "d01e520",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "docs: teto de edge functions medido (pro = 500, 176 em uso) (#851)",
+    "files": [
+     "AGENTS.md",
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md"
+    ]
+   },
    {
     "sha": "81eeff0",
     "date": "2026-12-01",
@@ -306740,31 +307785,17 @@
      "src/hooks/salesRealtimeUtils.ts",
      "supabase/migrations/20261201200000_credita_xp_de_venda_no_servidor.sql"
     ]
-   },
-   {
-    "sha": "1b72b49",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(db): comissão paga não pode mais voltar para a fila de pagamento (#808)",
-    "files": [
-     "supabase/migrations/20261201160000_fecha_transicoes_de_comissao_paga_e_cancelada.sql",
-     "supabase/tests/commission_status_transitions_assertions.sql"
-    ]
-   },
-   {
-    "sha": "f992380",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "ci: types-sync passa a gerar o types.ts com a mesma versão do CLI do gate (#812)",
-    "files": [
-     ".github/workflows/deploy.yml",
-     ".github/workflows/migrations-drift.yml",
-     ".github/workflows/pr-checks.yml",
-     ".github/workflows/types-sync.yml"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
+    3
+   ],
+   [
+    "src/pages/WorkflowsPage.tsx",
+    2
+   ],
    [
     "supabase/functions/customer-success-hub/index.ts",
     2
@@ -306794,10 +307825,6 @@
     2
    ],
    [
-    "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
-    2
-   ],
-   [
     "scripts/run-sql-tests.sh",
     2
    ],
@@ -306818,31 +307845,27 @@
     2
    ],
    [
-    "supabase/functions/customer-success-hub/fator-suporte.ts",
+    "src/components/workflows/InspetorDeNo.tsx",
     1
    ],
    [
-    "supabase/functions/customer-success-hub/fator-suporte_test.ts",
+    "src/hooks/useWorkflows.ts",
     1
    ],
    [
-    "src/components/assistant/ChatInputArea.tsx",
+    "src/lib/workflows/nos.test.ts",
     1
    ],
    [
-    "src/components/assistant/SalesAssistantChat.tsx",
+    "src/lib/workflows/nos.ts",
     1
    ],
    [
-    "src/components/assistant/VoiceControls.tsx",
+    "supabase/functions/workflow-executor/index.ts",
     1
    ],
    [
-    "src/hooks/useElevenLabsVoice.ts",
-    1
-   ],
-   [
-    "src/hooks/useCustomerSuccess.ts",
+    "supabase/functions/workflow-executor/passos.ts",
     1
    ]
   ]

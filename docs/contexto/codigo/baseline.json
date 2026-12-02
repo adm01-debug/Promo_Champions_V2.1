@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "81eeff0a77124355336ae13718985b49ec0b6e53",
+  "commit": "512f24f6e6d6206d5dd178d15c00c37e198ceb21",
   "branch": "main",
-  "data_commit": "2026-12-01T21:54:34-03:00",
+  "data_commit": "2026-12-01T22:10:32-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "512f24f",
+    "data": "2026-12-01",
+    "assunto": "fix: workflow-executor executa as ações em vez de simular (#850)"
+   },
+   {
+    "sha": "d01e520",
+    "data": "2026-12-01",
+    "assunto": "docs: teto de edge functions medido (pro = 500, 176 em uso) (#851)"
+   },
    {
     "sha": "81eeff0",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "2916597",
     "data": "2026-12-01",
     "assunto": "fix(hooks): o feed de inteligência passa a ler o banco em vez de inventar (#826)"
-   },
-   {
-    "sha": "44670c2",
-    "data": "2026-12-01",
-    "assunto": "fix(bi): painel cliente × setor passa a medir, em vez de usar constante (#827)"
-   },
-   {
-    "sha": "47edec1",
-    "data": "2026-12-01",
-    "assunto": "test(db): liga as 4 suítes SQL órfãs no runner e sonda o cron real (#824)"
    }
   ],
-  "arquivos_mudados_7d": 355,
+  "arquivos_mudados_7d": 362,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -242,12 +242,12 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/routes/routeAccess.ts",
+    "arquivo": "AGENTS.md",
     "mudancas": 6
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 5
+    "arquivo": "src/routes/routeAccess.ts",
+    "mudancas": 6
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -278,6 +278,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/App.tsx",
     "mudancas": 4
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "src/pages/FeatureFlagsAdmin.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/Index.tsx",
     "mudancas": 4
    }
   ],
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3816,
-  "arquivos_codigo": 2709,
-  "linhas_codigo": 461177,
+  "arquivos_total": 3821,
+  "arquivos_codigo": 2714,
+  "linhas_codigo": 462184,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
-  "modulos": 178,
-  "componentes": 1297,
+  "modulos": 180,
+  "componentes": 1298,
   "hooks": 492,
   "edge_functions": 176,
   "tabelas": 423,
   "migrations": 728,
   "cron_jobs": 42,
-  "testes": 333,
+  "testes": 334,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 247
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1264,
-   "linhas": 198261
+   "arquivos": 1265,
+   "linhas": 198547
   },
   "src/config": {
    "arquivos": 7,
@@ -608,15 +608,15 @@
   },
   "src/hooks": {
    "arquivos": 581,
-   "linhas": 68954
+   "linhas": 68976
   },
   "src/integrations": {
    "arquivos": 5,
    "linhas": 26856
   },
   "src/lib": {
-   "arquivos": 84,
-   "linhas": 8867
+   "arquivos": 86,
+   "linhas": 9099
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 191,
-   "linhas": 46880
+   "linhas": 46921
   },
   "src/routes": {
    "arquivos": 5,
@@ -647,8 +647,8 @@
    "linhas": 568
   },
   "supabase/functions": {
-   "arquivos": 354,
-   "linhas": 70110
+   "arquivos": 356,
+   "linhas": 70536
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 77,
+ "total": 78,
  "por_camada": {
   "config": 4,
   "contexts": 1,
   "integrations": 4,
-  "lib": 55,
+  "lib": 56,
   "python": 3,
   "services": 6,
   "utils": 4
@@ -1637,13 +1637,14 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "usado_por_modulos": [
     "components/analytics",
     "components/dashboard",
     "components/follow-up",
     "hooks",
     "hooks/bi",
+    "lib/workflows",
     "services",
     "utils"
    ],
@@ -2318,6 +2319,42 @@
    "usado_por_modulos": [
     "hooks",
     "hooks/win-loss",
+    "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/workflows/nos.ts",
+   "camada": "lib",
+   "exports": [
+    "DadosDoNo",
+    "EMOJI_DO_NO",
+    "ESTAGIOS_DE_VENDA",
+    "OPERADORES",
+    "ROTULO_DA_ACAO",
+    "ROTULO_DO_OPERADOR",
+    "TIPOS_DE_ACAO",
+    "TIPOS_DE_ATIVIDADE",
+    "TipoDeAcao",
+    "TipoDeNo",
+    "noEstaConfigurado",
+    "rotuloDoNo",
+    "tipoDoNo"
+   ],
+   "export_default": null,
+   "linhas": 128,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/workflows",
     "pages"
    ],
    "coberto_por_testes": 1,

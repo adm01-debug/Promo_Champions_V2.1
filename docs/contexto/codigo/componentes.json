@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1297,
+ "total": 1298,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -15824,7 +15824,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 561,
+   "usado_por": 562,
    "orfao": false
   },
   {
@@ -16032,7 +16032,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 190,
+   "usado_por": 191,
    "orfao": false
   },
   {
@@ -16046,7 +16046,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 141,
+   "usado_por": 142,
    "orfao": false
   },
   {
@@ -16186,7 +16186,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 132,
+   "usado_por": 133,
    "orfao": false
   },
   {
@@ -16355,7 +16355,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 63,
+   "usado_por": 64,
    "orfao": false
   },
   {
@@ -17654,6 +17654,21 @@
    "export_default": null,
    "linhas": 157,
    "dominio": "components/win-loss",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/workflows/InspetorDeNo.tsx",
+   "exports": [
+    "InspetorDeNo",
+    "NoSelecionado"
+   ],
+   "export_default": "InspetorDeNo",
+   "linhas": 286,
+   "dominio": "components/workflows",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
@@ -20744,7 +20759,7 @@
     "WorkflowsPage"
    ],
    "export_default": "WorkflowsPage",
-   "linhas": 427,
+   "linhas": 468,
    "dominio": "pages",
    "hooks_locais": [
     "useDeleteWorkflow",

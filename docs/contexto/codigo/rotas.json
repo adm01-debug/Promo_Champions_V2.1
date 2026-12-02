@@ -11904,6 +11904,7 @@
     "useWorkflows"
    ],
    "tabelas": [
+    "stage_probabilities",
     "workflow_executions",
     "workflows"
    ],
@@ -11914,7 +11915,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 19
   }
  ],
  "rotas_http_backend": [

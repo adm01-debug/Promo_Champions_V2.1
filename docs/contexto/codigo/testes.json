@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 333,
+ "total": 334,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 256
+  "unit": 257
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 242
+   "arquivos": 243
   },
   {
    "padrao": "tests/",
@@ -1915,6 +1915,16 @@
    "casos": 7
   },
   {
+   "arquivo": "src/lib/workflows/nos.test.ts",
+   "tipo": "unit",
+   "linhas": 104,
+   "testa": [
+    "src/lib/workflows/nos.ts",
+    "supabase/functions/workflow-executor/passos.ts"
+   ],
+   "casos": 14
+  },
+  {
    "arquivo": "src/pages/AccountBasedSelling.test.tsx",
    "tipo": "unit",
    "linhas": 110,
@@ -3048,6 +3058,7 @@
   "src/lib/winloss/riskSeverity.ts": 2,
   "src/lib/winloss/scenarioChartKey.ts": 1,
   "src/lib/winloss/severityFromScore.ts": 2,
+  "src/lib/workflows/nos.ts": 1,
   "src/pages/AccountBasedSelling.tsx": 1,
   "src/pages/AdminComissoes.tsx": 1,
   "src/pages/AdminSupressaoEmails.tsx": 1,
@@ -3088,7 +3099,8 @@
   "supabase/functions/receive-credit-decision/contract.ts": 1,
   "supabase/functions/receive-design-sync/mapping.ts": 1,
   "supabase/functions/supply-dispatch/contract.ts": 1,
-  "supabase/functions/winloss-webhook-drain/contract.ts": 1
+  "supabase/functions/winloss-webhook-drain/contract.ts": 1,
+  "supabase/functions/workflow-executor/passos.ts": 1
  },
  "sem_teste": {
   "telas": [

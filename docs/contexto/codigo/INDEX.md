@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `81eeff0a77124355336ae13718985b49ec0b6e53` (2026-12-01T21:54:34-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `512f24f6e6d6206d5dd178d15c00c37e198ceb21` (2026-12-01T22:10:32-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2628), SQL (743), Markdown (247), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2633), SQL (743), Markdown (247), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3816 |
-| arquivos_codigo | 2709 |
-| linhas_codigo | 461177 |
+| arquivos_total | 3821 |
+| arquivos_codigo | 2714 |
+| linhas_codigo | 462184 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 149 |
-| modulos | 178 |
-| componentes | 1297 |
+| modulos | 180 |
+| componentes | 1298 |
 | hooks | 492 |
 | edge_functions | 176 |
 | tabelas | 423 |
 | migrations | 728 |
 | cron_jobs | 42 |
-| testes | 333 |
+| testes | 334 |
 | workflows | 32 |
 | scripts | 78 |
 | docs_md | 247 |
 
 ## Onde ficam as coisas
 - telas: src/pages (169)
-- componentes: src/components (1114), src/pages (176), src/contexts (5)
+- componentes: src/components (1115), src/pages (176), src/contexts (5)
 - hooks: src/hooks (480), src/contexts (6), src/components (4)
-- servicos_logica: src/lib (55), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (242), tests/ (59), outro (19)
+- servicos_logica: src/lib (56), src/services (6), src/config (4)
+- testes: co-localizado (*.test) (243), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -521,7 +521,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `winloss-webhook-replay` — tabelas: user_roles, winloss_webhook_dead_letters, winloss_webhook_deliveries, winloss_webhook_replay_audit, winloss_webhook_replay_invocations; chamada por 3 arquivo(s) do front
 - `winloss-webhook-replay-batch` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `winloss-webhook-timeline` — tabelas: user_roles, winloss_webhook_alerts, winloss_webhook_dead_letters, winloss_webhook_deliveries; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `workflow-executor` — tabelas: workflow_executions, workflows; chamada por 1 arquivo(s) do front
+- `workflow-executor` — tabelas: sales, salespeople, workflow_executions, workflows; chamada por 1 arquivo(s) do front
 
 ## Cron jobs (pg_cron / vercel)
 - `auto-task-queue-hourly` 0 * * * * (20260831163000_secure_churn_and_task_crons.sql)
@@ -597,8 +597,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28204 nós · 79765 arestas · 1229 comunidades · grafo do commit `81eeff0a`
-- comunidades maiores: Button (738), react (715), Card (686), schema.sql (561), Parcial (501) (495), Badge (413), Índice (395), vitest (385), client.ts (365), Parcial (325) (323), PageTransition (302), getCorsHeaders (297)
+- 28247 nós · 79898 arestas · 1278 comunidades · grafo do commit `512f24f6`
+- comunidades maiores: Card (1015), Button (838), Badge (599), schema.sql (579), Parcial (501) (495), Índice (395), PageTransition (372), Parcial (325) (323), client.ts (303), public (257), getCorsHeaders (250), public.sales (244)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -614,8 +614,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/routes/AppRoutes.tsx (8)
 - src/routes/lazyPages.ts (7)
 - .github/workflows/deploy.yml (6)
+- AGENTS.md (6)
 - src/routes/routeAccess.ts (6)
-- AGENTS.md (5)
 - scripts/run-sql-tests.sh (5)
 - src/components/admin/AdminQuickLinks.tsx (5)
 
@@ -783,6 +783,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-01 `512f24f` fix: workflow-executor executa as ações em vez de simular (#850)
+- 2026-12-01 `d01e520` docs: teto de edge functions medido (pro = 500, 176 em uso) (#851)
 - 2026-12-01 `81eeff0` fix(services): fator Suporte volta, agora medido por support_tickets (#849)
 - 2026-12-01 `0d30595` fix(ui): liga flags que nunca mudavam e deixavam UI morta (#848)
 - 2026-12-01 `38e6865` fix(services): ação recomendada da conta deixa de ser frase única (#847)
@@ -796,8 +798,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `ad77c90` chore(deps): sobe o @xyflow/react para 13 e conserta o alias do zustand (#838)
 - 2026-12-01 `5b01c74` feat(auth): 2FA obrigatório por organização passa a existir de verdade (#837)
 - 2026-12-01 `7f0d41f` docs: re-verifica o backlog curado e derruba 5 falsos positivos (#839)
-- 2026-12-01 `b35a6ae` chore(types): sincroniza types.ts com o banco oficial [auto] (#836)
-- 2026-12-01 `192dd98` fix(db): award_sale_xp passa a gravar o total do vendedor (#835)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

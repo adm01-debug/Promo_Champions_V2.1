@@ -37012,7 +37012,8 @@
     "sequence-runner",
     "snapshot-forecast",
     "summarize-call-recording",
-    "territory-optimization"
+    "territory-optimization",
+    "workflow-executor"
    ],
    "triggers": [
     "audit_sales_changes",
@@ -37795,7 +37796,8 @@
     "send-transactional-email",
     "sequence-runner",
     "start-race-season",
-    "transcribe-call-recording"
+    "transcribe-call-recording",
+    "workflow-executor"
    ],
    "triggers": [
     "update_salespeople_updated_at"

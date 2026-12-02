@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `81eeff0a77` · branch `main` · 2026-12-02 00:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `512f24f6e6` · branch `main` · 2026-12-02 01:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1286,7 +1286,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `SET` | compara | `supabase/functions/ranking-api/index.ts` |
 | `type` | `SKIP_WAITING` | compara, escreve | `public/sw.js`<br>`src/lib/swUpdater.ts` |
 | `type` | `Transient` | escreve | `supabase/functions/_shared/unsubscribe_test.ts` |
-| `type` | `action` | compara, escreve | `src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/index.ts` |
+| `type` | `action` | escreve | `src/pages/WorkflowsPage.tsx` |
 | `type` | `activities_today` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
 | `type` | `activity` | compara, escreve | `src/components/pipeline/DealTimeline.tsx`<br>`src/components/win-loss/DealTimelineExpand.tsx`<br>`src/hooks/useDealTimeline.ts`<br>`src/hooks/useTeamActivityFeed.ts`<br>`supabase/functions/_shared/semantic-content.ts` |
 | `type` | `admin_summary` | escreve | `supabase/functions/sdr-consecutive-alerts/index.ts` |
@@ -1318,7 +1318,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `comparison` | escreve | `src/components/conversational/intentHelpers.ts` |
 | `type` | `competitor` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx`<br>`src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | `type` | `complaint` | compara | `supabase/functions/_shared/unsubscribe.ts` |
-| `type` | `condition` | compara, escreve | `src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/index.ts` |
+| `type` | `condition` | escreve | `src/pages/WorkflowsPage.tsx` |
 | `type` | `context` | escreve | `supabase/functions/wal-health-alert/index.ts`<br>`supabase/functions/webvitals-regression-alert/index.ts` |
 | `type` | `conversion` | compara | `src/components/dashboard/DashboardEmptyState.tsx` |
 | `type` | `conversion_rate` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
@@ -1329,7 +1329,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `custom_report` | compara, escreve | `src/components/dashboard/CustomizableDashboard.tsx`<br>`src/hooks/dashboard/useDashboardLayout.ts` |
 | `type` | `date` | escreve | `src/hooks/reporting/reportBuilderHelpers.ts` |
 | `type` | `deal` | compara, escreve | `src/components/molecules/GlobalSearch.tsx`<br>`supabase/functions/_shared/semantic-content.ts` |
-| `type` | `default` | escreve | `src/pages/WorkflowsPage.tsx` |
+| `type` | `default` | compara, escreve | `src/lib/workflows/nos.ts`<br>`src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/passos.ts`<br>`supabase/functions/workflow-executor/passos_test.ts` |
 | `type` | `discount` | compara | `src/components/tasks/NextBestAction.tsx` |
 | `type` | `drs` | compara | `src/components/race/raceTrackHelpers.ts` |
 | `type` | `email` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx`<br>`src/components/tasks/NextBestAction.tsx`<br>… +1 |
@@ -1456,7 +1456,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `top_deals` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
 | `type` | `totp` | compara | `src/hooks/useMFA.ts` |
 | `type` | `trend` | compara | `src/components/analytics/ABCNeuralInsights.tsx` |
-| `type` | `trigger` | compara, escreve | `src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/index.ts` |
+| `type` | `trigger` | compara, escreve | `src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/passos.ts` |
 | `type` | `trophy` | compara | `src/pages/MetasAtividades.tsx` |
 | `type` | `turbo` | escreve | `src/components/race/PowerUpIcon.tsx`<br>`supabase/functions/start-race-season/index.ts` |
 | `type` | `tween` | escreve | `src/components/race/RaceArena.tsx` |
@@ -1523,7 +1523,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `draft` | compara, escreve | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx`<br>`src/hooks/cadences/useABTests.ts`<br>`src/hooks/useDigitalSignatures.ts`<br>… +2 |
 | `status` | `duplicate_ignored` | escreve | `supabase/functions/receive-credit-decision/index.ts`<br>`supabase/functions/receive-design-sync/index.ts`<br>`supabase/functions/receive-quote-sync/index.ts`<br>`supabase/functions/receive-quote-webhook/index.ts` |
 | `status` | `erro` | compara | `src/components/admin/AdminSystemStatus.tsx` |
-| `status` | `error` | compara, escreve | `src/components/admin/BackendAutomationMonitor.tsx`<br>`src/components/admin/QuoteSyncLogsPanel.tsx`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/hooks/useQueryPerformance.ts`<br>… +5 |
+| `status` | `error` | compara, escreve | `src/components/admin/BackendAutomationMonitor.tsx`<br>`src/components/admin/QuoteSyncLogsPanel.tsx`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/hooks/useQueryPerformance.ts`<br>… +8 |
 | `status` | `etapa_inexistente` | escreve | `supabase/functions/_shared/deal-probability-calc_test.ts` |
 | `status` | `event_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `executing` | escreve | `supabase/functions/ai-agent-orchestrator/index.ts` |
@@ -1566,12 +1566,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `no-answer` | compara | `supabase/functions/twilio-call-status/index.ts` |
 | `status` | `no-data` | compara, escreve | `src/components/race/GhostCar.tsx`<br>`src/components/race/GhostStatusBadge.tsx`<br>`src/hooks/race/useGhostCar.ts` |
 | `status` | `offline` | compara | `src/components/arena/ArenaStatusBadge.tsx` |
-| `status` | `ok` | compara, escreve | `src/components/admin/AdminSystemStatus.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/pipeline/SLADashboard.tsx`<br>… +7 |
+| `status` | `ok` | compara, escreve | `src/components/admin/AdminSystemStatus.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/pipeline/SLADashboard.tsx`<br>… +8 |
 | `status` | `online` | escreve | `src/components/arena/ArenaStatusBadge.tsx` |
 | `status` | `open` | compara, filtra | `src/pages/ClientHealthScore.tsx`<br>`supabase/functions/ai-copilot/index.ts`<br>`supabase/functions/customer-success-360/index.ts` |
 | `status` | `overdue` | escreve | `src/components/bi/ChurnTaskCompletionCard.tsx` |
 | `status` | `overloaded` | compara | `supabase/functions/territory-optimization/index.ts` |
 | `status` | `paid` | compara, escreve | `src/components/customer-success/CustomerSuccess360Hub.tsx`<br>`src/hooks/useCommissionBonusAwards.ts`<br>`src/hooks/useCommissions.ts`<br>`src/pages/AdminAuditoriaPremiacoes.tsx`<br>`src/pages/Comissoes.tsx`<br>… +2 |
+| `status` | `partial` | compara | `src/hooks/useWorkflows.ts`<br>`src/pages/WorkflowsPage.tsx` |
 | `status` | `passed` | compara, escreve | `supabase/functions/run-retry-tests/index.ts` |
 | `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
 | `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
@@ -1580,8 +1581,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `pending_approval` | compara, filtra | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | `status` | `permanent` | compara | `src/hooks/email/failedDraftsHelpers.ts` |
 | `status` | `practiced` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/hooks/conversational/useCoachingActions.ts` |
-| `status` | `preparing` | compara | `src/components/orders/orderHelpers.ts` |
-| … +134 linhas — lista completa em `context.json` | | | |
+| … +141 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1783,6 +1783,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | LSEIntensity | light \| strong \| edge | `src/lib/winloss/atRiskFixtures.ts` |
 | RiskSeverity | low \| medium \| high \| critical | `src/lib/winloss/riskSeverity.ts` |
 | ActionMatrixKind | matrix \| win-override \| default-fallback | `src/lib/winloss/riskSeverity.ts` |
+| TipoDeNo | trigger \| condition \| action | `src/lib/workflows/nos.ts` |
+| TIPOS_DE_ACAO | 'create_task', 'log_activity', 'update_stage' | `src/lib/workflows/nos.ts` |
+| OPERADORES | { valor: 'eq', rotulo: 'é igual a' }, { valor: 'neq', rotulo: 'é diferente de' }, { valor: 'contains', rotulo: 'contém' }, { valor: 'gt', rotulo: 'é maior que' }, { valor: 'lt', rotulo: 'é menor que' }, | `src/lib/workflows/nos.ts` |
+| TIPOS_DE_ATIVIDADE | 'call', 'email', 'meeting', 'whatsapp', 'linkedin', 'note', 'other', | `src/lib/workflows/nos.ts` |
 | ClientSortKey | name_asc \| name_desc \| value_desc \| value_asc \| date_desc \| date_asc | `src/services/clientService.ts` |
 | SalesSortKey | date_desc \| date_asc \| value_desc \| value_asc \| client_asc \| markup_desc \| markup_asc | `src/services/salesService.ts` |
 | TemplateType | whatsapp \| email \| call | `src/types/sales.ts` |
@@ -1810,6 +1814,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AssistantFallbackMode | briefing \| chat \| proactive_nudge | `supabase/functions/personal-assistant-stream/fallback.ts` |
 | LogLevel | info \| warn \| error | `supabase/functions/run-retry-tests/retry.ts` |
 | LogLevel | info \| warn \| error | `supabase/functions/winloss-webhook-dispatcher/retry.ts` |
+| TipoDeNo | trigger \| condition \| action | `supabase/functions/workflow-executor/passos.ts` |
+| ACOES_SUPORTADAS | "create_task", "log_activity", "update_stage" | `supabase/functions/workflow-executor/passos.ts` |
 
 ## F. Validações de entrada
 
@@ -2009,6 +2015,7 @@ _nenhum item encontrado_
 | `cooldown` | type=number, min=1, max=168 | `src/components/settings/SecurityAlertSettings.tsx` |
 | `newDate` | type=date | `src/components/tasks/RescheduleDialog.tsx` |
 | `webhook-success-threshold` | type=number, min=0, max=100, step=1 | `src/components/win-loss/WebhookHealthPanel.tsx` |
+| `acao-prazo` | type=number, min=0 | `src/components/workflows/InspetorDeNo.tsx` |
 | `max` | max, type=number, min=1, max=50, max | `src/pages/AdminFilaTarefasAutomaticas.tsx` |
 | `filter-from` | type=date | `src/pages/AdminHistoricoAlertasChurn.tsx` |
 | `filter-to` | type=date | `src/pages/AdminHistoricoAlertasChurn.tsx` |
@@ -3314,6 +3321,8 @@ _nenhum item encontrado_
 | `MAX_BATCH_TOTAL` | `500` | `supabase/functions/winloss-webhook-replay-batch/schema.ts` |
 | `MAX_CHUNK_SIZE` | `50` | `supabase/functions/winloss-webhook-replay-batch/schema.ts` |
 | `DEFAULT_CHUNK_SIZE` | `25` | `supabase/functions/winloss-webhook-replay-batch/schema.ts` |
+| `VENDEDOR` | `'11111111-1111-1111-1111-111111111111'` | `supabase/functions/workflow-executor/passos_test.ts` |
+| `VENDA` | `'22222222-2222-2222-2222-222222222222'` | `supabase/functions/workflow-executor/passos_test.ts` |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4231,7 +4240,7 @@ _nenhum item encontrado_
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
 | useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
-| … +722 linhas — lista completa em `context.json` | |
+| … +723 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4337,7 +4346,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2113 testes em 292 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2131 testes em 293 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4362,6 +4371,7 @@ _nenhum item encontrado_
 | `src/hooks/email/recoveryRateHelpers.test.ts` | 19 | failureTypeLabel · traduz códigos conhecidos · devolve o código bruto quando desconhecido · isPermanentFailureType … |
 | `src/routes/routeAccess.test.ts` | 19 | routeAccess — paridade com o roteador · lista de rotas exclusivas de admin bate com os wrappers <Admin> · lista de rotas de gestor bate com os wrappers <Manager> · nenhuma rota aparece nas duas listas … |
 | `src/components/conversational/intentHelpers.test.ts` | 18 | derivarIntents — intents a partir do banco, sem instante inventado · sem fonte nenhuma devolve lista vazia · objecao entra sem instante, porque objections_summary nao tem timestamp · categoria diferente de preço vira followup … |
+| `src/lib/workflows/nos.test.ts` | 18 | vocabulário front × edge · oferece exatamente as ações que o executor suporta · oferece estágios de venda reais · tipoDoNo … |
 | `tests/e2e/pages-crm-core.spec.ts` | 18 | Vendas — Deals Pipeline · carrega heading e filtros · title da página correto · Clientes — Client Hub … |
 | `src/lib/orderTracking/stages.test.ts` | 17 | stages catálogo · OPERATIONAL_STAGES tem 8 estágios com order 1-8 · FINANCIAL_STAGES tem 4 estágios · POST_SALE_STAGES tem 3 estágios … |
 | `src/components/reporting/funnelReportHelpers.test.ts` | 16 | funnelReportHelpers.computeStageDeltas · calcula delta absoluto, percentual, valor e conversão por estágio · trata previous ausente como zero (novo estágio ganha 100%) · retorna 0% quando previous é 0 e current também … |
@@ -4960,6 +4970,7 @@ _nenhum item encontrado_
 | Severidade — qual regra acionou e qual matriz produziu a action */} | `src/components/win-loss/RiskDebugPanel.tsx` |
 | Falha em um chart/painel não derruba a página inteira — apenas a seção. | `src/components/win-loss/WinLossErrorBoundary.tsx` |
 | * Bloco visível APENAS na impressão (CSS @media print). | `src/components/win-loss/WinLossPrintLayout.tsx` |
+| gate de complexidade do CI (`npm run lint:complexity`, máximo 20). | `src/components/workflows/InspetorDeNo.tsx` |
 | * Intervalo entre geocodificações (ms) — respeita rate limit Nominatim */ | `src/config/constants.ts` |
 | ===== VALIDAÇÃO ===== | `src/constants/index.ts` |
 | sales_status_check constraint, so revenue/conversion logic must treat them | `src/constants/index.ts` |
@@ -5066,7 +5077,11 @@ _nenhum item encontrado_
 | Cases here should ALL be excluded — pipeline não pode marcar deals saudáveis | `src/lib/winloss/atRiskFixtures.ts` |
 | * Substring that must appear in `result.matched_pattern` for every | `src/lib/winloss/atRiskFixtures.ts` |
 | * Plain-text expression of the rule, monospace-friendly. */ | `src/lib/winloss/riskSeverity.ts` |
+| sincronia: a tela não pode oferecer uma ação que o executor não executa. | `src/lib/workflows/nos.ts` |
+| `'default'`), então o tipo de negócio do nó vive em `data.kind`. | `src/lib/workflows/nos.ts` |
+| * Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual), | `src/lib/workflows/nos.ts` |
 | Portfolio configura REGRA GLOBAL de rotacao de carteira | `src/pages/Configuracoes.tsx` |
+| `kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que | `src/pages/WorkflowsPage.tsx` |
 | Front-end validation mirroring DB CHECK constraints | `src/pages/admin/WebhookAlertSettingsPage.tsx` |
 | * ''/undefined = todas exceto 'lost'; 'lost' = apenas perdidas; demais = eq. */ | `src/services/salesService.ts` |
 | Seleciona apenas `markup_pct` e percorre janelas de `.range()`. | `src/services/salesService.ts` |
@@ -5200,9 +5215,4 @@ _nenhum item encontrado_
 | 'closed' (86 vendas ganhas) e 'cancelled' (172) entravam como negócio aberto | `supabase/functions/detect-winloss-at-risk/index.ts` |
 | (1) Every included case must declare patternTypeOneOf. | `supabase/functions/detect-winloss-at-risk/lse_fixtures_test.ts` |
 | (2) Declared union must equal expected set (no extras, no omissions). | `supabase/functions/detect-winloss-at-risk/lse_fixtures_test.ts` |
-| * End-to-end scenario validation: each fixture deal goes through `computeDealRisk` | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| Reasons include all required substrings | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| Limit is respected | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| reasonsInclude → all needles must hit some reason (AND). | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| Sanity invariants — must always hold. | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
-| … +181 linhas — lista completa em `context.json` | |
+| … +188 linhas — lista completa em `context.json` | |

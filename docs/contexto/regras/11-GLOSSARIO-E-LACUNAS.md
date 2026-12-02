@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `81eeff0a77` · branch `main` · 2026-12-02 00:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `512f24f6e6` · branch `main` · 2026-12-02 01:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `sale_notifications_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 49 colunas | migration |
 | `sales_battles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| … +339 linhas — lista completa em `context.json` | | | |
+| … +345 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -419,7 +419,7 @@
 | status | valor `Fechados` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/bi/useBISDRTransformers.ts`<br>`escreve:src/hooks/sdr/useProspectingFunnel.ts`<br>`escreve:src/hooks/useCloserMetrics.ts`<br>`escreve:src/hooks/useSDRMetrics.ts` |
 | status | valor `Leads` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/sdr/useProspectingFunnel.ts`<br>`escreve:src/hooks/useSDRMetrics.ts` |
 | status | valor `Qualificados` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/bi/useBISDRTransformers.ts`<br>`escreve:src/hooks/sdr/useProspectingFunnel.ts`<br>`escreve:src/hooks/useSDRMetrics.ts` |
-| status | valor `string` para `stage` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/nlq-query/queryResolvers.ts` |
+| status | valor `string` para `stage` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/nlq-query/queryResolvers.ts`<br>`compara:supabase/functions/workflow-executor/passos.ts` |
 | status | valor `GO` para `step` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/RaceCountdown.tsx` |
 | status | valor `upload` para `step` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ImportExport.tsx` |
 | status | valor `mapping` para `step` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ImportExport.tsx` |
@@ -531,6 +531,7 @@
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/scheduled-reports-runner/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/semantic-index-entity/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/semantic-reindex-batch/index.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/workflow-executor/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `tests/e2e/quote-to-sale-cleanup-contract.spec.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `tests/e2e/helpers/quote-to-sale-helpers.ts` |
 
