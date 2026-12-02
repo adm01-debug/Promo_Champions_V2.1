@@ -2,10 +2,16 @@
 import { withRequestId } from "../_shared/request-id.ts";
 import { validateWebhookPayload, WebhookContracts } from "../_shared/webhook-validator.ts";
 import { getUserClient, getServiceClient, UnauthorizedError } from "../_shared/auth-client.ts";
-import { buildActivityRow, buildTaskRow } from "./actions.ts";
+import { buildActivityRow, buildNotificationArgs, buildTaskRow } from "./actions.ts";
 
 interface ActionDef {
-  type: "create_task" | "send_notification" | "update_stage" | "log_activity" | "assign_owner";
+  type:
+    | "create_task"
+    | "send_notification"
+    | "update_stage"
+    | "log_activity"
+    | "assign_owner"
+    | "create_call_now_task";
   params: Record<string, unknown>;
 }
 
@@ -111,6 +117,11 @@ Deno.serve(withRequestId('execute-workflow', async (req, _ctx) => {
     const taskRows: Array<Record<string, unknown>> = [];
     const activityRows: Array<Record<string, unknown>> = [];
     const stageUpdates: Array<{ stage: string }> = [];
+    // Lote próprio para "Ligar Agora": a linha dela leva `priority` a mais, e o
+    // PostgREST recusa insert em lote com objetos de chaves diferentes.
+    const callTaskRows: Array<Record<string, unknown>> = [];
+    const notificationArgs: Array<ReturnType<typeof buildNotificationArgs>> = [];
+    const ownerUpdates: Array<{ salespersonId: string }> = [];
     const executedMap: Array<{ index: number; action: string; status: string; error?: string }> = [];
 
     // FK salesperson_id → salespeople.id (não auth.users.id): resolve o
@@ -122,9 +133,39 @@ Deno.serve(withRequestId('execute-workflow', async (req, _ctx) => {
       .maybeSingle();
     const callerSalespersonId: string | null = callerSp?.id ?? null;
 
+    // Destinatário de `send_notification`: resolvido no servidor, nunca por
+    // params. A RPC `send_notification` é SECURITY DEFINER e, chamada pelo
+    // service client (`auth.uid()` nulo), grava para QUALQUER user_id — então
+    // params não pode escolher quem recebe. A venda é lida com `callerClient`
+    // (JWT do chamador) de propósito: um `sale_id` fora do escopo do usuário
+    // devolve zero linha e cai no fallback do próprio chamador, fechando o
+    // IDOR pelo sale_id.
+    let notifyAuthUserId: string = callerUserId;
+    if (actions.some((a) => a.type === "send_notification") && trigger_payload.sale_id) {
+      const { data: venda } = await callerClient
+        .from("sales")
+        .select("salesperson_id")
+        .eq("id", trigger_payload.sale_id)
+        .maybeSingle();
+      const donoDaVenda = venda?.salesperson_id as string | null | undefined;
+      if (donoDaVenda) {
+        const { data: dono } = await callerClient
+          .from("salespeople")
+          .select("auth_user_id")
+          .eq("id", donoDaVenda)
+          .maybeSingle();
+        if (dono?.auth_user_id) notifyAuthUserId = String(dono.auth_user_id);
+      }
+    }
+
     for (let i = 0; i < actions.length; i++) {
       const act = actions[i];
-      if ((act.type === "create_task" || act.type === "log_activity") && !callerSalespersonId) {
+      if (
+        (act.type === "create_task" ||
+          act.type === "log_activity" ||
+          act.type === "create_call_now_task") &&
+        !callerSalespersonId
+      ) {
         hasFailure = true;
         executed.push({ action: act.type, status: "failed", error: "salesperson_not_found" });
       } else if (act.type === "create_task" && callerSalespersonId) {
@@ -136,6 +177,55 @@ Deno.serve(withRequestId('execute-workflow', async (req, _ctx) => {
       } else if (act.type === "update_stage" && trigger_payload.sale_id) {
         stageUpdates.push({ stage: String(act.params.stage) });
         executedMap.push({ index: i, action: act.type, status: "pending" });
+      } else if (act.type === "update_stage") {
+        // Sem `sale_id` no gatilho não há venda para mover. Antes caía no
+        // `else` abaixo e o histórico dizia "unsupported", como se a ação não
+        // existisse no executor.
+        hasFailure = true;
+        executed.push({
+          action: act.type,
+          status: "failed",
+          error: "update_stage_sem_sale_id: escolha a venda ao executar o workflow",
+        });
+      } else if (act.type === "create_call_now_task" && callerSalespersonId) {
+        // "Ligar Agora": mesma linha de `agenda_events` da tarefa comum, com
+        // event_type 'call', priority 'urgent' e sem adiamento — o sentido da
+        // ação é ligar no instante do gatilho (src/hooks/useWorkflowRules.ts).
+        callTaskRows.push(
+          buildTaskRow(
+            { ...act.params, delay_hours: 0 },
+            callerSalespersonId,
+            trigger_payload.sale_id,
+            Date.now(),
+            { event_type: "call", priority: "urgent" },
+          ),
+        );
+        executedMap.push({ index: i, action: act.type, status: "pending" });
+      } else if (act.type === "send_notification") {
+        notificationArgs.push(
+          buildNotificationArgs(act.params, notifyAuthUserId, trigger_payload.sale_id),
+        );
+        executedMap.push({ index: i, action: act.type, status: "pending" });
+      } else if (act.type === "assign_owner") {
+        const alvo = act.params.salesperson_id;
+        if (!trigger_payload.sale_id) {
+          hasFailure = true;
+          executed.push({
+            action: act.type,
+            status: "failed",
+            error: "assign_owner_sem_sale_id: escolha a venda ao executar o workflow",
+          });
+        } else if (typeof alvo !== "string" || alvo.length === 0) {
+          hasFailure = true;
+          executed.push({
+            action: act.type,
+            status: "failed",
+            error: "assign_owner_sem_salesperson_id: configure o vendedor de destino na ação",
+          });
+        } else {
+          ownerUpdates.push({ salespersonId: alvo });
+          executedMap.push({ index: i, action: act.type, status: "pending" });
+        }
       } else {
         executed.push({ action: act.type, status: "skipped", error: "unsupported" });
       }
@@ -156,11 +246,31 @@ Deno.serve(withRequestId('execute-workflow', async (req, _ctx) => {
       ),
     ]);
 
+    // Notificações e reatribuições de responsável. Grupos separados do
+    // Promise.all acima para não entrar no `...stageResults`, mas disparados
+    // em paralelo entre si.
+    const [notificationResults, ownerResults, callTaskRes] = await Promise.all([
+      // Service client: a notificação pode ser para o dono da venda, e a RLS
+      // de `notifications` não deixa o chamador inserir linha de outro user.
+      Promise.all(notificationArgs.map((args) => supabase.rpc("send_notification", args))),
+      // `.select("id")` pelo mesmo motivo do estágio: a RLS de `sales` filtra
+      // linha em silêncio quando a venda não é do chamador.
+      Promise.all(
+        ownerUpdates.map((o) =>
+          callerClient
+            .from("sales")
+            .update({ salesperson_id: o.salespersonId })
+            .eq("id", trigger_payload.sale_id)
+            .select("id")
+        ),
+      ),
+    ]);
+
     // Resolve execution results
-    let taskIdx = 0, actIdx = 0, stageIdx = 0;
+    let taskIdx = 0, actIdx = 0, stageIdx = 0, notifIdx = 0, ownerIdx = 0;
     for (const em of executedMap) {
       let err: string | undefined;
-      if (em.action === "create_task") { err = taskRes.error?.message; taskIdx++; }
+      if (em.action === "create_task" || em.action === "create_call_now_task") { err = taskRes.error?.message; taskIdx++; }
       else if (em.action === "log_activity") { err = activityRes.error?.message; actIdx++; }
       else if (em.action === "update_stage") {
         const r = stageResults[stageIdx];
@@ -169,6 +279,24 @@ Deno.serve(withRequestId('execute-workflow', async (req, _ctx) => {
             ? `venda ${String(trigger_payload.sale_id)} não foi alterada: não existe ou a RLS não permite para este usuário`
             : undefined);
         stageIdx++;
+      }
+      else if (em.action === "send_notification") {
+        err = notificationResults[notifIdx]?.error?.message;
+        notifIdx++;
+      }
+      else if (em.action === "assign_owner") {
+        const r = ownerResults[ownerIdx];
+        // A RLS de `sales` falha de dois modos diferentes no UPDATE: o
+        // WITH CHECK da policy "Salespeople can update their own sales"
+        // LEVANTA 42501 quando o vendedor tenta passar a venda dele para
+        // outra pessoa; o USING filtra em silêncio (zero linha) quando a
+        // venda não é dele. Os dois precisam de mensagem própria.
+        if (r?.error) {
+          err = "reatribuição recusada pela RLS: trocar o responsável de uma venda exige perfil admin ou gestor";
+        } else if ((((r as { data?: unknown[] } | undefined)?.data) ?? []).length === 0) {
+          err = `venda ${String(trigger_payload.sale_id)} não foi reatribuída: não existe ou está fora do escopo deste usuário`;
+        }
+        ownerIdx++;
       }
       if (err) { hasFailure = true; executed.push({ action: em.action, status: "failed", error: err }); }
       else executed.push({ action: em.action, status: "success" });
