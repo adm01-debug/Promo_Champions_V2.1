@@ -28,6 +28,7 @@ export const adminOnlyRoutes: readonly string[] = [
   '/usage-analytics',
   '/feature-flags',
   '/seguranca',
+  '/audit-logs',
 ];
 
 /** Rotas que exigem `admin` ou `manager`. */
@@ -57,7 +58,6 @@ export const managerOnlyRoutes: readonly string[] = [
   '/admin/supressao-emails',
   '/admin/solicitacoes-titular',
   '/webhooks',
-  '/audit-logs',
   '/sla-tracking',
   '/lead-routing',
   '/workflows',

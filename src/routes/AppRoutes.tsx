@@ -530,12 +530,18 @@ export function AppRoutes() {
                             </Manager>
                           }
                         />
+                        {/* Trilha de auditoria é <Admin> e não <Manager>: a
+                            RLS de audit_logs só libera SELECT para admin
+                            (policy "Admins can view audit logs"), então o
+                            gestor entrava na rota e via lista vazia, como se
+                            não houvesse registro nenhum. Alinhado pelo lado
+                            restritivo — trilha de auditoria é de admin. */}
                         <Route
                           path="/audit-logs"
                           element={
-                            <Manager>
+                            <Admin>
                               <AuditLogs />
-                            </Manager>
+                            </Admin>
                           }
                         />
                         <Route
