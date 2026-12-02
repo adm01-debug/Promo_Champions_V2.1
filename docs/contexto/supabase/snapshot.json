@@ -86055,6 +86055,41 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_now timestamp with time zone, p_limit integer, p_lease interval",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/email-bulk-retry/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Reserva atômica (FOR UPDATE SKIP LOCKED) dos rascunhos de email_bulk_drafts elegíveis a retentativa. A reserva é a própria next_retry_at empurrada por p_lease, para dois executores simultâneos não reenviarem o mesmo e-mail. Só service_role executa.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "fe7ea7be57ee2c9f",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "claim_email_bulk_drafts_for_retry",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, job_id uuid, recipient_email text, subject text, body text, error text, retry_count integer, sent_at timestamp with time zone, next_retry_at timestamp with time zone)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_today date, p_limit integer",
         "callers": {
           "code": [
@@ -135705,6 +135740,11 @@
         "name": "20261202060000_auto_assign_lead_filtros_de_contato",
         "statements": null,
         "version": "20261202060000"
+      },
+      {
+        "name": "20261202070000_claim_email_bulk_drafts_for_retry",
+        "statements": null,
+        "version": "20261202070000"
       }
     ],
     "policies": [

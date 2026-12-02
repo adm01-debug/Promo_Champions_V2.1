@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-02 03:23 UTC
+
+- **functions** adicionado (1): `public.claim_email_bulk_drafts_for_retry(p_now timestamp with time zone, p_limit integer, p_lease interval)`
+- **migrations** adicionado (1): `20261202070000_20261202070000_claim_email_bulk_drafts_for_retry`
+
 ## 2026-12-02 02:26 UTC
 
 - **functions** alterado (3): `public.auto_assign_lead(_sale_id uuid)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`

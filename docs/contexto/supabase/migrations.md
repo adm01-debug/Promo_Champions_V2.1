@@ -734,3 +734,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261202032000 | [20261202032000_backfill_xp_vendas_reais](migrations/20261202032000_20261202032000_backfill_xp_vendas_reais.sql) | 0 |
 | 20261202041500 | [20261202041500_coaching_dimensao_nao_medida](migrations/20261202041500_20261202041500_coaching_dimensao_nao_medida.sql) | 0 |
 | 20261202060000 | [20261202060000_auto_assign_lead_filtros_de_contato](migrations/20261202060000_20261202060000_auto_assign_lead_filtros_de_contato.sql) | 0 |
+| 20261202070000 | [20261202070000_claim_email_bulk_drafts_for_retry](migrations/20261202070000_20261202070000_claim_email_bulk_drafts_for_retry.sql) | 0 |
