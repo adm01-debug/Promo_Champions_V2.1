@@ -85,3 +85,75 @@ que entrou depois de 20/11; outros três mudaram de causa.
 | A9  | Replay em banco efêmero — a `20260903000001` deixou de abortar o replay (ver `docs/DR_PLAN.md` e a correção de 02/12), mas o replay completo ainda não foi executado ponta a ponta. |
 | 16  | Cifrar o token do Bitrix24 em repouso.                                                                                                                                              |
 | 2   | Mapeamento de lead para `sales` no `sequence-runner` — comportamento de produto, precisa do dono.                                                                                   |
+
+## Segunda rodada de 02/12/2026 — T21 e T15 medidos
+
+Duas entradas que pediam "reconferir" foram finalmente **medidas**, não
+reavaliadas de cabeça.
+
+### T21 / item 21 — "componentes órfãos de deal-health/segurança" → ✅ FECHADO
+
+A entrada dizia "17 componentes de deal-health/segurança — reconferir quais
+ainda não montados" e o `_ordem.md` classificava o item como "investimento
+pronto e escondido". **Não há nada escondido.** Três medições, da mais fraca
+para a mais forte:
+
+1. A pasta `src/components/deal-health/` **não existe** — o nome vigente é
+   `src/components/deal-intelligence/`. A entrada apontava para um caminho que
+   não está no repositório, o que explica a contagem de 17 nunca ter fechado.
+2. Nenhum dos 17 componentes de `src/components/security/` está sem
+   referência: todos têm ao menos um importador fora da própria pasta e fora de
+   teste (`BlockedIPsPanel`, `BlockedRegionsPanel`, `GeoBlockingManager`,
+   `IPWhitelistManager`, `IPWhitelistTable`, `KnownDevices`, `MFASetup`,
+   `MFATotpTab`, `MFAVerification`, `PasskeyOnboardingPrompt`,
+   `PasskeySettings`, `PasswordResetApproval`, `PushNotificationSettings`,
+   `RateLimitDashboard`, `RateLimitStatsCards`, `ReauthDialog`,
+   `SessionManager`).
+3. **O teste forte, que é o que vale**: grafo de importação do repositório
+   inteiro, com busca em largura a partir de `src/main.tsx` e `src/App.tsx`,
+   resolvendo `@/`, caminho relativo, `index.ts(x)` e `import()` dinâmico.
+   Resultado: **1977 arquivos no grafo, 1976 alcançáveis, 0 componentes ou
+   páginas `.tsx` inalcançáveis**. Dos 1312 `.tsx` varridos (fora testes e
+   stories), **zero** sem referência.
+
+"Referenciado" não é o mesmo que "alcançável pela tela", e por isso a terceira
+medição existe: um componente poderia estar importado só por outro componente
+igualmente inacessível. Não é o caso de nenhum.
+
+Fica registrado o limite do que foi medido: alcançabilidade pelo grafo de
+importação prova que o código **entra no bundle a partir da raiz**, não que
+cada tela tenha entrada no menu para um papel específico. Entrada de menu por
+papel é verificação de produto, item separado, não "componente órfão".
+
+### T15 / item 15 — retry do multichannel → código na main, produção NÃO confirmada
+
+A entrada dizia "implementado via PR #596 (pendente de merge)". A
+[#596](https://github.com/adm01-debug/Promo_Champions_V2.1/pull/596) **mergeou
+em 2026-11-21T11:35:25Z**, então o código está na `main` e a pendência de merge
+não existe mais.
+
+O que a própria `docs/pendencias/T15-multichannel-retry.md` lista como
+"Pendência pós-merge" — aplicar a migration `20261113100000_t15_multichannel_retry.sql`
+em produção e deployar a edge function — **não foi confirmado nesta rodada**:
+os dois canais de SQL de leitura (Management API e gateway MCP) passaram a
+responder `401 / sem privilégios` no meio da sessão. Fica como NÃO VERIFICADO,
+não como resolvido. A confirmação é uma query só:
+
+```sql
+select version from supabase_migrations.schema_migrations where version = '20261113100000';
+select column_name from information_schema.columns
+ where table_schema = 'public' and table_name = 'scheduled_sends'
+   and column_name in ('attempts', 'next_retry_at');
+```
+
+Sobre o deploy da function: medido nesta sessão, **176 functions no repo, 176
+deployadas, e nenhuma com código na `main` mais novo que o deploy** — então
+`process-scheduled-sends` está publicada na versão da `main`.
+
+### Correção de número no resíduo de teste E2E
+
+O valor de 124 contas E2E que circulava nas decisões pendentes está
+desatualizado. Medido em 02/12/2026: **24 contas** com prefixo `E2E`, sendo 1
+`E2E Cleanup Contract`, e 3 vendas E2E. A mais recente é de **2026-10-13**, ou
+seja, o resíduo **parou de crescer** há quase dois meses. A decisão de limpeza
+continua sendo do dono, mas sobre um número cinco vezes menor.
