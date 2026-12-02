@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-02 06:30 UTC
+
+- **functions** adicionado (2): `public.register_voice_recording_consent(p_phone text, p_evidence text)`, `public.revoke_voice_recording_consent(p_phone text)`
+- **functions** alterado (4): `public.canonical_phone_key(p_phone text)`, `public.has_phone_consent(p_phone text, p_purpose text)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`
+- **migrations** adicionado (1): `20261202073000_20261202073000_consentimento_de_gravacao_pelo_dialer`
+
 ## 2026-12-02 05:34 UTC
 
 - **functions** alterado (4): `public.canonical_phone_key(p_phone text)`, `public.has_phone_consent(p_phone text, p_purpose text)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`

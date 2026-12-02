@@ -85672,7 +85672,9 @@
           "db": [
             "public.anonymize_data_subject",
             "public.has_phone_consent",
-            "public.is_recipient_opted_out"
+            "public.is_recipient_opted_out",
+            "public.register_voice_recording_consent",
+            "public.revoke_voice_recording_consent"
           ],
           "triggers": [],
           "views": []
@@ -91204,7 +91206,10 @@
           ],
           "code_total_files": 5,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.register_voice_recording_consent",
+            "public.revoke_voice_recording_consent"
+          ],
           "triggers": [],
           "views": []
         },
@@ -91873,8 +91878,10 @@
             "public.increment_sales_streak",
             "public.mark_entity_for_reindex",
             "public.match_semantic",
+            "public.register_voice_recording_consent",
             "public.restore_deleted_record",
             "public.restore_record",
+            "public.revoke_voice_recording_consent",
             "public.route_unassigned_client_portfolio",
             "public.send_notification",
             "public.soft_delete_record",
@@ -92061,8 +92068,10 @@
             "public.increment_sales_streak",
             "public.mark_entity_for_reindex",
             "public.match_semantic",
+            "public.register_voice_recording_consent",
             "public.restore_deleted_record",
             "public.restore_record",
+            "public.revoke_voice_recording_consent",
             "public.route_unassigned_client_portfolio",
             "public.send_notification",
             "public.soft_delete_record",
@@ -94525,6 +94534,41 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_phone text, p_evidence text",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/dialer/useVoiceConsent.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Registra consentimento de gravação de voz (consent_records, purpose=voice_recording) para TODOS os clientes que o telefone resolve por canonical_phone_key — mesmo critério da has_phone_consent. Idempotente. Chamável por admin/gestor ou vendedor cadastrado; devolve clientes, novos e se o telefone já está consentido.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "d4f481d554ce3975",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "register_voice_recording_consent",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -94771,6 +94815,41 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "retry_pending_internal_edge_jobs",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_phone text",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/dialer/useVoiceConsent.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Carimba revoked_at nos consentimentos ativos de gravação de voz do telefone (LGPD: retirada tão fácil quanto o consentimento). Chamável por admin/gestor ou vendedor cadastrado.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "e722ad00cc3c56cd",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "revoke_voice_recording_consent",
         "owner": "postgres",
         "returns": "jsonb",
         "schema": "public",
@@ -135757,6 +135836,11 @@
         "name": "20261202070000_claim_email_bulk_drafts_for_retry",
         "statements": null,
         "version": "20261202070000"
+      },
+      {
+        "name": "20261202073000_consentimento_de_gravacao_pelo_dialer",
+        "statements": null,
+        "version": "20261202073000"
       }
     ],
     "policies": [
