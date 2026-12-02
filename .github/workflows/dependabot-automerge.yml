@@ -22,7 +22,7 @@ permissions:
 jobs:
   enable-automerge:
     name: Auto-merge na PR nova do Dependabot
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
     env:
@@ -35,7 +35,7 @@ jobs:
 
   reconcile:
     name: Varredura diária da fila do Dependabot
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: github.event_name != 'pull_request'
     env:

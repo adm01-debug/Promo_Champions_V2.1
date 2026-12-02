@@ -37,7 +37,7 @@ concurrency:
 jobs:
   unit-tests:
     name: Unit — parseConvertQuoteError
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     env:
       HUSKY: 0
@@ -55,7 +55,7 @@ jobs:
 
   invariants:
     name: Production Invariants
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     # Roda DEPOIS da suíte E2E: o check bate em produção e sales mid-flight
     # de specs em execução apareceriam como órfãs falsas.
@@ -98,7 +98,7 @@ jobs:
 
   e2e-quote-to-sale:
     name: E2E — Quote-to-Sale Suite
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: unit-tests
     # Somente PRs internas (não forks, não Dependabot) — guard que faltava.

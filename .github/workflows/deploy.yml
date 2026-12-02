@@ -59,7 +59,7 @@ env:
 jobs:
   validate:
     name: Validate Release Candidate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       HUSKY: 0
@@ -114,7 +114,7 @@ jobs:
 
   deploy:
     name: Deploy → production
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: validate
     environment: production

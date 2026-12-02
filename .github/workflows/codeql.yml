@@ -24,7 +24,7 @@ permissions:
 jobs:
   analyze:
     name: Análise CodeQL (JavaScript/TypeScript)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -51,7 +51,7 @@ jobs:
   # 2026-10). Notifica no Slack quando SLACK_CI_WEBHOOK_URL existir.
   notify-failure:
     name: Notify on failure
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     needs: [analyze]
     if: failure()
