@@ -3,6 +3,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
+import { ehMembroDoTime, montarMembros, type PessoaDoTime } from "./time.ts";
 
 // Mesmo validador de send-transactional-email: formato são + anti-CRLF.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -29,6 +30,30 @@ function getServiceClient() {
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
   );
+}
+
+/**
+ * Carrega o time e quem pertence a ele. `team_members` NAO existe no banco —
+ * o modelo e `teams.sdr_id` (o SDR) + `team_closers.closer_id` (os closers).
+ * Ver supabase/functions/ranking-api/time.ts.
+ */
+async function carregarTime(supabase: ReturnType<typeof getServiceClient>, teamId: string) {
+  const [timeRes, closersRes] = await Promise.all([
+    supabase
+      .from("teams")
+      // `description` nao existe em public.teams: pedi-la fazia o PostgREST
+      // responder erro nesta rota.
+      .select("id, name, is_active, inactivity_days, sdr_id, created_at")
+      .eq("id", teamId)
+      .maybeSingle(),
+    supabase.from("team_closers").select("closer_id").eq("team_id", teamId).limit(200),
+  ]);
+  const erro = timeRes.error?.message ?? closersRes.error?.message ?? null;
+  const time = (timeRes.data ?? null) as
+    | { id: string; name: string; is_active: boolean; inactivity_days: number; sdr_id: string | null; created_at: string }
+    | null;
+  const closerIds = ((closersRes.data ?? []) as { closer_id: string | null }[]).map((c) => c.closer_id);
+  return { time, sdrId: time?.sdr_id ?? null, closerIds, erro };
 }
 
 Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
@@ -85,10 +110,10 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       const userId = route.split("/")[1];
 
       if (tokenData.team_id) {
-        const { data: membership } = await supabase
-          .from("team_members").select("salesperson_id")
-          .eq("team_id", tokenData.team_id).eq("salesperson_id", userId).maybeSingle();
-        if (!membership) return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+        const { sdrId, closerIds } = await carregarTime(supabase, tokenData.team_id);
+        if (!ehMembroDoTime(userId, sdrId, closerIds)) {
+          return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+        }
       }
 
       const { data, error } = await supabase
@@ -146,34 +171,41 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       if (!tokenData.team_id) {
         return new Response(JSON.stringify({ error: "Token não vinculado a um time" }), { status: 400, headers });
       }
-      const { data, error } = await supabase
-        .from("teams")
-        .select("id, name, description, created_at")
-        .eq("id", tokenData.team_id)
-        .maybeSingle();
-      
-      if (error) {
-        ctx.log("error", "db_error", { detail: error.message });
+      const { time, closerIds, erro } = await carregarTime(supabase, tokenData.team_id);
+      if (erro) {
+        ctx.log("error", "db_error", { detail: erro });
         return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
       }
-      return new Response(JSON.stringify({ data }), { status: 200, headers });
+      return new Response(
+        JSON.stringify({ data: time ? { ...time, closers_count: closerIds.length } : null }),
+        { status: 200, headers },
+      );
     }
 
     if (req.method === "GET" && route === "team/users") {
       if (!tokenData.team_id) {
         return new Response(JSON.stringify({ error: "Token não vinculado a um time" }), { status: 400, headers });
       }
-      const { data, error } = await supabase
-        .from("team_members")
-        .select("salesperson_id, role, salespeople(id, name, email, avatar_url, score_total)")
-        .eq("team_id", tokenData.team_id)
-        .limit(200);
-
-      if (error) {
-        ctx.log("error", "db_error", { detail: error.message });
+      const { sdrId, closerIds, erro } = await carregarTime(supabase, tokenData.team_id);
+      if (erro) {
+        ctx.log("error", "db_error", { detail: erro });
         return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
       }
-      return new Response(JSON.stringify({ data }), { status: 200, headers });
+      const idsDosMembros = [sdrId, ...closerIds].filter((id): id is string => !!id);
+      const pessoas = idsDosMembros.length
+        ? await chunkedIn<PessoaDoTime>(
+            idsDosMembros,
+            (chunk) => supabase
+              .from("salespeople")
+              .select("id, name, email, avatar_url, score_total")
+              .in("id", chunk),
+            { parallel: true, label: "ranking-api.team-users" },
+          )
+        : [];
+      return new Response(
+        JSON.stringify({ data: montarMembros(sdrId, closerIds, pessoas) }),
+        { status: 200, headers },
+      );
     }
 
     if (req.method === "GET" && route === "team/logs") {
@@ -182,18 +214,12 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       }
       // First resolve which salesperson_ids belong to this team, then filter
       // logs to those members — prevents cross-team data leakage.
-      const { data: members, error: membersErr } = await supabase
-        .from("team_members")
-        .select("salesperson_id")
-        .eq("team_id", tokenData.team_id)
-        .limit(200);
-
-      if (membersErr) {
-        ctx.log("error", "db_error", { detail: membersErr.message });
+      const { sdrId, closerIds, erro } = await carregarTime(supabase, tokenData.team_id);
+      if (erro) {
+        ctx.log("error", "db_error", { detail: erro });
         return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
       }
-
-      const memberIds = (members ?? []).map((m: { salesperson_id: string }) => m.salesperson_id);
+      const memberIds = montarMembros(sdrId, closerIds, []).map((m) => m.salesperson_id);
       if (memberIds.length === 0) {
         return new Response(JSON.stringify({ data: [] }), { status: 200, headers });
       }
@@ -258,10 +284,10 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       }
 
       if (tokenData.team_id) {
-        const { data: membership } = await supabase
-          .from("team_members").select("salesperson_id")
-          .eq("team_id", tokenData.team_id).eq("salesperson_id", user.id).maybeSingle();
-        if (!membership) return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+        const { sdrId, closerIds } = await carregarTime(supabase, tokenData.team_id);
+        if (!ehMembroDoTime(user.id, sdrId, closerIds)) {
+          return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+        }
       }
 
       const oldScore = Number(user.score_total) || 0;
@@ -313,10 +339,10 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       }
 
       if (tokenData.team_id) {
-        const { data: membership } = await supabase
-          .from("team_members").select("salesperson_id")
-          .eq("team_id", tokenData.team_id).eq("salesperson_id", userId).maybeSingle();
-        if (!membership) return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+        const { sdrId, closerIds } = await carregarTime(supabase, tokenData.team_id);
+        if (!ehMembroDoTime(userId, sdrId, closerIds)) {
+          return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+        }
       }
 
       // Get current value
@@ -378,12 +404,8 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       type UserRow = { id: string; name: string; email: string | null; avatar_url: string | null; role: string | null; score_total: number | null; is_active: boolean };
 
       if (tokenData.team_id) {
-        const { data: members } = await supabase
-          .from("team_members")
-          .select("salesperson_id")
-          .eq("team_id", tokenData.team_id)
-          .limit(200);
-        const memberIds = (members ?? []).map((m: { salesperson_id: string }) => m.salesperson_id);
+        const { sdrId, closerIds } = await carregarTime(supabase, tokenData.team_id);
+        const memberIds = montarMembros(sdrId, closerIds, []).map((m) => m.salesperson_id);
         if (memberIds.length === 0) {
           return new Response(JSON.stringify({ data: [] }), { status: 200, headers });
         }

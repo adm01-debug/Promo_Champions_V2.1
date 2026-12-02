@@ -101,14 +101,14 @@ export const RANKING_API_ROUTES: readonly RankingApiRoute[] = [
     path: 'team/users',
     method: 'GET',
     title: 'Membros do time',
-    description: 'Membros do time com papel e pontuação.',
+    description: 'Membros do time (o SDR e os closers) com papel e pontuação.',
     requiresTeam: true,
   },
   {
     path: 'team/logs',
     method: 'GET',
     title: 'Histórico de pontuação',
-    description: 'Últimas 100 alterações de pontuação dos membros do time.',
+    description: 'Últimas 100 alterações de pontuação do SDR e dos closers do time.',
     requiresTeam: true,
   },
   {
