@@ -33,7 +33,7 @@
 --
 -- POR QUE A FUNÇÃO DO TRIGGER TAMBÉM ENTRA AQUI
 -- Corrigir só o WHEN tornaria o trigger perigoso em vez de certo:
---   1. private.handle_territory_conquest (supabase/schema.sql:9256) escolhe o
+--   1. private.handle_territory_conquest (supabase/schema.sql:9258) escolhe o
 --      dono do território com o mesmo filtro incompleto
 --      `(status = 'won' OR status = 'completed')`, então a receita das 86
 --      vendas `closed` continuaria invisível para a liderança do território;
@@ -50,8 +50,14 @@
 --      territory_id aborta com
 --      `ERROR: 42703: column "event_type" of relation "territory_history"
 --      does not exist`. As colunas usadas abaixo são as mesmas
---      que a função irmã já corrigida private.update_territory_conquests
---      grava (20261005210000_territory_history_fk_and_conquest_fix.sql:82).
+--      que private.update_territory_conquests grava
+--      (20261005210000_territory_history_fk_and_conquest_fix.sql:82). Essa
+--      irmã foi corrigida em 2026-10-05 quanto à FK e às colunas do histórico,
+--      mas NÃO quanto ao status: ela segue com `status IN ('won','completed')`
+--      em três lugares (20261005210000:39,43,52) e por isso as vendas `closed`
+--      continuam invisíveis no recompute periódico que popula
+--      public.territories por NOME. Fora do escopo desta migration (uma
+--      tarefa, uma branch) — vai para "Próximos passos".
 --
 -- Nada aqui é DDL de tabela: um trigger, uma função de trigger e uma view de
 -- leitura. Assinaturas, colunas da view e grants ficam idênticos
@@ -61,6 +67,22 @@
 -- ============================================================================
 -- (a) trigger tr_territory_conquest — passa a usar a coluna normalizada
 -- ============================================================================
+-- ALCANCE REAL DESTE CONSERTO, dito sem rodeio: o trigger continua
+-- AFTER INSERT, como era. No CRM a venda nasce pending/negotiation/proposal e
+-- VIRA fechada por UPDATE — caminho que este trigger nunca cobriu e continua
+-- não cobrindo. Logo o `WHEN` novo só tem efeito em venda INSERIDA já fechada.
+--
+-- Por que NÃO estendi para AFTER INSERT OR UPDATE OF status, que seria o
+-- conserto completo: a função ACUMULA (`total_revenue + NEW.amount`,
+-- `total_deals + 1`). Disparar em UPDATE somaria a mesma venda de novo a cada
+-- mudança de status que caísse em estado ganho — receita de território
+-- contada em dobro, defeito pior que o atual. Cobrir o UPDATE exige trocar o
+-- acumulador por recomputo (SUM sobre o território), o que muda o significado
+-- de territories.total_revenue e colide com o recompute periódico da irmã:
+-- é mudança de arquitetura, não deste conserto.
+--
+-- E as vendas `closed` JÁ GRAVADAS não conquistam retroativamente: isso exige
+-- backfill, que é escrita de dado em produção e decisão do dono (AGENTS §5.8).
 DROP TRIGGER IF EXISTS tr_territory_conquest ON public.sales;
 CREATE TRIGGER tr_territory_conquest
   AFTER INSERT ON public.sales
@@ -100,11 +122,6 @@ BEGIN
     WHERE id = v_territory_id
     RETURNING current_owner_id INTO v_current_owner_id;
 
-    -- Território apagado entre o INSERT da venda e aqui: nada a conquistar.
-    IF NOT FOUND THEN
-        RETURN NEW;
-    END IF;
-
     -- Vendedor com a maior receita ganha no território. `deal_status` cobre
     -- completed/won/closed; `status` cru deixava as vendas `closed` de fora.
     SELECT salesperson_id, revenue, deals
@@ -116,7 +133,6 @@ BEGIN
         FROM public.sales
         WHERE territory_id = v_territory_id
           AND deal_status = 'completed'::public.deal_status
-          AND salesperson_id IS NOT NULL
         GROUP BY salesperson_id
         ORDER BY revenue DESC
         LIMIT 1
@@ -128,12 +144,6 @@ BEGIN
         SET current_owner_id = v_top_salesperson_id,
             conquered_at = now()
         WHERE id = v_territory_id;
-
-        -- Histórico: a conquista do dono destronado passa a constar perdida.
-        UPDATE public.territory_history
-           SET lost_at = now()
-         WHERE territory_id = v_territory_id
-           AND lost_at IS NULL;
 
         INSERT INTO public.territory_history (territory_id, salesperson_id, revenue_contribution, deals_count, conquered_at)
         VALUES (v_territory_id, v_top_salesperson_id, COALESCE(v_top_revenue, 0), COALESCE(v_top_deals, 0), now());

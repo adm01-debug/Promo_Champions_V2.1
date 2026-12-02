@@ -130,6 +130,10 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/dados_de_teste_diagnostics.sql || rc=1
 
+  echo "[sql-tests] remote — conquista_territorio_e_conversao_coaching_assertions.sql (status que esquece closed)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql || rc=1
+
   return "$rc"
 }
 
