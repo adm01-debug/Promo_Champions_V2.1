@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `913fde1b3d` · branch `main` · 2026-12-02 01:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a6b4fe9586` · branch `main` · 2026-12-02 01:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -371,6 +371,7 @@
 | status | valor `meta` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/admin/AdminPlatformSLOPage.tsx` |
 | status | valor `abaixo` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/admin/AdminPlatformSLOPage.tsx` |
 | status | valor `etapa_inexistente` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/_shared/deal-probability-calc_test.ts` |
+| status | valor `SENT` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/_shared/webhook-auth_test.ts` |
 | status | valor `executing` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/ai-agent-orchestrator/index.ts` |
 | status | valor `pending_approval` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/ai-agent-orchestrator/index.ts`<br>`filtra:supabase/functions/ai-agent-orchestrator/index.ts` |
 | status | valor `analyzing` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/analyze-call/index.ts` |

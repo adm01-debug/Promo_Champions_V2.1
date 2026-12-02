@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `913fde1b3d` · branch `main` · 2026-12-02 01:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a6b4fe9586` · branch `main` · 2026-12-02 01:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1480,6 +1480,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `Pendente` | escreve | `src/components/customer-success/CustomerSuccess360Hub.tsx` |
 | `status` | `Perdido` | filtra | `supabase/functions/dialer-queue-builder/index.ts` |
 | `status` | `Proposta` | compara | `src/hooks/useNextBestAction.ts` |
+| `status` | `SENT` | escreve | `supabase/functions/_shared/webhook-auth_test.ts` |
 | `status` | `SUBSCRIBED` | compara | `src/components/lead-scoring/LeadScoringDashboard.tsx` |
 | `status` | `Vendido` | filtra | `supabase/functions/dialer-queue-builder/index.ts` |
 | `status` | `abaixo` | compara | `src/pages/admin/AdminPlatformSLOPage.tsx` |
@@ -1580,8 +1581,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `pending` | compara, escreve, filtra | `src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>`src/components/clients/OrdersTimeline.tsx`<br>… +58 |
 | `status` | `pending_approval` | compara, filtra | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | `status` | `permanent` | compara | `src/hooks/email/failedDraftsHelpers.ts` |
-| `status` | `practiced` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/hooks/conversational/useCoachingActions.ts` |
-| … +141 linhas — lista completa em `context.json` | | | |
+| … +142 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 

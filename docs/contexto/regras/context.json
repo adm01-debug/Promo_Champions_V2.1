@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "913fde1b3d8a3f377a042dbdfd98c980ab9039ca",
+  "sha": "a6b4fe95862d6a0596ecd3c6c7080addc282befb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 01:33 UTC",
+  "generated_at": "2026-12-02 01:44 UTC",
   "files_total": 3840,
   "code_files": 3464,
-  "code_lines": 500925
+  "code_lines": 501091
  },
  "version": "1.3.2",
- "facts_hash": "9b6f4aed27175337",
+ "facts_hash": "7fb095572980d9c8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -109700,7 +109700,7 @@
   {
    "module": "supabase/functions",
    "files": 360,
-   "lines": 70994,
+   "lines": 71160,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -151472,6 +151472,12 @@
     "file": "supabase/functions/_shared/unsubscribe_test.ts",
     "field": "type",
     "value": "Transient",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-auth_test.ts",
+    "field": "status",
+    "value": "SENT",
     "kind": "escreve"
    },
    {
@@ -197172,6 +197178,9 @@
      "etapa_inexistente": [
       "escreve:supabase/functions/_shared/deal-probability-calc_test.ts"
      ],
+     "SENT": [
+      "escreve:supabase/functions/_shared/webhook-auth_test.ts"
+     ],
      "executing": [
       "escreve:supabase/functions/ai-agent-orchestrator/index.ts"
      ],
@@ -231582,6 +231591,13 @@
     "msg": "valor `etapa_inexistente` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/_shared/deal-probability-calc_test.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `SENT` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:supabase/functions/_shared/webhook-auth_test.ts"
     ]
    },
    {
@@ -284972,7 +284988,7 @@
   },
   "supabase/functions/_shared/webhook-auth.ts": {
    "path": "supabase/functions/_shared/webhook-auth.ts",
-   "lines": 507,
+   "lines": 561,
    "exports": [
     "type EnvReader",
     "type WebhookAuthentication",
@@ -284990,6 +285006,9 @@
     "function derEcdsaSignatureToP1363",
     "function verifySendGridSignature",
     "function authenticateInboundEmailWebhook",
+    "const ZAPI_TOKEN_PARAM",
+    "function extractZapiToken",
+    "function verifyZapiToken",
     "function authenticateMultichannelStatusWebhook",
     "function verifyMetaWebhookHandshake"
    ],
@@ -285010,7 +285029,14 @@
   },
   "supabase/functions/_shared/webhook-auth_test.ts": {
    "path": "supabase/functions/_shared/webhook-auth_test.ts",
-   "lines": 279,
+   "lines": 381,
+   "status_values": [
+    {
+     "field": "status",
+     "value": "SENT",
+     "kind": "escreve"
+    }
+   ],
    "temporal": [
     "Date.now() + 6 * 60 * 1000,"
    ],
@@ -293059,7 +293085,7 @@
   },
   "supabase/functions/multichannel-status-webhook/index.ts": {
    "path": "supabase/functions/multichannel-status-webhook/index.ts",
-   "lines": 269,
+   "lines": 279,
    "exports": [
     "function parseMultichannelStatusPayload",
     "function normalizeMessageStatus"
@@ -307618,10 +307644,31 @@
   }
  },
  "git": {
-  "sha": "913fde1b3d8a3f377a042dbdfd98c980ab9039ca",
+  "sha": "a6b4fe95862d6a0596ecd3c6c7080addc282befb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a6b4fe9",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(services): autentica o callback da Z-API, hoje recusado com 401 (#856)",
+    "files": [
+     "docs/API.md",
+     "supabase/functions/_shared/webhook-auth.ts",
+     "supabase/functions/_shared/webhook-auth_test.ts",
+     "supabase/functions/multichannel-status-webhook/index.ts"
+    ]
+   },
+   {
+    "sha": "8a089b8",
+    "date": "2026-12-02",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#855)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
    {
     "sha": "913fde1",
     "date": "2026-12-01",
@@ -307958,36 +308005,16 @@
      "src/hooks/conversational/useLiveIntelligenceFeed.test.ts",
      "src/hooks/conversational/useLiveIntelligenceFeed.ts"
     ]
-   },
-   {
-    "sha": "44670c2",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(bi): painel cliente × setor passa a medir, em vez de usar constante (#827)",
-    "files": [
-     "src/components/bi/ClientVsIndustryComparison.tsx",
-     "src/hooks/bi/useClientVsIndustry.test.ts",
-     "src/hooks/bi/useClientVsIndustry.ts",
-     "supabase/migrations/20261201220000_benchmark_setorial_real.sql"
-    ]
-   },
-   {
-    "sha": "47edec1",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "test(db): liga as 4 suítes SQL órfãs no runner e sonda o cron real (#824)",
-    "files": [
-     "scripts/run-sql-tests.sh",
-     "supabase/functions/_shared/canonical-hardening_contract_test.ts",
-     "supabase/tests/cron_jobs_diagnostics.sql",
-     "supabase/tests/db01_default_acl_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
     3
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
    ],
    [
     "src/pages/WorkflowsPage.tsx",
@@ -308010,10 +308037,6 @@
     2
    ],
    [
-    "scripts/run-sql-tests.sh",
-    2
-   ],
-   [
     "src/components/conversational/SentimentTimelineChart.tsx",
     2
    ],
@@ -308024,6 +308047,22 @@
    [
     "src/components/conversational/intentHelpers.ts",
     2
+   ],
+   [
+    "docs/API.md",
+    1
+   ],
+   [
+    "supabase/functions/_shared/webhook-auth.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/webhook-auth_test.ts",
+    1
+   ],
+   [
+    "supabase/functions/multichannel-status-webhook/index.ts",
+    1
    ],
    [
     "src/hooks/admin/rankingApiCatalog.ts",
@@ -308047,22 +308086,6 @@
    ],
    [
     "src/components/pricing/CompetitorRadarCard.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/coaching/CoachingLeaderboardPanel.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/coaching/CoachingScorecardCard.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/coaching/ScorecardDimensionsBar.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/coaching/coachingHelpers.test.ts",
     1
    ]
   ]

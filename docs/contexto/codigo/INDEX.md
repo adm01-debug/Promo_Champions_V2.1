@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `913fde1b3d8a3f377a042dbdfd98c980ab9039ca` (2026-12-02T01:31:21Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a6b4fe95862d6a0596ecd3c6c7080addc282befb` (2026-12-02T01:39:59Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3828 |
 | arquivos_codigo | 2720 |
-| linhas_codigo | 462940 |
+| linhas_codigo | 463106 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -597,8 +597,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28280 nós · 79968 arestas · 1242 comunidades · grafo do commit `913fde1b`
-- comunidades maiores: schema.sql (594), CardContent (568), Parcial (501) (495), react (486), Índice (395), formatBRL (387), Parcial (325) (323), vitest (315), client.ts (308), getCorsHeaders (294), public (277), Input (270)
+- 28285 nós · 79979 arestas · 1253 comunidades · grafo do commit `a6b4fe95`
+- comunidades maiores: schema.sql (584), Parcial (501) (495), vitest (342), client.ts (338), Parcial (325) (323), Button (317), Card (294), CardHeader (277), TabsTrigger (268), Input (254), react (249), getCorsHeaders (246)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -608,7 +608,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (27)
 - CHANGELOG.md (15)
 - deno.lock (13)
-- src/integrations/supabase/types.ts (12)
+- src/integrations/supabase/types.ts (13)
 - docs/pendencias/backlog-verificado.md (8)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/AppRoutes.tsx (8)
@@ -783,6 +783,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-02 `a6b4fe9` fix(services): autentica o callback da Z-API, hoje recusado com 401 (#856)
+- 2026-12-02 `8a089b8` chore(types): sincroniza types.ts com o banco oficial [auto] (#855)
 - 2026-12-02 `913fde1` fix(services): ranking-api usa o time que existe no banco (#854)
 - 2026-12-01 `8a846ba` fix(ui): radar de concorrencia para de inventar 4 produtos com preco (#853)
 - 2026-12-01 `ff3652d` fix(services): nota de coaching sem placeholder de 50 e 60 (#852)
@@ -796,8 +798,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `f802ffc` fix(bi): alertas de inteligência passam a vir do banco, não de literais (#844)
 - 2026-12-01 `a856da3` fix(ui): troca promessa vazia por ação verificável em 4 telas (#843)
 - 2026-12-01 `1128284` fix(ui): liga os botões sem ação do pulso, pipeline, arena e CS (#842)
-- 2026-12-01 `fb0ebbb` test(db): adiciona invariantes de gamificação ao gate de SQL (#841)
-- 2026-12-01 `a5ec288` feat(gamification): credita o XP retroativo das vendas reais (#840)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

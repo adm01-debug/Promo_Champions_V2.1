@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "913fde1b3d8a3f377a042dbdfd98c980ab9039ca",
+  "commit": "a6b4fe95862d6a0596ecd3c6c7080addc282befb",
   "branch": "main",
-  "data_commit": "2026-12-02T01:31:21Z",
+  "data_commit": "2026-12-02T01:39:59Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a6b4fe9",
+    "data": "2026-12-02",
+    "assunto": "fix(services): autentica o callback da Z-API, hoje recusado com 401 (#856)"
+   },
+   {
+    "sha": "8a089b8",
+    "data": "2026-12-02",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#855)"
+   },
    {
     "sha": "913fde1",
     "data": "2026-12-02",
@@ -121,19 +131,9 @@
     "sha": "cd61681",
     "data": "2026-12-01",
     "assunto": "fix(ui): painel de segurança mostra bloqueio geográfico real, sem mapa falso (#833)"
-   },
-   {
-    "sha": "265e02f",
-    "data": "2026-12-01",
-    "assunto": "feat(ui): integridade de cotação → pedido passa a aparecer no painel (#832)"
-   },
-   {
-    "sha": "1d8dcbc",
-    "data": "2026-12-01",
-    "assunto": "fix(db): a migration de leads deixa de travar o replay do banco do zero (#831)"
    }
   ],
-  "arquivos_mudados_7d": 375,
+  "arquivos_mudados_7d": 379,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 86
+    "mudancas": 88
    },
    {
     "pasta": "src/components/conversational",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "docs/pendencias/backlog-verificado.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 267
+    "commits": 266
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 20
+    "commits": 21
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3828,
   "arquivos_codigo": 2720,
-  "linhas_codigo": 462940,
+  "linhas_codigo": 463106,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 360,
-   "linhas": 70994
+   "linhas": 71160
   },
   "tailwind.config.ts": {
    "arquivos": 1,

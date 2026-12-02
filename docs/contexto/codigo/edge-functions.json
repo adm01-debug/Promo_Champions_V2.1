@@ -3594,7 +3594,7 @@
    "nome": "multichannel-status-webhook",
    "entrada": "supabase/functions/multichannel-status-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 269,
+   "linhas": 279,
    "verify_jwt": false,
    "metodos": [
     "GET",

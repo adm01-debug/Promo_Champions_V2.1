@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(services): autentica o callback da Z-API, hoje recusado com 401 (#856)",
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#855)",
    "fix(services): ranking-api usa o time que existe no banco (#854)",
    "fix(ui): radar de concorrencia para de inventar 4 produtos com preco (#853)",
-   "fix(services): nota de coaching sem placeholder de 50 e 60 (#852)",
-   "fix: workflow-executor executa as ações em vez de simular (#850)",
-   "docs: teto de edge functions medido (pro = 500, 176 em uso) (#851)"
+   "fix(services): nota de coaching sem placeholder de 50 e 60 (#852)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
