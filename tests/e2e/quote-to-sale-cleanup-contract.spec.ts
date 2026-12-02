@@ -37,6 +37,12 @@ test.describe('Contract: cleanupQuote não deixa órfãos após triggers', () =>
   });
 
   test('cleanup remove sale_notifications_audit, follow_up_notifications e follow_up_audit_logs', async () => {
+    // Marca o inicio para a invariante de `accounts` olhar SO o que esta
+    // execucao criou. O cleanup apaga conta dentro da janela `since` (3h); o
+    // banco tem conta de E2E de execucoes antigas, cuja purga e decisao do
+    // dono, nao deste contrato.
+    const inicioDoTeste = new Date(Date.now() - 60_000).toISOString();
+
     const seed = await seedQuote(client, {
       status: 'won',
       total: 555,
@@ -87,7 +93,11 @@ test.describe('Contract: cleanupQuote não deixa órfãos após triggers', () =>
     const { count: contasRem } = await client
       .from('accounts')
       .select('*', { count: 'exact', head: true })
-      .like('name', 'E2E Cleanup Contract%');
-    expect(contasRem, 'accounts criada pelo trigger deveria ir no cleanup').toBe(0);
+      .like('name', 'E2E Cleanup Contract%')
+      .gte('created_at', inicioDoTeste);
+    expect(
+      contasRem,
+      'accounts criada pelo trigger nesta execucao deveria ir no cleanup'
+    ).toBe(0);
   });
 });
