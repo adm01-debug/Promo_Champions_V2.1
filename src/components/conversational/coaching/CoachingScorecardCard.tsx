@@ -10,7 +10,12 @@ import {
 import { ScorecardRadial } from './ScorecardRadial';
 import { ScorecardDimensionsBar } from './ScorecardDimensionsBar';
 import { RecommendationsList } from './RecommendationsList';
-import { HEALTH_LABELS, healthBadgeVariant } from './coachingHelpers';
+import {
+  HEALTH_LABELS,
+  coberturaDoScorecard,
+  healthBadgeVariant,
+  textoDaCobertura,
+} from './coachingHelpers';
 
 interface Props {
   recordingId: string;
@@ -60,6 +65,11 @@ export const CoachingScorecardCard = ({ recordingId }: Props) => {
           <div className="flex flex-col sm:flex-row gap-4 items-center">
             <ScorecardRadial score={data.overall_score} health={data.health} />
             <div className="flex-1 w-full">
+              {textoDaCobertura(coberturaDoScorecard(data.factors)) && (
+                <p className="text-[10px] text-muted-foreground mb-1.5">
+                  {textoDaCobertura(coberturaDoScorecard(data.factors))}
+                </p>
+              )}
               <ScorecardDimensionsBar
                 talk={data.talk_score}
                 questions={data.question_score}
