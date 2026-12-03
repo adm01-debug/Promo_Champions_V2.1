@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "13e5aac9b6c0d3fe800af8222b064f929058f1bb",
+  "sha": "e6a924b357eccf90b74405d6fbfa2993f7523cde",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-03 14:22 UTC",
+  "generated_at": "2026-12-03 17:28 UTC",
   "files_total": 3861,
   "code_files": 3492,
   "code_lines": 505341
  },
  "version": "1.3.2",
- "facts_hash": "503621817772e443",
+ "facts_hash": "08719f06a51ab3fd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -15806,6 +15806,20 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "delivery_error",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "recipients_sent",
+      "type": "number | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -309159,10 +309173,29 @@
   }
  },
  "git": {
-  "sha": "13e5aac9b6c0d3fe800af8222b064f929058f1bb",
+  "sha": "e6a924b357eccf90b74405d6fbfa2993f7523cde",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "e6a924b",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "chore(db): types.ts reflete as colunas de entrega de scheduled_report_runs (#911)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
+   {
+    "sha": "25f2b0e",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "docs: fecha T21 com medição e corrige o estado de T15 e do resíduo E2E (#893)",
+    "files": [
+     "docs/pendencias/_ordem.md",
+     "docs/pendencias/backlog-verificado.md"
+    ]
+   },
    {
     "sha": "13e5aac",
     "date": "2026-12-03",
@@ -309480,43 +309513,16 @@
      "supabase/functions/ranking-api/time.ts",
      "supabase/functions/ranking-api/time_test.ts"
     ]
-   },
-   {
-    "sha": "8a846ba",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): radar de concorrencia para de inventar 4 produtos com preco (#853)",
-    "files": [
-     "src/components/pricing/CompetitorRadarCard.test.tsx",
-     "src/components/pricing/CompetitorRadarCard.tsx"
-    ]
-   },
-   {
-    "sha": "ff3652d",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(services): nota de coaching sem placeholder de 50 e 60 (#852)",
-    "files": [
-     "src/components/conversational/coaching/CoachingLeaderboardPanel.tsx",
-     "src/components/conversational/coaching/CoachingScorecardCard.tsx",
-     "src/components/conversational/coaching/ScorecardDimensionsBar.tsx",
-     "src/components/conversational/coaching/coachingHelpers.test.ts",
-     "src/components/conversational/coaching/coachingHelpers.ts",
-     "supabase/functions/aggregate-coaching-scorecard/index.ts",
-     "supabase/functions/aggregate-coaching-scorecard/pontuacao.ts",
-     "supabase/functions/aggregate-coaching-scorecard/pontuacao_test.ts",
-     "supabase/migrations/20261202041500_coaching_dimensao_nao_medida.sql"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/DECISOES_PENDENTES_DO_DONO.md",
+    "src/integrations/supabase/types.ts",
     4
    ],
    [
-    "src/integrations/supabase/types.ts",
-    3
+    "docs/DECISOES_PENDENTES_DO_DONO.md",
+    4
    ],
    [
     "src/pages/LeadRoutingPage.tsx",
@@ -309525,6 +309531,14 @@
    [
     "supabase/.temp/cli-latest",
     2
+   ],
+   [
+    "docs/pendencias/_ordem.md",
+    1
+   ],
+   [
+    "docs/pendencias/backlog-verificado.md",
+    1
    ],
    [
     "src/components/analytics/AIPerformanceInsights.tsx",
@@ -309580,14 +309594,6 @@
    ],
    [
     "src/pages/WinLossAnalysisPage.tsx",
-    1
-   ],
-   [
-    "src/pages/winLossInsights.test.ts",
-    1
-   ],
-   [
-    "src/pages/winLossInsights.ts",
     1
    ]
   ]

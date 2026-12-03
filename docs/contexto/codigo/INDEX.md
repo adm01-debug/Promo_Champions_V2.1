@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `13e5aac9b6c0d3fe800af8222b064f929058f1bb` (2026-12-03T14:19:30Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e6a924b357eccf90b74405d6fbfa2993f7523cde` (2026-12-03T14:27:33-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3857 |
 | arquivos_codigo | 2742 |
-| linhas_codigo | 466476 |
+| linhas_codigo | 466482 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -597,8 +597,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28447 nós · 80441 arestas · 1242 comunidades · grafo do commit `13e5aac9`
-- comunidades maiores: schema.sql (590), Parcial (501) (497), Badge (435), getCorsHeaders (382), react (376), CardContent (371), Button (363), vitest (344), Parcial (325) (323), Skeleton (305), SelectContent (300), public (241)
+- 28452 nós · 80446 arestas · 1264 comunidades · grafo do commit `e6a924b3`
+- comunidades maiores: Card (1206), Button (753), lazyPages.ts (600), schema.sql (575), Parcial (501) (496), @tanstack/react-query (363), Badge (358), vitest (347), Parcial (325) (323), public (258), fetchWithTimeout (231), public.sales (228)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -607,10 +607,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (30)
 - package.json (28)
 - CHANGELOG.md (16)
+- src/integrations/supabase/types.ts (15)
 - deno.lock (14)
-- src/integrations/supabase/types.ts (14)
+- docs/pendencias/backlog-verificado.md (9)
 - src/routes/AppRoutes.tsx (9)
-- docs/pendencias/backlog-verificado.md (8)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - AGENTS.md (7)
 - src/routes/lazyPages.ts (7)
@@ -784,6 +784,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-03 `e6a924b` chore(db): types.ts reflete as colunas de entrega de scheduled_report_runs (#911)
+- 2026-12-03 `25f2b0e` docs: fecha T21 com medição e corrige o estado de T15 e do resíduo E2E (#893)
 - 2026-12-03 `13e5aac` fix(bi): tres telas de analise param de mostrar numero inventado (#883)
 - 2026-12-03 `e375190` ci: orcamento de LCP acima do piso de ruido do runner (#864)
 - 2026-12-03 `5049733` fix(win-loss): reduz complexidade do classificador de dead-letter (36 -> ~3) (#910)
@@ -797,8 +799,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `5f9161a` chore(config): para de versionar o cache da CLI do Supabase (#875)
 - 2026-12-02 `7b26339` feat(ui): consentimento de gravação de voz registrável na ligação (#870)
 - 2026-12-02 `3a30507` chore(deps): typescript 5.9 para 6.0 (resgate da #779 congelada) (#868)
-- 2026-12-02 `d61e7f0` chore(db): types.ts com a RPC de claim do e-mail em lote (#872)
-- 2026-12-02 `639d691` docs: o banco de produção não tem nenhum dado real (corrige o bloco 2) (#874)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
