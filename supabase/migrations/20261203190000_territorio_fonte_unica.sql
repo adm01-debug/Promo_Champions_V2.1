@@ -133,21 +133,29 @@ $function$;
 -- ============================================================================
 -- Sem WHEN: um trigger de INSERT não pode referenciar OLD, e a função já
 -- retorna cedo quando os dois territory_id são nulos.
-DROP TRIGGER IF EXISTS tr_territory_conquest ON public.sales;
-CREATE TRIGGER tr_territory_conquest
-  AFTER INSERT OR UPDATE OF status ON public.sales
-  FOR EACH ROW
-  EXECUTE FUNCTION private.handle_territory_conquest();
+--
+-- O CREATE TRIGGER fica no fim da seção (4): o trigger tem que ser recriado
+-- DEPOIS da função, porque a (4) faz DROP + CREATE da função — a mesma que
+-- este trigger referencia.
+
 
 -- ============================================================================
--- (4) handle_territory_conquest: passa a delegar ao núcleo
+-- (4) handle_territory_conquest: cria a casca (que nao existia em producao)
 -- ============================================================================
--- ============================================================================
--- (4) handle_territory_conquest: passa a delegar ao núcleo
--- ============================================================================
--- Fica só como casca do trigger. Uma implementação, três triggers: não há
--- mais como eles divergirem, que é a origem do defeito.
-CREATE OR REPLACE FUNCTION private.handle_territory_conquest()
+-- A versao que esta em producao gravava em territory_history as colunas
+-- `event_type` e `description`, que NAO existem na tabela: o INSERT abortaria
+-- com 42703 na primeira conquista. E o trigger tr_territory_conquest nem
+-- cobria UPDATE de status. Esta migration substitui o corpo por uma casca que
+-- delega ao nucleo. Uma implementacao, tres triggers: nao ha mais como eles
+-- divergirem, que e a origem do defeito.
+--
+-- DROP + CREATE (e nao CREATE OR REPLACE): recriar elimina qualquer resquicio
+-- da definicao anterior e deixa o corpo identico ao do repositorio.
+-- Privilegios sao reaplicados logo abaixo.
+-- O trigger que a referencia sai antes e e recriado no fim desta secao.
+DROP TRIGGER IF EXISTS tr_territory_conquest ON public.sales;
+DROP FUNCTION IF EXISTS private.handle_territory_conquest();
+CREATE FUNCTION private.handle_territory_conquest()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -158,6 +166,27 @@ BEGIN
     RETURN COALESCE(NEW, OLD);
 END;
 $function$;
+
+REVOKE ALL ON FUNCTION private.handle_territory_conquest() FROM PUBLIC;
+-- A funcao e SECURITY DEFINER e roda no contexto de quem escreve em sales
+-- (o trigger executa como o usuario do INSERT/UPDATE). Sem estes grants o
+-- trigger passaria a falhar com 42501.
+DO $grant$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+        GRANT EXECUTE ON FUNCTION private.handle_territory_conquest() TO authenticated;
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+        GRANT EXECUTE ON FUNCTION private.handle_territory_conquest() TO service_role;
+    END IF;
+END;
+$grant$;
+
+DROP TRIGGER IF EXISTS tr_territory_conquest ON public.sales;
+CREATE TRIGGER tr_territory_conquest
+  AFTER INSERT OR UPDATE OF status ON public.sales
+  FOR EACH ROW
+  EXECUTE FUNCTION private.handle_territory_conquest();
 
 -- ============================================================================
 -- (5) update_territories_on_sale: neutralizado
