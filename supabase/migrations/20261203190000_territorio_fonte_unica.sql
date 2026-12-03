@@ -129,10 +129,15 @@ END;
 $function$;
 
 -- ============================================================================
--- (3) tr_territory_conquest: cobre INSERT e UPDATE de status
+-- (3) tr_territory_conquest: cobre INSERT e UPDATE das colunas que mudam o resultado
 -- ============================================================================
 -- Sem WHEN: um trigger de INSERT não pode referenciar OLD, e a função já
 -- retorna cedo quando os dois territory_id são nulos.
+--
+-- A lista de colunas vem da #908 (claude/fix-conquista-recomputa-e-cobre-update):
+-- `status`, `amount` e `salesperson_id` são as três que mudam dono ou receita
+-- do território. Como o núcleo recomputa (não acumula), disparar a mais é
+-- inofensivo; disparar a menos deixa a contagem velha.
 --
 -- O CREATE TRIGGER fica no fim da seção (4): o trigger tem que ser recriado
 -- DEPOIS da função, porque a (4) faz DROP + CREATE da função — a mesma que
@@ -184,7 +189,7 @@ $grant$;
 
 DROP TRIGGER IF EXISTS tr_territory_conquest ON public.sales;
 CREATE TRIGGER tr_territory_conquest
-  AFTER INSERT OR UPDATE OF status ON public.sales
+  AFTER INSERT OR UPDATE OF status, amount, salesperson_id ON public.sales
   FOR EACH ROW
   EXECUTE FUNCTION private.handle_territory_conquest();
 
