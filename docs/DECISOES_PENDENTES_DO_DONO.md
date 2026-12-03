@@ -340,6 +340,74 @@ real.
 
 ---
 
+## 14. O banco de produção não tem nenhum dado real (02/12, medido)
+
+Isto corrige e substitui o bloco 2, que falava de "receita inflada em 28,6%".
+Fui medir o tamanho real do problema e ele não é 28,6% — é **100%**.
+
+### O que eu medi
+
+Produção, 02/12/2026 03:26 UTC:
+
+| tabela     | linhas | quantas são de teste |
+| ---------- | ------ | -------------------- |
+| `sales`    | 957    | **957** (100%)       |
+| `clients`  | 101    | **101** (100%)       |
+| `accounts` | 124    | **124** (100%)       |
+| `quotes`   | 575    | 574                  |
+
+Vendas **ganhas** (`status = 'won'`): 464 vendas, **R$ 3.295.455,73** — e
+**todas as 464 são dado de teste**. Não existe uma única venda real no banco.
+
+Os três conjuntos:
+
+| conjunto         | vendas | valor        | período                 | o que é                                              |
+| ---------------- | ------ | ------------ | ----------------------- | ---------------------------------------------------- |
+| `Cliente Demo N` | 900    | R$ 4.793.044 | 02/01/2024 a 30/12/2025 | massa de demonstração, 2 anos de histórico fabricado |
+| `__aug2026__`    | 54     | R$ 1.213.150 | 01/08 a 29/08/2026      | o conjunto que o bloco 2 citava                      |
+| `E2E ...`        | 3      | R$ 924       | 06/10/2026              | sobra de execução de teste automatizado              |
+
+E o resto do sistema confirma que ninguém opera nele ainda:
+
+- **última atividade registrada:** 15/08/2026 (`public.activities`);
+- **7 contas de acesso** no total, 3 com login nos últimos 30 dias;
+- os 385 pedidos do banco (54 deles nos últimos 30 dias) vêm do **teste
+  automatizado do CI**, que roda a cada PR — não de venda.
+
+O único cliente que não casa nenhum padrão de teste chama-se
+`Devin E2E Geocode Probe`: é teste também, de outro agente de IA.
+
+### Por que isso muda a sua decisão
+
+O bloco 2 propunha marcar as 54 linhas com uma flag `is_test` e filtrar nos
+relatórios. **Não faz mais sentido:** filtrar 100% do dado deixaria todas as
+telas vazias, e manter uma flag custa complexidade em consulta de BI, ranking,
+metas e curva ABC para separar nada de alguma coisa.
+
+Também muda a urgência de outros itens que eu havia listado como críticos:
+cifrar campo, criptografia em repouso, retenção de dado pessoal. Nenhum cliente
+real está no banco hoje — então esses itens são **tarefas de pré-estreia**, não
+incidentes em curso. Continuam obrigatórios antes do primeiro cliente real; não
+são emergência hoje.
+
+### Minha recomendação
+
+1. **Manter a massa de demonstração até a estreia.** Ela é útil para você ver as
+   telas cheias, para QA e para treinar a equipe. Não custa nada ficar.
+2. **Apagar tudo de uma vez, pouco antes da primeira venda real** — não em
+   pedaços, para não sobrar número meio-fabricado em ranking e meta. Eu monto e
+   executo a purga (vendas, cotações, pedidos, clientes, contas, atividades, XP
+   e agregados dependentes) numa transação, com contagem antes e depois no
+   relatório. Me avise a data.
+3. **A torneira já está sendo fechada:** o teste automatizado deixava uma conta
+   em produção a cada execução (o trigger `trg_auto_link_sale_to_account` cria
+   a conta a partir da venda e a limpeza não a apagava). Corrigido na PR #873.
+
+**O que preciso de você:** só a data provável da estreia — ou "apaga agora", se
+preferir ver o sistema vazio desde já. Qualquer das duas eu executo.
+
+---
+
 ## Como me responder
 
 Pelo número do bloco. "1 e 2 opção 1" já é suficiente — eu executo na ordem, sem
