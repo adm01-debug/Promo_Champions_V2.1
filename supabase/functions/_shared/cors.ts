@@ -62,6 +62,16 @@ function resolveAllowlist(): string[] {
   return configured.length > 0 ? configured : DEFAULT_ALLOWED_ORIGINS;
 }
 
+/**
+ * Padrões de origem que o SERVIDOR aceita (env `ALLOWED_ORIGINS` ou o default
+ * acima). Exportado para que outras camadas decidam a partir da mesma fonte em
+ * vez de confiar em valor vindo do cliente — ver `rpIdsPermitidos` em
+ * `webauthn-helpers.ts`.
+ */
+export function allowedOriginPatterns(): string[] {
+  return resolveAllowlist();
+}
+
 export function matchOrigin(origin: string, pattern: string): boolean {
   if (pattern === "*") return true;
   if (pattern === origin) return true;

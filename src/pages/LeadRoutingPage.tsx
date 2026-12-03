@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,7 +13,19 @@ import {
   type RoutingRule,
   type LeadAssignment,
 } from '@/hooks/useLeadRoutingEngine';
-import { Route, Users, Activity, Trophy, Shuffle, MapPin } from 'lucide-react';
+import {
+  Route,
+  Users,
+  Activity,
+  Trophy,
+  Shuffle,
+  MapPin,
+  Plus,
+  Pencil,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { RoutingRuleDialog } from '@/components/lead-routing/RoutingRuleDialog';
+import { useUserRoles } from '@/hooks/useUserRoles';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PageTransition } from '@/components/transitions/PageTransition';
@@ -39,6 +51,22 @@ const LeadRoutingPage = () => {
   const { data: rules, isLoading: lr } = useRoutingRules();
   const { data: assignments, isLoading: la } = useLeadAssignments();
   const toggle = useToggleRoutingRule();
+  const { isAdmin, isManager } = useUserRoles();
+  // Só admin/gestor escreve em lead_routing_rules (policy "Admin/manager
+  // manage routing rules"); para o resto o botão nem aparece, em vez de
+  // aparecer e falhar.
+  const podeEditar = isAdmin || isManager;
+  const [dialogAberto, setDialogAberto] = useState(false);
+  const [regraEmEdicao, setRegraEmEdicao] = useState<RoutingRule | null>(null);
+
+  const abrirNova = () => {
+    setRegraEmEdicao(null);
+    setDialogAberto(true);
+  };
+  const abrirEdicao = (r: RoutingRule) => {
+    setRegraEmEdicao(r);
+    setDialogAberto(true);
+  };
 
   return (
     <>
@@ -56,16 +84,27 @@ const LeadRoutingPage = () => {
           animate="visible"
           className="container max-w-7xl mx-auto p-4 md:p-6 lg:p-8 space-y-6"
         >
-          <motion.div variants={itemVariants} className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Route className="h-5 w-5 text-primary" />
+          <motion.div
+            variants={itemVariants}
+            className="flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <Route className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-page-title font-display">Lead Routing</h1>
+                <p className="text-sm text-muted-foreground">
+                  Distribuição automática de leads para vendedores
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-page-title font-display">Lead Routing</h1>
-              <p className="text-sm text-muted-foreground">
-                Distribuição automática de leads para vendedores
-              </p>
-            </div>
+            {podeEditar && (
+              <Button onClick={abrirNova}>
+                <Plus className="h-4 w-4 mr-2" />
+                Nova regra
+              </Button>
+            )}
           </motion.div>
 
           <motion.div
@@ -130,12 +169,25 @@ const LeadRoutingPage = () => {
                                   prioridade {r.priority}
                                 </Badge>
                               </span>
-                              <Switch
-                                checked={r.is_active}
-                                onCheckedChange={c =>
-                                  toggle.mutate({ id: r.id, is_active: c })
-                                }
-                              />
+                              <span className="flex items-center gap-2">
+                                {podeEditar && (
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8"
+                                    aria-label={`Editar regra ${r.name}`}
+                                    onClick={() => abrirEdicao(r)}
+                                  >
+                                    <Pencil className="h-4 w-4" />
+                                  </Button>
+                                )}
+                                <Switch
+                                  checked={r.is_active}
+                                  onCheckedChange={c =>
+                                    toggle.mutate({ id: r.id, is_active: c })
+                                  }
+                                />
+                              </span>
                             </CardTitle>
                           </CardHeader>
                           <CardContent className="space-y-2">
@@ -152,7 +204,12 @@ const LeadRoutingPage = () => {
                                 </Badge>
                               )}
                               {r.filter_state && (
-                                <Badge variant="outline">UF: {r.filter_state}</Badge>
+                                <Badge
+                                  variant="destructive"
+                                  title="O filtro de UF não é aplicado: o sistema não guarda estado/UF do cliente. A regra com UF preenchida não casa com nenhuma venda."
+                                >
+                                  UF: {r.filter_state} (não aplicado)
+                                </Badge>
                               )}
                               {r.filter_source && (
                                 <Badge variant="outline">Fonte: {r.filter_source}</Badge>
@@ -206,6 +263,14 @@ const LeadRoutingPage = () => {
             </Tabs>
           </motion.div>
         </motion.div>
+
+        {podeEditar && (
+          <RoutingRuleDialog
+            open={dialogAberto}
+            onOpenChange={setDialogAberto}
+            regra={regraEmEdicao}
+          />
+        )}
       </PageTransition>
     </>
   );

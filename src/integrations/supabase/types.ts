@@ -24688,6 +24688,20 @@ export type Database = {
         Args: { p_challenge_id: string }
         Returns: Json
       }
+      claim_email_bulk_drafts_for_retry: {
+        Args: { p_lease?: string; p_limit?: number; p_now?: string }
+        Returns: {
+          body: string
+          error: string
+          id: string
+          job_id: string
+          next_retry_at: string
+          recipient_email: string
+          retry_count: number
+          sent_at: string
+          subject: string
+        }[]
+      }
       claim_pending_cadence_tasks: {
         Args: { p_limit?: number; p_today: string }
         Returns: {
@@ -25813,6 +25827,10 @@ export type Database = {
         Args: { _salesperson_id: string; _season_id: string }
         Returns: Json
       }
+      register_voice_recording_consent: {
+        Args: { p_evidence?: string; p_phone: string }
+        Returns: Json
+      }
       reindex_tables: { Args: Record<PropertyKey, never>; Returns: undefined }
       release_edge_job_lock: {
         Args: { _job_name: string; _request_id: string }
@@ -25836,6 +25854,10 @@ export type Database = {
       }
       retry_pending_internal_edge_jobs: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      revoke_voice_recording_consent: {
+        Args: { p_phone: string }
         Returns: Json
       }
       route_unassigned_client_portfolio: {

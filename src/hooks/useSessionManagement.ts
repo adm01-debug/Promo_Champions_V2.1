@@ -152,13 +152,22 @@ export const useSessionManagement = () => {
     }
   }, [fetchSessions]);
 
-  // Validar sessão
+  /**
+   * Validar sessão.
+   *
+   * `semSessao` existe para separar "ainda não há sessão registrada" de
+   * "a sessão registrada não vale mais". As duas coisas voltavam como
+   * `valid: false`, e quem chama deslogava o usuário — então, no primeiro
+   * mount depois do login, a verificação corria antes de `createSession`
+   * gravar o id e **derrubava o login que acabou de acontecer**.
+   */
   const validateSession = useCallback(async (): Promise<{
     valid: boolean;
     needsRefresh: boolean;
+    semSessao: boolean;
   }> => {
     const sessionId = getStoredSessionId();
-    if (!sessionId) return { valid: false, needsRefresh: false };
+    if (!sessionId) return { valid: false, needsRefresh: false, semSessao: true };
 
     try {
       const { data, error } = await supabase.rpc('validate_session', {
@@ -169,14 +178,18 @@ export const useSessionManagement = () => {
 
       if (data && data.length > 0) {
         const result = data[0];
-        return { valid: result.valid, needsRefresh: result.needs_refresh };
+        return {
+          valid: result.valid,
+          needsRefresh: result.needs_refresh,
+          semSessao: false,
+        };
       }
-      return { valid: false, needsRefresh: false };
+      return { valid: false, needsRefresh: false, semSessao: false };
     } catch (error) {
       if (import.meta.env.DEV) {
         console.error('Error validating session:', error);
       }
-      return { valid: false, needsRefresh: false };
+      return { valid: false, needsRefresh: false, semSessao: false };
     }
   }, []);
 
@@ -228,6 +241,14 @@ export const useSessionManagement = () => {
 
       if (error) throw error;
 
+      // Apagar a linha de active_sessions não invalida o token do outro
+      // aparelho: até aqui a revogação era cosmética — a tela dizia "outras
+      // sessões encerradas" e quem estava logado em outro lugar continuava
+      // entrando, porque o refresh token seguia válido. `scope: 'others'`
+      // revoga no servidor de autenticação, mantendo esta sessão de pé.
+      const { error: revokeError } = await supabase.auth.signOut({ scope: 'others' });
+      if (revokeError) throw revokeError;
+
       toast.success('Outras sessões encerradas');
       await fetchSessions();
       return true;
@@ -245,7 +266,15 @@ export const useSessionManagement = () => {
     if (!user) return;
 
     const checkSession = async () => {
-      const { valid, needsRefresh } = await validateSession();
+      const { valid, needsRefresh, semSessao } = await validateSession();
+
+      // Sem id guardado a sessão ainda não foi criada (primeiro mount depois
+      // do login, ou storage limpo). Criar é o certo; deslogar aqui era a
+      // corrida que derrubava o login recém-feito.
+      if (semSessao) {
+        await createSession();
+        return;
+      }
 
       if (!valid) {
         toast.warning('Sua sessão expirou. Por favor, faça login novamente.');
@@ -280,7 +309,7 @@ export const useSessionManagement = () => {
       window.removeEventListener('click', handleActivity);
       window.removeEventListener('keypress', handleActivity);
     };
-  }, [user, validateSession, refreshSession, updateActivity]);
+  }, [user, validateSession, refreshSession, updateActivity, createSession]);
 
   // Carregar sessões ao montar
   useEffect(() => {
