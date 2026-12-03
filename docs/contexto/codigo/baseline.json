@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "231495309270fc4acaa4b3cbb2403a07e2a7bd14",
+  "commit": "3ad6ed1ad6c8d5936c9a884ddd500fdccb957b63",
   "branch": "main",
-  "data_commit": "2026-12-03T14:51:54-03:00",
+  "data_commit": "2026-12-03T20:03:56-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "3ad6ed1",
+    "data": "2026-12-03",
+    "assunto": "fix(db): torna replayavel as duas migrations com SQL invalido (#914)"
+   },
    {
     "sha": "2314953",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "5f30723",
     "data": "2026-12-02",
     "assunto": "fix(services): auto-enroll diz por que nao inscreveu ninguem (#861)"
-   },
-   {
-    "sha": "b79f907",
-    "data": "2026-12-02",
-    "assunto": "fix(ui): o numero que a tela chamava de ARR e receita total (#860)"
    }
   ],
-  "arquivos_mudados_7d": 410,
+  "arquivos_mudados_7d": 411,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",

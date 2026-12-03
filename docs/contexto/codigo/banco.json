@@ -3506,6 +3506,18 @@
    "rls": true,
    "policies": [
     {
+     "nome": "achievements_insert_policy",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "achievements_select_policy",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Authenticated users can read achievements",
      "comando": "select",
      "para": "authenticated",
@@ -4252,6 +4264,12 @@
    },
    "rls": true,
    "policies": [
+    {
+     "nome": "activity_goals_select_policy",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
     {
      "nome": "Admins can delete activity_goals",
      "comando": "delete",
@@ -14811,6 +14829,18 @@
      "nome": "Authenticated can insert conversations",
      "comando": "insert",
      "para": "public",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "conversation_analyses_insert_policy",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "conversation_analyses_select_policy",
+     "comando": "select",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -37383,6 +37413,12 @@
      "nome": "Admins can update goals",
      "comando": "update",
      "para": "public",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "sales_goals_select_policy",
+     "comando": "select",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {

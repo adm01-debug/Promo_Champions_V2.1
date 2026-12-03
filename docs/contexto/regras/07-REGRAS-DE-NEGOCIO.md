@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2314953092` · branch `main` · 2026-12-03 22:04 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3ad6ed1ad6` · branch `main` · 2026-12-03 23:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -85,6 +85,15 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cadence_alert_templates` | Public write for alert templates | ALL | public | permissive | `true` |  |
 | `cadence_outcome_rules` | Public write for outcome rules | ALL | public | permissive | `true` |  |
 | `sales` | Admins and Managers can delete sales | DELETE | public | permissive | `public.is_admin_or_manager()` |  |
+| `sales` | sales_insert_policy | INSERT | authenticated | permissive |  | `true` |
+| `activities` | activities_select_policy | SELECT | authenticated | permissive | `true` |  |
+| `activities` | activities_insert_policy | INSERT | authenticated | permissive |  | `true` |
+| `sales_goals` | sales_goals_select_policy | SELECT | authenticated | permissive | `true` |  |
+| `activity_goals` | activity_goals_select_policy | SELECT | authenticated | permissive | `true` |  |
+| `achievements` | achievements_select_policy | SELECT | authenticated | permissive | `true` |  |
+| `achievements` | achievements_insert_policy | INSERT | authenticated | permissive |  | `true` |
+| `conversation_analyses` | conversation_analyses_select_policy | SELECT | authenticated | permissive | `true` |  |
+| `conversation_analyses` | conversation_analyses_insert_policy | INSERT | authenticated | permissive |  | `true` |
 | `storage.objects` | Users can list their own avatars | SELECT | authenticated | permissive | `bucket_id = 'avatars' AND (auth.uid())::text = (storage.foldername(name))[1]` |  |
 | `maintenance_log` | Deny writes to non-service on maintenance_log | ALL | anon, authenticated | restrictive | `true` | `false` |
 | `login_attempts` | Service role can insert login_attempts | INSERT | service_role | permissive |  | `true` |
@@ -302,16 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `coaching_sessions` | Coaches manage their own sessions | ALL | authenticated | permissive | `(coach_id = auth.uid())` | `(coach_id = auth.uid())` |
 | `coaching_sessions` | Salespeople view their own sessions | SELECT | authenticated | permissive | `(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))` |  |
 | `coaching_skill_benchmarks` | coaching_bench_read_authenticated | SELECT | authenticated | permissive | `true` |  |
-| `coaching_skill_benchmarks` | coaching_bench_write_admin_manager | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| `cohort_analyses` | owner_full_access_cohorts | ALL | authenticated | permissive | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |
-| `collectible_badges` | Anyone authenticated can view badges | SELECT | PUBLIC | permissive | `(auth.uid() IS NOT NULL)` |  |
-| `combo_tracking` | Admins can update combo_tracking | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
-| `combo_tracking` | Anyone can read combo_tracking | SELECT | authenticated | permissive | `true` |  |
-| `combo_tracking` | Users can insert own combo_tracking | INSERT | authenticated | permissive |  | `(salesperson_id = ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid()) LIMIT 1))` |
-| `combo_tracking` | Users can update own combo_tracking | UPDATE | authenticated | permissive | `(salesperson_id = ( SELECT s.id FROM salespeople s WHERE (s.auth_user_id = auth.uid()) LIMIT 1))` | `(salesperson_id = ( SELECT s.id FROM salespeople s WHERE (s.auth_user_id = auth.uid()) LIMIT 1))` |
-| `commercial_approval_requests` | Criar solicitações | INSERT | authenticated | permissive |  | `(auth.uid() = requester_id)` |
-| `commercial_approval_requests` | Only admins and managers can update approval requests | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
-| … +809 linhas — lista completa em `context.json` | | | | | | |
+| … +818 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 

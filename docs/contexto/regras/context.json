@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "231495309270fc4acaa4b3cbb2403a07e2a7bd14",
+  "sha": "3ad6ed1ad6c8d5936c9a884ddd500fdccb957b63",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-03 22:04 UTC",
+  "generated_at": "2026-12-03 23:04 UTC",
   "files_total": 3861,
   "code_files": 3492,
-  "code_lines": 505341
+  "code_lines": 505360
  },
  "version": "1.3.2",
- "facts_hash": "08719f06a51ab3fd",
+ "facts_hash": "e6102cf078db1779",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -33316,6 +33316,96 @@
     "using": "public.is_admin_or_manager()",
     "check": "",
     "src": "supabase/migrations/20260517123736_d4d7b1c2-f841-4a67-9670-508437764896.sql"
+   },
+   {
+    "name": "sales_insert_policy",
+    "table": "sales",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "true",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "activities_select_policy",
+    "table": "activities",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "activities_insert_policy",
+    "table": "activities",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "true",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "sales_goals_select_policy",
+    "table": "sales_goals",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "activity_goals_select_policy",
+    "table": "activity_goals",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "achievements_select_policy",
+    "table": "achievements",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "achievements_insert_policy",
+    "table": "achievements",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "true",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "conversation_analyses_select_policy",
+    "table": "conversation_analyses",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "conversation_analyses_insert_policy",
+    "table": "conversation_analyses",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "true",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
    },
    {
     "name": "Users can list their own avatars",
@@ -110289,7 +110379,7 @@
   {
    "module": "supabase/migrations",
    "files": 735,
-   "lines": 63286,
+   "lines": 63305,
    "tables": [
     "user_permissions_cache"
    ],
@@ -172562,6 +172652,96 @@
     "src": "supabase/migrations/20260517123736_d4d7b1c2-f841-4a67-9670-508437764896.sql"
    },
    {
+    "name": "sales_insert_policy",
+    "table": "sales",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "true",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "activities_select_policy",
+    "table": "activities",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "activities_insert_policy",
+    "table": "activities",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "true",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "sales_goals_select_policy",
+    "table": "sales_goals",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "activity_goals_select_policy",
+    "table": "activity_goals",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "achievements_select_policy",
+    "table": "achievements",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "achievements_insert_policy",
+    "table": "achievements",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "true",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "conversation_analyses_select_policy",
+    "table": "conversation_analyses",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
+    "name": "conversation_analyses_insert_policy",
+    "table": "conversation_analyses",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "true",
+    "src": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql"
+   },
+   {
     "name": "Users can list their own avatars",
     "table": "storage.objects",
     "cmd": "SELECT",
@@ -199010,9 +199190,11 @@
    "achievements": {
     "rls": "enabled",
     "SELECT": [
+     "authenticated: true",
      "authenticated: true"
     ],
     "INSERT": [
+     "authenticated: true",
      "authenticated: (salesperson_id = get_current_salesperson_id())"
     ],
     "UPDATE": [],
@@ -199053,11 +199235,13 @@
      "public: auth.uid() = user_id",
      "public: EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role = 'admin' )",
      "public: user_id = auth.uid() OR EXISTS ( SELECT 1 FROM deals WHERE deals.id = activities.deal_id AND (deals.assigned_to = auth.uid() OR deal",
+     "authenticated: true",
      "PUBLIC: ((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))"
     ],
     "INSERT": [
      "public: EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role = 'admin' )",
      "public: user_id = auth.uid()",
+     "authenticated: true",
      "PUBLIC: ((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))"
     ],
     "UPDATE": [
@@ -199083,6 +199267,7 @@
    "activity_goals": {
     "rls": "enabled",
     "SELECT": [
+     "authenticated: true",
      "authenticated: ((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))"
     ],
     "INSERT": [
@@ -200325,9 +200510,11 @@
    "conversation_analyses": {
     "rls": "enabled",
     "SELECT": [
+     "authenticated: true",
      "PUBLIC: (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (analyzed_by = auth.uid()) OR (EXISTS ( SEL"
     ],
     "INSERT": [
+     "authenticated: true",
      "PUBLIC: ((auth.uid() IS NOT NULL) AND (analyzed_by = auth.uid()))"
     ],
     "UPDATE": [
@@ -203053,6 +203240,7 @@
      "PUBLIC: ((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))"
     ],
     "INSERT": [
+     "authenticated: true",
      "PUBLIC: is_admin_or_manager()",
      "PUBLIC: (EXISTS ( SELECT 1 FROM salespeople WHERE ((salespeople.auth_user_id = auth.uid()) AND (salespeople.id = sales.salesperson_id))))",
      "PUBLIC: ((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))"
@@ -203104,6 +203292,7 @@
    "sales_goals": {
     "rls": "enabled",
     "SELECT": [
+     "authenticated: true",
      "PUBLIC: ((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))"
     ],
     "INSERT": [
@@ -305242,7 +305431,7 @@
   },
   "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql": {
    "path": "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql",
-   "lines": 84
+   "lines": 94
   },
   "supabase/migrations/20260530000003_idempotent_tables_if_not_exists.sql": {
    "path": "supabase/migrations/20260530000003_idempotent_tables_if_not_exists.sql",
@@ -306409,7 +306598,7 @@
   },
   "supabase/migrations/20261013120000_agenda_crons_maquina_vendas.sql": {
    "path": "supabase/migrations/20261013120000_agenda_crons_maquina_vendas.sql",
-   "lines": 126,
+   "lines": 135,
    "errors": [
     ",\n      ",
     ",\n      -- máquina de vendas (Onda 1)\n      "
@@ -309173,10 +309362,20 @@
   }
  },
  "git": {
-  "sha": "231495309270fc4acaa4b3cbb2403a07e2a7bd14",
+  "sha": "3ad6ed1ad6c8d5936c9a884ddd500fdccb957b63",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "3ad6ed1",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(db): torna replayavel as duas migrations com SQL invalido (#914)",
+    "files": [
+     "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql",
+     "supabase/migrations/20261013120000_agenda_crons_maquina_vendas.sql"
+    ]
+   },
    {
     "sha": "2314953",
     "date": "2026-12-03",
@@ -309501,25 +309700,16 @@
      "supabase/functions/_shared/webhook-auth_test.ts",
      "supabase/functions/multichannel-status-webhook/index.ts"
     ]
-   },
-   {
-    "sha": "8a089b8",
-    "date": "2026-12-02",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#855)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "src/integrations/supabase/types.ts",
+    "docs/DECISOES_PENDENTES_DO_DONO.md",
     4
    ],
    [
-    "docs/DECISOES_PENDENTES_DO_DONO.md",
-    4
+    "src/integrations/supabase/types.ts",
+    3
    ],
    [
     "src/pages/LeadRoutingPage.tsx",
@@ -309528,6 +309718,14 @@
    [
     "supabase/.temp/cli-latest",
     2
+   ],
+   [
+    "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261013120000_agenda_crons_maquina_vendas.sql",
+    1
    ],
    [
     "inventario/estado/rotas.json",
@@ -309583,14 +309781,6 @@
    ],
    [
     "docs/agentes/github-ci.md",
-    1
-   ],
-   [
-    "src/hooks/win-loss/classifyDeadLetterError.ts",
-    1
-   ],
-   [
-    "src/components/winloss/InsightsDaLateral.tsx",
     1
    ]
   ]
