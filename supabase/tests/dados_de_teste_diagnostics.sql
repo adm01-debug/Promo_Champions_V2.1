@@ -103,3 +103,86 @@ SELECT (SELECT count(*) FROM public.xp_history)                        AS linhas
        (SELECT COALESCE(sum(xp_amount), 0) FROM public.xp_history)     AS xp_no_historico,
        (SELECT count(*) FROM public.salesperson_xp)                    AS linhas_agregado,
        (SELECT COALESCE(sum(total_xp), 0) FROM public.salesperson_xp)  AS xp_no_agregado;
+
+-- ---------------------------------------------------------------------------
+-- Secoes 6 a 8, acrescentadas em 02/12/2026.
+--
+-- POR QUE: as secoes 1 a 5 procuram so o padrao '__x__', que e o que
+-- scripts/seed-august-sales.ts grava. Foi por isso que a auditoria concluiu
+-- "receita inflada em 28,6%": ela media 54 linhas e nao viu as outras duas
+-- marcas. Medido em 02/12, as tres juntas dao 957 de 957 vendas do banco.
+--
+--   'Cliente Demo%'  900 vendas, historico fabricado de 2024 e 2025
+--   '__aug2026__'     54 vendas, o que as secoes 1 a 5 ja mediam
+--   'E2E%'             3 vendas, sobra de teste automatizado
+--
+-- Continua sendo RELATORIO, nao gate: dado semeado nao e erro. O que nao pode
+-- e decidir sem o numero certo. Dado semeado por um quarto caminho, sem marca,
+-- nao aparece aqui — dito de proposito, para ninguem ler como prova de
+-- ausencia.
+-- ---------------------------------------------------------------------------
+
+\echo '## 6. as tres marcas de dado de teste, por tabela'
+WITH marcas AS (
+  SELECT 'sales' AS tabela,
+         count(*) FILTER (WHERE COALESCE(client_name,'') LIKE 'Cliente Demo%')    AS demo,
+         count(*) FILTER (WHERE COALESCE(client_name,'') LIKE '\_\_%\_\_')        AS seed,
+         count(*) FILTER (WHERE COALESCE(client_name,'') LIKE 'E2E%')             AS e2e,
+         count(*)                                                                 AS total
+    FROM public.sales WHERE deleted_at IS NULL
+  UNION ALL
+  SELECT 'quotes',
+         count(*) FILTER (WHERE COALESCE(client_name,'') LIKE 'Cliente Demo%'),
+         count(*) FILTER (WHERE COALESCE(client_name,'') LIKE '\_\_%\_\_'),
+         count(*) FILTER (WHERE COALESCE(client_name,'') LIKE 'E2E%'),
+         count(*)
+    FROM public.quotes
+  UNION ALL
+  SELECT 'clients',
+         count(*) FILTER (WHERE COALESCE(name,'') LIKE 'Cliente Demo%'),
+         count(*) FILTER (WHERE COALESCE(name,'') LIKE '\_\_%\_\_'),
+         count(*) FILTER (WHERE COALESCE(name,'') LIKE 'E2E%'),
+         count(*)
+    FROM public.clients WHERE deleted_at IS NULL
+  UNION ALL
+  SELECT 'accounts',
+         count(*) FILTER (WHERE COALESCE(name,'') LIKE 'Cliente Demo%'),
+         count(*) FILTER (WHERE COALESCE(name,'') LIKE '\_\_%\_\_'),
+         count(*) FILTER (WHERE COALESCE(name,'') LIKE 'E2E%'),
+         count(*)
+    FROM public.accounts
+)
+SELECT tabela, demo, seed, e2e, (demo + seed + e2e) AS de_teste, total,
+       total - (demo + seed + e2e) AS sem_marca
+  FROM marcas ORDER BY tabela;
+
+\echo '## 7. peso das tres marcas na receita ganha'
+WITH g AS (
+  SELECT amount,
+         (COALESCE(client_name,'') LIKE 'Cliente Demo%'
+          OR COALESCE(client_name,'') LIKE '\_\_%\_\_'
+          OR COALESCE(client_name,'') LIKE 'E2E%') AS de_teste
+    FROM public.sales
+   WHERE status = 'won' AND deleted_at IS NULL
+)
+SELECT count(*)                                                     AS vendas_ganhas,
+       round(COALESCE(sum(amount),0), 2)                            AS receita_total,
+       count(*) FILTER (WHERE de_teste)                             AS ganhas_de_teste,
+       round(COALESCE(sum(amount) FILTER (WHERE de_teste),0), 2)    AS receita_de_teste,
+       round(100.0 * COALESCE(sum(amount) FILTER (WHERE de_teste),0)
+             / NULLIF(COALESCE(sum(amount),0), 0), 1)               AS pct_da_receita
+  FROM g;
+
+\echo '## 8. sobra de execucao do e2e (deveria ser zero depois de cada run)'
+-- O cleanupQuote apaga sales/quotes/orders e, desde a PR #873, tambem a conta
+-- que o trigger trg_auto_link_sale_to_account cria. Execucao que morre no meio
+-- ainda deixa residuo: este recorte mostra o que ficou e desde quando.
+SELECT 'accounts E2E'  AS residuo, count(*) AS linhas,
+       min(created_at)::date AS mais_antiga, max(created_at)::date AS mais_recente
+  FROM public.accounts WHERE COALESCE(name,'') LIKE 'E2E%'
+UNION ALL
+SELECT 'sales E2E', count(*), min(created_at)::date, max(created_at)::date
+  FROM public.sales WHERE COALESCE(client_name,'') LIKE 'E2E%' AND deleted_at IS NULL
+UNION ALL
+SELECT 'quotes E2E', count(*), min(created_at)::date, max(created_at)::date
+  FROM public.quotes WHERE COALESCE(client_name,'') LIKE 'E2E%';

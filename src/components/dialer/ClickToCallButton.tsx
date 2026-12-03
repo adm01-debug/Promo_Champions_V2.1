@@ -9,6 +9,7 @@ import {
   useTwilioCredentialsCheck,
 } from '@/hooks/dialer/useClickToCall';
 import { CallStatusBadge } from './CallStatusBadge';
+import { VoiceConsentDialog } from './VoiceConsentDialog';
 
 interface Props {
   toNumber: string | null | undefined;
@@ -26,6 +27,7 @@ export const ClickToCallButton = ({
   variant = 'default',
 }: Props) => {
   const [callSid, setCallSid] = useState<string | null>(null);
+  const [consentOpen, setConsentOpen] = useState(false);
   const { data: check } = useTwilioCredentialsCheck();
   const initiate = useInitiateCall();
   const { data: session } = useCallSession(callSid);
@@ -34,7 +36,20 @@ export const ClickToCallButton = ({
   const isLive = !!status && ['initiated', 'ringing', 'in-progress'].includes(status);
   const isFinished = !!status && !isLive;
 
-  const handleClick = async () => {
+  const discar = async () => {
+    if (!toNumber) return;
+    const res = await initiate.mutateAsync({
+      to_number: toNumber,
+      sale_id: saleId,
+      queue_item_id: queueItemId,
+    });
+    setCallSid(res.call_sid);
+  };
+
+  // A gravação só é ligada pela twilio-call-twiml quando o telefone tem
+  // consentimento ativo; o diálogo é o único lugar que registra isso. Ele
+  // sempre deixa discar sem gravar, então não vira obstáculo para ligar.
+  const handleClick = () => {
     if (!toNumber) {
       toast.error('Número de telefone ausente');
       return;
@@ -48,12 +63,7 @@ export const ClickToCallButton = ({
       });
       return;
     }
-    const res = await initiate.mutateAsync({
-      to_number: toNumber,
-      sale_id: saleId,
-      queue_item_id: queueItemId,
-    });
-    setCallSid(res.call_sid);
+    setConsentOpen(true);
   };
 
   const reset = () => setCallSid(null);
@@ -90,18 +100,28 @@ export const ClickToCallButton = ({
   }
 
   return (
-    <Button
-      size={size}
-      variant={variant}
-      onClick={handleClick}
-      disabled={initiate.isPending || !toNumber}
-    >
-      {isLive ? (
-        <PhoneOff className="h-4 w-4 mr-2" />
-      ) : (
-        <Phone className="h-4 w-4 mr-2" />
+    <>
+      <Button
+        size={size}
+        variant={variant}
+        onClick={handleClick}
+        disabled={initiate.isPending || !toNumber}
+      >
+        {isLive ? (
+          <PhoneOff className="h-4 w-4 mr-2" />
+        ) : (
+          <Phone className="h-4 w-4 mr-2" />
+        )}
+        {initiate.isPending ? 'Discando…' : 'Ligar'}
+      </Button>
+      {toNumber && (
+        <VoiceConsentDialog
+          open={consentOpen}
+          onOpenChange={setConsentOpen}
+          telefone={toNumber}
+          onDiscar={discar}
+        />
       )}
-      {initiate.isPending ? 'Discando…' : 'Ligar'}
-    </Button>
+    </>
   );
 };

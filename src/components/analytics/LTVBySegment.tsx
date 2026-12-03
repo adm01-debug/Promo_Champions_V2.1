@@ -15,6 +15,7 @@ import {
 import { DollarSign, TrendingUp, Users } from 'lucide-react';
 
 import { formatBRL } from '@/lib/money';
+import { WON_SALE_STATUSES } from '@/constants';
 interface SegmentLTV {
   segment: string;
   avgLTV: number;
@@ -31,27 +32,46 @@ const SEGMENT_COLORS = [
   'hsl(var(--chart-5))',
 ];
 
+/**
+ * `currentClientLTV` e `currentClientAvgTicket` sao o LTV e o ticket do cliente
+ * em foco, para comparar com a media do segmento. Nao tem default: os antigos
+ * (4500 e 1200) eram numeros inventados que apareciam SEMPRE, porque nenhum
+ * dos dois montadores passa prop — `src/pages/Analytics.tsx` renderiza
+ * `<Component />` e `PurchaseIntelligenceHub.tsx` renderiza `<LTVBySegment />`.
+ * Sem o valor do cliente, os dois cartoes de comparacao nao sao exibidos.
+ */
 export const LTVBySegment: FC<{
   currentClientLTV?: number;
   currentClientAvgTicket?: number;
-}> = ({ currentClientLTV = 4500, currentClientAvgTicket = 1200 }) => {
+}> = ({ currentClientLTV, currentClientAvgTicket }) => {
   const { data, isLoading } = useQuery<SegmentLTV[]>({
     queryKey: ['ltv-by-segment'],
     queryFn: async () => {
       // Fetch all completed sales with client names
+      // `WON_SALE_STATUSES` e nao `status = 'completed'`: a integracao do
+      // Bitrix24 grava 'won'/'closed', e filtrar so 'completed' escondia essas
+      // vendas do LTV (mesma unificacao que o resto do sistema ja usa por
+      // isWonSaleStatus).
       const { data: sales, error } = await supabase
         .from('sales')
-        .select('client_name, amount, status, product_name, created_at')
-        .eq('status', 'completed');
+        .select('client_id, client_name, amount, status, product_name, created_at')
+        .in('status', WON_SALE_STATUSES);
 
       if (error) throw error;
 
       // Fetch client data for segmentation
       const { data: clients } = await supabase
         .from('clients')
-        .select('name, company, total_value, created_at');
+        .select('id, name, company, total_value, created_at');
 
-      const clientMap = new Map(clients?.map(c => [c.name, c]) || []);
+      // Chave por `id`, nao por `name`: a juncao por nome agrupava dois
+      // clientes homonimos como um so (e separava o mesmo cliente quando o
+      // nome era digitado diferente na venda). 954 das 957 vendas tem
+      // client_id; as que nao tem caem no nome, com prefixo para nao colidir
+      // com id.
+      const clientById = new Map((clients ?? []).map(c => [c.id, c]));
+      const chaveDoCliente = (sale: { client_id: string | null; client_name: string }) =>
+        sale.client_id ?? `nome:${sale.client_name}`;
 
       // Group sales by client
       const clientSales = new Map<
@@ -60,16 +80,17 @@ export const LTVBySegment: FC<{
       >();
 
       (sales || []).forEach(sale => {
-        const existing = clientSales.get(sale.client_name) || {
+        const chave = chaveDoCliente(sale);
+        const existing = clientSales.get(chave) || {
           total: 0,
           count: 0,
           company: null,
         };
         existing.total += Number(sale.amount || 0);
         existing.count += 1;
-        const client = clientMap.get(sale.client_name);
+        const client = sale.client_id ? clientById.get(sale.client_id) : undefined;
         if (client?.company) existing.company = client.company;
-        clientSales.set(sale.client_name, existing);
+        clientSales.set(chave, existing);
       });
 
       // Segment clients by LTV tier
@@ -132,9 +153,16 @@ export const LTVBySegment: FC<{
   });
 
   const totalRevenue = data?.reduce((sum, s) => sum + s.totalRevenue, 0) || 0;
-  const avgSegmentLTV = data
-    ? data.reduce((sum, s) => sum + s.avgLTV, 0) / data.length
-    : 0;
+  const avgSegmentLTV =
+    data && data.length > 0
+      ? data.reduce((sum, s) => sum + s.avgLTV, 0) / data.length
+      : 0;
+  // Ticket medio real dos segmentos: receita total dividida pelo numero de
+  // compras. Substitui o "Potencial: +R$ 450,00" que era literal.
+  const comprasTotais =
+    data?.reduce((sum, s) => sum + s.avgPurchases * s.clientCount, 0) ?? 0;
+  const ticketMedioDoSegmento =
+    comprasTotais > 0 ? Math.round(totalRevenue / comprasTotais) : 0;
 
   return (
     <Card className="glass border-border/50">
@@ -159,49 +187,57 @@ export const LTVBySegment: FC<{
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Benchmark Section */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">
-                    LTV vs Média
-                  </span>
-                  <Badge
-                    variant={
-                      currentClientLTV >= avgSegmentLTV ? 'success' : 'destructive'
-                    }
-                    className="h-4 text-[9px]"
-                  >
-                    {currentClientLTV >= avgSegmentLTV ? '+' : ''}
-                    {((currentClientLTV / avgSegmentLTV - 1) * 100).toFixed(1)}%
-                  </Badge>
+            {/* Benchmark: so aparece com o valor do cliente em foco. Antes
+                existiam dois cartoes com 4500/1200 fixos e um "Potencial:
+                +R$ 450,00" literal, exibidos sempre. */}
+            {(currentClientLTV !== undefined || currentClientAvgTicket !== undefined) && (
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">
+                      LTV vs Média
+                    </span>
+                    {currentClientLTV !== undefined && avgSegmentLTV > 0 && (
+                      <Badge
+                        variant={
+                          currentClientLTV >= avgSegmentLTV ? 'success' : 'destructive'
+                        }
+                        className="h-4 text-[9px]"
+                      >
+                        {currentClientLTV >= avgSegmentLTV ? '+' : ''}
+                        {((currentClientLTV / avgSegmentLTV - 1) * 100).toFixed(1)}%
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="text-xl font-black">
+                    {formatBRL(currentClientLTV ?? 0)}
+                  </div>
+                  <div className="text-[9px] text-muted-foreground">
+                    Média do Segmento: {formatBRL(avgSegmentLTV)}
+                  </div>
                 </div>
-                <div className="text-xl font-black">{formatBRL(currentClientLTV)}</div>
-                <div className="text-[9px] text-muted-foreground">
-                  Média do Segmento: {formatBRL(avgSegmentLTV)}
-                </div>
-              </div>
 
-              <div className="p-4 rounded-xl bg-secondary/5 border border-secondary/20 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">
-                    Ticket Médio
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className="h-4 text-[9px] border-primary/20 text-primary"
-                  >
-                    BENCHMARK
-                  </Badge>
-                </div>
-                <div className="text-xl font-black">
-                  {formatBRL(currentClientAvgTicket)}
-                </div>
-                <div className="text-[9px] text-muted-foreground">
-                  Potencial: +R$ 450,00
+                <div className="p-4 rounded-xl bg-secondary/5 border border-secondary/20 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">
+                      Ticket Médio
+                    </span>
+                    <Badge
+                      variant="outline"
+                      className="h-4 text-[9px] border-primary/20 text-primary"
+                    >
+                      BENCHMARK
+                    </Badge>
+                  </div>
+                  <div className="text-xl font-black">
+                    {formatBRL(currentClientAvgTicket ?? 0)}
+                  </div>
+                  <div className="text-[9px] text-muted-foreground">
+                    Média do segmento por compra: {formatBRL(ticketMedioDoSegmento)}
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Chart */}
             <div className="pt-4">
