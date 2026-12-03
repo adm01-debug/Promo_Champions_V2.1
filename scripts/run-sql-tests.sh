@@ -130,6 +130,10 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/dados_de_teste_diagnostics.sql || rc=1
 
+  echo "[sql-tests] remote — credenciais_grants_diagnostics.sql (quem alcanca credencial Twilio/Meta)"
+  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
+    -f supabase/tests/credenciais_grants_diagnostics.sql || rc=1
+
   return "$rc"
 }
 
