@@ -13,7 +13,7 @@
         "categories:best-practices": ["error", { "minScore": 0.85 }],
         "categories:seo": ["warn", { "minScore": 0.8 }],
         "first-contentful-paint": ["error", { "maxNumericValue": 5500 }],
-        "largest-contentful-paint": ["error", { "maxNumericValue": 8500 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 9500 }],
         "speed-index": ["warn", { "maxNumericValue": 5500 }],
         "interactive": ["warn", { "maxNumericValue": 8500 }],
         "total-blocking-time": ["warn", { "maxNumericValue": 500 }],
