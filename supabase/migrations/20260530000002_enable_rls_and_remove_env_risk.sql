@@ -45,39 +45,49 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- GUARD (replay/DR): as policies permissivas abaixo (USING/WITH CHECK true) ABRIRIAM
+-- estas seis tabelas para qualquer usuario autenticado. Em producao as tabelas ja
+-- estao cobertas por outras policies. Este bloco so executa com permissao explicita:
+--   SET app.permitir_policies_permissivas = 'on';   (antes de rodar o arquivo)
+-- Sem isso ele e pulado e o replay de DR continua possivel (docs/DR_PLAN.md).
+\if :{?permitir_policies_permissivas}
+
 -- POLICIES: Allow authenticated users to read their own data
 -- sales: users can read all (for team view), insert their own
-CREATE POLICY IF NOT EXISTS "sales_select_policy" ON sales 
+CREATE POLICY "sales_select_policy" ON sales 
   FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY IF NOT EXISTS "sales_insert_policy" ON sales 
+CREATE POLICY "sales_insert_policy" ON sales 
   FOR INSERT TO authenticated WITH CHECK (true);
 
 -- activities: users can read all, insert their own
-CREATE POLICY IF NOT EXISTS "activities_select_policy" ON activities 
+CREATE POLICY "activities_select_policy" ON activities 
   FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY IF NOT EXISTS "activities_insert_policy" ON activities 
+CREATE POLICY "activities_insert_policy" ON activities 
   FOR INSERT TO authenticated WITH CHECK (true);
 
 -- sales_goals: read all, manager insert
-CREATE POLICY IF NOT EXISTS "sales_goals_select_policy" ON sales_goals 
+CREATE POLICY "sales_goals_select_policy" ON sales_goals 
   FOR SELECT TO authenticated USING (true);
 
 -- activity_goals: read all, manager insert
-CREATE POLICY IF NOT EXISTS "activity_goals_select_policy" ON activity_goals 
+CREATE POLICY "activity_goals_select_policy" ON activity_goals 
   FOR SELECT TO authenticated USING (true);
 
 -- achievements: read all, insert own
-CREATE POLICY IF NOT EXISTS "achievements_select_policy" ON achievements 
+CREATE POLICY "achievements_select_policy" ON achievements 
   FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY IF NOT EXISTS "achievements_insert_policy" ON achievements 
+CREATE POLICY "achievements_insert_policy" ON achievements 
   FOR INSERT TO authenticated WITH CHECK (true);
 
 -- conversation_analyses: read all, insert own
-CREATE POLICY IF NOT EXISTS "conversation_analyses_select_policy" ON conversation_analyses 
+CREATE POLICY "conversation_analyses_select_policy" ON conversation_analyses 
   FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY IF NOT EXISTS "conversation_analyses_insert_policy" ON conversation_analyses 
+CREATE POLICY "conversation_analyses_insert_policy" ON conversation_analyses 
   FOR INSERT TO authenticated WITH CHECK (true);
+\else
+\echo '20260530000002: policies permissivas puladas (guarda ativa).'
+\endif
