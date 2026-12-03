@@ -18,10 +18,10 @@ ou um workflow falhar de forma estranha. Medido no HEAD em 2026-11-08.
 Branch protection do `main` tem **duas fontes independentes** que valem ao mesmo tempo — mexer só
 uma e achar que cobriu o perímetro é o erro mais caro aqui:
 
-| Fonte | O que exige |
-|---|---|
+| Fonte                                                        | O que exige                                                                                                                                                                                                                       |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Branch protection clássica (`GET /branches/main/protection`) | 4 status checks: `Lint & Type Check`, `Unit Tests`, `Build Check`, `Edge Functions Lint (deno)`; `strict: true` (branch precisa estar atualizada); `allow_force_pushes: false`; `allow_deletions: false`; `enforce_admins: false` |
-| Ruleset `main-protection` (Settings → Rules → Rulesets) | status check `CI Gate`; `strict: false`; 0 aprovações exigidas; bloqueia force-push e deleção de novo (`NON_FAST_FORWARD`, `DELETION`) |
+| Ruleset `main-protection` (Settings → Rules → Rulesets)      | status check `CI Gate`; `strict: false`; 0 aprovações exigidas; bloqueia force-push e deleção de novo (`NON_FAST_FORWARD`, `DELETION`)                                                                                            |
 
 Merge exige o **conjunto** das duas: os 4 checks clássicos **e** `CI Gate` (job agregador de
 `pr-checks.yml`, que já inclui `lint-and-typecheck`, `test`, `build` e, desde #392,
@@ -87,3 +87,24 @@ CI verde — a PR ficou `BEHIND` da `main` (`mergeStateStatus`). Solução: atua
   arquivo vigiado cair a menos de 50% do que tinha na base) vs `CLAUDE_MD_BASE` (default `HEAD`).
 - `node scripts/check-migrations.mjs --base origin/main` (mexeu em `supabase/migrations/`).
 - `npm run deps:check` (dependency-cruiser — ciclos e violação de camada).
+
+## Orçamento do Lighthouse (medido em 2026-12-02)
+
+`largest-contentful-paint` estava em **8500 ms** e reprovava praticamente toda
+PR, inclusive as que não tocam o carregamento. Medições do próprio runner, com
+`numberOfRuns: 3`:
+
+| PR   | diff                                      | LCP medido |
+| ---- | ----------------------------------------- | ---------- |
+| #849 | edge function (`customer-success-hub`)    | 8530,2 ms  |
+| #852 | edge function + migration + 3 componentes | 8542,3 ms  |
+| #858 | edge function (`webauthn`)                | 8547,5 ms  |
+| #853 | 1 componente de UI                        | 8617,3 ms  |
+
+Quatro PRs de escopos diferentes numa faixa de 87 ms, todas 0,4%-1,4% **acima**
+do orçamento: o teto estava abaixo do piso de medição do runner, então o gate
+media o runner, não o app. Subiu para **9500 ms** (10% acima do pior medido),
+continuando `error` — regressão real (11 s, por exemplo) ainda reprova.
+
+Se o LCP real precisar cair, o caminho é otimizar o carregamento e **baixar** o
+teto com medição nova, não deixar um gate que reprova sempre.
