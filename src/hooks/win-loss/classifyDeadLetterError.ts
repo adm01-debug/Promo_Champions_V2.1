@@ -12,10 +12,19 @@ type PatternRule = readonly [patterns: readonly string[], group: ErrorGroup];
 
 const NETWORK_RULES: readonly PatternRule[] = [
   [['timeout', 'timed out', 'deadline'], { key: 'network:timeout', label: 'Timeout' }],
-  [['dns', 'enotfound', 'getaddrinfo'], { key: 'network:dns', label: 'DNS / host inacessível' }],
+  [
+    ['dns', 'enotfound', 'getaddrinfo'],
+    { key: 'network:dns', label: 'DNS / host inacessível' },
+  ],
   [['ssl', 'tls', 'certificate'], { key: 'network:tls', label: 'Erro TLS/SSL' }],
-  [['econnrefused', 'connection refused'], { key: 'network:refused', label: 'Conexão recusada' }],
-  [['econnreset', 'socket hang up'], { key: 'network:reset', label: 'Conexão interrompida' }],
+  [
+    ['econnrefused', 'connection refused'],
+    { key: 'network:refused', label: 'Conexão recusada' },
+  ],
+  [
+    ['econnreset', 'socket hang up'],
+    { key: 'network:reset', label: 'Conexão interrompida' },
+  ],
   [['abort'], { key: 'network:abort', label: 'Requisição abortada' }],
 ];
 
@@ -38,7 +47,7 @@ const HTTP_RULES: Readonly<Record<number, ErrorGroup>> = {
 };
 
 function classifyNetworkError(err: string): ErrorGroup {
-  const hit = NETWORK_RULES.find(([patterns]) => patterns.some((p) => err.includes(p)));
+  const hit = NETWORK_RULES.find(([patterns]) => patterns.some(p => err.includes(p)));
   return hit ? hit[1] : NETWORK_OTHER;
 }
 
