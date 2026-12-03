@@ -29,7 +29,7 @@ concurrency:
 # usa a MESMA versão: a 3.0.0 emite ComputedFields e NonNullable<Json> que a 2.x não
 # emite, então gerar com versões diferentes deixa este check vermelho no repo todo.
 env:
-  SUPABASE_CLI_VERSION: '3.0.0'
+  SUPABASE_CLI_VERSION: '3.1.0'
 
 jobs:
   detect-changes:
@@ -694,7 +694,17 @@ jobs:
             echo "SUPABASE_ACCESS_TOKEN not set — skipping types drift check."
             exit 0
           fi
-          supabase gen types typescript --project-id usyxfpqlsspldubptrdl > /tmp/generated_types.ts
+          # Sem separar "geração falhou" de "drift", um token revogado vira
+          # "types are out of sync" e manda regenerar à toa: foi assim que o
+          # gate ficou meses vermelho em toda PR sem ninguém ver a causa real.
+          if ! supabase gen types typescript --project-id usyxfpqlsspldubptrdl > /tmp/generated_types.ts; then
+            echo "::error::Não foi possível gerar os types do banco oficial. Causa provável: SUPABASE_ACCESS_TOKEN revogado ou expirado (Management API responde 'Invalid access token'). O gate não comparou nada — isto NÃO é drift de schema."
+            exit 1
+          fi
+          if [ "$(wc -c < /tmp/generated_types.ts)" -lt 102400 ]; then
+            echo "::error::A geração devolveu $(wc -c < /tmp/generated_types.ts) bytes — geração vazia ou quebrada, não compare com types.ts."
+            exit 1
+          fi
           if ! diff -q src/integrations/supabase/types.ts /tmp/generated_types.ts > /dev/null 2>&1; then
             echo "::error::Types are out of sync. Run: supabase gen types typescript --project-id usyxfpqlsspldubptrdl > src/integrations/supabase/types.ts"
             diff src/integrations/supabase/types.ts /tmp/generated_types.ts | head -60
