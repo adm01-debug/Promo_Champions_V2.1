@@ -25,6 +25,20 @@ BEGIN;
 -- Serializa execuções simultâneas (CI de várias PRs no mesmo banco).
 SELECT pg_advisory_xact_lock(hashtext('supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql'));
 
+-- Injeta auth.uid() para award_sale_xp, que o trigger trg_award_sale_xp chama
+-- ao gravar a venda. Sem isto a funcao aborta com
+-- 'Autenticacao obrigatoria (28000)' e o INSERT da venda falha em cascata,
+-- deixando o territorio sem dono. Mesmo padrao de quote-to-sale-stress.sql:46.
+-- A transacao termina em ROLLBACK, entao o vendedor escolhido nao e afetado.
+SELECT set_config(
+  'request.jwt.claims',
+  json_build_object(
+    'sub', (SELECT auth_user_id FROM public.salespeople WHERE auth_user_id IS NOT NULL ORDER BY created_at LIMIT 1),
+    'role', 'authenticated'
+  )::text,
+  true
+);
+
 DO $$
 DECLARE
   v_salesperson_id UUID;
