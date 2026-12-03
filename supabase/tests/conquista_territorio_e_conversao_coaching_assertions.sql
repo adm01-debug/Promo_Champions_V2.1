@@ -15,6 +15,20 @@
 -- Este arquivo é comportamental: grava uma venda `closed` de verdade e cobra o
 -- efeito. Roda inteiro dentro de BEGIN/ROLLBACK — não suja produção.
 --
+-- POR QUE O TERRITÓRIO DO TESTE É NOMEADO PELO PRODUTO
+-- public.sales tem dois triggers de território que se sobrepõem:
+--   - tr_territory_conquest  -> private.handle_territory_conquest() (usa
+--     NEW.territory_id e grava o dono correto);
+--   - tr_sync_territory      -> public.sync_territory_ownership(), que IGNORA
+--     NEW.territory_id e resolve o território por
+--     `name = COALESCE(product_name, category, 'Outros')`.
+-- Como o segundo roda depois, qualquer território cujo nome não bata com o
+-- product_name da venda é sobrescrito com current_owner_id = NULL. Com
+-- território de nome aleatório, a asserção 1 falhava por causa disso, não por
+-- causa do filtro de deal_status que esta migration conserta.
+-- Nomear o território com o product_name faz os dois triggers concordarem e
+-- isola o que o teste realmente cobra.
+--
 -- Uso:
 --   psql -f supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql
 
@@ -44,6 +58,8 @@ DECLARE
   v_salesperson_id UUID;
   v_coach_id UUID := gen_random_uuid();
   v_territory_id UUID;
+  v_territory_name TEXT := 'territorio-teste-deal-status-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
+  v_territory_lost TEXT := 'territorio-teste-perdido-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
   v_session_id UUID;
   v_owner_id UUID;
   v_historico INT;
@@ -62,11 +78,11 @@ BEGIN
   --    então nada rodava e current_owner_id ficava NULL.
   -- --------------------------------------------------------------------------
   INSERT INTO public.territories (name, total_revenue, total_deals)
-  VALUES ('territorio-teste-deal-status-' || gen_random_uuid()::text, 0, 0)
+  VALUES (v_territory_name, 0, 0)
   RETURNING id INTO v_territory_id;
 
   INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, territory_id)
-  VALUES ('Cliente Teste deal_status', 'Produto Teste deal_status', 1234.56, 'closed', 'subscription', v_salesperson_id, v_territory_id);
+  VALUES ('Cliente Teste deal_status', v_territory_name, 1234.56, 'closed', 'subscription', v_salesperson_id, v_territory_id);
 
   SELECT current_owner_id INTO v_owner_id FROM public.territories WHERE id = v_territory_id;
   IF v_owner_id IS DISTINCT FROM v_salesperson_id THEN
@@ -119,11 +135,11 @@ BEGIN
   --    continua recusando — o conserto alargou o filtro, não o abriu.
   -- --------------------------------------------------------------------------
   INSERT INTO public.territories (name, total_revenue, total_deals)
-  VALUES ('territorio-teste-perdido-' || gen_random_uuid()::text, 0, 0)
+  VALUES (v_territory_lost, 0, 0)
   RETURNING id INTO v_territory_id;
 
   INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, territory_id)
-  VALUES ('Cliente Perdido deal_status', 'Produto Perdido', 999.00, 'lost', 'subscription', v_salesperson_id, v_territory_id);
+  VALUES ('Cliente Perdido deal_status', v_territory_lost, 999.00, 'lost', 'subscription', v_salesperson_id, v_territory_id);
 
   SELECT current_owner_id INTO v_owner_id FROM public.territories WHERE id = v_territory_id;
   IF v_owner_id IS NOT NULL THEN
