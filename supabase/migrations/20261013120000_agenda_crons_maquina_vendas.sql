@@ -112,7 +112,16 @@ DECLARE
   ];
   v_job text[];
 BEGIN
-  FOREACH v_job SLICE 1 LOOP
+  -- GUARD (replay/DR): estes 12 jobs ja foram reagendados por
+  -- 20261112224500_fix_agenda_crons_maquina_vendas.sql. cron.schedule sobrescreve
+  -- o job existente, entao reexecutar aqui poderia reintroduzir a regressao de
+  -- cron que aquele "fix" removeu. So executa com permissao explicita:
+  --   SET app.permitir_reagendar_crons = 'on';
+  IF coalesce(current_setting('app.permitir_reagendar_crons', true), 'off') <> 'on' THEN
+    RAISE NOTICE '20261013120000: reagendamento de crons pulado (guarda ativa).';
+    RETURN;
+  END IF;
+  FOREACH v_job SLICE 1 IN ARRAY v_jobs LOOP
     PERFORM cron.unschedule(v_job[1])
       WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = v_job[1]);
     PERFORM cron.schedule(
