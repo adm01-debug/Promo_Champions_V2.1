@@ -17631,10 +17631,12 @@ export type Database = {
       }
       scheduled_report_runs: {
         Row: {
+          delivery_error: string | null
           error_message: string | null
           file_path: string | null
           finished_at: string | null
           id: string
+          recipients_sent: number | null
           rows_count: number | null
           schedule_id: string
           started_at: string
@@ -17642,20 +17644,24 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          delivery_error?: string | null
           error_message?: string | null
           file_path?: string | null
           finished_at?: string | null
           id?: string
+          recipients_sent?: number | null
           rows_count?: number | null
           schedule_id: string
           started_at?: string
           status?: string
         }
         Update: {
+          delivery_error?: string | null
           error_message?: string | null
           file_path?: string | null
           finished_at?: string | null
           id?: string
+          recipients_sent?: number | null
           rows_count?: number | null
           schedule_id?: string
           started_at?: string
