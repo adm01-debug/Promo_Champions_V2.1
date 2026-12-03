@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(config): regenera inventario/estado/rotas.json (#913)",
    "chore(db): types.ts reflete as colunas de entrega de scheduled_report_runs (#911)",
    "docs: fecha T21 com medição e corrige o estado de T15 e do resíduo E2E (#893)",
    "fix(bi): tres telas de analise param de mostrar numero inventado (#883)",
-   "ci: orcamento de LCP acima do piso de ruido do runner (#864)",
-   "fix(win-loss): reduz complexidade do classificador de dead-letter (36 -> ~3) (#910)"
+   "ci: orcamento de LCP acima do piso de ruido do runner (#864)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

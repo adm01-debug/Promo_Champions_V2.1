@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e6a924b357eccf90b74405d6fbfa2993f7523cde",
+  "sha": "231495309270fc4acaa4b3cbb2403a07e2a7bd14",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-03 17:28 UTC",
+  "generated_at": "2026-12-03 22:04 UTC",
   "files_total": 3861,
   "code_files": 3492,
   "code_lines": 505341
@@ -309173,10 +309173,19 @@
   }
  },
  "git": {
-  "sha": "e6a924b357eccf90b74405d6fbfa2993f7523cde",
+  "sha": "231495309270fc4acaa4b3cbb2403a07e2a7bd14",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "2314953",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "chore(config): regenera inventario/estado/rotas.json (#913)",
+    "files": [
+     "inventario/estado/rotas.json"
+    ]
+   },
    {
     "sha": "e6a924b",
     "date": "2026-12-03",
@@ -309501,18 +309510,6 @@
     "files": [
      "src/integrations/supabase/types.ts"
     ]
-   },
-   {
-    "sha": "913fde1",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(services): ranking-api usa o time que existe no banco (#854)",
-    "files": [
-     "src/hooks/admin/rankingApiCatalog.ts",
-     "supabase/functions/ranking-api/index.ts",
-     "supabase/functions/ranking-api/time.ts",
-     "supabase/functions/ranking-api/time_test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -309531,6 +309528,10 @@
    [
     "supabase/.temp/cli-latest",
     2
+   ],
+   [
+    "inventario/estado/rotas.json",
+    1
    ],
    [
     "docs/pendencias/_ordem.md",
@@ -309590,10 +309591,6 @@
    ],
    [
     "src/components/winloss/InsightsDaLateral.tsx",
-    1
-   ],
-   [
-    "src/pages/WinLossAnalysisPage.tsx",
     1
    ]
   ]
