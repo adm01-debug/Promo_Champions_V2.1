@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5049733b7ae1357f03e3599e16821e1ecd1b9cd0",
+  "commit": "13e5aac9b6c0d3fe800af8222b064f929058f1bb",
   "branch": "main",
-  "data_commit": "2026-12-03T10:12:07-03:00",
+  "data_commit": "2026-12-03T14:19:30Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "13e5aac",
+    "data": "2026-12-03",
+    "assunto": "fix(bi): tres telas de analise param de mostrar numero inventado (#883)"
+   },
+   {
+    "sha": "e375190",
+    "data": "2026-12-03",
+    "assunto": "ci: orcamento de LCP acima do piso de ruido do runner (#864)"
+   },
    {
     "sha": "5049733",
     "data": "2026-12-03",
@@ -121,19 +131,9 @@
     "sha": "184b878",
     "data": "2026-12-02",
     "assunto": "fix(auth): o servidor decide o RP ID do WebAuthn, nao o cliente (#858)"
-   },
-   {
-    "sha": "a6b4fe9",
-    "data": "2026-12-02",
-    "assunto": "fix(services): autentica o callback da Z-API, hoje recusado com 401 (#856)"
-   },
-   {
-    "sha": "8a089b8",
-    "data": "2026-12-02",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#855)"
    }
   ],
-  "arquivos_mudados_7d": 427,
+  "arquivos_mudados_7d": 437,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -156,12 +156,12 @@
     "mudancas": 70
    },
    {
-    "pasta": "src/components/win-loss",
-    "mudancas": 68
+    "pasta": "src/components/analytics",
+    "mudancas": 69
    },
    {
-    "pasta": "src/components/analytics",
-    "mudancas": 65
+    "pasta": "src/components/win-loss",
+    "mudancas": 68
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -290,11 +290,11 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/useEligibleBonuses.ts",
+    "arquivo": "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
     "mudancas": 4
    },
    {
-    "arquivo": "src/pages/FeatureFlagsAdmin.tsx",
+    "arquivo": "src/hooks/useEligibleBonuses.ts",
     "mudancas": 4
    }
   ],
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3851,
-  "arquivos_codigo": 2736,
-  "linhas_codigo": 465781,
+  "arquivos_total": 3857,
+  "arquivos_codigo": 2742,
+  "linhas_codigo": 466476,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
   "modulos": 181,
-  "componentes": 1303,
-  "hooks": 493,
+  "componentes": 1304,
+  "hooks": 494,
   "edge_functions": 176,
   "tabelas": 423,
   "migrations": 735,
   "cron_jobs": 42,
-  "testes": 342,
+  "testes": 344,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 248
@@ -591,8 +591,8 @@
    "linhas": 165
   },
   "src/components": {
-   "arquivos": 1274,
-   "linhas": 199851
+   "arquivos": 1279,
+   "linhas": 200469
   },
   "src/config": {
    "arquivos": 7,
@@ -607,8 +607,8 @@
    "linhas": 747
   },
   "src/hooks": {
-   "arquivos": 585,
-   "linhas": 69579
+   "arquivos": 586,
+   "linhas": 69656
   },
   "src/integrations": {
    "arquivos": 5,

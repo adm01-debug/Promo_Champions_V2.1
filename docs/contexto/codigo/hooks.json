@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 493,
+ "total": 494,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -4867,6 +4867,27 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/intelligence/useResumoDeCompras.ts",
+   "hooks_exportados": [
+    "useResumoDeCompras"
+   ],
+   "linhas": 77,
+   "dominio": "hooks/intelligence",
+   "tabelas": [
+    "sales"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/purchase-intelligence/CartoesDoCabecalho.tsx",
+    "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/multichannel/useChannelCredentials.ts",
    "hooks_exportados": [
     "useChannelCredentials",
@@ -6996,11 +7017,10 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 24,
+   "usado_por": 23,
    "usado_por_arquivos": [
     "src/components/activities/ActivityList.tsx",
     "src/components/activities/ActivityLogForm.tsx",
-    "src/components/analytics/AIPerformanceInsights.tsx",
     "src/components/analytics/CoachingComparison.tsx",
     "src/components/analytics/SalespersonCoaching.tsx",
     "src/components/assistant/SalesAssistantChat.tsx",

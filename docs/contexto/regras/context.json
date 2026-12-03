@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5049733b7ae1357f03e3599e16821e1ecd1b9cd0",
+  "sha": "13e5aac9b6c0d3fe800af8222b064f929058f1bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-03 13:15 UTC",
-  "files_total": 3855,
-  "code_files": 3486,
-  "code_lines": 504646
+  "generated_at": "2026-12-03 14:22 UTC",
+  "files_total": 3861,
+  "code_files": 3492,
+  "code_lines": 505341
  },
  "version": "1.3.2",
- "facts_hash": "45f17ab6e3f3d09d",
+ "facts_hash": "503621817772e443",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,8 +433,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1446,
-   ".ts": 1208,
+   ".tsx": 1447,
+   ".ts": 1213,
    ".sql": 750,
    ".mjs": 72,
    ".js": 6,
@@ -95293,7 +95293,7 @@
      "compute_salesperson_retention_cohort",
      "get_current_salesperson_id"
     ],
-    "deps_count": 94
+    "deps_count": 95
    },
    {
     "path": "",
@@ -97472,7 +97472,7 @@
      "get_client_purchase_heatmap",
      "get_purchase_intelligence_summary"
     ],
-    "deps_count": 42
+    "deps_count": 46
    },
    {
     "path": "/inteligencia-preditiva",
@@ -104485,7 +104485,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1274,
+  "components_count": 1279,
   "hooks": [
    {
     "name": "useContacts",
@@ -106022,6 +106022,10 @@
    {
     "name": "useClientIntelligenceAlerts",
     "file": "src/hooks/intelligence/useClientIntelligenceAlerts.ts"
+   },
+   {
+    "name": "useResumoDeCompras",
+    "file": "src/hooks/intelligence/useResumoDeCompras.ts"
    },
    {
     "name": "useChannelCredentials",
@@ -108517,8 +108521,8 @@
   },
   {
    "module": "src/components",
-   "files": 1274,
-   "lines": 199850,
+   "files": 1279,
+   "lines": 200468,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108853,8 +108857,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 585,
-   "lines": 69579,
+   "files": 586,
+   "lines": 69656,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -113483,6 +113487,7 @@
      "src/hooks/gamification/useFuturisticRanking.ts",
      "src/hooks/gamification/useGamifiedProfile.ts",
      "src/hooks/gamification/useWeeklyRanking.ts",
+     "src/hooks/intelligence/useResumoDeCompras.ts",
      "src/hooks/notifications/useAlerts.ts",
      "src/hooks/pipeline/useWeeklyWonDeals.ts",
      "src/hooks/race/useRaceStreak.ts",
@@ -116300,6 +116305,7 @@
    ],
    "sales": [
     "account_id",
+    "ai_prediction_score",
     "amount",
     "category",
     "client_id",
@@ -142419,6 +142425,11 @@
     "value": "365"
    },
    {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "name": "DIA",
+    "value": "24"
+   },
+   {
     "file": "src/components/assistant/PersonalAssistantDrawer.tsx",
     "name": "NUDGE_INTERVAL_MS",
     "value": "5"
@@ -144171,24 +144182,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/analytics/AIPerformanceInsights.tsx",
-    "field": "type",
-    "value": "growth",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/analytics/AIPerformanceInsights.tsx",
-    "field": "type",
-    "value": "warning",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/analytics/AIPerformanceInsights.tsx",
-    "field": "type",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
     "file": "src/components/analytics/ClientHealthPanel.tsx",
     "field": "status",
     "value": "active",
@@ -144231,16 +144224,40 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/analytics/LTVBySegment.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "filtra"
-   },
-   {
     "file": "src/components/analytics/LeadSLAMonitor.tsx",
     "field": "status",
     "value": "pending",
     "kind": "filtra"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "field": "tipo",
+    "value": "growth",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "field": "tipo",
+    "value": "neutral",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "field": "tipo",
+    "value": "neutral",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "field": "tipo",
+    "value": "neutral",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "field": "tipo",
+    "value": "neutral",
+    "kind": "escreve"
    },
    {
     "file": "src/components/arena/ArenaStatusBadge.tsx",
@@ -157673,6 +157690,12 @@
     "body": "// Sem fallback sintético: só exibimos pontos medidos no histórico real. const chartData = useMemo(() => data ?? [], [data]); const hasData = chartData.length > 0 && optimalPrice != null; const optPrice = optimalPrice ?? 0; return ( <Card className=\"glass border-white/5 overflow-hidden shadow-2xl bg-slate-950/40 relative\"> {/* Background Decor */} <div className=\"absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_50%_120%,rgba(var(--primary),0.1),transparent)] pointer-events-none …"
    },
    {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.ts",
+    "name": "taxaDeRecompra",
+    "params": "vendas: VendaDoResumo[]",
+    "body": "const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };"
+   },
+   {
     "file": "src/components/race/RankBadge.tsx",
     "name": "RankBadge",
     "params": "{ rank, size = 'sm', className }: RankBadgeProps",
@@ -158533,6 +158556,10 @@
    {
     "file": "src/components/analytics/RevenueForecast.tsx",
     "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "line": "const DIA = 24 * 60 * 60 * 1000;"
    },
    {
     "file": "src/components/analytics/useChurnPrediction.ts",
@@ -160386,6 +160413,10 @@
    },
    {
     "file": "src/components/analytics/AIPerformanceInsights.tsx",
+    "line": "// Antes daqui existiam tres frases com numero literal (\"15% acima da"
+   },
+   {
+    "file": "src/components/analytics/AIPerformanceInsights.tsx",
     "line": "transition={{ delay: index * 0.1 }}"
    },
    {
@@ -160443,6 +160474,26 @@
    {
     "file": "src/components/analytics/WeeklyPerformanceComparison.tsx",
     "line": "transition={{ delay: index * 0.05 }}"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "line": "* 12% e os 45% eram constantes no código — e \"projeção\" e \"MQL\" não existem em"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "line": "* Só o `formatBRL(totalRevenue)` da primeira frase vinha do banco. Os 15%, os"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "line": "* «A taxa de conversão de Leads -> MQL subiu para 45%.»"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "line": "* «O ciclo médio de fechamento aumentou 12% nos últimos 7 dias.»"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.ts",
+    "line": "* «O faturamento total de R$ X está 15% acima da projeção.»"
    },
    {
     "file": "src/components/assistant/dealRiskCalculator.ts",
@@ -160954,7 +161005,7 @@
    },
    {
     "file": "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
-    "line": "+4.2% mês"
+    "line": "* codigo (88.4 / 92% / +4.2% / Jan a Jun). Agora saem das vendas ganhas; sem"
    },
    {
     "file": "src/components/purchase-intelligence/SeasonalityHeatmap.tsx",
@@ -162383,6 +162434,82 @@
     "name": "não divide por zero quando a janela anterior tinha receita 0"
    },
    {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "variacao"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "devolve null quando nao ha base anterior"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "arredonda o percentual"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "formatarVariacao"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "nomeia as tres direcoes"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "insightDeFaturamento"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "diz que nao houve venda em vez de mostrar zero como resultado"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "avisa quando falta periodo anterior para comparar"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "compara janela atual com a anterior"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "ignora venda perdida"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "insightDeCiclo"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "diz que nao ha fechamento para medir"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "trata ciclo maior como alerta"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "insightDeConversao"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "diz que nada foi decidido no periodo"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "mede ganhas sobre decididas"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "insightsDeDesempenho"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "devolve os tres insights, na ordem da tela"
+   },
+   {
+    "file": "src/components/analytics/insightsDeDesempenho.test.ts",
+    "name": "nao contem nenhuma das frases fixas que substituiu"
+   },
+   {
     "file": "src/components/analytics/semNumeroInventado.test.tsx",
     "name": "painel de churn sem massa inventada"
    },
@@ -163301,6 +163428,62 @@
    {
     "file": "src/components/purchase-intelligence/PurchasePredictionCard.test.tsx",
     "name": "recarrega a análise quando a IA falha"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "chaveDoCliente"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "prefere o id"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "cai para o nome normalizado quando nao ha id"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "devolve null sem id e sem nome"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "mediaDeScore"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "devolve null quando nenhuma venda tem score"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "ignora venda sem score e arredonda a uma casa"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "taxaDeRecompra"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "conta recorrentes por cliente"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "percentual null sem comprador identificavel"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "resumoMensal"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "agrupa por mes com acumulado, do mais antigo para o mais novo"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "descarta venda fora da janela e data invalida"
+   },
+   {
+    "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    "name": "mes sem venda nao aparece como zero"
    },
    {
     "file": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
@@ -196289,7 +196472,6 @@
      "warning": [
       "compara:src/components/analytics/ABCNeuralInsights.tsx",
       "compara:src/components/intelligence/PipelineStrategicReview.tsx",
-      "escreve:src/components/analytics/AIPerformanceInsights.tsx",
       "escreve:src/components/dashboard/AlertsPanel.tsx",
       "escreve:src/pages/RelatoriosExecutivos.tsx"
      ],
@@ -196302,15 +196484,6 @@
       "escreve:src/components/dashboard/AlertsPanel.tsx",
       "escreve:src/pages/RelatoriosExecutivos.tsx",
       "escreve:supabase/functions/_shared/notification-categories_test.ts"
-     ],
-     "growth": [
-      "escreve:src/components/analytics/AIPerformanceInsights.tsx"
-     ],
-     "success": [
-      "compara:src/components/intelligence/ActivityPulse.tsx",
-      "escreve:src/components/analytics/AIPerformanceInsights.tsx",
-      "escreve:src/components/reports/ExecInsightsBanner.tsx",
-      "escreve:src/pages/RelatoriosExecutivos.tsx"
      ],
      "objections": [
       "escreve:src/components/assistant/constants.ts"
@@ -196419,6 +196592,11 @@
      ],
      "level_up": [
       "compara:src/components/gamification/XPToast.tsx"
+     ],
+     "success": [
+      "compara:src/components/intelligence/ActivityPulse.tsx",
+      "escreve:src/components/reports/ExecInsightsBanner.tsx",
+      "escreve:src/pages/RelatoriosExecutivos.tsx"
      ],
      "deal": [
       "compara:src/components/molecules/GlobalSearch.tsx",
@@ -197248,81 +197426,6 @@
       "filtra:supabase/functions/inbound-email-webhook/index.ts",
       "filtra:supabase/functions/whatsapp-inbound-webhook/index.ts"
      ],
-     "completed": [
-      "compara:src/components/cadences/ProspectCadenceControls.tsx",
-      "compara:src/components/cadences/quote/QuoteCadenceCard.tsx",
-      "compara:src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
-      "compara:src/components/calendar/ActivityCalendar.tsx",
-      "compara:src/components/clients/OrderDetailsDialog.tsx",
-      "compara:src/components/clients/OrdersTable.tsx",
-      "compara:src/components/clients/OrdersTimeline.tsx",
-      "compara:src/components/competitive/BattleArena.tsx",
-      "compara:src/components/competitive/HeadToHead.tsx",
-      "compara:src/components/sdr/SDRSequenceOrchestrator.tsx",
-      "compara:src/components/security/PasswordResetApproval.tsx",
-      "compara:src/components/sequences/sequenceHelpers.ts",
-      "compara:src/components/tasks/TaskQueue.tsx",
-      "compara:src/hooks/bi/useChurnOverdueBySeller.ts",
-      "compara:src/hooks/bi/useChurnTaskCompletion.ts",
-      "compara:src/hooks/cadences/useABTests.ts",
-      "compara:src/hooks/cadences/useQuoteCadenceComparison.ts",
-      "compara:src/hooks/follow-up/useFollowUpData.ts",
-      "compara:src/hooks/useSDRMetrics.ts",
-      "compara:src/pages/AdminSolicitacoesTitular.tsx",
-      "compara:src/pages/Agenda.tsx",
-      "compara:src/pages/OnboardingTracking.tsx",
-      "compara:supabase/functions/automation-suggestions/index.ts",
-      "compara:supabase/functions/coaching-intelligence/index.ts",
-      "compara:supabase/functions/customer-success-360/index.ts",
-      "compara:supabase/functions/predict-deal-velocity/index.ts",
-      "compara:supabase/functions/pricing-intelligence/index.ts",
-      "compara:supabase/functions/process-cadence-tasks/index.ts",
-      "compara:supabase/functions/qbr-generator/index.ts",
-      "compara:supabase/functions/sales-assistant-chat/index.ts",
-      "compara:supabase/functions/twilio-call-status/index.ts",
-      "compara:supabase/migrations/20260416170135_cc109372-7eb4-4589-89a9-d89b0f3b3c00.sql",
-      "compara:supabase/migrations/20260509154326_23f5e628-df2b-4ed2-a657-6c547412df4d.sql",
-      "compara:supabase/migrations/20260509154657_5cdef2cc-6259-4e75-955e-9002a1c54be1.sql",
-      "compara:supabase/migrations/20260509160905_eec852a9-1ce0-419d-ade9-9065ab248d2d.sql",
-      "compara:supabase/migrations/20260509161205_431304a3-a756-49a8-bc14-dc5eafc61d83.sql",
-      "compara:supabase/migrations/20260509162133_733a25ba-0880-46cf-989d-48af7262f22b.sql",
-      "compara:supabase/migrations/20260513191959_5056e64f-3123-42f4-b84c-03035d301fa5.sql",
-      "compara:supabase/migrations/20260513192039_fd28a7be-6453-4c57-8641-e230e85db2f5.sql",
-      "compara:supabase/migrations/20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql",
-      "compara:supabase/migrations/20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql",
-      "compara:supabase/migrations/20260517113746_ba2cd7eb-24e5-40ef-a0e6-2b2a233dedb2.sql",
-      "compara:supabase/migrations/20260517132342_8859b5fc-de51-484f-ada7-1992f48a62c7.sql",
-      "escreve:src/components/cadences/ABTestDialog.tsx",
-      "escreve:src/components/coaching/sessions/SessionNotesEditor.tsx",
-      "escreve:src/hooks/cadences/useABTests.ts",
-      "escreve:src/hooks/cadences/useCadenceTaskMutations.ts",
-      "escreve:src/hooks/calendar/useAgendaEvents.ts",
-      "escreve:src/hooks/tasks/useTaskMutations.ts",
-      "escreve:src/pages/CompetitiveSeasonsAdmin.tsx",
-      "escreve:src/pages/OnboardingTracking.tsx",
-      "escreve:supabase/functions/_shared/deal-probability-calc_test.ts",
-      "escreve:supabase/functions/behavioral-analysis/index.ts",
-      "escreve:supabase/functions/email-bulk-send/index.ts",
-      "escreve:supabase/functions/process-cadence-tasks/index.ts",
-      "escreve:supabase/functions/send-password-reset/index.ts",
-      "escreve:supabase/functions/sequence-runner/index.ts",
-      "escreve:supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
-      "filtra:src/components/analytics/LTVBySegment.tsx",
-      "filtra:src/components/assistant/AssistantTodayTasks.tsx",
-      "filtra:src/hooks/cadences/useCadenceChannelStats.ts",
-      "filtra:src/hooks/cadences/useCadenceQueries.ts",
-      "filtra:src/hooks/cadences/useCadenceReport.ts",
-      "filtra:src/hooks/cadences/useQuoteCadences.ts",
-      "filtra:src/hooks/gamification/useGamifiedProfile.ts",
-      "filtra:src/hooks/tasks/useTaskQueries.ts",
-      "filtra:src/hooks/useDealTimeline.ts",
-      "filtra:supabase/functions/_shared/sale-statuses.ts",
-      "filtra:supabase/functions/auto-reassign-inactive/index.ts",
-      "filtra:supabase/functions/create-stagnant-tasks/index.ts",
-      "filtra:supabase/functions/next-best-action/index.ts",
-      "filtra:supabase/functions/nlq-query/queryResolvers.ts",
-      "filtra:supabase/functions/personal-assistant-stream/index.ts"
-     ],
      "pending": [
       "compara:src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
       "compara:src/components/clients/OrderDetailsDialog.tsx",
@@ -197401,6 +197504,80 @@
      ],
      "offline": [
       "compara:src/components/arena/ArenaStatusBadge.tsx"
+     ],
+     "completed": [
+      "compara:src/components/cadences/ProspectCadenceControls.tsx",
+      "compara:src/components/cadences/quote/QuoteCadenceCard.tsx",
+      "compara:src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
+      "compara:src/components/calendar/ActivityCalendar.tsx",
+      "compara:src/components/clients/OrderDetailsDialog.tsx",
+      "compara:src/components/clients/OrdersTable.tsx",
+      "compara:src/components/clients/OrdersTimeline.tsx",
+      "compara:src/components/competitive/BattleArena.tsx",
+      "compara:src/components/competitive/HeadToHead.tsx",
+      "compara:src/components/sdr/SDRSequenceOrchestrator.tsx",
+      "compara:src/components/security/PasswordResetApproval.tsx",
+      "compara:src/components/sequences/sequenceHelpers.ts",
+      "compara:src/components/tasks/TaskQueue.tsx",
+      "compara:src/hooks/bi/useChurnOverdueBySeller.ts",
+      "compara:src/hooks/bi/useChurnTaskCompletion.ts",
+      "compara:src/hooks/cadences/useABTests.ts",
+      "compara:src/hooks/cadences/useQuoteCadenceComparison.ts",
+      "compara:src/hooks/follow-up/useFollowUpData.ts",
+      "compara:src/hooks/useSDRMetrics.ts",
+      "compara:src/pages/AdminSolicitacoesTitular.tsx",
+      "compara:src/pages/Agenda.tsx",
+      "compara:src/pages/OnboardingTracking.tsx",
+      "compara:supabase/functions/automation-suggestions/index.ts",
+      "compara:supabase/functions/coaching-intelligence/index.ts",
+      "compara:supabase/functions/customer-success-360/index.ts",
+      "compara:supabase/functions/predict-deal-velocity/index.ts",
+      "compara:supabase/functions/pricing-intelligence/index.ts",
+      "compara:supabase/functions/process-cadence-tasks/index.ts",
+      "compara:supabase/functions/qbr-generator/index.ts",
+      "compara:supabase/functions/sales-assistant-chat/index.ts",
+      "compara:supabase/functions/twilio-call-status/index.ts",
+      "compara:supabase/migrations/20260416170135_cc109372-7eb4-4589-89a9-d89b0f3b3c00.sql",
+      "compara:supabase/migrations/20260509154326_23f5e628-df2b-4ed2-a657-6c547412df4d.sql",
+      "compara:supabase/migrations/20260509154657_5cdef2cc-6259-4e75-955e-9002a1c54be1.sql",
+      "compara:supabase/migrations/20260509160905_eec852a9-1ce0-419d-ade9-9065ab248d2d.sql",
+      "compara:supabase/migrations/20260509161205_431304a3-a756-49a8-bc14-dc5eafc61d83.sql",
+      "compara:supabase/migrations/20260509162133_733a25ba-0880-46cf-989d-48af7262f22b.sql",
+      "compara:supabase/migrations/20260513191959_5056e64f-3123-42f4-b84c-03035d301fa5.sql",
+      "compara:supabase/migrations/20260513192039_fd28a7be-6453-4c57-8641-e230e85db2f5.sql",
+      "compara:supabase/migrations/20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql",
+      "compara:supabase/migrations/20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql",
+      "compara:supabase/migrations/20260517113746_ba2cd7eb-24e5-40ef-a0e6-2b2a233dedb2.sql",
+      "compara:supabase/migrations/20260517132342_8859b5fc-de51-484f-ada7-1992f48a62c7.sql",
+      "escreve:src/components/cadences/ABTestDialog.tsx",
+      "escreve:src/components/coaching/sessions/SessionNotesEditor.tsx",
+      "escreve:src/hooks/cadences/useABTests.ts",
+      "escreve:src/hooks/cadences/useCadenceTaskMutations.ts",
+      "escreve:src/hooks/calendar/useAgendaEvents.ts",
+      "escreve:src/hooks/tasks/useTaskMutations.ts",
+      "escreve:src/pages/CompetitiveSeasonsAdmin.tsx",
+      "escreve:src/pages/OnboardingTracking.tsx",
+      "escreve:supabase/functions/_shared/deal-probability-calc_test.ts",
+      "escreve:supabase/functions/behavioral-analysis/index.ts",
+      "escreve:supabase/functions/email-bulk-send/index.ts",
+      "escreve:supabase/functions/process-cadence-tasks/index.ts",
+      "escreve:supabase/functions/send-password-reset/index.ts",
+      "escreve:supabase/functions/sequence-runner/index.ts",
+      "escreve:supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
+      "filtra:src/components/assistant/AssistantTodayTasks.tsx",
+      "filtra:src/hooks/cadences/useCadenceChannelStats.ts",
+      "filtra:src/hooks/cadences/useCadenceQueries.ts",
+      "filtra:src/hooks/cadences/useCadenceReport.ts",
+      "filtra:src/hooks/cadences/useQuoteCadences.ts",
+      "filtra:src/hooks/gamification/useGamifiedProfile.ts",
+      "filtra:src/hooks/tasks/useTaskQueries.ts",
+      "filtra:src/hooks/useDealTimeline.ts",
+      "filtra:supabase/functions/_shared/sale-statuses.ts",
+      "filtra:supabase/functions/auto-reassign-inactive/index.ts",
+      "filtra:supabase/functions/create-stagnant-tasks/index.ts",
+      "filtra:supabase/functions/next-best-action/index.ts",
+      "filtra:supabase/functions/nlq-query/queryResolvers.ts",
+      "filtra:supabase/functions/personal-assistant-stream/index.ts"
      ],
      "closed_won": [
       "compara:src/components/assistant/DealPreviewCard.tsx",
@@ -198162,6 +198339,50 @@
       "compara:supabase/functions/workflow-executor/passos.ts"
      ]
     },
+    "tipo": {
+     "growth": [
+      "escreve:src/components/analytics/insightsDeDesempenho.ts"
+     ],
+     "neutral": [
+      "escreve:src/components/analytics/insightsDeDesempenho.ts"
+     ],
+     "trigger": [
+      "compara:src/components/workflows/InspetorDeNo.tsx",
+      "compara:src/lib/workflows/nos.ts"
+     ],
+     "condition": [
+      "compara:src/components/workflows/InspetorDeNo.tsx",
+      "compara:src/lib/workflows/nos.ts",
+      "compara:supabase/functions/workflow-executor/index.ts"
+     ],
+     "action": [
+      "compara:src/components/workflows/InspetorDeNo.tsx",
+      "compara:supabase/functions/workflow-executor/index.ts"
+     ],
+     "Vendas": [
+      "escreve:src/pages/Relatorios.tsx"
+     ],
+     "Clientes": [
+      "escreve:src/pages/Relatorios.tsx"
+     ],
+     "Produtos": [
+      "escreve:src/pages/Relatorios.tsx"
+     ],
+     "nao_executado": [
+      "compara:supabase/functions/workflow-executor/index.ts",
+      "compara:supabase/functions/workflow-executor/passos_test.ts",
+      "escreve:supabase/functions/workflow-executor/passos.ts"
+     ],
+     "insert": [
+      "compara:supabase/functions/workflow-executor/index.ts",
+      "compara:supabase/functions/workflow-executor/passos_test.ts",
+      "escreve:supabase/functions/workflow-executor/passos.ts"
+     ],
+     "update_stage": [
+      "compara:supabase/functions/workflow-executor/passos_test.ts",
+      "escreve:supabase/functions/workflow-executor/passos.ts"
+     ]
+    },
     "role": {
      "user": [
       "compara:src/components/assistant/MessageBubble.tsx",
@@ -198519,44 +198740,6 @@
      ],
      "new": [
       "escreve:src/components/sales/cadence/CadenceOutcomeConfig.tsx"
-     ]
-    },
-    "tipo": {
-     "trigger": [
-      "compara:src/components/workflows/InspetorDeNo.tsx",
-      "compara:src/lib/workflows/nos.ts"
-     ],
-     "condition": [
-      "compara:src/components/workflows/InspetorDeNo.tsx",
-      "compara:src/lib/workflows/nos.ts",
-      "compara:supabase/functions/workflow-executor/index.ts"
-     ],
-     "action": [
-      "compara:src/components/workflows/InspetorDeNo.tsx",
-      "compara:supabase/functions/workflow-executor/index.ts"
-     ],
-     "Vendas": [
-      "escreve:src/pages/Relatorios.tsx"
-     ],
-     "Clientes": [
-      "escreve:src/pages/Relatorios.tsx"
-     ],
-     "Produtos": [
-      "escreve:src/pages/Relatorios.tsx"
-     ],
-     "nao_executado": [
-      "compara:supabase/functions/workflow-executor/index.ts",
-      "compara:supabase/functions/workflow-executor/passos_test.ts",
-      "escreve:supabase/functions/workflow-executor/passos.ts"
-     ],
-     "insert": [
-      "compara:supabase/functions/workflow-executor/index.ts",
-      "compara:supabase/functions/workflow-executor/passos_test.ts",
-      "escreve:supabase/functions/workflow-executor/passos.ts"
-     ],
-     "update_stage": [
-      "compara:supabase/functions/workflow-executor/passos_test.ts",
-      "escreve:supabase/functions/workflow-executor/passos.ts"
      ]
     },
     "new_status": {
@@ -238383,28 +238566,12 @@
   },
   "src/components/analytics/AIPerformanceInsights.tsx": {
    "path": "src/components/analytics/AIPerformanceInsights.tsx",
-   "lines": 111,
+   "lines": 81,
    "exports": [
     "const AIPerformanceInsights"
    ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "growth",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "warning",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "success",
-     "kind": "escreve"
-    }
-   ],
    "percents": [
+    "// Antes daqui existiam tres frases com numero literal (\"15% acima da",
     "transition={{ delay: index * 0.1 }}"
    ]
   },
@@ -238738,7 +238905,7 @@
   },
   "src/components/analytics/LTVBySegment.tsx": {
    "path": "src/components/analytics/LTVBySegment.tsx",
-   "lines": 289,
+   "lines": 325,
    "exports": [
     "const LTVBySegment"
    ],
@@ -238755,6 +238922,7 @@
    "table_cols": {
     "sales": [
      "amount",
+     "client_id",
      "client_name",
      "created_at",
      "product_name",
@@ -238763,17 +238931,11 @@
     "clients": [
      "company",
      "created_at",
+     "id",
      "name",
      "total_value"
     ]
    },
-   "status_values": [
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "filtra"
-    }
-   ],
    "percents": [
     "const thresholdHigh = maxLTV * 0.6;",
     "const thresholdMed = maxLTV * 0.25;"
@@ -238979,6 +239141,98 @@
    ],
    "navigates": [
     "/analytics/win-loss"
+   ]
+  },
+  "src/components/analytics/insightsDeDesempenho.test.ts": {
+   "path": "src/components/analytics/insightsDeDesempenho.test.ts",
+   "lines": 139,
+   "is_test": true,
+   "params": [
+    {
+     "name": "DIA",
+     "value": "24"
+    }
+   ],
+   "temporal": [
+    "const DIA = 24 * 60 * 60 * 1000;"
+   ],
+   "tests": [
+    "variacao",
+    "devolve null quando nao ha base anterior",
+    "arredonda o percentual",
+    "formatarVariacao",
+    "nomeia as tres direcoes",
+    "insightDeFaturamento",
+    "diz que nao houve venda em vez de mostrar zero como resultado",
+    "avisa quando falta periodo anterior para comparar",
+    "compara janela atual com a anterior",
+    "ignora venda perdida",
+    "insightDeCiclo",
+    "diz que nao ha fechamento para medir",
+    "trata ciclo maior como alerta",
+    "insightDeConversao",
+    "diz que nada foi decidido no periodo",
+    "mede ganhas sobre decididas",
+    "insightsDeDesempenho",
+    "devolve os tres insights, na ordem da tela",
+    "nao contem nenhuma das frases fixas que substituiu"
+   ]
+  },
+  "src/components/analytics/insightsDeDesempenho.ts": {
+   "path": "src/components/analytics/insightsDeDesempenho.ts",
+   "lines": 189,
+   "exports": [
+    "interface VendaParaInsight",
+    "interface Insight",
+    "function variacao",
+    "function formatarVariacao",
+    "function insightDeFaturamento",
+    "function insightDeCiclo",
+    "function insightDeConversao",
+    "function insightsDeDesempenho"
+   ],
+   "params": [
+    {
+     "name": "DIA",
+     "value": "24"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "tipo",
+     "value": "growth",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "neutral",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "neutral",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "neutral",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "neutral",
+     "kind": "escreve"
+    }
+   ],
+   "temporal": [
+    "const DIA = 24 * 60 * 60 * 1000;"
+   ],
+   "percents": [
+    "* 12% e os 45% eram constantes no código — e \"projeção\" e \"MQL\" não existem em",
+    "* Só o `formatBRL(totalRevenue)` da primeira frase vinha do banco. Os 15%, os",
+    "* «A taxa de conversão de Leads -> MQL subiu para 45%.»",
+    "* «O ciclo médio de fechamento aumentou 12% nos últimos 7 dias.»",
+    "* «O faturamento total de R$ X está 15% acima da projeção.»"
    ]
   },
   "src/components/analytics/semNumeroInventado.test.tsx": {
@@ -248506,6 +248760,13 @@
     ]
    }
   },
+  "src/components/purchase-intelligence/CartoesDoCabecalho.tsx": {
+   "path": "src/components/purchase-intelligence/CartoesDoCabecalho.tsx",
+   "lines": 64,
+   "exports": [
+    "const CartoesDoCabecalho"
+   ]
+  },
   "src/components/purchase-intelligence/ClientPurchaseHistory.tsx": {
    "path": "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
    "lines": 540,
@@ -248681,7 +248942,7 @@
   },
   "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx": {
    "path": "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
-   "lines": 267,
+   "lines": 239,
    "exports": [
     "function PurchaseIntelligenceHub"
    ],
@@ -248697,7 +248958,7 @@
     ]
    },
    "percents": [
-    "+4.2% mês"
+    "* codigo (88.4 / 92% / +4.2% / Jan a Jun). Agora saem das vendas ganhas; sem"
    ]
   },
   "src/components/purchase-intelligence/PurchasePredictionCard.test.tsx": {
@@ -248775,6 +249036,47 @@
    ],
    "percents": [
     "const alpha = 0.15 + ratio * 0.8;"
+   ]
+  },
+  "src/components/purchase-intelligence/resumoFinanceiro.test.ts": {
+   "path": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+   "lines": 115,
+   "is_test": true,
+   "tests": [
+    "chaveDoCliente",
+    "prefere o id",
+    "cai para o nome normalizado quando nao ha id",
+    "devolve null sem id e sem nome",
+    "mediaDeScore",
+    "devolve null quando nenhuma venda tem score",
+    "ignora venda sem score e arredonda a uma casa",
+    "taxaDeRecompra",
+    "conta recorrentes por cliente",
+    "percentual null sem comprador identificavel",
+    "resumoMensal",
+    "agrupa por mes com acumulado, do mais antigo para o mais novo",
+    "descarta venda fora da janela e data invalida",
+    "mes sem venda nao aparece como zero"
+   ]
+  },
+  "src/components/purchase-intelligence/resumoFinanceiro.ts": {
+   "path": "src/components/purchase-intelligence/resumoFinanceiro.ts",
+   "lines": 133,
+   "exports": [
+    "interface VendaDoResumo",
+    "interface MesDoResumo",
+    "function chaveDoCliente",
+    "function mediaDeScore",
+    "interface Recompra",
+    "function taxaDeRecompra",
+    "function resumoMensal"
+   ],
+   "calc_fns": [
+    {
+     "name": "taxaDeRecompra",
+     "params": "vendas: VendaDoResumo[]",
+     "body": "const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };"
+    }
    ]
   },
   "src/components/quotes/QuoteCard.tsx": {
@@ -270788,6 +271090,34 @@
    ],
    "pagination": [
     "1"
+   ]
+  },
+  "src/hooks/intelligence/useResumoDeCompras.ts": {
+   "path": "src/hooks/intelligence/useResumoDeCompras.ts",
+   "lines": 77,
+   "exports": [
+    "interface ResumoDeCompras",
+    "function useResumoDeCompras"
+   ],
+   "tables": [
+    {
+     "table": "sales",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "sales": [
+     "ai_prediction_score",
+     "amount",
+     "client_id",
+     "client_name",
+     "closed_at",
+     "created_at",
+     "status"
+    ]
+   },
+   "hooks": [
+    "useResumoDeCompras"
    ]
   },
   "src/hooks/multichannel/useChannelCredentials.ts": {
@@ -308829,10 +309159,37 @@
   }
  },
  "git": {
-  "sha": "5049733b7ae1357f03e3599e16821e1ecd1b9cd0",
+  "sha": "13e5aac9b6c0d3fe800af8222b064f929058f1bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "13e5aac",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(bi): tres telas de analise param de mostrar numero inventado (#883)",
+    "files": [
+     "src/components/analytics/AIPerformanceInsights.tsx",
+     "src/components/analytics/LTVBySegment.tsx",
+     "src/components/analytics/insightsDeDesempenho.test.ts",
+     "src/components/analytics/insightsDeDesempenho.ts",
+     "src/components/purchase-intelligence/CartoesDoCabecalho.tsx",
+     "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
+     "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+     "src/components/purchase-intelligence/resumoFinanceiro.ts",
+     "src/hooks/intelligence/useResumoDeCompras.ts"
+    ]
+   },
+   {
+    "sha": "e375190",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "ci: orcamento de LCP acima do piso de ruido do runner (#864)",
+    "files": [
+     ".lighthouserc.json",
+     "docs/agentes/github-ci.md"
+    ]
+   },
    {
     "sha": "5049733",
     "date": "2026-12-03",
@@ -309150,32 +309507,6 @@
      "supabase/functions/aggregate-coaching-scorecard/pontuacao_test.ts",
      "supabase/migrations/20261202041500_coaching_dimensao_nao_medida.sql"
     ]
-   },
-   {
-    "sha": "512f24f",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix: workflow-executor executa as ações em vez de simular (#850)",
-    "files": [
-     "src/components/workflows/InspetorDeNo.tsx",
-     "src/hooks/useWorkflows.ts",
-     "src/lib/workflows/nos.test.ts",
-     "src/lib/workflows/nos.ts",
-     "src/pages/WorkflowsPage.tsx",
-     "supabase/functions/workflow-executor/index.ts",
-     "supabase/functions/workflow-executor/passos.ts",
-     "supabase/functions/workflow-executor/passos_test.ts"
-    ]
-   },
-   {
-    "sha": "d01e520",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "docs: teto de edge functions medido (pro = 500, 176 em uso) (#851)",
-    "files": [
-     "AGENTS.md",
-     "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md"
-    ]
    }
   ],
   "hot_files": [
@@ -309196,12 +309527,48 @@
     2
    ],
    [
-    "AGENTS.md",
-    2
+    "src/components/analytics/AIPerformanceInsights.tsx",
+    1
    ],
    [
-    "supabase/functions/workflow-executor/index.ts",
-    2
+    "src/components/analytics/LTVBySegment.tsx",
+    1
+   ],
+   [
+    "src/components/analytics/insightsDeDesempenho.test.ts",
+    1
+   ],
+   [
+    "src/components/analytics/insightsDeDesempenho.ts",
+    1
+   ],
+   [
+    "src/components/purchase-intelligence/CartoesDoCabecalho.tsx",
+    1
+   ],
+   [
+    "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
+    1
+   ],
+   [
+    "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+    1
+   ],
+   [
+    "src/components/purchase-intelligence/resumoFinanceiro.ts",
+    1
+   ],
+   [
+    "src/hooks/intelligence/useResumoDeCompras.ts",
+    1
+   ],
+   [
+    ".lighthouserc.json",
+    1
+   ],
+   [
+    "docs/agentes/github-ci.md",
+    1
    ],
    [
     "src/hooks/win-loss/classifyDeadLetterError.ts",
@@ -309221,42 +309588,6 @@
    ],
    [
     "src/pages/winLossInsights.ts",
-    1
-   ],
-   [
-    "supabase/functions/scheduled-reports-runner/entrega.ts",
-    1
-   ],
-   [
-    "supabase/functions/scheduled-reports-runner/entrega_test.ts",
-    1
-   ],
-   [
-    "supabase/functions/scheduled-reports-runner/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261202110000_scheduled_report_runs_entrega.sql",
-    1
-   ],
-   [
-    "src/hooks/useSessionManagement.sessao.test.ts",
-    1
-   ],
-   [
-    "src/hooks/useSessionManagement.ts",
-    1
-   ],
-   [
-    "src/routes/AppRoutes.tsx",
-    1
-   ],
-   [
-    "src/routes/routeAccess.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql",
     1
    ]
   ]

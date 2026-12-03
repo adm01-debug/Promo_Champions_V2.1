@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 342,
+ "total": 344,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 265
+  "unit": 267
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 251
+   "arquivos": 253
   },
   {
    "padrao": "tests/",
@@ -337,6 +337,15 @@
     "src/components/analytics/ABCMatrixShift.tsx"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/components/analytics/insightsDeDesempenho.test.ts",
+   "tipo": "unit",
+   "linhas": 139,
+   "testa": [
+    "src/components/analytics/insightsDeDesempenho.ts"
+   ],
+   "casos": 13
   },
   {
    "arquivo": "src/components/analytics/semNumeroInventado.test.tsx",
@@ -754,6 +763,15 @@
     "src/hooks/purchase-intelligence/usePurchaseIntelligence.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
+   "tipo": "unit",
+   "linhas": 115,
+   "testa": [
+    "src/components/purchase-intelligence/resumoFinanceiro.ts"
+   ],
+   "casos": 10
   },
   {
    "arquivo": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
@@ -2944,6 +2962,7 @@
   "src/components/analytics/ChurnPredictionPanel.tsx": 1,
   "src/components/analytics/ChurnPredictionPanelConectado.tsx": 1,
   "src/components/analytics/CompetencyRadar.tsx": 1,
+  "src/components/analytics/insightsDeDesempenho.ts": 1,
   "src/components/analytics/useChurnPrediction.ts": 1,
   "src/components/assistant/DealChatHistory.tsx": 1,
   "src/components/auth/ProtectedRoute.tsx": 2,
@@ -2991,6 +3010,7 @@
   "src/components/purchase-intelligence/IntelligenceSettings.tsx": 1,
   "src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx": 1,
   "src/components/purchase-intelligence/PurchasePredictionCard.tsx": 1,
+  "src/components/purchase-intelligence/resumoFinanceiro.ts": 1,
   "src/components/reporting/EmbedTokenManagerDialog.tsx": 1,
   "src/components/reporting/funnelReportHelpers.ts": 1,
   "src/components/reports/EmailReportConfig.tsx": 1,
@@ -3487,6 +3507,7 @@
    "src/hooks/gamification/usePrizeWheel.ts",
    "src/hooks/gamification/useSalespersonXP.ts",
    "src/hooks/gamification/useWeeklyMatchups.ts",
+   "src/hooks/intelligence/useResumoDeCompras.ts",
    "src/hooks/multichannel/useChannelCredentials.ts",
    "src/hooks/multichannel/useOutboundMessages.ts",
    "src/hooks/nlq/useNLQ.ts",

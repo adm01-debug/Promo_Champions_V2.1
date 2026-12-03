@@ -534,9 +534,9 @@
   },
   {
    "modulo": "components/analytics",
-   "arquivos": 52,
-   "testes": 4,
-   "linhas": 10507,
+   "arquivos": 53,
+   "testes": 5,
+   "linhas": 10702,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6742,20 +6742,21 @@
   },
   {
    "modulo": "components/purchase-intelligence",
-   "arquivos": 10,
-   "testes": 5,
-   "linhas": 2673,
+   "arquivos": 12,
+   "testes": 6,
+   "linhas": 2842,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 9,
+   "componentes": 10,
    "hooks_locais": [
     "useClientIntelligenceAlerts",
     "useGlobalSeasonality",
     "useOrder",
     "usePurchaseHeatmap",
     "usePurchaseHistory",
-    "usePurchaseIntelligence"
+    "usePurchaseIntelligence",
+    "useResumoDeCompras"
    ],
    "hooks_definidos": [],
    "edges": [
@@ -6796,6 +6797,7 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "hooks/intelligence",
     "pages"
    ],
    "depende_de_modulos": [
@@ -10169,6 +10171,7 @@
     "hooks/deal-intelligence",
     "hooks/forecast",
     "hooks/gamification",
+    "hooks/intelligence",
     "hooks/notifications",
     "hooks/pipeline",
     "hooks/race",
@@ -13762,23 +13765,26 @@
   },
   {
    "modulo": "hooks/intelligence",
-   "arquivos": 1,
+   "arquivos": 2,
    "testes": 1,
-   "linhas": 116,
+   "linhas": 193,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
    "hooks_locais": [
-    "useClientIntelligenceAlerts"
+    "useClientIntelligenceAlerts",
+    "useResumoDeCompras"
    ],
    "hooks_definidos": [
-    "useClientIntelligenceAlerts"
+    "useClientIntelligenceAlerts",
+    "useResumoDeCompras"
    ],
    "edges": [],
    "tabelas": [
     "client_churn_alerts_state",
-    "clients"
+    "clients",
+    "sales"
    ],
    "rpcs": [],
    "buckets": [],
@@ -13794,7 +13800,8 @@
     "edges": [],
     "tabelas": [
      "client_churn_alerts_state",
-     "clients"
+     "clients",
+     "sales"
     ],
     "rpcs": []
    },
@@ -13802,6 +13809,8 @@
     "components/purchase-intelligence"
    ],
    "depende_de_modulos": [
+    "components/purchase-intelligence",
+    "constants",
     "integrations/supabase"
    ],
    "pacotes_externos": [
@@ -17387,6 +17396,7 @@
     "useResumeCadence",
     "useResumeEnrollment",
     "useResumeQuoteCadence",
+    "useResumoDeCompras",
     "useRetryMutation",
     "useRevOpsHub",
     "useRevenueForecast",
@@ -19281,6 +19291,7 @@
     "useResumeCadence",
     "useResumeEnrollment",
     "useResumeQuoteCadence",
+    "useResumoDeCompras",
     "useRetryMutation",
     "useRevOpsHub",
     "useRevenueForecast",

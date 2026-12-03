@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5049733b7a` · branch `main` · 2026-12-03 13:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `13e5aac9b6` · branch `main` · 2026-12-03 14:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1353,7 +1353,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `generic` | escreve | `supabase/functions/detect-winloss-at-risk/scoring.ts` |
 | `type` | `goal` | compara, escreve | `src/pages/admin/AdminComercial.tsx` |
 | `type` | `goal_progress` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
-| `type` | `growth` | escreve | `src/components/analytics/AIPerformanceInsights.tsx` |
 | `type` | `gt` | compara | `supabase/functions/external-db-bridge/index.ts` |
 | `type` | `gte` | compara | `supabase/functions/external-db-bridge/index.ts` |
 | `type` | `history` | escreve | `src/lib/revenueForecast/csvExport.ts` |
@@ -1449,7 +1448,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `streak_7` | escreve | `src/hooks/gamification/useDailyStreakAchievements.ts` |
 | `type` | `string` | compara, escreve | `supabase/functions/ai-agent-orchestrator/index.ts`<br>`supabase/functions/ai-email-composer/index.ts`<br>`supabase/functions/analyze-pipeline-coverage/index.ts`<br>`supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/analyze-skill-gaps/index.ts`<br>… +24 |
 | `type` | `stuck_stage` | escreve | `supabase/functions/detect-winloss-at-risk/scoring.ts` |
-| `type` | `success` | compara, escreve | `src/components/analytics/AIPerformanceInsights.tsx`<br>`src/components/intelligence/ActivityPulse.tsx`<br>`src/components/reports/ExecInsightsBanner.tsx`<br>`src/pages/RelatoriosExecutivos.tsx` |
+| `type` | `success` | compara, escreve | `src/components/intelligence/ActivityPulse.tsx`<br>`src/components/reports/ExecInsightsBanner.tsx`<br>`src/pages/RelatoriosExecutivos.tsx` |
 | `type` | `system` | escreve | `supabase/functions/_shared/notification-categories_test.ts`<br>`supabase/functions/cron-failure-alerter/index.ts` |
 | `type` | `task` | compara | `supabase/functions/_shared/semantic-content.ts` |
 | `type` | `task_completed` | compara, escreve | `src/components/pipeline/DealTimeline.tsx`<br>`src/components/win-loss/DealTimelineExpand.tsx`<br>`src/hooks/useDealTimeline.ts` |
@@ -1469,7 +1468,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `unsubscribe` | compara | `supabase/functions/_shared/unsubscribe.ts` |
 | `type` | `update_stage` | compara | `supabase/functions/execute-workflow/index.ts` |
 | `type` | `victory` | compara, escreve | `src/components/activities/ArenaPulseFeed.tsx`<br>`src/components/gamification/CelebrationOverlayProvider.tsx`<br>`src/hooks/race/useRaceSounds.ts`<br>`supabase/functions/process-race-event/index.ts` |
-| `type` | `warning` | compara, escreve | `src/components/analytics/ABCNeuralInsights.tsx`<br>`src/components/analytics/AIPerformanceInsights.tsx`<br>`src/components/dashboard/AlertsPanel.tsx`<br>`src/components/intelligence/PipelineStrategicReview.tsx`<br>`src/pages/RelatoriosExecutivos.tsx` |
+| `type` | `warning` | compara, escreve | `src/components/analytics/ABCNeuralInsights.tsx`<br>`src/components/dashboard/AlertsPanel.tsx`<br>`src/components/intelligence/PipelineStrategicReview.tsx`<br>`src/pages/RelatoriosExecutivos.tsx` |
 | `type` | `week` | compara, escreve | `src/components/revenue-intelligence/forecastHelpers.ts`<br>`supabase/functions/generate-revenue-forecast/index.ts` |
 | `type` | `weekday` | compara | `supabase/functions/schedule-optimal-send/index.ts`<br>`supabase/functions/send-time-optimizer/index.ts` |
 | `type` | `whatsapp` | compara | `src/components/tasks/NextBestAction.tsx` |
@@ -1516,7 +1515,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `closed` | compara | `supabase/migrations/20260105000004_performance_indexes.sql` |
 | `status` | `closed_lost` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
 | `status` | `closed_won` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
-| `status` | `completed` | compara, escreve, filtra | `src/components/analytics/LTVBySegment.tsx`<br>`src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>… +65 |
+| `status` | `completed` | compara, escreve, filtra | `src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>… +64 |
 | `status` | `confirmed` | compara | `src/components/orders/orderHelpers.ts` |
 | `status` | `correlation_key_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `critical` | compara | `src/components/sdr/PredictiveSuccessMap.tsx`<br>`src/pages/AccountBasedSelling.tsx` |
@@ -1587,7 +1586,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `pending` | compara, escreve, filtra | `src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>`src/components/clients/OrdersTimeline.tsx`<br>… +58 |
 | `status` | `pending_approval` | compara, filtra | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | `status` | `permanent` | compara | `src/hooks/email/failedDraftsHelpers.ts` |
-| … +142 linhas — lista completa em `context.json` | | | |
+| `status` | `practiced` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/hooks/conversational/useCoachingActions.ts` |
+| … +143 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2207,6 +2207,10 @@ _nenhum item encontrado_
   ```
   // Sem fallback sintético: só exibimos pontos medidos no histórico real. const chartData = useMemo(() => data ?? [], [data]); const hasData = chartData.length > 0 && optimalPrice != null; const optPrice = optimalPrice ?? 0; return ( <Card className="glass border-white/5 overflow-hidden shadow-2xl bg-slate-950/40 relative"> {/* Background Decor */} <div className="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_50%_120%,rgba(var(--primary),0.1),transparent)] pointer-events-none …
   ```
+- **taxaDeRecompra(vendas: VendaDoResumo[])** — `src/components/purchase-intelligence/resumoFinanceiro.ts`
+  ```
+  const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };
+  ```
 - **RankBadge({ rank, size = 'sm', className }: RankBadgeProps)** — `src/components/race/RankBadge.tsx`
   ```
   const dims = size === 'md' ? 'h-6 w-6 text-xs' : 'h-5 w-5 text-[10px]'; const iconSize = size === 'md' ? 14 : 11; const ariaLabel = RANK_LABELS[rank] ?? `Posição ${rank}`; if (rank === 1) { return ( <span aria-label={ariaLabel} className={cn( 'inline-flex items-center justify-center rounded-full bg-warning/20 ring-1 ring-warning/60', dims, className )} > <Crown className="text-warning" strokeWidth={2.5} width={iconSize} height={iconSize} /> </span> ); } if (rank === 2) { return ( <span aria-labe …
@@ -2765,6 +2769,7 @@ _nenhum item encontrado_
 | `fillOpacity={1 - index * 0.15}` | `src/components/activities/ActivityStatsCharts.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/analytics/ABCActionableAutomations.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/analytics/ABCNeuralInsights.tsx` |
+| `// Antes daqui existiam tres frases com numero literal ("15% acima da` | `src/components/analytics/AIPerformanceInsights.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/analytics/AIPerformanceInsights.tsx` |
 | `delay: weekIndex * 0.005 + dayIndex * 0.01,` | `src/components/analytics/ActivityHeatmap.tsx` |
 | `transition={{ delay: idx * 0.05 }}` | `src/components/analytics/BenchmarkPanel.tsx` |
@@ -2780,6 +2785,11 @@ _nenhum item encontrado_
 | `Math.max(20, (daysPassed / totalDays) * 50 + Math.min(50, paceScore * 0.5))` | `src/components/analytics/RevenueForecast.tsx` |
 | `linearProjection * 0.6 + (currentRevenue + weightedPipeline) * 0.4;` | `src/components/analytics/RevenueForecast.tsx` |
 | `transition={{ delay: index * 0.05 }}` | `src/components/analytics/WeeklyPerformanceComparison.tsx` |
+| `* 12% e os 45% eram constantes no código — e "projeção" e "MQL" não existem em` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `* Só o `formatBRL(totalRevenue)` da primeira frase vinha do banco. Os 15%, os` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `* «A taxa de conversão de Leads -> MQL subiu para 45%.»` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `* «O ciclo médio de fechamento aumentou 12% nos últimos 7 dias.»` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `* «O faturamento total de R$ X está 15% acima da projeção.»` | `src/components/analytics/insightsDeDesempenho.ts` |
 | `} else if (daysInStage >= threshold * 0.7) {` | `src/components/assistant/dealRiskCalculator.ts` |
 | `transition={{ delay: 0.5 + i * 0.1 }}` | `src/components/auth/AuthBrandPanel.tsx` |
 | `transition={{ delay: 0.8 + i * 0.1, type: 'spring' }}` | `src/components/auth/AuthBrandPanel.tsx` |
@@ -2907,7 +2917,7 @@ _nenhum item encontrado_
 | `transition={{ delay: 0.2 + i * 0.1 }}` | `src/components/purchase-intelligence/EmptyStateGuide.tsx` |
 | `if (cell.totalRevenue < avgMonthly * 0.3 && avgMonthly > 1000) cell.anomaly = 'low';` | `src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx` |
 | `transition={{ delay: idx * 0.02 }}` | `src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx` |
-| `+4.2% mês` | `src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx` |
+| `* codigo (88.4 / 92% / +4.2% / Jan a Jun). Agora saem das vendas ganhas; sem` | `src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx` |
 | `{cell && cell.revenue > matrix.max * 0.7 && (` | `src/components/purchase-intelligence/SeasonalityHeatmap.tsx` |
 | `const alpha = 0.15 + ratio * 0.8;` | `src/components/purchase-intelligence/purchaseIntelligenceHelpers.ts` |
 | `const flameLen = w * 0.55;` | `src/components/race/CarLiveryOverlay.tsx` |
@@ -3050,13 +3060,7 @@ _nenhum item encontrado_
 | `* < 20% → crítico (destructive)` | `src/lib/markupHelpers.ts` |
 | `* >= 40% → excelente (success)` | `src/lib/markupHelpers.ts` |
 | `Math.abs(delta) < lastHist * 0.02 ? 'flat' : delta > 0 ? 'up' : 'down';` | `src/lib/revenueForecast/forecastEngine.ts` |
-| `avgTicketDelta?: number; // ex.: +0.15 = +15%` | `src/lib/revenueForecast/forecastEngine.ts` |
-| `velocityDelta?: number; // ex.: -0.2 = -20% (mais lento reduz receita no horizonte)` | `src/lib/revenueForecast/forecastEngine.ts` |
-| `// Pode entrar marginal: 10/44*50≈11 + 25*0.81≈20 = 31 raw, *0.81 = 25 → null. Excluído.` | `src/lib/winloss/atRiskFixtures.ts` |
-| `delay: index * 0.05,` | `src/pages/Clientes.tsx` |
-| `levando 40% a mais que a média histórica. Recomendamos revisar o` | `src/pages/ClosingTimePage.tsx` |
-| `regras aplicáveis, o padrão é <strong>5%</strong>.` | `src/pages/CommissionRules.tsx` |
-| … +66 linhas — lista completa em `context.json` | |
+| … +72 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -3072,6 +3076,7 @@ _nenhum item encontrado_
 | `CONCENTRATION_RISK_PCT` | `50` | `src/components/analytics/ABCActionableAutomations.tsx` |
 | `LONG_TAIL_MAX_PCT` | `10` | `src/components/analytics/ABCActionableAutomations.tsx` |
 | `DAYS_TO_SHOW` | `365` | `src/components/analytics/ActivityHeatmap.tsx` |
+| `DIA` | `24` | `src/components/analytics/insightsDeDesempenho.ts` |
 | `NUDGE_INTERVAL_MS` | `5` | `src/components/assistant/PersonalAssistantDrawer.tsx` |
 | `DEV_EMAIL` | `'dev@promobrindes.com.br'` | `src/components/auth/DevOnly.tsx` |
 | `MAX_RECENT` | `5` | `src/components/command/CommandPalette.tsx` |
@@ -3355,6 +3360,7 @@ _nenhum item encontrado_
 | `if (age > SLA_HOURS * 60 * 60 * 1000) {` | `src/components/analytics/LeadSLAMonitor.tsx` |
 | `const sixMonthsAgo = subMonths(now, 6);` | `src/components/analytics/RevenueForecast.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/components/analytics/RevenueForecast.tsx` |
+| `const DIA = 24 * 60 * 60 * 1000;` | `src/components/analytics/insightsDeDesempenho.ts` |
 | `(now.getTime() - lastUpdate.getTime()) / (1000 * 60 * 60 * 24)` | `src/components/analytics/useChurnPrediction.ts` |
 | `cutoffDate = subDays(now, 7);` | `src/components/assistant/ConversationHistory.tsx` |
 | `cutoffDate = subMonths(now, 1);` | `src/components/assistant/ConversationHistory.tsx` |
@@ -3643,8 +3649,7 @@ _nenhum item encontrado_
 | `const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s cap` | `supabase/functions/race-commentary/index.ts` |
 | `.createSignedUrl(path, DIAS_DE_VALIDADE * 24 * 60 * 60);` | `supabase/functions/scheduled-reports-runner/index.ts` |
 | `const TTL_MS = 5 * 60 * 1000;` | `supabase/functions/semantic-search/index.ts` |
-| `const TTL_MS = 2 * 60 * 1000;` | `supabase/functions/semantic-search-universal/index.ts` |
-| … +164 linhas — lista completa em `context.json` | |
+| … +165 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4362,7 +4367,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2194 testes em 301 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2227 testes em 303 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4383,6 +4388,7 @@ _nenhum item encontrado_
 | `src/lib/gamification.test.ts` | 20 | getLevelFromXP · retorna nível 1 para XP 0 · retorna nível correto no limiar inferior · progressPercent aumenta dentro do nível … |
 | `tests/e2e/pages-critical-routes.spec.ts` | 20 | Dashboard SDR · carrega heading · title da página correto · Dashboard Closer … |
 | `scripts/db-audit/gen-migration-probes.test.mjs` | 19 | ALTER TABLE com vários ADD em uma linha carrega a tabela em todos · ALTER TABLE IF EXISTS não captura  · ALTER TABLE IF EXISTS com , ADD encadeado resolve a tabela certa · DROP CONSTRAINT + ADD CONSTRAINT na mesma statement resolve a tabela … |
+| `src/components/analytics/insightsDeDesempenho.test.ts` | 19 | variacao · devolve null quando nao ha base anterior · arredonda o percentual · formatarVariacao … |
 | `src/hooks/email/failedDraftsHelpers.test.ts` | 19 | isPermanentError · não classifica ausência de erro como permanente · marca  · mantém  … |
 | `src/hooks/email/recoveryRateHelpers.test.ts` | 19 | failureTypeLabel · traduz códigos conhecidos · devolve o código bruto quando desconhecido · isPermanentFailureType … |
 | `src/routes/routeAccess.test.ts` | 19 | routeAccess — paridade com o roteador · lista de rotas exclusivas de admin bate com os wrappers <Admin> · lista de rotas de gestor bate com os wrappers <Manager> · nenhuma rota aparece nas duas listas … |
@@ -4399,6 +4405,7 @@ _nenhum item encontrado_
 | `src/test/quote-conversion-errors.test.ts` | 15 | parseConvertQuoteError · extrai código de  · devolve UNKNOWN para mensagens sem prefixo, vazias ou desconhecidas · tolera espaços em branco antes do prefixo … |
 | `src/components/clients/OrderDetailsDialog.test.tsx` | 14 | OrderDetailsDialog — exportar detalhes · exporta os campos que existem de verdade no pedido · nao promete comprovante: o rotulo diz o que o botao entrega · OrderDetailsDialog — historico de etapas … |
 | `src/components/pipeline/DealCard.test.tsx` | 14 | DealCard — sem dado inventado · não mostra comitê fictício, selo RevOps nem ações falsas · mostra a contagem real de stakeholders do deal · abre o WhatsApp com o telefone cadastrado do cliente … |
+| `src/components/purchase-intelligence/resumoFinanceiro.test.ts` | 14 | chaveDoCliente · prefere o id · cai para o nome normalizado quando nao ha id · devolve null sem id e sem nome … |
 | `src/lib/winloss/riskSeverity.test.ts` | 14 | deriveSeverity — matriz de severidade Win/Loss · classifica como critical apenas quando final≥80 E conf≥0.7 · classifica como high para final entre 65 e 79 (independente de conf) · classifica como medium para final entre 50 e 64 … |
 | `src/lib/winloss/winlossContract.test.ts` | 14 | contrato front/edge — severity · deriveSeverity (front) === severityFromScore (edge) para toda a grade · adapter score-only do front (conf=1) === edge com conf plena · SEVERITY_RULES (tabela UI) bate com o contrato em toda a grade … |
 | `src/test/regressions.test.ts` | 14 | Regression: ABC Analysis · handles empty performance array · handles zero total revenue · classifies by Pareto 80/15/5 … |
@@ -4664,9 +4671,7 @@ _nenhum item encontrado_
 | `tests/e2e/quote-to-sale-ui-error-alt.spec.ts` | 2 | UI alternativa: TOTAL_MISMATCH via ação do card · fluxo alternativo exibe toast padronizado de TOTAL_MISMATCH |
 | `tests/e2e/quote-to-sale-ui-error.spec.ts` | 2 | UI: mensagem padronizada para [TOTAL_MISMATCH] · exibe toast PT-BR mapeado para TOTAL_MISMATCH e não cria sale |
 | `tests/e2e/quote-to-sale-ui-plus-rpc.spec.ts` | 2 | Concorrência: UI + RPC direta no mesmo quote · UI + RPC simultâneos convergem para o mesmo order/sale |
-| `tests/e2e/quote-to-sale.spec.ts` | 2 | Fluxo: aprovar orçamento e converter em venda · converte via UI e é idempotente na segunda chamada |
-| `tests/e2e/security-definer-rpc-access.spec.ts` | 2 | SEC-01/02 — SECURITY DEFINER access matrix · anon é bloqueado em toda função internal/user e não é bloqueado em funções públicas |
-| … +1 linhas — lista completa em `context.json` | | |
+| … +3 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

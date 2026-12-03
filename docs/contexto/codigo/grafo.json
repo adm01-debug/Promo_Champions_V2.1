@@ -1,19 +1,19 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2406,
- "arestas": 9923,
+ "nos": 2410,
+ "arestas": 9931,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
    "importado_por": 722
   },
   {
-   "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 562
+   "arquivo": "src/integrations/supabase/client.ts",
+   "importado_por": 563
   },
   {
-   "arquivo": "src/integrations/supabase/client.ts",
+   "arquivo": "src/components/ui/badge.tsx",
    "importado_por": 562
   },
   {
@@ -69,12 +69,12 @@
    "importado_por": 104
   },
   {
-   "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 101
+   "arquivo": "src/constants/index.ts",
+   "importado_por": 102
   },
   {
-   "arquivo": "src/constants/index.ts",
-   "importado_por": 99
+   "arquivo": "src/contexts/AuthContext.tsx",
+   "importado_por": 101
   },
   {
    "arquivo": "src/components/ui/tabs.tsx",
@@ -301,14 +301,14 @@
    "importado_por": 21
   },
   {
+   "modulo": "constants",
+   "depende_de": 0,
+   "importado_por": 33
+  },
+  {
    "modulo": "utils",
    "depende_de": 3,
    "importado_por": 30
-  },
-  {
-   "modulo": "constants",
-   "depende_de": 0,
-   "importado_por": 32
   },
   {
    "modulo": "components/dashboard",

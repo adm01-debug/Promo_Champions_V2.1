@@ -775,9 +775,9 @@
    "src/components/ui/card.tsx"
   ],
   "src/components/analytics/AIPerformanceInsights.tsx": [
+   "src/components/analytics/insightsDeDesempenho.ts",
    "src/components/ui/card.tsx",
    "src/hooks/sales/useSalesData.ts",
-   "src/hooks/sales/useSalespeople.ts",
    "src/lib/money.ts"
   ],
   "src/components/analytics/ActivityHeatmap.tsx": [
@@ -935,6 +935,7 @@
   "src/components/analytics/LTVBySegment.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/money.ts"
   ],
@@ -1066,6 +1067,9 @@
    "src/components/ui/card.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/hooks/sales/useSalespersonCoaching.ts"
+  ],
+  "src/components/analytics/insightsDeDesempenho.ts": [
+   "src/constants/index.ts"
   ],
   "src/components/analytics/performance/PerformanceCharts.tsx": [
    "src/components/ui/card.tsx",
@@ -5172,6 +5176,10 @@
    "src/hooks/race/useRaceSeason.ts",
    "src/integrations/supabase/client.ts"
   ],
+  "src/components/purchase-intelligence/CartoesDoCabecalho.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/hooks/intelligence/useResumoDeCompras.ts"
+  ],
   "src/components/purchase-intelligence/ClientPurchaseHistory.tsx": [
    "src/components/orders/orderHelpers.ts",
    "src/components/purchase-intelligence/purchaseIntelligenceHelpers.ts",
@@ -5231,6 +5239,7 @@
   "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx": [
    "src/components/analytics/LTVBySegment.tsx",
    "src/components/dashboard/modules/IntelligenceAlerts.tsx",
+   "src/components/purchase-intelligence/CartoesDoCabecalho.tsx",
    "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
    "src/components/purchase-intelligence/ClientSelector.tsx",
    "src/components/purchase-intelligence/DuplicateBlockAudit.tsx",
@@ -5239,10 +5248,10 @@
    "src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx",
    "src/components/purchase-intelligence/PurchasePredictionCard.tsx",
    "src/components/purchase-intelligence/SeasonalityHeatmap.tsx",
-   "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/intelligence/useClientIntelligenceAlerts.ts",
+   "src/hooks/intelligence/useResumoDeCompras.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/money.ts"
   ],
@@ -8793,6 +8802,11 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/intelligence/useClientIntelligenceAlerts.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/intelligence/useResumoDeCompras.ts": [
+   "src/components/purchase-intelligence/resumoFinanceiro.ts",
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/multichannel/useChannelCredentials.ts": [

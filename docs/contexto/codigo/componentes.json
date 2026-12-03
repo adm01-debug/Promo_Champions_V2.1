@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1303,
+ "total": 1304,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -1628,11 +1628,10 @@
     "AIPerformanceInsights"
    ],
    "export_default": null,
-   "linhas": 111,
+   "linhas": 81,
    "dominio": "components/analytics",
    "hooks_locais": [
-    "useSalesData",
-    "useSalespeople"
+    "useSalesData"
    ],
    "tabelas": [],
    "edges": [],
@@ -2037,7 +2036,7 @@
     "LTVBySegment"
    ],
    "export_default": null,
-   "linhas": 289,
+   "linhas": 325,
    "dominio": "components/analytics",
    "hooks_locais": [],
    "tabelas": [
@@ -10947,6 +10946,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/purchase-intelligence/CartoesDoCabecalho.tsx",
+   "exports": [
+    "CartoesDoCabecalho"
+   ],
+   "export_default": null,
+   "linhas": 64,
+   "dominio": "components/purchase-intelligence",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
    "exports": [
     "ClientPurchaseHistory"
@@ -11044,10 +11057,11 @@
     "PurchaseIntelligenceHub"
    ],
    "export_default": null,
-   "linhas": 267,
+   "linhas": 239,
    "dominio": "components/purchase-intelligence",
    "hooks_locais": [
-    "useClientIntelligenceAlerts"
+    "useClientIntelligenceAlerts",
+    "useResumoDeCompras"
    ],
    "tabelas": [
     "clients"

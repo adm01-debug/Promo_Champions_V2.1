@@ -2388,7 +2388,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 96
+   "arquivos_puxados": 97
   },
   {
    "protegida": false,
@@ -7118,6 +7118,7 @@
     "useQuery",
     "useReducedMotion",
     "useRef",
+    "useResumoDeCompras",
     "useState"
    ],
    "hooks_locais": [
@@ -7127,7 +7128,8 @@
     "usePurchaseHeatmap",
     "usePurchaseHistory",
     "usePurchaseIntelligence",
-    "useReducedMotion"
+    "useReducedMotion",
+    "useResumoDeCompras"
    ],
    "tabelas": [
     "client_churn_alerts_state",
@@ -7152,7 +7154,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 43
+   "arquivos_puxados": 47
   },
   {
    "protegida": false,
