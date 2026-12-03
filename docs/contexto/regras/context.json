@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0c1f14d622cfd845c4e246a218d6b898851edd67",
+  "sha": "5049733b7ae1357f03e3599e16821e1ecd1b9cd0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-02 12:54 UTC",
+  "generated_at": "2026-12-03 13:15 UTC",
   "files_total": 3855,
   "code_files": 3486,
-  "code_lines": 504639
+  "code_lines": 504646
  },
  "version": "1.3.2",
- "facts_hash": "e9686aefbcd5552b",
+ "facts_hash": "45f17ab6e3f3d09d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -108854,7 +108854,7 @@
   {
    "module": "src/hooks",
    "files": 585,
-   "lines": 69572,
+   "lines": 69579,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -275392,11 +275392,11 @@
   },
   "src/hooks/win-loss/classifyDeadLetterError.ts": {
    "path": "src/hooks/win-loss/classifyDeadLetterError.ts",
-   "lines": 69,
+   "lines": 76,
    "exports": [
     "function classifyDeadLetterError"
    ],
-   "doc": "Classify a dead-letter into a coarse error group from `last_status` + `last_error`. Returns a stable key (used for grouping/filter) and a human label."
+   "doc": "Classify a dead-letter into a coarse error group from last_status + last_error. Returns a stable key (used for grouping/filter) and a human label."
   },
   "src/hooks/win-loss/replayValidationDiagnostics.ts": {
    "path": "src/hooks/win-loss/replayValidationDiagnostics.ts",
@@ -308829,10 +308829,26 @@
   }
  },
  "git": {
-  "sha": "0c1f14d622cfd845c4e246a218d6b898851edd67",
+  "sha": "5049733b7ae1357f03e3599e16821e1ecd1b9cd0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "5049733",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(win-loss): reduz complexidade do classificador de dead-letter (36 -> ~3) (#910)",
+    "files": [
+     "src/hooks/win-loss/classifyDeadLetterError.ts"
+    ]
+   },
+   {
+    "sha": "94601d4",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#907)",
+    "files": []
+   },
    {
     "sha": "0c1f14d",
     "date": "2026-12-02",
@@ -309160,30 +309176,6 @@
      "AGENTS.md",
      "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md"
     ]
-   },
-   {
-    "sha": "81eeff0",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(services): fator Suporte volta, agora medido por support_tickets (#849)",
-    "files": [
-     "supabase/functions/customer-success-hub/fator-suporte.ts",
-     "supabase/functions/customer-success-hub/fator-suporte_test.ts",
-     "supabase/functions/customer-success-hub/index.ts"
-    ]
-   },
-   {
-    "sha": "0d30595",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): liga flags que nunca mudavam e deixavam UI morta (#848)",
-    "files": [
-     "src/components/assistant/ChatInputArea.tsx",
-     "src/components/assistant/SalesAssistantChat.tsx",
-     "src/components/assistant/VoiceControls.tsx",
-     "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
-     "src/hooks/useElevenLabsVoice.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -309210,6 +309202,10 @@
    [
     "supabase/functions/workflow-executor/index.ts",
     2
+   ],
+   [
+    "src/hooks/win-loss/classifyDeadLetterError.ts",
+    1
    ],
    [
     "src/components/winloss/InsightsDaLateral.tsx",
@@ -309261,10 +309257,6 @@
    ],
    [
     "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql",
-    1
-   ],
-   [
-    "src/components/lead-routing/RoutingRuleDialog.tsx",
     1
    ]
   ]

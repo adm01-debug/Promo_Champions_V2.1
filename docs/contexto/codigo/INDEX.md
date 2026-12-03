@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0c1f14d622cfd845c4e246a218d6b898851edd67` (2026-12-02T09:51:28-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5049733b7ae1357f03e3599e16821e1ecd1b9cd0` (2026-12-03T10:12:07-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3851 |
 | arquivos_codigo | 2736 |
-| linhas_codigo | 465774 |
+| linhas_codigo | 465781 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -597,8 +597,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28407 nós · 80340 arestas · 1277 comunidades · grafo do commit `0c1f14d6`
-- comunidades maiores: Card (660), schema.sql (568), Parcial (501) (495), lucide-react (444), Skeleton (411), Índice (395), @tanstack/react-query (339), Parcial (325) (323), getCorsHeaders (321), Button (315), Badge (300), DialogContent (285)
+- 28413 nós · 80348 arestas · 1275 comunidades · grafo do commit `5049733b`
+- comunidades maiores: Button (791), Card (739), react (677), schema.sql (600), Parcial (501) (495), vitest (389), @tanstack/react-query (360), Parcial (325) (323), pages/SDRDashboard.tsx (251), public (249), public.sales (229), set_updated_at (229)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -784,6 +784,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-03 `5049733` fix(win-loss): reduz complexidade do classificador de dead-letter (36 -> ~3) (#910)
+- 2026-12-03 `94601d4` chore(types): sincroniza types.ts com o banco oficial [auto] (#907)
 - 2026-12-02 `0c1f14d` fix(ui): insights de win/loss saem do dado, não de frase escrita à mão (#880)
 - 2026-12-02 `515cefc` feat(services): relatorio agendado passa a chegar no e-mail do destinatario (#881)
 - 2026-12-02 `e97de32` fix(auth): revogacao de sessao que revoga, e login que nao se derruba (#879)
@@ -797,8 +799,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `639d691` docs: o banco de produção não tem nenhum dado real (corrige o bloco 2) (#874)
 - 2026-12-02 `aeccd1c` docs: corrige o bloco 12, o CHANGELOG do repo privado e mede as cadências (#871)
 - 2026-12-02 `9202f7e` docs: confere a identidade do banco antes de escrever (#869)
-- 2026-12-02 `7d2b962` fix(services): mudança de estágio do workflow deixa de mentir quando a RLS barra (#865)
-- 2026-12-02 `1e888d1` fix(services): reserva atômica antes de reenviar e-mail em lote (#857)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

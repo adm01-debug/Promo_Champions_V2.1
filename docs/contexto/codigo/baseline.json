@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0c1f14d622cfd845c4e246a218d6b898851edd67",
+  "commit": "5049733b7ae1357f03e3599e16821e1ecd1b9cd0",
   "branch": "main",
-  "data_commit": "2026-12-02T09:51:28-03:00",
+  "data_commit": "2026-12-03T10:12:07-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5049733",
+    "data": "2026-12-03",
+    "assunto": "fix(win-loss): reduz complexidade do classificador de dead-letter (36 -> ~3) (#910)"
+   },
+   {
+    "sha": "94601d4",
+    "data": "2026-12-03",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#907)"
+   },
    {
     "sha": "0c1f14d",
     "data": "2026-12-02",
@@ -121,19 +131,9 @@
     "sha": "8a089b8",
     "data": "2026-12-02",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#855)"
-   },
-   {
-    "sha": "913fde1",
-    "data": "2026-12-02",
-    "assunto": "fix(services): ranking-api usa o time que existe no banco (#854)"
-   },
-   {
-    "sha": "8a846ba",
-    "data": "2026-12-01",
-    "assunto": "fix(ui): radar de concorrencia para de inventar 4 produtos com preco (#853)"
    }
   ],
-  "arquivos_mudados_7d": 435,
+  "arquivos_mudados_7d": 427,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 91
+    "mudancas": 88
    },
    {
     "pasta": "src/components/conversational",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3851,
   "arquivos_codigo": 2736,
-  "linhas_codigo": 465774,
+  "linhas_codigo": 465781,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -608,7 +608,7 @@
   },
   "src/hooks": {
    "arquivos": 585,
-   "linhas": 69572
+   "linhas": 69579
   },
   "src/integrations": {
    "arquivos": 5,

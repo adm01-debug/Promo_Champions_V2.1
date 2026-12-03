@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(win-loss): reduz complexidade do classificador de dead-letter (36 -> ~3) (#910)",
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#907)",
    "fix(ui): insights de win/loss saem do dado, não de frase escrita à mão (#880)",
    "feat(services): relatorio agendado passa a chegar no e-mail do destinatario (#881)",
-   "fix(auth): revogacao de sessao que revoga, e login que nao se derruba (#879)",
-   "feat(crm): roteamento de lead passa a disparar e a ter como cadastrar regra (#878)",
-   "fix(ui): analytics deixa de mostrar cliente e nota inventados (#876)"
+   "fix(auth): revogacao de sessao que revoga, e login que nao se derruba (#879)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
