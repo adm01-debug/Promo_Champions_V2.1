@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3ad6ed1ad6c8d5936c9a884ddd500fdccb957b63",
+  "commit": "a8780d0d1bac3d9eeaf2696fe4511e75ae8a1aa3",
   "branch": "main",
-  "data_commit": "2026-12-03T20:03:56-03:00",
+  "data_commit": "2026-12-03T23:20:07Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a8780d0",
+    "data": "2026-12-03",
+    "assunto": "feat(db): sonda read-only responde quem alcanca credencial de Twilio e Meta (#909)"
+   },
    {
     "sha": "3ad6ed1",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "d21b512",
     "data": "2026-12-02",
     "assunto": "docs: corrige a classificacao de 3 itens que eu dei como meus (#866)"
-   },
-   {
-    "sha": "5f30723",
-    "data": "2026-12-02",
-    "assunto": "fix(services): auto-enroll diz por que nao inscreveu ninguem (#861)"
    }
   ],
-  "arquivos_mudados_7d": 411,
+  "arquivos_mudados_7d": 412,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -251,7 +251,7 @@
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "src/components/admin/AdminQuickLinks.tsx",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3857,
+  "arquivos_total": 3858,
   "arquivos_codigo": 2742,
   "linhas_codigo": 466482,
   "rotas": 174,
@@ -328,7 +328,7 @@
   "tabelas": 423,
   "migrations": 735,
   "cron_jobs": 42,
-  "testes": 344,
+  "testes": 345,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 248

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3ad6ed1ad6c8d5936c9a884ddd500fdccb957b63` (2026-12-03T20:03:56-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a8780d0d1bac3d9eeaf2696fe4511e75ae8a1aa3` (2026-12-03T23:20:07Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2661), SQL (750), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2661), SQL (751), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3857 |
+| arquivos_total | 3858 |
 | arquivos_codigo | 2742 |
 | linhas_codigo | 466482 |
 | rotas | 174 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 423 |
 | migrations | 735 |
 | cron_jobs | 42 |
-| testes | 344 |
+| testes | 345 |
 | workflows | 32 |
 | scripts | 78 |
 | docs_md | 248 |
@@ -597,7 +597,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28452 nós · 80446 arestas · 1264 comunidades · grafo do commit `3ad6ed1a`
+- 28453 nós · 80446 arestas · 1265 comunidades · grafo do commit `a8780d0d`
 - comunidades maiores: Card (1206), Button (753), lazyPages.ts (600), schema.sql (575), Parcial (501) (496), @tanstack/react-query (363), Badge (358), vitest (347), Parcial (325) (323), public (258), fetchWithTimeout (231), public.sales (228)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -616,7 +616,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/routes/lazyPages.ts (7)
 - src/routes/routeAccess.ts (7)
 - .github/workflows/deploy.yml (6)
-- scripts/run-sql-tests.sh (5)
+- scripts/run-sql-tests.sh (6)
 - src/components/admin/AdminQuickLinks.tsx (5)
 
 ## Workflows
@@ -784,6 +784,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-03 `a8780d0` feat(db): sonda read-only responde quem alcanca credencial de Twilio e Meta (#909)
 - 2026-12-03 `3ad6ed1` fix(db): torna replayavel as duas migrations com SQL invalido (#914)
 - 2026-12-03 `2314953` chore(config): regenera inventario/estado/rotas.json (#913)
 - 2026-12-03 `e6a924b` chore(db): types.ts reflete as colunas de entrega de scheduled_report_runs (#911)
@@ -798,7 +799,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `05e2d24` feat(crm): roteamento de lead passa a disparar e a ter como cadastrar regra (#878)
 - 2026-12-02 `3b8b4a7` fix(ui): analytics deixa de mostrar cliente e nota inventados (#876)
 - 2026-12-02 `bcd151a` fix(hooks): limpeza do e2e apaga a conta que o trigger cria (#873)
-- 2026-12-02 `5f9161a` chore(config): para de versionar o cache da CLI do Supabase (#875)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

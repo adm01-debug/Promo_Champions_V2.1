@@ -1,17 +1,17 @@
 # Graph Report - Promo_Champions_V2.1  (2026-12-03)
 
 ## Corpus Check
-- 3810 files · ~3,018,693 words
+- 3811 files · ~3,019,584 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: (none) 9, .toml 6, .lock 2)
 
 ## Summary
-- 28452 nodes · 80446 edges · 1264 communities (934 shown, 330 thin omitted)
+- 28453 nodes · 80446 edges · 1265 communities (934 shown, 331 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1058 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3ad6ed1a`
+- Built from commit: `a8780d0d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1039,7 +1039,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (1264 total, 330 thin omitted)
+## Communities (1265 total, 331 thin omitted)
 
 ### Community 0 - "Card"
 Cohesion: 0.01
@@ -4779,8 +4779,8 @@ Nodes (3): 2.1 Sessão 1 (baseline original — SHA `56cf2306`), 2.2 Sessão 3 �
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `PATH`, `@/views/Home.vue`, `RFC-4180`, `ADR-0010`, `RFC-8058` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 12088 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **330 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 12089 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **331 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -4796,6 +4796,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Button` be split into smaller, more focused modules?**
   _Cohesion score 0.015399395326495436 - nodes in this community are weakly interconnected._
 - **Why does `Parcial (501)` connect `Parcial (501)` to `gerar-banco.mjs`, `graphify-utils.mjs`, `useRetryMutation.ts`, `F2095 · Bundle budget 2.423 KiB gzip em 414 chunks aprovado`, `Não verificável (35)`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `lazyPages.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.010918196994991653 - nodes in this community are weakly interconnected._

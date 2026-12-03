@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(db): sonda read-only responde quem alcanca credencial de Twilio e Meta (#909)",
    "fix(db): torna replayavel as duas migrations com SQL invalido (#914)",
    "chore(config): regenera inventario/estado/rotas.json (#913)",
    "chore(db): types.ts reflete as colunas de entrega de scheduled_report_runs (#911)",
-   "docs: fecha T21 com medição e corrige o estado de T15 e do resíduo E2E (#893)",
-   "fix(bi): tres telas de analise param de mostrar numero inventado (#883)"
+   "docs: fecha T21 com medição e corrige o estado de T15 e do resíduo E2E (#893)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
