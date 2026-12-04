@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): corrige rpcs que apontavam para deals/activities_archive inexistentes (#938)",
    "feat(ui): importa XLSX e exporta em XLSX/JSON na tela de import-export (#942)",
    "feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)",
    "fix(bi): ciclo de vendas e objecoes param de afirmar numero inventado (#887)",
-   "fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)",
-   "feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)"
+   "fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "60885cfc49a45fe971b1b0e5a457c632f6d51905",
+  "commit": "adc119118cb859132e6bc11846ba3f066c2d678a",
   "branch": "main",
-  "data_commit": "2026-12-04T09:19:03Z",
+  "data_commit": "2026-12-04T06:33:34-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "adc1191",
+    "data": "2026-12-04",
+    "assunto": "fix(db): corrige rpcs que apontavam para deals/activities_archive inexistentes (#938)"
+   },
    {
     "sha": "60885cf",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "5e35cda",
     "data": "2026-12-04",
     "assunto": "chore(ui): remove Bitrix24 do ecossistema (menu, aba de conexões e rota) (#931)"
-   },
-   {
-    "sha": "d67d205",
-    "data": "2026-12-03",
-    "assunto": "fix(deal-risk-digest): le salespeople.auth_user_id, nao user_id (#917)"
    }
   ],
-  "arquivos_mudados_7d": 471,
+  "arquivos_mudados_7d": 472,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -238,12 +238,12 @@
     "mudancas": 7
    },
    {
-    "arquivo": "docs/pendencias/backlog-verificado.md",
+    "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 7
    },
    {
-    "arquivo": "src/routes/lazyPages.ts",
-    "mudancas": 7
+    "arquivo": "docs/pendencias/backlog-verificado.md",
+    "mudancas": 6
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3889,
+  "arquivos_total": 3890,
   "arquivos_codigo": 2770,
   "linhas_codigo": 471261,
   "rotas": 174,
@@ -326,7 +326,7 @@
   "hooks": 497,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 738,
+  "migrations": 739,
   "cron_jobs": 42,
   "testes": 361,
   "workflows": 32,
