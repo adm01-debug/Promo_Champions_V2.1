@@ -12,6 +12,7 @@
 //   • Nunca combine os dois na mesma função sem separação clara de escopo.
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
+import { nomeDaFlag, usaClientDoUsuario } from "./auth-client-canary.ts";
 
 export interface AuthenticatedContext {
   client: SupabaseClient;
@@ -77,6 +78,16 @@ export function getServiceClient(reason: string): SupabaseClient {
   if (!reason || reason.length < 10) {
     // Guard-rail: força o dev a explicar por que precisa de service_role.
     throw new Error("getServiceClient requires a non-trivial reason for the RLS bypass");
+  }
+  // SEC-08 canário: se a flag da função estiver ligada, este client de
+  // service_role é exatamente o que está sendo testado. Avisar no log evita que
+  // a flag fique ligada para sempre por esquecimento. Ver auth-client-canary.ts.
+  const funcaoEmCanario = Deno.env.get("FUNCTION_NAME") ?? "";
+  if (funcaoEmCanario && usaClientDoUsuario(funcaoEmCanario, Deno.env.toObject())) {
+    console.warn(
+      `[SEC-08] canario ligado para ${funcaoEmCanario}: esta funcao deveria usar getUserClient. ` +
+        `Desligue ${nomeDaFlag(funcaoEmCanario)} se o resultado nao estiver sendo observado.`,
+    );
   }
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
