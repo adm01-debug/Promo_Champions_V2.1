@@ -498,6 +498,7 @@
     "useReindexBatch",
     "useResumeEnrollment",
     "useSemanticCoverage",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useToggleAutomationRule",
@@ -527,6 +528,7 @@
     "useReindexBatch",
     "useResumeEnrollment",
     "useSemanticCoverage",
+    "useSessionManagement",
     "useToast",
     "useToggleAutomationRule",
     "useUpdateAutoPauseSettings",
@@ -535,6 +537,7 @@
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "automation_runs",
     "automation_workflows",
     "bitrix24_sync_logs",
@@ -558,7 +561,9 @@
    ],
    "rpcs": [
     "admin_edge_cron_status",
-    "toggle_workflow_active"
+    "refresh_session",
+    "toggle_workflow_active",
+    "validate_session"
    ],
    "edges": [
     "external-db-bridge",
@@ -579,7 +584,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 66
+   "arquivos_puxados": 69
   },
   {
    "protegida": true,
@@ -703,6 +708,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useUserRoles"
@@ -716,18 +722,23 @@
     "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSessionManagement",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "credit_outbox",
     "feature_flags",
     "orders",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "refresh_session",
+    "validate_session"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [
@@ -741,7 +752,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 30
   },
   {
    "protegida": true,
@@ -894,6 +905,7 @@
     "useReducedMotion",
     "useRef",
     "useRollbackRateSeries",
+    "useSessionManagement",
     "useState",
     "useTestConnection",
     "useTestWebhook",
@@ -923,6 +935,7 @@
     "useMfaEnforcement",
     "useReducedMotion",
     "useRollbackRateSeries",
+    "useSessionManagement",
     "useTestConnection",
     "useTestWebhook",
     "useToast",
@@ -934,6 +947,7 @@
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "call_recording_ingest_jobs",
     "edge_retry_events",
     "feature_flags",
@@ -956,7 +970,9 @@
     "fn_admin_cron_alert_breakdown",
     "fn_admin_cron_alert_metrics",
     "fn_admin_list_dead_letter_ingest_jobs",
-    "fn_admin_replay_dead_letter_ingest_job"
+    "fn_admin_replay_dead_letter_ingest_job",
+    "refresh_session",
+    "validate_session"
    ],
    "edges": [
     "dispatch-webhook",
@@ -980,7 +996,7 @@
     "sdr",
     "status"
    ],
-   "arquivos_puxados": 72
+   "arquivos_puxados": 75
   },
   {
    "protegida": true,
@@ -1016,6 +1032,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useUserRoles"
@@ -1029,17 +1046,22 @@
     "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSessionManagement",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "designs_inbound",
     "feature_flags",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "refresh_session",
+    "validate_session"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [
@@ -1053,7 +1075,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 27
   },
   {
    "protegida": true,
@@ -1272,6 +1294,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useUserRoles"
@@ -1284,18 +1307,23 @@
     "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSessionManagement",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "feature_flags",
     "quote_sync_inbound_log",
     "quotes_inbound",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "refresh_session",
+    "validate_session"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [
@@ -1309,7 +1337,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 28
   },
   {
    "protegida": true,
@@ -1505,6 +1533,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useUserRoles"
@@ -1517,16 +1546,21 @@
     "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSessionManagement",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "feature_flags",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "refresh_session",
+    "validate_session"
+   ],
    "edges": [
     "ranking-api"
    ],
@@ -1542,7 +1576,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 31
   },
   {
    "protegida": false,
@@ -1805,6 +1839,7 @@
     "useReducedMotion",
     "useRef",
     "useSalespeopleMin",
+    "useSessionManagement",
     "useSquadMembers",
     "useSquads",
     "useState",
@@ -1825,6 +1860,7 @@
     "usePendingApprovals",
     "useReducedMotion",
     "useSalespeopleMin",
+    "useSessionManagement",
     "useSquadMembers",
     "useSquads",
     "useTaskAssignments",
@@ -1835,6 +1871,7 @@
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "feature_flags",
     "salespeople",
     "salespeople_public",
@@ -1849,7 +1886,9 @@
     "assign_task_to_squad",
     "bulk_approve_assignments",
     "grant_task_xp",
-    "manual_xp_adjustment"
+    "manual_xp_adjustment",
+    "refresh_session",
+    "validate_session"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -1864,7 +1903,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 50
+   "arquivos_puxados": 53
   },
   {
    "protegida": true,
@@ -1938,6 +1977,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useUserRoles",
@@ -1955,6 +1995,7 @@
     "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSessionManagement",
     "useToast",
     "useUserRoles",
     "useV4AlertSettings",
@@ -1965,6 +2006,7 @@
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "feature_flags",
     "salespeople",
     "user_roles",
@@ -1973,7 +2015,10 @@
     "v4_callback_dead_letters",
     "v4_callback_metrics"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "refresh_session",
+    "validate_session"
+   ],
    "edges": [
     "notify-v4-quote-status"
    ],
@@ -1989,7 +2034,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 38
   },
   {
    "protegida": true,
@@ -2140,6 +2185,7 @@
     "useRef",
     "useReplayAuditForDeadLetter",
     "useReplayInvocations",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useUserRoles",
@@ -2160,6 +2206,7 @@
     "useReducedMotion",
     "useReplayAuditForDeadLetter",
     "useReplayInvocations",
+    "useSessionManagement",
     "useToast",
     "useUserRoles",
     "useWebhookDeadLetters",
@@ -2167,6 +2214,7 @@
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "feature_flags",
     "salespeople",
     "user_roles",
@@ -2175,7 +2223,10 @@
     "winloss_webhook_replay_invocations",
     "winloss_webhook_subscriptions"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "refresh_session",
+    "validate_session"
+   ],
    "edges": [
     "winloss-webhook-replay"
    ],
@@ -2192,7 +2243,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 49
+   "arquivos_puxados": 52
   },
   {
    "protegida": true,
@@ -3311,6 +3362,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useUserRoles"
@@ -3325,17 +3377,22 @@
     "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSessionManagement",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "automation_workflows",
     "feature_flags",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "refresh_session",
+    "validate_session"
+   ],
    "edges": [
     "automation-suggestions"
    ],
@@ -3351,7 +3408,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,
@@ -4385,6 +4442,7 @@
     "useRef",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSessionManagement",
     "useSessionPrep",
     "useSkillAssessments",
     "useSkillSummary",
@@ -4413,6 +4471,7 @@
     "useReducedMotion",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useSessionManagement",
     "useSessionPrep",
     "useSkillAssessments",
     "useSkillSummary",
@@ -4424,6 +4483,7 @@
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "coaching_opportunities",
     "coaching_sessions",
     "feature_flags",
@@ -4434,7 +4494,10 @@
     "skill_development_tracks",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "refresh_session",
+    "validate_session"
+   ],
    "edges": [
     "analyze-skill-gaps",
     "coaching-impact-summary",
@@ -4454,7 +4517,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 64
+   "arquivos_puxados": 67
   },
   {
    "protegida": false,
@@ -5331,6 +5394,7 @@
     "useRef",
     "useRevenueIntelligenceHub",
     "useRunPipelineInspection",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useUpsertCommitteeMember",
@@ -5352,12 +5416,14 @@
     "useReducedMotion",
     "useRevenueIntelligenceHub",
     "useRunPipelineInspection",
+    "useSessionManagement",
     "useToast",
     "useUpsertCommitteeMember",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "buying_committee_members",
     "clients",
     "feature_flags",
@@ -5368,7 +5434,9 @@
    ],
    "rpcs": [
     "compute_pipeline_inspection",
-    "get_current_salesperson_id"
+    "get_current_salesperson_id",
+    "refresh_session",
+    "validate_session"
    ],
    "edges": [
     "qbr-generator",
@@ -5386,7 +5454,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 33
+   "arquivos_puxados": 36
   },
   {
    "protegida": false,
@@ -5423,6 +5491,7 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useUserRoles"
@@ -5437,16 +5506,21 @@
     "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSessionManagement",
     "useToast",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "feature_flags",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "refresh_session",
+    "validate_session"
+   ],
    "edges": [
     "csat-ces-trigger",
     "expansion-detector",
@@ -5468,7 +5542,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 45
+   "arquivos_puxados": 48
   },
   {
    "protegida": false,
@@ -7906,6 +7980,7 @@
     "useReducedMotion",
     "useRef",
     "useRunRateProjection",
+    "useSessionManagement",
     "useState",
     "useToast",
     "useUpsertCommissionBonus",
@@ -7925,12 +8000,14 @@
     "usePersonalAssistant",
     "useReducedMotion",
     "useRunRateProjection",
+    "useSessionManagement",
     "useToast",
     "useUpsertCommissionBonus",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "active_sessions",
     "commission_bonuses",
     "feature_flags",
     "personal_assistant_briefings",
@@ -7941,7 +8018,10 @@
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "refresh_session",
+    "validate_session"
+   ],
    "edges": [
     "personal-assistant-stream"
    ],
@@ -7959,7 +8039,7 @@
     "sdr",
     "user"
    ],
-   "arquivos_puxados": 34
+   "arquivos_puxados": 37
   },
   {
    "protegida": false,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5a022e4a0d` · branch `main` · 2026-12-04 11:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `21e6cb3671` · branch `main` · 2026-12-04 12:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3145,6 +3145,8 @@ _nenhum item encontrado_
 | `LIMITE_DE_VIOLACOES_LISTADAS` | `500` | `src/hooks/useSLATracking.ts` |
 | `MAX_ENTRIES` | `50` | `src/hooks/useScrollRestoration.ts` |
 | `SESSION_CHECK_INTERVAL` | `5` | `src/hooks/useSessionManagement.ts` |
+| `IDLE_TIMEOUT_MS` | `30` | `src/hooks/useSessionManagement.ts` |
+| `IDLE_WARNING_MS` | `5` | `src/hooks/useSessionManagement.ts` |
 | `NO_PERMISSION_MESSAGE` | `'Atividade não encontrada ou sem permissão para alterá-la'` | `src/hooks/activities/useActivities.ts` |
 | `MAX_ATTEMPTS` | `5` | `src/hooks/admin/useV4Callbacks.ts` |
 | `CONCENTRATION_WARNING_THRESHOLD_PCT` | `50` | `src/hooks/bi/useABCAnalysis.ts` |
@@ -3497,6 +3499,8 @@ _nenhum item encontrado_
 | `const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);` | `src/hooks/useSecurityMonitoring.ts` |
 | `const SESSION_CHECK_INTERVAL = 5 * 60 * 1000; // 5 minutos` | `src/hooks/useSessionManagement.ts` |
 | `const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 horas` | `src/hooks/useSessionManagement.ts` |
+| `export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;` | `src/hooks/useSessionManagement.ts` |
+| `export const IDLE_WARNING_MS = 5 * 60 * 1000;` | `src/hooks/useSessionManagement.ts` |
 | `? new Date(Date.now() + daysRemaining * 24 * 60 * 60 * 1000)` | `src/hooks/useStockForecast.ts` |
 | `const thirtyDaysAgo = subDays(new Date(), 30).toISOString();` | `src/hooks/useStockForecast.ts` |
 | `const yesterday = format(subDays(new Date(), 1), 'yyyy-MM-dd');` | `src/hooks/useTeamAchievementStats.ts` |
@@ -3662,9 +3666,7 @@ _nenhum item encontrado_
 | `const daysInPipeline = Math.floor((Date.now() - new Date(firstEntry.entered_at).getTime()) / (1000 * 60 * 60 * 24));` | `supabase/functions/lead-scoring/index.ts` |
 | `const tasksSince = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/lead-scoring/index.ts` |
 | `const since30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)` | `supabase/functions/pipeline-pulse-aggregator/index.ts` |
-| `const since7 = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/pipeline-pulse-aggregator/index.ts` |
-| `const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();` | `supabase/functions/process-race-event/index.ts` |
-| … +168 linhas — lista completa em `context.json` | |
+| … +170 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4276,7 +4278,7 @@ _nenhum item encontrado_
 | Falha ao copiar | `src/components/win-loss/WebhookSubscriptionLatestList.tsx` |
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
-| … +737 linhas — lista completa em `context.json` | |
+| … +738 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4383,7 +4385,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2355 testes em 319 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2357 testes em 319 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4487,6 +4489,7 @@ _nenhum item encontrado_
 | `src/hooks/useLeadRoutingEngine.test.ts` | 7 | regras de roteamento — RLS não pode passar por sucesso · criar regra barrada pela RLS (0 linhas) acusa falta de permissão · criar regra com permissão devolve o id e avisa que já vale · desligar regra barrada pela RLS acusa em vez de dizer  … |
 | `src/hooks/usePermissions.test.ts` | 7 | usePermissions · sem papel em user_roles devolve zero permissões (fail-closed) · lê a concessão do banco, não o JSON do papel · papel com zero linhas no banco perde o acesso (a matriz passa a valer) … |
 | `src/hooks/usePushPreferences.test.ts` | 7 | sanitizePushPreferences · devolve os padrões quando nada foi gravado · preserva escolhas válidas e descarta lixo · isPushSuppressed … |
+| `src/hooks/useSessionManagement.sessao.test.ts` | 7 | useSessionManagement — contrato de segurança · encerrar outras sessões revoga no servidor, não só apaga linha · a revogação acusa erro em vez de dizer sucesso · validateSession separa  … |
 | `src/hooks/useTheme.test.tsx` | 7 | useTheme · lê o tema que já está aplicado no documento · setTheme aplica a classe no <html> e persiste · duas instâncias ficam em sincronia — era o bug … |
 | `src/hooks/admin/rankingApiCatalog.test.ts` | 7 | catálogo da ranking-api · cobre exatamente as rotas registradas no handler · marca como exclusiva de time toda rota que devolve 400 sem team_id · montagem da requisição … |
 | `src/hooks/automation/useAutomationWorkflows.test.tsx` | 7 | useUpdateWorkflow · atualiza o mesmo registro com os campos do construtor · mostra toast de erro quando o banco recusa · trata UPDATE sem linha afetada (RLS) como erro de permissão, não sucesso … |
@@ -4544,7 +4547,6 @@ _nenhum item encontrado_
 | `src/hooks/useCriticalMoments.test.tsx` | 5 | useCriticalMoments · entrega o momento com gravação, vendedor e estado de leitura resolvidos · aplica o filtro de status na consulta em vez de filtrar no cliente · propaga erro de permissão em vez de devolver lista vazia … |
 | `src/hooks/useDealProbability.test.tsx` | 5 | useDealProbability — origem do número (etapa 117) · marca a análise vinda do servidor como  · marca a heurística local como  · marca como  … |
 | `src/hooks/useInactiveDeals.test.tsx` | 5 | useInactiveDeals · começa carregando e expõe o vendedor real do deal para notificação · sinaliza erro quando a consulta de vendas falha (não mostra  · começa em loading e termina com os deals inativos reais … |
-| `src/hooks/useSessionManagement.sessao.test.ts` | 5 | useSessionManagement — contrato de segurança · encerrar outras sessões revoga no servidor, não só apaga linha · a revogação acusa erro em vez de dizer sucesso · validateSession separa  … |
 | `src/hooks/admin/useApprovalWorkflows.test.tsx` | 5 | CRUD de workflows de aprovação · atualiza os campos editáveis do workflow · ativa/desativa via is_active e falha quando RLS não altera nenhuma linha · exclui workflow sem solicitações vinculadas … |
 | `src/hooks/automation/executeWorkflowActions.test.ts` | 5 | execute-workflow — log_activity · usa um outcome que existe no enum activity_outcome · grava o salespeople.id recebido e um activity_type válido · execute-workflow — create_task … |
 | `src/hooks/conversational/useCompetitorMarketIntel.test.tsx` | 5 | useCompetitorMarketIntel · combina registro, contagem de menções e battle card, ordenando por menções · mutations de concorrente · salvar concorrente invalida também a Market Intel … |
@@ -4977,6 +4979,7 @@ _nenhum item encontrado_
 | chunked-in-safe: leadIds já capados por .limit() upstream | `src/components/analytics/LeadSLAMonitor.tsx` |
 | admin/manager) — o seletor espelha a mesma regra para não oferecer 403. | `src/components/assistant/SalesAssistantChat.tsx` |
 | que o LIMIT 1 sem filtro que rodava antes. | `src/components/atoms/SystemHealthBadge.tsx` |
+| SessionManager, que aparece apenas na tela de Segurança, então quem não | `src/components/auth/SessionIdleGuard.tsx` |
 | Daily Required */} | `src/components/bi/BIProjectionCard.tsx` |
 | Ranking completo para exportação (sem limite) | `src/components/bi/ChurnOverdueRankingCard.tsx` |
 | Validation before save | `src/components/cadences/CadenceStepRow.tsx` |
@@ -5261,5 +5264,4 @@ _nenhum item encontrado_
 | os dois, o marcador expira e o próximo run reclama. | `supabase/functions/bitrix24-sync/index.ts` |
 | ux_icp_data_bitrix_id. O lease expira por TTL — um run morto não | `supabase/functions/bitrix24-sync/index.ts` |
 | não pode apagar o lock do run que o herdou. | `supabase/functions/bitrix24-sync/index.ts` |
-| A consulta com o JWT do chamador aplica RLS e prova acesso ao negócio | `supabase/functions/calculate-committee-coverage/index.ts` |
-| … +236 linhas — lista completa em `context.json` | |
+| … +237 linhas — lista completa em `context.json` | |

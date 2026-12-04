@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5a022e4a0d46180320d6345b84c729cb3ed59b92",
+  "sha": "21e6cb3671c6144a3515fc928fba338fd7304b56",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 11:49 UTC",
-  "files_total": 3895,
-  "code_files": 3526,
-  "code_lines": 510724
+  "generated_at": "2026-12-04 12:04 UTC",
+  "files_total": 3896,
+  "code_files": 3527,
+  "code_lines": 510819
  },
  "version": "1.3.2",
- "facts_hash": "88ea7dbfed66a28f",
+ "facts_hash": "0da279d731c3acb9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,7 +433,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1455,
+   ".tsx": 1456,
    ".ts": 1233,
    ".sql": 756,
    ".mjs": 72,
@@ -95251,6 +95251,7 @@
     "component": "AdminDashboard",
     "tables_transitive": [
      "access_denied_logs",
+     "active_sessions",
      "automation_runs",
      "automation_workflows",
      "bitrix24_sync_logs",
@@ -95280,9 +95281,11 @@
     ],
     "rpc_transitive": [
      "admin_edge_cron_status",
-     "toggle_workflow_active"
+     "refresh_session",
+     "toggle_workflow_active",
+     "validate_session"
     ],
-    "deps_count": 65
+    "deps_count": 68
    },
    {
     "path": "",
@@ -95370,6 +95373,7 @@
     "component": "AdminTasksPage",
     "tables_transitive": [
      "access_denied_logs",
+     "active_sessions",
      "feature_flags",
      "sales",
      "salespeople",
@@ -95386,9 +95390,11 @@
      "assign_task_to_squad",
      "bulk_approve_assignments",
      "grant_task_xp",
-     "manual_xp_adjustment"
+     "manual_xp_adjustment",
+     "refresh_session",
+     "validate_session"
     ],
-    "deps_count": 49
+    "deps_count": 52
    },
    {
     "path": "",
@@ -95474,6 +95480,7 @@
     "component": "AutomacaoInteligente",
     "tables_transitive": [
      "access_denied_logs",
+     "active_sessions",
      "automation_workflows",
      "feature_flags",
      "salespeople",
@@ -95482,8 +95489,11 @@
     "invokes_transitive": [
      "automation-suggestions"
     ],
-    "rpc_transitive": [],
-    "deps_count": 23
+    "rpc_transitive": [
+     "refresh_session",
+     "validate_session"
+    ],
+    "deps_count": 26
    },
    {
     "path": "",
@@ -95585,6 +95595,7 @@
     "component": "CoachingInteligente",
     "tables_transitive": [
      "access_denied_logs",
+     "active_sessions",
      "coaching_opportunities",
      "coaching_sessions",
      "feature_flags",
@@ -95603,8 +95614,11 @@
      "coaching-session-prep",
      "detect-coaching-opportunities"
     ],
-    "rpc_transitive": [],
-    "deps_count": 63
+    "rpc_transitive": [
+     "refresh_session",
+     "validate_session"
+    ],
+    "deps_count": 66
    },
    {
     "path": "",
@@ -95664,6 +95678,7 @@
     "component": "CustomerSuccess360",
     "tables_transitive": [
      "access_denied_logs",
+     "active_sessions",
      "feature_flags",
      "salespeople",
      "user_roles"
@@ -95676,8 +95691,11 @@
      "qbr-scheduler",
      "renewal-automation"
     ],
-    "rpc_transitive": [],
-    "deps_count": 44
+    "rpc_transitive": [
+     "refresh_session",
+     "validate_session"
+    ],
+    "deps_count": 47
    },
    {
     "path": "",
@@ -95685,6 +95703,7 @@
     "component": "CustomerSuccessHub",
     "tables_transitive": [
      "access_denied_logs",
+     "active_sessions",
      "buying_committee_members",
      "clients",
      "feature_flags",
@@ -95698,9 +95717,11 @@
     ],
     "rpc_transitive": [
      "compute_pipeline_inspection",
-     "get_current_salesperson_id"
+     "get_current_salesperson_id",
+     "refresh_session",
+     "validate_session"
     ],
-    "deps_count": 32
+    "deps_count": 35
    },
    {
     "path": "",
@@ -97742,6 +97763,7 @@
     "component": "MeuAssistente",
     "tables_transitive": [
      "access_denied_logs",
+     "active_sessions",
      "commission_bonuses",
      "feature_flags",
      "personal_assistant_briefings",
@@ -97753,8 +97775,11 @@
      "user_roles"
     ],
     "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 33
+    "rpc_transitive": [
+     "refresh_session",
+     "validate_session"
+    ],
+    "deps_count": 36
    },
    {
     "path": "/meus-pedidos/:id",
@@ -104645,7 +104670,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1290,
+  "components_count": 1291,
   "hooks": [
    {
     "name": "useContacts",
@@ -108705,8 +108730,8 @@
   },
   {
    "module": "src/components",
-   "files": 1290,
-   "lines": 202095,
+   "files": 1291,
+   "lines": 202118,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108823,9 +108848,9 @@
     "DealVelocityChart.tsx: DealVelocityChart - visualizes deal pipeline velocity",
     "PerformanceComparison.tsx: PerformanceComparison - role-grouped performance benchmarks",
     "RouteTracker.tsx: RouteTracker — invisible component that tracks page navigation. Placed once in the app layout. Listens to route changes and delegates to the analytics lib.",
+    "SessionIdleGuard.tsx: Guard global do timeout de inatividade (docs/SECURITY.md: \"30-minute idle timeout\"). Fica montado em ProtectedRoute, ou seja, em toda rota que exige login — antes disso o relógio de sessão só existia dentro de SessionManager, que aparece apenas na tela de Segurança, então quem não abria essa tela nu …",
     "Client360ViewHelpers.ts: Pure helpers for Client360View. Extracted to keep the main component below the 400-LoC limit.",
-    "DevKpiDebugPanel.tsx: Dev-only debug panel for the dashboard. Renders ONLY in `import.meta.env.DEV`. Shows: - Auth status (signed_in / signed_out) - Current user id + role (raw `user_roles` row, with salespeople fallback) - Last RPC response payload for `get_dashboard_kpis` (current month) - \"Preview role\" switcher (URL …",
-    "AppSidebar.tsx: sidebar v3 — grouped submenus"
+    "DevKpiDebugPanel.tsx: Dev-only debug panel for the dashboard. Renders ONLY in `import.meta.env.DEV`. Shows: - Auth status (signed_in / signed_out) - Current user id + role (raw `user_roles` row, with salespeople fallback) - Last RPC response payload for `get_dashboard_kpis` (current month) - \"Preview role\" switcher (URL …"
    ],
    "deps": [
     "@dnd-kit/core",
@@ -109042,7 +109067,7 @@
   {
    "module": "src/hooks",
    "files": 595,
-   "lines": 70829,
+   "lines": 70901,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -122704,6 +122729,10 @@
    },
    {
     "file": "src/hooks/useSessionManagement.ts",
+    "msg": "Sessão encerrada por 30 minutos de inatividade. Faça login novamente."
+   },
+   {
+    "file": "src/hooks/useSessionManagement.ts",
     "msg": "Sua sessão expirou. Por favor, faça login novamente."
    },
    {
@@ -125685,6 +125714,10 @@
    {
     "file": "src/components/atoms/SystemHealthBadge.tsx",
     "text": "que o LIMIT 1 sem filtro que rodava antes."
+   },
+   {
+    "file": "src/components/auth/SessionIdleGuard.tsx",
+    "text": "SessionManager, que aparece apenas na tela de Segurança, então quem não"
    },
    {
     "file": "src/components/bi/BIProjectionCard.tsx",
@@ -143100,6 +143133,16 @@
     "value": "5"
    },
    {
+    "file": "src/hooks/useSessionManagement.ts",
+    "name": "IDLE_TIMEOUT_MS",
+    "value": "30"
+   },
+   {
+    "file": "src/hooks/useSessionManagement.ts",
+    "name": "IDLE_WARNING_MS",
+    "value": "5"
+   },
+   {
     "file": "src/hooks/activities/useActivities.ts",
     "name": "NO_PERMISSION_MESSAGE",
     "value": "'Atividade não encontrada ou sem permissão para alterá-la'"
@@ -159523,6 +159566,14 @@
     "line": "const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 horas"
    },
    {
+    "file": "src/hooks/useSessionManagement.ts",
+    "line": "export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;"
+   },
+   {
+    "file": "src/hooks/useSessionManagement.ts",
+    "line": "export const IDLE_WARNING_MS = 5 * 60 * 1000;"
+   },
+   {
     "file": "src/hooks/useStockForecast.ts",
     "line": "? new Date(Date.now() + daysRemaining * 24 * 60 * 60 * 1000)"
    },
@@ -165361,6 +165412,14 @@
    {
     "file": "src/hooks/useSessionManagement.sessao.test.ts",
     "name": "sem sessão a verificação cria, não desloga"
+   },
+   {
+    "file": "src/hooks/useSessionManagement.sessao.test.ts",
+    "name": "encerra a sessão após 30 minutos sem atividade"
+   },
+   {
+    "file": "src/hooks/useSessionManagement.sessao.test.ts",
+    "name": "atividade é gravada nos eventos de interação, não só no clique"
    },
    {
     "file": "src/hooks/useSyncedSetting.test.tsx",
@@ -241024,7 +241083,7 @@
   },
   "src/components/auth/ProtectedRoute.tsx": {
    "path": "src/components/auth/ProtectedRoute.tsx",
-   "lines": 89,
+   "lines": 95,
    "exports": [
     "function ProtectedRoute"
    ],
@@ -241040,6 +241099,17 @@
    "role_checks": [
     "role"
    ]
+  },
+  "src/components/auth/SessionIdleGuard.tsx": {
+   "path": "src/components/auth/SessionIdleGuard.tsx",
+   "lines": 17,
+   "exports": [
+    "function SessionIdleGuard"
+   ],
+   "rule_comments": [
+    "SessionManager, que aparece apenas na tela de Segurança, então quem não"
+   ],
+   "doc": "Guard global do timeout de inatividade (docs/SECURITY.md: \"30-minute idle timeout\"). Fica montado em ProtectedRoute, ou seja, em toda rota que exige login — antes disso o relógio de sessão só existia dentro de SessionManager, que aparece apenas na tela de Segurança, então quem não abria essa tela nu …"
   },
   "src/components/automation/AutomationIntelligenceHub.tsx": {
    "path": "src/components/automation/AutomationIntelligenceHub.tsx",
@@ -263059,20 +263129,25 @@
   },
   "src/hooks/useSessionManagement.sessao.test.ts": {
    "path": "src/hooks/useSessionManagement.sessao.test.ts",
-   "lines": 67,
+   "lines": 87,
    "is_test": true,
    "tests": [
     "useSessionManagement — contrato de segurança",
     "encerrar outras sessões revoga no servidor, não só apaga linha",
     "a revogação acusa erro em vez de dizer sucesso",
     "validateSession separa ",
-    "sem sessão a verificação cria, não desloga"
+    "sem sessão a verificação cria, não desloga",
+    "encerra a sessão após 30 minutos sem atividade",
+    "atividade é gravada nos eventos de interação, não só no clique"
    ]
   },
   "src/hooks/useSessionManagement.ts": {
    "path": "src/hooks/useSessionManagement.ts",
-   "lines": 339,
+   "lines": 391,
    "exports": [
+    "const IDLE_TIMEOUT_MS",
+    "const IDLE_WARNING_MS",
+    "function clearLastActivity",
     "const useSessionManagement"
    ],
    "tables": [
@@ -263114,11 +263189,20 @@
    "errors": [
     "Erro ao encerrar sessão",
     "Erro ao encerrar sessões",
+    "Sessão encerrada por 30 minutos de inatividade. Faça login novamente.",
     "Sua sessão expirou. Por favor, faça login novamente."
    ],
    "params": [
     {
      "name": "SESSION_CHECK_INTERVAL",
+     "value": "5"
+    },
+    {
+     "name": "IDLE_TIMEOUT_MS",
+     "value": "30"
+    },
+    {
+     "name": "IDLE_WARNING_MS",
      "value": "5"
     }
    ],
@@ -263130,7 +263214,9 @@
    ],
    "temporal": [
     "const SESSION_CHECK_INTERVAL = 5 * 60 * 1000; // 5 minutos",
-    "const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 horas"
+    "const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 horas",
+    "export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;",
+    "export const IDLE_WARNING_MS = 5 * 60 * 1000;"
    ]
   },
   "src/hooks/useSoundSettings.ts": {
@@ -311082,10 +311168,22 @@
   }
  },
  "git": {
-  "sha": "5a022e4a0d46180320d6345b84c729cb3ed59b92",
+  "sha": "21e6cb3671c6144a3515fc928fba338fd7304b56",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "21e6cb3",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(segurança): timeout de inatividade de 30 minutos valendo em todo o app (#924)",
+    "files": [
+     "src/components/auth/ProtectedRoute.tsx",
+     "src/components/auth/SessionIdleGuard.tsx",
+     "src/hooks/useSessionManagement.sessao.test.ts",
+     "src/hooks/useSessionManagement.ts"
+    ]
+   },
    {
     "sha": "5a022e4",
     "date": "2026-12-04",
@@ -311398,19 +311496,25 @@
     "files": [
      "supabase/functions/deal-risk-digest/index.ts"
     ]
-   },
-   {
-    "sha": "a8780d0",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "feat(db): sonda read-only responde quem alcanca credencial de Twilio e Meta (#909)",
-    "files": [
-     "scripts/run-sql-tests.sh",
-     "supabase/tests/credenciais_grants_diagnostics.sql"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/components/auth/ProtectedRoute.tsx",
+    1
+   ],
+   [
+    "src/components/auth/SessionIdleGuard.tsx",
+    1
+   ],
+   [
+    "src/hooks/useSessionManagement.sessao.test.ts",
+    1
+   ],
+   [
+    "src/hooks/useSessionManagement.ts",
+    1
+   ],
    [
     "src/hooks/gamification/useLevelUpCelebration.ts",
     1
@@ -311473,22 +311577,6 @@
    ],
    [
     "src/pages/cicloDeVendas.ts",
-    1
-   ],
-   [
-    "src/pages/objecoesCriticas.test.ts",
-    1
-   ],
-   [
-    "src/pages/objecoesCriticas.ts",
-    1
-   ],
-   [
-    "src/pages/semFraseInventada.test.ts",
-    1
-   ],
-   [
-    "src/components/settings/PermissionMatrix.tsx",
     1
    ]
   ]

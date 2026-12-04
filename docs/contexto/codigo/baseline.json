@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5a022e4a0d46180320d6345b84c729cb3ed59b92",
+  "commit": "21e6cb3671c6144a3515fc928fba338fd7304b56",
   "branch": "main",
-  "data_commit": "2026-12-04T08:45:11-03:00",
+  "data_commit": "2026-12-04T09:02:32-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "21e6cb3",
+    "data": "2026-12-04",
+    "assunto": "feat(segurança): timeout de inatividade de 30 minutos valendo em todo o app (#924)"
+   },
    {
     "sha": "5a022e4",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "0f17279",
     "data": "2026-12-04",
     "assunto": "feat(auth): encerra sessao apos 30 min de inatividade (#935)"
-   },
-   {
-    "sha": "9e3eb42",
-    "data": "2026-12-04",
-    "assunto": "docs(config): encerra 477 itens cujo unico gap era a allowlist de deploy (#939)"
    }
   ],
-  "arquivos_mudados_7d": 477,
+  "arquivos_mudados_7d": 478,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -254,10 +254,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "docs/pendencias/backlog-verificado.md",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/App.tsx",
     "mudancas": 5
    },
@@ -275,6 +271,10 @@
    },
    {
     "arquivo": "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "docs/pendencias/backlog-verificado.md",
     "mudancas": 4
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3891,
-  "arquivos_codigo": 2770,
-  "linhas_codigo": 471362,
+  "arquivos_total": 3892,
+  "arquivos_codigo": 2771,
+  "linhas_codigo": 471457,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -591,8 +591,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1290,
-   "linhas": 202096
+   "arquivos": 1291,
+   "linhas": 202119
   },
   "src/config": {
    "arquivos": 7,
@@ -608,7 +608,7 @@
   },
   "src/hooks": {
    "arquivos": 595,
-   "linhas": 70829
+   "linhas": 70901
   },
   "src/integrations": {
    "arquivos": 5,

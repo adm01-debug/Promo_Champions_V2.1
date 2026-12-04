@@ -1751,9 +1751,9 @@
   {
    "arquivo": "src/hooks/useSessionManagement.sessao.test.ts",
    "tipo": "unit",
-   "linhas": 67,
+   "linhas": 87,
    "testa": [],
-   "casos": 4
+   "casos": 6
   },
   {
    "arquivo": "src/hooks/useSLATracking.test.ts",

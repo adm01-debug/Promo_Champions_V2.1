@@ -1260,11 +1260,15 @@
    "src/contexts/AuthContext.tsx"
   ],
   "src/components/auth/ProtectedRoute.tsx": [
+   "src/components/auth/SessionIdleGuard.tsx",
    "src/components/skeletons/SmartSkeleton.tsx",
    "src/contexts/AuthContext.tsx",
    "src/hooks/auth/useMfaEnforcement.ts",
    "src/hooks/useUserRoles.ts",
    "src/integrations/supabase/client.ts"
+  ],
+  "src/components/auth/SessionIdleGuard.tsx": [
+   "src/hooks/useSessionManagement.ts"
   ],
   "src/components/automation/AutomationIntelligenceHub.tsx": [
    "src/components/ui/badge.tsx",
