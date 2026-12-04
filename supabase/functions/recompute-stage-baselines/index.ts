@@ -8,6 +8,7 @@ import {
 } from "../_shared/auth-client.ts";
 import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
 import { selecionaAmostra } from "./janela.ts";
+import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 function percentile(sorted: number[], p: number): number {
   if (!sorted.length) return 0;
@@ -41,17 +42,33 @@ Deno.serve(withRequestId("recompute-stage-baselines", async (req, ctx) => {
 
   try {
     // Varredura do historico de toda a equipe — restrito a admin/manager.
-    let caller;
-    try {
-      caller = await getUserClient(req);
-    } catch (authErr) {
-      const msg = authErr instanceof UnauthorizedError ? authErr.message : "unauthorized";
-      return errorEnvelope("UNAUTHORIZED", msg, { requestId: ctx.requestId });
+    // Job interno do pg_cron chega com apikey + X-Cron-Secret, sem JWT: exigir
+    // JWT fazia o agendamento responder 401 e a automacao nunca rodar. Chamada
+    // humana continua exigindo JWT + papel privilegiado.
+    const serviceClient = getServiceClient("job interno agendado: le apenas o segredo compartilhado do cron");
+    const cronCall = await isAuthorizedCronRequest(req, async () => {
+      const { data } = await serviceClient
+        .from("_internal_secrets")
+        .select("value")
+        .eq("key", "coaching_cron_secret")
+        .maybeSingle();
+      return (data?.value as string) ?? null;
+    });
+    let caller: Awaited<ReturnType<typeof getUserClient>> | null = null;
+    if (!cronCall) {
+      try {
+        caller = await getUserClient(req);
+      } catch (authErr) {
+        const msg = authErr instanceof UnauthorizedError ? authErr.message : "unauthorized";
+        return errorEnvelope("UNAUTHORIZED", msg, { requestId: ctx.requestId });
+      }
     }
-    const { data: isPrivileged, error: roleError } = await caller.client.rpc(
-      "is_admin_or_manager" as never,
-      { _user_id: caller.userId } as never,
-    );
+    const { data: isPrivileged, error: roleError } = cronCall
+      ? { data: true, error: null }
+      : await caller!.client.rpc(
+          "is_admin_or_manager" as never,
+          { _user_id: caller!.userId } as never,
+        );
     if (roleError) throw roleError;
     if (!isPrivileged) {
       return errorEnvelope("FORBIDDEN", "apenas admin/manager", {
