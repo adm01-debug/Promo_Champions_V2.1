@@ -6,6 +6,7 @@ import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
+import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 
 
@@ -14,8 +15,24 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
     // QA-217 — endpoint de IA pago: identidade do chamador antes de consumir créditos.
-    let caller: Awaited<ReturnType<typeof getUserClient>>;
+    // Job interno do pg_cron chega com apikey + X-Cron-Secret, sem JWT: exigir
+    // JWT fazia o agendamento responder 401 e a automacao nunca rodar. Chamada
+    // humana continua exigindo JWT.
+    const serviceClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const cronCall = await isAuthorizedCronRequest(req, async () => {
+      const { data } = await serviceClient
+        .from("_internal_secrets")
+        .select("value")
+        .eq("key", "coaching_cron_secret")
+        .maybeSingle();
+      return (data?.value as string) ?? null;
+    });
+    let caller: Awaited<ReturnType<typeof getUserClient>> | null = null;
     try {
+      if (!cronCall) caller = await getUserClient(req);
       caller = await getUserClient(req);
     } catch (err) {
       if (err instanceof UnauthorizedError) {
@@ -28,11 +45,11 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
     }
 
     // Segunda camada: limite por usuário (IP é spoofável e compartilhado em NAT).
-    const rl = enforceRateLimit(req, { name: "qbr-generator", limit: 10, windowSeconds: 60, key: caller.userId });
+    const rl = enforceRateLimit(req, { name: "qbr-generator", limit: 10, windowSeconds: 60, key: caller?.userId ?? "cron" });
     if (rl) return rl;
 
   try {
-    const authHeader = req.headers.get("Authorization") ?? "";
+    const authHeader = caller ? req.headers.get("Authorization") ?? "" : `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_ANON_KEY")!,
