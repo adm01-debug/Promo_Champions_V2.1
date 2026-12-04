@@ -57,7 +57,7 @@ describe('ImportExport - formatos de exportacao', () => {
     await userEvent.click(screen.getByRole('button', { name: 'XLSX' }));
 
     await waitFor(() => expect(exportToExcel).toHaveBeenCalledTimes(1));
-    expect(exportToExcel.mock.calls[0][2]).toBe('Clientes');
+    expect(exportToExcel.mock.calls[0]?.[2]).toBe('Clientes');
     expect(logAudit).toHaveBeenCalledWith(
       expect.objectContaining({ metadata: expect.objectContaining({ format: 'XLSX' }) })
     );
@@ -70,7 +70,9 @@ describe('ImportExport - formatos de exportacao', () => {
     await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalledTimes(1));
     expect(exportToExcel).not.toHaveBeenCalled();
     const createUrl = vi.mocked(URL.createObjectURL);
-    const blob = createUrl.mock.calls[0][0] as Blob;
+    const [firstBlob] = createUrl.mock.calls[0] ?? [];
+    expect(firstBlob).toBeInstanceOf(Blob);
+    const blob = firstBlob as Blob;
     expect(blob.type).toContain('application/json');
     expect(logAudit).toHaveBeenCalledWith(
       expect.objectContaining({ metadata: expect.objectContaining({ format: 'JSON' }) })
