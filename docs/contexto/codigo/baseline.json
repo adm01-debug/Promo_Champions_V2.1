@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0f17279b490ab96fd40782ce3822adb8c4ec4cd3",
+  "commit": "f44b3d2aba765ef64d294fee8174b855b14800ad",
   "branch": "main",
-  "data_commit": "2026-12-04T06:20:14Z",
+  "data_commit": "2026-12-04T06:25:47Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f44b3d2",
+    "data": "2026-12-04",
+    "assunto": "fix(migrations): torna idx_versions_entity/date idempotentes (#936)"
+   },
+   {
+    "sha": "8706c7f",
+    "data": "2026-12-04",
+    "assunto": "fix(ai-agent-orchestrator): lead aponta para sales, nao para tabela inexistente (#937)"
+   },
    {
     "sha": "0f17279",
     "data": "2026-12-04",
@@ -121,19 +131,9 @@
     "sha": "7b26339",
     "data": "2026-12-02",
     "assunto": "feat(ui): consentimento de gravação de voz registrável na ligação (#870)"
-   },
-   {
-    "sha": "3a30507",
-    "data": "2026-12-02",
-    "assunto": "chore(deps): typescript 5.9 para 6.0 (resgate da #779 congelada) (#868)"
-   },
-   {
-    "sha": "d61e7f0",
-    "data": "2026-12-02",
-    "assunto": "chore(db): types.ts com a RPC de claim do e-mail em lote (#872)"
    }
   ],
-  "arquivos_mudados_7d": 414,
+  "arquivos_mudados_7d": 416,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3861,
   "arquivos_codigo": 2745,
-  "linhas_codigo": 466726,
+  "linhas_codigo": 466734,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 363,
-   "linhas": 71832
+   "linhas": 71840
   },
   "tailwind.config.ts": {
    "arquivos": 1,

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0f17279b49` · branch `main` · 2026-12-04 06:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f44b3d2aba` · branch `main` · 2026-12-04 06:29 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -471,7 +471,6 @@
 | tabela | tabela `fixture_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `fotos` usada no código não existe nas migrations/types do repo | `scripts/ci/inventario-rotas.unit.mjs` |
 | tabela | tabela `ghost_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `leads` usada no código não existe nas migrations/types do repo | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | tabela | tabela `nivel1` usada no código não existe nas migrations/types do repo | `scripts/ci/inventario-rotas.unit.mjs` |
 | tabela | tabela `nivel2` usada no código não existe nas migrations/types do repo | `scripts/ci/inventario-rotas.unit.mjs` |
 | tabela | tabela `nivel3` usada no código não existe nas migrations/types do repo | `scripts/ci/inventario-rotas.unit.mjs` |

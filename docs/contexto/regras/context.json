@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0f17279b490ab96fd40782ce3822adb8c4ec4cd3",
+  "sha": "f44b3d2aba765ef64d294fee8174b855b14800ad",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 06:25 UTC",
+  "generated_at": "2026-12-04 06:29 UTC",
   "files_total": 3865,
   "code_files": 3496,
-  "code_lines": 505741
+  "code_lines": 505749
  },
  "version": "1.3.2",
- "facts_hash": "c3259ea48bf832ce",
+ "facts_hash": "a363072d08c9ee8e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -98413,7 +98413,7 @@
      "ai_agent_actions",
      "ai_agent_runs",
      "client_portfolio",
-     "leads",
+     "lead_scores",
      "salespeople"
     ],
     "env": [
@@ -110038,7 +110038,7 @@
   {
    "module": "supabase/functions",
    "files": 363,
-   "lines": 71832,
+   "lines": 71840,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -110135,7 +110135,6 @@
     "lead_routing_log",
     "lead_score_explanations",
     "lead_scores",
-    "leads",
     "login_alerts",
     "notification_preferences",
     "notifications",
@@ -112642,17 +112641,13 @@
      "supabase/functions/sales-assistant-chat/index.ts"
     ],
     "upsert": [
+     "supabase/functions/ai-agent-orchestrator/index.ts",
      "supabase/functions/lead-scoring/index.ts"
     ]
    },
    "lead_source_configs": {
     "select": [
      "src/hooks/useLeadSourceAnalysis.ts"
-    ]
-   },
-   "leads": {
-    "update": [
-     "supabase/functions/ai-agent-orchestrator/index.ts"
     ]
    },
    "league_members": {
@@ -115985,9 +115980,6 @@
     "total_score",
     "updated_at"
    ],
-   "leads": [
-    "id"
-   ],
    "leagues": [
     "id"
    ],
@@ -119126,7 +119118,6 @@
    "fixture_table",
    "fotos",
    "ghost_table",
-   "leads",
    "nivel1",
    "nivel2",
    "nivel3",
@@ -233521,13 +233512,6 @@
    },
    {
     "kind": "tabela",
-    "msg": "tabela `leads` usada no código não existe nas migrations/types do repo",
-    "where": [
-     "supabase/functions/ai-agent-orchestrator/index.ts"
-    ]
-   },
-   {
-    "kind": "tabela",
     "msg": "tabela `nivel1` usada no código não existe nas migrations/types do repo",
     "where": [
      "scripts/ci/inventario-rotas.unit.mjs"
@@ -287277,7 +287261,7 @@
   },
   "supabase/functions/ai-agent-orchestrator/index.ts": {
    "path": "supabase/functions/ai-agent-orchestrator/index.ts",
-   "lines": 590,
+   "lines": 598,
    "tables": [
     {
      "table": "salespeople",
@@ -287296,8 +287280,8 @@
      "op": "insert"
     },
     {
-     "table": "leads",
-     "op": "update"
+     "table": "lead_scores",
+     "op": "upsert"
     },
     {
      "table": "ai_agent_runs",
@@ -287328,9 +287312,6 @@
     "client_portfolio": [
      "client_id",
      "salesperson_id"
-    ],
-    "leads": [
-     "id"
     ],
     "ai_agent_runs": [
      "agent_type",
@@ -309483,10 +309464,28 @@
   }
  },
  "git": {
-  "sha": "0f17279b490ab96fd40782ce3822adb8c4ec4cd3",
+  "sha": "f44b3d2aba765ef64d294fee8174b855b14800ad",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f44b3d2",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(migrations): torna idx_versions_entity/date idempotentes (#936)",
+    "files": [
+     "supabase/migrations/20250102000003_versioning.sql"
+    ]
+   },
+   {
+    "sha": "8706c7f",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(ai-agent-orchestrator): lead aponta para sales, nao para tabela inexistente (#937)",
+    "files": [
+     "supabase/functions/ai-agent-orchestrator/index.ts"
+    ]
+   },
    {
     "sha": "0f17279",
     "date": "2026-12-04",
@@ -309797,29 +309796,6 @@
      "docs/agentes/banco-e-mcp.md",
      "supabase/.temp/cli-latest"
     ]
-   },
-   {
-    "sha": "7d2b962",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(services): mudança de estágio do workflow deixa de mentir quando a RLS barra (#865)",
-    "files": [
-     "supabase/functions/execute-workflow/index.ts",
-     "supabase/functions/workflow-executor/contrato_test.ts",
-     "supabase/functions/workflow-executor/index.ts"
-    ]
-   },
-   {
-    "sha": "1e888d1",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(services): reserva atômica antes de reenviar e-mail em lote (#857)",
-    "files": [
-     "supabase/functions/email-bulk-retry/authz_test.ts",
-     "supabase/functions/email-bulk-retry/index.ts",
-     "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
-     "supabase/tests/retry_dispatcher_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -309850,6 +309826,14 @@
    [
     "docs/DECISOES_PENDENTES_DO_DONO.md",
     2
+   ],
+   [
+    "supabase/migrations/20250102000003_versioning.sql",
+    1
+   ],
+   [
+    "supabase/functions/ai-agent-orchestrator/index.ts",
+    1
    ],
    [
     "src/App.tsx",
@@ -309893,14 +309877,6 @@
    ],
    [
     "supabase/tests/credenciais_grants_diagnostics.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261013120000_agenda_crons_maquina_vendas.sql",
     1
    ]
   ]

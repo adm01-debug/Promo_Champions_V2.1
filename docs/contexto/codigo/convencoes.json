@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(migrations): torna idx_versions_entity/date idempotentes (#936)",
+   "fix(ai-agent-orchestrator): lead aponta para sales, nao para tabela inexistente (#937)",
    "feat(auth): encerra sessao apos 30 min de inatividade (#935)",
    "docs(config): encerra 477 itens cujo unico gap era a allowlist de deploy (#939)",
-   "fix(purchase-intelligence): resumo mensal agrupa venda por mes em UTC, nao em fuso local (#933)",
-   "fix(deps): atualiza dompurify 3.4.17 para 3.5.1 (2 CVEs high) (#932)",
-   "chore(ui): remove Bitrix24 do ecossistema (menu, aba de conexões e rota) (#931)"
+   "fix(purchase-intelligence): resumo mensal agrupa venda por mes em UTC, nao em fuso local (#933)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

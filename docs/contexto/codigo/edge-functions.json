@@ -319,7 +319,7 @@
    "nome": "ai-agent-orchestrator",
    "entrada": "supabase/functions/ai-agent-orchestrator/index.ts",
    "arquivos": 1,
-   "linhas": 590,
+   "linhas": 598,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -330,7 +330,7 @@
     "ai_agent_actions",
     "ai_agent_runs",
     "client_portfolio",
-    "leads",
+    "lead_scores",
     "salespeople"
    ],
    "rpcs": [

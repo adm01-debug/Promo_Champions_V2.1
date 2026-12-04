@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0f17279b490ab96fd40782ce3822adb8c4ec4cd3` (2026-12-04T06:20:14Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f44b3d2aba765ef64d294fee8174b855b14800ad` (2026-12-04T06:25:47Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3861 |
 | arquivos_codigo | 2745 |
-| linhas_codigo | 466726 |
+| linhas_codigo | 466734 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -352,7 +352,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `activity-goal-alerts` — tabelas: _internal_secrets, activities, activity_goals, email_logs, notification_preferences, salespeople; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `admin-conversion-trail` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `aggregate-coaching-scorecard` — tabelas: call_coaching_scorecards, call_conversation_metrics, call_critical_moments, call_objection_analysis, call_question_analysis, call_recordings, call_sentiment_timeline, salespeople, salesperson_coaching_aggregates; chamada por 2 arquivo(s) do front
-- `ai-agent-orchestrator` — tabelas: activities, agenda_events, ai_agent_actions, ai_agent_runs, client_portfolio, leads, salespeople; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `ai-agent-orchestrator` — tabelas: activities, agenda_events, ai_agent_actions, ai_agent_runs, client_portfolio, lead_scores, salespeople; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ai-copilot` — tabelas: activities, sales, salespeople, tasks; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ai-email-composer` — tabelas: account_contacts, clients, sales; chamada por 3 arquivo(s) do front
 - `analyze-call` — tabelas: call_insights, call_recordings, call_transcripts; chamada por 1 arquivo(s) do front
@@ -599,7 +599,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28462 nós · 80470 arestas · 1298 comunidades · grafo do commit `0f17279b`
+- 28462 nós · 80470 arestas · 1298 comunidades · grafo do commit `f44b3d2a`
 - comunidades maiores: schema.sql (573), Button (498), Parcial (501) (495), CardHeader (416), Índice (395), Badge (392), @tanstack/react-query (330), Parcial (325) (323), Input (316), vitest (312), SelectContent (287), Card (283)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -786,6 +786,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `f44b3d2` fix(migrations): torna idx_versions_entity/date idempotentes (#936)
+- 2026-12-04 `8706c7f` fix(ai-agent-orchestrator): lead aponta para sales, nao para tabela inexistente (#937)
 - 2026-12-04 `0f17279` feat(auth): encerra sessao apos 30 min de inatividade (#935)
 - 2026-12-04 `9e3eb42` docs(config): encerra 477 itens cujo unico gap era a allowlist de deploy (#939)
 - 2026-12-04 `decbb0f` fix(purchase-intelligence): resumo mensal agrupa venda por mes em UTC, nao em fuso local (#933)
@@ -799,8 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `25f2b0e` docs: fecha T21 com medição e corrige o estado de T15 e do resíduo E2E (#893)
 - 2026-12-03 `13e5aac` fix(bi): tres telas de analise param de mostrar numero inventado (#883)
 - 2026-12-03 `e375190` ci: orcamento de LCP acima do piso de ruido do runner (#864)
-- 2026-12-03 `5049733` fix(win-loss): reduz complexidade do classificador de dead-letter (36 -> ~3) (#910)
-- 2026-12-03 `94601d4` chore(types): sincroniza types.ts com o banco oficial [auto] (#907)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -25213,6 +25213,7 @@
    "criada_em": "20251213112502_edf404a2-6f3f-4337-90ed-edf6d391bceb.sql",
    "usada_no_front": 6,
    "usada_em_edges": [
+    "ai-agent-orchestrator",
     "lead-scoring",
     "next-best-action",
     "predictive-intelligence",
@@ -25297,12 +25298,10 @@
    "fks": [],
    "criada_em": null,
    "usada_no_front": 0,
-   "usada_em_edges": [
-    "ai-agent-orchestrator"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "league_history": {
    "colunas": {
