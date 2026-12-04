@@ -41,6 +41,18 @@ on:
 permissions:
   contents: read
 
+# Guarda de fila: cada workflow concluído na main enfileirava um run deste
+# alerta, e sem cancel-in-progress eles se acumulavam (42 runs para o MESMO
+# commit, medido em 2026-12-04). Pior: com a cota de minutos estourada, os
+# runs ficam em `queued`; quando finalmente são cancelados, o próprio
+# cancelamento alimenta outro alerta — o loop se recria sozinho.
+# O alerta serve para avisar "a main quebrou" agora: se já há um alerta na
+# espera para o mesmo commit, ele basta. `github.workflow` (e não
+# `github.workflow_run.name`) porque o segundo é o nome de quem disparou.
+concurrency:
+  group: ci-failure-alert-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   alert:
     name: Notify N8N on main failure
