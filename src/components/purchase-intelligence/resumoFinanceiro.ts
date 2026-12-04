@@ -113,7 +113,7 @@ export function resumoMensal(
   for (const v of vendas) {
     const t = new Date(v.data);
     if (!Number.isFinite(t.getTime()) || t.getTime() < limite.getTime()) continue;
-    const chave = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`;
+    const chave = `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`;
     porMes.set(chave, (porMes.get(chave) ?? 0) + Number(v.amount ?? 0));
   }
 

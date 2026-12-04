@@ -24,6 +24,19 @@ interface SLAViolation {
   resolved_at: string | null;
 }
 
+/**
+ * Só admin/gestor escreve em sla_policies e sla_violations (policies
+ * "Admin/manager can manage SLA policies" e "Admin/manager manage violations").
+ * A RLS filtra linha em vez de devolver erro, então toda escrita confere o
+ * retorno de `.select('id')`: sem isso, salvar sem permissão aparecia como
+ * sucesso e nada mudava no banco.
+ */
+export const MENSAGEM_SEM_PERMISSAO_SLA =
+  'Sem permissão para alterar o SLA: só administrador ou gestor.';
+
+/** Teto de linhas listadas na aba de violações; a tela avisa quando atinge. */
+export const LIMITE_DE_VIOLACOES_LISTADAS = 500;
+
 export function useSLAPolicies() {
   return useQuery({
     queryKey: ['sla-policies'],
@@ -47,7 +60,7 @@ export function useSLAViolations() {
         .select('*')
         .is('resolved_at', null)
         .order('detected_at', { ascending: false })
-        .limit(100);
+        .limit(LIMITE_DE_VIOLACOES_LISTADAS);
       if (error) throw error;
       return data as SLAViolation[];
     },
@@ -63,21 +76,78 @@ export function useUpdateSLAPolicy() {
       warning_hours: number;
       is_active: boolean;
     }) => {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('sla_policies')
         .update({
           max_hours: params.max_hours,
           warning_hours: params.warning_hours,
           is_active: params.is_active,
         })
-        .eq('id', params.id);
+        .eq('id', params.id)
+        .select('id');
       if (error) throw error;
+      if ((data ?? []).length === 0) throw new Error(MENSAGEM_SEM_PERMISSAO_SLA);
     },
     onSuccess: () => {
       toast.success('Política SLA atualizada');
       qc.invalidateQueries({ queryKey: ['sla-policies'] });
     },
     onError: (e: Error) => toast.error(`Erro: ${e.message}`),
+  });
+}
+
+export interface EntradaDePoliticaSLA {
+  stage: string;
+  max_hours: number;
+  warning_hours: number;
+  is_active: boolean;
+  description?: string | null;
+}
+
+export function useCreateSLAPolicy() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (entrada: EntradaDePoliticaSLA) => {
+      const { data, error } = await supabase
+        .from('sla_policies')
+        .insert(entrada)
+        .select('id');
+      // stage é UNIQUE (sla_policies_stage_key): sem este tratamento o gestor
+      // que repete um estágio vê o erro cru do Postgres.
+      if (error) {
+        if (error.code === '23505' || error.message.includes('sla_policies_stage_key')) {
+          throw new Error('Já existe política para esse estágio');
+        }
+        throw error;
+      }
+      if ((data ?? []).length === 0) throw new Error(MENSAGEM_SEM_PERMISSAO_SLA);
+      return data[0] as { id: string };
+    },
+    onSuccess: () => {
+      toast.success('Política criada. O próximo escaneamento já usa ela.');
+      qc.invalidateQueries({ queryKey: ['sla-policies'] });
+    },
+    onError: (e: Error) => toast.error(`Erro ao criar política: ${e.message}`),
+  });
+}
+
+export function useDeleteSLAPolicy() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase
+        .from('sla_policies')
+        .delete()
+        .eq('id', id)
+        .select('id');
+      if (error) throw error;
+      if ((data ?? []).length === 0) throw new Error(MENSAGEM_SEM_PERMISSAO_SLA);
+    },
+    onSuccess: () => {
+      toast.success('Política removida');
+      qc.invalidateQueries({ queryKey: ['sla-policies'] });
+    },
+    onError: (e: Error) => toast.error(`Erro ao remover política: ${e.message}`),
   });
 }
 
@@ -107,15 +177,18 @@ export function useResolveSLAViolation() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('sla_violations')
         .update({ resolved_at: new Date().toISOString(), status: 'resolved' })
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if ((data ?? []).length === 0) throw new Error(MENSAGEM_SEM_PERMISSAO_SLA);
     },
     onSuccess: () => {
       toast.success('Violação resolvida');
       qc.invalidateQueries({ queryKey: ['sla-violations'] });
     },
+    onError: (e: Error) => toast.error(`Erro: ${e.message}`),
   });
 }
