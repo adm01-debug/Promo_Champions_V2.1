@@ -45,9 +45,35 @@ export function HelpdeskConnectorPanel() {
         body: { provider },
       });
       if (error) throw error;
-      const d = data as { fetched: number; upserted: number; error?: string };
+      const d = data as {
+        fetched: number;
+        upserted: number;
+        sem_conta?: number;
+        emails_sem_conta?: string[];
+        truncado?: boolean;
+        error?: string;
+      };
       if (d.error) throw new Error(d.error);
-      toast.success(`${provider} sincronizado: ${d.upserted} tickets`);
+
+      // O resultado precisa contar a verdade inteira: ticket sem conta
+      // resolvida não é gravado (antes caía todo na primeira conta do banco) e
+      // o teto de páginas pode ter deixado ticket para trás.
+      const partes = [`${d.upserted} ticket(s) gravado(s)`];
+      if (d.sem_conta && d.sem_conta > 0) {
+        partes.push(`${d.sem_conta} sem conta vinculada`);
+      }
+      if (d.truncado) partes.push('houve mais tickets do que o limite desta rodada');
+
+      if (d.sem_conta && d.sem_conta > 0) {
+        const exemplos = (d.emails_sem_conta ?? []).slice(0, 3).join(', ');
+        toast.warning(`${provider}: ${partes.join(' · ')}`, {
+          description: exemplos
+            ? `Cadastre o contato da conta para vincular: ${exemplos}`
+            : 'Os tickets sem e-mail de solicitante não podem ser vinculados a uma conta.',
+        });
+      } else {
+        toast.success(`${provider} sincronizado: ${partes.join(' · ')}`);
+      }
     } catch (err) {
       toast.error(`Falha em ${provider}: ${err instanceof Error ? err.message : 'erro'}`);
     } finally {
