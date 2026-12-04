@@ -5877,7 +5877,7 @@
     "HelpdeskConnectorPanel"
    ],
    "export_default": null,
-   "linhas": 319,
+   "linhas": 345,
    "dominio": "components/customer-success",
    "hooks_locais": [],
    "tabelas": [],

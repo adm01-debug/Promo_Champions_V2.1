@@ -2242,7 +2242,7 @@
    "modulo": "components/customer-success",
    "arquivos": 12,
    "testes": 2,
-   "linhas": 2878,
+   "linhas": 2904,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

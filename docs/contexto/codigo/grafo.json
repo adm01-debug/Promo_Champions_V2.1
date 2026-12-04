@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2425,
- "arestas": 9985,
+ "nos": 2427,
+ "arestas": 9988,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -125,11 +125,11 @@
    "importado_por": 43
   },
   {
-   "arquivo": "supabase/functions/_shared/ai-gateway.ts",
-   "importado_por": 41
+   "arquivo": "supabase/functions/_shared/chunked-in.ts",
+   "importado_por": 42
   },
   {
-   "arquivo": "supabase/functions/_shared/chunked-in.ts",
+   "arquivo": "supabase/functions/_shared/ai-gateway.ts",
    "importado_por": 41
   },
   {
@@ -219,6 +219,7 @@
   "supabase/functions/email-unsubscribe/security_test.ts",
   "supabase/functions/enrich-lead/contract_test.ts",
   "supabase/functions/execute-workflow/contracts_test.ts",
+  "supabase/functions/helpdesk-sync/vinculo_test.ts",
   "supabase/functions/inbound-email-webhook/contract_test.ts",
   "supabase/functions/inbound-email-webhook/supressao_contato_test.ts",
   "supabase/functions/lead-scoring/lead-scoring_test.ts",

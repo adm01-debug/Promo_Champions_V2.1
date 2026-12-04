@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 743,
+ "migrations": 746,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -3069,6 +3069,7 @@
    "usada_em_edges": [
     "account-engagement-aggregator",
     "ai-email-composer",
+    "helpdesk-sync",
     "sequence-runner"
    ],
    "triggers": [
@@ -3451,7 +3452,6 @@
     "customer-success-360",
     "customer-success-hub",
     "expansion-detector",
-    "helpdesk-sync",
     "next-best-action",
     "onboarding-launcher",
     "qbr-scheduler"
@@ -6307,12 +6307,6 @@
      "nome": "Users can view own or admin can view all spins",
      "comando": "select",
      "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Users can view their own spins",
-     "comando": "select",
-     "para": "public",
      "tipo": "permissive"
     }
    ],
@@ -43546,7 +43540,7 @@
      "unico": false
     },
     {
-     "nome": "uniq_support_tickets_external",
+     "nome": "uniq_support_tickets_source_external",
      "colunas": "source, external_id",
      "unico": true
     }

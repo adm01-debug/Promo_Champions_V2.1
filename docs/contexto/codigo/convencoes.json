@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(services): helpdesk-sync para de jogar todo ticket na primeira conta (#877)",
+   "fix(db): verificacao de TOTP volta a enxergar a pgcrypto (#885)",
+   "fix(db): vendedor para de escrever o proprio saldo de giros e de forjar login (#888)",
    "fix(db): action item da gravacao vira tarefa e para de estourar 22P02 (#900)",
-   "ci: fixa os jobs em ubuntu-24.04 porque o label ubuntu-latest parou de receber runner (#895)",
-   "chore(ci): alinha o CLI do Supabase em 3.1.0 e o gate de drift para de mascarar a causa (#912)",
-   "fix(db): crons de risco e retry passam pelo dispatcher com auth (#918)",
-   "feat(lgpd): varredura automatica de PII em JSONB livre (F2720) (#958)"
+   "ci: fixa os jobs em ubuntu-24.04 porque o label ubuntu-latest parou de receber runner (#895)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

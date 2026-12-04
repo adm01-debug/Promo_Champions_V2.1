@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8b4076aa7fd3c52a5942bf14394a00169ca44b40",
+  "commit": "6c88fbfc505f9c4dd554a579384e06dc812acb16",
   "branch": "main",
-  "data_commit": "2026-12-04T10:51:19-03:00",
+  "data_commit": "2026-12-04T10:55:35-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6c88fbf",
+    "data": "2026-12-04",
+    "assunto": "fix(services): helpdesk-sync para de jogar todo ticket na primeira conta (#877)"
+   },
+   {
+    "sha": "717733a",
+    "data": "2026-12-04",
+    "assunto": "fix(db): verificacao de TOTP volta a enxergar a pgcrypto (#885)"
+   },
+   {
+    "sha": "7d676be",
+    "data": "2026-12-04",
+    "assunto": "fix(db): vendedor para de escrever o proprio saldo de giros e de forjar login (#888)"
+   },
    {
     "sha": "8b4076a",
     "data": "2026-12-04",
@@ -116,24 +131,9 @@
     "sha": "9cc7ea8",
     "data": "2026-12-04",
     "assunto": "fix(crm): aprovar orcamento para de dar erro vermelho na tela (#892)"
-   },
-   {
-    "sha": "ec595f7",
-    "data": "2026-12-04",
-    "assunto": "fix(ui): hub de precificacao volta a passar as props apagadas pela #217 (#896)"
-   },
-   {
-    "sha": "416c00d",
-    "data": "2026-12-04",
-    "assunto": "fix(hooks): tarefa de cadencia pausada sai da lista e do contador do SDR (#897)"
-   },
-   {
-    "sha": "39fe7db",
-    "data": "2026-12-04",
-    "assunto": "feat(ui): criar playbook deixa de ser codigo morto (#898)"
    }
   ],
-  "arquivos_mudados_7d": 514,
+  "arquivos_mudados_7d": 520,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -203,15 +203,15 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 26
-   },
-   {
-    "arquivo": "package.json",
     "mudancas": 24
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 22
+   },
+   {
     "arquivo": "deno.lock",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 274
+    "commits": 275
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 13
+    "commits": 12
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 3899,
-  "arquivos_codigo": 2774,
-  "linhas_codigo": 471784,
+  "arquivos_total": 3904,
+  "arquivos_codigo": 2776,
+  "linhas_codigo": 472227,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 497,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 743,
+  "migrations": 746,
   "cron_jobs": 42,
   "testes": 363,
   "workflows": 32,
@@ -592,7 +592,7 @@
   },
   "src/components": {
    "arquivos": 1291,
-   "linhas": 202119
+   "linhas": 202145
   },
   "src/config": {
    "arquivos": 7,
@@ -647,8 +647,8 @@
    "linhas": 797
   },
   "supabase/functions": {
-   "arquivos": 366,
-   "linhas": 72572
+   "arquivos": 368,
+   "linhas": 72989
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -782,7 +782,7 @@
   "console_log": 167,
   "ts_ignore": 0,
   "eslint_disable": 9,
-  "todos": 8,
+  "todos": 9,
   "arquivos_acima_500_linhas": 75
  },
  "todos": [
@@ -827,6 +827,12 @@
    "linha": 5,
    "tipo": "TODO",
    "texto": "INSERT em sales falhava (`record \"new\" has no field \"value\"`,"
+  },
+  {
+   "arquivo": "supabase/functions/helpdesk-sync/index.ts",
+   "linha": 203,
+   "tipo": "TODO",
+   "texto": "ticket para a primeira conta do"
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8b4076aa7f` · branch `main` · 2026-12-04 14:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6c88fbfc50` · branch `main` · 2026-12-04 14:36 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1578,7 +1578,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `offline` | compara | `src/components/arena/ArenaStatusBadge.tsx` |
 | `status` | `ok` | compara, escreve | `src/components/admin/AdminSystemStatus.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/pipeline/SLADashboard.tsx`<br>… +9 |
 | `status` | `online` | escreve | `src/components/arena/ArenaStatusBadge.tsx` |
-| `status` | `open` | compara, filtra | `src/pages/ClientHealthScore.tsx`<br>`supabase/functions/ai-copilot/index.ts`<br>`supabase/functions/customer-success-360/index.ts` |
+| `status` | `open` | compara, escreve, filtra | `src/pages/ClientHealthScore.tsx`<br>`supabase/functions/ai-copilot/index.ts`<br>`supabase/functions/customer-success-360/index.ts`<br>`supabase/functions/helpdesk-sync/vinculo_test.ts` |
 | `status` | `overdue` | escreve | `src/components/bi/ChurnTaskCompletionCard.tsx` |
 | `status` | `overloaded` | compara | `supabase/functions/territory-optimization/index.ts` |
 | `status` | `paid` | compara, escreve | `src/components/customer-success/CustomerSuccess360Hub.tsx`<br>`src/hooks/useCommissionBonusAwards.ts`<br>`src/hooks/useCommissions.ts`<br>`src/pages/AdminAuditoriaPremiacoes.tsx`<br>`src/pages/Comissoes.tsx`<br>… +2 |
@@ -1587,7 +1587,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
 | `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
 | `status` | `pendente` | compara | `src/components/admin/AdminSystemStatus.tsx` |
-| `status` | `pending` | compara, escreve, filtra | `src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>`src/components/clients/OrdersTimeline.tsx`<br>… +58 |
+| `status` | `pending` | compara, escreve, filtra | `src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>`src/components/clients/OrdersTimeline.tsx`<br>… +59 |
 | `status` | `pending_approval` | compara, filtra | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | `status` | `permanent` | compara | `src/hooks/email/failedDraftsHelpers.ts` |
 | … +147 linhas — lista completa em `context.json` | | | |
@@ -3278,7 +3278,8 @@ _nenhum item encontrado_
 | `AUTH_USER` | `"22222222-2222-2222-2222-222222222222"` | `supabase/functions/execute-workflow/contracts_test.ts` |
 | `HIT_TTL_MS` | `90` | `supabase/functions/geocode-proxy/index.ts` |
 | `MISS_TTL_MS` | `14` | `supabase/functions/geocode-proxy/index.ts` |
-| `PAGE_LIMIT` | `50` | `supabase/functions/helpdesk-sync/index.ts` |
+| `TAMANHO_DA_PAGINA` | `100` | `supabase/functions/helpdesk-sync/vinculo.ts` |
+| `MAX_PAGINAS` | `10` | `supabase/functions/helpdesk-sync/vinculo.ts` |
 | `MAX_INBOUND_EMAIL_BODY_BYTES` | `256` | `supabase/functions/inbound-email-webhook/index.ts` |
 | `DB_CHUNK` | `100` | `supabase/functions/lead-scoring/index.ts` |
 | `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/index.ts` |
@@ -3931,6 +3932,7 @@ _nenhum item encontrado_
 | 10000 | `supabase/functions/generate-revenue-forecast/index.ts` |
 | 5000 | `supabase/functions/generate-revenue-forecast/index.ts` |
 | 1 | `supabase/functions/helpdesk-sync/index.ts` |
+| 1 | `supabase/functions/helpdesk-sync/vinculo.ts` |
 | 1 | `supabase/functions/inbound-email-webhook/index.ts` |
 | 2 | `supabase/functions/inbound-email-webhook/index.ts` |
 | 2000 | `supabase/functions/lead-scoring/index.ts` |
@@ -3974,8 +3976,7 @@ _nenhum item encontrado_
 | 50000 | `supabase/functions/recompute-stage-baselines/index.ts` |
 | 1000 | `supabase/functions/renewal-automation/index.ts` |
 | 500 | `supabase/functions/report-embed-public/index.ts` |
-| 500 | `supabase/functions/revenue-forecast-ai/index.ts` |
-| … +42 linhas — lista completa em `context.json` | |
+| … +43 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4147,6 +4148,7 @@ _nenhum item encontrado_
 | Formato não suportado. Use MP3, WAV, WEBM, OGG ou M4A. | `src/components/conversational/CallRecordingUploader.tsx` |
 |              className= | `src/components/conversational/LiveIntelligenceFeed.tsx` |
 | Intervalo inválido | `src/components/customer-success/CustomerSuccess360Hub.tsx` |
+| ${provider}: ${partes.join( | `src/components/customer-success/HelpdeskConnectorPanel.tsx` |
 | Falha em ${provider}: ${err instanceof Error ? err.message :  | `src/components/customer-success/HelpdeskConnectorPanel.tsx` |
 | Falha: ${err instanceof Error ? err.message :  | `src/components/customer-success/HelpdeskConnectorPanel.tsx` |
 | Falha: ${err instanceof Error ? err.message :  | `src/components/customer-success/SurveyTriggerDialog.tsx` |
@@ -4280,8 +4282,7 @@ _nenhum item encontrado_
 |              className= | `src/components/win-loss/WebhookHealthPanel.tsx` |
 | Falha ao copiar | `src/components/win-loss/WebhookSubscriptionLatestList.tsx` |
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
-| useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
-| … +739 linhas — lista completa em `context.json` | |
+| … +740 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5267,4 +5268,4 @@ _nenhum item encontrado_
 | Paginação completa com ORDER estável: `.limit(1000)` solto lia só a | `supabase/functions/bitrix24-sync/index.ts` |
 | os dois, o marcador expira e o próximo run reclama. | `supabase/functions/bitrix24-sync/index.ts` |
 | ux_icp_data_bitrix_id. O lease expira por TTL — um run morto não | `supabase/functions/bitrix24-sync/index.ts` |
-| … +238 linhas — lista completa em `context.json` | |
+| … +242 linhas — lista completa em `context.json` | |
