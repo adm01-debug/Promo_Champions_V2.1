@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { partitionNotificationBatch } from "../_shared/notification-categories.ts";
@@ -16,36 +17,47 @@ Deno.serve(withRequestId("qbr-scheduler", async (req, _ctx) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Agenda QBRs e cria eventos/notificações de todos os vendedores —
-    // exige JWT de usuário com papel admin/manager.
-    let caller;
-    try {
-      caller = await getUserClient(req);
-    } catch (error) {
-      if (error instanceof UnauthorizedError) {
-        return new Response(JSON.stringify({ error: "unauthorized" }), {
-          status: 401,
+    // Chamada de usuario (admin/manager) OU do pg_cron (X-Cron-Secret /
+    // service_role), que roda sem JWT de usuario.
+    // Bypass de RLS necessario: agendamento de QBRs cobre schedules e owners de toda a equipe.
+    const serviceClient = getServiceClient(
+      "agendamento de QBRs cobre schedules e owners de toda a equipe",
+    );
+    const isCronCall = await isAuthorizedCronRequest(req, async () => {
+      const { data, error } = await serviceClient
+        .from("_internal_secrets")
+        .select("value")
+        .eq("key", "coaching_cron_secret")
+        .maybeSingle();
+      if (error) throw error;
+      return (data as { value?: string | null } | null)?.value;
+    });
+    if (!isCronCall) {
+      let caller;
+      try {
+        caller = await getUserClient(req);
+      } catch (error) {
+        if (error instanceof UnauthorizedError) {
+          return new Response(JSON.stringify({ error: "unauthorized" }), {
+            status: 401,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        throw error;
+      }
+      const { data: isPrivileged, error: roleError } = await caller.client.rpc(
+        "is_admin_or_manager" as never,
+        { _user_id: caller.userId } as never,
+      );
+      if (roleError) throw roleError;
+      if (!isPrivileged) {
+        return new Response(JSON.stringify({ error: "forbidden" }), {
+          status: 403,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      throw error;
     }
-    const { data: isPrivileged, error: roleError } = await caller.client.rpc(
-      "is_admin_or_manager" as never,
-      { _user_id: caller.userId } as never,
-    );
-    if (roleError) throw roleError;
-    if (!isPrivileged) {
-      return new Response(JSON.stringify({ error: "forbidden" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Bypass de RLS necessário: agenda QBRs e notifica todos os owners.
-    const supabase = getServiceClient(
-      "agendamento de QBRs cobre schedules e owners de toda a equipe",
-    );
+    const supabase = serviceClient;
     const body = await req.json().catch(() => ({}));
     const action = body.action ?? "schedule_and_create_events";
 

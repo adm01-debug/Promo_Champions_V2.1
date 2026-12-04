@@ -9,6 +9,7 @@ import {
   isOpenSaleStatus,
   isWonSaleStatus,
 } from "../_shared/sale-statuses.ts";
+import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 
 
@@ -53,11 +54,28 @@ Deno.serve(withRequestId("calibrate-win-probability", async (req, ctx) => {
   }
 
   try {
-    const caller = await getUserClient(req);
-    const { data: isManager, error: roleError } = await caller.client.rpc(
-      "is_admin_or_manager" as never,
-      { _user_id: caller.userId } as never,
+    // Job interno do pg_cron chega com apikey + X-Cron-Secret, sem JWT: exigir
+    // JWT fazia o agendamento responder 401 e a automacao nunca rodar. Chamada
+    // humana continua exigindo JWT + papel privilegiado.
+    const serviceClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    const cronCall = await isAuthorizedCronRequest(req, async () => {
+      const { data } = await serviceClient
+        .from("_internal_secrets")
+        .select("value")
+        .eq("key", "coaching_cron_secret")
+        .maybeSingle();
+      return (data?.value as string) ?? null;
+    });
+    const caller = cronCall ? null : await getUserClient(req);
+    const { data: isManager, error: roleError } = cronCall
+      ? { data: true, error: null }
+      : await caller!.client.rpc(
+          "is_admin_or_manager" as never,
+          { _user_id: caller!.userId } as never,
+        );
     if (roleError) throw roleError;
     if (!isManager) {
       return errorEnvelope("FORBIDDEN", "apenas admin/manager", {
