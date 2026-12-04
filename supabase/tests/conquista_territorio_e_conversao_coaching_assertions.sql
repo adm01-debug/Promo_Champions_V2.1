@@ -62,9 +62,13 @@ DECLARE
   v_territory_lost TEXT := 'territorio-teste-perdido-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
   v_territory_upd TEXT := 'territorio-teste-update-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
   v_territory_orfao TEXT := 'territorio-teste-orfao-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
+  v_nome_conv TEXT := 'territorio-convergencia-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
   v_sale_id UUID;
   v_rev NUMERIC;
   v_deals INT;
+  v_tgtype INT;
+  v_colunas NAME[];
+  v_src TEXT;
   v_session_id UUID;
   v_owner_id UUID;
   v_historico INT;
@@ -196,6 +200,88 @@ BEGIN
 
   RAISE NOTICE 'OK: venda closed conquistou territorio e entrou nas CTEs de conversao (pre=%, post=%, pre_ticket=%)', v_pre, v_post, v_pre_ticket;
   RAISE NOTICE 'OK: update recomputa o total (sem duplicar) e venda sem vendedor nao conquista territorio';
+
+  -- --------------------------------------------------------------------------
+  -- 6. Regressão estrutural do trigger e das funções de conquista
+  --    Resgatado da #908. O comportamento acima cobre o dado; esta parte pega
+  --    se alguém reverter o trigger para AFTER INSERT ou voltar a somar.
+  -- --------------------------------------------------------------------------
+  SELECT t.tgtype, ARRAY(SELECT a.attname FROM pg_attribute a
+                          WHERE a.attrelid = t.tgrelid AND a.attnum = ANY(t.tgattr::smallint[])
+                          ORDER BY a.attname)
+    INTO v_tgtype, v_colunas
+    FROM pg_trigger t WHERE t.tgname = 'tr_territory_conquest' AND t.tgrelid = 'public.sales'::regclass;
+  IF v_tgtype IS NULL THEN
+    RAISE EXCEPTION 'tr_territory_conquest nao existe em public.sales';
+  END IF;
+  IF (v_tgtype::int & 4) = 0 OR (v_tgtype::int & 16) = 0 THEN
+    RAISE EXCEPTION 'tr_territory_conquest voltou a ser so AFTER INSERT (tgtype=%)', v_tgtype;
+  END IF;
+  IF v_colunas <> ARRAY['amount','salesperson_id','status']::name[] THEN
+    RAISE EXCEPTION 'lista de colunas do UPDATE mudou: % (esperado amount, salesperson_id, status)', v_colunas;
+  END IF;
+
+  -- A recomputação mora em private.sincronizar_territorio(), para onde o
+  -- trigger delega. Conferir as duas pontas: o handler delega e a fonte única
+  -- recomputa por SUM/COUNT em vez de acumular.
+  SELECT pg_get_functiondef(p.oid) INTO v_src FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+   WHERE n.nspname = 'private' AND p.proname = 'handle_territory_conquest';
+  IF v_src IS NULL THEN
+    RAISE EXCEPTION 'private.handle_territory_conquest nao existe';
+  END IF;
+  IF v_src ~* 'total_revenue\s*\+' THEN
+    RAISE EXCEPTION 'private.handle_territory_conquest voltou a ACUMULAR: com o trigger em UPDATE isso conta a mesma venda a cada mudanca';
+  END IF;
+  IF v_src !~* 'sincronizar_territorio' AND v_src !~* 'SUM\s*\(\s*(NEW\.)?amount\s*\)' THEN
+    RAISE EXCEPTION 'private.handle_territory_conquest nao recomputa nem delega para sincronizar_territorio';
+  END IF;
+
+  SELECT pg_get_functiondef(p.oid) INTO v_src FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+   WHERE n.nspname = 'private' AND p.proname = 'sincronizar_territorio';
+  IF v_src IS NULL THEN
+    RAISE EXCEPTION 'private.sincronizar_territorio nao existe (fonte unica do territorio)';
+  END IF;
+  IF v_src !~* 'SUM\s*\(\s*s\.amount\s*\)' OR v_src !~* 'COUNT\s*\(\s*\*\s*\)' THEN
+    RAISE EXCEPTION 'private.sincronizar_territorio nao recomputa por SUM(amount)/COUNT(*)';
+  END IF;
+  IF v_src !~* 'salesperson_id\s+IS\s+NOT\s+NULL' THEN
+    RAISE EXCEPTION 'private.sincronizar_territorio voltou a deixar venda sem vendedor virar dona';
+  END IF;
+
+  SELECT pg_get_functiondef(p.oid) INTO v_src FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+   WHERE n.nspname = 'private' AND p.proname = 'update_territory_conquests';
+  IF v_src IS NOT NULL THEN
+    IF v_src ~* '''won''' AND v_src !~* 'deal_status' THEN
+      RAISE EXCEPTION 'private.update_territory_conquests voltou ao status cru: ignora vendas gravadas como closed e diverge do trigger';
+    END IF;
+    IF v_src !~* 'deal_status' THEN
+      RAISE EXCEPTION 'private.update_territory_conquests nao usa deal_status';
+    END IF;
+  END IF;
+  RAISE NOTICE 'OK: estrutura do trigger (INSERT+UPDATE OF %) e das funcoes de conquista conferida', v_colunas;
+
+  -- --------------------------------------------------------------------------
+  -- 7. O recomputo por NOME tem de concordar com o trigger
+  --    Antes, update_territory_conquests filtrava `status IN ('won','completed')`
+  --    e devolvia rev=0/owner=NULL para o mesmo território que o trigger
+  --    calculava como 9000. Aqui as duas fontes são medidas sobre a mesma venda.
+  -- --------------------------------------------------------------------------
+  INSERT INTO public.territories (id, name, total_revenue, total_deals)
+  VALUES (gen_random_uuid(), v_nome_conv, 0, 0);
+
+  INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id)
+  VALUES ('Cliente Convergencia', v_nome_conv, 9000.00, 'closed', 'subscription', v_salesperson_id);
+
+  PERFORM private.update_territory_conquests();
+  SELECT total_revenue, total_deals INTO v_rev, v_deals
+    FROM public.territories WHERE name = v_nome_conv;
+  IF v_rev <> 9000.00 OR v_deals <> 1 THEN
+    RAISE EXCEPTION 'recomputo_por_nome_ignora_closed: rev=% deals=% (esperado 9000.00 / 1, o trigger ja ve essa venda)', v_rev, v_deals;
+  END IF;
+  RAISE NOTICE 'OK: recomputo por nome concorda com o trigger (rev=%, deals=%) para venda closed', v_rev, v_deals;
 END $$;
 
 ROLLBACK;

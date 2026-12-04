@@ -209,3 +209,77 @@ CREATE TRIGGER tr_territory_conquest
 -- territory_id. A função continua existindo e pode ser chamada à mão como
 -- recomputo pontual por nome — só não roda mais automática a cada venda.
 DROP TRIGGER IF EXISTS update_territories_on_sale ON public.sales;
+-- ============================================================================
+-- (6) update_territory_conquests: passa a usar deal_status
+-- ============================================================================
+-- (6) O recomputo por NOME (chamável à mão depois do item 5) continuava com
+--     `status IN ('won','completed')` em três lugares, herdado de
+--     20261005210000. Medido em Postgres 16 descartável: com uma venda `closed`
+--     de 9.000, o trigger via `closed` e gravava 9000, mas a chamada manual
+--     devolvia rev=0.00 / deals=0 / owner=NULL para o mesmo território — as
+--     duas fontes divergiam sobre o mesmo dado. Agora usa deal_status, que já
+--     normaliza `closed` em completed (mesma regra do item (a) da migration
+--     anterior). O corpo é idêntico ao vigente; só o filtro de status muda.
+CREATE OR REPLACE FUNCTION private.update_territory_conquests()
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    territory_rec RECORD;
+    top_owner_id UUID;
+    top_revenue NUMERIC;
+    total_deals_val INTEGER;
+    total_revenue_val NUMERIC;
+    old_owner_id UUID;
+    v_territory_id UUID;
+BEGIN
+    FOR territory_rec IN
+        SELECT DISTINCT COALESCE(product_name, category, 'Outros') as t_name
+          FROM public.sales
+         WHERE deal_status = 'completed'::public.deal_status
+    LOOP
+        SELECT salesperson_id, SUM(amount) INTO top_owner_id, top_revenue
+        FROM public.sales
+        WHERE COALESCE(product_name, category, 'Outros') = territory_rec.t_name
+          AND deal_status = 'completed'::public.deal_status
+          AND salesperson_id IS NOT NULL
+        GROUP BY salesperson_id
+        ORDER BY 2 DESC
+        LIMIT 1;
+
+        SELECT SUM(amount), COUNT(*) INTO total_revenue_val, total_deals_val
+        FROM public.sales
+        WHERE COALESCE(product_name, category, 'Outros') = territory_rec.t_name
+          AND deal_status = 'completed'::public.deal_status;
+
+        -- Dono anterior lido ANTES do upsert: é o que define conquista real.
+        SELECT current_owner_id INTO old_owner_id
+        FROM public.territories WHERE name = territory_rec.t_name;
+
+        INSERT INTO public.territories (name, current_owner_id, total_revenue, total_deals, conquered_at)
+        VALUES (territory_rec.t_name, top_owner_id, total_revenue_val, total_deals_val, now())
+        ON CONFLICT (name) DO UPDATE
+        SET current_owner_id = COALESCE(EXCLUDED.current_owner_id, territories.current_owner_id),
+            total_revenue = EXCLUDED.total_revenue,
+            total_deals = EXCLUDED.total_deals,
+            conquered_at = CASE WHEN territories.current_owner_id IS NULL OR territories.current_owner_id <> EXCLUDED.current_owner_id THEN now() ELSE territories.conquered_at END,
+            updated_at = now();
+
+        IF top_owner_id IS NOT NULL
+           AND (old_owner_id IS NULL OR old_owner_id <> top_owner_id) THEN
+             SELECT id INTO v_territory_id
+             FROM public.territories WHERE name = territory_rec.t_name;
+
+             UPDATE public.territory_history
+                SET lost_at = now()
+              WHERE territory_id = v_territory_id
+                AND lost_at IS NULL;
+
+             INSERT INTO public.territory_history (territory_id, salesperson_id, revenue_contribution, deals_count, conquered_at)
+             VALUES (v_territory_id, top_owner_id, top_revenue, total_deals_val, now());
+        END IF;
+    END LOOP;
+END;
+$function$;
