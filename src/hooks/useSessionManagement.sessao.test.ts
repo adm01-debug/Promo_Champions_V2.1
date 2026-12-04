@@ -63,4 +63,24 @@ describe('useSessionManagement — contrato de segurança', () => {
     // O caminho de deslogar tem de vir DEPOIS do desvio de sessão ausente.
     expect(posSemSessao).toBeLessThan(posSignOut);
   });
+
+  it('encerra a sessão após 30 minutos sem atividade', () => {
+    const trecho = FONTE.slice(
+      FONTE.indexOf('const checkSession'),
+      FONTE.indexOf('// Verificar imediatamente')
+    );
+    // Sem relógio de inatividade, a única barreira era a expiração absoluta
+    // de 24h — docs/SECURITY.md promete 30 minutos.
+    expect(FONTE).toMatch(/IDLE_TIMEOUT_MS\s*=\s*30\s*\*\s*60\s*\*\s*1000/);
+    const posIdle = trecho.indexOf('readLastActivity() > IDLE_TIMEOUT_MS');
+    expect(posIdle).toBeGreaterThan(-1);
+    // Depois do desvio de sessão inválida, para não mascarar o motivo real.
+    expect(posIdle).toBeGreaterThan(trecho.indexOf('if (!valid)'));
+  });
+
+  it('atividade é gravada nos eventos de interação, não só no clique', () => {
+    expect(FONTE).toMatch(/writeLastActivity\(Date\.now\(\)\)/);
+    expect(FONTE).toMatch(/addEventListener\('scroll'/);
+    expect(FONTE).toMatch(/addEventListener\('visibilitychange'/);
+  });
 });
