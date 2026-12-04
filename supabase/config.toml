@@ -119,3 +119,8 @@ verify_jwt = false
 # function; ver supabase/functions/ranking-api/index.ts.
 [functions.ranking-api]
 verify_jwt = false
+
+# Job interno do cron de drenagem da fila `webhook_outbox` (migration 20261208210000).
+# Sem JWT; autenticação por X-Cron-Secret (isAuthorizedCronRequest) no handler.
+[functions.webhook-outbox-drain]
+verify_jwt = false
