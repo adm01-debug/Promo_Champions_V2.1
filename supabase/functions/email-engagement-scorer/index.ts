@@ -6,6 +6,7 @@ import {
   getUserClient,
   UnauthorizedError,
 } from "../_shared/auth-client.ts";
+import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 interface Body {
   sale_ids?: string[];
@@ -25,22 +26,35 @@ Deno.serve(withRequestId("email-engagement-scorer", async (req, _ctx) => {
 
   try {
     // Recalcula scores de engajamento de sales de toda a equipe — exige
-    // JWT de usuário com papel admin/manager.
-    let caller;
-    try {
-      caller = await getUserClient(req);
-    } catch (error) {
-      if (error instanceof UnauthorizedError) {
-        return new Response(JSON.stringify({ error: "unauthorized" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+    // Job interno do pg_cron chama com apikey + X-Cron-Secret, sem JWT de
+    // usuario: exigi-lo fazia o agendamento responder 401 e a automacao nunca
+    // rodar. Chamada humana continua exigindo JWT + papel privilegiado.
+    const serviceClient = getServiceClient("job interno agendado: le apenas o segredo compartilhado do cron");
+    const cronCall = await isAuthorizedCronRequest(req, async () => {
+      const { data } = await serviceClient
+        .from("_internal_secrets")
+        .select("value")
+        .eq("key", "coaching_cron_secret")
+        .maybeSingle();
+      return (data?.value as string) ?? null;
+    });
+    let caller: Awaited<ReturnType<typeof getUserClient>> | null = null;
+    if (!cronCall) {
+      try {
+        caller = await getUserClient(req);
+      } catch (error) {
+        if (error instanceof UnauthorizedError) {
+          return new Response(JSON.stringify({ error: "unauthorized" }), {
+            status: 401,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        throw error;
       }
-      throw error;
     }
-    const { data: isPrivileged, error: roleError } = await caller.client.rpc(
+    const { data: isPrivileged, error: roleError } = await caller!.client.rpc(
       "is_admin_or_manager" as never,
-      { _user_id: caller.userId } as never,
+      { _user_id: caller!.userId } as never,
     );
     if (roleError) throw roleError;
     if (!isPrivileged) {
