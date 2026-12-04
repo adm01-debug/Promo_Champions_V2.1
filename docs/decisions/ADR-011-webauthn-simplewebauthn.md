@@ -1,4 +1,4 @@
-# ADR-010: WebAuthn/passkeys com verificação criptográfica real (SimpleWebAuthn)
+# ADR-011: WebAuthn/passkeys com verificação criptográfica real (SimpleWebAuthn)
 
 **Data:** 2026-10-01
 **Status:** Aceito
