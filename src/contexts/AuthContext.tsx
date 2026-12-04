@@ -154,7 +154,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onTimeout: () => {
       toast({
         title: 'Sessão encerrada por inatividade',
-        description: 'Por segurança, você foi desconectado após 30 minutos sem atividade.',
+        description:
+          'Por segurança, você foi desconectado após 30 minutos sem atividade.',
         variant: 'destructive',
       });
       void signOut();
