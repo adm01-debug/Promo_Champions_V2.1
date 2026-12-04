@@ -27,14 +27,18 @@ export function useLevelUpCelebration() {
   // Clear celebrated events and pending animations on component unmount
   useEffect(() => {
     isMountedRef.current = true;
+    const celebratedLevelsRefCurrent = celebratedLevelsRef;
+    const celebratedMilestonesRefCurrent = celebratedMilestonesRef;
+    const timersRefCurrent = timersRef;
+    const intervalsRefCurrent = intervalsRef;
     return () => {
       isMountedRef.current = false;
-      celebratedLevelsRef.current.clear();
-      celebratedMilestonesRef.current.clear();
-      timersRef.current.forEach(clearTimeout);
-      intervalsRef.current.forEach(clearInterval);
-      timersRef.current = [];
-      intervalsRef.current = [];
+      celebratedLevelsRefCurrent.current.clear();
+      celebratedMilestonesRefCurrent.current.clear();
+      timersRefCurrent.current.forEach(clearTimeout);
+      intervalsRefCurrent.current.forEach(clearInterval);
+      timersRefCurrent.current = [];
+      intervalsRefCurrent.current = [];
     };
   }, []);
 
