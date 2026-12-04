@@ -419,7 +419,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 560,
+   "usado_por": 562,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -2658,19 +2658,21 @@
     "pages",
     "pages/admin"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
    "arquivo": "src/utils/reportDownload.ts",
    "camada": "utils",
    "exports": [
+    "ReportFormat",
+    "buildReportFile",
     "downloadClientsReport",
     "downloadProductsReport",
     "downloadSalesReport"
    ],
    "export_default": null,
-   "linhas": 176,
+   "linhas": 302,
    "tabelas": [
     "category_metrics",
     "clients",
@@ -2682,7 +2684,10 @@
    "edges": [],
    "env": [],
    "externos": [
-    "date-fns"
+    "date-fns",
+    "exceljs",
+    "jspdf",
+    "jspdf-autotable"
    ],
    "zod_schemas": 0,
    "flags": [],
@@ -2691,7 +2696,7 @@
    "usado_por_modulos": [
     "pages"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   }
  ]

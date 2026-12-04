@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c77d149c72` · branch `main` · 2026-12-04 07:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `21dbb555e8` · branch `main` · 2026-12-04 07:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,13 +307,15 @@
 | `sale_notifications_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 49 colunas | migration |
 | `sales_battles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| … +350 linhas — lista completa em `context.json` | | | |
+| … +353 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
 | Tabela | Colunas | Valores | Origem |
 |---|---|---|---|
 | `feature_flags` | `key, description, is_enabled, rollout_percentage` | `('race_smart_notifications', 'Kill-switch das notificações contextuais da Arena (rival ultrapassou, perto do pódio, última hora)', true, 100) ON CONFLICT (key) DO NOTHING` | `supabase/migrations/20261002000000_seed_race_smart_notifications_flag.sql` |
+| `sla_policies` | `stage, max_hours, warning_hours, description` | `('lead', 72, 48, 'Lead novo deve ser contatado em ate 3 dias'), ('pending', 72, 48, 'Negocio em aberto sem avanco por mais de 3 dias'), ('prospecting', 120, 96, 'Prospeccao deve avancar em ate 5 dias'), ('qualified', 168, 120, 'Qualificado deve receber proposta em 1 semana'), ('proposal', 120, 72, 'Proposta deve ser respondida em 5 dias'), ('negotiation', 168, 120, 'Negociacao nao deve passar de 1 …` | `supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql` |
+| `sla_violations` | `sale_id, policy_id, stage, hours_in_stage, status` | `(_row.sale_id, _row.policy_id, _row.stage, _hours, _new_status) ON CONFLICT (sale_id, stage) WHERE resolved_at IS NULL DO UPDATE SET policy_id = EXCLUDED.policy_id, hours_in_stage = EXCLUDED.hours_in_stage, status = EXCLUDED.status` | `supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql` |
 | `auth.users` | `id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, last_sign_in_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new, email_change_token_current, phone_change, phone_change_token, reauthentication_token` | `( '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'admin.seed@promobrindes.test', crypt('Password123!', gen_salt('bf')), '2026-01-01 00:00:00+00', '2026-01-01 00:00:00+00', '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, '2026-01-01 00:00:00+00', '2026-01-01 00:00:00+00', '', '', '', '', '', '', '', '' ) ON CONFLIC …` | `supabase/seed.sql` |
 | `auth.identities` | `id, provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at` | `( '00000000-0000-0000-0000-0000000000a1', 'admin.seed@promobrindes.test', '00000000-0000-0000-0000-000000000001', '{"sub":"00000000-0000-0000-0000-000000000001","email":"admin.seed@promobrindes.test"}'::jsonb, 'email', '2026-01-01 00:00:00+00', '2026-01-01 00:00:00+00', '2026-01-01 00:00:00+00' ) ON CONFLICT (id) DO NOTHING` | `supabase/seed.sql` |
 | `user_roles` | `id, user_id, role, created_at, updated_at` | `( '00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000001', 'admin', '2026-01-01 00:00:00+00', '2026-01-01 00:00:00+00' ) ON CONFLICT DO NOTHING` | `supabase/seed.sql` |
@@ -351,7 +353,7 @@
 | status | valor `behind` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/GhostStatusBadge.tsx` |
 | status | valor `finished` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/admin/SeasonsManagerTable.tsx`<br>`compara:src/hooks/race/useMyCareer.ts`<br>`escreve:supabase/functions/process-race-event/index.ts`<br>`escreve:supabase/functions/start-race-season/index.ts` |
 | status | valor `unqualified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/sdr/MQLQualificationForm.tsx` |
-| status | valor `expired` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/security/PasswordResetApproval.tsx`<br>`compara:src/hooks/useQuotes.ts`<br>`escreve:supabase/functions/check-quote-expiration/index.ts`<br>`escreve:supabase/functions/send-password-reset/index.ts` |
+| status | valor `expired` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/security/PasswordResetApproval.tsx`<br>`escreve:supabase/functions/check-quote-expiration/index.ts`<br>`escreve:supabase/functions/send-password-reset/index.ts` |
 | status | valor `exited` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/sequences/sequenceHelpers.ts` |
 | status | valor `signed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/AssinaturaDigital.tsx`<br>`escreve:src/hooks/useDigitalSignatures.ts` |
 | status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/auth/useMfaEnforcement.ts`<br>`compara:src/hooks/useMFA.ts` |
@@ -435,6 +437,9 @@
 | status | valor `go` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/StartLights.tsx` |
 | status | valor `high_interest` para `to_stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/sales/cadence/CadenceFunnelConfig.tsx` |
 | status | valor `converted` para `new_status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/useQuotes.ts` |
+| status | valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
+| status | valor `na_media` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
+| status | valor `acima` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx`<br>`compara:src/pages/cicloDeVendas.ts`<br>`escreve:src/pages/cicloDeVendas.ts` |
 | status | valor `unresolved` para `resolution_status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/analyze-objection-handling/index.ts` |
 | status | valor `injected` para `lovable_browser_auth_status` usado no código não existe em nenhum enum do banco/TS | `compara:tests/a11y/routes.ts` |
 | coluna | coluna `deal_name` usada no código não existe no schema de `sales` |  |
@@ -685,7 +690,7 @@
 - `status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 405/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
+- 403/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

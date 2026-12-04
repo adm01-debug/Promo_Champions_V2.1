@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2664)",
-   "SQL (751)",
+   "TypeScript (2687)",
+   "SQL (754)",
    "Markdown (248)",
    "JavaScript (78)",
    "YAML (34)",
@@ -2083,7 +2083,7 @@
    },
    {
     "papel": "admin",
-    "ocorrencias": 23
+    "ocorrencias": 25
    },
    {
     "papel": "closer",
@@ -2106,12 +2106,12 @@
     "ocorrencias": 14
    },
    {
-    "papel": "region",
+    "papel": "manager",
     "ocorrencias": 10
    },
    {
-    "papel": "manager",
-    "ocorrencias": 9
+    "papel": "region",
+    "ocorrencias": 10
    },
    {
     "papel": "authenticated",
@@ -2143,6 +2143,10 @@
    },
    {
     "papel": "group",
+    "ocorrencias": 3
+   },
+   {
+    "papel": "salesperson",
     "ocorrencias": 3
    },
    {
@@ -2183,10 +2187,6 @@
    },
    {
     "papel": "row",
-    "ocorrencias": 2
-   },
-   {
-    "papel": "salesperson",
     "ocorrencias": 2
    },
    {
@@ -2315,6 +2315,7 @@
    "fn_admin_platform_slo",
    "fn_admin_replay_dead_letter_ingest_job",
    "fn_admin_web_vitals_p75",
+   "get_user_permissions",
    "has_phone_consent",
    "has_role",
    "is_admin_or_manager",

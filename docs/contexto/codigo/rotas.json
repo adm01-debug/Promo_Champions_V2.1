@@ -2528,7 +2528,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13
+   "arquivos_puxados": 14
   },
   {
    "protegida": false,
@@ -2695,7 +2695,9 @@
     "useReducedMotion",
     "useRef",
     "useState",
-    "useUpdateObjection"
+    "useUpdateObjection",
+    "useUsoDaBiblioteca",
+    "useVendasPerdidas"
    ],
    "hooks_locais": [
     "useAddObjection",
@@ -2703,17 +2705,20 @@
     "useIncrementObjectionUsage",
     "useObjectionsLibrary",
     "useReducedMotion",
-    "useUpdateObjection"
+    "useUpdateObjection",
+    "useUsoDaBiblioteca",
+    "useVendasPerdidas"
    ],
    "tabelas": [
-    "objections_library"
+    "objections_library",
+    "sales"
    ],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -8498,8 +8503,7 @@
    "rpcs": [
     "enroll_quote_in_cadence",
     "fn_convert_quote_to_sale",
-    "get_auto_paused_count",
-    "transition_sale_status"
+    "get_auto_paused_count"
    ],
    "edges": [
     "notify-quote-conversion",
@@ -8677,6 +8681,7 @@
     "useQuoteCadences",
     "useReducedMotion",
     "useRef",
+    "useRegistrarPerda",
     "useResumeCadence",
     "useRetryMutation",
     "useSalesData",
@@ -8750,6 +8755,7 @@
     "useQuoteCadenceStats",
     "useQuoteCadences",
     "useReducedMotion",
+    "useRegistrarPerda",
     "useResumeCadence",
     "useRetryMutation",
     "useSalesData",
@@ -8827,7 +8833,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 110
+   "arquivos_puxados": 113
   },
   {
    "protegida": false,
@@ -8846,6 +8852,7 @@
    "hooks": [
     "useCallback",
     "useContext",
+    "useCreatePlaybook",
     "useCreatePlaybookItem",
     "useDeletePlaybookItem",
     "useDuplicatePlaybook",
@@ -8869,6 +8876,7 @@
     "useUpdatePlaybookItem"
    ],
    "hooks_locais": [
+    "useCreatePlaybook",
     "useCreatePlaybookItem",
     "useDeletePlaybookItem",
     "useDuplicatePlaybook",
@@ -8892,7 +8900,7 @@
    "papeis": [
     "tablist"
    ],
-   "arquivos_puxados": 29
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -10780,7 +10788,8 @@
     "win_probability_calibrations"
    ],
    "rpcs": [
-    "compute_pipeline_inspection"
+    "compute_pipeline_inspection",
+    "get_user_permissions"
    ],
    "edges": [
     "analyze-conversation",
@@ -11244,6 +11253,8 @@
    "hooks": [
     "useCallback",
     "useContext",
+    "useCreateSLAPolicy",
+    "useDeleteSLAPolicy",
     "useEffect",
     "useLocation",
     "useMemo",
@@ -11262,6 +11273,8 @@
     "useUpdateSLAPolicy"
    ],
    "hooks_locais": [
+    "useCreateSLAPolicy",
+    "useDeleteSLAPolicy",
     "useReducedMotion",
     "useResolveSLAViolation",
     "useSLAPolicies",
@@ -11280,7 +11293,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 20
   },
   {
    "protegida": false,

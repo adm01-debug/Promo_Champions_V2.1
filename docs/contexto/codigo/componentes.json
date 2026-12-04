@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1305,
+ "total": 1308,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -2117,7 +2117,7 @@
     "RevenueForecast"
    ],
    "export_default": null,
-   "linhas": 479,
+   "linhas": 489,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useStageProbabilities"
@@ -8389,7 +8389,7 @@
     "CelebrationOverlayProvider"
    ],
    "export_default": null,
-   "linhas": 237,
+   "linhas": 287,
    "dominio": "components/gamification",
    "hooks_locais": [
     "useAuth",
@@ -10305,12 +10305,28 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/pipeline/MotivoDePerdaDialog.tsx",
+   "exports": [
+    "MotivoDePerdaDialog"
+   ],
+   "export_default": null,
+   "linhas": 186,
+   "dominio": "components/pipeline",
+   "hooks_locais": [
+    "useRegistrarPerda"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/pipeline/PipelineBoard.tsx",
    "exports": [
     "PipelineBoard"
    ],
    "export_default": null,
-   "linhas": 649,
+   "linhas": 688,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
@@ -10507,6 +10523,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/playbooks/PlaybookFormDialog.tsx",
+   "exports": [
+    "PlaybookFormDialog"
+   ],
+   "export_default": null,
+   "linhas": 122,
+   "dominio": "components/playbooks",
+   "hooks_locais": [
+    "useCreatePlaybook"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/playbooks/PlaybookItemRow.tsx",
    "exports": [
     "PlaybookItemRow"
@@ -10526,7 +10558,7 @@
     "PlaybooksManager"
    ],
    "export_default": null,
-   "linhas": 209,
+   "linhas": 235,
    "dominio": "components/playbooks",
    "hooks_locais": [
     "usePlaybooks"
@@ -10843,7 +10875,7 @@
     "PricingIntelligenceHub"
    ],
    "export_default": null,
-   "linhas": 165,
+   "linhas": 192,
    "dominio": "components/pricing",
    "hooks_locais": [
     "usePricingIntelligence"
@@ -15119,7 +15151,7 @@
     "PermissionMatrix"
    ],
    "export_default": null,
-   "linhas": 385,
+   "linhas": 414,
    "dominio": "components/settings",
    "hooks_locais": [
     "useUserRoles"
@@ -15138,7 +15170,7 @@
     "PermissionRoleCards"
    ],
    "export_default": null,
-   "linhas": 112,
+   "linhas": 116,
    "dominio": "components/settings",
    "hooks_locais": [],
    "tabelas": [],
@@ -15588,6 +15620,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/sla/NovaPoliticaSLADialog.tsx",
+   "exports": [
+    "NovaPoliticaSLADialog"
+   ],
+   "export_default": null,
+   "linhas": 203,
+   "dominio": "components/sla",
+   "hooks_locais": [
+    "useCreateSLAPolicy"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/tasks/CreateTaskDialog.tsx",
    "exports": [
     "CreateTaskDialog"
@@ -15859,7 +15907,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 27,
+   "usado_por": 28,
    "orfao": false
   },
   {
@@ -15956,7 +16004,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 551,
+   "usado_por": 555,
    "orfao": false
   },
   {
@@ -16059,7 +16107,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 123,
+   "usado_por": 126,
    "orfao": false
   },
   {
@@ -16130,7 +16178,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 192,
+   "usado_por": 195,
    "orfao": false
   },
   {
@@ -16144,7 +16192,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 144,
+   "usado_por": 147,
    "orfao": false
   },
   {
@@ -16284,7 +16332,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 134,
+   "usado_por": 136,
    "orfao": false
   },
   {
@@ -16403,7 +16451,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 66,
+   "usado_por": 67,
    "orfao": false
   },
   {
@@ -16453,7 +16501,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 66,
+   "usado_por": 69,
    "orfao": false
   },
   {
@@ -17819,7 +17867,7 @@
     "salespeople"
    ],
    "edges": [],
-   "usado_por": 100,
+   "usado_por": 101,
    "orfao": false
   },
   {
@@ -18955,7 +19003,7 @@
     "ClosingTimePage"
    ],
    "export_default": "ClosingTimePage",
-   "linhas": 109,
+   "linhas": 151,
    "dominio": "pages",
    "hooks_locais": [
     "useClosingTime"
@@ -19883,9 +19931,12 @@
     "ObjectionsLibraryPage"
    ],
    "export_default": "ObjectionsLibraryPage",
-   "linhas": 96,
+   "linhas": 178,
    "dominio": "pages",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useUsoDaBiblioteca",
+    "useVendasPerdidas"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -20314,7 +20365,7 @@
     "Relatorios"
    ],
    "export_default": "Relatorios",
-   "linhas": 317,
+   "linhas": 329,
    "dominio": "pages",
    "hooks_locais": [
     "useReportMetrics"
@@ -20591,9 +20642,10 @@
     "SLATrackingPage"
    ],
    "export_default": "SLATrackingPage",
-   "linhas": 302,
+   "linhas": 414,
    "dominio": "pages",
    "hooks_locais": [
+    "useDeleteSLAPolicy",
     "useResolveSLAViolation",
     "useSLAPolicies",
     "useSLAViolations",

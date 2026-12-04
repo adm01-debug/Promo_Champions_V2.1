@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 735,
+ "migrations": 738,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -27331,7 +27331,7 @@
     "created_by->salespeople"
    ],
    "criada_em": "20251212212817_64502cca-2836-4466-b62d-f7cafbb0801b.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "sales-assistant-chat"
    ],
@@ -37004,7 +37004,7 @@
     "territory_id->territories"
    ],
    "criada_em": "20251212200226_932d9de6-0394-4b03-afef-1f3489abf03e.sql",
-   "usada_no_front": 112,
+   "usada_no_front": 114,
    "usada_em_edges": [
     "ai-copilot",
     "ai-email-composer",
@@ -41294,6 +41294,11 @@
      "nome": "idx_sla_violations_status",
      "colunas": "status",
      "unico": false
+    },
+    {
+     "nome": "uq_sla_violations_abertas",
+     "colunas": "sale_id, stage",
+     "unico": true
     }
    ],
    "fks": [
@@ -50905,6 +50910,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_user_permissions",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "grant_task_xp",
    "definida": true,
    "usada_em": 1
@@ -51147,7 +51157,7 @@
   {
    "nome": "transition_sale_status",
    "definida": true,
-   "usada_em": 5
+   "usada_em": 4
   },
   {
    "nome": "try_edge_job_lock",

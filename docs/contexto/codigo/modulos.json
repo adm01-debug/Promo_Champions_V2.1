@@ -540,7 +540,7 @@
    "modulo": "components/analytics",
    "arquivos": 53,
    "testes": 5,
-   "linhas": 10702,
+   "linhas": 10712,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3290,10 +3290,13 @@
    "rotas_http": [],
    "componentes": 5,
    "hooks_locais": [
+    "useAuth",
     "useBriefingHistory",
     "useGenerateBriefing",
+    "useIdleTimeout",
     "useLatestBriefing",
-    "usePermissions"
+    "usePermissions",
+    "useToast"
    ],
    "hooks_definidos": [],
    "edges": [
@@ -3301,9 +3304,12 @@
    ],
    "tabelas": [
     "executive_briefings",
+    "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "get_user_permissions"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -3595,9 +3601,9 @@
   },
   {
    "modulo": "components/gamification",
-   "arquivos": 24,
-   "testes": 0,
-   "linhas": 4446,
+   "arquivos": 25,
+   "testes": 1,
+   "linhas": 4613,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4725,6 +4731,7 @@
     "useRecordAchievement",
     "useReducedMotion",
     "useRegisterVoiceConsent",
+    "useRegistrarPerda",
     "useReindexBatch",
     "useReportMetrics",
     "useRescheduleCadenceTask",
@@ -5720,6 +5727,7 @@
     "useRecordAchievement",
     "useReducedMotion",
     "useRegisterVoiceConsent",
+    "useRegistrarPerda",
     "useReindexBatch",
     "useReportMetrics",
     "useRescheduleCadenceTask",
@@ -6199,13 +6207,13 @@
   },
   {
    "modulo": "components/pipeline",
-   "arquivos": 18,
-   "testes": 3,
-   "linhas": 3678,
+   "arquivos": 20,
+   "testes": 4,
+   "linhas": 4048,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 18,
+   "componentes": 19,
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
     "useAnalyzeAtRiskDeal",
@@ -6252,6 +6260,7 @@
     "useProspectCadences",
     "useQuoteCadenceStats",
     "useQuoteCadences",
+    "useRegistrarPerda",
     "useResumeCadence",
     "useRetryMutation",
     "useSalesData",
@@ -6351,6 +6360,7 @@
     ]
    },
    "importado_por_outros_modulos": [
+    "hooks",
     "pages"
    ],
    "depende_de_modulos": [
@@ -6432,14 +6442,15 @@
   },
   {
    "modulo": "components/playbooks",
-   "arquivos": 5,
-   "testes": 1,
-   "linhas": 787,
+   "arquivos": 6,
+   "testes": 2,
+   "linhas": 935,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 5,
+   "componentes": 6,
    "hooks_locais": [
+    "useCreatePlaybook",
     "useCreatePlaybookItem",
     "useDeletePlaybookItem",
     "useDuplicatePlaybook",
@@ -6636,8 +6647,8 @@
   {
    "modulo": "components/pricing",
    "arquivos": 13,
-   "testes": 6,
-   "linhas": 1945,
+   "testes": 7,
+   "linhas": 1972,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6931,8 +6942,7 @@
    "rpcs": [
     "enroll_quote_in_cadence",
     "fn_convert_quote_to_sale",
-    "get_auto_paused_count",
-    "transition_sale_status"
+    "get_auto_paused_count"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -7459,7 +7469,8 @@
     "win_probability_calibrations"
    ],
    "rpcs": [
-    "compute_pipeline_inspection"
+    "compute_pipeline_inspection",
+    "get_user_permissions"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -8261,7 +8272,7 @@
    "modulo": "components/settings",
    "arquivos": 26,
    "testes": 1,
-   "linhas": 5656,
+   "linhas": 5689,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8546,6 +8557,56 @@
     "framer-motion",
     "react-router-dom"
    ]
+  },
+  {
+   "modulo": "components/sla",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 203,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useCreateSLAPolicy",
+    "useDeleteSLAPolicy",
+    "useResolveSLAViolation",
+    "useSLAPolicies",
+    "useSLAViolations",
+    "useScanSLAViolations",
+    "useUpdateSLAPolicy"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "sla_policies",
+    "sla_violations"
+   ],
+   "rpcs": [
+    "check_sla_violations"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks"
+   ],
+   "pacotes_externos": []
   },
   {
    "modulo": "components/tasks",
@@ -8999,6 +9060,7 @@
     "useRecordAchievement",
     "useReducedMotion",
     "useRegisterVoiceConsent",
+    "useRegistrarPerda",
     "useReindexBatch",
     "useReportMetrics",
     "useRescheduleCadenceTask",
@@ -9716,6 +9778,7 @@
     "components/shared",
     "components/signature",
     "components/skeletons",
+    "components/sla",
     "components/tasks",
     "components/teams",
     "components/templates",
@@ -10354,9 +10417,9 @@
   },
   {
    "modulo": "hooks",
-   "arquivos": 151,
-   "testes": 32,
-   "linhas": 21113,
+   "arquivos": 153,
+   "testes": 36,
+   "linhas": 21343,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -10402,6 +10465,7 @@
     "useCreateFeatureFlag",
     "useCreateQuote",
     "useCreateRoutingRule",
+    "useCreateSLAPolicy",
     "useCreateStagnantTasks",
     "useCreateWebhook",
     "useCreateWorkflowRule",
@@ -10421,6 +10485,7 @@
     "useDeleteObjection",
     "useDeleteQuote",
     "useDeleteRoutingRule",
+    "useDeleteSLAPolicy",
     "useDeleteWebhook",
     "useDeleteWorkflowRule",
     "useDemandForecast",
@@ -10497,6 +10562,7 @@
     "useRecentClosedDeals",
     "useRecordAchievement",
     "useReducedMotion",
+    "useRegistrarPerda",
     "useReportMetrics",
     "useResolveSLAViolation",
     "useResumeCadence",
@@ -10561,7 +10627,9 @@
     "useUpdateWebhook",
     "useUpsertCommissionBonus",
     "useUserRoles",
+    "useUsoDaBiblioteca",
     "useVendasMacro",
+    "useVendasPerdidas",
     "useVictoryFeed",
     "useVoiceNavigation",
     "useWebAuthn",
@@ -10713,6 +10781,8 @@
     "useNPSStats",
     "useNPSSurveys",
     "useRespondNPSSurvey",
+    "useUsoDaBiblioteca",
+    "useVendasPerdidas",
     "useAddObjection",
     "useDeleteObjection",
     "useIncrementObjectionUsage",
@@ -10769,6 +10839,7 @@
     "useRateLimitStats",
     "useReauthentication",
     "useReducedMotion",
+    "useRegistrarPerda",
     "useReportMetrics",
     "useSales",
     "useRetryMutation",
@@ -10794,6 +10865,8 @@
     "useSelfBenchmark",
     "useSemanticSearch",
     "useSessionManagement",
+    "useCreateSLAPolicy",
+    "useDeleteSLAPolicy",
     "useResolveSLAViolation",
     "useSLAPolicies",
     "useSLAViolations",
@@ -10999,6 +11072,7 @@
     "get_current_salesperson_id",
     "get_login_lockout_status",
     "get_mfa_status",
+    "get_user_permissions",
     "is_ip_blocked",
     "is_ip_whitelisted",
     "mark_all_notifications_read",
@@ -11174,6 +11248,7 @@
      "get_current_salesperson_id",
      "get_login_lockout_status",
      "get_mfa_status",
+     "get_user_permissions",
      "is_ip_blocked",
      "is_ip_whitelisted",
      "mark_all_notifications_read",
@@ -11254,6 +11329,7 @@
     "components/security",
     "components/settings",
     "components/shared",
+    "components/sla",
     "components/tasks",
     "components/teams",
     "components/templates",
@@ -11283,6 +11359,7 @@
    ],
    "depende_de_modulos": [
     "components/analytics",
+    "components/pipeline",
     "components/ui",
     "config",
     "constants",
@@ -11297,6 +11374,7 @@
     "lib",
     "lib/log",
     "lib/supabase",
+    "pages",
     "services",
     "utils"
    ],
@@ -12123,8 +12201,8 @@
   {
    "modulo": "hooks/cadences",
    "arquivos": 19,
-   "testes": 2,
-   "linhas": 1884,
+   "testes": 3,
+   "linhas": 1892,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -15959,8 +16037,7 @@
    "rpcs": [
     "enroll_quote_in_cadence",
     "fn_convert_quote_to_sale",
-    "get_active_salespeople",
-    "transition_sale_status"
+    "get_active_salespeople"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -16622,9 +16699,9 @@
   },
   {
    "modulo": "pages",
-   "arquivos": 162,
-   "testes": 13,
-   "linhas": 40559,
+   "arquivos": 164,
+   "testes": 16,
+   "linhas": 41064,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -17113,6 +17190,7 @@
     "useCreateFeatureFlag",
     "useCreateNPSSurvey",
     "useCreateNotificationPreference",
+    "useCreatePlaybook",
     "useCreatePlaybookItem",
     "useCreateProduct",
     "useCreateQueue",
@@ -17120,6 +17198,7 @@
     "useCreateRecordingWithAnalysis",
     "useCreateReportEmbedToken",
     "useCreateRoutingRule",
+    "useCreateSLAPolicy",
     "useCreateSale",
     "useCreateScheduledReport",
     "useCreateSequence",
@@ -17197,6 +17276,7 @@
     "useDeleteRecording",
     "useDeleteReportEmbedToken",
     "useDeleteRoutingRule",
+    "useDeleteSLAPolicy",
     "useDeleteScheduledReport",
     "useDeleteSequence",
     "useDeleteSequenceStep",
@@ -17470,6 +17550,7 @@
     "useReducedMotion",
     "useRefreshStageBaselines",
     "useRegisterVoiceConsent",
+    "useRegistrarPerda",
     "useReindexBatch",
     "useRemoveEmailOptOut",
     "useRemoveFromPortfolio",
@@ -17695,7 +17776,9 @@
     "useUsageAnalytics",
     "useUserDashboardLayout",
     "useUserRoles",
+    "useUsoDaBiblioteca",
     "useVendasMacro",
+    "useVendasPerdidas",
     "useVictoryFeed",
     "useVoiceRecordingConsent",
     "useWLKpis",
@@ -18214,6 +18297,7 @@
     "get_recovery_by_failure_type",
     "get_score_trend",
     "get_top_accounts",
+    "get_user_permissions",
     "grant_task_xp",
     "has_phone_consent",
     "is_ip_blocked",
@@ -18348,6 +18432,7 @@
    },
    "importado_por_outros_modulos": [
     "components/winloss",
+    "hooks",
     "routes"
    ],
    "depende_de_modulos": [
@@ -18428,6 +18513,7 @@
     "components/shared",
     "components/signature",
     "components/skeletons",
+    "components/sla",
     "components/tasks",
     "components/teams",
     "components/territories",
@@ -18992,6 +19078,7 @@
     "useCreateFeatureFlag",
     "useCreateNPSSurvey",
     "useCreateNotificationPreference",
+    "useCreatePlaybook",
     "useCreatePlaybookItem",
     "useCreateProduct",
     "useCreateQueue",
@@ -18999,6 +19086,7 @@
     "useCreateRecordingWithAnalysis",
     "useCreateReportEmbedToken",
     "useCreateRoutingRule",
+    "useCreateSLAPolicy",
     "useCreateSale",
     "useCreateScheduledReport",
     "useCreateSequence",
@@ -19083,6 +19171,7 @@
     "useDeleteRecording",
     "useDeleteReportEmbedToken",
     "useDeleteRoutingRule",
+    "useDeleteSLAPolicy",
     "useDeleteScheduledReport",
     "useDeleteSequence",
     "useDeleteSequenceStep",
@@ -19362,6 +19451,7 @@
     "useReducedMotion",
     "useRefreshStageBaselines",
     "useRegisterVoiceConsent",
+    "useRegistrarPerda",
     "useReindexBatch",
     "useRemoveEmailOptOut",
     "useRemoveFromPortfolio",
@@ -19597,12 +19687,14 @@
     "useUsageAnalytics",
     "useUserDashboardLayout",
     "useUserRoles",
+    "useUsoDaBiblioteca",
     "useV4AlertSettings",
     "useV4Alerts",
     "useV4CallbackActions",
     "useV4CallbackKpis",
     "useV4DeadLetters",
     "useVendasMacro",
+    "useVendasPerdidas",
     "useVictoryFeed",
     "useVoiceNavigation",
     "useVoiceRecordingConsent",
@@ -20163,6 +20255,7 @@
     "get_recovery_by_failure_type",
     "get_score_trend",
     "get_top_accounts",
+    "get_user_permissions",
     "grant_task_xp",
     "has_phone_consent",
     "is_ip_blocked",
@@ -20400,7 +20493,7 @@
    "modulo": "types",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 391,
+   "linhas": 414,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -20453,8 +20546,8 @@
   {
    "modulo": "utils",
    "arquivos": 4,
-   "testes": 1,
-   "linhas": 549,
+   "testes": 2,
+   "linhas": 675,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -20529,7 +20622,10 @@
     "types"
    ],
    "pacotes_externos": [
-    "date-fns"
+    "date-fns",
+    "exceljs",
+    "jspdf",
+    "jspdf-autotable"
    ]
   }
  ]

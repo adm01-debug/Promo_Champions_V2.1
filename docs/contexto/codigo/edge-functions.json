@@ -3440,8 +3440,8 @@
   {
    "nome": "inbound-email-webhook",
    "entrada": "supabase/functions/inbound-email-webhook/index.ts",
-   "arquivos": 2,
-   "linhas": 485,
+   "arquivos": 3,
+   "linhas": 574,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5010,7 +5010,7 @@
    "nome": "revops-hub",
    "entrada": "supabase/functions/revops-hub/index.ts",
    "arquivos": 1,
-   "linhas": 191,
+   "linhas": 211,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

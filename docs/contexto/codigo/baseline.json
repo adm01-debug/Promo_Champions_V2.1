@@ -2,11 +2,71 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c77d149c72e15cdf4a1cbead7e6eeb9c63c7a529",
+  "commit": "21dbb555e86942351a5753b949cfe17f7f426643",
   "branch": "main",
-  "data_commit": "2026-12-04T03:58:42-03:00",
+  "data_commit": "2026-12-04T04:05:15-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "21dbb55",
+    "data": "2026-12-04",
+    "assunto": "fix(bi): ciclo de vendas e objecoes param de afirmar numero inventado (#887)"
+   },
+   {
+    "sha": "9ea7d75",
+    "data": "2026-12-04",
+    "assunto": "fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)"
+   },
+   {
+    "sha": "d3f027e",
+    "data": "2026-12-04",
+    "assunto": "feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)"
+   },
+   {
+    "sha": "eba102d",
+    "data": "2026-12-04",
+    "assunto": "fix(gamification): overlay de level-up so aparece quando o nivel sobe (#890)"
+   },
+   {
+    "sha": "e86de8d",
+    "data": "2026-12-04",
+    "assunto": "fix(bi): forecast para de contar venda ganha como pipeline aberto (#891)"
+   },
+   {
+    "sha": "9cc7ea8",
+    "data": "2026-12-04",
+    "assunto": "fix(crm): aprovar orcamento para de dar erro vermelho na tela (#892)"
+   },
+   {
+    "sha": "ec595f7",
+    "data": "2026-12-04",
+    "assunto": "fix(ui): hub de precificacao volta a passar as props apagadas pela #217 (#896)"
+   },
+   {
+    "sha": "416c00d",
+    "data": "2026-12-04",
+    "assunto": "fix(hooks): tarefa de cadencia pausada sai da lista e do contador do SDR (#897)"
+   },
+   {
+    "sha": "39fe7db",
+    "data": "2026-12-04",
+    "assunto": "feat(ui): criar playbook deixa de ser codigo morto (#898)"
+   },
+   {
+    "sha": "00fbb2e",
+    "data": "2026-12-04",
+    "assunto": "fix(services): bounce do Resend passa a suprimir o contato, nao o nosso remetente (#899)"
+   },
+   {
+    "sha": "2ed9196",
+    "data": "2026-12-04",
+    "assunto": "feat(crm): politica de SLA cadastravel e scan que enxerga o funil real (#901)"
+   },
+   {
+    "sha": "fbe4e38",
+    "data": "2026-12-04",
+    "assunto": "feat(ui): exporta relatorios em PDF e Excel alem do CSV (#941)"
+   },
    {
     "sha": "c77d149",
     "data": "2026-12-04",
@@ -71,69 +131,9 @@
     "sha": "3ad6ed1",
     "data": "2026-12-03",
     "assunto": "fix(db): torna replayavel as duas migrations com SQL invalido (#914)"
-   },
-   {
-    "sha": "2314953",
-    "data": "2026-12-03",
-    "assunto": "chore(config): regenera inventario/estado/rotas.json (#913)"
-   },
-   {
-    "sha": "e6a924b",
-    "data": "2026-12-03",
-    "assunto": "chore(db): types.ts reflete as colunas de entrega de scheduled_report_runs (#911)"
-   },
-   {
-    "sha": "25f2b0e",
-    "data": "2026-12-03",
-    "assunto": "docs: fecha T21 com medição e corrige o estado de T15 e do resíduo E2E (#893)"
-   },
-   {
-    "sha": "13e5aac",
-    "data": "2026-12-03",
-    "assunto": "fix(bi): tres telas de analise param de mostrar numero inventado (#883)"
-   },
-   {
-    "sha": "e375190",
-    "data": "2026-12-03",
-    "assunto": "ci: orcamento de LCP acima do piso de ruido do runner (#864)"
-   },
-   {
-    "sha": "5049733",
-    "data": "2026-12-03",
-    "assunto": "fix(win-loss): reduz complexidade do classificador de dead-letter (36 -> ~3) (#910)"
-   },
-   {
-    "sha": "94601d4",
-    "data": "2026-12-03",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#907)"
-   },
-   {
-    "sha": "0c1f14d",
-    "data": "2026-12-02",
-    "assunto": "fix(ui): insights de win/loss saem do dado, não de frase escrita à mão (#880)"
-   },
-   {
-    "sha": "515cefc",
-    "data": "2026-12-02",
-    "assunto": "feat(services): relatorio agendado passa a chegar no e-mail do destinatario (#881)"
-   },
-   {
-    "sha": "e97de32",
-    "data": "2026-12-02",
-    "assunto": "fix(auth): revogacao de sessao que revoga, e login que nao se derruba (#879)"
-   },
-   {
-    "sha": "05e2d24",
-    "data": "2026-12-02",
-    "assunto": "feat(crm): roteamento de lead passa a disparar e a ter como cadastrar regra (#878)"
-   },
-   {
-    "sha": "3b8b4a7",
-    "data": "2026-12-02",
-    "assunto": "fix(ui): analytics deixa de mostrar cliente e nota inventados (#876)"
    }
   ],
-  "arquivos_mudados_7d": 420,
+  "arquivos_mudados_7d": 467,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 88
+    "mudancas": 90
    },
    {
     "pasta": "src/components/conversational",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 68
+    "mudancas": 69
    },
    {
     "pasta": "src/components/win-loss",
@@ -210,10 +210,6 @@
     "mudancas": 26
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 15
-   },
-   {
     "arquivo": "CHANGELOG.md",
     "mudancas": 14
    },
@@ -222,12 +218,16 @@
     "mudancas": 14
    },
    {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 14
+   },
+   {
     "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 10
    },
    {
     "arquivo": "docs/pendencias/backlog-verificado.md",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
@@ -246,15 +246,15 @@
     "mudancas": 7
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 6
-   },
-   {
     "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 6
    },
    {
     "arquivo": "src/components/admin/AdminQuickLinks.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/pipeline/PipelineBoard.tsx",
     "mudancas": 6
    },
    {
@@ -266,15 +266,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/components/pipeline/PipelineBoard.tsx",
-    "mudancas": 5
-   },
-   {
     "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "docs/DEPLOYMENT.md",
     "mudancas": 4
    },
    {
@@ -290,22 +282,30 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/components/pricing/PricingIntelligenceHub.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
     "mudancas": 4
    },
    {
     "arquivo": "src/hooks/useEligibleBonuses.ts",
     "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/FeatureFlagsAdmin.tsx",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 268
+    "commits": 270
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 19
+    "commits": 17
    },
    {
     "autor": "dependabot[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3861,
-  "arquivos_codigo": 2745,
-  "linhas_codigo": 467269,
+  "arquivos_total": 3887,
+  "arquivos_codigo": 2768,
+  "linhas_codigo": 470997,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
-  "modulos": 181,
-  "componentes": 1305,
-  "hooks": 495,
+  "modulos": 182,
+  "componentes": 1308,
+  "hooks": 497,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 735,
+  "migrations": 738,
   "cron_jobs": 42,
-  "testes": 346,
+  "testes": 359,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 248
@@ -591,8 +591,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1280,
-   "linhas": 200507
+   "arquivos": 1289,
+   "linhas": 202013
   },
   "src/config": {
    "arquivos": 7,
@@ -607,8 +607,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 588,
-   "linhas": 69826
+   "arquivos": 595,
+   "linhas": 70792
   },
   "src/integrations": {
    "arquivos": 5,
@@ -623,8 +623,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 193,
-   "linhas": 47398
+   "arquivos": 198,
+   "linhas": 48162
   },
   "src/routes": {
    "arquivos": 5,
@@ -640,15 +640,15 @@
   },
   "src/types": {
    "arquivos": 4,
-   "linhas": 391
+   "linhas": 414
   },
   "src/utils": {
-   "arquivos": 5,
-   "linhas": 568
+   "arquivos": 6,
+   "linhas": 797
   },
   "supabase/functions": {
-   "arquivos": 363,
-   "linhas": 72199
+   "arquivos": 364,
+   "linhas": 72439
   },
   "tailwind.config.ts": {
    "arquivos": 1,

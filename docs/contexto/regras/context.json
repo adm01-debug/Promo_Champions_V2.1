@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c77d149c72e15cdf4a1cbead7e6eeb9c63c7a529",
+  "sha": "21dbb555e86942351a5753b949cfe17f7f426643",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 07:12 UTC",
-  "files_total": 3865,
-  "code_files": 3496,
-  "code_lines": 506284
+  "generated_at": "2026-12-04 07:28 UTC",
+  "files_total": 3891,
+  "code_files": 3522,
+  "code_lines": 510260
  },
  "version": "1.3.2",
- "facts_hash": "0bac86b23bd00bec",
+ "facts_hash": "8c2b4023822fd03e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,9 +433,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1448,
-   ".ts": 1215,
-   ".sql": 751,
+   ".tsx": 1453,
+   ".ts": 1233,
+   ".sql": 754,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -2593,7 +2593,7 @@
     ],
     "constraints": [],
     "src": "supabase/schema.sql",
-    "comment": "",
+    "comment": "XP acumulado por vendedor. REPLICA IDENTITY FULL desde 20261202160000: o ",
     "origin": "migration"
    },
    "xp_history": {
@@ -8990,7 +8990,7 @@
     ],
     "constraints": [],
     "src": "supabase/schema.sql",
-    "comment": "",
+    "comment": "Sequencia de dias com venda por vendedor. REPLICA IDENTITY FULL desde ",
     "origin": "migration"
    },
    "weekly_matchups": {
@@ -68884,6 +68884,9 @@
    "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
    "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql",
    "supabase/migrations/20261202110000_scheduled_report_runs_entrega.sql",
+   "supabase/migrations/20261202160000_replica_identity_para_celebracao.sql",
+   "supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql",
+   "supabase/migrations/20261202200000_role_permissions_admin_curinga.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -95025,6 +95028,18 @@
     "src": "supabase/migrations/20261002000000_seed_race_smart_notifications_flag.sql"
    },
    {
+    "table": "sla_policies",
+    "columns": "stage, max_hours, warning_hours, description",
+    "values": "('lead', 72, 48, 'Lead novo deve ser contatado em ate 3 dias'), ('pending', 72, 48, 'Negocio em aberto sem avanco por mais de 3 dias'), ('prospecting', 120, 96, 'Prospeccao deve avancar em ate 5 dias'), ('qualified', 168, 120, 'Qualificado deve receber proposta em 1 semana'), ('proposal', 120, 72, 'Proposta deve ser respondida em 5 dias'), ('negotiation', 168, 120, 'Negociacao nao deve passar de 1 …",
+    "src": "supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql"
+   },
+   {
+    "table": "sla_violations",
+    "columns": "sale_id, policy_id, stage, hours_in_stage, status",
+    "values": "(_row.sale_id, _row.policy_id, _row.stage, _hours, _new_status) ON CONFLICT (sale_id, stage) WHERE resolved_at IS NULL DO UPDATE SET policy_id = EXCLUDED.policy_id, hours_in_stage = EXCLUDED.hours_in_stage, status = EXCLUDED.status",
+    "src": "supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql"
+   },
+   {
     "table": "auth.users",
     "columns": "id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, last_sign_in_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new, email_change_token_current, phone_change, phone_change_token, reauthentication_token",
     "values": "( '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'admin.seed@promobrindes.test', crypt('Password123!', gen_salt('bf')), '2026-01-01 00:00:00+00', '2026-01-01 00:00:00+00', '{\"provider\":\"email\",\"providers\":[\"email\"]}'::jsonb, '{}'::jsonb, '2026-01-01 00:00:00+00', '2026-01-01 00:00:00+00', '', '', '', '', '', '', '', '' ) ON CONFLIC …",
@@ -95128,6 +95143,8 @@
    "table:page_analytics": "Uso do sistema por vendedor. Cada pessoa lê e grava o próprio uso; admin lê tudo (policy \"Admins can view all analytics\", 20261202100000), porque /usage-analytics é rota de admin e mostrava só os próprios acessos.",
    "column:scheduled_report_runs.recipients_sent": "Quantos e-mails de entrega saíram nesta execução. NULL = execução anterior à entrega por e-mail (20261202110000); 0 com delivery_error = tentou e falhou; 0 sem erro = agendamento sem destinatário.",
    "column:scheduled_report_runs.delivery_error": "Motivo da falha de entrega, por destinatário (amostra de até 5). NULL = nada falhou.",
+   "table:salesperson_xp": "XP acumulado por vendedor. REPLICA IDENTITY FULL desde 20261202160000: o ",
+   "table:sales_streaks": "Sequencia de dias com venda por vendedor. REPLICA IDENTITY FULL desde ",
    "column:activities.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:client_portfolio.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:products.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
@@ -95552,7 +95569,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 12
+    "deps_count": 13
    },
    {
     "path": "",
@@ -95997,11 +96014,12 @@
     "file": "src/pages/ObjectionsLibraryPage.tsx",
     "component": "ObjectionsLibraryPage",
     "tables_transitive": [
-     "objections_library"
+     "objections_library",
+     "sales"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 18
+    "deps_count": 21
    },
    {
     "path": "",
@@ -96018,7 +96036,7 @@
     "rpc_transitive": [
      "get_current_salesperson_id"
     ],
-    "deps_count": 27
+    "deps_count": 31
    },
    {
     "path": "",
@@ -96402,7 +96420,7 @@
     "rpc_transitive": [
      "check_sla_violations"
     ],
-    "deps_count": 13
+    "deps_count": 19
    },
    {
     "path": "",
@@ -97853,8 +97871,7 @@
     "rpc_transitive": [
      "enroll_quote_in_cadence",
      "fn_convert_quote_to_sale",
-     "get_auto_paused_count",
-     "transition_sale_status"
+     "get_auto_paused_count"
     ],
     "deps_count": 43
    },
@@ -97929,7 +97946,7 @@
      "get_current_salesperson_id",
      "transition_sale_status"
     ],
-    "deps_count": 75
+    "deps_count": 81
    },
    {
     "path": "/produtos",
@@ -104606,7 +104623,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1280,
+  "components_count": 1289,
   "hooks": [
    {
     "name": "useContacts",
@@ -107477,6 +107494,14 @@
     "file": "src/hooks/useNotifications.ts"
    },
    {
+    "name": "useVendasPerdidas",
+    "file": "src/hooks/useObjecoesCriticas.ts"
+   },
+   {
+    "name": "useUsoDaBiblioteca",
+    "file": "src/hooks/useObjecoesCriticas.ts"
+   },
+   {
     "name": "useObjectionsLibrary",
     "file": "src/hooks/useObjectionsLibrary.ts"
    },
@@ -107657,6 +107682,10 @@
     "file": "src/hooks/useReducedMotion.ts"
    },
    {
+    "name": "useRegistrarPerda",
+    "file": "src/hooks/useRegistrarPerda.ts"
+   },
+   {
     "name": "useSales",
     "file": "src/hooks/useReportData.ts"
    },
@@ -107714,6 +107743,14 @@
    },
    {
     "name": "useUpdateSLAPolicy",
+    "file": "src/hooks/useSLATracking.ts"
+   },
+   {
+    "name": "useCreateSLAPolicy",
+    "file": "src/hooks/useSLATracking.ts"
+   },
+   {
+    "name": "useDeleteSLAPolicy",
     "file": "src/hooks/useSLATracking.ts"
    },
    {
@@ -108646,8 +108683,8 @@
   },
   {
    "module": "src/components",
-   "files": 1280,
-   "lines": 200506,
+   "files": 1289,
+   "lines": 202012,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108982,8 +109019,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 588,
-   "lines": 69826,
+   "files": 595,
+   "lines": 70792,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109304,7 +109341,7 @@
     "useCadences.ts: Re-export everything from cadences folder for backwards compatibility",
     "useFeatureFlags.ts: Feature Flags Hook Provides feature flag checking with caching and rollout support.",
     "useFeatureFlagsAdmin.ts: CRUD administrativo de feature flags (telas /admin/feature-flags e Configurações). Leitura de runtime para usuários continua em useFeatureFlags.",
-    "usePlaybooks.ts: Re-export from refactored modules for backwards compatibility"
+    "useObjecoesCriticas.ts: Dados reais para os cartões da lateral de /analytics/objections. Carrega as vendas perdidas (para motivo de perda e concorrente citado) e os itens da biblioteca de objeções (para uso e efetividade). Os cálculos ficam em `src/pages/objecoesCriticas.ts`, que tem teste próprio."
    ],
    "deps": [
     "@supabase/supabase-js",
@@ -109332,6 +109369,7 @@
     "src/contexts",
     "src/integrations",
     "src/lib",
+    "src/pages",
     "src/services",
     "src/test",
     "src/types",
@@ -109628,8 +109666,8 @@
   },
   {
    "module": "src/pages",
-   "files": 193,
-   "lines": 47398,
+   "files": 198,
+   "lines": 48162,
    "tables": [
     "achievements",
     "activities",
@@ -109705,6 +109743,7 @@
    "docs": [
     "Analytics.tsx: Analytics page - MainLayout is applied at route level",
     "Assistente.tsx: MainLayout is already applied at route level in App.tsx",
+    "semFraseInventada.test.ts: Guarda contra a volta das frases inventadas das duas rotas de análise. `ClosingTimePage` e `ObjectionsLibraryPage` exibiam números escritos à mão ao lado de dados reais — \"40% a mais que a média histórica\", \"45% das perdas\", \"Player X\", \"18% superior\", e um array `benchmarks` com 2/5/7/10 dias que n …",
     "AdminPlatformSLOPage.tsx: AdminPlatformSLOPage — OBS-02 Consome fn_admin_platform_slo() para exibir os SLOs consolidados dos últimos 30 dias: webhook dispatch, callbacks V4, estabilidade de circuit breakers e taxa livre de erros. Admin-only (a RPC valida via has_role()).",
     "AdminQuoteConversionsPage.tsx: AdminQuoteConversionsPage Painel admin-only para observar as conversões orçamento → venda: - KPIs: total, sucesso/erro, reused_order, idempotency, latência p50/p95 (30 dias) - Gráfico diário de sucesso vs erro - Tabela de histórico (v_quote_conversion_history) - Consulta de trilha completa por quote …",
     "AdminWebVitalsPage.tsx: AdminWebVitalsPage — QUAL-01 Consome fn_admin_web_vitals_p75() e destaca métricas P75 acima do budget (LCP > 2.5s, CLS > 0.1, INP > 200ms). Agrupa por rota + device."
@@ -109719,6 +109758,8 @@
     "framer-motion",
     "fuse.js",
     "lucide-react",
+    "node:fs",
+    "node:path",
     "react",
     "react-helmet-async",
     "react-markdown",
@@ -109972,7 +110013,7 @@
   {
    "module": "src/types",
    "files": 4,
-   "lines": 391,
+   "lines": 414,
    "tables": [],
    "exports": [
     "bi.ts: SalespersonPerformanceData, BIGestorData, BIVendedorData",
@@ -109998,8 +110039,8 @@
   },
   {
    "module": "src/utils",
-   "files": 5,
-   "lines": 568,
+   "files": 6,
+   "lines": 797,
    "tables": [
     "category_metrics",
     "clients",
@@ -110011,7 +110052,7 @@
     "bi-helpers.ts: buildSalespeoplePerformance, computePipelineHealth, computeForecast, buildRevenueByMonth, buildDealsBySource, buildABCAnalysis",
     "csvExport.ts: sanitizeCsvCell, exportToCSV, formatDateForExport, formatPercentForExport, formatCurrencyForExport",
     "dateHelpers.ts: getLocalISODate",
-    "reportDownload.ts: downloadSalesReport, downloadClientsReport, downloadProductsReport"
+    "reportDownload.ts: ReportFormat, buildReportFile, downloadSalesReport, downloadClientsReport, downloadProductsReport"
    ],
    "docs": [],
    "deps": [
@@ -110028,6 +110069,7 @@
     "src/utils/csvExport.ts",
     "src/utils/dateHelpers.test.ts",
     "src/utils/dateHelpers.ts",
+    "src/utils/reportDownload.test.ts",
     "src/utils/reportDownload.ts"
    ]
   },
@@ -110046,8 +110088,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 363,
-   "lines": 72199,
+   "files": 364,
+   "lines": 72439,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -110398,8 +110440,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 735,
-   "lines": 63305,
+   "files": 738,
+   "lines": 63553,
    "tables": [
     "user_permissions_cache"
    ],
@@ -112806,6 +112848,7 @@
    },
    "objections_library": {
     "select": [
+     "src/hooks/useObjecoesCriticas.ts",
      "src/hooks/useObjectionsLibrary.ts",
      "supabase/functions/sales-assistant-chat/index.ts"
     ],
@@ -113636,6 +113679,7 @@
      "src/hooks/useMicroGoals.ts",
      "src/hooks/useMultiplePipelines.ts",
      "src/hooks/useNextBestAction.ts",
+     "src/hooks/useObjecoesCriticas.ts",
      "src/hooks/useOnboardingChecklist.ts",
      "src/hooks/usePerformanceComparison.ts",
      "src/hooks/usePeriodTrend.ts",
@@ -113643,6 +113687,7 @@
      "src/hooks/usePipelineVelocity.ts",
      "src/hooks/useProductRecommendations.ts",
      "src/hooks/useQuotes.ts",
+     "src/hooks/useRegistrarPerda.ts",
      "src/hooks/useReportData.ts",
      "src/hooks/useRunRateProjection.ts",
      "src/hooks/useSDRMetrics.ts",
@@ -113756,6 +113801,7 @@
      "scripts/seed-fake-data.ts",
      "src/components/pipeline/QuickActionsMenu.tsx",
      "src/components/sdr/MQLQualificationForm.tsx",
+     "src/hooks/useRegistrarPerda.ts",
      "src/hooks/useWhatsApp.ts",
      "src/pages/FollowUpInteligente.tsx",
      "supabase/functions/bitrix24-sync/index.ts",
@@ -114295,6 +114341,12 @@
      "src/hooks/useSLATracking.ts"
     ],
     "update": [
+     "src/hooks/useSLATracking.ts"
+    ],
+    "insert": [
+     "src/hooks/useSLATracking.ts"
+    ],
+    "delete": [
      "src/hooks/useSLATracking.ts"
     ]
    },
@@ -116047,6 +116099,7 @@
    ],
    "objections_library": [
     "category",
+    "effectiveness_score",
     "id",
     "objection",
     "response",
@@ -118279,6 +118332,9 @@
    "get_top_accounts": [
     "src/hooks/engagement/useAccountEngagement.ts"
    ],
+   "get_user_permissions": [
+    "src/hooks/usePermissions.ts"
+   ],
    "ghost_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -118541,8 +118597,7 @@
     "src/components/closer/CloserHandoffs.tsx",
     "src/components/pipeline/QuickActionsMenu.tsx",
     "src/hooks/useMultiplePipelines.ts",
-    "src/hooks/usePipeline.ts",
-    "src/hooks/useQuotes.ts"
+    "src/hooks/usePipeline.ts"
    ],
    "try_edge_job_lock": [
     "supabase/functions/bitrix24-sync/index.ts"
@@ -119782,6 +119837,16 @@
     "rules": "type=number, min=1, max=168"
    },
    {
+    "file": "src/components/sla/NovaPoliticaSLADialog.tsx",
+    "field": "sla-aviso",
+    "rules": "type=number, min=1"
+   },
+   {
+    "file": "src/components/sla/NovaPoliticaSLADialog.tsx",
+    "field": "sla-limite",
+    "rules": "type=number, min=1"
+   },
+   {
     "file": "src/components/tasks/RescheduleDialog.tsx",
     "field": "newDate",
     "rules": "type=date"
@@ -120104,6 +120169,11 @@
     "values": "pessimistic | realistic | optimistic"
    },
    {
+    "file": "src/components/gamification/decidirCelebracao.ts",
+    "name": "MARCOS_DE_STREAK",
+    "values": "{ dias: 30, titulo: 'Mestre da Consistência', icone: '👑', xp: 1000 }, { dias: 14, titulo: 'Duas Semanas de Fogo', icone: '🌟', xp: 400 }, { dias: 7, titulo: 'Semana Perfeita', icone: '⚡', xp: 150 }, { dias: 3, titulo: 'Iniciante Dedicado', icone: '🔥', xp: 50 },"
+   },
+   {
     "file": "src/components/layout/sidebar/sidebarMenuData.ts",
     "name": "ViewMode",
     "values": "sdr | closer | gestao"
@@ -120127,6 +120197,11 @@
     "file": "src/components/orders/orderHelpers.ts",
     "name": "CreditStatus",
     "values": "nao_aplicavel | aguardando_credito | aprovado | reprovado"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.ts",
+    "name": "MOTIVOS_DE_PERDA",
+    "values": "'Preço', 'Prazo de entrega', 'Concorrência', 'Sem orçamento', 'Sem resposta do cliente', 'Produto não atende', 'Decisão interna do cliente', 'Comprou de outro fornecedor', 'Outro',"
    },
    {
     "file": "src/components/race/RaceControlPanel.tsx",
@@ -120817,6 +120892,11 @@
     "file": "src/types/sales.ts",
     "name": "TemplateType",
     "values": "whatsapp | email | call"
+   },
+   {
+    "file": "src/utils/reportDownload.ts",
+    "name": "ReportFormat",
+    "values": "csv | xlsx | pdf"
    },
    {
     "file": "supabase/functions/_shared/campaign-health.ts",
@@ -122435,10 +122515,6 @@
     "msg": "Erro ao remover objeção"
    },
    {
-    "file": "src/hooks/usePermissions.ts",
-    "msg": "Not authenticated"
-   },
-   {
     "file": "src/hooks/usePipeline.ts",
     "msg": "Erro ao mover deal"
    },
@@ -122539,6 +122615,14 @@
     "msg": "Senha incorreta"
    },
    {
+    "file": "src/hooks/useRegistrarPerda.ts",
+    "msg": "REGISTRO_INVALIDO: ${Object.values(erros).join("
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.ts",
+    "msg": "SEM_PERMISSAO"
+   },
+   {
     "file": "src/hooks/useRevOpsHub.ts",
     "msg": "RevOps Hub error: ${res.status}"
    },
@@ -122548,7 +122632,19 @@
    },
    {
     "file": "src/hooks/useSLATracking.ts",
+    "msg": "Erro ao criar política: ${e.message}"
+   },
+   {
+    "file": "src/hooks/useSLATracking.ts",
+    "msg": "Erro ao remover política: ${e.message}"
+   },
+   {
+    "file": "src/hooks/useSLATracking.ts",
     "msg": "Erro: ${e.message}"
+   },
+   {
+    "file": "src/hooks/useSLATracking.ts",
+    "msg": "Já existe política para esse estágio"
    },
    {
     "file": "src/hooks/useSavedFilters.ts",
@@ -125222,6 +125318,10 @@
    },
    {
     "file": "src/components/settings/PermissionMatrix.tsx",
+    "value": "admin"
+   },
+   {
+    "file": "src/components/settings/PermissionMatrix.tsx",
     "value": "permissionId"
    },
    {
@@ -125607,6 +125707,14 @@
     "text": "Generate 7-day mini heatmap data (must be before early returns)"
    },
    {
+    "file": "src/components/gamification/decidirCelebracao.ts",
+    "text": "* Quando a tela PODE celebrar — e quando não pode."
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.ts",
+    "text": "`payload.old` **somente a chave primária** — `total_xp` vem `undefined`."
+   },
+   {
     "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
     "text": "* Criar e editar regra de roteamento de lead."
    },
@@ -125639,12 +125747,32 @@
     "text": "Date + historico do negocio. A timeline so consulta o banco quando"
    },
    {
+    "file": "src/components/pipeline/MotivoDePerdaDialog.tsx",
+    "text": "* Negócio que acabou de ir para \"Perdido\"; `null` fecha o diálogo. */"
+   },
+   {
+    "file": "src/components/pipeline/PipelineBoard.tsx",
+    "text": "* Negócio que acabou de ir para \"Perdido\" e ainda não tem motivo."
+   },
+   {
     "file": "src/components/pipeline/PipelineBoard.tsx",
     "text": "KeyboardSensor junto do PointerSensor: sem ele, mover negócio de etapa só"
    },
    {
     "file": "src/components/pipeline/PipelineBoard.tsx",
     "text": "funciona com mouse — e mover negócio de etapa é a ação central do pipeline."
+   },
+   {
+    "file": "src/components/pipeline/PipelineBoard.tsx",
+    "text": "O negócio arrastado é o `dealId`; o `dealInStage` só indica a etapa"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.ts",
+    "text": "* Este módulo é a regra de negócio do registro: vocabulário dos motivos,"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.ts",
+    "text": "validação, e a montagem da atualização. Puro, para ter teste próprio."
    },
    {
     "file": "src/components/playbooks/PlaybooksManager.tsx",
@@ -125708,7 +125836,35 @@
    },
    {
     "file": "src/components/settings/PermissionMatrix.tsx",
+    "text": "* O curinga do admin não pode ser revogado por esta tela."
+   },
+   {
+    "file": "src/components/settings/PermissionMatrix.tsx",
+    "text": "* `src/hooks/usePermissions.ts` lê a permissão `*` como acesso total; sem esta"
+   },
+   {
+    "file": "src/components/settings/PermissionMatrix.tsx",
     "text": "Writes agregados em até 2 queries (evita N+1 por permissão)."
+   },
+   {
+    "file": "src/components/settings/PermissionMatrix.tsx",
+    "text": "A permissão curinga '*' (migration 20261202200000) é sentinela de"
+   },
+   {
+    "file": "src/components/settings/PermissionMatrix.tsx",
+    "text": "mecanismo, não uma permissão a conceder. Contá-la no total faria os"
+   },
+   {
+    "file": "src/components/settings/PermissionMatrix.tsx",
+    "text": "Grupo onde toda permissão é travada (o curinga do admin) não"
+   },
+   {
+    "file": "src/components/settings/PermissionRoleCards.tsx",
+    "text": "Permissão curinga (`*`) cadastrada por"
+   },
+   {
+    "file": "src/components/sla/NovaPoliticaSLADialog.tsx",
+    "text": "consome: estágio, faixa de aviso, limite máximo e se está ativa (description"
    },
    {
     "file": "src/components/tasks/CreateTaskDialog.tsx",
@@ -125856,6 +126012,10 @@
    },
    {
     "file": "src/hooks/useQuotes.ts",
+    "text": "a negócio SEMPRE terminava em erro vermelho na tela — embora a"
+   },
+   {
+    "file": "src/hooks/useQuotes.ts",
     "text": "A função no banco cuida de: lock, idempotência, autorização, validação"
    },
    {
@@ -125893,6 +126053,10 @@
    {
     "file": "src/hooks/useSDRMetrics.ts",
     "text": "Limit to recent activities for speed"
+   },
+   {
+    "file": "src/hooks/useSLATracking.ts",
+    "text": "retorno de `.select('id')`: sem isso, salvar sem permissão aparecia como"
    },
    {
     "file": "src/hooks/useSessionManagement.ts",
@@ -126203,8 +126367,16 @@
     "text": "Portfolio configura REGRA GLOBAL de rotacao de carteira"
    },
    {
+    "file": "src/pages/ObjectionsLibraryPage.tsx",
+    "text": "biblioteca a um negocio — entao a tela passou a mostrar o que a propria"
+   },
+   {
     "file": "src/pages/WorkflowsPage.tsx",
     "text": "`kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.ts",
+    "text": "negócio, então não existe como saber a conversão de quem usa contra quem não"
    },
    {
     "file": "src/pages/winLossInsights.ts",
@@ -126481,6 +126653,18 @@
    {
     "file": "supabase/functions/_shared/webhook-auth.ts",
     "text": "* A validação precisa ocorrer sobre o corpo bruto, antes de qualquer parse ou"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-integrity.ts",
+    "text": "* Limite conhecido, hoje inofensivo: em bounce do Resend o contato sai do"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-integrity.ts",
+    "text": "contrato de validação). Null é falha segura: o chamador registra em log e não"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-integrity_test.ts",
+    "text": "Com `to` presente a precedência não pode inverter: no contrato genérico"
    },
    {
     "file": "supabase/functions/_shared/winloss-contract.ts",
@@ -127117,6 +127301,10 @@
    {
     "file": "supabase/functions/revenue-forecast-ai/index.ts",
     "text": "Autenticação antes do limite: o bucket é chaveado pelo usuário, porque o"
+   },
+   {
+    "file": "supabase/functions/revops-hub/index.ts",
+    "text": "// ['connected','scheduled','qualified'] nao e regra nova: e a definicao de"
    },
    {
     "file": "supabase/functions/run-retry-tests/index.ts",
@@ -142865,6 +143053,11 @@
     "value": "0.3"
    },
    {
+    "file": "src/hooks/useSLATracking.ts",
+    "name": "LIMITE_DE_VIOLACOES_LISTADAS",
+    "value": "500"
+   },
+   {
     "file": "src/hooks/useScrollRestoration.ts",
     "name": "MAX_ENTRIES",
     "value": "50"
@@ -143238,6 +143431,11 @@
     "file": "src/pages/RaceArenaTV.tsx",
     "name": "ROTATION_MS",
     "value": "30"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.ts",
+    "name": "DIA",
+    "value": "24"
    },
    {
     "file": "supabase/functions/_shared/ai-gateway.ts",
@@ -145913,6 +146111,12 @@
    {
     "file": "src/components/gamification/CelebrationOverlayProvider.tsx",
     "field": "type",
+    "value": "streak",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/gamification/CelebrationOverlayProvider.tsx",
+    "field": "type",
     "value": "levelUp",
     "kind": "compara"
    },
@@ -147693,6 +147897,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/settings/PermissionMatrix.tsx",
+    "field": "role",
+    "value": "admin",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/shared/EmptyState.tsx",
     "field": "type",
     "value": "spring",
@@ -148740,30 +148950,6 @@
     "file": "src/hooks/useQuotes.ts",
     "field": "status",
     "value": "rejected",
-    "kind": "compara"
-   },
-   {
-    "file": "src/hooks/useQuotes.ts",
-    "field": "status",
-    "value": "sent",
-    "kind": "compara"
-   },
-   {
-    "file": "src/hooks/useQuotes.ts",
-    "field": "status",
-    "value": "approved",
-    "kind": "compara"
-   },
-   {
-    "file": "src/hooks/useQuotes.ts",
-    "field": "status",
-    "value": "rejected",
-    "kind": "compara"
-   },
-   {
-    "file": "src/hooks/useQuotes.ts",
-    "field": "status",
-    "value": "expired",
     "kind": "compara"
    },
    {
@@ -151006,44 +151192,20 @@
    },
    {
     "file": "src/pages/ClosingTimePage.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/ClosingTimePage.tsx",
-    "field": "status",
-    "value": "warning",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/ClosingTimePage.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/ClosingTimePage.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/ClosingTimePage.tsx",
-    "field": "status",
-    "value": "success",
+    "field": "situacao",
+    "value": "abaixo",
     "kind": "compara"
    },
    {
     "file": "src/pages/ClosingTimePage.tsx",
-    "field": "status",
-    "value": "warning",
+    "field": "situacao",
+    "value": "na_media",
     "kind": "compara"
    },
    {
     "file": "src/pages/ClosingTimePage.tsx",
-    "field": "status",
-    "value": "error",
+    "field": "situacao",
+    "value": "acima",
     "kind": "compara"
    },
    {
@@ -151611,6 +151773,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/pages/cicloDeVendas.ts",
+    "field": "situacao",
+    "value": "acima",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.ts",
+    "field": "situacao",
+    "value": "acima",
+    "kind": "compara"
+   },
+   {
     "file": "src/pages/admin/AdminComercial.tsx",
     "field": "type",
     "value": "goal",
@@ -152059,6 +152233,12 @@
     "field": "type",
     "value": "inbound",
     "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-integrity_test.ts",
+    "field": "type",
+    "value": "Permanent",
+    "kind": "escreve"
    },
    {
     "file": "supabase/functions/access-denied-alerts/index.ts",
@@ -157925,6 +158105,12 @@
     "body": "summary: string; next_steps: string[]; risks: string[]"
    },
    {
+    "file": "src/components/pipeline/motivoDePerda.ts",
+    "name": "validarRegistroDePerda",
+    "params": "r: RegistroDePerda",
+    "body": "const erros: Record<string, string> = {}; if (!MOTIVOS_DE_PERDA.includes(r.motivo as MotivoDePerda)) { erros.motivo = 'Escolha um motivo.'; } if (pedeDetalhe(r.motivo) && limpo(r.detalhe).length < 3) { erros.detalhe = 'Descreva o motivo em pelo menos 3 caracteres.'; } if (pedeConcorrente(r.motivo) && limpo(r.concorrente).length < 2) { erros.concorrente = 'Informe o concorrente que levou o negócio.'; } return { valido: Object.keys(erros).length === 0, erros };"
+   },
+   {
     "file": "src/components/pricing/DiscountOptimizer.tsx",
     "name": "DiscountOptimizer",
     "params": "{ baseWinRate, discountElasticity, avgDealValue, avgMargin, }: Props",
@@ -158529,12 +158715,6 @@
     "name": "formatCurrencyForExport",
     "params": "value: number",
     "body": "return formatBRL(value, { decimals: 2 });"
-   },
-   {
-    "file": "src/utils/reportDownload.ts",
-    "name": "generateCSV",
-    "params": "data: Record<string, unknown>[], columns: { key: string; label: string }[]",
-    "body": "const header = columns.map(c => c.label).join(','); const rows = data.map(item => columns .map(c => { const value = item[c.key]; if (value === null || value === undefined) return ''; // Neutralize CSV formula injection (CWE-1236) then quote/escape. const safe = sanitizeCsvCell(String(value)); return `\"${safe.replace(/\"/g, '\"\"')}\"`; }) .join(',') ); return [header, ...rows].join('\\n');"
    },
    {
     "file": "supabase/functions/_shared/fuzz_test.ts",
@@ -159193,6 +159373,10 @@
     "line": "export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;"
    },
    {
+    "file": "src/hooks/useObjecoesCriticas.ts",
+    "line": "const desde = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();"
+   },
+   {
     "file": "src/hooks/usePeriodTrend.ts",
     "line": "const last = subMonths(now, 1);"
    },
@@ -159799,6 +159983,10 @@
    {
     "file": "src/pages/WinLossIntelligence.tsx",
     "line": "setTimeout(() => setPulse(false), 3000);"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.ts",
+    "line": "const DIA = 24 * 60 * 60 * 1000;"
    },
    {
     "file": "src/pages/admin/WebhookAlertHistoryPage.tsx",
@@ -161844,7 +162032,11 @@
    },
    {
     "file": "src/pages/ClosingTimePage.tsx",
-    "line": "levando 40% a mais que a média histórica. Recomendamos revisar o"
+    "line": "* alerta afirmando que \"Negociacao esta levando 40% a mais que a media"
+   },
+   {
+    "file": "src/pages/ClosingTimePage.tsx",
+    "line": "essa média, com faixa de 15% para ruído."
    },
    {
     "file": "src/pages/CommissionRules.tsx",
@@ -161880,11 +162072,7 @@
    },
    {
     "file": "src/pages/ObjectionsLibraryPage.tsx",
-    "line": "Aumento de 12% em menções ao Player X. Use a tag #player-x para"
-   },
-   {
-    "file": "src/pages/ObjectionsLibraryPage.tsx",
-    "line": "Responsável por 45% das perdas no último mês. Revise as respostas de"
+    "line": "* Os tres textos da lateral eram literais no JSX: \"Responsavel por 45% das"
    },
    {
     "file": "src/pages/RaceArenaHub.tsx",
@@ -161893,6 +162081,38 @@
    {
     "file": "src/pages/RelatoriosExecutivos.tsx",
     "line": "transition={{ delay: i * 0.1 }}"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.ts",
+    "line": "* O limiar de 15% separa \"acima\" de \"na média\": com poucos negócios por"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.ts",
+    "line": "* a média histórica\". O 40% e o nome do estágio eram texto fixo: o alerta"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.ts",
+    "line": "* estágio, uma diferença de 5% é ruído, e pintar isso de vermelho treina o"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.ts",
+    "line": "* • \"Alerta de Gargalo\" afirmava que Negociação \"está levando 40% a mais que"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.ts",
+    "line": "* Nenhuma vinha de query. Os 45%, os 12% e o \"Player X\" eram texto fixo. E a"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.ts",
+    "line": "* «Concorrência — Aumento de 12% em menções ao Player X.»"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.ts",
+    "line": "* «Preço — Responsável por 45% das perdas no último mês.»"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.ts",
+    "line": "* «Vendedores que utilizam a biblioteca têm uma taxa de conversão 18%"
    },
    {
     "file": "src/pages/winLossInsights.ts",
@@ -163329,6 +163549,74 @@
     "name": "continua renderizando o markdown que o briefing realmente usa"
    },
    {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "decidirLevelUp"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "celebra quando o nivel realmente sobe"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "NAO celebra quando ganha XP sem trocar de nivel"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "NAO celebra quando falta o XP antigo — o caso do REPLICA IDENTITY default"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "NAO celebra quando falta o XP novo"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "NAO celebra quando o XP cai (correcao manual, estorno)"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "NAO celebra com XP igual"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "NAO celebra sem saber de quem e"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "payload nulo nao quebra"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "salto de varios niveis celebra o nivel final"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "decidirMarcoDeStreak"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "os marcos estao do maior para o menor"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "celebra ao cruzar o marco"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "NAO recelebra marco ja passado"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "pula para o maior marco cruzado de uma vez"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "NAO celebra quando a sequencia quebra"
+   },
+   {
+    "file": "src/components/gamification/decidirCelebracao.test.ts",
+    "name": "NAO celebra sem o valor antigo"
+   },
+   {
     "file": "src/components/intelligence/PipelineStrategicReview.test.tsx",
     "name": "PipelineStrategicReview"
    },
@@ -163461,6 +163749,70 @@
     "name": "não inventa número enquanto carrega ou quando a consulta falha"
    },
    {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "vocabulario"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "tem "
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "pede concorrente so nos dois motivos que citam concorrente"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "pede detalhe so em "
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "validarRegistroDePerda"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "recusa motivo fora do vocabulario"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "aceita motivo simples sem campo extra"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "exige concorrente quando o motivo e concorrencia"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "exige detalhe quando o motivo e Outro"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "montarAtualizacao"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "loss_reason guarda o motivo do vocabulario, nao o texto livre"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "grava o concorrente so quando o motivo pede"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "a nota montada sempre passa do limiar de 10 caracteres do analyze-win-loss"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "acrescenta a nota sem apagar a anterior"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "nota anterior vazia nao deixa quebra de linha sobrando"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "junta detalhe, concorrente e observacao na mesma nota"
+   },
+   {
     "file": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
     "name": "abaDoModulo"
    },
@@ -163483,6 +163835,34 @@
    {
     "file": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
     "name": "mantem o filtro por modulo funcionando com a seta ligada"
+   },
+   {
+    "file": "src/components/playbooks/PlaybookFormDialog.test.tsx",
+    "name": "PlaybookFormDialog — criação de playbook"
+   },
+   {
+    "file": "src/components/playbooks/PlaybookFormDialog.test.tsx",
+    "name": "salva o playbook com etapa e título e fecha o diálogo"
+   },
+   {
+    "file": "src/components/playbooks/PlaybookFormDialog.test.tsx",
+    "name": "só oferece as 4 etapas agrupadas pelo manager"
+   },
+   {
+    "file": "src/components/playbooks/PlaybookFormDialog.test.tsx",
+    "name": "sem título o Salvar fica desabilitado e nada é inserido"
+   },
+   {
+    "file": "src/components/playbooks/PlaybookFormDialog.test.tsx",
+    "name": "PlaybooksManager — ponto de entrada da criação"
+   },
+   {
+    "file": "src/components/playbooks/PlaybookFormDialog.test.tsx",
+    "name": "abre o diálogo na etapa da aba ativa pelo botão do cabeçalho"
+   },
+   {
+    "file": "src/components/playbooks/PlaybookFormDialog.test.tsx",
+    "name": "destrava o botão do empty state passando onCreate"
    },
    {
     "file": "src/components/playbooks/PlaybookItemRow.test.tsx",
@@ -163555,6 +163935,26 @@
    {
     "file": "src/components/pricing/PricingHealthBanner.test.tsx",
     "name": "exporta apenas o resumo quando o hub não passa os detalhes"
+   },
+   {
+    "file": "src/components/pricing/PricingIntelligenceHub.test.tsx",
+    "name": "PricingIntelligenceHub: ligação com curva e simulador"
+   },
+   {
+    "file": "src/components/pricing/PricingIntelligenceHub.test.tsx",
+    "name": "com histórico medido, acende a curva de elasticidade e o simulador"
+   },
+   {
+    "file": "src/components/pricing/PricingIntelligenceHub.test.tsx",
+    "name": "margem média 0 (nenhum custo cadastrado) mantém o simulador no estado vazio"
+   },
+   {
+    "file": "src/components/pricing/PricingIntelligenceHub.test.tsx",
+    "name": "amostra abaixo do piso de 10 vendas ganhas mantém o simulador no estado vazio"
+   },
+   {
+    "file": "src/components/pricing/PricingIntelligenceHub.test.tsx",
+    "name": "sem pontos medidos, a curva fica vazia sem derrubar o simulador"
    },
    {
     "file": "src/components/pricing/ProductRecommenderCard.test.tsx",
@@ -164633,6 +165033,34 @@
     "name": "não chama o banco sem usuário autenticado"
    },
    {
+    "file": "src/hooks/usePermissions.test.ts",
+    "name": "usePermissions"
+   },
+   {
+    "file": "src/hooks/usePermissions.test.ts",
+    "name": "sem papel em user_roles devolve zero permissões (fail-closed)"
+   },
+   {
+    "file": "src/hooks/usePermissions.test.ts",
+    "name": "lê a concessão do banco, não o JSON do papel"
+   },
+   {
+    "file": "src/hooks/usePermissions.test.ts",
+    "name": "papel com zero linhas no banco perde o acesso (a matriz passa a valer)"
+   },
+   {
+    "file": "src/hooks/usePermissions.test.ts",
+    "name": "curinga do banco devolve acesso total ao admin"
+   },
+   {
+    "file": "src/hooks/usePermissions.test.ts",
+    "name": "a lista vem da RPC, não do JSON: vendedor com curinga no banco recebe curinga"
+   },
+   {
+    "file": "src/hooks/usePermissions.test.ts",
+    "name": "RPC fora do ar cai no JSON do papel (não tranca todo mundo)"
+   },
+   {
     "file": "src/hooks/usePipeline.test.tsx",
     "name": "saleStatusToStage"
    },
@@ -164709,6 +165137,54 @@
     "name": "não suprime quando o silêncio está desligado"
    },
    {
+    "file": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
+    "name": "useQuotes — sincronização com o pipeline é do banco"
+   },
+   {
+    "file": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
+    "name": "não chama transition_sale_status"
+   },
+   {
+    "file": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
+    "name": "não reintroduz o mapeamento divergente do front"
+   },
+   {
+    "file": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
+    "name": "segue atualizando a tabela quotes (o conserto não tirou a escrita)"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "useRegistrarPerda"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "grava motivo, concorrente e nota, e confirma a linha"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "zero linha com error null vira SEM_PERMISSAO"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "data null com error null tambem vira SEM_PERMISSAO"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "motivo fora do vocabulario nao chega ao banco"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "concorrencia sem concorrente nao chega ao banco"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "erro do banco sobe como erro, nao como sucesso"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "nota existente nao e sobrescrita"
+   },
+   {
     "file": "src/hooks/useRunRateProjection.test.ts",
     "name": "computeRunRateProjection"
    },
@@ -164751,6 +165227,30 @@
    {
     "file": "src/hooks/useRunRateProjection.test.ts",
     "name": "sem commissionRate: campos de comissão zerados sem NaN"
+   },
+   {
+    "file": "src/hooks/useSLATracking.test.ts",
+    "name": "cadastro de política de SLA"
+   },
+   {
+    "file": "src/hooks/useSLATracking.test.ts",
+    "name": "grava a política com as horas e o estágio escolhidos"
+   },
+   {
+    "file": "src/hooks/useSLATracking.test.ts",
+    "name": "acusa falta de permissão quando a RLS devolve zero linha sem erro"
+   },
+   {
+    "file": "src/hooks/useSLATracking.test.ts",
+    "name": "traduz a violação de unicidade de estágio em mensagem legível"
+   },
+   {
+    "file": "src/hooks/useSLATracking.test.ts",
+    "name": "remove a política e acusa falta de permissão quando nada é removido"
+   },
+   {
+    "file": "src/hooks/useSLATracking.test.ts",
+    "name": "expõe o teto de violações listadas para a tela poder avisar do corte"
    },
    {
     "file": "src/hooks/useScrollRestoration.test.tsx",
@@ -165459,6 +165959,22 @@
    {
     "file": "src/hooks/cadences/useCadenceReport.test.tsx",
     "name": "propaga erro do banco em vez de mostrar zero"
+   },
+   {
+    "file": "src/hooks/cadences/useTodaysCadenceTasks.test.ts",
+    "name": "tarefas de cadência pausada/cancelada"
+   },
+   {
+    "file": "src/hooks/cadences/useTodaysCadenceTasks.test.ts",
+    "name": "useTodaysCadenceTasks só lista tarefa de cadência ativa"
+   },
+   {
+    "file": "src/hooks/cadences/useTodaysCadenceTasks.test.ts",
+    "name": "useTodaysCadenceTasks usa !inner: a tarefa sai da lista em vez de vir sem o pai"
+   },
+   {
+    "file": "src/hooks/cadences/useTodaysCadenceTasks.test.ts",
+    "name": "useTodaysQuoteCadenceTasks não conta tarefa de cadência pausada no badge do topo"
    },
    {
     "file": "src/hooks/conversational/useCompetitorMarketIntel.test.tsx",
@@ -168229,6 +168745,142 @@
     "name": "filtra por vendedor e limpa os filtros"
    },
    {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "mediaDoPipeline"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "devolve null sem estagio medido"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "ignora estagio com zero dia e arredonda a uma casa"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "comparativoDeEstagios"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "classifica acima, abaixo e na media com faixa de ruido de 15%"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "lista vazia quando nao ha nada medido"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "gargalo"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "null com menos de dois estagios (a media seria o proprio estagio)"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "null quando o mais lento esta dentro do ruido"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "aponta o estagio mais lento, nao um nome fixo"
+   },
+   {
+    "file": "src/pages/cicloDeVendas.test.ts",
+    "name": "o gargalo pode ser qualquer estagio, inclusive o primeiro do funil"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "motivosDePerda"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "lista vazia sem perda no periodo"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "ignora perda sem motivo registrado"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "ordena por frequencia e calcula a fatia"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "descarta perda fora da janela"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "percentual nao depende de perda sem motivo"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "concorrenteMaisCitado"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "null sem concorrente citado"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "elege o mais citado e mede a variacao contra o periodo anterior"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "variacao null quando nao houve mencao no periodo anterior"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "queda vira variacao negativa"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "usoDaBiblioteca"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "biblioteca vazia nao inventa nota nem campeao"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "soma usos, media so dos que tem nota, e elege o mais usado"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "item nunca usado nao vira campeao"
+   },
+   {
+    "file": "src/pages/semFraseInventada.test.ts",
+    "name": "ClosingTimePage"
+   },
+   {
+    "file": "src/pages/semFraseInventada.test.ts",
+    "name": "nao afirma percentual fixo de gargalo"
+   },
+   {
+    "file": "src/pages/semFraseInventada.test.ts",
+    "name": "nao tem mais o array de benchmark de industria"
+   },
+   {
+    "file": "src/pages/semFraseInventada.test.ts",
+    "name": "usa o modulo medido"
+   },
+   {
+    "file": "src/pages/semFraseInventada.test.ts",
+    "name": "ObjectionsLibraryPage"
+   },
+   {
+    "file": "src/pages/semFraseInventada.test.ts",
+    "name": "nao afirma mais os tres percentuais fixos"
+   },
+   {
+    "file": "src/pages/semFraseInventada.test.ts",
+    "name": "nao cita concorrente inventado"
+   },
+   {
+    "file": "src/pages/semFraseInventada.test.ts",
+    "name": "usa os modulos medidos"
+   },
+   {
     "file": "src/pages/winLossInsights.test.ts",
     "name": "percentual"
    },
@@ -168971,6 +169623,26 @@
    {
     "file": "src/utils/dateHelpers.test.ts",
     "name": "mês/dia com zero-pad"
+   },
+   {
+    "file": "src/utils/reportDownload.test.ts",
+    "name": "Exportacao de relatorios em CSV, Excel e PDF"
+   },
+   {
+    "file": "src/utils/reportDownload.test.ts",
+    "name": "gera PDF do relatorio de vendas com jspdf"
+   },
+   {
+    "file": "src/utils/reportDownload.test.ts",
+    "name": "gera Excel do relatorio de clientes"
+   },
+   {
+    "file": "src/utils/reportDownload.test.ts",
+    "name": "gera PDF do relatorio de produtos"
+   },
+   {
+    "file": "src/utils/reportDownload.test.ts",
+    "name": "mantem o CSV como formato padrao"
    },
    {
     "file": "supabase/functions/_shared/campaign-health.test.ts",
@@ -194360,6 +195032,10 @@
     "limit": "30"
    },
    {
+    "file": "src/hooks/useObjecoesCriticas.ts",
+    "limit": "1000"
+   },
+   {
     "file": "src/hooks/useOnboardingChecklist.ts",
     "limit": "1"
    },
@@ -194398,10 +195074,6 @@
    {
     "file": "src/hooks/useSDRMetrics.ts",
     "limit": "1000"
-   },
-   {
-    "file": "src/hooks/useSLATracking.ts",
-    "limit": "100"
    },
    {
     "file": "src/hooks/useUserRoles.ts",
@@ -197323,7 +197995,8 @@
       "compara:supabase/functions/_shared/unsubscribe.ts"
      ],
      "Permanent": [
-      "escreve:supabase/functions/_shared/unsubscribe_test.ts"
+      "escreve:supabase/functions/_shared/unsubscribe_test.ts",
+      "escreve:supabase/functions/_shared/webhook-integrity_test.ts"
      ],
      "Transient": [
       "escreve:supabase/functions/_shared/unsubscribe_test.ts"
@@ -197649,7 +198322,6 @@
       "compara:src/components/dashboard/IntegrationStatusPanel.tsx",
       "compara:src/components/reporting/ScheduledReportRunsDrawer.tsx",
       "compara:src/pages/AutomationBuilder.tsx",
-      "compara:src/pages/ClosingTimePage.tsx",
       "compara:src/pages/FollowUpAudit.tsx",
       "compara:src/pages/WorkflowsPage.tsx",
       "compara:supabase/functions/scheduled-reports-runner/index.ts",
@@ -197660,7 +198332,6 @@
       "escreve:src/components/pricing/DiscountOptimizer.tsx",
       "escreve:src/hooks/useQueryPerformance.ts",
       "escreve:src/hooks/useWorkflows.ts",
-      "escreve:src/pages/ClosingTimePage.tsx",
       "escreve:src/pages/FollowUpInteligente.tsx",
       "escreve:supabase/functions/ai-agent-orchestrator/index.ts",
       "escreve:supabase/functions/bitrix24-sync/index.ts",
@@ -197677,13 +198348,11 @@
       "compara:src/components/dashboard/IntegrationStatusPanel.tsx",
       "compara:src/hooks/useQueryPerformance.ts",
       "compara:src/hooks/useWorkflows.ts",
-      "compara:src/pages/ClosingTimePage.tsx",
       "compara:supabase/functions/cron-failure-alerter/index.ts",
       "compara:supabase/functions/external-db-bridge/index.ts",
       "compara:supabase/functions/workflow-executor/index.ts",
       "escreve:src/components/admin/BackendAutomationMonitor.tsx",
       "escreve:src/components/dashboard/DevKpiDebugPanel.tsx",
-      "escreve:src/pages/ClosingTimePage.tsx",
       "escreve:supabase/functions/bitrix24-sync/index.ts",
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
       "escreve:supabase/functions/workflow-executor/index.ts",
@@ -198170,9 +198839,7 @@
       "compara:src/components/pipeline-pulse/pulseHelpers.ts",
       "compara:src/components/pipeline/SLADashboard.tsx",
       "compara:src/hooks/useDealSLAs.ts",
-      "compara:src/pages/ClosingTimePage.tsx",
       "compara:src/pages/SLATrackingPage.tsx",
-      "escreve:src/pages/ClosingTimePage.tsx",
       "escreve:supabase/functions/customer-success-hub/fator-suporte.ts",
       "escreve:supabase/functions/customer-success-hub/fator-suporte_test.ts"
      ],
@@ -198351,7 +199018,6 @@
      ],
      "expired": [
       "compara:src/components/security/PasswordResetApproval.tsx",
-      "compara:src/hooks/useQuotes.ts",
       "escreve:supabase/functions/check-quote-expiration/index.ts",
       "escreve:supabase/functions/send-password-reset/index.ts"
      ],
@@ -198891,6 +199557,7 @@
      "admin": [
       "compara:src/components/mobile/MobileDrawer.tsx",
       "compara:src/components/organisms/AppSidebar.tsx",
+      "compara:src/components/settings/PermissionMatrix.tsx",
       "compara:src/hooks/usePermissions.ts",
       "compara:src/hooks/useUserRoles.ts",
       "compara:src/pages/Metas.tsx",
@@ -199146,6 +199813,19 @@
     "funnel_stage": {
      "new": [
       "escreve:src/hooks/cadences/useCadenceQueries.ts"
+     ]
+    },
+    "situacao": {
+     "abaixo": [
+      "compara:src/pages/ClosingTimePage.tsx"
+     ],
+     "na_media": [
+      "compara:src/pages/ClosingTimePage.tsx"
+     ],
+     "acima": [
+      "compara:src/pages/ClosingTimePage.tsx",
+      "compara:src/pages/cicloDeVendas.ts",
+      "escreve:src/pages/cicloDeVendas.ts"
      ]
     },
     "resolution_status": {
@@ -232819,7 +233499,6 @@
     "msg": "valor `expired` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/security/PasswordResetApproval.tsx",
-     "compara:src/hooks/useQuotes.ts",
      "escreve:supabase/functions/check-quote-expiration/index.ts",
      "escreve:supabase/functions/send-password-reset/index.ts"
     ]
@@ -233436,6 +234115,29 @@
     "msg": "valor `converted` para `new_status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/hooks/useQuotes.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/pages/ClosingTimePage.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `na_media` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/pages/ClosingTimePage.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `acima` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/pages/ClosingTimePage.tsx",
+     "compara:src/pages/cicloDeVendas.ts",
+     "escreve:src/pages/cicloDeVendas.ts"
     ]
    },
    {
@@ -234238,7 +234940,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "405/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
+   "403/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -239421,7 +240123,7 @@
   },
   "src/components/analytics/RevenueForecast.tsx": {
    "path": "src/components/analytics/RevenueForecast.tsx",
-   "lines": 479,
+   "lines": 489,
    "exports": [
     "const RevenueForecast"
    ],
@@ -246280,7 +246982,7 @@
   },
   "src/components/gamification/CelebrationOverlayProvider.tsx": {
    "path": "src/components/gamification/CelebrationOverlayProvider.tsx",
-   "lines": 237,
+   "lines": 287,
    "exports": [
     "function CelebrationOverlayProvider"
    ],
@@ -246321,6 +247023,11 @@
     {
      "field": "type",
      "value": "levelUp",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "streak",
      "kind": "escreve"
     },
     {
@@ -246690,6 +247397,52 @@
    ],
    "percents": [
     "delay: 0.1 + i * 0.05,"
+   ]
+  },
+  "src/components/gamification/decidirCelebracao.test.ts": {
+   "path": "src/components/gamification/decidirCelebracao.test.ts",
+   "lines": 156,
+   "is_test": true,
+   "tests": [
+    "decidirLevelUp",
+    "celebra quando o nivel realmente sobe",
+    "NAO celebra quando ganha XP sem trocar de nivel",
+    "NAO celebra quando falta o XP antigo — o caso do REPLICA IDENTITY default",
+    "NAO celebra quando falta o XP novo",
+    "NAO celebra quando o XP cai (correcao manual, estorno)",
+    "NAO celebra com XP igual",
+    "NAO celebra sem saber de quem e",
+    "payload nulo nao quebra",
+    "salto de varios niveis celebra o nivel final",
+    "decidirMarcoDeStreak",
+    "os marcos estao do maior para o menor",
+    "celebra ao cruzar o marco",
+    "NAO recelebra marco ja passado",
+    "pula para o maior marco cruzado de uma vez",
+    "NAO celebra quando a sequencia quebra",
+    "NAO celebra sem o valor antigo"
+   ]
+  },
+  "src/components/gamification/decidirCelebracao.ts": {
+   "path": "src/components/gamification/decidirCelebracao.ts",
+   "lines": 117,
+   "exports": [
+    "interface LinhaDeXP",
+    "interface LinhaDeStreak",
+    "const MARCOS_DE_STREAK",
+    "type MarcoDeStreak",
+    "function decidirLevelUp",
+    "function decidirMarcoDeStreak"
+   ],
+   "enums": [
+    {
+     "name": "MARCOS_DE_STREAK",
+     "values": "{ dias: 30, titulo: 'Mestre da Consistência', icone: '👑', xp: 1000 }, { dias: 14, titulo: 'Duas Semanas de Fogo', icone: '🌟', xp: 400 }, { dias: 7, titulo: 'Semana Perfeita', icone: '⚡', xp: 150 }, { dias: 3, titulo: 'Iniciante Dedicado', icone: '🔥', xp: 50 },"
+    }
+   ],
+   "rule_comments": [
+    "* Quando a tela PODE celebrar — e quando não pode.",
+    "`payload.old` **somente a chave primária** — `total_xp` vem `undefined`."
    ]
   },
   "src/components/goals/CommissionCalculator.tsx": {
@@ -248256,6 +249009,16 @@
     " className="
    ]
   },
+  "src/components/pipeline/MotivoDePerdaDialog.tsx": {
+   "path": "src/components/pipeline/MotivoDePerdaDialog.tsx",
+   "lines": 186,
+   "exports": [
+    "const MotivoDePerdaDialog"
+   ],
+   "rule_comments": [
+    "* Negócio que acabou de ir para \"Perdido\"; `null` fecha o diálogo. */"
+   ]
+  },
   "src/components/pipeline/PipelineBoard.test.tsx": {
    "path": "src/components/pipeline/PipelineBoard.test.tsx",
    "lines": 122,
@@ -248270,13 +249033,15 @@
   },
   "src/components/pipeline/PipelineBoard.tsx": {
    "path": "src/components/pipeline/PipelineBoard.tsx",
-   "lines": 649,
+   "lines": 688,
    "exports": [
     "const PipelineBoard"
    ],
    "rule_comments": [
+    "* Negócio que acabou de ir para \"Perdido\" e ainda não tem motivo.",
     "KeyboardSensor junto do PointerSensor: sem ele, mover negócio de etapa só",
-    "funciona com mouse — e mover negócio de etapa é a ação central do pipeline."
+    "funciona com mouse — e mover negócio de etapa é a ação central do pipeline.",
+    "O negócio arrastado é o `dealId`; o `dealInStage` só indica a etapa"
    ]
   },
   "src/components/pipeline/PipelineColumn.tsx": {
@@ -248561,6 +249326,61 @@
     "const FILTER_TABS"
    ]
   },
+  "src/components/pipeline/motivoDePerda.test.ts": {
+   "path": "src/components/pipeline/motivoDePerda.test.ts",
+   "lines": 114,
+   "is_test": true,
+   "tests": [
+    "vocabulario",
+    "tem ",
+    "pede concorrente so nos dois motivos que citam concorrente",
+    "pede detalhe so em ",
+    "validarRegistroDePerda",
+    "recusa motivo fora do vocabulario",
+    "aceita motivo simples sem campo extra",
+    "exige concorrente quando o motivo e concorrencia",
+    "exige detalhe quando o motivo e Outro",
+    "montarAtualizacao",
+    "loss_reason guarda o motivo do vocabulario, nao o texto livre",
+    "grava o concorrente so quando o motivo pede",
+    "a nota montada sempre passa do limiar de 10 caracteres do analyze-win-loss",
+    "acrescenta a nota sem apagar a anterior",
+    "nota anterior vazia nao deixa quebra de linha sobrando",
+    "junta detalhe, concorrente e observacao na mesma nota"
+   ]
+  },
+  "src/components/pipeline/motivoDePerda.ts": {
+   "path": "src/components/pipeline/motivoDePerda.ts",
+   "lines": 145,
+   "exports": [
+    "const MOTIVOS_DE_PERDA",
+    "type MotivoDePerda",
+    "function pedeConcorrente",
+    "function pedeDetalhe",
+    "interface RegistroDePerda",
+    "interface Validacao",
+    "function validarRegistroDePerda",
+    "interface AtualizacaoDaPerda",
+    "function montarAtualizacao"
+   ],
+   "enums": [
+    {
+     "name": "MOTIVOS_DE_PERDA",
+     "values": "'Preço', 'Prazo de entrega', 'Concorrência', 'Sem orçamento', 'Sem resposta do cliente', 'Produto não atende', 'Decisão interna do cliente', 'Comprou de outro fornecedor', 'Outro',"
+    }
+   ],
+   "rule_comments": [
+    "* Este módulo é a regra de negócio do registro: vocabulário dos motivos,",
+    "validação, e a montagem da atualização. Puro, para ter teste próprio."
+   ],
+   "calc_fns": [
+    {
+     "name": "validarRegistroDePerda",
+     "params": "r: RegistroDePerda",
+     "body": "const erros: Record<string, string> = {}; if (!MOTIVOS_DE_PERDA.includes(r.motivo as MotivoDePerda)) { erros.motivo = 'Escolha um motivo.'; } if (pedeDetalhe(r.motivo) && limpo(r.detalhe).length < 3) { erros.detalhe = 'Descreva o motivo em pelo menos 3 caracteres.'; } if (pedeConcorrente(r.motivo) && limpo(r.concorrente).length < 2) { erros.concorrente = 'Informe o concorrente que levou o negócio.'; } return { valido: Object.keys(erros).length === 0, erros };"
+    }
+   ]
+  },
   "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx": {
    "path": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
    "lines": 85,
@@ -248677,6 +249497,27 @@
     "transition={{ delay: 0.1 + idx * 0.08, duration: 0.35 }}"
    ]
   },
+  "src/components/playbooks/PlaybookFormDialog.test.tsx": {
+   "path": "src/components/playbooks/PlaybookFormDialog.test.tsx",
+   "lines": 107,
+   "is_test": true,
+   "tests": [
+    "PlaybookFormDialog — criação de playbook",
+    "salva o playbook com etapa e título e fecha o diálogo",
+    "só oferece as 4 etapas agrupadas pelo manager",
+    "sem título o Salvar fica desabilitado e nada é inserido",
+    "PlaybooksManager — ponto de entrada da criação",
+    "abre o diálogo na etapa da aba ativa pelo botão do cabeçalho",
+    "destrava o botão do empty state passando onCreate"
+   ]
+  },
+  "src/components/playbooks/PlaybookFormDialog.tsx": {
+   "path": "src/components/playbooks/PlaybookFormDialog.tsx",
+   "lines": 122,
+   "exports": [
+    "const PlaybookFormDialog"
+   ]
+  },
   "src/components/playbooks/PlaybookItemRow.test.tsx": {
    "path": "src/components/playbooks/PlaybookItemRow.test.tsx",
    "lines": 53,
@@ -248695,7 +249536,7 @@
   },
   "src/components/playbooks/PlaybooksManager.tsx": {
    "path": "src/components/playbooks/PlaybooksManager.tsx",
-   "lines": 209,
+   "lines": 235,
    "exports": [
     "const PlaybooksManager"
    ],
@@ -248995,9 +249836,21 @@
     "function PricingHealthBanner"
    ]
   },
+  "src/components/pricing/PricingIntelligenceHub.test.tsx": {
+   "path": "src/components/pricing/PricingIntelligenceHub.test.tsx",
+   "lines": 171,
+   "is_test": true,
+   "tests": [
+    "PricingIntelligenceHub: ligação com curva e simulador",
+    "com histórico medido, acende a curva de elasticidade e o simulador",
+    "margem média 0 (nenhum custo cadastrado) mantém o simulador no estado vazio",
+    "amostra abaixo do piso de 10 vendas ganhas mantém o simulador no estado vazio",
+    "sem pontos medidos, a curva fica vazia sem derrubar o simulador"
+   ]
+  },
   "src/components/pricing/PricingIntelligenceHub.tsx": {
    "path": "src/components/pricing/PricingIntelligenceHub.tsx",
-   "lines": 165,
+   "lines": 192,
    "exports": [
     "function PricingIntelligenceHub"
    ],
@@ -253961,7 +254814,7 @@
   },
   "src/components/settings/PermissionMatrix.tsx": {
    "path": "src/components/settings/PermissionMatrix.tsx",
-   "lines": 385,
+   "lines": 414,
    "exports": [
     "function PermissionMatrix"
    ],
@@ -254001,22 +254854,38 @@
     "Erro ao atualizar permissão",
     "Erro ao atualizar permissões"
    ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "admin",
+     "kind": "compara"
+    }
+   ],
    "role_checks": [
+    "admin",
     "permissionId",
     "role"
    ],
    "rule_comments": [
-    "Writes agregados em até 2 queries (evita N+1 por permissão)."
+    "* O curinga do admin não pode ser revogado por esta tela.",
+    "* `src/hooks/usePermissions.ts` lê a permissão `*` como acesso total; sem esta",
+    "Writes agregados em até 2 queries (evita N+1 por permissão).",
+    "A permissão curinga '*' (migration 20261202200000) é sentinela de",
+    "mecanismo, não uma permissão a conceder. Contá-la no total faria os",
+    "Grupo onde toda permissão é travada (o curinga do admin) não"
    ]
   },
   "src/components/settings/PermissionRoleCards.tsx": {
    "path": "src/components/settings/PermissionRoleCards.tsx",
-   "lines": 112,
+   "lines": 116,
    "exports": [
     "const roleConfig",
     "const resourceLabels",
     "const actionLabels",
     "const PermissionRoleCards"
+   ],
+   "rule_comments": [
+    "Permissão curinga (`*`) cadastrada por"
    ]
   },
   "src/components/settings/PortfolioSettings.tsx": {
@@ -254312,6 +255181,26 @@
    "lines": 71,
    "exports": [
     "const SmartSkeleton"
+   ]
+  },
+  "src/components/sla/NovaPoliticaSLADialog.tsx": {
+   "path": "src/components/sla/NovaPoliticaSLADialog.tsx",
+   "lines": 203,
+   "exports": [
+    "function NovaPoliticaSLADialog"
+   ],
+   "html_constraints": [
+    {
+     "field": "sla-aviso",
+     "rules": "type=number, min=1"
+    },
+    {
+     "field": "sla-limite",
+     "rules": "type=number, min=1"
+    }
+   ],
+   "rule_comments": [
+    "consome: estágio, faixa de aviso, limite máximo e se está ativa (description"
    ]
   },
   "src/components/tasks/CreateTaskDialog.test.tsx": {
@@ -259993,6 +260882,49 @@
     "useSendNotification"
    ]
   },
+  "src/hooks/useObjecoesCriticas.ts": {
+   "path": "src/hooks/useObjecoesCriticas.ts",
+   "lines": 54,
+   "exports": [
+    "function useVendasPerdidas",
+    "function useUsoDaBiblioteca"
+   ],
+   "tables": [
+    {
+     "table": "sales",
+     "op": "select"
+    },
+    {
+     "table": "objections_library",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "sales": [
+     "closed_at",
+     "competitor_name",
+     "created_at",
+     "loss_reason",
+     "status"
+    ],
+    "objections_library": [
+     "effectiveness_score",
+     "objection",
+     "usage_count"
+    ]
+   },
+   "doc": "Dados reais para os cartões da lateral de /analytics/objections. Carrega as vendas perdidas (para motivo de perda e concorrente citado) e os itens da biblioteca de objeções (para uso e efetividade). Os cálculos ficam em `src/pages/objecoesCriticas.ts`, que tem teste próprio.",
+   "hooks": [
+    "useVendasPerdidas",
+    "useUsoDaBiblioteca"
+   ],
+   "temporal": [
+    "const desde = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();"
+   ],
+   "pagination": [
+    "1000"
+   ]
+  },
   "src/hooks/useObjectionsLibrary.ts": {
    "path": "src/hooks/useObjectionsLibrary.ts",
    "lines": 141,
@@ -260198,9 +261130,28 @@
     "staleTime: 5 * 60 * 1000,"
    ]
   },
+  "src/hooks/usePermissions.test.ts": {
+   "path": "src/hooks/usePermissions.test.ts",
+   "lines": 179,
+   "is_test": true,
+   "rule_comments": [
+    "* PERMISSÃO VEM DO BANCO — trava a fonte da lista de permissões do hook",
+    "(cluster \"permission-matrix-sem-efeito\")."
+   ],
+   "doc": "PERMISSÃO VEM DO BANCO — trava a fonte da lista de permissões do hook (cluster \"permission-matrix-sem-efeito\"). Antes, `usePermissions` montava a lista a partir de `src/config/role-permissions.json` e nunca olhava `public.role_permissions`, a tabela que a tela Configurações > Permissões grava. O cas …",
+   "tests": [
+    "usePermissions",
+    "sem papel em user_roles devolve zero permissões (fail-closed)",
+    "lê a concessão do banco, não o JSON do papel",
+    "papel com zero linhas no banco perde o acesso (a matriz passa a valer)",
+    "curinga do banco devolve acesso total ao admin",
+    "a lista vem da RPC, não do JSON: vendedor com curinga no banco recebe curinga",
+    "RPC fora do ar cai no JSON do papel (não tranca todo mundo)"
+   ]
+  },
   "src/hooks/usePermissions.ts": {
    "path": "src/hooks/usePermissions.ts",
-   "lines": 80,
+   "lines": 103,
    "exports": [
     "const usePermissions"
    ],
@@ -260216,8 +261167,8 @@
      "user_id"
     ]
    },
-   "errors": [
-    "Not authenticated"
+   "rpc": [
+    "get_user_permissions"
    ],
    "status_values": [
     {
@@ -260799,9 +261750,23 @@
     }
    ]
   },
+  "src/hooks/useQuotes.sincronizacao.guard.test.ts": {
+   "path": "src/hooks/useQuotes.sincronizacao.guard.test.ts",
+   "lines": 53,
+   "is_test": true,
+   "rule_comments": [
+    "aprovação de orçamento vinculado a negócio."
+   ],
+   "tests": [
+    "useQuotes — sincronização com o pipeline é do banco",
+    "não chama transition_sale_status",
+    "não reintroduz o mapeamento divergente do front",
+    "segue atualizando a tabela quotes (o conserto não tirou a escrita)"
+   ]
+  },
   "src/hooks/useQuotes.ts": {
    "path": "src/hooks/useQuotes.ts",
-   "lines": 432,
+   "lines": 450,
    "exports": [
     "interface Quote",
     "interface QuoteItem",
@@ -260862,8 +261827,7 @@
     ]
    },
    "rpc": [
-    "fn_convert_quote_to_sale",
-    "transition_sale_status"
+    "fn_convert_quote_to_sale"
    ],
    "invokes": [
     "notify-quote-conversion"
@@ -260932,32 +261896,13 @@
     },
     {
      "field": "status",
-     "value": "sent",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "approved",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "rejected",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "expired",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
      "value": "lead",
      "kind": "filtra"
     }
    ],
    "rule_comments": [
     "sem limite, o teto de 1000 linhas do PostgREST truncava silencioso.",
+    "a negócio SEMPRE terminava em erro vermelho na tela — embora a",
     "A função no banco cuida de: lock, idempotência, autorização, validação"
    ],
    "hooks": [
@@ -261178,6 +262123,53 @@
    ],
    "hooks": [
     "useReducedMotion"
+   ]
+  },
+  "src/hooks/useRegistrarPerda.test.ts": {
+   "path": "src/hooks/useRegistrarPerda.test.ts",
+   "lines": 145,
+   "is_test": true,
+   "errors": [
+    "update nao foi chamado"
+   ],
+   "rule_comments": [
+    "* Também protegem a validação: gravar `loss_reason` fora do vocabulário quebra"
+   ],
+   "tests": [
+    "useRegistrarPerda",
+    "grava motivo, concorrente e nota, e confirma a linha",
+    "zero linha com error null vira SEM_PERMISSAO",
+    "data null com error null tambem vira SEM_PERMISSAO",
+    "motivo fora do vocabulario nao chega ao banco",
+    "concorrencia sem concorrente nao chega ao banco",
+    "erro do banco sobe como erro, nao como sucesso",
+    "nota existente nao e sobrescrita"
+   ]
+  },
+  "src/hooks/useRegistrarPerda.ts": {
+   "path": "src/hooks/useRegistrarPerda.ts",
+   "lines": 62,
+   "exports": [
+    "interface EntradaDoRegistro",
+    "function useRegistrarPerda"
+   ],
+   "tables": [
+    {
+     "table": "sales",
+     "op": "select,update"
+    }
+   ],
+   "table_cols": {
+    "sales": [
+     "id"
+    ]
+   },
+   "errors": [
+    "REGISTRO_INVALIDO: ${Object.values(erros).join(",
+    "SEM_PERMISSAO"
+   ],
+   "hooks": [
+    "useRegistrarPerda"
    ]
   },
   "src/hooks/useReportData.ts": {
@@ -261582,13 +262574,31 @@
     "1000"
    ]
   },
+  "src/hooks/useSLATracking.test.ts": {
+   "path": "src/hooks/useSLATracking.test.ts",
+   "lines": 151,
+   "is_test": true,
+   "tests": [
+    "cadastro de política de SLA",
+    "grava a política com as horas e o estágio escolhidos",
+    "acusa falta de permissão quando a RLS devolve zero linha sem erro",
+    "traduz a violação de unicidade de estágio em mensagem legível",
+    "remove a política e acusa falta de permissão quando nada é removido",
+    "expõe o teto de violações listadas para a tela poder avisar do corte"
+   ]
+  },
   "src/hooks/useSLATracking.ts": {
    "path": "src/hooks/useSLATracking.ts",
-   "lines": 122,
+   "lines": 195,
    "exports": [
+    "const MENSAGEM_SEM_PERMISSAO_SLA",
+    "const LIMITE_DE_VIOLACOES_LISTADAS",
     "function useSLAPolicies",
     "function useSLAViolations",
     "function useUpdateSLAPolicy",
+    "interface EntradaDePoliticaSLA",
+    "function useCreateSLAPolicy",
+    "function useDeleteSLAPolicy",
     "function useScanSLAViolations",
     "function useResolveSLAViolation"
    ],
@@ -261603,11 +262613,19 @@
     },
     {
      "table": "sla_policies",
-     "op": "update"
+     "op": "select,update"
+    },
+    {
+     "table": "sla_policies",
+     "op": "insert,select"
+    },
+    {
+     "table": "sla_policies",
+     "op": "delete,select"
     },
     {
      "table": "sla_violations",
-     "op": "update"
+     "op": "select,update"
     }
    ],
    "table_cols": {
@@ -261623,7 +262641,16 @@
     "check_sla_violations"
    ],
    "errors": [
-    "Erro: ${e.message}"
+    "Erro ao criar política: ${e.message}",
+    "Erro ao remover política: ${e.message}",
+    "Erro: ${e.message}",
+    "Já existe política para esse estágio"
+   ],
+   "params": [
+    {
+     "name": "LIMITE_DE_VIOLACOES_LISTADAS",
+     "value": "500"
+    }
    ],
    "status_values": [
     {
@@ -261632,15 +262659,17 @@
      "kind": "escreve"
     }
    ],
+   "rule_comments": [
+    "retorno de `.select('id')`: sem isso, salvar sem permissão aparecia como"
+   ],
    "hooks": [
     "useSLAPolicies",
     "useSLAViolations",
     "useUpdateSLAPolicy",
+    "useCreateSLAPolicy",
+    "useDeleteSLAPolicy",
     "useScanSLAViolations",
     "useResolveSLAViolation"
-   ],
-   "pagination": [
-    "100"
    ]
   },
   "src/hooks/useSaleNotificationAudits.ts": {
@@ -266157,7 +267186,7 @@
   },
   "src/hooks/cadences/useCadenceQueries.ts": {
    "path": "src/hooks/cadences/useCadenceQueries.ts",
-   "lines": 263,
+   "lines": 267,
    "exports": [
     "type ActionType",
     "type CadenceStatus",
@@ -266841,9 +267870,30 @@
     "useEnrollQuoteInCadence"
    ]
   },
+  "src/hooks/cadences/useTodaysCadenceTasks.test.ts": {
+   "path": "src/hooks/cadences/useTodaysCadenceTasks.test.ts",
+   "lines": 200,
+   "is_test": true,
+   "errors": [
+    "não suportado no mock"
+   ],
+   "calc_fns": [
+    {
+     "name": "valorDe",
+     "params": "objeto: Record<string, unknown>, coluna: string",
+     "body": "return objeto[coluna];"
+    }
+   ],
+   "tests": [
+    "tarefas de cadência pausada/cancelada",
+    "useTodaysCadenceTasks só lista tarefa de cadência ativa",
+    "useTodaysCadenceTasks usa !inner: a tarefa sai da lista em vez de vir sem o pai",
+    "useTodaysQuoteCadenceTasks não conta tarefa de cadência pausada no badge do topo"
+   ]
+  },
   "src/hooks/cadences/useTodaysQuoteCadenceTasks.ts": {
    "path": "src/hooks/cadences/useTodaysQuoteCadenceTasks.ts",
-   "lines": 69,
+   "lines": 73,
    "exports": [
     "function useTodaysQuoteCadenceTasks"
    ],
@@ -280566,49 +281616,30 @@
   },
   "src/pages/ClosingTimePage.tsx": {
    "path": "src/pages/ClosingTimePage.tsx",
-   "lines": 109,
+   "lines": 151,
    "exports": [
     "function ClosingTimePage"
    ],
    "status_values": [
     {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "warning",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
+     "field": "situacao",
+     "value": "abaixo",
      "kind": "compara"
     },
     {
-     "field": "status",
-     "value": "warning",
+     "field": "situacao",
+     "value": "na_media",
      "kind": "compara"
     },
     {
-     "field": "status",
-     "value": "error",
+     "field": "situacao",
+     "value": "acima",
      "kind": "compara"
     }
    ],
    "percents": [
-    "levando 40% a mais que a média histórica. Recomendamos revisar o"
+    "* alerta afirmando que \"Negociacao esta levando 40% a mais que a media",
+    "essa média, com faixa de 15% para ruído."
    ]
   },
   "src/pages/CoachingInteligente.tsx": {
@@ -281619,13 +282650,15 @@
   },
   "src/pages/ObjectionsLibraryPage.tsx": {
    "path": "src/pages/ObjectionsLibraryPage.tsx",
-   "lines": 96,
+   "lines": 178,
    "exports": [
     "function ObjectionsLibraryPage"
    ],
+   "rule_comments": [
+    "biblioteca a um negocio — entao a tela passou a mostrar o que a propria"
+   ],
    "percents": [
-    "Aumento de 12% em menções ao Player X. Use a tag #player-x para",
-    "Responsável por 45% das perdas no último mês. Revise as respostas de"
+    "* Os tres textos da lateral eram literais no JSX: \"Responsavel por 45% das"
    ]
   },
   "src/pages/OnboardingTracking.tsx": {
@@ -282010,7 +283043,7 @@
   },
   "src/pages/Relatorios.tsx": {
    "path": "src/pages/Relatorios.tsx",
-   "lines": 317,
+   "lines": 329,
    "exports": [
     "default Relatorios"
    ],
@@ -282207,7 +283240,7 @@
   },
   "src/pages/SLATrackingPage.tsx": {
    "path": "src/pages/SLATrackingPage.tsx",
-   "lines": 302,
+   "lines": 414,
    "exports": [
     "default SLATrackingPage"
    ],
@@ -282571,6 +283604,136 @@
    ],
    "rule_comments": [
     "`kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que"
+   ]
+  },
+  "src/pages/cicloDeVendas.test.ts": {
+   "path": "src/pages/cicloDeVendas.test.ts",
+   "lines": 64,
+   "is_test": true,
+   "tests": [
+    "mediaDoPipeline",
+    "devolve null sem estagio medido",
+    "ignora estagio com zero dia e arredonda a uma casa",
+    "comparativoDeEstagios",
+    "classifica acima, abaixo e na media com faixa de ruido de 15%",
+    "lista vazia quando nao ha nada medido",
+    "gargalo",
+    "null com menos de dois estagios (a media seria o proprio estagio)",
+    "null quando o mais lento esta dentro do ruido",
+    "aponta o estagio mais lento, nao um nome fixo",
+    "o gargalo pode ser qualquer estagio, inclusive o primeiro do funil"
+   ]
+  },
+  "src/pages/cicloDeVendas.ts": {
+   "path": "src/pages/cicloDeVendas.ts",
+   "lines": 95,
+   "exports": [
+    "interface EstagioMedido",
+    "interface EstagioComparado",
+    "function mediaDoPipeline",
+    "function comparativoDeEstagios",
+    "interface Gargalo",
+    "function gargalo"
+   ],
+   "status_values": [
+    {
+     "field": "situacao",
+     "value": "acima",
+     "kind": "escreve"
+    },
+    {
+     "field": "situacao",
+     "value": "acima",
+     "kind": "compara"
+    }
+   ],
+   "percents": [
+    "* O limiar de 15% separa \"acima\" de \"na média\": com poucos negócios por",
+    "* a média histórica\". O 40% e o nome do estágio eram texto fixo: o alerta",
+    "* estágio, uma diferença de 5% é ruído, e pintar isso de vermelho treina o",
+    "* • \"Alerta de Gargalo\" afirmava que Negociação \"está levando 40% a mais que"
+   ]
+  },
+  "src/pages/objecoesCriticas.test.ts": {
+   "path": "src/pages/objecoesCriticas.test.ts",
+   "lines": 136,
+   "is_test": true,
+   "params": [
+    {
+     "name": "DIA",
+     "value": "24"
+    }
+   ],
+   "temporal": [
+    "const DIA = 24 * 60 * 60 * 1000;"
+   ],
+   "tests": [
+    "motivosDePerda",
+    "lista vazia sem perda no periodo",
+    "ignora perda sem motivo registrado",
+    "ordena por frequencia e calcula a fatia",
+    "descarta perda fora da janela",
+    "percentual nao depende de perda sem motivo",
+    "concorrenteMaisCitado",
+    "null sem concorrente citado",
+    "elege o mais citado e mede a variacao contra o periodo anterior",
+    "variacao null quando nao houve mencao no periodo anterior",
+    "queda vira variacao negativa",
+    "usoDaBiblioteca",
+    "biblioteca vazia nao inventa nota nem campeao",
+    "soma usos, media so dos que tem nota, e elege o mais usado",
+    "item nunca usado nao vira campeao"
+   ]
+  },
+  "src/pages/objecoesCriticas.ts": {
+   "path": "src/pages/objecoesCriticas.ts",
+   "lines": 162,
+   "exports": [
+    "interface VendaPerdida",
+    "interface MotivoDePerda",
+    "interface MencaoDeConcorrente",
+    "function motivosDePerda",
+    "function concorrenteMaisCitado",
+    "interface ItemDaBiblioteca",
+    "interface UsoDaBiblioteca",
+    "function usoDaBiblioteca"
+   ],
+   "params": [
+    {
+     "name": "DIA",
+     "value": "24"
+    }
+   ],
+   "rule_comments": [
+    "negócio, então não existe como saber a conversão de quem usa contra quem não"
+   ],
+   "temporal": [
+    "const DIA = 24 * 60 * 60 * 1000;"
+   ],
+   "percents": [
+    "* Nenhuma vinha de query. Os 45%, os 12% e o \"Player X\" eram texto fixo. E a",
+    "* «Concorrência — Aumento de 12% em menções ao Player X.»",
+    "* «Preço — Responsável por 45% das perdas no último mês.»",
+    "* «Vendedores que utilizam a biblioteca têm uma taxa de conversão 18%"
+   ]
+  },
+  "src/pages/semFraseInventada.test.ts": {
+   "path": "src/pages/semFraseInventada.test.ts",
+   "lines": 59,
+   "is_test": true,
+   "rule_comments": [
+    "cita as frases antigas de propósito, e isso não pode quebrar a guarda."
+   ],
+   "doc": "Guarda contra a volta das frases inventadas das duas rotas de análise. `ClosingTimePage` e `ObjectionsLibraryPage` exibiam números escritos à mão ao lado de dados reais — \"40% a mais que a média histórica\", \"45% das perdas\", \"Player X\", \"18% superior\", e um array `benchmarks` com 2/5/7/10 dias que n …",
+   "tests": [
+    "ClosingTimePage",
+    "nao afirma percentual fixo de gargalo",
+    "nao tem mais o array de benchmark de industria",
+    "usa o modulo medido",
+    "ObjectionsLibraryPage",
+    "nao afirma mais os tres percentuais fixos",
+    "nao cita concorrente inventado",
+    "usa os modulos medidos"
    ]
   },
   "src/pages/winLossInsights.test.ts": {
@@ -285103,7 +286266,7 @@
   },
   "src/types/index.ts": {
    "path": "src/types/index.ts",
-   "lines": 214,
+   "lines": 237,
    "exports": [
     "interface Deal",
     "type Client",
@@ -285274,10 +286437,24 @@
     "function getLocalISODate"
    ]
   },
+  "src/utils/reportDownload.test.ts": {
+   "path": "src/utils/reportDownload.test.ts",
+   "lines": 103,
+   "is_test": true,
+   "tests": [
+    "Exportacao de relatorios em CSV, Excel e PDF",
+    "gera PDF do relatorio de vendas com jspdf",
+    "gera Excel do relatorio de clientes",
+    "gera PDF do relatorio de produtos",
+    "mantem o CSV como formato padrao"
+   ]
+  },
   "src/utils/reportDownload.ts": {
    "path": "src/utils/reportDownload.ts",
-   "lines": 176,
+   "lines": 302,
    "exports": [
+    "type ReportFormat",
+    "const buildReportFile",
     "const downloadSalesReport",
     "const downloadClientsReport",
     "const downloadProductsReport"
@@ -285315,11 +286492,10 @@
      "date"
     ]
    },
-   "calc_fns": [
+   "enums": [
     {
-     "name": "generateCSV",
-     "params": "data: Record<string, unknown>[], columns: { key: string; label: string }[]",
-     "body": "const header = columns.map(c => c.label).join(','); const rows = data.map(item => columns .map(c => { const value = item[c.key]; if (value === null || value === undefined) return ''; // Neutralize CSV formula injection (CWE-1236) then quote/escape. const safe = sanitizeCsvCell(String(value)); return `\"${safe.replace(/\"/g, '\"\"')}\"`; }) .join(',') ); return [header, ...rows].join('\\n');"
+     "name": "ReportFormat",
+     "values": "csv | xlsx | pdf"
     }
    ]
   },
@@ -286851,7 +288027,7 @@
   },
   "supabase/functions/_shared/webhook-integrity.ts": {
    "path": "supabase/functions/_shared/webhook-integrity.ts",
-   "lines": 217,
+   "lines": 255,
    "exports": [
     "type NormalizedMessageStatus",
     "function previousStatusesFor",
@@ -286862,7 +288038,8 @@
     "interface ParsedInboundEmailEvent",
     "function parseInboundEmailEvents",
     "function shouldMatchAndPauseEnrollment",
-    "function isEmailTelemetryEvent"
+    "function isEmailTelemetryEvent",
+    "function contactEmailForEvent"
    ],
    "enums": [
     {
@@ -286890,6 +288067,10 @@
      "kind": "compara"
     }
    ],
+   "rule_comments": [
+    "* Limite conhecido, hoje inofensivo: em bounce do Resend o contato sai do",
+    "contrato de validação). Null é falha segura: o chamador registra em log e não"
+   ],
    "doc": "Regras puras de integridade para callbacks de provedores. Não há deduplicação persistente neste módulo: ela depende de uma chave única ou RPC transacional que ainda precisa ser reconciliada entre os bancos.",
    "calc_fns": [
     {
@@ -286906,7 +288087,17 @@
   },
   "supabase/functions/_shared/webhook-integrity_test.ts": {
    "path": "supabase/functions/_shared/webhook-integrity_test.ts",
-   "lines": 299
+   "lines": 392,
+   "status_values": [
+    {
+     "field": "type",
+     "value": "Permanent",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "Com `to` presente a precedência não pode inverter: no contrato genérico"
+   ]
   },
   "supabase/functions/_shared/webhook-validator.ts": {
    "path": "supabase/functions/_shared/webhook-validator.ts",
@@ -294691,7 +295882,7 @@
   },
   "supabase/functions/inbound-email-webhook/index.ts": {
    "path": "supabase/functions/inbound-email-webhook/index.ts",
-   "lines": 417,
+   "lines": 439,
    "tables": [
     {
      "table": "clients",
@@ -294782,6 +295973,10 @@
     "2"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/inbound-email-webhook/supressao_contato_test.ts": {
+   "path": "supabase/functions/inbound-email-webhook/supressao_contato_test.ts",
+   "lines": 67
   },
   "supabase/functions/lead-scoring/index.ts": {
    "path": "supabase/functions/lead-scoring/index.ts",
@@ -298795,7 +299990,7 @@
   },
   "supabase/functions/revops-hub/index.ts": {
    "path": "supabase/functions/revops-hub/index.ts",
-   "lines": 191,
+   "lines": 211,
    "tables": [
     {
      "table": "sales",
@@ -298859,6 +300054,9 @@
      "value": "pending",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "// ['connected','scheduled','qualified'] nao e regra nova: e a definicao de"
    ],
    "pagination": [
     "10000",
@@ -307577,6 +308775,18 @@
    "path": "supabase/migrations/20261202110000_scheduled_report_runs_entrega.sql",
    "lines": 36
   },
+  "supabase/migrations/20261202160000_replica_identity_para_celebracao.sql": {
+   "path": "supabase/migrations/20261202160000_replica_identity_para_celebracao.sql",
+   "lines": 64
+  },
+  "supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql": {
+   "path": "supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql",
+   "lines": 143
+  },
+  "supabase/migrations/20261202200000_role_permissions_admin_curinga.sql": {
+   "path": "supabase/migrations/20261202200000_role_permissions_admin_curinga.sql",
+   "lines": 41
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 318,
@@ -309730,10 +310940,155 @@
   }
  },
  "git": {
-  "sha": "c77d149c72e15cdf4a1cbead7e6eeb9c63c7a529",
+  "sha": "21dbb555e86942351a5753b949cfe17f7f426643",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "21dbb55",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(bi): ciclo de vendas e objecoes param de afirmar numero inventado (#887)",
+    "files": [
+     "src/hooks/useObjecoesCriticas.ts",
+     "src/pages/ClosingTimePage.tsx",
+     "src/pages/ObjectionsLibraryPage.tsx",
+     "src/pages/cicloDeVendas.test.ts",
+     "src/pages/cicloDeVendas.ts",
+     "src/pages/objecoesCriticas.test.ts",
+     "src/pages/objecoesCriticas.ts",
+     "src/pages/semFraseInventada.test.ts"
+    ]
+   },
+   {
+    "sha": "9ea7d75",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)",
+    "files": [
+     "src/components/settings/PermissionMatrix.tsx",
+     "src/components/settings/PermissionRoleCards.tsx",
+     "src/hooks/usePermissions.test.ts",
+     "src/hooks/usePermissions.ts",
+     "supabase/migrations/20261202200000_role_permissions_admin_curinga.sql"
+    ]
+   },
+   {
+    "sha": "d3f027e",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)",
+    "files": [
+     "src/components/pipeline/MotivoDePerdaDialog.tsx",
+     "src/components/pipeline/PipelineBoard.tsx",
+     "src/components/pipeline/motivoDePerda.test.ts",
+     "src/components/pipeline/motivoDePerda.ts",
+     "src/hooks/useRegistrarPerda.test.ts",
+     "src/hooks/useRegistrarPerda.ts"
+    ]
+   },
+   {
+    "sha": "eba102d",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(gamification): overlay de level-up so aparece quando o nivel sobe (#890)",
+    "files": [
+     "src/components/gamification/CelebrationOverlayProvider.tsx",
+     "src/components/gamification/decidirCelebracao.test.ts",
+     "src/components/gamification/decidirCelebracao.ts",
+     "supabase/migrations/20261202160000_replica_identity_para_celebracao.sql"
+    ]
+   },
+   {
+    "sha": "e86de8d",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(bi): forecast para de contar venda ganha como pipeline aberto (#891)",
+    "files": [
+     "src/components/analytics/RevenueForecast.tsx",
+     "src/types/index.ts",
+     "supabase/functions/revops-hub/index.ts"
+    ]
+   },
+   {
+    "sha": "9cc7ea8",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(crm): aprovar orcamento para de dar erro vermelho na tela (#892)",
+    "files": [
+     "src/hooks/useQuotes.sincronizacao.guard.test.ts",
+     "src/hooks/useQuotes.ts"
+    ]
+   },
+   {
+    "sha": "ec595f7",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(ui): hub de precificacao volta a passar as props apagadas pela #217 (#896)",
+    "files": [
+     "src/components/pricing/PricingIntelligenceHub.test.tsx",
+     "src/components/pricing/PricingIntelligenceHub.tsx"
+    ]
+   },
+   {
+    "sha": "416c00d",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(hooks): tarefa de cadencia pausada sai da lista e do contador do SDR (#897)",
+    "files": [
+     "src/hooks/cadences/useCadenceQueries.ts",
+     "src/hooks/cadences/useTodaysCadenceTasks.test.ts",
+     "src/hooks/cadences/useTodaysQuoteCadenceTasks.ts"
+    ]
+   },
+   {
+    "sha": "39fe7db",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(ui): criar playbook deixa de ser codigo morto (#898)",
+    "files": [
+     "src/components/playbooks/PlaybookFormDialog.test.tsx",
+     "src/components/playbooks/PlaybookFormDialog.tsx",
+     "src/components/playbooks/PlaybooksManager.tsx"
+    ]
+   },
+   {
+    "sha": "00fbb2e",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(services): bounce do Resend passa a suprimir o contato, nao o nosso remetente (#899)",
+    "files": [
+     "supabase/functions/_shared/webhook-integrity.ts",
+     "supabase/functions/_shared/webhook-integrity_test.ts",
+     "supabase/functions/inbound-email-webhook/contract_test.ts",
+     "supabase/functions/inbound-email-webhook/index.ts",
+     "supabase/functions/inbound-email-webhook/supressao_contato_test.ts"
+    ]
+   },
+   {
+    "sha": "2ed9196",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(crm): politica de SLA cadastravel e scan que enxerga o funil real (#901)",
+    "files": [
+     "src/components/sla/NovaPoliticaSLADialog.tsx",
+     "src/hooks/useSLATracking.test.ts",
+     "src/hooks/useSLATracking.ts",
+     "src/pages/SLATrackingPage.tsx",
+     "supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql"
+    ]
+   },
+   {
+    "sha": "fbe4e38",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(ui): exporta relatorios em PDF e Excel alem do CSV (#941)",
+    "files": [
+     "src/pages/Relatorios.tsx",
+     "src/utils/reportDownload.test.ts",
+     "src/utils/reportDownload.ts"
+    ]
+   },
    {
     "sha": "c77d149",
     "date": "2026-12-04",
@@ -309917,232 +311272,87 @@
      ".lighthouserc.json",
      "docs/agentes/github-ci.md"
     ]
-   },
-   {
-    "sha": "5049733",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(win-loss): reduz complexidade do classificador de dead-letter (36 -> ~3) (#910)",
-    "files": [
-     "src/hooks/win-loss/classifyDeadLetterError.ts"
-    ]
-   },
-   {
-    "sha": "94601d4",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#907)",
-    "files": []
-   },
-   {
-    "sha": "0c1f14d",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(ui): insights de win/loss saem do dado, não de frase escrita à mão (#880)",
-    "files": [
-     "src/components/winloss/InsightsDaLateral.tsx",
-     "src/pages/WinLossAnalysisPage.tsx",
-     "src/pages/winLossInsights.test.ts",
-     "src/pages/winLossInsights.ts"
-    ]
-   },
-   {
-    "sha": "515cefc",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "feat(services): relatorio agendado passa a chegar no e-mail do destinatario (#881)",
-    "files": [
-     "supabase/functions/scheduled-reports-runner/entrega.ts",
-     "supabase/functions/scheduled-reports-runner/entrega_test.ts",
-     "supabase/functions/scheduled-reports-runner/index.ts",
-     "supabase/migrations/20261202110000_scheduled_report_runs_entrega.sql"
-    ]
-   },
-   {
-    "sha": "e97de32",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(auth): revogacao de sessao que revoga, e login que nao se derruba (#879)",
-    "files": [
-     "src/hooks/useSessionManagement.sessao.test.ts",
-     "src/hooks/useSessionManagement.ts",
-     "src/routes/AppRoutes.tsx",
-     "src/routes/routeAccess.ts",
-     "supabase/migrations/20261202100000_page_analytics_admin_le_tudo.sql"
-    ]
-   },
-   {
-    "sha": "05e2d24",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "feat(crm): roteamento de lead passa a disparar e a ter como cadastrar regra (#878)",
-    "files": [
-     "src/components/lead-routing/RoutingRuleDialog.tsx",
-     "src/hooks/useLeadRoutingEngine.test.ts",
-     "src/hooks/useLeadRoutingEngine.ts",
-     "src/pages/LeadRoutingPage.tsx",
-     "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql"
-    ]
-   },
-   {
-    "sha": "3b8b4a7",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(ui): analytics deixa de mostrar cliente e nota inventados (#876)",
-    "files": [
-     "src/components/analytics/ChurnPredictionPanel.tsx",
-     "src/components/analytics/ChurnPredictionPanelConectado.tsx",
-     "src/components/analytics/CompetencyRadar.tsx",
-     "src/components/analytics/CompetencyRadarConectado.tsx",
-     "src/components/analytics/semNumeroInventado.test.tsx",
-     "src/components/analytics/useChurnPrediction.ts",
-     "src/pages/Analytics.tsx",
-     "supabase/tests/dados_de_teste_diagnostics.sql"
-    ]
-   },
-   {
-    "sha": "bcd151a",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(hooks): limpeza do e2e apaga a conta que o trigger cria (#873)",
-    "files": [
-     "tests/e2e/helpers/quote-to-sale-helpers.ts",
-     "tests/e2e/quote-to-sale-cleanup-contract.spec.ts"
-    ]
-   },
-   {
-    "sha": "5f9161a",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "chore(config): para de versionar o cache da CLI do Supabase (#875)",
-    "files": [
-     ".gitignore",
-     "supabase/.temp/cli-latest",
-     "supabase/.temp/gotrue-version",
-     "supabase/.temp/linked-project.json",
-     "supabase/.temp/pooler-url",
-     "supabase/.temp/postgres-version",
-     "supabase/.temp/project-ref",
-     "supabase/.temp/rest-version",
-     "supabase/.temp/storage-migration",
-     "supabase/.temp/storage-version"
-    ]
-   },
-   {
-    "sha": "7b26339",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "feat(ui): consentimento de gravação de voz registrável na ligação (#870)",
-    "files": [
-     "src/components/dialer/ClickToCallButton.test.tsx",
-     "src/components/dialer/ClickToCallButton.tsx",
-     "src/components/dialer/VoiceConsentDialog.tsx",
-     "src/hooks/dialer/useVoiceConsent.test.tsx",
-     "src/hooks/dialer/useVoiceConsent.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
-    ]
-   },
-   {
-    "sha": "3a30507",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "chore(deps): typescript 5.9 para 6.0 (resgate da #779 congelada) (#868)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "d61e7f0",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "chore(db): types.ts com a RPC de claim do e-mail em lote (#872)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
    }
   ],
   "hot_files": [
-   [
-    "src/integrations/supabase/types.ts",
-    3
-   ],
    [
     "src/components/purchase-intelligence/resumoFinanceiro.ts",
     2
    ],
    [
-    "package-lock.json",
-    2
-   ],
-   [
-    "src/routes/AppRoutes.tsx",
-    2
-   ],
-   [
-    "src/routes/routeAccess.ts",
-    2
-   ],
-   [
-    "src/pages/AutomationBuilder.tsx",
+    "src/hooks/useObjecoesCriticas.ts",
     1
    ],
    [
-    "supabase/functions/execute-workflow/actions.ts",
+    "src/pages/ClosingTimePage.tsx",
     1
    ],
    [
-    "supabase/functions/execute-workflow/contracts_test.ts",
+    "src/pages/ObjectionsLibraryPage.tsx",
     1
    ],
    [
-    "supabase/functions/execute-workflow/index.ts",
+    "src/pages/cicloDeVendas.test.ts",
     1
    ],
    [
-    "docs/SECURITY.md",
+    "src/pages/cicloDeVendas.ts",
     1
    ],
    [
-    "docs/decisions/ADR-011-webauthn-simplewebauthn.md",
+    "src/pages/objecoesCriticas.test.ts",
     1
    ],
    [
-    "supabase/migrations/20250102000003_versioning.sql",
+    "src/pages/objecoesCriticas.ts",
     1
    ],
    [
-    "supabase/functions/ai-agent-orchestrator/index.ts",
+    "src/pages/semFraseInventada.test.ts",
     1
    ],
    [
-    "src/App.tsx",
+    "src/components/settings/PermissionMatrix.tsx",
     1
    ],
    [
-    "src/components/auth/IdleWarningBanner.tsx",
+    "src/components/settings/PermissionRoleCards.tsx",
     1
    ],
    [
-    "src/contexts/AuthContext.tsx",
+    "src/hooks/usePermissions.test.ts",
     1
    ],
    [
-    "src/hooks/useIdleTimeout.test.ts",
+    "src/hooks/usePermissions.ts",
     1
    ],
    [
-    "src/hooks/useIdleTimeout.ts",
+    "supabase/migrations/20261202200000_role_permissions_admin_curinga.sql",
     1
    ],
    [
-    "docs/auditoria/funcionalidades-pendentes-2026-11-29/itens.csv",
+    "src/components/pipeline/MotivoDePerdaDialog.tsx",
     1
    ],
    [
-    "src/components/admin/AdminQuickLinks.tsx",
+    "src/components/pipeline/PipelineBoard.tsx",
+    1
+   ],
+   [
+    "src/components/pipeline/motivoDePerda.test.ts",
+    1
+   ],
+   [
+    "src/components/pipeline/motivoDePerda.ts",
+    1
+   ],
+   [
+    "src/hooks/useRegistrarPerda.test.ts",
+    1
+   ],
+   [
+    "src/hooks/useRegistrarPerda.ts",
     1
    ]
   ]

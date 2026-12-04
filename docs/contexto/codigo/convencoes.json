@@ -6,12 +6,12 @@
    "src/pages (168)"
   ],
   "componentes": [
-   "src/components (1122)",
+   "src/components (1125)",
    "src/pages (176)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (483)",
+   "src/hooks (485)",
    "src/contexts (6)",
    "src/components (4)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (254)",
+   "co-localizado (*.test) (267)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1305)"
+  ".tsx (1308)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(services): as seis acoes do AutomationBuilder passam a executar de verdade (#903)",
-   "docs(seguranca): corrige promessa falsa de aviso de 5 minutos na sessao (#925)",
-   "docs(adr): renumera o ADR de WebAuthn para ADR-011 (#929)",
-   "fix(migrations): torna idx_versions_entity/date idempotentes (#936)",
-   "fix(ai-agent-orchestrator): lead aponta para sales, nao para tabela inexistente (#937)"
+   "fix(bi): ciclo de vendas e objecoes param de afirmar numero inventado (#887)",
+   "fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)",
+   "feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)",
+   "fix(gamification): overlay de level-up so aparece quando o nivel sobe (#890)",
+   "fix(bi): forecast para de contar venda ganha como pipeline aberto (#891)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2412,
- "arestas": 9940,
+ "nos": 2422,
+ "arestas": 9977,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 563
+   "importado_por": 565
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 551
+   "importado_por": 555
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -29,12 +29,12 @@
    "importado_por": 326
   },
   {
-   "arquivo": "src/lib/money.ts",
-   "importado_por": 193
+   "arquivo": "src/components/ui/input.tsx",
+   "importado_por": 195
   },
   {
-   "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 192
+   "arquivo": "src/lib/money.ts",
+   "importado_por": 193
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
@@ -46,11 +46,11 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 144
+   "importado_por": 147
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 134
+   "importado_por": 136
   },
   {
    "arquivo": "src/components/transitions/PageTransition.tsx",
@@ -58,7 +58,7 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 123
+   "importado_por": 126
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
@@ -70,11 +70,11 @@
   },
   {
    "arquivo": "src/constants/index.ts",
-   "importado_por": 102
+   "importado_por": 103
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 102
+   "importado_por": 103
   },
   {
    "arquivo": "src/components/ui/tabs.tsx",
@@ -97,12 +97,12 @@
    "importado_por": 74
   },
   {
-   "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 66
+   "arquivo": "src/components/ui/textarea.tsx",
+   "importado_por": 69
   },
   {
-   "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 66
+   "arquivo": "src/components/ui/switch.tsx",
+   "importado_por": 67
   },
   {
    "arquivo": "supabase/functions/_shared/rate-limit.ts",
@@ -122,7 +122,7 @@
   },
   {
    "arquivo": "src/utils/dateHelpers.ts",
-   "importado_por": 42
+   "importado_por": 43
   },
   {
    "arquivo": "supabase/functions/_shared/ai-gateway.ts",
@@ -220,6 +220,7 @@
   "supabase/functions/enrich-lead/contract_test.ts",
   "supabase/functions/execute-workflow/contracts_test.ts",
   "supabase/functions/inbound-email-webhook/contract_test.ts",
+  "supabase/functions/inbound-email-webhook/supressao_contato_test.ts",
   "supabase/functions/lead-scoring/lead-scoring_test.ts",
   "supabase/functions/log-web-vitals/security_test.ts",
   "supabase/functions/mine-win-loss-patterns/substituir_test.ts",
@@ -263,8 +264,8 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 132,
-   "importado_por": 2
+   "depende_de": 133,
+   "importado_por": 3
   },
   {
    "modulo": "lib",
@@ -274,12 +275,12 @@
   {
    "modulo": "components/ui",
    "depende_de": 3,
-   "importado_por": 104
+   "importado_por": 105
   },
   {
    "modulo": "hooks",
-   "depende_de": 17,
-   "importado_por": 86
+   "depende_de": 19,
+   "importado_por": 87
   },
   {
    "modulo": "integrations/supabase",
