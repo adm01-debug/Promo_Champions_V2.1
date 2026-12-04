@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5e35cda61007dea8e8c85ee2cad7cf0cf355bd33",
+  "commit": "decbb0fb68b10cef8c2bd8c298bea623369b8379",
   "branch": "main",
-  "data_commit": "2026-12-04T04:12:31Z",
+  "data_commit": "2026-12-04T04:48:13Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "decbb0f",
+    "data": "2026-12-04",
+    "assunto": "fix(purchase-intelligence): resumo mensal agrupa venda por mes em UTC, nao em fuso local (#933)"
+   },
+   {
+    "sha": "25f734e",
+    "data": "2026-12-04",
+    "assunto": "fix(deps): atualiza dompurify 3.4.17 para 3.5.1 (2 CVEs high) (#932)"
+   },
    {
     "sha": "5e35cda",
     "data": "2026-12-04",
@@ -121,16 +131,6 @@
     "sha": "aeccd1c",
     "data": "2026-12-02",
     "assunto": "docs: corrige o bloco 12, o CHANGELOG do repo privado e mede as cadências (#871)"
-   },
-   {
-    "sha": "9202f7e",
-    "data": "2026-12-02",
-    "assunto": "docs: confere a identidade do banco antes de escrever (#869)"
-   },
-   {
-    "sha": "7d2b962",
-    "data": "2026-12-02",
-    "assunto": "fix(services): mudança de estágio do workflow deixa de mentir quando a RLS barra (#865)"
    }
   ],
   "arquivos_mudados_7d": 410,
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 47
+    "mudancas": 46
    },
    {
     "pasta": "src/components/revenue-intelligence",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "package.json",

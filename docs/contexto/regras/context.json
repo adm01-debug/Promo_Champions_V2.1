@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "5e35cda61007dea8e8c85ee2cad7cf0cf355bd33",
+  "sha": "decbb0fb68b10cef8c2bd8c298bea623369b8379",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 04:15 UTC",
+  "generated_at": "2026-12-04 04:49 UTC",
   "files_total": 3862,
   "code_files": 3493,
   "code_lines": 505495
@@ -309384,10 +309384,28 @@
   }
  },
  "git": {
-  "sha": "5e35cda61007dea8e8c85ee2cad7cf0cf355bd33",
+  "sha": "decbb0fb68b10cef8c2bd8c298bea623369b8379",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "decbb0f",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(purchase-intelligence): resumo mensal agrupa venda por mes em UTC, nao em fuso local (#933)",
+    "files": [
+     "src/components/purchase-intelligence/resumoFinanceiro.ts"
+    ]
+   },
+   {
+    "sha": "25f734e",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(deps): atualiza dompurify 3.4.17 para 3.5.1 (2 CVEs high) (#932)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "5e35cda",
     "date": "2026-12-04",
@@ -309699,27 +309717,6 @@
     "files": [
      "supabase/functions/auto-enroll-cadence/index.ts"
     ]
-   },
-   {
-    "sha": "b79f907",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(ui): o numero que a tela chamava de ARR e receita total (#860)",
-    "files": [
-     "src/components/customer-success/CustomerSuccess360Hub.tsx",
-     "src/components/customer-success/CustomerSuccessHub.tsx"
-    ]
-   },
-   {
-    "sha": "09a12ef",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(db): roteamento aplica cargo e papel do contato, e nao ignora a UF calado (#859)",
-    "files": [
-     "src/components/lead-routing/RoutingRulesPanel.tsx",
-     "src/pages/LeadRoutingPage.tsx",
-     "supabase/migrations/20261202060000_auto_assign_lead_filtros_de_contato.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -309732,15 +309729,19 @@
     3
    ],
    [
+    "src/components/purchase-intelligence/resumoFinanceiro.ts",
+    2
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
     "src/routes/AppRoutes.tsx",
     2
    ],
    [
     "src/routes/routeAccess.ts",
-    2
-   ],
-   [
-    "src/pages/LeadRoutingPage.tsx",
     2
    ],
    [
@@ -309797,10 +309798,6 @@
    ],
    [
     "src/components/analytics/insightsDeDesempenho.test.ts",
-    1
-   ],
-   [
-    "src/components/analytics/insightsDeDesempenho.ts",
     1
    ]
   ]

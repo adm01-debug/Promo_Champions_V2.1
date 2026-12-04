@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5e35cda61007dea8e8c85ee2cad7cf0cf355bd33` (2026-12-04T04:12:31Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `decbb0fb68b10cef8c2bd8c298bea623369b8379` (2026-12-04T04:48:13Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -599,14 +599,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28453 nós · 80441 arestas · 1249 comunidades · grafo do commit `5e35cda6`
+- 28453 nós · 80441 arestas · 1249 comunidades · grafo do commit `decbb0fb`
 - comunidades maiores: Card (1094), Button (839), schema.sql (590), Parcial (501) (496), Skeleton (477), Índice (395), @tanstack/react-query (367), vitest (331), Parcial (325) (323), getCorsHeaders (266), public (258), lazyPages.ts (234)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
-- package-lock.json (30)
+- package-lock.json (31)
 - package.json (28)
 - CHANGELOG.md (16)
 - src/integrations/supabase/types.ts (15)
@@ -786,6 +786,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `decbb0f` fix(purchase-intelligence): resumo mensal agrupa venda por mes em UTC, nao em fuso local (#933)
+- 2026-12-04 `25f734e` fix(deps): atualiza dompurify 3.4.17 para 3.5.1 (2 CVEs high) (#932)
 - 2026-12-04 `5e35cda` chore(ui): remove Bitrix24 do ecossistema (menu, aba de conexões e rota) (#931)
 - 2026-12-03 `d67d205` fix(deal-risk-digest): le salespeople.auth_user_id, nao user_id (#917)
 - 2026-12-03 `a8780d0` feat(db): sonda read-only responde quem alcanca credencial de Twilio e Meta (#909)
@@ -799,8 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `94601d4` chore(types): sincroniza types.ts com o banco oficial [auto] (#907)
 - 2026-12-02 `0c1f14d` fix(ui): insights de win/loss saem do dado, não de frase escrita à mão (#880)
 - 2026-12-02 `515cefc` feat(services): relatorio agendado passa a chegar no e-mail do destinatario (#881)
-- 2026-12-02 `e97de32` fix(auth): revogacao de sessao que revoga, e login que nao se derruba (#879)
-- 2026-12-02 `05e2d24` feat(crm): roteamento de lead passa a disparar e a ter como cadastrar regra (#878)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
