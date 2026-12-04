@@ -1324,7 +1324,7 @@
   {
    "arquivo": "docs/DR_PLAN.md",
    "titulo": "Plano de Recuperação de Desastres (DR Plan)",
-   "linhas": 80
+   "linhas": 127
   },
   {
    "arquivo": "docs/ENGINEERING_MANIFESTO.md",

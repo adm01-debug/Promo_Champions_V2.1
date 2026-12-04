@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `83ac509eba0ef6c7bf4ac2985fcb6a2bf315e2cd` (2026-12-04T19:49:08-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `417ef691c979236853cd709e6eeb0be3120762c1` (2026-12-04T20:13:21-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -599,7 +599,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28675 nós · 81067 arestas · 1278 comunidades · grafo do commit `83ac509e`
+- 28675 nós · 81067 arestas · 1278 comunidades · grafo do commit `417ef691`
 - comunidades maiores: react (645), schema.sql (593), Parcial (501) (495), Button (469), vitest (401), CardContent (363), Input (345), Badge (334), Parcial (325) (323), @tanstack/react-query (313), lucide-react (284), getCorsHeaders (281)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -609,7 +609,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (24)
 - package.json (22)
 - deno.lock (13)
-- src/integrations/supabase/types.ts (13)
+- src/integrations/supabase/types.ts (12)
 - CHANGELOG.md (10)
 - src/routes/AppRoutes.tsx (10)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
@@ -746,7 +746,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/DEPLOYMENT.md` — Deploy — Promo Champions V2.1 (112 linhas)
 - `docs/DESIGN_SYSTEM.md` — Design System - Promo Champions (1183 linhas)
 - `docs/DOCUMENTACAO_SISTEMA.md` — 📋 Documentação Completa do Sistema — Promo Champions (Sales Arena) (1741 linhas)
-- `docs/DR_PLAN.md` — Plano de Recuperação de Desastres (DR Plan) (80 linhas)
+- `docs/DR_PLAN.md` — Plano de Recuperação de Desastres (DR Plan) (127 linhas)
 - `docs/ENGINEERING_MANIFESTO.md` — Manifesto de Excelência em Engenharia de Software (Nível 10/10) (71 linhas)
 - `docs/ER.md` — Diagrama ER — Promo Champions V2.1 (519 linhas)
 - `docs/FAQ_TROUBLESHOOTING.md` — FAQ — Troubleshooting de integrações externas (71 linhas)
@@ -786,6 +786,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `417ef69` ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)
 - 2026-12-04 `83ac509` fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)
 - 2026-12-04 `46f2b39` fix(helpdesk): migration de unique de tickets usa versao livre e nao colide (#963)
 - 2026-12-04 `c3eaec1` docs(runbook): aponta as duas migrations reais da Race Arena (ex-#930) (#971)
@@ -800,7 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `9bcaf09` fix(db): crons de risco e retry passam pelo dispatcher com auth (#918)
 - 2026-12-04 `7bf60af` feat(lgpd): varredura automatica de PII em JSONB livre (F2720) (#958)
 - 2026-12-04 `27551fb` feat(sec): canario USE_USER_CLIENT_ passa a existir de verdade (SEC-08) (#957)
-- 2026-12-04 `babc17c` fix(services): ranking-api volta a ser alcancavel pelo proprio token (verify_jwt=false) (#956)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

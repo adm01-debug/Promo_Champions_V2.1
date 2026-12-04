@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "83ac509eba0ef6c7bf4ac2985fcb6a2bf315e2cd",
+  "commit": "417ef691c979236853cd709e6eeb0be3120762c1",
   "branch": "main",
-  "data_commit": "2026-12-04T19:49:08-03:00",
+  "data_commit": "2026-12-04T20:13:21-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "417ef69",
+    "data": "2026-12-04",
+    "assunto": "ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)"
+   },
    {
     "sha": "83ac509",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "025787c",
     "data": "2026-12-04",
     "assunto": "feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)"
-   },
-   {
-    "sha": "21dbb55",
-    "data": "2026-12-04",
-    "assunto": "fix(bi): ciclo de vendas e objecoes param de afirmar numero inventado (#887)"
    }
   ],
-  "arquivos_mudados_7d": 525,
+  "arquivos_mudados_7d": 526,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -270,6 +270,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": ".github/workflows/db-backup.yml",
+    "mudancas": 4
+   },
+   {
     "arquivo": ".github/workflows/db-probe.yml",
     "mudancas": 4
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
     "mudancas": 4
    }
   ],

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "83ac509eba0ef6c7bf4ac2985fcb6a2bf315e2cd",
+  "sha": "417ef691c979236853cd709e6eeb0be3120762c1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 23:09 UTC",
+  "generated_at": "2026-12-04 23:15 UTC",
   "files_total": 3908,
   "code_files": 3539,
   "code_lines": 512421
@@ -311780,10 +311780,20 @@
   }
  },
  "git": {
-  "sha": "83ac509eba0ef6c7bf4ac2985fcb6a2bf315e2cd",
+  "sha": "417ef691c979236853cd709e6eeb0be3120762c1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "417ef69",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)",
+    "files": [
+     ".github/workflows/db-backup.yml",
+     "docs/DR_PLAN.md"
+    ]
+   },
    {
     "sha": "83ac509",
     "date": "2026-12-04",
@@ -312113,19 +312123,13 @@
      "src/types/index.ts",
      "supabase/functions/revops-hub/index.ts"
     ]
-   },
-   {
-    "sha": "9cc7ea8",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(crm): aprovar orcamento para de dar erro vermelho na tela (#892)",
-    "files": [
-     "src/hooks/useQuotes.sincronizacao.guard.test.ts",
-     "src/hooks/useQuotes.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    ".github/workflows/db-backup.yml",
+    2
+   ],
    [
     ".github/workflows/deploy.yml",
     2
@@ -312137,6 +312141,10 @@
    [
     ".github/workflows/pr-checks.yml",
     2
+   ],
+   [
+    "docs/DR_PLAN.md",
+    1
    ],
    [
     "supabase/functions/_shared/cron-job-auth.ts",
@@ -312196,14 +312204,6 @@
    ],
    [
     "src/hooks/conversational/useCreateActivitiesFromSummary.ts",
-    1
-   ],
-   [
-    "src/test/action-items-viram-tarefas.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261202180000_action_items_viram_tarefas.sql",
     1
    ]
   ]
