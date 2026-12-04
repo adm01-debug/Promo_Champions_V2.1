@@ -1,4 +1,5 @@
 ﻿-- Bitrix24 não faz parte do ecossistema: nenhum job do pg_cron pode chamá-lo.
+-- pre-migration: SELECT CASE WHEN (SELECT count(*) FROM cron.job WHERE command ILIKE '%bitrix%') = 0 THEN 1 ELSE 0 END
 -- Somente leitura.
 DO $t$
 DECLARE

@@ -1,4 +1,5 @@
 ﻿-- F3065: contrato dos triggers de public.sales apos o profiling.
+-- pre-migration: SELECT CASE WHEN (SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE c.relname='sales' AND t.tgname='update_territories_on_sale') = 0 THEN 1 ELSE 0 END
 -- Somente leitura. Qualquer divergencia aborta a suite.
 DO $t$
 DECLARE
