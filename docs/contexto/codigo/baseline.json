@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "46f2b392efc84f6ac2ccceb75b090fab0222ec04",
+  "commit": "83ac509eba0ef6c7bf4ac2985fcb6a2bf315e2cd",
   "branch": "main",
-  "data_commit": "2026-12-04T17:58:03-03:00",
+  "data_commit": "2026-12-04T19:49:08-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "83ac509",
+    "data": "2026-12-04",
+    "assunto": "fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)"
+   },
    {
     "sha": "46f2b39",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "21dbb55",
     "data": "2026-12-04",
     "assunto": "fix(bi): ciclo de vendas e objecoes param de afirmar numero inventado (#887)"
-   },
-   {
-    "sha": "9ea7d75",
-    "data": "2026-12-04",
-    "assunto": "fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)"
    }
   ],
-  "arquivos_mudados_7d": 524,
+  "arquivos_mudados_7d": 525,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 91
+    "mudancas": 92
    },
    {
     "pasta": "src/components/conversational",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3904,
   "arquivos_codigo": 2776,
-  "linhas_codigo": 472259,
+  "linhas_codigo": 472265,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 368,
-   "linhas": 72989
+   "linhas": 72995
   },
   "tailwind.config.ts": {
    "arquivos": 1,

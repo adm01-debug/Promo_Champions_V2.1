@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "46f2b392efc84f6ac2ccceb75b090fab0222ec04",
+  "sha": "83ac509eba0ef6c7bf4ac2985fcb6a2bf315e2cd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 21:31 UTC",
+  "generated_at": "2026-12-04 23:09 UTC",
   "files_total": 3908,
   "code_files": 3539,
-  "code_lines": 512415
+  "code_lines": 512421
  },
  "version": "1.3.2",
- "facts_hash": "467766abcb2c215e",
+ "facts_hash": "2556a08ada772cf9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -110339,7 +110339,7 @@
   {
    "module": "supabase/functions",
    "files": 368,
-   "lines": 72989,
+   "lines": 72995,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -287634,7 +287634,7 @@
   },
   "supabase/functions/_shared/cron-job-auth.ts": {
    "path": "supabase/functions/_shared/cron-job-auth.ts",
-   "lines": 28,
+   "lines": 34,
    "exports": [
     "function isAuthorizedCronJob"
    ],
@@ -311780,10 +311780,19 @@
   }
  },
  "git": {
-  "sha": "46f2b392efc84f6ac2ccceb75b090fab0222ec04",
+  "sha": "83ac509eba0ef6c7bf4ac2985fcb6a2bf315e2cd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "83ac509",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)",
+    "files": [
+     "supabase/functions/_shared/cron-job-auth.ts"
+    ]
+   },
    {
     "sha": "46f2b39",
     "date": "2026-12-04",
@@ -312114,16 +312123,6 @@
      "src/hooks/useQuotes.sincronizacao.guard.test.ts",
      "src/hooks/useQuotes.ts"
     ]
-   },
-   {
-    "sha": "ec595f7",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(ui): hub de precificacao volta a passar as props apagadas pela #217 (#896)",
-    "files": [
-     "src/components/pricing/PricingIntelligenceHub.test.tsx",
-     "src/components/pricing/PricingIntelligenceHub.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -312138,6 +312137,10 @@
    [
     ".github/workflows/pr-checks.yml",
     2
+   ],
+   [
+    "supabase/functions/_shared/cron-job-auth.ts",
+    1
    ],
    [
     "supabase/migrations/20261208160000_support_tickets_unique_nao_parcial.sql",
@@ -312201,10 +312204,6 @@
    ],
    [
     "supabase/migrations/20261202180000_action_items_viram_tarefas.sql",
-    1
-   ],
-   [
-    ".github/workflows/a11y-sweep.yml",
     1
    ]
   ]
