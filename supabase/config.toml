@@ -110,3 +110,12 @@ verify_jwt = false
 # Não lê banco nem dados do usuário — resposta é apenas {status, version, timestamp}.
 [functions.health]
 verify_jwt = false
+
+# ranking-api e API para consumidor EXTERNO: ela mesma valida o token do
+# cliente no header Authorization (public.validate_api_token). Com
+# verify_jwt = true o gateway do Supabase tenta ler esse token como JWT dele e
+# responde 401 antes da function rodar - medido em producao: a API inteira e a
+# tela /admin/ranking-api estavam inalcancaveis. A autorizacao real fica na
+# function; ver supabase/functions/ranking-api/index.ts.
+[functions.ranking-api]
+verify_jwt = false
