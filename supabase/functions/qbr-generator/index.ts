@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
+import { callAi } from "../_shared/ai-gateway.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 

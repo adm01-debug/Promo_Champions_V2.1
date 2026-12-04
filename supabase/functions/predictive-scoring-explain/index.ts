@@ -5,7 +5,7 @@ import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/a
 import { chunkedIn } from '../_shared/chunked-in.ts';
 
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from '../_shared/ai-gateway.ts';
+import { callAi } from '../_shared/ai-gateway.ts';
 
 interface Driver {
   factor: string;

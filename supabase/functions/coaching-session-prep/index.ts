@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
+import { callAi } from "../_shared/ai-gateway.ts";
 
 interface PrepRequest {
   salesperson_id: string;

@@ -13,7 +13,7 @@ import {
   type ResolverArgs,
 } from './queryResolvers.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
+import { callAi } from "../_shared/ai-gateway.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 
 const MAX_QUESTION_LENGTH = 1000;

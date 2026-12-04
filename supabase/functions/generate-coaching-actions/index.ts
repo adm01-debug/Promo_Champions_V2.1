@@ -5,7 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
+import { callAi } from "../_shared/ai-gateway.ts";
 
 interface AiAction {
   category: 'opening' | 'discovery' | 'objection' | 'closing' | 'talk_ratio' | 'pace' | 'empathy' | 'other';

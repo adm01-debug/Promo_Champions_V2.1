@@ -8,25 +8,25 @@ name: CI Failure Alert
 on:
   workflow_run:
     workflows:
-      - "PR Checks"
-      - "CodeQL"
-      - "Release Please"
-      - "Migrations Drift"
-      - "DB Backup (off-site)"
-      - "PR Review SLA"
-      - "Dependabot Auto-merge"
-      - "Apply Migration"
-      - "Edge Functions Bundle Check"
-      - "Edge Functions Input Validation Lint"
-      - "Edge Functions X-Request-Id Lint"
-      - "Cron Monitoring Regression"
-      - "QA Exhaustive (Weekly)"
-      - "CI/CD — Post-merge Main"
-      - "Graphify Foundation"
-      - "Deploy Pipeline"
-      - "A11y Sweep (UI PRs)"
-      - "DB Probe (read-only)"
-      - "Quote-to-Sale Guard Rails"
+      - 'PR Checks'
+      - 'CodeQL'
+      - 'Release Please'
+      - 'Migrations Drift'
+      - 'DB Backup (off-site)'
+      - 'PR Review SLA'
+      - 'Dependabot Auto-merge'
+      - 'Apply Migration'
+      - 'Edge Functions Bundle Check'
+      - 'Edge Functions Input Validation Lint'
+      - 'Edge Functions X-Request-Id Lint'
+      - 'Cron Monitoring Regression'
+      - 'QA Exhaustive (Weekly)'
+      - 'CI/CD — Post-merge Main'
+      - 'Graphify Foundation'
+      - 'Deploy Pipeline'
+      - 'A11y Sweep (UI PRs)'
+      - 'DB Probe (read-only)'
+      - 'Quote-to-Sale Guard Rails'
     types: [completed]
     # Sem este filtro, toda run concluída dos workflows acima — em qualquer
     # branch (inclusive PRs) — enfileirava um run do alerta, que só depois era

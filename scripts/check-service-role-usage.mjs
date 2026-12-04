@@ -57,7 +57,9 @@ function listarArquivos(dir) {
 }
 
 if (!existsSync(FUNCTIONS_ROOT)) {
-  console.log('::warning::check-service-role-usage: supabase/functions ausente, gate pulado.');
+  console.log(
+    '::warning::check-service-role-usage: supabase/functions ausente, gate pulado.'
+  );
   process.exit(0);
 }
 
@@ -72,14 +74,21 @@ for (const arquivo of listarArquivos(FUNCTIONS_ROOT)) {
     if (!texto.includes(KEY)) continue;
     // Comentario/docstring nao e uso: o nome da key em prosa nao cria cliente.
     const semEspaco = texto.trim();
-    if (semEspaco.startsWith('//') || semEspaco.startsWith('*') || semEspaco.startsWith('/*')) continue;
+    if (
+      semEspaco.startsWith('//') ||
+      semEspaco.startsWith('*') ||
+      semEspaco.startsWith('/*')
+    )
+      continue;
     total += 1;
   }
   if (total > 0) ocorrencias.set(rel, total);
 }
 
 if (doUpdate) {
-  const ordenado = Object.fromEntries([...ocorrencias.entries()].sort(([a], [b]) => a.localeCompare(b)));
+  const ordenado = Object.fromEntries(
+    [...ocorrencias.entries()].sort(([a], [b]) => a.localeCompare(b))
+  );
   writeFileSync(BASELINE_PATH, JSON.stringify(ordenado, null, 2) + '\n', 'utf8');
   console.log('[service-role] baseline regravada: ' + ocorrencias.size + ' arquivos.');
   process.exit(0);
@@ -104,18 +113,25 @@ for (const [arquivo, total] of ocorrencias) {
 
 if (novos.length || aumentaram.length) {
   console.error('[service-role] FAIL - uso de ' + KEY + ' fora da baseline:');
-  for (const n of novos) console.error('  + NOVO     ' + n.arquivo + ' (' + n.total + ' ocorrencia[s])');
+  for (const n of novos)
+    console.error('  + NOVO     ' + n.arquivo + ' (' + n.total + ' ocorrencia[s])');
   for (const a of aumentaram) {
     console.error('  ~ AUMENTOU ' + a.arquivo + ' (' + a.limite + ' -> ' + a.total + ')');
   }
   console.error('');
   console.error('Funcao nova deve usar `getUserClient(req)` (RLS do usuario) ou');
-  console.error('`getServiceClient(reason)` (_shared/auth-client.ts) - nunca a key crua.');
+  console.error(
+    '`getServiceClient(reason)` (_shared/auth-client.ts) - nunca a key crua.'
+  );
   process.exit(1);
 }
 
 const reduziu = Object.keys(baseline).filter(k => !ocorrencias.has(k)).length;
 console.log(
-  '[service-role] ok - ' + ocorrencias.size + ' arquivos na baseline, nenhum uso novo.' +
-    (reduziu ? ' (' + reduziu + ' arquivo(s) migrado(s) - rode --update para baixar a baseline)' : '')
+  '[service-role] ok - ' +
+    ocorrencias.size +
+    ' arquivos na baseline, nenhum uso novo.' +
+    (reduziu
+      ? ' (' + reduziu + ' arquivo(s) migrado(s) - rode --update para baixar a baseline)'
+      : '')
 );

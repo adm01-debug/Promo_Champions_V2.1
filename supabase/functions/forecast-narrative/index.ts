@@ -5,7 +5,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import { withRetry, RetryError } from '../_shared/retry.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
+import { callAi } from "../_shared/ai-gateway.ts";
 
 interface Factor { label: string; impact: 'positive' | 'negative' | 'neutral'; detail: string }
 interface ForecastRow {

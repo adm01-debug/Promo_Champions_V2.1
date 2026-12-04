@@ -36,7 +36,10 @@ test('USING alterado e reportado com o campo', () => {
   const r = diffPolicies([base()], [base({ using: 'true' })]);
   assert.equal(r.alteradas.length, 1);
   assert.deepEqual(r.alteradas[0].mudou, ['using']);
-  assert.equal(r.alteradas[0].antes.using, '(salesperson_id = get_current_salesperson_id())');
+  assert.equal(
+    r.alteradas[0].antes.using,
+    '(salesperson_id = get_current_salesperson_id())'
+  );
   assert.equal(r.alteradas[0].depois.using, 'true');
 });
 
@@ -49,7 +52,10 @@ test('roles em ordem diferente nao e alteracao', () => {
   // a query ordena roles no SQL; aqui provamos que a comparacao e por string
   // exata desse campo ja normalizado, entao a ordem importa e o SQL e quem
   // garante a normalizacao.
-  const a = diffPolicies([base({ roles: 'anon,authenticated' })], [base({ roles: 'anon,authenticated' })]);
+  const a = diffPolicies(
+    [base({ roles: 'anon,authenticated' })],
+    [base({ roles: 'anon,authenticated' })]
+  );
   assert.equal(a.alteradas.length, 0);
 });
 

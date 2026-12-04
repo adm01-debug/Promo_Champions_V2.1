@@ -103,21 +103,36 @@ function diff(baseline, atual) {
 }
 
 function formatar(p) {
-  return p.schema + '.' + p.tabela + ' :: ' + p.nome + ' [' + p.comando + ', ' + p.permissiva + ']';
+  return (
+    p.schema +
+    '.' +
+    p.tabela +
+    ' :: ' +
+    p.nome +
+    ' [' +
+    p.comando +
+    ', ' +
+    p.permissiva +
+    ']'
+  );
 }
 
 function main() {
   const atual = lerDoBanco();
 
   if (!atual) {
-    console.log('::warning::check-rls-policies-diff: sem SUPABASE_DB_URL, diff de policies pulado.');
+    console.log(
+      '::warning::check-rls-policies-diff: sem SUPABASE_DB_URL, diff de policies pulado.'
+    );
     return 0;
   }
 
   if (doExport) {
     mkdirSync(dirname(snapshotPath), { recursive: true });
     writeFileSync(snapshotPath, JSON.stringify(atual, null, 2) + '\n', 'utf8');
-    console.log('[rls-diff] snapshot escrito: ' + atual.length + ' policies em ' + snapshotPath);
+    console.log(
+      '[rls-diff] snapshot escrito: ' + atual.length + ' policies em ' + snapshotPath
+    );
     return 0;
   }
 
@@ -125,14 +140,20 @@ function main() {
   try {
     baseline = JSON.parse(readFileSync(snapshotPath, 'utf8'));
   } catch {
-    console.log('::warning::check-rls-policies-diff: snapshot ausente em ' + snapshotPath + ' - rode --export. Gate pulado.');
+    console.log(
+      '::warning::check-rls-policies-diff: snapshot ausente em ' +
+        snapshotPath +
+        ' - rode --export. Gate pulado.'
+    );
     return 0;
   }
 
   const { novas, removidas, alteradas } = diff(baseline, atual);
 
   if (!novas.length && !removidas.length && !alteradas.length) {
-    console.log('[rls-diff] ok - ' + atual.length + ' policies sem divergencia do snapshot.');
+    console.log(
+      '[rls-diff] ok - ' + atual.length + ' policies sem divergencia do snapshot.'
+    );
     return 0;
   }
 
@@ -140,14 +161,26 @@ function main() {
   for (const p of novas) console.error('  + NOVA      ' + formatar(p));
   for (const p of removidas) console.error('  - REMOVIDA  ' + formatar(p));
   for (const c of alteradas) {
-    console.error('  ~ ALTERADA  ' + formatar(c.policy) + ' (campos: ' + c.mudou.join(', ') + ')');
+    console.error(
+      '  ~ ALTERADA  ' + formatar(c.policy) + ' (campos: ' + c.mudou.join(', ') + ')'
+    );
     for (const campo of c.mudou) {
-      console.error('      ' + campo + ': "' + (c.antes[campo] ?? '') + '" -> "' + (c.depois[campo] ?? '') + '"');
+      console.error(
+        '      ' +
+          campo +
+          ': "' +
+          (c.antes[campo] ?? '') +
+          '" -> "' +
+          (c.depois[campo] ?? '') +
+          '"'
+      );
     }
   }
   console.error('');
   console.error('Cada linha acima tem que corresponder a uma migration neste PR.');
-  console.error('Se a mudanca ja esta em main, atualize o snapshot: --export e commite o arquivo.');
+  console.error(
+    'Se a mudanca ja esta em main, atualize o snapshot: --export e commite o arquivo.'
+  );
   return 1;
 }
 

@@ -2,7 +2,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { getServiceClient, getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from '../_shared/ai-gateway.ts';
+import { callAi } from '../_shared/ai-gateway.ts';
 
 const SYSTEM_PROMPT = `Você é um analista B2B sênior. Extraia stakeholders mencionados na transcrição de uma call de vendas.
 Retorne APENAS via tool call. Para cada pessoa identificada com nome próprio, classifique:

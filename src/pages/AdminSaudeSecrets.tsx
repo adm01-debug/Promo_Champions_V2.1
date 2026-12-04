@@ -56,12 +56,10 @@ export default function AdminSaudeSecrets() {
               Presença das chaves de IA e integrações. O valor nunca é exposto.
             </p>
           </div>
-          <Button
-            variant="outline"
-            onClick={() => refetch()}
-            disabled={isFetching}
-          >
-            <RefreshCw className={isFetching ? 'mr-2 h-4 w-4 animate-spin' : 'mr-2 h-4 w-4'} />
+          <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw
+              className={isFetching ? 'mr-2 h-4 w-4 animate-spin' : 'mr-2 h-4 w-4'}
+            />
             Verificar agora
           </Button>
         </header>
@@ -109,15 +107,13 @@ export default function AdminSaudeSecrets() {
               <CardContent className="text-xs text-muted-foreground">
                 Verificado em {new Date(data.checado_em).toLocaleString('pt-BR')}
                 {!data.ok && (
-                  <span className="ml-2">
-                    Ausentes: {data.faltando.join(', ')}
-                  </span>
+                  <span className="ml-2">Ausentes: {data.faltando.join(', ')}</span>
                 )}
               </CardContent>
             </Card>
 
             <div className="grid gap-3 md:grid-cols-2">
-              {data.secrets.map((s) => (
+              {data.secrets.map(s => (
                 <Card key={s.name}>
                   <CardContent className="flex items-start justify-between gap-3 py-4">
                     <div className="min-w-0">

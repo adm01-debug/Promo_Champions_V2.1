@@ -5,13 +5,13 @@ bloco `DO` cuja exceção final provoca `ROLLBACK` — nenhuma linha foi alterad
 
 ## Ambiente medido
 
-| Métrica | Valor |
-| --- | --- |
-| Linhas em `public.sales` | 957 |
-| Colunas | 49 |
-| Índices | 26 |
-| Políticas RLS | 13 |
-| Triggers (não internos) | 40 |
+| Métrica                                    | Valor  |
+| ------------------------------------------ | ------ |
+| Linhas em `public.sales`                   | 957    |
+| Colunas                                    | 49     |
+| Índices                                    | 26     |
+| Políticas RLS                              | 13     |
+| Triggers (não internos)                    | 40     |
 | Updates acumulados (`pg_stat_user_tables`) | 74.091 |
 
 ## Resultado (`EXPLAIN (ANALYZE, BUFFERS) UPDATE sales SET updated_at = now() WHERE id = ...`)
@@ -29,25 +29,25 @@ documentos anteriores está confirmada.
 
 ### Custo por trigger
 
-| Trigger | ms | Situação |
-| --- | --- | --- |
-| `trg_refresh_ranking_on_sale_change` | **28,6** | redundante — recriava o ranking a cada linha |
-| `update_territories_on_sale` | **15,7** | redundante — mesma rotina de `tr_sync_territory` |
-| `tr_sync_territory` | **11,8** | mantido |
-| `audit_business_changes` | 10,2 | mantido (auditoria) |
-| `refresh_monthly_summary_on_sale` | 7,8 | mantido |
-| `tr_sync_bets_sales` | 4,1 | mantido |
-| `tr_sync_battle_score_sales` | 1,8 | mantido |
-| `tr_handle_sale_commissions` | 1,1 | mantido |
-| `tr_performance_update_sales` | 0,8 | mantido |
-| `update_bets_on_sale` | 0,6 | mantido |
-| `tr_update_client_total_value` | 0,5 | ver nota abaixo |
-| `tr_update_client_ltv` | 0,5 | ver nota abaixo |
-| demais | < 0,4 cada | mantidos |
+| Trigger                              | ms         | Situação                                         |
+| ------------------------------------ | ---------- | ------------------------------------------------ |
+| `trg_refresh_ranking_on_sale_change` | **28,6**   | redundante — recriava o ranking a cada linha     |
+| `update_territories_on_sale`         | **15,7**   | redundante — mesma rotina de `tr_sync_territory` |
+| `tr_sync_territory`                  | **11,8**   | mantido                                          |
+| `audit_business_changes`             | 10,2       | mantido (auditoria)                              |
+| `refresh_monthly_summary_on_sale`    | 7,8        | mantido                                          |
+| `tr_sync_bets_sales`                 | 4,1        | mantido                                          |
+| `tr_sync_battle_score_sales`         | 1,8        | mantido                                          |
+| `tr_handle_sale_commissions`         | 1,1        | mantido                                          |
+| `tr_performance_update_sales`        | 0,8        | mantido                                          |
+| `update_bets_on_sale`                | 0,6        | mantido                                          |
+| `tr_update_client_total_value`       | 0,5        | ver nota abaixo                                  |
+| `tr_update_client_ltv`               | 0,5        | ver nota abaixo                                  |
+| demais                               | < 0,4 cada | mantidos                                         |
 
 ## Correções aplicadas
 
-`supabase/migrations/20261206120000_profiling_sales_triggers_redundantes.sql`
+`supabase/migrations/20261208180000_profiling_sales_triggers_redundantes.sql`
 
 1. `update_territories_on_sale` removido — `private.trigger_update_territories()` e
    `sync_territory_ownership()` chamavam a mesma `private.update_territory_conquests()`.

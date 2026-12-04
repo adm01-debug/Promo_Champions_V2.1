@@ -8,7 +8,7 @@ import {
   collectErrors,
   validationErrorResponse,
 } from '../_shared/validation.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
+import { callAi } from "../_shared/ai-gateway.ts";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { chunkedIn } from '../_shared/chunked-in.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
