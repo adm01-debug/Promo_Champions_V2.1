@@ -61,15 +61,15 @@ const fetchReportData = async (startDate: Date, endDate: Date): Promise<ReportDa
   };
 };
 
-const generateCSV = (
-  data: Record<string, unknown>[],
+const generateCSV = <T extends object>(
+  data: T[],
   columns: { key: string; label: string }[]
 ): string => {
   const header = columns.map(c => c.label).join(',');
   const rows = data.map(item =>
     columns
       .map(c => {
-        const value = item[c.key];
+        const value = (item as Record<string, unknown>)[c.key];
         if (value === null || value === undefined) return '';
         // Neutralize CSV formula injection (CWE-1236) then quote/escape.
         const safe = sanitizeCsvCell(String(value));
@@ -92,7 +92,100 @@ const downloadFile = (content: string, filename: string, type: string) => {
   URL.revokeObjectURL(url);
 };
 
-export const downloadSalesReport = async (period: string = '30d') => {
+type ReportColumn = { key: string; label: string };
+
+const downloadPdf = async <T extends object>(
+  data: T[],
+  columns: ReportColumn[],
+  title: string,
+  filename: string
+) => {
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
+  const doc = new jsPDF({ orientation: 'landscape' });
+  doc.setFontSize(14);
+  doc.text(title, 14, 16);
+  autoTable(doc, {
+    startY: 22,
+    head: [columns.map(c => c.label)],
+    body: data.map(row =>
+      columns.map(c => {
+        const value = (row as Record<string, unknown>)[c.key];
+        return value === null || value === undefined ? '' : String(value);
+      })
+    ),
+    styles: { fontSize: 8 },
+    headStyles: { fillColor: [37, 99, 235] },
+  });
+  doc.save(filename);
+};
+
+const downloadExcel = async <T extends object>(
+  data: T[],
+  columns: ReportColumn[],
+  sheetName: string,
+  filename: string
+) => {
+  const ExcelJS = (await import('exceljs')).default;
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet(sheetName);
+  worksheet.addRow(columns.map(c => c.label));
+  worksheet.getRow(1).font = { bold: true };
+  data.forEach(row => {
+    // CWE-1236: neutraliza valor iniciado por = + - @ para nao virar formula.
+    worksheet.addRow(
+      columns.map(c => {
+        const value = (row as Record<string, unknown>)[c.key];
+        if (value === null || value === undefined) return '';
+        return typeof value === 'string' ? sanitizeCsvCell(value) : value;
+      })
+    );
+  });
+  worksheet.columns.forEach(column => {
+    column.width = 22;
+  });
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+export type ReportFormat = 'csv' | 'xlsx' | 'pdf';
+
+export const buildReportFile = async <T extends object>(
+  outputFormat: ReportFormat,
+  data: T[],
+  columns: ReportColumn[],
+  baseName: string,
+  title: string,
+  sheetName: string
+): Promise<void> => {
+  const filename = `${baseName}-${format(new Date(), 'yyyy-MM-dd')}`;
+  if (outputFormat === 'xlsx') {
+    await downloadExcel(data, columns, sheetName, `${filename}.xlsx`);
+    return;
+  }
+  if (outputFormat === 'pdf') {
+    await downloadPdf(data, columns, title, `${filename}.pdf`);
+    return;
+  }
+  downloadFile(generateCSV(data, columns), `${filename}.csv`, 'text/csv;charset=utf-8');
+};
+
+export const downloadSalesReport = async (
+  period: string = '30d',
+  outputFormat: ReportFormat = 'csv'
+) => {
   const days = period === '7d' ? 7 : period === '90d' ? 90 : 30;
   const startDate = subDays(new Date(), days);
   const endDate = new Date();
@@ -117,10 +210,21 @@ export const downloadSalesReport = async (period: string = '30d') => {
 
   const csv = generateCSV(formattedSales, columns);
   const filename = `relatorio-vendas-${format(new Date(), 'yyyy-MM-dd')}.csv`;
-  downloadFile(csv, filename, 'text/csv;charset=utf-8');
+  if (outputFormat === 'csv') {
+    downloadFile(csv, filename, 'text/csv;charset=utf-8');
+    return;
+  }
+  await buildReportFile(
+    outputFormat,
+    formattedSales,
+    columns,
+    'relatorio-vendas',
+    'Relatório de Vendas',
+    'Vendas'
+  );
 };
 
-export const downloadClientsReport = async () => {
+export const downloadClientsReport = async (outputFormat: ReportFormat = 'csv') => {
   const { data: clients } = await supabase
     .from('clients')
     .select('*')
@@ -145,10 +249,21 @@ export const downloadClientsReport = async () => {
 
   const csv = generateCSV(formattedClients, columns);
   const filename = `relatorio-clientes-${format(new Date(), 'yyyy-MM-dd')}.csv`;
-  downloadFile(csv, filename, 'text/csv;charset=utf-8');
+  if (outputFormat === 'csv') {
+    downloadFile(csv, filename, 'text/csv;charset=utf-8');
+    return;
+  }
+  await buildReportFile(
+    outputFormat,
+    formattedClients,
+    columns,
+    'relatorio-clientes',
+    'Análise de Clientes',
+    'Clientes'
+  );
 };
 
-export const downloadProductsReport = async () => {
+export const downloadProductsReport = async (outputFormat: ReportFormat = 'csv') => {
   const { data: products } = await supabase
     .from('products')
     .select('*')
@@ -171,5 +286,16 @@ export const downloadProductsReport = async () => {
 
   const csv = generateCSV(formattedProducts, columns);
   const filename = `relatorio-produtos-${format(new Date(), 'yyyy-MM-dd')}.csv`;
-  downloadFile(csv, filename, 'text/csv;charset=utf-8');
+  if (outputFormat === 'csv') {
+    downloadFile(csv, filename, 'text/csv;charset=utf-8');
+    return;
+  }
+  await buildReportFile(
+    outputFormat,
+    formattedProducts,
+    columns,
+    'relatorio-produtos',
+    'Performance de Produtos',
+    'Produtos'
+  );
 };

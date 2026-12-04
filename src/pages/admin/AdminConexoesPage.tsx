@@ -6,7 +6,6 @@ import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { PageTransition } from '@/components/transitions/PageTransition';
 
 import { SupabaseConnectionsTab } from '@/components/admin/connections/SupabaseConnectionsTab';
-import { Bitrix24Tab } from '@/components/admin/connections/Bitrix24Tab';
 import { N8nTab } from '@/components/admin/connections/N8nTab';
 import { McpTab } from '@/components/admin/connections/McpTab';
 import { WebhooksTab } from '@/components/admin/connections/WebhooksTab';
@@ -102,16 +101,12 @@ function AdminConexoesContent() {
         <Tabs defaultValue="database" className="space-y-4">
           <TabsList>
             <TabsTrigger value="database">Bancos de Dados</TabsTrigger>
-            <TabsTrigger value="bitrix24">Bitrix24</TabsTrigger>
             <TabsTrigger value="n8n">n8n</TabsTrigger>
             <TabsTrigger value="mcp">MCP (Claude)</TabsTrigger>
             <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
           </TabsList>
           <TabsContent value="database">
             <SupabaseConnectionsTab />
-          </TabsContent>
-          <TabsContent value="bitrix24">
-            <Bitrix24Tab />
           </TabsContent>
           <TabsContent value="n8n">
             <N8nTab />

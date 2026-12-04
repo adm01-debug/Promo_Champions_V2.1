@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 import { CONFIG_QUERY_OPTIONS } from '@/config/queryOptions';
 import rolePermissionsConfig from '@/config/role-permissions.json';
 
@@ -11,23 +12,30 @@ interface UserPermissions {
   permissions: Permission[];
 }
 
-// Fonte única: src/config/role-permissions.json (espelhada no banco pela
-// migration role_permissions_frontend_sync; drift é travado por teste).
+// Fallback de indisponibilidade — NÃO é a fonte. A lista de permissões vem de
+// public.role_permissions (lida por get_user_permissions()), que é exatamente o
+// que a tela Configurações > Permissões grava. Este mapa só entra em cena se a
+// RPC falhar (rede fora, grant removido), para que indisponibilidade não vire
+// lockout em massa.
 const ROLE_PERMISSIONS = rolePermissionsConfig.roles as Record<Role, Permission[]>;
 
 export const usePermissions = () => {
+  const { user } = useAuth();
+
   const { data: permissions, isLoading } = useQuery<UserPermissions>({
-    queryKey: ['user-permissions'],
+    // A chave carrega o id do usuário: sem ele o cache de uma conta servia a
+    // próxima na mesma aba (troca de conta sem reload), e com permissões vindas
+    // do banco isso passaria a decidir acesso.
+    queryKey: ['user-permissions', user?.id],
+    enabled: !!user?.id,
     queryFn: async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
+      const userId = user?.id;
+      if (!userId) return { role: null, permissions: [] };
 
       const { data: roleData } = await supabase
         .from('user_roles')
         .select('role')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('role')
         .limit(1)
         .maybeSingle();
@@ -40,9 +48,24 @@ export const usePermissions = () => {
       }
 
       const role = roleData.role as Role;
-      const perms = ROLE_PERMISSIONS[role] ?? [];
 
-      return { role, permissions: perms };
+      // get_user_permissions() é SECURITY DEFINER de propósito: a policy de
+      // role_permissions só deixa admin e gerente lerem a tabela, então um
+      // vendedor lendo direto receberia zero linhas (RLS filtra linha, não dá
+      // erro) e perderia todo o acesso.
+      const { data: rpcRows, error: rpcError } =
+        await supabase.rpc('get_user_permissions');
+
+      if (rpcError) {
+        return { role, permissions: ROLE_PERMISSIONS[role] ?? [] };
+      }
+
+      // Zero linhas com papel existente é resposta legítima — é o caso do admin
+      // ter desmarcado tudo na matriz. Honrar o zero é o que faz a tela valer.
+      return {
+        role,
+        permissions: (rpcRows ?? []).map(row => row.permission_name),
+      };
     },
     ...CONFIG_QUERY_OPTIONS,
   });

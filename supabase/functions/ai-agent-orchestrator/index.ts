@@ -214,14 +214,14 @@ Deno.serve(
         entityType: string,
         entityId: string
       ): Promise<Record<string, unknown> | null> => {
+        // Nao existe tabela public.leads neste CRM: o lead e um estagio de
+        // sales (sales.status), e o score fica em lead_scores por sale_id.
         const table =
-          entityType === 'lead'
-            ? 'leads'
+          entityType === 'lead' || entityType === 'deal'
+            ? 'sales'
             : entityType === 'client'
               ? 'clients'
-              : entityType === 'deal'
-                ? 'sales'
-                : null;
+              : null;
         if (!table) return null;
         const { data } = await admin
           .from(table)
@@ -290,10 +290,18 @@ Deno.serve(
           return { executed: true };
         }
         if (name === 'update_lead_score' && targetType === 'lead' && targetId) {
-          await admin
-            .from('leads')
-            .update({ score: args.score })
-            .eq('id', targetId);
+          // lead_scores e 1:1 com sales (lead_scores_sale_id_fkey); o historico
+          // em lead_score_history e gravado por trigger em lead_scores.
+          const { error: scoreError } = await admin.from('lead_scores').upsert(
+            {
+              sale_id: targetId,
+              score: args.score,
+              calculated_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'sale_id' },
+          );
+          if (scoreError) throw scoreError;
           return { executed: true };
         }
         return null;

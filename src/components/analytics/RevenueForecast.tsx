@@ -1,5 +1,5 @@
 import { FC, useMemo } from 'react';
-import { WON_SALE_STATUSES } from '@/constants';
+import { OPEN_SALE_STATUSES, WON_SALE_STATUSES } from '@/constants';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -73,7 +73,17 @@ function useRevenueForecastData() {
         supabase
           .from('sales')
           .select('id, amount, status, created_at, salesperson_id')
-          .not('status', 'in', '("completed","lost","cancelled")'),
+          // `.in(OPEN_SALE_STATUSES)` e nao `.not('status','in',...)`: a lista
+          // negativa so excluia completed/lost/cancelled, entao 'won' e
+          // 'closed' — que sao vendas GANHAS (WON_SALE_STATUSES em
+          // src/constants/index.ts:69) — entravam no pipeline aberto. Medido em
+          // producao em 02/12/2026: a tela mostrava 682 negocios e
+          // R$ 4.469.084,03 de pipeline contra os 132 e R$ 731.240,19 reais, e
+          // como stage_probabilities da peso 1.00 para won/closed, o ponderado
+          // ia a R$ 3.798.378,26 contra R$ 60.534,42. A projecao do mes dizia
+          // "acima da meta em R$ 1.263.722,26" quando faltavam R$ 231.415,27:
+          // sinal invertido. Mesma forma das outras duas queries deste arquivo.
+          .in('status', [...OPEN_SALE_STATUSES]),
         supabase.from('sales_goals').select('salesperson_id, goal_amount'),
         supabase
           .from('sales')

@@ -57,6 +57,9 @@ import {
   type WorkflowAction,
   type WorkflowCondition,
 } from '@/hooks/automation/useAutomationWorkflows';
+import { useSalespeopleList } from '@/hooks/sales/useSalespeopleList';
+import { useSalesData } from '@/hooks/sales/useSalesData';
+import { ESTAGIOS_DE_VENDA } from '@/lib/workflows/nos';
 
 const triggerLabel: Record<TriggerType, string> = {
   deal_created: 'Quando deal criado',
@@ -77,6 +80,10 @@ const actionLabel: Record<ActionType, string> = {
   assign_owner: 'Atribuir responsável',
   create_call_now_task: "Tarefa 'Ligar Agora'",
 };
+
+// `supabase/functions/execute-workflow/index.ts` só move estágio e reatribui
+// responsável quando o disparo manda `sale_id` no trigger_payload.
+const ACOES_QUE_EXIGEM_VENDA: ActionType[] = ['update_stage', 'assign_owner'];
 
 const statusIcon = (s: string) => {
   if (s === 'success') return <CheckCircle2 className="h-4 w-4 text-success" />;
@@ -107,29 +114,67 @@ export default function AutomationBuilder() {
   });
   const [actionType, setActionType] = useState<ActionType>('create_task');
   const [actionTitle, setActionTitle] = useState('');
+  const [actionMessage, setActionMessage] = useState('');
+  const [actionSalespersonId, setActionSalespersonId] = useState('');
+  const [actionStage, setActionStage] = useState('');
+  const [execSaleId, setExecSaleId] = useState('');
+
+  const salespeople = useSalespeopleList();
+  const sales = useSalesData();
+
+  // Cada tipo de ação grava params diferentes: `send_notification` precisa de
+  // mensagem, `assign_owner` do salespeople.id de destino e `update_stage` do
+  // estágio. Sem isso o executor recebe params só com `title` e falha.
+  const paramsDaAcao = (): Record<string, unknown> | null => {
+    if (actionType === 'assign_owner') {
+      if (!actionSalespersonId) return null;
+      const vendedor = salespeople.data?.find(s => s.id === actionSalespersonId);
+      return {
+        salesperson_id: actionSalespersonId,
+        title: `Responsável: ${vendedor?.name ?? actionSalespersonId}`,
+      };
+    }
+    if (actionType === 'update_stage') {
+      if (!actionStage) return null;
+      return { stage: actionStage, title: `Mover para ${actionStage}` };
+    }
+    if (!actionTitle.trim()) return null;
+    if (actionType === 'send_notification') {
+      if (!actionMessage.trim()) return null;
+      return { title: actionTitle, message: actionMessage };
+    }
+    return { title: actionTitle, description: 'Gerado por automação' };
+  };
+
+  const podeAdicionarAcao = paramsDaAcao() !== null;
 
   const addAction = () => {
-    if (!actionTitle.trim()) return;
+    const params = paramsDaAcao();
+    if (!params) return;
     setForm({
       ...form,
-      actions: [
-        ...form.actions,
-        {
-          type: actionType,
-          params: { title: actionTitle, description: 'Gerado por automação' },
-        },
-      ],
+      actions: [...form.actions, { type: actionType, params }],
     });
     setActionTitle('');
+    setActionMessage('');
+    setActionSalespersonId('');
+    setActionStage('');
   };
 
   const removeAction = (idx: number) => {
     setForm({ ...form, actions: form.actions.filter((_, i) => i !== idx) });
   };
 
+  const limparCamposDaAcao = () => {
+    setActionTitle('');
+    setActionMessage('');
+    setActionSalespersonId('');
+    setActionStage('');
+  };
+
   const resetForm = () => {
     setEditingId(null);
-    setActionTitle('');
+    limparCamposDaAcao();
     setForm({
       name: '',
       description: '',
@@ -141,7 +186,7 @@ export default function AutomationBuilder() {
 
   const openEdit = (w: AutomationWorkflow) => {
     setEditingId(w.id);
-    setActionTitle('');
+    limparCamposDaAcao();
     setForm({
       name: w.name,
       description: w.description ?? '',
@@ -185,6 +230,12 @@ export default function AutomationBuilder() {
   };
 
   const isSaving = createWf.isPending || updateWf.isPending;
+
+  // Workflow com "Atualizar estágio" ou "Atribuir responsável" não pode ser
+  // disparado sem venda: o executor devolveria falha de sale_id ausente.
+  const exigeVenda = (selected?.actions ?? []).some(a =>
+    ACOES_QUE_EXIGEM_VENDA.includes(a.type)
+  );
 
   const handleCreate = () => {
     createWf.mutate(
@@ -308,15 +359,84 @@ export default function AutomationBuilder() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <Input
-                      placeholder="Título / parâmetro"
-                      value={actionTitle}
-                      onChange={e => setActionTitle(e.target.value)}
-                    />
-                    <Button type="button" variant="outline" onClick={addAction}>
+                    {actionType === 'assign_owner' ? (
+                      <Select
+                        value={actionSalespersonId}
+                        onValueChange={setActionSalespersonId}
+                        disabled={
+                          salespeople.isLoading ||
+                          !!salespeople.error ||
+                          (salespeople.data?.length ?? 0) === 0
+                        }
+                      >
+                        <SelectTrigger aria-label="Vendedor de destino">
+                          <SelectValue
+                            placeholder={
+                              salespeople.isLoading
+                                ? 'Carregando vendedores…'
+                                : salespeople.error
+                                  ? 'Erro ao carregar vendedores'
+                                  : (salespeople.data?.length ?? 0) === 0
+                                    ? 'Nenhum vendedor ativo'
+                                    : 'Novo responsável'
+                            }
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {salespeople.data?.map(s => (
+                            <SelectItem key={s.id} value={s.id}>
+                              {s.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : actionType === 'update_stage' ? (
+                      <Select value={actionStage} onValueChange={setActionStage}>
+                        <SelectTrigger aria-label="Estágio de destino">
+                          <SelectValue placeholder="Estágio de destino" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ESTAGIOS_DE_VENDA.map(e => (
+                            <SelectItem key={e} value={e}>
+                              {e}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <Input
+                        placeholder={
+                          actionType === 'send_notification'
+                            ? 'Título da notificação'
+                            : 'Título / parâmetro'
+                        }
+                        value={actionTitle}
+                        onChange={e => setActionTitle(e.target.value)}
+                      />
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={addAction}
+                      disabled={!podeAdicionarAcao}
+                    >
                       Add
                     </Button>
                   </div>
+                  {actionType === 'send_notification' && (
+                    <div>
+                      <Label htmlFor="mensagem-da-notificacao">
+                        Mensagem da notificação *
+                      </Label>
+                      <Textarea
+                        id="mensagem-da-notificacao"
+                        rows={2}
+                        placeholder="O que o vendedor vai ler na notificação"
+                        value={actionMessage}
+                        onChange={e => setActionMessage(e.target.value)}
+                      />
+                    </div>
+                  )}
                   <div className="space-y-1">
                     {form.actions.length === 0 && (
                       <p className="text-xs text-muted-foreground">
@@ -382,7 +502,13 @@ export default function AutomationBuilder() {
                   key={w.id}
                   className={`p-3 rounded-lg border transition-colors ${selected?.id === w.id ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'}`}
                 >
-                  <button onClick={() => setSelected(w)} className="w-full text-left">
+                  <button
+                    onClick={() => {
+                      setSelected(w);
+                      setExecSaleId('');
+                    }}
+                    className="w-full text-left"
+                  >
                     <div className="flex items-center justify-between">
                       <span className="font-medium">{w.name}</span>
                       <Switch
@@ -422,16 +548,59 @@ export default function AutomationBuilder() {
                     </div>
                     <div className="flex items-center gap-2">
                       {selected.trigger_type === 'manual' && (
-                        <Button
-                          size="sm"
-                          onClick={() =>
-                            executeWf.mutate({ workflowId: selected.id, payload: {} })
-                          }
-                          disabled={executeWf.isPending}
-                        >
-                          <Play className="h-4 w-4 mr-2" />
-                          Executar
-                        </Button>
+                        <>
+                          {/* Sem `sale_id` no trigger_payload o executor não
+                              tem venda para mover de estágio nem reatribuir —
+                              era por isso que "Executar" não fazia nada. */}
+                          <Select
+                            value={execSaleId}
+                            onValueChange={setExecSaleId}
+                            disabled={
+                              sales.isLoading ||
+                              !!sales.error ||
+                              (sales.data?.length ?? 0) === 0
+                            }
+                          >
+                            <SelectTrigger
+                              className="w-[220px]"
+                              aria-label="Venda do disparo manual"
+                            >
+                              <SelectValue
+                                placeholder={
+                                  sales.isLoading
+                                    ? 'Carregando vendas…'
+                                    : sales.error
+                                      ? 'Erro ao carregar vendas'
+                                      : (sales.data?.length ?? 0) === 0
+                                        ? 'Nenhuma venda disponível'
+                                        : exigeVenda
+                                          ? 'Escolha a venda *'
+                                          : 'Venda (opcional)'
+                                }
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {sales.data?.map(s => (
+                                <SelectItem key={s.fullId} value={s.fullId}>
+                                  {s.id} · {s.cliente || s.produto}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              executeWf.mutate({
+                                workflowId: selected.id,
+                                payload: execSaleId ? { sale_id: execSaleId } : {},
+                              })
+                            }
+                            disabled={executeWf.isPending || (exigeVenda && !execSaleId)}
+                          >
+                            <Play className="h-4 w-4 mr-2" />
+                            Executar
+                          </Button>
+                        </>
                       )}
                       <Button
                         size="sm"
@@ -454,6 +623,13 @@ export default function AutomationBuilder() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {selected.trigger_type !== 'manual' && (
+                    <p className="text-xs text-warning border border-warning/40 rounded p-2">
+                      Este gatilho ainda não dispara sozinho: hoje só o disparo manual
+                      chama o executor. Use &quot;Disparo manual&quot; para rodar as ações
+                      agora.
+                    </p>
+                  )}
                   <div>
                     <h3 className="font-semibold text-sm mb-2 flex items-center gap-2">
                       <Zap className="h-4 w-4" />
