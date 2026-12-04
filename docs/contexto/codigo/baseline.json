@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "651ed5a43f60e4110de2dbd7d985fd42ffb0efb1",
+  "commit": "c3eaec11a06178f94754734b83431efcce71e871",
   "branch": "main",
-  "data_commit": "2026-12-04T15:58:44-03:00",
+  "data_commit": "2026-12-04T17:23:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c3eaec1",
+    "data": "2026-12-04",
+    "assunto": "docs(runbook): aponta as duas migrations reais da Race Arena (ex-#930) (#971)"
+   },
    {
     "sha": "651ed5a",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "d3f027e",
     "data": "2026-12-04",
     "assunto": "feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)"
-   },
-   {
-    "sha": "eba102d",
-    "data": "2026-12-04",
-    "assunto": "fix(gamification): overlay de level-up so aparece quando o nivel sobe (#890)"
    }
   ],
-  "arquivos_mudados_7d": 522,
+  "arquivos_mudados_7d": 523,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",

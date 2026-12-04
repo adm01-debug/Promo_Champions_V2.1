@@ -81590,24 +81590,6 @@
         },
         {
           "active": true,
-          "command": "SELECT net.http_post(\n    url := (SELECT value FROM public._internal_secrets WHERE key='functions_base_url') || '/deal-risk-digest',\n    headers := jsonb_build_object('Content-Type','application/json','apikey',(SELECT value FROM public._internal_secrets WHERE key='anon_key')),\n    body := jsonb_build_object('triggered_at', now())\n  );",
-          "database": "postgres",
-          "jobid": 21,
-          "jobname": "deal-risk-digest-daily",
-          "schedule": "0 11 * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
-          "command": "SELECT net.http_post(\n    url := (SELECT value FROM public._internal_secrets WHERE key='functions_base_url') || '/email-bulk-retry',\n    headers := jsonb_build_object('Content-Type','application/json','apikey',(SELECT value FROM public._internal_secrets WHERE key='anon_key')),\n    body := '{}'::jsonb\n  );",
-          "database": "postgres",
-          "jobid": 26,
-          "jobname": "email-bulk-retry-15min",
-          "schedule": "1-59/15 * * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
           "command": "SELECT public.trigger_generate_urgent_client_tasks();",
           "database": "postgres",
           "jobid": 29,
@@ -81901,6 +81883,24 @@
           "jobid": 127,
           "jobname": "winloss-webhook-drain-5min",
           "schedule": "6-59/5 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('deal-risk-digest');",
+          "database": "postgres",
+          "jobid": 250,
+          "jobname": "deal-risk-digest-daily",
+          "schedule": "0 11 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('email-bulk-retry');",
+          "database": "postgres",
+          "jobid": 251,
+          "jobname": "email-bulk-retry-15min",
+          "schedule": "1-59/15 * * * *",
           "username": "postgres"
         }
       ]
@@ -84292,6 +84292,36 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "anonymize_data_subject",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "cf5ec2a85389d381",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "anonymize_jsonb_pii",
         "owner": "postgres",
         "returns": "jsonb",
         "schema": "public",
@@ -88145,8 +88175,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/pages/admin/AdminQuoteConversionsPage.tsx",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -88526,9 +88561,13 @@
             {
               "file": "scripts/verify-quote-to-sale-invariants.ts",
               "hits": 1
+            },
+            {
+              "file": "src/pages/admin/AdminQuoteConversionsPage.tsx",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -89833,7 +89872,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 84,
+          "code_total_files": 86,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -90333,9 +90372,13 @@
             {
               "file": "src/hooks/useLoginRateLimiter.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202150000_fecha_escrita_de_giro_e_forja_de_login.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -91890,7 +91933,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 196,
+          "code_total_files": 198,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -91900,6 +91943,7 @@
             "public.add_salesperson_xp",
             "public.admin_edge_cron_status",
             "public.anonymize_data_subject",
+            "public.anonymize_jsonb_pii",
             "public.auto_assign_lead",
             "public.award_sale_xp",
             "public.check_2fa_failed_attempts",
@@ -92080,7 +92124,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 196,
+          "code_total_files": 198,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -92090,6 +92134,7 @@
             "public.add_salesperson_xp",
             "public.admin_edge_cron_status",
             "public.anonymize_data_subject",
+            "public.anonymize_jsonb_pii",
             "public.auto_assign_lead",
             "public.award_sale_xp",
             "public.check_2fa_failed_attempts",
@@ -92578,6 +92623,111 @@
         "security_definer": true,
         "strict": false,
         "volatility": "stable"
+      },
+      {
+        "args": "p_valor jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.anonymize_jsonb_pii"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "F2720: achata jsonb em (caminho, chave, valor) de toda folha string dentro de objeto, em qualquer profundidade.",
+        "config": null,
+        "definition": null,
+        "definition_sha": "78c51161b41b0296",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "jsonb_folhas",
+        "owner": "postgres",
+        "returns": "TABLE(caminho jsonb, chave text, valor text)",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.anonymize_jsonb_pii"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "F2720: nomes de chave JSONB cujo valor string e identificador de titular.",
+        "config": null,
+        "definition": null,
+        "definition_sha": "2396492329f54614",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "jsonb_pii_keys",
+        "owner": "postgres",
+        "returns": "text[]",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.anonymize_jsonb_pii"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "F2720: troca por p_nome toda folha string cuja chave esteja em p_chaves e cujo valor seja identificador de p_alvos.",
+        "config": null,
+        "definition": null,
+        "definition_sha": "5cac6e98daa54f27",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "jsonb_pii_reescrever",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
       },
       {
         "args": "",
@@ -94200,8 +94350,13 @@
       {
         "args": "p_email text, p_ip_address inet, p_success boolean",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261202150000_fecha_escrita_de_giro_e_forja_de_login.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -96765,9 +96920,17 @@
             {
               "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql",
+              "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 14,
+          "code_total_files": 16,
           "cron": [
             "36:notify-v4-quote-status-every-5min",
             "37:check-v4-callback-alerts-every-5min",
@@ -96794,7 +96957,9 @@
             "95:semantic-reindex-daily",
             "125:supply-dispatch-1min",
             "126:credit-dispatch-1min",
-            "127:winloss-webhook-drain-5min"
+            "127:winloss-webhook-drain-5min",
+            "250:deal-risk-digest-daily",
+            "251:email-bulk-retry-15min"
           ],
           "db": [
             "public.admin_edge_cron_status"
@@ -98045,8 +98210,13 @@
       {
         "args": "p_token text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261202140000_mfa_totp_enxerga_pgcrypto.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -98079,9 +98249,13 @@
             {
               "file": "src/hooks/useMFA.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202140000_mfa_totp_enxerga_pgcrypto.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -135947,6 +136121,11 @@
         "version": "20261202120000"
       },
       {
+        "name": "20261202170000_crons_de_risco_e_retry_usam_o_dispatcher",
+        "statements": null,
+        "version": "20261202170000"
+      },
+      {
         "name": "20261202190000_sla_politicas_reseed_e_estagio_canonico",
         "statements": null,
         "version": "20261202190000"
@@ -135955,6 +136134,16 @@
         "name": "20261202200000_role_permissions_admin_curinga",
         "statements": null,
         "version": "20261202200000"
+      },
+      {
+        "name": "20261204020000_cron_deal_risk_passa_pelo_dispatcher",
+        "statements": null,
+        "version": "20261204020000"
+      },
+      {
+        "name": "20261208120000_jsonb_pii_varredura_automatica",
+        "statements": null,
+        "version": "20261208120000"
       }
     ],
     "policies": [

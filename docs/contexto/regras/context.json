@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "651ed5a43f60e4110de2dbd7d985fd42ffb0efb1",
+  "sha": "c3eaec11a06178f94754734b83431efcce71e871",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 19:05 UTC",
+  "generated_at": "2026-12-04 20:51 UTC",
   "files_total": 3908,
   "code_files": 3539,
   "code_lines": 512415
@@ -311780,10 +311780,19 @@
   }
  },
  "git": {
-  "sha": "651ed5a43f60e4110de2dbd7d985fd42ffb0efb1",
+  "sha": "c3eaec11a06178f94754734b83431efcce71e871",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "c3eaec1",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "docs(runbook): aponta as duas migrations reais da Race Arena (ex-#930) (#971)",
+    "files": [
+     "docs/runbooks/race-arena.md"
+    ]
+   },
    {
     "sha": "651ed5a",
     "date": "2026-12-04",
@@ -312117,17 +312126,6 @@
      "src/hooks/cadences/useTodaysCadenceTasks.test.ts",
      "src/hooks/cadences/useTodaysQuoteCadenceTasks.ts"
     ]
-   },
-   {
-    "sha": "39fe7db",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(ui): criar playbook deixa de ser codigo morto (#898)",
-    "files": [
-     "src/components/playbooks/PlaybookFormDialog.test.tsx",
-     "src/components/playbooks/PlaybookFormDialog.tsx",
-     "src/components/playbooks/PlaybooksManager.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -312142,6 +312140,10 @@
    [
     ".github/workflows/pr-checks.yml",
     2
+   ],
+   [
+    "docs/runbooks/race-arena.md",
+    1
    ],
    [
     "src/hooks/suppliers/useSupplierMutations.test.tsx",
@@ -312205,10 +312207,6 @@
    ],
    [
     ".github/workflows/apply-migration.yml",
-    1
-   ],
-   [
-    ".github/workflows/auto-apply-migrations.yml",
     1
    ]
   ]

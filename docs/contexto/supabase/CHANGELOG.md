@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-04 20:45 UTC
+
+- **cron jobs** adicionado (2): `250:deal-risk-digest-daily`, `251:email-bulk-retry-15min`
+- **cron jobs** removido (2): `21:deal-risk-digest-daily`, `26:email-bulk-retry-15min`
+- **functions** adicionado (4): `public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean)`, `public.jsonb_folhas(p_valor jsonb)`, `public.jsonb_pii_keys()`, `public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text)`
+- **functions** alterado (10): `public.fn_backfill_orders_conversion_seq()`, `public.fn_get_orders_conversion_seq_last()`, `public.get_current_salesperson_id()`, `public.get_login_lockout_status(p_email text)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.record_login_attempt(p_email text, p_ip_address inet, p_success boolean)`, `public.trigger_internal_edge_job(p_function_name text)`, `public.verify_and_enable_totp(p_token text)`, `public.verify_mfa_code(p_code text, p_method text)`
+- **migrations** adicionado (3): `20261202170000_20261202170000_crons_de_risco_e_retry_usam_o_dispatcher`, `20261204020000_20261204020000_cron_deal_risk_passa_pelo_dispatcher`, `20261208120000_20261208120000_jsonb_pii_varredura_automatica`
+
 ## 2026-12-04 11:34 UTC
 
 - **functions** alterado (7): `public.archive_old_activities(p_days_old integer)`, `public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text)`, `public.check_sla_violations()`, `public.get_user_permissions()`, `public.has_role(_user_id uuid, _role app_role)`, `public.send_notification(p_user_id uuid, p_type text, p_title text, p_message text, p_category text, p_priority text, p_action_url text, p_action_label text, p_metadata jsonb)`, `public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer)`

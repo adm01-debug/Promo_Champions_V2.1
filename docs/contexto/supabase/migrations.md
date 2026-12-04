@@ -739,5 +739,8 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261202090000 | [20261202090000_roteamento_de_lead_dispara_na_venda](migrations/20261202090000_20261202090000_roteamento_de_lead_dispara_na_venda.sql) | 0 |
 | 20261202110000 | [20261202110000_scheduled_report_runs_entrega](migrations/20261202110000_20261202110000_scheduled_report_runs_entrega.sql) | 0 |
 | 20261202120000 | [20261202120000_corrige_rpcs_deals_e_activities_archive](migrations/20261202120000_20261202120000_corrige_rpcs_deals_e_activities_archive.sql) | 0 |
+| 20261202170000 | [20261202170000_crons_de_risco_e_retry_usam_o_dispatcher](migrations/20261202170000_20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql) | 0 |
 | 20261202190000 | [20261202190000_sla_politicas_reseed_e_estagio_canonico](migrations/20261202190000_20261202190000_sla_politicas_reseed_e_estagio_canonico.sql) | 0 |
 | 20261202200000 | [20261202200000_role_permissions_admin_curinga](migrations/20261202200000_20261202200000_role_permissions_admin_curinga.sql) | 0 |
+| 20261204020000 | [20261204020000_cron_deal_risk_passa_pelo_dispatcher](migrations/20261204020000_20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql) | 0 |
+| 20261208120000 | [20261208120000_jsonb_pii_varredura_automatica](migrations/20261208120000_20261208120000_jsonb_pii_varredura_automatica.sql) | 0 |

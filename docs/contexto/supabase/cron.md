@@ -19,8 +19,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 15 | purge_old_telemetry_daily | `15 3 * * *` | sim | postgres | postgres | `SELECT public.purge_old_telemetry(90)` |
 | 16 | detect_slow_queries_hourly | `20 * * * *` | sim | postgres | postgres | `SELECT public.detect_slow_queries(500, 100)` |
 | 17 | detect-stalled-cron-15min | `0-59/15 * * * *` | sim | postgres | postgres | `SELECT public.detect_stalled_cron_jobs()` |
-| 21 | deal-risk-digest-daily | `0 11 * * *` | sim | postgres | postgres | `SELECT net.http_post(     url := (SELECT value FROM public._internal_secrets WHERE key='functions_base_url') \|\| '/deal-risk-digest',     headers := jsonb_build_object('Content-Type','application/json','apikey',(SELECT value FROM public._internal_secrets WHERE key='anon_key')),     body := jsonb_build_object('triggered_at', now())   );` |
-| 26 | email-bulk-retry-15min | `1-59/15 * * * *` | sim | postgres | postgres | `SELECT net.http_post(     url := (SELECT value FROM public._internal_secrets WHERE key='functions_base_url') \|\| '/email-bulk-retry',     headers := jsonb_build_object('Content-Type','application/json','apikey',(SELECT value FROM public._internal_secrets WHERE key='anon_key')),     body := '{}'::jsonb   );` |
 | 29 | auto-task-queue-hourly | `0 * * * *` | sim | postgres | postgres | `SELECT public.trigger_generate_urgent_client_tasks();` |
 | 30 | detect-client-churn-alerts-hourly | `15 * * * *` | sim | postgres | postgres | `SELECT public.trigger_detect_client_churn_alerts();` |
 | 36 | notify-v4-quote-status-every-5min | `1-59/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('notify-v4-quote-status');` |
@@ -54,3 +52,5 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 125 | supply-dispatch-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('supply-dispatch');` |
 | 126 | credit-dispatch-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('credit-dispatch');` |
 | 127 | winloss-webhook-drain-5min | `6-59/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('winloss-webhook-drain');` |
+| 250 | deal-risk-digest-daily | `0 11 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('deal-risk-digest');` |
+| 251 | email-bulk-retry-15min | `1-59/15 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('email-bulk-retry');` |
