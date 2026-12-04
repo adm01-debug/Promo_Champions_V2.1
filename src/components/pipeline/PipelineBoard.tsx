@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { cn } from '@/lib/utils';
+import { MotivoDePerdaDialog } from './MotivoDePerdaDialog';
 
 import {
   DndContext,
@@ -94,6 +95,21 @@ export const PipelineBoard = () => {
     isRefetching: legacyRefetching,
   } = usePipelineDeals();
   const moveDeal = useMoveDeal();
+  /**
+   * Negócio que acabou de ir para "Perdido" e ainda não tem motivo.
+   *
+   * Até aqui, arrastar o cartão para "Perdido" chamava transition_sale_status e
+   * mais nada: nenhuma tela do sistema perguntava o motivo. Medido em produção
+   * em 02/12/2026 — 275 vendas perdidas, ZERO com loss_reason, competitor_name
+   * ou notes — e por isso as 500 linhas de win_loss_analyses são todas o
+   * literal de fallback ("Não informado"/"Não classificado"), deixando o módulo
+   * de win/loss inteiro sem o que mostrar.
+   */
+  const [perdaPendente, setPerdaPendente] = useState<{
+    id: string;
+    nome: string;
+    notes?: string | null;
+  } | null>(null);
 
   const isDefaultPipeline = selectedPipelineId === DEFAULT_PIPELINE_ID;
   const isLoading =
@@ -253,6 +269,43 @@ export const PipelineBoard = () => {
     }
   };
 
+  /**
+   * Único ponto de transição de etapa do board.
+   *
+   * Os quatro pontos de `moveDeal`/`moveDealMulti` passaram a chamar daqui
+   * porque o registro de perda precisa de UM lugar para disparar — repetir a
+   * abertura do diálogo em quatro lugares é como ele acabaria esquecido no
+   * próximo que fosse acrescentado.
+   */
+  const moverDeal = (
+    dealId: string,
+    stageId: string,
+    expectedVersion: number | undefined,
+    negocio?: { client_name?: string; product_name?: string; notes?: string | null }
+  ) => {
+    if (isDefaultPipeline) {
+      moveDeal.mutate({
+        dealId,
+        newStage: stageId as PipelineStageId,
+        expectedVersion,
+      });
+    } else {
+      moveDealMulti.mutate({
+        dealId,
+        newStage: stageId,
+        pipelineId: selectedPipelineId,
+        expectedVersion,
+      });
+    }
+    if (stageId === 'lost') {
+      setPerdaPendente({
+        id: dealId,
+        nome: negocio?.client_name || negocio?.product_name || '',
+        notes: negocio?.notes ?? null,
+      });
+    }
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     setActiveDeal(null);
     const { active, over } = event;
@@ -293,48 +346,27 @@ export const PipelineBoard = () => {
 
       let currentStageId: string | null = null;
       let draggedVersion: number | undefined;
+      let draggedDeal: Deal | undefined;
       for (const stage of currentStages) {
         const dragged = currentDealsByStage?.[stage.id]?.find(d => d.id === dealId);
         if (dragged) {
           currentStageId = stage.id;
           draggedVersion = dragged.version;
+          draggedDeal = dragged;
           break;
         }
       }
       if (currentStageId && currentStageId !== targetStage.id) {
-        if (isDefaultPipeline) {
-          moveDeal.mutate({
-            dealId,
-            newStage: targetStage.id as PipelineStageId,
-            expectedVersion: draggedVersion,
-          });
-        } else {
-          moveDealMulti.mutate({
-            dealId,
-            newStage: targetStage.id,
-            pipelineId: selectedPipelineId,
-            expectedVersion: draggedVersion,
-          });
-        }
+        moverDeal(dealId, targetStage.id, draggedVersion, draggedDeal);
       }
     } else {
       for (const stage of currentStages) {
         const dealInStage = currentDealsByStage?.[stage.id]?.find(d => d.id === overId);
         if (dealInStage) {
-          if (isDefaultPipeline) {
-            moveDeal.mutate({
-              dealId,
-              newStage: stage.id as PipelineStageId,
-              expectedVersion: dealInStage.version,
-            });
-          } else {
-            moveDealMulti.mutate({
-              dealId,
-              newStage: stage.id,
-              pipelineId: selectedPipelineId,
-              expectedVersion: dealInStage.version,
-            });
-          }
+          // O negócio arrastado é o `dealId`; o `dealInStage` só indica a etapa
+          // de destino, então o nome e a nota saem do arrastado.
+          const arrastado = currentDealsByStage?.[stage.id]?.find(d => d.id === dealId);
+          moverDeal(dealId, stage.id, dealInStage.version, arrastado);
           return;
         }
       }
@@ -642,6 +674,13 @@ export const PipelineBoard = () => {
             )}
           </DragOverlay>
         </DndContext>
+
+        {/* Única entrada de sales.loss_reason / competitor_name no sistema.
+            Abre depois da transição, então fechar sem responder não trava nada. */}
+        <MotivoDePerdaDialog
+          negocio={perdaPendente}
+          onFechar={() => setPerdaPendente(null)}
+        />
       </div>
     </TooltipProvider>
   );
