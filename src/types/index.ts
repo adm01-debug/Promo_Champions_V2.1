@@ -138,19 +138,6 @@ export interface CadenceStep {
   created_at: string;
 }
 
-export interface Achievement {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
-  xp_reward: number;
-  category: 'sales' | 'activity' | 'streak' | 'team' | 'revenue';
-  requirement_type: 'count' | 'value' | 'streak' | 'percentage';
-  requirement_value: number;
-  tier: 'bronze' | 'silver' | 'gold' | 'platinum';
-  created_at: string;
-}
-
 export interface Goal {
   id: string;
   user_id: string;
