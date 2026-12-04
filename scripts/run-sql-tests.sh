@@ -38,6 +38,12 @@ static_checks() {
 
   echo "[sql-tests] static — matriz de cobertura public × suite"
   node scripts/sql-coverage-matrix.mjs --output sql-coverage-matrix.md || FAILED=1
+
+  # Fase 3 do SEC-08 (:64): nenhuma funcao nova nasce com a service_role key
+  # crua. E ratchet (comparado a scripts/service-role-baseline.json), nao gate
+  # total: as 107 legadas seguem validas ate serem migradas uma a uma.
+  echo "[sql-tests] static — service_role so via getServiceClient (ratchet)"
+  node scripts/check-service-role-usage.mjs || FAILED=1
 }
 
 # Suites novas que cobram uma migration da propria PR nao podem ficar verdes aqui.
