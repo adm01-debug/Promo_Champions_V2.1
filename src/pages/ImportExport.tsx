@@ -29,6 +29,9 @@ import { Upload, Download, Check, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLogAuditEvent } from '@/hooks/admin/useAuditLogs';
 import { sanitizeCsvCell } from '@/utils/csvExport';
+import { exportToExcel } from '@/lib/excelExporter';
+
+type ExportFormat = 'csv' | 'xlsx' | 'json';
 
 type ImportStep = 'upload' | 'mapping' | 'preview' | 'complete';
 
@@ -60,13 +63,25 @@ const ImportExport = () => {
   const queryClient = useQueryClient();
   const { mutate: logAudit } = useLogAuditEvent();
 
-  const handleFile = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const applyParsedRows = useCallback((hdrs: string[], data: ParsedRow[]) => {
+    if (!hdrs.length || !data.length) {
+      toast.error('Arquivo vazio ou inválido');
+      return;
+    }
+    setHeaders(hdrs);
+    setRows(data);
+    setMappings(
+      hdrs.map(h => ({
+        source: h,
+        target:
+          TARGET_FIELDS.find(f => h.toLowerCase().includes(f.value))?.value || 'skip',
+      }))
+    );
+    setStep('mapping');
+  }, []);
 
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const text = ev.target?.result as string;
+  const parseCsv = useCallback(
+    (text: string) => {
       const lines = text.split(/\r?\n/).filter(Boolean);
       if (lines.length < 2) {
         toast.error('Arquivo vazio ou inválido');
@@ -84,19 +99,58 @@ const ImportExport = () => {
         return row;
       });
 
-      setHeaders(hdrs);
-      setRows(data);
-      setMappings(
-        hdrs.map(h => ({
-          source: h,
-          target:
-            TARGET_FIELDS.find(f => h.toLowerCase().includes(f.value))?.value || 'skip',
-        }))
-      );
-      setStep('mapping');
-    };
-    reader.readAsText(file);
-  }, []);
+      applyParsedRows(hdrs, data);
+    },
+    [applyParsedRows]
+  );
+
+  const parseXlsx = useCallback(
+    async (file: File) => {
+      const ExcelJS = (await import('exceljs')).default;
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(await file.arrayBuffer());
+      const sheet = workbook.worksheets[0];
+      if (!sheet || sheet.rowCount < 2) {
+        toast.error('Planilha vazia ou inválida');
+        return;
+      }
+
+      const hdrs: string[] = [];
+      sheet.getRow(1).eachCell({ includeEmpty: false }, (cell, col) => {
+        hdrs[col - 1] = String(cell.text ?? '').trim();
+      });
+      const filled = hdrs.filter(Boolean);
+      const data: ParsedRow[] = [];
+      sheet.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) return;
+        const parsed: ParsedRow = {};
+        filled.forEach((h, i) => {
+          parsed[h] = String(row.getCell(i + 1).text ?? '').trim();
+        });
+        data.push(parsed);
+      });
+
+      applyParsedRows(filled, data);
+    },
+    [applyParsedRows]
+  );
+
+  const handleFile = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (/\.xlsx$/i.test(file.name)) {
+        parseXlsx(file).catch(() => toast.error('Não foi possível ler a planilha'));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = ev => parseCsv(ev.target?.result as string);
+      reader.readAsText(file);
+    },
+    [parseCsv, parseXlsx]
+  );
 
   const updateMapping = useCallback((idx: number, target: string) => {
     setMappings(prev => prev.map((m, i) => (i === idx ? { ...m, target } : m)));
@@ -152,50 +206,80 @@ const ImportExport = () => {
     onError: () => toast.error('Erro ao importar dados'),
   });
 
-  const handleExport = useCallback(async () => {
-    const data = await clientService.getClientsForExport();
-    if (!data?.length) {
-      toast.error('Nenhum dado para exportar');
-      return;
-    }
+  const handleExport = useCallback(
+    async (outputFormat: ExportFormat = 'csv') => {
+      const data = await clientService.getClientsForExport();
+      if (!data?.length) {
+        toast.error('Nenhum dado para exportar');
+        return;
+      }
 
-    // Log the audit event
-    logAudit({
-      action: 'EXPORT_DATA',
-      entity_type: 'clients',
-      metadata: {
-        record_count: data.length,
-        format: 'CSV',
-        fields: ['name', 'email', 'phone', 'company', 'total_value'],
-      },
-    });
+      // Log the audit event
+      logAudit({
+        action: 'EXPORT_DATA',
+        entity_type: 'clients',
+        metadata: {
+          record_count: data.length,
+          format: outputFormat.toUpperCase(),
+          fields: ['name', 'email', 'phone', 'company', 'total_value'],
+        },
+      });
 
-    const csvHeaders = Object.keys(data[0]);
-    const csvRows = data.map(r =>
-      csvHeaders
-        .map(h => {
-          const v = (r as Record<string, unknown>)[h] ?? '';
-          return `"${sanitizeCsvCell(String(v)).replace(/"/g, '""')}"`;
-        })
-        .join(',')
-    );
-    const csv = [csvHeaders.join(','), ...csvRows].join('\n');
+      if (outputFormat === 'xlsx') {
+        await exportToExcel(
+          data.map(row => ({ ...row }) as Record<string, unknown>),
+          `clientes_export_${getLocalISODate()}`,
+          'Clientes'
+        );
+        toast.success('Exportação concluída!');
+        return;
+      }
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `clientes_export_${getLocalISODate()}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success('Exportação concluída!');
-  }, [logAudit]);
+      if (outputFormat === 'json') {
+        const blob = new Blob([JSON.stringify(data, null, 2)], {
+          type: 'application/json;charset=utf-8;',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `clientes_export_${getLocalISODate()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast.success('Exportação concluída!');
+        return;
+      }
+
+      const csvHeaders = Object.keys(data[0]);
+      const csvRows = data.map(r =>
+        csvHeaders
+          .map(h => {
+            const v = (r as Record<string, unknown>)[h] ?? '';
+            return `"${sanitizeCsvCell(String(v)).replace(/"/g, '""')}"`;
+          })
+          .join(',')
+      );
+      const csv = [csvHeaders.join(','), ...csvRows].join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `clientes_export_${getLocalISODate()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Exportação concluída!');
+    },
+    [logAudit]
+  );
 
   return (
     <>
       <Helmet>
         <title>Importar / Exportar | Promo Champions</title>
-        <meta name="description" content="Importe e exporte dados do CRM via CSV." />
+        <meta
+          name="description"
+          content="Importe e exporte dados do CRM em CSV, XLSX ou JSON."
+        />
       </Helmet>
       <PageTransition>
         <div className="container max-w-4xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
@@ -206,12 +290,21 @@ const ImportExport = () => {
             <div>
               <h1 className="text-page-title font-display">Import / Export</h1>
               <p className="text-sm text-muted-foreground mt-1">
-                Importe clientes via CSV ou exporte sua base
+                Importe clientes via CSV/XLSX ou exporte sua base em CSV, XLSX ou JSON
               </p>
             </div>
-            <Button variant="outline" onClick={handleExport} className="gap-2">
-              <Download className="h-4 w-4" /> Exportar CSV
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {(['csv', 'xlsx', 'json'] as ExportFormat[]).map(fmt => (
+                <Button
+                  key={fmt}
+                  variant="outline"
+                  onClick={() => handleExport(fmt)}
+                  className="gap-2"
+                >
+                  <Download className="h-4 w-4" /> {fmt.toUpperCase()}
+                </Button>
+              ))}
+            </div>
           </motion.div>
 
           {/* Step indicator */}
@@ -243,15 +336,15 @@ const ImportExport = () => {
               >
                 <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="font-display font-semibold">
-                  Arraste um arquivo CSV ou clique para selecionar
+                  Arraste um arquivo CSV, TSV ou XLSX ou clique para selecionar
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Suporta CSV e TSV com cabeçalhos
+                  Suporta CSV, TSV e XLSX (primeira aba) com cabeçalhos
                 </p>
                 <input
                   ref={fileRef}
                   type="file"
-                  accept=".csv,.tsv,.txt"
+                  accept=".csv,.tsv,.txt,.xlsx"
                   className="hidden"
                   onChange={handleFile}
                 />
