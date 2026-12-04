@@ -25,9 +25,9 @@
 
 ### Session Management
 
-- 30-minute idle timeout
-- 5-minute warning before expiry
-- Automatic refresh on activity
+- 30-minute idle timeout (verificado a cada minuto; sem aviso previo — a sessao e encerrada)
+- Automatic refresh on activity (clique, tecla, toque, scroll, troca de aba)
+- Vale em toda rota protegida, nao so no painel de seguranca (src/components/auth/SessionIdleGuard.tsx)
 - Secure session storage
 
 ## Data Protection
