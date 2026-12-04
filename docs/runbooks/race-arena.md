@@ -156,6 +156,8 @@ SELECT route,
 
 ## Referências cruzadas
 
-- Migration Round 3: `supabase/migrations/20260419145449_*.sql`
+- Migration Round 3 (duas partes):
+  - `supabase/migrations/20260419144054_cf429e7d-d208-43df-8d08-510e1f94cb16.sql`
+  - `supabase/migrations/20260419145440_18e5089e-576c-497e-8cb9-3fce68746a1b.sql`
 - Relatório de testes: `docs/reports/race-arena-test-report.md`
 - ADR: `docs/decisions/` (Race Arena gamification)
