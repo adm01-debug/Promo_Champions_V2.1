@@ -15,6 +15,12 @@ export function isAuthorizedCronJob(
   admin: SupabaseClient<any, any, any>,
 ): Promise<boolean> {
   if (isInternalServiceRequest(req)) return Promise.resolve(true);
+  // Curto-circuito sem header: o loader nunca é chamado, então uma chamada
+  // anônima não paga o I/O do banco. A ordem precisa ser esta — consultar
+  // _internal_secrets antes de saber que há X-Cron-Secret transformava a
+  // resposta correta (401) em 504 quando a consulta estourava o tempo do
+  // gateway, e o teste "missing auth returns 401" quebrava de forma instável.
+  if (!req.headers.get("X-Cron-Secret")) return Promise.resolve(false);
   return isAuthorizedCronRequest(req, async () => {
     const { data, error } = await admin
       .from("_internal_secrets")
