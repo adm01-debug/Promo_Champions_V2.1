@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2410,
- "arestas": 9930,
+ "nos": 2412,
+ "arestas": 9935,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 550
+   "importado_por": 551
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -74,7 +74,7 @@
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 101
+   "importado_por": 102
   },
   {
    "arquivo": "src/components/ui/tabs.tsx",
@@ -142,7 +142,7 @@
   },
   {
    "arquivo": "src/hooks/use-toast.ts",
-   "importado_por": 32
+   "importado_por": 33
   },
   {
    "arquivo": "src/lib/supabase/chunkedIn.ts",
@@ -279,7 +279,7 @@
   {
    "modulo": "hooks",
    "depende_de": 17,
-   "importado_por": 85
+   "importado_por": 86
   },
   {
    "modulo": "integrations/supabase",
@@ -287,14 +287,14 @@
    "importado_por": 98
   },
   {
+   "modulo": "contexts",
+   "depende_de": 4,
+   "importado_por": 37
+  },
+  {
    "modulo": "lib/supabase",
    "depende_de": 1,
    "importado_por": 40
-  },
-  {
-   "modulo": "contexts",
-   "depende_de": 3,
-   "importado_por": 37
   },
   {
    "modulo": "hooks/sales",

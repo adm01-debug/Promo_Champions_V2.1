@@ -67,6 +67,7 @@
   ],
   "src/App.tsx": [
    "src/components/auth/DevOnly.tsx",
+   "src/components/auth/IdleWarningBanner.tsx",
    "src/components/command/CommandPalette.tsx",
    "src/components/gamification/XPToast.tsx",
    "src/components/keyboard/KeyboardShortcutsProvider.tsx",
@@ -1252,6 +1253,10 @@
    "src/hooks/useReducedMotion.ts"
   ],
   "src/components/auth/DevOnly.tsx": [
+   "src/contexts/AuthContext.tsx"
+  ],
+  "src/components/auth/IdleWarningBanner.tsx": [
+   "src/components/ui/button.tsx",
    "src/contexts/AuthContext.tsx"
   ],
   "src/components/auth/ProtectedRoute.tsx": [
@@ -8128,6 +8133,8 @@
    "src/lib/workflows/nos.ts"
   ],
   "src/contexts/AuthContext.tsx": [
+   "src/hooks/use-toast.ts",
+   "src/hooks/useIdleTimeout.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/contexts/GamificationContext.tsx": [

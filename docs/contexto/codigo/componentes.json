@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1304,
+ "total": 1305,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -90,7 +90,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 165,
+   "linhas": 167,
    "dominio": null,
    "hooks_locais": [],
    "tabelas": [],
@@ -2603,6 +2603,22 @@
    "dominio": "components/auth",
    "hooks_locais": [
     "useReducedMotion"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/auth/IdleWarningBanner.tsx",
+   "exports": [
+    "IdleWarningBanner"
+   ],
+   "export_default": null,
+   "linhas": 40,
+   "dominio": "components/auth",
+   "hooks_locais": [
+    "useAuth"
    ],
    "tabelas": [],
    "edges": [],
@@ -15940,7 +15956,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 550,
+   "usado_por": 551,
    "orfao": false
   },
   {
@@ -17792,16 +17808,18 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 167,
+   "linhas": 201,
    "dominio": "contexts",
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useIdleTimeout",
+    "useToast"
    ],
    "tabelas": [
     "salespeople"
    ],
    "edges": [],
-   "usado_por": 99,
+   "usado_por": 100,
    "orfao": false
   },
   {

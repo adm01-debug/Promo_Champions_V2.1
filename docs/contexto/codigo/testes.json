@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 345,
+ "total": 346,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 267
+  "unit": 268
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 253
+   "arquivos": 254
   },
   {
    "padrao": "tests/",
@@ -1520,6 +1520,15 @@
     "src/hooks/useFormDraft.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/hooks/useIdleTimeout.test.ts",
+   "tipo": "unit",
+   "linhas": 87,
+   "testa": [
+    "src/hooks/useIdleTimeout.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/hooks/useInactiveDeals.test.tsx",
@@ -3108,6 +3117,7 @@
   "src/hooks/useEligibleBonuses.ts": 1,
   "src/hooks/useEvolutionCurves.ts": 1,
   "src/hooks/useFormDraft.ts": 1,
+  "src/hooks/useIdleTimeout.ts": 1,
   "src/hooks/useInactiveDeals.ts": 2,
   "src/hooks/useLeadAssignment.ts": 1,
   "src/hooks/useLeadRouting.ts": 1,

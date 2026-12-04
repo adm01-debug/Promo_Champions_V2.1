@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `decbb0fb68` · branch `main` · 2026-12-04 04:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0f17279b49` · branch `main` · 2026-12-04 06:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3126,6 +3126,8 @@ _nenhum item encontrado_
 | `TOAST_LIMIT` | `5` | `src/hooks/use-toast.ts` |
 | `TOAST_REMOVE_DELAY` | `5000` | `src/hooks/use-toast.ts` |
 | `DIALOG_SELECTOR` | `'[role="` | `src/hooks/useBackNavigation.ts` |
+| `IDLE_TIMEOUT_MS` | `30` | `src/hooks/useIdleTimeout.ts` |
+| `IDLE_WARNING_MS` | `60` | `src/hooks/useIdleTimeout.ts` |
 | `CHUNK_SIZE` | `500` | `src/hooks/useLeadScoring.ts` |
 | `MAX_ATTEMPTS` | `5` | `src/hooks/useLoginRateLimiter.ts` |
 | `CHUNK` | `1000` | `src/hooks/useMyBonusAwards.ts` |
@@ -3456,6 +3458,7 @@ _nenhum item encontrado_
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/useCustomerSuccess.ts` |
 | `const days = (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24);` | `src/hooks/useDealProbability.ts` |
 | `durationHours = Math.round((exited - entered) / (1000 * 60 * 60));` | `src/hooks/useDealTimeline.ts` |
+| `export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;` | `src/hooks/useIdleTimeout.ts` |
 | `const last = subMonths(now, 1);` | `src/hooks/usePeriodTrend.ts` |
 | `curr = new Date(curr.getTime() + 24 * 60 * 60 * 1000);` | `src/hooks/usePeriodTrend.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/usePeriodTrend.ts` |
@@ -3648,8 +3651,7 @@ _nenhum item encontrado_
 | `const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();` | `supabase/functions/process-race-event/index.ts` |
 | `const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s cap` | `supabase/functions/race-commentary/index.ts` |
 | `.createSignedUrl(path, DIAS_DE_VALIDADE * 24 * 60 * 60);` | `supabase/functions/scheduled-reports-runner/index.ts` |
-| `const TTL_MS = 5 * 60 * 1000;` | `supabase/functions/semantic-search/index.ts` |
-| … +165 linhas — lista completa em `context.json` | |
+| … +166 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4096,6 +4098,7 @@ _nenhum item encontrado_
 | Preencha todos os campos | `src/components/analytics/ObjectionsLibrary.tsx` |
 |                  className= | `src/components/assistant/PersonalAssistantDrawer.tsx` |
 | Erro de voz | `src/components/assistant/SalesAssistantChat.tsx` |
+|        aria-live= | `src/components/auth/IdleWarningBanner.tsx` |
 | Ações automáticas exigem template preenchido | `src/components/cadences/CadenceStepRow.tsx` |
 | Título deve ter pelo menos 3 caracteres | `src/components/cadences/CadenceStepRow.tsx` |
 | Erro ao carregar regras de contato: ${error.message} | `src/components/cadences/ContactRulesDialog.tsx` |
@@ -4260,8 +4263,7 @@ _nenhum item encontrado_
 | Falha ao copiar | `src/components/win-loss/WebhookSubscriptionLatestList.tsx` |
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
-| useAuth must be used within an AuthProvider | `src/contexts/AuthContext.tsx` |
-| … +729 linhas — lista completa em `context.json` | |
+| … +731 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4367,7 +4369,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2227 testes em 303 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2233 testes em 304 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4479,6 +4481,7 @@ _nenhum item encontrado_
 | `src/components/dashboard/IntegrationStatusPanel.test.tsx` | 6 | IntegrationStatusPanel · nao consulta o banco nem renderiza para quem nao le os logs de email · le os logs reais de email em vez da tabela sem produtor · mostra o evento de email gravado pelo servidor … |
 | `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
 | `src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx` | 6 | abaDoModulo · mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence · CriticalAlertsFeed — a seta leva o alerta ao modulo · chama onNavigate com a aba do modulo do alerta clicado … |
+| `src/hooks/useIdleTimeout.test.ts` | 6 | useIdleTimeout · não dispara timeout enquanto houver atividade · emite aviso no último minuto e encerra após o limite · mostra o aviso quando falta menos que warningMs … |
 | `src/hooks/usePipeline.test.tsx` | 6 | saleStatusToStage · mantém status que já são colunas do board · venda concluída vai para  · estágios abertos iniciais e status ausente vão para a primeira coluna … |
 | `src/hooks/useScrollRestoration.test.tsx` | 6 | useScrollRestoration · vai ao topo em navegação PUSH · restaura posição salva ao voltar (POP) · retentativas reaplicam a posição quando não há scroll externo … |
 | `src/hooks/useSyncedSetting.test.tsx` | 6 | useSyncedSetting · A-88: reenvio para o servidor usa o valor corrente, nao o da primeira renderizacao · carimbos iguais entre local e servidor nao disparam upsert · valor do servidor mais novo vence e atualiza o cache local … |
@@ -4670,8 +4673,7 @@ _nenhum item encontrado_
 | `tests/e2e/quote-to-sale-reenvio.spec.ts` | 2 | Idempotência: reenviar conversão 3x · 3 chamadas sequenciais: 1 real + 2 idempotentes, todas com order_number |
 | `tests/e2e/quote-to-sale-ui-error-alt.spec.ts` | 2 | UI alternativa: TOTAL_MISMATCH via ação do card · fluxo alternativo exibe toast padronizado de TOTAL_MISMATCH |
 | `tests/e2e/quote-to-sale-ui-error.spec.ts` | 2 | UI: mensagem padronizada para [TOTAL_MISMATCH] · exibe toast PT-BR mapeado para TOTAL_MISMATCH e não cria sale |
-| `tests/e2e/quote-to-sale-ui-plus-rpc.spec.ts` | 2 | Concorrência: UI + RPC direta no mesmo quote · UI + RPC simultâneos convergem para o mesmo order/sale |
-| … +3 linhas — lista completa em `context.json` | | |
+| … +4 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

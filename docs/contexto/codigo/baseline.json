@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "decbb0fb68b10cef8c2bd8c298bea623369b8379",
+  "commit": "0f17279b490ab96fd40782ce3822adb8c4ec4cd3",
   "branch": "main",
-  "data_commit": "2026-12-04T04:48:13Z",
+  "data_commit": "2026-12-04T06:20:14Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "0f17279",
+    "data": "2026-12-04",
+    "assunto": "feat(auth): encerra sessao apos 30 min de inatividade (#935)"
+   },
+   {
+    "sha": "9e3eb42",
+    "data": "2026-12-04",
+    "assunto": "docs(config): encerra 477 itens cujo unico gap era a allowlist de deploy (#939)"
+   },
    {
     "sha": "decbb0f",
     "data": "2026-12-04",
@@ -121,19 +131,9 @@
     "sha": "d61e7f0",
     "data": "2026-12-02",
     "assunto": "chore(db): types.ts com a RPC de claim do e-mail em lote (#872)"
-   },
-   {
-    "sha": "639d691",
-    "data": "2026-12-02",
-    "assunto": "docs: o banco de produção não tem nenhum dado real (corrige o bloco 2) (#874)"
-   },
-   {
-    "sha": "aeccd1c",
-    "data": "2026-12-02",
-    "assunto": "docs: corrige o bloco 12, o CHANGELOG do repo privado e mede as cadências (#871)"
    }
   ],
-  "arquivos_mudados_7d": 410,
+  "arquivos_mudados_7d": 414,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -258,6 +258,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/App.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/components/dashboard/IntegrationStatusPanel.tsx",
     "mudancas": 5
    },
@@ -279,10 +283,6 @@
    },
    {
     "arquivo": "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/App.tsx",
     "mudancas": 4
    },
    {
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3858,
-  "arquivos_codigo": 2742,
-  "linhas_codigo": 466480,
+  "arquivos_total": 3861,
+  "arquivos_codigo": 2745,
+  "linhas_codigo": 466726,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
   "modulos": 181,
-  "componentes": 1304,
-  "hooks": 494,
+  "componentes": 1305,
+  "hooks": 495,
   "edge_functions": 176,
   "tabelas": 423,
   "migrations": 735,
   "cron_jobs": 42,
-  "testes": 345,
+  "testes": 346,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 248
@@ -588,11 +588,11 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 165
+   "linhas": 167
   },
   "src/components": {
-   "arquivos": 1279,
-   "linhas": 200467
+   "arquivos": 1280,
+   "linhas": 200507
   },
   "src/config": {
    "arquivos": 7,
@@ -604,11 +604,11 @@
   },
   "src/contexts": {
    "arquivos": 8,
-   "linhas": 747
+   "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 586,
-   "linhas": 69656
+   "arquivos": 588,
+   "linhas": 69826
   },
   "src/integrations": {
    "arquivos": 5,
@@ -812,7 +812,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linha": 112,
+   "linha": 113,
    "tipo": "TODO",
    "texto": "componente motion respeitar o"
   },

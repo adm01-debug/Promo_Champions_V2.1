@@ -6,12 +6,12 @@
    "src/pages (168)"
   ],
   "componentes": [
-   "src/components (1121)",
+   "src/components (1122)",
    "src/pages (176)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (482)",
+   "src/hooks (483)",
    "src/contexts (6)",
    "src/components (4)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (253)",
+   "co-localizado (*.test) (254)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1304)"
+  ".tsx (1305)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(auth): encerra sessao apos 30 min de inatividade (#935)",
+   "docs(config): encerra 477 itens cujo unico gap era a allowlist de deploy (#939)",
    "fix(purchase-intelligence): resumo mensal agrupa venda por mes em UTC, nao em fuso local (#933)",
    "fix(deps): atualiza dompurify 3.4.17 para 3.5.1 (2 CVEs high) (#932)",
-   "chore(ui): remove Bitrix24 do ecossistema (menu, aba de conexões e rota) (#931)",
-   "fix(deal-risk-digest): le salespeople.auth_user_id, nao user_id (#917)",
-   "feat(db): sonda read-only responde quem alcanca credencial de Twilio e Meta (#909)"
+   "chore(ui): remove Bitrix24 do ecossistema (menu, aba de conexões e rota) (#931)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

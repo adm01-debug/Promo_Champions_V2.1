@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "decbb0fb68b10cef8c2bd8c298bea623369b8379",
+  "sha": "0f17279b490ab96fd40782ce3822adb8c4ec4cd3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 04:49 UTC",
-  "files_total": 3862,
-  "code_files": 3493,
-  "code_lines": 505495
+  "generated_at": "2026-12-04 06:25 UTC",
+  "files_total": 3865,
+  "code_files": 3496,
+  "code_lines": 505741
  },
  "version": "1.3.2",
- "facts_hash": "ab4a2be7cb05feca",
+ "facts_hash": "c3259ea48bf832ce",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,8 +433,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1447,
-   ".ts": 1213,
+   ".tsx": 1448,
+   ".ts": 1215,
    ".sql": 751,
    ".mjs": 72,
    ".js": 6,
@@ -95204,7 +95204,7 @@
     "rpc_transitive": [
      "transition_commission_status"
     ],
-    "deps_count": 19
+    "deps_count": 22
    },
    {
     "path": "",
@@ -95218,7 +95218,7 @@
     "rpc_transitive": [
      "transition_commission_status"
     ],
-    "deps_count": 18
+    "deps_count": 21
    },
    {
     "path": "",
@@ -95257,7 +95257,7 @@
      "admin_edge_cron_status",
      "toggle_workflow_active"
     ],
-    "deps_count": 62
+    "deps_count": 65
    },
    {
     "path": "",
@@ -95363,7 +95363,7 @@
      "grant_task_xp",
      "manual_xp_adjustment"
     ],
-    "deps_count": 46
+    "deps_count": 49
    },
    {
     "path": "",
@@ -95398,7 +95398,7 @@
      "compute_salesperson_retention_cohort",
      "get_current_salesperson_id"
     ],
-    "deps_count": 95
+    "deps_count": 98
    },
    {
     "path": "",
@@ -95414,7 +95414,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 23
+    "deps_count": 26
    },
    {
     "path": "",
@@ -95428,7 +95428,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 22
+    "deps_count": 23
    },
    {
     "path": "",
@@ -95458,7 +95458,7 @@
      "automation-suggestions"
     ],
     "rpc_transitive": [],
-    "deps_count": 20
+    "deps_count": 23
    },
    {
     "path": "",
@@ -95534,7 +95534,7 @@
      "get_industry_seasonality",
      "get_industry_top_products"
     ],
-    "deps_count": 31
+    "deps_count": 34
    },
    {
     "path": "",
@@ -95572,7 +95572,7 @@
      "detect-coaching-opportunities"
     ],
     "rpc_transitive": [],
-    "deps_count": 60
+    "deps_count": 63
    },
    {
     "path": "",
@@ -95645,7 +95645,7 @@
      "renewal-automation"
     ],
     "rpc_transitive": [],
-    "deps_count": 43
+    "deps_count": 44
    },
    {
     "path": "",
@@ -95668,7 +95668,7 @@
      "compute_pipeline_inspection",
      "get_current_salesperson_id"
     ],
-    "deps_count": 29
+    "deps_count": 32
    },
    {
     "path": "",
@@ -95779,7 +95779,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 19
+    "deps_count": 22
    },
    {
     "path": "",
@@ -95901,7 +95901,7 @@
      "mark_all_notifications_read",
      "send_notification"
     ],
-    "deps_count": 16
+    "deps_count": 19
    },
    {
     "path": "",
@@ -95929,7 +95929,7 @@
      "get_active_salespeople",
      "get_dashboard_kpis"
     ],
-    "deps_count": 60
+    "deps_count": 63
    },
    {
     "path": "",
@@ -95943,7 +95943,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 22
+    "deps_count": 25
    },
    {
     "path": "",
@@ -95959,7 +95959,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 31
+    "deps_count": 34
    },
    {
     "path": "",
@@ -95983,7 +95983,7 @@
     "rpc_transitive": [
      "merge_clients"
     ],
-    "deps_count": 66
+    "deps_count": 68
    },
    {
     "path": "",
@@ -96056,7 +96056,7 @@
      "get_dialer_queue_stats",
      "next_dialer_item"
     ],
-    "deps_count": 30
+    "deps_count": 31
    },
    {
     "path": "",
@@ -96126,7 +96126,7 @@
      "get_auto_paused_count",
      "process_lead_intent_event"
     ],
-    "deps_count": 76
+    "deps_count": 79
    },
    {
     "path": "",
@@ -96154,7 +96154,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 15
+    "deps_count": 18
    },
    {
     "path": "",
@@ -96182,7 +96182,7 @@
     "rpc_transitive": [
      "register_race_daily_checkin"
     ],
-    "deps_count": 157
+    "deps_count": 159
    },
    {
     "path": "",
@@ -96198,7 +96198,7 @@
     "rpc_transitive": [
      "unlock_race_item"
     ],
-    "deps_count": 19
+    "deps_count": 22
    },
    {
     "path": "",
@@ -96224,7 +96224,7 @@
      "calculate_daily_challenge_streak",
      "claim_streak_achievements"
     ],
-    "deps_count": 46
+    "deps_count": 49
    },
    {
     "path": "",
@@ -96252,7 +96252,7 @@
     "rpc_transitive": [
      "register_race_daily_checkin"
     ],
-    "deps_count": 157
+    "deps_count": 159
    },
    {
     "path": "",
@@ -96284,7 +96284,7 @@
     "rpc_transitive": [
      "register_race_daily_checkin"
     ],
-    "deps_count": 163
+    "deps_count": 166
    },
    {
     "path": "",
@@ -96417,7 +96417,7 @@
      "mark_all_notifications_read",
      "send_notification"
     ],
-    "deps_count": 31
+    "deps_count": 33
    },
    {
     "path": "",
@@ -96468,7 +96468,7 @@
      "verify_and_enable_sms",
      "verify_mfa_code"
     ],
-    "deps_count": 35
+    "deps_count": 37
    },
    {
     "path": "",
@@ -96506,7 +96506,7 @@
      "declare_step_winner",
      "get_global_send_time_stats"
     ],
-    "deps_count": 65
+    "deps_count": 67
    },
    {
     "path": "",
@@ -96563,7 +96563,7 @@
      "notify-ranking-position"
     ],
     "rpc_transitive": [],
-    "deps_count": 62
+    "deps_count": 63
    },
    {
     "path": "",
@@ -96580,7 +96580,7 @@
      "stress-test-contracts"
     ],
     "rpc_transitive": [],
-    "deps_count": 24
+    "deps_count": 27
    },
    {
     "path": "",
@@ -96646,7 +96646,7 @@
      "calculate_account_score",
      "get_current_salesperson_id"
     ],
-    "deps_count": 20
+    "deps_count": 23
    },
    {
     "path": "/acesso-negado",
@@ -96659,7 +96659,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 10
+    "deps_count": 13
    },
    {
     "path": "/acompanhamento-pedidos",
@@ -96795,7 +96795,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 41
+    "deps_count": 42
    },
    {
     "path": "/atividades",
@@ -96818,7 +96818,7 @@
     "rpc_transitive": [
      "merge_clients"
     ],
-    "deps_count": 68
+    "deps_count": 71
    },
    {
     "path": "/auth",
@@ -96835,7 +96835,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 18
+    "deps_count": 21
    },
    {
     "path": "/automacoes",
@@ -96848,7 +96848,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 22
+    "deps_count": 24
    },
    {
     "path": "/benchmarking",
@@ -96878,7 +96878,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 48
+    "deps_count": 51
    },
    {
     "path": "/bi-sdr",
@@ -96896,7 +96896,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 48
+    "deps_count": 51
    },
    {
     "path": "/bi-vendedor",
@@ -96915,7 +96915,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 31
+    "deps_count": 34
    },
    {
     "path": "/busca",
@@ -96969,7 +96969,7 @@
      "get_cadence_metrics",
      "process_lead_intent_event"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "/calendario",
@@ -96983,7 +96983,7 @@
     "rpc_transitive": [
      "get_current_salesperson_id"
     ],
-    "deps_count": 16
+    "deps_count": 19
    },
    {
     "path": "/clientes",
@@ -97030,7 +97030,7 @@
     "rpc_transitive": [
      "transition_sale_status"
     ],
-    "deps_count": 34
+    "deps_count": 37
    },
    {
     "path": "/comissoes",
@@ -97044,7 +97044,7 @@
     "rpc_transitive": [
      "transition_commission_status"
     ],
-    "deps_count": 17
+    "deps_count": 20
    },
    {
     "path": "/competencias",
@@ -97058,7 +97058,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 17
    },
    {
     "path": "/configuracoes",
@@ -97116,7 +97116,7 @@
      "verify_mfa_code",
      "verify_reauth_request"
     ],
-    "deps_count": 106
+    "deps_count": 107
    },
    {
     "path": "/conversational-intelligence",
@@ -97234,7 +97234,7 @@
      "get_active_salespeople",
      "get_dashboard_kpis"
     ],
-    "deps_count": 62
+    "deps_count": 65
    },
    {
     "path": "/dashboard-custom",
@@ -97259,7 +97259,7 @@
     "rpc_transitive": [
      "get_dashboard_kpis"
     ],
-    "deps_count": 53
+    "deps_count": 55
    },
    {
     "path": "/deal-intelligence",
@@ -97333,7 +97333,7 @@
      "claim_weekly_challenge_reward",
      "sync_challenge_progress"
     ],
-    "deps_count": 29
+    "deps_count": 32
    },
    {
     "path": "/desafios-diarios",
@@ -97350,7 +97350,7 @@
      "claim_streak_achievements",
      "sync_challenge_progress"
     ],
-    "deps_count": 16
+    "deps_count": 19
    },
    {
     "path": "/docs",
@@ -97371,7 +97371,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 15
    },
    {
     "path": "/engagement/abm",
@@ -97390,7 +97390,7 @@
      "get_account_engagement_summary",
      "get_top_accounts"
     ],
-    "deps_count": 16
+    "deps_count": 19
    },
    {
     "path": "/engagement/abm/:accountId",
@@ -97453,7 +97453,7 @@
      "register_voice_recording_consent",
      "revoke_voice_recording_consent"
     ],
-    "deps_count": 31
+    "deps_count": 32
    },
    {
     "path": "/engagement/email-scoring",
@@ -97489,7 +97489,7 @@
     "rpc_transitive": [
      "get_global_send_time_stats"
     ],
-    "deps_count": 19
+    "deps_count": 20
    },
    {
     "path": "/follow-up",
@@ -97504,7 +97504,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 36
+    "deps_count": 39
    },
    {
     "path": "/funil",
@@ -97529,7 +97529,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 15
+    "deps_count": 18
    },
    {
     "path": "/health-score",
@@ -97624,7 +97624,7 @@
      "merge_clients",
      "update_client_portfolio_status"
     ],
-    "deps_count": 48
+    "deps_count": 51
    },
    {
     "path": "/lead-scoring",
@@ -97683,7 +97683,7 @@
     "rpc_transitive": [
      "merge_clients"
     ],
-    "deps_count": 67
+    "deps_count": 70
    },
    {
     "path": "/metricas-categoria",
@@ -97712,7 +97712,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 30
+    "deps_count": 33
    },
    {
     "path": "/meus-pedidos/:id",
@@ -97772,7 +97772,7 @@
      "send-transactional-email"
     ],
     "rpc_transitive": [],
-    "deps_count": 42
+    "deps_count": 43
    },
    {
     "path": "/notificacoes",
@@ -97799,7 +97799,7 @@
      "mark_all_notifications_read",
      "send_notification"
     ],
-    "deps_count": 52
+    "deps_count": 55
    },
    {
     "path": "/nps",
@@ -97849,7 +97849,7 @@
      "get_auto_paused_count",
      "transition_sale_status"
     ],
-    "deps_count": 40
+    "deps_count": 43
    },
    {
     "path": "/perfil-gamer",
@@ -97867,7 +97867,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 17
+    "deps_count": 20
    },
    {
     "path": "/perguntar",
@@ -98011,7 +98011,7 @@
     "rpc_transitive": [
      "get_active_salespeople"
     ],
-    "deps_count": 19
+    "deps_count": 22
    },
    {
     "path": "/relatorios/vendas",
@@ -98077,7 +98077,7 @@
      "register_voice_recording_consent",
      "revoke_voice_recording_consent"
     ],
-    "deps_count": 97
+    "deps_count": 98
    },
    {
     "path": "/tarefas",
@@ -98105,7 +98105,7 @@
      "get_current_salesperson_id",
      "merge_clients"
     ],
-    "deps_count": 62
+    "deps_count": 63
    },
    {
     "path": "/team-activity",
@@ -98178,7 +98178,7 @@
      "get_current_salesperson_id",
      "merge_clients"
     ],
-    "deps_count": 82
+    "deps_count": 84
    },
    {
     "path": "/vendedor/:id",
@@ -98205,7 +98205,7 @@
      "coaching_progress_by_salesperson",
      "get_current_salesperson_id"
     ],
-    "deps_count": 59
+    "deps_count": 62
    },
    {
     "path": "/victory-feed",
@@ -98219,7 +98219,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 21
+    "deps_count": 24
    },
    {
     "path": "/win-loss-intelligence",
@@ -98258,7 +98258,7 @@
      "winloss-webhook-replay"
     ],
     "rpc_transitive": [],
-    "deps_count": 171
+    "deps_count": 173
    }
   ],
   "edge_functions": [
@@ -104597,7 +104597,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1279,
+  "components_count": 1280,
   "hooks": [
    {
     "name": "useContacts",
@@ -107228,6 +107228,10 @@
     "file": "src/hooks/useIPBlocking.ts"
    },
    {
+    "name": "useIdleTimeout",
+    "file": "src/hooks/useIdleTimeout.ts"
+   },
+   {
     "name": "useInactiveDeals",
     "file": "src/hooks/useInactiveDeals.ts"
    },
@@ -108599,7 +108603,7 @@
   {
    "module": "src",
    "files": 4,
-   "lines": 276,
+   "lines": 278,
    "tables": [],
    "exports": [
     "App.tsx: App"
@@ -108633,8 +108637,8 @@
   },
   {
    "module": "src/components",
-   "files": 1279,
-   "lines": 200466,
+   "files": 1280,
+   "lines": 200506,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -108932,7 +108936,7 @@
   {
    "module": "src/contexts",
    "files": 8,
-   "lines": 747,
+   "lines": 781,
    "tables": [
     "salespeople"
    ],
@@ -108969,8 +108973,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 586,
-   "lines": 69656,
+   "files": 588,
+   "lines": 69826,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109391,6 +109395,8 @@
     "src/hooks/useICPConfig.ts",
     "src/hooks/useICPData.ts",
     "src/hooks/useIPBlocking.ts",
+    "src/hooks/useIdleTimeout.test.ts",
+    "src/hooks/useIdleTimeout.ts",
     "src/hooks/useInactiveDeals.test.tsx",
     "src/hooks/useInactiveDeals.ts",
     "src/hooks/useInventory.ts",
@@ -109403,9 +109409,7 @@
     "src/hooks/useLeadRoutingEngine.test.ts",
     "src/hooks/useLeadRoutingEngine.ts",
     "src/hooks/useLeadScoring.test.tsx",
-    "src/hooks/useLeadScoring.ts",
-    "src/hooks/useLeadSourceAnalysis.ts",
-    "src/hooks/useLoginRateLimiter.test.tsx"
+    "src/hooks/useLeadScoring.ts"
    ]
   },
   {
@@ -121495,6 +121499,10 @@
     "msg": "Erro de voz"
    },
    {
+    "file": "src/components/auth/IdleWarningBanner.tsx",
+    "msg": "\n      aria-live="
+   },
+   {
     "file": "src/components/cadences/CadenceStepRow.tsx",
     "msg": "Ações automáticas exigem template preenchido"
    },
@@ -122149,6 +122157,10 @@
    {
     "file": "src/contexts/AudioContext.tsx",
     "msg": "useAudio must be used within an AudioProvider"
+   },
+   {
+    "file": "src/contexts/AuthContext.tsx",
+    "msg": "Sessão encerrada por inatividade"
    },
    {
     "file": "src/contexts/AuthContext.tsx",
@@ -142788,6 +142800,16 @@
     "value": "'[role=\""
    },
    {
+    "file": "src/hooks/useIdleTimeout.ts",
+    "name": "IDLE_TIMEOUT_MS",
+    "value": "30"
+   },
+   {
+    "file": "src/hooks/useIdleTimeout.ts",
+    "name": "IDLE_WARNING_MS",
+    "value": "60"
+   },
+   {
     "file": "src/hooks/useLeadScoring.ts",
     "name": "CHUNK_SIZE",
     "value": "500"
@@ -159055,6 +159077,10 @@
     "line": "durationHours = Math.round((exited - entered) / (1000 * 60 * 60));"
    },
    {
+    "file": "src/hooks/useIdleTimeout.ts",
+    "line": "export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;"
+   },
+   {
     "file": "src/hooks/usePeriodTrend.ts",
     "line": "const last = subMonths(now, 1);"
    },
@@ -164317,6 +164343,30 @@
    {
     "file": "src/hooks/useFormDraft.test.tsx",
     "name": "flush respeita rascunho mais novo de outra aba quando não editou"
+   },
+   {
+    "file": "src/hooks/useIdleTimeout.test.ts",
+    "name": "useIdleTimeout"
+   },
+   {
+    "file": "src/hooks/useIdleTimeout.test.ts",
+    "name": "não dispara timeout enquanto houver atividade"
+   },
+   {
+    "file": "src/hooks/useIdleTimeout.test.ts",
+    "name": "emite aviso no último minuto e encerra após o limite"
+   },
+   {
+    "file": "src/hooks/useIdleTimeout.test.ts",
+    "name": "mostra o aviso quando falta menos que warningMs"
+   },
+   {
+    "file": "src/hooks/useIdleTimeout.test.ts",
+    "name": "stayActive reinicia o contador e esconde o aviso"
+   },
+   {
+    "file": "src/hooks/useIdleTimeout.test.ts",
+    "name": "não arma o timer quando desabilitado"
    },
    {
     "file": "src/hooks/useInactiveDeals.test.tsx",
@@ -237143,7 +237193,7 @@
   },
   "src/App.tsx": {
    "path": "src/App.tsx",
-   "lines": 165,
+   "lines": 167,
    "exports": [
     "default App"
    ],
@@ -240051,6 +240101,16 @@
    ],
    "role_checks": [
     "dev"
+   ]
+  },
+  "src/components/auth/IdleWarningBanner.tsx": {
+   "path": "src/components/auth/IdleWarningBanner.tsx",
+   "lines": 40,
+   "exports": [
+    "function IdleWarningBanner"
+   ],
+   "errors": [
+    "\n      aria-live="
    ]
   },
   "src/components/auth/ProtectedRoute.tsx": {
@@ -256029,7 +256089,7 @@
   },
   "src/contexts/AuthContext.tsx": {
    "path": "src/contexts/AuthContext.tsx",
-   "lines": 167,
+   "lines": 201,
    "exports": [
     "function AuthProvider",
     "function useAuth"
@@ -256054,6 +256114,7 @@
     ]
    },
    "errors": [
+    "Sessão encerrada por inatividade",
     "useAuth must be used within an AuthProvider"
    ],
    "hooks": [
@@ -258507,6 +258568,44 @@
    ],
    "hooks": [
     "useBlockedIPs"
+   ]
+  },
+  "src/hooks/useIdleTimeout.test.ts": {
+   "path": "src/hooks/useIdleTimeout.test.ts",
+   "lines": 87,
+   "is_test": true,
+   "tests": [
+    "useIdleTimeout",
+    "não dispara timeout enquanto houver atividade",
+    "emite aviso no último minuto e encerra após o limite",
+    "mostra o aviso quando falta menos que warningMs",
+    "stayActive reinicia o contador e esconde o aviso",
+    "não arma o timer quando desabilitado"
+   ]
+  },
+  "src/hooks/useIdleTimeout.ts": {
+   "path": "src/hooks/useIdleTimeout.ts",
+   "lines": 83,
+   "exports": [
+    "const IDLE_TIMEOUT_MS",
+    "const IDLE_WARNING_MS",
+    "function useIdleTimeout"
+   ],
+   "params": [
+    {
+     "name": "IDLE_TIMEOUT_MS",
+     "value": "30"
+    },
+    {
+     "name": "IDLE_WARNING_MS",
+     "value": "60"
+    }
+   ],
+   "hooks": [
+    "useIdleTimeout"
+   ],
+   "temporal": [
+    "export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;"
    ]
   },
   "src/hooks/useInactiveDeals.test.tsx": {
@@ -309384,10 +309483,32 @@
   }
  },
  "git": {
-  "sha": "decbb0fb68b10cef8c2bd8c298bea623369b8379",
+  "sha": "0f17279b490ab96fd40782ce3822adb8c4ec4cd3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "0f17279",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(auth): encerra sessao apos 30 min de inatividade (#935)",
+    "files": [
+     "src/App.tsx",
+     "src/components/auth/IdleWarningBanner.tsx",
+     "src/contexts/AuthContext.tsx",
+     "src/hooks/useIdleTimeout.test.ts",
+     "src/hooks/useIdleTimeout.ts"
+    ]
+   },
+   {
+    "sha": "9e3eb42",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "docs(config): encerra 477 itens cujo unico gap era a allowlist de deploy (#939)",
+    "files": [
+     "docs/auditoria/funcionalidades-pendentes-2026-11-29/itens.csv"
+    ]
+   },
    {
     "sha": "decbb0f",
     "date": "2026-12-04",
@@ -309699,33 +309820,11 @@
      "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
      "supabase/tests/retry_dispatcher_assertions.sql"
     ]
-   },
-   {
-    "sha": "d21b512",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "docs: corrige a classificacao de 3 itens que eu dei como meus (#866)",
-    "files": [
-     "docs/DECISOES_PENDENTES_DO_DONO.md"
-    ]
-   },
-   {
-    "sha": "5f30723",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(services): auto-enroll diz por que nao inscreveu ninguem (#861)",
-    "files": [
-     "supabase/functions/auto-enroll-cadence/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
-    "docs/DECISOES_PENDENTES_DO_DONO.md",
     3
    ],
    [
@@ -309747,6 +309846,34 @@
    [
     "supabase/.temp/cli-latest",
     2
+   ],
+   [
+    "docs/DECISOES_PENDENTES_DO_DONO.md",
+    2
+   ],
+   [
+    "src/App.tsx",
+    1
+   ],
+   [
+    "src/components/auth/IdleWarningBanner.tsx",
+    1
+   ],
+   [
+    "src/contexts/AuthContext.tsx",
+    1
+   ],
+   [
+    "src/hooks/useIdleTimeout.test.ts",
+    1
+   ],
+   [
+    "src/hooks/useIdleTimeout.ts",
+    1
+   ],
+   [
+    "docs/auditoria/funcionalidades-pendentes-2026-11-29/itens.csv",
+    1
    ],
    [
     "src/components/admin/AdminQuickLinks.tsx",
@@ -309774,30 +309901,6 @@
    ],
    [
     "supabase/migrations/20261013120000_agenda_crons_maquina_vendas.sql",
-    1
-   ],
-   [
-    "inventario/estado/rotas.json",
-    1
-   ],
-   [
-    "docs/pendencias/_ordem.md",
-    1
-   ],
-   [
-    "docs/pendencias/backlog-verificado.md",
-    1
-   ],
-   [
-    "src/components/analytics/AIPerformanceInsights.tsx",
-    1
-   ],
-   [
-    "src/components/analytics/LTVBySegment.tsx",
-    1
-   ],
-   [
-    "src/components/analytics/insightsDeDesempenho.test.ts",
     1
    ]
   ]

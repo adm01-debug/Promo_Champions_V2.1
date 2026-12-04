@@ -65,6 +65,7 @@
     "useFormGuard",
     "useFunnelRules",
     "useId",
+    "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
     "useMemo",
@@ -94,6 +95,7 @@
     "useSoundSettings",
     "useState",
     "useSystemSoundSettings",
+    "useToast",
     "useTodaysCadenceTasks",
     "useUpdateCadence",
     "useUpdateCadenceStep",
@@ -125,6 +127,7 @@
     "useEnrollQuoteInCadence",
     "useFormGuard",
     "useFunnelRules",
+    "useIdleTimeout",
     "useIndexEntity",
     "usePauseCadence",
     "useProductRecommendations",
@@ -144,6 +147,7 @@
     "useSkipCadenceTask",
     "useSoundSettings",
     "useSystemSoundSettings",
+    "useToast",
     "useTodaysCadenceTasks",
     "useUpdateCadence",
     "useUpdateCadenceStep",
@@ -195,7 +199,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 88
+   "arquivos_puxados": 91
   },
   {
    "protegida": false,
@@ -256,12 +260,15 @@
     "useDeleteAccount",
     "useDeleteContact",
     "useEffect",
+    "useIdleTimeout",
     "useMemo",
     "useMutation",
     "useQuery",
     "useQueryClient",
     "useRecalculateAccountScore",
+    "useRef",
     "useState",
+    "useToast",
     "useUpdateAccount",
     "useUpdateAccountPlan",
     "useUpdateContact",
@@ -276,7 +283,9 @@
     "useCreateContact",
     "useDeleteAccount",
     "useDeleteContact",
+    "useIdleTimeout",
     "useRecalculateAccountScore",
+    "useToast",
     "useUpdateAccount",
     "useUpdateAccountPlan",
     "useUpdateContact",
@@ -304,7 +313,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 21
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,
@@ -324,18 +333,23 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
     "useNavigate",
     "useQuery",
     "useQueryClient",
+    "useRef",
     "useState",
+    "useToast",
     "useUserRoles"
    ],
    "hooks_locais": [
     "useAuth",
     "useBackNavigation",
+    "useIdleTimeout",
+    "useToast",
     "useUserRoles"
    ],
    "tabelas": [
@@ -357,7 +371,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 11
+   "arquivos_puxados": 14
   },
   {
    "protegida": true,
@@ -468,6 +482,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useInboundReplyEvents",
     "useLocation",
     "useMemo",
@@ -484,6 +499,7 @@
     "useResumeEnrollment",
     "useSemanticCoverage",
     "useState",
+    "useToast",
     "useToggleAutomationRule",
     "useUpdateAutoPauseSettings",
     "useUserRoles",
@@ -503,6 +519,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useInboundReplyEvents",
     "useMfaEnforcement",
     "useQuoteToSaleInvariants",
@@ -510,6 +527,7 @@
     "useReindexBatch",
     "useResumeEnrollment",
     "useSemanticCoverage",
+    "useToast",
     "useToggleAutomationRule",
     "useUpdateAutoPauseSettings",
     "useUserRoles",
@@ -561,7 +579,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 63
+   "arquivos_puxados": 66
   },
   {
    "protegida": true,
@@ -674,6 +692,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -685,6 +704,7 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useUserRoles"
    ],
    "hooks_locais": [
@@ -693,8 +713,10 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useToast",
     "useUserRoles"
    ],
    "tabelas": [
@@ -719,7 +741,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 27
   },
   {
    "protegida": true,
@@ -792,6 +814,7 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -802,12 +825,15 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useUpdateCommissionStatus"
    ],
    "hooks_locais": [
     "useAllCommissions",
     "useAuth",
+    "useIdleTimeout",
     "useReducedMotion",
+    "useToast",
     "useUpdateCommissionStatus"
    ],
    "tabelas": [
@@ -821,7 +847,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 22
   },
   {
    "protegida": true,
@@ -854,6 +880,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useIntegrationConnections",
     "useIntegrationHealth",
     "useLocation",
@@ -870,6 +897,7 @@
     "useState",
     "useTestConnection",
     "useTestWebhook",
+    "useToast",
     "useUpdateConnection",
     "useUpdateWebhook",
     "useUserRoles",
@@ -889,6 +917,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useIntegrationConnections",
     "useIntegrationHealth",
     "useMfaEnforcement",
@@ -896,6 +925,7 @@
     "useRollbackRateSeries",
     "useTestConnection",
     "useTestWebhook",
+    "useToast",
     "useUpdateConnection",
     "useUpdateWebhook",
     "useUserRoles",
@@ -950,7 +980,7 @@
     "sdr",
     "status"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 72
   },
   {
    "protegida": true,
@@ -975,6 +1005,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -986,6 +1017,7 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useUserRoles"
    ],
    "hooks_locais": [
@@ -994,8 +1026,10 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useToast",
     "useUserRoles"
    ],
    "tabelas": [
@@ -1019,7 +1053,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 21
+   "arquivos_puxados": 24
   },
   {
    "protegida": true,
@@ -1222,6 +1256,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -1233,6 +1268,7 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useUserRoles"
    ],
    "hooks_locais": [
@@ -1240,8 +1276,10 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useToast",
     "useUserRoles"
    ],
    "tabelas": [
@@ -1266,7 +1304,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 25
   },
   {
    "protegida": true,
@@ -1296,6 +1334,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useGhostCar",
+    "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useLocation",
     "useMemo",
@@ -1334,6 +1373,7 @@
     "useSendRaceReaction",
     "useStartRaceSeason",
     "useState",
+    "useToast",
     "useTrackConditions",
     "useUpsertScoringRule"
    ],
@@ -1347,6 +1387,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useGhostCar",
+    "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useMonthlyChampion",
     "useMyRaceCar",
@@ -1378,6 +1419,7 @@
     "useScreenShake",
     "useSendRaceReaction",
     "useStartRaceSeason",
+    "useToast",
     "useTrackConditions",
     "useUpsertScoringRule"
    ],
@@ -1423,7 +1465,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 168
+   "arquivos_puxados": 171
   },
   {
    "protegida": true,
@@ -1447,6 +1489,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -1466,6 +1509,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
     "useToast",
@@ -1493,7 +1537,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -1743,6 +1787,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -1760,6 +1805,7 @@
     "useState",
     "useTaskAssignments",
     "useTaskCatalog",
+    "useToast",
     "useUserRoles",
     "useXpAdjustments"
    ],
@@ -1769,6 +1815,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "usePendingApprovals",
     "useReducedMotion",
@@ -1777,6 +1824,7 @@
     "useSquads",
     "useTaskAssignments",
     "useTaskCatalog",
+    "useToast",
     "useUserRoles",
     "useXpAdjustments"
    ],
@@ -1811,7 +1859,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 47
+   "arquivos_puxados": 50
   },
   {
    "protegida": true,
@@ -1874,6 +1922,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -1885,6 +1934,7 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useUserRoles",
     "useV4AlertSettings",
     "useV4Alerts",
@@ -1897,8 +1947,10 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useToast",
     "useUserRoles",
     "useV4AlertSettings",
     "useV4Alerts",
@@ -1932,7 +1984,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 35
   },
   {
    "protegida": true,
@@ -2069,6 +2121,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLatestReplayAuditByDeadLetters",
     "useLocation",
     "useMemo",
@@ -2083,6 +2136,7 @@
     "useReplayAuditForDeadLetter",
     "useReplayInvocations",
     "useState",
+    "useToast",
     "useUserRoles",
     "useWebhookDeadLetters",
     "useWebhookSubscriptions"
@@ -2095,11 +2149,13 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLatestReplayAuditByDeadLetters",
     "useMfaEnforcement",
     "useReducedMotion",
     "useReplayAuditForDeadLetter",
     "useReplayInvocations",
+    "useToast",
     "useUserRoles",
     "useWebhookDeadLetters",
     "useWebhookSubscriptions"
@@ -2131,7 +2187,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 46
+   "arquivos_puxados": 49
   },
   {
    "protegida": true,
@@ -2303,6 +2359,7 @@
     "useDeleteObjection",
     "useEffect",
     "useFunnelData",
+    "useIdleTimeout",
     "useIncrementObjectionUsage",
     "useIndexEntity",
     "useLocation",
@@ -2327,6 +2384,7 @@
     "useStageProbabilities",
     "useState",
     "useSystemSoundSettings",
+    "useToast",
     "useUpdateObjection",
     "useUpdateSalesperson",
     "useWeeklyComparison",
@@ -2343,6 +2401,7 @@
     "useDealVelocity",
     "useDeleteObjection",
     "useFunnelData",
+    "useIdleTimeout",
     "useIncrementObjectionUsage",
     "useIndexEntity",
     "useObjectionsLibrary",
@@ -2355,6 +2414,7 @@
     "useSalespersonCoaching",
     "useStageProbabilities",
     "useSystemSoundSettings",
+    "useToast",
     "useUpdateObjection",
     "useUpdateSalesperson",
     "useWeeklyComparison",
@@ -2383,7 +2443,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 97
+   "arquivos_puxados": 100
   },
   {
    "protegida": false,
@@ -2720,6 +2780,7 @@
     "useDecideApproval",
     "useDeleteWorkflow",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -2730,6 +2791,7 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useToggleWorkflowActive",
     "useUpdateWorkflow",
     "useUserRoles"
@@ -2742,7 +2804,9 @@
     "useCreateWorkflow",
     "useDecideApproval",
     "useDeleteWorkflow",
+    "useIdleTimeout",
     "useReducedMotion",
+    "useToast",
     "useToggleWorkflowActive",
     "useUpdateWorkflow",
     "useUserRoles"
@@ -2766,7 +2830,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,
@@ -2798,6 +2862,7 @@
     "useEffect",
     "useEvolutionCurves",
     "useGamifiedProfile",
+    "useIdleTimeout",
     "useJoinLeague",
     "useKudos",
     "useLeagueEnrollment",
@@ -2824,6 +2889,7 @@
     "useSalespeopleRanking",
     "useSalespersonXP",
     "useState",
+    "useToast",
     "useTodayCombo",
     "useUnsavedDialogGuard",
     "useUpdateSalesperson",
@@ -2849,6 +2915,7 @@
     "useDirtyFields",
     "useEvolutionCurves",
     "useGamifiedProfile",
+    "useIdleTimeout",
     "useJoinLeague",
     "useKudos",
     "useLeagueEnrollment",
@@ -2865,6 +2932,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSalespersonXP",
+    "useToast",
     "useTodayCombo",
     "useUnsavedDialogGuard",
     "useUpdateSalesperson",
@@ -2938,7 +3006,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 99
+   "arquivos_puxados": 102
   },
   {
    "protegida": false,
@@ -2960,6 +3028,7 @@
     "useContext",
     "useDigitalSignatures",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -2976,6 +3045,7 @@
    "hooks_locais": [
     "useAuth",
     "useDigitalSignatures",
+    "useIdleTimeout",
     "useReducedMotion",
     "useToast",
     "useUserRoles"
@@ -2999,7 +3069,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,
@@ -3028,6 +3098,7 @@
     "useFormContext",
     "useFormField",
     "useId",
+    "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
     "useMemo",
@@ -3044,6 +3115,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useState",
+    "useToast",
     "useUpdateActivity",
     "useUpdateActivityGoals",
     "useUpdateSalesperson"
@@ -3056,6 +3128,7 @@
     "useClients",
     "useCreateActivity",
     "useDeleteActivity",
+    "useIdleTimeout",
     "useIndexEntity",
     "usePagination",
     "useRecentActivities",
@@ -3063,6 +3136,7 @@
     "useSDRLeaderboard",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useToast",
     "useUpdateActivity",
     "useUpdateActivityGoals",
     "useUpdateSalesperson"
@@ -3089,7 +3163,7 @@
     "combobox",
     "navigation"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 72
   },
   {
    "protegida": true,
@@ -3156,6 +3230,7 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useLoginRateLimiter",
     "useMemo",
@@ -3163,13 +3238,16 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useWebAuthn"
    ],
    "hooks_locais": [
     "useAuth",
     "useAuthForm",
+    "useIdleTimeout",
     "useLoginRateLimiter",
     "useReducedMotion",
+    "useToast",
     "useWebAuthn"
    ],
    "tabelas": [
@@ -3186,7 +3264,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -3212,6 +3290,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -3223,6 +3302,7 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useUserRoles"
    ],
    "hooks_locais": [
@@ -3232,8 +3312,10 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useToast",
     "useUserRoles"
    ],
    "tabelas": [
@@ -3259,7 +3341,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 21
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,
@@ -3280,6 +3362,7 @@
     "useCreateWorkflowRule",
     "useDeleteWorkflowRule",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -3290,6 +3373,7 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useToggleWorkflowRule",
     "useWorkflowRules"
    ],
@@ -3297,7 +3381,9 @@
     "useAuth",
     "useCreateWorkflowRule",
     "useDeleteWorkflowRule",
+    "useIdleTimeout",
     "useReducedMotion",
+    "useToast",
     "useToggleWorkflowRule",
     "useWorkflowRules"
    ],
@@ -3310,7 +3396,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -3371,6 +3457,7 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useNavigationType",
@@ -3380,6 +3467,7 @@
     "useRef",
     "useSalesInsights",
     "useState",
+    "useToast",
     "useVendasMacro"
    ],
    "hooks_locais": [
@@ -3387,8 +3475,10 @@
     "useBICloser",
     "useBIFilters",
     "useBITopClients",
+    "useIdleTimeout",
     "useReducedMotion",
     "useSalesInsights",
+    "useToast",
     "useVendasMacro"
    ],
    "tabelas": [
@@ -3408,7 +3498,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 49
+   "arquivos_puxados": 52
   },
   {
    "protegida": false,
@@ -3517,6 +3607,7 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useNavigationType",
@@ -3526,6 +3617,7 @@
     "useRef",
     "useSalesInsights",
     "useState",
+    "useToast",
     "useVendasMacro"
    ],
    "hooks_locais": [
@@ -3533,8 +3625,10 @@
     "useBIFilters",
     "useBISDR",
     "useBITopClients",
+    "useIdleTimeout",
     "useReducedMotion",
     "useSalesInsights",
+    "useToast",
     "useVendasMacro"
    ],
    "tabelas": [
@@ -3552,7 +3646,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 49
+   "arquivos_puxados": 52
   },
   {
    "protegida": false,
@@ -3575,6 +3669,7 @@
     "useDeleteCommissionBonus",
     "useEffect",
     "useEligibleBonuses",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -3586,6 +3681,7 @@
     "useRef",
     "useRunRateProjection",
     "useState",
+    "useToast",
     "useUpsertCommissionBonus"
    ],
    "hooks_locais": [
@@ -3594,8 +3690,10 @@
     "useCommissionBonuses",
     "useDeleteCommissionBonus",
     "useEligibleBonuses",
+    "useIdleTimeout",
     "useReducedMotion",
     "useRunRateProjection",
+    "useToast",
     "useUpsertCommissionBonus"
    ],
    "tabelas": [
@@ -3615,7 +3713,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,
@@ -3662,6 +3760,7 @@
     "useDealChatHistory",
     "useEffect",
     "useElevenLabsVoice",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -3684,6 +3783,7 @@
     "useAuth",
     "useDealChatHistory",
     "useElevenLabsVoice",
+    "useIdleTimeout",
     "useReducedMotion",
     "useSalesAssistant",
     "useSalespeople",
@@ -3724,7 +3824,7 @@
     "status",
     "user"
    ],
-   "arquivos_puxados": 43
+   "arquivos_puxados": 44
   },
   {
    "protegida": false,
@@ -3835,6 +3935,7 @@
     "useFormField",
     "useFunnelRules",
     "useId",
+    "useIdleTimeout",
     "useLeadDetailedLogs",
     "useLocation",
     "useMemo",
@@ -3890,6 +3991,7 @@
     "useEnrollQuoteInCadence",
     "useEnrollmentRules",
     "useFunnelRules",
+    "useIdleTimeout",
     "useLeadDetailedLogs",
     "useMessageTemplates",
     "usePauseCadence",
@@ -3942,7 +4044,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 82
+   "arquivos_puxados": 83
   },
   {
    "protegida": false,
@@ -3977,6 +4079,7 @@
     "useEnrollQuoteInCadence",
     "useFunnelRules",
     "useGamificationSafe",
+    "useIdleTimeout",
     "useIsMobile",
     "useMediaQuery",
     "useMemo",
@@ -3993,12 +4096,14 @@
     "useQuoteCadenceShortcuts",
     "useQuoteCadenceStats",
     "useQuoteCadences",
+    "useRef",
     "useRescheduleCadenceTask",
     "useResumeQuoteCadence",
     "useSavedFilters",
     "useSearchParams",
     "useSkipCadenceTask",
     "useState",
+    "useToast",
     "useTodaysCadenceTasks",
     "useUpdateTemplate"
    ],
@@ -4020,6 +4125,7 @@
     "useEnrollQuoteInCadence",
     "useFunnelRules",
     "useGamificationSafe",
+    "useIdleTimeout",
     "useIsMobile",
     "useMediaQuery",
     "useMessageTemplates",
@@ -4036,6 +4142,7 @@
     "useResumeQuoteCadence",
     "useSavedFilters",
     "useSkipCadenceTask",
+    "useToast",
     "useTodaysCadenceTasks",
     "useUpdateTemplate"
    ],
@@ -4067,7 +4174,7 @@
     "region",
     "status"
    ],
-   "arquivos_puxados": 77
+   "arquivos_puxados": 80
   },
   {
    "protegida": false,
@@ -4086,6 +4193,7 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -4096,12 +4204,15 @@
     "useRef",
     "useState",
     "useTasks",
+    "useToast",
     "useUpdateTask"
    ],
    "hooks_locais": [
     "useAuth",
+    "useIdleTimeout",
     "useReducedMotion",
     "useTasks",
+    "useToast",
     "useUpdateTask"
    ],
    "tabelas": [
@@ -4115,7 +4226,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 23
   },
   {
    "protegida": false,
@@ -4251,6 +4362,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -4268,6 +4380,7 @@
     "useSkillSummary",
     "useSkillTracks",
     "useState",
+    "useToast",
     "useUpdateCoachingSession",
     "useUpdateSalesperson",
     "useUserRoles"
@@ -4285,6 +4398,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
     "useSalespeople",
@@ -4293,6 +4407,7 @@
     "useSkillAssessments",
     "useSkillSummary",
     "useSkillTracks",
+    "useToast",
     "useUpdateCoachingSession",
     "useUpdateSalesperson",
     "useUserRoles"
@@ -4329,7 +4444,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 61
+   "arquivos_puxados": 64
   },
   {
    "protegida": false,
@@ -4348,16 +4463,21 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useMemo",
     "useMutation",
     "useMyCommissions",
     "useQuery",
     "useQueryClient",
-    "useState"
+    "useRef",
+    "useState",
+    "useToast"
    ],
    "hooks_locais": [
     "useAuth",
-    "useMyCommissions"
+    "useIdleTimeout",
+    "useMyCommissions",
+    "useToast"
    ],
    "tabelas": [
     "commissions",
@@ -4370,7 +4490,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -4455,18 +4575,22 @@
     "useCompetencyData",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useNavigationType",
     "usePageTransitionConfig",
     "useReducedMotion",
     "useRef",
-    "useState"
+    "useState",
+    "useToast"
    ],
    "hooks_locais": [
     "useAuth",
     "useCompetencyData",
-    "useReducedMotion"
+    "useIdleTimeout",
+    "useReducedMotion",
+    "useToast"
    ],
    "tabelas": [
     "activities",
@@ -4479,7 +4603,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 18
   },
   {
    "protegida": true,
@@ -4559,6 +4683,7 @@
     "useFollowUpSettings",
     "useI18n",
     "useId",
+    "useIdleTimeout",
     "useLocation",
     "useMFA",
     "useMemo",
@@ -4607,6 +4732,7 @@
     "useFollowUpLeads",
     "useFollowUpSettings",
     "useI18n",
+    "useIdleTimeout",
     "useMFA",
     "usePortfolioSettings",
     "usePushNotifications",
@@ -4694,7 +4820,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 107
+   "arquivos_puxados": 108
   },
   {
    "protegida": false,
@@ -4763,6 +4889,7 @@
     "useEffect",
     "useExtractCoaching",
     "useExtractCommitteeFromCall",
+    "useIdleTimeout",
     "useInfiniteQuery",
     "useLiveIntelligenceFeed",
     "useMemo",
@@ -4775,12 +4902,14 @@
     "useQuestionAnalysis",
     "useQuestionAnalysisFeed",
     "useRecordingSummaryDrawer",
+    "useRef",
     "useSalespeople",
     "useSalespeopleRanking",
     "useSearchCallLibrary",
     "useSentimentTimeline",
     "useState",
     "useSummarizeRecording",
+    "useToast",
     "useUpdateCoachingAction",
     "useUpdateCriticalMoment",
     "useUpdateSalesperson",
@@ -4817,6 +4946,7 @@
     "useDetectCriticalMoments",
     "useExtractCoaching",
     "useExtractCommitteeFromCall",
+    "useIdleTimeout",
     "useLiveIntelligenceFeed",
     "useMyCriticalMomentsFeed",
     "useObjectionAnalysis",
@@ -4829,6 +4959,7 @@
     "useSearchCallLibrary",
     "useSentimentTimeline",
     "useSummarizeRecording",
+    "useToast",
     "useUpdateCoachingAction",
     "useUpdateCriticalMoment",
     "useUpdateSalesperson",
@@ -4892,7 +5023,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 105
+   "arquivos_puxados": 108
   },
   {
    "protegida": false,
@@ -5013,6 +5144,7 @@
     "useEffect",
     "useExtractCoaching",
     "useExtractCommitteeFromCall",
+    "useIdleTimeout",
     "useInfiniteQuery",
     "useLiveIntelligenceFeed",
     "useMemo",
@@ -5025,12 +5157,14 @@
     "useQuestionAnalysis",
     "useQuestionAnalysisFeed",
     "useRecordingSummaryDrawer",
+    "useRef",
     "useSalespeople",
     "useSalespeopleRanking",
     "useSearchCallLibrary",
     "useSentimentTimeline",
     "useState",
     "useSummarizeRecording",
+    "useToast",
     "useUpdateCoachingAction",
     "useUpdateCriticalMoment",
     "useUpdateSalesperson",
@@ -5067,6 +5201,7 @@
     "useDetectCriticalMoments",
     "useExtractCoaching",
     "useExtractCommitteeFromCall",
+    "useIdleTimeout",
     "useLiveIntelligenceFeed",
     "useMyCriticalMomentsFeed",
     "useObjectionAnalysis",
@@ -5079,6 +5214,7 @@
     "useSearchCallLibrary",
     "useSentimentTimeline",
     "useSummarizeRecording",
+    "useToast",
     "useUpdateCoachingAction",
     "useUpdateCriticalMoment",
     "useUpdateSalesperson",
@@ -5142,7 +5278,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 105
+   "arquivos_puxados": 108
   },
   {
    "protegida": false,
@@ -5171,6 +5307,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useGenerateQBR",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -5185,6 +5322,7 @@
     "useRevenueIntelligenceHub",
     "useRunPipelineInspection",
     "useState",
+    "useToast",
     "useUpsertCommitteeMember",
     "useUserRoles"
    ],
@@ -5198,11 +5336,13 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useGenerateQBR",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "useQBRReports",
     "useReducedMotion",
     "useRevenueIntelligenceHub",
     "useRunPipelineInspection",
+    "useToast",
     "useUpsertCommitteeMember",
     "useUserRoles"
    ],
@@ -5236,7 +5376,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 30
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -5262,6 +5402,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useFilteredCS360Data",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -5283,6 +5424,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useFilteredCS360Data",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
     "useToast",
@@ -5316,7 +5458,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 44
+   "arquivos_puxados": 45
   },
   {
    "protegida": false,
@@ -5352,6 +5494,7 @@
     "useEffect",
     "useFilteredWinLossAnalyses",
     "useICPCorrelation",
+    "useIdleTimeout",
     "useInsightAssignment",
     "useInsightComments",
     "useInsightExplanation",
@@ -5389,6 +5532,7 @@
     "useStageConversion",
     "useState",
     "useStuckDeals",
+    "useToast",
     "useUnsavedDialogGuard",
     "useUpsellSuggestions",
     "useUserDashboardLayout",
@@ -5440,6 +5584,7 @@
     "useDirtyFields",
     "useFilteredWinLossAnalyses",
     "useICPCorrelation",
+    "useIdleTimeout",
     "useInsightAssignment",
     "useInsightComments",
     "useInsightExplanation",
@@ -5464,6 +5609,7 @@
     "useStageBottlenecks",
     "useStageConversion",
     "useStuckDeals",
+    "useToast",
     "useUnsavedDialogGuard",
     "useUpsellSuggestions",
     "useUserDashboardLayout",
@@ -5572,7 +5718,7 @@
     "technical",
     "toolbar"
    ],
-   "arquivos_puxados": 200
+   "arquivos_puxados": 203
   },
   {
    "protegida": false,
@@ -5646,6 +5792,7 @@
     "useDirtyFields",
     "useEffect",
     "useGamificationData",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -5657,6 +5804,7 @@
     "useRef",
     "useSalespersonXP",
     "useState",
+    "useToast",
     "useUnsavedDialogGuard",
     "useUserRoles",
     "useWeeklyChallenges",
@@ -5671,8 +5819,10 @@
     "useDeactivateWeeklyChallenge",
     "useDirtyFields",
     "useGamificationData",
+    "useIdleTimeout",
     "useReducedMotion",
     "useSalespersonXP",
+    "useToast",
     "useUnsavedDialogGuard",
     "useUserRoles",
     "useWeeklyChallenges",
@@ -5703,7 +5853,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 30
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -5724,6 +5874,7 @@
     "useContext",
     "useCurrentStreak",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -5734,14 +5885,17 @@
     "useReducedMotion",
     "useRef",
     "useState",
-    "useStreakAchievements"
+    "useStreakAchievements",
+    "useToast"
    ],
    "hooks_locais": [
     "useAuth",
     "useCheckAndAwardStreakMilestone",
     "useCurrentStreak",
+    "useIdleTimeout",
     "useReducedMotion",
-    "useStreakAchievements"
+    "useStreakAchievements",
+    "useToast"
    ],
    "tabelas": [
     "daily_challenge_progress",
@@ -5761,7 +5915,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 17
+   "arquivos_puxados": 20
   },
   {
    "protegida": false,
@@ -5782,6 +5936,7 @@
     "useEffect",
     "useEmailTracking",
     "useEmailTrackingStats",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useNavigationType",
@@ -5789,13 +5944,16 @@
     "useQuery",
     "useReducedMotion",
     "useRef",
-    "useState"
+    "useState",
+    "useToast"
    ],
    "hooks_locais": [
     "useAuth",
     "useEmailTracking",
     "useEmailTrackingStats",
-    "useReducedMotion"
+    "useIdleTimeout",
+    "useReducedMotion",
+    "useToast"
    ],
    "tabelas": [
     "email_tracking_events",
@@ -5806,7 +5964,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 17
   },
   {
    "protegida": false,
@@ -5858,12 +6016,15 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useMemo",
     "useMutation",
     "useQuery",
     "useQueryClient",
     "useRecomputeAccountEngagement",
+    "useRef",
     "useState",
+    "useToast",
     "useTopAccounts",
     "useUserRoles"
    ],
@@ -5872,7 +6033,9 @@
     "useAccountContacts",
     "useAccountSummary",
     "useAuth",
+    "useIdleTimeout",
     "useRecomputeAccountEngagement",
+    "useToast",
     "useTopAccounts",
     "useUserRoles"
    ],
@@ -5899,7 +6062,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 17
+   "arquivos_puxados": 20
   },
   {
    "protegida": false,
@@ -6030,6 +6193,7 @@
     "useDeleteQueue",
     "useDialerQueues",
     "useEffect",
+    "useIdleTimeout",
     "useInitiateCall",
     "useLogCall",
     "useMemo",
@@ -6039,6 +6203,7 @@
     "useQueryClient",
     "useQueueStats",
     "useRebuildQueue",
+    "useRef",
     "useRegisterVoiceConsent",
     "useRevokeVoiceConsent",
     "useSnoozeItem",
@@ -6056,6 +6221,7 @@
     "useCreateQueue",
     "useDeleteQueue",
     "useDialerQueues",
+    "useIdleTimeout",
     "useInitiateCall",
     "useLogCall",
     "useNextItem",
@@ -6102,7 +6268,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -6164,11 +6330,13 @@
     "useContext",
     "useEffect",
     "useGlobalSendTimeStats",
+    "useIdleTimeout",
     "useMemo",
     "useMutation",
     "useOptimizeSendTime",
     "useQuery",
     "useQueryClient",
+    "useRef",
     "useScheduleOptimalSend",
     "useScheduledSends",
     "useState",
@@ -6182,6 +6350,7 @@
     "useCancelScheduledSend",
     "useContactSendProfile",
     "useGlobalSendTimeStats",
+    "useIdleTimeout",
     "useOptimizeSendTime",
     "useScheduleOptimalSend",
     "useScheduledSends",
@@ -6215,7 +6384,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -6344,6 +6513,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -6354,6 +6524,7 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useUpdateFeatureFlag"
    ],
    "hooks_locais": [
@@ -6364,7 +6535,9 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useReducedMotion",
+    "useToast",
     "useUpdateFeatureFlag"
    ],
    "tabelas": [
@@ -6378,7 +6551,7 @@
     "experimental_ui"
    ],
    "papeis": [],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 23
   },
   {
    "protegida": false,
@@ -6405,6 +6578,7 @@
     "useContext",
     "useDebouncedValue",
     "useEffect",
+    "useIdleTimeout",
     "useIndustryTrends",
     "useLocation",
     "useMemo",
@@ -6413,7 +6587,8 @@
     "useQuery",
     "useReducedMotion",
     "useRef",
-    "useState"
+    "useState",
+    "useToast"
    ],
    "hooks_locais": [
     "useAuth",
@@ -6423,8 +6598,10 @@
     "useClientSeasonality",
     "useClientVsIndustry",
     "useDebouncedValue",
+    "useIdleTimeout",
     "useIndustryTrends",
-    "useReducedMotion"
+    "useReducedMotion",
+    "useToast"
    ],
    "tabelas": [
     "clients",
@@ -6443,7 +6620,7 @@
    "papeis": [
     "combobox"
    ],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,
@@ -6465,6 +6642,7 @@
     "useFollowUpAuditLogs",
     "useFollowUpLeads",
     "useFollowUpSettings",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -6476,6 +6654,7 @@
     "useRef",
     "useStageProbabilities",
     "useState",
+    "useToast",
     "useUserRoles"
    ],
    "hooks_locais": [
@@ -6483,8 +6662,10 @@
     "useFollowUpAuditLogs",
     "useFollowUpLeads",
     "useFollowUpSettings",
+    "useIdleTimeout",
     "useReducedMotion",
     "useStageProbabilities",
+    "useToast",
     "useUserRoles"
    ],
    "tabelas": [
@@ -6510,7 +6691,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 37
+   "arquivos_puxados": 40
   },
   {
    "protegida": false,
@@ -6756,6 +6937,7 @@
     "useCollectibleBadges",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useNavigationType",
@@ -6763,12 +6945,15 @@
     "useQuery",
     "useReducedMotion",
     "useRef",
-    "useState"
+    "useState",
+    "useToast"
    ],
    "hooks_locais": [
     "useAuth",
     "useCollectibleBadges",
-    "useReducedMotion"
+    "useIdleTimeout",
+    "useReducedMotion",
+    "useToast"
    ],
    "tabelas": [
     "collectible_badges",
@@ -6780,7 +6965,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 19
   },
   {
    "protegida": false,
@@ -6803,6 +6988,7 @@
     "useContext",
     "useDeleteNotification",
     "useEffect",
+    "useIdleTimeout",
     "useInactiveDeals",
     "useLocation",
     "useMarkAllNotificationsRead",
@@ -6818,18 +7004,21 @@
     "useRef",
     "useSendNotification",
     "useStageInactivityRules",
-    "useState"
+    "useState",
+    "useToast"
    ],
    "hooks_locais": [
     "useArchiveNotification",
     "useAuth",
     "useDeleteNotification",
+    "useIdleTimeout",
     "useInactiveDeals",
     "useMarkAllNotificationsRead",
     "useMarkNotificationRead",
     "useNotifications",
     "useReducedMotion",
-    "useSendNotification"
+    "useSendNotification",
+    "useToast"
    ],
    "tabelas": [
     "activities",
@@ -6846,7 +7035,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 17
+   "arquivos_puxados": 20
   },
   {
    "protegida": false,
@@ -7216,6 +7405,7 @@
     "useFormContext",
     "useFormField",
     "useId",
+    "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
     "useMemo",
@@ -7232,6 +7422,7 @@
     "useSalespeopleRanking",
     "useState",
     "useSystemSoundSettings",
+    "useToast",
     "useUpdateKanbanStatus",
     "useUpdateSalesperson",
     "useUserRoles"
@@ -7243,6 +7434,7 @@
     "useClients",
     "useCountUp",
     "useCreateTask",
+    "useIdleTimeout",
     "useIndexEntity",
     "useReducedMotion",
     "useRetryMutation",
@@ -7250,6 +7442,7 @@
     "useSalespeople",
     "useSalespeopleRanking",
     "useSystemSoundSettings",
+    "useToast",
     "useUpdateKanbanStatus",
     "useUpdateSalesperson",
     "useUserRoles"
@@ -7281,7 +7474,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 50
+   "arquivos_puxados": 53
   },
   {
    "protegida": false,
@@ -7304,6 +7497,7 @@
     "useCreateRoutingRule",
     "useDeleteRoutingRule",
     "useEffect",
+    "useIdleTimeout",
     "useLeadAssignments",
     "useLocation",
     "useMemo",
@@ -7316,6 +7510,7 @@
     "useRef",
     "useRoutingRules",
     "useState",
+    "useToast",
     "useToggleRoutingRule",
     "useUpdateRoutingRule",
     "useUserRoles"
@@ -7324,9 +7519,11 @@
     "useAuth",
     "useCreateRoutingRule",
     "useDeleteRoutingRule",
+    "useIdleTimeout",
     "useLeadAssignments",
     "useReducedMotion",
     "useRoutingRules",
+    "useToast",
     "useToggleRoutingRule",
     "useUpdateRoutingRule",
     "useUserRoles"
@@ -7349,7 +7546,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -7480,6 +7677,7 @@
     "useContext",
     "useEffect",
     "useGoalsDashboard",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useNavigationType",
@@ -7490,6 +7688,7 @@
     "useRef",
     "useSalespersonXP",
     "useState",
+    "useToast",
     "useXPHistory",
     "useXpConfig"
    ],
@@ -7497,8 +7696,10 @@
     "useAllSalespeopleXP",
     "useAuth",
     "useGoalsDashboard",
+    "useIdleTimeout",
     "useReducedMotion",
     "useSalespersonXP",
+    "useToast",
     "useXPHistory"
    ],
    "tabelas": [
@@ -7518,7 +7719,7 @@
     "admin",
     "manager"
    ],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,
@@ -7549,6 +7750,7 @@
     "useFormContext",
     "useFormField",
     "useId",
+    "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
     "useMemo",
@@ -7566,6 +7768,7 @@
     "useState",
     "useStreakRanking",
     "useTeamAchievementStats",
+    "useToast",
     "useUpdateSalesperson",
     "useUpsertActivityGoal",
     "useXPHistory",
@@ -7582,6 +7785,7 @@
     "useAuth",
     "useClients",
     "useCreateActivity",
+    "useIdleTimeout",
     "useIndexEntity",
     "useReducedMotion",
     "useSalespeople",
@@ -7589,6 +7793,7 @@
     "useSalespersonXP",
     "useStreakRanking",
     "useTeamAchievementStats",
+    "useToast",
     "useUpdateSalesperson",
     "useUpsertActivityGoal",
     "useXPHistory"
@@ -7615,7 +7820,7 @@
     "admin",
     "combobox"
    ],
-   "arquivos_puxados": 68
+   "arquivos_puxados": 71
   },
   {
    "protegida": false,
@@ -7678,6 +7883,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -7691,6 +7897,7 @@
     "useRef",
     "useRunRateProjection",
     "useState",
+    "useToast",
     "useUpsertCommissionBonus",
     "useUserRoles"
    ],
@@ -7703,10 +7910,12 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMfaEnforcement",
     "usePersonalAssistant",
     "useReducedMotion",
     "useRunRateProjection",
+    "useToast",
     "useUpsertCommissionBonus",
     "useUserRoles"
    ],
@@ -7740,7 +7949,7 @@
     "sdr",
     "user"
    ],
-   "arquivos_puxados": 31
+   "arquivos_puxados": 34
   },
   {
    "protegida": false,
@@ -7919,6 +8128,7 @@
     "useFormContext",
     "useFormField",
     "useId",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMessageTemplates",
@@ -7946,6 +8156,7 @@
     "useCreateTemplate",
     "useDeleteChannelCredential",
     "useDeleteTemplate",
+    "useIdleTimeout",
     "useMessageTemplates",
     "useOutboundMessagesByDay",
     "useReducedMotion",
@@ -7970,7 +8181,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 44
+   "arquivos_puxados": 45
   },
   {
    "protegida": false,
@@ -7995,6 +8206,7 @@
     "useDeleteNotification",
     "useDeleteNotificationPreference",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMarkAllNotificationsRead",
     "useMarkNotificationRead",
@@ -8017,6 +8229,7 @@
     "useSendNotification",
     "useSoundSettings",
     "useState",
+    "useToast",
     "useUpdateNotificationPreference",
     "useUpdateSalesperson",
     "useUserRoles"
@@ -8029,6 +8242,7 @@
     "useCreateNotificationPreference",
     "useDeleteNotification",
     "useDeleteNotificationPreference",
+    "useIdleTimeout",
     "useMarkAllNotificationsRead",
     "useMarkNotificationRead",
     "useNotificationPreferences",
@@ -8041,6 +8255,7 @@
     "useSalespeopleRanking",
     "useSendNotification",
     "useSoundSettings",
+    "useToast",
     "useUpdateNotificationPreference",
     "useUpdateSalesperson",
     "useUserRoles"
@@ -8077,7 +8292,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 56
   },
   {
    "protegida": false,
@@ -8207,6 +8422,7 @@
     "useFormField",
     "useFunnelRules",
     "useId",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -8225,6 +8441,7 @@
     "useResumeCadence",
     "useSkipCadenceTask",
     "useState",
+    "useToast",
     "useTodaysCadenceTasks",
     "useUpdateCadence",
     "useUpdateCadenceStep",
@@ -8251,6 +8468,7 @@
     "useEnrollQuoteInCadence",
     "useFormDraft",
     "useFunnelRules",
+    "useIdleTimeout",
     "usePauseCadence",
     "useProspectCadences",
     "useQuoteCadenceStats",
@@ -8260,6 +8478,7 @@
     "useReducedMotion",
     "useResumeCadence",
     "useSkipCadenceTask",
+    "useToast",
     "useTodaysCadenceTasks",
     "useUpdateCadence",
     "useUpdateCadenceStep",
@@ -8291,7 +8510,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 55
   },
   {
    "protegida": false,
@@ -8312,6 +8531,7 @@
     "useContext",
     "useEffect",
     "useGamifiedProfile",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useNavigationType",
@@ -8319,13 +8539,16 @@
     "useQuery",
     "useReducedMotion",
     "useRef",
-    "useState"
+    "useState",
+    "useToast"
    ],
    "hooks_locais": [
     "useAuth",
     "useCollectibleBadges",
     "useGamifiedProfile",
-    "useReducedMotion"
+    "useIdleTimeout",
+    "useReducedMotion",
+    "useToast"
    ],
    "tabelas": [
     "collectible_badges",
@@ -8342,7 +8565,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -8427,6 +8650,7 @@
     "useICPData",
     "useICPDataMap",
     "useId",
+    "useIdleTimeout",
     "useInactiveDeals",
     "useIndexEntity",
     "useLeadScoreExplanation",
@@ -8468,6 +8692,7 @@
     "useStakeholdersBySaleIds",
     "useState",
     "useSystemSoundSettings",
+    "useToast",
     "useTodaysCadenceTasks",
     "useTogglePlaybookItem",
     "useUpdateCadence",
@@ -8507,6 +8732,7 @@
     "useICPByClientName",
     "useICPData",
     "useICPDataMap",
+    "useIdleTimeout",
     "useInactiveDeals",
     "useIndexEntity",
     "useLeadScoreExplanation",
@@ -8534,6 +8760,7 @@
     "useStageProbabilities",
     "useStakeholdersBySaleIds",
     "useSystemSoundSettings",
+    "useToast",
     "useTodaysCadenceTasks",
     "useTogglePlaybookItem",
     "useUpdateCadence",
@@ -8600,7 +8827,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 107
+   "arquivos_puxados": 110
   },
   {
    "protegida": false,
@@ -8932,6 +9159,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMemo",
     "useMutation",
     "useMyCareer",
@@ -8951,6 +9179,7 @@
     "useSessionDuration",
     "useState",
     "useStreakAchievements",
+    "useToast",
     "useUserRoles"
    ],
    "hooks_locais": [
@@ -8963,6 +9192,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useIdleTimeout",
     "useMyCareer",
     "useMyRaceCar",
     "useNextBestActionQuery",
@@ -8976,6 +9206,7 @@
     "useReducedMotion",
     "useSessionDuration",
     "useStreakAchievements",
+    "useToast",
     "useUserRoles"
    ],
    "tabelas": [
@@ -9012,7 +9243,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 47
+   "arquivos_puxados": 50
   },
   {
    "protegida": false,
@@ -9033,18 +9264,23 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useMemo",
     "useMutation",
     "useMyCareer",
     "useMyRaceCar",
     "useQuery",
     "useQueryClient",
-    "useState"
+    "useRef",
+    "useState",
+    "useToast"
    ],
    "hooks_locais": [
     "useAuth",
+    "useIdleTimeout",
     "useMyCareer",
-    "useMyRaceCar"
+    "useMyRaceCar",
+    "useToast"
    ],
    "tabelas": [
     "race_cars",
@@ -9059,7 +9295,7 @@
    "papeis": [
     "list"
    ],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 19
   },
   {
    "protegida": false,
@@ -9090,6 +9326,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useGhostCar",
+    "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useLocation",
     "useMemo",
@@ -9130,6 +9367,7 @@
     "useSendRaceReaction",
     "useStartRaceSeason",
     "useState",
+    "useToast",
     "useTrackConditions",
     "useUpsertScoringRule",
     "useUserRoles"
@@ -9144,6 +9382,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useGhostCar",
+    "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useMonthlyChampion",
     "useMyRaceCar",
@@ -9177,6 +9416,7 @@
     "useScreenShake",
     "useSendRaceReaction",
     "useStartRaceSeason",
+    "useToast",
     "useTrackConditions",
     "useUpsertScoringRule",
     "useUserRoles"
@@ -9230,7 +9470,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 165
+   "arquivos_puxados": 168
   },
   {
    "protegida": false,
@@ -9251,6 +9491,7 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useMemo",
     "useMutation",
     "useMyRaceCar",
@@ -9259,15 +9500,19 @@
     "useRaceLeaderboard",
     "useRaceUnlocks",
     "useReducedMotion",
+    "useRef",
     "useState",
+    "useToast",
     "useUnlockRaceItem"
    ],
    "hooks_locais": [
     "useAuth",
+    "useIdleTimeout",
     "useMyRaceCar",
     "useRaceLeaderboard",
     "useRaceUnlocks",
     "useReducedMotion",
+    "useToast",
     "useUnlockRaceItem"
    ],
    "tabelas": [
@@ -9288,7 +9533,7 @@
     "listitem",
     "presentation"
    ],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 23
   },
   {
    "protegida": false,
@@ -9319,6 +9564,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useGhostCar",
+    "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useLocation",
     "useMemo",
@@ -9359,6 +9605,7 @@
     "useSendRaceReaction",
     "useStartRaceSeason",
     "useState",
+    "useToast",
     "useTrackConditions",
     "useUpsertScoringRule",
     "useUserRoles"
@@ -9373,6 +9620,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useGhostCar",
+    "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useMonthlyChampion",
     "useMyRaceCar",
@@ -9406,6 +9654,7 @@
     "useScreenShake",
     "useSendRaceReaction",
     "useStartRaceSeason",
+    "useToast",
     "useTrackConditions",
     "useUpsertScoringRule",
     "useUserRoles"
@@ -9459,7 +9708,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 165
+   "arquivos_puxados": 168
   },
   {
    "protegida": false,
@@ -9516,6 +9765,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useGhostCar",
+    "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useLocation",
     "useMemo",
@@ -9554,6 +9804,7 @@
     "useSendRaceReaction",
     "useStartRaceSeason",
     "useState",
+    "useToast",
     "useTrackConditions",
     "useUpsertScoringRule"
    ],
@@ -9567,6 +9818,7 @@
     "useFeatureFlags",
     "useFeatureGate",
     "useGhostCar",
+    "useIdleTimeout",
     "useLeaderTakeoverDetector",
     "useMonthlyChampion",
     "useMyRaceCar",
@@ -9598,6 +9850,7 @@
     "useScreenShake",
     "useSendRaceReaction",
     "useStartRaceSeason",
+    "useToast",
     "useTrackConditions",
     "useUpsertScoringRule"
    ],
@@ -9641,7 +9894,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 161
+   "arquivos_puxados": 164
   },
   {
    "protegida": false,
@@ -10026,6 +10279,7 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -10035,11 +10289,14 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
-    "useState"
+    "useState",
+    "useToast"
    ],
    "hooks_locais": [
     "useAuth",
-    "useReducedMotion"
+    "useIdleTimeout",
+    "useReducedMotion",
+    "useToast"
    ],
    "tabelas": [
     "daily_metrics",
@@ -10055,7 +10312,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 23
   },
   {
    "protegida": false,
@@ -10377,6 +10634,7 @@
     "useGenerateBriefing",
     "useGenerateForecast",
     "useGenerateQBR",
+    "useIdleTimeout",
     "useLatestBriefing",
     "useLeadAssignment",
     "useLeadAssignments",
@@ -10410,6 +10668,7 @@
     "useRunWinCalibration",
     "useSnapshotForecast",
     "useState",
+    "useToast",
     "useToggleRoutingRule",
     "useUpdateRoutingRule",
     "useUpsertCommitteeMember",
@@ -10451,6 +10710,7 @@
     "useGenerateBriefing",
     "useGenerateForecast",
     "useGenerateQBR",
+    "useIdleTimeout",
     "useLatestBriefing",
     "useLeadAssignment",
     "useLeadAssignments",
@@ -10475,6 +10735,7 @@
     "useRunQuotaPrediction",
     "useRunWinCalibration",
     "useSnapshotForecast",
+    "useToast",
     "useToggleRoutingRule",
     "useUpdateRoutingRule",
     "useUpsertCommitteeMember",
@@ -10547,7 +10808,7 @@
     "closer",
     "manager"
    ],
-   "arquivos_puxados": 157
+   "arquivos_puxados": 160
   },
   {
    "protegida": false,
@@ -10653,6 +10914,7 @@
     "useDeleteNotification",
     "useEffect",
     "useEnablementAssets",
+    "useIdleTimeout",
     "useIndexEntity",
     "useLogAssetUsage",
     "useMarkAllNotificationsRead",
@@ -10670,6 +10932,7 @@
     "useSendNotification",
     "useState",
     "useSystemSoundSettings",
+    "useToast",
     "useTogglePlaybookItem",
     "useUpdateAsset",
     "useUserRoles"
@@ -10684,6 +10947,7 @@
     "useCreateAsset",
     "useDeleteNotification",
     "useEnablementAssets",
+    "useIdleTimeout",
     "useIndexEntity",
     "useLogAssetUsage",
     "useMarkAllNotificationsRead",
@@ -10695,6 +10959,7 @@
     "useSalesData",
     "useSendNotification",
     "useSystemSoundSettings",
+    "useToast",
     "useTogglePlaybookItem",
     "useUpdateAsset",
     "useUserRoles"
@@ -10728,7 +10993,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 43
+   "arquivos_puxados": 46
   },
   {
    "protegida": true,
@@ -10753,6 +11018,7 @@
     "useCircuitBreakerStats",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useLogLoginAttempt",
     "useLoginAttempts",
@@ -10771,7 +11037,8 @@
     "useRef",
     "useSecurityStats",
     "useSessionManagement",
-    "useState"
+    "useState",
+    "useToast"
    ],
    "hooks_locais": [
     "useAuth",
@@ -10779,6 +11046,7 @@
     "useCheckIPStatus",
     "useCircuitBreakerHistory",
     "useCircuitBreakerStats",
+    "useIdleTimeout",
     "useLogLoginAttempt",
     "useLoginAttempts",
     "useMFA",
@@ -10787,7 +11055,8 @@
     "useRateLimitStats",
     "useReducedMotion",
     "useSecurityStats",
-    "useSessionManagement"
+    "useSessionManagement",
+    "useToast"
    ],
    "tabelas": [
     "active_sessions",
@@ -10823,7 +11092,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 36
+   "arquivos_puxados": 39
   },
   {
    "protegida": false,
@@ -10853,6 +11122,7 @@
     "useEnrollContacts",
     "useGenerateEmail",
     "useGlobalSendTimeStats",
+    "useIdleTimeout",
     "useInboundReplyEvents",
     "useMemo",
     "useMutation",
@@ -10862,6 +11132,7 @@
     "useQuery",
     "useQueryClient",
     "useRecomputeContactEngagement",
+    "useRef",
     "useResumeEnrollment",
     "useScheduleOptimalSend",
     "useScheduledSends",
@@ -10895,6 +11166,7 @@
     "useEnrollContacts",
     "useGenerateEmail",
     "useGlobalSendTimeStats",
+    "useIdleTimeout",
     "useInboundReplyEvents",
     "useOptimizeSendTime",
     "useOutboundMessages",
@@ -10953,7 +11225,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 67
+   "arquivos_puxados": 68
   },
   {
    "protegida": false,
@@ -11036,6 +11308,7 @@
     "useFormContext",
     "useFormField",
     "useId",
+    "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
     "useMemo",
@@ -11071,6 +11344,7 @@
     "useCompleteTask",
     "useCreateStagnantTasks",
     "useCreateTask",
+    "useIdleTimeout",
     "useIndexEntity",
     "useNextBestAction",
     "useNextBestActionQuery",
@@ -11117,7 +11391,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 68
+   "arquivos_puxados": 69
   },
   {
    "protegida": false,
@@ -11432,6 +11706,7 @@
     "useFormField",
     "useGamificationData",
     "useId",
+    "useIdleTimeout",
     "useJoinLeague",
     "useLeagueEnrollment",
     "useLeagues",
@@ -11468,6 +11743,7 @@
     "useCountUp",
     "useDirtyFields",
     "useGamificationData",
+    "useIdleTimeout",
     "useJoinLeague",
     "useLeagueEnrollment",
     "useLeagues",
@@ -11509,7 +11785,7 @@
     "hybrid",
     "sdr"
    ],
-   "arquivos_puxados": 67
+   "arquivos_puxados": 68
   },
   {
    "protegida": false,
@@ -11528,6 +11804,7 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -11538,11 +11815,14 @@
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
     "useVictoryFeed"
    ],
    "hooks_locais": [
     "useAuth",
+    "useIdleTimeout",
     "useReducedMotion",
+    "useToast",
     "useVictoryFeed"
    ],
    "tabelas": [
@@ -11558,7 +11838,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 25
   },
   {
    "protegida": false,
@@ -11581,6 +11861,7 @@
     "useCreateWebhook",
     "useDeleteWebhook",
     "useEffect",
+    "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -11592,6 +11873,7 @@
     "useRef",
     "useState",
     "useTestWebhook",
+    "useToast",
     "useUpdateWebhook",
     "useWebhookDeliveries",
     "useWebhooks"
@@ -11600,8 +11882,10 @@
     "useAuth",
     "useCreateWebhook",
     "useDeleteWebhook",
+    "useIdleTimeout",
     "useReducedMotion",
     "useTestWebhook",
+    "useToast",
     "useUpdateWebhook",
     "useWebhookDeliveries",
     "useWebhooks"
@@ -11619,7 +11903,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -11649,6 +11933,7 @@
     "useEffect",
     "useFilteredWinLossAnalyses",
     "useICPCorrelation",
+    "useIdleTimeout",
     "useInsightAssignment",
     "useInsightComments",
     "useInsightExplanation",
@@ -11679,6 +11964,7 @@
     "useSentimentTrend",
     "useSortable",
     "useState",
+    "useToast",
     "useUnsavedDialogGuard",
     "useUpsellSuggestions",
     "useUserDashboardLayout",
@@ -11723,6 +12009,7 @@
     "useDirtyFields",
     "useFilteredWinLossAnalyses",
     "useICPCorrelation",
+    "useIdleTimeout",
     "useInsightAssignment",
     "useInsightComments",
     "useInsightExplanation",
@@ -11740,6 +12027,7 @@
     "useScriptABTest",
     "useSeasonComparison",
     "useSentimentTrend",
+    "useToast",
     "useUnsavedDialogGuard",
     "useUpsellSuggestions",
     "useUserDashboardLayout",
@@ -11828,7 +12116,7 @@
     "table",
     "toolbar"
    ],
-   "arquivos_puxados": 174
+   "arquivos_puxados": 177
   },
   {
    "protegida": false,

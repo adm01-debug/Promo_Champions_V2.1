@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 494,
+ "total": 495,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -164,7 +164,7 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 167,
+   "linhas": 201,
    "dominio": "contexts",
    "tabelas": [
     "salespeople"
@@ -175,11 +175,13 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useIdleTimeout",
     "useMemo",
-    "useState"
+    "useState",
+    "useToast"
    ],
    "canais_realtime": [],
-   "usado_por": 99,
+   "usado_por": 100,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/activities/ActivityGoalForm.tsx",
@@ -191,6 +193,7 @@
     "src/components/assistant/PersonalAssistantDrawer.tsx",
     "src/components/assistant/SalesAssistantChat.tsx",
     "src/components/auth/DevOnly.tsx",
+    "src/components/auth/IdleWarningBanner.tsx",
     "src/components/auth/ProtectedRoute.tsx",
     "src/components/cadences/EnrollCadenceDialog.tsx",
     "src/components/calendar/ActivityCalendar.tsx",
@@ -209,8 +212,7 @@
     "src/components/dashboard/widgets/ActivitiesTodayWidget.tsx",
     "src/components/dashboard/widgets/CalendarPreviewWidget.tsx",
     "src/components/dashboard/widgets/MicroGoalsWidget.tsx",
-    "src/components/dashboard/widgets/RecentActivitiesWidget.tsx",
-    "src/components/dashboard/widgets/SelfBenchmarkWidget.tsx"
+    "src/components/dashboard/widgets/RecentActivitiesWidget.tsx"
    ],
    "coberto_por_testes": 2
   },
@@ -7853,7 +7855,7 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 32,
+   "usado_por": 33,
    "usado_por_arquivos": [
     "src/components/assistant/SalesAssistantChat.tsx",
     "src/components/cadences/TodaysCadenceTasks.tsx",
@@ -7872,6 +7874,7 @@
     "src/components/ui/toaster.tsx",
     "src/components/vendedores/GoalEditDialog.tsx",
     "src/components/vendedores/SalespersonForm.tsx",
+    "src/contexts/AuthContext.tsx",
     "src/hooks/dialer/usePowerDialer.ts",
     "src/hooks/email/useComposeEmail.ts",
     "src/hooks/engagement/useBulkComposer.ts",
@@ -7883,8 +7886,7 @@
     "src/hooks/useDigitalSignatures.ts",
     "src/hooks/useSDRAlertNotifications.ts",
     "src/hooks/useSecurityAlertNotifications.ts",
-    "src/hooks/useStagnantTasks.ts",
-    "src/pages/admin/AdminComercial.tsx"
+    "src/hooks/useStagnantTasks.ts"
    ],
    "coberto_por_testes": 0
   },
@@ -9130,6 +9132,28 @@
     "src/pages/Portfolio.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/useIdleTimeout.ts",
+   "hooks_exportados": [
+    "useIdleTimeout"
+   ],
+   "linhas": 83,
+   "dominio": "hooks",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useEffect",
+    "useRef",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/contexts/AuthContext.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useInactiveDeals.ts",
