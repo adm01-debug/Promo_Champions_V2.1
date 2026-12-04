@@ -86,6 +86,11 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/retry_dispatcher_assertions.sql || rc=1
 
+  # Etapa 26 do plano (F0407): diff revisavel de policies contra o snapshot
+  # versionado. Fica no remote porque a fonte e o catalogo vivo do banco.
+  echo "[sql-tests] remote — check-rls-policies-diff.mjs (policies × snapshot)"
+  node scripts/check-rls-policies-diff.mjs || rc=1
+
   echo "[sql-tests] remote — quote-to-sale-stress.sql (auto-descobre admin + salesperson)"
   ADMIN=$(psql "$SUPABASE_DB_URL" -tAc \
     "SELECT user_id FROM public.user_roles WHERE role='admin' LIMIT 1") || rc=1
