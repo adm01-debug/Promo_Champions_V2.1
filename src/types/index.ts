@@ -47,8 +47,31 @@ export interface Activity {
   deal_id?: string;
   user_id: string;
   duration_seconds?: number;
+  /**
+   * Espelha o enum public.activity_outcome do banco.
+   *
+   * Os valores anteriores ('successful', 'no_answer', 'callback',
+   * 'not_interested', 'meeting_scheduled') eram de outro desenho: 'successful'
+   * e 'meeting_scheduled' nao existem no enum.
+   *
+   * ISSO NAO FOI A CAUSA do filtro morto do revops-hub — esta interface nao tem
+   * UM consumidor no repositorio, e `supabase/functions/` esta fora do projeto
+   * tsc (tsconfig.app.json: include ["src"]), entao ela nunca alcancaria aquele
+   * arquivo. Esta corrigida aqui so porque uma declaracao que contradiz o banco
+   * e uma armadilha para quem venha a usa-la.
+   */
   outcome?:
-    'successful' | 'no_answer' | 'callback' | 'not_interested' | 'meeting_scheduled';
+    | 'connected'
+    | 'no_answer'
+    | 'scheduled'
+    | 'voicemail'
+    | 'busy'
+    | 'callback'
+    | 'not_interested'
+    | 'qualified'
+    | 'bad_timing'
+    | 'wrong_person'
+    | 'unsubscribed';
   notes?: string;
   scheduled_at?: string;
   completed_at?: string;

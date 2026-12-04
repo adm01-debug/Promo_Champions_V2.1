@@ -131,12 +131,39 @@ export function PricingIntelligenceHub() {
 
       {/* Price Elasticity Chart */}
       <Suspense fallback={<Skeleton className="h-80 w-full rounded-xl" />}>
-        <PriceElasticityChart />
+        <PriceElasticityChart
+          data={data.elasticity?.points}
+          optimalPrice={data.elasticity?.optimal_price ?? undefined}
+          productName={data.elasticity?.product_name ?? undefined}
+        />
       </Suspense>
 
       {/* Simulator */}
+      {/* As quatro props do simulador vêm do edge pricing-intelligence, mas com
+          duas guardas, para o selo "DADOS REAIS" não cobrir número não medido:
+          - `avg_margin > 0`: o edge devolve 0 quando nenhum produto tem
+            `default_cost` cadastrado, e 0 passaria no `avgMargin != null` do
+            componente, acendendo "Margem de Contribuição 0,0%". Limitação
+            conhecida: margem medida negativa (venda abaixo do custo) também cai
+            no estado vazio por esta guarda.
+          - `deals_count >= 10`: piso amostral próprio do front, por analogia ao
+            piso que o edge aplica à curva — NÃO é o mesmo piso (lá são 10 deals
+            de um único produto; aqui é a contagem de vendas ganhas do período).
+            Existe para não publicar "Win-Rate Previsto 100,0%" tirado de três
+            deals. */}
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
-        <DiscountOptimizer />
+        <DiscountOptimizer
+          baseWinRate={k.deals_count >= 10 ? data.optimizer?.base_win_rate : undefined}
+          discountElasticity={
+            k.deals_count >= 10 ? data.optimizer?.discount_elasticity : undefined
+          }
+          avgDealValue={k.deals_count >= 10 ? data.optimizer?.avg_deal_value : undefined}
+          avgMargin={
+            data.optimizer && data.optimizer.avg_margin > 0
+              ? data.optimizer.avg_margin
+              : undefined
+          }
+        />
       </Suspense>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

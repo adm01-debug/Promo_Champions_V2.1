@@ -96,7 +96,6 @@ export const managerOnlyRoutes: readonly string[] = [
   '/deduplicacao',
   '/importar-exportar',
   '/gatilhos-inatividade',
-  '/bitrix24',
   '/admin/telemetria',
   '/admin/comercial',
 ];

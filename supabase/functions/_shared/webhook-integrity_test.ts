@@ -4,6 +4,7 @@ import {
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   canAdvanceMessageStatus,
+  contactEmailForEvent,
   isEmailTelemetryEvent,
   parseInboundEmailEvents,
   previousStatusesFor,
@@ -295,4 +296,96 @@ Deno.test("Telemetria não é confundida com os eventos terminais da inscrição
     assertEquals(shouldMatchAndPauseEnrollment(terminal), true);
   }
   assertEquals(shouldMatchAndPauseEnrollment("other"), false);
+});
+
+Deno.test("Resend: bounce e reclamação suprimem o destinatário, nunca o nosso remetente", () => {
+  for (const tipo of ["email.bounced", "email.complained"] as const) {
+    const [event] = parseInboundEmailEvents(
+      {
+        type: tipo,
+        data: {
+          email_id: `resend-${tipo}`,
+          from: "Vendas <vendas@promo.com>",
+          to: ["Cliente X <cliente@empresa.com>"],
+          bounce: { type: "Permanent" },
+        },
+      },
+      "resend",
+    );
+    // O defeito que este teste fecha: a supressão usava event.fromEmail, que no
+    // Resend é o NOSSO endereço de envio.
+    assertEquals(contactEmailForEvent(event), "cliente@empresa.com");
+    assert(
+      contactEmailForEvent(event) !== "vendas@promo.com",
+      "o contato nunca pode ser o nosso remetente em evento de entrega do Resend",
+    );
+  }
+});
+
+Deno.test("Resend: em resposta o contato é quem escreveu", () => {
+  const [event] = parseInboundEmailEvents(
+    {
+      type: "email.received",
+      data: {
+        email_id: "resend-reply-1",
+        from: "Cliente X <cliente@empresa.com>",
+        to: ["Vendas <vendas@promo.com>"],
+      },
+    },
+    "resend",
+  );
+  assertEquals(event.eventType, "reply");
+  assertEquals(contactEmailForEvent(event), "cliente@empresa.com");
+});
+
+Deno.test("SendGrid: bounce mantém o comportamento de hoje (os dois campos saem de email)", () => {
+  const [event] = parseInboundEmailEvents(
+    [{ event: "bounce", email: "c@empresa.com", sg_message_id: "sg-1" }],
+    "sendgrid",
+  );
+  assertEquals(contactEmailForEvent(event), "c@empresa.com");
+});
+
+Deno.test("provedor genérico: o contato é o `from` mesmo quando o payload traz `to`", () => {
+  const [semTo] = parseInboundEmailEvents(
+    { message_id: "gen-1", from: "lead@x.com", event_type: "spamreport" },
+    "generic",
+  );
+  assertEquals(contactEmailForEvent(semTo), "lead@x.com");
+
+  // Com `to` presente a precedência não pode inverter: no contrato genérico
+  // quem reclamou continua sendo o `from`.
+  const [comTo] = parseInboundEmailEvents(
+    {
+      message_id: "gen-2",
+      from: "lead@x.com",
+      to: ["vendas@promo.com"],
+      event_type: "spamreport",
+    },
+    "generic",
+  );
+  assertEquals(contactEmailForEvent(comTo), "lead@x.com");
+});
+
+Deno.test("falha segura: sem destinatário ou com `to` que não é e-mail, o contato é nulo", () => {
+  const [semDestinatario] = parseInboundEmailEvents(
+    { type: "email.bounced", data: { email_id: "r-1", from: "vendas@promo.com" } },
+    "resend",
+  );
+  assertEquals(contactEmailForEvent(semDestinatario), null);
+
+  const [destinatarioInvalido] = parseInboundEmailEvents(
+    {
+      type: "email.bounced",
+      data: {
+        email_id: "r-2",
+        from: "vendas@promo.com",
+        to: ["Cliente X"],
+      },
+    },
+    "resend",
+  );
+  // Sem '@' a RPC record_email_opt_out levantaria invalid_email e o handler
+  // devolveria 500 em loop de reentrega do provedor.
+  assertEquals(contactEmailForEvent(destinatarioInvalido), null);
 });

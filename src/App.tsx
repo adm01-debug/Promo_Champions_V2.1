@@ -1,5 +1,6 @@
 import React from 'react';
 import { Toaster } from '@/components/ui/toaster';
+import { IdleWarningBanner } from '@/components/auth/IdleWarningBanner';
 import { Toaster as SonnerComponent, toast } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -141,6 +142,7 @@ const App = () => {
                             <AudioProvider>
                               <CommandPalette />
                               <RouteProgressBar />
+                              <IdleWarningBanner />
                               <AppRoutes />
                               <DevOnly>
                                 <PerformanceMonitor />

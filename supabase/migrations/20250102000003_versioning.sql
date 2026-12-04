@@ -10,8 +10,8 @@ CREATE TABLE IF NOT EXISTS entity_versions (
   CONSTRAINT unique_version UNIQUE (entity_type, entity_id, version_number)
 );
 
-CREATE INDEX idx_versions_entity ON entity_versions(entity_type, entity_id);
-CREATE INDEX idx_versions_date ON entity_versions(changed_at DESC);
+CREATE INDEX IF NOT EXISTS idx_versions_entity ON entity_versions(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_versions_date ON entity_versions(changed_at DESC);
 
 CREATE OR REPLACE FUNCTION create_version() RETURNS TRIGGER AS $$
 BEGIN
