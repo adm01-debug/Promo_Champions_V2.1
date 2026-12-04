@@ -145,6 +145,10 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/db01_default_acl_assertions.sql || rc=1
 
+  # Transacional (BEGIN/ROLLBACK proprio), por isso sem --single-transaction.
+  echo "[sql-tests] remote — sales_trigger_profile_assertions.sql (triggers redundantes de sales removidos)"
+  remote_suite_psql sales_trigger_profile_assertions.sql || rc=1
+
   echo "[sql-tests] remote — sales_trigger_profile_assertions.sql (triggers de sales após o profiling F3065)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/sales_trigger_profile_assertions.sql || rc=1

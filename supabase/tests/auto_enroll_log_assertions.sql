@@ -17,9 +17,11 @@ BEGIN
   END IF;
 
   -- Função SECURITY DEFINER chamada por trigger não pode ficar executável por anon/authenticated.
-  SELECT coalesce(array_to_string(proacl, ','), '') INTO v_acl
-  FROM pg_proc WHERE oid = 'private.auto_enroll_in_cadence()'::regprocedure;
-  IF v_acl <> '' THEN
+  -- postgres/service_role mantendo EXECUTE é o default do schema e não expõe a função a usuário final.
+  IF has_function_privilege('anon', 'private.auto_enroll_in_cadence()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'private.auto_enroll_in_cadence()', 'EXECUTE') THEN
+    SELECT coalesce(array_to_string(proacl, ','), '') INTO v_acl
+    FROM pg_proc WHERE oid = 'private.auto_enroll_in_cadence()'::regprocedure;
     RAISE EXCEPTION 'auto_enroll_acl_inesperada_%', v_acl;
   END IF;
 END

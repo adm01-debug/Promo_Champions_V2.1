@@ -68,3 +68,4 @@ END;
 $fn$;
 
 REVOKE ALL ON FUNCTION private.auto_enroll_in_cadence() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.auto_enroll_in_cadence() FROM anon, authenticated;
