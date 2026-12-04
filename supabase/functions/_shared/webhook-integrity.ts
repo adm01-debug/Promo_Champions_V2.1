@@ -59,10 +59,12 @@ export interface ParsedInboundEmailEvent {
   eventType: InboundEventType;
   payload: Record<string, unknown>;
   /**
-   * Destinatário do e-mail. Em resposta/bounce o endereço que importa é o
-   * remetente (fromEmail); em telemetria de abertura e clique é o contrário —
-   * quem abriu/clicou é quem recebeu. Resend manda `data.to` (lista),
-   * SendGrid manda `email`.
+   * Destinatário do e-mail. Em RESPOSTA o endereço que importa é o remetente
+   * (fromEmail); em bounce/reclamação/descadastro do provedor e em telemetria
+   * de abertura e clique é o contrário — `data.from` do Resend somos NÓS, e
+   * quem deu bounce, reclamou, abriu ou clicou é quem recebeu. Resend manda
+   * `data.to` (lista), SendGrid manda `email`. Para escolher entre os dois por
+   * tipo de evento e provedor, use `contactEmailForEvent`.
    */
   recipientEmail: string | null;
 }
@@ -213,4 +215,40 @@ export function isEmailTelemetryEvent(
   eventType: InboundEventType,
 ): eventType is "open" | "click" {
   return eventType === "open" || eventType === "click";
+}
+
+/**
+ * Endereço DO CONTATO para o evento, que é o único que pode entrar na lista de
+ * opt-out ou casar uma inscrição.
+ *
+ * - resposta: quem escreveu é o contato, então é `fromEmail`;
+ * - provedor 'generic': o contrato interno carrega o contato em `from` em
+ *   qualquer tipo de evento (ver parseGenericEvent e o teste do spamreport
+ *   genérico), então também é `fromEmail`;
+ * - resend/sendgrid em bounce, reclamação, descadastro ou telemetria: o
+ *   contato é quem RECEBEU. `data.from` do Resend é o NOSSO remetente — usar
+ *   `fromEmail` aqui põe o nosso próprio endereço na lista de opt-out e deixa
+ *   o endereço que deu bounce recebendo e-mail para sempre.
+ *
+ * Limite conhecido, hoje inofensivo: em bounce do Resend o contato sai do
+ * PRIMEIRO endereço de `data.to`, que é a lista original da mensagem, não
+ * necessariamente o endereço que deu bounce. Todo envio nosso é de um
+ * destinatário só (`send-transactional-email/index.ts` manda `to: [payload.to]`),
+ * então o primeiro é o único. Um envio futuro com 2+ destinatários suprimiria o
+ * contato errado — nesse dia, preferir o endereço que o próprio evento de bounce
+ * carrega.
+ *
+ * Devolve null quando o candidato não parece endereço (`data.to` pode vir como
+ * "Cliente X" ou "undisclosed-recipients:;", e `recipientEmail` não passa pelo
+ * contrato de validação). Null é falha segura: o chamador registra em log e não
+ * suprime ninguém, em vez de a RPC levantar invalid_email e virar 500 em loop
+ * de reentrega.
+ */
+export function contactEmailForEvent(
+  event: ParsedInboundEmailEvent,
+): string | null {
+  const candidato = event.eventType === "reply" || event.provider === "generic"
+    ? event.fromEmail
+    : event.recipientEmail;
+  return candidato && candidato.includes("@") ? candidato : null;
 }
