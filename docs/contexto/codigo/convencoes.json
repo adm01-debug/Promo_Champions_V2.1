@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(gamificação): evita setState depois de desmontar nas animações de celebração (#926)",
    "fix(cron): deal-risk-digest deixa de responder 401 (#922)",
    "fix(ci): destrava o Lint & Type Check que bloqueia todas as PRs (TS2550 + ratchet) (#959)",
    "fix(db): corrige rpcs que apontavam para deals/activities_archive inexistentes (#938)",
-   "feat(ui): importa XLSX e exporta em XLSX/JSON na tela de import-export (#942)",
-   "feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)"
+   "feat(ui): importa XLSX e exporta em XLSX/JSON na tela de import-export (#942)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

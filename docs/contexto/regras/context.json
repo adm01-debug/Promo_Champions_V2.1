@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a434ca893fd6118752c97aba9896afa34531e265",
+  "sha": "5a022e4a0d46180320d6345b84c729cb3ed59b92",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 11:38 UTC",
+  "generated_at": "2026-12-04 11:49 UTC",
   "files_total": 3895,
   "code_files": 3526,
-  "code_lines": 510687
+  "code_lines": 510724
  },
  "version": "1.3.2",
- "facts_hash": "99870c3ef7934cf9",
+ "facts_hash": "88ea7dbfed66a28f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -109042,7 +109042,7 @@
   {
    "module": "src/hooks",
    "files": 595,
-   "lines": 70792,
+   "lines": 70829,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -257748,7 +257748,7 @@
   },
   "src/hooks/useCelebrationEffects.ts": {
    "path": "src/hooks/useCelebrationEffects.ts",
-   "lines": 164,
+   "lines": 171,
    "exports": [
     "function useCelebrationEffects"
    ],
@@ -272318,7 +272318,7 @@
   },
   "src/hooks/gamification/useLevelUpCelebration.ts": {
    "path": "src/hooks/gamification/useLevelUpCelebration.ts",
-   "lines": 188,
+   "lines": 218,
    "exports": [
     "function useLevelUpCelebration"
    ],
@@ -311082,10 +311082,20 @@
   }
  },
  "git": {
-  "sha": "a434ca893fd6118752c97aba9896afa34531e265",
+  "sha": "5a022e4a0d46180320d6345b84c729cb3ed59b92",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "5a022e4",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(gamificação): evita setState depois de desmontar nas animações de celebração (#926)",
+    "files": [
+     "src/hooks/gamification/useLevelUpCelebration.ts",
+     "src/hooks/useCelebrationEffects.ts"
+    ]
+   },
    {
     "sha": "a434ca8",
     "date": "2026-12-04",
@@ -311398,19 +311408,17 @@
      "scripts/run-sql-tests.sh",
      "supabase/tests/credenciais_grants_diagnostics.sql"
     ]
-   },
-   {
-    "sha": "3ad6ed1",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(db): torna replayavel as duas migrations com SQL invalido (#914)",
-    "files": [
-     "supabase/migrations/20260530000002_enable_rls_and_remove_env_risk.sql",
-     "supabase/migrations/20261013120000_agenda_crons_maquina_vendas.sql"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/hooks/gamification/useLevelUpCelebration.ts",
+    1
+   ],
+   [
+    "src/hooks/useCelebrationEffects.ts",
+    1
+   ],
    [
     "src/pages/admin/AdminQuoteConversionsPage.tsx",
     1
@@ -311481,14 +311489,6 @@
    ],
    [
     "src/components/settings/PermissionMatrix.tsx",
-    1
-   ],
-   [
-    "src/components/settings/PermissionRoleCards.tsx",
-    1
-   ],
-   [
-    "src/hooks/usePermissions.test.ts",
     1
    ]
   ]

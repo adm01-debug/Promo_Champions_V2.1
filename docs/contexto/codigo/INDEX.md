@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a434ca893fd6118752c97aba9896afa34531e265` (2026-12-04T08:34:51-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5a022e4a0d46180320d6345b84c729cb3ed59b92` (2026-12-04T08:45:11-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3891 |
 | arquivos_codigo | 2770 |
-| linhas_codigo | 471325 |
+| linhas_codigo | 471362 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -599,7 +599,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28623 nós · 80971 arestas · 1289 comunidades · grafo do commit `a434ca89`
+- 28623 nós · 80971 arestas · 1289 comunidades · grafo do commit `5a022e4a`
 - comunidades maiores: Card (899), react (696), Button (691), schema.sql (553), Parcial (501) (495), Índice (395), @tanstack/react-query (373), Parcial (325) (323), SelectContent (321), public (275), Badge (252), getCorsHeaders (246)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -786,6 +786,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `5a022e4` fix(gamificação): evita setState depois de desmontar nas animações de celebração (#926)
 - 2026-12-04 `a434ca8` fix(cron): deal-risk-digest deixa de responder 401 (#922)
 - 2026-12-04 `b37e628` fix(ci): destrava o Lint & Type Check que bloqueia todas as PRs (TS2550 + ratchet) (#959)
 - 2026-12-04 `adc1191` fix(db): corrige rpcs que apontavam para deals/activities_archive inexistentes (#938)
@@ -800,7 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `ec595f7` fix(ui): hub de precificacao volta a passar as props apagadas pela #217 (#896)
 - 2026-12-04 `416c00d` fix(hooks): tarefa de cadencia pausada sai da lista e do contador do SDR (#897)
 - 2026-12-04 `39fe7db` feat(ui): criar playbook deixa de ser codigo morto (#898)
-- 2026-12-04 `00fbb2e` fix(services): bounce do Resend passa a suprimir o contato, nao o nosso remetente (#899)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

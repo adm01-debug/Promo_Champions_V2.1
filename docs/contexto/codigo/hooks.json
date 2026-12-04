@@ -4679,7 +4679,7 @@
    "hooks_exportados": [
     "useLevelUpCelebration"
    ],
-   "linhas": 188,
+   "linhas": 218,
    "dominio": "hooks/gamification",
    "tabelas": [],
    "rpcs": [],
@@ -4687,7 +4687,8 @@
    "hooks_internos": [
     "useCallback",
     "useCelebration",
-    "useEffect"
+    "useEffect",
+    "useRef"
    ],
    "canais_realtime": [],
    "usado_por": 2,
@@ -8099,7 +8100,7 @@
    "hooks_exportados": [
     "useCelebrationEffects"
    ],
-   "linhas": 164,
+   "linhas": 171,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -8107,6 +8108,7 @@
    "hooks_internos": [
     "useCallback",
     "useEffect",
+    "useRef",
     "useState"
    ],
    "canais_realtime": [],
