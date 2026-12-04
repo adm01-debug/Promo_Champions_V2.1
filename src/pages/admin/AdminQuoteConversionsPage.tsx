@@ -289,8 +289,8 @@ export default function AdminQuoteConversionsPage() {
                   ? 'indisponível'
                   : (seqLastQ.data ?? '—')}
             </span>
-            . Reexecutar o backfill recoloca a sequence acima do maior número de
-            pedido legado, sem nunca regredir. Ação restrita a administradores.
+            . Reexecutar o backfill recoloca a sequence acima do maior número de pedido
+            legado, sem nunca regredir. Ação restrita a administradores.
           </p>
           <Button
             variant="outline"
