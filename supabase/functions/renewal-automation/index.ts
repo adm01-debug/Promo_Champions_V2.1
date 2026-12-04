@@ -8,6 +8,7 @@ import {
   getUserClient,
   UnauthorizedError,
 } from "../_shared/auth-client.ts";
+import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 interface RenewalRow {
   id: string;
@@ -26,28 +27,45 @@ Deno.serve(withRequestId("renewal-automation", async (req, _ctx) => {
   try {
     // Detecta riscos e cria tarefas/notificações de renovação para todos
     // os owners — exige JWT de usuário com papel admin/manager.
-    let caller;
+    // Job interno (service_role ou X-Cron-Secret do pg_cron) roda sem
+    // usuario; chamada de usuario continua exigindo papel admin/manager.
+    let authorizedByCron = false;
     try {
-      caller = await getUserClient(req);
-    } catch (error) {
-      if (error instanceof UnauthorizedError) {
-        return new Response(JSON.stringify({ error: "unauthorized" }), {
-          status: 401,
+      const serviceClient = getServiceClient("renewal-automation: leitura do segredo de cron");
+      authorizedByCron = await isAuthorizedCronRequest(req, async () => {
+        const { data, error } = await serviceClient.from("_internal_secrets").select("value").eq("key", "coaching_cron_secret").maybeSingle();
+        if (error) throw error;
+        return (data as { value?: string | null } | null)?.value;
+      });
+    } catch (authError) {
+      console.error("renewal-automation cron authorization unavailable:", authError);
+      return new Response(JSON.stringify({ error: "authorization_unavailable" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    if (!authorizedByCron) {
+      let caller;
+      try {
+        caller = await getUserClient(req);
+      } catch (error) {
+        if (error instanceof UnauthorizedError) {
+          return new Response(JSON.stringify({ error: "unauthorized" }), {
+            status: 401,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        throw error;
+      }
+      const { data: isPrivileged, error: roleError } = await caller.client.rpc(
+        "is_admin_or_manager" as never,
+        { _user_id: caller.userId } as never,
+      );
+      if (roleError) throw roleError;
+      if (!isPrivileged) {
+        return new Response(JSON.stringify({ error: "forbidden" }), {
+          status: 403,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      throw error;
-    }
-    const { data: isPrivileged, error: roleError } = await caller.client.rpc(
-      "is_admin_or_manager" as never,
-      { _user_id: caller.userId } as never,
-    );
-    if (roleError) throw roleError;
-    if (!isPrivileged) {
-      return new Response(JSON.stringify({ error: "forbidden" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
     }
 
     // Bypass de RLS necessário: renovações e tarefas cobrem toda a equipe.
