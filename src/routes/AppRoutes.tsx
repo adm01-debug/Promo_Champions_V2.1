@@ -163,7 +163,7 @@ import {
   AdminDashboard,
   AdminTasksPage,
   AdminTelemetria,
-  UsageAnalytics,
+  AdminSaudeSecrets,
   FeatureFlagsAdmin,
   SecurityDashboard,
   WebhooksDeadLettersAdmin,
@@ -180,6 +180,7 @@ import {
   AdminWebVitalsPage,
   AdminRankingApiPlaygroundPage,
   AdminComercial,
+  UsageAnalytics,
   Competencias,
   CustomerSuccessHubPage,
   SalesEnablementHubPage,
@@ -1057,6 +1058,14 @@ export function AppRoutes() {
                             <Manager>
                               <AdminTelemetria />
                             </Manager>
+                          }
+                        />
+                        <Route
+                          path="/admin/saude-secrets"
+                          element={
+                            <Admin>
+                              <AdminSaudeSecrets />
+                            </Admin>
                           }
                         />
                         <Route

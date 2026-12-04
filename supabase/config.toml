@@ -110,3 +110,8 @@ verify_jwt = false
 # Não lê banco nem dados do usuário — resposta é apenas {status, version, timestamp}.
 [functions.health]
 verify_jwt = false
+
+# Diagnostico admin-only de secrets de IA/integracoes (F1113).
+# Devolve apenas {presente, tamanho} — nunca o valor. Exige JWT de admin.
+[functions.secrets-health]
+verify_jwt = true

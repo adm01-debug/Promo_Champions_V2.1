@@ -20,6 +20,7 @@ export const adminOnlyRoutes: readonly string[] = [
   '/admin/platform-slo',
   '/admin/web-vitals',
   '/admin/ranking-api',
+  '/admin/saude-secrets',
   '/admin/tarefas',
   '/admin/webhooks-dead-letters',
   '/admin/webhooks-timeline',
