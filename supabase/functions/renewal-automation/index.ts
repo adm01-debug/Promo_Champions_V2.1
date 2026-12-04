@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { partitionNotificationBatch } from "../_shared/notification-categories.ts";
@@ -8,7 +9,6 @@ import {
   getUserClient,
   UnauthorizedError,
 } from "../_shared/auth-client.ts";
-import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 interface RenewalRow {
   id: string;
@@ -25,24 +25,22 @@ Deno.serve(withRequestId("renewal-automation", async (req, _ctx) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Detecta riscos e cria tarefas/notificações de renovação para todos
-    // os owners — exige JWT de usuário com papel admin/manager.
-    // Job interno (service_role ou X-Cron-Secret do pg_cron) roda sem
-    // usuario; chamada de usuario continua exigindo papel admin/manager.
-    let authorizedByCron = false;
-    try {
-      const serviceClient = getServiceClient("renewal-automation: leitura do segredo de cron");
-      authorizedByCron = await isAuthorizedCronRequest(req, async () => {
-        const { data, error } = await serviceClient.from("_internal_secrets").select("value").eq("key", "coaching_cron_secret").maybeSingle();
-        if (error) throw error;
-        return (data as { value?: string | null } | null)?.value;
-      });
-    } catch (authError) {
-      console.error("renewal-automation cron authorization unavailable:", authError);
-      return new Response(JSON.stringify({ error: "authorization_unavailable" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    if (!authorizedByCron) {
+    // Chamada de usuario (admin/manager) OU do pg_cron (X-Cron-Secret /
+    // service_role), que roda sem JWT de usuario.
+    // Bypass de RLS necessario: automacao de renovacoes cobre contratos e owners de toda a equipe.
+    const serviceClient = getServiceClient(
+      "automacao de renovacoes cobre contratos e owners de toda a equipe",
+    );
+    const isCronCall = await isAuthorizedCronRequest(req, async () => {
+      const { data, error } = await serviceClient
+        .from("_internal_secrets")
+        .select("value")
+        .eq("key", "coaching_cron_secret")
+        .maybeSingle();
+      if (error) throw error;
+      return (data as { value?: string | null } | null)?.value;
+    });
+    if (!isCronCall) {
       let caller;
       try {
         caller = await getUserClient(req);
@@ -67,11 +65,7 @@ Deno.serve(withRequestId("renewal-automation", async (req, _ctx) => {
         });
       }
     }
-
-    // Bypass de RLS necessário: renovações e tarefas cobrem toda a equipe.
-    const supabase = getServiceClient(
-      "automacao de renovacoes cobre contratos e owners de toda a equipe",
-    );
+    const supabase = serviceClient;
 
     // 1) Atualiza status via RPC
     const { data: riskUpdated } = await supabase.rpc("detect_renewal_risks");
