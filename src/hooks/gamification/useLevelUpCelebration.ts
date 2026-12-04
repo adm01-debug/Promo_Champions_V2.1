@@ -20,15 +20,40 @@ export function useLevelUpCelebration() {
     useCelebration();
   const celebratedLevelsRef = useRef<Set<string>>(new Set());
   const celebratedMilestonesRef = useRef<Set<string>>(new Set());
+  const isMountedRef = useRef(true);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const intervalsRef = useRef<ReturnType<typeof setInterval>[]>([]);
 
-  // Clear celebrated events on component unmount
+  // Clear celebrated events and pending animations on component unmount
   useEffect(() => {
-    const celebratedLevels = celebratedLevelsRef.current;
-    const celebratedMilestones = celebratedMilestonesRef.current;
+    isMountedRef.current = true;
     return () => {
-      celebratedLevels.clear();
-      celebratedMilestones.clear();
+      isMountedRef.current = false;
+      celebratedLevelsRef.current.clear();
+      celebratedMilestonesRef.current.clear();
+      timersRef.current.forEach(clearTimeout);
+      intervalsRef.current.forEach(clearInterval);
+      timersRef.current = [];
+      intervalsRef.current = [];
     };
+  }, []);
+
+  const later = useCallback((fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      if (!isMountedRef.current) return;
+      fn();
+    }, ms);
+    timersRef.current.push(id);
+    return id;
+  }, []);
+
+  const every = useCallback((fn: () => void, ms: number) => {
+    const id = setInterval(() => {
+      if (!isMountedRef.current) return;
+      fn();
+    }, ms);
+    intervalsRef.current.push(id);
+    return id;
   }, []);
 
   const triggerLevelUp = useCallback(
@@ -60,8 +85,8 @@ export function useLevelUpCelebration() {
       if (celebratedMilestonesRef.current.has(key)) return;
       celebratedMilestonesRef.current.add(key);
 
-      // Import confetti dynamically
       const confetti = (await import('canvas-confetti')).default;
+      if (!isMountedRef.current) return;
 
       // Fire-themed celebration for streak milestones
       const fireColors = [
@@ -95,7 +120,7 @@ export function useLevelUpCelebration() {
       });
 
       // Center burst with delay
-      setTimeout(() => {
+      later(() => {
         confetti({
           particleCount: 150,
           spread: 120,
@@ -110,7 +135,7 @@ export function useLevelUpCelebration() {
       const duration = 2000;
       const end = Date.now() + duration;
 
-      const fireInterval = setInterval(() => {
+      const fireInterval = every(() => {
         if (Date.now() > end) {
           clearInterval(fireInterval);
           return;
@@ -130,7 +155,7 @@ export function useLevelUpCelebration() {
       }, 50);
 
       // Final big burst
-      setTimeout(() => {
+      later(() => {
         confetti({
           particleCount: 200,
           spread: 160,
@@ -146,19 +171,20 @@ export function useLevelUpCelebration() {
         `${event.salespersonName} completou ${event.streakDays} dias consecutivos!`
       );
     },
-    [sendPushNotification]
+    [later, every, sendPushNotification]
   );
 
   const triggerNewRecordCelebration = useCallback(
     async (salespersonName: string, newRecord: number) => {
       const confetti = (await import('canvas-confetti')).default;
+      if (!isMountedRef.current) return;
 
       // Golden celebration for new record
       const colors = ['#FFD700', '#FFC107', '#FF9800', '#FF5722'];
 
       // Multiple bursts for epic effect
       for (let i = 0; i < 3; i++) {
-        setTimeout(() => {
+        later(() => {
           confetti({
             particleCount: 50,
             spread: 60,
@@ -175,7 +201,7 @@ export function useLevelUpCelebration() {
         `${salespersonName} bateu seu recorde com ${newRecord} dias seguidos!`
       );
     },
-    [sendPushNotification]
+    [later, sendPushNotification]
   );
 
   return {
