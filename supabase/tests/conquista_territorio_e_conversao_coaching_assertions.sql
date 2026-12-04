@@ -36,25 +36,11 @@
 
 BEGIN;
 
--- A migration que conserta o trigger so chega ao banco de produção DEPOIS do
--- merge, pelo workflow Auto Apply Migrations. O job SQL Suites roda contra
--- produção a cada PR, então nesta branch o banco ainda tem a versão antiga do
--- trigger e esta suite falharia por um defeito que ela mesma está consertando.
--- Aqui ela se declara PULADA até a migration estar aplicada; depois do merge,
--- com o trigger novo em produção, passa a cobrar o comportamento de verdade.
-SELECT COALESCE((
-  SELECT pg_get_triggerdef(t.oid) ILIKE '%won%'
-    FROM pg_trigger t
-    JOIN pg_class c ON c.oid = t.tgrelid
-   WHERE c.relname = 'sales' AND t.tgname = 'tr_territory_conquest'
-), true) AS trigger_antigo
-\gset
-
-\if :trigger_antigo
-  \echo 'PULADO: tr_territory_conquest ainda filtra status cru - migration 20261208270000 nao aplicada neste banco'
-  ROLLBACK;
-  \quit
-\endif
+-- A migration que conserta o trigger so chega ao banco DEPOIS do merge
+-- (workflow Auto Apply Migrations). O job SQL Suites roda contra producao
+-- a cada PR, entao esta suite se declara pre-migration: enquanto o trigger
+-- antigo estiver em producao, scripts/run-sql-tests.sh a pula com aviso.
+-- pre-migration: SELECT CASE WHEN COALESCE((SELECT pg_get_triggerdef(t.oid) LIKE '%new.status%' FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE c.relname = 'sales' AND t.tgname = 'tr_territory_conquest'), false) THEN 0 ELSE 1 END
 
 -- Serializa execuções simultâneas (CI de várias PRs no mesmo banco).
 SELECT pg_advisory_xact_lock(hashtext('supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql'));
