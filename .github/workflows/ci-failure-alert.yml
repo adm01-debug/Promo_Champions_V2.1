@@ -44,7 +44,7 @@ permissions:
 jobs:
   alert:
     name: Notify N8N on main failure
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     # Sem job-level if: quando todos os jobs ficam skipped, o GitHub Actions
     # marca o workflow como "failure". A guarda foi movida para dentro do step.

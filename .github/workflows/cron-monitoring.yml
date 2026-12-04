@@ -34,7 +34,7 @@ concurrency:
 jobs:
   deno-regression:
     name: Deno — cron-failure-alerter suite
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     # Etapa 18: nunca executa em PRs de fork (sem acesso a secrets)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -99,7 +99,7 @@ jobs:
   # (auditoria 2026-10). Notifica no Slack quando SLACK_CI_WEBHOOK_URL existir.
   notify-failure:
     name: Notify on failure
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     needs: [deno-regression]
     if: failure()

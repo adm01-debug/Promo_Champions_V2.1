@@ -34,7 +34,7 @@ env:
 jobs:
   detect-changes:
     name: Detect Changes
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
       has-code: ${{ steps.check.outputs.has_code }}
@@ -68,7 +68,7 @@ jobs:
   # toca markdown, onde os jobs de código são pulados.
   instrucoes-agentes:
     name: Agent Instructions Integrity (GA02)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       HUSKY: 0
@@ -88,7 +88,7 @@ jobs:
 
   lint-and-typecheck:
     name: Lint & Type Check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     needs: detect-changes
     if: needs.detect-changes.outputs.has-code == 'true'
@@ -165,7 +165,7 @@ jobs:
   # são proibidos. Regras de diff só rodam com a base disponível (fetch-depth: 0).
   migrations-gate:
     name: Migrations Gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: detect-changes
     if: needs.detect-changes.outputs.has-code == 'true'
@@ -195,7 +195,7 @@ jobs:
   # como required, bloquearia todo merge (inclusive a PR do próprio fix).
   security-audit:
     name: Security Audit (production deps)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: detect-changes
     if: needs.detect-changes.outputs.has-code == 'true'
@@ -220,7 +220,7 @@ jobs:
 
   test:
     name: Unit Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     needs: lint-and-typecheck
     env:
@@ -290,7 +290,7 @@ jobs:
 
   edge-functions-lint:
     name: Edge Functions Lint (deno)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: detect-changes
     if: needs.detect-changes.outputs.has-code == 'true'
@@ -335,7 +335,7 @@ jobs:
   #          credencial inválida ('Invalid API key') avisam sem reprovar.
   deno-tests:
     name: Edge Functions Tests (deno)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: detect-changes
     # Forks não recebem secrets — o tier live pularia sempre; unit segue útil.
@@ -376,7 +376,7 @@ jobs:
   # ausente, documenta o comando e não reprova.
   sql-tests:
     name: SQL Suites (static + remote)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     needs: detect-changes
     if: needs.detect-changes.outputs.has-code == 'true'
@@ -416,7 +416,7 @@ jobs:
   # comando documentado no summary e passa.
   k6-smoke:
     name: k6 Load Smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     needs: detect-changes
     if: needs.detect-changes.outputs.has-code == 'true' || github.event_name == 'workflow_dispatch'
@@ -460,7 +460,7 @@ jobs:
 
   e2e:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: lint-and-typecheck
     # Só em PRs internas humanas (job pesado). A execução exige configuração
@@ -568,7 +568,7 @@ jobs:
 
   build:
     name: Build Check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     needs: lint-and-typecheck
     env:
@@ -598,7 +598,7 @@ jobs:
 
   lighthouse:
     name: Lighthouse Performance Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: build
     if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
@@ -636,7 +636,7 @@ jobs:
 
   bundle-size:
     name: Bundle Size Check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     needs: build
     if: github.event_name == 'pull_request'
@@ -670,7 +670,7 @@ jobs:
 
   gen-types-drift:
     name: Supabase Types Drift
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: detect-changes
     # Not a required check — needs SUPABASE_ACCESS_TOKEN; skips gracefully without it.
@@ -714,7 +714,7 @@ jobs:
 
   ci-gate:
     name: CI Gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     # Os 3 jobs que eram required checks antes (security-audit e
     # edge-functions-lint são informativos — intencionalmente fora do gate)
@@ -734,7 +734,7 @@ jobs:
 
   notify-failure:
     name: Notify on failure
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     # lighthouse fica de fora — falha por ambiente, e alarme cronicamente falso
     # ensina a ignorar alarmes. e2e entra: credencial inválida agora falha de

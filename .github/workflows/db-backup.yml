@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   backup:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # pg_dump exige major do cliente >= major do servidor. O Supabase roda
     # Postgres 17 — a tag do `docker run` abaixo precisa acompanhar essa major.
     # (O job NÃO pode usar `container: postgres:17`: upload-artifact precisa do
