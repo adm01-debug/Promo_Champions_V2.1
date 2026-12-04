@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { useIdleTimeout } from '@/hooks/useIdleTimeout';
+import { useToast } from '@/hooks/use-toast';
 
 interface Salesperson {
   id: string;
@@ -30,6 +32,10 @@ interface AuthContextType {
   refreshSalesperson: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  /** Verdadeiro no último minuto antes do logout por inatividade. */
+  idleWarning: boolean;
+  /** Reinicia o contador de inatividade (mantém a sessão aberta). */
+  stayActive: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -141,6 +147,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.location.href = '/auth';
   }, []);
 
+  const { toast } = useToast();
+
+  const { showWarning, stayActive } = useIdleTimeout({
+    enabled: Boolean(user),
+    onTimeout: () => {
+      toast({
+        title: 'Sessão encerrada por inatividade',
+        description: 'Por segurança, você foi desconectado após 30 minutos sem atividade.',
+        variant: 'destructive',
+      });
+      void signOut();
+    },
+    warningMs: 60 * 1000,
+  });
+
   const value = useMemo(
     () => ({
       user,
@@ -150,8 +171,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshSalesperson,
       signIn,
       signOut,
+      idleWarning: showWarning,
+      stayActive,
     }),
-    [user, session, salesperson, isLoading, refreshSalesperson, signIn, signOut]
+    [
+      user,
+      session,
+      salesperson,
+      isLoading,
+      refreshSalesperson,
+      signIn,
+      signOut,
+      showWarning,
+      stayActive,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
