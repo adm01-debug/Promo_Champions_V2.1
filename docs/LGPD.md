@@ -94,8 +94,16 @@ Limitações conhecidas (verdade acima de validação):
 - `email_opt_outs` tem o e-mail substituído pelo tombstone: o endereço
   anonimizado deixa de suprimir envios futuros para o e-mail real (efeito
   aceitável — o titular pediu eliminação; novos opt-outs recriam a linha).
-- PII embutida em JSONB livre (`metadata`, `payload`, `notes` de tabelas
-  fora da lista) não é varrida — revisão manual quando apontada.
+- PII embutida em JSONB livre (`metadata`, `payload`, etc.) passa a ser
+  varrida por `public.anonymize_jsonb_pii()` (migration
+  `20261208120000_jsonb_pii_varredura_automatica.sql`): descobre as colunas
+  `jsonb`/`json` no catálogo e troca só as folhas cuja chave é identificadora
+  (e-mail, telefone, IP, CPF/CNPJ, nome) **e** cujo valor é identificador do
+  titular. Rode antes com `p_dry_run := true` para ver o que seria alterado.
+  Texto livre (`notes`, `description`) continua fora — o match é por chave,
+  não por substring.
+otes, description) continua fora — o match é por chave,
+  não por substring.
 
 ## 5. Base legal resumida
 
