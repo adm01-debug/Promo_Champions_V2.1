@@ -49,6 +49,7 @@
 | idx_sla_violations_sale_id | btree | sale_id | não | sim |  | `CREATE INDEX idx_sla_violations_sale_id ON public.sla_violations USING btree (sale_id)` |
 | idx_sla_violations_status | btree | status | não | sim |  | `CREATE INDEX idx_sla_violations_status ON public.sla_violations USING btree (status)` |
 | sla_violations_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX sla_violations_pkey ON public.sla_violations USING btree (id)` |
+| uq_sla_violations_abertas | btree | sale_id, stage | sim | sim | `(resolved_at IS NULL)` | `CREATE UNIQUE INDEX uq_sla_violations_abertas ON public.sla_violations USING btree (sale_id, stage) WHERE (resolved_at IS NULL)` |
 
 
 ## Policies (RLS)

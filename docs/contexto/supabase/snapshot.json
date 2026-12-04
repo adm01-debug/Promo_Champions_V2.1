@@ -84418,12 +84418,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "Soft-delete de activities antigas (preserva historico; activities_archive nao existe).",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "4c189fc2bee0ceea",
+        "definition_sha": "48d37909120dcc5e",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -85316,12 +85316,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "Atualiza o estagio (sales.status) de varias vendas. deals nao existe neste banco.",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "1f47ceb9bc986d2b",
+        "definition_sha": "d9910323a1f15f5c",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -85965,7 +85965,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "afdf8c2208178c5f",
+        "definition_sha": "628a5dd4cc4993e3",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -90649,11 +90649,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/usePermissions.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261117020000_role_permissions_admin.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -91391,7 +91395,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 163,
+          "code_total_files": 164,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
@@ -95084,9 +95088,13 @@
             {
               "file": "supabase/functions/broadcast-sale-notification/index.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/functions/execute-workflow/index.ts",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -96251,13 +96259,9 @@
             {
               "file": "src/hooks/usePipeline.ts",
               "hits": 1
-            },
-            {
-              "file": "src/hooks/useQuotes.ts",
-              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -122915,6 +122919,21 @@
       },
       {
         "columns": [
+          "sale_id",
+          "stage"
+        ],
+        "definition": "CREATE UNIQUE INDEX uq_sla_violations_abertas ON public.sla_violations USING btree (sale_id, stage) WHERE (resolved_at IS NULL)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "uq_sla_violations_abertas",
+        "predicate": "(resolved_at IS NULL)",
+        "schema": "public",
+        "table": "sla_violations"
+      },
+      {
+        "columns": [
           "acknowledged_by"
         ],
         "definition": "CREATE INDEX idx_slow_query_alerts_acknowledged_by_fk ON public.slow_query_alerts USING btree (acknowledged_by)",
@@ -135921,6 +135940,21 @@
         "name": "20261202110000_scheduled_report_runs_entrega",
         "statements": null,
         "version": "20261202110000"
+      },
+      {
+        "name": "20261202120000_corrige_rpcs_deals_e_activities_archive",
+        "statements": null,
+        "version": "20261202120000"
+      },
+      {
+        "name": "20261202190000_sla_politicas_reseed_e_estagio_canonico",
+        "statements": null,
+        "version": "20261202190000"
+      },
+      {
+        "name": "20261202200000_role_permissions_admin_curinga",
+        "statements": null,
+        "version": "20261202200000"
       }
     ],
     "policies": [

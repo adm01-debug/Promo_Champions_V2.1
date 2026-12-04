@@ -1164,6 +1164,7 @@ Uso e tamanho em `stats.md`.
 | public.sla_violations | idx_sla_violations_sale_id | btree | sale_id | não | sim |  |
 | public.sla_violations | idx_sla_violations_status | btree | status | não | sim |  |
 | public.sla_violations | sla_violations_pkey | btree | id | sim | sim |  |
+| public.sla_violations | uq_sla_violations_abertas | btree | sale_id, stage | sim | sim | `(resolved_at IS NULL)` |
 | public.slow_query_alerts | idx_slow_query_alerts_acknowledged_by_fk | btree | acknowledged_by | não | sim |  |
 | public.slow_query_alerts | idx_slow_query_alerts_last_detected | btree | last_detected_at | não | sim |  |
 | public.slow_query_alerts | slow_query_alerts_active_uk | btree | query_hash | sim | sim | `(acknowledged_at IS NULL)` |

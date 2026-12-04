@@ -6,16 +6,13 @@ AS $function$
 DECLARE
   v_archived_count INTEGER;
 BEGIN
-  WITH archived AS (
-    DELETE FROM activities
-    WHERE created_at < NOW() - (p_days_old || ' days')::INTERVAL
-    RETURNING *
-  )
-  INSERT INTO activities_archive
-  SELECT * FROM archived;
-  
+  UPDATE public.activities
+     SET deleted_at = NOW(),
+         delete_reason = COALESCE(delete_reason, 'archived_automaticamente')
+   WHERE deleted_at IS NULL
+     AND created_at < NOW() - make_interval(days => GREATEST(p_days_old, 1));
+
   GET DIAGNOSTICS v_archived_count = ROW_COUNT;
-  
   RETURN v_archived_count;
 END;
 $function$

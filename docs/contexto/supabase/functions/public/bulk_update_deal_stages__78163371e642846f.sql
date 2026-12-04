@@ -6,12 +6,17 @@ AS $function$
 DECLARE
   v_updated_count INTEGER;
 BEGIN
-  UPDATE deals
-  SET stage = p_new_stage, updated_at = NOW()
-  WHERE id = ANY(p_deal_ids);
-  
+  IF p_deal_ids IS NULL OR cardinality(p_deal_ids) = 0 THEN
+    RETURN 0;
+  END IF;
+
+  UPDATE public.sales
+     SET status = p_new_stage,
+         updated_at = NOW()
+   WHERE id = ANY (p_deal_ids)
+     AND deleted_at IS NULL;
+
   GET DIAGNOSTICS v_updated_count = ROW_COUNT;
-  
   RETURN v_updated_count;
 END;
 $function$

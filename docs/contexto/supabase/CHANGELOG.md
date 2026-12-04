@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-04 11:34 UTC
+
+- **functions** alterado (7): `public.archive_old_activities(p_days_old integer)`, `public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text)`, `public.check_sla_violations()`, `public.get_user_permissions()`, `public.has_role(_user_id uuid, _role app_role)`, `public.send_notification(p_user_id uuid, p_type text, p_title text, p_message text, p_category text, p_priority text, p_action_url text, p_action_label text, p_metadata jsonb)`, `public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer)`
+- **indexes** adicionado (1): `public.uq_sla_violations_abertas`
+- **migrations** adicionado (3): `20261202120000_20261202120000_corrige_rpcs_deals_e_activities_archive`, `20261202190000_20261202190000_sla_politicas_reseed_e_estagio_canonico`, `20261202200000_20261202200000_role_permissions_admin_curinga`
+
 ## 2026-12-03 22:04 UTC
 
 - **realtime** adicionado (1): `supabase_realtime_messages_publication:realtime.messages`
