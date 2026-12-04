@@ -7730,7 +7730,7 @@
    "hooks_exportados": [
     "useSupplierMutations"
    ],
-   "linhas": 219,
+   "linhas": 221,
    "dominio": "hooks/suppliers",
    "tabelas": [
     "supplier_products",

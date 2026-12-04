@@ -1491,7 +1491,7 @@
   {
    "arquivo": "src/hooks/suppliers/useSupplierMutations.test.tsx",
    "tipo": "unit",
-   "linhas": 135,
+   "linhas": 137,
    "testa": [
     "src/hooks/suppliers/useSupplierMutations.ts"
    ],

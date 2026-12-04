@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6c88fbfc50` · branch `main` · 2026-12-04 14:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `651ed5a43f` · branch `main` · 2026-12-04 19:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3059,6 +3059,7 @@ _nenhum item encontrado_
 | `const t = now + i * 0.22;` | `src/hooks/race/useRaceSounds.ts` |
 | `const base = Math.max(gap * 0.15, leaderTotal * 0.02, 500);` | `src/hooks/race/useRaceWhatIf.ts` |
 | `* Vendedores sem nenhuma venda com custo são omitidos (evita 0% enganoso).` | `src/hooks/reports/salesReportHelpers.ts` |
+| `// record_price_history() grava em price_alerts quando a variação passa de 5%.` | `src/hooks/suppliers/useSupplierMutations.ts` |
 | `const forecastWinRate = winRate * 0.4 + recentWinRate * 0.6;` | `src/hooks/win-loss/useWinLossAggregations.ts` |
 | `const score = Math.round(wr * 0.5 + ticketNorm * 0.25 + cycleNorm * 0.25);` | `src/hooks/win-loss/useWinLossSalespersonScore.ts` |
 | `* (default) ≈ 68% confidence; configurable via `confidenceZ` for other coverages.` | `src/hooks/win-loss/useWinLossScenarios.ts` |
@@ -3069,8 +3070,7 @@ _nenhum item encontrado_
 | `* 20 – 40% → saudável (warning)` | `src/lib/markupHelpers.ts` |
 | `* < 20% → crítico (destructive)` | `src/lib/markupHelpers.ts` |
 | `* >= 40% → excelente (success)` | `src/lib/markupHelpers.ts` |
-| `Math.abs(delta) < lastHist * 0.02 ? 'flat' : delta > 0 ? 'up' : 'down';` | `src/lib/revenueForecast/forecastEngine.ts` |
-| … +80 linhas — lista completa em `context.json` | |
+| … +81 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
