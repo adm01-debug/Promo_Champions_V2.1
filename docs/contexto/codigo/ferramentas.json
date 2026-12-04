@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2690)",
-   "SQL (756)",
+   "TypeScript (2693)",
+   "SQL (760)",
    "Markdown (248)",
    "JavaScript (78)",
    "YAML (34)",
@@ -1374,7 +1374,7 @@
   {
    "arquivo": "docs/LGPD.md",
    "titulo": "LGPD — Conformidade no Promo Champions V2.1",
-   "linhas": 142
+   "linhas": 150
   },
   {
    "arquivo": "docs/PROCESSOS.md",
@@ -1414,7 +1414,7 @@
   {
    "arquivo": "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
    "titulo": "SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY`",
-   "linhas": 65
+   "linhas": 83
   },
   {
    "arquivo": "docs/SECRETS_ROTATION.md",
@@ -1620,6 +1620,7 @@
    "FORMAT",
    "FRESHDESK_API_KEY",
    "FRESHDESK_DOMAIN",
+   "FUNCTION_NAME",
    "INTERCOM_ACCESS_TOKEN",
    "METRICS_INGEST_TOKEN",
    "METRICS_INGEST_URL",

@@ -36,6 +36,8 @@
   "supabase/functions/_shared/ai-gateway.ts",
   "supabase/functions/_shared/alert-escalation.ts",
   "supabase/functions/_shared/alert-escalation_test.ts",
+  "supabase/functions/_shared/auth-client-canary.ts",
+  "supabase/functions/_shared/auth-client-canary_test.ts",
   "supabase/functions/_shared/auth-client.ts",
   "supabase/functions/_shared/business-date.ts",
   "supabase/functions/_shared/campaign-health.test.ts",

@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 740,
+ "migrations": 743,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -238,6 +238,7 @@
   "admin_top_queries",
   "aggregate_sales_stats",
   "anonymize_data_subject",
+  "anonymize_jsonb_pii",
   "aplicar_decisao_credito",
   "append_agent_step",
   "approve_agent_run",
@@ -463,6 +464,9 @@
   "is_salesperson_active",
   "is_valid_status_transition",
   "is_webhook_host_allowed",
+  "jsonb_folhas",
+  "jsonb_pii_keys",
+  "jsonb_pii_reescrever",
   "log_audit",
   "log_audit_event",
   "log_data_access",

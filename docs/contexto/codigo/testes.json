@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 361,
+ "total": 363,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 283
+  "unit": 284
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 269
+   "arquivos": 270
   },
   {
    "padrao": "tests/",
@@ -2334,6 +2334,15 @@
    "casos": 13
   },
   {
+   "arquivo": "src/test/action-items-viram-tarefas.test.ts",
+   "tipo": "unit",
+   "linhas": 173,
+   "testa": [
+    "src/hooks/conversational/useCreateActivitiesFromSummary.ts"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "src/test/activities-bets-migration.test.ts",
    "tipo": "unit",
    "linhas": 56,
@@ -3068,6 +3077,7 @@
   "supabase/tests/cron_jobs_diagnostics.sql",
   "supabase/tests/dados_de_teste_diagnostics.sql",
   "supabase/tests/db01_default_acl_assertions.sql",
+  "supabase/tests/jsonb_pii_varredura_assertions.sql",
   "supabase/tests/quote-to-sale-stress.sql",
   "supabase/tests/retry_dispatcher_assertions.sql",
   "supabase/tests/rls_test_suite.sql",
@@ -3206,6 +3216,7 @@
   "src/hooks/cadences/useCadenceReport.ts": 2,
   "src/hooks/cadences/useTodaysQuoteCadenceTasks.ts": 1,
   "src/hooks/conversational/useCompetitorsRegistry.ts": 2,
+  "src/hooks/conversational/useCreateActivitiesFromSummary.ts": 1,
   "src/hooks/conversational/useLiveIntelligenceFeed.ts": 2,
   "src/hooks/crm/client360Ganhas.ts": 1,
   "src/hooks/crm/useClient360.ts": 1,
@@ -3599,7 +3610,6 @@
    "src/hooks/conversational/useCoachingScorecard.ts",
    "src/hooks/conversational/useCompetitorMentions.ts",
    "src/hooks/conversational/useConversationMetrics.ts",
-   "src/hooks/conversational/useCreateActivitiesFromSummary.ts",
    "src/hooks/conversational/useCriticalMoments.ts",
    "src/hooks/conversational/useDiarizeRecording.ts",
    "src/hooks/conversational/useObjectionAnalysis.ts",

@@ -12608,7 +12608,7 @@
    "modulo": "hooks/conversational",
    "arquivos": 18,
    "testes": 2,
-   "linhas": 1753,
+   "linhas": 1758,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -20517,7 +20517,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 22,
+   "testes": 23,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

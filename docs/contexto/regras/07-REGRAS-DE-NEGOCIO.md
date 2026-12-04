@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `babc17cd2d` · branch `main` · 2026-12-04 13:46 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8b4076aa7f` · branch `main` · 2026-12-04 14:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `chat_conversations` | `updated_at` | default now() |
 | `chat_messages` | `id` | default gen_random_uuid() |
 | `chat_messages` | `conversation_id` | obrigatório |
-| … +2695 linhas — lista completa em `context.json` | | |
+| … +2697 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -938,6 +938,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `revoke_voice_recording_consent` | nao_autenticado | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
 | `revoke_voice_recording_consent` | sem_permissao_para_revogar_consentimento | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
 | `revoke_voice_recording_consent` | telefone_invalido | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `anonymize_jsonb_pii` | forbidden: somente admin/manager ou service_role podem varrer PII em JSONB | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
+| `anonymize_jsonb_pii` | pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip) | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
+| `anonymize_jsonb_pii` | sem primary key de coluna unica: update por caminho nao aplicavel | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
 | `compute_cohort_retention` | Cohort não encontrado ou sem permissão | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
@@ -3666,7 +3669,7 @@ _nenhum item encontrado_
 | `const daysInPipeline = Math.floor((Date.now() - new Date(firstEntry.entered_at).getTime()) / (1000 * 60 * 60 * 24));` | `supabase/functions/lead-scoring/index.ts` |
 | `const tasksSince = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/lead-scoring/index.ts` |
 | `const since30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)` | `supabase/functions/pipeline-pulse-aggregator/index.ts` |
-| … +170 linhas — lista completa em `context.json` | |
+| … +171 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4278,7 +4281,7 @@ _nenhum item encontrado_
 | Falha ao copiar | `src/components/win-loss/WebhookSubscriptionLatestList.tsx` |
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
-| … +738 linhas — lista completa em `context.json` | |
+| … +739 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4385,7 +4388,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2357 testes em 319 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2367 testes em 320 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4460,6 +4463,7 @@ _nenhum item encontrado_
 | `src/hooks/auth/useMfaEnforcement.test.ts` | 10 | deveExigirCadastroDeFator — guard de 2FA obrigatorio · flag desligada nao exige nada, mesmo sem fator · enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar · com fator verificado nao redireciona … |
 | `src/hooks/conversational/useLiveIntelligenceFeed.test.ts` | 10 | montarFeed — feed de inteligencia a partir do banco · nao inventa nada: sem linha no banco, feed vazio · transforma objecao, dica de coaching e momento-chave em cartoes · aceita objecao como objeto {text} e descarta item vazio … |
 | `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |
+| `src/test/action-items-viram-tarefas.test.ts` | 10 | ${FN}: action item vira tarefa, não atividade · não usa mais os literais que estouravam 22P02 · insere em public.tasks com task_type/task_status válidos · mapeia a prioridade PT-BR da IA para task_priority … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
 | `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
 | `src/components/sequences/sendTimeHelpers.test.ts` | 9 | formatWindow · formata dia da semana e hora com dois digitos · usa interrogacao para dia fora da faixa · normalizeScore … |
@@ -4688,8 +4692,7 @@ _nenhum item encontrado_
 | `supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts` | 2 | fn_admin_list_dead_letter_ingest_jobs — anon (403) · fn_admin_replay_dead_letter_ingest_job — anon (403) |
 | `tests/e2e/auth-logout.spec.ts` | 2 | Auth — logout desktop · signOut limpa sessão e redireciona para /auth |
 | `tests/e2e/mobile-auth-smoke.spec.ts` | 2 | Mobile smoke • ${name} · redireciona deep link → /auth → faz login → volta ao deep link → sign-out |
-| `tests/e2e/quote-to-sale-api-forbidden.spec.ts` | 2 | API: 403 + [FORBIDDEN] via chamada REST direta · POST /rest/v1/rpc/fn_convert_quote_to_sale devolve [FORBIDDEN] |
-| … +19 linhas — lista completa em `context.json` | | |
+| … +20 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

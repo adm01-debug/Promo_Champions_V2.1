@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `babc17cd2d6261dd6a0af1a70fb06134d1f00ebd` (2026-12-04T10:44:09-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8b4076aa7fd3c52a5942bf14394a00169ca44b40` (2026-12-04T10:51:19-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2690), SQL (756), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2693), SQL (760), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3892 |
-| arquivos_codigo | 2771 |
-| linhas_codigo | 471473 |
+| arquivos_total | 3899 |
+| arquivos_codigo | 2774 |
+| linhas_codigo | 471784 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,9 +46,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 497 |
 | edge_functions | 176 |
 | tabelas | 423 |
-| migrations | 740 |
+| migrations | 743 |
 | cron_jobs | 42 |
-| testes | 361 |
+| testes | 363 |
 | workflows | 32 |
 | scripts | 78 |
 | docs_md | 248 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1125), src/pages (176), src/contexts (5)
 - hooks: src/hooks (485), src/contexts (6), src/components (4)
 - servicos_logica: src/lib (56), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (269), tests/ (59), outro (19)
+- testes: co-localizado (*.test) (270), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -599,18 +599,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28630 nós · 80986 arestas · 1272 comunidades · grafo do commit `babc17cd`
-- comunidades maiores: schema.sql (578), Card (538), Parcial (501) (496), Índice (395), cn (371), PageTransition (343), @tanstack/react-query (336), Parcial (325) (323), public (259), DialogContent (256), SelectContent (256), public.sales (250)
+- 28656 nós · 81034 arestas · 1265 comunidades · grafo do commit `8b4076aa`
+- comunidades maiores: Card (661), schema.sql (588), Parcial (501) (495), cn (435), Parcial (325) (323), getCorsHeaders (317), SelectContent (313), @tanstack/react-query (306), Button (296), public.sales (264), lucide-react (261), public (260)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
-- package-lock.json (28)
-- package.json (26)
+- package-lock.json (26)
+- package.json (24)
 - deno.lock (14)
-- src/integrations/supabase/types.ts (14)
-- CHANGELOG.md (13)
+- src/integrations/supabase/types.ts (13)
+- CHANGELOG.md (11)
 - src/routes/AppRoutes.tsx (10)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/routeAccess.ts (8)
@@ -756,7 +756,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/FUNCIONALIDADES_SISTEMA.md` — 📋 Levantamento Completo de Funcionalidades — Sales Arena (601 linhas)
 - `docs/GAPS_CLASSE_MUNDIAL.md` — 🌍 Análise de Gaps — Promo Champions vs CRMs de Classe Mundial (283 linhas)
 - `docs/HOTFIX.md` — Procedimento de hotfix (53 linhas)
-- `docs/LGPD.md` — LGPD — Conformidade no Promo Champions V2.1 (142 linhas)
+- `docs/LGPD.md` — LGPD — Conformidade no Promo Champions V2.1 (150 linhas)
 - `docs/PROCESSOS.md` — Processos — rituais que sobrevivem a uma pessoa (99 linhas)
 - `docs/REPORTING_BI_COMPLETE.md` — Reporting & BI — estado em 2026-10-18 (71 linhas)
 - `docs/RLS_AUDIT_QUERIES.md` — Queries de auditoria RLS / grants — executar no banco real (187 linhas)
@@ -764,7 +764,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/ROLLBACK.md` — Procedimento de Rollback (31 linhas)
 - `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (369 linhas)
 - `docs/SCHEMA_CONVENTIONS.md` — SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1) (52 linhas)
-- `docs/SEC-08_SERVICE_ROLE_AUDIT.md` — SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY` (65 linhas)
+- `docs/SEC-08_SERVICE_ROLE_AUDIT.md` — SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY` (83 linhas)
 - `docs/SECRETS_ROTATION.md` — Rotação de Secrets — Inventário e Política (134 linhas)
 - `docs/SECURITY.md` — Security Guidelines (135 linhas)
 - `docs/SECURITY_HARDENING.md` — Hardening de Segurança — SECURITY DEFINER, RLS, Edge Functions & WAL (240 linhas)
@@ -786,6 +786,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `8b4076a` fix(db): action item da gravacao vira tarefa e para de estourar 22P02 (#900)
+- 2026-12-04 `56ab90a` ci: fixa os jobs em ubuntu-24.04 porque o label ubuntu-latest parou de receber runner (#895)
+- 2026-12-04 `0f8d51b` chore(ci): alinha o CLI do Supabase em 3.1.0 e o gate de drift para de mascarar a causa (#912)
+- 2026-12-04 `9bcaf09` fix(db): crons de risco e retry passam pelo dispatcher com auth (#918)
+- 2026-12-04 `7bf60af` feat(lgpd): varredura automatica de PII em JSONB livre (F2720) (#958)
+- 2026-12-04 `27551fb` feat(sec): canario USE_USER_CLIENT_ passa a existir de verdade (SEC-08) (#957)
 - 2026-12-04 `babc17c` fix(services): ranking-api volta a ser alcancavel pelo proprio token (verify_jwt=false) (#956)
 - 2026-12-04 `3f6da4d` feat(gamificação): grava a rivalidade da temporada ao escolher o rival (#928)
 - 2026-12-04 `cf3d2c2` feat(admin): botão para reexecutar o backfill da sequence de conversão (#921)
@@ -795,12 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `b37e628` fix(ci): destrava o Lint & Type Check que bloqueia todas as PRs (TS2550 + ratchet) (#959)
 - 2026-12-04 `adc1191` fix(db): corrige rpcs que apontavam para deals/activities_archive inexistentes (#938)
 - 2026-12-04 `60885cf` feat(ui): importa XLSX e exporta em XLSX/JSON na tela de import-export (#942)
-- 2026-12-04 `025787c` feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)
-- 2026-12-04 `21dbb55` fix(bi): ciclo de vendas e objecoes param de afirmar numero inventado (#887)
-- 2026-12-04 `9ea7d75` fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)
-- 2026-12-04 `d3f027e` feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)
-- 2026-12-04 `eba102d` fix(gamification): overlay de level-up so aparece quando o nivel sobe (#890)
-- 2026-12-04 `e86de8d` fix(bi): forecast para de contar venda ganha como pipeline aberto (#891)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

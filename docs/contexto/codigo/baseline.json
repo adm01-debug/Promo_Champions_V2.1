@@ -2,11 +2,41 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "babc17cd2d6261dd6a0af1a70fb06134d1f00ebd",
+  "commit": "8b4076aa7fd3c52a5942bf14394a00169ca44b40",
   "branch": "main",
-  "data_commit": "2026-12-04T10:44:09-03:00",
+  "data_commit": "2026-12-04T10:51:19-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8b4076a",
+    "data": "2026-12-04",
+    "assunto": "fix(db): action item da gravacao vira tarefa e para de estourar 22P02 (#900)"
+   },
+   {
+    "sha": "56ab90a",
+    "data": "2026-12-04",
+    "assunto": "ci: fixa os jobs em ubuntu-24.04 porque o label ubuntu-latest parou de receber runner (#895)"
+   },
+   {
+    "sha": "0f8d51b",
+    "data": "2026-12-04",
+    "assunto": "chore(ci): alinha o CLI do Supabase em 3.1.0 e o gate de drift para de mascarar a causa (#912)"
+   },
+   {
+    "sha": "9bcaf09",
+    "data": "2026-12-04",
+    "assunto": "fix(db): crons de risco e retry passam pelo dispatcher com auth (#918)"
+   },
+   {
+    "sha": "7bf60af",
+    "data": "2026-12-04",
+    "assunto": "feat(lgpd): varredura automatica de PII em JSONB livre (F2720) (#958)"
+   },
+   {
+    "sha": "27551fb",
+    "data": "2026-12-04",
+    "assunto": "feat(sec): canario USE_USER_CLIENT_ passa a existir de verdade (SEC-08) (#957)"
+   },
    {
     "sha": "babc17c",
     "data": "2026-12-04",
@@ -101,39 +131,9 @@
     "sha": "39fe7db",
     "data": "2026-12-04",
     "assunto": "feat(ui): criar playbook deixa de ser codigo morto (#898)"
-   },
-   {
-    "sha": "00fbb2e",
-    "data": "2026-12-04",
-    "assunto": "fix(services): bounce do Resend passa a suprimir o contato, nao o nosso remetente (#899)"
-   },
-   {
-    "sha": "2ed9196",
-    "data": "2026-12-04",
-    "assunto": "feat(crm): politica de SLA cadastravel e scan que enxerga o funil real (#901)"
-   },
-   {
-    "sha": "fbe4e38",
-    "data": "2026-12-04",
-    "assunto": "feat(ui): exporta relatorios em PDF e Excel alem do CSV (#941)"
-   },
-   {
-    "sha": "c77d149",
-    "data": "2026-12-04",
-    "assunto": "feat(services): as seis acoes do AutomationBuilder passam a executar de verdade (#903)"
-   },
-   {
-    "sha": "f83272a",
-    "data": "2026-12-04",
-    "assunto": "docs(seguranca): corrige promessa falsa de aviso de 5 minutos na sessao (#925)"
-   },
-   {
-    "sha": "1be24a6",
-    "data": "2026-12-04",
-    "assunto": "docs(adr): renumera o ADR de WebAuthn para ADR-011 (#929)"
    }
   ],
-  "arquivos_mudados_7d": 480,
+  "arquivos_mudados_7d": 514,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,11 +141,11 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 90
+    "mudancas": 91
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 82
+    "mudancas": 83
    },
    {
     "pasta": "src/components/admin",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 28
+    "mudancas": 26
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
+    "mudancas": 24
    },
    {
     "arquivo": "deno.lock",
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 13
+    "mudancas": 11
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -266,6 +266,26 @@
     "mudancas": 5
    },
    {
+    "arquivo": ".github/workflows/codeql.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": ".github/workflows/db-probe.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": ".github/workflows/migrations-drift.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": ".github/workflows/pr-checks.yml",
+    "mudancas": 4
+   },
+   {
     "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
     "mudancas": 4
    },
@@ -276,47 +296,27 @@
    {
     "arquivo": "docs/auditoria/funcionalidades-pendentes-2026-11-29/17-verificacoes-fechadas-2026-12-01.md",
     "mudancas": 4
-   },
-   {
-    "arquivo": "docs/pendencias/backlog-verificado.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/components/notifications/NotificationCenter.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/components/pricing/PricingIntelligenceHub.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/hooks/useEligibleBonuses.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 271
-   },
-   {
-    "autor": "github-actions[bot]",
-    "commits": 16
+    "commits": 274
    },
    {
     "autor": "dependabot[bot]",
+    "commits": 13
+   },
+   {
+    "autor": "github-actions[bot]",
     "commits": 13
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 3892,
-  "arquivos_codigo": 2771,
-  "linhas_codigo": 471473,
+  "arquivos_total": 3899,
+  "arquivos_codigo": 2774,
+  "linhas_codigo": 471784,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 497,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 740,
+  "migrations": 743,
   "cron_jobs": 42,
-  "testes": 361,
+  "testes": 363,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 248
@@ -608,7 +608,7 @@
   },
   "src/hooks": {
    "arquivos": 595,
-   "linhas": 70917
+   "linhas": 70922
   },
   "src/integrations": {
    "arquivos": 5,
@@ -635,8 +635,8 @@
    "linhas": 1330
   },
   "src/test": {
-   "arquivos": 22,
-   "linhas": 1909
+   "arquivos": 23,
+   "linhas": 2082
   },
   "src/types": {
    "arquivos": 4,
@@ -647,8 +647,8 @@
    "linhas": 797
   },
   "supabase/functions": {
-   "arquivos": 364,
-   "linhas": 72439
+   "arquivos": 366,
+   "linhas": 72572
   },
   "tailwind.config.ts": {
    "arquivos": 1,

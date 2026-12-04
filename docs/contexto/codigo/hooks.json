@@ -2626,7 +2626,7 @@
    "hooks_exportados": [
     "useCreateActivitiesFromSummary"
    ],
-   "linhas": 26,
+   "linhas": 31,
    "dominio": "hooks/conversational",
    "tabelas": [],
    "rpcs": [
@@ -2642,7 +2642,7 @@
    "usado_por_arquivos": [
     "src/components/conversational/ActionItemsList.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/conversational/useCriticalMoments.ts",

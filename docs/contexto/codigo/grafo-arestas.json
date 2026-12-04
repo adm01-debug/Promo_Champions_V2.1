@@ -12571,6 +12571,12 @@
   "supabase/functions/_shared/alert-escalation_test.ts": [
    "supabase/functions/_shared/alert-escalation.ts"
   ],
+  "supabase/functions/_shared/auth-client-canary_test.ts": [
+   "supabase/functions/_shared/auth-client-canary.ts"
+  ],
+  "supabase/functions/_shared/auth-client.ts": [
+   "supabase/functions/_shared/auth-client-canary.ts"
+  ],
   "supabase/functions/_shared/chunked-in_smoke_test.ts": [
    "supabase/functions/_shared/chunked-in.ts"
   ],

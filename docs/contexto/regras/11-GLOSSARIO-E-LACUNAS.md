@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `babc17cd2d` · branch `main` · 2026-12-04 13:46 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8b4076aa7f` · branch `main` · 2026-12-04 14:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -241,6 +241,8 @@
 | `person_intelligence` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `personal_assistant_briefings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `personal_assistant_nudges` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
+| `pii_probe_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
+| `pii_probe_leads` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
 | `pipeline_coverage_recommendations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `pipeline_coverage_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `pipeline_inspection_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
@@ -305,9 +307,7 @@
 | `revenue_forecasts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
 | `role_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `sale_notifications_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 49 colunas | migration |
-| `sales_battles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| … +353 linhas — lista completa em `context.json` | | | |
+| … +355 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -690,7 +690,7 @@
 - `status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 403/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
+- 405/418 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

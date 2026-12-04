@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "babc17cd2d6261dd6a0af1a70fb06134d1f00ebd",
+  "sha": "8b4076aa7fd3c52a5942bf14394a00169ca44b40",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 13:46 UTC",
-  "files_total": 3896,
-  "code_files": 3527,
-  "code_lines": 510835
+  "generated_at": "2026-12-04 14:16 UTC",
+  "files_total": 3903,
+  "code_files": 3534,
+  "code_lines": 511780
  },
  "version": "1.3.2",
- "facts_hash": "51bead15ea399fd5",
+ "facts_hash": "bcae1259fb0615d0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -434,8 +434,8 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1456,
-   ".ts": 1233,
-   ".sql": 756,
+   ".ts": 1236,
+   ".sql": 760,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -32575,6 +32575,57 @@
     "src": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
     "comment": "Fila de eventos de fechamento de venda a entregar por winloss-webhook-dispatcher. ",
     "origin": "migration"
+   },
+   "pii_probe_leads": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/jsonb_pii_varredura_assertions.sql"
+     },
+     {
+      "name": "metadata",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/jsonb_pii_varredura_assertions.sql"
+     },
+     {
+      "name": "notes",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/jsonb_pii_varredura_assertions.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/tests/jsonb_pii_varredura_assertions.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "pii_probe_events": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/jsonb_pii_varredura_assertions.sql"
+     },
+     {
+      "name": "payload",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/jsonb_pii_varredura_assertions.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/tests/jsonb_pii_varredura_assertions.sql",
+    "comment": "",
+    "origin": "migration"
    }
   },
   "policies": [
@@ -53369,6 +53420,69 @@
     "raises": [],
     "tables": []
    },
+   "jsonb_pii_keys": {
+    "args": "",
+    "returns": "text[]",
+    "lang": "sql",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT ARRAY[ 'email', 'e_mail', 'mail', 'emailaddress', 'email_address', 'phone', 'telefone', 'celular', 'whatsapp', 'mobile', 'phonenumber', 'phone_number', 'ip', 'ip_address', 'ipaddress', 'client_ip', 'remote_ip', 'user_ip', 'cpf', 'cnpj', 'cpf_cnpj', 'tax_id', 'document', 'documento', 'full_name', 'nome', 'name', 'contact_name', 'customer_name', 'client_name', 'first_name', 'last_name', 'nome_completo', 'sobrenome' ]::text[];",
+    "raises": [],
+    "tables": []
+   },
+   "jsonb_folhas": {
+    "args": "p_valor jsonb",
+    "returns": "TABLE (caminho jsonb, chave text, valor text)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v_pendentes jsonb[] := ARRAY[p_valor]; v_caminhos jsonb[] := ARRAY['{}'::jsonb]; v_atual jsonb; v_caminho jsonb; v_tipo text; v_k text; v_v jsonb; v_idx int; BEGIN WHILE coalesce(array_length(v_pendentes, 1), 0) > 0 LOOP v_atual := v_pendentes[1]; v_caminho := v_caminhos[1]; v_pendentes := v_pendentes[2:]; v_caminhos := v_caminhos[2:]; IF v_atual IS NULL THEN CONTINUE; END IF; v_tipo := jsonb_typeof(v_atual); IF v_tipo = 'object' THEN FOR v_k, v_v IN SELECT key, value FROM jsonb_each(v_atual) LOOP IF jsonb_typeof(v_v) = 'string' THEN caminho := v_caminho || to_jsonb(v_k); chave := v_k; valor := v_v #>> '{}'; RETURN NEXT; ELSIF jsonb_typeof(v_v) IN ('object', 'array') THEN v_pendentes …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "jsonb_each"
+    ]
+   },
+   "jsonb_pii_reescrever": {
+    "args": "p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v_tipo text := jsonb_typeof(p_valor); v_res jsonb; v_k text; v_v jsonb; v_arr jsonb := '[]'::jsonb; BEGIN IF p_valor IS NULL THEN RETURN NULL; END IF; IF v_tipo = 'object' THEN v_res := '{}'::jsonb; FOR v_k, v_v IN SELECT key, value FROM jsonb_each(p_valor) LOOP IF jsonb_typeof(v_v) = 'string' AND lower(v_k) = ANY(p_chaves) AND ((v_v #>> '{}') = ANY(p_alvos) OR (regexp_replace(v_v #>> '{}', '\\D', '', 'g') <> '' AND regexp_replace(v_v #>> '{}', '\\D', '', 'g') = ANY(p_alvos))) THEN v_res := v_res || jsonb_build_object(v_k, p_nome); ELSE v_res := v_res || jsonb_build_object(v_k, public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome)); END IF; END LOOP; RETURN v_res; END IF; IF v_ti …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "jsonb_each"
+    ]
+   },
+   "anonymize_jsonb_pii": {
+    "args": "p_subject_email text DEFAULT NULL, p_subject_id uuid DEFAULT NULL, p_phone text DEFAULT NULL, p_ip text DEFAULT NULL, p_dry_run boolean DEFAULT true",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_token text; v_nome text; v_chaves text[] := public.jsonb_pii_keys(); v_alvos text[]; v_total bigint := 0; v_tabelas jsonb := '{}'::jsonb; v_erros jsonb := '{}'::jsonb; v_n bigint; v_rec record; v_cond text; v_sets text; v_novos text; v_sql text; BEGIN IF auth.role() <> 'service_role' AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'forbidden: somente admin/manager ou service_role podem varrer PII em JSONB'; END IF; v_alvos := ARRAY( SELECT x FROM unnest(ARRAY[ NULLIF(lower(trim(p_subject_email)), ''), NULLIF(regexp_replace(coalesce(p_phone, ''), '\\D', '', 'g'), ''), NULLIF(trim(p_ip), ''), p_subject_id::text ]::text[]) AS x WHERE x IS NOT NULL AND length(x) > 0 …",
+    "raises": [
+     "forbidden: somente admin/manager ou service_role podem varrer PII em JSONB",
+     "pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip)",
+     "sem primary key de coluna unica: update por caminho nao aplicavel"
+    ],
+    "tables": [
+     "information_schema",
+     "jsonb_folhas",
+     "pg_attribute",
+     "pg_index",
+     "por",
+     "public",
+     "unnest",
+     "v_n"
+    ]
+   },
    "check_rls": {
     "args": "tbl_name text",
     "returns": "boolean",
@@ -67994,6 +68108,18 @@
     "job": "deal-ri[REDACTED]",
     "schedule": "0 11 * * *",
     "body": "SELECT public.trigger_internal_edge_job(",
+    "src": "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql"
+   },
+   {
+    "job": "email-bulk-retry-15min",
+    "schedule": "1-59/15 * * * *",
+    "body": "SELECT public.trigger_internal_edge_job(",
+    "src": "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql"
+   },
+   {
+    "job": "deal-ri[REDACTED]",
+    "schedule": "0 11 * * *",
+    "body": "SELECT public.trigger_internal_edge_job(",
     "src": "supabase/migrations/20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql"
    }
   ],
@@ -68893,9 +69019,12 @@
    "supabase/migrations/20261202110000_scheduled_report_runs_entrega.sql",
    "supabase/migrations/20261202120000_corrige_rpcs_deals_e_activities_archive.sql",
    "supabase/migrations/20261202160000_replica_identity_para_celebracao.sql",
+   "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql",
+   "supabase/migrations/20261202180000_action_items_viram_tarefas.sql",
    "supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql",
    "supabase/migrations/20261202200000_role_permissions_admin_curinga.sql",
    "supabase/migrations/20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql",
+   "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -68905,6 +69034,7 @@
    "supabase/tests/cron_jobs_diagnostics.sql",
    "supabase/tests/dados_de_teste_diagnostics.sql",
    "supabase/tests/db01_default_acl_assertions.sql",
+   "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "supabase/tests/quote-to-sale-stress.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "supabase/tests/rls_test_suite.sql",
@@ -75031,6 +75161,30 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_activities_from_action_items",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202180000_action_items_viram_tarefas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
    },
    {
     "kind": "grant",
@@ -94144,6 +94298,21 @@
     "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
    },
    {
+    "function": "anonymize_jsonb_pii",
+    "msg": "forbidden: somente admin/manager ou service_role podem varrer PII em JSONB",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "function": "anonymize_jsonb_pii",
+    "msg": "pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip)",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "function": "anonymize_jsonb_pii",
+    "msg": "sem primary key de coluna unica: update por caminho nao aplicavel",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
     "function": "compute_cohort_retention",
     "msg": "Cohort não encontrado ou sem permissão",
     "src": "supabase/schema.sql"
@@ -109068,7 +109237,7 @@
   {
    "module": "src/hooks",
    "files": 595,
-   "lines": 70917,
+   "lines": 70922,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110001,8 +110170,8 @@
   },
   {
    "module": "src/test",
-   "files": 22,
-   "lines": 1909,
+   "files": 23,
+   "lines": 2082,
    "tables": [],
    "exports": [
     "consoleGuard.ts: ConsoleLevel, formatConsoleArgs, allowConsoleError, allowConsoleWarn, resetConsoleGuard, unexpectedConsoleOutput",
@@ -110017,11 +110186,13 @@
     "accounts-delete-policy.test.ts: Teste de segurança: DELETE em `public.accounts` só para gestor. Apagar uma conta remove em cascata (ON DELETE CASCADE) contatos, planos, renovações, tickets e demais dados de CS. A policy FOR ALL antiga liberava isso ao dono (vendedor). Aqui reproduzimos as migrations em ordem (CREATE/DROP POLICY) e …"
    ],
    "deps": [
+    "@tanstack/react-query",
     "@testing-library/jest-dom",
     "@testing-library/react",
     "node:fs",
     "node:path",
     "node:url",
+    "react",
     "vitest"
    ],
    "imports_modules": [
@@ -110034,6 +110205,7 @@
     "src/utils"
    ],
    "file_list": [
+    "src/test/action-items-viram-tarefas.test.ts",
     "src/test/activities-bets-migration.test.ts",
     "src/test/activities-soft-delete-functions.test.ts",
     "src/test/arrastar-com-teclado.test.ts",
@@ -110136,8 +110308,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 364,
-   "lines": 72439,
+   "files": 366,
+   "lines": 72572,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -110344,6 +110516,7 @@
    "exports": [
     "ai-gateway.ts: AI_EMBEDDING_MODEL, AI_EMBEDDING_DIMENSIONS, LOVABLE_AI_CHAT_COMPLETIONS_URL, LOVABLE_AI_EMBEDDINGS_URL",
     "alert-escalation.ts: runbookUrl, alertFromEmail, resolveAlertRecipients, EscalationInput, EscalationResult, escalateCriticalAlert",
+    "auth-client-canary.ts: nomeDaFlag, canarioLigado, usaClientDoUsuario",
     "auth-client.ts: AuthenticatedContext, UnauthorizedError, getUserClient, getServiceClient, requireAdmin",
     "business-date.ts: BUSINESS_TZ, toBusinessDate, usecaseDate, toBusinessMonth, toBusinessMonthStart, businessMonthStartInstant",
     "campaign-health.ts: CampaignAlertType, CampaignAlertSeverity, CampaignSnapshot, CampaignAlertThresholds, DEFAULT_THRESHOLDS, CampaignAlert",
@@ -110380,16 +110553,15 @@
     "trace.ts: traceIdFromRequestId, newSpanId, traceparentFor",
     "transactional-email-sender.ts: sendTransactionalEmail",
     "unsubscribe.ts: OptOutFilterResult, normalizeEmail, makeUnsubscribeToken, safeEqual, verifyUnsubscribeToken, buildUnsubscribeUrl",
-    "validation.ts: ValidationError, ValidationResult, validateString, validateUUID, validateArray, validateNumber",
-    "webauthn-helpers.ts: bytesToBase64url, base64urlToBytes, expectedOrigins, rpIdsPermitidos, ResolucaoDoRpId, resolverRpId"
+    "validation.ts: ValidationError, ValidationResult, validateString, validateUUID, validateArray, validateNumber"
    ],
    "docs": [
     "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar, defina o env OPENROUTER_BASE_URL (ex.: \"https://openrouter.ai/api/v1\"). Ambos usam o env OPENROUTER_API_KEY (sk-or-...).",
     "alert-escalation.ts: ALERT-ESCAL — Escalação de alertas operacionais críticos para canais externos. Quando um alerta tem severity=critical e um canal externo está configurado, além do fluxo interno (notifications/email aos admins) o alerta vai para: • Slack via SLACK_ALERT_WEBHOOK_URL (canal dedicado de escalação — não …",
+    "auth-client-canary.ts: SEC-08 - canario do USE_USER_CLIENT_${FN_NAME}. O playbook do SEC-08 manda migrar ~50 funcoes de service_role para getUserClient \"em canario\", com rollback trivial. Sem esta peca o canario nao existia: a migracao era all-or-nothing e o proprio documento pedia algo que nao estava implementado. Como f …",
+    "auth-client-canary_test.ts: SEC-08 - testes do canario. Rodam no tier unit do deno-test-suite (sem rede).",
     "auth-client.ts: SEC-08 — helper de client autenticado para edge functions. Objetivo: reduzir o uso desnecessário de `SUPABASE_SERVICE_ROLE_KEY` em edge functions que só precisam operar em nome do usuário chamador. Enforça as RLS policies como se fosse uma chamada do frontend. Regra de bolso: • Precisa executar em n …",
-    "business-date.ts: Datas de negócio no fuso canônico da operação (America/Sao_Paulo). Substitui o antipadrão `new Date().toISOString().split('T')[0]` (ou `.slice(0, 10)`), que devolve o dia em UTC e erra a data em qualquer horário noturno no Brasil (21h–03h). Usar SEMPRE que a data alimentar filtros, agregações, chave …",
-    "campaign-health.ts: Avaliador puro da saúde de campanhas de e-mail em massa. Isolado de I/O para permitir simulação exaustiva de cenários em testes.",
-    "chunked-in.ts: Utilitário para evitar overflow de URL no PostgREST quando se usa `.in()` com arrays grandes de UUIDs. Contexto: PostgREST (via edge gateway) impõe um limite prático de ~8KB na URL. Uma cláusula `?id=in.(uuid1,uuid2,...)` com ~200 UUIDs já ultrapassa esse limite e o edge runtime derruba a conexão co …"
+    "business-date.ts: Datas de negócio no fuso canônico da operação (America/Sao_Paulo). Substitui o antipadrão `new Date().toISOString().split('T')[0]` (ou `.slice(0, 10)`), que devolve o dia em UTC e erra a data em qualquer horário noturno no Brasil (21h–03h). Usar SEMPRE que a data alimentar filtros, agregações, chave …"
    ],
    "deps": [
     "https:",
@@ -110407,6 +110579,8 @@
     "supabase/functions/_shared/ai-gateway.ts",
     "supabase/functions/_shared/alert-escalation.ts",
     "supabase/functions/_shared/alert-escalation_test.ts",
+    "supabase/functions/_shared/auth-client-canary.ts",
+    "supabase/functions/_shared/auth-client-canary_test.ts",
     "supabase/functions/_shared/auth-client.ts",
     "supabase/functions/_shared/business-date.ts",
     "supabase/functions/_shared/campaign-health.test.ts",
@@ -110481,15 +110655,13 @@
     "supabase/functions/_shared/webhook-integrity.ts",
     "supabase/functions/_shared/webhook-integrity_test.ts",
     "supabase/functions/_shared/webhook-validator.ts",
-    "supabase/functions/_shared/winloss-contract.ts",
-    "supabase/functions/access-denied-alerts/config_guard_test.ts",
-    "supabase/functions/access-denied-alerts/index.ts"
+    "supabase/functions/_shared/winloss-contract.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 740,
-   "lines": 63652,
+   "files": 743,
+   "lines": 64185,
    "tables": [
     "user_permissions_cache"
    ],
@@ -110588,8 +110760,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 13,
-   "lines": 1735,
+   "files": 14,
+   "lines": 1836,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -110603,6 +110775,7 @@
     "supabase/tests/cron_jobs_diagnostics.sql",
     "supabase/tests/dados_de_teste_diagnostics.sql",
     "supabase/tests/db01_default_acl_assertions.sql",
+    "supabase/tests/jsonb_pii_varredura_assertions.sql",
     "supabase/tests/quote-to-sale-stress.sql",
     "supabase/tests/retry_dispatcher_assertions.sql",
     "supabase/tests/rls_test_suite.sql",
@@ -117359,6 +117532,9 @@
    "FUNCTIONS_DIR": [
     "scripts/bundle-edge-functions.ts"
    ],
+   "FUNCTION_NAME": [
+    "supabase/functions/_shared/auth-client.ts"
+   ],
    "GEN_TYPES": [
     "scripts/supabase_snapshot/snapshot.py"
    ],
@@ -119300,6 +119476,8 @@
    "mql_qualifications",
    "password_history",
    "person_intelligence",
+   "pii_probe_events",
+   "pii_probe_leads",
    "pipeline_inspections",
    "plan_rollback_ddl",
    "price_protection_rules",
@@ -124030,6 +124208,10 @@
    {
     "file": "supabase/functions/_shared/alert-escalation.ts",
     "msg": "slack ${res.status}: ${body.slice(0, 200)}"
+   },
+   {
+    "file": "supabase/functions/_shared/auth-client-canary.ts",
+    "msg": "nomeDaFlag: nome de funcao vazio"
    },
    {
     "file": "supabase/functions/_shared/auth-client.ts",
@@ -142787,6 +142969,16 @@
     "table": "winloss_webhook_outbox",
     "column": "(tabela)",
     "rule": "CONSTRAINT winloss_webhook_outbox_sale_event_key UNIQUE (sale_id, event)"
+   },
+   {
+    "table": "pii_probe_leads",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "pii_probe_events",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
    }
   ],
   "params": [
@@ -160920,6 +161112,10 @@
    {
     "file": "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
     "line": "p_lease interval DEFAULT interval '10 minutes'"
+   },
+   {
+    "file": "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql",
+    "line": "-- where created > now() - interval '20 minutes' group by 1;"
    }
   ],
   "percents": [
@@ -169344,6 +169540,46 @@
    {
     "file": "src/services/salesService.test.ts",
     "name": "usa sale.status como statusLabel quando status não está no mapa"
+   },
+   {
+    "file": "src/test/action-items-viram-tarefas.test.ts",
+    "name": "${FN}: action item vira tarefa, não atividade"
+   },
+   {
+    "file": "src/test/action-items-viram-tarefas.test.ts",
+    "name": "não usa mais os literais que estouravam 22P02"
+   },
+   {
+    "file": "src/test/action-items-viram-tarefas.test.ts",
+    "name": "insere em public.tasks com task_type/task_status válidos"
+   },
+   {
+    "file": "src/test/action-items-viram-tarefas.test.ts",
+    "name": "mapeia a prioridade PT-BR da IA para task_priority"
+   },
+   {
+    "file": "src/test/action-items-viram-tarefas.test.ts",
+    "name": "mantém o contrato de soft delete nas leituras de activities"
+   },
+   {
+    "file": "src/test/action-items-viram-tarefas.test.ts",
+    "name": "preserva nome, assinatura e grant mínimo da RPC usada pelo front"
+   },
+   {
+    "file": "src/test/action-items-viram-tarefas.test.ts",
+    "name": "useCreateActivitiesFromSummary"
+   },
+   {
+    "file": "src/test/action-items-viram-tarefas.test.ts",
+    "name": "invalida a lista de tarefas e avisa em tarefas, não em atividades"
+   },
+   {
+    "file": "src/test/action-items-viram-tarefas.test.ts",
+    "name": "com zero inseridos, fala de tarefas já existentes"
+   },
+   {
+    "file": "src/test/action-items-viram-tarefas.test.ts",
+    "name": "erro da RPC cai no toast de erro"
    },
    {
     "file": "src/test/activities-bets-migration.test.ts",
@@ -193706,6 +193942,69 @@
     "raises": [],
     "tables": []
    },
+   "jsonb_pii_keys": {
+    "args": "",
+    "returns": "text[]",
+    "lang": "sql",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT ARRAY[ 'email', 'e_mail', 'mail', 'emailaddress', 'email_address', 'phone', 'telefone', 'celular', 'whatsapp', 'mobile', 'phonenumber', 'phone_number', 'ip', 'ip_address', 'ipaddress', 'client_ip', 'remote_ip', 'user_ip', 'cpf', 'cnpj', 'cpf_cnpj', 'tax_id', 'document', 'documento', 'full_name', 'nome', 'name', 'contact_name', 'customer_name', 'client_name', 'first_name', 'last_name', 'nome_completo', 'sobrenome' ]::text[];",
+    "raises": [],
+    "tables": []
+   },
+   "jsonb_folhas": {
+    "args": "p_valor jsonb",
+    "returns": "TABLE (caminho jsonb, chave text, valor text)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v_pendentes jsonb[] := ARRAY[p_valor]; v_caminhos jsonb[] := ARRAY['{}'::jsonb]; v_atual jsonb; v_caminho jsonb; v_tipo text; v_k text; v_v jsonb; v_idx int; BEGIN WHILE coalesce(array_length(v_pendentes, 1), 0) > 0 LOOP v_atual := v_pendentes[1]; v_caminho := v_caminhos[1]; v_pendentes := v_pendentes[2:]; v_caminhos := v_caminhos[2:]; IF v_atual IS NULL THEN CONTINUE; END IF; v_tipo := jsonb_typeof(v_atual); IF v_tipo = 'object' THEN FOR v_k, v_v IN SELECT key, value FROM jsonb_each(v_atual) LOOP IF jsonb_typeof(v_v) = 'string' THEN caminho := v_caminho || to_jsonb(v_k); chave := v_k; valor := v_v #>> '{}'; RETURN NEXT; ELSIF jsonb_typeof(v_v) IN ('object', 'array') THEN v_pendentes …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "jsonb_each"
+    ]
+   },
+   "jsonb_pii_reescrever": {
+    "args": "p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v_tipo text := jsonb_typeof(p_valor); v_res jsonb; v_k text; v_v jsonb; v_arr jsonb := '[]'::jsonb; BEGIN IF p_valor IS NULL THEN RETURN NULL; END IF; IF v_tipo = 'object' THEN v_res := '{}'::jsonb; FOR v_k, v_v IN SELECT key, value FROM jsonb_each(p_valor) LOOP IF jsonb_typeof(v_v) = 'string' AND lower(v_k) = ANY(p_chaves) AND ((v_v #>> '{}') = ANY(p_alvos) OR (regexp_replace(v_v #>> '{}', '\\D', '', 'g') <> '' AND regexp_replace(v_v #>> '{}', '\\D', '', 'g') = ANY(p_alvos))) THEN v_res := v_res || jsonb_build_object(v_k, p_nome); ELSE v_res := v_res || jsonb_build_object(v_k, public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome)); END IF; END LOOP; RETURN v_res; END IF; IF v_ti …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "jsonb_each"
+    ]
+   },
+   "anonymize_jsonb_pii": {
+    "args": "p_subject_email text DEFAULT NULL, p_subject_id uuid DEFAULT NULL, p_phone text DEFAULT NULL, p_ip text DEFAULT NULL, p_dry_run boolean DEFAULT true",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_token text; v_nome text; v_chaves text[] := public.jsonb_pii_keys(); v_alvos text[]; v_total bigint := 0; v_tabelas jsonb := '{}'::jsonb; v_erros jsonb := '{}'::jsonb; v_n bigint; v_rec record; v_cond text; v_sets text; v_novos text; v_sql text; BEGIN IF auth.role() <> 'service_role' AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'forbidden: somente admin/manager ou service_role podem varrer PII em JSONB'; END IF; v_alvos := ARRAY( SELECT x FROM unnest(ARRAY[ NULLIF(lower(trim(p_subject_email)), ''), NULLIF(regexp_replace(coalesce(p_phone, ''), '\\D', '', 'g'), ''), NULLIF(trim(p_ip), ''), p_subject_id::text ]::text[]) AS x WHERE x IS NOT NULL AND length(x) > 0 …",
+    "raises": [
+     "forbidden: somente admin/manager ou service_role podem varrer PII em JSONB",
+     "pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip)",
+     "sem primary key de coluna unica: update por caminho nao aplicavel"
+    ],
+    "tables": [
+     "information_schema",
+     "jsonb_folhas",
+     "pg_attribute",
+     "pg_index",
+     "por",
+     "public",
+     "unnest",
+     "v_n"
+    ]
+   },
    "check_rls": {
     "args": "tbl_name text",
     "returns": "boolean",
@@ -193883,6 +194182,21 @@
     "function": "revoke_voice_recording_consent",
     "msg": "telefone_invalido",
     "src": "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql"
+   },
+   {
+    "function": "anonymize_jsonb_pii",
+    "msg": "forbidden: somente admin/manager ou service_role podem varrer PII em JSONB",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "function": "anonymize_jsonb_pii",
+    "msg": "pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip)",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "function": "anonymize_jsonb_pii",
+    "msg": "sem primary key de coluna unica: update por caminho nao aplicavel",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
    },
    {
     "function": "compute_cohort_retention",
@@ -203364,6 +203678,20 @@
     ],
     "DELETE": []
    },
+   "pii_probe_events": {
+    "rls": "não encontrado",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "pii_probe_leads": {
+    "rls": "não encontrado",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "pipeline_coverage_recommendations": {
     "rls": "enabled",
     "SELECT": [
@@ -205887,6 +206215,8 @@
    "src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts",
    "supabase/functions/_shared/alert-escalation.ts",
    "supabase/functions/_shared/alert-escalation_test.ts",
+   "supabase/functions/_shared/auth-client-canary.ts",
+   "supabase/functions/_shared/auth-client-canary_test.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/canonical-hardening_contract_test.ts",
    "supabase/functions/_shared/circuit-breaker.ts",
@@ -206213,6 +206543,8 @@
    "supabase/migrations/20261202070000_claim_email_bulk_drafts_for_retry.sql",
    "supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql",
    "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
+   "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql",
+   "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
@@ -206229,6 +206561,7 @@
    "admin_reset_query_stats",
    "admin_top_queries",
    "anonymize_data_subject",
+   "anonymize_jsonb_pii",
    "append_agent_step",
    "approve_agent_run",
    "assign_cadence_variant",
@@ -212258,6 +212591,30 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_activities_from_action_items",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202180000_action_items_viram_tarefas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
    },
    {
     "kind": "grant",
@@ -233029,7 +233386,9 @@
    "winloss_webhook_outbox": [
     "created_at",
     "updated_at"
-   ]
+   ],
+   "pii_probe_leads": [],
+   "pii_probe_events": []
   },
   "pii": [
    [
@@ -235097,7 +235456,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "403/416 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
+   "405/418 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -268786,7 +269145,7 @@
   },
   "src/hooks/conversational/useCreateActivitiesFromSummary.ts": {
    "path": "src/hooks/conversational/useCreateActivitiesFromSummary.ts",
-   "lines": 26,
+   "lines": 31,
    "exports": [
     "function useCreateActivitiesFromSummary"
    ],
@@ -286134,6 +286493,26 @@
     "100"
    ]
   },
+  "src/test/action-items-viram-tarefas.test.ts": {
+   "path": "src/test/action-items-viram-tarefas.test.ts",
+   "lines": 173,
+   "is_test": true,
+   "errors": [
+    "nenhuma migration define public.${fn}"
+   ],
+   "tests": [
+    "${FN}: action item vira tarefa, não atividade",
+    "não usa mais os literais que estouravam 22P02",
+    "insere em public.tasks com task_type/task_status válidos",
+    "mapeia a prioridade PT-BR da IA para task_priority",
+    "mantém o contrato de soft delete nas leituras de activities",
+    "preserva nome, assinatura e grant mínimo da RPC usada pelo front",
+    "useCreateActivitiesFromSummary",
+    "invalida a lista de tarefas e avisa em tarefas, não em atividades",
+    "com zero inseridos, fala de tarefas já existentes",
+    "erro da RPC cai no toast de erro"
+   ]
+  },
   "src/test/activities-bets-migration.test.ts": {
    "path": "src/test/activities-bets-migration.test.ts",
    "lines": 56,
@@ -286808,9 +287187,29 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/_shared/auth-client-canary.ts": {
+   "path": "supabase/functions/_shared/auth-client-canary.ts",
+   "lines": 51,
+   "exports": [
+    "function nomeDaFlag",
+    "function canarioLigado",
+    "function usaClientDoUsuario"
+   ],
+   "errors": [
+    "nomeDaFlag: nome de funcao vazio"
+   ],
+   "doc": "SEC-08 - canario do USE_USER_CLIENT_${FN_NAME}. O playbook do SEC-08 manda migrar ~50 funcoes de service_role para getUserClient \"em canario\", com rollback trivial. Sem esta peca o canario nao existia: a migracao era all-or-nothing e o proprio documento pedia algo que nao estava implementado. Como f …",
+   "uses_service_role": true
+  },
+  "supabase/functions/_shared/auth-client-canary_test.ts": {
+   "path": "supabase/functions/_shared/auth-client-canary_test.ts",
+   "lines": 71,
+   "doc": "SEC-08 - testes do canario. Rodam no tier unit do deno-test-suite (sem rede).",
+   "uses_service_role": true
+  },
   "supabase/functions/_shared/auth-client.ts": {
    "path": "supabase/functions/_shared/auth-client.ts",
-   "lines": 101,
+   "lines": 112,
    "exports": [
     "interface AuthenticatedContext",
     "class UnauthorizedError",
@@ -286822,6 +287221,7 @@
     "has_role"
    ],
    "env": [
+    "FUNCTION_NAME",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -309019,6 +309419,18 @@
    "path": "supabase/migrations/20261202160000_replica_identity_para_celebracao.sql",
    "lines": 64
   },
+  "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql": {
+   "path": "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql",
+   "lines": 105,
+   "temporal": [
+    "-- where created > now() - interval '20 minutes' group by 1;"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261202180000_action_items_viram_tarefas.sql": {
+   "path": "supabase/migrations/20261202180000_action_items_viram_tarefas.sql",
+   "lines": 130
+  },
   "supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql": {
    "path": "supabase/migrations/20261202190000_sla_politicas_reseed_e_estagio_canonico.sql",
    "lines": 143
@@ -309030,6 +309442,11 @@
   "supabase/migrations/20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql": {
    "path": "supabase/migrations/20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql",
    "lines": 35
+  },
+  "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql": {
+   "path": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+   "lines": 298,
+   "uses_service_role": true
   },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
@@ -309072,6 +309489,11 @@
   "supabase/tests/db01_default_acl_assertions.sql": {
    "path": "supabase/tests/db01_default_acl_assertions.sql",
    "lines": 87,
+   "is_test": true
+  },
+  "supabase/tests/jsonb_pii_varredura_assertions.sql": {
+   "path": "supabase/tests/jsonb_pii_varredura_assertions.sql",
+   "lines": 101,
    "is_test": true
   },
   "supabase/tests/quote-to-sale-stress.sql": {
@@ -311184,10 +311606,101 @@
   }
  },
  "git": {
-  "sha": "babc17cd2d6261dd6a0af1a70fb06134d1f00ebd",
+  "sha": "8b4076aa7fd3c52a5942bf14394a00169ca44b40",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "8b4076a",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(db): action item da gravacao vira tarefa e para de estourar 22P02 (#900)",
+    "files": [
+     "src/components/conversational/ActionItemsList.tsx",
+     "src/hooks/conversational/useCreateActivitiesFromSummary.ts",
+     "src/test/action-items-viram-tarefas.test.ts",
+     "supabase/migrations/20261202180000_action_items_viram_tarefas.sql"
+    ]
+   },
+   {
+    "sha": "56ab90a",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "ci: fixa os jobs em ubuntu-24.04 porque o label ubuntu-latest parou de receber runner (#895)",
+    "files": [
+     ".github/workflows/a11y-sweep.yml",
+     ".github/workflows/apply-migration.yml",
+     ".github/workflows/auto-apply-migrations.yml",
+     ".github/workflows/automation-local.yml",
+     ".github/workflows/ci-failure-alert.yml",
+     ".github/workflows/codeql.yml",
+     ".github/workflows/cron-monitoring.yml",
+     ".github/workflows/db-backup.yml",
+     ".github/workflows/db-probe.yml",
+     ".github/workflows/dependabot-automerge.yml",
+     ".github/workflows/dependabot-fix-lockfile.yml",
+     ".github/workflows/deploy.yml",
+     ".github/workflows/edge-functions-bundle.yml",
+     ".github/workflows/edge-functions-input-validation.yml",
+     ".github/workflows/edge-functions-request-id.yml",
+     ".github/workflows/graphify.yml",
+     ".github/workflows/main.yml",
+     ".github/workflows/migrations-drift.yml",
+     ".github/workflows/pr-checks.yml",
+     ".github/workflows/pr-review-sla.yml",
+     ".github/workflows/provisionar-secret-design-sync.yml",
+     ".github/workflows/provisionar-secret-finance-credito.yml",
+     ".github/workflows/provisionar-secret-resend.yml",
+     ".github/workflows/provisionar-secret-supply-webhook.yml",
+     ".github/workflows/qa-exhaustive.yml",
+     ".github/workflows/quote-to-sale-e2e.yml",
+     ".github/workflows/release-please.yml"
+    ]
+   },
+   {
+    "sha": "0f8d51b",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "chore(ci): alinha o CLI do Supabase em 3.1.0 e o gate de drift para de mascarar a causa (#912)",
+    "files": [
+     ".github/workflows/deploy.yml",
+     ".github/workflows/migrations-drift.yml",
+     ".github/workflows/pr-checks.yml",
+     ".github/workflows/types-sync.yml"
+    ]
+   },
+   {
+    "sha": "9bcaf09",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(db): crons de risco e retry passam pelo dispatcher com auth (#918)",
+    "files": [
+     "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql"
+    ]
+   },
+   {
+    "sha": "7bf60af",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(lgpd): varredura automatica de PII em JSONB livre (F2720) (#958)",
+    "files": [
+     "docs/LGPD.md",
+     "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+     "supabase/tests/jsonb_pii_varredura_assertions.sql"
+    ]
+   },
+   {
+    "sha": "27551fb",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(sec): canario USE_USER_CLIENT_ passa a existir de verdade (SEC-08) (#957)",
+    "files": [
+     "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
+     "supabase/functions/_shared/auth-client-canary.ts",
+     "supabase/functions/_shared/auth-client-canary_test.ts",
+     "supabase/functions/_shared/auth-client.ts"
+    ]
+   },
    {
     "sha": "babc17c",
     "date": "2026-12-04",
@@ -311449,145 +311962,87 @@
     "files": [
      "docs/SECURITY.md"
     ]
-   },
-   {
-    "sha": "1be24a6",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "docs(adr): renumera o ADR de WebAuthn para ADR-011 (#929)",
-    "files": [
-     "docs/decisions/ADR-011-webauthn-simplewebauthn.md"
-    ]
-   },
-   {
-    "sha": "f44b3d2",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(migrations): torna idx_versions_entity/date idempotentes (#936)",
-    "files": [
-     "supabase/migrations/20250102000003_versioning.sql"
-    ]
-   },
-   {
-    "sha": "8706c7f",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(ai-agent-orchestrator): lead aponta para sales, nao para tabela inexistente (#937)",
-    "files": [
-     "supabase/functions/ai-agent-orchestrator/index.ts"
-    ]
-   },
-   {
-    "sha": "0f17279",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(auth): encerra sessao apos 30 min de inatividade (#935)",
-    "files": [
-     "src/App.tsx",
-     "src/components/auth/IdleWarningBanner.tsx",
-     "src/contexts/AuthContext.tsx",
-     "src/hooks/useIdleTimeout.test.ts",
-     "src/hooks/useIdleTimeout.ts"
-    ]
-   },
-   {
-    "sha": "9e3eb42",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "docs(config): encerra 477 itens cujo unico gap era a allowlist de deploy (#939)",
-    "files": [
-     "docs/auditoria/funcionalidades-pendentes-2026-11-29/itens.csv"
-    ]
-   },
-   {
-    "sha": "decbb0f",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(purchase-intelligence): resumo mensal agrupa venda por mes em UTC, nao em fuso local (#933)",
-    "files": [
-     "src/components/purchase-intelligence/resumoFinanceiro.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/config.toml",
+    ".github/workflows/deploy.yml",
+    2
+   ],
+   [
+    ".github/workflows/migrations-drift.yml",
+    2
+   ],
+   [
+    ".github/workflows/pr-checks.yml",
+    2
+   ],
+   [
+    "src/components/conversational/ActionItemsList.tsx",
     1
    ],
    [
-    "src/hooks/race/useMyRival.ts",
+    "src/hooks/conversational/useCreateActivitiesFromSummary.ts",
     1
    ],
    [
-    "src/components/auth/ProtectedRoute.tsx",
+    "src/test/action-items-viram-tarefas.test.ts",
     1
    ],
    [
-    "src/components/auth/SessionIdleGuard.tsx",
+    "supabase/migrations/20261202180000_action_items_viram_tarefas.sql",
     1
    ],
    [
-    "src/hooks/useSessionManagement.sessao.test.ts",
+    ".github/workflows/a11y-sweep.yml",
     1
    ],
    [
-    "src/hooks/useSessionManagement.ts",
+    ".github/workflows/apply-migration.yml",
     1
    ],
    [
-    "src/hooks/gamification/useLevelUpCelebration.ts",
+    ".github/workflows/auto-apply-migrations.yml",
     1
    ],
    [
-    "src/hooks/useCelebrationEffects.ts",
+    ".github/workflows/automation-local.yml",
     1
    ],
    [
-    "src/pages/admin/AdminQuoteConversionsPage.tsx",
+    ".github/workflows/ci-failure-alert.yml",
     1
    ],
    [
-    "supabase/migrations/20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql",
+    ".github/workflows/codeql.yml",
     1
    ],
    [
-    "package.json",
+    ".github/workflows/cron-monitoring.yml",
     1
    ],
    [
-    "src/lib/navigationGuard.test.tsx",
+    ".github/workflows/db-backup.yml",
     1
    ],
    [
-    "supabase/migrations/20261202120000_corrige_rpcs_deals_e_activities_archive.sql",
+    ".github/workflows/db-probe.yml",
     1
    ],
    [
-    "src/pages/ImportExport.test.tsx",
+    ".github/workflows/dependabot-automerge.yml",
     1
    ],
    [
-    "src/pages/ImportExport.tsx",
+    ".github/workflows/dependabot-fix-lockfile.yml",
     1
    ],
    [
-    "src/components/sdr/SDRCommandBar.test.tsx",
+    ".github/workflows/edge-functions-bundle.yml",
     1
    ],
    [
-    "src/components/sdr/SDRCommandBar.tsx",
-    1
-   ],
-   [
-    "src/hooks/useObjecoesCriticas.ts",
-    1
-   ],
-   [
-    "src/pages/ClosingTimePage.tsx",
-    1
-   ],
-   [
-    "src/pages/ObjectionsLibraryPage.tsx",
+    ".github/workflows/edge-functions-input-validation.yml",
     1
    ]
   ]
