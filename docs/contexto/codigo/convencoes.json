@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(helpdesk): migration de unique de tickets usa versao livre e nao colide (#963)",
    "docs(runbook): aponta as duas migrations reais da Race Arena (ex-#930) (#971)",
    "fix(suppliers): painel de alertas de preco deixa de ficar desatualizado (#920)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#961)",
-   "fix(services): helpdesk-sync para de jogar todo ticket na primeira conta (#877)",
-   "fix(db): verificacao de TOTP volta a enxergar a pgcrypto (#885)"
+   "fix(services): helpdesk-sync para de jogar todo ticket na primeira conta (#877)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

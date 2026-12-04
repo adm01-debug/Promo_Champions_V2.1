@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c3eaec11a06178f94754734b83431efcce71e871",
+  "commit": "46f2b392efc84f6ac2ccceb75b090fab0222ec04",
   "branch": "main",
-  "data_commit": "2026-12-04T17:23:29-03:00",
+  "data_commit": "2026-12-04T17:58:03-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "46f2b39",
+    "data": "2026-12-04",
+    "assunto": "fix(helpdesk): migration de unique de tickets usa versao livre e nao colide (#963)"
+   },
    {
     "sha": "c3eaec1",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "9ea7d75",
     "data": "2026-12-04",
     "assunto": "fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)"
-   },
-   {
-    "sha": "d3f027e",
-    "data": "2026-12-04",
-    "assunto": "feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)"
    }
   ],
-  "arquivos_mudados_7d": 523,
+  "arquivos_mudados_7d": 524,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
