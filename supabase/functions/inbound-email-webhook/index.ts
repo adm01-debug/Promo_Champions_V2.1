@@ -10,6 +10,7 @@ import { classifySuppression } from '../_shared/unsubscribe.ts';
 import { authenticateInboundEmailWebhook } from '../_shared/webhook-auth.ts';
 import { readUtf8BodyWithinLimit } from '../_shared/request-body.ts';
 import {
+  contactEmailForEvent,
   type InboundEmailPayload,
   isEmailTelemetryEvent,
   type ParsedInboundEmailEvent,
@@ -79,9 +80,16 @@ async function recordReplyEngagement(
   // deno-lint-ignore no-explicit-any -- clientes Supabase têm generics variados por function
   admin: SupabaseClient<any, any, any>,
   event: ParsedInboundEmailEvent,
+  // Endereço do contato já resolvido pelo chamador. Recebido por parâmetro em
+  // vez de lido de `event.fromEmail` para o conceito valer nos TRÊS pontos que
+  // tocam o contato (supressão, inscrição e este). Em 'reply' os dois quase
+  // sempre coincidem, menos quando `from` vem sem endereço ("Cliente X" sem
+  // <>): aí contactEmail é null e consultar `clients` com a string crua só
+  // gastaria uma query para nunca casar.
+  contactEmail: string | null,
 ): Promise<boolean> {
-  if (!event.fromEmail) return false;
-  const { client } = await resolveClientByEmail(admin, event.fromEmail);
+  if (!contactEmail) return false;
+  const { client } = await resolveClientByEmail(admin, contactEmail);
   if (!client) return false;
   const { error } = await admin.rpc('record_engagement_signal', {
     _contact_id: client.id,
@@ -273,9 +281,14 @@ Deno.serve(
           continue;
         }
 
+        // Endereço do contato: em bounce/reclamação/descadastro do Resend o
+        // `fromEmail` é o NOSSO remetente, então suprimir ou casar inscrição
+        // por ele erra o alvo nos dois sentidos (ver contactEmailForEvent).
+        const contactEmail = contactEmailForEvent(event);
+
         let matchedEnrollmentId: string | null = null;
         const affectsEnrollment = shouldMatchAndPauseEnrollment(event.eventType);
-        if (affectsEnrollment && event.fromEmail) {
+        if (affectsEnrollment && contactEmail) {
           // Falha aqui não derruba o evento inteiro. match_reply_to_enrollment
           // é uma RPC de banco: quando ela quebra (foi o caso até
           // 20261117200000, que consultava sales.email, coluna inexistente —
@@ -288,7 +301,7 @@ Deno.serve(
           const { data: matched, error: matchError } = await admin.rpc(
             'match_reply_to_enrollment',
             {
-              _contact_email: event.fromEmail,
+              _contact_email: contactEmail,
               _received_at: event.receivedAt,
             }
           );
@@ -331,9 +344,9 @@ Deno.serve(
         // Supressão automática: hard bounce, reclamação de spam e descadastro do
         // provedor entram na lista de opt-out (soft bounce é preservado).
         const suppression = classifySuppression(event.eventType, event.payload);
-        if (suppression && event.fromEmail) {
+        if (suppression && contactEmail) {
           const { error: supErr } = await admin.rpc('record_email_opt_out', {
-            _email: event.fromEmail,
+            _email: contactEmail,
             _reason: suppression,
             _source: `webhook:${event.provider}`,
             _owner_id: null,
@@ -343,13 +356,22 @@ Deno.serve(
             } as never,
           } as never);
           if (supErr) throw supErr;
+        } else if (suppression) {
+          // Falha segura: sem endereço de contato não se suprime ninguém (é
+          // melhor não suprimir do que suprimir o nosso próprio remetente), e
+          // o payload fica visível no log em vez de sumir calado.
+          ctx.log('error', 'supressao_sem_destinatario', {
+            provider: event.provider,
+            event_type: event.eventType,
+            message_id: event.messageId,
+          });
         }
 
         // Sinal de engajamento da resposta: vale com ou sem inscrição casada,
         // e roda só para evento recém-persistido (o guard de upsert acima),
         // então reentrega assinada não conta a mesma resposta duas vezes.
         if (event.eventType === 'reply') {
-          const gravou = await recordReplyEngagement(admin, event);
+          const gravou = await recordReplyEngagement(admin, event, contactEmail);
           if (gravou) {
             replySignals += 1;
           } else {

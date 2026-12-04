@@ -54,6 +54,10 @@ export function useTodaysQuoteCadenceTasks() {
         .eq('scheduled_date', today)
         .eq('status', 'pending')
         .eq('prospect_cadence.salesperson_id', salespersonId)
+        // Sem este filtro o badge do topo conta tarefa de cadência pausada,
+        // cancelada ou concluída. O embed já é !inner, então o filtro remove a
+        // linha de cadence_tasks em vez de só zerar prospect_cadence.
+        .eq('prospect_cadence.status', 'active')
         .not('prospect_cadence.quote_id', 'is', null);
 
       if (error) throw error;
