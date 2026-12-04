@@ -52,6 +52,23 @@ Para cada função da lista "Refatorar":
 ## Riscos e mitigação
 
 - **Risco:** função quebrar em produção após remover service_role. **Mitigação:** deploy em canário via feature-flag `USE_USER_CLIENT_${FN_NAME}`; rollback trivial.
+
+  O canário está implementado em `supabase/functions/_shared/auth-client-canary.ts`
+  (decisão da flag) e ligado em `getServiceClient` (`auth-client.ts`), que passa a
+  escrever um `console.warn` `[SEC-08] canario ligado para <função>` sempre que a
+  flag estiver ativa — é o sinal para não deixar a flag esquecida.
+
+  Liga e desliga sem deploy de código:
+
+  ```bash
+  supabase secrets set USE_USER_CLIENT_ENRICH_LEAD=true   # liga o canário
+  supabase secrets unset USE_USER_CLIENT_ENRICH_LEAD      # volta ao service_role
+  ```
+
+  A flag é por função (normaliza hífen/ponto para `_`) e não vaza entre funções
+  com prefixo parecido — coberto por `auth-client-canary_test.ts`. Só `1`,
+  `true`, `on` e `yes` ligam; qualquer outro valor mantém o comportamento atual,
+  porque o default seguro é não mudar produção.
 - **Risco:** RLS policy insuficiente cobre o caso. **Mitigação:** rodar `supabase/tests/rls_test_suite.sql` antes/depois.
 
 ## Rastreio
@@ -61,4 +78,5 @@ Para cada função da lista "Refatorar":
 | Helper `_shared/auth-client.ts` | ✅ | 2026-07-11 |
 | Documentação (este arquivo) | ✅ | 2026-07-11 |
 | Migração das 50 funções priorizadas | ⏳ ondas 6a-6f | — |
+| Canário `USE_USER_CLIENT_${FN_NAME}` | ✅ `auth-client-canary.ts` | 2026-12-08 |
 | Rejeição CI se `SUPABASE_SERVICE_ROLE_KEY` for usado sem `getServiceClient` | ⏳ Fase 3 | — |
