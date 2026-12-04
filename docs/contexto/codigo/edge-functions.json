@@ -1927,7 +1927,7 @@
    "nome": "deal-risk-digest",
    "entrada": "supabase/functions/deal-risk-digest/index.ts",
    "arquivos": 1,
-   "linhas": 286,
+   "linhas": 293,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",

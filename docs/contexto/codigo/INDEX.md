@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a8780d0d1bac3d9eeaf2696fe4511e75ae8a1aa3` (2026-12-03T23:20:07Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d67d20545c9fad780545011b479f51e5f3f73a5c` (2026-12-03T22:11:29-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3858 |
 | arquivos_codigo | 2742 |
-| linhas_codigo | 466482 |
+| linhas_codigo | 466489 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -597,7 +597,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28453 nós · 80446 arestas · 1265 comunidades · grafo do commit `a8780d0d`
+- 28453 nós · 80446 arestas · 1265 comunidades · grafo do commit `d67d2054`
 - comunidades maiores: Card (1206), Button (753), lazyPages.ts (600), schema.sql (575), Parcial (501) (496), @tanstack/react-query (363), Badge (358), vitest (347), Parcial (325) (323), public (258), fetchWithTimeout (231), public.sales (228)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -784,6 +784,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-03 `d67d205` fix(deal-risk-digest): le salespeople.auth_user_id, nao user_id (#917)
 - 2026-12-03 `a8780d0` feat(db): sonda read-only responde quem alcanca credencial de Twilio e Meta (#909)
 - 2026-12-03 `3ad6ed1` fix(db): torna replayavel as duas migrations com SQL invalido (#914)
 - 2026-12-03 `2314953` chore(config): regenera inventario/estado/rotas.json (#913)
@@ -798,7 +799,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `e97de32` fix(auth): revogacao de sessao que revoga, e login que nao se derruba (#879)
 - 2026-12-02 `05e2d24` feat(crm): roteamento de lead passa a disparar e a ter como cadastrar regra (#878)
 - 2026-12-02 `3b8b4a7` fix(ui): analytics deixa de mostrar cliente e nota inventados (#876)
-- 2026-12-02 `bcd151a` fix(hooks): limpeza do e2e apaga a conta que o trigger cria (#873)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

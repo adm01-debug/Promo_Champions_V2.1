@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a8780d0d1bac3d9eeaf2696fe4511e75ae8a1aa3",
+  "commit": "d67d20545c9fad780545011b479f51e5f3f73a5c",
   "branch": "main",
-  "data_commit": "2026-12-03T23:20:07Z",
+  "data_commit": "2026-12-03T22:11:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d67d205",
+    "data": "2026-12-03",
+    "assunto": "fix(deal-risk-digest): le salespeople.auth_user_id, nao user_id (#917)"
+   },
    {
     "sha": "a8780d0",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "1e888d1",
     "data": "2026-12-02",
     "assunto": "fix(services): reserva atômica antes de reenviar e-mail em lote (#857)"
-   },
-   {
-    "sha": "d21b512",
-    "data": "2026-12-02",
-    "assunto": "docs: corrige a classificacao de 3 itens que eu dei como meus (#866)"
    }
   ],
-  "arquivos_mudados_7d": 412,
+  "arquivos_mudados_7d": 408,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 69
+    "mudancas": 68
    },
    {
     "pasta": "src/components/win-loss",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3858,
   "arquivos_codigo": 2742,
-  "linhas_codigo": 466482,
+  "linhas_codigo": 466489,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 363,
-   "linhas": 71825
+   "linhas": 71832
   },
   "tailwind.config.ts": {
    "arquivos": 1,
