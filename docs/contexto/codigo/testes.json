@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 360,
+ "total": 361,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 282
+  "unit": 283
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 268
+   "arquivos": 269
   },
   {
    "padrao": "tests/",
@@ -2202,6 +2202,15 @@
    "casos": 1
   },
   {
+   "arquivo": "src/pages/ImportExport.test.tsx",
+   "tipo": "unit",
+   "linhas": 88,
+   "testa": [
+    "src/pages/ImportExport.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/pages/InactivityTriggers.test.tsx",
    "tipo": "unit",
    "linhas": 129,
@@ -3318,6 +3327,7 @@
   "src/pages/DealVelocityPage.tsx": 1,
   "src/pages/DesafiosSemanais.tsx": 1,
   "src/pages/EvolutionCurvesPage.tsx": 1,
+  "src/pages/ImportExport.tsx": 1,
   "src/pages/InactivityTriggers.tsx": 1,
   "src/pages/Index.tsx": 1,
   "src/pages/MetasAtividades.tsx": 1,
@@ -3432,7 +3442,6 @@
    "src/pages/HistoricalBenchmark.tsx",
    "src/pages/HistoricoDesafiosDiarios.tsx",
    "src/pages/ICP.tsx",
-   "src/pages/ImportExport.tsx",
    "src/pages/InteligenciaPreditiva.tsx",
    "src/pages/Intelligence.tsx",
    "src/pages/KanbanClientes.tsx",

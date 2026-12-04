@@ -16724,8 +16724,8 @@
   {
    "modulo": "pages",
    "arquivos": 164,
-   "testes": 16,
-   "linhas": 41064,
+   "testes": 17,
+   "linhas": 41157,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -18598,6 +18598,7 @@
     "@tanstack/react-query",
     "@xyflow/react",
     "date-fns",
+    "exceljs",
     "framer-motion",
     "fuse.js",
     "jspdf",

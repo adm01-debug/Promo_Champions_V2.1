@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `025787cf76` · branch `main` · 2026-12-04 08:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `60885cfc49` · branch `main` · 2026-12-04 09:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4276,7 +4276,7 @@ _nenhum item encontrado_
 | Falha ao copiar | `src/components/win-loss/WebhookSubscriptionLatestList.tsx` |
 |        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
 | useAudio must be used within an AudioProvider | `src/contexts/AudioContext.tsx` |
-| … +735 linhas — lista completa em `context.json` | |
+| … +737 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4383,7 +4383,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2350 testes em 318 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2355 testes em 319 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4555,6 +4555,7 @@ _nenhum item encontrado_
 | `src/lib/safeNavigation.test.ts` | 5 | isSafeInternalPath · aceita rota interna com query e hash · safeNavigationHref · preserva somente HTTP(S), hash e rotas internas seguras … |
 | `src/lib/revenueForecast/csvExport.test.ts` | 5 | buildRevenueForecastCsv · emite header + linhas de história e forecast · escapa períodos com vírgula · adiciona prefixo  … |
 | `src/pages/AdminComissoes.test.tsx` | 5 | AdminComissoes — filtro de busca · mantém na lista a comissão sem vendedor e sem cliente quando a busca está vazia · esconde a comissão sem vínculo quando o termo buscado não casa nada · filtra pelo nome do vendedor mantendo a busca existente … |
+| `src/pages/ImportExport.test.tsx` | 5 | ImportExport - formatos de exportacao · oferece CSV, XLSX e JSON · XLSX usa o exportador de planilha em vez de montar CSV · JSON baixa a base serializada sem passar pelo exportador de planilha … |
 | `src/pages/InactivityTriggers.test.tsx` | 5 | InactivityTriggers · não afirma  · mostra erro com nova tentativa real quando a consulta falha · notifica o vendedor via send_notification e só confirma após sucesso … |
 | `src/test/csv-export.test.ts` | 5 | CSV Export Utils · formatDateForExport should format correctly · formatPercentForExport should format correctly · formatCurrencyForExport should format correctly … |
 | `src/test/feed-batalha-post-unico.test.ts` | 5 | migration feed_batalha_post_unico · remove o trigger duplicado tr_victory_battle de forma idempotente · nenhuma migration posterior recria tr_victory_battle · fn_notify_victory vira o caminho único e idempotente por battle_id … |
@@ -4686,8 +4687,7 @@ _nenhum item encontrado_
 | `tests/e2e/auth-logout.spec.ts` | 2 | Auth — logout desktop · signOut limpa sessão e redireciona para /auth |
 | `tests/e2e/mobile-auth-smoke.spec.ts` | 2 | Mobile smoke • ${name} · redireciona deep link → /auth → faz login → volta ao deep link → sign-out |
 | `tests/e2e/quote-to-sale-api-forbidden.spec.ts` | 2 | API: 403 + [FORBIDDEN] via chamada REST direta · POST /rest/v1/rpc/fn_convert_quote_to_sale devolve [FORBIDDEN] |
-| `tests/e2e/quote-to-sale-approved-reuse.spec.ts` | 2 | Fluxo approved: reuso exato de order existente · approved cria PED-*; RPC reusa exatamente a mesma order/order_number |
-| … +18 linhas — lista completa em `context.json` | | |
+| … +19 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
