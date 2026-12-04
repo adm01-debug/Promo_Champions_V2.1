@@ -1,6 +1,13 @@
--- Agenda 17 automacoes que existem como Edge Function ACTIVE mas nunca foram
+-- Agenda 16 automacoes que existem como Edge Function ACTIVE mas nunca foram
 -- chamadas por pg_cron, mais 2 jobs de manutencao SQL (limpeza de cache e SLO).
--- Idempotente: cada job e removido por nome antes de ser reagendado.
+-- Idempotente: cada job so e criado se ainda nao existir.
+--
+-- Tambem libera os nomes na allowlist dura de trigger_internal_edge_job: sem
+-- isso todo job falharia com `internal_edge_job_not_allowed` antes de sair do
+-- banco (o `bitrix24-sync` ja estava liberado por 20261013170000).
+--
+-- Os nomes `qbr-scheduler` e `renewal-automation` nao estavam liberados; o
+-- `20261202180000_agenda_crons_renovacao_relatorios.sql` cobre os dois jobs.
 
 DO $body$
 DECLARE
@@ -50,10 +57,10 @@ BEGIN
       $cmd$SELECT public.trigger_internal_edge_job('detect-stuck-deals');$cmd$);
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'lead-scoring-daily') THEN
-    PERFORM cron.schedule('lead-scoring-daily', '20 2 * * *',
-      $cmd$SELECT public.trigger_internal_edge_job('lead-scoring');$cmd$);
-  END IF;
+  -- lead-scoring NAO entra: `WebhookContracts.leadScoring` exige `dealIds` no
+  -- corpo e a function pontua apenas os ids recebidos. Disparo por cron enviaria
+  -- corpo vazio e a edge responderia 422 sem pontuar nada. Fica para quando
+  -- existir a variante "varre a base".
 
   IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'engagement-score-recompute-daily') THEN
     PERFORM cron.schedule('engagement-score-recompute-daily', '40 2 * * *',
@@ -96,4 +103,64 @@ BEGIN
   END IF;
 END;
 $body$;
+
+-- Libera na allowlist dura de trigger_internal_edge_job os nomes que esta
+-- migration agenda e que ainda nao estavam la. Sem isto, todo job acima falha
+-- com `internal_edge_job_not_allowed` antes mesmo de sair do banco.
+--
+-- A funcao e recriada a partir da definicao VIGENTE (pg_get_functiondef), para
+-- nao regredir nada que outras migrations tenham feito nela nem perder nomes ja
+-- liberados. O re-tentativa NAO vive nesta funcao: desde
+-- 20261124130000_reconcilia_retry_edge_jobs.sql o disparo apenas posta e registra
+-- a pendencia, e quem re-tenta e `retry_pending_internal_edge_jobs`, chamada pelo
+-- cron `retry-pending-internal-edge-jobs-2min`. Idempotente: nome ja liberado
+-- nao duplica.
+DO $allow$
+DECLARE
+  v_def text;
+  v_nome text;
+  v_anchor text := $a$'semantic-reindex-batch'$a$;
+  v_novos text[] := ARRAY[
+    'expansion-detector',
+    'compute-forecast-accuracy',
+    'generate-executive-briefing',
+    'snapshot-forecast',
+    'calibrate-win-probability',
+    'recompute-stage-baselines',
+    'email-engagement-scorer',
+    'engagement-score-recompute',
+    'send-time-optimizer',
+    'qbr-generator',
+    'winloss-webhook-dispatcher',
+    'qbr-scheduler',
+    'renewal-automation',
+    'helpdesk-sync',
+    'detect-stuck-deals',
+    'calculate-committee-coverage',
+    'create-stagnant-tasks'
+  ];
+  v_add text := '';
+BEGIN
+  v_def := pg_get_functiondef('public.trigger_internal_edge_job(text)'::regprocedure);
+
+  IF position(v_anchor in v_def) = 0 THEN
+    RAISE EXCEPTION 'trigger_internal_edge_job_sem_ancora_para_allowlist';
+  END IF;
+
+  FOREACH v_nome IN ARRAY v_novos LOOP
+    IF position(quote_literal(v_nome) in v_def) = 0 THEN
+      v_add := v_add || E'\n      ' || quote_literal(v_nome) || ',';
+    END IF;
+  END LOOP;
+
+  IF v_add <> '' THEN
+    v_def := replace(v_def, v_anchor, v_anchor || ',' || v_add);
+    -- o ultimo item da lista recem-montada termina em ",": colar a virgula do
+    -- item seguinte geraria ",," (erro de sintaxe 42601). A regex abaixo remove
+    -- qualquer virgula duplicada, inclusive separada por quebra de linha.
+    v_def := regexp_replace(v_def, ',\s*,', ',', 'g');
+    EXECUTE v_def;
+  END IF;
+END
+$allow$;
 
