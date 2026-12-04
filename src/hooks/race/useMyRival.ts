@@ -47,6 +47,22 @@ export function useMyRival(args: {
       if (!rivalId) {
         const adj = myIdx > 0 ? entries[myIdx - 1] : entries[myIdx + 1];
         rivalId = adj?.car_id;
+
+        // F1036: persiste a escolha para a temporada. Sem isso a tabela
+        // race_rivalries_persistent nunca recebia linha e o "rival" mudava
+        // de posicao em posicao, sem historia.
+        if (rivalId) {
+          const { error: persistError } = await supabase
+            .from('race_rivalries_persistent')
+            .upsert(
+              { season_id: seasonId, car_id: myCarId, rival_car_id: rivalId },
+              { onConflict: 'season_id,car_id' }
+            );
+          // Falha ao gravar (ex.: RLS) nao pode impedir de mostrar o rival.
+          if (persistError) {
+            console.warn('rivalidade nao persistida', persistError.message);
+          }
+        }
       }
 
       if (!rivalId) return null;
