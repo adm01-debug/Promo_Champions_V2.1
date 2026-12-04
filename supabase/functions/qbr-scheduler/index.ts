@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { partitionNotificationBatch } from "../_shared/notification-categories.ts";
@@ -18,28 +19,54 @@ Deno.serve(withRequestId("qbr-scheduler", async (req, _ctx) => {
   try {
     // Agenda QBRs e cria eventos/notificações de todos os vendedores —
     // exige JWT de usuário com papel admin/manager.
-    let caller;
+    // SEC: job interno do pg_cron (service_role ou X-Cron-Secret) roda sem
+    // usuario logado. Antes desta checagem o cron so poderia rodar com JWT
+    // de admin, o que nenhum agendador fornece.
+    let authorizedByCron = false;
     try {
-      caller = await getUserClient(req);
-    } catch (error) {
-      if (error instanceof UnauthorizedError) {
-        return new Response(JSON.stringify({ error: "unauthorized" }), {
-          status: 401,
+      authorizedByCron = await isAuthorizedCronRequest(req, async () => {
+        const { data, error } = await getServiceClient(
+          "le o segredo de cron em _internal_secrets",
+        )
+          .from("_internal_secrets")
+          .select("value")
+          .eq("key", "coaching_cron_secret")
+          .maybeSingle();
+        if (error) throw error;
+        return (data as { value?: string | null } | null)?.value;
+      });
+    } catch (authError) {
+      console.error("qbr-scheduler cron authorization unavailable:", authError);
+      return new Response(JSON.stringify({ error: "authorization_unavailable" }), {
+        status: 503,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!authorizedByCron) {
+      let caller;
+      try {
+        caller = await getUserClient(req);
+      } catch (error) {
+        if (error instanceof UnauthorizedError) {
+          return new Response(JSON.stringify({ error: "unauthorized" }), {
+            status: 401,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        throw error;
+      }
+      const { data: isPrivileged, error: roleError } = await caller.client.rpc(
+        "is_admin_or_manager" as never,
+        { _user_id: caller.userId } as never,
+      );
+      if (roleError) throw roleError;
+      if (!isPrivileged) {
+        return new Response(JSON.stringify({ error: "forbidden" }), {
+          status: 403,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      throw error;
-    }
-    const { data: isPrivileged, error: roleError } = await caller.client.rpc(
-      "is_admin_or_manager" as never,
-      { _user_id: caller.userId } as never,
-    );
-    if (roleError) throw roleError;
-    if (!isPrivileged) {
-      return new Response(JSON.stringify({ error: "forbidden" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
     }
 
     // Bypass de RLS necessário: agenda QBRs e notifica todos os owners.
