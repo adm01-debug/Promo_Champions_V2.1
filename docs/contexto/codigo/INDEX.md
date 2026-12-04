@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `adc119118cb859132e6bc11846ba3f066c2d678a` (2026-12-04T06:33:34-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b37e628fa9c189909a99a5822782d790026eb9ea` (2026-12-04T07:35:01-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -599,7 +599,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28621 nós · 80970 arestas · 1282 comunidades · grafo do commit `adc11911`
+- 28621 nós · 80970 arestas · 1282 comunidades · grafo do commit `b37e628f`
 - comunidades maiores: Card (908), Button (782), react (644), schema.sql (588), Parcial (501) (495), @tanstack/react-query (356), Parcial (325) (323), Badge (307), getCorsHeaders (284), public (280), vitest (274), public.sales (246)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -607,7 +607,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
 - package-lock.json (29)
-- package.json (26)
+- package.json (27)
 - CHANGELOG.md (14)
 - deno.lock (14)
 - src/integrations/supabase/types.ts (14)
@@ -678,7 +678,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `test:e2e`: `playwright test`
 - `test:e2e:ui`: `playwright test --ui`
 - `lint`: `eslint . --report-unused-disable-directives --max-warnings 0`
-- `lint:complexity`: `eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 131`
+- `lint:complexity`: `eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 132`
 - `lint:fix`: `eslint . --fix`
 - `format`: `prettier --write "src/**/*.{ts,tsx,css,json}"`
 - `format:check`: `prettier --check "src/**/*.{ts,tsx,css,json}"`
@@ -786,6 +786,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `b37e628` fix(ci): destrava o Lint & Type Check que bloqueia todas as PRs (TS2550 + ratchet) (#959)
 - 2026-12-04 `adc1191` fix(db): corrige rpcs que apontavam para deals/activities_archive inexistentes (#938)
 - 2026-12-04 `60885cf` feat(ui): importa XLSX e exporta em XLSX/JSON na tela de import-export (#942)
 - 2026-12-04 `025787c` feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)
@@ -800,7 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `39fe7db` feat(ui): criar playbook deixa de ser codigo morto (#898)
 - 2026-12-04 `00fbb2e` fix(services): bounce do Resend passa a suprimir o contato, nao o nosso remetente (#899)
 - 2026-12-04 `2ed9196` feat(crm): politica de SLA cadastravel e scan que enxerga o funil real (#901)
-- 2026-12-04 `fbe4e38` feat(ui): exporta relatorios em PDF e Excel alem do CSV (#941)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

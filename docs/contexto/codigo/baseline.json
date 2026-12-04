@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "adc119118cb859132e6bc11846ba3f066c2d678a",
+  "commit": "b37e628fa9c189909a99a5822782d790026eb9ea",
   "branch": "main",
-  "data_commit": "2026-12-04T06:33:34-03:00",
+  "data_commit": "2026-12-04T07:35:01-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b37e628",
+    "data": "2026-12-04",
+    "assunto": "fix(ci): destrava o Lint & Type Check que bloqueia todas as PRs (TS2550 + ratchet) (#959)"
+   },
    {
     "sha": "adc1191",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "25f734e",
     "data": "2026-12-04",
     "assunto": "fix(deps): atualiza dompurify 3.4.17 para 3.5.1 (2 CVEs high) (#932)"
-   },
-   {
-    "sha": "5e35cda",
-    "data": "2026-12-04",
-    "assunto": "chore(ui): remove Bitrix24 do ecossistema (menu, aba de conexões e rota) (#931)"
    }
   ],
-  "arquivos_mudados_7d": 472,
+  "arquivos_mudados_7d": 473,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "arquivo": "CHANGELOG.md",

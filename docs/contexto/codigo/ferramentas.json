@@ -86,7 +86,7 @@
    "graphify:test": "node --test scripts/graphify/*.test.mjs",
    "graphify:verify": "node scripts/graphify/verify-output.mjs",
    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 131",
+   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 132",
    "lint:fix": "eslint . --fix",
    "maintenance:check": "sh scripts/maintenance/run.sh check --root . --ref origin/main",
    "maintenance:doctor": "sh scripts/maintenance/run.sh doctor --root .",
