@@ -50,9 +50,28 @@
 
 ### CSRF Protection
 
-- Token-based CSRF protection
-- Automatic token rotation
-- Validation on all mutations
+Esta aplicação **não usa token CSRF** — e não precisa. O mecanismo clássico de CSRF depende
+de credencial enviada automaticamente pelo navegador (cookie de sessão) em requisições
+cross-site. Aqui:
+
+- A sessão é um **JWT no `localStorage`**, enviado no header `Authorization: Bearer ...`.
+  Headers customizados **não** são anexados automaticamente pelo navegador em requisições
+  forjadas por outro site — é exatamente a defesa que o token CSRF daria.
+- As mutações de dados vão para o **Supabase** (PostgREST/RPC e Edge Functions), que validam
+  o JWT e aplicam **RLS** por usuário. Não há endpoint que confie em cookie de sessão.
+- O único ponto que aceita POST sem JWT são **webhooks** (`supabase/functions/*-webhook`,
+  `twilio-*`), protegidos por **assinatura HMAC / verificação de provedor**
+  (ex.: `verifyTwilioSignatureAny` em `twilio-call-twiml`).
+
+Consequências operacionais:
+
+- **Nunca** mover a sessão para cookie sem reabrir esta decisão: cookie `SameSite=None`
+  ou `Lax` reintroduz a superfície de CSRF e exige token dedicado.
+- Se um endpoint novo aceitar cookie de sessão, ele **precisa** de verificação de `Origin`
+  ou token CSRF antes de entrar em produção.
+- Houve uma implementação de `src/lib/csrfProtection.ts` (token em `sessionStorage`) que foi
+  removida por não ter validação server-side — um token que nunca é conferido no servidor
+  não protege nada e dá falsa sensação de segurança.
 
 ### Input Validation
 
