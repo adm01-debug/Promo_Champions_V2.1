@@ -1219,7 +1219,9 @@
    "hooks": [
     "useCallback",
     "useMemo",
+    "useMutation",
     "useQuery",
+    "useQueryClient",
     "useState"
    ],
    "hooks_locais": [],
@@ -1227,7 +1229,10 @@
     "v_quote_conversion_history",
     "v_quote_conversion_metrics_daily"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "fn_backfill_orders_conversion_seq",
+    "fn_get_orders_conversion_seq_last"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],

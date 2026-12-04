@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 739,
+ "migrations": 740,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -2383,7 +2383,7 @@
   {
    "nome": "deal-risk-digest-daily",
    "agenda": "0 11 * * *",
-   "migration": "20260910153000_reconcile_operational_edge_crons.sql"
+   "migration": "20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql"
   },
   {
    "nome": "detect_slow_queries_hourly",
@@ -50760,7 +50760,17 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_backfill_orders_conversion_seq",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_convert_quote_to_sale",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_get_orders_conversion_seq_last",
    "definida": true,
    "usada_em": 1
   },

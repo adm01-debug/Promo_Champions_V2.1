@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b37e628fa9c189909a99a5822782d790026eb9ea` (2026-12-04T07:35:01-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a434ca893fd6118752c97aba9896afa34531e265` (2026-12-04T08:34:51-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2689), SQL (755), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2689), SQL (756), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3890 |
+| arquivos_total | 3891 |
 | arquivos_codigo | 2770 |
-| linhas_codigo | 471261 |
+| linhas_codigo | 471325 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 497 |
 | edge_functions | 176 |
 | tabelas | 423 |
-| migrations | 739 |
+| migrations | 740 |
 | cron_jobs | 42 |
 | testes | 361 |
 | workflows | 32 |
@@ -537,7 +537,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `credit-dispatch-1min` * * * * * (20261128130000_analise_credito_primeira_venda.sql)
 - `cron-failure-alerter-10min` */10 * * * * (20260831170000_secure_operational_edge_crons.sql)
 - `data-retention-purge-daily` 45 3 * * * (20261001151000_log_retention_indexes_and_purge.sql)
-- `deal-risk-digest-daily` 0 11 * * * (20260910153000_reconcile_operational_edge_crons.sql)
+- `deal-risk-digest-daily` 0 11 * * * (20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql)
 - `detect_slow_queries_hourly` 20 * * * * (20261117070000_reconcilia_objetos_orfaos_producao.sql)
 - `detect-client-churn-alerts-hourly` 15 * * * * (20260831163000_secure_churn_and_task_crons.sql)
 - `detect-stalled-cron-15min` 0-59/15 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
@@ -599,8 +599,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28621 nós · 80970 arestas · 1282 comunidades · grafo do commit `b37e628f`
-- comunidades maiores: Card (908), Button (782), react (644), schema.sql (588), Parcial (501) (495), @tanstack/react-query (356), Parcial (325) (323), Badge (307), getCorsHeaders (284), public (280), vitest (274), public.sales (246)
+- 28623 nós · 80971 arestas · 1289 comunidades · grafo do commit `a434ca89`
+- comunidades maiores: Card (899), react (696), Button (691), schema.sql (553), Parcial (501) (495), Índice (395), @tanstack/react-query (373), Parcial (325) (323), SelectContent (321), public (275), Badge (252), getCorsHeaders (246)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -616,10 +616,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/routes/routeAccess.ts (8)
 - AGENTS.md (7)
 - src/routes/lazyPages.ts (7)
-- docs/pendencias/backlog-verificado.md (6)
 - scripts/run-sql-tests.sh (6)
 - src/components/admin/AdminQuickLinks.tsx (6)
 - src/components/pipeline/PipelineBoard.tsx (6)
+- docs/pendencias/backlog-verificado.md (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -786,6 +786,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `a434ca8` fix(cron): deal-risk-digest deixa de responder 401 (#922)
 - 2026-12-04 `b37e628` fix(ci): destrava o Lint & Type Check que bloqueia todas as PRs (TS2550 + ratchet) (#959)
 - 2026-12-04 `adc1191` fix(db): corrige rpcs que apontavam para deals/activities_archive inexistentes (#938)
 - 2026-12-04 `60885cf` feat(ui): importa XLSX e exporta em XLSX/JSON na tela de import-export (#942)
@@ -800,7 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `416c00d` fix(hooks): tarefa de cadencia pausada sai da lista e do contador do SDR (#897)
 - 2026-12-04 `39fe7db` feat(ui): criar playbook deixa de ser codigo morto (#898)
 - 2026-12-04 `00fbb2e` fix(services): bounce do Resend passa a suprimir o contato, nao o nosso remetente (#899)
-- 2026-12-04 `2ed9196` feat(crm): politica de SLA cadastravel e scan que enxerga o funil real (#901)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -18616,7 +18616,7 @@
    "modulo": "pages/admin",
    "arquivos": 15,
    "testes": 3,
-   "linhas": 5029,
+   "linhas": 5093,
    "itens_menu": [
     "Admin Race Circuito 🏎️",
     "Playground da API",
@@ -18801,6 +18801,8 @@
     "fn_admin_platform_slo",
     "fn_admin_replay_dead_letter_ingest_job",
     "fn_admin_web_vitals_p75",
+    "fn_backfill_orders_conversion_seq",
+    "fn_get_orders_conversion_seq_last",
     "register_race_daily_checkin"
    ],
    "buckets": [],
@@ -18853,7 +18855,10 @@
      "v_quote_conversion_history",
      "v_quote_conversion_metrics_daily"
     ],
-    "rpcs": []
+    "rpcs": [
+     "fn_backfill_orders_conversion_seq",
+     "fn_get_orders_conversion_seq_last"
+    ]
    },
    "importado_por_outros_modulos": [
     "routes"
@@ -20252,7 +20257,9 @@
     "fn_admin_platform_slo",
     "fn_admin_replay_dead_letter_ingest_job",
     "fn_admin_web_vitals_p75",
+    "fn_backfill_orders_conversion_seq",
     "fn_convert_quote_to_sale",
+    "fn_get_orders_conversion_seq_last",
     "generate_api_token",
     "get_ab_test_results",
     "get_account_engagement_summary",

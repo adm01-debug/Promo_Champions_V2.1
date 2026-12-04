@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b37e628fa9c189909a99a5822782d790026eb9ea",
+  "commit": "a434ca893fd6118752c97aba9896afa34531e265",
   "branch": "main",
-  "data_commit": "2026-12-04T07:35:01-03:00",
+  "data_commit": "2026-12-04T08:34:51-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a434ca8",
+    "data": "2026-12-04",
+    "assunto": "fix(cron): deal-risk-digest deixa de responder 401 (#922)"
+   },
    {
     "sha": "b37e628",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "decbb0f",
     "data": "2026-12-04",
     "assunto": "fix(purchase-intelligence): resumo mensal agrupa venda por mes em UTC, nao em fuso local (#933)"
-   },
-   {
-    "sha": "25f734e",
-    "data": "2026-12-04",
-    "assunto": "fix(deps): atualiza dompurify 3.4.17 para 3.5.1 (2 CVEs high) (#932)"
    }
   ],
-  "arquivos_mudados_7d": 473,
+  "arquivos_mudados_7d": 475,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -242,10 +242,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "docs/pendencias/backlog-verificado.md",
-    "mudancas": 6
-   },
-   {
     "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 6
    },
@@ -256,6 +252,10 @@
    {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
     "mudancas": 6
+   },
+   {
+    "arquivo": "docs/pendencias/backlog-verificado.md",
+    "mudancas": 5
    },
    {
     "arquivo": "src/App.tsx",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3890,
+  "arquivos_total": 3891,
   "arquivos_codigo": 2770,
-  "linhas_codigo": 471261,
+  "linhas_codigo": 471325,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 497,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 739,
+  "migrations": 740,
   "cron_jobs": 42,
   "testes": 361,
   "workflows": 32,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 199,
-   "linhas": 48343
+   "linhas": 48407
   },
   "src/routes": {
    "arquivos": 5,
