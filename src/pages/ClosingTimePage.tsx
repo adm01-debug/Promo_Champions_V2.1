@@ -1,20 +1,28 @@
 import { Helmet } from 'react-helmet-async';
 import { ClosingTimeChart } from '@/components/analytics/ClosingTimeChart';
 import { PageTransition } from '@/components/transitions/PageTransition';
-import { Timer, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { Timer, AlertTriangle, CheckCircle2, Info, TrendingDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useClosingTime } from '@/hooks/useClosingTime';
+import { comparativoDeEstagios, gargalo, mediaDoPipeline } from './cicloDeVendas';
 
 export default function ClosingTimePage() {
-  useClosingTime();
-
-  const benchmarks = [
-    { label: 'SDR/Lead', benchmark: 2, status: 'success' },
-    { label: 'Qualificação', benchmark: 5, status: 'warning' },
-    { label: 'Proposta', benchmark: 7, status: 'success' },
-    { label: 'Negociação', benchmark: 10, status: 'error' },
-  ];
+  /**
+   * Os dois cartoes da lateral vinham de texto fixo: um array `benchmarks` com
+   * 2/5/7/10 dias e status literais (Negociacao sempre em vermelho), e um
+   * alerta afirmando que "Negociacao esta levando 40% a mais que a media
+   * historica". Nao existe fonte de benchmark de industria no sistema, e o
+   * nome do estagio no alerta era fixo — apontava Negociacao mesmo quando o
+   * gargalo era outro.
+   *
+   * Agora os dois saem do que o `useClosingTime` ja mede em
+   * `deal_stage_history`: dias medios e numero de negocios por estagio.
+   */
+  const { data: estagios = [], isLoading } = useClosingTime();
+  const media = mediaDoPipeline(estagios);
+  const comparados = comparativoDeEstagios(estagios);
+  const pior = gargalo(estagios);
 
   return (
     <>
@@ -39,7 +47,7 @@ export default function ClosingTimePage() {
             <div>
               <h1 className="text-page-title gradient-text">Ciclo de Vendas</h1>
               <p className="text-sm text-muted-foreground/80">
-                Monitoramento de gargalos e benchmarks de tempo por estágio
+                Tempo medido por estágio e o gargalo do pipeline
               </p>
             </div>
           </motion.div>
@@ -54,48 +62,82 @@ export default function ClosingTimePage() {
                 <CardHeader>
                   <CardTitle className="text-section-title text-sm flex items-center gap-2">
                     <Info className="h-4 w-4 text-primary" />
-                    Benchmarks da Indústria
+                    Tempo médio por estágio
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {benchmarks.map((b, i) => (
+                  {isLoading && (
+                    <p className="text-xs text-muted-foreground">Medindo os estágios…</p>
+                  )}
+                  {!isLoading && comparados.length === 0 && (
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Nenhum negócio concluiu um estágio ainda. O tempo por estágio
+                      aparece quando houver histórico em deal_stage_history.
+                    </p>
+                  )}
+                  {comparados.map(e => (
                     <div
-                      key={i}
+                      key={e.stage}
                       className="flex items-center justify-between p-2 rounded-lg bg-muted/20"
                     >
-                      <span className="text-xs font-medium">{b.label}</span>
+                      <span className="text-xs font-medium">{e.stage}</span>
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-muted-foreground">
-                          {b.benchmark} dias
+                          {e.avgDays} dia(s) · {e.deals} negócio(s)
                         </span>
-                        {b.status === 'success' && (
+                        {e.situacao === 'abaixo' && (
                           <CheckCircle2 className="h-3.5 w-3.5 text-success" />
                         )}
-                        {b.status === 'warning' && (
-                          <AlertTriangle className="h-3.5 w-3.5 text-warning" />
+                        {e.situacao === 'na_media' && (
+                          <span className="text-[10px] text-muted-foreground">
+                            na média
+                          </span>
                         )}
-                        {b.status === 'error' && (
+                        {e.situacao === 'acima' && (
                           <AlertTriangle className="h-3.5 w-3.5 text-destructive" />
                         )}
                       </div>
                     </div>
                   ))}
+                  {media !== null && (
+                    <p className="text-[10px] text-muted-foreground">
+                      Média do pipeline: {media} dia(s). O sinal compara cada estágio com
+                      essa média, com faixa de 15% para ruído.
+                    </p>
+                  )}
                 </CardContent>
               </Card>
 
               <Card className="glass border-primary/20 bg-primary/5">
                 <CardHeader>
                   <CardTitle className="text-section-title text-sm flex items-center gap-2 text-primary">
-                    <AlertTriangle className="h-4 w-4" />
-                    Alerta de Gargalo
+                    {pior ? (
+                      <AlertTriangle className="h-4 w-4" />
+                    ) : (
+                      <TrendingDown className="h-4 w-4" />
+                    )}
+                    {pior ? 'Alerta de gargalo' : 'Sem gargalo no período'}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    O estágio de{' '}
-                    <span className="text-foreground font-semibold">Negociação</span> está
-                    levando 40% a mais que a média histórica. Recomendamos revisar o
-                    processo de aprovação de descontos.
+                    {pior ? (
+                      <>
+                        O estágio de{' '}
+                        <span className="text-foreground font-semibold">
+                          {pior.stage}
+                        </span>{' '}
+                        está levando {pior.avgDays} dia(s) em média —{' '}
+                        <span className="text-foreground font-semibold">
+                          {pior.acimaDaMedia}% acima
+                        </span>{' '}
+                        da média do pipeline, em {pior.deals} negócio(s) medido(s).
+                      </>
+                    ) : comparados.length < 2 ? (
+                      'Ainda não há estágios suficientes medidos para comparar um com os outros.'
+                    ) : (
+                      'Nenhum estágio está relevantemente acima da média do pipeline.'
+                    )}
                   </p>
                 </CardContent>
               </Card>

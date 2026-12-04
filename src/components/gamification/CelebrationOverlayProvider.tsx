@@ -8,6 +8,7 @@ import {
 } from '@/hooks/gamification/useSalespersonXP';
 import { useLevelUpCelebration } from '@/hooks/gamification/useLevelUpCelebration';
 import { LevelUpOverlay, StreakMilestoneOverlay } from './LevelUpOverlay';
+import { decidirLevelUp, decidirMarcoDeStreak } from './decidirCelebracao';
 import { VictoryOverlay } from './VictoryOverlay';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -37,16 +38,10 @@ interface VictoryData {
   value?: number;
 }
 
-// Streak milestone info mapping
-const _STREAK_MILESTONE_INFO: Record<
-  string,
-  { title: string; icon: string; xp: number }
-> = {
-  streak_3: { title: 'Iniciante Dedicado', icon: '🔥', xp: 50 },
-  streak_7: { title: 'Semana Perfeita', icon: '⚡', xp: 150 },
-  streak_14: { title: 'Duas Semanas de Fogo', icon: '🌟', xp: 400 },
-  streak_30: { title: 'Mestre da Consistência', icon: '👑', xp: 1000 },
-};
+// A tabela de marcos virou MARCOS_DE_STREAK em ./decidirCelebracao. Aqui ela
+// estava declarada com `_` de "não usada" — e de fato nada a usava, porque o
+// provider nunca assinou `sales_streaks`. O StreakMilestoneOverlay e o
+// triggerStreakMilestone existiam sem nenhum caminho que os acionasse.
 
 export function CelebrationOverlayProvider() {
   const { salesperson } = useAuth();
@@ -160,46 +155,101 @@ export function CelebrationOverlayProvider() {
     }
 
     // Subscribe to XP changes
-    const xpChannel = supabase
-      .channel(uniqueChannelTopic('xp-celebrations-overlay'))
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'salesperson_xp' },
-        payload => {
-          const newRecord = payload.new as {
-            total_xp?: number;
-            salesperson_id?: string;
-          } | null;
-          const oldRecord = payload.old as {
-            total_xp?: number;
-            salesperson_id?: string;
-          } | null;
-          if (!newRecord || !oldRecord) return;
-          const oldLevel = calculateLevelFromXP(oldRecord.total_xp ?? 0);
-          const newLevel = calculateLevelFromXP(newRecord.total_xp ?? 0);
-          if (newLevel.level > oldLevel.level) {
-            const levelInfo = getLevelInfo(newLevel.level);
+    //
+    // Dois consertos aqui:
+    //
+    //  • `filter` por salesperson_id. Sem ele o canal recebia o UPDATE de XP de
+    //    TODOS os vendedores, e o overlay de level-up em tela cheia aparecia
+    //    para o vendedor com o nome do colega.
+    //  • a decisão saiu para `decidirLevelUp`, que FALHA FECHADA. O código
+    //    anterior fazia `calculateLevelFromXP(oldRecord.total_xp ?? 0)`, e como
+    //    `salesperson_xp` tinha REPLICA IDENTITY default o Realtime manda só a
+    //    PK em `payload.old` — `total_xp` vinha undefined, o `?? 0` dizia
+    //    "estava no nível 1" e o overlay disparava a cada ganho de XP.
+    //    A migration 20261202160000 passa a tabela para FULL; a decisão nova
+    //    não celebra quando o valor antigo falta, então a tela fica certa
+    //    mesmo antes de a migration ser aplicada.
+    let xpChannel: RealtimeChannel | undefined;
+    let streakChannel: RealtimeChannel | undefined;
+    if (salesperson?.id) {
+      xpChannel = supabase
+        .channel(uniqueChannelTopic('xp-celebrations-overlay'))
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'salesperson_xp',
+            filter: `salesperson_id=eq.${salesperson.id}`,
+          },
+          payload => {
+            const subida = decidirLevelUp(
+              payload.old as { total_xp?: number; salesperson_id?: string } | null,
+              payload.new as { total_xp?: number; salesperson_id?: string } | null,
+              xp => calculateLevelFromXP(xp).level
+            );
+            if (!subida) return;
+            const levelInfo = getLevelInfo(subida.nivel);
             celebrationQueueRef.current.push({
               type: 'levelUp',
               data: {
-                salespersonId: newRecord.salesperson_id ?? '',
+                salespersonId: subida.salespersonId,
                 salespersonName:
-                  salespersonNamesRef.current.get(newRecord.salesperson_id ?? '') ||
+                  salespersonNamesRef.current.get(subida.salespersonId) ||
+                  salesperson.name ||
                   'Vendedor',
-                level: newLevel.level,
+                level: subida.nivel,
                 levelTitle: levelInfo.title,
                 levelEmoji: levelInfo.emoji,
               },
             });
             processQueue();
           }
-        }
-      )
-      .subscribe();
+        )
+        .subscribe();
+
+      // Marco de sequência: o overlay e o trigger já existiam no repositório e
+      // não tinham quem os acionasse — faltava justamente esta assinatura.
+      streakChannel = supabase
+        .channel(uniqueChannelTopic('streak-celebrations-overlay'))
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'sales_streaks',
+            filter: `salesperson_id=eq.${salesperson.id}`,
+          },
+          payload => {
+            const cruzou = decidirMarcoDeStreak(
+              payload.old as { current_streak?: number; salesperson_id?: string } | null,
+              payload.new as { current_streak?: number; salesperson_id?: string } | null
+            );
+            if (!cruzou) return;
+            celebrationQueueRef.current.push({
+              type: 'streak',
+              data: {
+                salespersonId: cruzou.salespersonId,
+                salespersonName:
+                  salespersonNamesRef.current.get(cruzou.salespersonId) ||
+                  salesperson.name ||
+                  'Vendedor',
+                streakDays: cruzou.dias,
+                milestoneTitle: cruzou.marco.titulo,
+                milestoneIcon: cruzou.marco.icone,
+                xpReward: cruzou.marco.xp,
+              },
+            });
+            processQueue();
+          }
+        )
+        .subscribe();
+    }
 
     return () => {
       if (victoryChannel) supabase.removeChannel(victoryChannel);
-      supabase.removeChannel(xpChannel);
+      if (xpChannel) supabase.removeChannel(xpChannel);
+      if (streakChannel) supabase.removeChannel(streakChannel);
     };
   }, [salesperson?.id, salesperson?.name, processQueue]);
 
