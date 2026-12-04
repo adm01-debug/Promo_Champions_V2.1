@@ -56,7 +56,7 @@ export function useMyRival(args: {
             .from('race_rivalries_persistent')
             .upsert(
               { season_id: seasonId, car_id: myCarId, rival_car_id: rivalId },
-              { onConflict: 'season_id,car_id' },
+              { onConflict: 'season_id,car_id' }
             );
           // Falha ao gravar (ex.: RLS) nao pode impedir de mostrar o rival.
           if (persistError) {
