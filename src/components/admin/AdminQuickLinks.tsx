@@ -12,7 +12,6 @@ import {
   Activity,
   FileText,
   Bell,
-  Database,
   BarChart3,
   TrendingUp,
   AlertTriangle,
@@ -52,7 +51,6 @@ const QUICK_LINKS = [
   { to: '/notificacoes', icon: Bell, label: 'Notificações', color: 'text-warning' },
   { to: '/analytics', icon: BarChart3, label: 'Analytics Vendas', color: 'text-chart-5' },
   { to: '/audit-logs', icon: FileText, label: 'Audit Trail', color: 'text-primary' },
-  { to: '/bitrix24', icon: Database, label: 'Bitrix24', color: 'text-chart-1' },
   { to: '/playbooks', icon: FileText, label: 'Playbooks', color: 'text-chart-2' },
   { to: '/icp', icon: TrendingUp, label: 'ICP / Persona', color: 'text-chart-3' },
   {
