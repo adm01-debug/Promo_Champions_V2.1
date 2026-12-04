@@ -215,26 +215,44 @@ export function useUpdateQuoteStatus() {
       if (error) throw error;
       if (!quote) throw new OptimisticLockConflictError();
 
-      // Sincronização automática com pipeline
-      if (quote?.sale_id) {
-        let newPipelineStatus = '';
-        if (status === 'sent') newPipelineStatus = 'proposal';
-        if (status === 'approved') newPipelineStatus = 'won';
-        if (status === 'rejected') newPipelineStatus = 'lost';
-        if (status === 'expired') newPipelineStatus = 'closed';
-
-        if (newPipelineStatus) {
-          // Transição via RPC da máquina de estados (rejeita saltos inválidos)
-          const { error: saleError } = await supabase.rpc(
-            'transition_sale_status' as never,
-            {
-              p_sale_id: quote.sale_id,
-              p_new_status: newPipelineStatus,
-            } as never
-          );
-          if (saleError) throw saleError;
-        }
-      }
+      // A sincronização com o pipeline é do BANCO, não daqui.
+      //
+      // O trigger `tr_sync_quote_to_sale` (AFTER INSERT OR UPDATE OF status,
+      // total_value ON public.quotes -> public.sync_quote_to_sale_status) roda
+      // dentro do mesmo UPDATE acima e já grava `sales.status` e `sales.amount`:
+      // draft→lead, sent→proposal, approved→closed, rejected→cancelled,
+      // expired→cancelled.
+      //
+      // Aqui existia um segundo mapeamento, diferente do do banco
+      // (approved→won, rejected→lost, expired→closed), seguido de uma chamada a
+      // `transition_sale_status`. Duas requisições HTTP separadas, fora de
+      // qualquer transação comum, com o front disputando com o trigger — e
+      // perdendo sempre:
+      //
+      //  • approved: o trigger deixa a venda em 'closed' e o front pedia 'won'.
+      //    `is_valid_status_transition('sales','closed','won')` é FALSE, então a
+      //    RPC levantava exceção e o `throw saleError` virava
+      //    toast.error('Erro ao atualizar status'). Aprovar orçamento vinculado
+      //    a negócio SEMPRE terminava em erro vermelho na tela — embora a
+      //    aprovação já tivesse acontecido no banco.
+      //  • rejected e expired: pior de outro jeito. `cancelled→lost` e
+      //    `cancelled→closed` SÃO transições válidas, então não dava erro: o
+      //    front sobrescrevia em silêncio o status que o trigger acabara de
+      //    gravar, divergindo da convenção do banco.
+      //  • sent: 'proposal'→'proposal', escrita redundante.
+      //
+      // O mapeamento do banco é o que vale, e é o único em vigor: medido em
+      // 02/12/2026, 86 de 86 orçamentos 'approved' têm a venda em 'closed'
+      // (zero em 'won'), 43 de 43 'rejected' em 'cancelled' e 129 de 129
+      // 'expired' em 'cancelled'. O mapeamento que estava aqui não aparece em
+      // nenhuma linha.
+      //
+      // NÃO reintroduza a chamada a `transition_sale_status` neste caminho, e
+      // não libere closed→won em `status_transitions` para contornar: isso é
+      // DDL em produção, muda a máquina de estados para todos os caminhos
+      // (pipeline, Bitrix24, crons) e não conserta nada, porque o trigger
+      // continuaria gravando 'closed'. Há um teste de guarda em
+      // `useQuotes.sincronizacao.guard.test.ts`.
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['quotes'] });
