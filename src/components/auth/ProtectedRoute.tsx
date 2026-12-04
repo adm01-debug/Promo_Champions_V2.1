@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { SmartSkeleton } from '@/components/skeletons/SmartSkeleton';
 import { useMfaEnforcement } from '@/hooks/auth/useMfaEnforcement';
+import { SessionIdleGuard } from '@/components/auth/SessionIdleGuard';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -84,5 +85,10 @@ export function ProtectedRoute({
     }
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      <SessionIdleGuard />
+      {children}
+    </>
+  );
 }

@@ -26,6 +26,35 @@ interface ActiveSession {
 
 const SESSION_CHECK_INTERVAL = 5 * 60 * 1000; // 5 minutos
 
+/**
+ * Timeout de inatividade prometido em docs/SECURITY.md ("30-minute idle
+ * timeout"). Antes só existia expiração absoluta de 24h com refresh por
+ * atividade — quem ficava logado e saía da máquina continuava com sessão
+ * válida. A checagem roda a cada 60s no guard de todas as rotas protegidas.
+ */
+export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+export const IDLE_WARNING_MS = 5 * 60 * 1000;
+const ACTIVITY_STORAGE_KEY = 'promo:session-last-activity';
+
+function readLastActivity(): number {
+  if (typeof window === 'undefined') return Date.now();
+  const raw = window.localStorage.getItem(ACTIVITY_STORAGE_KEY);
+  const parsed = raw ? Number(raw) : NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : Date.now();
+}
+
+function writeLastActivity(at: number) {
+  if (typeof window !== 'undefined') {
+    window.localStorage.setItem(ACTIVITY_STORAGE_KEY, String(at));
+  }
+}
+
+export function clearLastActivity() {
+  if (typeof window !== 'undefined') {
+    window.localStorage.removeItem(ACTIVITY_STORAGE_KEY);
+  }
+}
+
 export const useSessionManagement = () => {
   const { user } = useAuth();
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
@@ -279,6 +308,19 @@ export const useSessionManagement = () => {
       if (!valid) {
         toast.warning('Sua sessão expirou. Por favor, faça login novamente.');
         clearStoredSessionId();
+        clearLastActivity();
+        await supabase.auth.signOut();
+        return;
+      }
+
+      // Timeout de inatividade (docs/SECURITY.md). Só olha o relógio: a
+      // atividade é gravada em updateActivity() nos mesmos eventos de interação.
+      if (Date.now() - readLastActivity() > IDLE_TIMEOUT_MS) {
+        toast.warning(
+          'Sessão encerrada por 30 minutos de inatividade. Faça login novamente.'
+        );
+        clearStoredSessionId();
+        clearLastActivity();
         await supabase.auth.signOut();
         return;
       }
@@ -298,9 +340,16 @@ export const useSessionManagement = () => {
     checkIntervalRef.current = setInterval(checkSession, SESSION_CHECK_INTERVAL);
 
     // Atualizar atividade em interações
-    const handleActivity = () => updateActivity();
+    const handleActivity = () => {
+      writeLastActivity(Date.now());
+      updateActivity();
+    };
+    writeLastActivity(Date.now());
     window.addEventListener('click', handleActivity);
     window.addEventListener('keypress', handleActivity);
+    window.addEventListener('pointerdown', handleActivity);
+    window.addEventListener('scroll', handleActivity, { passive: true });
+    window.addEventListener('visibilitychange', handleActivity);
 
     return () => {
       if (checkIntervalRef.current) {
@@ -308,6 +357,9 @@ export const useSessionManagement = () => {
       }
       window.removeEventListener('click', handleActivity);
       window.removeEventListener('keypress', handleActivity);
+      window.removeEventListener('pointerdown', handleActivity);
+      window.removeEventListener('scroll', handleActivity);
+      window.removeEventListener('visibilitychange', handleActivity);
     };
   }, [user, validateSession, refreshSession, updateActivity, createSession]);
 
