@@ -54,7 +54,7 @@ concurrency:
 # O types-sync.yml usa a MESMA versão, de propósito: a 3.0.0 emite ComputedFields e
 # NonNullable<Json> que a 2.x não emite, e divergir derruba o drift de types.
 env:
-  SUPABASE_CLI_VERSION: '3.0.0'
+  SUPABASE_CLI_VERSION: '3.1.0'
 
 jobs:
   validate:

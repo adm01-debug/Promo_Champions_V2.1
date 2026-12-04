@@ -40,7 +40,7 @@ concurrency:
 # usa a MESMA versão: a 3.0.0 emite ComputedFields e NonNullable<Json> que a 2.x não
 # emite, então gerar com versões diferentes deixa o drift de types vermelho.
 env:
-  SUPABASE_CLI_VERSION: '3.0.0'
+  SUPABASE_CLI_VERSION: '3.1.0'
 
 jobs:
   drift:
