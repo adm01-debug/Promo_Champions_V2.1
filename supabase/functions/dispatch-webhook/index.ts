@@ -70,7 +70,7 @@ Deno.serve(
     //  (a) a tela de Webhooks, com JWT de usuário admin/gestor — o caminho
     //      abaixo, inalterado;
     //  (b) `webhook-outbox-drain`, que entrega os nove eventos de negócio da
-    //      fila `webhook_outbox` (20261208210000). Esse é máquina-a-máquina:
+    //      fila `webhook_outbox` (20261208290000). Esse é máquina-a-máquina:
     //      não existe JWT de usuário a propagar, porque o evento nasceu numa
     //      trigger de banco. Vem com a service_role, do mesmo jeito que
     //      `winloss-webhook-dispatcher` já aceita o drain de win/loss.
