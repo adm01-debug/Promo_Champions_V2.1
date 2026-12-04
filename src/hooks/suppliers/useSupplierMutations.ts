@@ -126,6 +126,8 @@ export function useSupplierMutations() {
       toast({ title: 'Produto do fornecedor atualizado' });
       queryClient.invalidateQueries({ queryKey: ['supplier-products'] });
       queryClient.invalidateQueries({ queryKey: ['price-history'] });
+      // record_price_history() grava em price_alerts quando a variação passa de 5%.
+      queryClient.invalidateQueries({ queryKey: ['price-alerts'] });
     },
     onError: error => {
       toast({ title: 'Erro', description: error.message, variant: 'destructive' });
