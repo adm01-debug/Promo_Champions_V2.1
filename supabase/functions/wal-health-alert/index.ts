@@ -149,23 +149,40 @@ Deno.serve(
         );
       }
 
-      // Lê a view (service_role tem SELECT total).
+      // Lê o snapshot de saúde do WAL.
       //
-      // Os nomes abaixo são os reais da view (migration 20260711134320:123-137
-      // e tipos gerados). O select anterior pedia `wal_size_bytes` e
-      // `long_running_tx`, que NÃO EXISTEM: a view tem `wal_dir_size` e
-      // `long_running_tx_count`. PostgREST devolvia erro de coluna
-      // desconhecida e a função lançava em toda execução — nunca produziu um
-      // alerta de WAL.
-      const { data, error } = await supabase
-        .from("v_platform_wal_health")
-        .select(
-          "active_slots, inactive_slots, max_slot_lag_bytes, long_running_tx_count, wal_dir_size, oldest_tx_age_seconds",
-        )
+      // ANTES lia `public.v_platform_wal_health` direto. A view é
+      // security_invoker (padrão do schema) e chama `pg_ls_waldir()`, que só
+      // superusuário pode executar; o PostgREST troca o role para
+      // `service_role`, então a leitura voltava 42501 "permission denied for
+      // function pg_ls_waldir". Como o erro do PostgREST é um objeto, o catch
+      // lá embaixo respondia 500 com `{"error":"[object Object]"}` — o alerta
+      // de WAL falhava em toda execução, 71 vezes na janela observada.
+      //
+      // `fn_wal_health_interno()` é security definer e entregue só para
+      // service_role (migration 20261203230000). A RPC admin
+      // `fn_admin_wal_health` NÃO serve aqui: ela filtra por
+      // `has_role(auth.uid(), 'admin')` e, sem JWT de cron, devolve zero linhas.
+      //
+      // Os nomes das colunas são os reais da view (migration 20260711134320):
+      // `wal_dir_size` e `long_running_tx_count`, não `wal_size_bytes` e
+      // `long_running_tx`.
+      const { data: snapshot, error } = await supabase
+        .rpc("fn_wal_health_interno")
         .maybeSingle();
 
-      if (error) throw error;
-      if (!data) throw new Error("v_platform_wal_health returned no rows");
+      if (error) throw new Error(`wal_health_rpc: ${error.message}`);
+      if (!snapshot) {
+        throw new Error("fn_wal_health_interno returned no rows");
+      }
+      const data = snapshot as {
+        active_slots: number | null;
+        inactive_slots: number | null;
+        max_slot_lag_bytes: string | null;
+        long_running_tx_count: number | null;
+        wal_dir_size: string | null;
+        oldest_tx_age_seconds: number | null;
+      };
 
       const alerts: string[] = [];
 
