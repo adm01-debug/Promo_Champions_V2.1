@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `417ef691c9` · branch `main` · 2026-12-04 23:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d9557dba70` · branch `main` · 2026-12-04 23:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 356 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 359 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -438,11 +438,14 @@
 - `supabase/functions/process-call-recording-ingest/index.ts`
 - `supabase/functions/process-race-event/index.ts`
 - `supabase/functions/process-scheduled-sends/index.ts`
+- `supabase/functions/qbr-generator/index.ts`
+- `supabase/functions/qbr-scheduler/index.ts`
 - `supabase/functions/ranking-api/index.ts`
 - `supabase/functions/receive-credit-decision/index.ts`
 - `supabase/functions/receive-design-sync/index.ts`
 - `supabase/functions/receive-quote-sync/index.ts`
 - `supabase/functions/receive-quote-webhook/index.ts`
+- `supabase/functions/renewal-automation/index.ts`
 - `supabase/functions/report-embed-public/index.ts`
 - `supabase/functions/revops-hub/index.ts`
 - `supabase/functions/sales-assistant-chat/index.ts`
@@ -469,10 +472,7 @@
 - `supabase/functions/sequence-record-reply/index.ts`
 - `supabase/functions/sequence-runner/index.ts`
 - `supabase/functions/sequence-runner/integrity_test.ts`
-- `supabase/functions/simulate-load/index.ts`
-- `supabase/functions/supply-dispatch/index.ts`
-- `supabase/functions/territory-optimization/index.ts`
-- … +206 (lista completa em `context.json`)
+- … +209 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

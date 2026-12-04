@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "417ef691c979236853cd709e6eeb0be3120762c1",
+  "commit": "d9557dba709054e3757cc030a67dfdf782045d9a",
   "branch": "main",
-  "data_commit": "2026-12-04T20:13:21-03:00",
+  "data_commit": "2026-12-04T20:14:12-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d9557db",
+    "data": "2026-12-04",
+    "assunto": "feat(db): resgata as 18 automacoes orfas da #940 (agendadas e dentro do baseline de lint) (#968)"
+   },
    {
     "sha": "417ef69",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "60885cf",
     "data": "2026-12-04",
     "assunto": "feat(ui): importa XLSX e exporta em XLSX/JSON na tela de import-export (#942)"
-   },
-   {
-    "sha": "025787c",
-    "data": "2026-12-04",
-    "assunto": "feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)"
    }
   ],
-  "arquivos_mudados_7d": 526,
+  "arquivos_mudados_7d": 534,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 24
+    "mudancas": 23
    },
    {
     "arquivo": "package.json",
-    "mudancas": 22
+    "mudancas": 21
    },
    {
     "arquivo": "deno.lock",
@@ -218,12 +218,12 @@
     "mudancas": 12
    },
    {
-    "arquivo": "CHANGELOG.md",
+    "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 10
    },
    {
-    "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 10
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 9
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3904,
+  "arquivos_total": 3905,
   "arquivos_codigo": 2776,
-  "linhas_codigo": 472265,
+  "linhas_codigo": 472397,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,8 +326,8 @@
   "hooks": 497,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 746,
-  "cron_jobs": 42,
+  "migrations": 747,
+  "cron_jobs": 59,
   "testes": 363,
   "workflows": 32,
   "scripts": 78,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 368,
-   "linhas": 72995
+   "linhas": 73127
   },
   "tailwind.config.ts": {
    "arquivos": 1,

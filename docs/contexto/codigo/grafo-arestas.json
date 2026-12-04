@@ -12885,6 +12885,7 @@
   "supabase/functions/calibrate-win-probability/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts",
@@ -13242,6 +13243,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/email-unsubscribe/index.ts": [
@@ -13255,6 +13257,7 @@
   "supabase/functions/engagement-score-recompute/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/enrich-lead/index.ts": [
@@ -13278,6 +13281,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/export-winloss-pdf/index.ts": [
@@ -13619,6 +13623,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
@@ -13628,6 +13633,7 @@
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/notification-categories.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/qbr-scheduler/agenda-event.ts"
@@ -13685,6 +13691,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/recompute-stage-baselines/janela.ts"
@@ -13697,6 +13704,7 @@
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/notification-categories.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -13902,6 +13910,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/send-transactional-email/index.ts": [

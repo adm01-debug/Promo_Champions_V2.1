@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "417ef691c979236853cd709e6eeb0be3120762c1",
+  "sha": "d9557dba709054e3757cc030a67dfdf782045d9a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 23:15 UTC",
-  "files_total": 3908,
-  "code_files": 3539,
-  "code_lines": 512421
+  "generated_at": "2026-12-04 23:23 UTC",
+  "files_total": 3909,
+  "code_files": 3540,
+  "code_lines": 512720
  },
  "version": "1.3.2",
- "facts_hash": "2556a08ada772cf9",
+ "facts_hash": "9431eb75698bfa85",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   "languages": {
    ".tsx": 1456,
    ".ts": 1238,
-   ".sql": 763,
+   ".sql": 764,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -69036,6 +69036,7 @@
    "supabase/migrations/20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql",
    "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
    "supabase/migrations/20261208160000_support_tickets_unique_nao_parcial.sql",
+   "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -99280,6 +99281,7 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "_internal_secrets",
      "deal_probability_scores",
      "sales",
      "stage_probabilities",
@@ -100249,6 +100251,7 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "_internal_secrets",
      "email_engagement_scores",
      "email_tracking_events",
      "sales"
@@ -100295,7 +100298,9 @@
      "POST"
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
-    "tables": [],
+    "tables": [
+     "_internal_secrets"
+    ],
     "env": [],
     "external": [],
     "invokes": [],
@@ -100356,6 +100361,7 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "_internal_secrets",
      "accounts",
      "expansion_opportunities",
      "expansion_playbooks",
@@ -101464,12 +101470,14 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "_internal_secrets",
      "qbr_reports",
      "sales"
     ],
     "env": [
      "OPENROUTER_API_KEY",
      "SUPABASE_ANON_KEY",
+     "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
     "external": [],
@@ -101488,6 +101496,7 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "_internal_secrets",
      "accounts",
      "agenda_events",
      "notifications",
@@ -101674,6 +101683,7 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "_internal_secrets",
      "deal_stage_transitions",
      "sales",
      "stage_velocity_baselines"
@@ -101695,6 +101705,7 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "_internal_secrets",
      "notifications",
      "renewals",
      "sales",
@@ -102352,6 +102363,7 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "_internal_secrets",
      "email_tracking_events",
      "sales",
      "send_time_profiles"
@@ -110339,7 +110351,7 @@
   {
    "module": "supabase/functions",
    "files": 368,
-   "lines": 72995,
+   "lines": 73127,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -110690,8 +110702,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 746,
-   "lines": 64373,
+   "files": 747,
+   "lines": 64540,
    "tables": [
     "user_permissions_cache"
    ],
@@ -110934,6 +110946,7 @@
      "supabase/functions/analyze-pipeline-coverage/index.ts",
      "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/broadcast-sale-notification/index.ts",
+     "supabase/functions/calibrate-win-probability/index.ts",
      "supabase/functions/campaign-health-alert/index.ts",
      "supabase/functions/challenge-expiration-alerts/index.ts",
      "supabase/functions/check-lead-sla/index.ts",
@@ -110945,15 +110958,23 @@
      "supabase/functions/detect-client-churn-alerts/index.ts",
      "supabase/functions/edge-retry-threshold-alert/index.ts",
      "supabase/functions/email-bulk-retry/index.ts",
+     "supabase/functions/email-engagement-scorer/index.ts",
+     "supabase/functions/engagement-score-recompute/index.ts",
+     "supabase/functions/expansion-detector/index.ts",
      "supabase/functions/generate-coaching-actions/index.ts",
      "supabase/functions/generate-urgent-client-tasks/index.ts",
      "supabase/functions/helpdesk-sync/index.ts",
      "supabase/functions/notify-v4-quote-status/index.ts",
      "supabase/functions/process-call-recording-ingest/index.ts",
+     "supabase/functions/qbr-generator/index.ts",
+     "supabase/functions/qbr-scheduler/index.ts",
+     "supabase/functions/recompute-stage-baselines/index.ts",
+     "supabase/functions/renewal-automation/index.ts",
      "supabase/functions/scheduled-reports-runner/index.ts",
      "supabase/functions/sdr-consecutive-alerts/index.ts",
      "supabase/functions/semantic-reindex-batch/index.ts",
      "supabase/functions/send-alert-notifications/index.ts",
+     "supabase/functions/send-time-optimizer/index.ts",
      "supabase/functions/supply-dispatch/index.ts",
      "supabase/functions/wal-health-alert/index.ts",
      "supabase/functions/webvitals-regression-alert/index.ts",
@@ -117932,6 +117953,7 @@
     "supabase/functions/process-call-recording-ingest/index.ts",
     "supabase/functions/process-race-event/index.ts",
     "supabase/functions/process-scheduled-sends/index.ts",
+    "supabase/functions/qbr-generator/index.ts",
     "supabase/functions/ranking-api/index.ts",
     "supabase/functions/receive-credit-decision/index.ts",
     "supabase/functions/receive-design-sync/index.ts",
@@ -206389,11 +206411,14 @@
    "supabase/functions/process-call-recording-ingest/index.ts",
    "supabase/functions/process-race-event/index.ts",
    "supabase/functions/process-scheduled-sends/index.ts",
+   "supabase/functions/qbr-generator/index.ts",
+   "supabase/functions/qbr-scheduler/index.ts",
    "supabase/functions/ranking-api/index.ts",
    "supabase/functions/receive-credit-decision/index.ts",
    "supabase/functions/receive-design-sync/index.ts",
    "supabase/functions/receive-quote-sync/index.ts",
    "supabase/functions/receive-quote-webhook/index.ts",
+   "supabase/functions/renewal-automation/index.ts",
    "supabase/functions/report-embed-public/index.ts",
    "supabase/functions/revops-hub/index.ts",
    "supabase/functions/sales-assistant-chat/index.ts",
@@ -291560,8 +291585,12 @@
   },
   "supabase/functions/calibrate-win-probability/index.ts": {
    "path": "supabase/functions/calibrate-win-probability/index.ts",
-   "lines": 220,
+   "lines": 238,
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "sales",
      "op": "select"
@@ -291576,6 +291605,10 @@
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "sales": [
      "amount",
      "category",
@@ -294841,8 +294874,12 @@
   },
   "supabase/functions/email-engagement-scorer/index.ts": {
    "path": "supabase/functions/email-engagement-scorer/index.ts",
-   "lines": 177,
+   "lines": 191,
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "email_tracking_events",
      "op": "select"
@@ -294857,6 +294894,10 @@
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "email_tracking_events": [
      "event_type",
      "sale_id",
@@ -294897,7 +294938,19 @@
   },
   "supabase/functions/engagement-score-recompute/index.ts": {
    "path": "supabase/functions/engagement-score-recompute/index.ts",
-   "lines": 80,
+   "lines": 94,
+   "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ]
+   },
    "rpc": [
     "bulk_recompute_engagement",
     "is_admin_or_manager"
@@ -295197,8 +295250,12 @@
   },
   "supabase/functions/expansion-detector/index.ts": {
    "path": "supabase/functions/expansion-detector/index.ts",
-   "lines": 222,
+   "lines": 236,
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "expansion_playbooks",
      "op": "select"
@@ -295221,6 +295278,10 @@
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "expansion_playbooks": [
      "expansion_type",
      "id",
@@ -299509,8 +299570,12 @@
   },
   "supabase/functions/qbr-generator/index.ts": {
    "path": "supabase/functions/qbr-generator/index.ts",
-   "lines": 166,
+   "lines": 183,
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "sales",
      "op": "select"
@@ -299521,6 +299586,10 @@
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "sales": [
      "amount",
      "category",
@@ -299534,6 +299603,7 @@
    "env": [
     "OPENROUTER_API_KEY",
     "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "status_values": [
@@ -299573,7 +299643,8 @@
    ],
    "pagination": [
     "10000"
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/qbr-scheduler/agenda-event.ts": {
    "path": "supabase/functions/qbr-scheduler/agenda-event.ts",
@@ -299598,8 +299669,12 @@
   },
   "supabase/functions/qbr-scheduler/index.ts": {
    "path": "supabase/functions/qbr-scheduler/index.ts",
-   "lines": 188,
+   "lines": 200,
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "qbr_schedule",
      "op": "select"
@@ -299626,6 +299701,10 @@
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "qbr_schedule": [
      "account_id",
      "auto_generate",
@@ -299666,7 +299745,8 @@
    ],
    "pagination": [
     "200"
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/race-commentary/index.ts": {
    "path": "supabase/functions/race-commentary/index.ts",
@@ -300477,8 +300557,12 @@
   },
   "supabase/functions/recompute-stage-baselines/index.ts": {
    "path": "supabase/functions/recompute-stage-baselines/index.ts",
-   "lines": 169,
+   "lines": 186,
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "deal_stage_transitions",
      "op": "select"
@@ -300493,6 +300577,10 @@
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "deal_stage_transitions": [
      "duration_hours",
      "exited_at",
@@ -300540,8 +300628,12 @@
   },
   "supabase/functions/renewal-automation/index.ts": {
    "path": "supabase/functions/renewal-automation/index.ts",
-   "lines": 181,
+   "lines": 193,
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "renewals",
      "op": "select"
@@ -300560,6 +300652,10 @@
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "renewals": [
      "account_id",
      "auto_renew",
@@ -300593,7 +300689,8 @@
    ],
    "pagination": [
     "1000"
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/report-builder-execute/index.ts": {
    "path": "supabase/functions/report-builder-execute/index.ts",
@@ -302509,8 +302606,12 @@
   },
   "supabase/functions/send-time-optimizer/index.ts": {
    "path": "supabase/functions/send-time-optimizer/index.ts",
-   "lines": 175,
+   "lines": 189,
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "sales",
      "op": "select"
@@ -302525,6 +302626,10 @@
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "sales": [
      "id"
     ],
@@ -309622,6 +309727,10 @@
    "path": "supabase/migrations/20261208160000_support_tickets_unique_nao_parcial.sql",
    "lines": 42
   },
+  "supabase/migrations/20261208300000_agenda_crons_orfaos.sql": {
+   "path": "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
+   "lines": 167
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 318,
@@ -311780,10 +311889,28 @@
   }
  },
  "git": {
-  "sha": "417ef691c979236853cd709e6eeb0be3120762c1",
+  "sha": "d9557dba709054e3757cc030a67dfdf782045d9a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d9557db",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(db): resgata as 18 automacoes orfas da #940 (agendadas e dentro do baseline de lint) (#968)",
+    "files": [
+     "supabase/functions/calibrate-win-probability/index.ts",
+     "supabase/functions/email-engagement-scorer/index.ts",
+     "supabase/functions/engagement-score-recompute/index.ts",
+     "supabase/functions/expansion-detector/index.ts",
+     "supabase/functions/qbr-generator/index.ts",
+     "supabase/functions/qbr-scheduler/index.ts",
+     "supabase/functions/recompute-stage-baselines/index.ts",
+     "supabase/functions/renewal-automation/index.ts",
+     "supabase/functions/send-time-optimizer/index.ts",
+     "supabase/migrations/20261208300000_agenda_crons_orfaos.sql"
+    ]
+   },
    {
     "sha": "417ef69",
     "date": "2026-12-04",
@@ -312112,17 +312239,6 @@
      "src/components/gamification/decidirCelebracao.ts",
      "supabase/migrations/20261202160000_replica_identity_para_celebracao.sql"
     ]
-   },
-   {
-    "sha": "e86de8d",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(bi): forecast para de contar venda ganha como pipeline aberto (#891)",
-    "files": [
-     "src/components/analytics/RevenueForecast.tsx",
-     "src/types/index.ts",
-     "supabase/functions/revops-hub/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -312141,6 +312257,46 @@
    [
     ".github/workflows/pr-checks.yml",
     2
+   ],
+   [
+    "supabase/functions/calibrate-win-probability/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/email-engagement-scorer/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/engagement-score-recompute/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/expansion-detector/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/qbr-generator/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/qbr-scheduler/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/recompute-stage-baselines/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/renewal-automation/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/send-time-optimizer/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
+    1
    ],
    [
     "docs/DR_PLAN.md",
@@ -312164,46 +312320,6 @@
    ],
    [
     "src/hooks/suppliers/useSupplierMutations.ts",
-    1
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    1
-   ],
-   [
-    "src/components/customer-success/HelpdeskConnectorPanel.tsx",
-    1
-   ],
-   [
-    "supabase/functions/helpdesk-sync/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/helpdesk-sync/vinculo.ts",
-    1
-   ],
-   [
-    "supabase/functions/helpdesk-sync/vinculo_test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261202120000_support_tickets_unique_nao_parcial.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202140000_mfa_totp_enxerga_pgcrypto.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202150000_fecha_escrita_de_giro_e_forja_de_login.sql",
-    1
-   ],
-   [
-    "src/components/conversational/ActionItemsList.tsx",
-    1
-   ],
-   [
-    "src/hooks/conversational/useCreateActivitiesFromSummary.ts",
     1
    ]
   ]

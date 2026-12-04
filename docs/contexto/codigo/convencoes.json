@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(db): resgata as 18 automacoes orfas da #940 (agendadas e dentro do baseline de lint) (#968)",
    "ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)",
    "fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)",
    "fix(helpdesk): migration de unique de tickets usa versao livre e nao colide (#963)",
-   "docs(runbook): aponta as duas migrations reais da Race Arena (ex-#930) (#971)",
-   "fix(suppliers): painel de alertas de preco deixa de ficar desatualizado (#920)"
+   "docs(runbook): aponta as duas migrations reais da Race Arena (ex-#930) (#971)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

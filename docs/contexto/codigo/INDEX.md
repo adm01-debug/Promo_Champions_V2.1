@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `417ef691c979236853cd709e6eeb0be3120762c1` (2026-12-04T20:13:21-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d9557dba709054e3757cc030a67dfdf782045d9a` (2026-12-04T20:14:12-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2695), SQL (763), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2695), SQL (764), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3904 |
+| arquivos_total | 3905 |
 | arquivos_codigo | 2776 |
-| linhas_codigo | 472265 |
+| linhas_codigo | 472397 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,8 +46,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 497 |
 | edge_functions | 176 |
 | tabelas | 423 |
-| migrations | 746 |
-| cron_jobs | 42 |
+| migrations | 747 |
+| cron_jobs | 59 |
 | testes | 363 |
 | workflows | 32 |
 | scripts | 78 |
@@ -374,7 +374,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `broadcast-sale-notification` — tabelas: _internal_secrets, sale_notifications_audit, sales, salespeople, user_roles; chamada por 0 arquivo(s) do front, por SQL/cron
 - `calculate-committee-coverage` — tabelas: deal_committee_coverage, deal_stakeholders, sales, salespeople; chamada por 1 arquivo(s) do front
 - `calculate-deal-health` — tabelas: activities, call_critical_moments, call_recordings, coaching_actions, competitor_mentions, deal_health_scores, sales, salespeople; chamada por 1 arquivo(s) do front
-- `calibrate-win-probability` — tabelas: deal_probability_scores, sales, win_probability_calibrations; chamada por 1 arquivo(s) do front
+- `calibrate-win-probability` — tabelas: _internal_secrets, deal_probability_scores, sales, win_probability_calibrations; chamada por 1 arquivo(s) do front
 - `campaign-health-alert` (verify_jwt=false) — tabelas: _internal_secrets, campaign_health_alerts, email_bulk_drafts, email_bulk_jobs, email_opt_outs, notifications; chamada por 0 arquivo(s) do front, por SQL/cron
 - `challenge-expiration-alerts` — tabelas: _internal_secrets, achievements, challenge_progress, salespeople, weekly_challenges; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `check-lead-sla` — tabelas: _internal_secrets, activities, app_config, email_logs, sales; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -412,12 +412,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `email-bulk-retry` (verify_jwt=false) — tabelas: _internal_secrets, churn_alert_settings, email_bulk_drafts; chamada por 1 arquivo(s) do front
 - `email-bulk-send` — tabelas: churn_alert_settings, email_bulk_drafts, email_bulk_jobs; chamada por 1 arquivo(s) do front
 - `email-composer-bulk` — tabelas: activities, clients, email_bulk_drafts, email_bulk_jobs, sales; chamada por 1 arquivo(s) do front
-- `email-engagement-scorer` — tabelas: email_engagement_scores, email_tracking_events; chamada por 1 arquivo(s) do front
+- `email-engagement-scorer` — tabelas: _internal_secrets, email_engagement_scores, email_tracking_events; chamada por 1 arquivo(s) do front
 - `email-unsubscribe` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
-- `engagement-score-recompute` — tabelas: -; chamada por 1 arquivo(s) do front
+- `engagement-score-recompute` — tabelas: _internal_secrets; chamada por 1 arquivo(s) do front
 - `enrich-lead` — tabelas: -; chamada por 1 arquivo(s) do front
 - `execute-workflow` — tabelas: activities, agenda_events, automation_runs, automation_workflows, sales, salespeople; chamada por 1 arquivo(s) do front
-- `expansion-detector` — tabelas: accounts, expansion_opportunities, expansion_playbooks, product_usage_summary; chamada por 1 arquivo(s) do front
+- `expansion-detector` — tabelas: _internal_secrets, accounts, expansion_opportunities, expansion_playbooks, product_usage_summary; chamada por 1 arquivo(s) do front
 - `export-winloss-pdf` — tabelas: win_loss_analyses; chamada por 1 arquivo(s) do front
 - `external-db-bridge` — tabelas: query_telemetry; chamada por 1 arquivo(s) do front
 - `extract-coaching-actions` — tabelas: call_insights, call_recordings, coaching_actions; chamada por 2 arquivo(s) do front
@@ -459,16 +459,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `process-scheduled-sends` — tabelas: scheduled_sends; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `purchase-intelligence-forecast` — tabelas: -; chamada por 1 arquivo(s) do front
 - `push-subscribe` — tabelas: push_subscriptions; chamada por 1 arquivo(s) do front
-- `qbr-generator` — tabelas: qbr_reports, sales; chamada por 1 arquivo(s) do front
-- `qbr-scheduler` — tabelas: accounts, agenda_events, notifications, qbr_schedule, salespeople; chamada por 1 arquivo(s) do front
+- `qbr-generator` — tabelas: _internal_secrets, qbr_reports, sales; chamada por 1 arquivo(s) do front
+- `qbr-scheduler` — tabelas: _internal_secrets, accounts, agenda_events, notifications, qbr_schedule, salespeople; chamada por 1 arquivo(s) do front
 - `race-commentary` — tabelas: -; chamada por 1 arquivo(s) do front
 - `ranking-api` (verify_jwt=false) — tabelas: salespeople, salesperson_custom_field_values, score_change_logs, team_closers, team_custom_fields, teams; chamada por 2 arquivo(s) do front
 - `receive-credit-decision` (verify_jwt=false) — tabelas: webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `receive-design-sync` (verify_jwt=false) — tabelas: designs_inbound, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `receive-quote-sync` (verify_jwt=false) — tabelas: quote_sync_inbound_log, quotes, quotes_inbound, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `receive-quote-webhook` (verify_jwt=false) — tabelas: quote_sync_logs, quotes, salespeople, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
-- `recompute-stage-baselines` — tabelas: deal_stage_transitions, sales, stage_velocity_baselines; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `renewal-automation` — tabelas: notifications, renewals, tasks; chamada por 1 arquivo(s) do front
+- `recompute-stage-baselines` — tabelas: _internal_secrets, deal_stage_transitions, sales, stage_velocity_baselines; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `renewal-automation` — tabelas: _internal_secrets, notifications, renewals, tasks; chamada por 1 arquivo(s) do front
 - `report-builder-execute` — tabelas: custom_reports; chamada por 1 arquivo(s) do front
 - `report-embed-public` (verify_jwt=false) — tabelas: report_embed_tokens; chamada por 1 arquivo(s) do front
 - `revenue-forecast-ai` — tabelas: revenue_forecast_view; chamada por 2 arquivo(s) do front
@@ -493,7 +493,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `send-password-reset` — tabelas: password_reset_requests; chamada por 1 arquivo(s) do front
 - `send-push-notification` — tabelas: push_subscriptions, user_app_settings; chamada por 0 arquivo(s) do front
 - `send-quote-to-client` — tabelas: client_interactions, clients, quotes, salespeople; chamada por 1 arquivo(s) do front
-- `send-time-optimizer` — tabelas: email_tracking_events, sales, send_time_profiles; chamada por 1 arquivo(s) do front
+- `send-time-optimizer` — tabelas: _internal_secrets, email_tracking_events, sales, send_time_profiles; chamada por 1 arquivo(s) do front
 - `send-transactional-email` — tabelas: email_logs, salespeople; chamada por 2 arquivo(s) do front
 - `sequence-ab-promote` — tabelas: -; chamada por 1 arquivo(s) do front
 - `sequence-enroll` — tabelas: sequence_enrollments, sequence_steps, sequences; chamada por 1 arquivo(s) do front
@@ -527,13 +527,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Cron jobs (pg_cron / vercel)
 - `auto-task-queue-hourly` 0 * * * * (20260831163000_secure_churn_and_task_crons.sql)
 - `bitrix24-sync-hourly` 17 * * * * (20261013170000_bitrix24_sync_cron.sql)
+- `calculate-committee-coverage-daily` 30 5 * * * (20261208300000_agenda_crons_orfaos.sql)
+- `calibrate-win-probability-weekly` 0 4 * * 1 (20261208300000_agenda_crons_orfaos.sql)
 - `campaign-health-alert-30min` */30 * * * * → edge campaign-health-alert (20260726202421_0e6c60a8-07a3-4e75-9aa4-934a5fbafc09.sql)
 - `capture-rollback-snapshot-5min` 0-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `challenge-progress-sync` 15 3 * * * (20261019153000_lgpd_gamificacao_r2.sql)
 - `check-lead-sla-15min` 5-59/15 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `check-v4-callback-alerts-every-5min` 2-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
+- `cleanup-expired-narrative-cache-hourly` 15 * * * * (20261208300000_agenda_crons_orfaos.sql)
 - `cleanup-stale-logs-daily` 15 3 * * * (20260711153757_a957a586-25a5-45a6-8ace-6f4e9f859d0f.sql)
 - `cleanup-webhook-dedupe` 0 */6 * * * (20260707114840_4586855c-9d65-4288-9eee-e06b1b311446.sql)
+- `compute-forecast-accuracy-daily` 45 6 * * * (20261208300000_agenda_crons_orfaos.sql)
+- `create-stagnant-tasks-daily` 0 8 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `credit-dispatch-1min` * * * * * (20261128130000_analise_credito_primeira_venda.sql)
 - `cron-failure-alerter-10min` */10 * * * * (20260831170000_secure_operational_edge_crons.sql)
 - `data-retention-purge-daily` 45 3 * * * (20261001151000_log_retention_indexes_and_purge.sql)
@@ -541,10 +546,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `detect_slow_queries_hourly` 20 * * * * (20261117070000_reconcilia_objetos_orfaos_producao.sql)
 - `detect-client-churn-alerts-hourly` 15 * * * * (20260831163000_secure_churn_and_task_crons.sql)
 - `detect-stalled-cron-15min` 0-59/15 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
+- `detect-stuck-deals-hourly` 10 * * * * (20261208300000_agenda_crons_orfaos.sql)
 - `edge-retry-threshold-alert-15min` 2-59/15 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `email-bulk-retry-15min` 1-59/15 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
+- `email-engagement-scorer-daily` 50 2 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `enforce-telemetry-retention-daily` 30 3 * * * (20260712213509_3b994669-1c3f-47ef-90fa-a5e71a1093b2.sql)
+- `engagement-score-recompute-daily` 40 2 * * * (20261208300000_agenda_crons_orfaos.sql)
+- `expansion-detector-daily` 0 6 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `gc-call-recording-ingest-jobs` 15 3 * * * (20260712232346_aec818ed-0486-4b47-8528-f607bf2d2811.sql)
+- `generate-executive-briefing-daily` 0 7 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `notify-v4-quote-status-every-5min` 1-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `process-cadence-tasks-5min` 0-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `process-call-recording-ingest-1min` * * * * * (20260831170000_secure_operational_edge_crons.sql)
@@ -553,18 +563,25 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `purge-quote-sync-inbound-log-30d` 15 3 * * * (20260706211149_514488f9-74ea-402d-bfc2-4d30ee7ef21f.sql)
 - `purge-telemetry-retention-daily` 30 3 * * * (20260712212417_ae1222eb-fbbd-453e-bc5f-b9c124c7af32.sql)
 - `purge-webhook-inbound-dedupe-30d` 0 3 * * * (20260706211149_514488f9-74ea-402d-bfc2-4d30ee7ef21f.sql)
+- `qbr-generator-daily` 30 6 * * * (20261208300000_agenda_crons_orfaos.sql)
+- `qbr-scheduler-daily` 15 6 * * * (20261208300000_agenda_crons_orfaos.sql)
+- `recompute-stage-baselines-weekly` 20 4 * * 1 (20261208300000_agenda_crons_orfaos.sql)
 - `reset-pg-stat-statements-weekly` 0 4 * * 1 (20260712212750_1c79fa22-b782-498b-a765-b4766cd0a61a.sql)
 - `retry-pending-internal-edge-jobs-2min` */2 * * * * (20261124130000_reconcilia_retry_edge_jobs.sql)
 - `rotate-daily-challenges-daily` 10 3 * * * (20261014000000_gamificacao_server_side.sql)
 - `semantic-reindex-daily` 0 5 * * * (20261122000000_schedule_semantic_reindex_cron.sql)
 - `send-alert-notifications-5min` 2-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
+- `send-time-optimizer-daily` 0 3 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `sequence-runner-5min` 4-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
+- `slo-burn-rate-check-15min` */15 * * * * (20261208300000_agenda_crons_orfaos.sql)
+- `snapshot-forecast-monthly` 0 3 1 * * (20261208300000_agenda_crons_orfaos.sql)
 - `supply-dispatch-1min` * * * * * (20261126090000_champions_supply_outbox.sql)
 - `wal-health-alert-5min` 3-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `webvitals-regression-alert-daily` 15 11 * * * (20261002010000_webvitals_regression_alert_cron.sql)
 - `weekly-league-reset` 0 0 * * 1 (20260512144635_35f7f178-2af8-41cb-98c9-aabc4cdc043f.sql)
 - `weekly-matchmaking` 1 0 * * 1 (20260512144635_35f7f178-2af8-41cb-98c9-aabc4cdc043f.sql)
 - `weekly-matchups-resolution` 5 0 * * 1 (20261018190100_gamificacao_claim_matchups_rotations.sql)
+- `winloss-webhook-dispatcher-5min` */5 * * * * (20261208300000_agenda_crons_orfaos.sql)
 - `winloss-webhook-drain-5min` 6-59/5 * * * * (20261201234500_winloss_webhook_outbox.sql)
 - `winloss-webhook-health-monitor-15min` 3-59/15 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 
@@ -599,19 +616,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28675 nós · 81067 arestas · 1278 comunidades · grafo do commit `417ef691`
-- comunidades maiores: react (645), schema.sql (593), Parcial (501) (495), Button (469), vitest (401), CardContent (363), Input (345), Badge (334), Parcial (325) (323), @tanstack/react-query (313), lucide-react (284), getCorsHeaders (281)
+- 28676 nós · 81085 arestas · 1268 comunidades · grafo do commit `d9557dba`
+- comunidades maiores: schema.sql (588), CardContent (519), Parcial (501) (495), react (464), vitest (398), Índice (395), Parcial (325) (323), Badge (305), @tanstack/react-query (299), lucide-react (294), Input (293), getCorsHeaders (292)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
-- package-lock.json (24)
-- package.json (22)
+- package-lock.json (23)
+- package.json (21)
 - deno.lock (13)
 - src/integrations/supabase/types.ts (12)
-- CHANGELOG.md (10)
 - src/routes/AppRoutes.tsx (10)
+- CHANGELOG.md (9)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/routeAccess.ts (8)
 - AGENTS.md (7)
@@ -786,6 +803,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `d9557db` feat(db): resgata as 18 automacoes orfas da #940 (agendadas e dentro do baseline de lint) (#968)
 - 2026-12-04 `417ef69` ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)
 - 2026-12-04 `83ac509` fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)
 - 2026-12-04 `46f2b39` fix(helpdesk): migration de unique de tickets usa versao livre e nao colide (#963)
@@ -800,7 +818,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `0f8d51b` chore(ci): alinha o CLI do Supabase em 3.1.0 e o gate de drift para de mascarar a causa (#912)
 - 2026-12-04 `9bcaf09` fix(db): crons de risco e retry passam pelo dispatcher com auth (#918)
 - 2026-12-04 `7bf60af` feat(lgpd): varredura automatica de PII em JSONB livre (F2720) (#958)
-- 2026-12-04 `27551fb` feat(sec): canario USE_USER_CLIENT_ passa a existir de verdade (SEC-08) (#957)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

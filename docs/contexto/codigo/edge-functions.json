@@ -1212,13 +1212,14 @@
    "nome": "calibrate-win-probability",
    "entrada": "supabase/functions/calibrate-win-probability/index.ts",
    "arquivos": 1,
-   "linhas": 220,
+   "linhas": 238,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [
+    "_internal_secrets",
     "deal_probability_scores",
     "sales",
     "win_probability_calibrations"
@@ -1236,6 +1237,7 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "http-envelope.ts",
     "request-id.ts",
     "sale-statuses.ts",
@@ -2663,13 +2665,14 @@
    "nome": "email-engagement-scorer",
    "entrada": "supabase/functions/email-engagement-scorer/index.ts",
    "arquivos": 1,
-   "linhas": 177,
+   "linhas": 191,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [
+    "_internal_secrets",
     "email_engagement_scores",
     "email_tracking_events"
    ],
@@ -2684,6 +2687,7 @@
     "auth-client.ts",
     "chunked-in.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [
@@ -2734,13 +2738,15 @@
    "nome": "engagement-score-recompute",
    "entrada": "supabase/functions/engagement-score-recompute/index.ts",
    "arquivos": 1,
-   "linhas": 80,
+   "linhas": 94,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "_internal_secrets"
+   ],
    "rpcs": [
     "bulk_recompute_engagement",
     "is_admin_or_manager"
@@ -2752,6 +2758,7 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [
@@ -2834,12 +2841,13 @@
    "nome": "expansion-detector",
    "entrada": "supabase/functions/expansion-detector/index.ts",
    "arquivos": 1,
-   "linhas": 222,
+   "linhas": 236,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "_internal_secrets",
     "accounts",
     "expansion_opportunities",
     "expansion_playbooks",
@@ -2856,6 +2864,7 @@
     "auth-client.ts",
     "chunked-in.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [
@@ -4492,12 +4501,13 @@
    "nome": "qbr-generator",
    "entrada": "supabase/functions/qbr-generator/index.ts",
    "arquivos": 1,
-   "linhas": 166,
+   "linhas": 183,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "_internal_secrets",
     "qbr_reports",
     "sales"
    ],
@@ -4505,6 +4515,7 @@
    "env": [
     "OPENROUTER_API_KEY",
     "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
@@ -4515,6 +4526,7 @@
     "auth-client.ts",
     "business-date.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "fetch-with-timeout.ts",
     "rate-limit.ts",
     "request-id.ts"
@@ -4531,12 +4543,13 @@
    "nome": "qbr-scheduler",
    "entrada": "supabase/functions/qbr-scheduler/index.ts",
    "arquivos": 2,
-   "linhas": 213,
+   "linhas": 225,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "_internal_secrets",
     "accounts",
     "agenda_events",
     "notifications",
@@ -4556,6 +4569,7 @@
     "business-date.ts",
     "chunked-in.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "notification-categories.ts",
     "request-id.ts"
    ],
@@ -4803,12 +4817,13 @@
    "nome": "recompute-stage-baselines",
    "entrada": "supabase/functions/recompute-stage-baselines/index.ts",
    "arquivos": 3,
-   "linhas": 259,
+   "linhas": 276,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "_internal_secrets",
     "deal_stage_transitions",
     "sales",
     "stage_velocity_baselines"
@@ -4824,6 +4839,7 @@
     "auth-client.ts",
     "chunked-in.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "http-envelope.ts",
     "request-id.ts"
    ],
@@ -4837,12 +4853,13 @@
    "nome": "renewal-automation",
    "entrada": "supabase/functions/renewal-automation/index.ts",
    "arquivos": 1,
-   "linhas": 181,
+   "linhas": 193,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "_internal_secrets",
     "notifications",
     "renewals",
     "tasks"
@@ -4860,6 +4877,7 @@
     "business-date.ts",
     "chunked-in.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "notification-categories.ts",
     "request-id.ts"
    ],
@@ -5822,12 +5840,13 @@
    "nome": "send-time-optimizer",
    "entrada": "supabase/functions/send-time-optimizer/index.ts",
    "arquivos": 1,
-   "linhas": 175,
+   "linhas": 189,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "_internal_secrets",
     "email_tracking_events",
     "sales",
     "send_time_profiles"
@@ -5844,6 +5863,7 @@
     "auth-client.ts",
     "chunked-in.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [
