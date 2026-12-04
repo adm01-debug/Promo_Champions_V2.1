@@ -176,7 +176,7 @@ Deno.serve(
       // de WAL falhava em toda execução, 71 vezes na janela observada.
       //
       // `fn_wal_health_interno()` é security definer e entregue só para
-      // service_role (migration 20261208230000). A RPC admin
+      // service_role (migration 20261208310000). A RPC admin
       // `fn_admin_wal_health` NÃO serve aqui: ela filtra por
       // `has_role(auth.uid(), 'admin')` e, sem JWT de cron, devolve zero linhas.
       //
