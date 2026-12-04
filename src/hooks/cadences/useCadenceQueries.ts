@@ -178,7 +178,7 @@ export function useTodaysCadenceTasks() {
           `
           *,
           cadence_step:cadence_steps(*),
-          prospect_cadence:prospect_cadences(
+          prospect_cadence:prospect_cadences!inner(
             *,
             sale:sales(*),
             cadence:cadences(*)
@@ -186,6 +186,10 @@ export function useTodaysCadenceTasks() {
         `
         )
         .eq('status', 'pending')
+        // Cadência pausada/cancelada/concluída não tem tarefa a fazer. O !inner
+        // acima é obrigatório: sem ele o PostgREST só zera o objeto embedado e a
+        // tarefa continua na lista. Mesmo critério de claim_pending_cadence_tasks.
+        .eq('prospect_cadence.status', 'active')
         .order('priority', { ascending: false });
 
       if (error) throw error;
