@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "21e6cb3671c6144a3515fc928fba338fd7304b56",
+  "commit": "3f6da4d309fa3aa0cfede26cf4a78c53c87b5a73",
   "branch": "main",
-  "data_commit": "2026-12-04T09:02:32-03:00",
+  "data_commit": "2026-12-04T09:12:30-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "3f6da4d",
+    "data": "2026-12-04",
+    "assunto": "feat(gamificação): grava a rivalidade da temporada ao escolher o rival (#928)"
+   },
+   {
+    "sha": "cf3d2c2",
+    "data": "2026-12-04",
+    "assunto": "feat(admin): botão para reexecutar o backfill da sequence de conversão (#921)"
+   },
    {
     "sha": "21e6cb3",
     "data": "2026-12-04",
@@ -121,19 +131,9 @@
     "sha": "f44b3d2",
     "data": "2026-12-04",
     "assunto": "fix(migrations): torna idx_versions_entity/date idempotentes (#936)"
-   },
-   {
-    "sha": "8706c7f",
-    "data": "2026-12-04",
-    "assunto": "fix(ai-agent-orchestrator): lead aponta para sales, nao para tabela inexistente (#937)"
-   },
-   {
-    "sha": "0f17279",
-    "data": "2026-12-04",
-    "assunto": "feat(auth): encerra sessao apos 30 min de inatividade (#935)"
    }
   ],
-  "arquivos_mudados_7d": 478,
+  "arquivos_mudados_7d": 479,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/win-loss",
-    "mudancas": 68
+    "mudancas": 67
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/hooks/race",
-    "mudancas": 49
+    "mudancas": 50
    },
    {
     "pasta": "src/components/ui",
@@ -203,15 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 29
+    "mudancas": 28
    },
    {
     "arquivo": "package.json",
-    "mudancas": 27
-   },
-   {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 14
+    "mudancas": 26
    },
    {
     "arquivo": "deno.lock",
@@ -220,6 +216,10 @@
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 14
+   },
+   {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 13
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 270
+    "commits": 271
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 17
+    "commits": 16
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3892,
   "arquivos_codigo": 2771,
-  "linhas_codigo": 471457,
+  "linhas_codigo": 471473,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -608,7 +608,7 @@
   },
   "src/hooks": {
    "arquivos": 595,
-   "linhas": 70901
+   "linhas": 70917
   },
   "src/integrations": {
    "arquivos": 5,

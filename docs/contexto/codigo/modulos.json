@@ -14486,7 +14486,7 @@
    "modulo": "hooks/race",
    "arquivos": 41,
    "testes": 2,
-   "linhas": 3624,
+   "linhas": 3640,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `21e6cb3671` · branch `main` · 2026-12-04 12:04 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3f6da4d309` · branch `main` · 2026-12-04 12:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5117,6 +5117,7 @@ _nenhum item encontrado_
 | revenue-forecast-ai é somente leitura e não "atualiza" nada. | `src/hooks/pipeline-pulse/useQuickAction.ts` |
 | * Hook do Daily Briefing cinemático. Decide se deve mostrar (1x/dia) | `src/hooks/race/useDailyBriefing.ts` |
 | Primeiro snapshot: apenas registra, não dispara | `src/hooks/race/useLeaderTakeoverDetector.ts` |
+| Falha ao gravar (ex.: RLS) nao pode impedir de mostrar o rival. | `src/hooks/race/useMyRival.ts` |
 | pace vs. required pace, and a contextual recommendation string. | `src/hooks/race/usePitStopAnalysis.ts` |
 | * Telemetria detalhada. Em focus, mostramos apenas 1 KPI dominante. */ | `src/hooks/race/useRaceViewMode.ts` |
 | * Notifica via toast 1x quando atingir o limite. */ | `src/hooks/race/useSessionDuration.ts` |
@@ -5263,5 +5264,4 @@ _nenhum item encontrado_
 | Paginação completa com ORDER estável: `.limit(1000)` solto lia só a | `supabase/functions/bitrix24-sync/index.ts` |
 | os dois, o marcador expira e o próximo run reclama. | `supabase/functions/bitrix24-sync/index.ts` |
 | ux_icp_data_bitrix_id. O lease expira por TTL — um run morto não | `supabase/functions/bitrix24-sync/index.ts` |
-| não pode apagar o lock do run que o herdou. | `supabase/functions/bitrix24-sync/index.ts` |
-| … +237 linhas — lista completa em `context.json` | |
+| … +238 linhas — lista completa em `context.json` | |

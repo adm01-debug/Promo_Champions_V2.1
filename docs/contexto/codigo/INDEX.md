@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `21e6cb3671c6144a3515fc928fba338fd7304b56` (2026-12-04T09:02:32-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3f6da4d309fa3aa0cfede26cf4a78c53c87b5a73` (2026-12-04T09:12:30-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3892 |
 | arquivos_codigo | 2771 |
-| linhas_codigo | 471457 |
+| linhas_codigo | 471473 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -599,18 +599,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28630 nós · 80986 arestas · 1272 comunidades · grafo do commit `21e6cb36`
+- 28630 nós · 80986 arestas · 1272 comunidades · grafo do commit `3f6da4d3`
 - comunidades maiores: schema.sql (578), Card (538), Parcial (501) (496), Índice (395), cn (371), PageTransition (343), @tanstack/react-query (336), Parcial (325) (323), public (259), DialogContent (256), SelectContent (256), public.sales (250)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
-- package-lock.json (29)
-- package.json (27)
-- CHANGELOG.md (14)
+- package-lock.json (28)
+- package.json (26)
 - deno.lock (14)
 - src/integrations/supabase/types.ts (14)
+- CHANGELOG.md (13)
 - src/routes/AppRoutes.tsx (10)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/routeAccess.ts (8)
@@ -786,6 +786,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `3f6da4d` feat(gamificação): grava a rivalidade da temporada ao escolher o rival (#928)
+- 2026-12-04 `cf3d2c2` feat(admin): botão para reexecutar o backfill da sequence de conversão (#921)
 - 2026-12-04 `21e6cb3` feat(segurança): timeout de inatividade de 30 minutos valendo em todo o app (#924)
 - 2026-12-04 `5a022e4` fix(gamificação): evita setState depois de desmontar nas animações de celebração (#926)
 - 2026-12-04 `a434ca8` fix(cron): deal-risk-digest deixa de responder 401 (#922)
@@ -799,8 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `eba102d` fix(gamification): overlay de level-up so aparece quando o nivel sobe (#890)
 - 2026-12-04 `e86de8d` fix(bi): forecast para de contar venda ganha como pipeline aberto (#891)
 - 2026-12-04 `9cc7ea8` fix(crm): aprovar orcamento para de dar erro vermelho na tela (#892)
-- 2026-12-04 `ec595f7` fix(ui): hub de precificacao volta a passar as props apagadas pela #217 (#896)
-- 2026-12-04 `416c00d` fix(hooks): tarefa de cadencia pausada sai da lista e do contador do SDR (#897)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
