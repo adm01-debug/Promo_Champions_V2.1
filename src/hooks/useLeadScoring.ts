@@ -112,11 +112,18 @@ export const useLeadScoring = (leadId?: string) => {
             body: { dealIds: allDealIds.slice(0, 50) }, // Limit batch size
           });
 
-          if (!edgeError && edgeResult?.scores) {
+          if (edgeError) {
+            // O erro era descartado em silencio: quando a edge falhava, a tela
+            // mostrava o score calculado no cliente como se fosse o do
+            // servidor, sem nenhum sinal de que a parte do servidor nao
+            // entrou. O fallback continua (score local e melhor que nenhum),
+            // mas a falha agora aparece no console em producao tambem.
+            console.error('lead-scoring: edge falhou, usando score local', edgeError);
+          } else if (edgeResult?.scores) {
             serverScores = edgeResult.scores;
           }
-        } catch (_err) {
-          // Fallback handled silently
+        } catch (err) {
+          console.error('lead-scoring: invoke lancou, usando score local', err);
         }
       }
 
