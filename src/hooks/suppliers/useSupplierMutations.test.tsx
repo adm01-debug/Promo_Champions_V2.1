@@ -83,6 +83,8 @@ describe('useSupplierMutations — produtos do fornecedor', () => {
     });
     expect(eq).toHaveBeenCalledWith('id', 'sp-1');
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['supplier-products'] });
+    // record_price_history() insere em price_alerts quando a variação passa de 5%.
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['price-alerts'] });
   });
 
   it('exclui o vínculo e invalida a lista', async () => {
