@@ -169,15 +169,22 @@ Deno.serve(withRequestId('deal-risk-digest', async (req, ctx) => {
 
   // 3. Map salesperson_id → user_id (auth uid) via salespeople table.
   const sellerIds = Array.from(bySeller.keys());
-  const sellers = await chunkedIn<{ id: string; user_id: string | null; name: string | null }>(
+  // A coluna é `auth_user_id`, NÃO `user_id`. Pedir `user_id` devolvia 42703 do
+  // PostgREST e o chunkedIn com parallel LANÇA nesse caso (_shared/chunked-in.ts),
+  // fora de qualquer try/catch aqui: o digest quebrava com 500 antes de criar
+  // qualquer notificação. Medido em produção: o PostgREST responde
+  // {"code":"42703","message":"column salespeople.user_id does not exist"}.
+  // A chave do mapa segue chamando `user_id` porque dali para baixo ela designa
+  // o uid do auth — exatamente o que `auth_user_id` guarda.
+  const sellers = await chunkedIn<{ id: string; auth_user_id: string | null; name: string | null }>(
     sellerIds,
-    (chunk) => admin.from('salespeople').select('id, user_id, name').in('id', chunk),
+    (chunk) => admin.from('salespeople').select('id, auth_user_id, name').in('id', chunk),
     { parallel: true, label: 'deal-risk-digest.sellers' },
   );
 
   const sellerMap = new Map<string, { user_id: string | null; name: string | null }>();
   for (const s of sellers) {
-    sellerMap.set(s.id, { user_id: s.user_id, name: s.name });
+    sellerMap.set(s.id, { user_id: s.auth_user_id, name: s.name });
   }
 
   // 4. Idempotency guard — pull today's digests already sent.
