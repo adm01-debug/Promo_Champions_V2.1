@@ -109,7 +109,9 @@ describe('QuoteDetailDialog — botão PDF Original', () => {
 
     const abertos = openSpy.mock.calls.map((c: unknown[]) => String(c[0]));
     expect(abertos.some((u: string) => u.includes('evil.example'))).toBe(false);
-    expect(abertos.every((u: string) => u.startsWith('https://assinada.example/'))).toBe(true);
+    expect(abertos.every((u: string) => u.startsWith('https://assinada.example/'))).toBe(
+      true
+    );
   });
 
   it('assina o caminho e abre a URL assinada quando o pdf_url é do bucket', async () => {
