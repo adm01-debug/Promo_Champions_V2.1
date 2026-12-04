@@ -23,7 +23,14 @@ import {
   downloadSalesReport,
   downloadClientsReport,
   downloadProductsReport,
+  type ReportFormat,
 } from '@/utils/reportDownload';
+
+const reportFormats: { format: ReportFormat; label: string }[] = [
+  { format: 'csv', label: 'CSV' },
+  { format: 'xlsx', label: 'Excel' },
+  { format: 'pdf', label: 'PDF' },
+];
 import { toast } from 'sonner';
 import { ReportCharts } from '@/components/reports/ReportCharts';
 import { PageTransition } from '@/components/transitions/PageTransition';
@@ -280,27 +287,32 @@ const Relatorios = () => {
                           </span>
                         </div>
                       </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="glass"
-                        onClick={async () => {
-                          try {
-                            if (report.action === 'sales')
-                              await downloadSalesReport(selectedPeriod);
-                            else if (report.action === 'clients')
-                              await downloadClientsReport();
-                            else if (report.action === 'products')
-                              await downloadProductsReport();
-                            toast.success('Relatório baixado com sucesso!');
-                          } catch {
-                            toast.error('Erro ao baixar relatório');
-                          }
-                        }}
-                      >
-                        <Download className="h-4 w-4 mr-2" />
-                        Baixar
-                      </Button>
+                      <div className="flex flex-wrap gap-2">
+                        {reportFormats.map(fmt => (
+                          <Button
+                            key={fmt.format}
+                            variant="outline"
+                            size="sm"
+                            className="glass"
+                            onClick={async () => {
+                              try {
+                                if (report.action === 'sales')
+                                  await downloadSalesReport(selectedPeriod, fmt.format);
+                                else if (report.action === 'clients')
+                                  await downloadClientsReport(fmt.format);
+                                else if (report.action === 'products')
+                                  await downloadProductsReport(fmt.format);
+                                toast.success(`Relatório baixado em ${fmt.label}!`);
+                              } catch {
+                                toast.error('Erro ao baixar relatório');
+                              }
+                            }}
+                          >
+                            <Download className="h-4 w-4 mr-2" />
+                            {fmt.label}
+                          </Button>
+                        ))}
+                      </div>
                     </div>
                   ))}
                 </div>
