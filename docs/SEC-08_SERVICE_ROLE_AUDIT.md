@@ -79,5 +79,4 @@ Para cada função da lista "Refatorar":
 | Documentação (este arquivo) | ✅ | 2026-07-11 |
 | Migração das 50 funções priorizadas | ⏳ ondas 6a-6f | — |
 | Canário `USE_USER_CLIENT_${FN_NAME}` | ✅ `auth-client-canary.ts` | 2026-12-08 |
-| Rejeição CI se `SUPABASE_SERVICE_ROLE_KEY` for usado sem `getServiceClient` | ⏳ Fase 3 | — |
-| Rejeicao CI se `SUPABASE_SERVICE_ROLE_KEY` for usado sem `getServiceClient` | OK | Feito: `scripts/check-service-role-usage.mjs` (ratchet por arquivo/contagem, baseline `scripts/service-role-baseline.json` = 107 funcoes legadas) rodando em `run-sql-tests.sh static` |
+| Rejeição CI se `SUPABASE_SERVICE_ROLE_KEY` for usado sem `getServiceClient` | ✅ `scripts/check-service-role-usage.mjs` | 2026-12-08 |
