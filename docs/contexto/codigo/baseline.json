@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3f6da4d309fa3aa0cfede26cf4a78c53c87b5a73",
+  "commit": "babc17cd2d6261dd6a0af1a70fb06134d1f00ebd",
   "branch": "main",
-  "data_commit": "2026-12-04T09:12:30-03:00",
+  "data_commit": "2026-12-04T10:44:09-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "babc17c",
+    "data": "2026-12-04",
+    "assunto": "fix(services): ranking-api volta a ser alcancavel pelo proprio token (verify_jwt=false) (#956)"
+   },
    {
     "sha": "3f6da4d",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "1be24a6",
     "data": "2026-12-04",
     "assunto": "docs(adr): renumera o ADR de WebAuthn para ADR-011 (#929)"
-   },
-   {
-    "sha": "f44b3d2",
-    "data": "2026-12-04",
-    "assunto": "fix(migrations): torna idx_versions_entity/date idempotentes (#936)"
    }
   ],
-  "arquivos_mudados_7d": 479,
+  "arquivos_mudados_7d": 480,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -262,6 +262,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 5
+   },
+   {
     "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
     "mudancas": 4
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "src/hooks/useEligibleBonuses.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/FeatureFlagsAdmin.tsx",
     "mudancas": 4
    }
   ],

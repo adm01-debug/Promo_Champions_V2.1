@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3f6da4d309fa3aa0cfede26cf4a78c53c87b5a73",
+  "sha": "babc17cd2d6261dd6a0af1a70fb06134d1f00ebd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 12:14 UTC",
+  "generated_at": "2026-12-04 13:46 UTC",
   "files_total": 3896,
   "code_files": 3527,
   "code_lines": 510835
  },
  "version": "1.3.2",
- "facts_hash": "9cd350ffa9d0cc30",
+ "facts_hash": "51bead15ea399fd5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,7 +469,8 @@
     "multichannel-status-webhook",
     "twilio-call-status",
     "twilio-call-twiml",
-    "health"
+    "health",
+    "ranking-api"
    ],
    "auth": {}
   },
@@ -101334,7 +101335,7 @@
      "POST",
      "PUT"
     ],
-    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
+    "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
      "sales",
      "salespeople",
@@ -206557,7 +206558,8 @@
    "multichannel-status-webhook",
    "twilio-call-status",
    "twilio-call-twiml",
-   "health"
+   "health",
+   "ranking-api"
   ],
   "auth_config": {},
   "grants": [
@@ -311182,10 +311184,19 @@
   }
  },
  "git": {
-  "sha": "3f6da4d309fa3aa0cfede26cf4a78c53c87b5a73",
+  "sha": "babc17cd2d6261dd6a0af1a70fb06134d1f00ebd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "babc17c",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(services): ranking-api volta a ser alcancavel pelo proprio token (verify_jwt=false) (#956)",
+    "files": [
+     "supabase/config.toml"
+    ]
+   },
    {
     "sha": "3f6da4d",
     "date": "2026-12-04",
@@ -311496,18 +311507,13 @@
     "files": [
      "src/components/purchase-intelligence/resumoFinanceiro.ts"
     ]
-   },
-   {
-    "sha": "25f734e",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(deps): atualiza dompurify 3.4.17 para 3.5.1 (2 CVEs high) (#932)",
-    "files": [
-     "package-lock.json"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "supabase/config.toml",
+    1
+   ],
    [
     "src/hooks/race/useMyRival.ts",
     1
@@ -311582,10 +311588,6 @@
    ],
    [
     "src/pages/ObjectionsLibraryPage.tsx",
-    1
-   ],
-   [
-    "src/pages/cicloDeVendas.test.ts",
     1
    ]
   ]

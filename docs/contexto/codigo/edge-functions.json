@@ -21,6 +21,7 @@
   "multichannel-status-webhook",
   "notify-v4-quote-status",
   "process-call-recording-ingest",
+  "ranking-api",
   "receive-credit-decision",
   "receive-design-sync",
   "receive-quote-sync",
@@ -4602,7 +4603,7 @@
    "entrada": "supabase/functions/ranking-api/index.ts",
    "arquivos": 3,
    "linhas": 616,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "GET",
     "OPTIONS",

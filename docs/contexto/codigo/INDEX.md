@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3f6da4d309fa3aa0cfede26cf4a78c53c87b5a73` (2026-12-04T09:12:30-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `babc17cd2d6261dd6a0af1a70fb06134d1f00ebd` (2026-12-04T10:44:09-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -462,7 +462,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `qbr-generator` — tabelas: qbr_reports, sales; chamada por 1 arquivo(s) do front
 - `qbr-scheduler` — tabelas: accounts, agenda_events, notifications, qbr_schedule, salespeople; chamada por 1 arquivo(s) do front
 - `race-commentary` — tabelas: -; chamada por 1 arquivo(s) do front
-- `ranking-api` — tabelas: salespeople, salesperson_custom_field_values, score_change_logs, team_closers, team_custom_fields, teams; chamada por 2 arquivo(s) do front
+- `ranking-api` (verify_jwt=false) — tabelas: salespeople, salesperson_custom_field_values, score_change_logs, team_closers, team_custom_fields, teams; chamada por 2 arquivo(s) do front
 - `receive-credit-decision` (verify_jwt=false) — tabelas: webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `receive-design-sync` (verify_jwt=false) — tabelas: designs_inbound, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `receive-quote-sync` (verify_jwt=false) — tabelas: quote_sync_inbound_log, quotes, quotes_inbound, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
@@ -571,7 +571,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Integrações externas
 - SDKs: Sentry, Supabase, react-query, zod
 - hosts mais citados: openrouter.ai, x.test, api.resend.com, example.test, promo-champions-v2-1.vercel.app, usyxfpqlsspldubptrdl.supabase.co, api.elevenlabs.io, exemplo.test, promochampions.com.br, x.supabase.co, a.test, api.twilio.com, b.test, c.test, wa.me
-- webhooks recebidos: bitrix24-oauth, campaign-health-alert, check-v4-callback-alerts, credit-dispatch, cron-failure-alerter, deal-risk-digest, detect-client-churn-alerts, edge-retry-threshold-alert, email-bulk-retry, email-unsubscribe, generate-urgent-client-tasks, health, inbound-email-webhook, log-web-vitals, multichannel-status-webhook, notify-v4-quote-status, process-call-recording-ingest, receive-credit-decision, receive-design-sync, receive-quote-sync, receive-quote-webhook, report-embed-public, supply-dispatch, twilio-call-status, twilio-call-twiml, whatsapp-inbound-webhook
+- webhooks recebidos: bitrix24-oauth, campaign-health-alert, check-v4-callback-alerts, credit-dispatch, cron-failure-alerter, deal-risk-digest, detect-client-churn-alerts, edge-retry-threshold-alert, email-bulk-retry, email-unsubscribe, generate-urgent-client-tasks, health, inbound-email-webhook, log-web-vitals, multichannel-status-webhook, notify-v4-quote-status, process-call-recording-ingest, ranking-api, receive-credit-decision, receive-design-sync, receive-quote-sync, receive-quote-webhook, report-embed-public, supply-dispatch, twilio-call-status, twilio-call-twiml, whatsapp-inbound-webhook
 - env de integração (só nomes): BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, DESIGN_SYNC_WEBHOOK_SECRET, ELEVENLABS_API_KEY, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE, FINANCE_CREDITO_WEBHOOK_SECRET, FRESHDESK_API_KEY, INTERCOM_ACCESS_TOKEN, METRICS_INGEST_TOKEN, OPENROUTER_API_KEY, PROMOGIFTS_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_URL, PROMO_SUPPLY_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_URL, QUOTE_CONVERSION_WEBHOOK_URL, QUOTE_SYNC_API_KEY, QUOTE_SYNC_WEBHOOK_SECRET, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_DIGEST_WEBHOOK_URL, SLACK_WEBHOOK_URL, TEST_USER_ACCESS_TOKEN, TWILIO_ALLOWED_DIAL_PREFIXES, TWILIO_AUTH_TOKEN, TWILIO_CALL_STATUS_URL, TWILIO_TWIML_URL, UNSUBSCRIBE_SECRET, V4_CALLBACK_API_KEY, VITE_SENTRY_DSN, WHATSAPP_INBOUND_WEBHOOK_SECRET, ZENDESK_API_TOKEN
 
 ## Permissões / papéis
@@ -599,7 +599,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28630 nós · 80986 arestas · 1272 comunidades · grafo do commit `3f6da4d3`
+- 28630 nós · 80986 arestas · 1272 comunidades · grafo do commit `babc17cd`
 - comunidades maiores: schema.sql (578), Card (538), Parcial (501) (496), Índice (395), cn (371), PageTransition (343), @tanstack/react-query (336), Parcial (325) (323), public (259), DialogContent (256), SelectContent (256), public.sales (250)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -786,6 +786,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `babc17c` fix(services): ranking-api volta a ser alcancavel pelo proprio token (verify_jwt=false) (#956)
 - 2026-12-04 `3f6da4d` feat(gamificação): grava a rivalidade da temporada ao escolher o rival (#928)
 - 2026-12-04 `cf3d2c2` feat(admin): botão para reexecutar o backfill da sequence de conversão (#921)
 - 2026-12-04 `21e6cb3` feat(segurança): timeout de inatividade de 30 minutos valendo em todo o app (#924)
@@ -800,7 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `d3f027e` feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)
 - 2026-12-04 `eba102d` fix(gamification): overlay de level-up so aparece quando o nivel sobe (#890)
 - 2026-12-04 `e86de8d` fix(bi): forecast para de contar venda ganha como pipeline aberto (#891)
-- 2026-12-04 `9cc7ea8` fix(crm): aprovar orcamento para de dar erro vermelho na tela (#892)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

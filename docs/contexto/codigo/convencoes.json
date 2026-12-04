@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(services): ranking-api volta a ser alcancavel pelo proprio token (verify_jwt=false) (#956)",
    "feat(gamificação): grava a rivalidade da temporada ao escolher o rival (#928)",
    "feat(admin): botão para reexecutar o backfill da sequence de conversão (#921)",
    "feat(segurança): timeout de inatividade de 30 minutos valendo em todo o app (#924)",
-   "fix(gamificação): evita setState depois de desmontar nas animações de celebração (#926)",
-   "fix(cron): deal-risk-digest deixa de responder 401 (#922)"
+   "fix(gamificação): evita setState depois de desmontar nas animações de celebração (#926)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
