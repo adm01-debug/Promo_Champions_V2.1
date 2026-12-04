@@ -151,7 +151,7 @@ Numeração, títulos, saídas e gates reproduzem a fonte canônica (linhas 651�
 | 23 | Comparar constraints (PK, FK, UNIQUE, CHECK, deferrability, ação referencial, **validação** — `NOT VALID`/convalidated) | diff com severidade | catálogo destino completo | 🔒 | Depende de 11 |
 | 24 | Comparar índices (definição, include, parcial, expressão, validade, tamanho, uso) | matriz de equivalência/perda | catálogo destino completo | 🔒 | Depende de 11 |
 | 25 | Comparar RLS e FORCE RLS (cobertura por tabela/partição, efeito por role) | mapa deny/allow real | catálogo destino completo | 🔒 | Depende de 11 |
-| 26 | Comparar policies (roles, comando, permissiva/restritiva, USING/WITH CHECK normalizados) | diff revisável | catálogo destino completo | 🔒 | Depende de 11 |
+| 26 | Comparar policies (roles, comando, permissiva/restritiva, USING/WITH CHECK normalizados) | diff revisavel | catalogo destino completo | OK | Feito: scripts/check-rls-policies-diff.mjs + docs/estado/policies-snapshot.json (1.023 policies, 415 tabelas) |
 | 27 | Comparar rotinas (assinatura, body hash, owner/responsável, volatility, **parallel**, **SECURITY DEFINER/INVOKER**, search_path, grants) | diff das 965/199 diferenças | catálogo destino completo | 🔒 | Depende de 11 |
 | 28 | Comparar triggers, views e MVs (consumers, security_invoker, dependências, refresh, **índices únicos das MVs**) | grafo de impacto | catálogo destino completo | 🔒 | Depende de 11 |
 | 29 | Comparar enums, extensões e publicações (valores/ordem, versões, **schemas**, tabelas Realtime) | diff de infraestrutura | catálogo destino completo | 🔒 | Depende de 11 |
