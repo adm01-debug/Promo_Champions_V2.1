@@ -294,6 +294,7 @@ export const Configuracoes = lazyWithPrefetch(() => import('@/pages/Configuracoe
 export const AdminDashboard = lazyWithPrefetch(() => import('@/pages/AdminDashboard'));
 export const AdminTasksPage = lazyWithPrefetch(() => import('@/pages/AdminTasksPage'));
 export const AdminTelemetria = lazyWithPrefetch(() => import('@/pages/AdminTelemetria'));
+export const AdminSaudeSecrets = lazyWithPrefetch(() => import('@/pages/AdminSaudeSecrets'));
 export const UsageAnalytics = lazyWithPrefetch(() => import('@/pages/UsageAnalytics'));
 export const FeatureFlagsAdmin = lazyWithPrefetch(
   () => import('@/pages/FeatureFlagsAdmin')
