@@ -24510,6 +24510,16 @@ export type Database = {
         }
         Returns: Json
       }
+      anonymize_jsonb_pii: {
+        Args: {
+          p_dry_run?: boolean
+          p_ip?: string
+          p_phone?: string
+          p_subject_email?: string
+          p_subject_id?: string
+        }
+        Returns: Json
+      }
       aplicar_decisao_credito: {
         Args: {
           p_decisao: string
@@ -25606,6 +25616,24 @@ export type Database = {
         Returns: boolean
       }
       is_webhook_host_allowed: { Args: { p_host: string }; Returns: boolean }
+      jsonb_folhas: {
+        Args: { p_valor: Json }
+        Returns: {
+          caminho: Json
+          chave: string
+          valor: string
+        }[]
+      }
+      jsonb_pii_keys: { Args: Record<PropertyKey, never>; Returns: string[] }
+      jsonb_pii_reescrever: {
+        Args: {
+          p_alvos: string[]
+          p_chaves: string[]
+          p_nome: string
+          p_valor: Json
+        }
+        Returns: Json
+      }
       log_audit_event: {
         Args: {
           _action: string
