@@ -3244,7 +3244,6 @@
    "src/pages/BISDR.tsx",
    "src/pages/BIVendedor.tsx",
    "src/pages/BadgesGalleryPage.tsx",
-   "src/pages/Bitrix24.tsx",
    "src/pages/BulkComposer.tsx",
    "src/pages/BusinessIntelligencePage.tsx",
    "src/pages/Cadencias.tsx",

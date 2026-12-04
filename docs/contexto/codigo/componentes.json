@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 1304,
- "orfaos": 0,
+ "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
    "src/components/activities/ActivityHeatmap.tsx",
@@ -504,7 +504,7 @@
     "AdminQuickLinks"
    ],
    "export_default": null,
-   "linhas": 182,
+   "linhas": 180,
    "dominio": "components/admin",
    "hooks_locais": [
     "useDeadLettersCounts"
@@ -680,8 +680,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
-   "orfao": false
+   "usado_por": 0,
+   "orfao": true
   },
   {
    "arquivo": "src/components/admin/connections/ConnectionsOverviewTable.tsx",
@@ -18003,7 +18003,7 @@
     "AdminConexoesPage"
    ],
    "export_default": "AdminConexoesPage",
-   "linhas": 140,
+   "linhas": 135,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -20877,7 +20877,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1191,
+   "linhas": 1190,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

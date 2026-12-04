@@ -840,7 +840,6 @@
    "hooks": [
     "useAuth",
     "useAutotestSettings",
-    "useBitrix24",
     "useCallback",
     "useContext",
     "useCreateConnection",
@@ -879,7 +878,6 @@
    ],
    "hooks_locais": [
     "useAuth",
-    "useBitrix24",
     "useCreateConnection",
     "useCreateWebhook",
     "useCredentialsSource",
@@ -906,7 +904,6 @@
    ],
    "tabelas": [
     "access_denied_logs",
-    "bitrix24_sync_logs",
     "call_recording_ingest_jobs",
     "edge_retry_events",
     "feature_flags",
@@ -932,8 +929,6 @@
     "fn_admin_replay_dead_letter_ingest_job"
    ],
    "edges": [
-    "bitrix24-oauth",
-    "bitrix24-sync",
     "dispatch-webhook",
     "edge-retry-threshold-alert",
     "external-db-bridge",
@@ -955,7 +950,7 @@
     "sdr",
     "status"
    ],
-   "arquivos_puxados": 71
+   "arquivos_puxados": 69
   },
   {
    "protegida": true,
@@ -3013,89 +3008,6 @@
    "indice": false,
    "lazy": true,
    "tipo": "tela",
-   "caminho": "/assistente",
-   "componente": "Assistente",
-   "arquivo": "src/pages/Assistente.tsx",
-   "definida_em": "src/routes/AppRoutes.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useAuth",
-    "useCallback",
-    "useContext",
-    "useDealChatHistory",
-    "useEffect",
-    "useElevenLabsVoice",
-    "useLocation",
-    "useMemo",
-    "useMutation",
-    "useNavigationType",
-    "usePageTransitionConfig",
-    "useQuery",
-    "useQueryClient",
-    "useReducedMotion",
-    "useRef",
-    "useSalesAssistant",
-    "useSalespeople",
-    "useSalespeopleRanking",
-    "useSalespersonPreferences",
-    "useState",
-    "useToast",
-    "useUpdateSalesperson",
-    "useUserRoles"
-   ],
-   "hooks_locais": [
-    "useAuth",
-    "useDealChatHistory",
-    "useElevenLabsVoice",
-    "useReducedMotion",
-    "useSalesAssistant",
-    "useSalespeople",
-    "useSalespeopleRanking",
-    "useSalespersonPreferences",
-    "useToast",
-    "useUpdateSalesperson",
-    "useUserRoles"
-   ],
-   "tabelas": [
-    "activities",
-    "chat_conversations",
-    "chat_messages",
-    "deal_chat_history",
-    "deal_stage_history",
-    "sales",
-    "sales_goals",
-    "salespeople",
-    "salesperson_preferences",
-    "user_roles"
-   ],
-   "rpcs": [],
-   "edges": [
-    "elevenlabs-voice",
-    "sales-assistant-chat"
-   ],
-   "canais_realtime": [],
-   "flags": [],
-   "papeis": [
-    "admin",
-    "assistant",
-    "button",
-    "closer",
-    "hybrid",
-    "manager",
-    "salesperson",
-    "sdr",
-    "status",
-    "user"
-   ],
-   "arquivos_puxados": 43
-  },
-  {
-   "protegida": false,
-   "wrappers": [],
-   "pai": null,
-   "indice": false,
-   "lazy": true,
-   "tipo": "tela",
    "caminho": "/atividades",
    "componente": "Atividades",
    "arquivo": "src/pages/Atividades.tsx",
@@ -3708,22 +3620,48 @@
   {
    "protegida": false,
    "wrappers": [
-    "Manager"
+    "Navigate"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": false,
+   "tipo": "redirect",
+   "caminho": "/bitrix24",
+   "componente": null,
+   "arquivo": null,
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": "/admin/conexoes",
+   "hooks": [],
+   "hooks_locais": [],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 0
+  },
+  {
+   "protegida": false,
+   "wrappers": [
+    "Route"
    ],
    "pai": null,
    "indice": false,
    "lazy": true,
    "tipo": "tela",
-   "caminho": "/bitrix24",
-   "componente": "Bitrix24",
-   "arquivo": "src/pages/Bitrix24.tsx",
+   "caminho": "/bitrix24}\n                        <Route path=",
+   "componente": "Assistente",
+   "arquivo": "src/pages/Assistente.tsx",
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
-    "useBitrix24",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useDealChatHistory",
     "useEffect",
+    "useElevenLabsVoice",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -3733,24 +3671,60 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
-    "useState"
+    "useSalesAssistant",
+    "useSalespeople",
+    "useSalespeopleRanking",
+    "useSalespersonPreferences",
+    "useState",
+    "useToast",
+    "useUpdateSalesperson",
+    "useUserRoles"
    ],
    "hooks_locais": [
-    "useBitrix24",
-    "useReducedMotion"
+    "useAuth",
+    "useDealChatHistory",
+    "useElevenLabsVoice",
+    "useReducedMotion",
+    "useSalesAssistant",
+    "useSalespeople",
+    "useSalespeopleRanking",
+    "useSalespersonPreferences",
+    "useToast",
+    "useUpdateSalesperson",
+    "useUserRoles"
    ],
    "tabelas": [
-    "bitrix24_sync_logs"
+    "activities",
+    "chat_conversations",
+    "chat_messages",
+    "deal_chat_history",
+    "deal_stage_history",
+    "sales",
+    "sales_goals",
+    "salespeople",
+    "salesperson_preferences",
+    "user_roles"
    ],
    "rpcs": [],
    "edges": [
-    "bitrix24-oauth",
-    "bitrix24-sync"
+    "elevenlabs-voice",
+    "sales-assistant-chat"
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 14
+   "papeis": [
+    "admin",
+    "assistant",
+    "button",
+    "closer",
+    "hybrid",
+    "manager",
+    "salesperson",
+    "sdr",
+    "status",
+    "user"
+   ],
+   "arquivos_puxados": 43
   },
   {
    "protegida": false,
@@ -12363,7 +12337,7 @@
    "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
-   "resolve_para": "src/pages/Assistente.tsx"
+   "resolve_para": null
   },
   {
    "rotulo": "Atividades",
@@ -12840,7 +12814,7 @@
    "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/mobile/MobileNavigation.tsx",
-   "resolve_para": "src/pages/Assistente.tsx"
+   "resolve_para": null
   },
   {
    "rotulo": "ICP",

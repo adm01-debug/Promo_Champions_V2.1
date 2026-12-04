@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d67d20545c9fad780545011b479f51e5f3f73a5c` (2026-12-03T22:11:29-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5e35cda61007dea8e8c85ee2cad7cf0cf355bd33` (2026-12-04T04:12:31Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3858 |
 | arquivos_codigo | 2742 |
-| linhas_codigo | 466489 |
+| linhas_codigo | 466480 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -54,7 +54,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | docs_md | 248 |
 
 ## Onde ficam as coisas
-- telas: src/pages (169)
+- telas: src/pages (168)
 - componentes: src/components (1121), src/pages (176), src/contexts (5)
 - hooks: src/hooks (482), src/contexts (6), src/components (4)
 - servicos_logica: src/lib (56), src/services (6), src/config (4)
@@ -148,8 +148,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib | 0 | 0 | 29 | 10 | 2 | 9 |
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
-| pages | 124 | 156 | 162 | 835 | 113 | 299 |
-| pages/admin | 3 | 15 | 15 | 84 | 11 | 49 |
+| pages | 122 | 155 | 162 | 835 | 113 | 299 |
+| pages/admin | 3 | 15 | 15 | 83 | 9 | 48 |
 | services | 0 | 0 | 6 | 0 | 0 | 13 |
 
 ## Rotas (url → arquivo)
@@ -200,7 +200,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/aprovacoes` [tela] → src/pages/ApprovalWorkflowsPage.tsx
 - `/arena` [tela] → src/pages/ArenaCompetitiva.tsx
 - `/assinatura-digital` [tela] → src/pages/AssinaturaDigital.tsx
-- `/assistente` [tela] → src/pages/Assistente.tsx
 - `/atividades` [tela] → src/pages/Atividades.tsx
 - `/audit-logs` [tela] → src/pages/AuditLogsPage.tsx (protegida)
 - `/auth` [tela] → src/pages/Auth.tsx (protegida)
@@ -211,7 +210,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/bi-gestor` [tela] → src/pages/BIGestor.tsx
 - `/bi-sdr` [tela] → src/pages/BISDR.tsx
 - `/bi-vendedor` [tela] → src/pages/BIVendedor.tsx
-- `/bitrix24` [tela] → src/pages/Bitrix24.tsx
+- `/bitrix24` [redirect] → **ARQUIVO NÃO RESOLVIDO**
+- `/bitrix24}
+                        <Route path=` [tela] → src/pages/Assistente.tsx
 - `/busca` [tela] → src/pages/SemanticSearch.tsx
 - `/busca-inteligente` [tela] → src/pages/SmartSearch.tsx
 - `/cadencias` [tela] → src/pages/Cadencias.tsx
@@ -576,20 +577,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Permissões / papéis
 - papéis no código: user (52), system (43), admin (23), closer (23), sdr (23), alert (19), hybrid (14), status (14), region (10), manager (9), authenticated (8), list (7), assistant (5), img (5), main (5), button (4), grid (3), group (3), tablist (3), alertdialog (2), combobox (2), dialog (2), gridcell (2), listitem (2), presentation (2), radio (2), radiogroup (2), row (2), salesperson (2), tab (2), tool (2), Roles (1), account_owner (1), agent (1), anon (1), champion (1), columnheader (1), dev (1), economic (1), link (1), listbox (1), navigation (1), rowheader (1), sales_rep (1), service_role (1), slider (1), string (1), sup (1), table (1), technical (1), toolbar (1), tooltip (1)
 - enums de papel: salesperson_role: sdr|closer|hybrid; app_role: admin|manager|salesperson
-- guards: src/components/auth/ProtectedRoute.tsx, src/components/navigation/NavigationGuard.tsx · rotas protegidas: 39 · públicas: /*, /abm, /acesso-negado, /admin/regras-comissao, /agenda, /agentes, /analytics, /analytics/abc, /analytics/closing-time, /analytics/deal-velocity, /analytics/emails, /analytics/evolution, /analytics/objections, /analytics/win-loss, /aprovacoes, /arena, /assinatura-digital, /assistente, /atividades, /automacao-inteligente, /automacoes, /benchmarking, /bi-closer, /bi-gestor, /bi-sdr, /bi-vendedor, /bitrix24, /busca, /busca-inteligente, /cadencias, /cadencias-orcamentos, /calendario, /clientes, /coaching-inteligente, /comissoes, /comparador-precos, /competencias, /configuracoes, /contas/:id, /conversational-intelligence, /conversational-intelligence/gravacoes, /conversational-intelligence/insights, /customer-success, /customer-success-360, /deal-intelligence, /deduplicacao, /desafios, /desafios-diarios, /email-tracking, /embed/report/:token, /engagement/abm, /engagement/abm/:accountId, /engagement/bulk-composer, /engagement/dialer, /engagement/email-scoring, /engagement/send-time, /estoque, /evolucao-precos, /ferramentas/bi, /follow-up, /follow-up/audit, /fonte-leads, /forecast, /fornecedores, /funil, /gamificacao/badges, /gatilhos-inatividade, /health-score, /icp, /importar-exportar, /inteligencia, /inteligencia-compras, /inteligencia-preditiva, /kanban-clientes, /lead-routing, /lead-scoring, /mapa-clientes, /metas, /metas-atividades, /metricas-categoria, /meu-assistente, /minhas-premiacoes, /momentos-criticos, /multichannel, /notificacoes, /nps, /onboarding-tracking, /orcamentos, /perfil-gamer, /perguntar, /pipeline, /playbooks, /portfolio, /previsao-demanda, /pricing-intelligence, /produtos, /race-arena, /race-arena/career, /race-arena/closer, /race-arena/garage, /race-arena/sdr, /race-arena/spectator/:seasonId, /ranking, /relatorio-atividades, /relatorios, /relatorios-agendados, /relatorios-custom, /relatorios-custom/:id, /relatorios-email, /relatorios-executivos, /relatorios/cohort, /relatorios/funil, /reset-password, /revenue-forecast, /revenue-forecast-v2, /revenue-intelligence, /revops, /roi, /sales-enablement, /sequences, /sla-tracking, /tarefas, /team-activity, /territorios, /territory-optimization, /times, /top-produtos, /vendedores, /victory-feed, /webhooks, /win-loss-intelligence, /workflow-builder, /workflows
+- guards: src/components/auth/ProtectedRoute.tsx, src/components/navigation/NavigationGuard.tsx · rotas protegidas: 39 · públicas: /*, /abm, /acesso-negado, /admin/regras-comissao, /agenda, /agentes, /analytics, /analytics/abc, /analytics/closing-time, /analytics/deal-velocity, /analytics/emails, /analytics/evolution, /analytics/objections, /analytics/win-loss, /aprovacoes, /arena, /assinatura-digital, /atividades, /automacao-inteligente, /automacoes, /benchmarking, /bi-closer, /bi-gestor, /bi-sdr, /bi-vendedor, /bitrix24}
+                        <Route path=, /busca, /busca-inteligente, /cadencias, /cadencias-orcamentos, /calendario, /clientes, /coaching-inteligente, /comissoes, /comparador-precos, /competencias, /configuracoes, /contas/:id, /conversational-intelligence, /conversational-intelligence/gravacoes, /conversational-intelligence/insights, /customer-success, /customer-success-360, /deal-intelligence, /deduplicacao, /desafios, /desafios-diarios, /email-tracking, /embed/report/:token, /engagement/abm, /engagement/abm/:accountId, /engagement/bulk-composer, /engagement/dialer, /engagement/email-scoring, /engagement/send-time, /estoque, /evolucao-precos, /ferramentas/bi, /follow-up, /follow-up/audit, /fonte-leads, /forecast, /fornecedores, /funil, /gamificacao/badges, /gatilhos-inatividade, /health-score, /icp, /importar-exportar, /inteligencia, /inteligencia-compras, /inteligencia-preditiva, /kanban-clientes, /lead-routing, /lead-scoring, /mapa-clientes, /metas, /metas-atividades, /metricas-categoria, /meu-assistente, /minhas-premiacoes, /momentos-criticos, /multichannel, /notificacoes, /nps, /onboarding-tracking, /orcamentos, /perfil-gamer, /perguntar, /pipeline, /playbooks, /portfolio, /previsao-demanda, /pricing-intelligence, /produtos, /race-arena, /race-arena/career, /race-arena/closer, /race-arena/garage, /race-arena/sdr, /race-arena/spectator/:seasonId, /ranking, /relatorio-atividades, /relatorios, /relatorios-agendados, /relatorios-custom, /relatorios-custom/:id, /relatorios-email, /relatorios-executivos, /relatorios/cohort, /relatorios/funil, /reset-password, /revenue-forecast, /revenue-forecast-v2, /revenue-intelligence, /revops, /roi, /sales-enablement, /sequences, /sla-tracking, /tarefas, /team-activity, /territorios, /territory-optimization, /times, /top-produtos, /vendedores, /victory-feed, /webhooks, /win-loss-intelligence, /workflow-builder, /workflows
 - feature flags: ENABLE_RLS, FEATURE_X, experimental_ui, nova-tela, novo-inbox, security.mfa_enforced
 
 ## Alertas (baseline.json → alertas)
 - rotas_sem_arquivo: 1 — ex.: /contas/:id
 - componentes_ambiguos: 0
-- menu_sem_destino: 22 — ex.: Análises -> /dashboard/analises, Colete um power-up -> powerup, Competição -> /dashboard/competicao
+- menu_sem_destino: 24 — ex.: Análises -> /dashboard/analises, Assistente IA -> /assistente, Colete um power-up -> powerup
 - edges_orfas: 34 — ex.: activity-goal-alerts, admin-conversion-trail, ai-agent-orchestrator
 - edges_chamadas_sem_pasta: 2 — ex.: credito-solicitacao, receive-os-sync
 - tabelas_sem_rls: 6 — ex.: ab_tests, experiment_assignments, experiment_variants
 - tabelas_usadas_sem_definicao: 1 — ex.: table
 - tabelas_com_drift_migration_vs_types: 0
 - rpcs_sem_definicao: 0
-- componentes_orfaos: 0
+- componentes_orfaos: 1 — ex.: src/components/admin/connections/Bitrix24Tab.tsx
 - componentes_com_nome_duplicado: 19 — ex.: ActivityHeatmap, BIProductCard, BuyingCommitteeCard
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 7 — ex.: DEV, MODE, VITE_APP_URL
@@ -597,8 +599,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28453 nós · 80446 arestas · 1265 comunidades · grafo do commit `d67d2054`
-- comunidades maiores: Card (1206), Button (753), lazyPages.ts (600), schema.sql (575), Parcial (501) (496), @tanstack/react-query (363), Badge (358), vitest (347), Parcial (325) (323), public (258), fetchWithTimeout (231), public.sales (228)
+- 28453 nós · 80441 arestas · 1249 comunidades · grafo do commit `5e35cda6`
+- comunidades maiores: Card (1094), Button (839), schema.sql (590), Parcial (501) (496), Skeleton (477), Índice (395), @tanstack/react-query (367), vitest (331), Parcial (325) (323), getCorsHeaders (266), public (258), lazyPages.ts (234)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -609,15 +611,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG.md (16)
 - src/integrations/supabase/types.ts (15)
 - deno.lock (14)
+- src/routes/AppRoutes.tsx (10)
 - docs/pendencias/backlog-verificado.md (9)
-- src/routes/AppRoutes.tsx (9)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
+- src/routes/routeAccess.ts (8)
 - AGENTS.md (7)
 - src/routes/lazyPages.ts (7)
-- src/routes/routeAccess.ts (7)
 - .github/workflows/deploy.yml (6)
 - scripts/run-sql-tests.sh (6)
-- src/components/admin/AdminQuickLinks.tsx (5)
+- src/components/admin/AdminQuickLinks.tsx (6)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -784,6 +786,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `5e35cda` chore(ui): remove Bitrix24 do ecossistema (menu, aba de conexões e rota) (#931)
 - 2026-12-03 `d67d205` fix(deal-risk-digest): le salespeople.auth_user_id, nao user_id (#917)
 - 2026-12-03 `a8780d0` feat(db): sonda read-only responde quem alcanca credencial de Twilio e Meta (#909)
 - 2026-12-03 `3ad6ed1` fix(db): torna replayavel as duas migrations com SQL invalido (#914)
@@ -798,7 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `515cefc` feat(services): relatorio agendado passa a chegar no e-mail do destinatario (#881)
 - 2026-12-02 `e97de32` fix(auth): revogacao de sessao que revoga, e login que nao se derruba (#879)
 - 2026-12-02 `05e2d24` feat(crm): roteamento de lead passa a disparar e a ter como cadastrar regra (#878)
-- 2026-12-02 `3b8b4a7` fix(ui): analytics deixa de mostrar cliente e nota inventados (#876)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

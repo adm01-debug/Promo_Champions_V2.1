@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d67d20545c9fad780545011b479f51e5f3f73a5c",
+  "commit": "5e35cda61007dea8e8c85ee2cad7cf0cf355bd33",
   "branch": "main",
-  "data_commit": "2026-12-03T22:11:29-03:00",
+  "data_commit": "2026-12-04T04:12:31Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5e35cda",
+    "data": "2026-12-04",
+    "assunto": "chore(ui): remove Bitrix24 do ecossistema (menu, aba de conexões e rota) (#931)"
+   },
    {
     "sha": "d67d205",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "7d2b962",
     "data": "2026-12-02",
     "assunto": "fix(services): mudança de estágio do workflow deixa de mentir quando a RLS barra (#865)"
-   },
-   {
-    "sha": "1e888d1",
-    "data": "2026-12-02",
-    "assunto": "fix(services): reserva atômica antes de reenviar e-mail em lote (#857)"
    }
   ],
-  "arquivos_mudados_7d": 408,
+  "arquivos_mudados_7d": 410,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 78
+    "mudancas": 79
    },
    {
     "pasta": "src/components/dashboard",
@@ -222,15 +222,19 @@
     "mudancas": 14
    },
    {
+    "arquivo": "src/routes/AppRoutes.tsx",
+    "mudancas": 10
+   },
+   {
     "arquivo": "docs/pendencias/backlog-verificado.md",
     "mudancas": 9
    },
    {
-    "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 9
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 8
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "arquivo": "src/routes/routeAccess.ts",
     "mudancas": 8
    },
    {
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "src/routes/lazyPages.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/routes/routeAccess.ts",
     "mudancas": 7
    },
    {
@@ -255,7 +255,7 @@
    },
    {
     "arquivo": "src/components/admin/AdminQuickLinks.tsx",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "src/components/dashboard/IntegrationStatusPanel.tsx",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3858,
   "arquivos_codigo": 2742,
-  "linhas_codigo": 466489,
+  "linhas_codigo": 466480,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -592,7 +592,7 @@
   },
   "src/components": {
    "arquivos": 1279,
-   "linhas": 200469
+   "linhas": 200467
   },
   "src/config": {
    "arquivos": 7,
@@ -624,11 +624,11 @@
   },
   "src/pages": {
    "arquivos": 193,
-   "linhas": 47227
+   "linhas": 47222
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 1975
+   "linhas": 1973
   },
   "src/services": {
    "arquivos": 9,
@@ -706,7 +706,7 @@
   },
   {
    "arquivo": "src/routes/AppRoutes.tsx",
-   "linhas": 1191
+   "linhas": 1190
   },
   {
    "arquivo": "scripts/graphify-local.mjs",
@@ -842,11 +842,13 @@
   "componentes_ambiguos": [],
   "menu_sem_destino": [
    "Análises -> /dashboard/analises",
+   "Assistente IA -> /assistente",
    "Colete um power-up -> powerup",
    "Competição -> /dashboard/competicao",
    "Engajamento -> /dashboard/engajamento",
    "Experimente os modos de visualização -> view-mode",
    "Home -> /",
+   "IA -> /assistente",
    "Inteligência -> /dashboard/inteligencia",
    "Menu -> #menu",
    "Meu Dashboard -> /dashboard-custom",
@@ -917,7 +919,9 @@
   ],
   "tabelas_com_drift_migration_vs_types": [],
   "rpcs_sem_definicao": [],
-  "componentes_orfaos": [],
+  "componentes_orfaos": [
+   "src/components/admin/connections/Bitrix24Tab.tsx"
+  ],
   "componentes_com_nome_duplicado": [
    "ActivityHeatmap",
    "BIProductCard",

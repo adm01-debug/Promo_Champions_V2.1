@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 2410,
- "arestas": 9931,
+ "arestas": 9930,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -188,6 +188,7 @@
   "docs/graphify/revisao-20260911/reproduzir.mjs",
   "public/register-sw.js",
   "public/sw.js",
+  "src/components/admin/connections/Bitrix24Tab.tsx",
   "src/lib/orderTracking/stages.ts",
   "supabase/functions/access-denied-alerts/config_guard_test.ts",
   "supabase/functions/aggregate-coaching-scorecard/pontuacao_test.ts",

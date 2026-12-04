@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d67d20545c9fad780545011b479f51e5f3f73a5c",
+  "sha": "5e35cda61007dea8e8c85ee2cad7cf0cf355bd33",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 01:33 UTC",
+  "generated_at": "2026-12-04 04:15 UTC",
   "files_total": 3862,
   "code_files": 3493,
-  "code_lines": 505504
+  "code_lines": 505495
  },
  "version": "1.3.2",
- "facts_hash": "36275f8d2905ff54",
+ "facts_hash": "ab4a2be7cb05feca",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -103461,7 +103461,14 @@
    },
    {
     "path": "/bitrix24",
-    "component": "Manager",
+    "component": "Navigate",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
+    "path": "/bitrix24/*",
+    "component": "Navigate",
     "guard": "",
     "roles": [],
     "file": "src/routes/AppRoutes.tsx"
@@ -108627,7 +108634,7 @@
   {
    "module": "src/components",
    "files": 1279,
-   "lines": 200468,
+   "lines": 200466,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109609,7 +109616,7 @@
   {
    "module": "src/pages",
    "files": 193,
-   "lines": 47227,
+   "lines": 47222,
    "tables": [
     "achievements",
     "activities",
@@ -109806,7 +109813,7 @@
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 1975,
+   "lines": 1973,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -237569,7 +237576,7 @@
   },
   "src/components/admin/AdminQuickLinks.tsx": {
    "path": "src/components/admin/AdminQuickLinks.tsx",
-   "lines": 182,
+   "lines": 180,
    "exports": [
     "function AdminQuickLinks"
    ]
@@ -282632,7 +282639,7 @@
   },
   "src/pages/admin/AdminConexoesPage.tsx": {
    "path": "src/pages/admin/AdminConexoesPage.tsx",
-   "lines": 140,
+   "lines": 135,
    "exports": [
     "function AdminConexoesPage"
    ],
@@ -282874,7 +282881,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1191,
+   "lines": 1190,
    "exports": [
     "function AppRoutes"
    ],
@@ -283757,7 +283764,13 @@
     },
     {
      "path": "/bitrix24",
-     "component": "Manager",
+     "component": "Navigate",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/bitrix24/*",
+     "component": "Navigate",
      "guard": "",
      "roles": []
     },
@@ -284093,7 +284106,7 @@
   },
   "src/routes/routeAccess.ts": {
    "path": "src/routes/routeAccess.ts",
-   "lines": 169,
+   "lines": 168,
    "exports": [
     "const adminOnlyRoutes",
     "const managerOnlyRoutes",
@@ -309371,10 +309384,22 @@
   }
  },
  "git": {
-  "sha": "d67d20545c9fad780545011b479f51e5f3f73a5c",
+  "sha": "5e35cda61007dea8e8c85ee2cad7cf0cf355bd33",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "5e35cda",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "chore(ui): remove Bitrix24 do ecossistema (menu, aba de conexões e rota) (#931)",
+    "files": [
+     "src/components/admin/AdminQuickLinks.tsx",
+     "src/pages/admin/AdminConexoesPage.tsx",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/routeAccess.ts"
+    ]
+   },
    {
     "sha": "d67d205",
     "date": "2026-12-03",
@@ -309695,25 +309720,24 @@
      "src/pages/LeadRoutingPage.tsx",
      "supabase/migrations/20261202060000_auto_assign_lead_filtros_de_contato.sql"
     ]
-   },
-   {
-    "sha": "54664c1",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "docs: lista as 21 decisoes que dependem do dono para fechar 100% (#862)",
-    "files": [
-     "docs/DECISOES_PENDENTES_DO_DONO.md"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/DECISOES_PENDENTES_DO_DONO.md",
-    4
-   ],
-   [
     "src/integrations/supabase/types.ts",
     3
+   ],
+   [
+    "docs/DECISOES_PENDENTES_DO_DONO.md",
+    3
+   ],
+   [
+    "src/routes/AppRoutes.tsx",
+    2
+   ],
+   [
+    "src/routes/routeAccess.ts",
+    2
    ],
    [
     "src/pages/LeadRoutingPage.tsx",
@@ -309722,6 +309746,14 @@
    [
     "supabase/.temp/cli-latest",
     2
+   ],
+   [
+    "src/components/admin/AdminQuickLinks.tsx",
+    1
+   ],
+   [
+    "src/pages/admin/AdminConexoesPage.tsx",
+    1
    ],
    [
     "supabase/functions/deal-risk-digest/index.ts",
@@ -309769,22 +309801,6 @@
    ],
    [
     "src/components/analytics/insightsDeDesempenho.ts",
-    1
-   ],
-   [
-    "src/components/purchase-intelligence/CartoesDoCabecalho.tsx",
-    1
-   ],
-   [
-    "src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx",
-    1
-   ],
-   [
-    "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
-    1
-   ],
-   [
-    "src/components/purchase-intelligence/resumoFinanceiro.ts",
     1
    ]
   ]

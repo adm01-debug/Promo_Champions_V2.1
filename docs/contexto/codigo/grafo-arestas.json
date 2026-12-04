@@ -12055,7 +12055,6 @@
   "src/pages/admin/AdminConexoesPage.tsx": [
    "src/components/admin/connections/AutoTestIntervalCard.tsx",
    "src/components/admin/connections/AutoTestJobStatusCard.tsx",
-   "src/components/admin/connections/Bitrix24Tab.tsx",
    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
    "src/components/admin/connections/CredentialsSourceFilter.tsx",
    "src/components/admin/connections/CredentialsSourceFilterContext.tsx",

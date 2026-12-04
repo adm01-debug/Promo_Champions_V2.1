@@ -3,7 +3,7 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (169)"
+   "src/pages (168)"
   ],
   "componentes": [
    "src/components (1121)",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(ui): remove Bitrix24 do ecossistema (menu, aba de conexões e rota) (#931)",
    "fix(deal-risk-digest): le salespeople.auth_user_id, nao user_id (#917)",
    "feat(db): sonda read-only responde quem alcanca credencial de Twilio e Meta (#909)",
    "fix(db): torna replayavel as duas migrations com SQL invalido (#914)",
-   "chore(config): regenera inventario/estado/rotas.json (#913)",
-   "chore(db): types.ts reflete as colunas de entrega de scheduled_report_runs (#911)"
+   "chore(config): regenera inventario/estado/rotas.json (#913)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
