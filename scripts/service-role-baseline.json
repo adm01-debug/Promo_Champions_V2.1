@@ -34,8 +34,6 @@
   "supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts": 1,
   "supabase/functions/cron-failure-alerter/index.test.ts": 3,
   "supabase/functions/cron-failure-alerter/index.ts": 1,
-  "supabase/functions/customer-success-360/index.ts": 1,
-  "supabase/functions/customer-success-hub/index.ts": 1,
   "supabase/functions/deal-risk-digest/index.ts": 1,
   "supabase/functions/detect-client-churn-alerts/index.ts": 1,
   "supabase/functions/detect-coaching-opportunities/index.ts": 1,
