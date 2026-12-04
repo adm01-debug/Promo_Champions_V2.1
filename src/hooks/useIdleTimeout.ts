@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 export const IDLE_WARNING_MS = 60 * 1000;
 
-const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'touchstart', 'scroll', 'visibilitychange'] as const;
+const ACTIVITY_EVENTS = [
+  'mousedown',
+  'keydown',
+  'touchstart',
+  'scroll',
+  'visibilitychange',
+] as const;
 
 interface UseIdleTimeoutOptions {
   enabled: boolean;
@@ -39,11 +45,11 @@ export function useIdleTimeout({
     const registerActivity = () => {
       if (document.visibilityState === 'hidden') return;
       lastActivityRef.current = Date.now();
-      setShowWarning((prev) => (prev ? false : prev));
+      setShowWarning(prev => (prev ? false : prev));
     };
 
-    ACTIVITY_EVENTS.forEach((event) =>
-      window.addEventListener(event, registerActivity, { passive: true }),
+    ACTIVITY_EVENTS.forEach(event =>
+      window.addEventListener(event, registerActivity, { passive: true })
     );
 
     const interval = window.setInterval(() => {
@@ -60,7 +66,9 @@ export function useIdleTimeout({
     }, 1000);
 
     return () => {
-      ACTIVITY_EVENTS.forEach((event) => window.removeEventListener(event, registerActivity));
+      ACTIVITY_EVENTS.forEach(event =>
+        window.removeEventListener(event, registerActivity)
+      );
       window.clearInterval(interval);
     };
   }, [enabled, timeoutMs, warningMs]);
