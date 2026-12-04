@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(services): as seis acoes do AutomationBuilder passam a executar de verdade (#903)",
+   "docs(seguranca): corrige promessa falsa de aviso de 5 minutos na sessao (#925)",
+   "docs(adr): renumera o ADR de WebAuthn para ADR-011 (#929)",
    "fix(migrations): torna idx_versions_entity/date idempotentes (#936)",
-   "fix(ai-agent-orchestrator): lead aponta para sales, nao para tabela inexistente (#937)",
-   "feat(auth): encerra sessao apos 30 min de inatividade (#935)",
-   "docs(config): encerra 477 itens cujo unico gap era a allowlist de deploy (#939)",
-   "fix(purchase-intelligence): resumo mensal agrupa venda por mes em UTC, nao em fuso local (#933)"
+   "fix(ai-agent-orchestrator): lead aponta para sales, nao para tabela inexistente (#937)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

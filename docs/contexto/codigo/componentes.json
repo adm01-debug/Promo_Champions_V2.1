@@ -18684,13 +18684,15 @@
     "AutomationBuilder"
    ],
    "export_default": "AutomationBuilder",
-   "linhas": 551,
+   "linhas": 727,
    "dominio": "pages",
    "hooks_locais": [
     "useAutomationWorkflows",
     "useCreateWorkflow",
     "useDeleteWorkflow",
     "useExecuteWorkflow",
+    "useSalesData",
+    "useSalespeopleList",
     "useToggleWorkflow",
     "useUpdateWorkflow",
     "useWorkflowRuns"

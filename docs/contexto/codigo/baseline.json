@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f44b3d2aba765ef64d294fee8174b855b14800ad",
+  "commit": "c77d149c72e15cdf4a1cbead7e6eeb9c63c7a529",
   "branch": "main",
-  "data_commit": "2026-12-04T06:25:47Z",
+  "data_commit": "2026-12-04T03:58:42-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c77d149",
+    "data": "2026-12-04",
+    "assunto": "feat(services): as seis acoes do AutomationBuilder passam a executar de verdade (#903)"
+   },
+   {
+    "sha": "f83272a",
+    "data": "2026-12-04",
+    "assunto": "docs(seguranca): corrige promessa falsa de aviso de 5 minutos na sessao (#925)"
+   },
+   {
+    "sha": "1be24a6",
+    "data": "2026-12-04",
+    "assunto": "docs(adr): renumera o ADR de WebAuthn para ADR-011 (#929)"
+   },
    {
     "sha": "f44b3d2",
     "data": "2026-12-04",
@@ -116,24 +131,9 @@
     "sha": "3b8b4a7",
     "data": "2026-12-02",
     "assunto": "fix(ui): analytics deixa de mostrar cliente e nota inventados (#876)"
-   },
-   {
-    "sha": "bcd151a",
-    "data": "2026-12-02",
-    "assunto": "fix(hooks): limpeza do e2e apaga a conta que o trigger cria (#873)"
-   },
-   {
-    "sha": "5f9161a",
-    "data": "2026-12-02",
-    "assunto": "chore(config): para de versionar o cache da CLI do Supabase (#875)"
-   },
-   {
-    "sha": "7b26339",
-    "data": "2026-12-02",
-    "assunto": "feat(ui): consentimento de gravação de voz registrável na ligação (#870)"
    }
   ],
-  "arquivos_mudados_7d": 416,
+  "arquivos_mudados_7d": 420,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -203,19 +203,19 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 29
    },
    {
     "arquivo": "package.json",
-    "mudancas": 28
-   },
-   {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 16
+    "mudancas": 26
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 15
+   },
+   {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 14
    },
    {
     "arquivo": "deno.lock",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 267
+    "commits": 268
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 20
+    "commits": 19
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3861,
   "arquivos_codigo": 2745,
-  "linhas_codigo": 466734,
+  "linhas_codigo": 467269,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 193,
-   "linhas": 47222
+   "linhas": 47398
   },
   "src/routes": {
    "arquivos": 5,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 363,
-   "linhas": 71840
+   "linhas": 72199
   },
   "tailwind.config.ts": {
    "arquivos": 1,

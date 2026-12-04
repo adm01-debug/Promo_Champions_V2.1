@@ -6921,13 +6921,14 @@
     "useSystemSoundSettings"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "src/components/analytics/AIPerformanceInsights.tsx",
     "src/components/enablement/PlaybookExecutionDialog.tsx",
     "src/components/sales/CreateSaleDialog.tsx",
     "src/components/tasks/CreateTaskDialog.tsx",
     "src/pages/Agenda.tsx",
+    "src/pages/AutomationBuilder.tsx",
     "src/pages/Vendas.tsx"
    ],
    "coberto_por_testes": 0
@@ -7063,12 +7064,13 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "src/components/dashboard/FuturisticSpeedometerDashboard.tsx",
     "src/components/pipeline/QuickActionsMenu.tsx",
     "src/components/sdr/MQLQualificationForm.tsx",
-    "src/pages/AdminPremiacoes.tsx"
+    "src/pages/AdminPremiacoes.tsx",
+    "src/pages/AutomationBuilder.tsx"
    ],
    "coberto_por_testes": 0
   },

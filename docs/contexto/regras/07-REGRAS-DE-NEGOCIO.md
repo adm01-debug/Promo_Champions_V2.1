@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f44b3d2aba` · branch `main` · 2026-12-04 06:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c77d149c72` · branch `main` · 2026-12-04 07:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1299,7 +1299,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `ai_sales_coach` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
 | `type` | `analysis` | escreve | `src/components/assistant/constants.ts` |
 | `type` | `array` | escreve | `supabase/functions/ai-agent-orchestrator/index.ts`<br>`supabase/functions/ai-email-composer/index.ts`<br>`supabase/functions/analyze-pipeline-coverage/index.ts`<br>`supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/analyze-skill-gaps/index.ts`<br>… +21 |
-| `type` | `assign_owner` | escreve | `supabase/functions/territory-optimization/index.ts` |
+| `type` | `assign_owner` | compara, escreve | `supabase/functions/execute-workflow/index.ts`<br>`supabase/functions/territory-optimization/index.ts` |
 | `type` | `at_risk_goal` | escreve | `src/hooks/notifications/useAlerts.ts`<br>`supabase/functions/send-alert-notifications/index.ts` |
 | `type` | `authentication` | escreve | `supabase/functions/webauthn/index.ts` |
 | `type` | `badge` | escreve | `src/hooks/gamification/usePrizeWheel.ts` |
@@ -1329,6 +1329,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `conversion` | compara | `src/components/dashboard/DashboardEmptyState.tsx` |
 | `type` | `conversion_rate` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
 | `type` | `countdown` | compara | `src/hooks/race/useRaceSounds.ts` |
+| `type` | `create_call_now_task` | compara | `supabase/functions/execute-workflow/index.ts` |
 | `type` | `create_task` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx`<br>`supabase/functions/automation-suggestions/index.ts`<br>`supabase/functions/execute-workflow/index.ts` |
 | `type` | `csat` | compara | `src/components/customer-success/SurveyTriggerDialog.tsx` |
 | `type` | `currency` | compara | `src/components/reporting/funnelReportHelpers.ts` |
@@ -1428,7 +1429,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `season_end` | compara | `src/hooks/race/useRaceSounds.ts` |
 | `type` | `section` | escreve | `supabase/functions/wal-health-alert/index.ts`<br>`supabase/functions/webvitals-regression-alert/index.ts` |
 | `type` | `sector` | compara, escreve | `src/components/race/raceTrackHelpers.ts`<br>`src/hooks/race/useRaceDetection.ts` |
-| `type` | `send_notification` | escreve | `supabase/functions/automation-suggestions/index.ts` |
+| `type` | `send_notification` | compara, escreve | `supabase/functions/automation-suggestions/index.ts`<br>`supabase/functions/execute-workflow/index.ts` |
 | `type` | `sentiment` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx`<br>`src/hooks/conversational/useLiveIntelligenceFeed.ts` |
 | `type` | `shield` | escreve | `supabase/functions/start-race-season/index.ts` |
 | `type` | `social` | compara, escreve | `src/components/activities/ArenaPulseFeed.tsx` |
@@ -1586,8 +1587,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `pending` | compara, escreve, filtra | `src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>`src/components/clients/OrdersTimeline.tsx`<br>… +58 |
 | `status` | `pending_approval` | compara, filtra | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | `status` | `permanent` | compara | `src/hooks/email/failedDraftsHelpers.ts` |
-| `status` | `practiced` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/hooks/conversational/useCoachingActions.ts` |
-| … +143 linhas — lista completa em `context.json` | | | |
+| … +144 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1818,6 +1818,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | RiskReasonSource | stagnation \| amount \| stage \| competitor \| generic | `supabase/functions/_shared/winloss-contract.ts` |
 | DIMENSOES | 'talk', 'questions', 'objections', 'sentiment', 'moments' | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
 | AlertKind | high_failure_rate \| exhausted_spike \| pending_backlog | `supabase/functions/check-v4-callback-alerts/alerts.ts` |
+| CATEGORIAS_DE_NOTIFICACAO | "general", "sales", "goals", "gamification", "security", "system", "team", "ai", "approval", | `supabase/functions/execute-workflow/actions.ts` |
+| PRIORIDADES_DE_NOTIFICACAO | "low", "medium", "high", "critical" | `supabase/functions/execute-workflow/actions.ts` |
 | ResultadoSubstituicao | substituido \| mantido_sem_conteudo_novo | `supabase/functions/mine-win-loss-patterns/substituir.ts` |
 | AssistantFallbackMode | briefing \| chat \| proactive_nudge | `supabase/functions/personal-assistant-stream/fallback.ts` |
 | PapelNoTime | sdr \| closer \| hybrid | `supabase/functions/ranking-api/time.ts` |
@@ -3258,6 +3260,10 @@ _nenhum item encontrado_
 | `MAX_TEXT_LENGTH` | `2000` | `supabase/functions/elevenlabs-tts/index.ts` |
 | `SCAN_LIMIT` | `500` | `supabase/functions/email-bulk-retry/index.ts` |
 | `WORKFLOW_ACTIVITY_OUTCOME` | `"connected"` | `supabase/functions/execute-workflow/actions.ts` |
+| `CATEGORIA_DE_NOTIFICACAO_PADRAO` | `"sales"` | `supabase/functions/execute-workflow/actions.ts` |
+| `PRIORIDADE_DE_NOTIFICACAO_PADRAO` | `"medium"` | `supabase/functions/execute-workflow/actions.ts` |
+| `VENDEDOR` | `"11111111-1111-1111-1111-111111111111"` | `supabase/functions/execute-workflow/contracts_test.ts` |
+| `AUTH_USER` | `"22222222-2222-2222-2222-222222222222"` | `supabase/functions/execute-workflow/contracts_test.ts` |
 | `HIT_TTL_MS` | `90` | `supabase/functions/geocode-proxy/index.ts` |
 | `MISS_TTL_MS` | `14` | `supabase/functions/geocode-proxy/index.ts` |
 | `PAGE_LIMIT` | `50` | `supabase/functions/helpdesk-sync/index.ts` |
@@ -4873,6 +4879,8 @@ _nenhum item encontrado_
 | `slack.error` | `supabase/functions/deal-risk-digest/index.ts` |
 | `slack.ok` | `supabase/functions/deal-risk-digest/index.ts` |
 | `.add('high'` | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
+| `notifyAuthUserId` | `supabase/functions/execute-workflow/actions.ts` |
+| `notifyAuthUserId` | `supabase/functions/execute-workflow/index.ts` |
 | `notify_sales_email` | `supabase/functions/external-db-bridge/index.ts` |
 | `notify_sales_in_app` | `supabase/functions/external-db-bridge/index.ts` |
 | `invoke(` | `supabase/functions/extract-committee-from-call/index.ts` |
@@ -5121,6 +5129,7 @@ _nenhum item encontrado_
 | sincronia: a tela não pode oferecer uma ação que o executor não executa. | `src/lib/workflows/nos.ts` |
 | `'default'`), então o tipo de negócio do nó vive em `data.kind`. | `src/lib/workflows/nos.ts` |
 | * Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual), | `src/lib/workflows/nos.ts` |
+| Workflow com "Atualizar estágio" ou "Atribuir responsável" não pode ser | `src/pages/AutomationBuilder.tsx` |
 | Portfolio configura REGRA GLOBAL de rotacao de carteira | `src/pages/Configuracoes.tsx` |
 | `kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que | `src/pages/WorkflowsPage.tsx` |
 | Em produção isso aparecia como leitura do próprio negócio, ao lado de | `src/pages/winLossInsights.ts` |
@@ -5245,5 +5254,4 @@ _nenhum item encontrado_
 | Singular/plural folding (root must stay ≥4 chars to avoid mangling short stems). | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
 | 1. `string`              — substring must appear (single AND). | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
 | 2. `string[]`            — at least one substring must appear (pure OR). | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
-| 3. `{ all; anyOf? }`     — every `all` substring must appear AND, when | `supabase/functions/detect-winloss-at-risk/_testHelpers.ts` |
-| … +212 linhas — lista completa em `context.json` | |
+| … +214 linhas — lista completa em `context.json` | |

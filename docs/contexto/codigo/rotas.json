@@ -12135,31 +12135,51 @@
    "hooks": [
     "useAutomationWorkflows",
     "useCallback",
+    "useCircuitBreaker",
     "useCreateWorkflow",
     "useDeleteWorkflow",
+    "useEffect",
     "useExecuteWorkflow",
+    "useIndexEntity",
     "useMutation",
     "useQuery",
     "useQueryClient",
+    "useRef",
+    "useRetryMutation",
+    "useSalesData",
+    "useSalespeopleList",
     "useState",
+    "useSystemSoundSettings",
     "useToggleWorkflow",
     "useUpdateWorkflow",
     "useWorkflowRuns"
    ],
    "hooks_locais": [
     "useAutomationWorkflows",
+    "useCircuitBreaker",
     "useCreateWorkflow",
     "useDeleteWorkflow",
     "useExecuteWorkflow",
+    "useIndexEntity",
+    "useRetryMutation",
+    "useSalesData",
+    "useSalespeopleList",
+    "useSystemSoundSettings",
     "useToggleWorkflow",
     "useUpdateWorkflow",
     "useWorkflowRuns"
    ],
    "tabelas": [
     "automation_runs",
-    "automation_workflows"
+    "automation_workflows",
+    "circuit_breaker_events",
+    "sales",
+    "sales_with_markup",
+    "salespeople",
+    "stage_probabilities"
    ],
    "rpcs": [
+    "get_current_salesperson_id",
     "toggle_workflow_active"
    ],
    "edges": [
@@ -12168,7 +12188,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 36
   },
   {
    "protegida": false,

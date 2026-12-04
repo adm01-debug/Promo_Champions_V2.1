@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f44b3d2aba765ef64d294fee8174b855b14800ad` (2026-12-04T06:25:47Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c77d149c72e15cdf4a1cbead7e6eeb9c63c7a529` (2026-12-04T03:58:42-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3861 |
 | arquivos_codigo | 2745 |
-| linhas_codigo | 466734 |
+| linhas_codigo | 467269 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -599,17 +599,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28462 nós · 80470 arestas · 1298 comunidades · grafo do commit `f44b3d2a`
-- comunidades maiores: schema.sql (573), Button (498), Parcial (501) (495), CardHeader (416), Índice (395), Badge (392), @tanstack/react-query (330), Parcial (325) (323), Input (316), vitest (312), SelectContent (287), Card (283)
+- 28470 nós · 80495 arestas · 1279 comunidades · grafo do commit `c77d149c`
+- comunidades maiores: Card (819), Badge (650), Button (637), schema.sql (582), Parcial (501) (496), Índice (395), date-fns (394), @tanstack/react-query (358), Parcial (325) (323), formatBRL (303), getCorsHeaders (289), vitest (270)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
-- package-lock.json (31)
-- package.json (28)
-- CHANGELOG.md (16)
+- package-lock.json (29)
+- package.json (26)
 - src/integrations/supabase/types.ts (15)
+- CHANGELOG.md (14)
 - deno.lock (14)
 - src/routes/AppRoutes.tsx (10)
 - docs/pendencias/backlog-verificado.md (9)
@@ -786,6 +786,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `c77d149` feat(services): as seis acoes do AutomationBuilder passam a executar de verdade (#903)
+- 2026-12-04 `f83272a` docs(seguranca): corrige promessa falsa de aviso de 5 minutos na sessao (#925)
+- 2026-12-04 `1be24a6` docs(adr): renumera o ADR de WebAuthn para ADR-011 (#929)
 - 2026-12-04 `f44b3d2` fix(migrations): torna idx_versions_entity/date idempotentes (#936)
 - 2026-12-04 `8706c7f` fix(ai-agent-orchestrator): lead aponta para sales, nao para tabela inexistente (#937)
 - 2026-12-04 `0f17279` feat(auth): encerra sessao apos 30 min de inatividade (#935)
@@ -798,9 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `3ad6ed1` fix(db): torna replayavel as duas migrations com SQL invalido (#914)
 - 2026-12-03 `2314953` chore(config): regenera inventario/estado/rotas.json (#913)
 - 2026-12-03 `e6a924b` chore(db): types.ts reflete as colunas de entrega de scheduled_report_runs (#911)
-- 2026-12-03 `25f2b0e` docs: fecha T21 com medição e corrige o estado de T15 e do resíduo E2E (#893)
-- 2026-12-03 `13e5aac` fix(bi): tres telas de analise param de mostrar numero inventado (#883)
-- 2026-12-03 `e375190` ci: orcamento de LCP acima do piso de ruido do runner (#864)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

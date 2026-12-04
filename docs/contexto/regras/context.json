@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f44b3d2aba765ef64d294fee8174b855b14800ad",
+  "sha": "c77d149c72e15cdf4a1cbead7e6eeb9c63c7a529",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 06:29 UTC",
+  "generated_at": "2026-12-04 07:12 UTC",
   "files_total": 3865,
   "code_files": 3496,
-  "code_lines": 505749
+  "code_lines": 506284
  },
  "version": "1.3.2",
- "facts_hash": "a363072d08c9ee8e",
+ "facts_hash": "0bac86b23bd00bec",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -95467,16 +95467,23 @@
     "tables_transitive": [
      "automation_runs",
      "automation_workflows",
+     "circuit_breaker_events",
+     "sales",
+     "sales_with_markup",
+     "salespeople",
      "tabela",
      "teams"
     ],
     "invokes_transitive": [
-     "execute-workflow"
+     "execute-workflow",
+     "process-race-event",
+     "semantic-index-entity"
     ],
     "rpc_transitive": [
+     "get_current_salesperson_id",
      "toggle_workflow_active"
     ],
-    "deps_count": 17
+    "deps_count": 35
    },
    {
     "path": "",
@@ -100073,7 +100080,9 @@
     "invokes": [],
     "doc": "",
     "errors": [],
-    "side_effects": [],
+    "side_effects": [
+     "notifyAuthUserId"
+    ],
     "webhook_events": [],
     "idempotency": false
    },
@@ -109620,7 +109629,7 @@
   {
    "module": "src/pages",
    "files": 193,
-   "lines": 47222,
+   "lines": 47398,
    "tables": [
     "achievements",
     "activities",
@@ -110038,7 +110047,7 @@
   {
    "module": "supabase/functions",
    "files": 363,
-   "lines": 71840,
+   "lines": 72199,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -110878,6 +110887,7 @@
     "insert": [
      "src/hooks/calendar/useAgendaEvents.ts",
      "supabase/functions/ai-agent-orchestrator/index.ts",
+     "supabase/functions/execute-workflow/contracts_test.ts",
      "supabase/functions/execute-workflow/index.ts",
      "supabase/functions/qbr-scheduler/index.ts"
     ],
@@ -118494,7 +118504,8 @@
    ],
    "send_notification": [
     "src/hooks/useNotifications.ts",
-    "supabase/functions/broadcast-sale-notification/index.ts"
+    "supabase/functions/broadcast-sale-notification/index.ts",
+    "supabase/functions/execute-workflow/index.ts"
    ],
    "set_mfa_preferred_method": [
     "src/hooks/useMFA.ts"
@@ -120911,6 +120922,16 @@
     "file": "supabase/functions/check-v4-callback-alerts/alerts.ts",
     "name": "AlertKind",
     "values": "high_failure_rate | exhausted_spike | pending_backlog"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/actions.ts",
+    "name": "CATEGORIAS_DE_NOTIFICACAO",
+    "values": "\"general\", \"sales\", \"goals\", \"gamification\", \"security\", \"system\", \"team\", \"ai\", \"approval\","
+   },
+   {
+    "file": "supabase/functions/execute-workflow/actions.ts",
+    "name": "PRIORIDADES_DE_NOTIFICACAO",
+    "values": "\"low\", \"medium\", \"high\", \"critical\""
    },
    {
     "file": "supabase/functions/mine-win-loss-patterns/substituir.ts",
@@ -126174,6 +126195,10 @@
     "text": "* Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual),"
    },
    {
+    "file": "src/pages/AutomationBuilder.tsx",
+    "text": "Workflow com \"Atualizar estágio\" ou \"Atribuir responsável\" não pode ser"
+   },
+   {
     "file": "src/pages/Configuracoes.tsx",
     "text": "Portfolio configura REGRA GLOBAL de rotacao de carteira"
    },
@@ -126852,6 +126877,10 @@
    {
     "file": "supabase/functions/execute-workflow/index.ts",
     "text": "Contract validation"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "text": "params não pode escolher quem recebe. A venda é lida com `callerClient`"
    },
    {
     "file": "supabase/functions/execute-workflow/index.ts",
@@ -143451,6 +143480,26 @@
     "value": "\"connected\""
    },
    {
+    "file": "supabase/functions/execute-workflow/actions.ts",
+    "name": "CATEGORIA_DE_NOTIFICACAO_PADRAO",
+    "value": "\"sales\""
+   },
+   {
+    "file": "supabase/functions/execute-workflow/actions.ts",
+    "name": "PRIORIDADE_DE_NOTIFICACAO_PADRAO",
+    "value": "\"medium\""
+   },
+   {
+    "file": "supabase/functions/execute-workflow/contracts_test.ts",
+    "name": "VENDEDOR",
+    "value": "\"11111111-1111-1111-1111-111111111111\""
+   },
+   {
+    "file": "supabase/functions/execute-workflow/contracts_test.ts",
+    "name": "AUTH_USER",
+    "value": "\"22222222-2222-2222-2222-222222222222\""
+   },
+   {
     "file": "supabase/functions/geocode-proxy/index.ts",
     "name": "HIT_TTL_MS",
     "value": "90"
@@ -153644,64 +153693,106 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/execute-workflow/contracts_test.ts",
+    "field": "status",
+    "value": "skipped",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "skipped",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "skipped",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "success",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "status",
+    "value": "success",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/execute-workflow/index.ts",
     "field": "type",
-    "value": "create_task",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/execute-workflow/index.ts",
-    "field": "status",
-    "value": "skipped",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/execute-workflow/index.ts",
-    "field": "status",
-    "value": "failed",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/execute-workflow/index.ts",
-    "field": "status",
-    "value": "pending",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/execute-workflow/index.ts",
-    "field": "status",
-    "value": "pending",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/execute-workflow/index.ts",
-    "field": "status",
-    "value": "pending",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/execute-workflow/index.ts",
-    "field": "status",
-    "value": "skipped",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/execute-workflow/index.ts",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/execute-workflow/index.ts",
-    "field": "status",
-    "value": "failed",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/execute-workflow/index.ts",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
+    "value": "send_notification",
+    "kind": "compara"
    },
    {
     "file": "supabase/functions/execute-workflow/index.ts",
@@ -153713,6 +153804,12 @@
     "file": "supabase/functions/execute-workflow/index.ts",
     "field": "type",
     "value": "log_activity",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "type",
+    "value": "create_call_now_task",
     "kind": "compara"
    },
    {
@@ -153731,6 +153828,30 @@
     "file": "supabase/functions/execute-workflow/index.ts",
     "field": "type",
     "value": "update_stage",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "type",
+    "value": "update_stage",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "type",
+    "value": "create_call_now_task",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "type",
+    "value": "send_notification",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "field": "type",
+    "value": "assign_owner",
     "kind": "compara"
    },
    {
@@ -171686,6 +171807,14 @@
    {
     "file": "supabase/functions/detect-winloss-at-risk/scenarios_test.ts",
     "call": ".add('high'"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/actions.ts",
+    "call": "notifyAuthUserId"
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
+    "call": "notifyAuthUserId"
    },
    {
     "file": "supabase/functions/external-db-bridge/index.ts",
@@ -196894,8 +197023,7 @@
       "compara:src/components/pipeline/QuickActionsMenu.tsx",
       "compara:supabase/functions/execute-workflow/index.ts",
       "escreve:src/components/pipeline/QuickActionsMenu.tsx",
-      "escreve:supabase/functions/automation-suggestions/index.ts",
-      "escreve:supabase/functions/execute-workflow/index.ts"
+      "escreve:supabase/functions/automation-suggestions/index.ts"
      ],
      "log_activity": [
       "compara:src/components/pipeline/QuickActionsMenu.tsx",
@@ -197332,6 +197460,7 @@
       "escreve:supabase/functions/predict-quota-attainment/index.ts"
      ],
      "send_notification": [
+      "compara:supabase/functions/execute-workflow/index.ts",
       "escreve:supabase/functions/automation-suggestions/index.ts"
      ],
      "json_object": [
@@ -197353,8 +197482,15 @@
      "generic": [
       "escreve:supabase/functions/detect-winloss-at-risk/scoring.ts"
      ],
+     "create_call_now_task": [
+      "compara:supabase/functions/execute-workflow/index.ts"
+     ],
      "update_stage": [
       "compara:supabase/functions/execute-workflow/index.ts"
+     ],
+     "assign_owner": [
+      "compara:supabase/functions/execute-workflow/index.ts",
+      "escreve:supabase/functions/territory-optimization/index.ts"
      ],
      "eq": [
       "compara:supabase/functions/external-db-bridge/index.ts"
@@ -197426,9 +197562,6 @@
       "escreve:supabase/functions/start-race-season/index.ts"
      ],
      "reassign": [
-      "escreve:supabase/functions/territory-optimization/index.ts"
-     ],
-     "assign_owner": [
       "escreve:supabase/functions/territory-optimization/index.ts"
      ],
      "split": [
@@ -197894,6 +198027,7 @@
       "compara:src/pages/WorkflowsPage.tsx",
       "escreve:src/hooks/cadences/useCadenceTaskMutations.ts",
       "escreve:supabase/functions/bitrix24-sync/index.ts",
+      "escreve:supabase/functions/execute-workflow/contracts_test.ts",
       "escreve:supabase/functions/execute-workflow/index.ts",
       "escreve:supabase/functions/process-cadence-tasks/index.ts",
       "escreve:supabase/functions/workflow-executor/index.ts",
@@ -280230,7 +280364,7 @@
   },
   "src/pages/AutomationBuilder.tsx": {
    "path": "src/pages/AutomationBuilder.tsx",
-   "lines": 551,
+   "lines": 727,
    "exports": [
     "function AutomationBuilder"
    ],
@@ -280245,6 +280379,9 @@
      "value": "failed",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Workflow com \"Atualizar estágio\" ou \"Atribuir responsável\" não pode ser"
    ]
   },
   "src/pages/BICloser.tsx": {
@@ -292850,27 +292987,77 @@
   },
   "supabase/functions/execute-workflow/actions.ts": {
    "path": "supabase/functions/execute-workflow/actions.ts",
-   "lines": 40,
+   "lines": 122,
    "exports": [
     "const WORKFLOW_ACTIVITY_OUTCOME",
     "function buildTaskRow",
-    "function buildActivityRow"
+    "function buildActivityRow",
+    "const CATEGORIAS_DE_NOTIFICACAO",
+    "const PRIORIDADES_DE_NOTIFICACAO",
+    "const CATEGORIA_DE_NOTIFICACAO_PADRAO",
+    "const PRIORIDADE_DE_NOTIFICACAO_PADRAO",
+    "interface ArgsDeNotificacao",
+    "function buildNotificationArgs"
+   ],
+   "enums": [
+    {
+     "name": "CATEGORIAS_DE_NOTIFICACAO",
+     "values": "\"general\", \"sales\", \"goals\", \"gamification\", \"security\", \"system\", \"team\", \"ai\", \"approval\","
+    },
+    {
+     "name": "PRIORIDADES_DE_NOTIFICACAO",
+     "values": "\"low\", \"medium\", \"high\", \"critical\""
+    }
    ],
    "params": [
     {
      "name": "WORKFLOW_ACTIVITY_OUTCOME",
      "value": "\"connected\""
+    },
+    {
+     "name": "CATEGORIA_DE_NOTIFICACAO_PADRAO",
+     "value": "\"sales\""
+    },
+    {
+     "name": "PRIORIDADE_DE_NOTIFICACAO_PADRAO",
+     "value": "\"medium\""
     }
    ],
-   "doc": "Montagem das linhas gravadas pelas ações create_task e log_activity. Módulo puro (sem Deno/Supabase) para ser testado também pelo vitest."
+   "doc": "Montagem das linhas gravadas pelas ações create_task e log_activity. Módulo puro (sem Deno/Supabase) para ser testado também pelo vitest.",
+   "side_effects": [
+    "notifyAuthUserId"
+   ]
   },
   "supabase/functions/execute-workflow/contracts_test.ts": {
    "path": "supabase/functions/execute-workflow/contracts_test.ts",
-   "lines": 30
+   "lines": 175,
+   "tables": [
+    {
+     "table": "agenda_events",
+     "op": "insert"
+    }
+   ],
+   "params": [
+    {
+     "name": "VENDEDOR",
+     "value": "\"11111111-1111-1111-1111-111111111111\""
+    },
+    {
+     "name": "AUTH_USER",
+     "value": "\"22222222-2222-2222-2222-222222222222\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "skipped",
+     "kind": "escreve"
+    }
+   ]
   },
   "supabase/functions/execute-workflow/index.ts": {
    "path": "supabase/functions/execute-workflow/index.ts",
-   "lines": 203,
+   "lines": 335,
    "tables": [
     {
      "table": "automation_workflows",
@@ -292879,6 +293066,14 @@
     {
      "table": "automation_runs",
      "op": "insert"
+    },
+    {
+     "table": "salespeople",
+     "op": "select"
+    },
+    {
+     "table": "sales",
+     "op": "select"
     },
     {
      "table": "salespeople",
@@ -292895,6 +293090,14 @@
     {
      "table": "sales",
      "op": "select,update"
+    },
+    {
+     "table": "sales",
+     "op": "select,update"
+    },
+    {
+     "table": "agenda_events",
+     "op": "insert"
     },
     {
      "table": "automation_runs",
@@ -292918,59 +293121,93 @@
      "id"
     ],
     "sales": [
-     "id"
+     "id",
+     "salesperson_id"
     ]
    },
+   "rpc": [
+    "send_notification"
+   ],
    "status_values": [
     {
+     "field": "status",
+     "value": "skipped",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "skipped",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "success",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "success",
+     "kind": "escreve"
+    },
+    {
      "field": "type",
-     "value": "create_task",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "skipped",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "failed",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "skipped",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "failed",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
+     "value": "send_notification",
+     "kind": "compara"
     },
     {
      "field": "type",
@@ -292980,6 +293217,11 @@
     {
      "field": "type",
      "value": "log_activity",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "create_call_now_task",
      "kind": "compara"
     },
     {
@@ -292996,11 +293238,35 @@
      "field": "type",
      "value": "update_stage",
      "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "update_stage",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "create_call_now_task",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "send_notification",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "assign_owner",
+     "kind": "compara"
     }
    ],
    "rule_comments": [
     "Contract validation",
+    "params não pode escolher quem recebe. A venda é lida com `callerClient`",
     "afetadas, uma venda que o chamador não pode alterar voltava com"
+   ],
+   "side_effects": [
+    "notifyAuthUserId"
    ]
   },
   "supabase/functions/expansion-detector/index.ts": {
@@ -309464,10 +309730,40 @@
   }
  },
  "git": {
-  "sha": "f44b3d2aba765ef64d294fee8174b855b14800ad",
+  "sha": "c77d149c72e15cdf4a1cbead7e6eeb9c63c7a529",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "c77d149",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(services): as seis acoes do AutomationBuilder passam a executar de verdade (#903)",
+    "files": [
+     "src/pages/AutomationBuilder.tsx",
+     "supabase/functions/execute-workflow/actions.ts",
+     "supabase/functions/execute-workflow/contracts_test.ts",
+     "supabase/functions/execute-workflow/index.ts"
+    ]
+   },
+   {
+    "sha": "f83272a",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "docs(seguranca): corrige promessa falsa de aviso de 5 minutos na sessao (#925)",
+    "files": [
+     "docs/SECURITY.md"
+    ]
+   },
+   {
+    "sha": "1be24a6",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "docs(adr): renumera o ADR de WebAuthn para ADR-011 (#929)",
+    "files": [
+     "docs/decisions/ADR-011-webauthn-simplewebauthn.md"
+    ]
+   },
    {
     "sha": "f44b3d2",
     "date": "2026-12-04",
@@ -309766,36 +310062,6 @@
     "files": [
      "src/integrations/supabase/types.ts"
     ]
-   },
-   {
-    "sha": "639d691",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "docs: o banco de produção não tem nenhum dado real (corrige o bloco 2) (#874)",
-    "files": [
-     "docs/DECISOES_PENDENTES_DO_DONO.md"
-    ]
-   },
-   {
-    "sha": "aeccd1c",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "docs: corrige o bloco 12, o CHANGELOG do repo privado e mede as cadências (#871)",
-    "files": [
-     "CHANGELOG.md",
-     "docs/DECISOES_PENDENTES_DO_DONO.md"
-    ]
-   },
-   {
-    "sha": "9202f7e",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "docs: confere a identidade do banco antes de escrever (#869)",
-    "files": [
-     "AGENTS.md",
-     "docs/agentes/banco-e-mcp.md",
-     "supabase/.temp/cli-latest"
-    ]
    }
   ],
   "hot_files": [
@@ -309820,12 +310086,28 @@
     2
    ],
    [
-    "supabase/.temp/cli-latest",
-    2
+    "src/pages/AutomationBuilder.tsx",
+    1
    ],
    [
-    "docs/DECISOES_PENDENTES_DO_DONO.md",
-    2
+    "supabase/functions/execute-workflow/actions.ts",
+    1
+   ],
+   [
+    "supabase/functions/execute-workflow/contracts_test.ts",
+    1
+   ],
+   [
+    "supabase/functions/execute-workflow/index.ts",
+    1
+   ],
+   [
+    "docs/SECURITY.md",
+    1
+   ],
+   [
+    "docs/decisions/ADR-011-webauthn-simplewebauthn.md",
+    1
    ],
    [
     "supabase/migrations/20250102000003_versioning.sql",
@@ -309861,22 +310143,6 @@
    ],
    [
     "src/components/admin/AdminQuickLinks.tsx",
-    1
-   ],
-   [
-    "src/pages/admin/AdminConexoesPage.tsx",
-    1
-   ],
-   [
-    "supabase/functions/deal-risk-digest/index.ts",
-    1
-   ],
-   [
-    "scripts/run-sql-tests.sh",
-    1
-   ],
-   [
-    "supabase/tests/credenciais_grants_diagnostics.sql",
     1
    ]
   ]

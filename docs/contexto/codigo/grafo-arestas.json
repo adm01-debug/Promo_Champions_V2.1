@@ -10474,7 +10474,10 @@
    "src/components/ui/select.tsx",
    "src/components/ui/switch.tsx",
    "src/components/ui/textarea.tsx",
-   "src/hooks/automation/useAutomationWorkflows.ts"
+   "src/hooks/automation/useAutomationWorkflows.ts",
+   "src/hooks/sales/useSalesData.ts",
+   "src/hooks/sales/useSalespeopleList.ts",
+   "src/lib/workflows/nos.ts"
   ],
   "src/pages/BICloser.tsx": [
    "src/components/bi/BICloserCharts.tsx",
@@ -13199,7 +13202,9 @@
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/execute-workflow/contracts_test.ts": [
-   "supabase/functions/_shared/webhook-validator.ts"
+   "supabase/functions/_shared/notification-categories.ts",
+   "supabase/functions/_shared/webhook-validator.ts",
+   "supabase/functions/execute-workflow/actions.ts"
   ],
   "supabase/functions/execute-workflow/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
