@@ -21,6 +21,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
+import { ehUrlPdfDoProjeto } from "../_shared/quote-pdf-url.ts";
 
 const encoder = new TextEncoder();
 const MAX_WEBHOOK_BODY_BYTES = 240 * 1024;
@@ -177,6 +178,36 @@ async function handleV4(
   if (!isBoundedText(externalQuoteId, MAX_EXTERNAL_QUOTE_ID_LENGTH)) {
     await logInbound(supabase, { status: "external_quote_id_required", http_status: 400, event, correlation_key, payload: parsed, source: "v4" });
     return json(req, { error: "external_quote_id_required" }, 400);
+  }
+
+  // `pdf_url` está em QUOTE_COLUMNS, então o payload externo grava direto em
+  // `public.quotes` — e o front abre esse valor. Sem esta checagem, um emissor
+  // externo apontava o botão "PDF Original" para qualquer endereço de terceiro
+  // (redirecionamento aberto a partir do CRM). Só objeto do bucket
+  // `quote-pdfs` do próprio projeto passa. Recusa explícita, e não descarte
+  // silencioso da coluna, para o emissor corrigir a origem: `pdf_url` de outra
+  // origem é bug do emissor ou segredo vazado, e os dois precisam aparecer no
+  // log de inbound.
+  const pdfUrlRecebida = (data as Record<string, unknown>).pdf_url;
+  if (
+    pdfUrlRecebida !== undefined && pdfUrlRecebida !== null &&
+    !ehUrlPdfDoProjeto(pdfUrlRecebida, Deno.env.get("SUPABASE_URL"))
+  ) {
+    await logInbound(supabase, {
+      // 'bad_request' e nao 'pdf_url_invalid': o CHECK
+      // chk_qs_inbound_log_status_allowed (migration 20260707114811:15-17)
+      // so aceita accepted|duplicate|rejected|error|ignored|processed|
+      // method_not_allowed|unauthorized|not_found|bad_request. Com rotulo fora
+      // da lista o INSERT era recusado e logInbound engole a excecao no
+      // try/catch — a recusa ficaria INVISIVEL, exatamente o oposto do que
+      // este bloco existe para fazer. O rotulo especifico vai em error_message.
+      status: "bad_request", http_status: 400, event, correlation_key,
+      external_quote_id: externalQuoteId,
+      error_message:
+        "pdf_url_invalid: precisa ser objeto do bucket quote-pdfs deste projeto",
+      payload: parsed, source: "v4",
+    });
+    return json(req, { error: "pdf_url_invalid" }, 400);
   }
 
   const { data: dedupeReservation, error: dedupeErr } = await supabase

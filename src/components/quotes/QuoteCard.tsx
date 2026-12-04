@@ -65,6 +65,12 @@ export const QuoteCard = React.memo(function QuoteCard({
       const res = data as {
         success?: boolean;
         channels?: Record<string, { ok?: boolean; error?: string; skipped?: string }>;
+        // A function devolve esses dois desde o conserto do link morto: ela não
+        // aborta o envio quando a assinatura do PDF falha, porque a mensagem
+        // sem link ainda tem valor — mas então o vendedor PRECISA saber, senão
+        // o toast verde esconde que o cliente recebeu proposta sem PDF.
+        pdf_attached?: boolean;
+        pdf_error?: string | null;
       } | null;
       if (!res?.success) {
         // Função responde 200 mesmo sem enviar — detalha por canal.
@@ -77,9 +83,14 @@ export const QuoteCard = React.memo(function QuoteCard({
       const sent = Object.entries(res?.channels ?? {})
         .filter(([, r]) => r?.ok)
         .map(([ch]) => ch);
-      toast.success(
-        `Orçamento enviado ao cliente${sent.length ? ` via ${sent.join(' + ')}` : ''}.`
-      );
+      const destino = sent.length ? ` via ${sent.join(' + ')}` : '';
+      if (res?.pdf_attached === false) {
+        toast.warning(
+          `Orçamento enviado${destino}, mas SEM o PDF anexado. Gere o PDF novamente ou envie o arquivo manualmente.`
+        );
+      } else {
+        toast.success(`Orçamento enviado ao cliente${destino}.`);
+      }
       queryClient.invalidateQueries({ queryKey: ['quotes'] });
       queryClient.invalidateQueries({ queryKey: ['quotes-summary'] });
     } catch (e) {

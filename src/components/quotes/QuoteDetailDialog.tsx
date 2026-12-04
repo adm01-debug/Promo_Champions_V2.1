@@ -107,10 +107,14 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
                   className="gap-1"
                   onClick={async () => {
                     // Bucket privado: pdf_url guarda o path — assina na hora.
+                    // Quando o padrão não casa, NÃO abra o valor cru: `pdf_url`
+                    // aceita string vinda de payload externo (edge
+                    // receive-quote-sync), e abrir levava o usuário do CRM para
+                    // um endereço de terceiro.
                     const match = quote.pdf_url!.match(/\/quote-pdfs\/(.+)$/);
                     const path = match?.[1] ? decodeURIComponent(match[1]) : null;
                     if (!path) {
-                      window.open(quote.pdf_url!, '_blank', 'noopener');
+                      toast.error('Link do PDF inválido nesta cotação');
                       return;
                     }
                     const { data, error } = await supabase.storage
