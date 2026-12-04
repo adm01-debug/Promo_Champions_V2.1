@@ -5,7 +5,6 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { validateString, collectErrors, validationErrorResponse } from '../_shared/validation.ts';
-import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import {
   querySalesMetric,
   queryPipelineSnapshot,
@@ -14,7 +13,7 @@ import {
   type ResolverArgs,
 } from './queryResolvers.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 
 const MAX_QUESTION_LENGTH = 1000;
@@ -213,10 +212,7 @@ Deno.serve(withRequestId('nlq-query', async (req: Request, _ctx) => {
     ];
 
     // First call: model decides which tool to invoke
-    const firstRes = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    const firstRes = await callAi({ functionName: 'nlq-query', apiKey: apiKey, body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: baseMessages,
         tools: TOOLS,
@@ -310,10 +306,7 @@ Deno.serve(withRequestId('nlq-query', async (req: Request, _ctx) => {
     }
 
     // Second call: model writes the final natural-language answer
-    const secondRes = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    const secondRes = await callAi({ functionName: 'nlq-query', apiKey: apiKey, body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [...baseMessages, choice, ...resolvedToolMessages],
       }),

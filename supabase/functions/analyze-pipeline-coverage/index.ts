@@ -1,9 +1,8 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
-import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { getStageProbabilities } from "../_shared/stage-probabilities.ts";
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
 import { toBusinessDate, toBusinessMonthStart } from "../_shared/business-date.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
@@ -202,13 +201,7 @@ Deno.serve(withRequestId("analyze-pipeline-coverage", async (req, _ctx) => {
     const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
     if (LOVABLE_API_KEY && worst.length > 0) {
       try {
-        const aiResp = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${LOVABLE_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
+        const aiResp = await callAi({ functionName: 'analyze-pipeline-coverage', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
             model: "google/gemini-2.5-flash",
             messages: [
               {
