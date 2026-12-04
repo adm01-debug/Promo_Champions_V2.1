@@ -1,11 +1,10 @@
-﻿import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from '../_shared/request-id.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { validateString, validateUUID, collectErrors, validationErrorResponse } from "../_shared/validation.ts";
-import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit, rateLimitUserKey } from "../_shared/rate-limit.ts";
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
 
 const MAX_TRANSCRIPT_LENGTH = 20_000;
 
@@ -68,13 +67,7 @@ Deno.serve(withRequestId('analyze-call', async (req, _ctx) => {
     });
 
     // Análise via Lovable AI
-    const aiRes = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    const aiRes = await callAi({ functionName: 'analyze-call', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [
           {

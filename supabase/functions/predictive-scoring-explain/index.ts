@@ -1,12 +1,11 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
-import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { chunkedIn } from '../_shared/chunked-in.ts';
 
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from '../_shared/ai-gateway.ts';
 
 interface Driver {
   factor: string;
@@ -104,10 +103,7 @@ Recomendação principal: ${recommendations[0]?.action ?? 'n/d'}.
 
 Em 2-3 frases curtas em português do Brasil, explique o porquê desse score e qual a próxima ação prioritária. Tom direto, profissional, sem jargão.`;
 
-    const resp = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    const resp = await callAi({ functionName: 'predictive-scoring-explain', apiKey: apiKey, body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
           {

@@ -1,11 +1,8 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
-import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit, rateLimitUserKey } from "../_shared/rate-limit.ts";
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
-
-
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
 
 interface Moment {
   moment_type: string;
@@ -128,13 +125,7 @@ Deno.serve(withRequestId("detect-critical-moments", async (req, _ctx) => {
     const apiKey = Deno.env.get('OPENROUTER_API_KEY');
     if (!apiKey) throw new Error("LOVABLE_API_KEY ausente");
 
-    const aiResp = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    const aiResp = await callAi({ functionName: 'detect-critical-moments', apiKey: apiKey, body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [
           {

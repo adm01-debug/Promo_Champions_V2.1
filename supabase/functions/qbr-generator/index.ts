@@ -1,14 +1,11 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { withRequestId } from "../_shared/request-id.ts";
-import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
-
-
 
 Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
@@ -103,10 +100,7 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
     let recommendations: string[] = [];
     const lovableKey = Deno.env.get('OPENROUTER_API_KEY');
     if (lovableKey) {
-      const aiRes = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${lovableKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const aiRes = await callAi({ functionName: 'qbr-generator', apiKey: lovableKey, body: JSON.stringify({
           model: "google/gemini-2.5-flash",
           messages: [
             {
@@ -125,10 +119,7 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
         const data = await aiRes.json();
         narrative = data.choices?.[0]?.message?.content ?? "";
 
-        const recRes = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${lovableKey}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
+        const recRes = await callAi({ functionName: 'qbr-generator', apiKey: lovableKey, body: JSON.stringify({
             model: "google/gemini-2.5-flash",
             messages: [
               {

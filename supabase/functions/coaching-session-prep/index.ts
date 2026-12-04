@@ -1,9 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
-import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { LOVABLE_AI_CHAT_COMPLETIONS_URL, callAi } from "../_shared/ai-gateway.ts";
 
 interface PrepRequest {
   salesperson_id: string;
@@ -148,10 +147,7 @@ Considere a relação entre as atividades e os gaps de skill (ex: se o gap é ob
 Retorne apenas a lista de frases diretas.`;
 
       try {
-        const aiResp = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
+        const aiResp = await callAi({ functionName: 'coaching-session-prep', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
             model: "google/gemini-2.0-flash-lite", // Faster model variant
             messages: [{ role: "user", content: prompt }],
             temperature: 0.2,
