@@ -61,4 +61,4 @@ Para cada função da lista "Refatorar":
 | Helper `_shared/auth-client.ts` | ✅ | 2026-07-11 |
 | Documentação (este arquivo) | ✅ | 2026-07-11 |
 | Migração das 50 funções priorizadas | ⏳ ondas 6a-6f | — |
-| Rejeição CI se `SUPABASE_SERVICE_ROLE_KEY` for usado sem `getServiceClient` | ⏳ Fase 3 | — |
+| Rejeicao CI se `SUPABASE_SERVICE_ROLE_KEY` for usado sem `getServiceClient` | OK | Feito: `scripts/check-service-role-usage.mjs` (ratchet por arquivo/contagem, baseline `scripts/service-role-baseline.json` = 107 funcoes legadas) rodando em `run-sql-tests.sh static` |
