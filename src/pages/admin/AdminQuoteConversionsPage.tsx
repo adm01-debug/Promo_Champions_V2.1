@@ -10,7 +10,7 @@
  * Todas as fontes exigem role admin. RPC/edge function retornam 403 caso contrário.
  */
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -75,11 +75,42 @@ function formatMs(v: number | null | undefined) {
   return v == null ? '—' : `${Math.round(v)} ms`;
 }
 
+interface BackfillResult {
+  previous_value?: number;
+  new_value?: number;
+  legacy_max?: number;
+}
+
 export default function AdminQuoteConversionsPage() {
   const [trailInput, setTrailInput] = useState('');
   const [trailKind, setTrailKind] = useState<'quote_id' | 'sale_id'>('quote_id');
   const [trailData, setTrailData] = useState<unknown>(null);
   const [trailLoading, setTrailLoading] = useState(false);
+  const queryClient = useQueryClient();
+
+  const seqLastQ = useQuery({
+    queryKey: ['orders-conversion-seq-last'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fn_get_orders_conversion_seq_last');
+      if (error) throw error;
+      return data as number;
+    },
+  });
+
+  const backfillM = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc('fn_backfill_orders_conversion_seq');
+      if (error) throw new Error(error.message);
+      return data as BackfillResult;
+    },
+    onSuccess: result => {
+      queryClient.invalidateQueries({ queryKey: ['orders-conversion-seq-last'] });
+      toast.success(
+        `Sequence ajustada: ${result.previous_value ?? '?'} → ${result.new_value ?? '?'} (legado: ${result.legacy_max ?? '?'})`
+      );
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
 
   const metricsQ = useQuery({
     queryKey: ['admin-conversion-metrics'],
@@ -239,6 +270,39 @@ export default function AdminQuoteConversionsPage() {
                 <Bar dataKey="erro" stackId="a" fill="hsl(var(--destructive))" />
               </BarChart>
             </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Manutenção da sequence de conversão */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Sequence de conversão de pedidos</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-muted-foreground text-sm">
+            Último valor em uso:{' '}
+            <span className="text-foreground font-mono font-medium">
+              {seqLastQ.isLoading
+                ? '…'
+                : seqLastQ.isError
+                  ? 'indisponível'
+                  : (seqLastQ.data ?? '—')}
+            </span>
+            . Reexecutar o backfill recoloca a sequence acima do maior número de pedido
+            legado, sem nunca regredir. Ação restrita a administradores.
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => backfillM.mutate()}
+            disabled={backfillM.isPending}
+          >
+            {backfillM.isPending ? 'Reexecutando…' : 'Reexecutar backfill da sequence'}
+          </Button>
+          {backfillM.data && (
+            <pre className="bg-muted overflow-auto rounded-md p-3 text-xs">
+              {JSON.stringify(backfillM.data, null, 2)}
+            </pre>
           )}
         </CardContent>
       </Card>

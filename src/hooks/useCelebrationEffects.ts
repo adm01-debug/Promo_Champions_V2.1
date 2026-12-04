@@ -15,12 +15,18 @@ export function useCelebrationEffects(playSound: () => void) {
   const [isLoading, setIsLoading] = useState(false);
   const [isConfettiReady, setIsConfettiReady] = useState(false);
   const confettiRef = useRef<ConfettiFunction | null>(null);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
+    isMountedRef.current = true;
     import('canvas-confetti').then(module => {
       confettiRef.current = module.default;
+      if (!isMountedRef.current) return;
       setIsConfettiReady(true);
     });
+    return () => {
+      isMountedRef.current = false;
+    };
   }, []);
 
   const getConfetti = useCallback(async (type: CelebrationType) => {
@@ -31,6 +37,7 @@ export function useCelebrationEffects(playSound: () => void) {
       confetti = (await import('canvas-confetti')).default;
       // eslint-disable-next-line no-restricted-syntax
       confettiRef.current = confetti as unknown as ConfettiFunction;
+      if (!isMountedRef.current) return confetti;
       setIsLoading(false);
       return confetti;
     }
