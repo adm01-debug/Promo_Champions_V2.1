@@ -50,6 +50,20 @@ function versionOf(name) {
   return name.split('_')[0];
 }
 
+// Remove literais entre aspas simples ('...') antes das checagens estruturais.
+//
+// Por quê: DDL que aparece como TEXTO dentro de uma string era lido como DDL
+// real. Caso concreto: a migration 20261208321000_event_trigger_revoga_anon.sql
+// declara WHEN TAG IN ('CREATE TABLE', ...) dentro de um EXECUTE $e$...$e$ de
+// CREATE EVENT TRIGGER; o gate via um CREATE TABLE ali e exigia
+// ENABLE ROW LEVEL SECURITY de um arquivo que nao cria tabela nenhuma.
+//
+// O que continua valendo: DDL fora de string (inclusive dentro de DO $$ ... $$,
+// que executa de verdade) segue exigindo RLS. Só literais sao ignorados.
+function structuralView(sql) {
+  return sql.replace(/'(?:[^']|'')*'/g, "''");
+}
+
 function stripComments(sql) {
   return sql
     .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -164,7 +178,7 @@ if (baseRef) {
       const content = readFileSync(target, 'utf8');
       // Strip comments before structural checks to avoid false positives from
       // commented-out DDL (e.g. "-- CREATE TABLE example").
-      const strippedContent = stripComments(content);
+      const strippedContent = structuralView(stripComments(content));
       if (CREATE_TABLE.test(strippedContent) && !ENABLE_RLS.test(strippedContent)) {
         fail(
           `${target}: CREATE TABLE sem 'ENABLE ROW LEVEL SECURITY' no mesmo arquivo`,
