@@ -375,7 +375,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -14139,7 +14139,7 @@
     "SDRCommandBar"
    ],
    "export_default": null,
-   "linhas": 80,
+   "linhas": 110,
    "dominio": "components/sdr",
    "hooks_locais": [],
    "tabelas": [],
@@ -16107,7 +16107,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 126,
+   "usado_por": 127,
    "orfao": false
   },
   {

@@ -205,6 +205,7 @@
    },
    "importado_por_outros_modulos": [
     "components/sales",
+    "components/sdr",
     "pages"
    ],
    "depende_de_modulos": [
@@ -2344,6 +2345,7 @@
     "useCheckAndAwardStreakMilestone",
     "useClaimChallengeReward",
     "useClaimDailyChallengeReward",
+    "useClients",
     "useCohortRetention",
     "useCollectibleBadges",
     "useCompetencyData",
@@ -2356,6 +2358,7 @@
     "useConversationAnalyses",
     "useConversationInsights",
     "useCountUp",
+    "useCreateActivity",
     "useCreateCustomReport",
     "useCreateSequence",
     "useCurrentStreak",
@@ -2383,6 +2386,7 @@
     "useGoalsDashboard",
     "useHourlySuccessProbability",
     "useIdleTimeout",
+    "useIndexEntity",
     "useIntelligenceZones",
     "useJoinLeague",
     "useKudos",
@@ -2546,6 +2550,7 @@
     "get_industry_seasonality",
     "get_industry_top_products",
     "log_audit_event",
+    "merge_clients",
     "spin_prize_wheel",
     "sync_challenge_progress"
    ],
@@ -2554,6 +2559,8 @@
    "env": [
     "DEV",
     "MODE",
+    "VITE_APP_URL",
+    "VITE_CANONICAL_URL",
     "VITE_SENTRY_DSN",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -2565,6 +2572,7 @@
     "assistant",
     "button",
     "closer",
+    "combobox",
     "hybrid",
     "listbox",
     "manager",
@@ -7817,8 +7825,8 @@
   {
    "modulo": "components/sdr",
    "arquivos": 26,
-   "testes": 0,
-   "linhas": 5319,
+   "testes": 1,
+   "linhas": 5349,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7827,13 +7835,16 @@
     "useAllSalespeopleXP",
     "useAuditLogs",
     "useAuth",
+    "useClients",
     "useConversationAnalyses",
     "useConversationInsights",
     "useCountUp",
+    "useCreateActivity",
     "useCreateSequence",
     "useDeleteSequence",
     "useHourlySuccessProbability",
     "useIdleTimeout",
+    "useIndexEntity",
     "useLeadEnrichment",
     "useLeadTemperatureDistribution",
     "useLogAuditEvent",
@@ -7841,12 +7852,15 @@
     "useReducedMotion",
     "useSDRActivityTrend",
     "useSDRMetrics",
+    "useSalespeople",
     "useSalespeopleList",
+    "useSalespeopleRanking",
     "useSalespersonStreak",
     "useSalespersonXP",
     "useSequence",
     "useSequences",
     "useToast",
+    "useUpdateSalesperson",
     "useUpdateSequence",
     "useXPHistory"
    ],
@@ -7861,12 +7875,14 @@
     "activity_goals",
     "app_config",
     "audit_logs",
+    "clients",
     "conversation_analyses",
     "error_logs",
     "lead_scores",
     "notification_preferences",
     "notifications",
     "sales",
+    "sales_goals",
     "salespeople",
     "salesperson_xp",
     "sdr_alert_history",
@@ -7876,13 +7892,16 @@
     "xp_history"
    ],
    "rpcs": [
-    "log_audit_event"
+    "log_audit_event",
+    "merge_clients"
    ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
     "DEV",
     "MODE",
+    "VITE_APP_URL",
+    "VITE_CANONICAL_URL",
     "VITE_SENTRY_DSN",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -7890,8 +7909,10 @@
    ],
    "flags": [],
    "papeis": [
+    "admin",
     "button",
     "closer",
+    "combobox",
     "hybrid"
    ],
    "diretos": {
@@ -7916,6 +7937,7 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/activities",
     "components/common",
     "components/conversation-intelligence",
     "components/gamification",
@@ -7924,6 +7946,7 @@
     "components/ui",
     "constants",
     "hooks",
+    "hooks/activities",
     "hooks/admin",
     "hooks/conversation-intelligence",
     "hooks/gamification",
@@ -11514,6 +11537,7 @@
     "components/activities",
     "components/arena",
     "components/dashboard",
+    "components/sdr",
     "pages"
    ],
    "depende_de_modulos": [

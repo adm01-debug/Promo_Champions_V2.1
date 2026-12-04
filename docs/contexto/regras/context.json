@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "21dbb555e86942351a5753b949cfe17f7f426643",
+  "sha": "025787cf76b179edd152e78b978bf7de206bdbc3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 07:28 UTC",
-  "files_total": 3891,
-  "code_files": 3522,
-  "code_lines": 510260
+  "generated_at": "2026-12-04 08:40 UTC",
+  "files_total": 3892,
+  "code_files": 3523,
+  "code_lines": 510343
  },
  "version": "1.3.2",
- "facts_hash": "8c2b4023822fd03e",
+ "facts_hash": "d2bf64a88d80da2f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,7 +433,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1453,
+   ".tsx": 1454,
    ".ts": 1233,
    ".sql": 754,
    ".mjs": 72,
@@ -98071,6 +98071,7 @@
      "audit_logs",
      "call_logs",
      "channel_credentials",
+     "clients",
      "conversation_analyses",
      "dialer_queue_items",
      "dialer_queues",
@@ -98079,29 +98080,33 @@
      "notification_preferences",
      "notifications",
      "sales",
+     "sales_goals",
      "salespeople",
      "salesperson_xp",
      "sdr_alert_history",
      "sequence_enrollments",
      "sequences",
      "tasks",
+     "teams",
      "twilio_call_sessions",
      "xp_history"
     ],
     "invokes_transitive": [
      "dialer-queue-builder",
      "enrich-lead",
+     "semantic-index-entity",
      "twilio-click-to-call"
     ],
     "rpc_transitive": [
      "get_dialer_queue_stats",
      "has_phone_consent",
      "log_audit_event",
+     "merge_clients",
      "next_dialer_item",
      "register_voice_recording_consent",
      "revoke_voice_recording_consent"
     ],
-    "deps_count": 98
+    "deps_count": 111
    },
    {
     "path": "/tarefas",
@@ -104623,7 +104628,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1289,
+  "components_count": 1290,
   "hooks": [
    {
     "name": "useContacts",
@@ -108683,8 +108688,8 @@
   },
   {
    "module": "src/components",
-   "files": 1289,
-   "lines": 202012,
+   "files": 1290,
+   "lines": 202095,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -147711,6 +147716,24 @@
     "kind": "escreve"
    },
    {
+    "file": "src/components/sdr/SDRCommandBar.tsx",
+    "field": "type",
+    "value": "call",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/sdr/SDRCommandBar.tsx",
+    "field": "type",
+    "value": "email",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/sdr/SDRCommandBar.tsx",
+    "field": "type",
+    "value": "linkedin",
+    "kind": "escreve"
+   },
+   {
     "file": "src/components/sdr/SDRConversionEvolution.tsx",
     "field": "role",
     "value": "sdr",
@@ -164367,6 +164390,22 @@
    {
     "file": "src/components/sales/cadence/EliteCadenceAnalytics.test.tsx",
     "name": "mostra erro quando a consulta falha"
+   },
+   {
+    "file": "src/components/sdr/SDRCommandBar.test.tsx",
+    "name": "SDRCommandBar"
+   },
+   {
+    "file": "src/components/sdr/SDRCommandBar.test.tsx",
+    "name": "abre o formulario de registro com o tipo do botao clicado"
+   },
+   {
+    "file": "src/components/sdr/SDRCommandBar.test.tsx",
+    "name": "usa tipos distintos para email e social"
+   },
+   {
+    "file": "src/components/sdr/SDRCommandBar.test.tsx",
+    "name": "nao abre o formulario sem clique"
    },
    {
     "file": "src/components/security/BlockedRegionsPanel.test.tsx",
@@ -197606,6 +197645,7 @@
       "compara:src/components/tasks/NextBestAction.tsx",
       "escreve:src/components/dashboard/IntegrationStatusPanel.tsx",
       "escreve:src/components/pipeline/QuickActionsMenu.tsx",
+      "escreve:src/components/sdr/SDRCommandBar.tsx",
       "escreve:src/types/index.ts"
      ],
      "push": [
@@ -197706,6 +197746,7 @@
      "call": [
       "compara:src/components/tasks/NextBestAction.tsx",
       "escreve:src/components/pipeline/QuickActionsMenu.tsx",
+      "escreve:src/components/sdr/SDRCommandBar.tsx",
       "escreve:src/types/index.ts"
      ],
      "meeting": [
@@ -197764,6 +197805,10 @@
      "lead_handoff": [
       "escreve:src/components/sdr/MQLQualificationForm.tsx"
      ],
+     "linkedin": [
+      "compara:src/components/tasks/NextBestAction.tsx",
+      "escreve:src/components/sdr/SDRCommandBar.tsx"
+     ],
      "call_now": [
       "compara:src/components/tasks/NextBestAction.tsx"
      ],
@@ -197775,9 +197820,6 @@
       "compara:supabase/functions/_shared/semantic-content.ts"
      ],
      "discount": [
-      "compara:src/components/tasks/NextBestAction.tsx"
-     ],
-     "linkedin": [
       "compara:src/components/tasks/NextBestAction.tsx"
      ],
      "whatsapp": [
@@ -253530,16 +253572,43 @@
     "50"
    ]
   },
+  "src/components/sdr/SDRCommandBar.test.tsx": {
+   "path": "src/components/sdr/SDRCommandBar.test.tsx",
+   "lines": 53,
+   "is_test": true,
+   "tests": [
+    "SDRCommandBar",
+    "abre o formulario de registro com o tipo do botao clicado",
+    "usa tipos distintos para email e social",
+    "nao abre o formulario sem clique"
+   ]
+  },
   "src/components/sdr/SDRCommandBar.tsx": {
    "path": "src/components/sdr/SDRCommandBar.tsx",
-   "lines": 80,
+   "lines": 110,
    "exports": [
     "const SDRCommandBar"
    ],
    "navigates": [
     "/assistente",
-    "/atividades",
     "/vendas"
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "call",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "email",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "linkedin",
+     "kind": "escreve"
+    }
    ]
   },
   "src/components/sdr/SDRConversationInsights.tsx": {
@@ -310940,10 +311009,20 @@
   }
  },
  "git": {
-  "sha": "21dbb555e86942351a5753b949cfe17f7f426643",
+  "sha": "025787cf76b179edd152e78b978bf7de206bdbc3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "025787c",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)",
+    "files": [
+     "src/components/sdr/SDRCommandBar.test.tsx",
+     "src/components/sdr/SDRCommandBar.tsx"
+    ]
+   },
    {
     "sha": "21dbb55",
     "date": "2026-12-04",
@@ -311262,22 +311341,20 @@
      "src/components/purchase-intelligence/resumoFinanceiro.ts",
      "src/hooks/intelligence/useResumoDeCompras.ts"
     ]
-   },
-   {
-    "sha": "e375190",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "ci: orcamento de LCP acima do piso de ruido do runner (#864)",
-    "files": [
-     ".lighthouserc.json",
-     "docs/agentes/github-ci.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/components/purchase-intelligence/resumoFinanceiro.ts",
     2
+   ],
+   [
+    "src/components/sdr/SDRCommandBar.test.tsx",
+    1
+   ],
+   [
+    "src/components/sdr/SDRCommandBar.tsx",
+    1
    ],
    [
     "src/hooks/useObjecoesCriticas.ts",
@@ -311345,14 +311422,6 @@
    ],
    [
     "src/components/pipeline/motivoDePerda.ts",
-    1
-   ],
-   [
-    "src/hooks/useRegistrarPerda.test.ts",
-    1
-   ],
-   [
-    "src/hooks/useRegistrarPerda.ts",
     1
    ]
   ]

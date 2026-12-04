@@ -6569,8 +6569,11 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/components/sdr/SDRCommandBar.tsx": [
+   "src/components/activities/ActivityLogForm.tsx",
    "src/components/icons/Linkedin.tsx",
-   "src/components/ui/button.tsx"
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/hooks/activities/useActivities.ts"
   ],
   "src/components/sdr/SDRConversationInsights.tsx": [
    "src/components/conversation-intelligence/ObjectionsTrendChart.tsx",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `21dbb555e86942351a5753b949cfe17f7f426643` (2026-12-04T04:05:15-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `025787cf76b179edd152e78b978bf7de206bdbc3` (2026-12-04T08:38:58Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2687), SQL (754), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2688), SQL (754), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3887 |
-| arquivos_codigo | 2768 |
-| linhas_codigo | 470997 |
+| arquivos_total | 3888 |
+| arquivos_codigo | 2769 |
+| linhas_codigo | 471080 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 423 |
 | migrations | 738 |
 | cron_jobs | 42 |
-| testes | 359 |
+| testes | 360 |
 | workflows | 32 |
 | scripts | 78 |
 | docs_md | 248 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1125), src/pages (176), src/contexts (5)
 - hooks: src/hooks (485), src/contexts (6), src/components (4)
 - servicos_logica: src/lib (56), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (267), tests/ (59), outro (19)
+- testes: co-localizado (*.test) (268), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -86,7 +86,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/conversation-intelligence | 0 | 0 | 6 | 3 | 1 | 1 |
 | components/conversational | 0 | 0 | 60 | 52 | 15 | 24 |
 | components/customer-success | 0 | 0 | 12 | 12 | 8 | 4 |
-| components/dashboard | 0 | 0 | 57 | 107 | 9 | 76 |
+| components/dashboard | 0 | 0 | 57 | 110 | 9 | 76 |
 | components/deal-intelligence | 0 | 0 | 47 | 33 | 8 | 20 |
 | components/dialer | 0 | 0 | 8 | 15 | 2 | 8 |
 | components/email | 0 | 0 | 10 | 16 | 3 | 5 |
@@ -115,7 +115,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/reports | 0 | 0 | 13 | 6 | 0 | 6 |
 | components/revenue-intelligence | 0 | 0 | 37 | 64 | 17 | 32 |
 | components/sales | 0 | 0 | 16 | 54 | 3 | 24 |
-| components/sdr | 0 | 0 | 26 | 25 | 2 | 18 |
+| components/sdr | 0 | 0 | 26 | 31 | 2 | 20 |
 | components/security | 0 | 0 | 20 | 19 | 3 | 15 |
 | components/sequences | 0 | 0 | 20 | 34 | 6 | 15 |
 | components/settings | 0 | 0 | 26 | 30 | 4 | 25 |
@@ -599,8 +599,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28607 nós · 80927 arestas · 1264 comunidades · grafo do commit `21dbb555`
-- comunidades maiores: Button (791), Card (764), react (728), schema.sql (577), Parcial (501) (497), Badge (413), @tanstack/react-query (368), Parcial (325) (323), vitest (313), ui/skeleton.tsx (303), public (259), public.register_race_daily_checkin (236)
+- 28611 nós · 80950 arestas · 1233 comunidades · grafo do commit `025787cf`
+- comunidades maiores: schema.sql (557), Parcial (501) (495), Badge (466), Card (442), DialogContent (339), @tanstack/react-query (331), Parcial (325) (323), getCorsHeaders (314), Button (297), vitest (284), public (262), ScrollArea (251)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -786,6 +786,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `025787c` feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)
 - 2026-12-04 `21dbb55` fix(bi): ciclo de vendas e objecoes param de afirmar numero inventado (#887)
 - 2026-12-04 `9ea7d75` fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)
 - 2026-12-04 `d3f027e` feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)
@@ -800,7 +801,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `fbe4e38` feat(ui): exporta relatorios em PDF e Excel alem do CSV (#941)
 - 2026-12-04 `c77d149` feat(services): as seis acoes do AutomationBuilder passam a executar de verdade (#903)
 - 2026-12-04 `f83272a` docs(seguranca): corrige promessa falsa de aviso de 5 minutos na sessao (#925)
-- 2026-12-04 `1be24a6` docs(adr): renumera o ADR de WebAuthn para ADR-011 (#929)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

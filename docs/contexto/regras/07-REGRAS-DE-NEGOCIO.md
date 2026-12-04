@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `21dbb555e8` · branch `main` · 2026-12-04 07:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `025787cf76` · branch `main` · 2026-12-04 08:40 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1309,7 +1309,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `boost` | compara | `src/hooks/race/useRaceSounds.ts` |
 | `type` | `bounce` | compara | `supabase/functions/_shared/unsubscribe.ts` |
 | `type` | `calendar_preview` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
-| `type` | `call` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/tasks/NextBestAction.tsx`<br>`src/types/index.ts` |
+| `type` | `call` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/sdr/SDRCommandBar.tsx`<br>`src/components/tasks/NextBestAction.tsx`<br>`src/types/index.ts` |
 | `type` | `call_now` | compara | `src/components/tasks/NextBestAction.tsx` |
 | `type` | `call_recording` | compara | `supabase/functions/_shared/semantic-content.ts` |
 | `type` | `change_stage` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx` |
@@ -1339,7 +1339,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `default` | compara, escreve | `src/lib/workflows/nos.ts`<br>`src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/passos.ts`<br>`supabase/functions/workflow-executor/passos_test.ts` |
 | `type` | `discount` | compara | `src/components/tasks/NextBestAction.tsx` |
 | `type` | `drs` | compara | `src/components/race/raceTrackHelpers.ts` |
-| `type` | `email` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx`<br>`src/components/tasks/NextBestAction.tsx`<br>… +1 |
+| `type` | `email` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx`<br>`src/components/sdr/SDRCommandBar.tsx`<br>… +2 |
 | `type` | `email_message` | compara | `supabase/functions/_shared/semantic-content.ts` |
 | `type` | `enps` | compara, escreve | `src/components/engagement/PulseSurveyWidget.tsx` |
 | `type` | `enum` | escreve | `src/hooks/reporting/reportBuilderHelpers.ts` |
@@ -1376,7 +1376,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `level_up` | compara | `src/components/gamification/XPToast.tsx` |
 | `type` | `lightning` | escreve | `supabase/functions/start-race-season/index.ts` |
 | `type` | `like` | compara | `supabase/functions/external-db-bridge/index.ts` |
-| `type` | `linkedin` | compara | `src/components/tasks/NextBestAction.tsx` |
+| `type` | `linkedin` | compara, escreve | `src/components/sdr/SDRCommandBar.tsx`<br>`src/components/tasks/NextBestAction.tsx` |
 | `type` | `log_activity` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx`<br>`supabase/functions/automation-suggestions/index.ts`<br>`supabase/functions/execute-workflow/index.ts` |
 | `type` | `loss_factor` | escreve | `supabase/functions/detect-winloss-at-risk/scoring.ts` |
 | `type` | `lt` | compara | `supabase/functions/external-db-bridge/index.ts` |
@@ -4383,7 +4383,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 
-## K. Testes como especificação (2346 testes em 317 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2350 testes em 318 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4582,6 +4582,7 @@ _nenhum item encontrado_
 | `src/components/executive-briefing/BriefingNarrative.test.tsx` | 4 | BriefingNarrative · não cria elemento nem handler a partir de HTML no texto do briefing · não executa HTML cru nem em heading nem em item de lista · continua renderizando o markdown que o briefing realmente usa |
 | `src/components/purchase-intelligence/PurchasePredictionCard.test.tsx` | 4 | PurchasePredictionCard — ações da recomendação (etapa 104) · leva para a agenda ao clicar em Agendar · leva para os orçamentos ao clicar em Proposta · recarrega a análise quando a IA falha |
 | `src/components/sales/cadence/EliteCadenceAnalytics.test.tsx` | 4 | EliteCadenceAnalytics · mostra taxa de conclusão real e não exibe score, fluxo ou ação fictícios · mostra estado vazio quando não há tarefas no período · mostra erro quando a consulta falha |
+| `src/components/sdr/SDRCommandBar.test.tsx` | 4 | SDRCommandBar · abre o formulario de registro com o tipo do botao clicado · usa tipos distintos para email e social · nao abre o formulario sem clique |
 | `src/components/vendedor/EligibleBonusesCard.test.tsx` | 4 | EligibleBonusesCard (QA-061) · mostra erro com nova tentativa quando a leitura falha · avisa que o dado é parcial quando sequência ou total de vendas falharam · nao mostra o aviso de parcial quando todas as leituras funcionaram |
 | `src/components/vendedores/GoalEditDialog.test.tsx` | 4 | GoalEditDialog — guarda de descarte · Esc fecha direto quando nada foi alterado · Esc pergunta antes de descartar depois de o gestor mudar a meta · aceitar a confirmação fecha o diálogo |
 | `src/contexts/RaceCalmContext.test.tsx` | 4 | RaceCalmContext · com provider, mantém uma única assinatura para vários consumidores · com provider, um consumidor alterna e os outros veem o mesmo estado · fora do provider, o consumidor segue funcionando sozinho |
@@ -4686,8 +4687,7 @@ _nenhum item encontrado_
 | `tests/e2e/mobile-auth-smoke.spec.ts` | 2 | Mobile smoke • ${name} · redireciona deep link → /auth → faz login → volta ao deep link → sign-out |
 | `tests/e2e/quote-to-sale-api-forbidden.spec.ts` | 2 | API: 403 + [FORBIDDEN] via chamada REST direta · POST /rest/v1/rpc/fn_convert_quote_to_sale devolve [FORBIDDEN] |
 | `tests/e2e/quote-to-sale-approved-reuse.spec.ts` | 2 | Fluxo approved: reuso exato de order existente · approved cria PED-*; RPC reusa exatamente a mesma order/order_number |
-| `tests/e2e/quote-to-sale-backfill.spec.ts` | 2 | Backfill orders_conversion_seq: reexecução segura · reexecução mantém last_value monotônico e ORC-* únicos |
-| … +17 linhas — lista completa em `context.json` | | |
+| … +18 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

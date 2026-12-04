@@ -381,7 +381,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 14,
+   "usado_por": 15,
    "usado_por_arquivos": [
     "src/components/activities/ActivityChannelEffectiveness.tsx",
     "src/components/activities/ActivityEditDialog.tsx",
@@ -396,6 +396,7 @@
     "src/components/activities/ActivityStatsCharts.tsx",
     "src/components/activities/activityConstants.ts",
     "src/components/activities/exportUtils.ts",
+    "src/components/sdr/SDRCommandBar.tsx",
     "src/pages/Atividades.tsx"
    ],
    "coberto_por_testes": 1

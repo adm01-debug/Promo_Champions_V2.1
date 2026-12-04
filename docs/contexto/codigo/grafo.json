@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 2422,
- "arestas": 9977,
+ "arestas": 9980,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -53,11 +53,11 @@
    "importado_por": 136
   },
   {
-   "arquivo": "src/components/transitions/PageTransition.tsx",
-   "importado_por": 126
+   "arquivo": "src/components/ui/dialog.tsx",
+   "importado_por": 127
   },
   {
-   "arquivo": "src/components/ui/dialog.tsx",
+   "arquivo": "src/components/transitions/PageTransition.tsx",
    "importado_por": 126
   },
   {
@@ -318,6 +318,11 @@
    "importado_por": 2
   },
   {
+   "modulo": "components/sdr",
+   "depende_de": 20,
+   "importado_por": 2
+  },
+  {
    "modulo": "types",
    "depende_de": 2,
    "importado_por": 20
@@ -333,11 +338,6 @@
    "importado_por": 5
   },
   {
-   "modulo": "components/sdr",
-   "depende_de": 18,
-   "importado_por": 2
-  },
-  {
    "modulo": "components/templates",
    "depende_de": 19,
    "importado_por": 1
@@ -348,6 +348,11 @@
    "importado_por": 16
   },
   {
+   "modulo": "components/activities",
+   "depende_de": 15,
+   "importado_por": 3
+  },
+  {
    "modulo": "components/gamification",
    "depende_de": 9,
    "importado_por": 9
@@ -356,11 +361,6 @@
    "modulo": "hooks/gamification",
    "depende_de": 7,
    "importado_por": 11
-  },
-  {
-   "modulo": "pages/admin",
-   "depende_de": 17,
-   "importado_por": 1
   }
  ],
  "arestas_em": "docs/contexto/codigo/grafo-arestas.json"

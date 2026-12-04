@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "21dbb555e86942351a5753b949cfe17f7f426643",
+  "commit": "025787cf76b179edd152e78b978bf7de206bdbc3",
   "branch": "main",
-  "data_commit": "2026-12-04T04:05:15-03:00",
+  "data_commit": "2026-12-04T08:38:58Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "025787c",
+    "data": "2026-12-04",
+    "assunto": "feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)"
+   },
    {
     "sha": "21dbb55",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "a8780d0",
     "data": "2026-12-03",
     "assunto": "feat(db): sonda read-only responde quem alcanca credencial de Twilio e Meta (#909)"
-   },
-   {
-    "sha": "3ad6ed1",
-    "data": "2026-12-03",
-    "assunto": "fix(db): torna replayavel as duas migrations com SQL invalido (#914)"
    }
   ],
-  "arquivos_mudados_7d": 467,
+  "arquivos_mudados_7d": 469,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3887,
-  "arquivos_codigo": 2768,
-  "linhas_codigo": 470997,
+  "arquivos_total": 3888,
+  "arquivos_codigo": 2769,
+  "linhas_codigo": 471080,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 423,
   "migrations": 738,
   "cron_jobs": 42,
-  "testes": 359,
+  "testes": 360,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 248
@@ -591,8 +591,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1289,
-   "linhas": 202013
+   "arquivos": 1290,
+   "linhas": 202096
   },
   "src/config": {
    "arquivos": 7,

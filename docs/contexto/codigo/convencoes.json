@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (267)",
+   "co-localizado (*.test) (268)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)",
    "fix(bi): ciclo de vendas e objecoes param de afirmar numero inventado (#887)",
    "fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)",
    "feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)",
-   "fix(gamification): overlay de level-up so aparece quando o nivel sobe (#890)",
-   "fix(bi): forecast para de contar venda ganha como pipeline aberto (#891)"
+   "fix(gamification): overlay de level-up so aparece quando o nivel sobe (#890)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
