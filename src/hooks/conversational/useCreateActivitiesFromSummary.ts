@@ -13,11 +13,16 @@ export function useCreateActivitiesFromSummary() {
       return data as number;
     },
     onSuccess: count => {
+      // A RPC grava em public.tasks (migration 20261202180000): sem invalidar
+      // ['tasks'] a lista de tarefas (useTaskQueries usa ['tasks', userId])
+      // continuaria mostrando o estado antigo e o vendedor acharia que nada
+      // foi criado. ['activities'] fica por causa da checagem de legado.
+      qc.invalidateQueries({ queryKey: ['tasks'] });
       qc.invalidateQueries({ queryKey: ['activities'] });
       toast.success(
         count > 0
-          ? `${count} atividade(s) de follow-up criada(s) ✅`
-          : 'Nenhuma nova atividade (já existem para esta call)'
+          ? `${count} tarefa(s) de follow-up criada(s) ✅`
+          : 'Nenhuma nova tarefa (já existem para esta call)'
       );
     },
     onError: e => toast.error(`Erro: ${e instanceof Error ? e.message : 'desconhecido'}`),
