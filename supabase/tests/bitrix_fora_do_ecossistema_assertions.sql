@@ -4,15 +4,18 @@
 DO $t$
 DECLARE
   v_n integer;
-  v_def text;
 BEGIN
   SELECT count(*) INTO v_n FROM cron.job WHERE command ILIKE '%bitrix%';
   IF v_n <> 0 THEN
     RAISE EXCEPTION 'cron_ainda_chama_bitrix_%_job', v_n;
   END IF;
 
-  SELECT pg_get_functiondef('public.trigger_internal_edge_job(text)'::regprocedure) INTO v_def;
-  IF position('''bitrix24-sync''' in v_def) > 0 THEN
+  -- A allowlist vive em public.internal_edge_job_allowlist desde a
+  -- 20261209015000; checar a definicao da funcao nao prova mais nada.
+  SELECT count(*) INTO v_n
+  FROM public.internal_edge_job_allowlist
+  WHERE function_name = 'bitrix24-sync';
+  IF v_n <> 0 THEN
     RAISE EXCEPTION 'allowlist_de_jobs_internos_ainda_aceita_bitrix24_sync';
   END IF;
 END

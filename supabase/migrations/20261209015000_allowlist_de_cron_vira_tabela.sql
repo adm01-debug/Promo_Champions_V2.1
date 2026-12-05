@@ -52,7 +52,9 @@ FROM unnest(ARRAY[
   -- 20261209014000, que e o que o cron realmente chama em producao.
   'notify-v4-quote-status',
   'check-v4-callback-alerts',
-  'bitrix24-sync',
+  -- 'bitrix24-sync' NAO entra: a 20261209013000 o removeu do ecossistema
+  -- (job desagendado). Semear aqui reintroduzia o nome que a suite
+  -- bitrix_fora_do_ecossistema_assertions.sql proibe.
   'semantic-reindex-batch',
   'expansion-detector',
   'helpdesk-sync',
