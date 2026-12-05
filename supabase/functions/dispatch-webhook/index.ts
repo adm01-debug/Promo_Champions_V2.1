@@ -10,6 +10,7 @@ import {
   getUserClient,
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
+import { isInternalServiceRequest } from '../_shared/internal-service-auth.ts';
 
 interface DispatchRequest {
   webhook_id?: string;
@@ -64,10 +65,28 @@ Deno.serve(
       });
     }
 
+    // Dois chamadores legítimos, e só esses dois:
+    //
+    //  (a) a tela de Webhooks, com JWT de usuário admin/gestor — o caminho
+    //      abaixo, inalterado;
+    //  (b) `webhook-outbox-drain`, que entrega os nove eventos de negócio da
+    //      fila `webhook_outbox` (20261208530000). Esse é máquina-a-máquina:
+    //      não existe JWT de usuário a propagar, porque o evento nasceu numa
+    //      trigger de banco. Vem com a service_role, do mesmo jeito que
+    //      `winloss-webhook-dispatcher` já aceita o drain de win/loss.
+    //
+    // Sem (b) a fila não teria como ser drenada, e os nove eventos seguiriam
+    // sem entrega — que é justamente o furo que o outbox fecha.
+    // `isInternalServiceRequest` compara o Authorization com a service_role em
+    // tempo constante e não toca no banco — então o guard-rail de
+    // authz_test.ts continua valendo: nenhum client de serviço é criado antes
+    // do RBAC do caminho (a).
+    const chamadaInterna = isInternalServiceRequest(req);
+
     // Esta operação faz chamadas HTTP externas; exige JWT real e role operacional.
-    let auth: Awaited<ReturnType<typeof getUserClient>>;
+    let auth: Awaited<ReturnType<typeof getUserClient>> | null = null;
     try {
-      auth = await getUserClient(req);
+      if (!chamadaInterna) auth = await getUserClient(req);
     } catch (error) {
       if (error instanceof UnauthorizedError) {
         return new Response(JSON.stringify({ error: 'Token inválido ou expirado' }), {
@@ -87,10 +106,12 @@ Deno.serve(
 
     // A tabela webhooks já restringe gestão a admin/manager; a edge repete a
     // mesma regra antes de usar service_role e disparar destinos externos.
-    const { data: isAdminOrManager, error: roleError } = await auth.client.rpc(
-      'is_admin_or_manager' as never,
-      { _user_id: auth.userId } as never
-    );
+    const { data: isAdminOrManager, error: roleError } = auth
+      ? await auth.client.rpc(
+          'is_admin_or_manager' as never,
+          { _user_id: auth.userId } as never
+        )
+      : { data: true, error: null };
     if (roleError) {
       ctx.log('error', 'role_check_error', { error: roleError.message });
       return new Response(
