@@ -11974,6 +11974,7 @@
     "useToast",
     "useUpdateWebhook",
     "useWebhookDeliveries",
+    "useWebhookOutbox",
     "useWebhooks"
    ],
    "hooks_locais": [
@@ -11986,11 +11987,13 @@
     "useToast",
     "useUpdateWebhook",
     "useWebhookDeliveries",
+    "useWebhookOutbox",
     "useWebhooks"
    ],
    "tabelas": [
     "salespeople",
     "webhook_deliveries",
+    "webhook_outbox",
     "webhooks"
    ],
    "rpcs": [],
@@ -12001,7 +12004,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,

@@ -7703,6 +7703,11 @@
    "src/components/vendedores/podium/NeonText.tsx",
    "src/lib/utils.ts"
   ],
+  "src/components/webhooks/FilaDeEventos.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/useWebhookOutbox.ts"
+  ],
   "src/components/win-loss/ActionableInsightsPanel.tsx": [
    "src/components/deal-intelligence/winloss/winLossHelpers.ts",
    "src/components/ui/badge.tsx",
@@ -9800,6 +9805,9 @@
   "src/hooks/useWebAuthn.ts": [
    "src/contexts/AuthContext.tsx",
    "src/hooks/webAuthnUtils.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useWebhookOutbox.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/useWebhooks.ts": [
@@ -12012,6 +12020,7 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/switch.tsx",
    "src/components/ui/tabs.tsx",
+   "src/components/webhooks/FilaDeEventos.tsx",
    "src/hooks/useWebhooks.ts",
    "src/lib/utils.ts"
   ],
@@ -13189,6 +13198,7 @@
    "supabase/functions/_shared/circuit-breaker.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/internal-service-auth.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/edge-retry-threshold-alert/index.ts": [
@@ -14067,6 +14077,18 @@
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/validation.ts",
    "supabase/functions/_shared/webauthn-helpers.ts"
+  ],
+  "supabase/functions/webhook-outbox-drain/contract_test.ts": [
+   "supabase/functions/webhook-outbox-drain/contract.ts"
+  ],
+  "supabase/functions/webhook-outbox-drain/index.ts": [
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/http-envelope.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/webhook-outbox-drain/contract.ts"
   ],
   "supabase/functions/webvitals-regression-alert/index.ts": [
    "supabase/functions/_shared/alert-escalation.ts",

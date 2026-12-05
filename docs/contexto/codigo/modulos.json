@@ -9826,6 +9826,7 @@
     "components/territory-optimization",
     "components/vendedor",
     "components/vendedores",
+    "components/webhooks",
     "components/win-loss",
     "components/winloss",
     "components/workflows",
@@ -10009,6 +10010,50 @@
     "react-router-dom",
     "recharts",
     "zod"
+   ]
+  },
+  {
+   "modulo": "components/webhooks",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 146,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useWebhookOutbox"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "webhook_outbox"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react"
    ]
   },
   {
@@ -10457,9 +10502,9 @@
   },
   {
    "modulo": "hooks",
-   "arquivos": 153,
-   "testes": 36,
-   "linhas": 21409,
+   "arquivos": 154,
+   "testes": 37,
+   "linhas": 21501,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -10674,6 +10719,7 @@
     "useVoiceNavigation",
     "useWebAuthn",
     "useWebhookDeliveries",
+    "useWebhookOutbox",
     "useWebhooks",
     "useWeeklyComparison",
     "useWeightedForecast",
@@ -10939,6 +10985,7 @@
     "useVictoryFeed",
     "useVoiceNavigation",
     "useWebAuthn",
+    "useWebhookOutbox",
     "useCreateWebhook",
     "useDeleteWebhook",
     "useTestWebhook",
@@ -11092,6 +11139,7 @@
     "user_roles",
     "victory_feed",
     "webhook_deliveries",
+    "webhook_outbox",
     "webhooks",
     "whatsapp_conversations",
     "workflow_executions",
@@ -11270,6 +11318,7 @@
      "user_roles",
      "victory_feed",
      "webhook_deliveries",
+     "webhook_outbox",
      "webhooks",
      "whatsapp_conversations",
      "workflow_executions",
@@ -11378,6 +11427,7 @@
     "components/ui",
     "components/vendedor",
     "components/vendedores",
+    "components/webhooks",
     "components/win-loss",
     "contexts",
     "hooks/admin",
@@ -15909,7 +15959,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 26549,
+   "linhas": 26595,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -16742,7 +16792,7 @@
    "modulo": "pages",
    "arquivos": 164,
    "testes": 17,
-   "linhas": 41157,
+   "linhas": 41167,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -17831,6 +17881,7 @@
     "useWebhookDeadLetters",
     "useWebhookDeliveries",
     "useWebhookDeliveryStats",
+    "useWebhookOutbox",
     "useWebhookReplayPersistence",
     "useWebhookResultTimers",
     "useWebhookSubscriptionLatest",
@@ -18267,6 +18318,7 @@
     "v_quote_to_sale_invariants",
     "victory_feed",
     "webhook_deliveries",
+    "webhook_outbox",
     "webhooks",
     "weekly_challenges",
     "weekly_matchups",
@@ -18563,6 +18615,7 @@
     "components/ui",
     "components/vendedor",
     "components/vendedores",
+    "components/webhooks",
     "components/win-loss",
     "components/winloss",
     "components/workflows",
@@ -19761,6 +19814,7 @@
     "useWebhookDeadLetters",
     "useWebhookDeliveries",
     "useWebhookDeliveryStats",
+    "useWebhookOutbox",
     "useWebhookReplayPersistence",
     "useWebhookResultTimers",
     "useWebhookSubscriptionLatest",
@@ -20222,6 +20276,7 @@
     "v_quote_to_sale_invariants",
     "victory_feed",
     "webhook_deliveries",
+    "webhook_outbox",
     "webhooks",
     "weekly_challenges",
     "weekly_matchups",

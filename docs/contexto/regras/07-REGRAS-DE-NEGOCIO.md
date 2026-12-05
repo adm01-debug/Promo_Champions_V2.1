@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d2303d2a80` · branch `main` · 2026-12-05 06:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d5e21f8e89` · branch `main` · 2026-12-05 06:57 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -112,6 +112,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `credit_outbox` | credit_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `winloss_webhook_outbox` | winloss_webhook_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `page_analytics` | Admins can view all analytics | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
+| `webhook_outbox` | webhook_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `_internal_secrets` | Deny all access to _internal_secrets | ALL | authenticated, anon | permissive | `false` | `false` |
 | `ab_tests` | Admins and managers can manage ab_tests | ALL | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `access_denied_logs` | Admins can view access logs | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))` |  |
@@ -310,8 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `coaching_sessions` | Admins and managers manage all coaching sessions | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | `coaching_sessions` | Coaches manage their own sessions | ALL | authenticated | permissive | `(coach_id = auth.uid())` | `(coach_id = auth.uid())` |
 | `coaching_sessions` | Salespeople view their own sessions | SELECT | authenticated | permissive | `(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))` |  |
-| `coaching_skill_benchmarks` | coaching_bench_read_authenticated | SELECT | authenticated | permissive | `true` |  |
-| … +818 linhas — lista completa em `context.json` | | | | | | |
+| … +819 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `chat_conversations` | `updated_at` | default now() |
 | `chat_messages` | `id` | default gen_random_uuid() |
 | `chat_messages` | `conversation_id` | obrigatório |
-| … +2697 linhas — lista completa em `context.json` | | |
+| … +2708 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -640,6 +640,11 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_winloss_outbox_updated_at | BEFORE UPDATE | `winloss_webhook_outbox` | `tg_winloss_outbox_touch_updated_at` |  |
 | trg_winloss_enqueue_from_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `tg_winloss_enqueue_from_sale` |  |
 | trg_auto_assign_lead_on_sale | AFTER INSERT | `sales` | `tg_auto_assign_lead_on_sale` | `NEW.salesperson_id IS NULL` |
+| trg_webhook_outbox_updated_at | BEFORE UPDATE | `webhook_outbox` | `tg_webhook_outbox_touch_updated_at` |  |
+| trg_webhook_outbox_from_sale | AFTER INSERT OR UPDATE | `sales` | `tg_webhook_outbox_from_sale` |  |
+| trg_webhook_outbox_from_client | AFTER INSERT | `clients` | `tg_webhook_outbox_from_client` |  |
+| trg_webhook_outbox_from_task | AFTER UPDATE OF STATUS | `tasks` | `tg_webhook_outbox_from_task` |  |
+| trg_webhook_outbox_from_approval | AFTER INSERT OR UPDATE OF STATUS | `approval_requests` | `tg_webhook_outbox_from_approval` |  |
 | set_updated_at | BEFORE UPDATE | `account_contacts` | `handle_updated_at` |  |
 | trg_account_contacts_updated_at | BEFORE UPDATE | `account_contacts` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `account_plans` | `handle_updated_at` |  |
@@ -918,12 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sales_stamp_closed_at | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `trg_sales_stamp_closed_at` |  |
 | update_bets_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_performance_bets` |  |
 | update_sales_updated_at | BEFORE UPDATE | `sales` | `update_updated_at_column` |  |
-| update_territories_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_territories` |  |
-| tr_notify_battle_victory | AFTER UPDATE | `sales_battles` | `fn_notify_victory` | `(new.status = 'completed'::text)` |
-| on_asset_ai_activation | AFTER UPDATE OF VIEW_COUNT | `sales_enablement_assets` | `notify_asset_ai_status` |  |
-| set_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `handle_updated_at` |  |
-| trg_sea_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `update_updated_at_column` |  |
-| … +95 linhas — lista completa em `context.json` | | | | |
+| … +100 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1278,6 +1278,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supply_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 | `credit_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 | `winloss_webhook_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
+| `webhook_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 
 ### E.2 Mapas de transição declarados no código
 
@@ -1525,10 +1526,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `correlation_key_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `critical` | compara | `src/components/sdr/PredictiveSuccessMap.tsx`<br>`src/pages/AccountBasedSelling.tsx` |
 | `status` | `data_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `dead` | compara | `src/hooks/admin/useCreditAnalysis.ts`<br>`src/pages/admin/AdminCreditAnalysisPage.tsx` |
+| `status` | `dead` | compara | `src/components/webhooks/FilaDeEventos.tsx`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/useWebhookOutbox.ts`<br>`src/pages/admin/AdminCreditAnalysisPage.tsx` |
 | `status` | `dead_letter` | filtra | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
 | `status` | `dedupe_failed` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `delivered` | compara | `src/components/customer-success/CustomerSuccess360Hub.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/dashboard/useBIDossierExport.ts`<br>… +2 |
+| `status` | `delivered` | compara | `src/components/customer-success/CustomerSuccess360Hub.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/dashboard/useBIDossierExport.ts`<br>… +3 |
 | `status` | `dismissed` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/components/conversational/CriticalMomentsList.tsx`<br>`src/pages/MomentosCriticos.tsx` |
 | `status` | `done` | escreve | `src/hooks/dialer/usePowerDialer.ts` |
 | `status` | `draft` | compara, escreve | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx`<br>`src/hooks/cadences/useABTests.ts`<br>`src/hooks/useDigitalSignatures.ts`<br>… +2 |
@@ -1716,6 +1717,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | TerritoryStatus | healthy \| underserved \| overloaded \| stagnant \| unowned | `src/hooks/useTerritoryOptimization.ts` |
 | RecommendationPriority | high \| medium \| low | `src/hooks/useTerritoryOptimization.ts` |
 | AppRole | admin \| manager \| salesperson | `src/hooks/useUserRoles.ts` |
+| StatusDoOutbox | pending \| processing \| delivered \| dead | `src/hooks/useWebhookOutbox.ts` |
 | TriggerType | deal_stagnant \| stage_change \| task_overdue \| no_activity \| proposal_opened \| price_clicked_repeatedly | `src/hooks/useWorkflowRules.ts` |
 | ActionType | create_task \| send_notification \| change_stage \| add_note \| call_now | `src/hooks/useWorkflowRules.ts` |
 | AccountTier | strategic \| enterprise \| mid_market \| smb | `src/hooks/abm/useAccounts.ts` |
@@ -3340,6 +3342,8 @@ _nenhum item encontrado_
 | `DEFAULT_WAL_SIZE` | `500` | `supabase/functions/wal-health-alert/index.ts` |
 | `RP_ID_HEADER` | `'x-rp-id'` | `supabase/functions/webauthn/index.ts` |
 | `CHALLENGE_TTL_MS` | `5` | `supabase/functions/webauthn/index.ts` |
+| `BATCH_SIZE` | `25` | `supabase/functions/webhook-outbox-drain/index.ts` |
+| `DISPATCH_TIMEOUT_MS` | `20` | `supabase/functions/webhook-outbox-drain/index.ts` |
 | `LOOKBACK_DAYS` | `9` | `supabase/functions/webvitals-regression-alert/index.ts` |
 | `MAX_BODY_BYTES` | `256` | `supabase/functions/whatsapp-inbound-webhook/index.ts` |
 | `MAX_INBOUND_TEXT` | `4` | `supabase/functions/whatsapp-inbound-webhook/index.ts` |
@@ -3676,7 +3680,7 @@ _nenhum item encontrado_
 | `const HIT_TTL_MS = 90 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
 | `const MISS_TTL_MS = 14 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
 | `const daysInPipeline = Math.floor((Date.now() - new Date(firstEntry.entered_at).getTime()) / (1000 * 60 * 60 * 24));` | `supabase/functions/lead-scoring/index.ts` |
-| … +173 linhas — lista completa em `context.json` | |
+| … +175 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4288,7 +4292,7 @@ _nenhum item encontrado_
 | Limite de ${BULK_REPLAY_HARD_CAP} itens por reenvio (selecionado: ${ids.length}). | `src/components/win-loss/WebhookDeadLetterPanel.tsx` |
 | Erro ao reenviar webhooks. | `src/components/win-loss/WebhookDeliveriesDrawer.tsx` |
 |              className= | `src/components/win-loss/WebhookHealthPanel.tsx` |
-| … +745 linhas — lista completa em `context.json` | |
+| … +747 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4396,7 +4400,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2372 testes em 321 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2382 testes em 322 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4468,6 +4472,7 @@ _nenhum item encontrado_
 | `scripts/graphify/extract-code-only.test.mjs` | 10 | publica somente snapshot validado com metadados de origem · aceita escopo de arquivo regular e registra uma única entrada · recusa link simbólico intermediário antes de criar saída externa · recusa link simbólico aninhado no escopo antes de chamar o extrator … |
 | `src/components/analytics/semNumeroInventado.test.tsx` | 10 | painel de churn sem massa inventada · estado vazio em vez de cliente de exemplo · sem prop nenhuma também não inventa cliente · mostra o cliente medido quando existe risco … |
 | `src/components/customer-success/ChurnRiskDetailDialog.test.tsx` | 10 | ChurnRiskDetailDialog — fatores medidos, nao literais · mostra os fatores que a edge function calculou · nao mostra mais os tres fatores inventados · nao finge comparacao com benchmark de tier … |
+| `src/hooks/useWebhookOutbox.test.ts` | 10 | resumirFila · conta por status · fila vazia devolve zeros · proximoPasso … |
 | `src/hooks/auth/useMfaEnforcement.test.ts` | 10 | deveExigirCadastroDeFator — guard de 2FA obrigatorio · flag desligada nao exige nada, mesmo sem fator · enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar · com fator verificado nao redireciona … |
 | `src/hooks/conversational/useLiveIntelligenceFeed.test.ts` | 10 | montarFeed — feed de inteligencia a partir do banco · nao inventa nada: sem linha no banco, feed vazio · transforma objecao, dica de coaching e momento-chave em cartoes · aceita objecao como objeto {text} e descarta item vazio … |
 | `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |
@@ -4699,8 +4704,7 @@ _nenhum item encontrado_
 | `src/test/icon-button-names.test.ts` | 2 | nome acessível em botão só de ícone · nenhum botão só-ícone com ação fica sem nome acessível |
 | `src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts` | 2 | has_function_privilege confirma bloqueio de anon/authenticated/public e permite service_role · anon executando fn_cleanup_webhook_dedupe recebe permission denied |
 | `supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts` | 2 | fn_admin_list_dead_letter_ingest_jobs — anon (403) · fn_admin_replay_dead_letter_ingest_job — anon (403) |
-| `tests/e2e/auth-logout.spec.ts` | 2 | Auth — logout desktop · signOut limpa sessão e redireciona para /auth |
-| … +21 linhas — lista completa em `context.json` | | |
+| … +22 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4969,6 +4973,7 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261126090000_champions_supply_outbox.sql` |
 | `notify` | `supabase/migrations/20261128130000_analise_credito_primeira_venda.sql` |
 | `notify` | `supabase/migrations/20261201234500_winloss_webhook_outbox.sql` |
+| `notify` | `supabase/migrations/20261208530000_webhook_outbox_generico.sql` |
 | `notify` | `tests/migrations/canonical_hardening_contract_test.ts` |
 
 ## N. Regras citadas em comentários do código
@@ -5048,6 +5053,7 @@ _nenhum item encontrado_
 | Validation: must have exactly 2 Closers | `src/components/teams/CreateTeamDialog.tsx` |
 | * Percentual de comissão do vendedor (ex.: 5 para 5%). */ | `src/components/vendedor/RunRateProjectionCard.tsx` |
 | Comissão projetada no bolso do vendedor */} | `src/components/vendedor/RunRateProjectionCard.tsx` |
+| eventos de negócio da tela não tinham produtor nenhum, e só o "test.ping" | `src/components/webhooks/FilaDeEventos.tsx` |
 | Severidade — qual regra acionou e qual matriz produziu a action */} | `src/components/win-loss/RiskDebugPanel.tsx` |
 | Falha em um chart/painel não derruba a página inteira — apenas a seção. | `src/components/win-loss/WinLossErrorBoundary.tsx` |
 | * Bloco visível APENAS na impressão (CSS @media print). | `src/components/win-loss/WinLossPrintLayout.tsx` |
@@ -5098,6 +5104,7 @@ _nenhum item encontrado_
 | A escolha era feita por `.order('role').limit(1)` — ordem alfabética, que só | `src/hooks/useUserRoles.ts` |
 | Falha de listagem não pode parecer "nenhuma passkey" — expõe erro. | `src/hooks/useWebAuthn.ts` |
 | verifyOtp falhando não pode ser tratado como login bem-sucedido. | `src/hooks/useWebAuthn.ts` |
+| * Antes da migration 20261208210000 os nove eventos de negócio oferecidos na | `src/hooks/useWebhookOutbox.ts` |
 | * Lançado quando o fluxo tem solicitações vinculadas e não pode ser excluído. */ | `src/hooks/admin/useApprovalWorkflows.ts` |
 | * Fila da análise de crédito da primeira venda (regra da #761). | `src/hooks/admin/useCreditAnalysis.ts` |
 | - Limite defensivo de 30 registros para não pesar o Hub. | `src/hooks/assistant/useBriefingHistory.ts` |
@@ -5171,6 +5178,7 @@ _nenhum item encontrado_
 | Workflow com "Atualizar estágio" ou "Atribuir responsável" não pode ser | `src/pages/AutomationBuilder.tsx` |
 | Portfolio configura REGRA GLOBAL de rotacao de carteira | `src/pages/Configuracoes.tsx` |
 | biblioteca a um negocio — entao a tela passou a mostrar o que a propria | `src/pages/ObjectionsLibraryPage.tsx` |
+| A fila e o produtor dos nove eventos de negocio (migration | `src/pages/WebhooksPage.tsx` |
 | `kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que | `src/pages/WorkflowsPage.tsx` |
 | negócio, então não existe como saber a conversão de quem usa contra quem não | `src/pages/objecoesCriticas.ts` |
 | Em produção isso aparecia como leitura do próprio negócio, ao lado de | `src/pages/winLossInsights.ts` |
@@ -5272,7 +5280,4 @@ _nenhum item encontrado_
 | 86400000).toISOString()).limit(50), | `supabase/functions/automation-suggestions/index.ts` |
 | 86400000).toISOString()).limit(10000), | `supabase/functions/automation-suggestions/index.ts` |
 | Autenticação antes do limite: o bucket é chaveado pelo usuário, porque o | `supabase/functions/behavioral-analysis/index.ts` |
-| Refresh token — apenas chamadas internas (service_role) ou admin/manager. | `supabase/functions/bitrix24-oauth/index.ts` |
-| callback não pode anunciar "autorizado" e o `?action=refresh` não pode | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
-| * Cliente mínimo exigido para gravar: facilita o teste sem service_role. */ | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
-| … +251 linhas — lista completa em `context.json` | |
+| … +258 linhas — lista completa em `context.json` | |

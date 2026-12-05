@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 366,
+ "total": 367,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 285
+  "unit": 286
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 271
+   "arquivos": 272
   },
   {
    "padrao": "tests/",
@@ -1821,6 +1821,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/hooks/useWebhookOutbox.test.ts",
+   "tipo": "unit",
+   "linhas": 75,
+   "testa": [
+    "src/hooks/useWebhookOutbox.ts"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "src/hooks/win-loss/useSentimentTrend.test.tsx",
    "tipo": "unit",
    "linhas": 106,
@@ -3310,6 +3319,7 @@
   "src/hooks/useUnsavedDialogGuard.ts": 1,
   "src/hooks/useUserRoles.ts": 1,
   "src/hooks/useVictoryFeed.ts": 1,
+  "src/hooks/useWebhookOutbox.ts": 1,
   "src/hooks/win-loss/useSentimentTrend.ts": 1,
   "src/hooks/win-loss/useWinLossAggregations.ts": 1,
   "src/hooks/win-loss/useWinLossData.ts": 1,
@@ -4104,6 +4114,7 @@
    "visual-search",
    "wal-health-alert",
    "webauthn",
+   "webhook-outbox-drain",
    "webvitals-regression-alert",
    "whatsapp-inbound-webhook",
    "winloss-webhook-dispatcher",

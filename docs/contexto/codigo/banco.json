@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 751,
+ "migrations": 752,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -305,6 +305,7 @@
   "claim_pending_cadence_tasks",
   "claim_streak_achievements",
   "claim_supply_outbox",
+  "claim_webhook_outbox",
   "claim_weekly_challenge_reward",
   "claim_winloss_outbox",
   "cleanup_deleted_records",
@@ -339,6 +340,7 @@
   "enforce_status_transition",
   "enforce_telemetry_retention",
   "enqueue_v4_callback",
+  "enqueue_webhook_event",
   "enrich_lead_data",
   "enroll_quote_in_cadence",
   "ensure_single_default_filter",
@@ -347,6 +349,7 @@
   "find_matching_cadence_rule",
   "finish_credit_outbox",
   "finish_supply_outbox",
+  "finish_webhook_outbox",
   "finish_winloss_outbox",
   "fn_admin_cleanup_stale_logs",
   "fn_admin_conversion_trail",
@@ -568,6 +571,11 @@
   "tg_credit_enqueue_from_order",
   "tg_order_marca_primeira_venda",
   "tg_supply_enqueue_from_order_item",
+  "tg_webhook_outbox_from_approval",
+  "tg_webhook_outbox_from_client",
+  "tg_webhook_outbox_from_sale",
+  "tg_webhook_outbox_from_task",
+  "tg_webhook_outbox_touch_updated_at",
   "tg_winloss_enqueue_from_sale",
   "tg_winloss_outbox_touch_updated_at",
   "toggle_workflow_active",
@@ -740,6 +748,13 @@
    "evento": "update",
    "tabela": "ai_narrative_cache",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_webhook_outbox_from_approval",
+   "quando": "after",
+   "evento": "insert or update of status",
+   "tabela": "approval_requests",
+   "funcao": "tg_webhook_outbox_from_approval"
   },
   {
    "nome": "update_approval_requests_updated_at",
@@ -971,6 +986,13 @@
    "evento": "insert",
    "tabela": "clients",
    "funcao": "auto_add_client_to_portfolio"
+  },
+  {
+   "nome": "trg_webhook_outbox_from_client",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "clients",
+   "funcao": "tg_webhook_outbox_from_client"
   },
   {
    "nome": "update_clients_updated_at",
@@ -1904,6 +1926,13 @@
    "funcao": "trg_sales_stamp_closed_at"
   },
   {
+   "nome": "trg_webhook_outbox_from_sale",
+   "quando": "after",
+   "evento": "insert or update",
+   "tabela": "sales",
+   "funcao": "tg_webhook_outbox_from_sale"
+  },
+  {
    "nome": "trg_winloss_enqueue_from_sale",
    "quando": "after",
    "evento": "insert or update of status",
@@ -2156,6 +2185,13 @@
    "funcao": "handle_audit_logging"
   },
   {
+   "nome": "trg_webhook_outbox_from_task",
+   "quando": "after",
+   "evento": "update of status",
+   "tabela": "tasks",
+   "funcao": "tg_webhook_outbox_from_task"
+  },
+  {
    "nome": "update_tasks_updated_at",
    "quando": "before",
    "evento": "update",
@@ -2245,6 +2281,13 @@
    "evento": "update",
    "tabela": "webhook_dispatch_rate",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_webhook_outbox_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "webhook_outbox",
+   "funcao": "tg_webhook_outbox_touch_updated_at"
   },
   {
    "nome": "update_webhooks_updated_at",
@@ -2587,6 +2630,11 @@
    "migration": "20261125110000_espalha_schedules_cron_evita_startup_timeout.sql"
   },
   {
+   "nome": "webhook-outbox-drain-5min",
+   "agenda": "7-59/5 * * * *",
+   "migration": "20261208530000_webhook_outbox_generico.sql"
+  },
+  {
    "nome": "webvitals-regression-alert-daily",
    "agenda": "15 11 * * *",
    "migration": "20261002010000_webvitals_regression_alert_cron.sql"
@@ -2732,6 +2780,7 @@
     "send-time-optimizer",
     "supply-dispatch",
     "wal-health-alert",
+    "webhook-outbox-drain",
     "webvitals-regression-alert",
     "winloss-webhook-dispatcher",
     "winloss-webhook-drain",
@@ -5410,6 +5459,7 @@
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
+    "trg_webhook_outbox_from_approval",
     "update_approval_requests_updated_at"
    ],
    "sem_rls": false,
@@ -12148,6 +12198,7 @@
     "audit_soft_delete_clients",
     "log_clients_access",
     "tr_auto_add_client_portfolio",
+    "trg_webhook_outbox_from_client",
     "update_clients_updated_at"
    ],
    "sem_rls": false,
@@ -37187,6 +37238,7 @@
     "trg_record_sale_stage_transition",
     "trg_refresh_ranking_on_sale_change",
     "trg_sales_stamp_closed_at",
+    "trg_webhook_outbox_from_sale",
     "trg_winloss_enqueue_from_sale",
     "update_bets_on_sale",
     "update_sales_updated_at",
@@ -44202,6 +44254,7 @@
    ],
    "triggers": [
     "audit_tasks_changes",
+    "trg_webhook_outbox_from_task",
     "update_tasks_updated_at"
    ],
    "sem_rls": false,
@@ -47438,6 +47491,129 @@
    "triggers": [],
    "sem_rls": false,
    "nao_usada": true
+  },
+  "webhook_outbox": {
+   "colunas": {
+    "attempts": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "delivered_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "event": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "last_error": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "next_attempt_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "payload": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "source_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "source_table": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pending'",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "webhook_outbox_admin_read",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_webhook_outbox_due",
+     "colunas": "next_attempt_at",
+     "unico": false
+    },
+    {
+     "nome": "idx_webhook_outbox_origem",
+     "colunas": "source_table, source_id",
+     "unico": false
+    },
+    {
+     "nome": "uniq_webhook_outbox_evento_unico",
+     "colunas": "source_table, source_id, event",
+     "unico": true
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261208530000_webhook_outbox_generico.sql",
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_webhook_outbox_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
   },
   "webhooks": {
    "colunas": {
@@ -50699,6 +50875,11 @@
    "usada_em": 1
   },
   {
+   "nome": "claim_webhook_outbox",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "claim_weekly_challenge_reward",
    "definida": true,
    "usada_em": 1
@@ -50800,6 +50981,11 @@
   },
   {
    "nome": "finish_supply_outbox",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "finish_webhook_outbox",
    "definida": true,
    "usada_em": 1
   },

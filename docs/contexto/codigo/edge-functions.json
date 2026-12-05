@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 176,
+ "total": 177,
  "verify_jwt_false": [
   "bitrix24-oauth",
   "campaign-health-alert",
@@ -30,6 +30,7 @@
   "supply-dispatch",
   "twilio-call-status",
   "twilio-call-twiml",
+  "webhook-outbox-drain",
   "whatsapp-inbound-webhook"
  ],
  "shared": [
@@ -2360,7 +2361,7 @@
    "nome": "dispatch-webhook",
    "entrada": "supabase/functions/dispatch-webhook/index.ts",
    "arquivos": 2,
-   "linhas": 306,
+   "linhas": 347,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2382,12 +2383,15 @@
     "circuit-breaker.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
+    "internal-service-auth.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useWebhooks.ts"
    ],
-   "chamada_por_edges": [],
+   "chamada_por_edges": [
+    "webhook-outbox-drain"
+   ],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 0
@@ -6655,6 +6659,46 @@
    "chamada_pelo_front": [
     "src/hooks/useWebAuthn.ts"
    ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "webhook-outbox-drain",
+   "entrada": "supabase/functions/webhook-outbox-drain/index.ts",
+   "arquivos": 3,
+   "linhas": 309,
+   "verify_jwt": false,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "_internal_secrets"
+   ],
+   "rpcs": [
+    "claim_webhook_outbox",
+    "finish_webhook_outbox"
+   ],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [
+    "dispatch-webhook"
+   ],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts",
+    "cron-request-auth.ts",
+    "fetch-with-timeout.ts",
+    "http-envelope.ts",
+    "request-id.ts",
+    "validation.ts"
+   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,

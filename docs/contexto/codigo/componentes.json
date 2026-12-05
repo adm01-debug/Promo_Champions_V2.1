@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1308,
+ "total": 1309,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -15970,7 +15970,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 562,
+   "usado_por": 563,
    "orfao": false
   },
   {
@@ -16036,7 +16036,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 722,
+   "usado_por": 723,
    "orfao": false
   },
   {
@@ -16867,6 +16867,22 @@
    "dominio": "components/vendedores",
    "hooks_locais": [
     "useCountUp"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/webhooks/FilaDeEventos.tsx",
+   "exports": [
+    "FilaDeEventos"
+   ],
+   "export_default": null,
+   "linhas": 146,
+   "dominio": "components/webhooks",
+   "hooks_locais": [
+    "useWebhookOutbox"
    ],
    "tabelas": [],
    "edges": [],
@@ -20861,7 +20877,7 @@
     "WebhooksPage"
    ],
    "export_default": "WebhooksPage",
-   "linhas": 477,
+   "linhas": 487,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateWebhook",

@@ -1,20 +1,20 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2436,
- "arestas": 10005,
+ "nos": 2441,
+ "arestas": 10019,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 722
+   "importado_por": 723
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 565
+   "importado_por": 566
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 562
+   "importado_por": 563
   },
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -38,11 +38,11 @@
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
-   "importado_por": 178
+   "importado_por": 179
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 177
+   "importado_por": 178
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -94,7 +94,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/fetch-with-timeout.ts",
-   "importado_por": 74
+   "importado_por": 75
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
@@ -133,11 +133,11 @@
    "importado_por": 41
   },
   {
-   "arquivo": "supabase/functions/_shared/business-date.ts",
-   "importado_por": 37
+   "arquivo": "supabase/functions/_shared/cron-request-auth.ts",
+   "importado_por": 38
   },
   {
-   "arquivo": "supabase/functions/_shared/cron-request-auth.ts",
+   "arquivo": "supabase/functions/_shared/business-date.ts",
    "importado_por": 37
   },
   {
@@ -149,11 +149,11 @@
    "importado_por": 33
   },
   {
-   "arquivo": "src/lib/supabase/chunkedIn.ts",
-   "importado_por": 30
+   "arquivo": "supabase/functions/_shared/validation.ts",
+   "importado_por": 31
   },
   {
-   "arquivo": "supabase/functions/_shared/validation.ts",
+   "arquivo": "src/lib/supabase/chunkedIn.ts",
    "importado_por": 30
   },
   {
@@ -249,6 +249,7 @@
   "supabase/functions/send-transactional-email/contract_test.ts",
   "supabase/functions/sequence-runner/integrity_test.ts",
   "supabase/functions/start-race-season/index_test.ts",
+  "supabase/functions/webhook-outbox-drain/contract_test.ts",
   "supabase/functions/winloss-webhook-dispatcher/request_id_consistency_test.ts",
   "supabase/functions/winloss-webhook-dispatcher/retry_backoff_sleep_test.ts",
   "supabase/functions/winloss-webhook-dispatcher/retry_delivery_before_sleep_test.ts",
@@ -269,8 +270,13 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 133,
+   "depende_de": 134,
    "importado_por": 3
+  },
+  {
+   "modulo": "components/ui",
+   "depende_de": 3,
+   "importado_por": 106
   },
   {
    "modulo": "lib",
@@ -278,14 +284,9 @@
    "importado_por": 103
   },
   {
-   "modulo": "components/ui",
-   "depende_de": 3,
-   "importado_por": 105
-  },
-  {
    "modulo": "hooks",
    "depende_de": 19,
-   "importado_por": 87
+   "importado_por": 88
   },
   {
    "modulo": "integrations/supabase",

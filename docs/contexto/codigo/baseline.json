@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d2303d2a805ae88d5e77ef22a2a3721b38ee976b",
+  "commit": "d5e21f8e8963cf1e372d2d18736d50c540f89b2f",
   "branch": "main",
-  "data_commit": "2026-12-05T03:54:25-03:00",
+  "data_commit": "2026-12-05T03:56:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d5e21f8",
+    "data": "2026-12-05",
+    "assunto": "feat(services): resgata os webhooks de saida com produtor real (fila webhook_outbox) da #884 (#967)"
+   },
    {
     "sha": "d2303d2",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "27551fb",
     "data": "2026-12-04",
     "assunto": "feat(sec): canario USE_USER_CLIENT_ passa a existir de verdade (SEC-08) (#957)"
-   },
-   {
-    "sha": "babc17c",
-    "data": "2026-12-04",
-    "assunto": "fix(services): ranking-api volta a ser alcancavel pelo proprio token (verify_jwt=false) (#956)"
    }
   ],
-  "arquivos_mudados_7d": 557,
+  "arquivos_mudados_7d": 567,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -242,6 +242,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": ".github/workflows/pr-checks.yml",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/components/admin/AdminQuickLinks.tsx",
     "mudancas": 6
    },
@@ -250,8 +254,8 @@
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 5
+    "arquivo": "supabase/config.toml",
+    "mudancas": 6
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -263,10 +267,6 @@
    },
    {
     "arquivo": "src/components/dashboard/IntegrationStatusPanel.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/config.toml",
     "mudancas": 5
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 276
+    "commits": 277
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 14
+    "commits": 13
    },
    {
     "autor": "github-actions[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3921,
-  "arquivos_codigo": 2786,
-  "linhas_codigo": 473440,
+  "arquivos_total": 3928,
+  "arquivos_codigo": 2792,
+  "linhas_codigo": 474159,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 149,
-  "modulos": 182,
-  "componentes": 1308,
-  "hooks": 497,
-  "edge_functions": 176,
-  "tabelas": 423,
-  "migrations": 751,
-  "cron_jobs": 59,
-  "testes": 366,
+  "modulos": 183,
+  "componentes": 1309,
+  "hooks": 498,
+  "edge_functions": 177,
+  "tabelas": 424,
+  "migrations": 752,
+  "cron_jobs": 60,
+  "testes": 367,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 248
@@ -591,8 +591,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1292,
-   "linhas": 202316
+   "arquivos": 1293,
+   "linhas": 202462
   },
   "src/config": {
    "arquivos": 7,
@@ -607,12 +607,12 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 595,
-   "linhas": 70933
+   "arquivos": 597,
+   "linhas": 71100
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 26912
+   "linhas": 26958
   },
   "src/lib": {
    "arquivos": 86,
@@ -624,7 +624,7 @@
   },
   "src/pages": {
    "arquivos": 199,
-   "linhas": 48407
+   "linhas": 48417
   },
   "src/routes": {
    "arquivos": 5,
@@ -647,8 +647,8 @@
    "linhas": 797
   },
   "supabase/functions": {
-   "arquivos": 377,
-   "linhas": 73991
+   "arquivos": 380,
+   "linhas": 74341
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -678,7 +678,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26519
+   "linhas": 26565
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

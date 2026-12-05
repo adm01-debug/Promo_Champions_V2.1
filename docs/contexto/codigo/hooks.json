@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 497,
+ "total": 498,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -11544,6 +11544,26 @@
     "src/hooks/auth/useAuthForm.ts"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/useWebhookOutbox.ts",
+   "hooks_exportados": [
+    "useWebhookOutbox"
+   ],
+   "linhas": 92,
+   "dominio": "hooks",
+   "tabelas": [
+    "webhook_outbox"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/webhooks/FilaDeEventos.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useWebhooks.ts",

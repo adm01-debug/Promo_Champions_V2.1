@@ -6,12 +6,12 @@
    "src/pages (168)"
   ],
   "componentes": [
-   "src/components (1125)",
+   "src/components (1126)",
    "src/pages (176)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (485)",
+   "src/hooks (486)",
    "src/contexts (6)",
    "src/components (4)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (271)",
+   "co-localizado (*.test) (272)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1308)"
+  ".tsx (1309)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(services): resgata os webhooks de saida com produtor real (fila webhook_outbox) da #884 (#967)",
    "fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)",
    "fix(sales): forecast deixa de zerar o score e gate novo barra tabela inexistente (#960)",
    "fix(bitrix24): so anuncia autorizado quando o par de tokens novo foi gravado (#978)",
-   "chore(types): remove a interface Achievement, que nao tem consumidor (#977)",
-   "fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)"
+   "chore(types): remove a interface Achievement, que nao tem consumidor (#977)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
