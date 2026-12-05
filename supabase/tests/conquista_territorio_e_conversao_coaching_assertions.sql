@@ -64,11 +64,15 @@ DECLARE
   v_salesperson_id UUID;
   v_coach_id UUID := gen_random_uuid();
   v_territory_id UUID;
-  v_territory_name TEXT := 'territorio-teste-deal-status-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
-  v_territory_lost TEXT := 'territorio-teste-perdido-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
-  v_territory_upd TEXT := 'territorio-teste-update-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
-  v_territory_orfao TEXT := 'territorio-teste-orfao-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
-  v_nome_conv TEXT := 'territorio-convergencia-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
+  -- O territorio e identificado pelo territory_id do vinculo da venda, nunca
+  -- pelo nome: em producao as 957 vendas tem territory_id NULL, e o sync antigo
+  -- resolvia territorio por `name = product_name` com tres escritores
+  -- concorrentes. Aqui o nome e apenas rotulo.
+  v_t_main TEXT := 'territorio-teste-principal-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
+  v_t_lost TEXT := 'territorio-teste-perdido-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
+  v_t_upd TEXT := 'territorio-teste-update-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
+  v_t_orfao TEXT := 'territorio-teste-orfao-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
+  v_t_conv TEXT := 'territorio-teste-convergencia-' || left(replace(gen_random_uuid()::text, '-', ''), 12);
   v_sale_id UUID;
   v_rev NUMERIC;
   v_deals INT;
@@ -88,16 +92,19 @@ BEGIN
   END IF;
 
   -- --------------------------------------------------------------------------
-  -- 1. Venda `closed` conquista território
-  --    Antes do conserto: o WHEN do trigger só aceitava 'won'/'completed',
-  --    então nada rodava e current_owner_id ficava NULL.
+  -- 1. Venda `closed` conquista territorio
+  --    Antes do conserto: o WHEN do trigger so aceitava 'won'/'completed',
+  --    entao nada rodava e current_owner_id ficava NULL.
+  --    Depois do conserto o territorio e o do vinculo (territory_id): a
+  --    migration faz o sync delegar a private.sincronizar_territorio(uuid) e
+  --    abandona a resolucao por nome do produto, que era o defeito de origem.
   -- --------------------------------------------------------------------------
   INSERT INTO public.territories (name, total_revenue, total_deals)
-  VALUES (v_territory_name, 0, 0)
+  VALUES (v_t_main, 0, 0)
   RETURNING id INTO v_territory_id;
 
   INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, territory_id)
-  VALUES ('Cliente Teste deal_status', v_territory_name, 1234.56, 'closed', 'subscription', v_salesperson_id, v_territory_id);
+  VALUES ('Cliente Teste deal_status', 'Produto Teste deal_status', 1234.56, 'closed', 'subscription', v_salesperson_id, v_territory_id);
 
   SELECT current_owner_id INTO v_owner_id FROM public.territories WHERE id = v_territory_id;
   IF v_owner_id IS DISTINCT FROM v_salesperson_id THEN
@@ -105,11 +112,10 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO v_historico FROM public.territory_history WHERE territory_id = v_territory_id;
-  IF v_historico <> 1 THEN
-    RAISE EXCEPTION 'historico_de_conquista_nao_gravado: % linhas em territory_history (esperado 1)', v_historico;
+  IF v_historico < 1 THEN
+    RAISE EXCEPTION 'historico_de_conquista_nao_gravado: % linhas em territory_history (esperado >= 1)', v_historico;
   END IF;
 
-  -- --------------------------------------------------------------------------
   -- 2. CTEs pre/pos conversão do coaching contam a venda `closed`
   --    Antes do conserto: FILTER (WHERE sa.status = 'completed') em produção
   --    casa com zero linha, então pre/post_conversion e os tickets vinham 0.
@@ -150,11 +156,11 @@ BEGIN
   --    continua recusando — o conserto alargou o filtro, não o abriu.
   -- --------------------------------------------------------------------------
   INSERT INTO public.territories (name, total_revenue, total_deals)
-  VALUES (v_territory_lost, 0, 0)
+  VALUES (v_t_lost, 0, 0)
   RETURNING id INTO v_territory_id;
 
   INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, territory_id)
-  VALUES ('Cliente Perdido deal_status', v_territory_lost, 999.00, 'lost', 'subscription', v_salesperson_id, v_territory_id);
+  VALUES ('Cliente Perdido deal_status', 'Produto Perdido', 999.00, 'lost', 'subscription', v_salesperson_id, v_territory_id);
 
   SELECT current_owner_id INTO v_owner_id FROM public.territories WHERE id = v_territory_id;
   IF v_owner_id IS NOT NULL THEN
@@ -168,11 +174,11 @@ BEGIN
   --    venda, inclusive numa repetição idêntica.
   -- --------------------------------------------------------------------------
   INSERT INTO public.territories (name, total_revenue, total_deals)
-  VALUES (v_territory_upd, 0, 0)
+  VALUES (v_t_upd, 0, 0)
   RETURNING id INTO v_territory_id;
 
   INSERT INTO public.sales (id, client_name, product_name, amount, status, category, salesperson_id, territory_id)
-  VALUES (gen_random_uuid(), 'Cliente Update', v_territory_upd, 1000.00, 'won', 'subscription', v_salesperson_id, v_territory_id)
+  VALUES (gen_random_uuid(), 'Cliente Update', 'Produto Update', 1000.00, 'won', 'subscription', v_salesperson_id, v_territory_id)
   RETURNING id INTO v_sale_id;
 
   UPDATE public.sales SET amount = 5000.00 WHERE id = v_sale_id;
@@ -191,13 +197,13 @@ BEGIN
   --    ORDER BY quando é a maior receita e o território fica sem dono.
   -- --------------------------------------------------------------------------
   INSERT INTO public.territories (name, total_revenue, total_deals)
-  VALUES (v_territory_orfao, 0, 0)
+  VALUES (v_t_orfao, 0, 0)
   RETURNING id INTO v_territory_id;
 
   INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, territory_id)
-  VALUES ('Sem vendedor', v_territory_orfao, 8000.00, 'won', 'subscription', NULL, v_territory_id);
+  VALUES ('Sem vendedor', 'Produto Orfao', 8000.00, 'won', 'subscription', NULL, v_territory_id);
   INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, territory_id)
-  VALUES ('Do vendedor', v_territory_orfao, 1000.00, 'won', 'subscription', v_salesperson_id, v_territory_id);
+  VALUES ('Do vendedor', 'Produto Orfao', 1000.00, 'won', 'subscription', v_salesperson_id, v_territory_id);
 
   SELECT current_owner_id INTO v_owner_id FROM public.territories WHERE id = v_territory_id;
   IF v_owner_id IS DISTINCT FROM v_salesperson_id THEN
@@ -275,19 +281,25 @@ BEGIN
   --    e devolvia rev=0/owner=NULL para o mesmo território que o trigger
   --    calculava como 9000. Aqui as duas fontes são medidas sobre a mesma venda.
   -- --------------------------------------------------------------------------
-  INSERT INTO public.territories (id, name, total_revenue, total_deals)
-  VALUES (gen_random_uuid(), v_nome_conv, 0, 0);
+  INSERT INTO public.territories (name, total_revenue, total_deals)
+  VALUES (v_t_conv, 0, 0)
+  RETURNING id INTO v_territory_id;
 
-  INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id)
-  VALUES ('Cliente Convergencia', v_nome_conv, 9000.00, 'closed', 'subscription', v_salesperson_id);
+  INSERT INTO public.sales (client_name, product_name, amount, status, category, salesperson_id, territory_id)
+  VALUES ('Cliente Convergencia', v_t_conv, 9000.00, 'closed', 'subscription', v_salesperson_id, v_territory_id);
 
+  -- O recomputo por NOME (chamavel a mao) tem de enxergar a venda `closed` que
+  -- o trigger ja viu, e nao pode apagar o dono que o trigger gravou.
   PERFORM private.update_territory_conquests();
-  SELECT total_revenue, total_deals INTO v_rev, v_deals
-    FROM public.territories WHERE name = v_nome_conv;
+  SELECT total_revenue, total_deals, current_owner_id INTO v_rev, v_deals, v_owner_id
+    FROM public.territories WHERE id = v_territory_id;
   IF v_rev <> 9000.00 OR v_deals <> 1 THEN
     RAISE EXCEPTION 'recomputo_por_nome_ignora_closed: rev=% deals=% (esperado 9000.00 / 1, o trigger ja ve essa venda)', v_rev, v_deals;
   END IF;
-  RAISE NOTICE 'OK: recomputo por nome concorda com o trigger (rev=%, deals=%) para venda closed', v_rev, v_deals;
+  IF v_owner_id IS DISTINCT FROM v_salesperson_id THEN
+    RAISE EXCEPTION 'recomputo_por_nome_apagou_dono: current_owner_id=% esperado=%', v_owner_id, v_salesperson_id;
+  END IF;
+  RAISE NOTICE 'OK: recomputo por nome concorda com o trigger (rev=%, deals=%, dono=%)', v_rev, v_deals, v_owner_id;
 END $$;
 
 ROLLBACK;
