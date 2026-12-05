@@ -40,9 +40,32 @@ static_checks() {
   node scripts/sql-coverage-matrix.mjs --output sql-coverage-matrix.md || FAILED=1
 }
 
+# Suites novas que cobram uma migration da propria PR nao podem ficar verdes aqui.
+# Migrations so chegam a producao pelo auto-apply-migrations, depois do merge - o job
+# roda na PR contra producao sem aplica-las. Essas suites declaram no cabecalho:
+#   -- pre-migration: SELECT ... (query que devolve 0 enquanto a migration nao rodou)
+# e o runner as pula com aviso enquanto a query devolver 0.
+suite_aguarda_migration() {
+  local file="$1"
+  local query
+  # Ancorado em '^-- pre-migration:' e SEM tolerar preenchimento antes dos dois
+  # tracos: o cabecalho das suites cita a expressao "se declara pre-migration:"
+  # no meio de uma frase de prosa, e um sed frouxo casava essa linha de
+  # comentario, mandava texto nao-SQL para o psql, a query falhava e a suite
+  # rodava mesmo assim ? o marcador nunca funcionou.
+  query=$(sed -n 's/^-- pre-migration: *//p' "supabase/tests/$file" | head -1)
+  [ -z "$query" ] && return 1
+  local pronto
+  pronto=$(psql "$SUPABASE_DB_URL" -tAc "$query" 2>/dev/null | tr -d '[:space:]')
+  [ "$pronto" = "1" ] && return 1
+  echo "[sql-tests] PULADO $file - a migration dele ainda nao esta em producao (so aplica apos merge)"
+  return 0
+}
+
 remote_suite_psql() {
   # Suites que rodam inteiras dentro de transação própria ou toleram -f direto.
   local file="$1"; shift
+  suite_aguarda_migration "$file" && return 0
   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 "$@" -f "supabase/tests/$file"
 }
 
@@ -133,6 +156,12 @@ remote_checks() {
   echo "[sql-tests] remote — credenciais_grants_diagnostics.sql (quem alcanca credencial Twilio/Meta)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/credenciais_grants_diagnostics.sql || rc=1
+
+  # Conquista de território e conversão do coaching contam a venda `closed`.
+  # Antes de 20261202210000 os dois objetos liam só 'won'/'completed' e as 86
+  # vendas gravadas como `closed` ficavam invisíveis para o painel de coaching.
+  echo "[sql-tests] remote — conquista_territorio_e_conversao_coaching_assertions.sql"
+  remote_suite_psql conquista_territorio_e_conversao_coaching_assertions.sql --single-transaction || rc=1
 
   return "$rc"
 }
