@@ -10,7 +10,7 @@
  * tela (`src/hooks/useWebhooks.ts:173`), com `event_type` 'test.ping'. Quem
  * cadastrava uma URL e marcava os eventos nunca recebia nada.
  *
- * A migration 20261208430000 ligou os produtores (triggers em sales, clients,
+ * A migration 20261208530000 ligou os produtores (triggers em sales, clients,
  * tasks e approval_requests) numa fila. Esta function é o consumidor:
  *
  *   claim_webhook_outbox reserva um lote -> uma chamada a dispatch-webhook por
