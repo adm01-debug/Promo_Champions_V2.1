@@ -1,3 +1,4 @@
+import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -64,4 +65,56 @@ export const useBulkTransitionSales = () => {
       queryClient.invalidateQueries({ queryKey: ['sales'] });
     },
   });
+};
+
+/**
+ * Estado do modo de seleção do kanban + aplicação do lote. Mora aqui (e não no
+ * board) para o componente não passar dos limites de tamanho/complexidade.
+ */
+export const useBulkSelection = () => {
+  const bulkTransition = useBulkTransitionSales();
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedDealIds, setSelectedDealIds] = useState<Set<string>>(() => new Set());
+
+  const toggleSelect = useCallback((dealId: string) => {
+    setSelectedDealIds(prev => {
+      const next = new Set(prev);
+      if (next.has(dealId)) next.delete(dealId);
+      else next.add(dealId);
+      return next;
+    });
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    setSelectedDealIds(new Set());
+    setSelectionMode(false);
+  }, []);
+
+  const aplicarTransferencia = useCallback(
+    (stageId: string) => {
+      bulkTransition.mutate(
+        { saleIds: Array.from(selectedDealIds), newStage: stageId as PipelineStageId },
+        { onSettled: () => setSelectedDealIds(new Set()) }
+      );
+    },
+    [bulkTransition, selectedDealIds]
+  );
+
+  return {
+    selectionMode,
+    setSelectionMode,
+    selectedDealIds,
+    toggleSelect,
+    clearSelection,
+    aplicarTransferencia,
+    isPending: bulkTransition.isPending,
+    /** Já no formato das props do board: `undefined` quando fora do modo de seleção. */
+    selectionProps: useMemo(
+      () => ({
+        selectedIds: selectionMode ? selectedDealIds : undefined,
+        onToggleSelect: selectionMode ? toggleSelect : undefined,
+      }),
+      [selectionMode, selectedDealIds, toggleSelect]
+    ),
+  };
 };
