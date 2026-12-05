@@ -102,9 +102,8 @@ export function ManualForecastDialog({
           <DialogHeader>
             <DialogTitle>Nova projeção manual</DialogTitle>
             <DialogDescription>
-              Informe a demanda esperada para um produto. A projeção fica
-              registrada junto com as geradas automaticamente e é marcada como
-              manual.
+              Informe a demanda esperada para um produto. A projeção fica registrada junto
+              com as geradas automaticamente e é marcada como manual.
             </DialogDescription>
           </DialogHeader>
 
@@ -125,8 +124,8 @@ export function ManualForecastDialog({
               </Select>
               {inventoryLevels.length === 0 && (
                 <p className="text-xs text-muted-foreground">
-                  Nenhum produto com estoque cadastrado. Gere as previsões
-                  automáticas primeiro para popular a lista.
+                  Nenhum produto com estoque cadastrado. Gere as previsões automáticas
+                  primeiro para popular a lista.
                 </p>
               )}
             </div>
@@ -172,11 +171,7 @@ export function ManualForecastDialog({
           </div>
 
           <DialogFooter>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => handleOpenChange(false)}
-            >
+            <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving}>

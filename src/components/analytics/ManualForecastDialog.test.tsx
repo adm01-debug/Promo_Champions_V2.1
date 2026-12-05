@@ -47,12 +47,9 @@ describe('ManualForecastDialog', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('informa quando não há produto com estoque', () => {    render(
-      <ManualForecastDialog
-        inventoryLevels={[]}
-        onSubmit={vi.fn()}
-        isSaving={false}
-      />
+  it('informa quando não há produto com estoque', () => {
+    render(
+      <ManualForecastDialog inventoryLevels={[]} onSubmit={vi.fn()} isSaving={false} />
     );
 
     fireEvent.click(screen.getByRole('button', { name: /projeção manual/i }));
