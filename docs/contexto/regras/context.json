@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "a8a28dc6e4bcc343684354c311319dc817749444",
+  "sha": "89965901a1dcffce8e02f4e18ed55160ca1b3ddc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 07:05 UTC",
-  "files_total": 3937,
+  "generated_at": "2026-12-05 11:47 UTC",
+  "files_total": 3939,
   "code_files": 3568,
   "code_lines": 516535
  },
@@ -313504,10 +313504,29 @@
   }
  },
  "git": {
-  "sha": "a8a28dc6e4bcc343684354c311319dc817749444",
+  "sha": "89965901a1dcffce8e02f4e18ed55160ca1b3ddc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "8996590",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "docs: reverificação das pendências catalogadas em 05/12 (#980)",
+    "files": [
+     "docs/auditoria/reverificacao-2026-12-05/README.md",
+     "docs/auditoria/reverificacao-2026-12-05/itens.csv"
+    ]
+   },
+   {
+    "sha": "504165c",
+    "date": "2026-12-05",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#979)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
    {
     "sha": "a8a28dc",
     "date": "2026-12-05",
@@ -313847,24 +313866,6 @@
      "supabase/functions/_shared/auth-client-canary_test.ts",
      "supabase/functions/_shared/auth-client.ts"
     ]
-   },
-   {
-    "sha": "babc17c",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(services): ranking-api volta a ser alcancavel pelo proprio token (verify_jwt=false) (#956)",
-    "files": [
-     "supabase/config.toml"
-    ]
-   },
-   {
-    "sha": "3f6da4d",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(gamificação): grava a rivalidade da temporada ao escolher o rival (#928)",
-    "files": [
-     "src/hooks/race/useMyRival.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -313874,11 +313875,7 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    2
-   ],
-   [
-    "supabase/config.toml",
-    2
+    3
    ],
    [
     ".github/workflows/db-backup.yml",
@@ -313891,6 +313888,14 @@
    [
     ".github/workflows/migrations-drift.yml",
     2
+   ],
+   [
+    "docs/auditoria/reverificacao-2026-12-05/README.md",
+    1
+   ],
+   [
+    "docs/auditoria/reverificacao-2026-12-05/itens.csv",
+    1
    ],
    [
     "scripts/run-sql-tests.sh",
@@ -313933,19 +313938,15 @@
     1
    ],
    [
+    "supabase/config.toml",
+    1
+   ],
+   [
     "supabase/functions/dispatch-webhook/authz_test.ts",
     1
    ],
    [
     "supabase/functions/dispatch-webhook/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/webhook-outbox-drain/contract.ts",
-    1
-   ],
-   [
-    "supabase/functions/webhook-outbox-drain/contract_test.ts",
     1
    ]
   ]

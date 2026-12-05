@@ -15959,7 +15959,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 26595,
+   "linhas": 26627,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a8a28dc6e4bcc343684354c311319dc817749444` (2026-12-05T04:04:18-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `89965901a1dcffce8e02f4e18ed55160ca1b3ddc` (2026-12-05T11:34:16Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2711), SQL (776), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2711), SQL (776), Markdown (249), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3933 |
+| arquivos_total | 3935 |
 | arquivos_codigo | 2792 |
-| linhas_codigo | 474159 |
+| linhas_codigo | 474191 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 368 |
 | workflows | 32 |
 | scripts | 78 |
-| docs_md | 248 |
+| docs_md | 249 |
 
 ## Onde ficam as coisas
 - telas: src/pages (168)
@@ -620,8 +620,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28784 nós · 81343 arestas · 1276 comunidades · grafo do commit `a8a28dc6`
-- comunidades maiores: schema.sql (549), Parcial (501) (495), react (439), Índice (395), CardContent (366), Parcial (325) (323), getCorsHeaders (322), Badge (314), Button (314), SelectContent (285), @tanstack/react-query (283), Skeleton (266)
+- 28792 nós · 81351 arestas · 1272 comunidades · grafo do commit `89965901`
+- comunidades maiores: Card (679), schema.sql (585), Parcial (501) (495), Badge (384), cn (383), Input (351), Label (324), Parcial (325) (323), PageTransition (290), public (275), @tanstack/react-query (271), public.sales (259)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -630,7 +630,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (22)
 - package.json (19)
 - deno.lock (13)
-- src/integrations/supabase/types.ts (12)
+- src/integrations/supabase/types.ts (13)
 - src/routes/AppRoutes.tsx (10)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/routeAccess.ts (8)
@@ -803,10 +803,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/prod-readiness.md` — Prontidão para produção — Promo_Champions_V2.1 (1065 linhas)
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
-- subpastas de docs/: docs/auditoria (45), docs/estado (19), docs/runbooks (18), docs/agentes (12), docs/decisions (11), docs/reports (11), docs/graphify (9), docs/execucao (8), docs/qa (8), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (46), docs/estado (19), docs/runbooks (18), docs/agentes (12), docs/decisions (11), docs/reports (11), docs/graphify (9), docs/execucao (8), docs/qa (8), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-05 `8996590` docs: reverificação das pendências catalogadas em 05/12 (#980)
+- 2026-12-05 `504165c` chore(types): sincroniza types.ts com o banco oficial [auto] (#979)
 - 2026-12-05 `a8a28dc` fix(db): conquista, coaching e território param de ignorar a venda closed (#962)
 - 2026-12-05 `d39ef2b` fix(cron): agenda os 6 crons que as branches de agente nunca agendaram (#976)
 - 2026-12-05 `0f9639f` feat(crons): agenda crons de Customer Success e aceita cron nas expansões (#973)
@@ -820,8 +822,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `324ed86` fix(ci): drift de types aceita migration marcada como pre-migration (#975)
 - 2026-12-04 `ba05450` chore(deps-dev): bump minimatch from 11.0.9 to 11.0.10 (#974)
 - 2026-12-04 `d9557db` feat(db): resgata as 18 automacoes orfas da #940 (agendadas e dentro do baseline de lint) (#968)
-- 2026-12-04 `417ef69` ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)
-- 2026-12-04 `83ac509` fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
