@@ -9945,6 +9945,25 @@ export type Database = {
         }
         Relationships: []
       }
+      internal_edge_job_allowlist: {
+        Row: {
+          created_at: string
+          function_name: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          function_name: string
+          note?: string | null
+        }
+        Update: {
+          created_at?: string
+          function_name?: string
+          note?: string | null
+        }
+        Relationships: []
+      }
       inventory_levels: {
         Row: {
           created_at: string
