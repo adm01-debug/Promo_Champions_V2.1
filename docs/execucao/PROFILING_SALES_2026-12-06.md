@@ -47,7 +47,7 @@ documentos anteriores está confirmada.
 
 ## Correções aplicadas
 
-`supabase/migrations/20261208521000_profiling_sales_triggers_redundantes.sql`
+`supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql`
 
 1. `update_territories_on_sale` removido — `private.trigger_update_territories()` e
    `sync_territory_ownership()` chamavam a mesma `private.update_territory_conquests()`.
