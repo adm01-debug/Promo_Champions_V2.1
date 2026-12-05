@@ -1,5 +1,53 @@
 # Changelog
 
+## [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
+
+
+### Funcionalidades
+
+* **admin:** botão para reexecutar o backfill da sequence de conversão ([#921](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/921)) ([cf3d2c2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/cf3d2c2ecb98e17b0526c27b6756adf5f000106a))
+* **crm:** registra o motivo da perda, a entrada que faltava no win/loss ([#889](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/889)) ([d3f027e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d3f027e11fda56791f1e1bc00a8b0457c0ee6cfa))
+* **crons:** agenda crons de Customer Success e aceita cron nas expansões ([#973](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/973)) ([0f9639f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/0f9639fdef6216719a51da71506c6fb72372fde7))
+* **db:** resgata as 18 automacoes orfas da [#940](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/940) (agendadas e dentro do baseline de lint) ([#968](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/968)) ([d9557db](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d9557dba709054e3757cc030a67dfdf782045d9a))
+* **gamificação:** grava a rivalidade da temporada ao escolher o rival ([#928](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/928)) ([3f6da4d](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/3f6da4d309fa3aa0cfede26cf4a78c53c87b5a73))
+* **lgpd:** varredura automatica de PII em JSONB livre (F2720) ([#958](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/958)) ([7bf60af](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7bf60afae1ee928fee78e615be2e76b9e7d7f626))
+* resgata a pilha de 11 PRs do agente (MFA SMS, ai-gateway, secrets-health, Bitrix fora do cron, etapa 26) ([#965](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/965)) ([b7d0d38](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b7d0d3819b6de853bec318b5dd0b6ee612674d3f))
+* **sec:** canario USE_USER_CLIENT_ passa a existir de verdade (SEC-08) ([#957](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/957)) ([27551fb](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/27551fb66b15c9909e7869f4fae253e3aca1bd70))
+* **segurança:** timeout de inatividade de 30 minutos valendo em todo o app ([#924](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/924)) ([21e6cb3](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/21e6cb3671c6144a3515fc928fba338fd7304b56))
+* **services:** resgata os webhooks de saida com produtor real (fila webhook_outbox) da [#884](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/884) ([#967](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/967)) ([d5e21f8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d5e21f8e8963cf1e372d2d18736d50c540f89b2f))
+* **ui:** botoes Log Call/Email/Social do SDR abrem o registro de atividade ([#943](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/943)) ([025787c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/025787cf76b179edd152e78b978bf7de206bdbc3))
+* **ui:** importa XLSX e exporta em XLSX/JSON na tela de import-export ([#942](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/942)) ([60885cf](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/60885cfc49a45fe971b1b0e5a457c632f6d51905))
+
+
+### Correções
+
+* **auth:** matriz de permissoes passa a ter efeito de verdade ([#902](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/902)) ([9ea7d75](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/9ea7d75aaacb5d604a6b3213f542a741c19ce061))
+* **bi:** ciclo de vendas e objecoes param de afirmar numero inventado ([#887](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/887)) ([21dbb55](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/21dbb555e86942351a5753b949cfe17f7f426643))
+* **bitrix24:** so anuncia autorizado quando o par de tokens novo foi gravado ([#978](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/978)) ([9ebb847](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/9ebb847edd66bd4c9479220225deada043bd3aaf))
+* **ci:** destrava o Lint & Type Check que bloqueia todas as PRs (TS2550 + ratchet) ([#959](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/959)) ([b37e628](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b37e628fa9c189909a99a5822782d790026eb9ea))
+* **ci:** drift de types aceita migration marcada como pre-migration ([#975](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/975)) ([324ed86](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/324ed8639fccbfb584c06765c4147dbe4ff167ab))
+* **crm:** aprovar orcamento para de dar erro vermelho na tela ([#892](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/892)) ([9cc7ea8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/9cc7ea8dfc44ce9bd4a2df0b44a98ea2fb42dadb))
+* **cron:** agenda os 6 crons que as branches de agente nunca agendaram ([#976](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/976)) ([d39ef2b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d39ef2b7c44d8ac6080258916ca821194b70d65d))
+* **cron:** deal-risk-digest deixa de responder 401 ([#922](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/922)) ([a434ca8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a434ca893fd6118752c97aba9896afa34531e265))
+* **db:** action item da gravacao vira tarefa e para de estourar 22P02 ([#900](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/900)) ([8b4076a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8b4076aa7fd3c52a5942bf14394a00169ca44b40))
+* **db:** conquista, coaching e território param de ignorar a venda closed ([#962](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/962)) ([a8a28dc](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a8a28dc6e4bcc343684354c311319dc817749444))
+* **db:** corrige rpcs que apontavam para deals/activities_archive inexistentes ([#938](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/938)) ([adc1191](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/adc119118cb859132e6bc11846ba3f066c2d678a))
+* **db:** crons de risco e retry passam pelo dispatcher com auth ([#918](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/918)) ([9bcaf09](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/9bcaf09d12a44887c16ad82c2403b4492511fbe4))
+* **db:** vendedor para de escrever o proprio saldo de giros e de forjar login ([#888](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/888)) ([7d676be](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7d676be3a8ac8a7203b3b7b60f8a8aa9448ce13c))
+* **db:** verificacao de TOTP volta a enxergar a pgcrypto ([#885](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/885)) ([717733a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/717733a7e4d3c0849b26206851c937fcb15ce3b7))
+* **edges:** job de cron anonimo nao consulta o banco antes de negar auth ([#964](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/964)) ([83ac509](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/83ac509eba0ef6c7bf4ac2985fcb6a2bf315e2cd))
+* **gamificação:** evita setState depois de desmontar nas animações de celebração ([#926](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/926)) ([5a022e4](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5a022e4a0d46180320d6345b84c729cb3ed59b92))
+* **gamification:** overlay de level-up so aparece quando o nivel sobe ([#890](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/890)) ([eba102d](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/eba102dc43784d64e136a0a34b05eb5babef365f))
+* **helpdesk:** migration de unique de tickets usa versao livre e nao colide ([#963](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/963)) ([46f2b39](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/46f2b392efc84f6ac2ccceb75b090fab0222ec04))
+* **hooks:** tarefa de cadencia pausada sai da lista e do contador do SDR ([#897](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/897)) ([416c00d](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/416c00dd00afaea25dd9c98b25e6b505194eb741))
+* **sales:** forecast deixa de zerar o score e gate novo barra tabela inexistente ([#960](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/960)) ([d748c39](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d748c39b4d3733704f732bc8325a12e72b537b9c))
+* **seguranca:** resgata auditoria que engolia falha e revoga anon em DDL novo (ex-[#947](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/947)) ([#970](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/970)) ([0d58dec](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/0d58dec521832f85aa35197dc2bb7533c4f188af))
+* **services:** helpdesk-sync para de jogar todo ticket na primeira conta ([#877](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/877)) ([6c88fbf](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6c88fbfc505f9c4dd554a579384e06dc812acb16))
+* **services:** ranking-api volta a ser alcancavel pelo proprio token (verify_jwt=false) ([#956](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/956)) ([babc17c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/babc17cd2d6261dd6a0af1a70fb06134d1f00ebd))
+* **services:** resgata o link do PDF do orcamento (host validado + URL assinada) da [#905](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/905) ([#966](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/966)) ([1b8de8b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1b8de8b252e2b4edbd2c2aed4638961a898d5863))
+* **suppliers:** painel de alertas de preco deixa de ficar desatualizado ([#920](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/920)) ([651ed5a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/651ed5a43f60e4110de2dbd7d985fd42ffb0efb1))
+* **ui:** hub de precificacao volta a passar as props apagadas pela [#217](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/217) ([#896](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/896)) ([ec595f7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ec595f7d42f630bd240e19473b0e38fb3fbeabab))
+
 ## [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ### Funcionalidades
