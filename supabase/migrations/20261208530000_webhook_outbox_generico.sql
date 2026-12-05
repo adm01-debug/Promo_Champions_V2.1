@@ -504,7 +504,14 @@ BEGIN
       'supply-dispatch',
       'credit-dispatch',
       'winloss-webhook-drain',
-      'webhook-outbox-drain'
+      'webhook-outbox-drain',
+      -- 20261208300000 (agenda_crons_orfaos) agendou estes tres e os pôs na
+      -- lista. Esta migration copiou a lista de 20261201234500, que ainda nao
+      -- os tinha, e os DERRUBOU: medido em producao, os 3 jobs falhavam a
+      -- cada ciclo com internal_edge_job_not_allowed.
+      'generate-executive-briefing',
+      'detect-stuck-deals',
+      'winloss-webhook-dispatcher'
     ]::text[])
   ) THEN
     RAISE EXCEPTION 'internal_edge_job_not_allowed';
