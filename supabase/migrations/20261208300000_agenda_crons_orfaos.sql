@@ -77,10 +77,10 @@ BEGIN
       $cmd$SELECT public.trigger_internal_edge_job('send-time-optimizer');$cmd$);
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'winloss-webhook-dispatcher-5min') THEN
-    PERFORM cron.schedule('winloss-webhook-dispatcher-5min', '*/5 * * * *',
-      $cmd$SELECT public.trigger_internal_edge_job('winloss-webhook-dispatcher');$cmd$);
-  END IF;
+  -- winloss-webhook-dispatcher NAO entra: `DispatcherPayloadSchema` exige `event`
+  -- no corpo (1..200 chars). O cron manda so `scheduled_at`, entao a edge
+  -- respondia 400 "event required" em toda execucao (52 vezes medidas). Quem
+  -- varre a fila e drena o outbox e `winloss-webhook-drain`.
 
   IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'calculate-committee-coverage-daily') THEN
     PERFORM cron.schedule('calculate-committee-coverage-daily', '30 5 * * *',

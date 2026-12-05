@@ -1,5 +1,25 @@
 [
   {
+    "schema": "public",
+    "tabela": "internal_edge_job_allowlist",
+    "nome": "internal_edge_job_allowlist_admin_all",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "internal_edge_job_allowlist",
+    "nome": "internal_edge_job_allowlist_read",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
     "schema": "cron",
     "tabela": "job",
     "nome": "cron_job_policy",
@@ -692,31 +712,11 @@
   {
     "schema": "public",
     "tabela": "available_spins",
-    "nome": "Own spins manage",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "(salesperson_id = get_current_salesperson_id())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "available_spins",
     "nome": "Users can view own or admin can view all spins",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "((salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid()))) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
-    "tabela": "available_spins",
-    "nome": "Users can view their own spins",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "public",
-    "using": "(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))",
     "with_check": ""
   },
   {
@@ -5277,6 +5277,16 @@
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "page_analytics",
+    "nome": "Admins can view all analytics",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
     "with_check": ""
   },
   {

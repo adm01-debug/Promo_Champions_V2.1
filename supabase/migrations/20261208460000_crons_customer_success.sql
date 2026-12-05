@@ -110,8 +110,11 @@ BEGIN
       -- name                   schedule      function
       ('expansion-detector-daily', '20 6 * * *', 'expansion-detector'),
       ('helpdesk-sync-daily',      '35 6 * * *', 'helpdesk-sync'),
-      ('renewal-automation-daily', '50 6 * * *', 'renewal-automation'),
-      ('qbr-scheduler-weekly',     '5 7 * * 1',  'qbr-scheduler')
+      ('renewal-automation-daily', '50 6 * * *', 'renewal-automation')
+      -- qbr-scheduler-weekly saiu: a function e uma varredura idempotente com
+      -- janela de 30 dias (so cria agenda_event para QBR sem evento). O job
+      -- diario de 20261208300000 ja cobre tudo; o semanal so repetia a mesma
+      -- varredura as segundas.
     ) AS t(jobname, sched, fn)
   LOOP
     PERFORM cron.unschedule(j.jobname)
@@ -134,8 +137,7 @@ BEGIN
   SELECT string_agg(jobname, ', ') INTO v_bad
   FROM cron.job
   WHERE jobname IN (
-    'expansion-detector-daily', 'helpdesk-sync-daily', 'renewal-automation-daily',
-    'qbr-scheduler-weekly'
+    'expansion-detector-daily', 'helpdesk-sync-daily', 'renewal-automation-daily'
   )
   AND command NOT LIKE '%trigger_internal_edge_job%';
 
