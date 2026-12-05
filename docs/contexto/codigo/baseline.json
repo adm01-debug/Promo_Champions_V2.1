@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d9557dba709054e3757cc030a67dfdf782045d9a",
+  "commit": "324ed8639fccbfb584c06765c4147dbe4ff167ab",
   "branch": "main",
-  "data_commit": "2026-12-04T20:14:12-03:00",
+  "data_commit": "2026-12-04T22:06:08-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "324ed86",
+    "data": "2026-12-04",
+    "assunto": "fix(ci): drift de types aceita migration marcada como pre-migration (#975)"
+   },
+   {
+    "sha": "ba05450",
+    "data": "2026-12-04",
+    "assunto": "chore(deps-dev): bump minimatch from 11.0.9 to 11.0.10 (#974)"
+   },
    {
     "sha": "d9557db",
     "data": "2026-12-04",
@@ -121,16 +131,6 @@
     "sha": "b37e628",
     "data": "2026-12-04",
     "assunto": "fix(ci): destrava o Lint & Type Check que bloqueia todas as PRs (TS2550 + ratchet) (#959)"
-   },
-   {
-    "sha": "adc1191",
-    "data": "2026-12-04",
-    "assunto": "fix(db): corrige rpcs que apontavam para deals/activities_archive inexistentes (#938)"
-   },
-   {
-    "sha": "60885cf",
-    "data": "2026-12-04",
-    "assunto": "feat(ui): importa XLSX e exporta em XLSX/JSON na tela de import-export (#942)"
    }
   ],
   "arquivos_mudados_7d": 534,
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "arquivo": "package.json",
@@ -242,16 +242,20 @@
     "mudancas": 7
    },
    {
-    "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/components/admin/AdminQuickLinks.tsx",
     "mudancas": 6
    },
    {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
     "mudancas": 6
+   },
+   {
+    "arquivo": ".github/workflows/pr-checks.yml",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 5
    },
    {
     "arquivo": "src/App.tsx",
@@ -286,10 +290,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 4
-   },
-   {
     "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
     "mudancas": 4
    },
@@ -305,11 +305,11 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 13
+    "commits": 14
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 13
+    "commits": 12
    }
   ]
  },

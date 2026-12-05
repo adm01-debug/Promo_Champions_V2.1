@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d9557dba709054e3757cc030a67dfdf782045d9a` (2026-12-04T20:14:12-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `324ed8639fccbfb584c06765c4147dbe4ff167ab` (2026-12-04T22:06:08-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -616,14 +616,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28676 nós · 81085 arestas · 1268 comunidades · grafo do commit `d9557dba`
+- 28676 nós · 81085 arestas · 1268 comunidades · grafo do commit `324ed863`
 - comunidades maiores: schema.sql (588), CardContent (519), Parcial (501) (495), react (464), vitest (398), Índice (395), Parcial (325) (323), Badge (305), @tanstack/react-query (299), lucide-react (294), Input (293), getCorsHeaders (292)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
-- package-lock.json (23)
+- package-lock.json (24)
 - package.json (21)
 - deno.lock (13)
 - src/integrations/supabase/types.ts (12)
@@ -633,10 +633,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/routes/routeAccess.ts (8)
 - AGENTS.md (7)
 - src/routes/lazyPages.ts (7)
-- scripts/run-sql-tests.sh (6)
 - src/components/admin/AdminQuickLinks.tsx (6)
 - src/components/pipeline/PipelineBoard.tsx (6)
-- src/App.tsx (5)
+- .github/workflows/pr-checks.yml (5)
+- scripts/run-sql-tests.sh (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -803,6 +803,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-04 `324ed86` fix(ci): drift de types aceita migration marcada como pre-migration (#975)
+- 2026-12-04 `ba05450` chore(deps-dev): bump minimatch from 11.0.9 to 11.0.10 (#974)
 - 2026-12-04 `d9557db` feat(db): resgata as 18 automacoes orfas da #940 (agendadas e dentro do baseline de lint) (#968)
 - 2026-12-04 `417ef69` ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)
 - 2026-12-04 `83ac509` fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)
@@ -816,8 +818,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `8b4076a` fix(db): action item da gravacao vira tarefa e para de estourar 22P02 (#900)
 - 2026-12-04 `56ab90a` ci: fixa os jobs em ubuntu-24.04 porque o label ubuntu-latest parou de receber runner (#895)
 - 2026-12-04 `0f8d51b` chore(ci): alinha o CLI do Supabase em 3.1.0 e o gate de drift para de mascarar a causa (#912)
-- 2026-12-04 `9bcaf09` fix(db): crons de risco e retry passam pelo dispatcher com auth (#918)
-- 2026-12-04 `7bf60af` feat(lgpd): varredura automatica de PII em JSONB livre (F2720) (#958)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

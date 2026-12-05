@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "d9557dba709054e3757cc030a67dfdf782045d9a",
+  "sha": "324ed8639fccbfb584c06765c4147dbe4ff167ab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-04 23:23 UTC",
+  "generated_at": "2026-12-05 01:15 UTC",
   "files_total": 3909,
   "code_files": 3540,
   "code_lines": 512720
@@ -311889,10 +311889,28 @@
   }
  },
  "git": {
-  "sha": "d9557dba709054e3757cc030a67dfdf782045d9a",
+  "sha": "324ed8639fccbfb584c06765c4147dbe4ff167ab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "324ed86",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(ci): drift de types aceita migration marcada como pre-migration (#975)",
+    "files": [
+     ".github/workflows/pr-checks.yml"
+    ]
+   },
+   {
+    "sha": "ba05450",
+    "date": "2026-12-04",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev): bump minimatch from 11.0.9 to 11.0.10 (#974)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "d9557db",
     "date": "2026-12-04",
@@ -312213,35 +312231,13 @@
      "src/hooks/usePermissions.ts",
      "supabase/migrations/20261202200000_role_permissions_admin_curinga.sql"
     ]
-   },
-   {
-    "sha": "d3f027e",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(crm): registra o motivo da perda, a entrada que faltava no win/loss (#889)",
-    "files": [
-     "src/components/pipeline/MotivoDePerdaDialog.tsx",
-     "src/components/pipeline/PipelineBoard.tsx",
-     "src/components/pipeline/motivoDePerda.test.ts",
-     "src/components/pipeline/motivoDePerda.ts",
-     "src/hooks/useRegistrarPerda.test.ts",
-     "src/hooks/useRegistrarPerda.ts"
-    ]
-   },
-   {
-    "sha": "eba102d",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(gamification): overlay de level-up so aparece quando o nivel sobe (#890)",
-    "files": [
-     "src/components/gamification/CelebrationOverlayProvider.tsx",
-     "src/components/gamification/decidirCelebracao.test.ts",
-     "src/components/gamification/decidirCelebracao.ts",
-     "supabase/migrations/20261202160000_replica_identity_para_celebracao.sql"
-    ]
    }
   ],
   "hot_files": [
+   [
+    ".github/workflows/pr-checks.yml",
+    3
+   ],
    [
     ".github/workflows/db-backup.yml",
     2
@@ -312255,8 +312251,8 @@
     2
    ],
    [
-    ".github/workflows/pr-checks.yml",
-    2
+    "package-lock.json",
+    1
    ],
    [
     "supabase/functions/calibrate-win-probability/index.ts",
@@ -312316,10 +312312,6 @@
    ],
    [
     "src/hooks/suppliers/useSupplierMutations.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/suppliers/useSupplierMutations.ts",
     1
    ]
   ]
