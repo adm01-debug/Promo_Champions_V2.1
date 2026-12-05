@@ -2,6 +2,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { escapeHtml } from "../_shared/html-escape.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { extrairCaminhoPdf } from "../_shared/quote-pdf-url.ts";
 
 interface SendQuoteRequest {
   quote_id: string;
@@ -139,24 +140,48 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
 
   const results: Record<string, unknown> = {};
 
-  // Gerar signed URL (30 dias) se houver PDF
+  // Gerar signed URL (30 dias) se houver PDF.
+  //
+  // NUNCA caia de volta para `quote.pdf_url`: o bucket `quote-pdfs` é privado
+  // (supabase/schema.sql, bucket criado com `public` = false; migration
+  // 20260402110607 fez `UPDATE storage.buckets SET public = false`) e
+  // `pdf_url` guarda o endereço no formato
+  // `/storage/v1/object/public/quote-pdfs/...`, que com bucket privado responde
+  // 404. O fallback antigo mandava link morto ao cliente por e-mail e WhatsApp
+  // registrando só um `console.warn` — ninguém ficava sabendo.
+  //
+  // DECISÃO: falha ao assinar NÃO aborta o envio. A mensagem sem link ainda tem
+  // valor comercial (valor, validade e a mensagem do vendedor) e o cliente pode
+  // pedir o PDF ao vendedor; abortar deixaria a proposta parada por um problema
+  // de storage. Em troca, o chamador distingue os dois casos pela resposta:
+  // `pdf_attached` (boolean) e `pdf_error` (motivo, ou null).
   let signedPdfUrl: string | null = null;
+  let pdfError: string | null = null;
   if (quote.pdf_url) {
     try {
-      // Extrair path do public url
-      const match = quote.pdf_url.match(/\/quote-pdfs\/(.+)$/);
-      const pdfPath = match ? decodeURIComponent(match[1]) : null;
-      if (pdfPath) {
-        const { data: signed } = await svcSupabase.storage
+      const pdfPath = extrairCaminhoPdf(String(quote.pdf_url));
+      if (!pdfPath) {
+        pdfError = "pdf_url fora do padrão do bucket quote-pdfs";
+      } else {
+        const { data: signed, error: signErr } = await svcSupabase.storage
           .from("quote-pdfs")
           .createSignedUrl(pdfPath, 60 * 60 * 24 * 30);
-        signedPdfUrl = signed?.signedUrl ?? quote.pdf_url;
-      } else {
-        signedPdfUrl = quote.pdf_url;
+        if (signErr || !signed?.signedUrl) {
+          pdfError = signErr?.message ?? "createSignedUrl não devolveu URL";
+        } else {
+          signedPdfUrl = signed.signedUrl;
+        }
       }
     } catch (e) {
-      console.warn("[send-quote-to-client] signed url falhou, usando public:", e);
-      signedPdfUrl = quote.pdf_url;
+      pdfError = e instanceof Error ? e.message : String(e);
+    }
+
+    if (pdfError) {
+      // `error`, não `warn`: o cliente recebe a proposta sem o PDF.
+      console.error("[send-quote-to-client] PDF não anexado, enviando sem link:", {
+        quote_id: body.quote_id,
+        motivo: pdfError,
+      });
     }
   }
 
@@ -249,7 +274,14 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
   }
 
   return new Response(
-    JSON.stringify({ success: anySuccess, channels: results, pdf_url: signedPdfUrl }),
+    JSON.stringify({
+      success: anySuccess,
+      channels: results,
+      pdf_url: signedPdfUrl,
+      // Deixa explícito para o chamador se o link foi anexado às mensagens.
+      pdf_attached: signedPdfUrl !== null,
+      pdf_error: pdfError,
+    }),
     { status: 200, headers: { ...responseCorsHeaders, "Content-Type": "application/json" } }
   );
 }));
