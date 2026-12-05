@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8f93ddbcaaa18cc6e81f4fcf132a388f17cbdca7` (2026-12-05T02:37:02-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9ebb847edd66bd4c9479220225deada043bd3aaf` (2026-12-05T02:42:41-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2700), SQL (768), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2704), SQL (768), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3914 |
-| arquivos_codigo | 2781 |
-| linhas_codigo | 472968 |
+| arquivos_total | 3918 |
+| arquivos_codigo | 2785 |
+| linhas_codigo | 473298 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -616,8 +616,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28698 nós · 81138 arestas · 1227 comunidades · grafo do commit `8f93ddbc`
-- comunidades maiores: schema.sql (590), react (495), Parcial (501) (495), Índice (395), vitest (387), CardHeader (330), Parcial (325) (323), @tanstack/react-query (312), getCorsHeaders (305), Card (303), Skeleton (296), public (281)
+- 28714 nós · 81161 arestas · 1243 comunidades · grafo do commit `9ebb847e`
+- comunidades maiores: schema.sql (594), cn (554), Parcial (501) (495), CardHeader (414), vitest (390), Card (377), @tanstack/react-query (349), Badge (347), lucide-react (337), getCorsHeaders (323), Parcial (325) (323), react (307)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -803,6 +803,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-05 `9ebb847` fix(bitrix24): so anuncia autorizado quando o par de tokens novo foi gravado (#978)
 - 2026-12-05 `8f93ddb` chore(types): remove a interface Achievement, que nao tem consumidor (#977)
 - 2026-12-05 `1b8de8b` fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)
 - 2026-12-04 `0d58dec` fix(seguranca): resgata auditoria que engolia falha e revoga anon em DDL novo (ex-#947) (#970)
@@ -817,7 +818,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `4d646b4` chore(types): sincroniza types.ts com o banco oficial [auto] (#961)
 - 2026-12-04 `6c88fbf` fix(services): helpdesk-sync para de jogar todo ticket na primeira conta (#877)
 - 2026-12-04 `717733a` fix(db): verificacao de TOTP volta a enxergar a pgcrypto (#885)
-- 2026-12-04 `7d676be` fix(db): vendedor para de escrever o proprio saldo de giros e de forjar login (#888)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

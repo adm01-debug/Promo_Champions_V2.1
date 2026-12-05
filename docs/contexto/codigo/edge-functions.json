@@ -989,8 +989,8 @@
   {
    "nome": "bitrix24-oauth",
    "entrada": "supabase/functions/bitrix24-oauth/index.ts",
-   "arquivos": 1,
-   "linhas": 375,
+   "arquivos": 3,
+   "linhas": 572,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1037,8 +1037,8 @@
   {
    "nome": "bitrix24-sync",
    "entrada": "supabase/functions/bitrix24-sync/index.ts",
-   "arquivos": 2,
-   "linhas": 1250,
+   "arquivos": 4,
+   "linhas": 1383,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

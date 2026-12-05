@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8f93ddbcaa` · branch `main` · 2026-12-05 05:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9ebb847edd` · branch `main` · 2026-12-05 05:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1823,6 +1823,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | RiskReasonCode | STAGNATION_HIGH \| STAGNATION_LOW \| AMOUNT_ALIGNED \| STAGE_STUCK \| COMPETITOR_PRESSURE \| CROSSED_SIGNALS | `supabase/functions/_shared/winloss-contract.ts` |
 | RiskReasonSource | stagnation \| amount \| stage \| competitor \| generic | `supabase/functions/_shared/winloss-contract.ts` |
 | DIMENSOES | 'talk', 'questions', 'objections', 'sentiment', 'moments' | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
+| CHAVES_TOKEN_BITRIX24 | "bitrix24_access_token", "bitrix24_refresh_token", "bitrix24_token_expires", | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
 | AlertKind | high_failure_rate \| exhausted_spike \| pending_backlog | `supabase/functions/check-v4-callback-alerts/alerts.ts` |
 | CATEGORIAS_DE_NOTIFICACAO | "general", "sales", "goals", "gamification", "security", "system", "team", "ai", "approval", | `supabase/functions/execute-workflow/actions.ts` |
 | PRIORIDADES_DE_NOTIFICACAO | "low", "medium", "high", "critical" | `supabase/functions/execute-workflow/actions.ts` |
@@ -2680,6 +2681,10 @@ _nenhum item encontrado_
 - **skillScore(s)** — `supabase/functions/analyze-skill-gaps/index.ts`
   ```
   skill: string; score: number; gaps90: number; current_level: string;
+  ```
+- **validarTokenRenovado(estado: EstadoTokenRenovado,)** — `supabase/functions/bitrix24-sync/validacao-token.ts`
+  ```
+  const agoraMs = estado.agoraMs ?? Date.now(); if (!estado.accessToken) { return { usavel: false, motivo: "sem_access_token_no_banco" }; } const expiraEm = estado.expiresAt ? new Date(estado.expiresAt).getTime() : NaN; if (!Number.isFinite(expiraEm)) { return { usavel: false, motivo: "expiracao_ausente_ou_invalida" }; } if (expiraEm - agoraMs <= 0) { return { usavel: false, motivo: "token_persistido_ja_expirado" }; } if ( estado.tokenAnterior != null && estado.accessToken === estado.tokenAnterior …
   ```
 - **aiScore(ctx: DealContext)** — `supabase/functions/calculate-deal-health/index.ts`
   ```
@@ -3649,6 +3654,8 @@ _nenhum item encontrado_
 | `const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/analyze-win-loss/index.ts` |
 | `.gte("updated_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())` | `supabase/functions/auto-enroll-cadence/index.ts` |
 | `const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;` | `supabase/functions/bitrix24-oauth/index.ts` |
+| `expires_in: 3600,` | `supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts` |
+| `{ access_[REDACTED], refresh_[REDACTED], expires_in: 3600 },` | `supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts` |
 | `const PENDING_CLAIM_STALE_MS = 60 * 60 * 1000;` | `supabase/functions/bitrix24-sync/index.ts` |
 | `const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1000;` | `supabase/functions/bitrix24-sync/index.ts` |
 | `(now.getTime() - new Date(referenceTime).getTime()) / (1000 * 60 * 60)` | `supabase/functions/check-lead-sla/index.ts` |
@@ -3669,9 +3676,7 @@ _nenhum item encontrado_
 | `const HIT_TTL_MS = 90 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
 | `const MISS_TTL_MS = 14 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
 | `const daysInPipeline = Math.floor((Date.now() - new Date(firstEntry.entered_at).getTime()) / (1000 * 60 * 60 * 24));` | `supabase/functions/lead-scoring/index.ts` |
-| `const tasksSince = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/lead-scoring/index.ts` |
-| `const since30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)` | `supabase/functions/pipeline-pulse-aggregator/index.ts` |
-| … +171 linhas — lista completa em `context.json` | |
+| … +173 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -5268,6 +5273,6 @@ _nenhum item encontrado_
 | 86400000).toISOString()).limit(10000), | `supabase/functions/automation-suggestions/index.ts` |
 | Autenticação antes do limite: o bucket é chaveado pelo usuário, porque o | `supabase/functions/behavioral-analysis/index.ts` |
 | Refresh token — apenas chamadas internas (service_role) ou admin/manager. | `supabase/functions/bitrix24-oauth/index.ts` |
-| Margem de segurança: o access token do Bitrix24 expira em ~1h; renovamos | `supabase/functions/bitrix24-sync/index.ts` |
-| Os métodos *.list do Bitrix24 retornam no máximo 50 itens por chamada e | `supabase/functions/bitrix24-sync/index.ts` |
-| … +248 linhas — lista completa em `context.json` | |
+| callback não pode anunciar "autorizado" e o `?action=refresh` não pode | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
+| * Cliente mínimo exigido para gravar: facilita o teste sem service_role. */ | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
+| … +250 linhas — lista completa em `context.json` | |

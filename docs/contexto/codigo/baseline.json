@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8f93ddbcaaa18cc6e81f4fcf132a388f17cbdca7",
+  "commit": "9ebb847edd66bd4c9479220225deada043bd3aaf",
   "branch": "main",
-  "data_commit": "2026-12-05T02:37:02-03:00",
+  "data_commit": "2026-12-05T02:42:41-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9ebb847",
+    "data": "2026-12-05",
+    "assunto": "fix(bitrix24): so anuncia autorizado quando o par de tokens novo foi gravado (#978)"
+   },
    {
     "sha": "8f93ddb",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "cf3d2c2",
     "data": "2026-12-04",
     "assunto": "feat(admin): botão para reexecutar o backfill da sequence de conversão (#921)"
-   },
-   {
-    "sha": "21e6cb3",
-    "data": "2026-12-04",
-    "assunto": "feat(segurança): timeout de inatividade de 30 minutos valendo em todo o app (#924)"
    }
   ],
-  "arquivos_mudados_7d": 547,
+  "arquivos_mudados_7d": 553,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 274
+    "commits": 275
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 12
+    "commits": 11
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 3914,
-  "arquivos_codigo": 2781,
-  "linhas_codigo": 472968,
+  "arquivos_total": 3918,
+  "arquivos_codigo": 2785,
+  "linhas_codigo": 473298,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -647,8 +647,8 @@
    "linhas": 797
   },
   "supabase/functions": {
-   "arquivos": 372,
-   "linhas": 73526
+   "arquivos": 376,
+   "linhas": 73856
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -697,11 +697,11 @@
    "linhas": 1398
   },
   {
-   "arquivo": "src/lib/winloss/atRiskFixtures.ts",
-   "linhas": 1215
+   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+   "linhas": 1232
   },
   {
-   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+   "arquivo": "src/lib/winloss/atRiskFixtures.ts",
    "linhas": 1215
   },
   {
