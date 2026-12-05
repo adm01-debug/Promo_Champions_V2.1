@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d5e21f8e8963cf1e372d2d18736d50c540f89b2f",
+  "commit": "0f9639fdef6216719a51da71506c6fb72372fde7",
   "branch": "main",
-  "data_commit": "2026-12-05T03:56:20-03:00",
+  "data_commit": "2026-12-05T03:58:04-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "0f9639f",
+    "data": "2026-12-05",
+    "assunto": "feat(crons): agenda crons de Customer Success e aceita cron nas expansões (#973)"
+   },
    {
     "sha": "d5e21f8",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "7bf60af",
     "data": "2026-12-04",
     "assunto": "feat(lgpd): varredura automatica de PII em JSONB livre (F2720) (#958)"
-   },
-   {
-    "sha": "27551fb",
-    "data": "2026-12-04",
-    "assunto": "feat(sec): canario USE_USER_CLIENT_ passa a existir de verdade (SEC-08) (#957)"
    }
   ],
-  "arquivos_mudados_7d": 567,
+  "arquivos_mudados_7d": 568,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 277
+    "commits": 278
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 13
+    "commits": 12
    },
    {
     "autor": "github-actions[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3928,
+  "arquivos_total": 3929,
   "arquivos_codigo": 2792,
   "linhas_codigo": 474159,
   "rotas": 174,
@@ -326,7 +326,7 @@
   "hooks": 498,
   "edge_functions": 177,
   "tabelas": 424,
-  "migrations": 752,
+  "migrations": 753,
   "cron_jobs": 60,
   "testes": 367,
   "workflows": 32,
