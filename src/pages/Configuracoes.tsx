@@ -124,11 +124,7 @@ export default function Configuracoes() {
             </div>
           )}
 
-          <Tabs
-            value={abaAtiva}
-            onValueChange={setAbaAtiva}
-            className="w-full"
-          >
+          <Tabs value={abaAtiva} onValueChange={setAbaAtiva} className="w-full">
             <div className="bg-muted/20 border border-border/10 p-1.5 rounded-2xl mb-8 overflow-hidden">
               <ScrollArea className="w-full whitespace-nowrap">
                 <TabsList className="inline-flex w-max gap-2 bg-transparent h-12">

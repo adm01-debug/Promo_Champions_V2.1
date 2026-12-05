@@ -162,6 +162,8 @@ describe('PipelineBoard — atalhos do cabeçalho', () => {
 
     fireEvent.click(screen.getByLabelText('Regras de Automação'));
 
-    await waitFor(() => expect(screen.getByTestId('rota-atual')).toHaveTextContent('/admin'));
+    await waitFor(() =>
+      expect(screen.getByTestId('rota-atual')).toHaveTextContent('/admin')
+    );
   });
 });
