@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 747,
+ "migrations": 749,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "63 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "64 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -228,6 +228,7 @@
   "web_vitals_p75_last7d"
  ],
  "funcoes": [
+  "_revoga_anon_em_ddl",
   "add_league_weekly_xp",
   "add_salesperson_xp",
   "admin_capture_rollback_snapshot",

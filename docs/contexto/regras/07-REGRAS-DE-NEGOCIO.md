@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `324ed8639f` · branch `main` · 2026-12-05 01:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0d58dec521` · branch `main` · 2026-12-05 01:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4388,6 +4388,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027120000_sales_status_canonizacao_rpcs.sql` |
 | `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
+| `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
 ## K. Testes como especificação (2367 testes em 320 arquivos — nomes completos em `context.json`)
 

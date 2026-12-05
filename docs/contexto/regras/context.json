@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "324ed8639fccbfb584c06765c4147dbe4ff167ab",
+  "sha": "0d58dec521832f85aa35197dc2bb7533c4f188af",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 01:15 UTC",
-  "files_total": 3909,
-  "code_files": 3540,
-  "code_lines": 512720
+  "generated_at": "2026-12-05 01:25 UTC",
+  "files_total": 3913,
+  "code_files": 3544,
+  "code_lines": 513101
  },
  "version": "1.3.2",
- "facts_hash": "9431eb75698bfa85",
+ "facts_hash": "e43af3003f91e2ed",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   "languages": {
    ".tsx": 1456,
    ".ts": 1238,
-   ".sql": 764,
+   ".sql": 768,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -53483,6 +53483,21 @@
      "v_n"
     ]
    },
+   "_revoga_anon_em_ddl": {
+    "args": "",
+    "returns": "event_trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE r record; v_sql text; BEGIN FOR r IN SELECT c.schema_name, c.object_identity, c.object_type, c.objid FROM pg_event_trigger_ddl_commands() c WHERE c.schema_name = 'public' AND c.object_type IN ('table', 'view', 'foreign table', 'materialized view', 'sequence') LOOP IF r.objid IS NULL THEN CONTINUE; END IF; IF r.object_type = 'sequence' THEN v_sql := format('REVOKE ALL ON SEQUENCE %s FROM anon, authenticated', r.object_identity); ELSE v_sql := format('REVOKE ALL ON TABLE %s FROM anon', r.object_identity); v_sql := v_sql || format('; REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLE %s FROM authenticated', r.object_identity); END IF; BEGIN EXECUTE v_sql; EXCEPTION WHEN OTHERS THEN RAISE WAR …",
+    "raises": [],
+    "tables": [
+     "anon",
+     "authenticated",
+     "pg_event_trigger_ddl_commands"
+    ]
+   },
    "check_rls": {
     "args": "tbl_name text",
     "returns": "boolean",
@@ -69037,6 +69052,8 @@
    "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
    "supabase/migrations/20261208160000_support_tickets_unique_nao_parcial.sql",
    "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
+   "supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql",
+   "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -69048,7 +69065,9 @@
    "supabase/tests/db01_default_acl_assertions.sql",
    "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "supabase/tests/quote-to-sale-stress.sql",
+   "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
+   "supabase/tests/revoga_anon_em_ddl_assertions.sql",
    "supabase/tests/rls_test_suite.sql",
    "supabase/tests/role_helpers_matrix_assertions.sql",
    "supabase/tests/supply_outbox_diagnostics.sql",
@@ -75213,6 +75232,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_revoga_anon_em_ddl",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql"
    },
    {
     "kind": "grant",
@@ -108698,7 +108725,7 @@
   {
    "module": "scripts",
    "files": 97,
-   "lines": 24317,
+   "lines": 24331,
    "tables": [
     "a",
     "achievements",
@@ -110702,8 +110729,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 747,
-   "lines": 64540,
+   "files": 749,
+   "lines": 64790,
    "tables": [
     "user_permissions_cache"
    ],
@@ -110802,8 +110829,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 14,
-   "lines": 1836,
+   "files": 16,
+   "lines": 1953,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -110819,7 +110846,9 @@
     "supabase/tests/db01_default_acl_assertions.sql",
     "supabase/tests/jsonb_pii_varredura_assertions.sql",
     "supabase/tests/quote-to-sale-stress.sql",
+    "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
     "supabase/tests/retry_dispatcher_assertions.sql",
+    "supabase/tests/revoga_anon_em_ddl_assertions.sql",
     "supabase/tests/rls_test_suite.sql",
     "supabase/tests/role_helpers_matrix_assertions.sql",
     "supabase/tests/supply_outbox_diagnostics.sql",
@@ -125896,6 +125925,10 @@
    {
     "file": "supabase/migrations/20261027210000_r3_db_kpis_fixes.sql",
     "value": "manager"
+   },
+   {
+    "file": "supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql",
+    "value": "admin"
    }
   ],
   "comments": [
@@ -194100,6 +194133,21 @@
      "v_n"
     ]
    },
+   "_revoga_anon_em_ddl": {
+    "args": "",
+    "returns": "event_trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE r record; v_sql text; BEGIN FOR r IN SELECT c.schema_name, c.object_identity, c.object_type, c.objid FROM pg_event_trigger_ddl_commands() c WHERE c.schema_name = 'public' AND c.object_type IN ('table', 'view', 'foreign table', 'materialized view', 'sequence') LOOP IF r.objid IS NULL THEN CONTINUE; END IF; IF r.object_type = 'sequence' THEN v_sql := format('REVOKE ALL ON SEQUENCE %s FROM anon, authenticated', r.object_identity); ELSE v_sql := format('REVOKE ALL ON TABLE %s FROM anon', r.object_identity); v_sql := v_sql || format('; REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLE %s FROM authenticated', r.object_identity); END IF; BEGIN EXECUTE v_sql; EXCEPTION WHEN OTHERS THEN RAISE WAR …",
+    "raises": [],
+    "tables": [
+     "anon",
+     "authenticated",
+     "pg_event_trigger_ddl_commands"
+    ]
+   },
    "check_rls": {
     "args": "tbl_name text",
     "returns": "boolean",
@@ -206649,13 +206697,16 @@
    "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
    "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql",
    "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+   "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
+   "supabase/tests/revoga_anon_em_ddl_assertions.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
    "tests/migrations/canonical_hardening_contract_test.ts"
   ],
   "security_definer_fns": [
+   "_revoga_anon_em_ddl",
    "add_league_weekly_xp",
    "add_salesperson_xp",
    "admin_capture_rollback_snapshot",
@@ -212735,6 +212786,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_revoga_anon_em_ddl",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql"
    },
    {
     "kind": "grant",
@@ -235856,7 +235915,7 @@
   },
   "scripts/check-migrations.mjs": {
    "path": "scripts/check-migrations.mjs",
-   "lines": 208,
+   "lines": 222,
    "params": [
     {
      "name": "MIGRATIONS_DIR",
@@ -309731,6 +309790,18 @@
    "path": "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
    "lines": 167
   },
+  "supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql": {
+   "path": "supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql",
+   "lines": 172,
+   "role_checks": [
+    "admin"
+   ]
+  },
+  "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql": {
+   "path": "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
+   "lines": 78,
+   "uses_service_role": true
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 318,
@@ -309788,6 +309859,11 @@
     "WHERE order_number LIKE 'PED-%' AND created_at > now() - interval '5 minutes';"
    ]
   },
+  "supabase/tests/quote_to_sale_audit_failure_assertions.sql": {
+   "path": "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
+   "lines": 67,
+   "is_test": true
+  },
   "supabase/tests/retry_dispatcher_assertions.sql": {
    "path": "supabase/tests/retry_dispatcher_assertions.sql",
    "lines": 107,
@@ -309795,6 +309871,12 @@
    "errors": [
     ",\n    "
    ],
+   "uses_service_role": true
+  },
+  "supabase/tests/revoga_anon_em_ddl_assertions.sql": {
+   "path": "supabase/tests/revoga_anon_em_ddl_assertions.sql",
+   "lines": 50,
+   "is_test": true,
    "uses_service_role": true
   },
   "supabase/tests/rls_test_suite.sql": {
@@ -311889,10 +311971,23 @@
   }
  },
  "git": {
-  "sha": "324ed8639fccbfb584c06765c4147dbe4ff167ab",
+  "sha": "0d58dec521832f85aa35197dc2bb7533c4f188af",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "0d58dec",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): resgata auditoria que engolia falha e revoga anon em DDL novo (ex-#947) (#970)",
+    "files": [
+     "scripts/check-migrations.mjs",
+     "supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql",
+     "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
+     "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
+     "supabase/tests/revoga_anon_em_ddl_assertions.sql"
+    ]
+   },
    {
     "sha": "324ed86",
     "date": "2026-12-04",
@@ -312218,19 +312313,6 @@
      "src/pages/objecoesCriticas.ts",
      "src/pages/semFraseInventada.test.ts"
     ]
-   },
-   {
-    "sha": "9ea7d75",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(auth): matriz de permissoes passa a ter efeito de verdade (#902)",
-    "files": [
-     "src/components/settings/PermissionMatrix.tsx",
-     "src/components/settings/PermissionRoleCards.tsx",
-     "src/hooks/usePermissions.test.ts",
-     "src/hooks/usePermissions.ts",
-     "supabase/migrations/20261202200000_role_permissions_admin_curinga.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -312249,6 +312331,26 @@
    [
     ".github/workflows/migrations-drift.yml",
     2
+   ],
+   [
+    "scripts/check-migrations.mjs",
+    1
+   ],
+   [
+    "supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
+    1
+   ],
+   [
+    "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
+    1
+   ],
+   [
+    "supabase/tests/revoga_anon_em_ddl_assertions.sql",
+    1
    ],
    [
     "package-lock.json",
@@ -312292,26 +312394,6 @@
    ],
    [
     "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
-    1
-   ],
-   [
-    "docs/DR_PLAN.md",
-    1
-   ],
-   [
-    "supabase/functions/_shared/cron-job-auth.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261208160000_support_tickets_unique_nao_parcial.sql",
-    1
-   ],
-   [
-    "docs/runbooks/race-arena.md",
-    1
-   ],
-   [
-    "src/hooks/suppliers/useSupplierMutations.test.tsx",
     1
    ]
   ]
