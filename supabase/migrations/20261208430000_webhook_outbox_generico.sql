@@ -17,6 +17,10 @@
 -- tentativa por webhook (o laco de dispatch nao tem retry nem backoff). Uma
 -- indisponibilidade de 30 segundos no destino perde o evento para sempre.
 --
+-- types-drift: pre-migration
+-- A tabela webhook_outbox nasce no auto-apply pos-merge; o types.ts desta
+-- PR ja descreve o schema resultante. Ate o merge, o job Supabase Types
+-- Drift compara contra producao sem a tabela e acusa drift esperado.
 -- POR QUE OUTBOX, E NAO CHAMAR A FUNCTION DO TRIGGER
 -- `dispatch-webhook` exige JWT de usuario com role admin/gestor (index.ts:69 e
 -- :90). Uma trigger de banco nao tem JWT de usuario — entao ela nao pode
