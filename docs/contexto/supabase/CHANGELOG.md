@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-05 02:52 UTC
+
+- **cron jobs** adicionado (17): `252:expansion-detector-daily`, `253:qbr-scheduler-daily`, `254:qbr-generator-daily`, `255:compute-forecast-accuracy-daily`, `256:generate-executive-briefing-daily`, `257:snapshot-forecast-monthly`, `258:calibrate-win-probability-weekly`, `259:recompute-stage-baselines-weekly`, `260:detect-stuck-deals-hourly`, `261:engagement-score-recompute-daily`, `262:email-engagement-scorer-daily`, `263:send-time-optimizer-daily`, `264:winloss-webhook-dispatcher-5min`, `265:calculate-committee-coverage-daily`, `266:create-stagnant-tasks-daily`, `267:cleanup-expired-narrative-cache-hourly`, `268:slo-burn-rate-check-15min`
+- **functions** adicionado (1): `public._revoga_anon_em_ddl()`
+- **functions** alterado (5): `public.cleanup_expired_narrative_cache()`, `public.fn_check_slo_burn_rate()`, `public.fn_convert_quote_to_sale(_quote_id uuid)`, `public.has_role(_user_id uuid, _role app_role)`, `public.trigger_internal_edge_job(p_function_name text)`
+- **indexes** adicionado (1): `public.uniq_support_tickets_source_external`
+- **indexes** removido (1): `public.uniq_support_tickets_external`
+- **migrations** adicionado (4): `20261208160000_20261208160000_support_tickets_unique_nao_parcial`, `20261208300000_20261208300000_agenda_crons_orfaos`, `20261208450000_20261208450000_quote_to_sale_audit_failure_visivel`, `20261208451000_20261208451000_event_trigger_revoga_anon`
+
 ## 2026-12-04 20:45 UTC
 
 - **cron jobs** adicionado (2): `250:deal-risk-digest-daily`, `251:email-bulk-retry-15min`

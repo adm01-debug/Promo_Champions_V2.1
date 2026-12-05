@@ -81902,6 +81902,159 @@
           "jobname": "email-bulk-retry-15min",
           "schedule": "1-59/15 * * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('expansion-detector');",
+          "database": "postgres",
+          "jobid": 252,
+          "jobname": "expansion-detector-daily",
+          "schedule": "0 6 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('qbr-scheduler');",
+          "database": "postgres",
+          "jobid": 253,
+          "jobname": "qbr-scheduler-daily",
+          "schedule": "15 6 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('qbr-generator');",
+          "database": "postgres",
+          "jobid": 254,
+          "jobname": "qbr-generator-daily",
+          "schedule": "30 6 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('compute-forecast-accuracy');",
+          "database": "postgres",
+          "jobid": 255,
+          "jobname": "compute-forecast-accuracy-daily",
+          "schedule": "45 6 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('generate-executive-briefing');",
+          "database": "postgres",
+          "jobid": 256,
+          "jobname": "generate-executive-briefing-daily",
+          "schedule": "0 7 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('snapshot-forecast');",
+          "database": "postgres",
+          "jobid": 257,
+          "jobname": "snapshot-forecast-monthly",
+          "schedule": "0 3 1 * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('calibrate-win-probability');",
+          "database": "postgres",
+          "jobid": 258,
+          "jobname": "calibrate-win-probability-weekly",
+          "schedule": "0 4 * * 1",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('recompute-stage-baselines');",
+          "database": "postgres",
+          "jobid": 259,
+          "jobname": "recompute-stage-baselines-weekly",
+          "schedule": "20 4 * * 1",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('detect-stuck-deals');",
+          "database": "postgres",
+          "jobid": 260,
+          "jobname": "detect-stuck-deals-hourly",
+          "schedule": "10 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('engagement-score-recompute');",
+          "database": "postgres",
+          "jobid": 261,
+          "jobname": "engagement-score-recompute-daily",
+          "schedule": "40 2 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('email-engagement-scorer');",
+          "database": "postgres",
+          "jobid": 262,
+          "jobname": "email-engagement-scorer-daily",
+          "schedule": "50 2 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('send-time-optimizer');",
+          "database": "postgres",
+          "jobid": 263,
+          "jobname": "send-time-optimizer-daily",
+          "schedule": "0 3 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('winloss-webhook-dispatcher');",
+          "database": "postgres",
+          "jobid": 264,
+          "jobname": "winloss-webhook-dispatcher-5min",
+          "schedule": "*/5 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('calculate-committee-coverage');",
+          "database": "postgres",
+          "jobid": 265,
+          "jobname": "calculate-committee-coverage-daily",
+          "schedule": "30 5 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('create-stagnant-tasks');",
+          "database": "postgres",
+          "jobid": 266,
+          "jobname": "create-stagnant-tasks-daily",
+          "schedule": "0 8 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.cleanup_expired_narrative_cache();",
+          "database": "postgres",
+          "jobid": 267,
+          "jobname": "cleanup-expired-narrative-cache-hourly",
+          "schedule": "15 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.fn_check_slo_burn_rate();",
+          "database": "postgres",
+          "jobid": 268,
+          "jobname": "slo-burn-rate-check-15min",
+          "schedule": "*/15 * * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -83918,6 +84071,41 @@
         "owner": "postgres",
         "returns": "void",
         "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, public"
+        ],
+        "definition": null,
+        "definition_sha": "d89c36e57ffb1dbe",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "_revoga_anon_em_ddl",
+        "owner": "postgres",
+        "returns": "event_trigger",
+        "schema": "public",
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
@@ -86370,9 +86558,16 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
+          "code": [
+            {
+              "file": "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "267:cleanup-expired-narrative-cache-hourly"
+          ],
           "db": [],
           "triggers": [],
           "views": []
@@ -88251,10 +88446,16 @@
             {
               "file": "supabase/migrations/20261002000100_slo_burn_rate.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
-          "cron": [],
+          "code_total_files": 2,
+          "cron": [
+            "268:slo-burn-rate-check-15min"
+          ],
           "db": [],
           "triggers": [],
           "views": []
@@ -88393,7 +88594,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "86d19ea2f0162b9e",
+        "definition_sha": "2ae06ea98b022c02",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -91438,7 +91639,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 164,
+          "code_total_files": 165,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
@@ -96928,9 +97129,13 @@
             {
               "file": "supabase/migrations/20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
+              "hits": 16
             }
           ],
-          "code_total_files": 16,
+          "code_total_files": 17,
           "cron": [
             "36:notify-v4-quote-status-every-5min",
             "37:check-v4-callback-alerts-every-5min",
@@ -96959,7 +97164,22 @@
             "126:credit-dispatch-1min",
             "127:winloss-webhook-drain-5min",
             "250:deal-risk-digest-daily",
-            "251:email-bulk-retry-15min"
+            "251:email-bulk-retry-15min",
+            "252:expansion-detector-daily",
+            "253:qbr-scheduler-daily",
+            "254:qbr-generator-daily",
+            "255:compute-forecast-accuracy-daily",
+            "256:generate-executive-briefing-daily",
+            "257:snapshot-forecast-monthly",
+            "258:calibrate-win-probability-weekly",
+            "259:recompute-stage-baselines-weekly",
+            "260:detect-stuck-deals-hourly",
+            "261:engagement-score-recompute-daily",
+            "262:email-engagement-scorer-daily",
+            "263:send-time-optimizer-daily",
+            "264:winloss-webhook-dispatcher-5min",
+            "265:calculate-committee-coverage-daily",
+            "266:create-stagnant-tasks-daily"
           ],
           "db": [
             "public.admin_edge_cron_status"
@@ -96972,7 +97192,7 @@
           "search_path=public, net"
         ],
         "definition": null,
-        "definition_sha": "f1c80d513a15721f",
+        "definition_sha": "2b5ed32709531d1c",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -123902,13 +124122,13 @@
           "source",
           "external_id"
         ],
-        "definition": "CREATE UNIQUE INDEX uniq_support_tickets_external ON public.support_tickets USING btree (source, external_id) WHERE (external_id IS NOT NULL)",
+        "definition": "CREATE UNIQUE INDEX uniq_support_tickets_source_external ON public.support_tickets USING btree (source, external_id)",
         "is_primary": false,
         "is_unique": true,
         "is_valid": true,
         "method": "btree",
-        "name": "uniq_support_tickets_external",
-        "predicate": "(external_id IS NOT NULL)",
+        "name": "uniq_support_tickets_source_external",
+        "predicate": null,
         "schema": "public",
         "table": "support_tickets"
       },
@@ -136144,6 +136364,26 @@
         "name": "20261208120000_jsonb_pii_varredura_automatica",
         "statements": null,
         "version": "20261208120000"
+      },
+      {
+        "name": "20261208160000_support_tickets_unique_nao_parcial",
+        "statements": null,
+        "version": "20261208160000"
+      },
+      {
+        "name": "20261208300000_agenda_crons_orfaos",
+        "statements": null,
+        "version": "20261208300000"
+      },
+      {
+        "name": "20261208450000_quote_to_sale_audit_failure_visivel",
+        "statements": null,
+        "version": "20261208450000"
+      },
+      {
+        "name": "20261208451000_event_trigger_revoga_anon",
+        "statements": null,
+        "version": "20261208451000"
       }
     ],
     "policies": [

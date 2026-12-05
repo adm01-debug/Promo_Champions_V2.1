@@ -744,3 +744,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261202200000 | [20261202200000_role_permissions_admin_curinga](migrations/20261202200000_20261202200000_role_permissions_admin_curinga.sql) | 0 |
 | 20261204020000 | [20261204020000_cron_deal_risk_passa_pelo_dispatcher](migrations/20261204020000_20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql) | 0 |
 | 20261208120000 | [20261208120000_jsonb_pii_varredura_automatica](migrations/20261208120000_20261208120000_jsonb_pii_varredura_automatica.sql) | 0 |
+| 20261208160000 | [20261208160000_support_tickets_unique_nao_parcial](migrations/20261208160000_20261208160000_support_tickets_unique_nao_parcial.sql) | 0 |
+| 20261208300000 | [20261208300000_agenda_crons_orfaos](migrations/20261208300000_20261208300000_agenda_crons_orfaos.sql) | 0 |
+| 20261208450000 | [20261208450000_quote_to_sale_audit_failure_visivel](migrations/20261208450000_20261208450000_quote_to_sale_audit_failure_visivel.sql) | 0 |
+| 20261208451000 | [20261208451000_event_trigger_revoga_anon](migrations/20261208451000_20261208451000_event_trigger_revoga_anon.sql) | 0 |

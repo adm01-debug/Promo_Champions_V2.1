@@ -19,12 +19,12 @@ DECLARE
   v_reused_order boolean := false;
 BEGIN
   IF v_caller IS NULL THEN
-    RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
+    RAISE EXCEPTION '[NOT_AUTHENTICATED] SessÃ£o invÃ¡lida ou expirada' USING ERRCODE = '42501';
   END IF;
 
   SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE;
   IF NOT FOUND THEN
-    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION '[QUOTE_NOT_FOUND] OrÃ§amento nÃ£o encontrado' USING ERRCODE = 'P0002';
   END IF;
 
   IF v_quote.sale_id IS NOT NULL THEN
@@ -45,27 +45,27 @@ BEGIN
     SELECT id INTO v_caller_sp FROM public.salespeople
      WHERE auth_user_id = v_caller AND is_active = true LIMIT 1;
     IF v_caller_sp IS NULL OR v_caller_sp IS DISTINCT FROM v_quote.created_by THEN
-      RAISE EXCEPTION '[FORBIDDEN] Você não tem permissão para converter este orçamento' USING ERRCODE = '42501';
+      RAISE EXCEPTION '[FORBIDDEN] VocÃª nÃ£o tem permissÃ£o para converter este orÃ§amento' USING ERRCODE = '42501';
     END IF;
   END IF;
 
   IF v_quote.status NOT IN ('accepted','approved','won') THEN
-    RAISE EXCEPTION '[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %', v_quote.status USING ERRCODE = '22023';
+    RAISE EXCEPTION '[INVALID_STATUS] OrÃ§amento precisa estar aprovado/aceito. Status atual: %', v_quote.status USING ERRCODE = '22023';
   END IF;
 
   IF v_quote.total_value IS NULL OR v_quote.total_value < 0 THEN
-    RAISE EXCEPTION '[INVALID_TOTAL] Valor total do orçamento inválido' USING ERRCODE = '22023';
+    RAISE EXCEPTION '[INVALID_TOTAL] Valor total do orÃ§amento invÃ¡lido' USING ERRCODE = '22023';
   END IF;
 
   SELECT COUNT(*), COALESCE(SUM(total_price), 0)::numeric(15,2)
     INTO v_item_count, v_items_total FROM public.quote_items WHERE quote_id = _quote_id;
 
   IF v_item_count = 0 THEN
-    RAISE EXCEPTION '[EMPTY_ITEMS] Orçamento sem itens não pode virar venda' USING ERRCODE = '22023';
+    RAISE EXCEPTION '[EMPTY_ITEMS] OrÃ§amento sem itens nÃ£o pode virar venda' USING ERRCODE = '22023';
   END IF;
 
   IF ABS(v_items_total - v_quote.total_value) > 0.02 THEN
-    RAISE EXCEPTION '[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)',
+    RAISE EXCEPTION '[TOTAL_MISMATCH] Total do orÃ§amento (%) nÃ£o bate com a soma dos itens (%)',
       v_quote.total_value, v_items_total USING ERRCODE = '22023';
   END IF;
 
@@ -136,7 +136,20 @@ BEGIN
       jsonb_build_object('quote_id',_quote_id,'sale_id',v_sale_id,'order_id',v_order_id,
         'order_number',v_order_number,'total_value',v_quote.total_value,
         'item_count',v_item_count,'reused_order',v_reused_order));
-  EXCEPTION WHEN OTHERS THEN NULL; END;
+  EXCEPTION WHEN OTHERS THEN
+    -- F3066: nao engolir. A venda segue (efeito de negocio), mas a falha da
+    -- trilha de auditoria fica registrada e rastreavel.
+    BEGIN
+      INSERT INTO public.edge_call_failures (function_name, target_function, context, error_message)
+      VALUES ('fn_convert_quote_to_sale', 'audit_logs',
+        jsonb_build_object('quote_id', _quote_id, 'sale_id', v_sale_id,
+          'order_id', v_order_id, 'order_number', v_order_number,
+          'actor_id', v_caller),
+        'audit_log_insert_failed: ' || SQLERRM);
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'fn_convert_quote_to_sale: audit_logs e edge_call_failures falharam (%).', SQLERRM;
+    END;
+  END;
 
   RETURN jsonb_build_object('sale_id', v_sale_id, 'order_id', v_order_id,
     'order_number', v_order_number, 'items_count', v_item_count,

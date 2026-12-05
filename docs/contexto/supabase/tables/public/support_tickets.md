@@ -51,7 +51,7 @@
 | idx_support_tickets_account | btree | account_id | não | sim |  | `CREATE INDEX idx_support_tickets_account ON public.support_tickets USING btree (account_id)` |
 | idx_support_tickets_status | btree | status | não | sim |  | `CREATE INDEX idx_support_tickets_status ON public.support_tickets USING btree (status)` |
 | support_tickets_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX support_tickets_pkey ON public.support_tickets USING btree (id)` |
-| uniq_support_tickets_external | btree | source, external_id | sim | sim | `(external_id IS NOT NULL)` | `CREATE UNIQUE INDEX uniq_support_tickets_external ON public.support_tickets USING btree (source, external_id) WHERE (external_id IS NOT NULL)` |
+| uniq_support_tickets_source_external | btree | source, external_id | sim | sim |  | `CREATE UNIQUE INDEX uniq_support_tickets_source_external ON public.support_tickets USING btree (source, external_id)` |
 
 
 ## Policies (RLS)

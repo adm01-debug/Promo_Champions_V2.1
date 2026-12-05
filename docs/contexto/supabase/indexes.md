@@ -1221,7 +1221,7 @@ Uso e tamanho em `stats.md`.
 | public.support_tickets | idx_support_tickets_account | btree | account_id | não | sim |  |
 | public.support_tickets | idx_support_tickets_status | btree | status | não | sim |  |
 | public.support_tickets | support_tickets_pkey | btree | id | sim | sim |  |
-| public.support_tickets | uniq_support_tickets_external | btree | source, external_id | sim | sim | `(external_id IS NOT NULL)` |
+| public.support_tickets | uniq_support_tickets_source_external | btree | source, external_id | sim | sim |  |
 | public.task_assignments | idx_task_assignments_assigned_to | btree | assigned_to | não | sim |  |
 | public.task_assignments | idx_task_assignments_catalog | btree | catalog_id | não | sim |  |
 | public.task_assignments | idx_task_assignments_parent_recurrence | btree | parent_recurrence_id | não | sim |  |
