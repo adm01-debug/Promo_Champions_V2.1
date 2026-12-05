@@ -33,15 +33,10 @@ import { PipelineColumn } from './PipelineColumn';
 import { PipelineSelector } from './PipelineSelector';
 import { PipelineHealthScore } from './PipelineHealthScore';
 import { DealCard } from './DealCard';
-import { useNavigate } from 'react-router-dom';
+import { BoardShortcut } from './BoardShortcut';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RefreshCw, Zap, TrendingUp, Sparkles, Filter, Database } from 'lucide-react';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  TooltipProvider,
-} from '@/components/ui/tooltip';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { useDealProbabilities } from '@/hooks/useDealProbability';
 import { useLeadScores, useCalculateLeadScores } from '@/hooks/useLeadScoring';
@@ -96,7 +91,6 @@ export const PipelineBoard = () => {
     isRefetching: legacyRefetching,
   } = usePipelineDeals();
   const moveDeal = useMoveDeal();
-  const navigate = useNavigate();
   /**
    * Negócio que acabou de ir para "Perdido" e ainda não tem motivo.
    *
@@ -516,38 +510,20 @@ export const PipelineBoard = () => {
 
           {/* Etapa 7: Custom Field Orchestrator & RevOps Tools */}
           <div className="flex items-center gap-1 bg-background/40 p-1 rounded-xl border border-border/20">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 hover:text-primary"
-                  onClick={() => navigate('/configuracoes?tab=custom-fields')}
-                  aria-label="Campos Personalizados"
-                >
-                  <Database className="h-3.5 w-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="text-[10px] font-bold">
-                Campos Personalizados (Etapa 7)
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 hover:text-indigo-500"
-                  onClick={() => navigate('/admin')}
-                  aria-label="Regras de Automação"
-                >
-                  <Filter className="h-3.5 w-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="text-[10px] font-bold">
-                Regras de Automação (Etapa 2/8)
-              </TooltipContent>
-            </Tooltip>
+            <BoardShortcut
+              icon={Database}
+              label="Campos Personalizados"
+              hint="Campos Personalizados (Etapa 7)"
+              color="hover:text-primary"
+              to="/configuracoes?tab=custom-fields"
+            />
+            <BoardShortcut
+              icon={Filter}
+              label="Regras de Automação"
+              hint="Regras de Automação (Etapa 2/8)"
+              color="hover:text-indigo-500"
+              to="/admin"
+            />
           </div>
 
           <div className="h-6 w-px bg-border/20 mx-2" />
