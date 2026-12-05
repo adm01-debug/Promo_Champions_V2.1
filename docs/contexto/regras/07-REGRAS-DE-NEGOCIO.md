@@ -1,0 +1,5278 @@
+# 07 · REGRAS DE NEGÓCIO
+
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d748c39b4d` · branch `main` · 2026-12-05 06:53 UTC
+> Não edite à mão — regras humanas vão em `manual/`.
+
+## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
+
+_Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para `manual/regras.md` e preencha._
+
+## B. Quem pode ver/alterar o quê (RLS — conforme migrations do repo; schema real em `06`)
+
+| Tabela | Política | Comando | Roles | Modo | USING | WITH CHECK |
+|---|---|---|---|---|---|---|
+| `saved_filters` | Users manage own filters | ALL | public | permissive | `auth.uid() = user_id` |  |
+| `clients` | Admins and managers can delete clients | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `products` | Admins and managers can delete products | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `teams` | Admins and managers can delete teams | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `client_portfolio` | Admins and managers can delete client_portfolio | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `suppliers` | Admins and managers can delete suppliers | DELETE | public | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `deals` | Users can view active deals | SELECT | public | permissive | `deleted_at IS NULL AND ( true )` |  |
+| `clients` | Admins can view deleted records | SELECT | public | permissive | `deleted_at IS NOT NULL AND EXISTS ( SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND is_admin = true )` |  |
+| `deals` | Admins can view deleted deals | SELECT | public | permissive | `deleted_at IS NOT NULL AND EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND is_admin = true)` |  |
+| `activities` | Admins can view deleted activities | SELECT | public | permissive | `deleted_at IS NOT NULL AND EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND is_admin = true)` |  |
+| `products` | Admins can view deleted products | SELECT | public | permissive | `deleted_at IS NOT NULL AND EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND is_admin = true)` |  |
+| `suppliers` | Admins can view deleted suppliers | SELECT | public | permissive | `deleted_at IS NOT NULL AND EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND is_admin = true)` |  |
+| `teams` | Admins can view deleted teams | SELECT | public | permissive | `deleted_at IS NOT NULL AND EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND is_admin = true)` |  |
+| `deals` | Users can read deals if has permission | SELECT | public | permissive | `has_permission(auth.uid(), 'deals', 'read') OR assigned_to = auth.uid()` |  |
+| `deals` | Users can create deals if has permission | INSERT | public | permissive |  | `has_permission(auth.uid(), 'deals', 'create')` |
+| `deals` | Users can update deals if has permission | UPDATE | public | permissive | `has_permission(auth.uid(), 'deals', 'update') OR assigned_to = auth.uid()` |  |
+| `user_mfa_settings` | Users can update own MFA settings | UPDATE | public | permissive | `auth.uid() = user_id` |  |
+| `sales` | Users can delete own sales | DELETE | public | permissive | `salesperson_id = get_current_salesperson_id() OR is_admin_or_manager(auth.uid())` |  |
+| `clients` | Users can delete own clients | DELETE | public | permissive | `auth.uid() = user_id` |  |
+| `deals` | Users can view own deals | SELECT | public | permissive | `auth.uid() = user_id` |  |
+| `deals` | Users can insert own deals | INSERT | public | permissive |  | `auth.uid() = user_id` |
+| `deals` | Users can delete own deals | DELETE | public | permissive | `auth.uid() = user_id` |  |
+| `activities` | Users can view own activities | SELECT | public | permissive | `auth.uid() = user_id` |  |
+| `activities` | Users can delete own activities | DELETE | public | permissive | `auth.uid() = user_id` |  |
+| `products` | Everyone can view active products | SELECT | public | permissive | `active = true` |  |
+| `tasks` | Users can view own or assigned tasks | SELECT | public | permissive | `auth.uid() = user_id OR auth.uid() = assigned_to` |  |
+| `tasks` | Users can update assigned tasks | UPDATE | public | permissive | `auth.uid() = user_id OR auth.uid() = assigned_to` |  |
+| `tasks` | Users can delete own tasks | DELETE | public | permissive | `auth.uid() = user_id` |  |
+| `webhooks` | Users can view their own webhooks | SELECT | public | permissive | `auth.uid() = user_id` |  |
+| `webhooks` | Users can create their own webhooks | INSERT | public | permissive |  | `auth.uid() = user_id` |
+| `webhooks` | Users can update their own webhooks | UPDATE | public | permissive | `auth.uid() = user_id` |  |
+| `webhooks` | Users can delete their own webhooks | DELETE | public | permissive | `auth.uid() = user_id` |  |
+| `call_tracking` | Users can view their own call tracking | SELECT | public | permissive | `auth.uid() = user_id` |  |
+| `daily_challenges` | Users can view their own challenges | SELECT | public | permissive | `auth.uid() = user_id` |  |
+| `login_attempts` | Admins can view login attempts | SELECT | public | permissive | `EXISTS ( SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin' )` |  |
+| `deals` | Admins can do anything on deals | ALL | public | permissive | `EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role = 'admin' )` |  |
+| `deals` | Managers can view all deals | SELECT | public | permissive | `EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role IN ('manager', 'admin') )` |  |
+| `deals` | Users can view assigned deals | SELECT | public | permissive | `assigned_to = auth.uid() OR created_by = auth.uid()` |  |
+| `deals` | Users can update own deals | UPDATE | public | permissive | `assigned_to = auth.uid() OR created_by = auth.uid()` |  |
+| `deals` | Users can create deals | INSERT | public | permissive |  | `created_by = auth.uid()` |
+| `clients` | Admins full access clients | ALL | public | permissive | `EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role = 'admin' )` |  |
+| `clients` | Managers view all clients | SELECT | public | permissive | `EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role IN ('manager', 'admin') )` |  |
+| `clients` | Users view assigned clients | SELECT | public | permissive | `assigned_to = auth.uid() OR created_by = auth.uid()` |  |
+| `clients` | Users modify own clients | UPDATE | public | permissive | `assigned_to = auth.uid()` |  |
+| `clients` | Users create clients | INSERT | public | permissive |  | `created_by = auth.uid()` |
+| `activities` | Admins activities | ALL | public | permissive | `EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role = 'admin' )` |  |
+| `activities` | View activities of accessible deals | SELECT | public | permissive | `user_id = auth.uid() OR EXISTS ( SELECT 1 FROM deals WHERE deals.id = activities.deal_id AND (deals.assigned_to = auth.uid() OR deals.created_by = auth.uid()) ) OR EXISTS ( SELECT 1 FROM clients WHERE clients.id = activities.client_id AND (clients.assigned_to = auth.uid() OR clients.created_by = aut …` |  |
+| `activities` | Create own activities | INSERT | public | permissive |  | `user_id = auth.uid()` |
+| `activities` | Update own activities | UPDATE | public | permissive | `user_id = auth.uid()` |  |
+| `tasks` | View assigned tasks | SELECT | public | permissive | `assigned_to = auth.uid() OR created_by = auth.uid() OR EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role IN ('admin', 'manager') )` |  |
+| `tasks` | Create tasks | INSERT | public | permissive |  | `created_by = auth.uid()` |
+| `tasks` | Update tasks | UPDATE | public | permissive | `assigned_to = auth.uid() OR created_by = auth.uid()` |  |
+| `notes` | View own notes | SELECT | public | permissive | `user_id = auth.uid() OR is_public = true OR EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role = 'admin' )` |  |
+| `notes` | Create notes | INSERT | public | permissive |  | `user_id = auth.uid()` |
+| `notes` | Update own notes | UPDATE | public | permissive | `user_id = auth.uid()` |  |
+| `notes` | Delete own notes | DELETE | public | permissive | `user_id = auth.uid()` |  |
+| `users` | Users view own profile | SELECT | public | permissive | `id = auth.uid() OR EXISTS ( SELECT 1 FROM users u WHERE u.id = auth.uid() AND u.role IN ('admin', 'manager') )` |  |
+| `users` | Users update own profile | UPDATE | public | permissive | `id = auth.uid()` |  |
+| `users` | Admins full users access | ALL | public | permissive | `EXISTS ( SELECT 1 FROM users u WHERE u.id = auth.uid() AND u.role = 'admin' )` |  |
+| `quotes` | Admins can delete quotes | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `storage.objects` | Authenticated users can upload their own avatar | INSERT | authenticated | permissive |  | `bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]` |
+| `storage.objects` | Users can update their own avatar | UPDATE | authenticated | permissive | `bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]` |  |
+| `storage.objects` | Users can delete their own avatar | DELETE | authenticated | permissive | `bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]` |  |
+| `storage.objects` | Users can read own quote PDFs | SELECT | authenticated | permissive | `bucket_id = 'quote-pdfs' AND ( auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin_or_manager(auth.uid()) )` |  |
+| `storage.objects` | Users can delete own quote PDFs | DELETE | authenticated | permissive | `bucket_id = 'quote-pdfs' AND ( auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin_or_manager(auth.uid()) )` |  |
+| `storage.objects` | Service role can upload quote PDFs | INSERT | service_role | permissive |  | `bucket_id = 'quote-pdfs'` |
+| `storage.objects` | Service role can update quote PDFs | UPDATE | service_role | permissive | `bucket_id = 'quote-pdfs'` |  |
+| `error_logs` | Authenticated users can insert their own error logs | INSERT | authenticated | permissive |  | `auth.uid() IS NOT NULL AND (user_id IS NULL OR user_id = auth.uid())` |
+| `realtime.messages` | Scoped realtime subscriptions | ALL | authenticated | permissive | `topic LIKE 'realtime:public:%' OR topic = ('user:' \|\| auth.uid()::text) OR topic = ('presence:' \|\| auth.uid()::text)` | `topic LIKE 'realtime:public:%' OR topic = ('user:' \|\| auth.uid()::text) OR topic = ('presence:' \|\| auth.uid()::text)` |
+| `storage.objects` | report_owners_can_read_exports | SELECT | authenticated | permissive | `bucket_id = 'report-exports' AND (auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin_or_manager(auth.uid()))` |  |
+| `pipeline_coverage_recommendations` | Authenticated users can update coverage recommendations | UPDATE | authenticated | permissive | `true` |  |
+| `cadence_alert_templates` | Public write for alert templates | ALL | public | permissive | `true` |  |
+| `cadence_outcome_rules` | Public write for outcome rules | ALL | public | permissive | `true` |  |
+| `sales` | Admins and Managers can delete sales | DELETE | public | permissive | `public.is_admin_or_manager()` |  |
+| `sales` | sales_insert_policy | INSERT | authenticated | permissive |  | `true` |
+| `activities` | activities_select_policy | SELECT | authenticated | permissive | `true` |  |
+| `activities` | activities_insert_policy | INSERT | authenticated | permissive |  | `true` |
+| `sales_goals` | sales_goals_select_policy | SELECT | authenticated | permissive | `true` |  |
+| `activity_goals` | activity_goals_select_policy | SELECT | authenticated | permissive | `true` |  |
+| `achievements` | achievements_select_policy | SELECT | authenticated | permissive | `true` |  |
+| `achievements` | achievements_insert_policy | INSERT | authenticated | permissive |  | `true` |
+| `conversation_analyses` | conversation_analyses_select_policy | SELECT | authenticated | permissive | `true` |  |
+| `conversation_analyses` | conversation_analyses_insert_policy | INSERT | authenticated | permissive |  | `true` |
+| `storage.objects` | Users can list their own avatars | SELECT | authenticated | permissive | `bucket_id = 'avatars' AND (auth.uid())::text = (storage.foldername(name))[1]` |  |
+| `maintenance_log` | Deny writes to non-service on maintenance_log | ALL | anon, authenticated | restrictive | `true` | `false` |
+| `login_attempts` | Service role can insert login_attempts | INSERT | service_role | permissive |  | `true` |
+| `storage.objects` | Salespeople delete own call audio | DELETE | authenticated | permissive | `bucket_id = 'call-recordings' AND ( auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin_or_manager(auth.uid()) )` |  |
+| `storage.objects` | Salespeople read own call audio | SELECT | authenticated | permissive | `bucket_id = 'call-recordings' AND ( auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin_or_manager(auth.uid()) )` |  |
+| `storage.objects` | Salespeople upload own call audio | INSERT | authenticated | permissive |  | `bucket_id = 'call-recordings' AND auth.uid()::text = (storage.foldername(name))[1]` |
+| `storage.objects` | owner can read own report snapshots | SELECT | authenticated | permissive | `bucket_id = 'report-snapshots' AND ( public.is_admin_or_manager(auth.uid()) OR (storage.foldername(name))[1] = auth.uid()::text )` |  |
+| `storage.objects` | report_owners_can_write_exports | INSERT | authenticated | permissive |  | `bucket_id = 'report-exports' AND auth.uid()::text = (storage.foldername(name))[1]` |
+| `designs_inbound` | Admins e managers podem ler designs_inbound | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::app_role) OR public.has_role(auth.uid(), 'manager'::app_role) OR seller_email = auth.jwt() ->> 'email'` |  |
+| `supply_outbox` | supply_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `cadence_alert_templates` | Admins/managers can manage alert templates | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| `cadence_outcome_rules` | Admins/managers can manage outcome rules | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| `follow_up_audit_logs` | Admins and managers can update audit logs | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| `chat_messages` | Users can delete own chat_messages | DELETE | authenticated | permissive | `conversation_id IN ( SELECT chat_conversations.id FROM chat_conversations WHERE chat_conversations.salesperson_id = get_current_salesperson_id() )` |  |
+| `error_logs` | authenticated can insert error logs | INSERT | authenticated | permissive |  | `(user_id IS NULL) OR (user_id = auth.uid())` |
+| `credit_outbox` | credit_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `winloss_webhook_outbox` | winloss_webhook_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `page_analytics` | Admins can view all analytics | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
+| `_internal_secrets` | Deny all access to _internal_secrets | ALL | authenticated, anon | permissive | `false` | `false` |
+| `ab_tests` | Admins and managers can manage ab_tests | ALL | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `access_denied_logs` | Admins can view access logs | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))` |  |
+| `access_denied_logs` | Authenticated users can log access denied | INSERT | authenticated | permissive |  | `(user_id = auth.uid())` |
+| `access_denied_logs` | Authenticated users can log access denied events | INSERT | authenticated | permissive |  | `(auth.uid() = user_id)` |
+| `access_denied_logs` | Users can insert their own access logs | INSERT | PUBLIC | permissive |  | `(auth.uid() = user_id)` |
+| `account_activities` | Insert activities for accessible accounts | INSERT | authenticated | permissive |  | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_activities.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |
+| `account_activities` | View activities of accessible accounts | SELECT | authenticated | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_activities.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
+| `account_contacts` | Manage contacts of accessible accounts | ALL | authenticated | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_contacts.account_id) AND (a.owner_id = get_current_salesperson_id())))))` | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_contacts.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |
+| `account_contacts` | View contacts of accessible accounts | SELECT | authenticated | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_contacts.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
+| `account_plans` | Account plans owner or admin can read | SELECT | authenticated | permissive | `(is_admin_or_manager(auth.uid()) OR (created_by = auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_plans.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
+| `account_plans` | Account plans owner or admin can update | UPDATE | authenticated | permissive | `(is_admin_or_manager(auth.uid()) OR (created_by = auth.uid()) OR (EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = account_plans.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
+| `account_plans` | Owners or admins can insert account plans | INSERT | authenticated | permissive |  | `((created_by = auth.uid()) AND (is_admin_or_manager(auth.uid()) OR (created_by = auth.uid())))` |
+| `accounts` | Managers can delete accounts | DELETE | authenticated | permissive | `( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager)` |  |
+| `accounts` | Owners and managers can insert accounts | INSERT | authenticated | permissive |  | `(( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (owner_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))` |
+| `accounts` | Owners and managers can update accounts | UPDATE | authenticated | permissive | `(( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (owner_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))` | `(( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (owner_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))` |
+| `accounts` | Owners and managers can view accounts | SELECT | authenticated | permissive | `(( SELECT is_admin_or_manager(( SELECT auth.uid() AS uid)) AS is_admin_or_manager) OR (owner_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))` |  |
+| `achievements` | Authenticated users can read achievements | SELECT | authenticated | permissive | `true` |  |
+| `achievements` | Users can insert own achievements | INSERT | authenticated | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
+| `active_power_ups` | Users can insert own power_ups | INSERT | authenticated | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
+| `active_power_ups` | Users can view own or admin can view all power-ups | SELECT | authenticated | permissive | `((salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid()))) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
+| `active_sessions` | Admins can view all sessions | SELECT | PUBLIC | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| `active_sessions` | Users can delete own sessions | DELETE | authenticated | permissive | `(user_id = auth.uid())` |  |
+| `active_sessions` | Users can insert own sessions | INSERT | authenticated | permissive |  | `(user_id = auth.uid())` |
+| `active_sessions` | Users can read own sessions | SELECT | authenticated | permissive | `(user_id = auth.uid())` |  |
+| `active_sessions` | Users can update own sessions | UPDATE | authenticated | permissive | `(user_id = auth.uid())` |  |
+| `active_sessions` | Users can view own sessions | SELECT | PUBLIC | permissive | `(auth.uid() = user_id)` |  |
+| `activities` | Users can insert own activities | INSERT | PUBLIC | permissive |  | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |
+| `activities` | Users can read own activities or admins all | SELECT | PUBLIC | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
+| `activities` | Users can update own activities | UPDATE | PUBLIC | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
+| `activities` | admin_delete_activities | DELETE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `activity_audit_logs` | Users can view audit logs for their activities | SELECT | authenticated | permissive | `((EXISTS ( SELECT 1 FROM activities a WHERE ((a.id = activity_audit_logs.activity_id) AND (a.salesperson_id = get_current_salesperson_id())))) OR is_admin_or_manager(auth.uid()))` |  |
+| `activity_goals` | Admins can delete activity_goals | DELETE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `activity_goals` | Users can insert own activity_goals | INSERT | authenticated | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
+| `activity_goals` | Users can update own activity_goals | UPDATE | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
+| `activity_goals` | Users can view own activity_goals or admin | SELECT | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
+| `agenda_events` | Admins/Managers view all agenda events | SELECT | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `agenda_events` | Salespeople manage own agenda events | ALL | PUBLIC | permissive | `(salesperson_id = get_current_salesperson_id())` | `(salesperson_id = get_current_salesperson_id())` |
+| `ai_agent_actions` | View actions of accessible runs | SELECT | authenticated | permissive | `(EXISTS ( SELECT 1 FROM ai_agent_runs r WHERE ((r.id = ai_agent_actions.run_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)))))` |  |
+| `ai_agent_runs` | Cancel own agent runs | UPDATE | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role))` | `(((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role)) AND (status = 'cancelled'::text) AND (result IS NULL) AND (completed_at IS NULL) AND ((approved_by IS NULL) OR (approved_by = auth.uid())))` |
+| `ai_agent_runs` | Insert own pending agent runs | INSERT | authenticated | permissive |  | `(((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role)) AND (status = 'pending'::text) AND (approved_by IS NULL) AND (result IS NULL) AND (completed_at IS NULL) AND (steps = '[]'::jsonb))` |
+| `ai_agent_runs` | Salespeople view own agent runs | SELECT | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
+| `ai_narrative_cache` | Authenticated users can read cache | SELECT | authenticated | permissive | `true` |  |
+| `ai_narrative_cache` | Service role manages cache | ALL | service_role | permissive | `true` | `true` |
+| `ai_sales_insights` | Users can view insights for their sales | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM sales WHERE ((sales.id = ai_sales_insights.sale_id) AND (sales.salesperson_id = auth.uid()))))` |  |
+| `api_tokens` | Admins can manage API tokens | ALL | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
+| `api_tokens` | Users can see own tokens | SELECT | authenticated | permissive | `((created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
+| `app_config` | admin manager write app_config | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| `app_config` | authenticated read app_config | SELECT | authenticated | permissive | `true` |  |
+| `approval_decisions` | Admins and managers can create decisions | INSERT | authenticated | permissive |  | `(is_admin_or_manager(auth.uid()) AND (approver_id = auth.uid()))` |
+| `approval_decisions` | Users can view decisions on their requests | SELECT | authenticated | permissive | `(EXISTS ( SELECT 1 FROM approval_requests ar WHERE ((ar.id = approval_decisions.request_id) AND ((ar.requester_id = auth.uid()) OR is_admin_or_manager(auth.uid())))))` |  |
+| `approval_requests` | Admins and managers can update requests | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `approval_requests` | Users can create requests | INSERT | authenticated | permissive |  | `(requester_id = auth.uid())` |
+| `approval_requests` | Users can view own requests | SELECT | authenticated | permissive | `((requester_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
+| `approval_workflows` | Admins and managers can manage workflows | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| `approval_workflows` | Authenticated users can view active workflows | SELECT | authenticated | permissive | `(is_active = true)` |  |
+| `asset_usage_logs` | Users insert own usage logs | INSERT | authenticated | permissive |  | `(user_id = auth.uid())` |
+| `asset_usage_logs` | Users see own logs, managers see all | SELECT | authenticated | permissive | `((user_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
+| `audit_log` | Admins can view all audit logs | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM auth.users WHERE ((users.id = auth.uid()) AND ((users.raw_user_meta_data ->> 'role'::text) = 'admin'::text))))` |  |
+| `audit_log` | Users can view own audit logs | SELECT | PUBLIC | permissive | `(auth.uid() = user_id)` |  |
+| `audit_logs` | Admins can view audit logs | SELECT | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| `audit_logs` | Users can insert own audit entries | INSERT | authenticated | permissive |  | `(auth.uid() = actor_id)` |
+| `auto_task_queue_settings` | auto_task_queue_settings_admin_write | ALL | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
+| `auto_task_queue_settings` | auto_task_queue_settings_read_auth | SELECT | authenticated | permissive | `true` |  |
+| `automation_runs` | Authenticated users can view runs | SELECT | authenticated | permissive | `true` |  |
+| `automation_runs` | automation_runs_select_admin_manager | SELECT | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `automation_workflows` | Admins/managers manage workflows | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| `automation_workflows` | Authenticated users can view active workflows | SELECT | PUBLIC | permissive | `(auth.uid() IS NOT NULL)` |  |
+| `available_spins` | Own spins manage | ALL | authenticated | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
+| `available_spins` | Users can view own or admin can view all spins | SELECT | authenticated | permissive | `((salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid()))) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
+| `available_spins` | Users can view their own spins | SELECT | PUBLIC | permissive | `(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))` |  |
+| `battle_participants` | Admins can add battle participants | INSERT | authenticated | permissive |  | `is_admin_or_manager(auth.uid())` |
+| `battle_participants` | Admins can update participants | UPDATE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `battle_participants` | Authenticated can read battle_participants | SELECT | PUBLIC | permissive | `(auth.uid() IS NOT NULL)` |  |
+| `battle_participants` | Users can join battles as self | INSERT | authenticated | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
+| `bitrix24_sync_logs` | Admins and managers can view sync logs | SELECT | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `blocked_ips` | Admins can manage blocked_ips | ALL | PUBLIC | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
+| `buying_committee` | Users can manage committee for their sales | ALL | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM sales WHERE ((sales.id = buying_committee.sale_id) AND ((sales.salesperson_id = auth.uid()) OR (auth.uid() IN ( SELECT user_roles.user_id FROM user_roles WHERE (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role]))))))))` |  |
+| `buying_committee` | Users can view committee for their sales | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM sales WHERE ((sales.id = buying_committee.sale_id) AND ((sales.salesperson_id = auth.uid()) OR (auth.uid() IN ( SELECT user_roles.user_id FROM user_roles WHERE (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role]))))))))` |  |
+| `buying_committee_members` | bcm_delete | DELETE | PUBLIC | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |  |
+| `buying_committee_members` | bcm_insert | INSERT | PUBLIC | permissive |  | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |
+| `buying_committee_members` | bcm_select | SELECT | PUBLIC | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |  |
+| `buying_committee_members` | bcm_update | UPDATE | PUBLIC | permissive | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |  |
+| `buying_signals` | Admins e Managers podem ver sinais de compra | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role])))))` |  |
+| `cadence_ab_assignments` | Admins/managers manage ab assignments | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| `cadence_ab_assignments` | Authenticated can view ab assignments | SELECT | authenticated | permissive | `true` |  |
+| `cadence_ab_tests` | Admins/managers manage ab tests | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| `cadence_ab_tests` | Authenticated can view ab tests | SELECT | authenticated | permissive | `true` |  |
+| `cadence_advanced_stats` | Leitura pública autenticada para stats | SELECT | PUBLIC | permissive | `(auth.role() = 'authenticated'::text)` |  |
+| `cadence_alert_templates` | Authenticated read for alert templates | SELECT | authenticated | permissive | `true` |  |
+| `cadence_enrollment_rules` | Admins/managers can manage enrollment rules | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| `cadence_enrollment_rules` | Authenticated can view enrollment rules | SELECT | authenticated | permissive | `true` |  |
+| `cadence_funnel_rules` | Authenticated users can view funnel rules | SELECT | authenticated | permissive | `true` |  |
+| `cadence_funnel_rules` | Only admins can manage funnel rules | ALL | authenticated | permissive | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| `cadence_outcome_rules` | Authenticated read for outcome rules | SELECT | authenticated | permissive | `true` |  |
+| `cadence_steps` | Admins and managers can delete cadence_steps | DELETE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `cadence_steps` | Admins and managers can insert cadence_steps | INSERT | PUBLIC | permissive |  | `is_admin_or_manager(auth.uid())` |
+| `cadence_steps` | Admins and managers can update cadence_steps | UPDATE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `cadence_steps` | Authenticated users can read cadence_steps | SELECT | authenticated | permissive | `true` |  |
+| `cadence_tasks` | Users can delete own cadence_tasks | DELETE | authenticated | permissive | `((prospect_cadence_id IN ( SELECT prospect_cadences.id FROM prospect_cadences WHERE (prospect_cadences.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |  |
+| `cadence_tasks` | Users can insert own cadence_tasks | INSERT | authenticated | permissive |  | `((prospect_cadence_id IN ( SELECT prospect_cadences.id FROM prospect_cadences WHERE (prospect_cadences.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |
+| `cadence_tasks` | Users can update own cadence_tasks | UPDATE | authenticated | permissive | `((prospect_cadence_id IN ( SELECT prospect_cadences.id FROM prospect_cadences WHERE (prospect_cadences.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |  |
+| `cadence_tasks` | Users can view own cadence_tasks or admin | SELECT | authenticated | permissive | `((prospect_cadence_id IN ( SELECT prospect_cadences.id FROM prospect_cadences WHERE (prospect_cadences.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |  |
+| `cadences` | Admins and managers can delete cadences | DELETE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `cadences` | Admins and managers can insert cadences | INSERT | PUBLIC | permissive |  | `is_admin_or_manager(auth.uid())` |
+| `cadences` | Admins and managers can update cadences | UPDATE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `cadences` | Authenticated users can read cadences | SELECT | authenticated | permissive | `true` |  |
+| `call_coaching_scorecards` | ccs_read_authenticated | SELECT | authenticated | permissive | `true` |  |
+| `call_coaching_scorecards` | ccs_write_admin_manager | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+| `call_conversation_metrics` | ccm_select_authenticated | SELECT | authenticated | permissive | `true` |  |
+| `call_conversation_metrics` | ccm_write_admin_manager | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+| `call_critical_moments` | Authenticated users can insert critical moments | INSERT | PUBLIC | permissive |  | `(auth.uid() = owner_id)` |
+| `call_critical_moments` | Users can view own critical moments | SELECT | authenticated | permissive | `((get_current_salesperson_id() = salesperson_id) OR is_admin_or_manager(auth.uid()))` |  |
+| `call_critical_moments` | ccm_admin_delete | DELETE | PUBLIC | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR (owner_id = auth.uid()))` |  |
+| `call_critical_moments` | ccm_owner_read | SELECT | PUBLIC | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))` |  |
+| `call_critical_moments` | ccm_owner_update | UPDATE | PUBLIC | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))` |  |
+| `call_insights` | System inserts insights | INSERT | PUBLIC | permissive |  | `(EXISTS ( SELECT 1 FROM call_recordings r WHERE ((r.id = call_insights.recording_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |
+| `call_insights` | View insights via recording access | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM call_recordings r WHERE ((r.id = call_insights.recording_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |  |
+| `call_intelligence_triggers` | Allow read for all authenticated users | SELECT | PUBLIC | permissive | `(auth.role() = 'authenticated'::text)` |  |
+| `call_logs` | Delete own call logs | DELETE | PUBLIC | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
+| `call_logs` | Insert own call logs | INSERT | PUBLIC | permissive |  | `(owner_id = auth.uid())` |
+| `call_logs` | Update own call logs | UPDATE | PUBLIC | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
+| `call_logs` | View call logs | SELECT | PUBLIC | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
+| `call_metric_benchmarks` | cmb_select_authenticated | SELECT | authenticated | permissive | `true` |  |
+| `call_metric_benchmarks` | cmb_write_admin | ALL | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
+| `call_objection_analysis` | Admin/manager write objection analysis | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+| `call_objection_analysis` | Authenticated read objection analysis | SELECT | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
+| `call_objections` | Admin/manager write call objections | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+| `call_objections` | Authenticated read call objections | SELECT | authenticated | permissive | `true` |  |
+| `call_question_analysis` | auth read question analysis | SELECT | authenticated | permissive | `true` |  |
+| `call_question_analysis` | managers write question analysis | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+| `call_questions` | auth read questions | SELECT | authenticated | permissive | `true` |  |
+| `call_questions` | managers write questions | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+| `call_recording_ingest_jobs` | admin_can_read_all_ingest_jobs | SELECT | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| `call_recording_ingest_jobs` | salesperson_can_enqueue_own_ingest_jobs | INSERT | authenticated | permissive |  | `(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))` |
+| `call_recording_ingest_jobs` | salesperson_can_read_own_ingest_jobs | SELECT | authenticated | permissive | `(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))` |  |
+| `call_recordings` | Admins delete recordings | DELETE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `call_recordings` | Salespeople create own recordings | INSERT | PUBLIC | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
+| `call_recordings` | Salespeople update own recordings | UPDATE | PUBLIC | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
+| `call_recordings` | Salespeople view own recordings | SELECT | PUBLIC | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
+| `call_sentiment_timeline` | Service role manages sentiment timeline | ALL | PUBLIC | permissive | `(auth.role() = 'service_role'::text)` | `(auth.role() = 'service_role'::text)` |
+| `call_sentiment_timeline` | View sentiment of own/managed recordings | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM call_recordings cr WHERE ((cr.id = call_sentiment_timeline.recording_id) AND ((cr.salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)))))` |  |
+| `call_transcripts` | System inserts transcripts | INSERT | PUBLIC | permissive |  | `(EXISTS ( SELECT 1 FROM call_recordings r WHERE ((r.id = call_transcripts.recording_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |
+| `call_transcripts` | View transcripts via recording access | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM call_recordings r WHERE ((r.id = call_transcripts.recording_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |  |
+| `campaign_health_alerts` | admin can delete campaign health alerts | DELETE | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| `campaign_health_alerts` | owner or admin can view campaign health alerts | SELECT | authenticated | permissive | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
+| `category_metrics` | Admins and managers can delete category_metrics | DELETE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `category_metrics` | Admins and managers can insert category_metrics | INSERT | PUBLIC | permissive |  | `is_admin_or_manager(auth.uid())` |
+| `category_metrics` | Admins and managers can update category_metrics | UPDATE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `category_metrics` | Authenticated users can read category_metrics | SELECT | authenticated | permissive | `true` |  |
+| `challenge_progress` | Users can read own challenge_progress | SELECT | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
+| `channel_credentials` | Owners can delete their credentials | DELETE | authenticated | permissive | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
+| `channel_credentials` | Owners can insert their credentials | INSERT | authenticated | permissive |  | `(owner_id = auth.uid())` |
+| `channel_credentials` | Owners can update their credentials | UPDATE | authenticated | permissive | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
+| `channel_credentials` | Owners can view their credentials | SELECT | authenticated | permissive | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
+| `channel_interactions` | Users can create own interactions | INSERT | PUBLIC | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
+| `channel_interactions` | Users can delete own interactions | DELETE | PUBLIC | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
+| `channel_interactions` | Users can update own interactions | UPDATE | PUBLIC | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
+| `channel_interactions` | Users can view own interactions | SELECT | PUBLIC | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
+| `chat_conversations` | Users can delete own chat_conversations | DELETE | authenticated | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
+| `chat_conversations` | Users can insert own chat_conversations | INSERT | authenticated | permissive |  | `(salesperson_id = get_current_salesperson_id())` |
+| `chat_conversations` | Users can read own chat_conversations | SELECT | authenticated | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
+| `chat_conversations` | Users can update own chat_conversations | UPDATE | authenticated | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
+| `chat_messages` | Users can insert own chat_messages | INSERT | authenticated | permissive |  | `(conversation_id IN ( SELECT chat_conversations.id FROM chat_conversations WHERE (chat_conversations.salesperson_id = get_current_salesperson_id())))` |
+| `chat_messages` | Users can read own chat_messages | SELECT | authenticated | permissive | `(conversation_id IN ( SELECT chat_conversations.id FROM chat_conversations WHERE (chat_conversations.salesperson_id = get_current_salesperson_id())))` |  |
+| `churn_alert_settings` | Admins manage churn alert settings | ALL | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
+| `churn_alert_settings` | Anyone authenticated can read churn alert settings | SELECT | authenticated | permissive | `true` |  |
+| `circuit_breaker_events` | Admin/manager can log circuit breaker events | INSERT | authenticated | permissive |  | `is_admin_or_manager(auth.uid())` |
+| `circuit_breaker_events` | Admins and managers can view circuit breaker events | SELECT | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `circuit_breaker_events` | Admins can delete circuit breaker events | DELETE | PUBLIC | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| `client_churn_alerts_state` | Admins can view all churn alert state | SELECT | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| `client_churn_alerts_state` | Users can view their own churn alert state | SELECT | authenticated | permissive | `(salesperson_id = auth.uid())` |  |
+| `client_interactions` | Allow authenticated users to insert interactions | INSERT | PUBLIC | permissive |  | `(auth.role() = 'authenticated'::text)` |
+| `client_interactions` | Portfolio interactions readable | SELECT | PUBLIC | permissive | `(is_admin_or_manager(auth.uid()) OR (auth.uid() = user_id) OR (client_id IN ( SELECT client_portfolio.client_id FROM client_portfolio WHERE (client_portfolio.salesperson_id = get_current_salesperson_id()))))` |  |
+| `client_interactions` | Users can insert own interactions | INSERT | authenticated | permissive |  | `(auth.uid() = user_id)` |
+| `client_interactions` | Users can view own interactions | SELECT | authenticated | permissive | `((auth.uid() = user_id) OR is_admin_or_manager(auth.uid()))` |  |
+| `client_portfolio` | Users can insert own client_portfolio | INSERT | authenticated | permissive |  | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |
+| `client_portfolio` | Users can read own client_portfolio | SELECT | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
+| `client_portfolio` | Users can update own client_portfolio | UPDATE | authenticated | permissive | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
+| `client_portfolio` | admin_delete_client_portfolio | DELETE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `client_renewals` | Client renewals scoped visibility | SELECT | PUBLIC | permissive | `(is_admin_or_manager(auth.uid()) OR (client_id IN ( SELECT client_portfolio.client_id FROM client_portfolio WHERE (client_portfolio.salesperson_id = get_current_salesperson_id()))))` |  |
+| `clients` | Admins and managers can insert clients | INSERT | PUBLIC | permissive |  | `is_admin_or_manager(auth.uid())` |
+| `clients` | Admins and managers can update clients | UPDATE | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `clients` | Users can insert own clients | INSERT | PUBLIC | permissive |  | `(auth.uid() = user_id)` |
+| `clients` | Users can read assigned clients | SELECT | authenticated | permissive | `((id IN ( SELECT client_portfolio.client_id FROM client_portfolio WHERE (client_portfolio.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |  |
+| `clients` | Users can update own clients | UPDATE | PUBLIC | permissive | `(auth.uid() = user_id)` |  |
+| `clients` | Users can view own clients | SELECT | PUBLIC | permissive | `(auth.uid() = user_id)` |  |
+| `clients` | admin_delete_clients | DELETE | authenticated | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `coaching_actions` | Admin or manager delete coaching | DELETE | PUBLIC | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
+| `coaching_actions` | Admin or manager insert coaching | INSERT | PUBLIC | permissive |  | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+| `coaching_actions` | Salesperson updates own coaching status | UPDATE | PUBLIC | permissive | `((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
+| `coaching_actions` | Salesperson views own coaching | SELECT | PUBLIC | permissive | `((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
+| `coaching_opportunities` | coaching_opp_read_authenticated | SELECT | authenticated | permissive | `true` |  |
+| `coaching_opportunities` | coaching_opp_write_admin_manager | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+| `coaching_scorecard_config` | Allow read for all authenticated users | SELECT | PUBLIC | permissive | `(auth.role() = 'authenticated'::text)` |  |
+| `coaching_sessions` | Admins and managers manage all coaching sessions | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
+| `coaching_sessions` | Coaches manage their own sessions | ALL | authenticated | permissive | `(coach_id = auth.uid())` | `(coach_id = auth.uid())` |
+| `coaching_sessions` | Salespeople view their own sessions | SELECT | authenticated | permissive | `(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))` |  |
+| `coaching_skill_benchmarks` | coaching_bench_read_authenticated | SELECT | authenticated | permissive | `true` |  |
+| … +818 linhas — lista completa em `context.json` | | | | | | |
+
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
+
+| Tabela | Coluna | Regra |
+|---|---|---|
+| `saved_filters` | `id` | default gen_random_uuid() |
+| `saved_filters` | `user_id` | obrigatório |
+| `saved_filters` | `entity_type` | obrigatório |
+| `saved_filters` | `name` | obrigatório |
+| `saved_filters` | `filters` | default '{}'::jsonb |
+| `saved_filters` | `is_default` | default false |
+| `saved_filters` | `created_at` | default now() |
+| `saved_filters` | `updated_at` | default now() |
+| `entity_versions` | `id` | default gen_random_uuid() |
+| `entity_versions` | `entity_type` | obrigatório |
+| `entity_versions` | `entity_id` | obrigatório |
+| `entity_versions` | `version_number` | obrigatório |
+| `entity_versions` | `data` | default '{}'::jsonb |
+| `entity_versions` | `changed_at` | default now() |
+| `audit_log` | `id` | default gen_random_uuid() |
+| `audit_log` | `table_name` | obrigatório |
+| `audit_log` | `record_id` | obrigatório |
+| `audit_log` | `action` | obrigatório |
+| `audit_log` | `created_at` | default now() |
+| `sales` | `id` | default gen_random_uuid() |
+| `sales` | `client_name` | obrigatório |
+| `sales` | `product_name` | obrigatório |
+| `sales` | `amount` | obrigatório |
+| `sales` | `status` | default 'pending'::text |
+| `sales` | `category` | default 'subscription'::text |
+| `sales` | `created_at` | default now() |
+| `sales` | `updated_at` | default now() |
+| `sales` | `source` | default 'other'::text |
+| `sales` | `stock_reduced` | default false |
+| `sales` | `enrichment_data` | default '{}'::jsonb |
+| `sales` | `enrichment_status` | default 'pending'::text |
+| `sales` | `ai_prediction_score` | default 0 |
+| `sales` | `whatsapp_status` | default 'not_connected'::text |
+| `sales` | `is_first_sale` | default false |
+| `sales` | `version` | default 1 |
+| `daily_metrics` | `id` | default gen_random_uuid() |
+| `daily_metrics` | `date` | obrigatório |
+| `daily_metrics` | `revenue` | default 0 |
+| `daily_metrics` | `revenue_goal` | default 0 |
+| `daily_metrics` | `new_clients` | default 0 |
+| `daily_metrics` | `total_sales` | default 0 |
+| `daily_metrics` | `conversion_rate` | default 0 |
+| `daily_metrics` | `avg_ticket` | default 0 |
+| `daily_metrics` | `created_at` | default now() |
+| `category_metrics` | `id` | default gen_random_uuid() |
+| `category_metrics` | `date` | obrigatório |
+| `category_metrics` | `category` | obrigatório |
+| `category_metrics` | `percentage` | default 0 |
+| `category_metrics` | `created_at` | default now() |
+| `salespeople` | `id` | default gen_random_uuid() |
+| `salespeople` | `name` | obrigatório |
+| `salespeople` | `commission_rate` | default 10.00 |
+| `salespeople` | `is_active` | default true |
+| `salespeople` | `created_at` | default now() |
+| `salespeople` | `updated_at` | default now() |
+| `salespeople` | `role` | default 'hybrid'::salesperson_role |
+| `salespeople` | `score_total` | default 0 |
+| `salespeople` | `notify_sales_in_app` | default true |
+| `salespeople` | `notify_sales_email` | default false |
+| `sales_goals` | `id` | default gen_random_uuid() |
+| `sales_goals` | `salesperson_id` | obrigatório |
+| `sales_goals` | `month` | obrigatório |
+| `sales_goals` | `goal_amount` | default 0 |
+| `sales_goals` | `created_at` | default now() |
+| `deal_outcomes` | `id` | default gen_random_uuid() |
+| `deal_outcomes` | `outcome` | obrigatório |
+| `deal_outcomes` | `reason` | obrigatório |
+| `deal_outcomes` | `created_at` | default now() |
+| `deal_stage_history` | `id` | default gen_random_uuid() |
+| `deal_stage_history` | `stage` | obrigatório |
+| `deal_stage_history` | `entered_at` | default now() |
+| `deal_stage_history` | `is_backfilled` | default false |
+| `objections_library` | `id` | default gen_random_uuid() |
+| `objections_library` | `objection` | obrigatório |
+| `objections_library` | `response` | obrigatório |
+| `objections_library` | `category` | default 'general'::text |
+| `objections_library` | `effectiveness_score` | default 0 |
+| `objections_library` | `usage_count` | default 0 |
+| `objections_library` | `created_at` | default now() |
+| `objections_library` | `updated_at` | default now() |
+| `objections_library` | `tags` | default '{}'::text[] |
+| `notification_preferences` | `id` | default gen_random_uuid() |
+| `notification_preferences` | `email` | obrigatório |
+| `notification_preferences` | `is_active` | default true |
+| `notification_preferences` | `frequency` | default 'daily'::text |
+| `notification_preferences` | `notify_stagnant_deals` | default true |
+| `notification_preferences` | `notify_inactive_clients` | default true |
+| `notification_preferences` | `notify_at_risk_goals` | default true |
+| `notification_preferences` | `stagnant_threshold_days` | default 14 |
+| `notification_preferences` | `inactive_threshold_days` | default 60 |
+| `notification_preferences` | `preferred_time` | default '08:00:00'::time |
+| `notification_preferences` | `created_at` | default now() |
+| `notification_preferences` | `updated_at` | default now() |
+| `notification_preferences` | `consecutive_days_threshold` | default 3 |
+| `tasks` | `id` | default gen_random_uuid() |
+| `tasks` | `title` | obrigatório |
+| `tasks` | `priority` | default 'medium'::task_priority |
+| `tasks` | `status` | default 'pending'::task_status |
+| `tasks` | `task_type` | default 'other'::task_type |
+| `tasks` | `due_date` | default CURRENT_DATE |
+| `tasks` | `created_at` | default now() |
+| `tasks` | `updated_at` | default now() |
+| `playbooks` | `id` | default gen_random_uuid() |
+| `playbooks` | `stage` | obrigatório |
+| `playbooks` | `title` | obrigatório |
+| `playbooks` | `created_at` | default now() |
+| `playbooks` | `updated_at` | default now() |
+| `playbook_items` | `id` | default gen_random_uuid() |
+| `playbook_items` | `playbook_id` | obrigatório |
+| `playbook_items` | `content` | obrigatório |
+| `playbook_items` | `item_order` | default 0 |
+| `playbook_items` | `is_required` | default false |
+| `playbook_items` | `item_type` | default 'checklist'::text |
+| `playbook_items` | `created_at` | default now() |
+| `playbook_progress` | `id` | default gen_random_uuid() |
+| `playbook_progress` | `playbook_item_id` | obrigatório |
+| `playbook_progress` | `sale_id` | obrigatório |
+| `playbook_progress` | `completed_at` | default now() |
+| `lead_scores` | `id` | default gen_random_uuid() |
+| `lead_scores` | `sale_id` | obrigatório |
+| `lead_scores` | `score` | default 0 |
+| `lead_scores` | `factors` | default '{}'::jsonb |
+| `lead_scores` | `calculated_at` | default now() |
+| `lead_scores` | `created_at` | default now() |
+| `lead_scores` | `updated_at` | default now() |
+| `activities` | `id` | default gen_random_uuid() |
+| `activities` | `activity_type` | obrigatório |
+| `activities` | `outcome` | obrigatório |
+| `activities` | `created_at` | default now() |
+| `activities` | `lead_status` | default 'prospect'::text |
+| `activities` | `qualification_score` | default 0 |
+| `cadences` | `id` | default gen_random_uuid() |
+| `cadences` | `name` | obrigatório |
+| `cadences` | `is_active` | default true |
+| `cadences` | `created_at` | default now() |
+| `cadences` | `updated_at` | default now() |
+| `cadences` | `cadence_type` | default 'prospecting'::cadence_type |
+| `cadence_steps` | `id` | default gen_random_uuid() |
+| `cadence_steps` | `cadence_id` | obrigatório |
+| `cadence_steps` | `day_number` | default 1 |
+| `cadence_steps` | `action_type` | obrigatório |
+| `cadence_steps` | `title` | obrigatório |
+| `cadence_steps` | `step_order` | default 0 |
+| `cadence_steps` | `created_at` | default now() |
+| `cadence_steps` | `needs_approval` | default false |
+| `cadence_steps` | `singu_variables` | default '[]'::jsonb |
+| `cadence_steps` | `task_type` | default 'manual'::text |
+| `prospect_cadences` | `id` | default gen_random_uuid() |
+| `prospect_cadences` | `cadence_id` | obrigatório |
+| `prospect_cadences` | `status` | default 'active'::text |
+| `prospect_cadences` | `started_at` | default now() |
+| `prospect_cadences` | `current_step` | default 0 |
+| `prospect_cadences` | `created_at` | default now() |
+| `prospect_cadences` | `updated_at` | default now() |
+| `prospect_cadences` | `enrollment_source` | default 'manual'::text |
+| `prospect_cadences` | `funnel_stage` | default 'new'::text |
+| `cadence_tasks` | `id` | default gen_random_uuid() |
+| `cadence_tasks` | `prospect_cadence_id` | obrigatório |
+| `cadence_tasks` | `cadence_step_id` | obrigatório |
+| `cadence_tasks` | `scheduled_date` | obrigatório |
+| `cadence_tasks` | `status` | default 'pending'::text |
+| `cadence_tasks` | `created_at` | default now() |
+| `cadence_tasks` | `priority` | default 'normal'::text |
+| `cadence_tasks` | `task_type` | default 'manual'::text |
+| `cadence_tasks` | `updated_at` | obrigatório |
+| `activity_goals` | `id` | default gen_random_uuid() |
+| `activity_goals` | `salesperson_id` | obrigatório |
+| `activity_goals` | `calls_goal` | default 30 |
+| `activity_goals` | `emails_goal` | default 20 |
+| `activity_goals` | `meetings_goal` | default 3 |
+| `activity_goals` | `linkedin_goal` | default 10 |
+| `activity_goals` | `whatsapp_goal` | default 15 |
+| `activity_goals` | `created_at` | default now() |
+| `activity_goals` | `updated_at` | default now() |
+| `achievements` | `id` | default gen_random_uuid() |
+| `achievements` | `salesperson_id` | obrigatório |
+| `achievements` | `achievement_type` | default 'daily_goal'::text |
+| `achievements` | `achievement_date` | default CURRENT_DATE |
+| `achievements` | `details` | default '{}'::jsonb |
+| `achievements` | `created_at` | default now() |
+| `salesperson_xp` | `id` | default gen_random_uuid() |
+| `salesperson_xp` | `salesperson_id` | obrigatório |
+| `salesperson_xp` | `total_xp` | default 0 |
+| `salesperson_xp` | `current_level` | default 1 |
+| `salesperson_xp` | `xp_to_next_level` | default 100 |
+| `salesperson_xp` | `created_at` | default now() |
+| `salesperson_xp` | `updated_at` | default now() |
+| `xp_history` | `id` | default gen_random_uuid() |
+| `xp_history` | `salesperson_id` | obrigatório |
+| `xp_history` | `xp_amount` | obrigatório |
+| `xp_history` | `source_type` | obrigatório |
+| `xp_history` | `created_at` | default now() |
+| `clients` | `id` | default gen_random_uuid() |
+| `clients` | `name` | obrigatório |
+| `clients` | `total_value` | default 0 |
+| `clients` | `created_at` | default now() |
+| `clients` | `updated_at` | default now() |
+| `clients` | `email_verified` | default false |
+| `clients` | `phone_verified` | default false |
+| `clients` | `is_activated` | default false |
+| `products` | `id` | default gen_random_uuid() |
+| `products` | `name` | obrigatório |
+| `products` | `category` | default 'subscription'::text |
+| `products` | `price` | default 0 |
+| `products` | `sales_count` | default 0 |
+| `products` | `rating` | default 0 |
+| `products` | `status` | default 'ativo'::text |
+| `products` | `created_at` | default now() |
+| `products` | `updated_at` | default now() |
+| `products` | `stock_quantity` | default 0 |
+| `products` | `min_stock_level` | default 5 |
+| `user_roles` | `id` | default gen_random_uuid() |
+| `user_roles` | `user_id` | obrigatório |
+| `user_roles` | `role` | default 'salesperson'::app_role |
+| `user_roles` | `created_at` | default now() |
+| `user_roles` | `updated_at` | default now() |
+| `access_denied_logs` | `id` | default gen_random_uuid() |
+| `access_denied_logs` | `user_id` | obrigatório |
+| `access_denied_logs` | `attempted_path` | obrigatório |
+| `access_denied_logs` | `created_at` | default now() |
+| `security_alert_settings` | `id` | default gen_random_uuid() |
+| `security_alert_settings` | `spike_threshold` | default 5 |
+| `security_alert_settings` | `time_window_hours` | default 1 |
+| `security_alert_settings` | `cooldown_hours` | default 24 |
+| `security_alert_settings` | `created_at` | default now() |
+| `security_alert_settings` | `updated_at` | default now() |
+| `security_alert_history` | `id` | default gen_random_uuid() |
+| `security_alert_history` | `alert_type` | default 'access_denied_spike'::text |
+| `security_alert_history` | `recipients` | obrigatório |
+| `security_alert_history` | `access_count` | obrigatório |
+| `security_alert_history` | `time_window_hours` | obrigatório |
+| `security_alert_history` | `threshold_used` | obrigatório |
+| `security_alert_history` | `created_at` | default now() |
+| `circuit_breaker_events` | `id` | default gen_random_uuid() |
+| `circuit_breaker_events` | `circuit_name` | obrigatório |
+| `circuit_breaker_events` | `event_type` | obrigatório |
+| `circuit_breaker_events` | `failure_count` | default 0 |
+| `circuit_breaker_events` | `details` | default '{}'::jsonb |
+| `circuit_breaker_events` | `created_at` | default now() |
+| `teams` | `id` | default gen_random_uuid() |
+| `teams` | `name` | obrigatório |
+| `teams` | `is_active` | default true |
+| `teams` | `inactivity_days` | default 365 |
+| `teams` | `created_at` | default now() |
+| `teams` | `updated_at` | default now() |
+| `team_closers` | `id` | default gen_random_uuid() |
+| `team_closers` | `team_id` | obrigatório |
+| `team_closers` | `closer_id` | obrigatório |
+| `team_closers` | `created_at` | default now() |
+| `icp_data` | `id` | default gen_random_uuid() |
+| `icp_data` | `client_id` | obrigatório |
+| `icp_data` | `is_icp_match` | default false |
+| `icp_data` | `created_at` | default now() |
+| `icp_data` | `updated_at` | default now() |
+| `icp_data` | `icp_score` | default 0 |
+| `client_portfolio` | `id` | default gen_random_uuid() |
+| `client_portfolio` | `client_id` | obrigatório |
+| `client_portfolio` | `salesperson_id` | obrigatório |
+| `client_portfolio` | `status` | default 'inactive'::text |
+| `client_portfolio` | `assigned_at` | default now() |
+| `client_portfolio` | `source` | default 'database'::text |
+| `client_portfolio` | `created_at` | default now() |
+| `client_portfolio` | `updated_at` | default now() |
+| `client_portfolio` | `is_active` | default true |
+| `lead_routing_log` | `id` | default gen_random_uuid() |
+| `lead_routing_log` | `routing_reason` | obrigatório |
+| `lead_routing_log` | `created_at` | default now() |
+| `portfolio_settings` | `id` | default gen_random_uuid() |
+| `portfolio_settings` | `setting_key` | obrigatório |
+| `portfolio_settings` | `setting_value` | obrigatório |
+| `portfolio_settings` | `updated_at` | default now() |
+| `bitrix24_sync_logs` | `id` | default gen_random_uuid() |
+| `bitrix24_sync_logs` | `sync_type` | default 'sync-all'::text |
+| `bitrix24_sync_logs` | `status` | default 'success'::text |
+| `bitrix24_sync_logs` | `companies_from_bitrix` | default 0 |
+| `bitrix24_sync_logs` | `companies_to_bitrix` | default 0 |
+| `bitrix24_sync_logs` | `deals_from_bitrix` | default 0 |
+| `bitrix24_sync_logs` | `deals_to_bitrix` | default 0 |
+| `bitrix24_sync_logs` | `triggered_by` | default 'manual'::text |
+| `bitrix24_sync_logs` | `created_at` | default now() |
+| `sdr_alert_history` | `id` | default gen_random_uuid() |
+| `sdr_alert_history` | `created_at` | default now() |
+| `sdr_alert_history` | `triggered_by` | default 'cron'::text |
+| `sdr_alert_history` | `sdrs_notified` | default 0 |
+| `sdr_alert_history` | `threshold_used` | default 3 |
+| `sdr_alert_history` | `sdr_details` | default '[]'::jsonb |
+| `sdr_alert_history` | `admin_emails` | default '{}'::text[] |
+| `email_logs` | `id` | default gen_random_uuid() |
+| `email_logs` | `function_name` | obrigatório |
+| `email_logs` | `recipient_email` | obrigatório |
+| `email_logs` | `status` | default 'sent'::text |
+| `email_logs` | `metadata` | default '{}'::jsonb |
+| `email_logs` | `created_at` | default now() |
+| `chat_conversations` | `id` | default gen_random_uuid() |
+| `chat_conversations` | `salesperson_id` | obrigatório |
+| `chat_conversations` | `title` | default 'Nova |
+| `chat_conversations` | `created_at` | default now() |
+| `chat_conversations` | `updated_at` | default now() |
+| `chat_messages` | `id` | default gen_random_uuid() |
+| `chat_messages` | `conversation_id` | obrigatório |
+| … +2697 linhas — lista completa em `context.json` | | |
+
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
+
+| Trigger | Quando | Tabela | Executa | Condição |
+|---|---|---|---|---|
+| on_auth_user_created_role | AFTER INSERT | `auth.users` | `handle_new_user_role` |  |
+| audit_soft_delete_clients | AFTER UPDATE | `clients` | `log_soft_delete` |  |
+| audit_soft_delete_deals | AFTER UPDATE | `deals` | `log_soft_delete` |  |
+| log_deals_access | AFTER INSERT OR UPDATE OR DELETE | `deals` | `log_data_access` |  |
+| audit_deals | AFTER INSERT OR UPDATE OR DELETE | `deals` | `audit_trigger_func` |  |
+| audit_clients | AFTER INSERT OR UPDATE OR DELETE | `clients` | `audit_trigger_func` |  |
+| audit_users | AFTER INSERT OR UPDATE OR DELETE | `users` | `audit_trigger_func` |  |
+| audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
+| update_cadence_tasks_updated_at | BEFORE UPDATE | `cadence_tasks` | `update_updated_at_column` |  |
+| trg_designs_inbound_updated_at | BEFORE UPDATE | `designs_inbound` | `set_designs_inbound_updated_at` |  |
+| trg_supply_enqueue_from_order_item | AFTER INSERT | `order_items` | `tg_supply_enqueue_from_order_item` |  |
+| trg_order_marca_primeira_venda | BEFORE INSERT | `orders` | `tg_order_marca_primeira_venda` |  |
+| trg_credit_enqueue_from_order | AFTER INSERT | `orders` | `tg_credit_enqueue_from_order` |  |
+| trg_award_sale_xp | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_award_sale_xp` |  |
+| trg_winloss_outbox_updated_at | BEFORE UPDATE | `winloss_webhook_outbox` | `tg_winloss_outbox_touch_updated_at` |  |
+| trg_winloss_enqueue_from_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `tg_winloss_enqueue_from_sale` |  |
+| trg_auto_assign_lead_on_sale | AFTER INSERT | `sales` | `tg_auto_assign_lead_on_sale` | `NEW.salesperson_id IS NULL` |
+| set_updated_at | BEFORE UPDATE | `account_contacts` | `handle_updated_at` |  |
+| trg_account_contacts_updated_at | BEFORE UPDATE | `account_contacts` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `account_plans` | `handle_updated_at` |  |
+| update_account_plans_updated_at | BEFORE UPDATE | `account_plans` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `accounts` | `handle_updated_at` |  |
+| trg_accounts_updated_at | BEFORE UPDATE | `accounts` | `update_updated_at_column` |  |
+| audit_activities_trigger | AFTER UPDATE | `activities` | `audit_activity_changes` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `activities` | `audit_log_row_change` |  |
+| tr_maintain_streaks | AFTER INSERT | `activities` | `maintain_sales_streaks` |  |
+| tr_performance_update_activities | AFTER INSERT OR UPDATE | `activities` | `handle_performance_update` |  |
+| tr_sync_battle_score_activities | AFTER INSERT OR UPDATE | `activities` | `sync_battle_score` |  |
+| tr_sync_bets_activities | AFTER INSERT OR DELETE OR UPDATE | `activities` | `sync_performance_bets` |  |
+| tr_sync_combo_activities | AFTER INSERT | `activities` | `sync_combo_on_activity` |  |
+| trg_activities_auto_pause | AFTER INSERT | `activities` | `trg_activities_auto_pause_sequences` |  |
+| update_bets_on_activity | AFTER INSERT OR UPDATE | `activities` | `trigger_update_performance_bets` |  |
+| set_updated_at | BEFORE UPDATE | `activity_goals` | `handle_updated_at` |  |
+| update_activity_goals_updated_at | BEFORE UPDATE | `activity_goals` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `agenda_events` | `handle_updated_at` |  |
+| update_agenda_events_updated_at | BEFORE UPDATE | `agenda_events` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `ai_agent_runs` | `handle_updated_at` |  |
+| trg_ai_agent_runs_updated_at | BEFORE UPDATE | `ai_agent_runs` | `update_updated_at_column` |  |
+| trg_ai_narrative_cache_updated_at | BEFORE UPDATE | `ai_narrative_cache` | `update_updated_at_column` |  |
+| trg_audit_api_tokens | AFTER INSERT OR DELETE OR UPDATE | `api_tokens` | `process_audit_log` |  |
+| set_updated_at | BEFORE UPDATE | `approval_requests` | `handle_updated_at` |  |
+| update_approval_requests_updated_at | BEFORE UPDATE | `approval_requests` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `approval_workflows` | `handle_updated_at` |  |
+| update_approval_workflows_updated_at | BEFORE UPDATE | `approval_workflows` | `update_updated_at_column` |  |
+| on_asset_influence_boost | AFTER INSERT | `asset_usage_logs` | `notify_asset_influence_boost` |  |
+| trg_asset_view_increment | AFTER INSERT | `asset_usage_logs` | `increment_asset_view_count` |  |
+| trg_auto_task_queue_settings_updated_at | BEFORE UPDATE | `auto_task_queue_settings` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `automation_workflows` | `handle_updated_at` |  |
+| trg_automation_workflows_updated_at | BEFORE UPDATE | `automation_workflows` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `available_spins` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `blocked_ips` | `handle_updated_at` |  |
+| update_blocked_ips_updated_at | BEFORE UPDATE | `blocked_ips` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `buying_committee` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `buying_committee_members` | `handle_updated_at` |  |
+| trg_bcm_updated_at | BEFORE UPDATE | `buying_committee_members` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `cadence_ab_tests` | `handle_updated_at` |  |
+| update_ab_tests_updated_at | BEFORE UPDATE | `cadence_ab_tests` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `cadence_alert_templates` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `cadence_enrollment_rules` | `handle_updated_at` |  |
+| update_enrollment_rules_updated_at | BEFORE UPDATE | `cadence_enrollment_rules` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `cadence_funnel_rules` | `handle_updated_at` |  |
+| update_cadence_funnel_rules_updated_at | BEFORE UPDATE | `cadence_funnel_rules` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `cadence_outcome_rules` | `handle_updated_at` |  |
+| trg_award_xp_on_quote_cadence_task_complete | AFTER UPDATE | `cadence_tasks` | `award_xp_on_quote_cadence_task_complete` |  |
+| set_updated_at | BEFORE UPDATE | `cadences` | `handle_updated_at` |  |
+| update_cadences_updated_at | BEFORE UPDATE | `cadences` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `call_critical_moments` | `handle_updated_at` |  |
+| tr_critical_moment_health | AFTER INSERT OR UPDATE | `call_critical_moments` | `trigger_recalculate_deal_health` |  |
+| trg_ccm_updated_at | BEFORE UPDATE | `call_critical_moments` | `update_updated_at_column` |  |
+| trg_notify_critical_moment | AFTER INSERT | `call_critical_moments` | `notify_critical_moment_created` |  |
+| set_updated_at | BEFORE UPDATE | `call_metric_benchmarks` | `handle_updated_at` |  |
+| call_recording_ingest_jobs_updated_at | BEFORE UPDATE | `call_recording_ingest_jobs` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `call_recordings` | `handle_updated_at` |  |
+| trg_auto_coaching_after_summary | AFTER INSERT OR UPDATE OF SUMMARIZED_AT | `call_recordings` | `trigger_auto_coaching_on_recording` |  |
+| trg_recording_generate_coaching | AFTER INSERT OR UPDATE OF TRANSCRIPT | `call_recordings` | `trg_recording_generate_coaching` |  |
+| update_call_recordings_updated_at | BEFORE UPDATE | `call_recordings` | `update_updated_at_column` |  |
+| trg_campaign_health_alerts_updated | BEFORE UPDATE | `campaign_health_alerts` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `challenge_progress` | `handle_updated_at` |  |
+| update_challenge_progress_updated_at | BEFORE UPDATE | `challenge_progress` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `channel_credentials` | `handle_updated_at` |  |
+| trg_channel_credentials_updated_at | BEFORE UPDATE | `channel_credentials` | `update_updated_at_column` |  |
+| trg_auto_pause_cadence_on_response | AFTER INSERT | `channel_interactions` | `auto_pause_cadence_on_response` |  |
+| set_updated_at | BEFORE UPDATE | `chat_conversations` | `handle_updated_at` |  |
+| update_chat_conversations_updated_at | BEFORE UPDATE | `chat_conversations` | `update_updated_at_column` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `client_portfolio` | `audit_log_row_change` |  |
+| set_updated_at | BEFORE UPDATE | `client_portfolio` | `handle_updated_at` |  |
+| update_client_portfolio_updated_at | BEFORE UPDATE | `client_portfolio` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `client_renewals` | `handle_updated_at` |  |
+| update_client_renewals_updated_at | BEFORE UPDATE | `client_renewals` | `update_updated_at_column` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `clients` | `audit_log_row_change` |  |
+| log_clients_access | AFTER INSERT OR DELETE OR UPDATE | `clients` | `log_data_access` |  |
+| set_updated_at | BEFORE UPDATE | `clients` | `handle_updated_at` |  |
+| tr_auto_add_client_portfolio | AFTER INSERT | `clients` | `auto_add_client_to_portfolio` |  |
+| update_clients_updated_at | BEFORE UPDATE | `clients` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `coaching_actions` | `handle_updated_at` |  |
+| trg_coaching_actions_updated_at | BEFORE UPDATE | `coaching_actions` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `coaching_sessions` | `handle_updated_at` |  |
+| update_coaching_sessions_updated_at | BEFORE UPDATE | `coaching_sessions` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `cohort_analyses` | `handle_updated_at` |  |
+| update_cohort_analyses_updated_at | BEFORE UPDATE | `cohort_analyses` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `combo_tracking` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `commercial_approval_requests` | `handle_updated_at` |  |
+| update_commercial_approvals_updated_at | BEFORE UPDATE | `commercial_approval_requests` | `update_updated_at_column` |  |
+| trg_notify_bonus_paid | AFTER INSERT OR UPDATE OF STATUS | `commission_bonus_awards` | `notify_salesperson_on_bonus_paid` | `(new.status = 'paid'::text)` |
+| update_commission_bonus_awards_updated_at | BEFORE UPDATE | `commission_bonus_awards` | `update_updated_at_column` |  |
+| update_commission_bonuses_updated_at | BEFORE UPDATE | `commission_bonuses` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `commission_rules` | `handle_updated_at` |  |
+| update_commission_rules_updated_at | BEFORE UPDATE | `commission_rules` | `update_updated_at_column` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `commissions` | `audit_log_row_change` |  |
+| set_updated_at | BEFORE UPDATE | `commissions` | `handle_updated_at` |  |
+| trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `commissions` | `enforce_status_transition` |  |
+| update_commissions_updated_at | BEFORE UPDATE | `commissions` | `update_updated_at_column` |  |
+| tr_competitor_mention_health | AFTER INSERT OR UPDATE | `competitor_mentions` | `trigger_recalculate_deal_health` |  |
+| on_competitor_price_update | AFTER INSERT | `competitors_pricing` | `check_price_threats` |  |
+| set_updated_at | BEFORE UPDATE | `competitors_registry` | `handle_updated_at` |  |
+| trg_competitors_registry_updated_at | BEFORE UPDATE | `competitors_registry` | `update_updated_at_column` |  |
+| update_consent_records_updated_at | BEFORE UPDATE | `consent_records` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `contact_engagement_score` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `contact_send_time_profile` | `handle_updated_at` |  |
+| trg_recompute_engagement_on_signal | AFTER INSERT OR UPDATE | `contact_send_time_profile` | `trg_recompute_engagement` |  |
+| set_updated_at | BEFORE UPDATE | `cs_tickets` | `handle_updated_at` |  |
+| update_cs_tickets_updated_at | BEFORE UPDATE | `cs_tickets` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `custom_reports` | `handle_updated_at` |  |
+| update_custom_reports_updated_at | BEFORE UPDATE | `custom_reports` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `daily_challenge_progress` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `daily_challenges` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `dashboard_layouts` | `handle_updated_at` |  |
+| trg_data_subject_requests_guard_payload | BEFORE INSERT OR UPDATE OF PAYLOAD | `data_subject_requests` | `data_subject_requests_guard_payload` |  |
+| update_data_subject_requests_updated_at | BEFORE UPDATE | `data_subject_requests` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `deal_committee_coverage` | `handle_updated_at` |  |
+| trg_snapshot_committee_coverage | AFTER INSERT OR UPDATE | `deal_committee_coverage` | `snapshot_committee_coverage` |  |
+| update_committee_coverage_updated_at | BEFORE UPDATE | `deal_committee_coverage` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `deal_health_scores` | `handle_updated_at` |  |
+| trg_deal_health_scores_updated | BEFORE UPDATE | `deal_health_scores` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `deal_stakeholders` | `handle_updated_at` |  |
+| update_deal_stakeholders_updated_at | BEFORE UPDATE | `deal_stakeholders` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `deal_velocity_predictions` | `handle_updated_at` |  |
+| trg_dvp_updated_at | BEFORE UPDATE | `deal_velocity_predictions` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `demand_forecasts` | `handle_updated_at` |  |
+| update_demand_forecasts_updated_at | BEFORE UPDATE | `demand_forecasts` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `dialer_queues` | `handle_updated_at` |  |
+| trg_dialer_queues_updated | BEFORE UPDATE | `dialer_queues` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `digital_signatures` | `handle_updated_at` |  |
+| update_digital_signatures_updated_at | BEFORE UPDATE | `digital_signatures` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `email_bulk_drafts` | `handle_updated_at` |  |
+| trg_email_bulk_drafts_recovery | BEFORE UPDATE | `email_bulk_drafts` | `track_bulk_draft_recovery` |  |
+| trg_email_bulk_drafts_updated | BEFORE UPDATE | `email_bulk_drafts` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `email_bulk_jobs` | `handle_updated_at` |  |
+| trg_email_bulk_jobs_updated | BEFORE UPDATE | `email_bulk_jobs` | `update_updated_at_column` |  |
+| trg_snapshot_engagement_score | AFTER INSERT OR UPDATE | `email_engagement_scores` | `snapshot_engagement_score` |  |
+| trg_email_tracking_to_cadence_intent | AFTER INSERT | `email_tracking_events` | `trg_process_email_tracking_event` |  |
+| set_updated_at | BEFORE UPDATE | `enriched_company_intelligence` | `handle_updated_at` |  |
+| update_enriched_company_intelligence_updated_at | BEFORE UPDATE | `enriched_company_intelligence` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `expansion_opportunities` | `handle_updated_at` |  |
+| trg_exp_opps_uat | BEFORE UPDATE | `expansion_opportunities` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `expansion_playbooks` | `handle_updated_at` |  |
+| trg_exp_playbooks_uat | BEFORE UPDATE | `expansion_playbooks` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `external_seller_map` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `feature_flags` | `handle_updated_at` |  |
+| update_feature_flags_updated_at | BEFORE UPDATE | `feature_flags` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `follow_up_settings` | `handle_updated_at` |  |
+| tr_template_versioning | BEFORE UPDATE | `follow_up_settings` | `handle_template_versioning` |  |
+| set_updated_at | BEFORE UPDATE | `follow_up_templates` | `handle_updated_at` |  |
+| update_follow_up_templates_updated_at | BEFORE UPDATE | `follow_up_templates` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `follow_up_territory_rules` | `handle_updated_at` |  |
+| update_follow_up_territory_rules_updated_at | BEFORE UPDATE | `follow_up_territory_rules` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `geo_blocked_regions` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `icp_data` | `handle_updated_at` |  |
+| trig_update_icp_score | BEFORE INSERT OR UPDATE | `icp_data` | `fn_calculate_icp_score` |  |
+| update_icp_data_updated_at | BEFORE UPDATE | `icp_data` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `icp_parameters` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `integration_autotest_settings` | `handle_updated_at` |  |
+| trg_integration_autotest_settings_updated | BEFORE UPDATE | `integration_autotest_settings` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `integration_connections` | `handle_updated_at` |  |
+| trg_integration_connections_updated | BEFORE UPDATE | `integration_connections` | `update_updated_at_column` |  |
+| trg_integration_secret_refs_updated_at | BEFORE UPDATE | `integration_secret_refs` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `inventory_levels` | `handle_updated_at` |  |
+| update_inventory_levels_updated_at | BEFORE UPDATE | `inventory_levels` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `ip_whitelist` | `handle_updated_at` |  |
+| update_ip_whitelist_updated_at | BEFORE UPDATE | `ip_whitelist` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `lead_routing_rules` | `handle_updated_at` |  |
+| trg_lead_routing_rules_updated | BEFORE UPDATE | `lead_routing_rules` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `lead_score_explanations` | `handle_updated_at` |  |
+| trg_lead_score_explanations_updated | BEFORE UPDATE | `lead_score_explanations` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `lead_scores` | `handle_updated_at` |  |
+| trg_lead_scores_history | AFTER INSERT OR UPDATE OF SCORE | `lead_scores` | `record_lead_score_history` |  |
+| update_lead_scores_updated_at | BEFORE UPDATE | `lead_scores` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `league_members` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `message_templates` | `handle_updated_at` |  |
+| update_message_templates_updated_at | BEFORE UPDATE | `message_templates` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `monthly_sales_summary` | `handle_updated_at` |  |
+| check_mood_value | BEFORE INSERT OR UPDATE | `mood_entries` | `validate_mood_value` |  |
+| set_updated_at | BEFORE UPDATE | `mql_qualifications` | `handle_updated_at` |  |
+| update_mql_qualifications_updated_at | BEFORE UPDATE | `mql_qualifications` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `notification_preferences` | `handle_updated_at` |  |
+| update_notification_preferences_updated_at | BEFORE UPDATE | `notification_preferences` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `objection_library` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `objections_library` | `handle_updated_at` |  |
+| update_objections_library_updated_at | BEFORE UPDATE | `objections_library` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `onboarding_journeys` | `handle_updated_at` |  |
+| trg_onb_journeys_uat | BEFORE UPDATE | `onboarding_journeys` | `update_updated_at_column` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `orders` | `audit_log_row_change` |  |
+| set_updated_at | BEFORE UPDATE | `orders` | `handle_updated_at` |  |
+| trg_log_order_creation | AFTER INSERT | `orders` | `log_order_creation` |  |
+| trg_log_order_status_change | BEFORE UPDATE OF STATUS | `orders` | `log_order_status_change` |  |
+| set_updated_at | BEFORE UPDATE | `outbound_messages` | `handle_updated_at` |  |
+| trg_outbound_messages_updated_at | BEFORE UPDATE | `outbound_messages` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `password_reset_requests` | `handle_updated_at` |  |
+| update_password_reset_requests_updated_at | BEFORE UPDATE | `password_reset_requests` | `update_updated_at_column` |  |
+| update_performance_bets_updated_at | BEFORE UPDATE | `performance_bets` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `person_intelligence` | `handle_updated_at` |  |
+| update_person_intelligence_updated_at | BEFORE UPDATE | `person_intelligence` | `update_updated_at_column` |  |
+| trg_pab_updated_at | BEFORE UPDATE | `personal_assistant_briefings` | `update_updated_at_column` |  |
+| trg_pa_nudges_protect | BEFORE UPDATE | `personal_assistant_nudges` | `protect_pa_nudge_content` |  |
+| trg_pa_nudges_updated_at | BEFORE UPDATE | `personal_assistant_nudges` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `pipelines` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `playbooks` | `handle_updated_at` |  |
+| update_playbooks_updated_at | BEFORE UPDATE | `playbooks` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `portfolio_settings` | `handle_updated_at` |  |
+| update_portfolio_settings_updated_at | BEFORE UPDATE | `portfolio_settings` | `update_updated_at_column` |  |
+| audit_soft_delete_products | AFTER UPDATE | `products` | `log_soft_delete` |  |
+| set_updated_at | BEFORE UPDATE | `products` | `handle_updated_at` |  |
+| update_products_updated_at | BEFORE UPDATE | `products` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `progressive_goals` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `prospect_cadences` | `handle_updated_at` |  |
+| trg_generate_cadence_tasks | AFTER INSERT | `prospect_cadences` | `generate_cadence_tasks` |  |
+| update_prospect_cadences_updated_at | BEFORE UPDATE | `prospect_cadences` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `push_subscriptions` | `handle_updated_at` |  |
+| update_push_subscriptions_updated_at | BEFORE UPDATE | `push_subscriptions` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `qbr_schedule` | `handle_updated_at` |  |
+| trg_qbr_schedule_uat | BEFORE UPDATE | `qbr_schedule` | `update_updated_at_column` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `quotes` | `audit_log_row_change` |  |
+| bump_version | BEFORE UPDATE | `quotes` | `bump_row_version` |  |
+| set_updated_at | BEFORE UPDATE | `quotes` | `handle_updated_at` |  |
+| trg_auto_enroll_quote_cadence | AFTER INSERT OR UPDATE OF STATUS | `quotes` | `auto_enroll_quote_cadence` |  |
+| trg_award_xp_on_quote_approved_via_cadence | AFTER UPDATE | `quotes` | `award_xp_on_quote_approved_via_cadence` |  |
+| trg_convert_quote_to_order | AFTER INSERT OR UPDATE OF STATUS | `quotes` | `convert_quote_to_order` |  |
+| trg_enqueue_v4_callback | AFTER UPDATE OF STATUS | `quotes` | `enqueue_v4_callback` |  |
+| update_quotes_updated_at | BEFORE UPDATE | `quotes` | `update_updated_at_column` |  |
+| trg_auto_map_inbound_seller | AFTER INSERT OR UPDATE OF SELLER_EMAIL | `quotes_inbound` | `fn_auto_map_inbound_seller` |  |
+| trg_normalize_quotes_inbound | BEFORE INSERT OR UPDATE | `quotes_inbound` | `fn_normalize_quotes_inbound` |  |
+| trg_quotes_inbound_ordering_guard | BEFORE INSERT OR UPDATE | `quotes_inbound` | `fn_quotes_inbound_ordering_guard` |  |
+| trg_quotes_inbound_updated_at | BEFORE UPDATE | `quotes_inbound` | `set_quotes_inbound_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `race_cars` | `handle_updated_at` |  |
+| trg_race_cars_guard_counters | BEFORE INSERT OR UPDATE | `race_cars` | `race_cars_guard_counters` |  |
+| trg_race_cars_updated | BEFORE UPDATE | `race_cars` | `update_updated_at_column` |  |
+| validate_race_event_trigger | BEFORE INSERT | `race_events` | `validate_race_event` |  |
+| set_updated_at | BEFORE UPDATE | `race_rivalries_persistent` | `handle_updated_at` |  |
+| update_race_rivalries_persistent_updated_at | BEFORE UPDATE | `race_rivalries_persistent` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `race_seasons` | `handle_updated_at` |  |
+| trg_race_seasons_updated | BEFORE UPDATE | `race_seasons` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `race_teams` | `handle_updated_at` |  |
+| update_race_teams_updated_at | BEFORE UPDATE | `race_teams` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `race_user_preferences` | `handle_updated_at` |  |
+| trg_race_user_preferences_updated_at | BEFORE UPDATE | `race_user_preferences` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `rate_limit_settings` | `handle_updated_at` |  |
+| update_rate_limit_settings_updated_at | BEFORE UPDATE | `rate_limit_settings` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `renewals` | `handle_updated_at` |  |
+| trg_renewals_uat | BEFORE UPDATE | `renewals` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `report_schedules` | `handle_updated_at` |  |
+| update_report_schedules_updated_at | BEFORE UPDATE | `report_schedules` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `revenue_forecasts` | `handle_updated_at` |  |
+| trg_forecast_cache_invalidate | AFTER UPDATE | `revenue_forecasts` | `trg_invalidate_forecast_narrative_cache` |  |
+| update_revenue_forecasts_updated_at | BEFORE UPDATE | `revenue_forecasts` | `update_updated_at_column` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `sales` | `audit_log_row_change` |  |
+| bump_version | BEFORE UPDATE | `sales` | `bump_row_version` |  |
+| refresh_monthly_summary_on_sale | AFTER INSERT OR DELETE OR UPDATE | `sales` | `trigger_refresh_monthly_summary` |  |
+| set_updated_at | BEFORE UPDATE | `sales` | `handle_updated_at` |  |
+| tr_auto_followup_on_sale | AFTER UPDATE | `sales` | `auto_create_sale_followup` |  |
+| tr_handle_sale_commissions | AFTER INSERT OR UPDATE | `sales` | `handle_sale_commissions` |  |
+| tr_handle_stock_on_sale | AFTER UPDATE | `sales` | `handle_stock_management` |  |
+| tr_manage_stock | BEFORE INSERT OR UPDATE | `sales` | `manage_stock_on_sale` |  |
+| tr_notify_sale_victory | AFTER UPDATE | `sales` | `fn_notify_victory` | `(new.deal_status = 'completed'::deal_status)` |
+| tr_performance_update_sales | AFTER INSERT OR UPDATE | `sales` | `handle_performance_update` |  |
+| tr_set_sdr_id | BEFORE INSERT | `sales` | `set_sdr_id_on_insert` |  |
+| tr_sync_battle_score_sales | AFTER INSERT OR UPDATE | `sales` | `sync_battle_score` |  |
+| tr_sync_bets_sales | AFTER INSERT OR DELETE OR UPDATE | `sales` | `sync_performance_bets` |  |
+| tr_sync_territory | AFTER INSERT OR DELETE OR UPDATE | `sales` | `sync_territory_ownership` |  |
+| tr_territory_conquest | AFTER INSERT | `sales` | `handle_territory_conquest` |  |
+| tr_update_client_ltv | AFTER INSERT OR UPDATE | `sales` | `update_client_ltv_on_sale` |  |
+| tr_update_client_total_value | AFTER INSERT OR DELETE OR UPDATE | `sales` | `handle_client_ltv_update` |  |
+| tr_update_client_value | AFTER INSERT OR DELETE OR UPDATE | `sales` | `update_client_total_value` |  |
+| tr_update_product_stock | AFTER INSERT OR UPDATE | `sales` | `update_product_stock` |  |
+| tr_victory_sale | AFTER UPDATE | `sales` | `auto_victory_post` | `(old.deal_status IS DISTINCT FROM new.deal_status)` |
+| trg_auto_create_commission | AFTER INSERT OR UPDATE OF STATUS | `sales` | `auto_create_commission` |  |
+| trg_auto_enroll_on_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `auto_enroll_in_cadence` |  |
+| trg_auto_forecast_category | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `auto_set_forecast_category` |  |
+| trg_auto_link_sale_to_account | BEFORE INSERT OR UPDATE OF CLIENT_NAME | `sales` | `auto_link_sale_to_account` |  |
+| trg_deal_stage_history | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_deal_stage_history` |  |
+| trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `sales` | `enforce_status_transition` |  |
+| trg_record_sale_stage_transition | AFTER INSERT OR UPDATE OF STATUS | `sales` | `record_sale_stage_transition` |  |
+| trg_refresh_ranking_on_sale_change | AFTER INSERT OR DELETE OR UPDATE | `sales` | `trg_refresh_ranking_on_sale` |  |
+| trg_sales_stamp_closed_at | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `trg_sales_stamp_closed_at` |  |
+| update_bets_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_performance_bets` |  |
+| update_sales_updated_at | BEFORE UPDATE | `sales` | `update_updated_at_column` |  |
+| update_territories_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_territories` |  |
+| tr_notify_battle_victory | AFTER UPDATE | `sales_battles` | `fn_notify_victory` | `(new.status = 'completed'::text)` |
+| on_asset_ai_activation | AFTER UPDATE OF VIEW_COUNT | `sales_enablement_assets` | `notify_asset_ai_status` |  |
+| set_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `handle_updated_at` |  |
+| trg_sea_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `update_updated_at_column` |  |
+| … +95 linhas — lista completa em `context.json` | | | | |
+
+Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
+
+| Função | Mensagem | Origem |
+|---|---|---|
+| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/migrations/20261124160000_timeout_por_funcao_no_dispatcher.sql` |
+| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/migrations/20261124160000_timeout_por_funcao_no_dispatcher.sql` |
+| `aplicar_decisao_credito` | decisao_invalida | `supabase/migrations/20261128130000_analise_credito_primeira_venda.sql` |
+| `register_voice_recording_consent` | nao_autenticado | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `register_voice_recording_consent` | sem_permissao_para_registrar_consentimento | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `register_voice_recording_consent` | telefone_invalido | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `revoke_voice_recording_consent` | nao_autenticado | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `revoke_voice_recording_consent` | sem_permissao_para_revogar_consentimento | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `revoke_voice_recording_consent` | telefone_invalido | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
+| `anonymize_jsonb_pii` | forbidden: somente admin/manager ou service_role podem varrer PII em JSONB | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
+| `anonymize_jsonb_pii` | pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip) | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
+| `anonymize_jsonb_pii` | sem primary key de coluna unica: update por caminho nao aplicavel | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
+| `compute_cohort_retention` | Cohort não encontrado ou sem permissão | `supabase/schema.sql` |
+| `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
+| `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
+| `add_league_weekly_xp` | Invalid XP amount | `supabase/schema.sql` |
+| `add_salesperson_xp` | Not authorized | `supabase/schema.sql` |
+| `add_salesperson_xp` | Invalid XP amount (must be 1-10000) | `supabase/schema.sql` |
+| `admin_edge_cron_status` | forbidden | `supabase/schema.sql` |
+| `admin_get_cron_job_stats` | FORBIDDEN | `supabase/schema.sql` |
+| `admin_reset_query_stats` | access denied | `supabase/schema.sql` |
+| `admin_top_queries` | access denied | `supabase/schema.sql` |
+| `anonymize_data_subject` | forbidden: somente admin/manager ou service_role podem anonimizar titulares | `supabase/schema.sql` |
+| `anonymize_data_subject` | pelo menos um identificador do titular é obrigatório (email, subject_id, phone ou ip) | `supabase/schema.sql` |
+| `append_agent_step` | Run not found | `supabase/schema.sql` |
+| `append_agent_step` | Not authorized | `supabase/schema.sql` |
+| `approve_agent_run` | Run not found | `supabase/schema.sql` |
+| `approve_agent_run` | Not authorized | `supabase/schema.sql` |
+| `assign_task_to_squad` | Only admins can assign tasks to squads | `supabase/schema.sql` |
+| `auto_assign_lead` | Apenas administradores e gestores podem atribuir leads | `supabase/schema.sql` |
+| `auto_assign_lead` | sale_id é obrigatório | `supabase/schema.sql` |
+| `auto_assign_lead` | Venda não encontrada | `supabase/schema.sql` |
+| `auto_assign_lead` | Nenhuma regra ativa é compatível com a venda | `supabase/schema.sql` |
+| `auto_assign_lead` | Estratégia de regra não suportada: % | `supabase/schema.sql` |
+| `auto_assign_lead` | Nenhum vendedor ativo está disponível para atribuição | `supabase/schema.sql` |
+| `auto_assign_lead` | A venda já foi atribuída por outra operação | `supabase/schema.sql` |
+| `award_bonus_if_eligible` | not authenticated | `supabase/schema.sql` |
+| `award_sale_xp` | Autenticação obrigatória | `supabase/schema.sql` |
+| `award_sale_xp` | Venda não encontrada | `supabase/schema.sql` |
+| `award_salesperson_xp` | forbidden: award_salesperson_xp é interno (service_role) | `supabase/schema.sql` |
+| `bulk_approve_assignments` | Only admins can bulk approve | `supabase/schema.sql` |
+| `check_2fa_failed_attempts` | forbidden | `supabase/schema.sql` |
+| `claim_daily_challenge_reward` | Autenticação obrigatória para resgatar recompensa | `supabase/schema.sql` |
+| `claim_daily_challenge_reward` | Perfil comercial não encontrado para o usuário autenticado | `supabase/schema.sql` |
+| `claim_daily_challenge_reward` | Desafio não encontrado | `supabase/schema.sql` |
+| `claim_daily_challenge_reward` | Desafio não concluído ou recompensa já resgatada | `supabase/schema.sql` |
+| `claim_streak_achievements` | Autenticação obrigatória para resgatar conquistas | `supabase/schema.sql` |
+| `claim_streak_achievements` | Perfil comercial não encontrado para o usuário autenticado | `supabase/schema.sql` |
+| `claim_weekly_challenge_reward` | Autenticação obrigatória para resgatar recompensa | `supabase/schema.sql` |
+| `claim_weekly_challenge_reward` | Perfil comercial não encontrado para o usuário autenticado | `supabase/schema.sql` |
+| `claim_weekly_challenge_reward` | Desafio não encontrado | `supabase/schema.sql` |
+| `claim_weekly_challenge_reward` | Desafio não concluído ou recompensa já resgatada | `supabase/schema.sql` |
+| `complete_agent_run` | Run not found | `supabase/schema.sql` |
+| `complete_agent_run` | Not authorized | `supabase/schema.sql` |
+| `complete_call_recording_ingest_job` | job % not found | `supabase/schema.sql` |
+| `compute_pipeline_inspection` | Not authorized | `supabase/schema.sql` |
+| `create_activities_from_action_items` | Recording not found | `supabase/schema.sql` |
+| `create_activities_from_action_items` | Not authorized | `supabase/schema.sql` |
+| `create_agent_run` | No salesperson context | `supabase/schema.sql` |
+| `create_agent_run` | Target entity not found | `supabase/schema.sql` |
+| `create_agent_run` | Target entity not owned by caller | `supabase/schema.sql` |
+| `declare_step_winner` | Not authorized | `supabase/schema.sql` |
+| `declare_step_winner` | Variant not found | `supabase/schema.sql` |
+| `detect_slow_queries` | thresholds_must_be_positive | `supabase/schema.sql` |
+| `enforce_status_transition` | Transição de status inválida em %: % → % | `supabase/schema.sql` |
+| `finalize_race_season` | Apenas administradores podem finalizar temporadas | `supabase/schema.sql` |
+| `finalize_race_season` | Temporada não encontrada | `supabase/schema.sql` |
+| `fn_admin_cleanup_stale_logs` | permission denied: admin role required | `supabase/schema.sql` |
+| `fn_admin_conversion_trail` | [NOT_AUTHENTICATED] auth.uid() ausente | `supabase/schema.sql` |
+| `fn_admin_conversion_trail` | [FORBIDDEN] admin role requerido | `supabase/schema.sql` |
+| `fn_admin_conversion_trail` | [INVALID_INPUT] informe quote_id ou sale_id | `supabase/schema.sql` |
+| `fn_admin_cron_alert_breakdown` | access_denied | `supabase/schema.sql` |
+| `fn_admin_cron_alert_metrics` | access denied | `supabase/schema.sql` |
+| `fn_admin_get_new_cron_failures` | access denied | `supabase/schema.sql` |
+| `fn_admin_list_dead_letter_ingest_jobs` | access_denied | `supabase/schema.sql` |
+| `fn_admin_replay_dead_letter_ingest_job` | access_denied | `supabase/schema.sql` |
+| `fn_admin_reset_circuit` | permission denied: admin role required | `supabase/schema.sql` |
+| `fn_admin_reset_circuit` | circuit_name required | `supabase/schema.sql` |
+| `fn_backfill_orders_conversion_seq` | [NOT_AUTHENTICATED] Sessão ausente | `supabase/schema.sql` |
+| `fn_backfill_orders_conversion_seq` | [FORBIDDEN] Apenas administradores podem reexecutar o backfill | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [QUOTE_NOT_FOUND] Orçamento não encontrado | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [FORBIDDEN] Você não tem permissão para converter este orçamento | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: % | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [INVALID_TOTAL] Valor total do orçamento inválido | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [EMPTY_ITEMS] Orçamento sem itens não pode virar venda | `supabase/schema.sql` |
+| `fn_convert_quote_to_sale` | [TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%) | `supabase/schema.sql` |
+| `fn_record_conversion_attempt` | [NOT_AUTHENTICATED] auth.uid() ausente | `supabase/schema.sql` |
+| `fn_test_backdate_cron_alert` | requires negative synthetic jobid | `supabase/schema.sql` |
+| `fn_test_cleanup_cron_alerts` | requires negative synthetic jobid | `supabase/schema.sql` |
+| `fn_test_mark_cron_failure` | fn_test_mark_cron_failure requires negative synthetic jobid | `supabase/schema.sql` |
+| `fn_test_simulate_stalled_check` | fn_test_simulate_stalled_check requires negative synthetic jobid | `supabase/schema.sql` |
+| `get_dashboard_kpis` | not_authenticated | `supabase/schema.sql` |
+| `get_deleted_records` | forbidden | `supabase/schema.sql` |
+| `get_deleted_records` | unsupported_soft_delete_table | `supabase/schema.sql` |
+| `get_deleted_records` | limit_out_of_range | `supabase/schema.sql` |
+| `get_login_lockout_status` | email_invalid | `supabase/schema.sql` |
+| `get_semantic_coverage` | forbidden | `supabase/schema.sql` |
+| `grant_task_xp` | Only admins can grant XP | `supabase/schema.sql` |
+| `grant_task_xp` | Assignment not found | `supabase/schema.sql` |
+| `hard_delete_record` | forbidden | `supabase/schema.sql` |
+| `hard_delete_record` | unsupported_hard_delete_table | `supabase/schema.sql` |
+| `increment_combo` | Not authorized | `supabase/schema.sql` |
+| `increment_goal_progress` | Not authorized | `supabase/schema.sql` |
+| `increment_goal_progress` | Invalid increment (must be 1-100) | `supabase/schema.sql` |
+| `increment_sales_streak` | Not authorized | `supabase/schema.sql` |
+| `increment_v4_callback_metric` | invalid metric column: % | `supabase/schema.sql` |
+| `log_security_event` | not_authenticated | `supabase/schema.sql` |
+| `log_security_event` | severity_invalid | `supabase/schema.sql` |
+| `log_security_event` | event_payload_invalid | `supabase/schema.sql` |
+| `manual_xp_adjustment` | Only admins can adjust XP | `supabase/schema.sql` |
+| `manual_xp_adjustment` | Reason is required (min 3 chars) | `supabase/schema.sql` |
+| `mark_entity_for_reindex` | forbidden | `supabase/schema.sql` |
+| `next_dialer_item` | Not authorized for queue % | `supabase/schema.sql` |
+| `protect_pa_nudge_content` | nudge.content is immutable | `supabase/schema.sql` |
+| `protect_pa_nudge_content` | nudge.salesperson_id is immutable | `supabase/schema.sql` |
+| `purge_old_telemetry` | refusing to purge with retention < 7 days (got %) | `supabase/schema.sql` |
+| `race_cars_guard_counters` | Contadores de corrida são gerenciados pelo servidor | `supabase/schema.sql` |
+| `race_cars_guard_counters` | Contadores de corrida são gerenciados pelo servidor | `supabase/schema.sql` |
+| `reassign_inactive_client_portfolio` | Esta operação é exclusiva do serviço interno | `supabase/schema.sql` |
+| `reassign_inactive_client_portfolio` | Limite de inatividade inválido | `supabase/schema.sql` |
+| `reassign_inactive_client_portfolio` | Carteira não encontrada | `supabase/schema.sql` |
+| `reassign_inactive_client_portfolio` | Carteira foi alterada desde a seleção do job | `supabase/schema.sql` |
+| `reassign_inactive_client_portfolio` | Carteira não atingiu o limite de inatividade observado | `supabase/schema.sql` |
+| `reassign_inactive_client_portfolio` | Vendedor de destino inválido | `supabase/schema.sql` |
+| `reassign_inactive_client_portfolio` | Vendedor de destino inválido ou inativo | `supabase/schema.sql` |
+| `record_email_opt_out` | invalid_email | `supabase/schema.sql` |
+| `record_failed_login_attempt` | email_invalid | `supabase/schema.sql` |
+| `record_failed_login_attempt` | rate_limit_exceeded | `supabase/schema.sql` |
+| `record_successful_login_attempt` | not_authenticated | `supabase/schema.sql` |
+| `restore_deleted_record` | forbidden | `supabase/schema.sql` |
+| `restore_deleted_record` | actor_mismatch | `supabase/schema.sql` |
+| `restore_deleted_record` | unsupported_soft_delete_table | `supabase/schema.sql` |
+| `restore_record` | forbidden | `supabase/schema.sql` |
+| `restore_record` | unsupported_soft_delete_table | `supabase/schema.sql` |
+| `route_unassigned_client_portfolio` | Apenas administradores e gestores podem rotear clientes | `supabase/schema.sql` |
+| `route_unassigned_client_portfolio` | client_id é obrigatório | `supabase/schema.sql` |
+| `route_unassigned_client_portfolio` | Estratégia de roteamento inválida: % | `supabase/schema.sql` |
+| `route_unassigned_client_portfolio` | salesperson_id é obrigatório para atribuição manual | `supabase/schema.sql` |
+| `route_unassigned_client_portfolio` | Cliente não encontrado | `supabase/schema.sql` |
+| `route_unassigned_client_portfolio` | Cliente já possui uma carteira; use o fluxo explícito de transferência | `supabase/schema.sql` |
+| `route_unassigned_client_portfolio` | Nenhum closer ou híbrido ativo está disponível para roteamento | `supabase/schema.sql` |
+| `route_unassigned_client_portfolio` | Vendedor de destino inválido ou inativo | `supabase/schema.sql` |
+| `send_notification` | Not authorized to send notification to other users | `supabase/schema.sql` |
+| `soft_delete_record` | forbidden | `supabase/schema.sql` |
+| `soft_delete_record` | actor_mismatch | `supabase/schema.sql` |
+| `soft_delete_record` | unsupported_soft_delete_table | `supabase/schema.sql` |
+| `spin_prize_wheel` | Autenticação obrigatória para girar a roda | `supabase/schema.sql` |
+| `spin_prize_wheel` | Identificador idempotente obrigatório | `supabase/schema.sql` |
+| `spin_prize_wheel` | Perfil comercial não encontrado para o usuário autenticado | `supabase/schema.sql` |
+| `spin_prize_wheel` | Nenhum giro disponível | `supabase/schema.sql` |
+| `spin_prize_wheel` | Nenhum giro disponível | `supabase/schema.sql` |
+| `sync_challenge_progress` | Perfil comercial não encontrado | `supabase/schema.sql` |
+| `sync_challenge_progress` | forbidden: só o próprio progresso pode ser sincronizado | `supabase/schema.sql` |
+| `toggle_workflow_active` | Not authorized | `supabase/schema.sql` |
+| `transition_commission_status` | Comissão não encontrada: % | `supabase/schema.sql` |
+| `transition_commission_status` | not_authorized | `supabase/schema.sql` |
+| `transition_commission_status` | Transição de status inválida em commissions: % → % | `supabase/schema.sql` |
+| `transition_sale_status` | Venda não encontrada: % | `supabase/schema.sql` |
+| `transition_sale_status` | not_authorized | `supabase/schema.sql` |
+| `transition_sale_status` | optimistic_lock_conflict: versão esperada %, versão atual % | `supabase/schema.sql` |
+| `transition_sale_status` | Transição de status inválida em sales: % → % | `supabase/schema.sql` |
+| `trigger_detect_client_churn_alerts` | detect_client_churn_cron_secrets_missing | `supabase/schema.sql` |
+| `trigger_detect_client_churn_alerts` | detect_client_churn_cron_base_url_must_be_https | `supabase/schema.sql` |
+| `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_secrets_missing | `supabase/schema.sql` |
+| `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_base_url_must_be_https | `supabase/schema.sql` |
+| `trigger_internal_edge_job` | internal_edge_job_not_allowed | `supabase/schema.sql` |
+| `trigger_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/schema.sql` |
+| `trigger_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/schema.sql` |
+| `update_call_recording_diarization` | Recording not found | `supabase/schema.sql` |
+| `update_call_recording_diarization` | Not authorized | `supabase/schema.sql` |
+| `update_call_recording_summary` | Recording not found | `supabase/schema.sql` |
+| `update_call_recording_summary` | Not authorized | `supabase/schema.sql` |
+| `update_call_recording_summary` | Invalid sentiment value | `supabase/schema.sql` |
+| `update_call_recording_transcript` | Recording not found | `supabase/schema.sql` |
+| `update_call_recording_transcript` | Not authorized to update this recording | `supabase/schema.sql` |
+| `update_client_portfolio_status` | not_authenticated | `supabase/schema.sql` |
+| `update_client_portfolio_status` | portfolio_not_found | `supabase/schema.sql` |
+| `update_client_portfolio_status` | forbidden | `supabase/schema.sql` |
+| `update_own_sale` | Not authenticated as a salesperson | `supabase/schema.sql` |
+| `update_own_sale` | Sale not found or not owned by you | `supabase/schema.sql` |
+| `update_user_mfa_settings` | Not authenticated | `supabase/schema.sql` |
+| `update_user_mfa_settings` | Invalid preferred_method. Must be totp, sms, or none. | `supabase/schema.sql` |
+| `validate_mood_value` | mood_score must be between 1 and 5 | `supabase/schema.sql` |
+| `validate_race_event` | race_event rejected: season % does not exist | `supabase/schema.sql` |
+| `validate_race_event` | race_event rejected: season % is not active (status=%) | `supabase/schema.sql` |
+| `validate_race_event` | race_event rejected: no race_car found for salesperson % | `supabase/schema.sql` |
+| `fn_admin_platform_slo` | permission denied: admin role required | `supabase/schema.sql` |
+| `fn_admin_web_vitals_p75` | permission denied: admin role required | `supabase/schema.sql` |
+
+## E. Estados, máquinas de estado e transições
+
+### E.1 Colunas de status no banco
+
+| Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
+|---|---|---|---|
+| `sales` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `sales` | `enrichment_status` | **livre (sem enum/CHECK)** | `pending` |
+| `sales` | `whatsapp_status` | **livre (sem enum/CHECK)** | `not_connected` |
+| `sales` | `stage` | **livre (sem enum/CHECK)** |  |
+| `sales` | `deal_status` | **livre (sem enum/CHECK)** |  |
+| `deal_stage_history` | `stage` | **livre (sem enum/CHECK)** |  |
+| `tasks` | `status` | `pending`, `in_progress`, `completed`, `cancelled` | `pending` |
+| `playbooks` | `stage` | **livre (sem enum/CHECK)** |  |
+| `activities` | `lead_status` | **livre (sem enum/CHECK)** | `prospect` |
+| `cadence_steps` | `step_order` | **livre (sem enum/CHECK)** | `0` |
+| `prospect_cadences` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `prospect_cadences` | `current_step` | **livre (sem enum/CHECK)** | `0` |
+| `prospect_cadences` | `funnel_stage` | **livre (sem enum/CHECK)** | `new` |
+| `cadence_tasks` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `products` | `status` | **livre (sem enum/CHECK)** | `ativo` |
+| `circuit_breaker_events` | `previous_state` | **livre (sem enum/CHECK)** |  |
+| `circuit_breaker_events` | `new_state` | **livre (sem enum/CHECK)** |  |
+| `client_portfolio` | `status` | **livre (sem enum/CHECK)** | `inactive` |
+| `bitrix24_sync_logs` | `status` | **livre (sem enum/CHECK)** | `success` |
+| `email_logs` | `status` | **livre (sem enum/CHECK)** | `sent` |
+| `suppliers` | `state` | **livre (sem enum/CHECK)** |  |
+| `supplier_orders` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `digital_signatures` | `status` | **livre (sem enum/CHECK)** | `draft` |
+| `document_signers` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `migration_log` | `status` | **livre (sem enum/CHECK)** |  |
+| `password_reset_requests` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `webhook_logs` | `status` | **livre (sem enum/CHECK)** |  |
+| `webhook_logs` | `response_status` | **livre (sem enum/CHECK)** |  |
+| `webhook_events` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `quotes` | `status` | **livre (sem enum/CHECK)** | `draft` |
+| `quotes` | `sync_status` | **livre (sem enum/CHECK)** | `none` |
+| `quotes` | `billing_status` | **livre (sem enum/CHECK)** | `pending` |
+| `quote_sync_logs` | `status` | **livre (sem enum/CHECK)** | `success` |
+| `sales_battles` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `competitive_seasons` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `weekly_matchups` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `tournaments` | `status` | **livre (sem enum/CHECK)** | `upcoming` |
+| `tournament_matches` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `performance_bets` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `message_templates` | `pipeline_stage` | **livre (sem enum/CHECK)** |  |
+| `channel_interactions` | `status` | **livre (sem enum/CHECK)** | `sent` |
+| `pipeline_stages` | `stage_order` | **livre (sem enum/CHECK)** | `0` |
+| `nps_surveys` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `commissions` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `agenda_events` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `approval_requests` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `webhook_deliveries` | `response_status` | **livre (sem enum/CHECK)** |  |
+| `sla_policies` | `stage` | **livre (sem enum/CHECK)** |  |
+| `sla_violations` | `stage` | **livre (sem enum/CHECK)** |  |
+| `sla_violations` | `hours_in_stage` | **livre (sem enum/CHECK)** | `0` |
+| `sla_violations` | `status` | **livre (sem enum/CHECK)** | `warning` |
+| `lead_routing_rules` | `filter_state` | **livre (sem enum/CHECK)** |  |
+| `workflow_executions` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `workflow_executions` | `step_log` | **livre (sem enum/CHECK)** |  |
+| `cadence_enrollment_rules` | `trigger_stage` | **livre (sem enum/CHECK)** |  |
+| `cadence_ab_tests` | `status` | **livre (sem enum/CHECK)** | `draft` |
+| `call_recordings` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `deal_health_scores` | `days_in_stage` | **livre (sem enum/CHECK)** | `0` |
+| `accounts` | `health_status` | **livre (sem enum/CHECK)** | `unknown` |
+| `automation_runs` | `status` | **livre (sem enum/CHECK)** | `success` |
+| `sales_enablement_assets` | `funnel_stage` | **livre (sem enum/CHECK)** |  |
+| `pipeline_inspection_snapshots` | `stage` | **livre (sem enum/CHECK)** |  |
+| `pipeline_inspection_snapshots` | `days_in_stage` | **livre (sem enum/CHECK)** | `0` |
+| `support_tickets` | `status` | **livre (sem enum/CHECK)** | `open` |
+| `renewals` | `status` | **livre (sem enum/CHECK)** | `upcoming` |
+| `onboarding_journeys` | `status` | **livre (sem enum/CHECK)** | `not_started` |
+| `onboarding_journeys` | `current_step` | **livre (sem enum/CHECK)** | `0` |
+| `onboarding_steps` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `expansion_opportunities` | `status` | **livre (sem enum/CHECK)** | `identified` |
+| `report_executions` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `scheduled_report_runs` | `status` | **livre (sem enum/CHECK)** | `running` |
+| `sequence_steps` | `step_order` | **livre (sem enum/CHECK)** |  |
+| `sequence_enrollments` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `sequence_enrollments` | `current_step` | **livre (sem enum/CHECK)** | `0` |
+| `sequence_step_executions` | `status` | **livre (sem enum/CHECK)** |  |
+| `outbound_messages` | `status` | **livre (sem enum/CHECK)** | `queued` |
+| `ai_agent_runs` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `ai_agent_actions` | `step_index` | **livre (sem enum/CHECK)** |  |
+| `ai_agent_actions` | `status` | **livre (sem enum/CHECK)** | `success` |
+| `email_bulk_jobs` | `status` | **livre (sem enum/CHECK)** | `draft` |
+| `scheduled_sends` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `dialer_queue_items` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `twilio_call_sessions` | `status` | **livre (sem enum/CHECK)** | `initiated` |
+| `coaching_actions` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `call_critical_moments` | `status` | **livre (sem enum/CHECK)** | `new` |
+| `deal_velocity_predictions` | `velocity_status` | **livre (sem enum/CHECK)** | `on_track` |
+| `deal_velocity_predictions` | `current_stage` | **livre (sem enum/CHECK)** |  |
+| `deal_velocity_predictions` | `days_in_stage` | **livre (sem enum/CHECK)** |  |
+| `deal_velocity_predictions` | `expected_days_in_stage` | **livre (sem enum/CHECK)** |  |
+| `deal_velocity_predictions` | `stage_velocity_ratio` | **livre (sem enum/CHECK)** |  |
+| `stage_velocity_baselines` | `stage` | **livre (sem enum/CHECK)** |  |
+| `stage_conversion_metrics` | `from_stage` | **livre (sem enum/CHECK)** |  |
+| `stage_conversion_metrics` | `to_stage` | **livre (sem enum/CHECK)** |  |
+| `stage_bottleneck_insights` | `stage` | **livre (sem enum/CHECK)** |  |
+| `race_seasons` | `status` | **livre (sem enum/CHECK)** | `upcoming` |
+| `pipeline_coverage_snapshots` | `stage` | **livre (sem enum/CHECK)** |  |
+| `win_probability_calibrations` | `stage` | **livre (sem enum/CHECK)** |  |
+| `call_objections` | `resolution_status` | **livre (sem enum/CHECK)** | `unresolved` |
+| `deal_stage_transitions` | `from_stage` | **livre (sem enum/CHECK)** |  |
+| `deal_stage_transitions` | `to_stage` | **livre (sem enum/CHECK)** |  |
+| `deal_velocity_alerts` | `current_stage` | **livre (sem enum/CHECK)** |  |
+| `deal_velocity_alerts` | `hours_in_stage` | **livre (sem enum/CHECK)** | `0` |
+| `win_loss_analyses` | `lost_stage` | **livre (sem enum/CHECK)** |  |
+| `win_calibration_buckets` | `stage` | **livre (sem enum/CHECK)** |  |
+| `win_probability_deal_calibrations` | `stage` | **livre (sem enum/CHECK)** |  |
+| `coaching_sessions` | `status` | **livre (sem enum/CHECK)** | `scheduled` |
+| `task_assignments` | `status` | `pending`, `in_progress`, `submitted`, `approved`, `rejected` | `pending` |
+| `winloss_webhook_subscriptions` | `last_status` | **livre (sem enum/CHECK)** |  |
+| `winloss_webhook_deliveries` | `status` | **livre (sem enum/CHECK)** | `0` |
+| `winloss_webhook_dead_letters` | `last_status` | **livre (sem enum/CHECK)** |  |
+| `winloss_webhook_dead_letters` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `winloss_webhook_dead_letters` | `last_replay_status` | **livre (sem enum/CHECK)** |  |
+| `orders` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `orders` | `credit_status` | **livre (sem enum/CHECK)** |  |
+| `order_status_events` | `status` | **livre (sem enum/CHECK)** |  |
+| `winloss_webhook_replay_audit` | `http_status` | **livre (sem enum/CHECK)** | `0` |
+| `integration_health_checks` | `status` | `success`, `failure`, `degraded`, `pending` |  |
+| `integration_autotest_jobs` | `status` | **livre (sem enum/CHECK)** | `running` |
+| `commercial_approval_requests` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `follow_up_audit_logs` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `follow_up_notifications` | `status` | **livre (sem enum/CHECK)** | `unread` |
+| `cadence_funnel_rules` | `from_stage` | **livre (sem enum/CHECK)** |  |
+| `cadence_funnel_rules` | `to_stage` | **livre (sem enum/CHECK)** |  |
+| `cadence_outcome_rules` | `to_stage` | **livre (sem enum/CHECK)** |  |
+| `duplicate_block_logs` | `status` | **livre (sem enum/CHECK)** | `Blocked` |
+| `integration_logs` | `status` | **livre (sem enum/CHECK)** |  |
+| `mql_qualifications` | `qualification_status` | **livre (sem enum/CHECK)** | `pending` |
+| `lead_churn_risk` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `sale_notifications_audit` | `status` | **livre (sem enum/CHECK)** | `sent` |
+| `enriched_company_intelligence` | `funding_stage` | **livre (sem enum/CHECK)** |  |
+| `cs_tickets` | `status` | **livre (sem enum/CHECK)** | `open` |
+| `client_renewals` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `whatsapp_conversations` | `status` | **livre (sem enum/CHECK)** |  |
+| `quote_sync_inbound_log` | `status` | **livre (sem enum/CHECK)** |  |
+| `quote_sync_inbound_log` | `http_status` | **livre (sem enum/CHECK)** |  |
+| `quotes_inbound` | `status` | **livre (sem enum/CHECK)** |  |
+| `webhook_inbound_log` | `http_status` | **livre (sem enum/CHECK)** |  |
+| `maintenance_log` | `status` | **livre (sem enum/CHECK)** | `running` |
+| `quote_conversion_audit` | `previous_status` | **livre (sem enum/CHECK)** |  |
+| `quote_conversion_audit` | `new_status` | **livre (sem enum/CHECK)** |  |
+| `cron_failure_alerts` | `status` | **livre (sem enum/CHECK)** |  |
+| `call_recording_ingest_jobs` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `forecast_narrative_dead_letters` | `http_status` | **livre (sem enum/CHECK)** |  |
+| `commission_bonus_awards` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `stage_inactivity_rules` | `stage` | **livre (sem enum/CHECK)** |  |
+| `data_subject_requests` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `status_transitions` | `status_origem` | **livre (sem enum/CHECK)** |  |
+| `status_transitions` | `status_destino` | **livre (sem enum/CHECK)** |  |
+| `stage_probabilities` | `stage` | **livre (sem enum/CHECK)** |  |
+| `plan_rollback_ddl` | `etapa` | **livre (sem enum/CHECK)** |  |
+| `supply_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
+| `credit_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
+| `winloss_webhook_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
+
+### E.2 Mapas de transição declarados no código
+
+- **ALLOWED_COLUMNS** (`supabase/functions/external-db-bridge/index.ts`):
+  ```ts
+  activities: [ 'activity_type', 'client_id', 'contact_name', 'created_at', 'delete_reason', 'deleted_at', 'deleted_by', 'duration_minutes', 'id', 'lead_status', 'mql_qualified_at', 'notes', 'outcome', 'qualification_score', 'sale_id', 'salesperson_id' ], clients: [ 'activated_at', 'company', 'created_at', 'delete_reason', 'deleted_at', 'deleted_by', 'email', 'email_verified', 'id', 'is_activated', 'last_enrichment_id', 'last_interaction_at', 'lat', 'lead_source', 'lng', 'name', 'phone', 'phone_verified', 'ramo_atividade', 'total_value', 'updated_at', 'user_id' ], icp_data: [ 'bitrix_id', 'capital_social', 'client_id', 'created_at', 'grupo_nicho', 'icp_score', 'id', 'is_icp_match', 'num_colabo …
+  ```
+
+### E.3 Valores de status usados no código (escreve / compara / filtra)
+
+| Campo | Valor | Uso | Onde |
+|---|---|---|---|
+| `type` | `ADD` | compara | `supabase/functions/ranking-api/index.ts` |
+| `type` | `Permanent` | escreve | `supabase/functions/_shared/unsubscribe_test.ts`<br>`supabase/functions/_shared/webhook-integrity_test.ts` |
+| `type` | `SET` | compara | `supabase/functions/ranking-api/index.ts` |
+| `type` | `SKIP_WAITING` | compara, escreve | `public/sw.js`<br>`src/lib/swUpdater.ts` |
+| `type` | `Transient` | escreve | `supabase/functions/_shared/unsubscribe_test.ts` |
+| `type` | `action` | escreve | `src/pages/WorkflowsPage.tsx` |
+| `type` | `activities_today` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `activity` | compara, escreve | `src/components/pipeline/DealTimeline.tsx`<br>`src/components/win-loss/DealTimelineExpand.tsx`<br>`src/hooks/useDealTimeline.ts`<br>`src/hooks/useTeamActivityFeed.ts`<br>`supabase/functions/_shared/semantic-content.ts` |
+| `type` | `admin_summary` | escreve | `supabase/functions/sdr-consecutive-alerts/index.ts` |
+| `type` | `ai_sales_coach` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `analysis` | escreve | `src/components/assistant/constants.ts` |
+| `type` | `array` | escreve | `supabase/functions/ai-agent-orchestrator/index.ts`<br>`supabase/functions/ai-email-composer/index.ts`<br>`supabase/functions/analyze-pipeline-coverage/index.ts`<br>`supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/analyze-skill-gaps/index.ts`<br>… +21 |
+| `type` | `assign_owner` | compara, escreve | `supabase/functions/execute-workflow/index.ts`<br>`supabase/functions/territory-optimization/index.ts` |
+| `type` | `at_risk_goal` | escreve | `src/hooks/notifications/useAlerts.ts`<br>`supabase/functions/send-alert-notifications/index.ts` |
+| `type` | `authentication` | escreve | `supabase/functions/webauthn/index.ts` |
+| `type` | `badge` | escreve | `src/hooks/gamification/usePrizeWheel.ts` |
+| `type` | `battlecard` | escreve | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
+| `type` | `bool` | escreve | `src/hooks/reporting/reportBuilderHelpers.ts` |
+| `type` | `boolean` | compara, escreve | `src/components/engagement/PulseSurveyWidget.tsx` |
+| `type` | `boost` | compara | `src/hooks/race/useRaceSounds.ts` |
+| `type` | `bounce` | compara | `supabase/functions/_shared/unsubscribe.ts` |
+| `type` | `calendar_preview` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `call` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/sdr/SDRCommandBar.tsx`<br>`src/components/tasks/NextBestAction.tsx`<br>`src/types/index.ts` |
+| `type` | `call_now` | compara | `src/components/tasks/NextBestAction.tsx` |
+| `type` | `call_recording` | compara | `supabase/functions/_shared/semantic-content.ts` |
+| `type` | `change_stage` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx` |
+| `type` | `chat` | compara, escreve | `src/components/pipeline/DealTimeline.tsx`<br>`src/components/win-loss/DealTimelineExpand.tsx`<br>`src/hooks/useDealTimeline.ts` |
+| `type` | `checkpoint` | compara, escreve | `src/hooks/race/useRaceSounds.ts`<br>`supabase/functions/process-race-event/index.ts` |
+| `type` | `churn_alert` | escreve, filtra | `src/components/admin/churn/ChurnHistoryChart.tsx`<br>`src/pages/AdminHistoricoAlertasChurn.tsx`<br>`supabase/functions/detect-client-churn-alerts/index.ts` |
+| `type` | `client` | compara, escreve | `src/components/molecules/GlobalSearch.tsx`<br>`supabase/functions/_shared/semantic-content.ts` |
+| `type` | `clients` | compara | `src/components/dashboard/DashboardEmptyState.tsx` |
+| `type` | `closing` | escreve | `src/components/assistant/constants.ts` |
+| `type` | `combo_tier` | compara | `src/hooks/race/useRaceSounds.ts` |
+| `type` | `commission` | compara, escreve | `src/pages/admin/AdminComercial.tsx` |
+| `type` | `comparison` | escreve | `src/components/conversational/intentHelpers.ts` |
+| `type` | `competitor` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx`<br>`src/hooks/conversational/useLiveIntelligenceFeed.ts` |
+| `type` | `complaint` | compara | `supabase/functions/_shared/unsubscribe.ts` |
+| `type` | `condition` | escreve | `src/pages/WorkflowsPage.tsx` |
+| `type` | `context` | escreve | `supabase/functions/wal-health-alert/index.ts`<br>`supabase/functions/webvitals-regression-alert/index.ts` |
+| `type` | `conversion` | compara | `src/components/dashboard/DashboardEmptyState.tsx` |
+| `type` | `conversion_rate` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `countdown` | compara | `src/hooks/race/useRaceSounds.ts` |
+| `type` | `create_call_now_task` | compara | `supabase/functions/execute-workflow/index.ts` |
+| `type` | `create_task` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx`<br>`supabase/functions/automation-suggestions/index.ts`<br>`supabase/functions/execute-workflow/index.ts` |
+| `type` | `csat` | compara | `src/components/customer-success/SurveyTriggerDialog.tsx` |
+| `type` | `currency` | compara | `src/components/reporting/funnelReportHelpers.ts` |
+| `type` | `custom_report` | compara, escreve | `src/components/dashboard/CustomizableDashboard.tsx`<br>`src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `date` | escreve | `src/hooks/reporting/reportBuilderHelpers.ts` |
+| `type` | `deal` | compara, escreve | `src/components/molecules/GlobalSearch.tsx`<br>`supabase/functions/_shared/semantic-content.ts` |
+| `type` | `default` | compara, escreve | `src/lib/workflows/nos.ts`<br>`src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/passos.ts`<br>`supabase/functions/workflow-executor/passos_test.ts` |
+| `type` | `discount` | compara | `src/components/tasks/NextBestAction.tsx` |
+| `type` | `drs` | compara | `src/components/race/raceTrackHelpers.ts` |
+| `type` | `email` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx`<br>`src/components/sdr/SDRCommandBar.tsx`<br>… +2 |
+| `type` | `email_message` | compara | `supabase/functions/_shared/semantic-content.ts` |
+| `type` | `enps` | compara, escreve | `src/components/engagement/PulseSurveyWidget.tsx` |
+| `type` | `enum` | escreve | `src/hooks/reporting/reportBuilderHelpers.ts` |
+| `type` | `eq` | compara | `supabase/functions/external-db-bridge/index.ts` |
+| `type` | `finale` | compara, escreve | `src/components/race/RaceArena.tsx`<br>`src/components/race/raceTrackHelpers.ts` |
+| `type` | `follow_up` | compara | `src/components/tasks/NextBestAction.tsx` |
+| `type` | `forbidden` | compara, escreve | `supabase/functions/personal-assistant-stream/fallback.ts`<br>`supabase/functions/personal-assistant-stream/fallback_test.ts` |
+| `type` | `forecast_summary` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `fps` | compara, escreve | `src/components/performance/PerformanceMonitor.tsx` |
+| `type` | `function` | escreve | `supabase/functions/ai-agent-orchestrator/index.ts`<br>`supabase/functions/ai-email-composer/index.ts`<br>`supabase/functions/analyze-pipeline-coverage/index.ts`<br>`supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/analyze-skill-gaps/index.ts`<br>… +23 |
+| `type` | `general` | escreve | `src/components/assistant/constants.ts` |
+| `type` | `generic` | escreve | `supabase/functions/detect-winloss-at-risk/scoring.ts` |
+| `type` | `goal` | compara, escreve | `src/pages/admin/AdminComercial.tsx` |
+| `type` | `goal_progress` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `gt` | compara | `supabase/functions/external-db-bridge/index.ts` |
+| `type` | `gte` | compara | `supabase/functions/external-db-bridge/index.ts` |
+| `type` | `history` | escreve | `src/lib/revenueForecast/csvExport.ts` |
+| `type` | `hour` | compara | `supabase/functions/schedule-optimal-send/index.ts`<br>`supabase/functions/send-time-optimizer/index.ts` |
+| `type` | `ilike` | compara | `supabase/functions/external-db-bridge/index.ts` |
+| `type` | `image_url` | escreve | `supabase/functions/visual-search/index.ts` |
+| `type` | `in` | compara | `supabase/functions/external-db-bridge/index.ts` |
+| `type` | `inactive_client` | escreve | `src/hooks/notifications/useAlerts.ts`<br>`supabase/functions/send-alert-notifications/index.ts` |
+| `type` | `inactivity_alert` | escreve | `src/pages/InactivityTriggers.tsx` |
+| `type` | `inbound` | compara | `supabase/functions/_shared/webhook-integrity.ts` |
+| `type` | `info` | compara, escreve | `src/components/analytics/ABCNeuralInsights.tsx`<br>`src/components/dashboard/AlertsPanel.tsx`<br>`src/components/intelligence/PipelineStrategicReview.tsx`<br>`src/pages/RelatoriosExecutivos.tsx`<br>`supabase/functions/_shared/notification-categories_test.ts` |
+| `type` | `input_audio` | escreve | `supabase/functions/transcribe-call-recording/index.ts` |
+| `type` | `integer` | escreve | `supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/detect-critical-moments/index.ts`<br>`supabase/functions/predict-deal-velocity/index.ts`<br>`supabase/functions/predict-quota-attainment/index.ts` |
+| `type` | `json_object` | escreve | `supabase/functions/behavioral-analysis/index.ts`<br>`supabase/functions/detect-coaching-opportunities/index.ts`<br>`supabase/functions/generate-coaching-actions/index.ts`<br>`supabase/functions/generate-loss-coaching/index.ts`<br>`supabase/functions/qbr-generator/index.ts` |
+| `type` | `lead` | compara | `supabase/functions/_shared/semantic-content.ts` |
+| `type` | `lead_handoff` | escreve | `src/components/sdr/MQLQualificationForm.tsx` |
+| `type` | `leader` | compara, escreve | `src/components/race/raceTrackHelpers.ts`<br>`src/hooks/race/useRaceDetection.ts` |
+| `type` | `leader_takeover` | compara | `src/hooks/race/useRaceSounds.ts` |
+| `type` | `levelUp` | compara, escreve | `src/components/gamification/CelebrationOverlayProvider.tsx` |
+| `type` | `level_up` | compara | `src/components/gamification/XPToast.tsx` |
+| `type` | `lightning` | escreve | `supabase/functions/start-race-season/index.ts` |
+| `type` | `like` | compara | `supabase/functions/external-db-bridge/index.ts` |
+| `type` | `linkedin` | compara, escreve | `src/components/sdr/SDRCommandBar.tsx`<br>`src/components/tasks/NextBestAction.tsx` |
+| `type` | `log_activity` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx`<br>`supabase/functions/automation-suggestions/index.ts`<br>`supabase/functions/execute-workflow/index.ts` |
+| `type` | `loss_factor` | escreve | `supabase/functions/detect-winloss-at-risk/scoring.ts` |
+| `type` | `lt` | compara | `supabase/functions/external-db-bridge/index.ts` |
+| `type` | `lte` | compara | `supabase/functions/external-db-bridge/index.ts` |
+| `type` | `magiclink` | escreve | `supabase/functions/webauthn/index.ts` |
+| `type` | `meeting` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/tasks/NextBestAction.tsx` |
+| `type` | `milestone` | escreve | `src/components/activities/ArenaPulseFeed.tsx`<br>`src/hooks/useMicroGoals.ts` |
+| `type` | `month` | compara | `src/components/revenue-intelligence/forecastHelpers.ts`<br>`supabase/functions/generate-revenue-forecast/index.ts` |
+| `type` | `mrkdwn` | escreve | `supabase/functions/wal-health-alert/index.ts`<br>`supabase/functions/webvitals-regression-alert/index.ts` |
+| `type` | `neq` | compara | `supabase/functions/external-db-bridge/index.ts` |
+| `type` | `new_device` | escreve | `supabase/functions/new-device-alert/index.ts` |
+| `type` | `note` | compara | `supabase/functions/_shared/semantic-content.ts` |
+| `type` | `number` | escreve | `src/hooks/reporting/reportBuilderHelpers.ts`<br>`supabase/functions/ai-agent-orchestrator/index.ts`<br>`supabase/functions/analyze-pipeline-coverage/index.ts`<br>`supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/analyze-skill-gaps/index.ts`<br>… +7 |
+| `type` | `object` | escreve | `supabase/functions/ai-agent-orchestrator/index.ts`<br>`supabase/functions/ai-email-composer/index.ts`<br>`supabase/functions/analyze-pipeline-coverage/index.ts`<br>`supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/analyze-skill-gaps/index.ts`<br>… +23 |
+| `type` | `objection` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx`<br>`src/components/conversational/NeuralSentimentTimeline.tsx`<br>`src/hooks/conversational/useLiveIntelligenceFeed.ts` |
+| `type` | `objections` | escreve | `src/components/assistant/constants.ts` |
+| `type` | `opportunity` | compara, escreve | `src/components/analytics/ABCNeuralInsights.tsx`<br>`src/components/intelligence/PipelineStrategicReview.tsx`<br>`src/hooks/bi/useABCAnalysis.ts` |
+| `type` | `order` | compara | `supabase/functions/external-db-bridge/index.ts` |
+| `type` | `outcome` | compara, escreve | `src/components/pipeline/DealTimeline.tsx`<br>`src/components/win-loss/DealTimelineExpand.tsx`<br>`src/hooks/useDealTimeline.ts` |
+| `type` | `overtake` | compara, escreve | `src/components/race/raceTrackHelpers.ts`<br>`src/hooks/race/useRaceSounds.ts`<br>`src/hooks/useMicroGoals.ts`<br>`supabase/functions/process-race-event/index.ts` |
+| `type` | `pct` | compara, escreve | `src/components/reporting/funnelReportHelpers.ts` |
+| `type` | `pipeline_funnel` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `pitstop` | compara | `src/hooks/race/useRaceSounds.ts` |
+| `type` | `playbook` | compara | `supabase/functions/_shared/semantic-content.ts` |
+| `type` | `power_up` | escreve | `src/hooks/gamification/usePrizeWheel.ts` |
+| `type` | `powerup` | compara | `src/hooks/race/useRaceSounds.ts` |
+| `type` | `product` | compara | `supabase/functions/_shared/semantic-content.ts` |
+| `type` | `products` | compara, escreve | `src/components/analytics/ABCAnalysis.tsx` |
+| `type` | `proposal` | compara | `src/components/tasks/NextBestAction.tsx`<br>`supabase/functions/_shared/semantic-content.ts` |
+| `type` | `prospects` | compara | `src/components/bi/BIClientList.tsx` |
+| `type` | `push` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx` |
+| `type` | `qbr_scheduled` | escreve | `supabase/functions/qbr-scheduler/index.ts` |
+| `type` | `quarter` | compara | `src/components/revenue-intelligence/forecastHelpers.ts` |
+| `type` | `quote_expiring` | escreve | `supabase/functions/check-quote-expiration/index.ts` |
+| `type` | `reassign` | escreve | `supabase/functions/territory-optimization/index.ts` |
+| `type` | `rebalance` | escreve | `supabase/functions/territory-optimization/index.ts` |
+| `type` | `recent_activities` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `record` | escreve | `src/hooks/useMicroGoals.ts` |
+| `type` | `recovery` | escreve | `supabase/functions/send-password-reset/index.ts` |
+| `type` | `registration` | escreve | `supabase/functions/webauthn/index.ts` |
+| `type` | `reply` | escreve | `supabase/functions/whatsapp-inbound-webhook/index.ts` |
+| `type` | `revenue` | compara, escreve | `src/components/dashboard/DashboardEmptyState.tsx`<br>`src/types/index.ts` |
+| `type` | `revenue_kpi` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `sale` | escreve | `src/hooks/useTeamActivityFeed.ts` |
+| `type` | `sale_alert` | compara | `src/components/notifications/NotificationCenter.tsx` |
+| `type` | `sales` | compara | `src/components/dashboard/DashboardEmptyState.tsx` |
+| `type` | `sales_milestone` | escreve | `src/hooks/sales/useSalesEnablement.ts` |
+| `type` | `scale` | compara, escreve | `src/components/engagement/PulseSurveyWidget.tsx` |
+| `type` | `scoring_rule` | compara, escreve | `src/pages/admin/AdminComercial.tsx` |
+| `type` | `season_end` | compara | `src/hooks/race/useRaceSounds.ts` |
+| `type` | `section` | escreve | `supabase/functions/wal-health-alert/index.ts`<br>`supabase/functions/webvitals-regression-alert/index.ts` |
+| `type` | `sector` | compara, escreve | `src/components/race/raceTrackHelpers.ts`<br>`src/hooks/race/useRaceDetection.ts` |
+| `type` | `send_notification` | compara, escreve | `supabase/functions/automation-suggestions/index.ts`<br>`supabase/functions/execute-workflow/index.ts` |
+| `type` | `sentiment` | compara, escreve | `src/components/conversational/LiveIntelligenceFeed.tsx`<br>`src/hooks/conversational/useLiveIntelligenceFeed.ts` |
+| `type` | `shield` | escreve | `supabase/functions/start-race-season/index.ts` |
+| `type` | `social` | compara, escreve | `src/components/activities/ArenaPulseFeed.tsx` |
+| `type` | `spamreport` | compara | `supabase/functions/_shared/webhook-integrity.ts` |
+| `type` | `split` | escreve | `supabase/functions/territory-optimization/index.ts` |
+| `type` | `spring` | escreve | `src/App.tsx`<br>`src/components/auth/AuthBrandPanel.tsx`<br>`src/components/competitive/BadgesGallery.tsx`<br>`src/components/competitive/LiveScoreboard.tsx`<br>`src/components/dashboard/DashboardEmptyState.tsx`<br>… +44 |
+| `type` | `stage_change` | compara, escreve | `src/components/pipeline/DealTimeline.tsx`<br>`src/components/win-loss/DealTimelineExpand.tsx`<br>`src/hooks/useDealTimeline.ts` |
+| `type` | `stagnant_deal` | escreve | `src/hooks/notifications/useAlerts.ts`<br>`supabase/functions/send-alert-notifications/index.ts` |
+| `type` | `start` | compara, escreve | `src/components/customer-success/CS360Filters.tsx`<br>`src/components/customer-success/CustomerSuccess360Hub.tsx` |
+| `type` | `status` | escreve | `supabase/functions/whatsapp-inbound-webhook/index.ts` |
+| `type` | `stealth` | compara, escreve | `src/components/activities/ArenaPulseFeed.tsx` |
+| `type` | `strategy` | escreve | `src/components/assistant/constants.ts` |
+| `type` | `streak` | compara, escreve | `src/components/activities/ArenaPulseFeed.tsx`<br>`src/components/gamification/CelebrationOverlayProvider.tsx`<br>`src/components/gamification/XPToast.tsx`<br>`src/hooks/useMicroGoals.ts` |
+| `type` | `streak_14` | escreve | `src/hooks/gamification/useDailyStreakAchievements.ts` |
+| `type` | `streak_3` | escreve | `src/hooks/gamification/useDailyStreakAchievements.ts` |
+| `type` | `streak_30` | escreve | `src/hooks/gamification/useDailyStreakAchievements.ts` |
+| `type` | `streak_7` | escreve | `src/hooks/gamification/useDailyStreakAchievements.ts` |
+| `type` | `string` | compara, escreve | `supabase/functions/ai-agent-orchestrator/index.ts`<br>`supabase/functions/ai-email-composer/index.ts`<br>`supabase/functions/analyze-pipeline-coverage/index.ts`<br>`supabase/functions/analyze-sentiment-timeline/index.ts`<br>`supabase/functions/analyze-skill-gaps/index.ts`<br>… +24 |
+| `type` | `stuck_stage` | escreve | `supabase/functions/detect-winloss-at-risk/scoring.ts` |
+| `type` | `success` | compara, escreve | `src/components/intelligence/ActivityPulse.tsx`<br>`src/components/reports/ExecInsightsBanner.tsx`<br>`src/pages/RelatoriosExecutivos.tsx` |
+| `type` | `system` | escreve | `supabase/functions/_shared/notification-categories_test.ts`<br>`supabase/functions/cron-failure-alerter/index.ts` |
+| `type` | `task` | compara | `supabase/functions/_shared/semantic-content.ts` |
+| `type` | `task_completed` | compara, escreve | `src/components/pipeline/DealTimeline.tsx`<br>`src/components/win-loss/DealTimelineExpand.tsx`<br>`src/hooks/useDealTimeline.ts` |
+| `type` | `taunt` | escreve | `src/components/competitive/CompetitiveChat.tsx` |
+| `type` | `team_ranking` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `template` | escreve | `supabase/functions/send-multichannel-message/index.ts` |
+| `type` | `text` | escreve | `src/hooks/reporting/reportBuilderHelpers.ts`<br>`supabase/functions/send-multichannel-message/index.ts`<br>`supabase/functions/transcribe-call-recording/index.ts`<br>`supabase/functions/visual-search/index.ts` |
+| `type` | `top-ticket` | compara | `src/components/bi/BIClientList.tsx` |
+| `type` | `top-value` | compara | `src/components/bi/BIClientList.tsx` |
+| `type` | `top_deals` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
+| `type` | `totp` | compara | `src/hooks/useMFA.ts` |
+| `type` | `trend` | compara | `src/components/analytics/ABCNeuralInsights.tsx` |
+| `type` | `trigger` | compara, escreve | `src/pages/WorkflowsPage.tsx`<br>`supabase/functions/workflow-executor/passos.ts` |
+| `type` | `trophy` | compara | `src/pages/MetasAtividades.tsx` |
+| `type` | `turbo` | escreve | `src/components/race/PowerUpIcon.tsx`<br>`supabase/functions/start-race-season/index.ts` |
+| `type` | `tween` | escreve | `src/components/race/RaceArena.tsx` |
+| `type` | `unsubscribe` | compara | `supabase/functions/_shared/unsubscribe.ts` |
+| `type` | `update_stage` | compara | `supabase/functions/execute-workflow/index.ts` |
+| `type` | `victory` | compara, escreve | `src/components/activities/ArenaPulseFeed.tsx`<br>`src/components/gamification/CelebrationOverlayProvider.tsx`<br>`src/hooks/race/useRaceSounds.ts`<br>`supabase/functions/process-race-event/index.ts` |
+| `type` | `warning` | compara, escreve | `src/components/analytics/ABCNeuralInsights.tsx`<br>`src/components/dashboard/AlertsPanel.tsx`<br>`src/components/intelligence/PipelineStrategicReview.tsx`<br>`src/pages/RelatoriosExecutivos.tsx` |
+| `type` | `week` | compara, escreve | `src/components/revenue-intelligence/forecastHelpers.ts`<br>`supabase/functions/generate-revenue-forecast/index.ts` |
+| `type` | `weekday` | compara | `supabase/functions/schedule-optimal-send/index.ts`<br>`supabase/functions/send-time-optimizer/index.ts` |
+| `type` | `whatsapp` | compara | `src/components/tasks/NextBestAction.tsx` |
+| `type` | `whatsapp_message` | compara | `supabase/functions/_shared/semantic-content.ts` |
+| `type` | `win_factor` | compara | `src/lib/winloss/riskSeverity.ts`<br>`supabase/functions/detect-winloss-at-risk/action_matrix_combinations_test.ts` |
+| `type` | `window` | escreve | `public/sw.js` |
+| `type` | `xp` | escreve | `src/components/gamification/XPToast.tsx`<br>`src/hooks/gamification/usePrizeWheel.ts` |
+| `last_status` | `succeeded` | compara | `src/components/admin/AdminSystemStatus.tsx` |
+| `status` | `Blocked` | compara | `src/components/purchase-intelligence/DuplicateBlockAudit.tsx` |
+| `status` | `CHANNEL_ERROR` | compara | `src/components/lead-scoring/LeadScoringDashboard.tsx` |
+| `status` | `CLOSED` | compara | `src/components/lead-scoring/LeadScoringDashboard.tsx` |
+| `status` | `Cancelado` | escreve | `src/components/customer-success/CustomerSuccess360Hub.tsx` |
+| `status` | `Fechado` | compara | `supabase/functions/pricing-intelligence/index.ts` |
+| `status` | `Pendente` | escreve | `src/components/customer-success/CustomerSuccess360Hub.tsx` |
+| `status` | `Perdido` | filtra | `supabase/functions/dialer-queue-builder/index.ts` |
+| `status` | `Proposta` | compara | `src/hooks/useNextBestAction.ts` |
+| `status` | `SENT` | escreve | `supabase/functions/_shared/webhook-auth_test.ts` |
+| `status` | `SUBSCRIBED` | compara | `src/components/lead-scoring/LeadScoringDashboard.tsx` |
+| `status` | `Vendido` | filtra | `supabase/functions/dialer-queue-builder/index.ts` |
+| `status` | `abaixo` | compara | `src/pages/admin/AdminPlatformSLOPage.tsx` |
+| `status` | `abandoned` | compara | `src/pages/RelatoriosExecutivos.tsx` |
+| `status` | `accepted` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/hooks/conversational/useCoachingActions.ts` |
+| `status` | `acknowledged` | compara, escreve | `src/pages/MomentosCriticos.tsx` |
+| `status` | `actioned` | compara, escreve | `src/components/conversational/CriticalMomentsList.tsx`<br>`src/pages/MomentosCriticos.tsx` |
+| `status` | `active` | compara, escreve, filtra | `src/components/analytics/ClientHealthPanel.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/clients/ClientKanban.tsx`<br>`src/components/competitive/BattleArena.tsx`<br>… +37 |
+| `status` | `aguardando_credito` | compara | `src/components/orders/orderHelpers.ts` |
+| `status` | `ahead` | compara | `src/components/race/GhostStatusBadge.tsx` |
+| `status` | `all` | compara, escreve | `src/components/sdr/RecentProspects.tsx`<br>`src/components/sdr/SDRAdvancedFilters.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/sequences/useSendTimeOptimization.ts`<br>`src/hooks/useCriticalMoments.ts`<br>… +3 |
+| `status` | `analyzing` | escreve | `supabase/functions/analyze-call/index.ts` |
+| `status` | `approved` | compara, escreve, filtra | `src/components/quotes/QuoteCard.tsx`<br>`src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/cadences/useQuoteCadenceComparison.ts`<br>`src/hooks/cadences/useQuoteCadenceConversion.ts`<br>`src/hooks/cadences/useQuoteCadences.ts`<br>… +7 |
+| `status` | `aprovado` | compara | `src/components/orders/orderHelpers.ts` |
+| `status` | `archived` | compara, escreve | `src/components/win-loss/ReplayStatusByIdPanel.tsx`<br>`src/hooks/win-loss/useWebhookDeadLetters.ts` |
+| `status` | `at_risk` | compara | `src/pages/AccountBasedSelling.tsx`<br>`supabase/functions/customer-success-360/index.ts` |
+| `status` | `ativo` | escreve | `src/hooks/useProducts.ts` |
+| `status` | `attempted` | escreve | `src/pages/FollowUpInteligente.tsx` |
+| `status` | `awaiting_approval` | compara | `src/pages/AIAgents.tsx` |
+| `status` | `bad` | escreve | `supabase/functions/customer-success-hub/fator-suporte.ts`<br>`supabase/functions/customer-success-hub/fator-suporte_test.ts` |
+| `status` | `bad_request` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `behind` | compara | `src/components/race/GhostStatusBadge.tsx` |
+| `status` | `breached` | compara | `src/components/pipeline/SLADashboard.tsx`<br>`src/hooks/useDealSLAs.ts` |
+| `status` | `busy` | compara | `supabase/functions/twilio-call-status/index.ts` |
+| `status` | `canceled` | compara | `supabase/functions/twilio-call-status/index.ts` |
+| `status` | `cancelled` | compara, escreve, filtra | `src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/customer-success/CustomerSuccess360Hub.tsx`<br>`src/components/orders/orderHelpers.ts`<br>`src/components/vendedor/VendedorBottomRow.tsx`<br>… +17 |
+| `status` | `churned` | compara | `supabase/functions/customer-success-360/index.ts` |
+| `status` | `closed` | compara | `supabase/migrations/20260105000004_performance_indexes.sql` |
+| `status` | `closed_lost` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
+| `status` | `closed_won` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
+| `status` | `completed` | compara, escreve, filtra | `src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>… +64 |
+| `status` | `confirmed` | compara | `src/components/orders/orderHelpers.ts` |
+| `status` | `correlation_key_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `critical` | compara | `src/components/sdr/PredictiveSuccessMap.tsx`<br>`src/pages/AccountBasedSelling.tsx` |
+| `status` | `data_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `dead` | compara | `src/hooks/admin/useCreditAnalysis.ts`<br>`src/pages/admin/AdminCreditAnalysisPage.tsx` |
+| `status` | `dead_letter` | filtra | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
+| `status` | `dedupe_failed` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `delivered` | compara | `src/components/customer-success/CustomerSuccess360Hub.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/dashboard/useBIDossierExport.ts`<br>… +2 |
+| `status` | `dismissed` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/components/conversational/CriticalMomentsList.tsx`<br>`src/pages/MomentosCriticos.tsx` |
+| `status` | `done` | escreve | `src/hooks/dialer/usePowerDialer.ts` |
+| `status` | `draft` | compara, escreve | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx`<br>`src/hooks/cadences/useABTests.ts`<br>`src/hooks/useDigitalSignatures.ts`<br>… +2 |
+| `status` | `duplicate_ignored` | escreve | `supabase/functions/receive-credit-decision/index.ts`<br>`supabase/functions/receive-design-sync/index.ts`<br>`supabase/functions/receive-quote-sync/index.ts`<br>`supabase/functions/receive-quote-webhook/index.ts` |
+| `status` | `erro` | compara | `src/components/admin/AdminSystemStatus.tsx` |
+| `status` | `error` | compara, escreve | `src/components/admin/BackendAutomationMonitor.tsx`<br>`src/components/admin/QuoteSyncLogsPanel.tsx`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/hooks/useQueryPerformance.ts`<br>… +7 |
+| `status` | `etapa_inexistente` | escreve | `supabase/functions/_shared/deal-probability-calc_test.ts` |
+| `status` | `event_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `executing` | escreve | `supabase/functions/ai-agent-orchestrator/index.ts` |
+| `status` | `exhausted` | compara | `src/hooks/admin/useV4Callbacks.ts`<br>`src/hooks/email/failedDraftsHelpers.ts` |
+| `status` | `exited` | compara | `src/components/sequences/sequenceHelpers.ts` |
+| `status` | `expired` | compara, escreve | `src/components/security/PasswordResetApproval.tsx`<br>`supabase/functions/check-quote-expiration/index.ts`<br>`supabase/functions/send-password-reset/index.ts` |
+| `status` | `external_quote_id_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `fail` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts` |
+| `status` | `failed` | compara, escreve | `src/components/conversational/TranscribeButton.tsx`<br>`src/components/engagement/SendTime/ScheduledSendsPanel.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/reporting/ScheduledReportRunsDrawer.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +19 |
+| `status` | `finished` | compara, escreve, filtra | `src/components/race/admin/SeasonsManagerTable.tsx`<br>`src/hooks/race/useChampionsHistory.ts`<br>`src/hooks/race/useGhostCar.ts`<br>`src/hooks/race/useMonthlyChampion.ts`<br>`src/hooks/race/useMyCareer.ts`<br>… +2 |
+| `status` | `fired` | compara | `src/hooks/win-loss/useWebhookAlertHistory.ts` |
+| `status` | `fulfilled` | compara | `supabase/functions/process-call-recording-ingest/index.ts`<br>`supabase/functions/send-push-notification/index.ts` |
+| `status` | `generating` | escreve | `supabase/functions/email-composer-bulk/index.ts` |
+| `status` | `good` | compara, escreve | `src/components/customer-success/ChurnRiskDetailDialog.tsx`<br>`src/components/customer-success/CustomerSuccessHub.tsx`<br>`src/hooks/useCustomerSuccess.ts`<br>`supabase/functions/customer-success-hub/fator-suporte.ts`<br>`supabase/functions/customer-success-hub/fator-suporte_test.ts`<br>… +1 |
+| `status` | `healthy` | compara, escreve | `src/components/atoms/SystemHealthBadge.tsx`<br>`src/components/pipeline-pulse/pulseHelpers.ts`<br>`src/pages/AccountBasedSelling.tsx`<br>`supabase/functions/territory-optimization/index.ts` |
+| `status` | `high` | compara | `src/components/dashboard/modules/OverviewModule.tsx`<br>`src/components/sdr/PredictiveSuccessMap.tsx` |
+| `status` | `hmac_mismatch` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `hmac_missing` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `hot` | escreve | `supabase/functions/run-retry-tests/contract_test.ts` |
+| `status` | `identified` | compara, escreve, filtra | `supabase/functions/customer-success-360/index.ts`<br>`supabase/functions/expansion-detector/index.ts` |
+| `status` | `idle` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts`<br>`src/components/dashboard/DevKpiDebugPanel.tsx` |
+| `status` | `ignored` | compara, escreve | `supabase/functions/run-retry-tests/index.ts` |
+| `status` | `in_progress` | compara, escreve | `src/components/dashboard/MyAssignedTasks.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/pages/AdminSolicitacoesTitular.tsx`<br>`src/pages/OnboardingTracking.tsx`<br>`supabase/functions/customer-success-360/index.ts`<br>… +1 |
+| `status` | `inactive` | compara, filtra | `src/components/portfolio/PortfolioCloserGrid.tsx`<br>`src/hooks/crm/useClientPortfolio.ts`<br>`supabase/functions/auto-reassign-inactive/index.ts` |
+| `status` | `inativo` | compara | `src/components/admin/AdminSystemStatus.tsx` |
+| `status` | `initiated` | escreve | `supabase/functions/twilio-click-to-call/index.ts` |
+| `status` | `invalid_json` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `invalid_payload` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `invalid_signature` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `lead` | compara, escreve, filtra | `src/components/dashboard/widgets/TopDealsWidget.tsx`<br>`src/components/lead-routing/CapacityDashboard.tsx`<br>`src/components/pipeline/DealSummaryCard.tsx`<br>`src/components/sdr/RecentProspects.tsx`<br>`src/components/sdr/TopSDRsRanking.tsx`<br>… +6 |
+| `status` | `loading` | escreve | `src/components/dashboard/DevKpiDebugPanel.tsx` |
+| `status` | `lookup_failed` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `lost` | compara, filtra | `src/services/salesService.ts`<br>`supabase/functions/coaching-intelligence/index.ts`<br>`supabase/functions/nlq-query/queryResolvers.ts`<br>`supabase/functions/pipeline-pulse-aggregator/index.ts`<br>`supabase/functions/predict-deal-velocity/index.ts`<br>… +2 |
+| `status` | `medium` | compara | `src/components/sdr/PredictiveSuccessMap.tsx` |
+| `status` | `meta` | compara | `src/pages/admin/AdminPlatformSLOPage.tsx` |
+| `status` | `method_not_allowed` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `missing_signature` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
+| `status` | `negotiation` | compara, escreve | `src/components/pipeline/DealSummaryCard.tsx`<br>`src/components/sdr/SDRConversionRanking.tsx`<br>`src/hooks/useCloserMetrics.ts`<br>`src/lib/winloss/atRiskFixtures.ts`<br>`src/pages/VendedorDashboard.tsx`<br>… +8 |
+| `status` | `new` | compara, escreve, filtra | `src/components/conversational/CriticalMomentsList.tsx`<br>`src/pages/MomentosCriticos.tsx`<br>`supabase/functions/calculate-deal-health/index.ts`<br>`supabase/functions/detect-critical-moments/index.ts` |
+| `status` | `no-answer` | compara | `supabase/functions/twilio-call-status/index.ts` |
+| `status` | `no-data` | compara, escreve | `src/components/race/GhostCar.tsx`<br>`src/components/race/GhostStatusBadge.tsx`<br>`src/hooks/race/useGhostCar.ts` |
+| `status` | `offline` | compara | `src/components/arena/ArenaStatusBadge.tsx` |
+| `status` | `ok` | compara, escreve | `src/components/admin/AdminSystemStatus.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/pipeline/SLADashboard.tsx`<br>… +9 |
+| `status` | `online` | escreve | `src/components/arena/ArenaStatusBadge.tsx` |
+| `status` | `open` | compara, escreve, filtra | `src/pages/ClientHealthScore.tsx`<br>`supabase/functions/ai-copilot/index.ts`<br>`supabase/functions/customer-success-360/index.ts`<br>`supabase/functions/helpdesk-sync/vinculo_test.ts` |
+| `status` | `overdue` | escreve | `src/components/bi/ChurnTaskCompletionCard.tsx` |
+| `status` | `overloaded` | compara | `supabase/functions/territory-optimization/index.ts` |
+| `status` | `paid` | compara, escreve | `src/components/customer-success/CustomerSuccess360Hub.tsx`<br>`src/hooks/useCommissionBonusAwards.ts`<br>`src/hooks/useCommissions.ts`<br>`src/pages/AdminAuditoriaPremiacoes.tsx`<br>`src/pages/Comissoes.tsx`<br>… +2 |
+| `status` | `partial` | compara | `src/hooks/useWorkflows.ts`<br>`src/pages/WorkflowsPage.tsx` |
+| `status` | `passed` | compara, escreve | `supabase/functions/run-retry-tests/index.ts` |
+| `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
+| `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
+| `status` | `pendente` | compara | `src/components/admin/AdminSystemStatus.tsx` |
+| `status` | `pending` | compara, escreve, filtra | `src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>`src/components/clients/OrdersTimeline.tsx`<br>… +59 |
+| `status` | `pending_approval` | compara, filtra | `supabase/functions/ai-agent-orchestrator/index.ts` |
+| … +148 linhas — lista completa em `context.json` | | | |
+
+### E.4 Enums e listas de valores
+
+| Nome | Valores | Onde |
+|---|---|---|
+| task_priority | `high`, `medium`, `low`, `urgent` | banco |
+| task_status | `pending`, `in_progress`, `completed`, `cancelled` | banco |
+| task_type | `call`, `meeting`, `follow_up`, `email`, `proposal`, `other`, `discount` | banco |
+| activity_type | `call`, `email`, `meeting`, `linkedin`, `whatsapp`, `other`, `note` | banco |
+| activity_outcome | `connected`, `no_answer`, `scheduled`, `voicemail`, `busy`, `callback`, `not_interested`, `qualified` | banco |
+| salesperson_role | `sdr`, `closer`, `hybrid` | banco |
+| app_role | `admin`, `manager`, `salesperson` | banco |
+| sales_league | `bronze`, `silver`, `gold`, `diamond` | banco |
+| task_difficulty | `easy`, `medium`, `hard`, `epic` | banco |
+| task_assignment_status | `pending`, `in_progress`, `submitted`, `approved`, `rejected` | banco |
+| integration_kind | `database`, `bitrix24`, `n8n`, `mcp`, `webhook`, `other` | banco |
+| integration_source | `db`, `env`, `secret` | banco |
+| integration_health_status | `success`, `failure`, `degraded`, `pending` | banco |
+| integration_trigger | `manual`, `auto` | banco |
+| CredentialsSource | all \| db \| env \| secret | `src/components/admin/connections/CredentialsSourceContext.ts` |
+| HealthStatusFilter | all \| healthy \| warning \| failing | `src/components/admin/connections/CredentialsSourceContext.ts` |
+| TaskDifficulty | easy \| medium \| hard \| epic | `src/components/admin/task-console/taskConsoleHelpers.ts` |
+| TaskAssignmentStatus | pending \| in_progress \| submitted \| approved \| rejected | `src/components/admin/task-console/taskConsoleHelpers.ts` |
+| RecurrenceRule | daily \| weekly \| monthly | `src/components/admin/task-console/taskConsoleHelpers.ts` |
+| AgentType | qualify_lead \| build_proposal \| schedule_followup \| enrich_client \| recover_cold_lead | `src/components/agents/agentHelpers.ts` |
+| AgentTargetType | lead \| client \| deal \| activity | `src/components/agents/agentHelpers.ts` |
+| PeriodFilter | all \| week \| month \| 3months | `src/components/assistant/constants.ts` |
+| SkillKey | discovery \| qualification \| objection_handling \| closing \| prospecting \| negotiation | `src/components/coaching/skills/skillGapHelpers.ts` |
+| SkillLevel | beginner \| intermediate \| advanced \| expert | `src/components/coaching/skills/skillGapHelpers.ts` |
+| SkillTrend | improving \| stable \| declining | `src/components/coaching/skills/skillGapHelpers.ts` |
+| ArenaCategoryId | all \| ranking \| competitions \| profile \| broadcast \| tools | `src/components/competitive/ArenaCategoryHub.tsx` |
+| ConvSource | call \| email \| meeting \| whatsapp | `src/components/conversation-intelligence/conversationHelpers.ts` |
+| CoachingCategory | opening \| discovery \| objection \| closing \| talk_ratio \| pace \| empathy \| other | `src/components/conversational/coachingHelpers.ts` |
+| CoachingSeverity | info \| warning \| critical | `src/components/conversational/coachingHelpers.ts` |
+| CoachingStatus | pending \| accepted \| dismissed \| practiced | `src/components/conversational/coachingHelpers.ts` |
+| MomentType | objection \| buying_signal \| price_mention \| discount_request \| churn_signal \| competitor \| commitment \| next_step | `src/components/conversational/criticalMomentsHelpers.ts` |
+| MomentSeverity | low \| medium \| high \| critical | `src/components/conversational/criticalMomentsHelpers.ts` |
+| MomentStatus | new \| acknowledged \| actioned \| dismissed | `src/components/conversational/criticalMomentsHelpers.ts` |
+| IntentType | buying_signal \| objection \| comparison \| technical \| closing \| followup | `src/components/conversational/intentHelpers.ts` |
+| Sentiment | positive \| neutral \| negative \| mixed | `src/components/conversational/meetingSummaryHelpers.ts` |
+| ScorecardHealth | poor \| fair \| good \| excellent | `src/components/conversational/coaching/coachingHelpers.ts` |
+| DIMENSOES_DO_SCORECARD | 'talk', 'questions', 'objections', 'sentiment', 'moments', | `src/components/conversational/coaching/coachingHelpers.ts` |
+| ObjectionType | price \| timing \| authority \| need \| competition \| trust \| other | `src/components/conversational/objections/objectionHelpers.ts` |
+| QuestionCategory | open \| closed \| discovery \| impact \| leading \| other | `src/components/conversational/questions/questionHelpers.ts` |
+| DMURole | decision_maker \| economic_buyer \| champion \| influencer \| user \| blocker \| unknown | `src/components/deal-intelligence/committeeHelpers.ts` |
+| InfluenceLevel | low \| medium \| high | `src/components/deal-intelligence/committeeHelpers.ts` |
+| Sentiment | positive \| neutral \| negative | `src/components/deal-intelligence/committeeHelpers.ts` |
+| CoverageTier | weak \| partial \| strong \| complete | `src/components/deal-intelligence/committeeHelpers.ts` |
+| Severity | low \| medium \| high \| critical | `src/components/deal-intelligence/conversionHelpers.ts` |
+| VelocityStatus | ahead \| on_track \| slow \| stalled | `src/components/deal-intelligence/velocityHelpers.ts` |
+| ConfidenceTier | low \| medium \| high | `src/components/deal-intelligence/velocityHelpers.ts` |
+| StageSeverity | watch \| stuck \| critical | `src/components/deal-intelligence/velocity/velocityHelpers.ts` |
+| Severity | info \| opportunity \| risk | `src/components/deal-intelligence/winloss/winLossHelpers.ts` |
+| DISPOSITION_OPTIONS | { value: 'connected', label: 'Conectou', icon: Phone, color: 'text-success' }, { value: 'voicemail', label: 'Caixa postal', icon: Voicemail, color: 'text-info' }, { value: 'no_answer', label: 'Não atendeu', icon: PhoneMissed, color: 'text-warning' }, { value: 'busy', label: 'Ocupado', icon: PhoneOff … | `src/components/dialer/dialerHelpers.ts` |
+| OUTCOME_OPTIONS | { value: 'meeting_set', label: 'Reunião marcada', icon: CalendarCheck, color: 'text-success', }, { value: 'interested', label: 'Interessado', icon: ThumbsUp, color: 'text-success' }, { value: 'not_interested', label: 'Não interessado', icon: ThumbsDown, color: 'text-destructive', }, { value: 'callba … | `src/components/dialer/dialerHelpers.ts` |
+| STRATEGY_OPTIONS | { value: 'hybrid', label: 'Híbrido (recomendado)' }, { value: 'score', label: 'Score de email' }, { value: 'recency', label: 'Recência (esfriando)' }, { value: 'send_time', label: 'Horário ideal' }, | `src/components/dialer/dialerHelpers.ts` |
+| ComposeGoal | intro \| follow_up \| meeting \| reactivation \| breakup \| proposal \| thanks | `src/components/email/aiEmailHelpers.ts` |
+| ComposeTone | formal \| casual \| consultivo \| direto | `src/components/email/aiEmailHelpers.ts` |
+| ComposeLanguage | pt-BR \| en | `src/components/email/aiEmailHelpers.ts` |
+| ComposeLength | short \| medium \| long | `src/components/email/aiEmailHelpers.ts` |
+| RecipientType | client \| contact \| manual | `src/components/email/aiEmailHelpers.ts` |
+| AccountTier | tier1 \| tier2 \| tier3 | `src/components/engagement/Account/accountHelpers.ts` |
+| TONE_OPTIONS | { value: 'consultivo', label: 'Consultivo' }, { value: 'direto', label: 'Direto' }, { value: 'casual', label: 'Casual' }, { value: 'formal', label: 'Formal' }, | `src/components/engagement/BulkComposer/bulkComposerHelpers.ts` |
+| LANGUAGE_OPTIONS | { value: 'pt-BR', label: 'Português (BR)' }, { value: 'en', label: 'English' }, | `src/components/engagement/BulkComposer/bulkComposerHelpers.ts` |
+| EngagementTier | cold \| warm \| hot \| champion | `src/components/engagement/EmailScore/engagementScoreHelpers.ts` |
+| ScenarioKey | pessimistic \| realistic \| optimistic | `src/components/forecast/forecastHelpers.ts` |
+| MARCOS_DE_STREAK | { dias: 30, titulo: 'Mestre da Consistência', icone: '👑', xp: 1000 }, { dias: 14, titulo: 'Duas Semanas de Fogo', icone: '🌟', xp: 400 }, { dias: 7, titulo: 'Semana Perfeita', icone: '⚡', xp: 150 }, { dias: 3, titulo: 'Iniciante Dedicado', icone: '🔥', xp: 50 }, | `src/components/gamification/decidirCelebracao.ts` |
+| ViewMode | sdr \| closer \| gestao | `src/components/layout/sidebar/sidebarMenuData.ts` |
+| LeadConnectionStatus | connected \| connecting \| error | `src/components/lead-scoring/scoring-ui.tsx` |
+| SUGGESTED_QUESTIONS | 'Quanto vendi em março?', 'Minha taxa de conversão essa semana', 'Top 5 clientes do trimestre', 'Quantas atividades fiz nos últimos 7 dias', 'Receita por categoria este mês', 'Pipeline aberto agora', | `src/components/nlq/nlqHelpers.ts` |
+| OrderStatus | pending \| confirmed \| preparing \| shipped \| delivered \| cancelled | `src/components/orders/orderHelpers.ts` |
+| CreditStatus | nao_aplicavel \| aguardando_credito \| aprovado \| reprovado | `src/components/orders/orderHelpers.ts` |
+| MOTIVOS_DE_PERDA | 'Preço', 'Prazo de entrega', 'Concorrência', 'Sem orçamento', 'Sem resposta do cliente', 'Produto não atende', 'Decisão interna do cliente', 'Comprou de outro fornecedor', 'Outro', | `src/components/pipeline/motivoDePerda.ts` |
+| RaceFlag | green \| yellow \| red \| checkered | `src/components/race/RaceControlPanel.tsx` |
+| LiveryPattern | solid \| stripes \| flames \| checkers \| dots \| pride-rainbow \| pride-rainbow-diagonal \| pride-trans \| pride-bi | `src/components/race/raceColors.ts` |
+| ScheduleFrequency | daily \| weekly \| monthly | `src/components/reporting/scheduledReportHelpers.ts` |
+| ScheduleFormat | csv \| json | `src/components/reporting/scheduledReportHelpers.ts` |
+| SemanticEntityType | client \| lead \| deal \| activity \| call_recording \| note \| email_message \| whatsapp_message \| proposal \| task \| playbook | `src/components/semantic/semanticSearchHelpers.ts` |
+| EmailGoal | intro \| follow_up \| meeting \| reactivation \| breakup | `src/components/sequences/emailComposerHelpers.ts` |
+| EmailTone | formal \| casual \| consultivo \| direto | `src/components/sequences/emailComposerHelpers.ts` |
+| EmailLanguage | pt-BR \| en | `src/components/sequences/emailComposerHelpers.ts` |
+| EmailLength | short \| medium \| long | `src/components/sequences/emailComposerHelpers.ts` |
+| PeriodFilter | week \| month \| quarter | `src/components/vendedores/PeriodFilter.tsx` |
+| SalespersonRole | sdr \| closer \| hybrid | `src/components/vendedores/SalespersonForm.tsx` |
+| DeployEnv | production \| preview \| development \| local | `src/config/deployEnv.ts` |
+| SaleStatus | pending \| lead \| prospecting \| qualified \| proposal \| negotiation \| completed \| won \| closed \| lost \| cancelled \| open | `src/constants/index.ts` |
+| WON_SALE_STATUSES | 'completed', 'won', 'closed' | `src/constants/index.ts` |
+| LOST_SALE_STATUSES | 'lost', 'cancelled' | `src/constants/index.ts` |
+| OPEN_SALE_STATUSES | 'lead', 'prospecting', 'qualified', 'proposal', 'negotiation', 'pending', | `src/constants/index.ts` |
+| CircuitState | CLOSED \| OPEN \| HALF_OPEN | `src/hooks/circuitBreakerUtils.ts` |
+| ConvertQuoteErrorCode | NOT_AUTHENTICATED \| QUOTE_NOT_FOUND \| FORBIDDEN \| INVALID_STATUS \| INVALID_TOTAL \| EMPTY_ITEMS \| TOTAL_MISMATCH \| UNKNOWN | `src/hooks/quoteErrorMessages.ts` |
+| BenchmarkPeriod | mom \| qoq \| yoy | `src/hooks/useBenchmarkData.ts` |
+| ContactUrgency | critical \| high \| medium \| low | `src/hooks/useClientsNeedingContact.ts` |
+| PeriodFilter | week \| month \| quarter | `src/hooks/useCloserMetrics.ts` |
+| AwardStatus | pending \| paid \| cancelled | `src/hooks/useCommissionBonusAwards.ts` |
+| BonusType | first_sale \| milestone \| ranking \| streak \| other | `src/hooks/useCommissionBonuses.ts` |
+| BonusKind | fixed \| percentage | `src/hooks/useCommissionBonuses.ts` |
+| CommissionStatus | pending \| approved \| paid \| cancelled | `src/hooks/useCommissions.ts` |
+| MomentSeverity | low \| medium \| high \| critical | `src/hooks/useCriticalMoments.ts` |
+| MomentStatus | new \| acknowledged \| actioned \| dismissed | `src/hooks/useCriticalMoments.ts` |
+| AccentColor | purple \| blue \| green \| orange \| pink \| cyan \| amber \| rose | `src/hooks/useCustomTheme.ts` |
+| ThemeMode | light \| dark \| system | `src/hooks/useCustomTheme.ts` |
+| QuestionType | general \| analysis \| objections \| closing \| strategy | `src/hooks/useDealChatHistory.ts` |
+| ProbabilitySource | servidor \| estimativa | `src/hooks/useDealProbability.ts` |
+| TimelineEventType | activity \| stage_change \| task_completed \| outcome \| chat | `src/hooks/useDealTimeline.ts` |
+| LeadSource | linkedin \| referral \| inbound \| outbound \| event \| website \| paid_ads \| other | `src/hooks/useLeadSourceAnalysis.ts` |
+| Channel | whatsapp \| email \| linkedin \| sms \| phone | `src/hooks/useMultichannel.ts` |
+| NotificationCategory | general \| sales \| goals \| gamification \| security \| system \| team \| ai \| approval \| commission | `src/hooks/useNotifications.ts` |
+| NotificationPriority | low \| medium \| high \| critical | `src/hooks/useNotifications.ts` |
+| PipelineStageId | lead \| qualified \| proposal \| negotiation \| won \| lost \| closed | `src/hooks/usePipeline.ts` |
+| PricingHealth | excellent \| healthy \| warning \| critical | `src/hooks/usePricingIntelligence.ts` |
+| PUSH_CATEGORIES | 'sdr_alerts', 'security', 'milestones', 'streaks', 'urgent_tasks', | `src/hooks/usePushPreferences.ts` |
+| PeriodFilter | week \| month \| quarter | `src/hooks/useSDRActivityTrend.ts` |
+| ViewMode | activity \| comparison | `src/hooks/useSDRActivityTrend.ts` |
+| ActivityTypeFilter | all \| call \| email \| meeting \| linkedin \| whatsapp | `src/hooks/useSDRActivityTrend.ts` |
+| SDRAlertSoundType | warning \| notification \| gentle \| chime \| none | `src/hooks/useSDRAlertSoundSettings.ts` |
+| PeriodFilter | week \| month \| quarter | `src/hooks/useSDRMetrics.ts` |
+| SecurityAlertSoundType | alarm \| siren \| beep \| urgent \| none | `src/hooks/useSecurityAlertSoundSettings.ts` |
+| SoundType | fanfare \| chime \| bell \| success \| none | `src/hooks/useSoundSettings.ts` |
+| SyncStatus | idle \| loading \| syncing \| synced \| offline \| error | `src/hooks/useSyncedSetting.ts` |
+| SystemSoundType | ding \| pop \| chime \| swoosh \| none | `src/hooks/useSystemSoundSettings.ts` |
+| TerritoryHealth | excellent \| healthy \| warning \| critical | `src/hooks/useTerritoryOptimization.ts` |
+| TerritoryStatus | healthy \| underserved \| overloaded \| stagnant \| unowned | `src/hooks/useTerritoryOptimization.ts` |
+| RecommendationPriority | high \| medium \| low | `src/hooks/useTerritoryOptimization.ts` |
+| AppRole | admin \| manager \| salesperson | `src/hooks/useUserRoles.ts` |
+| TriggerType | deal_stagnant \| stage_change \| task_overdue \| no_activity \| proposal_opened \| price_clicked_repeatedly | `src/hooks/useWorkflowRules.ts` |
+| ActionType | create_task \| send_notification \| change_stage \| add_note \| call_now | `src/hooks/useWorkflowRules.ts` |
+| AccountTier | strategic \| enterprise \| mid_market \| smb | `src/hooks/abm/useAccounts.ts` |
+| BuyingRole | decision_maker \| champion \| influencer \| blocker \| user \| technical | `src/hooks/abm/useAccounts.ts` |
+| ActivityType | call \| email \| meeting \| linkedin \| whatsapp \| note \| other | `src/hooks/activities/useActivities.ts` |
+| ActivityOutcome | connected \| no_answer \| scheduled \| voicemail \| busy \| callback \| not_interested \| qualified \| bad_timing \| wrong_person \| unsubscribed | `src/hooks/activities/useActivities.ts` |
+| RankingApiMethod | GET \| POST \| PUT | `src/hooks/admin/rankingApiCatalog.ts` |
+| CreditOutboxStatus | pending \| processing \| delivered \| dead | `src/hooks/admin/useCreditAnalysis.ts` |
+| V4DeadLetterStatus | pending \| exhausted \| resolved | `src/hooks/admin/useV4Callbacks.ts` |
+| AssistantMode | briefing \| chat \| proactive_nudge | `src/hooks/assistant/usePersonalAssistantHelpers.ts` |
+| ROTAS_ISENTAS_DE_MFA | '/configuracoes', '/auth', '/acesso-negado', '/seguranca', | `src/hooks/auth/useMfaEnforcement.ts` |
+| TriggerType | deal_created \| stage_changed \| activity_logged \| scheduled \| manual \| no_activity_days \| proposal_opened \| price_clicked | `src/hooks/automation/useAutomationWorkflows.ts` |
+| ActionType | create_task \| send_notification \| update_stage \| log_activity \| assign_owner \| create_call_now_task | `src/hooks/automation/useAutomationWorkflows.ts` |
+| PeriodType | today \| yesterday \| last_week \| this_month \| last_month \| last_quarter \| last_semester \| last_year \| this_year \| custom | `src/hooks/bi/useBIFilters.ts` |
+| CADENCE_CHANNEL_TYPES | 'email', 'call', 'linkedin', 'whatsapp', 'meeting', 'other', | `src/hooks/cadences/useCadenceChannelStats.ts` |
+| ActionType | email \| call \| linkedin \| whatsapp \| meeting \| task \| other | `src/hooks/cadences/useCadenceQueries.ts` |
+| CadenceStatus | active \| paused \| completed \| cancelled | `src/hooks/cadences/useCadenceQueries.ts` |
+| CadenceTaskStatus | pending \| completed \| skipped | `src/hooks/cadences/useCadenceQueries.ts` |
+| CadenceReportPeriod | weekly \| monthly \| quarterly | `src/hooks/cadences/useCadenceReport.ts` |
+| CADENCE_CHANNELS | 'whatsapp', 'call', 'email', 'linkedin', 'meeting', 'other', | `src/hooks/cadences/useCadenceReport.ts` |
+| AgendaEventType | reminder \| follow_up \| meeting \| call \| task | `src/hooks/calendar/useAgendaEvents.ts` |
+| AgendaEventStatus | pending \| in_progress \| completed \| cancelled | `src/hooks/calendar/useAgendaEvents.ts` |
+| AgendaEventPriority | low \| medium \| high \| urgent | `src/hooks/calendar/useAgendaEvents.ts` |
+| CoachingSeverity | low \| medium \| high \| critical | `src/hooks/coaching/useCoachingOpportunities.ts` |
+| CoachingSkillFocus | discovery \| qualification \| objection_handling \| closing \| prospecting \| negotiation | `src/hooks/coaching/useCoachingOpportunities.ts` |
+| CoachingSessionStatus | scheduled \| completed \| canceled | `src/hooks/coaching/useCoachingSessions.ts` |
+| LiveInsightType | battlecard \| objection \| sentiment \| competitor | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
+| KPIPeriod | week \| current_month \| last_month \| quarter \| year | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| HealthTier | healthy \| watch \| at_risk \| critical | `src/hooks/deal-intelligence/useDealHealth.ts` |
+| DeliveryHealth | ok \| lento \| travado \| falhando | `src/hooks/email/campaignDeliveryHelpers.ts` |
+| DraftFailureStatus | permanent \| exhausted \| scheduled \| pending | `src/hooks/email/failedDraftsHelpers.ts` |
+| EngagementTier | cold \| warm \| hot \| on_fire | `src/hooks/engagement/useEngagementScore.ts` |
+| ContactType | lead \| client | `src/hooks/engagement/useEngagementScore.ts` |
+| LeagueTier | bronze \| silver \| gold \| diamond \| legendary | `src/hooks/gamification/useLeagues.ts` |
+| ChannelKind | whatsapp \| sms | `src/hooks/multichannel/useChannelCredentials.ts` |
+| ProviderKind | twilio \| meta_cloud \| zapi \| messagebird \| evolution | `src/hooks/multichannel/useChannelCredentials.ts` |
+| QuickActionId | recompute-health \| route-pending-leads \| refresh-forecast \| analyze-recent-calls | `src/hooks/pipeline-pulse/useQuickAction.ts` |
+| REACTION_EMOJIS | '🔥', '👏', '😱', '🚀' | `src/hooks/race/useRaceReactions.ts` |
+| MetricCode | sales_value \| markup_pct \| new_clients_activated \| routine_compliance \| stakeholders_captured \| conversations_initiated \| sales_value_originated | `src/hooks/race/useRaceScoringRules.ts` |
+| RoleType | closer \| sdr | `src/hooks/race/useRaceSeasonByRole.ts` |
+| RaceSoundType | boost \| overtake \| checkpoint \| victory \| countdown \| pitstop \| powerup \| leader_takeover \| combo_tier \| season_end | `src/hooks/race/useRaceSounds.ts` |
+| RaceViewMode | focus \| immersive \| competitive \| analysis | `src/hooks/race/useRaceViewMode.ts` |
+| TrackCondition | sunny \| cloudy \| rainy \| storm | `src/hooks/race/useTrackConditions.ts` |
+| ReportEntity | sales \| accounts \| activities \| leads \| salespeople \| clients \| cross | `src/hooks/reporting/reportBuilderHelpers.ts` |
+| FilterOp | eq \| neq \| gt \| gte \| lt \| lte \| like \| ilike \| in \| is | `src/hooks/reporting/reportBuilderHelpers.ts` |
+| VizType | table \| bar \| line \| pie \| funnel \| heatmap \| kpi | `src/hooks/reporting/reportBuilderHelpers.ts` |
+| CrossBaseEntity | sales \| activities \| leads | `src/hooks/reporting/reportBuilderHelpers.ts` |
+| CrossJoinableEntity | accounts \| salespeople \| clients \| sales | `src/hooks/reporting/reportBuilderHelpers.ts` |
+| CohortMetric | orders \| revenue | `src/hooks/reporting/useCohortRetention.ts` |
+| ReportPeriod | weekly \| monthly | `src/hooks/reports/salesReportHelpers.ts` |
+| MIN_SAMPLE_OPTIONS | 1, 3, 5 | `src/hooks/reports/useMarkupMinSamplePreference.ts` |
+| RiskLevel | safe \| on_track \| at_risk \| critical | `src/hooks/revenue/useQuotaAttainment.ts` |
+| QuotaRiskLevel | safe \| on_track \| at_risk \| critical | `src/hooks/revenue/useQuotaAttainmentPredictor.ts` |
+| QuotaActionType | close_deal \| generate_pipeline \| increase_ticket \| accelerate_stage | `src/hooks/revenue/useQuotaAttainmentPredictor.ts` |
+| ForecastCategory | commit \| best_case \| pipeline \| omitted \| closed | `src/hooks/revenue/useRevenueIntelligenceHub.ts` |
+| ForecastPeriodType | week \| month \| quarter | `src/hooks/revenue-intelligence/useRevenueForecast.ts` |
+| ForecastCategory | commit \| best \| upside \| omitted | `src/hooks/revenue-intelligence/useRevenueForecast.ts` |
+| SalespersonRole | sdr \| closer \| hybrid | `src/hooks/sales/useSalespeople.ts` |
+| ResponseMode | text \| audio \| both | `src/hooks/sales/useSalespersonPreferences.ts` |
+| TaskPriority | low \| medium \| high \| urgent | `src/hooks/tasks/types.ts` |
+| TaskType | call \| email \| meeting \| follow_up \| other \| proposal \| discount \| linkedin \| whatsapp | `src/hooks/tasks/types.ts` |
+| TaskStatus | pending \| in_progress \| completed \| cancelled | `src/hooks/tasks/types.ts` |
+| AtRiskPresetId | all \| low \| medium \| high \| critical | `src/hooks/win-loss/atRiskPresets.ts` |
+| ChunkStatus | pending \| running \| succeeded \| failed \| cancelled | `src/hooks/win-loss/useAsyncReplayQueue.ts` |
+| RiskSeverity | low \| medium \| high \| critical | `src/hooks/win-loss/useAtRiskFromPatterns.ts` |
+| DEFAULT_LAYOUT | 'kpi', 'next-best', 'trend', 'matrix', 'cycle', 'loss-flow', 'cohort', 'win-by-hour', 'salespeople', 'competitors', 'script-ab', 'scenarios', 'icp', 'sentiment', 'season', 'at-risk', // 'insights' nao entra: o painel fica fixo no rodape porque tem ancora // de deep-link (#wl-insights) e animacao de … | `src/hooks/win-loss/useUserDashboardLayout.ts` |
+| WebhookAlertKind | consecutive_failures \| high_retry_rate \| attempts_exhausted | `src/hooks/win-loss/useWebhookAlerts.ts` |
+| DeadLetterStatus | pending \| replaying \| replayed \| archived | `src/hooks/win-loss/useWebhookDeadLetters.ts` |
+| WebhookStatsWindow | 24h \| 7d \| 30d | `src/hooks/win-loss/useWebhookDeliveryStats.ts` |
+| TimelineSource | delivery \| dead_letter \| alert | `src/hooks/win-loss/useWebhookTimeline.ts` |
+| BandMode | see \| pi95 | `src/hooks/win-loss/useWinLossScenarios.ts` |
+| WLGranularity | week \| month | `src/hooks/win-loss/useWinLossViewPrefs.ts` |
+| MarkupTier | excellent \| healthy \| critical \| unknown | `src/lib/markupHelpers.ts` |
+| StageState | done \| current \| pending \| blocked | `src/lib/orderTracking/stages.ts` |
+| EASE_F1_BRAKE | 0.16, 1, 0.3, 1 | `src/lib/race/easings.ts` |
+| RiskSeverity | low \| medium \| high \| critical | `src/lib/winloss/atRiskFixtures.ts` |
+| LSEIntensity | light \| strong \| edge | `src/lib/winloss/atRiskFixtures.ts` |
+| RiskSeverity | low \| medium \| high \| critical | `src/lib/winloss/riskSeverity.ts` |
+| ActionMatrixKind | matrix \| win-override \| default-fallback | `src/lib/winloss/riskSeverity.ts` |
+| TipoDeNo | trigger \| condition \| action | `src/lib/workflows/nos.ts` |
+| TIPOS_DE_ACAO | 'create_task', 'log_activity', 'update_stage' | `src/lib/workflows/nos.ts` |
+| OPERADORES | { valor: 'eq', rotulo: 'é igual a' }, { valor: 'neq', rotulo: 'é diferente de' }, { valor: 'contains', rotulo: 'contém' }, { valor: 'gt', rotulo: 'é maior que' }, { valor: 'lt', rotulo: 'é menor que' }, | `src/lib/workflows/nos.ts` |
+| TIPOS_DE_ATIVIDADE | 'call', 'email', 'meeting', 'whatsapp', 'linkedin', 'note', 'other', | `src/lib/workflows/nos.ts` |
+| ClientSortKey | name_asc \| name_desc \| value_desc \| value_asc \| date_desc \| date_asc | `src/services/clientService.ts` |
+| SalesSortKey | date_desc \| date_asc \| value_desc \| value_asc \| client_asc \| markup_desc \| markup_asc | `src/services/salesService.ts` |
+| TemplateType | whatsapp \| email \| call | `src/types/sales.ts` |
+| ReportFormat | csv \| xlsx \| pdf | `src/utils/reportDownload.ts` |
+| CampaignAlertType | opt_out_rate \| stalled \| failure_rate | `supabase/functions/_shared/campaign-health.ts` |
+| CampaignAlertSeverity | info \| warning \| critical | `supabase/functions/_shared/campaign-health.ts` |
+| CircuitState | CLOSED \| OPEN \| HALF_OPEN | `supabase/functions/_shared/circuit-breaker.ts` |
+| FileSignature | wav \| mp3 \| ogg \| webm \| mp4 | `supabase/functions/_shared/file-signature.ts` |
+| ErrorCode | BAD_REQUEST \| UNAUTHORIZED \| FORBIDDEN \| NOT_FOUND \| CONFLICT \| RATE_LIMITED \| UPSTREAM_ERROR \| INTERNAL_ERROR | `supabase/functions/_shared/http-envelope.ts` |
+| NOTIFICATION_CATEGORIES | "general", "sales", "goals", "gamification", "security", "system", "team", "ai", "approval", | `supabase/functions/_shared/notification-categories.ts` |
+| NOTIFICATION_PRIORITIES | "low", "medium", "high", "critical", | `supabase/functions/_shared/notification-categories.ts` |
+| SuppressReason | category \| quiet_hours | `supabase/functions/_shared/push-preferences.ts` |
+| WON_SALE_STATUSES | "completed", "won", "closed" | `supabase/functions/_shared/sale-statuses.ts` |
+| LOST_SALE_STATUSES | "lost", "cancelled" | `supabase/functions/_shared/sale-statuses.ts` |
+| OPEN_SALE_STATUSES | "lead", "prospecting", "qualified", "proposal", "negotiation", "pending", | `supabase/functions/_shared/sale-statuses.ts` |
+| SemanticEntityType | client \| lead \| deal \| activity \| call_recording \| note \| email_message \| whatsapp_message \| proposal \| task \| playbook \| product | `supabase/functions/_shared/semantic-content.ts` |
+| SuppressionReason | hard_bounce \| complaint \| unsubscribe | `supabase/functions/_shared/unsubscribe.ts` |
+| NormalizedMessageStatus | sent \| delivered \| read \| failed | `supabase/functions/_shared/webhook-integrity.ts` |
+| InboundEmailProvider | resend \| sendgrid \| generic | `supabase/functions/_shared/webhook-integrity.ts` |
+| InboundEventType | reply \| bounce \| complaint \| unsubscribe \| open \| click \| other | `supabase/functions/_shared/webhook-integrity.ts` |
+| RiskSeverity | low \| medium \| high \| critical | `supabase/functions/_shared/winloss-contract.ts` |
+| RiskReasonCode | STAGNATION_HIGH \| STAGNATION_LOW \| AMOUNT_ALIGNED \| STAGE_STUCK \| COMPETITOR_PRESSURE \| CROSSED_SIGNALS | `supabase/functions/_shared/winloss-contract.ts` |
+| RiskReasonSource | stagnation \| amount \| stage \| competitor \| generic | `supabase/functions/_shared/winloss-contract.ts` |
+| DIMENSOES | 'talk', 'questions', 'objections', 'sentiment', 'moments' | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
+| CHAVES_TOKEN_BITRIX24 | "bitrix24_access_token", "bitrix24_refresh_token", "bitrix24_token_expires", | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
+| AlertKind | high_failure_rate \| exhausted_spike \| pending_backlog | `supabase/functions/check-v4-callback-alerts/alerts.ts` |
+| CATEGORIAS_DE_NOTIFICACAO | "general", "sales", "goals", "gamification", "security", "system", "team", "ai", "approval", | `supabase/functions/execute-workflow/actions.ts` |
+| PRIORIDADES_DE_NOTIFICACAO | "low", "medium", "high", "critical" | `supabase/functions/execute-workflow/actions.ts` |
+| ResultadoSubstituicao | substituido \| mantido_sem_conteudo_novo | `supabase/functions/mine-win-loss-patterns/substituir.ts` |
+| AssistantFallbackMode | briefing \| chat \| proactive_nudge | `supabase/functions/personal-assistant-stream/fallback.ts` |
+| PapelNoTime | sdr \| closer \| hybrid | `supabase/functions/ranking-api/time.ts` |
+| LogLevel | info \| warn \| error | `supabase/functions/run-retry-tests/retry.ts` |
+| LogLevel | info \| warn \| error | `supabase/functions/winloss-webhook-dispatcher/retry.ts` |
+| TipoDeNo | trigger \| condition \| action | `supabase/functions/workflow-executor/passos.ts` |
+| ACOES_SUPORTADAS | "create_task", "log_activity", "update_stage" | `supabase/functions/workflow-executor/passos.ts` |
+
+## F. Validações de entrada
+
+### F.1 Schemas Zod
+
+- **activityEditSchema** (`src/components/activities/ActivityEditDialog.tsx`, z.object):
+  ```ts
+  { activity_type: z.enum([ 'call', 'email', 'meeting', 'linkedin', 'whatsapp', 'note', 'other', ]), outcome: z.enum([ 'connected', 'no_answer', 'scheduled', 'voicemail', 'busy', 'callback', 'not_interested', 'qualified', 'bad_timing', 'wrong_person', 'unsubscribed', ]), contact_name: z .string() .max(100, 'Nome do contato deve ter no máximo 100 caracteres') .optional(), duration_minutes: z .string() .optional() .refine(val => { if (!val) return true; const num = parseInt(val); return !isNaN(num) && num >= 1 && num <= 480; }, 'Duração deve ser entre 1 e 480 minutos'), notes: z .string() .max(1000, 'Observações devem ter no máximo 1000 caracteres') .optional(), }
+  ```
+  - Regras cruzadas (refine): “Duração deve ser entre 1 e 480 minutos”
+- **activityGoalSchema** (`src/components/activities/ActivityGoalEditDialog.tsx`, z.object):
+  ```ts
+  { calls_goal: z .string() .refine(val => !isNaN(parseInt(val)), 'Valor inválido') .refine(val => parseInt(val) >= 0, 'Valor deve ser positivo') .refine(val => parseInt(val) <= 200, 'Valor máximo é 200'), emails_goal: z .string() .refine(val => !isNaN(parseInt(val)), 'Valor inválido') .refine(val => parseInt(val) >= 0, 'Valor deve ser positivo') .refine(val => parseInt(val) <= 200, 'Valor máximo é 200'), meetings_goal: z .string() .refine(val => !isNaN(parseInt(val)), 'Valor inválido') .refine(val => parseInt(val) >= 0, 'Valor deve ser positivo') .refine(val => parseInt(val) <= 50, 'Valor máximo é 50'), linkedin_goal: z .string() .refine(val => !isNaN(parseInt(val)), 'Valor inválido') .refine(val => parseInt(val) >= 0, 'Valor deve ser positivo') .refine(val => parseInt(val) <= 200, 'Valor m …
+  ```
+  - Regras cruzadas (refine): “Valor inválido” · “Valor deve ser positivo” · “Valor máximo é 200” · “Valor inválido” · “Valor deve ser positivo” · “Valor máximo é 200” · “Valor inválido” · “Valor deve ser positivo” · “Valor máximo é 50” · “Valor inválido”
+- **activitySchema** (`src/components/activities/ActivityLogForm.tsx`, z.object):
+  ```ts
+  { activity_type: z.enum([ 'call', 'email', 'meeting', 'linkedin', 'whatsapp', 'note', 'other', ]), outcome: z.enum([ 'connected', 'no_answer', 'scheduled', 'voicemail', 'busy', 'callback', 'not_interested', 'qualified', 'bad_timing', 'wrong_person', 'unsubscribed', ]), salesperson_id: z.string().optional(), client_id: z.string().optional(), contact_name: z .string() .max(100, 'Nome do contato deve ter no máximo 100 caracteres') .optional(), duration_minutes: z .string() .optional() .refine(val => { if (!val) return true; const num = parseInt(val); return !isNaN(num) && num >= 1 && num <= 480; }, 'Duração deve ser entre 1 e 480 minutos'), notes: z .string() .max(1000, 'Observações devem ter no máximo 1000 caracteres') .optional(), // MQL Qualification Fields pain_points: z.string().optional …
+  ```
+  - Regras cruzadas (refine): “Duração deve ser entre 1 e 480 minutos”
+- **stepInputSchema** (`src/components/cadences/CreateCadenceDialog.tsx`, z.object, encadeia refine):
+  ```ts
+  { day_number: z.number().min(1, 'Dia deve ser pelo menos 1'), action_type: z.enum([ 'email', 'call', 'linkedin', 'whatsapp', 'task', 'meeting', 'other', ]), title: z.string().trim().min(3, 'Título deve ter pelo menos 3 caracteres').max(100), template_content: z.string().optional(), needs_approval: z.boolean().default(false), task_type: z.enum(['manual', 'automatic']).default('manual'), }
+  ```
+  - Regras cruzadas (refine): “whatsapp”
+- **cadenceSchema** (`src/components/cadences/CreateCadenceDialog.tsx`, z.object):
+  ```ts
+  { name: z .string() .trim() .min(1, 'Nome é obrigatório') .max(100, 'Nome deve ter no máximo 100 caracteres'), description: z .string() .max(500, 'Descrição deve ter no máximo 500 caracteres') .optional(), }
+  ```
+- **cadenceSchema** (`src/components/cadences/EditCadenceDialog.tsx`, z.object):
+  ```ts
+  { name: z.string().trim().min(1, 'Nome é obrigatório').max(100), description: z.string().max(500).optional(), }
+  ```
+- **stepInputSchema** (`src/components/cadences/EditCadenceDialog.tsx`, z.object, encadeia refine):
+  ```ts
+  { day_number: z.number().min(1, 'Dia deve ser pelo menos 1'), action_type: z.enum([ 'email', 'call', 'linkedin', 'whatsapp', 'task', 'meeting', 'other', ]), title: z.string().trim().min(3, 'Título deve ter pelo menos 3 caracteres').max(100), description: z.string().optional(), needs_approval: z.boolean().default(false), task_type: z.enum(['manual', 'automatic']).default('manual'), }
+  ```
+  - Regras cruzadas (refine): “whatsapp”
+- **clientSchema** (`src/components/clients/CreateClientDialog.tsx`, z.object):
+  ```ts
+  { name: z .string() .trim() .min(1, 'Nome é obrigatório') .max(100, 'Nome deve ter no máximo 100 caracteres'), email: z .string() .trim() .email('E-mail inválido') .max(255, 'E-mail deve ter no máximo 255 caracteres') .or(z.literal('')), phone: brPhoneField().optional().or(z.literal('')), company: z .string() .trim() .max(100, 'Empresa deve ter no máximo 100 caracteres') .optional() .or(z.literal('')), lead_source: z.string().optional().or(z.literal('')), lat: z.string().optional().or(z.literal('')), lng: z.string().optional().or(z.literal('')), }
+  ```
+- **editClientSchema** (`src/components/clients/EditClientDialog.tsx`, z.object):
+  ```ts
+  { name: z .string() .trim() .min(1, 'Nome é obrigatório') .max(100, 'Nome deve ter no máximo 100 caracteres'), email: z .string() .trim() .email('E-mail inválido') .max(255, 'E-mail deve ter no máximo 255 caracteres') .or(z.literal('')), phone: brPhoneField(), company: z.string().trim().max(100, 'Empresa deve ter no máximo 100 caracteres'), total_value: z .string() .refine(val => !val || !isNaN(parseFloat(val)), 'Valor inválido') .refine(val => !val || parseFloat(val) >= 0, 'Valor deve ser positivo'), lead_source: z.string().optional(), lat: z.string().optional(), lng: z.string().optional(), }
+  ```
+  - Regras cruzadas (refine): “Valor inválido” · “Valor deve ser positivo”
+- **composeFormSchema** (`src/components/email/aiEmailHelpers.ts`, z.object):
+  ```ts
+  { goal: z.enum([ 'intro', 'follow_up', 'meeting', 'reactivation', 'breakup', 'proposal', 'thanks', ]), tone: z.enum(['formal', 'casual', 'consultivo', 'direto']), language: z.enum(['pt-BR', 'en']), length: z.enum(['short', 'medium', 'long']), custom_instructions: z.string().max(500).optional(), }
+  ```
+- **productSchema** (`src/components/products/CreateProductDialog.tsx`, z.object):
+  ```ts
+  { name: z .string() .trim() .min(1, 'Nome é obrigatório') .max(100, 'Nome deve ter no máximo 100 caracteres'), sku: z.string().trim().min(1, 'SKU é obrigatório'), category: z.string(), price: z .string() .min(1, 'Preço é obrigatório') .refine(val => { const num = parseFloat(val); return !isNaN(num) && num >= 0; }, 'Preço deve ser um valor válido'), stock_quantity: z.string(), }
+  ```
+  - Regras cruzadas (refine): “Preço deve ser um valor válido”
+- **editProductSchema** (`src/components/products/EditProductDialog.tsx`, z.object):
+  ```ts
+  { name: z .string() .trim() .min(1, 'Nome é obrigatório') .max(100, 'Nome deve ter no máximo 100 caracteres'), sku: z.string().trim().min(1, 'SKU é obrigatório'), category: z.string(), price: z .string() .min(1, 'Preço é obrigatório') .refine(val => !isNaN(parseFloat(val)), 'Preço inválido') .refine(val => parseFloat(val) >= 0, 'Preço deve ser positivo'), stock_quantity: z.string(), }
+  ```
+  - Regras cruzadas (refine): “Preço inválido” · “Preço deve ser positivo”
+- **saleSchema** (`src/components/sales/CreateSaleDialog.tsx`, z.object):
+  ```ts
+  { client_id: z.string().optional(), client_name: z.string().trim().min(1, 'Nome do cliente é obrigatório'), product_id: z.string().optional(), product_name: z.string().trim().min(1, 'Produto é obrigatório'), amount: z .string() .min(1, 'Valor é obrigatório') .refine(val => { const num = parseFloat(val); return !isNaN(num) && num > 0; }, 'Valor deve ser maior que zero'), sdr_id: z.string().optional(), closer_id: z.string().optional(), is_first_sale: z.boolean(), source: z.string(), }
+  ```
+  - Regras cruzadas (refine): “Valor deve ser maior que zero”
+- **ipSchema** (`src/components/security/BlockedIPsPanel.tsx`, z.string):
+  ```ts
+  
+  ```
+- **ipSchema** (`src/components/security/IPWhitelistManager.tsx`, z.object):
+  ```ts
+  { ip_address: z .string() .trim() .min(7, 'IP inválido') .max(45, 'IP muito longo') .regex( /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/(?:[0-9]|[1-2][0-9]|3[0-2]))?$|^(?:[a-fA-F0-9]{1,4}:){7}[a-fA-F0-9]{1,4}$/, 'Formato de IP inválido. Use IPv4 (ex: 192.168.1.1) ou CIDR (ex: 192.168.1.0/24)' ), description: z.string().trim().max(500, 'Descrição muito longa').optional(), }
+  ```
+- **taskSchema** (`src/components/tasks/CreateTaskDialog.tsx`, z.object):
+  ```ts
+  { title: z .string() .trim() .min(1, 'Título é obrigatório') .max(200, 'Título deve ter no máximo 200 caracteres'), description: z .string() .max(1000, 'Descrição deve ter no máximo 1000 caracteres') .optional(), salesperson_id: z.string().optional(), client_id: z.string().optional(), sale_id: z.string().optional(), priority: z.enum(['high', 'medium', 'low']), task_type: z.enum([ 'call', 'meeting', 'follow_up', 'email', 'proposal', 'linkedin', 'whatsapp', 'other', ]), due_date: z.string().min(1, 'Data é obrigatória'), due_time: z.string().optional(), }
+  ```
+- **teamSchema** (`src/components/teams/CreateTeamDialog.tsx`, z.object):
+  ```ts
+  { name: z .string() .trim() .min(1, 'Nome é obrigatório') .max(100, 'Nome deve ter no máximo 100 caracteres'), sdr_id: z.string().min(1, 'SDR é obrigatório'), inactivity_days: z.string(), }
+  ```
+- **editTeamSchema** (`src/components/teams/EditTeamDialog.tsx`, z.object):
+  ```ts
+  { name: z.string().trim().min(1, 'Nome é obrigatório').max(100), sdr_id: z.string().min(1, 'SDR é obrigatório'), inactivity_days: z.string(), is_active: z.boolean(), }
+  ```
+- **goalEditSchema** (`src/components/vendedores/GoalEditDialog.tsx`, z.object):
+  ```ts
+  { commission_rate: z .string() .min(1, 'Taxa de comissão é obrigatória') .refine(val => !isNaN(parseFloat(val)), 'Taxa inválida') .refine(val => parseFloat(val) >= 0, 'Taxa deve ser positiva') .refine(val => parseFloat(val) <= 100, 'Taxa deve ser no máximo 100%'), goal_amount: z .string() .min(1, 'Meta é obrigatória') .refine(val => !isNaN(parseFloat(val)), 'Valor inválido') .refine(val => parseFloat(val) >= 0, 'Meta deve ser positiva') .refine( val => parseFloat(val) <= 100000000, 'Meta deve ser no máximo R$ 100.000.000' ), }
+  ```
+  - Regras cruzadas (refine): “Taxa inválida” · “Taxa deve ser positiva” · “Taxa deve ser no máximo 100%” · “Valor inválido” · “Meta deve ser positiva” · “Meta deve ser no máximo R$ 100.000.000”
+- **salespersonSchema** (`src/components/vendedores/SalespersonForm.tsx`, z.object):
+  ```ts
+  { name: z.string().trim().min(1, 'Nome é obrigatório').max(100, 'Nome muito longo'), email: z .string() .trim() .email('Email inválido') .max(255, 'Email muito longo') .or(z.literal('')), commission_rate: z .string() .refine(val => !isNaN(parseFloat(val)), 'Valor inválido') .refine(val => parseFloat(val) >= 0, 'Taxa mínima é 0%') .refine(val => parseFloat(val) <= 100, 'Taxa máxima é 100%'), goal_amount: z .string() .refine(val => !isNaN(parseFloat(val)), 'Valor inválido') .refine(val => parseFloat(val) >= 0, 'Meta deve ser positiva'), role: z.enum(['sdr', 'closer', 'hybrid']), }
+  ```
+  - Regras cruzadas (refine): “Valor inválido” · “Taxa mínima é 0%” · “Taxa máxima é 100%” · “Valor inválido” · “Meta deve ser positiva”
+- **emailSchema** (`src/hooks/auth/useAuthForm.ts`, z.string):
+  ```ts
+  
+  ```
+- **passwordSchema** (`src/hooks/auth/useAuthForm.ts`, z.string):
+  ```ts
+  
+  ```
+- **passwordSchema** (`src/pages/ResetPassword.tsx`, z.string):
+  ```ts
+  
+  ```
+- **CRMEventContract** (`supabase/functions/_shared/contracts.ts`, z.object):
+  ```ts
+  { event_id: z.string().uuid({ message: "event_id deve ser um UUID válido" }), timestamp: z.string().datetime({ message: "timestamp deve estar no formato ISO-8601" }), source: z.enum(["bitrix24", "salesforce", "hubspot", "custom"]), payload: z.record(z.unknown()).describe("Dados específicos do evento"), actor: z.object({ id: z.string().optional(), email: z.string().email().optional(), }).optional(), }
+  ```
+- **LeadUpdateContract** (`supabase/functions/_shared/contracts.ts`, z.object):
+  ```ts
+  { lead_id: z.string().min(1, "lead_id é obrigatório"), score: z.number().min(0).max(100).optional(), status: z.string().optional(), metadata: z.record(z.unknown()).optional(), }
+  ```
+- **AIAnalysisContract** (`supabase/functions/_shared/contracts.ts`, z.object):
+  ```ts
+  { entity_id: z.string().min(1), entity_type: z.enum(["deal", "call", "lead", "salesperson"]), analysis_type: z.string(), options: z.object({ temperature: z.number().min(0).max(1).optional(), model: z.string().optional(), }).optional(), }
+  ```
+- **notificationCategorySchema** (`supabase/functions/_shared/notification-categories.ts`, z.enum):
+  ```ts
+  NOTIFICATION_CATEGORIES
+  ```
+- **notificationPrioritySchema** (`supabase/functions/_shared/notification-categories.ts`, z.enum):
+  ```ts
+  NOTIFICATION_PRIORITIES
+  ```
+- **notificationRowSchema** (`supabase/functions/_shared/notification-categories.ts`, z.object):
+  ```ts
+  { user_id: z.string().uuid(), type: z.string().min(1).max(64), title: z.string().min(1).max(200), category: notificationCategorySchema.optional(), priority: notificationPrioritySchema.optional(), message: z.string().max(2000).nullish(), icon: z.string().max(64).nullish(), action_url: z.string().max(500).nullish(), action_label: z.string().max(100).nullish(), metadata: z.record(z.unknown()).nullish(), expires_at: z.string().nullish(), }
+  ```
+- **CreditDecisionPayloadSchema** (`supabase/functions/receive-credit-decision/contract.ts`, z.object):
+  ```ts
+  { pedido_id: z.string().uuid({ message: "pedido_id deve ser um UUID" }), analise_id: z.string().min(1, { message: "analise_id e obrigatorio" }), decisao: z.enum(["aprovado", "reprovado"], { errorMap: () => ({ message: "decisao deve ser 'aprovado' ou 'reprovado'" }), }), limite_aprovado: z.number().nonnegative().optional().nullable(), parcelas_max: z.number().int().positive().max(60).optional().nullable(), parecer: z.string().max(2000).optional().nullable(), decidido_em: z.string().optional().nullable(), }
+  ```
+- **DesignPayloadSchema** (`supabase/functions/receive-design-sync/mapping.ts`, z.object):
+  ```ts
+  { design_id: z.string().uuid({ message: "expected_uuid" }), name: z.string().trim().min(1, { message: "required" }).max(300), product_name: optionalText, product_sku: optionalText, thumbnail_url: optionalText, seller_email: optionalText, updated_at: optionalText, }
+  ```
+- **UUID** (`supabase/functions/winloss-webhook-dispatcher/schema.ts`, z.string):
+  ```ts
+  
+  ```
+- **DispatcherPayloadSchema** (`supabase/functions/winloss-webhook-dispatcher/schema.ts`, z.object):
+  ```ts
+  { event: z .string({ required_error: "event required" }) .trim() .min(1, "event required") .max(200, "event too long") // event names should look like "winloss.deal.lost" / "ping" / "deal_won" .regex(/^[a-z0-9][a-z0-9._-]{0,199}$/i, "event must match [a-z0-9._-]"), __target_subscription_id: UUID.optional(), __replay_of: UUID.optional(), __request_id: UUID.optional(), }
+  ```
+- **idArray** (`supabase/functions/winloss-webhook-replay/schema.ts`, z.array):
+  ```ts
+  z.string().uuid()
+  ```
+- **RawBodySchema** (`supabase/functions/winloss-webhook-replay/schema.ts`, z.object):
+  ```ts
+  { dead_letter_ids: z.array(z.string()).optional(), dead_letter_id: z.string().optional(), delivery_ids: z.array(z.string()).optional(), delivery_id: z.string().optional(), }
+  ```
+- **idArray** (`supabase/functions/winloss-webhook-replay-batch/schema.ts`, z.array):
+  ```ts
+  z.string().uuid()
+  ```
+- **RawBodySchema** (`supabase/functions/winloss-webhook-replay-batch/schema.ts`, z.object):
+  ```ts
+  { dead_letter_ids: z.array(z.string()).optional(), delivery_ids: z.array(z.string()).optional(), chunk_size: z.number().int().min(1).max(MAX_CHUNK_SIZE).optional(), stop_on_error: z.boolean().optional(), }
+  ```
+- **InputSchema** (`supabase/functions/winloss-webhook-timeline/index.ts`, z.object, encadeia refine):
+  ```ts
+  { requestId: z.string().uuid().optional(), subscriptionId: z.string().uuid().optional(), /** ISO timestamp lower bound. Defaults to now-7d when omitted. */ since: z.string().datetime().optional(), /** Hard cap on items returned (default 200, max 500). */ limit: z.number().int().min(1).max(500).optional(), }
+  ```
+  - Regras cruzadas (refine): “Provide at least one of requestId or subscriptionId.”
+
+### F.2 react-hook-form (register/rules)
+
+_nenhum item encontrado_
+
+### F.3 Restrições em inputs HTML (required/min/max/pattern)
+
+| Campo | Restrições | Arquivo |
+|---|---|---|
+| `email` | type=email | `src/components/auth/AuthFormCard.tsx` |
+| `when` | type=datetime-local | `src/components/coaching/sessions/SessionScheduleDialog.tsx` |
+| `dur` | type=number, min=15, max=240, step=15 | `src/components/coaching/sessions/SessionScheduleDialog.tsx` |
+| `retencao-data` | type=date | `src/components/customer-success/ChurnRiskDetailDialog.tsx` |
+| `sh-email` | type=email | `src/components/deal-intelligence/StakeholderFormDialog.tsx` |
+| `ai-to` | type=email | `src/components/email/AIEmailComposerDialog.tsx` |
+| `target` | type=number, min=1 | `src/components/gamification/CreateChallengeDialog.tsx` |
+| `xp` | type=number, min=1 | `src/components/gamification/CreateChallengeDialog.tsx` |
+| `startDate` | type=date | `src/components/gamification/CreateChallengeDialog.tsx` |
+| `endDate` | type=date | `src/components/gamification/CreateChallengeDialog.tsx` |
+| `min_capital` | min, type=number, min | `src/components/icp/ICPConfigForm.tsx` |
+| `min_employees` | min, type=number, min | `src/components/icp/ICPConfigForm.tsx` |
+| `capital` | type=number | `src/components/icp/ICPEditDialog.tsx` |
+| `colaboradores` | type=number | `src/components/icp/ICPEditDialog.tsx` |
+| `regra-prioridade` | type=number, min=0 | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| `car-nick` | max | `src/components/race/CarCustomizer.tsx` |
+| `password` | type=password | `src/components/security/ReauthDialog.tsx` |
+| `spike-threshold` | type=number, min=1, max=100 | `src/components/settings/SecurityAlertSettings.tsx` |
+| `time-window` | type=number, min=1, max=48 | `src/components/settings/SecurityAlertSettings.tsx` |
+| `cooldown` | type=number, min=1, max=168 | `src/components/settings/SecurityAlertSettings.tsx` |
+| `sla-aviso` | type=number, min=1 | `src/components/sla/NovaPoliticaSLADialog.tsx` |
+| `sla-limite` | type=number, min=1 | `src/components/sla/NovaPoliticaSLADialog.tsx` |
+| `newDate` | type=date | `src/components/tasks/RescheduleDialog.tsx` |
+| `webhook-success-threshold` | type=number, min=0, max=100, step=1 | `src/components/win-loss/WebhookHealthPanel.tsx` |
+| `acao-prazo` | type=number, min=0 | `src/components/workflows/InspetorDeNo.tsx` |
+| `max` | max, type=number, min=1, max=50, max | `src/pages/AdminFilaTarefasAutomaticas.tsx` |
+| `filter-from` | type=date | `src/pages/AdminHistoricoAlertasChurn.tsx` |
+| `filter-to` | type=date | `src/pages/AdminHistoricoAlertasChurn.tsx` |
+| `amount` | type=number, min=0, step=form.bonus_kind ===  | `src/pages/AdminPremiacoes.tsx` |
+| `priority` | type=number | `src/pages/AdminPremiacoes.tsx` |
+| `dsr-email` | type=email | `src/pages/AdminSolicitacoesTitular.tsx` |
+| `optout-email` | type=email | `src/pages/AdminSupressaoEmails.tsx` |
+| `ev-when` | type=datetime-local | `src/pages/Agenda.tsx` |
+| `edit-signer-email` | type=email | `src/pages/AssinaturaDigital.tsx` |
+| `email` | type=email | `src/pages/Notificacoes.tsx` |
+| `password` | type=password | `src/pages/ResetPassword.tsx` |
+| `confirm-password` | type=password | `src/pages/ResetPassword.tsx` |
+| `ranking-api-token` | type=password | `src/pages/admin/AdminRankingApiPlaygroundPage.tsx` |
+| `f.key` | type=number, min=f.min, max=f.max, step=f.step | `src/pages/admin/WebhookAlertSettingsPage.tsx` |
+
+## G. Fórmulas e derivações (como valores são calculados)
+
+### G.1 Colunas calculadas no banco
+
+| Tabela | Coluna | Expressão |
+|---|---|---|
+| `win_probability_deal_calibrations` | `calibration_delta` | `(calibrated_probability - declared_probability)` |
+
+### G.2 Views (consultas derivadas)
+
+| View | SELECT |
+|---|---|
+| `v_active_clients` | `SELECT id, name, email, phone, company, total_value, created_at, updated_at, deleted_at, deleted_by, delete_reason, lat, lng, user_id, last_interaction_at, lead_source, email_verified, phone_verified, last_enrichment_id, is_activated, activated_at, ramo_atividade FROM clients WHERE deleted_at IS NUL …` |
+| `v_deleted_clients` | `SELECT c.id, c.name, c.email, c.phone, c.company, c.total_value, c.created_at, c.updated_at, c.deleted_at, c.deleted_by, c.delete_reason, c.lat, c.lng, c.user_id, c.last_interaction_at, c.lead_source, c.email_verified, c.phone_verified, c.last_enrichment_id, c.is_activated, c.activated_at, c.ramo_at …` |
+| `v_active_deals` | `SELECT * FROM deals WHERE deleted_at IS NULL` |
+| `v_deleted_deals` | `SELECT d.*, u.email as deleted_by_email FROM deals d LEFT JOIN auth.users u ON u.id = d.deleted_by WHERE d.deleted_at IS NOT NULL` |
+| `v_active_activities` | `SELECT id, sale_id, salesperson_id, activity_type, outcome, notes, duration_minutes, contact_name, created_at, client_id, lead_status, mql_qualified_at, qualification_score, deleted_at, deleted_by, delete_reason FROM activities WHERE deleted_at IS NULL` |
+| `v_active_products` | `SELECT id, name, category, price, sales_count, rating, status, created_at, updated_at, sku, stock_quantity, min_stock_level, description, default_cost, cost_synced_at, deleted_at, deleted_by, delete_reason FROM products WHERE deleted_at IS NULL` |
+| `v_active_suppliers` | `SELECT id, name, contact_name, email, phone, address, city, state, country, cnpj, category, payment_terms, lead_time_days, reliability_score, is_active, notes, created_at, updated_at, deleted_at, deleted_by, delete_reason FROM suppliers WHERE deleted_at IS NULL` |
+| `v_active_teams` | `SELECT id, name, sdr_id, is_active, inactivity_days, created_at, updated_at, deleted_at, deleted_by, delete_reason FROM teams WHERE deleted_at IS NULL` |
+| `deals_active` | `SELECT * FROM deals WHERE deleted_at IS NULL` |
+| `clients_active` | `SELECT id, name, email, phone, company, total_value, created_at, updated_at, deleted_at, deleted_by, delete_reason, lat, lng, user_id, last_interaction_at, lead_source, email_verified, phone_verified, last_enrichment_id, is_activated, activated_at, ramo_atividade FROM clients WHERE deleted_at IS NUL …` |
+| `activities_active` | `SELECT id, sale_id, salesperson_id, activity_type, outcome, notes, duration_minutes, contact_name, created_at, client_id, lead_status, mql_qualified_at, qualification_score, deleted_at, deleted_by, delete_reason FROM activities WHERE deleted_at IS NULL` |
+| `tasks_active` | `SELECT id, title, description, salesperson_id, sale_id, priority, status, task_type, due_date, due_time, completed_at, created_at, updated_at, source_insight_id, client_id, deleted_at FROM tasks WHERE deleted_at IS NULL` |
+| `salespeople_public` | `SELECT id, name, avatar_url, role, is_active FROM salespeople WHERE is_active = true` |
+| `sequence_variant_performance` | `SELECT v.step_id, v.id AS variant_id, v.label, count(e.id)::integer AS sent, count(e.replied_at)::integer AS replied, CASE WHEN count(e.id) > 0 THEN round(100.0 * count(e.replied_at)::numeric / count(e.id)::numeric, 2) ELSE 0::numeric END AS reply_rate FROM sequence_step_variants v LEFT JOIN sequenc …` |
+| `contact_best_send_window` | `SELECT contact_id, contact_type, hour_of_day, day_of_week, opens, clicks, replies, score, rank FROM ( SELECT p.id, p.contact_id, p.contact_type, p.hour_of_day, p.day_of_week, p.opens, p.clicks, p.replies, p.score, p.updated_at, row_number() OVER (PARTITION BY p.contact_id, p.contact_type ORDER BY p. …` |
+| `engagement_score_leaderboard` | `SELECT id, contact_id, contact_type, score, tier, total_opens, total_clicks, total_replies, last_signal_at, updated_at, CASE WHEN contact_type = 'lead'::text THEN ( SELECT sales.client_name FROM sales WHERE sales.id = ces.contact_id) WHEN contact_type = 'client'::text THEN ( SELECT clients.name FROM …` |
+| `call_sentiment_summary` | `SELECT recording_id, count(*) AS segments_count, avg(score)::numeric(4,3) AS avg_score, avg(score) FILTER (WHERE speaker = 'salesperson'::text)::numeric(4,3) AS avg_score_salesperson, avg(score) FILTER (WHERE speaker = 'client'::text)::numeric(4,3) AS avg_score_client, count(*) FILTER (WHERE sentime …` |
+| `client_purchase_seasonality` | `SELECT c.id AS client_id, c.name AS client_name, EXTRACT(month FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text))::integer AS month_of_year, EXTRACT(dow FROM (s.created_at AT TIME ZONE 'America/Sao_Paulo'::text))::integer AS day_of_week, count(*)::integer AS deal_count, COALESCE(avg(s.amoun …` |
+| `race_leaderboard_view` | `WITH season_metrics AS ( SELECT rs.id AS season_id, rs.role_type, rs.start_date, rs.end_date, rs.goal_amount, rc.id AS car_id, rc.salesperson_id, sp.name AS salesperson_name, sp.avatar_url, rc.car_number, rc.primary_color, rc.secondary_color, rc.car_style, rc.nickname, COALESCE(sum(s.amount) FILTER …` |
+| `v_pipeline_coverage_summary` | `SELECT DISTINCT ON ((COALESCE(owner_id::text, 'global'::text))) COALESCE(owner_id::text, 'global'::text) AS owner_key, owner_id, period_start, period_end, sum(quota_amount) OVER (PARTITION BY (COALESCE(owner_id::text, 'global'::text)), calculated_at) AS total_quota, sum(weighted_pipeline) OVER (PART …` |
+| `coaching_impact_metrics` | `WITH base AS ( SELECT cs.id AS session_id, cs.salesperson_id, cs.coach_id, cs.completed_at, cs.focus_skills, cs.outcome_rating FROM coaching_sessions cs WHERE cs.status = 'completed'::text AND cs.completed_at IS NOT NULL AND cs.salesperson_id IS NOT NULL ), score_pre AS ( SELECT b_1.session_id, avg( …` |
+| `revenue_forecast_view` | `WITH open_deals AS ( SELECT s.id, s.salesperson_id, s.amount, s.status, s.forecast_category, s.created_at, s.updated_at, sp.probability AS stage_probability FROM sales s JOIN stage_probabilities sp ON sp.stage = s.status WHERE sp.probability > 0::numeric AND sp.probability < 1::numeric ), category_a …` |
+| `conversation_insights_summary` | `SELECT analyzed_by AS user_id, count(*)::integer AS total_analyses, count(*) FILTER (WHERE sentiment = 'positive'::text)::integer AS positive_count, count(*) FILTER (WHERE sentiment = 'negative'::text)::integer AS negative_count, count(*) FILTER (WHERE sentiment = 'neutral'::text)::integer AS neutra …` |
+| `latest_briefing_view` | `SELECT id, briefing_date, pulse_score, headline, narrative, key_wins, key_risks, recommended_actions, generated_by, created_by, created_at FROM executive_briefings ORDER BY briefing_date DESC, created_at DESC LIMIT 1` |
+| `race_rivalries_view` | `WITH overtake_pairs AS ( SELECT race_events.season_id, race_events.salesperson_id AS overtaker_id, (race_events.metadata ->> 'overtaken_id'::text)::uuid AS overtaken_id, race_events.created_at FROM race_events WHERE race_events.event_type = 'overtake'::text AND race_events.metadata ? 'overtaken_id': …` |
+| `race_spectator_view` | `SELECT season_id, car_id, salesperson_id, salesperson_name, avatar_url, car_number, primary_color, secondary_color, car_style, nickname, role_type, total_sales, deals_count, score, progress FROM race_leaderboard_view` |
+| `follow_up_audit_view` | `SELECT al.id, al.sale_id, s.client_name AS lead_name, al.user_id, sp.name AS user_name, al.action_type, al.details, al.status, al.retry_count, al.created_at FROM follow_up_audit_logs al LEFT JOIN sales s ON al.sale_id = s.id LEFT JOIN salespeople sp ON al.user_id = sp.auth_user_id` |
+| `competitive_ranking` | `SELECT id, name, avatar_url, role, total_sales, deals_count, leads_count, rank FROM mv_competitive_ranking` |
+| `web_vitals_p75_last7d` | `SELECT route, metric, count(*) AS samples, percentile_cont(0.75::double precision) WITHIN GROUP (ORDER BY value) AS p75, percentile_cont(0.95::double precision) WITHIN GROUP (ORDER BY value) AS p95, avg(value) AS avg_value, sum( CASE WHEN rating = 'poor'::text THEN 1 ELSE 0 END)::double precision / …` |
+| `v_rate_limit_blocked_sellers` | `SELECT identifier, identifier_type, action AS endpoint, request_count, window_start, window_end AS blocked_until, EXTRACT(epoch FROM window_end - now()) AS seconds_until_unblock, created_at FROM rate_limit_logs WHERE action = 'quote-sync-promo-champions'::text AND blocked = true AND window_end IS NO …` |
+| `v_quote_to_sale_invariants` | `WITH dup AS ( SELECT count(*) AS n FROM ( SELECT orders.order_number FROM orders WHERE orders.order_number IS NOT NULL GROUP BY orders.order_number HAVING count(*) > 1) d ), orphans AS ( SELECT count(*) AS n FROM sales s WHERE (s.source = ANY (ARRAY['quote_conversion'::text, 'gift_store'::text])) AN …` |
+| `v_security_definer_exposure` | `SELECT n.nspname AS schema_name, p.proname AS function_name, pg_get_function_identity_arguments(p.oid) AS args, has_function_privilege('anon'::name, p.oid, 'EXECUTE'::text) AS anon_can_execute, has_function_privilege('authenticated'::name, p.oid, 'EXECUTE'::text) AS authenticated_can_execute, has_fu …` |
+| `v_platform_wal_health` | `SELECT ( SELECT pg_size_pretty(sum(pg_ls_waldir.size)) AS pg_size_pretty FROM pg_ls_waldir() pg_ls_waldir(name, size, modification)) AS wal_dir_size, ( SELECT pg_size_pretty(pg_database_size(current_database())) AS pg_size_pretty) AS db_size, ( SELECT count(*) AS count FROM pg_replication_slots WHER …` |
+| `v_platform_slo` | `WITH days AS ( SELECT generate_series((CURRENT_DATE - '29 days'::interval)::date::timestamp with time zone, CURRENT_DATE::timestamp with time zone, '1 day'::interval)::date AS day ), dispatch AS ( SELECT date_trunc('day'::text, wd.created_at)::date AS day, count(*) FILTER (WHERE wd.succeeded IS TRUE …` |
+| `v_quote_conversion_history` | `SELECT a.id AS audit_id, a.created_at AS occurred_at, a.quote_id, q.title AS quote_title, q.client_name AS quote_client, a.sale_id, a.order_id, a.order_number, a.previous_status, a.new_status, a.reused_order, a.idempotent, a.success, a.error_code, a.error_message, a.latency_ms, a.request_id, a.actor …` |
+| `v_quote_conversion_metrics_daily` | `SELECT date_trunc('day'::text, created_at)::date AS day, count(*) AS attempts, count(*) FILTER (WHERE success) AS successes, count(*) FILTER (WHERE NOT success) AS failures, count(*) FILTER (WHERE idempotent) AS idempotent_hits, count(*) FILTER (WHERE reused_order) AS reused_orders, round(count(*) F …` |
+| `v_web_vitals_p75` | `SELECT date_trunc('day'::text, created_at)::date AS day, COALESCE(NULLIF(route, ''::text), '/'::text) AS route, CASE WHEN viewport_width IS NULL THEN 'unknown'::text WHEN viewport_width < 768 THEN 'mobile'::text WHEN viewport_width < 1024 THEN 'tablet'::text ELSE 'desktop'::text END AS device_type, …` |
+| `sales_with_markup` | `SELECT id, client_id, client_name, product_id, product_name, sku, amount, status, salesperson_id, sdr_id, closer_id, created_at, updated_at, markup_pct, cost_source, cost_synced_at, CASE WHEN has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) THEN unit_cost ELSE NUL …` |
+| `mv_competitive_ranking` | `WITH monthly_sales AS ( SELECT salesperson_id, SUM(amount) as total_sales, COUNT(*) as deals_count FROM public.sales WHERE status IN ('completed', 'won', 'closed') AND COALESCE(closed_at, updated_at) >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo' AND …` |
+
+### G.3 Funções de cálculo/decisão no código
+
+- **applyTemplate(text: string)** — `src/components/activities/ActivityLogForm.tsx`
+  ```
+  const currentNotes = form.getValues('notes'); form.setValue('notes', currentNotes ? `${currentNotes}\n\n${text}` : text); toast.success('Template aplicado!');
+  ```
+- **computeHealthScore(client: { total_value: number; last_purchase_date: string | null; activity_count: number; })** — `src/components/analytics/ClientHealthPanel.tsx`
+  ```
+  score: number; category: 'healthy' | 'at_risk' | 'critical'; factors: string[]
+  ```
+- **formatCurrency(value: number)** — `src/components/analytics/PerformanceComparison.tsx`
+  ```
+  return formatBRL(value);
+  ```
+- **formatCurrency(value: number)** — `src/components/analytics/performance/PerformanceCharts.tsx`
+  ```
+  return formatBRL(value);
+  ```
+- **formatCurrency(value: number)** — `src/components/analytics/performance/SalespersonCard.tsx`
+  ```
+  return formatBRL(value);
+  ```
+- **calculateRiskLevel(daysWithoutActivity: number | null, daysInStage: number | null, status: string)** — `src/components/assistant/dealRiskCalculator.ts`
+  ```
+  const reasons: string[] = []; let riskScore = 0; if (status === 'closed_won' || status === 'closed_lost') { return { level: 'low', label: 'Concluído', color: 'text-muted-foreground', bgColor: 'bg-muted/50', icon: React.createElement(CheckCircle, { className: 'h-3.5 w-3.5' }), reasons: ['Deal já foi concluído'], action: { text: 'Deal finalizado - nenhuma ação necessária', icon: '✅' }, }; } if (daysWithoutActivity !== null) { if (daysWithoutActivity >= 14) { riskScore += 3; reasons.push(`${daysWit …
+  ```
+- **calculateChange(current: number, previous: number)** — `src/components/bi/BIMetricCard.tsx`
+  ```
+  if (previous === 0) return current > 0 ? 100 : 0; return ((current - previous) / previous) * 100;
+  ```
+- **formatCurrency(value: number)** — `src/components/bi/BIVendedorCharts.tsx`
+  ```
+  return `${formatBRL(value)}`;
+  ```
+- **validateSteps()** — `src/components/cadences/CreateCadenceDialog.tsx`
+  ```
+  const errors: Record<number, string[]> = {}; let isValid = true; steps.forEach((s, index) => { const result = stepInputSchema.safeParse(s); if (!result.success) { errors[index] = result.error.issues.map(err => err.message); isValid = false; } }); let lastDay = 0; steps.forEach((s, index) => { if (s.day_number <= lastDay) { const e = errors[index] || []; e.push(`Dia deve ser maior que ${lastDay}`); errors[index] = e; isValid = false; } lastDay = s.day_number; }); setStepErrors(errors); return isV …
+  ```
+- **applyOutcomeRules(outcome: string, saleId: string, prospectCadenceId: string)** — `src/components/cadences/TodaysCadenceTasks.tsx`
+  ```
+  try { const { data: rules } = await supabase .from('cadence_outcome_rules') .select('*') .eq('outcome', outcome); if (rules && rules.length > 0) { const rule = rules[0]; // 1. Atualizar etapa do funil if (rule.to_stage) { await updateStage.mutateAsync({ saleId, stage: rule.to_stage }); } // 2. Ações de Cadência (Próximos Passos) if (rule.next_action === 'pause') { await supabase .from('prospect_cadences') .update({ status: 'paused' }) .eq('id', prospectCadenceId); } else if (rule.next_action === …
+  ```
+- **formatCurrency(value: number)** — `src/components/clients/Client360ViewHelpers.ts`
+  ```
+  
+  ```
+- **computeSegmentDiff(value: number, segmentAverage: number)** — `src/components/clients/Client360ViewHelpers.ts`
+  ```
+  if (!segmentAverage) return 0; return ((value - segmentAverage) / segmentAverage) * 100;
+  ```
+- **formatCurrencyFull(value: number | string)** — `src/components/closer/CloserRevenueComparison.tsx`
+  ```
+  formatBRL(Number(value))
+  ```
+- **formatCurrency(value: number | string)** — `src/components/closer/CloserRevenueEvolution.tsx`
+  ```
+  const num = Number(value); if (num >= 1000) { return `R$ ${(num / 1000).toFixed(0)}k`; } return `R$ ${num.toFixed(0)}`;
+  ```
+- **formatCurrency(v: number)** — `src/components/coaching/impact/impactHelpers.ts`
+  ```
+  return formatBRL(v || 0);
+  ```
+- **PriceAlertsPanel({ alerts, unreadCount, onMarkAllRead, formatCurrency, }: PriceAlertsPanelProps)** — `src/components/comparador/PriceAlertsPanel.tsx`
+  ```
+  return ( <Card className="glass border-status-warning/30 bg-status-warning/5"> <CardHeader className="pb-2"> <div className="flex items-center justify-between"> <CardTitle className="text-section-title flex items-center gap-2"> <AlertTriangle className="h-5 w-5 text-status-warning" /> Alertas de Preço </CardTitle> {unreadCount > 0 && ( <Button variant="ghost" size="sm" onClick={onMarkAllRead}> Marcar todos como lidos </Button> )} </div> </CardHeader> <CardContent> {alerts.length > 0 ? ( <div cla …
+  ```
+- **PriceHistoryTable({ priceHistory, formatCurrency, }: PriceHistoryTableProps)** — `src/components/comparador/PriceHistoryTable.tsx`
+  ```
+  if (!priceHistory || priceHistory.length === 0) return null; return ( <Card className="glass border-border/40"> <CardHeader> <CardTitle className="text-section-title flex items-center gap-2"> <History className="h-5 w-5" /> Histórico Recente de Preços </CardTitle> <CardDescription>Últimas alterações de preço dos fornecedores</CardDescription> </CardHeader> <CardContent> <Table> <TableHeader> <TableRow> <TableHead>Produto</TableHead> <TableHead>Fornecedor</TableHead> <TableHead className="text-ri …
+  ```
+- **ScorecardDimensionsBar({ talk, questions, objections, sentiment, moments, }: Props)** — `src/components/conversational/coaching/ScorecardDimensionsBar.tsx`
+  ```
+  const rows = [ { key: 'talk', score: talk }, { key: 'questions', score: questions }, { key: 'objections', score: objections }, { key: 'sentiment', score: sentiment }, { key: 'moments', score: moments }, ]; return ( <div className="space-y-2"> {rows.map(r => { const medido = typeof r.score === 'number' && Number.isFinite(r.score); const pct = medido ? Math.max(0, Math.min(100, r.score as number)) : 0; return ( <div key={r.key} className="flex items-center gap-2"> <span className="text-xs w-28 shr …
+  ```
+- **ScorecardRadial({ score, health, size = 160 }: Props)** — `src/components/conversational/coaching/ScorecardRadial.tsx`
+  ```
+  const data = [ { name: 'score', value: Math.max(0, Math.min(100, score)), fill: healthHsl(health) }, ]; return ( <div className="relative" style={{ width: size, height: size }}> <ResponsiveContainer width="100%" height="100%"> <RadialBarChart innerRadius="70%" outerRadius="100%" data={data} startAngle={225} endAngle={-45} > <PolarAngleAxis type="number" domain={[0, 100]} tick={false} /> <RadialBar background={{ fill: 'hsl(var(--muted))' }} dataKey="value" cornerRadius={8} /> </RadialBarChart> </ …
+  ```
+- **RankingRowCard({ row, maxRevenue, index, }: { row: RankingRow; maxRevenue: number; index: number; })** — `src/components/dashboard/FuturisticRanking.tsx`
+  ```
+  const accent = positionAccent(row.position); const Icon = accent.icon; const pct = maxRevenue > 0 ? (row.revenue / maxRevenue) * 100 : 0; const isTop3 = row.position <= 3; return ( <motion.div layout initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }} className="relative group" > {isTop3 && ( <div className="absolute inset-0 rounded-xl opacity-30 blur-xl pointer-events-none transition-opacity group-hover:op …
+  ```
+- **formatCurrencyCompact(v: number)** — `src/components/dashboard/PeriodTrendChart.tsx`
+  ```
+  
+  ```
+- **scoreTone(score: number)** — `src/components/executive-briefing/briefingHelpers.ts`
+  ```
+  if (score >= 75) return { label: 'Excelente', color: 'text-status-success', bg: 'bg-status-success/10', border: 'border-status-success/30', }; if (score >= 50) return { label: 'Saudável', color: 'text-primary', bg: 'bg-primary/10', border: 'border-primary/30', }; if (score >= 30) return { label: 'Atenção', color: 'text-status-warning', bg: 'bg-status-warning/10', border: 'border-status-warning/30', }; return { label: 'Crítico', color: 'text-destructive', bg: 'bg-destructive/10', border: 'border- …
+  ```
+- **calculateRevenue()** — `src/components/intelligence/ScenarioSimulator.tsx`
+  ```
+  return formatBRL(pipeline[0] * conversion[0] * dealSize[0] * 100, { decimals: 2 });
+  ```
+- **ScoreRing({ score, size = 56 }: { score: number; size?: number })** — `src/components/lead-scoring/scoring-ui.tsx`
+  ```
+  const radius = (size - 8) / 2; const circumference = 2 * Math.PI * radius; const offset = circumference - (score / 100) * circumference; const color = score >= 80 ? 'stroke-status-error' : score >= 50 ? 'stroke-status-warning' : 'stroke-blue-500'; return ( <div className="relative" style={{ width: size, height: size }}> <svg width={size} height={size} className="-rotate-90"> <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeWidth={4} className="text-muted/30" …
+  ```
+- **formatCurrency(value: number)** — `src/components/pipeline/DealRow.tsx`
+  ```
+  formatBRL(value, { decimals: 2 });
+  ```
+- **generateLocalSummary(deal: { client_name: string; amount: number | null; status: string; created_at: string; updated_at: string; })** — `src/components/pipeline/DealSummaryCard.tsx`
+  ```
+  summary: string; next_steps: string[]; risks: string[]
+  ```
+- **validarRegistroDePerda(r: RegistroDePerda)** — `src/components/pipeline/motivoDePerda.ts`
+  ```
+  const erros: Record<string, string> = {}; if (!MOTIVOS_DE_PERDA.includes(r.motivo as MotivoDePerda)) { erros.motivo = 'Escolha um motivo.'; } if (pedeDetalhe(r.motivo) && limpo(r.detalhe).length < 3) { erros.detalhe = 'Descreva o motivo em pelo menos 3 caracteres.'; } if (pedeConcorrente(r.motivo) && limpo(r.concorrente).length < 2) { erros.concorrente = 'Informe o concorrente que levou o negócio.'; } return { valido: Object.keys(erros).length === 0, erros };
+  ```
+- **DiscountOptimizer({ baseWinRate, discountElasticity, avgDealValue, avgMargin, }: Props)** — `src/components/pricing/DiscountOptimizer.tsx`
+  ```
+  const [discount, setDiscount] = useState([10]); // Parâmetros medidos no histórico (edge pricing-intelligence); sem dados // suficientes exibimos nota em vez de simular com números inventados. const hasData = baseWinRate != null && discountElasticity != null && avgDealValue != null && avgMargin != null && avgDealValue > 0; const wrBase = baseWinRate ?? 0; const elasticity = discountElasticity ?? 0; const dealValue = avgDealValue ?? 0; const marginBase = avgMargin ?? 0; const d = discount[0] / 10 …
+  ```
+- **PriceElasticityChart({ data, optimalPrice, productName, }: Props)** — `src/components/pricing/PriceElasticityChart.tsx`
+  ```
+  // Sem fallback sintético: só exibimos pontos medidos no histórico real. const chartData = useMemo(() => data ?? [], [data]); const hasData = chartData.length > 0 && optimalPrice != null; const optPrice = optimalPrice ?? 0; return ( <Card className="glass border-white/5 overflow-hidden shadow-2xl bg-slate-950/40 relative"> {/* Background Decor */} <div className="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_50%_120%,rgba(var(--primary),0.1),transparent)] pointer-events-none …
+  ```
+- **taxaDeRecompra(vendas: VendaDoResumo[])** — `src/components/purchase-intelligence/resumoFinanceiro.ts`
+  ```
+  const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };
+  ```
+- **RankBadge({ rank, size = 'sm', className }: RankBadgeProps)** — `src/components/race/RankBadge.tsx`
+  ```
+  const dims = size === 'md' ? 'h-6 w-6 text-xs' : 'h-5 w-5 text-[10px]'; const iconSize = size === 'md' ? 14 : 11; const ariaLabel = RANK_LABELS[rank] ?? `Posição ${rank}`; if (rank === 1) { return ( <span aria-label={ariaLabel} className={cn( 'inline-flex items-center justify-center rounded-full bg-warning/20 ring-1 ring-warning/60', dims, className )} > <Crown className="text-warning" strokeWidth={2.5} width={iconSize} height={iconSize} /> </span> ); } if (rank === 2) { return ( <span aria-labe …
+  ```
+- **ScoreBreakdownCard({ entry, rules }: Props)** — `src/components/race/ScoreBreakdownCard.tsx`
+  ```
+  const breakdown = rules.map(r => { const raw = rawValueFor(entry, r.metric_code as MetricCode); const points = raw * Number(r.points_per_unit) * Number(r.weight); return { ...r, raw, points }; }); const totalPoints = breakdown.reduce((s, b) => s + b.points, 0) || 1; return ( <Card className="border-border/60"> <CardHeader className="pb-2"> <CardTitle className="text-section-title text-sm flex items-center gap-2"> Composição do score <TooltipProvider> <Tooltip> <TooltipTrigger asChild> <Info clas …
+  ```
+- **computeLapInfo(progress: number, totalLaps = 10)** — `src/components/race/raceTrackHelpers.ts`
+  ```
+  current: number; total: number
+  ```
+- **applyPreset(preset: 'volume' | 'qualidade' | 'equilibrado')** — `src/components/race/admin/ScoringRulesEditor.tsx`
+  ```
+  const p = PRESETS[roleType][preset]; setRules( ROLE_METRICS[roleType].map(mc => ({ metric_code: mc, weight: p[mc]?.weight ?? 1, points_per_unit: p[mc]?.points_per_unit ?? 1, label: METRIC_LABELS[mc].label, })) );
+  ```
+- **rankIcon(rank: number)** — `src/components/ranking/RankingPositionBanner.tsx`
+  ```
+  if (rank === 1) return <Crown className="h-5 w-5" />; if (rank <= 3) return <Trophy className="h-5 w-5" />; return <TrendingUp className="h-5 w-5" />;
+  ```
+- **rankAccent(rank: number)** — `src/components/ranking/RankingPositionBanner.tsx`
+  ```
+  if (rank === 1) return 'from-yellow-500/20 to-amber-600/10 border-yellow-500/40 text-yellow-500'; if (rank === 2) return 'from-purple-500/20 to-violet-600/10 border-purple-500/40 text-purple-400'; if (rank === 3) return 'from-amber-500/20 to-orange-600/10 border-amber-500/40 text-amber-500'; return 'from-primary/15 to-primary/5 border-primary/30 text-primary';
+  ```
+- **RankingPositionBanne(r)** — `src/components/ranking/RankingPositionBanner.tsx`
+  ```
+  className?: string
+  ```
+- **RankingTab({ ranking, leader, formatCurrency, }: RankingTabProps)** — `src/components/ranking/RankingTab.tsx`
+  ```
+  const top3 = ranking.slice(0, 3).map(p => ({ id: p.id, name: p.name, avatar_url: p.avatar_url, totalSales: p.totalSales, completedSales: p.dealsCount, goalProgress: leader ? (p.totalSales / leader.totalSales) * 100 : 100, })); const others = ranking.slice(3); return ( <div className="space-y-8"> {/* Cinematic Podium */} {ranking.length >= 3 && ( <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10" > <RankingPodium top3={top3} /> </motion.div> )} {/* Rankin …
+  ```
+- **generateEmbedToken()** — `src/components/reporting/embedHelpers.ts`
+  ```
+  const arr = new Uint8Array(24); crypto.getRandomValues(arr); return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+  ```
+- **computeStageDeltas(current: FunnelStageBasic[], previous: FunnelStageBasic[])** — `src/components/reporting/funnelReportHelpers.ts`
+  ```
+  const prevMap = new Map(previous.map(p => [p.stage, p])); return current.map(c => { const p = prevMap.get(c.stage); const prevCount = p?.count ?? 0; const countDelta = c.count - prevCount; const countDeltaPct = prevCount > 0 ? (countDelta / prevCount) * 100 : c.count > 0 ? 100 : 0; return { stage: c.stage, countDelta, countDeltaPct: Math.round(countDeltaPct * 10) / 10, valueDelta: c.value - (p?.value ?? 0), conversionDelta: Math.round((c.conversionRate - (p?.conversionRate ?? 0)) * 10) / 10, }; …
+  ```
+- **formatCurrency(value: number)** — `src/components/revenue-intelligence/calibration/calibrationHelpers.ts`
+  ```
+  return formatBRL(value);
+  ```
+- **formatCurrency(v: number)** — `src/components/revenue-intelligence/quota/quotaPredictorHelpers.ts`
+  ```
+  return formatBRL(v);
+  ```
+- **generateEmail()** — `src/components/sales/AIEmailDialog.tsx`
+  ```
+  setLoading(true); try { const { data, error } = await supabase.functions.invoke('ai-email-composer', { body: { mode: 'single', recipient_id: sale.client_id || sale.fullId, recipient_type: 'client', goal: 'follow_up', tone: 'consultivo', custom_instructions: instructions, }, }); if (error) throw error; setEmail(data); toast.success('E-mail personalizado gerado pela IA!'); } catch (err) { console.error(err); toast.error('Erro ao gerar e-mail com IA'); } finally { setLoading(false); }
+  ```
+- **generateInsights()** — `src/components/sdr/PerformanceCoaching.tsx`
+  ```
+  if (!metrics) return { strengths: [], improvements: [] }; const schedulingRate = metrics.current.schedulingRate; const leads = metrics.current.totalLeads; const qualified = metrics.current.qualifiedLeads; const active = metrics.current.activeProspects; const strengths = []; const improvements = []; // Dinamic insights based on real metrics if (schedulingRate > 20) { strengths.push( `Alta taxa de agendamento (${schedulingRate.toFixed(1)}%) - Acima da média do setor` ); } else if (schedulingRate > …
+  ```
+- **normalizeScore(score: number, max: number)** — `src/components/sequences/sendTimeHelpers.ts`
+  ```
+  if (!Number.isFinite(score) || !Number.isFinite(max) || max <= 0) return 0; const pct = (score / max) * 100; return Math.max(0, Math.min(100, pct));
+  ```
+- **EligibleBonusesCard({ salespersonId }: Props)** — `src/components/vendedor/EligibleBonusesCard.tsx`
+  ```
+  const { data, isLoading, isError, refetch } = useEligibleBonuses(salespersonId); const bonuses: EligibleBonusesResult = data ?? SEM_PREMIACOES; const { achieved, inProgress } = useMemo(() => { const a: EligibleBonus[] = []; const p: EligibleBonus[] = []; for (const b of bonuses) (b.achieved ? a : p).push(b); p.sort((x, y) => y.progress - x.progress); return { achieved: a, inProgress: p }; }, [bonuses]); useAutoAwardBonuses(achieved, salespersonId); if (isError) { return ( <Card className="p-4 bo …
+  ```
+- **RankingGridItem({ id, name, avatar_url, rank, totalSales, goalAmount, goalProgress, completedSales, role, index, }: RankingGridItemProps)** — `src/components/vendedores/RankingGridItem.tsx`
+  ```
+  const decor = getRankDecor(rank); const remaining = Math.max(goalAmount - totalSales, 0); return ( <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: index * 0.03, duration: 0.4 }} > <Link to={`/vendedor/${id}`} className={cn( 'flex items-center gap-4 p-4 rounded-2xl border transition-all duration-300 hover:scale-[1.02] hover:border-primary/40 group relative overflow-hidden', decor.border, decor.bg )} > {/* Scanline Effect */} <div className …
+  ```
+- **RankingPodium({ top3 }: RankingPodiumProps)** — `src/components/vendedores/RankingPodium.tsx`
+  ```
+  if (top3.length < 3) return null; const maxSales = top3[0]?.totalSales || 1; return ( <div className="relative rounded-2xl border border-border/20 overflow-hidden bg-linear-to-b from-background via-background to-background/95 shadow-sm"> <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.08),transparent_60%)]" /> <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.05),transparent_60%)]" /> <div className="absolute inse …
+  ```
+- **apply(id: string)** — `src/components/win-loss/ActionableInsightsPanel.tsx`
+  ```
+  const { error } = await supabase .from('win_loss_insights') .update({ applied_at: new Date().toISOString() }) .eq('id', id); if (error) { toast.error('Erro ao aplicar insight'); return; } toast.success('Insight marcado como aplicado'); qc.invalidateQueries({ queryKey: ['win-loss-insights'] });
+  ```
+- **scoreLabel(score: number)** — `src/components/win-loss/AtRiskDealsFromPatterns.tsx`
+  ```
+  
+  ```
+- **applyPreset(id: string)** — `src/components/win-loss/AtRiskSettingsPopover.tsx`
+  ```
+  if (!id) return; const preset = getPresetById(id as AtRiskPresetId); if (preset) onUpdate({ threshold: preset.threshold, limit: preset.limit });
+  ```
+- **parseConvertQuoteError(message: string)** — `src/hooks/quoteErrorMessages.ts`
+  ```
+  const match = /^\[([A-Z_]+)\]/.exec(message.trim()); const code = match?.[1] as ConvertQuoteErrorCode | undefined; if (code && code in CONVERT_QUOTE_ERROR_MESSAGES) return code; return 'UNKNOWN';
+  ```
+- **calc(sales: typeof currentSales)** — `src/hooks/useBenchmarkData.ts`
+  ```
+  const closed = sales.filter(s => isWonSaleStatus(s.status)); const revenue = closed.reduce((sum, s) => sum + (s.amount || 0), 0); const avgTicket = closed.length > 0 ? revenue / closed.length : 0; const convRate = sales.length > 0 ? (closed.length / sales.length) * 100 : 0; return { revenue, deals: closed.length, avgTicket, conversionRate: convRate };
+  ```
+- **calculateMetrics(sales: Array<{ status: string; amount: number | null }>)** — `src/hooks/useCloserMetrics.ts`
+  ```
+  const totalDeals = sales.length; const closedDeals = sales.filter(s => isWonSaleStatus(s.status)).length; const totalValue = sales.reduce((sum, s) => sum + Number(s.amount || 0), 0); const closedValue = sales .filter(s => isWonSaleStatus(s.status)) .reduce((sum, s) => sum + Number(s.amount || 0), 0); const conversionRate = totalDeals > 0 ? (closedDeals / totalDeals) * 100 : 0; const avgDealSize = closedDeals > 0 ? closedValue / closedDeals : 0; const inNegotiation = sales.filter(s => s.status == …
+  ```
+- **calcChange(curr: number, prev: number)** — `src/hooks/useCloserMetrics.ts`
+  ```
+  
+  ```
+- **invalidate()** — `src/hooks/useCriticalMoments.ts`
+  ```
+  
+  ```
+- **calculateStageScore(status: string, stageProbabilities: Record<string, number>)** — `src/hooks/useDealProbability.ts`
+  ```
+  return (stageProbabilities[status] ?? 0.2) * 100;
+  ```
+- **calculateValueScore(value: number)** — `src/hooks/useDealProbability.ts`
+  ```
+  return Math.min(value / 1000, 100);
+  ```
+- **calculateTimeScore(createdAt: string)** — `src/hooks/useDealProbability.ts`
+  ```
+  const days = (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24); return Math.max(100 - days * 2, 0);
+  ```
+- **calculateEngagementScore(activityCount: number)** — `src/hooks/useDealProbability.ts`
+  ```
+  return Math.min(activityCount * 5, 100);
+  ```
+- **useEligibleBonuses(salespersonId: string | undefined)** — `src/hooks/useEligibleBonuses.ts`
+  ```
+  return useQuery({ queryKey: ['eligible-bonuses', salespersonId], enabled: !!salespersonId, staleTime: 60_000, queryFn: async (): Promise<EligibleBonusesResult> => { if (!salespersonId) return []; const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0); const [bonusesRes, salesRes, streakRes, allSalesRes] = await Promise.all([ supabase .from('commission_bonuses') .select('*') .eq('is_active', true) .or(`salesperson_id.eq.${salespersonId},salesperson_id.is.null`) .ord …
+  ```
+- **invalidateFlagQueries(queryClient: ReturnType<typeof useQueryClient>)** — `src/hooks/useFeatureFlagsAdmin.ts`
+  ```
+  FLAG_QUERY_KEYS.forEach(queryKey => queryClient.invalidateQueries({ queryKey: [...queryKey] }) );
+  ```
+- **invalidateRoutingQueries(queryClient: QueryClient)** — `src/hooks/useLeadRouting.ts`
+  ```
+  queryClient.invalidateQueries({ queryKey: ['clients'] }); queryClient.invalidateQueries({ queryKey: ['client_portfolio'] }); queryClient.invalidateQueries({ queryKey: ['unassigned_clients'] }); queryClient.invalidateQueries({ queryKey: ['routing_history'] }); queryClient.invalidateQueries({ queryKey: ['salesperson_performance'] });
+  ```
+- **calculateCompanySizeScore(numColaboradores?: number | null)** — `src/hooks/useLeadScoring.ts`
+  ```
+  if (!numColaboradores) return 5; if (numColaboradores > 500) return 20; if (numColaboradores > 100) return 15; if (numColaboradores > 20) return 10; return 5;
+  ```
+- **generateLocalSuggestions(salespersonId: string)** — `src/hooks/useNextBestAction.ts`
+  ```
+  const { data: sp } = await supabase .from('salespeople') .select('name') .eq('id', salespersonId) .maybeSingle(); const { data: sales } = await supabase .from('sales') .select('id, client_name, amount, status, created_at, updated_at') .eq('salesperson_id', salespersonId) .order('created_at', { ascending: false }) .limit(20); const { data: activities } = await supabase .from('activities') .select('id, activity_type, outcome, created_at') .is('deleted_at', null) .eq('salesperson_id', salespersonId …
+  ```
+- **canAccess(resource: string, action: 'read' | 'write' | 'delete')** — `src/hooks/usePermissions.ts`
+  ```
+  return hasPermission(`${resource}:${action}`);
+  ```
+- **usePriceHistory(productId?: string)** — `src/hooks/usePriceHistory.ts`
+  ```
+  return useQuery({ queryKey: ['price-history', productId], queryFn: async () => { let query = supabase .from('price_history') .select( ` *, products:product_id (name), suppliers:supplier_id (name) ` ) .order('recorded_at', { ascending: false }) .limit(100); if (productId) { query = query.eq('product_id', productId); } const { data, error } = await query; if (error) throw error; return data as (PriceHistory & { products: { name: string }; suppliers: { name: string }; })[]; }, });
+  ```
+- **usePriceAlerts()** — `src/hooks/usePriceHistory.ts`
+  ```
+  const queryClient = useQueryClient(); const { data: alerts = [], isLoading } = useQuery({ queryKey: ['price-alerts'], queryFn: async () => { const { data, error } = await supabase .from('price_alerts') .select( ` *, products:product_id (name), suppliers:supplier_id (name) ` ) .order('created_at', { ascending: false }) .limit(50); if (error) throw error; return data as PriceAlert[]; }, }); const unreadCount = alerts.filter(a => !a.is_read).length; const markAsRead = useMutation({ mutationFn: asyn …
+  ```
+- **shouldAlert(queryKey: string)** — `src/hooks/useQueryPerformance.ts`
+  ```
+  if (!alertConfig.enabled) return false; const lastAlerted = alertedQueries.get(queryKey); if (lastAlerted && Date.now() - lastAlerted < ALERT_COOLDOWN_MS) { return false; } return true;
+  ```
+- **calculateBackoffDelay(attemptNumber: number, baseDelay: number, maxDelay: number, multiplier: number, rand: ()** — `src/hooks/useRetryMutation.ts`
+  ```
+  number = Math.random
+  ```
+- **computeRunRateProjection(params: { mtdRevenue: number; goal: number; now?: Date; commissionRate?: number; })** — `src/hooks/useRunRateProjection.ts`
+  ```
+  const now = params.now ?? new Date(); const mtdRevenue = Math.max(0, params.mtdRevenue || 0); const goal = Math.max(0, params.goal || 0); const commissionRate = Math.max(0, params.commissionRate || 0); const monthStart = startOfMonth(now); const monthEnd = endOfMonth(now); const msPerDay = 24 * 60 * 60 * 1000; // Dias corridos: dia 1 do mês => daysElapsed = 1 (não 0), para paceDaily fazer sentido. const daysElapsed = Math.max( 1, Math.floor((now.getTime() - monthStart.getTime()) / msPerDay) + 1 …
+  ```
+- **calculateMetrics(sales: Array<{ id: string; status: string }>, tasks: Array<{ id: string }>)** — `src/hooks/useSDRMetrics.ts`
+  ```
+  const totalLeads = sales.length; const qualifiedLeads = sales.filter(s => ['qualified', 'proposal', 'negotiation', 'completed'].includes(s.status) ).length; const meetingsScheduled = tasks.length; const schedulingRate = totalLeads > 0 ? (meetingsScheduled / totalLeads) * 100 : 0; let coldLeads = 0, warmLeads = 0, hotLeads = 0; sales.forEach(sale => { const score = scoreMap.get(sale.id) || 0; if (score >= 75) hotLeads++; else if (score >= 50) warmLeads++; else coldLeads++; }); const activeProspec …
+  ```
+- **calcChange(curr: number, prev: number)** — `src/hooks/useSDRMetrics.ts`
+  ```
+  
+  ```
+- **apply()** — `src/hooks/useScrollRestoration.ts`
+  ```
+  window.scrollTo({ top: target, behavior: 'instant' }); lastApplied = window.scrollY;
+  ```
+- **calcProgress(current: number, goal: number)** — `src/hooks/activities/useActivityGoals.ts`
+  ```
+  
+  ```
+- **callRankingApi(options: { supabaseUrl: string; method: RankingApiRoute['method']; path: string; token: string; route: RankingApiRoute; )** — `src/hooks/admin/rankingApiPlayground.ts`
+  ```
+  const { supabaseUrl, method, path, token, route, values } = options; const base = supabaseUrl.replace(/\/+$/, ''); const url = buildRequestUrl(base, path); const hasBody = method === 'POST' || method === 'PUT'; const startedAt = performance.now(); const response = await fetch(url, { method, headers: { Authorization: `Bearer ${token.trim()}`, ...(hasBody ? { 'Content-Type': 'application/json' } : {}), }, body: hasBody ? JSON.stringify(buildRequestBody(route, values)) : undefined, }); const raw = …
+  ```
+- **invalidate()** — `src/hooks/admin/useV4Callbacks.ts`
+  ```
+  qc.invalidateQueries({ queryKey: ['v4-dead-letters'] }); qc.invalidateQueries({ queryKey: ['v4-callback-kpis'] });
+  ```
+- **clientTotal(s)** — `src/hooks/bi/useBICloserTransformers.ts`
+  ```
+  value: number; count: number
+  ```
+- **invalidate(qc: ReturnType<typeof useQueryClient>)** — `src/hooks/cadences/useBulkQuoteCadenceMutations.ts`
+  ```
+  qc.invalidateQueries({ queryKey: ['quote-cadences'] }); qc.invalidateQueries({ queryKey: ['quote-cadence-stats'] }); qc.invalidateQueries({ queryKey: ['todays-cadence-tasks'] });
+  ```
+- **invalidateQuoteCadences(qc: ReturnType<typeof useQueryClient>)** — `src/hooks/cadences/useQuoteCadenceMutations.ts`
+  ```
+  qc.invalidateQueries({ queryKey: ['quote-cadences'] }); qc.invalidateQueries({ queryKey: ['quote-cadence-stats'] }); qc.invalidateQueries({ queryKey: ['cadence-tasks-by-enrollment'] }); qc.invalidateQueries({ queryKey: ['todays-cadence-tasks'] });
+  ```
+- **montarFeed(insights: InsightRow[], mencoes: MentionRow[])** — `src/hooks/conversational/useLiveIntelligenceFeed.ts`
+  ```
+  const feed: LiveInsight[] = []; for (const m of mencoes) { feed.push({ id: `competitor:${m.id}`, type: 'competitor', title: `Concorrente citado: ${m.competitor_name}`, description: m.context_snippet?.trim() || 'Mencao detectada na ligacao. Abra o battlecard do concorrente.', timestamp: m.created_at, priority: 'high', }); } for (const i of insights) { textos(i.objections).forEach((texto, idx) => { feed.push({ id: `objection:${i.id}:${idx}`, type: 'objection', title: 'Objecao registrada', descript …
+  ```
+- **somaValor(registros: readonly { amount?: number | string | null }[])** — `src/hooks/crm/client360Ganhas.ts`
+  ```
+  return registros.reduce((acc, r) => acc + Number(r.amount || 0), 0);
+  ```
+- **calculateChange(current: number, previous: number)** — `src/hooks/dashboard/useDashboardKPIs.ts`
+  ```
+  if (previous === 0) return current > 0 ? 100 : 0; return Number((((current - previous) / previous) * 100).toFixed(1));
+  ```
+- **computeSalespersonVelocity(sales: VelocitySaleRow[])** — `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts`
+  ```
+  const map = new Map<string, { durations: number[]; openDeals: number }>(); sales.forEach(s => { if (!s.salesperson_id) return; const entry = map.get(s.salesperson_id) ?? { durations: [], openDeals: 0 }; if (isWonSaleStatus(s.status)) entry.durations.push(wonDealDurationDays(s)); else if (isOpenSaleStatus(s.status)) entry.openDeals += 1; map.set(s.salesperson_id, entry); }); return Array.from(map.entries()) .filter(([, e]) => e.durations.length > 0) .map(([salespersonId, e]) => ({ salespersonId, …
+  ```
+- **computeScenarioBaseline(rows: ScenarioBaselineRow[], start: Date)** — `src/hooks/forecast/useScenarioBaseline.ts`
+  ```
+  let wonRevenue = 0; let wonCount = 0; let lostCount = 0; const sellers = new Set<string>(); for (const row of rows) { const refDate = new Date(row.closed_at ?? row.created_at); if (Number.isNaN(refDate.getTime()) || refDate < start) continue; if (isWonSaleStatus(row.status)) { wonRevenue += Number(row.amount) || 0; wonCount += 1; if (row.salesperson_id) sellers.add(row.salesperson_id); } else if (isLostSaleStatus(row.status)) { lostCount += 1; } } const closed = wonCount + lostCount; return { wo …
+  ```
+- **rank(map: Map<string, { revenue: number; deals: number }>)** — `src/hooks/gamification/useFuturisticRanking.ts`
+  ```
+  const entries = Array.from(map.entries()).sort((a, b) => b[1].revenue - a[1].revenue); const positions = new Map<string, number>(); entries.forEach(([id], i) => positions.set(id, i + 1)); return positions;
+  ```
+- **calculateLevelFromXP(totalXP: number)** — `src/hooks/gamification/useSalespersonXP.ts`
+  ```
+  level: number; xpInLevel: number; xpToNext: number; progress: number;
+  ```
+- **applyLevelThresholds(value: unknown)** — `src/hooks/gamification/useSalespersonXP.ts`
+  ```
+  if (!Array.isArray(value)) return; const thresholds = value.filter( (v): v is number => typeof v === 'number' && Number.isFinite(v) ); if (thresholds.length > 0) { LEVEL_THRESHOLDS.splice(0, LEVEL_THRESHOLDS.length, ...thresholds); }
+  ```
+- **applyLevelInfo(value: unknown)** — `src/hooks/gamification/useSalespersonXP.ts`
+  ```
+  if (!isPlainObject(value)) return; const entries = value as Record< string, { title?: string; color?: string; emoji?: string } >; for (const [lvl, info] of Object.entries(entries)) { const n = Number(lvl); if (!Number.isInteger(n) || n < 1 || !info || typeof info !== 'object') continue; LEVEL_INFO[n] = { title: info.title ?? LEVEL_INFO[n]?.title ?? '', color: info.color ?? LEVEL_INFO[n]?.color ?? '', emoji: info.emoji ?? LEVEL_INFO[n]?.emoji ?? '', }; }
+  ```
+- **applyXpRewards(value: unknown)** — `src/hooks/gamification/useSalespersonXP.ts`
+  ```
+  if (!isPlainObject(value)) return; Object.assign(XP_REWARDS, value);
+  ```
+- **applyXpConfig(rows: AppConfigRow[])** — `src/hooks/gamification/useSalespersonXP.ts`
+  ```
+  for (const row of rows) { XP_CONFIG_APPLIERS[row.key as (typeof XP_CONFIG_KEYS)[number]]?.(row.value); }
+  ```
+- **computeStreak(saleDates: string[])** — `src/hooks/race/useRaceStreak.ts`
+  ```
+  if (saleDates.length === 0) return 0; const days = new Set(saleDates.map(toDayKey)); let streak = 0; const cursor = new Date(); // Allow grace: if no sale today, start from yesterday let startKey = getLocalISODate(cursor); if (!days.has(startKey)) { cursor.setDate(cursor.getDate() - 1); startKey = getLocalISODate(cursor); if (!days.has(startKey)) return 0; } while (days.has(getLocalISODate(cursor))) { streak += 1; cursor.setDate(cursor.getDate() - 1); } return streak;
+  ```
+- **calcDelta(current: number, previous: number)** — `src/hooks/reports/salesReportHelpers.ts`
+  ```
+  if (previous === 0) return current > 0 ? 100 : 0; return Math.round(((current - previous) / previous) * 100);
+  ```
+- **calcAvgTicket(sales: typeof currentSales)** — `src/hooks/sales/useSalesInsights.ts`
+  ```
+  if (sales.length === 0) return 0; return sales.reduce((sum, s) => sum + Number(s.amount), 0) / sales.length;
+  ```
+- **computeKpiDelta(current: WLKpis, previous: WLKpis)** — `src/hooks/win-loss/usePreviousPeriodKpis.ts`
+  ```
+  const pct = (cur: number, prev: number): number => { if (!prev) return cur ? 100 : 0; return ((cur - prev) / Math.abs(prev)) * 100; }; return { winRate: pct(current.winRate, previous.winRate), total: pct(current.total, previous.total), avgCycleWon: -pct(current.avgCycleWon, previous.avgCycleWon), // menor é melhor avgAmountWon: pct(current.avgAmountWon, previous.avgAmountWon), };
+  ```
+- **computeStats(rows: WLAnalysisRow[], label: string)** — `src/hooks/win-loss/useSeasonComparison.ts`
+  ```
+  const total = rows.length; const wins = rows.filter(r => r.outcome === 'won').length; const totalAmount = rows.reduce((acc, r) => acc + (Number(r.amount) || 0), 0); const cycles = rows.map(r => Number(r.cycle_days) || 0).filter(v => v > 0); const avgCycle = cycles.length ? cycles.reduce((a, b) => a + b, 0) / cycles.length : 0; return { label, total, wins, winRate: total ? (wins / total) * 100 : 0, totalAmount, avgCycle, };
+  ```
+- **validateReplayIds(ids: readonly string[])** — `src/hooks/win-loss/validateReplayIds.ts`
+  ```
+  const deduped = Array.from(new Set(ids ?? [])); if (deduped.length === 0) { return { ok: false, message: 'Selecione ao menos 1 entrega para reenviar.' }; } if (deduped.length > MAX_REPLAY_IDS) { return { ok: false, message: `Máximo de ${MAX_REPLAY_IDS} por reenvio (selecionado: ${deduped.length}).`, }; } const invalid = deduped.filter(id => typeof id !== 'string' || !UUID_RE.test(id)); if (invalid.length > 0) { const sample = invalid .slice(0, 3) .map(id => (id.length > 8 ? `${id.slice(0, 8)}…` …
+  ```
+- **generateCurrentMonthReport()** — `src/lib/generateMonthlyReport.ts`
+  ```
+  const now = new Date(); const currentStart = startOfMonth(now); const currentEnd = endOfMonth(now); const prevStart = startOfMonth(subMonths(now, 1)); const prevEnd = endOfMonth(subMonths(now, 1)); const cs = format(currentStart, 'yyyy-MM-dd'); const ce = format(currentEnd, 'yyyy-MM-dd'); const ps = format(prevStart, 'yyyy-MM-dd'); const pe = format(prevEnd, 'yyyy-MM-dd'); const [curSales, prevSales, curMetrics, prevMetrics, topDeals, spData, goals] = await Promise.all([ supabase .from('sales') …
+  ```
+- **calcChange(c: number, p: number)** — `src/lib/generateMonthlyReport.ts`
+  ```
+  
+  ```
+- **computeMarkupPct(amount: number | null | undefined, totalCost: number | null | undefined)** — `src/lib/markupHelpers.ts`
+  ```
+  if (amount === null || amount === undefined) return null; if (totalCost === null || totalCost === undefined) return null; if (totalCost <= 0) return null; const raw = ((amount - totalCost) / totalCost) * 100; return Math.round(raw * 100) / 100;
+  ```
+- **computeMarginAmount(amount: number | null | undefined, totalCost: number | null | undefined)** — `src/lib/markupHelpers.ts`
+  ```
+  if (amount === null || amount === undefined) return null; if (totalCost === null || totalCost === undefined) return null; return Math.round((amount - totalCost) * 100) / 100;
+  ```
+- **applyMergeTags(template: string, ctx: MergeTagContext)** — `src/lib/mergeTags.ts`
+  ```
+  if (!template) return ''; return template.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (_, key) => resolveTag(key, ctx) );
+  ```
+- **generateQuotePDF(quote: Quote, items: QuoteItem[])** — `src/lib/quotePdfExporter.ts`
+  ```
+  const { default: jsPDF } = await import('jspdf'); const { default: autoTable } = await import('jspdf-autotable'); const doc = new jsPDF(); const pageWidth = doc.internal.pageSize.getWidth(); // Header doc.setFontSize(18); doc.setFont('helvetica', 'bold'); doc.text(quote.quote_number ? `Orçamento ${quote.quote_number}` : quote.title, 14, 22); doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.setTextColor(100); doc.text( `Criado em ${format(new Date(quote.created_at), "dd 'de' MMMM 'de' …
+  ```
+- **generateSalesReport(data: ReportData)** — `src/lib/salesReportPdf.ts`
+  ```
+  try { const { default: jsPDF } = await import('jspdf'); const { default: autoTable } = await import('jspdf-autotable'); const doc = new jsPDF(); // Page 1 addHeader(doc, 'Relatório de Performance', data.period); let y = addKPISection(doc, data, 38); y = addTopDeals(doc, autoTable, data.topDeals, y + 4); // Check if team ranking fits, otherwise new page if (y > 220) { addFooter(doc, 1); doc.addPage(); addHeader(doc, 'Relatório de Performance', data.period); y = 38; } addTeamRanking(doc, autoTable …
+  ```
+- **generateDossierPDF(clientData: unknown, comparisonData: unknown, trendsData: unknown, seasonalityData: unknown, expertData: unknown, client)** — `src/lib/bi/dossierPdfGenerator.ts`
+  ```
+  // Casts locais tipados para os dados dinâmicos vindos do BI. const client = clientData as DossierClientData; const comparison = comparisonData as DossierComparisonItem[]; const seasonality = seasonalityData as DossierSeasonalityData; const expert = expertData as DossierExpertItem[]; void trendsData; const doc = new jsPDF(); const timestamp = format(new Date(), 'yyyy-MM-dd'); const clientSlug = (clientName || 'cliente').toLowerCase().replace(/\s+/g, '-'); const primaryColor = [76, 29, 149]; // D …
+  ```
+- **computeRevenueForecast(history: HistoricalPoint[], opts: EnsembleOptions = {})** — `src/lib/revenueForecast/forecastEngine.ts`
+  ```
+  const horizon = Math.max(1, Math.min(24, opts.horizon ?? 3)); const sims = Math.max(50, Math.min(5000, opts.simulations ?? 1000)); const rng = opts.rng ?? Math.random; const values = history.map(h => h.revenue); const hw = holtWintersForecast(values, horizon); const lin = linearForecast(values, horizon); const mc = monteCarloForecast(values, horizon, sims, rng); const mapeHw = mape(values, hw.fit); const mapeLin = mape(values, lin.fit); const mapeMc = mape(values, mc.fit); // Peso ∝ 1 / (MAPE + …
+  ```
+- **applyWhatIf(base: ForecastResult, inputs: WhatIfInputs)** — `src/lib/revenueForecast/forecastEngine.ts`
+  ```
+  const wr = 1 + (inputs.winRateDelta ?? 0); const at = 1 + (inputs.avgTicketDelta ?? 0); const vel = 1 + (inputs.velocityDelta ?? 0); const multiplier = Math.max(0, wr * at * vel); const forecast = base.forecast.map(f => ({ ...f, p10: f.p10 * multiplier, p50: f.p50 * multiplier, p90: f.p90 * multiplier, })); const horizonTotalP50 = forecast.reduce((s, f) => s + f.p50, 0); const horizonTotalP10 = forecast.reduce((s, f) => s + f.p10, 0); const horizonTotalP90 = forecast.reduce((s, f) => s + f.p90, …
+  ```
+- **calculateCheckDigit(digits: string, weights: number[])** — `src/lib/validators/brDocuments.ts`
+  ```
+  const sum = digits .split('') .reduce((acc, digit, index) => acc + Number(digit) * weights[index], 0); const remainder = sum % 11; return remainder < 2 ? 0 : 11 - remainder;
+  ```
+- **calculateCnpjCheckDigit(values: number[], weights: number[])** — `src/lib/validators/brDocuments.ts`
+  ```
+  const sum = values.reduce((acc, v, i) => acc + v * Number(weights[i]), 0); const remainder = sum % 11; return remainder < 2 ? 0 : 11 - remainder;
+  ```
+- **TotalValueDisplay({ value }: { value: number })** — `src/pages/Clientes.tsx`
+  ```
+  const animated = useCountUp(value, { duration: 1200 }); return ( <span className="font-display font-black text-xl text-primary tracking-tighter"> {formatBRLCompact(animated)} </span> );
+  ```
+- **Comissoes()** — `src/pages/Comissoes.tsx`
+  ```
+  const { data: commissions = [], isLoading, isError, error, refetch, } = useMyCommissions(); const totals = useMemo(() => { const t = { pending: 0, approved: 0, paid: 0, all: 0 }; for (const c of commissions) { if (c.status !== 'cancelled') t.all += c.commission_amount; if (c.status === 'pending') t.pending += c.commission_amount; else if (c.status === 'approved') t.approved += c.commission_amount; else if (c.status === 'paid') t.paid += c.commission_amount; } return t; }, [commissions]); const r …
+  ```
+- **calculateStreak(dates: string[], grouped: Record<string, DailyChallengeWithProgress[]>)** — `src/pages/HistoricoDesafiosDiarios.tsx`
+  ```
+  let streak = 0; for (const date of dates) { const d = grouped[date]; if (d.every(c => c.progress?.completed_at) && d.length > 0) streak++; else break; } return streak;
+  ```
+- **ScoreSelector({ value, onChange, }: { value: number | null; onChange: (v: number)** — `src/pages/NPSDashboard.tsx`
+  ```
+  void;
+  ```
+- **formIsBaseline(f: Record<string, unknown>)** — `src/pages/Orcamentos.tsx`
+  ```
+  
+  ```
+- **canManage(queue: DialerQueue)** — `src/pages/PowerDialer.tsx`
+  ```
+  isAdmin || queue.owner_id === user?.id;
+  ```
+- **PriceEvolution()** — `src/pages/PriceEvolution.tsx`
+  ```
+  const [selectedProduct, setSelectedProduct] = useState<string>(''); const { data: products, isLoading: _productsLoading } = useProducts(); const { data: history, isLoading: historyLoading } = usePriceHistory( selectedProduct || undefined ); const { alerts, unreadCount, markAsRead, markAllAsRead } = usePriceAlerts(); const chartData = React.useMemo(() => { if (!history?.length) return []; const grouped = new Map< string, { date: string; [supplier: string]: number | string } >(); history.forEach(h …
+  ```
+- **RankingCompetitivo()** — `src/pages/RankingCompetitivo.tsx`
+  ```
+  const { data: ranking, isLoading } = useCompetitiveRanking(); const { data: xpData } = useAllSalespeopleXP(); const { data: monthlyHistory } = useQuery({ queryKey: ['ranking-monthly-history'], queryFn: async () => { const monthRanges: { date: Date; start: Date; end: Date }[] = []; for (let i = 5; i >= 0; i--) { const date = subMonths(new Date(), i); monthRanges.push({ date, start: startOfMonth(date), end: endOfMonth(date), }); } const firstMonth = monthRanges[0]; const lastMonth = monthRanges[mo …
+  ```
+- **generateSecret()** — `src/pages/WebhooksPage.tsx`
+  ```
+  const arr = new Uint8Array(24); crypto.getRandomValues(arr); const secret = Array.from(arr) .map(b => b.toString(16).padStart(2, '0')) .join(''); setForm(p => ({ ...p, secret }));
+  ```
+- **RankingApiPlaygroundContent()** — `src/pages/admin/AdminRankingApiPlaygroundPage.tsx`
+  ```
+  const [token, setToken] = useState(''); const [routeIndex, setRouteIndex] = useState(0); const [values, setValues] = useState<Record<string, string>>(() => valuesForRoute(FIRST_ROUTE, {}) ); const [result, setResult] = useState<RankingApiCallResult | null>(null); const [error, setError] = useState<string | null>(null); const [sending, setSending] = useState(false); const route = RANKING_API_ROUTES[routeIndex] ?? FIRST_ROUTE; const path = resolveRoutePath(route, values); const url = buildRequestU …
+  ```
+- **apply(e: React.FormEvent)** — `src/pages/admin/WebhookTimelinePage.tsx`
+  ```
+  e.preventDefault(); const next = new URLSearchParams(); if (requestIdInput.trim()) next.set('requestId', requestIdInput.trim()); if (subIdInput.trim()) next.set('subscriptionId', subIdInput.trim()); setSearchParams(next, { replace: true });
+  ```
+- **canAccessPath(path: string, access: RouteAccess)** — `src/routes/routeAccess.ts`
+  ```
+  const required = requiredRoleFor(path); if (required === 'admin') return access.isAdmin; if (required === 'manager') return access.isAdmin || access.isManager; return true;
+  ```
+- **computePipelineHealth(pipelineDeals: SaleRecord[], now: Date)** — `src/utils/bi-helpers.ts`
+  ```
+  const totalPipelineValue = pipelineDeals.reduce((sum, d) => sum + Number(d.amount), 0); const atRiskDeals = pipelineDeals.filter( d => differenceInDays(now, parseISO(d.created_at)) > 14 ).length; const avgDaysInPipeline = pipelineDeals.length > 0 ? pipelineDeals.reduce( (sum, d) => sum + differenceInDays(now, parseISO(d.created_at)), 0 ) / pipelineDeals.length : 0; const stages = ['pending', 'qualified', 'proposal', 'negotiation']; const dealsByStage = stages.map(stage => ({ stage, count: pipeli …
+  ```
+- **computeForecast(pipelineDeals: SaleRecord[], totalTeamRevenue: number, totalTeamGoal: number, daysRemaining: number, daysPassed: number,)** — `src/utils/bi-helpers.ts`
+  ```
+  const weightedForecast = pipelineDeals.reduce( (sum, d) => sum + Number(d.amount) * (stageProbabilities[d.status] ?? 0.1), 0 ); const dailyAvg = daysPassed > 0 ? totalTeamRevenue / daysPassed : 0; const projectedRevenue = totalTeamRevenue + dailyAvg * daysRemaining; const goalRatio = totalTeamGoal > 0 ? totalTeamRevenue / totalTeamGoal : 0; const confidenceLevel = Math.min(100, goalRatio * 100 + 20); return { weightedForecast, projectedRevenue, confidenceLevel };
+  ```
+- **computeRanking(rankingData: Array<{ salesperson_id?: string | null; amount: number }>, salespersonId: string, totalSalespeople: number)** — `src/utils/bi-helpers.ts`
+  ```
+  const salesBySp: Record<string, number> = {}; rankingData.forEach(sale => { if (sale.salesperson_id) { salesBySp[sale.salesperson_id] = (salesBySp[sale.salesperson_id] || 0) + Number(sale.amount); } }); const rankings = Object.entries(salesBySp) .sort((a, b) => b[1] - a[1]) .map(([id], index) => ({ id, rank: index + 1 })); return rankings.find(r => r.id === salespersonId)?.rank || totalSalespeople;
+  ```
+- **computeActivitiesByType(activities: ActivityRecord[])** — `src/utils/bi-helpers.ts`
+  ```
+  const counts: Record<string, number> = {}; activities.forEach(a => { counts[a.activity_type] = (counts[a.activity_type] || 0) + 1; }); return Object.entries(counts).map(([type, count]) => ({ type, count }));
+  ```
+- **computeStreak(achievementDates: string[], now: Date)** — `src/utils/bi-helpers.ts`
+  ```
+  currentStreak: number; bestStreak: number
+  ```
+- **computePipelineByStage(pipelineDeals: SaleRecord[], now: Date)** — `src/utils/bi-helpers.ts`
+  ```
+  const pipelineValue = pipelineDeals.reduce((sum, s) => sum + Number(s.amount), 0); const dealsByStage = ['pending', 'qualified', 'proposal', 'negotiation'].map(stage => ({ stage, count: pipelineDeals.filter(d => d.status === stage).length, value: pipelineDeals .filter(d => d.status === stage) .reduce((sum, d) => sum + Number(d.amount), 0), })); const avgDaysInPipeline = pipelineDeals.length > 0 ? pipelineDeals.reduce( (sum, d) => sum + differenceInDays(now, parseISO(d.created_at)), 0 ) / pipelin …
+  ```
+- **formatCurrencyForExport(value: number)** — `src/utils/csvExport.ts`
+  ```
+  return formatBRL(value, { decimals: 2 });
+  ```
+- **generateMalformedData(schema: z.ZodObject<z.ZodRawShape>)** — `supabase/functions/_shared/fuzz_test.ts`
+  ```
+  const base: Record<string, unknown> = {}; // Start empty const malformed: unknown[] = [ null, undefined, {}, 'not-an-object', 12345, true, { extra_unknown_field: 'should be stripped or ignored depending on zod config' }, ]; // For each key in schema, try missing it, wrong type, or empty const shape = schema.shape; for (const key in shape) { // Missing field const missing = { ...base }; delete missing[key]; malformed.push(missing); // Wrong types malformed.push({ ...base, [key]: 123 }); malformed …
+  ```
+- **validateNotificationBatch(rows: unknown[])** — `supabase/functions/_shared/notification-categories.ts`
+  ```
+  const validated: NotificationRow[] = []; const errors: string[] = []; for (let i = 0; i < rows.length; i++) { const parsed = notificationRowSchema.safeParse(rows[i]); if (!parsed.success) errors.push(describe(i, parsed.error)); else validated.push(parsed.data); } if (errors.length > 0) { throw new Error(`Invalid notification rows:\n${errors.join("\n")}`); } return validated;
+  ```
+- **defaultIsRetryable(err: unknown)** — `supabase/functions/_shared/retry.ts`
+  ```
+  if (err instanceof Response) { return err.status === 429 || err.status >= 500; } if (err && typeof err === "object" && "status" in err) { const s = Number((err as { status: unknown }).status); if (Number.isFinite(s)) return s === 429 || s >= 500; } // AbortError (timeout), TypeError (fetch failed), network — retry const name = (err as { name?: string })?.name ?? ""; if (name === "AbortError" || name === "TypeError") return true; return true; // conservador: retry por padrão em erros desconhecido …
+  ```
+- **computeDelay(attempt: number, base: number, max: number)** — `supabase/functions/_shared/retry.ts`
+  ```
+  const expo = Math.min(max, base * Math.pow(2, attempt)); // Full jitter (AWS Architecture Blog): uniform(0, expo) return Math.floor(Math.random() * expo);
+  ```
+- **computeDelayMs(config: ThrottleConfig, sentInWindow: number, windowStart: number, now: number,)** — `supabase/functions/_shared/send-pacer.ts`
+  ```
+  if (sentInWindow < config.maxPerMinute) { // Dentro da cota: só pausa a cada lote, e nunca mais que o resto da janela. if (sentInWindow === 0 || sentInWindow % config.batchSize !== 0) return 0; } const elapsed = now - windowStart; if (elapsed >= 60_000) return 0; const remaining = 60_000 - elapsed; if (sentInWindow >= config.maxPerMinute) return remaining; // Pausa proporcional entre lotes para distribuir os envios na janela. const perBatchMs = Math.ceil((60_000 * config.batchSize) / config.maxP …
+  ```
+- **validateString(value: unknown, field: string, opts?: { required?: boolean; maxLength?: number; minLength?: number })** — `supabase/functions/_shared/validation.ts`
+  ```
+  const { required = false, maxLength = 10000, minLength = 0 } = opts ?? {}; if (value === undefined || value === null || value === "") { return required ? { field, message: `${field} é obrigatório` } : null; } if (typeof value !== "string") { return { field, message: `${field} deve ser uma string` }; } if (value.length < minLength) { return { field, message: `${field} deve ter pelo menos ${minLength} caracteres` }; } if (value.length > maxLength) { return { field, message: `${field} excede o limi …
+  ```
+- **validateUUID(value: unknown, field: string, required = false)** — `supabase/functions/_shared/validation.ts`
+  ```
+  if (!value) return required ? { field, message: `${field} é obrigatório` } : null; if (typeof value !== "string") return { field, message: `${field} deve ser uma string` }; const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i; return uuidRegex.test(value) ? null : { field, message: `${field} não é um UUID válido` };
+  ```
+- **validateArray(value: unknown, field: string, opts?: { required?: boolean; maxLength?: number })** — `supabase/functions/_shared/validation.ts`
+  ```
+  const { required = false, maxLength = 100 } = opts ?? {}; if (!value) return required ? { field, message: `${field} é obrigatório` } : null; if (!Array.isArray(value)) return { field, message: `${field} deve ser um array` }; if (value.length > maxLength) return { field, message: `${field} excede o limite de ${maxLength} itens` }; return null;
+  ```
+- **validateNumber(value: unknown, field: string, opts?: { required?: boolean; min?: number; max?: number; integer?: boolean })** — `supabase/functions/_shared/validation.ts`
+  ```
+  const { required = false, min, max, integer = false } = opts ?? {}; if (value === undefined || value === null) { return required ? { field, message: `${field} é obrigatório` } : null; } if (typeof value !== "number" || !Number.isFinite(value)) { return { field, message: `${field} deve ser um número` }; } if (integer && !Number.isInteger(value)) { return { field, message: `${field} deve ser um número inteiro` }; } if (min !== undefined && value < min) { return { field, message: `${field} deve ser …
+  ```
+- **validateEnum(value: unknown, field: string, allowed: string[], required = false)** — `supabase/functions/_shared/validation.ts`
+  ```
+  if (!value) return required ? { field, message: `${field} é obrigatório` } : null; if (typeof value !== "string") return { field, message: `${field} deve ser uma string` }; return allowed.includes(value) ? null : { field, message: `${field} deve ser: ${allowed.join(", ")}` };
+  ```
+- **validationErrorResponse(errors: ValidationError[], corsHeaders: Record<string, string>)** — `supabase/functions/_shared/validation.ts`
+  ```
+  return new Response( JSON.stringify({ error: "Dados inválidos", details: errors }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } } );
+  ```
+- **canAdvanceMessageStatus(current: string | null | undefined, next: NormalizedMessageStatus,)** — `supabase/functions/_shared/webhook-integrity.ts`
+  ```
+  return current !== null && current !== undefined && PREVIOUS_STATUSES[next].includes(current as PersistedMessageStatus);
+  ```
+- **shouldMatchAndPauseEnrollment(eventType: InboundEventType,)** — `supabase/functions/_shared/webhook-integrity.ts`
+  ```
+  return ENROLLMENT_AFFECTING.has(eventType);
+  ```
+- **createValidationErrorResponse(error: string, details: WebhookValidationError[], contractVersion: string, corsHeaders: Record<string, string>)** — `supabase/functions/_shared/webhook-validator.ts`
+  ```
+  return new Response( JSON.stringify({ error, code: "VALIDATION_ERROR", details, contract_version: contractVersion, timestamp: new Date().toISOString() }), { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } } );
+  ```
+- **calcProgress(current: number, goal: number)** — `supabase/functions/activity-goal-alerts/index.ts`
+  ```
+  
+  ```
+- **skillScore(s)** — `supabase/functions/analyze-skill-gaps/index.ts`
+  ```
+  skill: string; score: number; gaps90: number; current_level: string;
+  ```
+- **validarTokenRenovado(estado: EstadoTokenRenovado,)** — `supabase/functions/bitrix24-sync/validacao-token.ts`
+  ```
+  const agoraMs = estado.agoraMs ?? Date.now(); if (!estado.accessToken) { return { usavel: false, motivo: "sem_access_token_no_banco" }; } const expiraEm = estado.expiresAt ? new Date(estado.expiresAt).getTime() : NaN; if (!Number.isFinite(expiraEm)) { return { usavel: false, motivo: "expiracao_ausente_ou_invalida" }; } if (expiraEm - agoraMs <= 0) { return { usavel: false, motivo: "token_persistido_ja_expirado" }; } if ( estado.tokenAnterior != null && estado.accessToken === estado.tokenAnterior …
+  ```
+- **aiScore(ctx: DealContext)** — `supabase/functions/calculate-deal-health/index.ts`
+  ```
+  score: number; factors: HealthFactor[]; recommended_actions: RecommendedAction[]; recommendation: string;
+  ```
+- **computeLevel(daysSince: number, expectedInterval: number | null)** — `supabase/functions/detect-client-churn-alerts/index.ts`
+  ```
+  if (!expectedInterval || expectedInterval <= 0) { if (daysSince >= ABSOLUTE_THRESHOLDS.critical) return 'critical'; if (daysSince >= ABSOLUTE_THRESHOLDS.high) return 'high'; if (daysSince >= ABSOLUTE_THRESHOLDS.medium) return 'medium'; return 'low'; } const ratio = daysSince / expectedInterval; if (ratio >= RATIO_THRESHOLDS.critical) return 'critical'; if (ratio >= RATIO_THRESHOLDS.high) return 'high'; if (ratio >= RATIO_THRESHOLDS.medium) return 'medium'; return 'low';
+  ```
+- **validateGroup(family: DealHistoryFamily, group: ScenarioGroup)** — `supabase/functions/detect-winloss-at-risk/history_catalog_test.ts`
+  ```
+  return group.cases.map(c => buildCaseReport(family, group, c));
+  ```
+- **stagnationScore(daysStagnant: number, avgLossCycleDays: number | null)** — `supabase/functions/detect-winloss-at-risk/scoring.ts`
+  ```
+  if (!avgLossCycleDays || avgLossCycleDays <= 0) { // Fallback: 30 days = 50 pts. return Math.min(50, Math.round((daysStagnant / 30) * 50)); } const ratio = daysStagnant / avgLossCycleDays; return Math.min(50, Math.round(ratio * 50));
+  ```
+- **computeDealRisk(deal: OpenDeal, patterns: LossPattern[], now: Date, threshold = DEAL_RISK_THRESHOLD,)** — `supabase/functions/detect-winloss-at-risk/scoring.ts`
+  ```
+  const dealAmount = Number(deal.amount) || 0; const days = daysBetween(deal.updated_at ?? deal.created_at, now); const lossPatterns = patterns.filter(p => p.outcome === "lost" || p.pattern_type === "loss_factor"); const stuckPatterns = patterns.filter(p => p.pattern_type === "stuck_stage"); const competitorPatterns = patterns.filter(p => p.pattern_type === "competitor"); // Pick the loss pattern whose avg_amount is closest to deal amount (best signal). let bestLoss: LossPattern | null = null; if …
+  ```
+- **computeAtRiskDeals(deals: OpenDeal[], patterns: LossPattern[], now: Date, opts: { threshold?: number; limit?: number } = {},)** — `supabase/functions/detect-winloss-at-risk/scoring.ts`
+  ```
+  const { threshold = DEAL_RISK_THRESHOLD, limit = 20 } = opts; const results: RiskResult[] = []; for (const d of deals) { const r = computeDealRisk(d, patterns, now, threshold); if (r) results.push(r); } results.sort((a, b) => b.risk_score - a.risk_score); return results.slice(0, limit);
+  ```
+- **computeStats(turns: Turn[])** — `supabase/functions/diarize-call-recording/index.ts`
+  ```
+  const sellerSec = turns .filter(t => t.speaker === 'seller') .reduce((a, t) => a + t.duration_estimate, 0); const clientSec = turns .filter(t => t.speaker === 'client') .reduce((a, t) => a + t.duration_estimate, 0); const total = sellerSec + clientSec || 1; let longestSeller = 0; for (const t of turns) { if (t.speaker === 'seller' && t.duration_estimate > longestSeller) { longestSeller = t.duration_estimate; } } let interruptions = 0; for (let i = 1; i < turns.length; i++) { const prev = turns[i …
+  ```
+- **generateOne(ctx: EmailContext, prompt: string, tone: string, language: string)** — `supabase/functions/email-composer-bulk/index.ts`
+  ```
+  const toneHint = TONE_HINT[tone] ?? TONE_HINT.consultivo; const sys = `Você é um copywriter B2B de elite. Gere um e-mail individual e personalizado em ${language}, com tom ${toneHint}. NUNCA use placeholders genéricos como {{nome}} — sempre escreva o nome real do destinatário. Sempre retorne JSON válido.`; const userPrompt = `Briefing do remetente:\n${prompt}\n\nContexto do destinatário:\n${JSON.stringify(ctx, null, 2)}\n\nTarefa: gere um e-mail único, com gancho específico baseado no contexto a …
+  ```
+- **computeUrgency(daysSince: number, avgInterval: number)** — `supabase/functions/generate-urgent-client-tasks/index.ts`
+  ```
+  urgency: Urgency; risk: number
+  ```
+- **score(s)** — `supabase/functions/lead-scoring/index.ts`
+  ```
+  score: number; factors: ScoringFactors; labels: Record<string, string>
+  ```
+- **generateInsights(patterns: Array<Record<string, unknown>>, totalRows: number,)** — `supabase/functions/mine-win-loss-patterns/index.ts`
+  ```
+  if (!LOVABLE_API_KEY) return { insights: [], motivo: "sem_chave_de_ia" }; if (patterns.length === 0) return { insights: [], motivo: "sem_padroes" }; try { const top = patterns .slice() .sort((a, b) => (b.frequency as number) - (a.frequency as number)) .slice(0, 20); const resp = await fetchWithTimeout( "https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json", }, body: JSON.stringify({ model: "goog …
+  ```
+- **generateEmailHTML(data: NewDeviceAlertRequest)** — `supabase/functions/new-device-alert/index.ts`
+  ```
+  `
+  ```
+- **generateAdvancedActions(supabase: SupabaseClient, params: { forecastId: string; salespersonName: string; quota: number; p50: number; prob: numbe)** — `supabase/functions/predict-quota-attainment/index.ts`
+  ```
+  const apiKey = Deno.env.get('OPENROUTER_API_KEY'); if (!apiKey) return; const gap = Math.max(0, params.quota - params.p50); const sys = "Você é um head of sales experiente. Gere de 1 a 3 ações táticas e específicas para o vendedor atingir a meta. Responda em pt-BR."; const usr = `Vendedor: ${params.salespersonName}\nMeta: R$ ${params.quota.toFixed(0)}\nProjeção P50: R$ ${params.p50.toFixed(0)}\nGap: R$ ${gap.toFixed(0)}\nProbabilidade: ${(params.prob * 100).toFixed(0)}%\nRisco: ${params.risk}`; …
+  ```
+- **generateNarrative(score: number, baseline: number, topDrivers: Driver[], recommendations: Recommendation[])** — `supabase/functions/predictive-scoring-explain/index.ts`
+  ```
+  const apiKey = Deno.env.get('OPENROUTER_API_KEY'); const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`; if (!apiKey) return fallback; try { const prompt = `Score do deal: ${score}/100. Baseline da carteira: ${baseline.toFixed(0)}. Top drivers: ${topDrivers.map(d => `${d.label} ( …
+  ```
+- **scoreFor(rules: ScoringRule[] | null, m: ScoreMetrics)** — `supabase/functions/process-race-event/index.ts`
+  ```
+  
+  ```
+- **validateToken(token: string)** — `supabase/functions/ranking-api/index.ts`
+  ```
+  const supabase = createClient( Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")! ); const { data, error } = await supabase.rpc("validate_api_token", { p_token: token }); if (error || !data || data.length === 0) return null; return data[0];
+  ```
+- **destinatariosValidos(recipients: unknown)** — `supabase/functions/scheduled-reports-runner/entrega.ts`
+  ```
+  if (!Array.isArray(recipients)) return []; const vistos = new Set<string>(); for (const bruto of recipients) { if (typeof bruto !== 'string') continue; const e = bruto.trim().toLowerCase(); // Checagem mínima de forma: algo@algo.algo, sem espaço. if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) continue; vistos.add(e); } return [...vistos];
+  ```
+- **generateEmbedding(text: string, apiKey: string)** — `supabase/functions/semantic-index-entity/index.ts`
+  ```
+  const payload = JSON.stringify({ model: AI_EMBEDDING_MODEL, input: text.slice(0, 8000), dimensions: AI_EMBEDDING_DIMENSIONS, }); let res: Response | null = null; for (let attempt = 0; attempt < 3; attempt++) { res = await fetchWithTimeout(LOVABLE_AI_EMBEDDINGS_URL, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: payload, }); // 429/5xx em reindexação em lote é transitório (limite de taxa do provider). if (res.ok || (res.status !== 429 & …
+  ```
+- **generateEmbedding(text: string, apiKey: string)** — `supabase/functions/semantic-search-universal/index.ts`
+  ```
+  const res = await fetchWithTimeout(LOVABLE_AI_EMBEDDINGS_URL, { method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: AI_EMBEDDING_MODEL, input: text.slice(0, 4000), dimensions: AI_EMBEDDING_DIMENSIONS, }), }); if (!res.ok) { if (res.status === 429) throw new Error("RATE_LIMIT"); if (res.status === 402) throw new Error("CREDITS_EXHAUSTED"); throw new Error(`Embedding error ${res.status}`); } const json = await res.json() …
+  ```
+- **generateAnswer(query: string, results: Array<{ entity_type: string; content: string }>, apiKey: string)** — `supabase/functions/semantic-search-universal/index.ts`
+  ```
+  if (!results.length) return null; const ctx = results.slice(0, 5).map((r, i) => `[${i + 1}] (${r.entity_type}) ${r.content.slice(0, 400)}`).join("\n"); try { const res = await fetchWithTimeout("https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: "google/gemini-2.5-flash", messages: [ { role: "system", content: "Você é um assistente de CRM. Responda em português, citando …
+  ```
+- **generateAlerts(supabase: SupabaseClient, pref: NotificationPreference)** — `supabase/functions/send-alert-notifications/index.ts`
+  ```
+  const alerts: Alert[] = []; const now = new Date(); // Check for stagnant deals if (pref.notify_stagnant_deals) { const { data: pendingDeals } = await supabase .from('sales') .select('updated_at, client_name, product_name, amount') .in('status', [...OPEN_SALE_STATUSES]) .limit(500); pendingDeals?.forEach( (deal: { updated_at: string; client_name: string; product_name: string; amount: number | string; }) => { const updatedAt = new Date(deal.updated_at); const daysSinceUpdate = differenceInDays(no …
+  ```
+
+### G.4 Percentuais e multiplicadores no código
+
+| Trecho | Arquivo |
+|---|---|
+| `// Medido em 2026-09-28 com vitest v5 (all: false): lines 3.59%, branches 3.07%,` | `vitest.config.ts` |
+| `// functions 2.65%, statements 3.53%. Vitest v5 instrumenta branches de forma` | `vitest.config.ts` |
+| `// ~99% sobre <1% do código e circulava como se fosse a cobertura do sistema.` | `vitest.config.ts` |
+| `* Falha de LEITURA era 100% silenciosa: o `onError` global abaixo é de` | `src/App.tsx` |
+| `85%` | `src/components/activities/AchievementBadgeDisplay.tsx` |
+| `transition={{ delay: index * 0.05 }}` | `src/components/activities/ActivityLeaderboard.tsx` |
+| `fillOpacity={1 - index * 0.15}` | `src/components/activities/ActivityStatsCharts.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/analytics/ABCActionableAutomations.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/analytics/ABCNeuralInsights.tsx` |
+| `// Antes daqui existiam tres frases com numero literal ("15% acima da` | `src/components/analytics/AIPerformanceInsights.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/analytics/AIPerformanceInsights.tsx` |
+| `delay: weekIndex * 0.005 + dayIndex * 0.01,` | `src/components/analytics/ActivityHeatmap.tsx` |
+| `transition={{ delay: idx * 0.05 }}` | `src/components/analytics/BenchmarkPanel.tsx` |
+| `transition={{ delay: i * 0.03 }}` | `src/components/analytics/ChurnPrediction.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/analytics/ChurnPredictionPanel.tsx` |
+| `// do PostgREST — sem paginar, a contagem por cliente saia 55% menor.` | `src/components/analytics/ClientHealthPanel.tsx` |
+| `transition={{ delay: idx * 0.05 }}` | `src/components/analytics/ClientHealthPanel.tsx` |
+| `* 0% → muted, 100% → primary.` | `src/components/analytics/CohortRetentionHeatmap.tsx` |
+| `transition={{ delay: index * 0.05 }}` | `src/components/analytics/CompetencyRadar.tsx` |
+| `const thresholdHigh = maxLTV * 0.6;` | `src/components/analytics/LTVBySegment.tsx` |
+| `const thresholdMed = maxLTV * 0.25;` | `src/components/analytics/LTVBySegment.tsx` |
+| `// Combined forecast (60% linear + 40% pipeline)` | `src/components/analytics/RevenueForecast.tsx` |
+| `Math.max(20, (daysPassed / totalDays) * 50 + Math.min(50, paceScore * 0.5))` | `src/components/analytics/RevenueForecast.tsx` |
+| `linearProjection * 0.6 + (currentRevenue + weightedPipeline) * 0.4;` | `src/components/analytics/RevenueForecast.tsx` |
+| `transition={{ delay: index * 0.05 }}` | `src/components/analytics/WeeklyPerformanceComparison.tsx` |
+| `* 12% e os 45% eram constantes no código — e "projeção" e "MQL" não existem em` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `* Só o `formatBRL(totalRevenue)` da primeira frase vinha do banco. Os 15%, os` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `* «A taxa de conversão de Leads -> MQL subiu para 45%.»` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `* «O ciclo médio de fechamento aumentou 12% nos últimos 7 dias.»` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `* «O faturamento total de R$ X está 15% acima da projeção.»` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `} else if (daysInStage >= threshold * 0.7) {` | `src/components/assistant/dealRiskCalculator.ts` |
+| `transition={{ delay: 0.5 + i * 0.1 }}` | `src/components/auth/AuthBrandPanel.tsx` |
+| `transition={{ delay: 0.8 + i * 0.1, type: 'spring' }}` | `src/components/auth/AuthBrandPanel.tsx` |
+| `transition={{ delay: index * 0.05 }}` | `src/components/bi/BIClientList.tsx` |
+| `<p>Nenhum vendedor atingiu 100% da meta</p>` | `src/components/bi/BIGestorTeamSection.tsx` |
+| `transition={{ duration: 0.4, delay: delay * 0.1 }}` | `src/components/bi/BIMetricCard.tsx` |
+| `transition={{ delay: idx * 0.04 }}` | `src/components/bi/BISalesInsights.tsx` |
+| `transition={{ delay: idx * 0.04 }}` | `src/components/bi/BITopClientsSection.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/bi/ClientOverview360.tsx` |
+| `transition={{ duration: 1, delay: i * 0.1 }}` | `src/components/bi/ClientVsIndustryComparison.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/bi/EmpiricalRecommendations.tsx` |
+| `transition={{ delay: idx * 0.04 }}` | `src/components/bi/TopSellersRankList.tsx` |
+| `transition={{ delay: idx * 0.03 }}` | `src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx` |
+| `transition={{ delay: idx * 0.05 }}` | `src/components/clients/OrdersTimeline.tsx` |
+| `transition={{ duration: 1.5, ease: 'easeOut', delay: index * 0.1 }}` | `src/components/closer/CloserPipeline.tsx` |
+| `transition={{ duration: 0.25, delay: index * 0.04 }}` | `src/components/coaching/impact/ImpactSessionCard.tsx` |
+| `transition={{ duration: 0.2, delay: i * 0.03 }}` | `src/components/coaching/impact/SkillImpactHeatmap.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/coaching/sessions/CoachingSessionPlanner.tsx` |
+| `transition={{ delay: index * 0.05 }}` | `src/components/collaboration/TeamActivityFeed.tsx` |
+| `variam mais de 5%.` | `src/components/comparador/PriceAlertsPanel.tsx` |
+| `transition={{ delay: (di * 12 + hi) * 0.005 }}` | `src/components/competitive/ActivityHeatmap.tsx` |
+| `transition={{ delay: idx * 0.05, duration: 0.35 }}` | `src/components/competitive/ArenaCategoryHub.tsx` |
+| `transition={{ delay: Math.min(i * 0.03, 0.4) }}` | `src/components/competitive/BadgesGallery.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/competitive/BattleCardItem.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/competitive/Benchmarking.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/competitive/CompetitiveTVDashboard.tsx` |
+| `transition={{ delay: i * 0.15 }}` | `src/components/competitive/CompetitiveTVDashboard.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/competitive/DailyMissions.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/competitive/EnhancedTVMode.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/competitive/EnhancedTVMode.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/competitive/GamifiedProfile.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/competitive/HeadToHead.tsx` |
+| `transition={{ delay: idx * 0.05 }}` | `src/components/competitive/ImprovementPlan.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/competitive/LeagueSystem.tsx` |
+| `delay: i * 0.1 + 0.3,` | `src/components/competitive/LiveScoreboard.tsx` |
+| `transition={{ delay: i * 0.1, type: 'spring', stiffness: 200 }}` | `src/components/competitive/LiveScoreboard.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/competitive/PerformanceBets.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/competitive/ProgressiveGoals.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/competitive/RankNotifications.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/competitive/SeasonAndPowerUps.tsx` |
+| `transition={{ delay: i * 0.08 }}` | `src/components/competitive/StreakTracker.tsx` |
+| `const isContested = challenger && challenger.revenue > currentOwner.revenue * 0.7;` | `src/components/competitive/TerritoryWars.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/competitive/TerritoryWars.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/competitive/TerritoryWars.tsx` |
+| `transition={{ delay: index * 0.05 }}` | `src/components/competitive/VictoryFeed.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/competitive/WallOfFame.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/competitive/WeeklyRanking.tsx` |
+| `Prob. Sucesso: 88%` | `src/components/conversational/ConversationalIntelligenceHub.tsx` |
+| `transition={{ delay: idx * 0.1 }}` | `src/components/conversational/LiveIntelligenceFeed.tsx` |
+| `ofereça o plano trimestral antecipado com 12% off.` | `src/components/conversational/NeuralSentimentTimeline.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/conversational/NeuralSentimentTimeline.tsx` |
+| `duration: 0.5 + Math.random() * 0.5,` | `src/components/conversational/NeuralSoundwave.tsx` |
+| `Ideal: 40–55%` | `src/components/conversational/TalkRatioBar.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/customer-success/CustomerSuccessHub.tsx` |
+| `transition={{ duration: 1, delay: i * 0.1 }}` | `src/components/customer-success/CustomerSuccessHub.tsx` |
+| `transition={{ duration: 0.3, delay: idx * 0.1 }}` | `src/components/dashboard/AlertsPanel.tsx` |
+| `transition={{ duration: 2, repeat: Infinity, delay: idx * 0.5 }}` | `src/components/dashboard/AlertsPanel.tsx` |
+| `100%` | `src/components/dashboard/DailyMissionsPanel.tsx` |
+| `delay: 0.15 + state.staggerIndex * 0.08,` | `src/components/dashboard/DashboardEmptyState.tsx` |
+| `delay: state.staggerIndex * 0.08,` | `src/components/dashboard/DashboardEmptyState.tsx` |
+| `delay: state.staggerIndex * 0.5,` | `src/components/dashboard/DashboardEmptyState.tsx` |
+| `delay: 0.2 + index * 0.04,` | `src/components/dashboard/FuturisticRanking.tsx` |
+| `transition={{ duration: 0.4, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }}` | `src/components/dashboard/FuturisticRanking.tsx` |
+| `transition={{ duration: 1, delay: idx * 0.1 }}` | `src/components/dashboard/FuturisticSpeedometerDashboard.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/dashboard/KPIGrid.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/dashboard/MiniLeaderboard.tsx` |
+| `transition={{ delay: idx * 0.1 }}` | `src/components/dashboard/RecentDeals.tsx` |
+| `const confidence = Math.min(95, Math.max(30, 40 + totalDeals * 0.5));` | `src/components/dashboard/SalesForecast.tsx` |
+| `forecast: Math.round(weightedTotal + closedTotal * 0.15),` | `src/components/dashboard/SalesForecast.tsx` |
+| `94% CONFIDENCE` | `src/components/dashboard/StatCard.tsx` |
+| `delay: 0.3 + index * 0.1,` | `src/components/dashboard/TopProducts.tsx` |
+| `delay: index * 0.5,` | `src/components/dashboard/TopProducts.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/dashboard/TopProducts.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/dashboard/modules/IntelligenceAlerts.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/dashboard/modules/IntelligenceZones.tsx` |
+| `transition={{ duration: 1, delay: i * 0.1 }}` | `src/components/dashboard/modules/IntelligenceZones.tsx` |
+| `transition={{ delay: index * 0.05 }}` | `src/components/dashboard/widgets/MicroGoalsWidget.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/deal-intelligence/NextBestActionPanel.tsx` |
+| `delay: i * 0.1,` | `src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx` |
+| `transition={{ delay: 0.2 + i * 0.1 }}` | `src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx` |
+| `transition={{ duration: 0.3, delay: i * 0.05 }}` | `src/components/deal-intelligence/health/HealthKpiCards.tsx` |
+| `* porque 40-50% de claro compoe sobre quase-preto. O modo claro nao` | `src/components/effects/CyberArenaBackground.tsx` |
+| `speedY: -(Math.random() * 0.5 + 0.2),` | `src/components/effects/CyberArenaBackground.tsx` |
+| `88%` | `src/components/enablement/SalesEnablementHub.tsx` |
+| `transition={{ delay: index * 0.03 }}` | `src/components/follow-up/FollowUpLeadCard.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/follow-up/FollowUpStatsGrid.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/forecast/ForecastNarrativeCard.tsx` |
+| `transition={{ duration: 0.5, delay: index * 0.1 }}` | `src/components/forecast/ScenarioCard.tsx` |
+| `transition={{ delay: index * 0.08 }}` | `src/components/gamification/DailyChallengesCard.tsx` |
+| `transition={{ delay: idx * 0.05 }}` | `src/components/gamification/LeagueCard.tsx` |
+| `delay: i * 0.12,` | `src/components/gamification/StreakWidget.tsx` |
+| `transition={{ delay: groupIndex * 0.05 }}` | `src/components/gamification/XPHistoryTimeline.tsx` |
+| `transition={{ delay: groupIndex * 0.05 + itemIndex * 0.02 }}` | `src/components/gamification/XPTimelineItem.tsx` |
+| `delay: 0.1 + i * 0.05,` | `src/components/gamification/XPToast.tsx` |
+| `transition={{ delay: index * 0.05 }}` | `src/components/goals/CommissionCalculator.tsx` |
+| `// Calculate trend: if projection is 10% higher than goal, it's strong` | `src/components/goals/SalespersonGoalCard.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/intelligence/ActivityPulse.tsx` |
+| `12.4% drop in SQL quality` | `src/components/intelligence/ScenarioSimulator.tsx` |
+| `CONFIDENCE: 84%` | `src/components/intelligence/ScenarioSimulator.tsx` |
+| `Increasing conversion by 20%+ without scaling SDR capacity will lead to a{' '}` | `src/components/intelligence/ScenarioSimulator.tsx` |
+| `MAX: 100%` | `src/components/intelligence/ScenarioSimulator.tsx` |
+| `setConversion([Math.round(conversion[0] * 0.9)]); // volume reduces quality slightly` | `src/components/intelligence/ScenarioSimulator.tsx` |
+| `setPipeline([Math.round(pipeline[0] * 0.95)]);` | `src/components/intelligence/ScenarioSimulator.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/intelligence/StrategicRecommendations.tsx` |
+| `Confidence: 98.4%` | `src/components/lead-scoring/LeadNeuralDossier.tsx` |
+| `Projected Lift: +14%` | `src/components/lead-scoring/LeadNeuralDossier.tsx` |
+| `border-radius: 50%;` | `src/components/map/ClientsMap.tsx` |
+| `delay: index * 0.03,` | `src/components/navigation/Breadcrumbs.tsx` |
+| `transition={{ delay: index * 0.04 }}` | `src/components/order-tracking/OrderTrackingCard.tsx` |
+| `transition={{ delay: idx * 0.07 }}` | `src/components/orders/OrderStatusTimeline.tsx` |
+| `(renderTime * 0.9 + frameDuration * 0.1).toFixed(2)` | `src/components/performance/PerformanceMonitor.tsx` |
+| `transition={{ delay: i * 0.03 }}` | `src/components/pipeline-pulse/CriticalAlertsFeed.tsx` |
+| `transition={{ delay: index * 0.05, duration: 0.3 }}` | `src/components/pipeline-pulse/PulseKpiGrid.tsx` |
+| `transition={{ delay: 0.1 + idx * 0.08, duration: 0.35 }}` | `src/components/playbooks/PlaybookEmptyState.tsx` |
+| `transition={{ delay: idx * 0.05 }}` | `src/components/playbooks/PlaybooksManager.tsx` |
+| `/** Win-rate medido na faixa de ~0% de desconto (0-1). */` | `src/components/pricing/DiscountOptimizer.tsx` |
+| `// (varre 0-40% em passos de 1 ponto percentual).` | `src/components/pricing/DiscountOptimizer.tsx` |
+| `x={optPrice * 0.9}` | `src/components/pricing/PriceElasticityChart.tsx` |
+| `competitorLost={data.leakage_segments?.competitor ?? k.revenue_lost * 0.3}` | `src/components/pricing/PricingIntelligenceHub.tsx` |
+| `discountLost={data.leakage_segments?.discount ?? k.revenue_lost * 0.55}` | `src/components/pricing/PricingIntelligenceHub.tsx` |
+| `marginErosion={data.leakage_segments?.erosion ?? k.revenue_lost * 0.15}` | `src/components/pricing/PricingIntelligenceHub.tsx` |
+| `delay: i * 0.2,` | `src/components/pricing/RevenueLeakageCard.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/pricing/RevenueLeakageCard.tsx` |
+| `+12.4% no ticket médio` | `src/components/purchase-intelligence/ClientPurchaseHistory.tsx` |
+| `transition={{ delay: 0.2 + i * 0.1 }}` | `src/components/purchase-intelligence/EmptyStateGuide.tsx` |
+| `if (cell.totalRevenue < avgMonthly * 0.3 && avgMonthly > 1000) cell.anomaly = 'low';` | `src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx` |
+| `transition={{ delay: idx * 0.02 }}` | `src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx` |
+| `* codigo (88.4 / 92% / +4.2% / Jan a Jun). Agora saem das vendas ganhas; sem` | `src/components/purchase-intelligence/PurchaseIntelligenceHub.tsx` |
+| `{cell && cell.revenue > matrix.max * 0.7 && (` | `src/components/purchase-intelligence/SeasonalityHeatmap.tsx` |
+| `const alpha = 0.15 + ratio * 0.8;` | `src/components/purchase-intelligence/purchaseIntelligenceHelpers.ts` |
+| `const flameLen = w * 0.55;` | `src/components/race/CarLiveryOverlay.tsx` |
+| `const gap = w * 0.18;` | `src/components/race/CarLiveryOverlay.tsx` |
+| `const py = y + (i % 2 === 0 ? h * 0.15 : h * 0.45);` | `src/components/race/CarLiveryOverlay.tsx` |
+| `const py = y + h - (i % 2 === 0 ? h * 0.15 : h * 0.45);` | `src/components/race/CarLiveryOverlay.tsx` |
+| `points.push(`${x + flameLen},${y + h * 0.5}`);` | `src/components/race/CarLiveryOverlay.tsx` |
+| `points={`${x},${y + h * 0.3} ${x + flameLen * 0.6},${y + h * 0.4} ${x + flameLen * 0.4},${y + h * 0.5} ${x + flameLen * 0.6},${y + h * 0.6} ${x},${y + h * 0.7}` …` | `src/components/race/CarLiveryOverlay.tsx` |
+| `x={x - w * 0.5 + i * period}` | `src/components/race/CarLiveryOverlay.tsx` |
+| `y={y - h * 0.5}` | `src/components/race/CarLiveryOverlay.tsx` |
+| `transition={{ delay: Math.min(i * 0.04, 0.4) }}` | `src/components/race/CareerTimeline.tsx` |
+| `delay={prefersReduced ? 0 : Math.min(i * 0.05, 0.4)}` | `src/components/race/ChampionsHistoryPanel.tsx` |
+| `animationDelay: `${idx * 0.4}s`,` | `src/components/race/DRSZoneOverlay.tsx` |
+| `const angle = (i / count) * Math.PI * 2 + Math.random() * 0.3;` | `src/components/race/Fireworks.tsx` |
+| `* Conversão arbitrária consistente com SpeedHUD: 1% de progresso ≈ 0.45s` | `src/components/race/LeaderGapIndicator.tsx` |
+| `/** Limite máximo (em fração) para exibir o badge — padrão 5%. */` | `src/components/race/LeaderGapIndicator.tsx` |
+| `delay: i * 0.12,` | `src/components/race/PitLane.tsx` |
+| `const smooth = prev.smoothDelta * 0.85 + delta * 0.15;` | `src/components/race/RaceArena.tsx` |
+| `setLeaderSpeed(s => (s > 1 ? s * 0.92 : 0));` | `src/components/race/RaceArena.tsx` |
+| `setLeaderSpeed(s => s * 0.7 + Math.min(360, kmh) * 0.3);` | `src/components/race/RaceArena.tsx` |
+| `const angle = (i - 2) * 0.35;` | `src/components/race/RaceCar.tsx` |
+| `const barW = bodyW * 0.7;` | `src/components/race/RaceCar.tsx` |
+| `delay: i * 0.04,` | `src/components/race/RaceCar.tsx` |
+| `delay: i * 0.05,` | `src/components/race/RaceCar.tsx` |
+| `delay: i * 0.12,` | `src/components/race/RaceCar.tsx` |
+| `delay: i * 0.25,` | `src/components/race/RaceCar.tsx` |
+| `duration: 0.5 + i * 0.05,` | `src/components/race/RaceCar.tsx` |
+| `r={2.2 + (i % 2) * 0.6}` | `src/components/race/RaceCar.tsx` |
+| `rx={bodyW * 0.55}` | `src/components/race/RaceCar.tsx` |
+| `rx={bodyW * 0.75}` | `src/components/race/RaceCar.tsx` |
+| `transition={{ duration: 0.35, repeat: Infinity, delay: i * 0.08 }}` | `src/components/race/RaceCar.tsx` |
+| `/** Quando true, mostra fogos de artifício (ex: 100% da season). */` | `src/components/race/RaceEasterEggs.tsx` |
+| `delay: i * 0.6,` | `src/components/race/RaceEmptyState.tsx` |
+| `strokeDasharray={`${4 * (1 - t * 0.5)} ${3 * (1 - t * 0.5)}`}` | `src/components/race/RaceEmptyState.tsx` |
+| `transition={{ delay: idx * 0.05 }}` | `src/components/race/RaceHighlightsTimeline.tsx` |
+| `* Some quando 100% completo OU usuário dispensa explicitamente.` | `src/components/race/RaceOnboardingChecklist.tsx` |
+| `* cena ampliada (800x1333) para ocupar ~75% da área visível, com grama nas bordas.` | `src/components/race/RaceTrack.tsx` |
+| `r={3 + i * 0.5}` | `src/components/race/RaceTrackEffects.tsx` |
+| `transition={{ duration: 1.1, ease: 'easeOut', delay: i * 0.04 }}` | `src/components/race/RaceTrackEffects.tsx` |
+| `return Number(entry.total_sales ?? 0) * 0.3;` | `src/components/race/ScoreBreakdownCard.tsx` |
+| `/** Distância máxima em progresso para mostrar slipstream — padrão 3%. */` | `src/components/race/SlipstreamLines.tsx` |
+| `animationDelay: `${i * 0.08 + 0.04}s`,` | `src/components/race/SlipstreamLines.tsx` |
+| `animationDelay: `${i * 0.08}s`,` | `src/components/race/SlipstreamLines.tsx` |
+| `transition={{ delay: i * 0.04 }}` | `src/components/race/TeamLeaderboard.tsx` |
+| `delay: Math.random() * 0.5,` | `src/components/race/VictoryLapOverlay.tsx` |
+| `// DRS zone vai começar em breve se está dentro de ~5% antes do início de uma DRS_ZONE` | `src/components/race/raceTrackHelpers.ts` |
+| `// para reduzir visualmente a pista em ~25% e dar espaço a paddock/pit lane externos.` | `src/components/race/raceTrackHelpers.ts` |
+| `const speed = 0.25 + Math.random() * 0.55;` | `src/components/race/track/TrackDustParticles.tsx` |
+| `life: LIFE_MS * (0.7 + Math.random() * 0.6),` | `src/components/race/track/TrackDustParticles.tsx` |
+| `* para a pista (600x1000 centralizada) ocupar ~75% e ter grama ao redor.` | `src/components/race/track/TrackGrass.tsx` |
+| `ry={r * 0.55}` | `src/components/race/track/TrackGrass.tsx` |
+| `ry={r * 0.6}` | `src/components/race/track/TrackGrass.tsx` |
+| `// ~25% dos torcedores levantam plaquinhas (sign)` | `src/components/race/track/TrackScenery.tsx` |
+| `animation: `race-bird-flap ${0.35 + i * 0.05}s ease-in-out infinite`,` | `src/components/race/track/TrackScenery.tsx` |
+| `animationDelay: `${i * 0.18}s`,` | `src/components/race/track/TrackScenery.tsx` |
+| `y1={doorW * 0.33}` | `src/components/race/track/TrackScenery.tsx` |
+| `y1={doorW * 0.66}` | `src/components/race/track/TrackScenery.tsx` |
+| `y2={doorW * 0.33}` | `src/components/race/track/TrackScenery.tsx` |
+| `y2={doorW * 0.66}` | `src/components/race/track/TrackScenery.tsx` |
+| `transition={{ delay: idx * 0.05 }}` | `src/components/ranking/RankingTab.tsx` |
+| `delay: rIdx * 0.03,` | `src/components/reporting/CohortHeatmap.tsx` |
+| `delay: i * 0.08 + 0.1,` | `src/components/reporting/FunnelReportView.tsx` |
+| `transition={{ delay: i * 0.08, duration: 0.4, ease: 'easeOut' }}` | `src/components/reporting/FunnelReportView.tsx` |
+| `const isPositiveQuarter = metrics.totalRevenue > metrics.pipelineValue * 0.3; // Simplistic logic` | `src/components/reports/QBRStoryGenerator.tsx` |
+| `etapa de Proposta Técnica. Se tivéssemos convertido 10% desses deals` | `src/components/reports/QBRStoryGenerator.tsx` |
+| `metrics.lostCount * 0.1) /` | `src/components/reports/QBRStoryGenerator.tsx` |
+| `{/* Limiares de rentabilidade: 20% (crítico) e 40% (excelente) */}` | `src/components/reports/sales/SalesMarkupTrendChart.tsx` |
+| `transition={{ delay: index * 0.07, duration: 0.35 }}` | `src/components/reports/sales/SalesReportKpis.tsx` |
+| `// Reduz o bundle inicial da rota /revenue-intelligence em ~70%.` | `src/components/revenue-intelligence/RevenueIntelligenceHub.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/roi/ROIRankingList.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/sales/cadence/CadenceFunnel.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/sales/cadence/CadenceReportPanel.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/sdr/LeadScoreBreakdown.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/sdr/PerformanceCoaching.tsx` |
+| `+24% conversão esperada` | `src/components/sdr/PredictiveSuccessMap.tsx` |
+| `transition={{ delay: index * 0.05 }}` | `src/components/sdr/PredictiveSuccessMap.tsx` |
+| `transition={{ delay: index * 0.1 }}` | `src/components/sdr/SDRIntelligenceHighlights.tsx` |
+| `transition={{ delay: i * 0.1 }}` | `src/components/sdr/SDRSequenceOrchestrator.tsx` |
+| `const currentConv = 12; // 12%` | `src/components/sdr/TargetSimulator.tsx` |
+| `90% confiança).` | `src/components/sequences/ABTestPanel.tsx` |
+| `* Threshold: 90% confidence, min 30 sends per variant.` | `src/components/sequences/abTestHelpers.ts` |
+| `transition={{ delay: i * 0.03 }}` | `src/components/settings/ApiIntegrationSettings.tsx` |
+| `transition={{ delay: i * 0.05 }}` | `src/components/settings/ApiIntegrationSettings.tsx` |
+| `transition={{ delay: i * 0.04 }}` | `src/components/settings/CustomFieldsManager.tsx` |
+| `Escolha o som e volume que toca quando um vendedor atinge 100% da meta` | `src/components/settings/SoundSettings.tsx` |
+| `transition={{ duration: durationSec * 0.6, ease: 'easeOut' }}` | `src/components/skeletons/SkeletonTransition.tsx` |
+| `y: { duration: durationSec * 0.8 },` | `src/components/skeletons/SkeletonTransition.tsx` |
+| `transition={{ delay: idx * 0.04 }}` | `src/components/territory-optimization/TerritoryOptimizationHub.tsx` |
+| `const outT = { duration: duration * 0.7, ease };` | `src/components/transitions/PageTransition.tsx` |
+| `x: d > 0 ? -distance * 0.6 : distance * 0.6,` | `src/components/transitions/PageTransition.tsx` |
+| `x: d > 0 ? distance * 0.6 : -distance * 0.6,` | `src/components/transitions/PageTransition.tsx` |
+| `transition={{ duration: 1, delay: i * 0.1, repeat: 2 }}` | `src/components/ui/gamified-toast.tsx` |
+| `delay: (index % 8) * 0.03, // Tighter stagger for faster feel` | `src/components/ui/virtualized-list.tsx` |
+| `transition={{ delay: index * 0.03, duration: 0.4 }}` | `src/components/vendedores/RankingGridItem.tsx` |
+| `transition={{ delay: config.delay + 1 + i * 0.1, type: 'spring' }}` | `src/components/vendedores/podium/PodiumCard.tsx` |
+| `transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.3 }}` | `src/components/vendedores/podium/PodiumCard.tsx` |
+| `transition={{ duration: 0.25, delay: idx * 0.04 }}` | `src/components/win-loss/CompetitorBattleCard.tsx` |
+| `90% = banda mais estreita · 95% = padrão · 99% = mais ampla. O` | `src/components/win-loss/ScenarioForecastChart.tsx` |
+| `Multiplicador z aplicado à largura da banda SEE. 1.96 ≈ 95% de` | `src/components/win-loss/ScenarioForecastChart.tsx` |
+| `PI 95%` | `src/components/win-loss/ScenarioForecastChart.tsx` |
+| `~68% de confiança, abre com horizonte.` | `src/components/win-loss/ScenarioForecastChart.tsx` |
+| `<span>0%</span>` | `src/components/win-loss/WinByHourHeatmap.tsx` |
+| `<span>100%</span>` | `src/components/win-loss/WinByHourHeatmap.tsx` |
+| `Verde ≥50% · Âmbar 30-49% · Rosa &lt;30% — clique para drill-down.` | `src/components/win-loss/WinLossCohortHeatmap.tsx` |
+| `transition={{ duration: 0.3, delay: idx * 0.05 }}` | `src/components/win-loss/WinLossKpiBanner.tsx` |
+| `? `hsl(var(--destructive) / ${0.1 + intensity * 0.6})`` | `src/components/win-loss/WinLossReasonMatrix.tsx` |
+| `particleCount: Math.floor(count * 0.1),` | `src/hooks/salesRealtimeUtils.ts` |
+| `particleCount: Math.floor(count * 0.2),` | `src/hooks/salesRealtimeUtils.ts` |
+| `particleCount: Math.floor(count * 0.25),` | `src/hooks/salesRealtimeUtils.ts` |
+| `particleCount: Math.floor(count * 0.35),` | `src/hooks/salesRealtimeUtils.ts` |
+| `particleCount: Math.floor(count * 0.1),` | `src/hooks/useCelebration.ts` |
+| `particleCount: Math.floor(count * 0.2),` | `src/hooks/useCelebration.ts` |
+| `particleCount: Math.floor(count * 0.25),` | `src/hooks/useCelebration.ts` |
+| `particleCount: Math.floor(count * 0.35),` | `src/hooks/useCelebration.ts` |
+| `if (gap > 0 && gap < mySales * 0.5) {` | `src/hooks/useMicroGoals.ts` |
+| `const worstCase = deals.reduce((s, d) => s + d.amount * d.probability * 0.6, 0);` | `src/hooks/useWeightedForecast.ts` |
+| `* de 50% da receita ganha, metade do faturamento depende de poucos clientes e o` | `src/hooks/bi/useABCAnalysis.ts` |
+| `const leadGoal = totalActivityGoal * 0.15;` | `src/hooks/bi/useBISDRTransformers.ts` |
+| `* R$ 4.793.044,40 quando o correto era 505 pedidos e R$ 2.666.269,84 (80% de` | `src/hooks/crm/client360Ganhas.ts` |
+| `confidence: Math.min(dates.length * 0.2, 0.95),` | `src/hooks/crm/useClientPredictions.ts` |
+| `drift: (Math.random() - 0.5) * 0.5,` | `src/hooks/gamification/useLevelUpCelebration.ts` |
+| `origin: { x: 0.3 + Math.random() * 0.4, y: 0.9 },` | `src/hooks/gamification/useLevelUpCelebration.ts` |
+| `origin: { x: 0.3 + i * 0.2, y: 0.5 },` | `src/hooks/gamification/useLevelUpCelebration.ts` |
+| `commit: agg.total_pipeline * 0.4, // Simplified logic for commit` | `src/hooks/pipeline/usePipelineHealthScore.ts` |
+| `upside: agg.total_pipeline * 0.7, // Simplified logic for upside` | `src/hooks/pipeline/usePipelineHealthScore.ts` |
+| `// Checkpoint: 25/50/75/100% do progresso` | `src/hooks/race/useRaceAudioEngine.ts` |
+| `const t = now + i * 0.08;` | `src/hooks/race/useRaceSounds.ts` |
+| `const t = now + i * 0.15;` | `src/hooks/race/useRaceSounds.ts` |
+| `const t = now + i * 0.22;` | `src/hooks/race/useRaceSounds.ts` |
+| `const base = Math.max(gap * 0.15, leaderTotal * 0.02, 500);` | `src/hooks/race/useRaceWhatIf.ts` |
+| `* Vendedores sem nenhuma venda com custo são omitidos (evita 0% enganoso).` | `src/hooks/reports/salesReportHelpers.ts` |
+| `// record_price_history() grava em price_alerts quando a variação passa de 5%.` | `src/hooks/suppliers/useSupplierMutations.ts` |
+| `const forecastWinRate = winRate * 0.4 + recentWinRate * 0.6;` | `src/hooks/win-loss/useWinLossAggregations.ts` |
+| `const score = Math.round(wr * 0.5 + ticketNorm * 0.25 + cycleNorm * 0.25);` | `src/hooks/win-loss/useWinLossSalespersonScore.ts` |
+| `* (default) ≈ 68% confidence; configurable via `confidenceZ` for other coverages.` | `src/hooks/win-loss/useWinLossScenarios.ts` |
+| `* 1.00=68% · 1.28=80% · 1.645=90% · 1.96=95%` | `src/hooks/win-loss/useWinLossScenarios.ts` |
+| `* 90% → 1.645 · 95% → 1.960 · 99% → 2.576` | `src/hooks/win-loss/useWinLossScenarios.ts` |
+| `* Default `1` (≈68% de cobertura). Presets úteis:` | `src/hooks/win-loss/useWinLossScenarios.ts` |
+| `* INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50%` | `src/lib/analytics.ts` |
+| `* 20 – 40% → saudável (warning)` | `src/lib/markupHelpers.ts` |
+| `* < 20% → crítico (destructive)` | `src/lib/markupHelpers.ts` |
+| `* >= 40% → excelente (success)` | `src/lib/markupHelpers.ts` |
+| … +81 linhas — lista completa em `context.json` | |
+
+## H. Parâmetros de negócio (constantes, prazos, limites)
+
+### H.1 Constantes
+
+| Constante | Valor | Arquivo |
+|---|---|---|
+| `HEATMAP_DAYS` | `35` | `src/components/activities/ActivityHeatmap.tsx` |
+| `ROLLBACK_ALERT_THRESHOLD` | `50` | `src/components/admin/connections/DbRollbackRatePanel.tsx` |
+| `PAGE_LIMIT` | `100` | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
+| `FAILING_REFETCH_MS` | `15` | `src/components/admin/connections/IntegrationHealthCard.tsx` |
+| `HEALTHY_REFETCH_MS` | `60` | `src/components/admin/connections/IntegrationHealthCard.tsx` |
+| `CONCENTRATION_RISK_PCT` | `50` | `src/components/analytics/ABCActionableAutomations.tsx` |
+| `LONG_TAIL_MAX_PCT` | `10` | `src/components/analytics/ABCActionableAutomations.tsx` |
+| `DAYS_TO_SHOW` | `365` | `src/components/analytics/ActivityHeatmap.tsx` |
+| `DIA` | `24` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `NUDGE_INTERVAL_MS` | `5` | `src/components/assistant/PersonalAssistantDrawer.tsx` |
+| `DEV_EMAIL` | `'dev@promobrindes.com.br'` | `src/components/auth/DevOnly.tsx` |
+| `MAX_RECENT` | `5` | `src/components/command/CommandPalette.tsx` |
+| `SLIDE_DURATION` | `8000` | `src/components/competitive/CompetitiveTVDashboard.tsx` |
+| `ROTATION_INTERVAL` | `15000` | `src/components/competitive/EnhancedTVMode.tsx` |
+| `XP_PER_LEVEL` | `500` | `src/components/competitive/GamifiedProfile.tsx` |
+| `MAX_BYTES` | `50` | `src/components/conversational/CallRecordingUploader.tsx` |
+| `ALL_SALESPEOPLE` | `'__all__'` | `src/components/dashboard/FuturisticSpeedometerDashboard.tsx` |
+| `WINDOW_DAYS` | `90` | `src/components/email/RecoveryRateCard.tsx` |
+| `MAX` | `25` | `src/components/lead-routing/CapacityDashboard.tsx` |
+| `DEFAULT_FPS_THRESHOLD` | `45` | `src/components/performance/PerformanceMonitor.tsx` |
+| `DEFAULT_RENDER_THRESHOLD` | `32` | `src/components/performance/PerformanceMonitor.tsx` |
+| `ALERTS_LIMIT` | `10` | `src/components/pricing/MarginAlertsCard.tsx` |
+| `PREVIEW` | `5` | `src/components/pricing/TopDiscountersCard.tsx` |
+| `SLIDE_DURATION` | `1400` | `src/components/race/DailyBriefingModal.tsx` |
+| `PROGRESS_TO_SECONDS` | `45` | `src/components/race/LeaderGapIndicator.tsx` |
+| `DURATION_MS` | `2800` | `src/components/race/LeaderTakeoverCelebration.tsx` |
+| `PIT_STOP_SECONDS` | `30` | `src/components/race/PitStopPanel.tsx` |
+| `STEPS` | `60` | `src/components/race/RaceGhostDemo.tsx` |
+| `SEG` | `40` | `src/components/race/raceTrackHelpers.ts` |
+| `TRACK_WIDTH` | `72` | `src/components/race/track/TrackAsphalt.tsx` |
+| `RUNOFF_EXTRA` | `22` | `src/components/race/track/TrackAsphalt.tsx` |
+| `OFFSET_OUTER` | `60` | `src/components/race/track/TrackBarriers.tsx` |
+| `OFFSET_INNER` | `-60` | `src/components/race/track/TrackBarriers.tsx` |
+| `MAX_PARTICLES` | `120` | `src/components/race/track/TrackDustParticles.tsx` |
+| `LIFE_MS` | `700` | `src/components/race/track/TrackDustParticles.tsx` |
+| `FRAME_MS` | `33` | `src/components/race/track/TrackDustParticles.tsx` |
+| `TRACK_HALF` | `32` | `src/components/race/track/TrackStartGantry.tsx` |
+| `STRIPE_W` | `22` | `src/components/race/track/TrackStartGantry.tsx` |
+| `MAX_MARKS` | `30` | `src/components/race/track/TrackTireMarks.tsx` |
+| `FADE_MS` | `1500` | `src/components/race/track/TrackTireMarks.tsx` |
+| `PERIOD_DAYS` | `30` | `src/components/sales/cadence/EliteCadenceAnalytics.tsx` |
+| `DISMISS_TTL_MS` | `30` | `src/components/security/PasskeyOnboardingPrompt.tsx` |
+| `SIDEBAR_COOKIE_MAX_AGE` | `60` | `src/components/ui/sidebar.tsx` |
+| `SIDEBAR_WIDTH` | `'16rem'` | `src/components/ui/sidebar.tsx` |
+| `SIDEBAR_WIDTH_MOBILE` | `'18rem'` | `src/components/ui/sidebar.tsx` |
+| `NEW_THRESHOLD_MS` | `7` | `src/components/win-loss/ActionableInsightsPanel.tsx` |
+| `BULK_REPLAY_HARD_CAP` | `200` | `src/components/win-loss/BulkReplayConfirmDialog.tsx` |
+| `BULK_REPLAY_CHUNK_SIZE` | `50` | `src/components/win-loss/BulkReplayConfirmDialog.tsx` |
+| `Z_MIN` | `0.5` | `src/components/win-loss/ScenarioForecastChart.tsx` |
+| `Z_MAX` | `3.0` | `src/components/win-loss/ScenarioForecastChart.tsx` |
+| `ROW_BASE` | `132` | `src/components/win-loss/VirtualDealsList.tsx` |
+| `ROW_EXPANDED` | `360` | `src/components/win-loss/VirtualDealsList.tsx` |
+| `DEFAULT_THRESHOLD` | `95` | `src/components/win-loss/WebhookHealthPanel.tsx` |
+| `VIRTUAL_HEIGHT` | `560` | `src/components/win-loss/WinLossDealsDrawer.tsx` |
+| `PRODUCTION_PROJECT_REF` | `'usyxfpqlsspldubptrdl'` | `src/config/deployEnv.ts` |
+| `TOAST_LIMIT` | `5` | `src/hooks/use-toast.ts` |
+| `TOAST_REMOVE_DELAY` | `5000` | `src/hooks/use-toast.ts` |
+| `DIALOG_SELECTOR` | `'[role="` | `src/hooks/useBackNavigation.ts` |
+| `IDLE_TIMEOUT_MS` | `30` | `src/hooks/useIdleTimeout.ts` |
+| `IDLE_WARNING_MS` | `60` | `src/hooks/useIdleTimeout.ts` |
+| `CHUNK_SIZE` | `500` | `src/hooks/useLeadScoring.ts` |
+| `MAX_ATTEMPTS` | `5` | `src/hooks/useLoginRateLimiter.ts` |
+| `CHUNK` | `1000` | `src/hooks/useMyBonusAwards.ts` |
+| `SCHEMA_VERSION` | `1` | `src/hooks/usePushPreferences.ts` |
+| `MAX_STORED_METRICS` | `100` | `src/hooks/useQueryPerformance.ts` |
+| `ALERT_COOLDOWN_MS` | `30000` | `src/hooks/useQueryPerformance.ts` |
+| `JITTER_FACTOR` | `0.3` | `src/hooks/useRetryMutation.ts` |
+| `LIMITE_DE_VIOLACOES_LISTADAS` | `500` | `src/hooks/useSLATracking.ts` |
+| `MAX_ENTRIES` | `50` | `src/hooks/useScrollRestoration.ts` |
+| `SESSION_CHECK_INTERVAL` | `5` | `src/hooks/useSessionManagement.ts` |
+| `IDLE_TIMEOUT_MS` | `30` | `src/hooks/useSessionManagement.ts` |
+| `IDLE_WARNING_MS` | `5` | `src/hooks/useSessionManagement.ts` |
+| `NO_PERMISSION_MESSAGE` | `'Atividade não encontrada ou sem permissão para alterá-la'` | `src/hooks/activities/useActivities.ts` |
+| `MAX_ATTEMPTS` | `5` | `src/hooks/admin/useV4Callbacks.ts` |
+| `CONCENTRATION_WARNING_THRESHOLD_PCT` | `50` | `src/hooks/bi/useABCAnalysis.ts` |
+| `ABC_WINDOW_DAYS` | `365` | `src/hooks/bi/useABCAnalysis.ts` |
+| `DEFAULT_DAYS` | `30` | `src/hooks/bi/useChurnPeriodPreference.ts` |
+| `MIN_EMPRESAS_SETOR` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
+| `JANELA_DIAS` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
+| `CALL_RECORDINGS_PAGE_SIZE` | `50` | `src/hooks/conversational/useCallRecordings.ts` |
+| `LIGACOES_RECENTES` | `5` | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
+| `MAX_INSIGHTS` | `12` | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
+| `SENTIMENTO_CRITICO` | `-0.3` | `src/hooks/conversational/useLiveIntelligenceFeed.ts` |
+| `BASE_SALARY_MONTHLY` | `3500` | `src/hooks/dashboard/useROIDashboard.ts` |
+| `DAY_MS` | `86` | `src/hooks/email/emailOptOutMetricsHelpers.ts` |
+| `MAX_RETRIES` | `4` | `src/hooks/email/failedDraftsHelpers.ts` |
+| `RECOVERY_RISK_THRESHOLD` | `70` | `src/hooks/email/recoveryRateHelpers.ts` |
+| `OPT_OUT_RISK_THRESHOLD` | `2` | `src/hooks/email/useCampaignOptOutRates.ts` |
+| `MAX_ROWS` | `5000` | `src/hooks/email/useEmailOptOutMetrics.ts` |
+| `WINDOW_DAYS` | `90` | `src/hooks/email/useEmailOptOutMetrics.ts` |
+| `READ_LIMIT` | `200` | `src/hooks/email/useFailedDrafts.ts` |
+| `SCENARIO_BASELINE_DAYS` | `90` | `src/hooks/forecast/useScenarioBaseline.ts` |
+| `MAX_HISTORY` | `10` | `src/hooks/nlq/useNLQ.ts` |
+| `STAGNANT_WARNING_DAYS` | `7` | `src/hooks/notifications/useAlerts.ts` |
+| `STAGNANT_CRITICAL_DAYS` | `14` | `src/hooks/notifications/useAlerts.ts` |
+| `INACTIVE_CLIENT_DAYS` | `30` | `src/hooks/notifications/useAlerts.ts` |
+| `WEEKLY_WON_DEALS_WINDOW_DAYS` | `7` | `src/hooks/pipeline/useWeeklyWonDeals.ts` |
+| `EVENT` | `'race-calm-mode-change'` | `src/hooks/race/useCalmMode.ts` |
+| `AUTO_DISMISS_MS` | `5500` | `src/hooks/race/useOvertakeDetector.ts` |
+| `MAX_QUEUE` | `2` | `src/hooks/race/useOvertakeDetector.ts` |
+| `DEBOUNCE_MS` | `800` | `src/hooks/race/useRaceAudioEngine.ts` |
+| `PERIODIC_INTERVAL_MS` | `90` | `src/hooks/race/useRaceCommentary.ts` |
+| `MAX_HISTORY` | `8` | `src/hooks/race/useRaceCommentary.ts` |
+| `COOLDOWN_MS` | `8` | `src/hooks/race/useRaceCommentary.ts` |
+| `MS_PER_DAY` | `86` | `src/hooks/race/useRacePredictions.ts` |
+| `MAX_SNAPSHOTS` | `10` | `src/hooks/race/useRaceReplay.ts` |
+| `REPLAY_DURATION_MS` | `4000` | `src/hooks/race/useRaceReplay.ts` |
+| `DEFAULT_MODE` | `'focus'` | `src/hooks/race/useRaceViewMode.ts` |
+| `DEFAULT_SAMPLE` | `1` | `src/hooks/reports/useMarkupMinSamplePreference.ts` |
+| `DEFAULT_RESPONSE_MODE` | `'text'` | `src/hooks/sales/useSalespersonPreferences.ts` |
+| `STALE_MS` | `1000` | `src/hooks/scoring/useLeadScoreExplanation.ts` |
+| `ASYNC_REPLAY_CHUNK_SIZE` | `25` | `src/hooks/win-loss/useAsyncReplayQueue.ts` |
+| `SCHEMA_VERSION` | `4` | `src/hooks/win-loss/useAtRiskSettings.ts` |
+| `TABLE` | `'win_loss_insight_comments'` | `src/hooks/win-loss/useInsightComments.ts` |
+| `TTL_MS` | `24` | `src/hooks/win-loss/useInsightExplanation.ts` |
+| `WINDOW_DAYS` | `30` | `src/hooks/win-loss/useInsightsImpact.ts` |
+| `RECENT_HOURS` | `24` | `src/hooks/win-loss/useWebhookAlerts.ts` |
+| `ACTIVE_MINUTES` | `60` | `src/hooks/win-loss/useWebhookAlerts.ts` |
+| `HARD_LIMIT` | `500` | `src/hooks/win-loss/useWebhookAttemptSlice.ts` |
+| `CHUNK` | `50` | `src/hooks/win-loss/useWebhookDeadLetters.ts` |
+| `MAX_REASON_BUCKETS` | `6` | `src/hooks/win-loss/useWebhookDeliveryStats.ts` |
+| `SELECTION_MAX_AGE_MS` | `24` | `src/hooks/win-loss/useWebhookReplayPersistence.ts` |
+| `DEFAULT_RETENTION_MS` | `30` | `src/hooks/win-loss/useWebhookReplayPersistence.ts` |
+| `DEBOUNCE_MS` | `250` | `src/hooks/win-loss/useWinLossFilters.ts` |
+| `ENTITY` | `'win_loss'` | `src/hooks/win-loss/useWinLossSavedViews.ts` |
+| `Z_MIN` | `0.1` | `src/hooks/win-loss/useWinLossScenarios.ts` |
+| `Z_MAX` | `5` | `src/hooks/win-loss/useWinLossScenarios.ts` |
+| `SCHEMA_VERSION` | `1` | `src/hooks/win-loss/useWinLossViewPrefs.ts` |
+| `MAX_REPLAY_IDS` | `50` | `src/hooks/win-loss/validateReplayIds.ts` |
+| `BOM` | `'\ufeff'` | `src/lib/csv.ts` |
+| `SEP` | `';'` | `src/lib/csv.ts` |
+| `EOL` | `'\r\n'` | `src/lib/csv.ts` |
+| `FLUSH_INTERVAL` | `30` | `src/lib/errorTracking.ts` |
+| `MAX_BUFFER` | `50` | `src/lib/errorTracking.ts` |
+| `CACHE_TTL_MS` | `10` | `src/lib/stageProbabilities.ts` |
+| `RECOVERY_WINDOW_MS` | `30` | `src/lib/staleAssetRecovery.ts` |
+| `MAX_RECOVERY_ATTEMPTS` | `1` | `src/lib/staleAssetRecovery.ts` |
+| `KILL_SWITCH_FLAG` | `'promo-champions:sw-killed'` | `src/lib/swUpdater.ts` |
+| `CRITICAL_MARKUP_THRESHOLD` | `20` | `src/lib/bi/markupOverviewHelpers.ts` |
+| `PAGE_SIZE` | `25` | `src/pages/AdminHistoricoAlertasChurn.tsx` |
+| `PAGE_SIZE` | `25` | `src/pages/AdminSolicitacoesTitular.tsx` |
+| `PAGE_SIZE` | `25` | `src/pages/AdminSupressaoEmails.tsx` |
+| `LEADERS_PERIOD_DAYS` | `30` | `src/pages/EvolutionCurvesPage.tsx` |
+| `PAGE_SIZE` | `10` | `src/pages/MinhasPremiacoes.tsx` |
+| `ROTATION_MS` | `30` | `src/pages/RaceArenaTV.tsx` |
+| `DIA` | `24` | `src/pages/objecoesCriticas.ts` |
+| `AI_EMBEDDING_DIMENSIONS` | `768` | `supabase/functions/_shared/ai-gateway.ts` |
+| `RECIPIENT_TTL_MS` | `5` | `supabase/functions/_shared/alert-escalation.ts` |
+| `BUSINESS_TZ` | `"America/Sao_Paulo"` | `supabase/functions/_shared/business-date.ts` |
+| `CANONICAL_FILE` | `"_shared/cors.ts"` | `supabase/functions/_shared/cors_lint_test.ts` |
+| `MS_PER_DAY` | `1000` | `supabase/functions/_shared/deal-probability-calc.ts` |
+| `DAY_MS` | `1000` | `supabase/functions/_shared/deal-probability-calc_test.ts` |
+| `REQ_ID_HEADER` | `"X-Request-Id"` | `supabase/functions/_shared/http-envelope.ts` |
+| `PROJETO` | `"https://usyxfpqlsspldubptrdl.supabase.co"` | `supabase/functions/_shared/quote-pdf-url_test.ts` |
+| `REQ_ID_HEADER` | `"X-Request-Id"` | `supabase/functions/_shared/request-id.ts` |
+| `MAX_RETRIES` | `4` | `supabase/functions/_shared/retry-policy.ts` |
+| `BASE_DELAY_MIN` | `5` | `supabase/functions/_shared/retry-policy.ts` |
+| `BACKOFF_FACTOR` | `3` | `supabase/functions/_shared/retry-policy.ts` |
+| `MAX_DELAY_MIN` | `240` | `supabase/functions/_shared/retry-policy.ts` |
+| `CACHE_TTL_MS` | `5` | `supabase/functions/_shared/stage-probabilities.ts` |
+| `MAX_SIGNATURE_AGE_MS` | `5` | `supabase/functions/_shared/webhook-auth.ts` |
+| `SEVERITY_CRITICAL_MIN` | `80` | `supabase/functions/_shared/winloss-contract.ts` |
+| `SEVERITY_HIGH_MIN` | `65` | `supabase/functions/_shared/winloss-contract.ts` |
+| `SEVERITY_MEDIUM_MIN` | `50` | `supabase/functions/_shared/winloss-contract.ts` |
+| `CRITICAL_CONFIDENCE_MIN` | `0.7` | `supabase/functions/_shared/winloss-contract.ts` |
+| `DEAL_RISK_THRESHOLD` | `40` | `supabase/functions/_shared/winloss-contract.ts` |
+| `DEFAULT_SPIKE_THRESHOLD` | `5` | `supabase/functions/access-denied-alerts/index.ts` |
+| `DEFAULT_TIME_WINDOW_HOURS` | `1` | `supabase/functions/access-denied-alerts/index.ts` |
+| `DEFAULT_COOLDOWN_HOURS` | `24` | `supabase/functions/access-denied-alerts/index.ts` |
+| `MAX_STEPS` | `10` | `supabase/functions/ai-agent-orchestrator/index.ts` |
+| `MAX_CUSTOM_INSTRUCTIONS` | `500` | `supabase/functions/ai-email-composer/index.ts` |
+| `MAX_TRANSCRIPT_LENGTH` | `20` | `supabase/functions/analyze-call/index.ts` |
+| `WINDOW_SECONDS` | `30` | `supabase/functions/analyze-sentiment-timeline/index.ts` |
+| `REASSIGNMENT_BATCH_SIZE` | `20` | `supabase/functions/auto-reassign-inactive/index.ts` |
+| `OAUTH_STATE_TTL_MS` | `10` | `supabase/functions/bitrix24-oauth/index.ts` |
+| `BITRIX_FIELD_RAMO_ATIVIDADE` | `'UF_CRM_1590780873288'` | `supabase/functions/bitrix24-sync/index.ts` |
+| `BITRIX_FIELD_NICHO_SEGMENTO` | `'UF_CRM_1631795570468'` | `supabase/functions/bitrix24-sync/index.ts` |
+| `SYNC_LOCK_TTL_SECONDS` | `15` | `supabase/functions/bitrix24-sync/index.ts` |
+| `PENDING_CLAIM_STALE_MS` | `60` | `supabase/functions/bitrix24-sync/index.ts` |
+| `BITRIX_LIST_MAX_PAGES` | `40` | `supabase/functions/bitrix24-sync/index.ts` |
+| `MAX_ATTEMPTS` | `5` | `supabase/functions/check-v4-callback-alerts/index.ts` |
+| `BATCH_SIZE` | `25` | `supabase/functions/credit-dispatch/index.ts` |
+| `BITRIX24_FAILURE_THRESHOLD` | `3` | `supabase/functions/cron-failure-alerter/index.ts` |
+| `DIGEST_TYPE` | `'deal_risk_digest'` | `supabase/functions/deal-risk-digest/index.ts` |
+| `HEALTH_THRESHOLD` | `50` | `supabase/functions/deal-risk-digest/index.ts` |
+| `TOP_N` | `5` | `supabase/functions/deal-risk-digest/index.ts` |
+| `SLACK_CIRCUIT` | `'slack:deal-risk-digest'` | `supabase/functions/deal-risk-digest/index.ts` |
+| `STAGE` | `"negotiation"` | `supabase/functions/detect-winloss-at-risk/action_matrix_combinations_test.ts` |
+| `RISK_THRESHOLD` | `40` | `supabase/functions/detect-winloss-at-risk/lse_fixtures_test.ts` |
+| `MIN_ACTION` | `15` | `supabase/functions/detect-winloss-at-risk/non_empty_strings_test.ts` |
+| `STAGE` | `"negotiation"` | `supabase/functions/detect-winloss-at-risk/urgency_scale_outcome_symmetry_test.ts` |
+| `MAX_AUDIO_BASE64_LENGTH` | `10` | `supabase/functions/elevenlabs-stt/index.ts` |
+| `MAX_TEXT_LENGTH` | `2000` | `supabase/functions/elevenlabs-tts/index.ts` |
+| `SCAN_LIMIT` | `500` | `supabase/functions/email-bulk-retry/index.ts` |
+| `WORKFLOW_ACTIVITY_OUTCOME` | `"connected"` | `supabase/functions/execute-workflow/actions.ts` |
+| `CATEGORIA_DE_NOTIFICACAO_PADRAO` | `"sales"` | `supabase/functions/execute-workflow/actions.ts` |
+| `PRIORIDADE_DE_NOTIFICACAO_PADRAO` | `"medium"` | `supabase/functions/execute-workflow/actions.ts` |
+| `VENDEDOR` | `"11111111-1111-1111-1111-111111111111"` | `supabase/functions/execute-workflow/contracts_test.ts` |
+| `AUTH_USER` | `"22222222-2222-2222-2222-222222222222"` | `supabase/functions/execute-workflow/contracts_test.ts` |
+| `HIT_TTL_MS` | `90` | `supabase/functions/geocode-proxy/index.ts` |
+| `MISS_TTL_MS` | `14` | `supabase/functions/geocode-proxy/index.ts` |
+| `TAMANHO_DA_PAGINA` | `100` | `supabase/functions/helpdesk-sync/vinculo.ts` |
+| `MAX_PAGINAS` | `10` | `supabase/functions/helpdesk-sync/vinculo.ts` |
+| `MAX_INBOUND_EMAIL_BODY_BYTES` | `256` | `supabase/functions/inbound-email-webhook/index.ts` |
+| `DB_CHUNK` | `100` | `supabase/functions/lead-scoring/index.ts` |
+| `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/index.ts` |
+| `MAX_BODY_BYTES` | `32` | `supabase/functions/log-web-vitals/security_test.ts` |
+| `MAX_MULTICHANNEL_STATUS_BODY_BYTES` | `256` | `supabase/functions/multichannel-status-webhook/index.ts` |
+| `MAX_LIMIT` | `10` | `supabase/functions/next-best-action/index.ts` |
+| `MAX_QUESTION_LENGTH` | `1000` | `supabase/functions/nlq-query/index.ts` |
+| `MAX_ATTEMPTS` | `5` | `supabase/functions/notify-v4-quote-status/index.ts` |
+| `BASE_BACKOFF_MS` | `30` | `supabase/functions/notify-v4-quote-status/index.ts` |
+| `HTTP_TIMEOUT_MS` | `8000` | `supabase/functions/notify-v4-quote-status/index.ts` |
+| `BATCH_SIZE` | `20` | `supabase/functions/notify-v4-quote-status/index.ts` |
+| `MODEL` | `"google/gemini-2.5-flash"` | `supabase/functions/personal-assistant-stream/index.ts` |
+| `BUCKETS` | `8` | `supabase/functions/pricing-intelligence/index.ts` |
+| `BATCH_SIZE` | `20` | `supabase/functions/process-call-recording-ingest/index.ts` |
+| `QBR_EVENT_TYPE` | `"meeting"` | `supabase/functions/qbr-scheduler/agenda-event.ts` |
+| `QBR_EVENT_STATUS` | `"pending"` | `supabase/functions/qbr-scheduler/agenda-event.ts` |
+| `COMMENTARY_CACHE_TTL_MS` | `60` | `supabase/functions/race-commentary/index.ts` |
+| `SDR` | `'sdr-1'` | `supabase/functions/ranking-api/time_test.ts` |
+| `CREDIT_DECISION_EVENT` | `"credito.decidido"` | `supabase/functions/receive-credit-decision/contract.ts` |
+| `MAX_WEBHOOK_BODY_BYTES` | `64` | `supabase/functions/receive-credit-decision/index.ts` |
+| `MAX_WEBHOOK_BODY_BYTES` | `240` | `supabase/functions/receive-design-sync/index.ts` |
+| `MAX_EVENT_LENGTH` | `120` | `supabase/functions/receive-design-sync/index.ts` |
+| `MAX_WEBHOOK_BODY_BYTES` | `240` | `supabase/functions/receive-quote-sync/index.ts` |
+| `MAX_EVENT_LENGTH` | `120` | `supabase/functions/receive-quote-sync/index.ts` |
+| `MAX_EXTERNAL_QUOTE_ID_LENGTH` | `128` | `supabase/functions/receive-quote-sync/index.ts` |
+| `MAX_WEBHOOK_BODY_BYTES` | `240` | `supabase/functions/receive-quote-sync/security_test.ts` |
+| `MAX_PDF_BYTES` | `10` | `supabase/functions/receive-quote-webhook/index.ts` |
+| `MS_POR_DIA` | `86` | `supabase/functions/recompute-stage-baselines/janela.ts` |
+| `RATE_LIMIT_MAX` | `60` | `supabase/functions/report-embed-public/index.ts` |
+| `RATE_LIMIT_WINDOW_MS` | `60` | `supabase/functions/report-embed-public/index.ts` |
+| `MAX_ATTEMPTS` | `3` | `supabase/functions/run-retry-tests/retry.ts` |
+| `TIMEOUT_MS` | `8000` | `supabase/functions/run-retry-tests/retry.ts` |
+| `DIAS_DE_VALIDADE` | `7` | `supabase/functions/scheduled-reports-runner/index.ts` |
+| `PAGE` | `1000` | `supabase/functions/scheduled-reports-runner/index.ts` |
+| `EMBED_CHUNK` | `50` | `supabase/functions/semantic-reindex-batch/index.ts` |
+| `PAGE_SIZE` | `200` | `supabase/functions/semantic-reindex-batch/index.ts` |
+| `TTL_MS` | `5` | `supabase/functions/semantic-search/index.ts` |
+| `MAX_RESULT_LIMIT` | `50` | `supabase/functions/semantic-search-universal/index.ts` |
+| `TTL_MS` | `2` | `supabase/functions/semantic-search-universal/index.ts` |
+| `MAX_MESSAGE_LENGTH` | `4` | `supabase/functions/send-multichannel-message/index.ts` |
+| `VAPID_EXPIRATION_SECONDS` | `12` | `supabase/functions/send-push-notification/index.ts` |
+| `MAX_EMAIL_LENGTH` | `254` | `supabase/functions/send-transactional-email/index.ts` |
+| `MAX_SUBJECT_LENGTH` | `200` | `supabase/functions/send-transactional-email/index.ts` |
+| `MAX_BODY_LENGTH` | `100` | `supabase/functions/send-transactional-email/index.ts` |
+| `DIRECT_SEND_LIMIT` | `15` | `supabase/functions/send-transactional-email/index.ts` |
+| `CLAIM_LEASE_MS` | `5` | `supabase/functions/sequence-runner/index.ts` |
+| `DELIVERY_RETRY_MS` | `15` | `supabase/functions/sequence-runner/index.ts` |
+| `SKIPPED_RETRY_MS` | `24` | `supabase/functions/sequence-runner/index.ts` |
+| `MAX_ITERATIONS` | `1000` | `supabase/functions/stress-test-contracts/index.ts` |
+| `BATCH_SIZE` | `25` | `supabase/functions/supply-dispatch/index.ts` |
+| `DEFAULT_SLOT_LAG` | `64` | `supabase/functions/wal-health-alert/index.ts` |
+| `DEFAULT_WAL_SIZE` | `500` | `supabase/functions/wal-health-alert/index.ts` |
+| `RP_ID_HEADER` | `'x-rp-id'` | `supabase/functions/webauthn/index.ts` |
+| `CHALLENGE_TTL_MS` | `5` | `supabase/functions/webauthn/index.ts` |
+| `LOOKBACK_DAYS` | `9` | `supabase/functions/webvitals-regression-alert/index.ts` |
+| `MAX_BODY_BYTES` | `256` | `supabase/functions/whatsapp-inbound-webhook/index.ts` |
+| `MAX_INBOUND_TEXT` | `4` | `supabase/functions/whatsapp-inbound-webhook/index.ts` |
+| `MAX_ATTEMPTS` | `3` | `supabase/functions/winloss-webhook-dispatcher/retry.ts` |
+| `TIMEOUT_MS` | `8000` | `supabase/functions/winloss-webhook-dispatcher/retry.ts` |
+| `BASE` | `250` | `supabase/functions/winloss-webhook-dispatcher/retry_backoff_sleep_test.ts` |
+| `MAX_BASE_CAP` | `8000` | `supabase/functions/winloss-webhook-dispatcher/retry_backoff_sleep_test.ts` |
+| `MAX_RAND` | `0.9999999` | `supabase/functions/winloss-webhook-dispatcher/retry_backoff_sleep_test.ts` |
+| `MSG` | `"The signal has been aborted"` | `supabase/functions/winloss-webhook-dispatcher/retry_error_naming_test.ts` |
+| `MSG` | `"signal timed out after 8000ms"` | `supabase/functions/winloss-webhook-dispatcher/retry_error_naming_test.ts` |
+| `MSG` | `"aborted by deadline"` | `supabase/functions/winloss-webhook-dispatcher/retry_error_naming_test.ts` |
+| `ABORT_MSG` | `"aborted by deadline"` | `supabase/functions/winloss-webhook-dispatcher/retry_error_naming_test.ts` |
+| `TIMEOUT_MSG` | `"signal timed out after 8000ms"` | `supabase/functions/winloss-webhook-dispatcher/retry_error_naming_test.ts` |
+| `NET_MSG` | `"tcp connect ECONNREFUSED 10.0.0.1:443"` | `supabase/functions/winloss-webhook-dispatcher/retry_error_naming_test.ts` |
+| `MSG` | `"aborted by upstream deadline"` | `supabase/functions/winloss-webhook-dispatcher/retry_insert_failure_dlq_test.ts` |
+| `MSG` | `"signal timed out after 8000ms"` | `supabase/functions/winloss-webhook-dispatcher/retry_insert_failure_dlq_test.ts` |
+| `MSG` | `"error sending request: connection reset by peer"` | `supabase/functions/winloss-webhook-dispatcher/retry_insert_failure_dlq_test.ts` |
+| `EVENT` | `"winloss.deal.lost"` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
+| `HARD_CAP_MS` | `8000` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
+| `FAIL_EVERY` | `7` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
+| `RAND` | `0` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
+| `BATCH_SIZE` | `25` | `supabase/functions/winloss-webhook-drain/index.ts` |
+| `DISPATCH_TIMEOUT_MS` | `20` | `supabase/functions/winloss-webhook-drain/index.ts` |
+| `UUID_A` | `"11111111-1111-4111-8111-111111111111"` | `supabase/functions/winloss-webhook-replay/schema_test.ts` |
+| `UUID_B` | `"22222222-2222-4222-8222-222222222222"` | `supabase/functions/winloss-webhook-replay/schema_test.ts` |
+| `UUID_C` | `"33333333-3333-4333-8333-333333333333"` | `supabase/functions/winloss-webhook-replay/schema_test.ts` |
+| `MAX_BATCH_TOTAL` | `500` | `supabase/functions/winloss-webhook-replay-batch/schema.ts` |
+| `MAX_CHUNK_SIZE` | `50` | `supabase/functions/winloss-webhook-replay-batch/schema.ts` |
+| `DEFAULT_CHUNK_SIZE` | `25` | `supabase/functions/winloss-webhook-replay-batch/schema.ts` |
+| `VENDEDOR` | `'11111111-1111-1111-1111-111111111111'` | `supabase/functions/workflow-executor/passos_test.ts` |
+| `VENDA` | `'22222222-2222-2222-2222-222222222222'` | `supabase/functions/workflow-executor/passos_test.ts` |
+
+### H.2 Prazos, expirações e janelas de tempo
+
+| Trecho | Arquivo |
+|---|---|
+| `timeout: 60_000,` | `playwright.a11y.config.ts` |
+| `timeout: 120000,` | `playwright.config.ts` |
+| `setTimeout(() => { setActiveReactions(prev => prev.filter(r => r.id !== id)); }, 1000);` | `src/components/activities/DailyActivityRanking.tsx` |
+| `const cutoff = Date.now() - 24 * 60 * 60 * 1000;` | `src/components/admin/connections/EdgeRetryEventsPanel.tsx` |
+| `const idx = Math.floor((t - first) / (60 * 60 * 1000));` | `src/components/admin/connections/EdgeRetryTimeSeriesChart.tsx` |
+| `const last = (buckets[buckets.length - 1]._ts as number) + 60 * 60 * 1000;` | `src/components/admin/connections/EdgeRetryTimeSeriesChart.tsx` |
+| `const cutoff = Date.now() - 24 * 60 * 60 * 1000;` | `src/components/admin/connections/ForecastNarrativeDlqPanel.tsx` |
+| `: 6 * 60 * 60000;` | `src/components/admin/telemetry/TelemetryCharts.tsx` |
+| `if (age > SLA_HOURS * 60 * 60 * 1000) {` | `src/components/analytics/LeadSLAMonitor.tsx` |
+| `const sixMonthsAgo = subMonths(now, 6);` | `src/components/analytics/RevenueForecast.tsx` |
+| `staleTime: 5 * 60 * 1000,` | `src/components/analytics/RevenueForecast.tsx` |
+| `const DIA = 24 * 60 * 60 * 1000;` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `(now.getTime() - lastUpdate.getTime()) / (1000 * 60 * 60 * 24)` | `src/components/analytics/useChurnPrediction.ts` |
+| `cutoffDate = subDays(now, 7);` | `src/components/assistant/ConversationHistory.tsx` |
+| `cutoffDate = subMonths(now, 1);` | `src/components/assistant/ConversationHistory.tsx` |
+| `cutoffDate = subMonths(now, 3);` | `src/components/assistant/ConversationHistory.tsx` |
+| `const NUDGE_INTERVAL_MS = 5 * 60 * 1000;` | `src/components/assistant/PersonalAssistantDrawer.tsx` |
+| `onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}` | `src/components/calendar/ActivityCalendar.tsx` |
+| `onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}` | `src/components/calendar/ActivityCalendar.tsx` |
+| `? `${Math.floor((new Date().getTime() - new Date(data.orders[0]!.created_at).getTime()) / (1000 * 60 * 60 * 24))} dias`` | `src/components/clients/Client360HealthNbaSection.tsx` |
+| `? `${Math.floor((new Date().getTime() - new Date(data.orders[data.orders.length - 1].created_at).getTime()) / (1000 * 60 * 60 * 24 * 30))} meses`` | `src/components/clients/InsightBanner.tsx` |
+| `: new Date(date.getTime() + 24 * 60 * 60 * 1000 - 1);` | `src/components/closer/CloserRevenueEvolution.tsx` |
+| `? new Date(periodStart.getTime() + 7 * 24 * 60 * 60 * 1000 - 1)` | `src/components/closer/CloserRevenueEvolution.tsx` |
+| `startDate = subDays(now, 7);` | `src/components/closer/CloserRevenueEvolution.tsx` |
+| `startDate = subMonths(now, 1);` | `src/components/closer/CloserRevenueEvolution.tsx` |
+| `startDate = subMonths(now, 3);` | `src/components/closer/CloserRevenueEvolution.tsx` |
+| `const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);` | `src/components/coaching/sessions/SessionScheduleDialog.tsx` |
+| `const diffH = Math.round((d - now) / (1000 * 60 * 60));` | `src/components/coaching/sessions/sessionPlannerHelpers.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/components/competitive/ActivityHeatmap.tsx` |
+| `staleTime: 5 * 60 * 1000,` | `src/components/competitive/PerformanceBets.tsx` |
+| `staleTime: 5 * 60 * 1000,` | `src/components/competitive/TerritoryWars.tsx` |
+| `staleTime: 5 * 60 * 1000,` | `src/components/competitive/TournamentBrackets.tsx` |
+| `return Math.floor((new Date(date).getTime() - Date.now()) / (1000 * 60 * 60 * 24));` | `src/components/customer-success/cs360Helpers.ts` |
+| `const nextWeek = format(addDays(new Date(), 7), 'yyyy-MM-dd');` | `src/components/dashboard/widgets/CalendarPreviewWidget.tsx` |
+| `new Date(Date.now() + horizon * 24 * 60 * 60 * 1000)` | `src/components/forecast/RevenueForecastHub.tsx` |
+| `const timer = setTimeout(() => onComplete(), 4000);` | `src/components/gamification/LevelUpOverlay.tsx` |
+| `const timer = setTimeout(() => onComplete(), 4500);` | `src/components/gamification/StreakMilestoneOverlay.tsx` |
+| `const date = subDays(today, 6 - i);` | `src/components/gamification/StreakWidget.tsx` |
+| `const timer = setTimeout(() => onComplete(), 6000);` | `src/components/gamification/VictoryOverlay.tsx` |
+| `setTimeout(() => { setNotifications(prev => prev.filter(n => n.id !== id)); }, 3000);` | `src/components/gamification/XPToast.tsx` |
+| `const since = startOfWeek(subWeeks(new Date(), 5), { locale: ptBR });` | `src/components/intelligence/PerformanceTrends.tsx` |
+| `const start = startOfWeek(subWeeks(new Date(), 5 - i), { locale: ptBR });` | `src/components/intelligence/PerformanceTrends.tsx` |
+| `staleTime: 5 * 60 * 1000,` | `src/components/intelligence/PerformanceTrends.tsx` |
+| `gTimerRef.current = setTimeout(() => setIsGKeyDown(false), 1500); // 1.5s window` | `src/components/keyboard/KeyboardShortcutsProvider.tsx` |
+| `setTimeout(() => setCopied(false), 2000);` | `src/components/navigation/Breadcrumbs.tsx` |
+| `setTimeout(() => setHasAlert(false), 3000);` | `src/components/performance/PerformanceMonitor.tsx` |
+| `(Date.now() - new Date(deal.updated_at).getTime()) / (1000 * 60 * 60 * 24) > 10;` | `src/components/pipeline/DealCard.tsx` |
+| `setTimeout(() => setCopied(false), 2000);` | `src/components/pipeline/DealSummaryCard.tsx` |
+| `(Date.now() - new Date(updatedAt).getTime()) / (1000 * 60 * 60 * 24)` | `src/components/pipeline/SLACountdown.tsx` |
+| `return Math.floor((Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60 * 24));` | `src/components/pipeline/StagnantDealAlert.tsx` |
+| `const timer = window.setTimeout(() => setBursts([]), 2400);` | `src/components/race/Fireworks.tsx` |
+| `const t = window.setTimeout(() => setZoomActive(false), 2000);` | `src/components/race/RaceArena.tsx` |
+| `const t1 = window.setTimeout(() => setShowFinaleFlag(false), 2200);` | `src/components/race/RaceArena.tsx` |
+| `const t2 = window.setTimeout(() => setShowFireworks(false), 2600);` | `src/components/race/RaceArena.tsx` |
+| `window.setTimeout(() => setReplayOverlay(false), 3200);` | `src/components/race/RaceArena.tsx` |
+| `const urgent = ms > 0 && ms < 6 * 60 * 60 * 1000; // <6h` | `src/components/race/RaceCountdownBadge.tsx` |
+| `const t = setTimeout(() => { setVisible(prev => prev.filter(r => r.id !== newest.id)); }, 1600);` | `src/components/race/ReactionFloater.tsx` |
+| `const t = setTimeout(() => markRead.mutate(notif.id), 4000);` | `src/components/ranking/RankingPositionBanner.tsx` |
+| `staleTime: 5 * 60 * 1000,` | `src/components/sdr/LeadScoreBreakdown.tsx` |
+| `return startOfDay(subDays(new Date(), 30)).toISOString();` | `src/components/sdr/SDRAlertHistory.tsx` |
+| `return startOfDay(subDays(new Date(), 7)).toISOString();` | `src/components/sdr/SDRAlertHistory.tsx` |
+| `return startOfDay(subMonths(new Date(), 3)).toISOString();` | `src/components/sdr/SDRAlertHistory.tsx` |
+| `: subMonths(now, 3);` | `src/components/sdr/SDRConversionEvolution.tsx` |
+| `? subDays(now, 7)` | `src/components/sdr/SDRConversionEvolution.tsx` |
+| `? subMonths(now, 1)` | `src/components/sdr/SDRConversionEvolution.tsx` |
+| `staleTime: 5 * 60 * 1000,` | `src/components/sdr/SDRIntelligenceHighlights.tsx` |
+| `staleTime: 5 * 60 * 1000,` | `src/components/sdr/SDRSequenceOrchestrator.tsx` |
+| `: new Date(Date.now() + parseInt(expiresIn) * 60 * 60 * 1000).toISOString();` | `src/components/security/BlockedIPsPanel.tsx` |
+| `const DISMISS_TTL_MS = 30 * 24 * 60 * 60 * 1000;` | `src/components/security/PasskeyOnboardingPrompt.tsx` |
+| `const [dateFrom, setDateFrom] = useState<Date \| undefined>(subDays(new Date(), 7));` | `src/components/settings/AccessDeniedLogs.tsx` |
+| `dateFrom?.toDateString() !== subDays(new Date(), 7).toDateString() \|\|` | `src/components/settings/AccessDeniedLogs.tsx` |
+| `setDateFrom(subDays(new Date(), 7));` | `src/components/settings/AccessDeniedLogs.tsx` |
+| `setTimeout(() => setActiveCelebration(null), 2000);` | `src/components/settings/sound/CelebrationTab.tsx` |
+| `setTimeout(() => setActiveCelebration(null), 2500);` | `src/components/settings/sound/CelebrationTab.tsx` |
+| `setTimeout(() => setActiveCelebration(null), 3500);` | `src/components/settings/sound/CelebrationTab.tsx` |
+| `const NEW_THRESHOLD_MS = 7 * 24 * 60 * 60 * 1000;` | `src/components/win-loss/ActionableInsightsPanel.tsx` |
+| `setTimeout(() => void refetch(), 1500);` | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
+| `GC_TIME_MS: 10 * 60 * 1000,` | `src/config/constants.ts` |
+| `STALE_TIME_MS: 1 * 60 * 1000,` | `src/config/constants.ts` |
+| `TOKEN_REFRESH_INTERVAL_MS: 4 * 60 * 1000,` | `src/config/constants.ts` |
+| `gcTime: 60 * 60 * 1000, // 1h` | `src/config/queryOptions.ts` |
+| `staleTime: 30 * 60 * 1000, // 30min` | `src/config/queryOptions.ts` |
+| `GC_TIME: 10 * 60 * 1000, // 10 minutos` | `src/constants/index.ts` |
+| `REFETCH_INTERVAL: 30 * 60 * 1000, // 30 minutos` | `src/constants/index.ts` |
+| `STALE_TIME: 5 * 60 * 1000, // 5 minutos` | `src/constants/index.ts` |
+| `currentStart = startOfMonth(subMonths(now, 2));` | `src/hooks/useBenchmarkData.ts` |
+| `previousEnd = endOfMonth(subMonths(now, 1));` | `src/hooks/useBenchmarkData.ts` |
+| `previousEnd = endOfMonth(subMonths(now, 3));` | `src/hooks/useBenchmarkData.ts` |
+| `previousStart = startOfMonth(subMonths(now, 1));` | `src/hooks/useBenchmarkData.ts` |
+| `previousStart = startOfMonth(subMonths(now, 5));` | `src/hooks/useBenchmarkData.ts` |
+| `previousStart = startOfYear(subYears(now, 1));` | `src/hooks/useBenchmarkData.ts` |
+| `setTimeout(() => clearInterval(pollInterval), 120000);` | `src/hooks/useBitrix24.ts` |
+| `setTimeout(() => setActiveCelebration(null), 2000);` | `src/hooks/useCelebrationEffects.ts` |
+| `setTimeout(() => setActiveCelebration(null), 2500);` | `src/hooks/useCelebrationEffects.ts` |
+| `setTimeout(() => setActiveCelebration(null), 3500);` | `src/hooks/useCelebrationEffects.ts` |
+| `const sixtyDaysAgo = subDays(new Date(), 60);` | `src/hooks/useCloserMetrics.ts` |
+| `staleTime: 10 * 60 * 1000,` | `src/hooks/useCloserMetrics.ts` |
+| `staleTime: 30 * 60 * 1000,` | `src/hooks/useCloserMetrics.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useCloserMetrics.ts` |
+| `Math.ceil((exited.getTime() - entered.getTime()) / (1000 * 60 * 60 * 24))` | `src/hooks/useClosingTime.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useCoachingIntelligence.ts` |
+| `staleTime: 10 * 60 * 1000,` | `src/hooks/useCompetencyData.ts` |
+| `gcTime: 10 * 60 * 1000,` | `src/hooks/useCompetitiveRanking.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useConversationalIntelligence.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useCustomerSuccess.ts` |
+| `const days = (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24);` | `src/hooks/useDealProbability.ts` |
+| `durationHours = Math.round((exited - entered) / (1000 * 60 * 60));` | `src/hooks/useDealTimeline.ts` |
+| `export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;` | `src/hooks/useIdleTimeout.ts` |
+| `const desde = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/useObjecoesCriticas.ts` |
+| `const last = subMonths(now, 1);` | `src/hooks/usePeriodTrend.ts` |
+| `curr = new Date(curr.getTime() + 24 * 60 * 60 * 1000);` | `src/hooks/usePeriodTrend.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/usePeriodTrend.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/usePricingIntelligence.ts` |
+| `staleTime: 1000 * 60 * 60, // 1 hour` | `src/hooks/useProductRecommendations.ts` |
+| `return diff <= 3 * 24 * 60 * 60 * 1000; // ≤ 3 days (including expired)` | `src/hooks/useQuotes.ts` |
+| `const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);` | `src/hooks/useRateLimit.ts` |
+| `const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);` | `src/hooks/useRateLimit.ts` |
+| `const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutos` | `src/hooks/useReauthentication.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useRevOpsHub.ts` |
+| `const msPerDay = 24 * 60 * 60 * 1000;` | `src/hooks/useRunRateProjection.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useRunRateProjection.ts` |
+| `startDate = subDays(now, 7);` | `src/hooks/useSDRActivityTrend.ts` |
+| `startDate = subMonths(now, 1);` | `src/hooks/useSDRActivityTrend.ts` |
+| `startDate = subMonths(now, 3);` | `src/hooks/useSDRActivityTrend.ts` |
+| `const ninetyDaysAgo = subDays(new Date(), 90);` | `src/hooks/useSDRMetrics.ts` |
+| `const thirtyDaysAgo = subDays(new Date(), 30);` | `src/hooks/useSDRMetrics.ts` |
+| `staleTime: 10 * 60 * 1000,` | `src/hooks/useSDRMetrics.ts` |
+| `staleTime: 15 * 60 * 1000,` | `src/hooks/useSDRMetrics.ts` |
+| `staleTime: 30 * 60 * 1000,` | `src/hooks/useSDRMetrics.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useSDRMetrics.ts` |
+| `const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);` | `src/hooks/useSecurityMonitoring.ts` |
+| `const SESSION_CHECK_INTERVAL = 5 * 60 * 1000; // 5 minutos` | `src/hooks/useSessionManagement.ts` |
+| `const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 horas` | `src/hooks/useSessionManagement.ts` |
+| `export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;` | `src/hooks/useSessionManagement.ts` |
+| `export const IDLE_WARNING_MS = 5 * 60 * 1000;` | `src/hooks/useSessionManagement.ts` |
+| `? new Date(Date.now() + daysRemaining * 24 * 60 * 60 * 1000)` | `src/hooks/useStockForecast.ts` |
+| `const thirtyDaysAgo = subDays(new Date(), 30).toISOString();` | `src/hooks/useStockForecast.ts` |
+| `const yesterday = format(subDays(new Date(), 1), 'yyyy-MM-dd');` | `src/hooks/useTeamAchievementStats.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useTerritoryOptimization.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useTrendsData.ts` |
+| `const lastWeekEnd = endOfWeek(subWeeks(now, 1), { weekStartsOn: 1 });` | `src/hooks/useWeeklyComparison.ts` |
+| `const lastWeekStart = startOfWeek(subWeeks(now, 1), { weekStartsOn: 1 });` | `src/hooks/useWeeklyComparison.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useWeeklyComparison.ts` |
+| `(now - new Date(sale.created_at).getTime()) / (1000 * 60 * 60 * 24)` | `src/hooks/useWeightedForecast.ts` |
+| `? Math.round((now - new Date(enteredAt).getTime()) / (1000 * 60 * 60 * 24))` | `src/hooks/useWeightedForecast.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useWeightedForecast.ts` |
+| `const sevenDaysAgo = startOfDay(subDays(new Date(), 7)).toISOString();` | `src/hooks/admin/useAdminStats.ts` |
+| `expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),` | `src/hooks/admin/useApprovalWorkflows.ts` |
+| `const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/admin/useV4Callbacks.ts` |
+| `const since = new Date(Date.now() - 24 * 60 * 60_000).toISOString();` | `src/hooks/admin/useV4Callbacks.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/assistant/useBriefingHistory.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/automation/useAutomationIntelligence.ts` |
+| `gcTime: 10 * 60 * 1000,` | `src/hooks/automation/useAutomationRules.ts` |
+| `const WINDOW_MS = ABC_WINDOW_DAYS * 24 * 60 * 60 * 1000;` | `src/hooks/bi/useABCAnalysis.ts` |
+| `const lastMonth = subMonths(now, 1);` | `src/hooks/bi/useBIFilters.ts` |
+| `const lastYear = subYears(now, 1);` | `src/hooks/bi/useBIFilters.ts` |
+| `const sixMonthsAgo = subMonths(now, 6);` | `src/hooks/bi/useBIFilters.ts` |
+| `const weekEnd = endOfWeek(subWeeks(now, 1), { locale: ptBR });` | `src/hooks/bi/useBIFilters.ts` |
+| `const weekStart = startOfWeek(subWeeks(now, 1), { locale: ptBR });` | `src/hooks/bi/useBIFilters.ts` |
+| `const yesterday = subDays(now, 1);` | `src/hooks/bi/useBIFilters.ts` |
+| `end: subYears(dateRange.end, 1),` | `src/hooks/bi/useBIFilters.ts` |
+| `return { start: startOfMonth(sixMonthsAgo), end: endOfMonth(subMonths(now, 1)) };` | `src/hooks/bi/useBIFilters.ts` |
+| `start: subYears(dateRange.start, 1),` | `src/hooks/bi/useBIFilters.ts` |
+| `gcTime: 10 * 60 * 1000,` | `src/hooks/bi/useBITopClients.ts` |
+| `return (b - a) / (1000 * 60 * 60 * 24);` | `src/hooks/cadences/useQuoteCadenceComparison.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/coaching/useCoachingImpact.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/coaching/useCoachingSessions.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/conversational/useCompetitorsRegistry.ts` |
+| `(1000 * 60 * 60 * 24)` | `src/hooks/crm/useClient360.ts` |
+| `(new Date().getTime() - lastPurchaseDate) / (1000 * 60 * 60 * 24);` | `src/hooks/crm/useClient360.ts` |
+| `intervals.push((dates[i] - dates[i - 1]) / (1000 * 60 * 60 * 24));` | `src/hooks/crm/useClient360.ts` |
+| `staleTime: 1000 * 60 * 60, // 1 hour` | `src/hooks/crm/useClientPredictions.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/customer-success/useCustomerSuccess360.ts` |
+| `start = startDate ? parseISO(startDate) : subDays(now, 30);` | `src/hooks/customer-success/useFilteredCS360Data.ts` |
+| `gcTime: 30 * 60 * 1000,` | `src/hooks/dashboard/useDashboardKPIs.ts` |
+| `previousMonthEnd: endOfMonth(subMonths(now, 1)),` | `src/hooks/dashboard/useDashboardKPIs.ts` |
+| `previousMonthStart: startOfMonth(subMonths(now, 1)),` | `src/hooks/dashboard/useDashboardKPIs.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/dashboard/useDashboardKPIs.ts` |
+| `const last = subMonths(now, 1);` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `gcTime: 10 * 60 * 1000,` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `prevEnd: endOfMonth(subMonths(now, 1)),` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `prevEnd: endOfMonth(subMonths(now, 2)),` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `prevEnd: endOfWeek(subWeeks(now, 1), { locale: ptBR }),` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `prevEnd: endOfYear(subYears(now, 1)),` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `prevStart: startOfMonth(subMonths(now, 1)),` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `prevStart: startOfMonth(subMonths(now, 2)),` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `prevStart: startOfWeek(subWeeks(now, 1), { locale: ptBR }),` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `prevStart: startOfYear(subYears(now, 1)),` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `gcTime: 10 * 60 * 1000,` | `src/hooks/dashboard/useGoalsDashboard.ts` |
+| `const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/deal-intelligence/useCommitteeCoverage.ts` |
+| `(1000 * 60 * 60 * 24)` | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
+| `(exited.getTime() - entered.getTime()) / (1000 * 60 * 60 * 24)` | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
+| `staleTime: 1000 * 60 * 60,` | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
+| `staleTime: 2 * 60 * 1000,` | `src/hooks/follow-up/useFollowUpData.ts` |
+| `gcTime: 10 * 60 * 1000,` | `src/hooks/gamification/useAchievements.ts` |
+| `gcTime: 15 * 60 * 1000,` | `src/hooks/gamification/useAchievements.ts` |
+| `staleTime: 5 * 60 * 1000, // Optimize: Ranking doesn't need to be hyper-reactive` | `src/hooks/gamification/useAchievements.ts` |
+| `const prev = subMonths(now, 1);` | `src/hooks/gamification/useFuturisticRanking.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/gamification/useFuturisticRanking.ts` |
+| `const yesterday = format(subDays(new Date(), 1), 'yyyy-MM-dd');` | `src/hooks/gamification/useGamificationData.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/gamification/useLeagues.ts` |
+| `gcTime: 10 * 60 * 1000,` | `src/hooks/gamification/useSalespersonXP.ts` |
+| `gcTime: 15 * 60 * 1000,` | `src/hooks/gamification/useSalespersonXP.ts` |
+| `gcTime: 5 * 60 * 1000,` | `src/hooks/gamification/useSalespersonXP.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/gamification/useSalespersonXP.ts` |
+| `Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))` | `src/hooks/gamification/useWeeklyChallenges.ts` |
+| `gcTime: 15 * 60 * 1000,` | `src/hooks/notifications/useAlerts.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/notifications/useAlerts.ts` |
+| `gcTime: 6 * 60 * 60_000,` | `src/hooks/purchase-intelligence/usePurchaseIntelligence.ts` |
+| `staleTime: 4 * 60 * 60_000, // 4h` | `src/hooks/purchase-intelligence/usePurchaseIntelligence.ts` |
+| `const t = window.setTimeout(() => { void trigger(); }, 1200);` | `src/hooks/race/useDailyRaceCheckin.ts` |
+| `commentaryTimerRef.current = window.setTimeout(() => { setCommentary(cur => (cur?.id === line.id ? null : cur)); }, 3000);` | `src/hooks/race/useRaceCommentaryLogic.ts` |
+| `cinematicTimerRef.current = window.setTimeout( () => setCinematicFocus(false), 1800` | `src/hooks/race/useRaceDetection.ts` |
+| `fastestTimerRef.current = window.setTimeout(() => { setFlashSectorIdx(null); setFastestCarId(null); }, 2000);` | `src/hooks/race/useRaceDetection.ts` |
+| `setTimeout(() => { setDustBursts(d => d.filter(b => !newDust.find(nb => nb.id === b.id))); }, 1200);` | `src/hooks/race/useRaceDetection.ts` |
+| `if (msToEnd <= 0 \|\| msToEnd > 60 * 60 * 1000) return;` | `src/hooks/race/useRaceSmartNotifications.ts` |
+| `fatigueThresholdMs = 10 * 60 * 1000,` | `src/hooks/race/useSessionDuration.ts` |
+| `const twoHoursMs = 2 * 60 * 60 * 1000;` | `src/hooks/race/useTrackConditions.ts` |
+| `gcTime: 10 * 60 * 1000,` | `src/hooks/reporting/useCohortRetention.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/reporting/useCohortRetention.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/reporting/useCustomReports.ts` |
+| `const prevEnd = endOfWeek(subWeeks(refDate, 1), { weekStartsOn: 1 });` | `src/hooks/reports/useSalesReport.ts` |
+| `const prevStart = startOfWeek(subWeeks(refDate, 1), { weekStartsOn: 1 });` | `src/hooks/reports/useSalesReport.ts` |
+| `prevEnd: endOfMonth(subMonths(refDate, 1)),` | `src/hooks/reports/useSalesReport.ts` |
+| `prevStart: startOfMonth(subMonths(refDate, 1)),` | `src/hooks/reports/useSalesReport.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/reports/useSalesReport.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/revenue/useRevenueHistory.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/revenue/useRevenueIntelligenceHub.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/revenue/useWinProbabilityCalibration.ts` |
+| `(nowWeekStart.getTime() - weekStart.getTime()) / (7 * 24 * 60 * 60 * 1000)` | `src/hooks/sales/useSalesChartData.ts` |
+| `gcTime: 10 * 60 * 1000,` | `src/hooks/sales/useSalesChartData.ts` |
+| `const prevMonthEnd = endOfMonth(subMonths(now, 1));` | `src/hooks/sales/useSalesInsights.ts` |
+| `const prevMonthStart = startOfMonth(subMonths(now, 1));` | `src/hooks/sales/useSalesInsights.ts` |
+| `staleTime: 5 * 60 * 1000, // 5 minutes cache` | `src/hooks/sales/useSalesRealtime.ts` |
+| `staleTime: 10 * 60 * 1000,` | `src/hooks/sales/useSalespeopleList.ts` |
+| `staleTime: 10 * 60 * 1000,` | `src/hooks/sales/useSalespeopleMin.ts` |
+| `(endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)` | `src/hooks/sales/useSalespersonActivityReport.ts` |
+| `const STALE_MS = 1000 * 60 * 60 * 6; // 6h` | `src/hooks/scoring/useLeadScoreExplanation.ts` |
+| `const TTL_MS = 24 * 60 * 60 * 1000;` | `src/hooks/win-loss/useInsightExplanation.ts` |
+| `(Date.now() - new Date(row.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `src/hooks/win-loss/useNextBestWinLossDeal.ts` |
+| `filters.since ?? new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/win-loss/useWebhookAlertHistory.ts` |
+| `const since = new Date(Date.now() - RECENT_HOURS * 60 * 60 * 1000).toISOString();` | `src/hooks/win-loss/useWebhookAlerts.ts` |
+| `Date.now() - WINDOW_HOURS[windowKey] * 60 * 60 * 1000` | `src/hooks/win-loss/useWebhookAttemptSlice.ts` |
+| `const since = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();` | `src/hooks/win-loss/useWebhookDeliveryStats.ts` |
+| `const SELECTION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24h` | `src/hooks/win-loss/useWebhookReplayPersistence.ts` |
+| `Date.now() - WINDOW_HOURS[windowKey] * 60 * 60 * 1000` | `src/hooks/win-loss/useWebhookSubscriptionLatest.ts` |
+| `const prevEnd = endOfMonth(subMonths(now, 1));` | `src/lib/generateMonthlyReport.ts` |
+| `const prevStart = startOfMonth(subMonths(now, 1));` | `src/lib/generateMonthlyReport.ts` |
+| `const CACHE_TTL_MS = 10 * 60 * 1000;` | `src/lib/stageProbabilities.ts` |
+| `flushTimer = setTimeout(flushQueue, 5000);` | `src/lib/webVitals.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/pages/ArenaCompetitiva.tsx` |
+| `const thirtyDaysAgo = getLocalISODate(subDays(new Date(), 30));` | `src/pages/HistoricoDesafiosDiarios.tsx` |
+| `setTimeout(cb, 1500);` | `src/pages/Index.tsx` |
+| `w.requestIdleCallback(cb, { timeout: 2500 });` | `src/pages/Index.tsx` |
+| `setTimeout(() => setEmojiEffect(null), 1000);` | `src/pages/MetasAtividades.tsx` |
+| `useSessionDuration({ fatigueThresholdMs: 10 * 60 * 1000, notify: true });` | `src/pages/RaceArenaHub.tsx` |
+| `setTimeout(() => { setBoostingIds(prev => { const n = new Set(prev); n.delete(newest.salesperson_id); return n; }); }, 1500);` | `src/pages/RaceArenaView.tsx` |
+| `from: subDays(new Date(), 30),` | `src/pages/Relatorios.tsx` |
+| `staleTime: 5 * 60 * 1000,` | `src/pages/RelatoriosExecutivos.tsx` |
+| `setTimeout(() => { navigate('/'); }, 2000);` | `src/pages/ResetPassword.tsx` |
+| `const prevMonthEnd = endOfMonth(subMonths(new Date(), 1));` | `src/pages/VendedorDashboard.tsx` |
+| `const prevMonthStart = startOfMonth(subMonths(new Date(), 1));` | `src/pages/VendedorDashboard.tsx` |
+| `setTimeout(() => setPulse(false), 3000);` | `src/pages/WinLossIntelligence.tsx` |
+| `const DIA = 24 * 60 * 60 * 1000;` | `src/pages/objecoesCriticas.ts` |
+| `since: new Date(Date.now() - hours * 60 * 60 * 1000).toISOString(),` | `src/pages/admin/WebhookAlertHistoryPage.tsx` |
+| `.gte('created_at', subMonths(now, 6).toISOString()),` | `src/services/biService.ts` |
+| `const prevMonthEnd = endOfMonth(subMonths(now, 1));` | `src/services/biService.ts` |
+| `const prevMonthStart = startOfMonth(subMonths(now, 1));` | `src/services/biService.ts` |
+| `const thirtyDaysAgo = format(subDays(now, 30), 'yyyy-MM-dd');` | `src/services/biService.ts` |
+| `const RECIPIENT_TTL_MS = 5 * 60 * 1000;` | `supabase/functions/_shared/alert-escalation.ts` |
+| `const MS_PER_DAY = 1000 * 60 * 60 * 24;` | `supabase/functions/_shared/deal-probability-calc.ts` |
+| `const DAY_MS = 1000 * 60 * 60 * 24;` | `supabase/functions/_shared/deal-probability-calc_test.ts` |
+| `const CACHE_TTL_MS = 5 * 60 * 1000;` | `supabase/functions/_shared/stage-probabilities.ts` |
+| `const MAX_SIGNATURE_AGE_MS = 5 * 60 * 1000;` | `supabase/functions/_shared/webhook-auth.ts` |
+| `Date.now() + 6 * 60 * 1000,` | `supabase/functions/_shared/webhook-auth_test.ts` |
+| `const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/analyze-win-loss/index.ts` |
+| `.gte("updated_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())` | `supabase/functions/auto-enroll-cadence/index.ts` |
+| `const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;` | `supabase/functions/bitrix24-oauth/index.ts` |
+| `expires_in: 3600,` | `supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts` |
+| `{ access_[REDACTED], refresh_[REDACTED], expires_in: 3600 },` | `supabase/functions/bitrix24-oauth/persistencia_tokens_test.ts` |
+| `const PENDING_CLAIM_STALE_MS = 60 * 60 * 1000;` | `supabase/functions/bitrix24-sync/index.ts` |
+| `const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1000;` | `supabase/functions/bitrix24-sync/index.ts` |
+| `(now.getTime() - new Date(referenceTime).getTime()) / (1000 * 60 * 60)` | `supabase/functions/check-lead-sla/index.ts` |
+| `const dayStart = new Date(now - 24 * 60 * 60_000).toISOString();` | `supabase/functions/check-v4-callback-alerts/index.ts` |
+| `const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/coaching-session-prep/index.ts` |
+| `(Date.now() - new Date(deal.updated_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/create-stagnant-tasks/index.ts` |
+| `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
+| `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
+| `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
+| `expires_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),` | `supabase/functions/deal-risk-digest/index.ts` |
+| `(1000 * 60 * 60 * 24)` | `supabase/functions/detect-at-risk-deals/index.ts` |
+| `(1000 * 60 * 60)` | `supabase/functions/detect-at-risk-deals/index.ts` |
+| `(now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/detect-at-risk-deals/index.ts` |
+| `(now.getTime() - new Date(h.entered_at).getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/detect-at-risk-deals/index.ts` |
+| `(now.getTime() - updatedAt.getTime()) / (1000 * 60 * 60 * 24)` | `supabase/functions/detect-at-risk-deals/index.ts` |
+| `const since = new Date(Date.now() - windowH * 60 * 60 * 1000).toISOString();` | `supabase/functions/edge-retry-threshold-alert/index.ts` |
+| `const expiresAt = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();` | `supabase/functions/forecast-narrative/index.ts` |
+| `const HIT_TTL_MS = 90 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
+| `const MISS_TTL_MS = 14 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
+| `const daysInPipeline = Math.floor((Date.now() - new Date(firstEntry.entered_at).getTime()) / (1000 * 60 * 60 * 24));` | `supabase/functions/lead-scoring/index.ts` |
+| … +173 linhas — lista completa em `context.json` | |
+
+### H.3 Limites de paginação
+
+| Limite | Arquivo |
+|---|---|
+| 50 | `src/components/admin/QuoteSyncLogsPanel.tsx` |
+| 5000 | `src/components/admin/churn/ChurnHistoryChart.tsx` |
+| 1 | `src/components/admin/connections/AutoTestIntervalCard.tsx` |
+| 1 | `src/components/admin/connections/AutoTestJobStatusCard.tsx` |
+| 100 | `src/components/admin/connections/EdgeRetryEventsPanel.tsx` |
+| 1 | `src/components/admin/connections/FailureWindowCard.tsx` |
+| 50 | `src/components/admin/connections/ForecastNarrativeDlqPanel.tsx` |
+| 20 | `src/components/admin/connections/SlowQueryAlertsPanel.tsx` |
+| 50 | `src/components/analytics/ClientHealthPanel.tsx` |
+| 100 | `src/components/analytics/LeadSLAMonitor.tsx` |
+| 3 | `src/components/analytics/WeightedForecastDashboard.tsx` |
+| 20 | `src/components/analytics/useChurnPrediction.ts` |
+| 50 | `src/components/assistant/DealContextSelector.tsx` |
+| 1 | `src/components/assistant/DealPreviewCard.tsx` |
+| 1 | `src/components/atoms/SystemHealthBadge.tsx` |
+| 1 | `src/components/clients/ClientChurnJustificationCard.tsx` |
+| 100 | `src/components/clients/ClientTimeline.tsx` |
+| 10 | `src/components/competitive/EnhancedTVMode.tsx` |
+| 20 | `src/components/dashboard/FuturisticSpeedometerDashboard.tsx` |
+| 30 | `src/components/dashboard/IntegrationStatusPanel.tsx` |
+| 5 | `src/components/dashboard/RecentDeals.tsx` |
+| 5 | `src/components/dashboard/widgets/CalendarPreviewWidget.tsx` |
+| 6 | `src/components/dashboard/widgets/RecentActivitiesWidget.tsx` |
+| 5 | `src/components/dashboard/widgets/TopDealsWidget.tsx` |
+| 1 | `src/components/dialer/CurrentCallCard.tsx` |
+| 4 | `src/components/intelligence/ActivityPulse.tsx` |
+| 100 | `src/components/molecules/GlobalSearch.tsx` |
+| 100 | `src/components/purchase-intelligence/ClientSelector.tsx` |
+| 100 | `src/components/race/admin/RaceAuditFeed.tsx` |
+| 1 | `src/components/reports/EmailReportConfig.tsx` |
+| 50 | `src/components/sales/cadence/RuleAuditLogs.tsx` |
+| 1 | `src/components/sdr/LeadScoreBreakdown.tsx` |
+| 6 | `src/components/sdr/RecentProspects.tsx` |
+| 1 | `src/components/sdr/SDRAlertHistory.tsx` |
+| 50 | `src/components/sdr/SDRAlertHistory.tsx` |
+| 3 | `src/components/sdr/SDRIntelligenceHighlights.tsx` |
+| 1000 | `src/components/sdr/SDRSequenceOrchestrator.tsx` |
+| 50 | `src/components/security/GeoBlockingManager.tsx` |
+| 100 | `src/components/settings/AccessDeniedLogs.tsx` |
+| 100 | `src/components/settings/SecurityAlertHistory.tsx` |
+| 1 | `src/components/settings/SecurityAlertSettings.tsx` |
+| 1 | `src/components/win-loss/WinLossLastRunCard.tsx` |
+| 20 | `src/hooks/useBitrix24.ts` |
+| 10 | `src/hooks/useCloserMetrics.ts` |
+| 500 | `src/hooks/useCommissionBonusAwards.ts` |
+| 200 | `src/hooks/useCompetencyData.ts` |
+| 500 | `src/hooks/useCompetencyData.ts` |
+| 50 | `src/hooks/useCompetitiveChat.ts` |
+| 200 | `src/hooks/useCriticalMoments.ts` |
+| 500 | `src/hooks/useCriticalMoments.ts` |
+| 20 | `src/hooks/useDealChatHistory.ts` |
+| 100 | `src/hooks/useDemandForecast.ts` |
+| 1 | `src/hooks/useDigitalSignatures.ts` |
+| 200 | `src/hooks/useEmailTracking.ts` |
+| 1 | `src/hooks/useICPConfig.ts` |
+| 30 | `src/hooks/useKudos.ts` |
+| 50 | `src/hooks/useLeadRouting.ts` |
+| 1 | `src/hooks/useMicroGoals.ts` |
+| 200 | `src/hooks/useMultichannel.ts` |
+| 200 | `src/hooks/useNPSSurveys.ts` |
+| 20 | `src/hooks/useNextBestAction.ts` |
+| 30 | `src/hooks/useNextBestAction.ts` |
+| 1000 | `src/hooks/useObjecoesCriticas.ts` |
+| 1 | `src/hooks/useOnboardingChecklist.ts` |
+| 1 | `src/hooks/usePermissions.ts` |
+| 100 | `src/hooks/usePriceHistory.ts` |
+| 50 | `src/hooks/usePriceHistory.ts` |
+| 3 | `src/hooks/useProductRecommendations.ts` |
+| 500 | `src/hooks/useQuotes.ts` |
+| 20 | `src/hooks/useRankNotifications.ts` |
+| 1 | `src/hooks/useRankingNotifications.ts` |
+| 4 | `src/hooks/useReportData.ts` |
+| 1000 | `src/hooks/useSDRMetrics.ts` |
+| 1 | `src/hooks/useUserRoles.ts` |
+| 50 | `src/hooks/useWebhooks.ts` |
+| 20 | `src/hooks/useWorkflows.ts` |
+| 1 | `src/hooks/admin/useAdminStats.ts` |
+| 10 | `src/hooks/admin/useAdminStats.ts` |
+| 5 | `src/hooks/admin/useAdminStats.ts` |
+| 10 | `src/hooks/admin/useUsageAnalytics.ts` |
+| 100 | `src/hooks/admin/useV4Callbacks.ts` |
+| 200 | `src/hooks/admin/useV4Callbacks.ts` |
+| 7 | `src/hooks/admin/useV4Callbacks.ts` |
+| 30 | `src/hooks/assistant/useBriefingHistory.ts` |
+| 20 | `src/hooks/automation/useAutomationWorkflows.ts` |
+| 500 | `src/hooks/bi/useBICloser.ts` |
+| 10 | `src/hooks/bi/useBISDR.ts` |
+| 10 | `src/hooks/bi/useClientSearch.ts` |
+| 5000 | `src/hooks/bi/useMarkupOverview.ts` |
+| 500 | `src/hooks/coaching/useCoachingOpportunities.ts` |
+| 100 | `src/hooks/coaching/useCoachingSessions.ts` |
+| 1000 | `src/hooks/coaching/useSkillGapAnalyzer.ts` |
+| 500 | `src/hooks/coaching/useSkillGapAnalyzer.ts` |
+| 50 | `src/hooks/conversational/useConversationMetrics.ts` |
+| 1000 | `src/hooks/crm/useDeduplicationScan.ts` |
+| 1 | `src/hooks/customer-success/useAgendarRetencao.ts` |
+| 50 | `src/hooks/deal-intelligence/useCommitteeCoverage.ts` |
+| 100 | `src/hooks/deal-intelligence/useDealHealth.ts` |
+| 30 | `src/hooks/deal-intelligence/useDealHealth.ts` |
+| 20 | `src/hooks/deal-intelligence/useWinLoss.ts` |
+| 200 | `src/hooks/deal-intelligence/useWinLoss.ts` |
+| 1 | `src/hooks/dialer/useClickToCall.ts` |
+| 5 | `src/hooks/dialer/usePowerDialer.ts` |
+| 50 | `src/hooks/engagement/useBulkComposer.ts` |
+| 1 | `src/hooks/executive-briefing/useLatestBriefing.ts` |
+| 1 | `src/hooks/gamification/useLeagues.ts` |
+| 10 | `src/hooks/gamification/usePrizeWheel.ts` |
+| 50 | `src/hooks/gamification/useSalespersonXP.ts` |
+| 1 | `src/hooks/intelligence/useClientIntelligenceAlerts.ts` |
+| 100 | `src/hooks/orders/useOrderTracking.ts` |
+| 1 | `src/hooks/pipeline-pulse/useQuickAction.ts` |
+| 10 | `src/hooks/race/useGhostCar.ts` |
+| 1 | `src/hooks/race/useMonthlyChampion.ts` |
+| 30 | `src/hooks/race/useRaceEvents.ts` |
+| 200 | `src/hooks/race/useRaceReactions.ts` |
+| 1 | `src/hooks/race/useRaceSeason.ts` |
+| 1 | `src/hooks/race/useRaceSeasonByRole.ts` |
+| 50 | `src/hooks/reporting/useScheduledReportRuns.ts` |
+| 200 | `src/hooks/revenue/useQuotaAttainment.ts` |
+| 50 | `src/hooks/revenue/useQuotaAttainment.ts` |
+| 200 | `src/hooks/revenue/useQuotaAttainmentPredictor.ts` |
+| 20 | `src/hooks/revenue/useRevenueIntelligenceHub.ts` |
+| 500 | `src/hooks/revenue/useWinProbabilityCalibration.ts` |
+| 200 | `src/hooks/sales/useSalesAssistant.ts` |
+| 50 | `src/hooks/sales/useSalesAssistant.ts` |
+| 10 | `src/hooks/sales/useSalesBattles.ts` |
+| 1 | `src/hooks/scoring/useLeadScoringMetrics.ts` |
+| 200 | `src/hooks/sequences/useSendTimeOptimization.ts` |
+| 2000 | `src/hooks/tasks/useTaskQueries.ts` |
+| 500 | `src/hooks/win-loss/useDeadLetterErrorGroups.ts` |
+| 100 | `src/hooks/win-loss/useInsightsImpact.ts` |
+| 1 | `src/hooks/win-loss/useNextBestWinLossDeal.ts` |
+| 2000 | `src/hooks/win-loss/usePreviousPeriodKpis.ts` |
+| 50 | `src/hooks/win-loss/useReplayAudit.ts` |
+| 500 | `src/hooks/win-loss/useReplayAudit.ts` |
+| 2000 | `src/hooks/win-loss/useScriptABTest.ts` |
+| 200 | `src/hooks/win-loss/useUpsellSuggestions.ts` |
+| 200 | `src/hooks/win-loss/useWebhookAlerts.ts` |
+| 50 | `src/hooks/win-loss/useWebhookAlerts.ts` |
+| 100 | `src/hooks/win-loss/useWebhookDeadLetters.ts` |
+| 2000 | `src/hooks/win-loss/useWebhookDeliveryStats.ts` |
+| 2000 | `src/hooks/win-loss/useWebhookSubscriptionLatest.ts` |
+| 2000 | `src/hooks/win-loss/useWinByHourMatrix.ts` |
+| 2000 | `src/hooks/win-loss/useWinLossData.ts` |
+| 500 | `src/hooks/win-loss/useWinLossData.ts` |
+| 10 | `src/lib/generateMonthlyReport.ts` |
+| 20 | `src/pages/AdminAlertasChurn.tsx` |
+| 10000 | `src/pages/AdminSupressaoEmails.tsx` |
+| 500 | `src/pages/AdminTelemetria.tsx` |
+| 100 | `src/pages/FollowUpAudit.tsx` |
+| 20 | `src/pages/RankingCompetitivo.tsx` |
+| 50 | `src/pages/TeamActivityFeed.tsx` |
+| 50 | `src/pages/admin/AdminComercial.tsx` |
+| 100 | `src/pages/admin/AdminQuoteConversionsPage.tsx` |
+| 30 | `src/pages/admin/AdminQuoteConversionsPage.tsx` |
+| 100 | `src/pages/admin/AdminQuoteSyncInboundPage.tsx` |
+| 10 | `src/services/biService.ts` |
+| 100 | `src/services/biService.ts` |
+| 10 | `src/services/clientService.ts` |
+| 1000 | `src/services/clientService.ts` |
+| 100 | `src/services/salesService.ts` |
+| 1 | `supabase/functions/access-denied-alerts/index.ts` |
+| 100 | `supabase/functions/access-denied-alerts/index.ts` |
+| 10000 | `supabase/functions/access-denied-alerts/index.ts` |
+| 500 | `supabase/functions/account-engagement-aggregator/index.ts` |
+| 1 | `supabase/functions/activity-goal-alerts/index.ts` |
+| 500 | `supabase/functions/activity-goal-alerts/index.ts` |
+| 50000 | `supabase/functions/activity-goal-alerts/index.ts` |
+| 1000 | `supabase/functions/aggregate-coaching-scorecard/index.ts` |
+| 2000 | `supabase/functions/aggregate-coaching-scorecard/index.ts` |
+| 500 | `supabase/functions/aggregate-coaching-scorecard/index.ts` |
+| 3 | `supabase/functions/ai-copilot/index.ts` |
+| 5 | `supabase/functions/ai-copilot/index.ts` |
+| 1 | `supabase/functions/ai-email-composer/index.ts` |
+| 10000 | `supabase/functions/analyze-pipeline-coverage/index.ts` |
+| 5000 | `supabase/functions/analyze-pipeline-coverage/index.ts` |
+| 500 | `supabase/functions/analyze-skill-gaps/index.ts` |
+| 50000 | `supabase/functions/analyze-skill-gaps/index.ts` |
+| 50000 | `supabase/functions/analyze-stage-conversion/index.ts` |
+| 500 | `supabase/functions/analyze-win-loss/index.ts` |
+| 200 | `supabase/functions/auto-enroll-cadence/index.ts` |
+| 100 | `supabase/functions/auto-reassign-inactive/index.ts` |
+| 10000 | `supabase/functions/auto-reassign-inactive/index.ts` |
+| 2000 | `supabase/functions/auto-reassign-inactive/index.ts` |
+| 500 | `supabase/functions/auto-reassign-inactive/index.ts` |
+| 5000 | `supabase/functions/auto-reassign-inactive/index.ts` |
+| 1000 | `supabase/functions/automation-suggestions/index.ts` |
+| 10000 | `supabase/functions/automation-suggestions/index.ts` |
+| 50 | `supabase/functions/automation-suggestions/index.ts` |
+| 1000 | `supabase/functions/bitrix24-sync/index.ts` |
+| 50 | `supabase/functions/bitrix24-sync/index.ts` |
+| 500 | `supabase/functions/broadcast-sale-notification/index.ts` |
+| 50000 | `supabase/functions/broadcast-sale-notification/index.ts` |
+| 200 | `supabase/functions/calculate-committee-coverage/index.ts` |
+| 1 | `supabase/functions/calculate-deal-health/index.ts` |
+| 100 | `supabase/functions/calculate-deal-health/index.ts` |
+| 50 | `supabase/functions/calculate-deal-health/index.ts` |
+| 50000 | `supabase/functions/calibrate-win-probability/index.ts` |
+| 10000 | `supabase/functions/campaign-health-alert/index.ts` |
+| 200 | `supabase/functions/campaign-health-alert/index.ts` |
+| 5000 | `supabase/functions/campaign-health-alert/index.ts` |
+| 500 | `supabase/functions/challenge-expiration-alerts/index.ts` |
+| 10000 | `supabase/functions/check-lead-sla/index.ts` |
+| 50000 | `supabase/functions/check-lead-sla/index.ts` |
+| 1000 | `supabase/functions/check-quote-expiration/index.ts` |
+| 200 | `supabase/functions/coaching-impact-summary/index.ts` |
+| 10000 | `supabase/functions/coaching-intelligence/index.ts` |
+| 500 | `supabase/functions/coaching-intelligence/index.ts` |
+| 5000 | `supabase/functions/coaching-intelligence/index.ts` |
+| 50000 | `supabase/functions/coaching-intelligence/index.ts` |
+| 10 | `supabase/functions/coaching-session-prep/index.ts` |
+| 500 | `supabase/functions/coaching-session-prep/index.ts` |
+| 5000 | `supabase/functions/coaching-session-prep/index.ts` |
+| 1000 | `supabase/functions/compute-forecast-accuracy/index.ts` |
+| 500 | `supabase/functions/compute-forecast-accuracy/index.ts` |
+| 50000 | `supabase/functions/compute-forecast-accuracy/index.ts` |
+| 200 | `supabase/functions/conversational-intelligence/index.ts` |
+| 1 | `supabase/functions/create-stagnant-tasks/index.ts` |
+| 5000 | `supabase/functions/create-stagnant-tasks/index.ts` |
+| 100 | `supabase/functions/cron-failure-alerter/index.ts` |
+| 1 | `supabase/functions/csat-ces-trigger/index.ts` |
+| 100 | `supabase/functions/customer-success-360/index.ts` |
+| 200 | `supabase/functions/customer-success-360/index.ts` |
+| 500 | `supabase/functions/customer-success-360/index.ts` |
+| 100 | `supabase/functions/customer-success-hub/index.ts` |
+| 2000 | `supabase/functions/deal-risk-digest/index.ts` |
+| 1 | `supabase/functions/demand-forecast/index.ts` |
+| 2000 | `supabase/functions/demand-forecast/index.ts` |
+| 50000 | `supabase/functions/demand-forecast/index.ts` |
+| 100 | `supabase/functions/detect-at-risk-deals/index.ts` |
+| 500 | `supabase/functions/detect-at-risk-deals/index.ts` |
+| 1 | `supabase/functions/detect-client-churn-alerts/index.ts` |
+| 10000 | `supabase/functions/detect-coaching-opportunities/index.ts` |
+| 500 | `supabase/functions/detect-coaching-opportunities/index.ts` |
+| 50000 | `supabase/functions/detect-coaching-opportunities/index.ts` |
+| 200 | `supabase/functions/detect-competitor-mentions/index.ts` |
+| 80 | `supabase/functions/detect-critical-moments/index.ts` |
+| 5000 | `supabase/functions/detect-stuck-deals/index.ts` |
+| 100 | `supabase/functions/detect-winloss-at-risk/index.ts` |
+| 300 | `supabase/functions/detect-winloss-at-risk/index.ts` |
+| 500 | `supabase/functions/dialer-queue-builder/index.ts` |
+| 100 | `supabase/functions/dispatch-webhook/index.ts` |
+| 5000 | `supabase/functions/edge-retry-threshold-alert/index.ts` |
+| 10000 | `supabase/functions/email-bulk-send/index.ts` |
+| 3 | `supabase/functions/email-composer-bulk/index.ts` |
+| 5000 | `supabase/functions/email-engagement-scorer/index.ts` |
+| 200 | `supabase/functions/expansion-detector/index.ts` |
+| 2000 | `supabase/functions/expansion-detector/index.ts` |
+| 5000 | `supabase/functions/expansion-detector/index.ts` |
+| 500 | `supabase/functions/export-winloss-pdf/index.ts` |
+| 500 | `supabase/functions/extract-committee-from-call/index.ts` |
+| 500 | `supabase/functions/extract-deal-stakeholders/index.ts` |
+| 7 | `supabase/functions/generate-executive-briefing/index.ts` |
+| 10000 | `supabase/functions/generate-revenue-forecast/index.ts` |
+| 5000 | `supabase/functions/generate-revenue-forecast/index.ts` |
+| 1 | `supabase/functions/helpdesk-sync/index.ts` |
+| 1 | `supabase/functions/helpdesk-sync/vinculo.ts` |
+| 1 | `supabase/functions/inbound-email-webhook/index.ts` |
+| 2 | `supabase/functions/inbound-email-webhook/index.ts` |
+| 2000 | `supabase/functions/lead-scoring/index.ts` |
+| 5000 | `supabase/functions/mine-win-loss-patterns/index.ts` |
+| 100 | `supabase/functions/new-device-alert/index.ts` |
+| 1 | `supabase/functions/next-best-action/index.ts` |
+| 10 | `supabase/functions/next-best-action/index.ts` |
+| 15 | `supabase/functions/next-best-action/index.ts` |
+| 20 | `supabase/functions/next-best-action/index.ts` |
+| 25 | `supabase/functions/next-best-action/index.ts` |
+| 5000 | `supabase/functions/nlq-query/queryResolvers.ts` |
+| 500 | `supabase/functions/notify-ranking-position/index.ts` |
+| 50000 | `supabase/functions/notify-ranking-position/index.ts` |
+| 1 | `supabase/functions/onboarding-launcher/index.ts` |
+| 1000 | `supabase/functions/onboarding-launcher/index.ts` |
+| 1 | `supabase/functions/personal-assistant-stream/index.ts` |
+| 20 | `supabase/functions/personal-assistant-stream/index.ts` |
+| 3 | `supabase/functions/personal-assistant-stream/index.ts` |
+| 500 | `supabase/functions/personal-assistant-stream/index.ts` |
+| 1000 | `supabase/functions/pipeline-pulse-aggregator/index.ts` |
+| 200 | `supabase/functions/pipeline-pulse-aggregator/index.ts` |
+| 500 | `supabase/functions/pipeline-pulse-aggregator/index.ts` |
+| 1 | `supabase/functions/predict-deal-velocity/index.ts` |
+| 10000 | `supabase/functions/predict-quota-attainment/index.ts` |
+| 500 | `supabase/functions/predict-quota-attainment/index.ts` |
+| 5000 | `supabase/functions/predict-quota-attainment/index.ts` |
+| 1000 | `supabase/functions/predictive-intelligence/index.ts` |
+| 500 | `supabase/functions/predictive-intelligence/index.ts` |
+| 5000 | `supabase/functions/predictive-scoring-explain/index.ts` |
+| 500 | `supabase/functions/pricing-intelligence/index.ts` |
+| 5000 | `supabase/functions/pricing-intelligence/index.ts` |
+| 1 | `supabase/functions/process-race-event/index.ts` |
+| 3 | `supabase/functions/process-race-event/index.ts` |
+| 50 | `supabase/functions/process-scheduled-sends/authz_test.ts` |
+| 50 | `supabase/functions/process-scheduled-sends/index.ts` |
+| 10000 | `supabase/functions/qbr-generator/index.ts` |
+| 200 | `supabase/functions/qbr-scheduler/index.ts` |
+| 100 | `supabase/functions/ranking-api/index.ts` |
+| 200 | `supabase/functions/ranking-api/index.ts` |
+| 500 | `supabase/functions/ranking-api/index.ts` |
+| 50000 | `supabase/functions/recompute-stage-baselines/index.ts` |
+| 1000 | `supabase/functions/renewal-automation/index.ts` |
+| 500 | `supabase/functions/report-embed-public/index.ts` |
+| … +43 linhas — lista completa em `context.json` | |
+
+## I. Regras implícitas em mensagens de erro/validação
+
+| Mensagem | Arquivo |
+|---|---|
+| Esta reprodução exige o runtime real Graphify 0.9.48 instalado na raiz informada. | `docs/graphify/revisao-20260911/reproduzir.mjs` |
+| falha fixture | `scripts/automation.unit.mjs` |
+| protocolo inválido: ${parsedUrl.protocol} | `scripts/e2e-precheck.mjs` |
+| no sales | `scripts/seed-fake-data.ts` |
+| Nenhum vendedor real encontrado. Rode seed-real-people.ts primeiro. | `scripts/seed-race-cars.ts` |
+| ${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)} | `scripts/ai-context/cenarios.mjs` |
+| Artifact-id sem arquivo correspondente | `scripts/ci/contexto-publicacao.unit.mjs` |
+| Download simulado falhou: ${failDownload} | `scripts/ci/contexto-publicacao.unit.mjs` |
+| ${key} é obrigatório. | `scripts/graphify/catalog-adapter.mjs` |
+| ${label} ausente ou inválido. | `scripts/graphify/catalog-adapter.mjs` |
+| --out deve ser JSON novo dentro de .graphify-local/. | `scripts/graphify/catalog-adapter.mjs` |
+| Catálogo bruto inválido. | `scripts/graphify/catalog-adapter.mjs` |
+| Catálogo contém ${label} inválido ou duplicado. | `scripts/graphify/catalog-adapter.mjs` |
+| O adaptador aceita apenas metadados, nunca linhas de negócio. | `scripts/graphify/catalog-adapter.mjs` |
+| O catálogo precisa declarar sessão somente leitura. | `scripts/graphify/catalog-adapter.mjs` |
+| Projeto do catálogo não confere com o projeto esperado. | `scripts/graphify/catalog-adapter.mjs` |
+| Reconciliação exige catálogo íntegro e verificado por coletor RO confiável. | `scripts/graphify/catalog-adapter.mjs` |
+| ${flag} é obrigatório. | `scripts/graphify/docs-index.mjs` |
+| --out deve ser JSON novo dentro de .graphify-local/. | `scripts/graphify/docs-index.mjs` |
+| Diretório de documentação fora do repositório. | `scripts/graphify/docs-index.mjs` |
+| Documentação contém link simbólico: ${entryPath} | `scripts/graphify/docs-index.mjs` |
+| ${flag} deve receber um inteiro entre 1 e ${maximum}. | `scripts/graphify/graphify-utils.mjs` |
+| ${flag} deve receber um inteiro positivo. | `scripts/graphify/graphify-utils.mjs` |
+| --out deve apontar para um diretório novo dentro de .graphify-local/. | `scripts/graphify/graphify-utils.mjs` |
+| --out não pode atravessar link simbólico ou arquivo. | `scripts/graphify/graphify-utils.mjs` |
+| --out não pode atravessar link simbólico. | `scripts/graphify/graphify-utils.mjs` |
+| --out possui um ancestral que não é diretório. | `scripts/graphify/graphify-utils.mjs` |
+| Arquivo do escopo excede o limite de ${maximumFileBytes} bytes. | `scripts/graphify/graphify-utils.mjs` |
+| Diretório de staging fora de .graphify-local/. | `scripts/graphify/graphify-utils.mjs` |
+| Diretório de staging inválido. | `scripts/graphify/graphify-utils.mjs` |
+| Escopo contém arquivo sensível e não pode ser analisado. | `scripts/graphify/graphify-utils.mjs` |
+| Escopo contém entrada não regular: ${entryPath} | `scripts/graphify/graphify-utils.mjs` |
+| Escopo contém link simbólico: ${entryPath} | `scripts/graphify/graphify-utils.mjs` |
+| Escopo deve ser arquivo regular ou diretório. | `scripts/graphify/graphify-utils.mjs` |
+| Escopo excede o limite total de ${maximumTotalBytes} bytes. | `scripts/graphify/graphify-utils.mjs` |
+| Escopo não pode ser link simbólico. | `scripts/graphify/graphify-utils.mjs` |
+| Já existe conteúdo neste --out; use um destino novo. | `scripts/graphify/graphify-utils.mjs` |
+| graph.json contém aresta com endpoint ausente. | `scripts/graphify/graphify-utils.mjs` |
+| graph.json contém aresta sem relação declarada. | `scripts/graphify/graphify-utils.mjs` |
+| graph.json contém aresta sem source/target textual. | `scripts/graphify/graphify-utils.mjs` |
+| graph.json contém id de nó duplicado: ${node.id} | `scripts/graphify/graphify-utils.mjs` |
+| graph.json contém nível de confiança inválido. | `scripts/graphify/graphify-utils.mjs` |
+| graph.json contém nó sem id textual. | `scripts/graphify/graphify-utils.mjs` |
+| graph.json deve conter arrays nodes e edges. | `scripts/graphify/graphify-utils.mjs` |
+| graph.json não contém um objeto JSON. | `scripts/graphify/graphify-utils.mjs` |
+| graph.json não pode estar vazio. | `scripts/graphify/graphify-utils.mjs` |
+| Árvore contém link simbólico ou entrada especial. | `scripts/graphify/graphify-utils.mjs` |
+| É exigido graphify ${expectedVersion}; versão encontrada: ${found ??  | `scripts/graphify/graphify-utils.mjs` |
+| --changed exige ao menos um id de nó. | `scripts/graphify/impact-report.mjs` |
+| --snapshot exige um caminho. | `scripts/graphify/impact-report.mjs` |
+| Escopo do snapshot não está disponível neste checkout. | `scripts/graphify/impact-report.mjs` |
+| Há ids alterados que não existem no snapshot. Execute a suíte completa e gere um snapshot novo. | `scripts/graphify/impact-report.mjs` |
+| Informe ${flag} <valor>. | `scripts/graphify/impact-report.mjs` |
+| Não foi possível validar o estado Git atual. | `scripts/graphify/impact-report.mjs` |
+| Snapshot está obsoleto para este checkout; gere uma nova extração ou use --allow-stale com suíte completa. | `scripts/graphify/impact-report.mjs` |
+| multigraph.json ausente; impacto exige geração identificada. | `scripts/graphify/impact-report.mjs` |
+| multigraph.json não confere com snapshot.json. | `scripts/graphify/impact-report.mjs` |
+| snapshot.json ausente; impacto exige geração identificada. | `scripts/graphify/impact-report.mjs` |
+| snapshot.json não informa escopo de origem. | `scripts/graphify/impact-report.mjs` |
+| multigraph.json contém aresta inválida ou duplicada. | `scripts/graphify/multigraph.mjs` |
+| multigraph.json contém nó inválido ou duplicado. | `scripts/graphify/multigraph.mjs` |
+| multigraph.json contém relação sem endpoints ou tipo válido. | `scripts/graphify/multigraph.mjs` |
+| multigraph.json não atende ao esquema suportado. | `scripts/graphify/multigraph.mjs` |
+| multigraph.json perdeu relações da fonte. | `scripts/graphify/multigraph.mjs` |
+| ${flag} é obrigatório. | `scripts/graphify/reconcile-catalog.mjs` |
+| --out deve ser JSON novo dentro de .graphify-local/. | `scripts/graphify/reconcile-catalog.mjs` |
+| --out deve ser um JSON dentro de .graphify-local/. | `scripts/graphify/static-contracts.mjs` |
+| Execute o comando dentro de um repositório Git. | `scripts/graphify/static-contracts.mjs` |
+| Informe --out <arquivo-relativo-em-.graphify-local>. | `scripts/graphify/static-contracts.mjs` |
+| Artefato recusado por ${signals.join( | `scripts/graphify/verify-output.mjs` |
+| Informe ${flag} <caminho>. | `scripts/graphify/verify-output.mjs` |
+| ${arquivo} sem o bloco public.Tables | `scripts/inventario/gerar-banco.mjs` |
+| --entrada exige o caminho do arquivo com a resposta do banco.sql | `scripts/inventario/gerar-banco.mjs` |
+| Management API ${caminho} respondeu HTTP ${res.status} | `scripts/inventario/gerar-banco.mjs` |
+| SUPABASE_PROJECT_REF=${ref} nao e o banco oficial (${PROJETO_OFICIAL}). | `scripts/inventario/gerar-banco.mjs` |
+| a resposta nao parece ser do banco oficial: ${comuns} tabelas em comum com src/integrations/supabase/types.ts  | `scripts/inventario/gerar-banco.mjs` |
+| a resposta nao parece ser do banco oficial: ledger com ${registros} registros e maior versao ${max};  | `scripts/inventario/gerar-banco.mjs` |
+| a resposta nao parece ser do banco oficial: ledger com ${registros} registros;  | `scripts/inventario/gerar-banco.mjs` |
+| a resposta nao traz resumo.ledger_versao_max/ledger_registros; rode o banco.sql atual. | `scripts/inventario/gerar-banco.mjs` |
+| a saida tem algo com cara de credencial; nada foi gravado. Revise banco.sql. | `scripts/inventario/gerar-banco.mjs` |
+| entrada sem as chaves: ${faltando.join( | `scripts/inventario/gerar-banco.mjs` |
+| entrada sem tabelas | `scripts/inventario/gerar-banco.mjs` |
+| format_version ${dado.format_version} desconhecido (esperado 1) | `scripts/inventario/gerar-banco.mjs` |
+| sem --entrada e sem SUPABASE_ACCESS_TOKEN: nada para ler (veja o cabecalho do script). | `scripts/inventario/gerar-banco.mjs` |
+| ripgrep (rg) falhou com exit ${status}; o inventário não foi gerado. | `scripts/inventario/gerar-repo.mjs` |
+| ripgrep (rg) não encontrado; o inventário não pode ser gerado com segurança. | `scripts/inventario/gerar-repo.mjs` |
+| ${name} é obrigatório. Defina-o no ambiente ou no gerenciador de segredos antes de executar este script. | `scripts/lib/requireSupabaseAdminEnv.ts` |
+| Este script pode alterar dados. Defina CONFIRM_SUPABASE_ADMIN_WRITE=EXECUTAR_ESCRITA_ADMINISTRATIVA somente após confirmar o projeto, o escopo e o backup. | `scripts/lib/requireSupabaseAdminEnv.ts` |
+| SUPABASE_URL precisa ser uma URL HTTP(S) válida. | `scripts/lib/requireSupabaseAdminEnv.ts` |
+| SUPABASE_URL precisa usar HTTPS; HTTP é aceito somente para um Supabase local em loopback. | `scripts/lib/requireSupabaseAdminEnv.ts` |
+| caminho de  | `scripts/lib/seguranca-processo.mjs` |
+| comando nao encontrado no PATH:  | `scripts/lib/seguranca-processo.mjs` |
+| failed | `scripts/maintenance/lib.mjs` |
+| missing_dependencies | `scripts/maintenance/lib.mjs` |
+| skipped_busy | `scripts/maintenance/lib.mjs` |
+| formatter fixture failed | `scripts/maintenance/maintenance.unit.mjs` |
+| blocked_network_sandbox | `scripts/maintenance/run.mjs` |
+| pending_patch | `scripts/maintenance/run.mjs` |
+| O teste offline não permite consultas ao banco | `scripts/supabase_snapshot/test_snapshot.py` |
+| banco indisponível na fixture | `scripts/supabase_snapshot/test_snapshot.py` |
+| catálogo indisponível na fixture | `scripts/supabase_snapshot/test_snapshot.py` |
+| permission denied for schema auth | `scripts/supabase_snapshot/test_snapshot.py` |
+| relation  | `scripts/supabase_snapshot/test_snapshot.py` |
+| statement timeout simulado | `scripts/supabase_snapshot/test_snapshot.py` |
+| view removida depois da consulta ao catálogo | `scripts/supabase_snapshot/test_snapshot.py` |
+| view sem permissão na fixture | `scripts/supabase_snapshot/test_snapshot.py` |
+| candidato com ${Buffer.byteLength(candidato)} bytes (< ${TAMANHO_MINIMO}): geração vazia ou quebrada | `scripts/types-sync/validar.mjs` |
+| candidato sem o bloco public.Tables | `scripts/types-sync/validar.mjs` |
+| candidato tem só ${comuns} de ${tabAtuais.length} tabelas atuais: parece outro projeto, nada substituído | `scripts/types-sync/validar.mjs` |
+| uso: validar.mjs <candidato.ts> [--atual <types.ts>] [--resumo <saida.md>] | `scripts/types-sync/validar.mjs` |
+| Erro na operação | `src/App.tsx` |
+|  className= | `src/main.tsx` |
+| Root element not found | `src/main.tsx` |
+| Cliente sem telefone cadastrado | `src/components/activities/ActivityLogForm.tsx` |
+| Erro ao salvar: Ocorreu um erro ao tentar salvar suas configurações. | `src/components/activities/SDRAlertSettings.tsx` |
+| Erro ao executar automação | `src/components/admin/BackendAutomationMonitor.tsx` |
+| Falha:  | `src/components/admin/ExternalDBSettings.tsx` |
+|  className= | `src/components/admin/QuoteToSaleInvariantsCard.tsx` |
+| )         .gte( | `src/components/admin/churn/ChurnHistoryChart.tsx` |
+| Falha ao carregar jobs em dead-letter | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
+| Falha ao reenfileirar | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
+| Job não encontrado ou já reprocessado | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
+| Circuit breaker do Slack aberto — alerta suprimido | `src/components/admin/connections/EdgeRetryThresholdCard.tsx` |
+| Falha ao executar: ${(e as Error).message} | `src/components/admin/connections/EdgeRetryThresholdCard.tsx` |
+| Slack indisponível: ${result.reason} | `src/components/admin/connections/EdgeRetryThresholdCard.tsx` |
+|                aria-live= | `src/components/admin/connections/IntegrationHealthCard.tsx` |
+| ; import {   Tooltip,   TooltipContent,   TooltipProvider,   TooltipTrigger, } from  | `src/components/admin/connections/IntegrationHealthCard.tsx` |
+| Falha: ${e.message} | `src/components/admin/connections/SlowQueryAlertsPanel.tsx` |
+| Não foi possível copiar | `src/components/admin/connections/SmokeTestChecklist.tsx` |
+| Falha ao reiniciar: ${e.message} | `src/components/admin/connections/TopQueriesPanel.tsx` |
+| useCredentialsSource must be used inside CredentialsSourceFilterProvider | `src/components/admin/connections/useCredentialsSource.ts` |
+| Nenhum dado disponível para exportação | `src/components/analytics/ABCAnalysis.tsx` |
+| Preencha todos os campos | `src/components/analytics/ObjectionsLibrary.tsx` |
+|                  className= | `src/components/assistant/PersonalAssistantDrawer.tsx` |
+| Erro de voz | `src/components/assistant/SalesAssistantChat.tsx` |
+|        aria-live= | `src/components/auth/IdleWarningBanner.tsx` |
+| Ações automáticas exigem template preenchido | `src/components/cadences/CadenceStepRow.tsx` |
+| Título deve ter pelo menos 3 caracteres | `src/components/cadences/CadenceStepRow.tsx` |
+| Erro ao carregar regras de contato: ${error.message} | `src/components/cadences/ContactRulesDialog.tsx` |
+| Erro: ${e instanceof Error ? e.message : String(e)} | `src/components/cadences/ContactRulesDialog.tsx` |
+| Usuário não autenticado | `src/components/cadences/ContactRulesDialog.tsx` |
+| Vendedor não encontrado | `src/components/cadences/ContactRulesDialog.tsx` |
+| Corrija os erros nas etapas | `src/components/cadences/CreateCadenceDialog.tsx` |
+| Corrija os erros nas novas etapas | `src/components/cadences/EditCadenceDialog.tsx` |
+| Cadência e nome são obrigatórios | `src/components/cadences/EnrollmentRulesDialog.tsx` |
+| Erro ao executar auto-enrollment | `src/components/cadences/EnrollmentRulesDialog.tsx` |
+| Não foi possível identificar o vendedor responsável. | `src/components/clients/Client360HealthNbaSection.tsx` |
+| Erro ao aceitar lead | `src/components/closer/CloserHandoffs.tsx` |
+| Erro ao cancelar batalha | `src/components/competitive/BattleArena.tsx` |
+| Erro ao atualizar batalha | `src/components/competitive/CreateBattleDialog.tsx` |
+| Erro ao iniciar batalha | `src/components/competitive/CreateBattleDialog.tsx` |
+| Selecione pelo menos 2 gladiadores | `src/components/competitive/CreateBattleDialog.tsx` |
+| Selecione uma data de encerramento | `src/components/competitive/CreateBattleDialog.tsx` |
+| Usuário não identificado | `src/components/competitive/CreateBattleDialog.tsx` |
+| Não foi possível entrar na liga | `src/components/competitive/LeagueSystem.tsx` |
+| Erro ao criar aposta | `src/components/competitive/PerformanceBets.tsx` |
+| No salesperson | `src/components/competitive/PerformanceBets.tsx` |
+| Erro ao girar a roda | `src/components/competitive/PrizeWheel.tsx` |
+| Erro ao criar torneio | `src/components/competitive/TournamentBrackets.tsx` |
+| Erro ao enviar kudos | `src/components/competitive/WallOfFame.tsx` |
+| Erro ao enviar feedback. | `src/components/conversational/CallFeedbackForm.tsx` |
+| Por favor, adicione um comentário. | `src/components/conversational/CallFeedbackForm.tsx` |
+| Arquivo excede 50MB | `src/components/conversational/CallRecordingUploader.tsx` |
+| Formato não suportado. Use MP3, WAV, WEBM, OGG ou M4A. | `src/components/conversational/CallRecordingUploader.tsx` |
+|              className= | `src/components/conversational/LiveIntelligenceFeed.tsx` |
+| Intervalo inválido | `src/components/customer-success/CustomerSuccess360Hub.tsx` |
+| ${provider}: ${partes.join( | `src/components/customer-success/HelpdeskConnectorPanel.tsx` |
+| Falha em ${provider}: ${err instanceof Error ? err.message :  | `src/components/customer-success/HelpdeskConnectorPanel.tsx` |
+| Falha: ${err instanceof Error ? err.message :  | `src/components/customer-success/HelpdeskConnectorPanel.tsx` |
+| Falha: ${err instanceof Error ? err.message :  | `src/components/customer-success/SurveyTriggerDialog.tsx` |
+| Informe o email do contato | `src/components/customer-success/SurveyTriggerDialog.tsx` |
+|                    >                     <X className= | `src/components/dashboard/AlertsPanel.tsx` |
+| Erro ao limpar histórico | `src/components/dashboard/FuturisticSpeedometerDashboard.tsx` |
+| Erro ao salvar configurações | `src/components/dashboard/FuturisticSpeedometerDashboard.tsx` |
+| Erro ao carregar logs de integração | `src/components/dashboard/IntegrationStatusPanel.tsx` |
+| logs_indisponiveis | `src/components/dashboard/IntegrationStatusPanel.tsx` |
+| Erro ao executar simulação | `src/components/debug/WebhookSimulationPanel.tsx` |
+| Número de telefone ausente | `src/components/dialer/ClickToCallButton.tsx` |
+| Twilio não configurado | `src/components/dialer/ClickToCallButton.tsx` |
+| Preencha todos os campos obrigatórios | `src/components/gamification/CreateChallengeDialog.tsx` |
+| Erro ao gerar desafios | `src/components/gamification/DailyChallengesCard.tsx` |
+|        aria-live= | `src/components/layout/ProductionDbWarningBanner.tsx` |
+| Erro na extração de dados. | `src/components/lead-scoring/LeadNeuralDossier.tsx` |
+| Erro ao gerar relatório CSV. | `src/components/lead-scoring/LeadScoringDashboard.tsx` |
+|  \|\| n.metadata?.is_competition_alert;    return (     <div       className={cn(          | `src/components/notifications/NotificationCenter.tsx` |
+| Erro ao enviar:  | `src/components/notifications/NotificationPreferenceCard.tsx` |
+| High Render Latency | `src/components/performance/PerformanceMonitor.tsx` |
+| Performance Drop Detected | `src/components/performance/PerformanceMonitor.tsx` |
+| Créditos de IA esgotados. | `src/components/pipeline/AtRiskDealsPanel.tsx` |
+| Erro ao analisar deal | `src/components/pipeline/AtRiskDealsPanel.tsx` |
+| Limite de requisições atingido. Tente novamente em alguns minutos. | `src/components/pipeline/AtRiskDealsPanel.tsx` |
+|  className= | `src/components/pipeline/InactivityPanel.tsx` |
+| Erro ao encaminhar lead | `src/components/pipeline/QuickActionsMenu.tsx` |
+| Erro ao executar macro | `src/components/pipeline/QuickActionsMenu.tsx` |
+| >             Não foi possível carregar a receita ganha dos últimos {SCENARIO_BASELINE_DAYS}{ | `src/components/predictive/PredictiveScenarioPlanner.tsx` |
+| Falha ao enviar orçamento: ${e instanceof Error ? e.message :  | `src/components/quotes/QuoteCard.tsx` |
+| Orçamento enviado${destino}, mas SEM o PDF anexado. Gere o PDF novamente ou envie o arquivo manualmente. | `src/components/quotes/QuoteCard.tsx` |
+| Orçamento não enviado — ${detail \|\|  | `src/components/quotes/QuoteCard.tsx` |
+| Link do PDF inválido nesta cotação | `src/components/quotes/QuoteDetailDialog.tsx` |
+| Sem acesso ao PDF desta cotação | `src/components/quotes/QuoteDetailDialog.tsx` |
+|              >               <motion.div                 aria-hidden                 className= | `src/components/race/LeaderTakeoverCelebration.tsx` |
+|                  >                   <motion.div                     aria-hidden                     className= | `src/components/race/OvertakeHighlight.tsx` |
+|  className= | `src/components/race/RacePanelErrorBoundary.tsx` |
+| Cópia para clipboard não suportada neste navegador. | `src/components/race/SeasonRecapCard.tsx` |
+| Erro: ${e instanceof Error ? e.message :  | `src/components/race/admin/SeasonRulesPanel.tsx` |
+| Falha ao enviar | `src/components/ranking/SendRankingNotificationsButton.tsx` |
+| Nome obrigatório | `src/components/reporting/ReportBuilder.tsx` |
+| Selecione ao menos uma coluna | `src/components/reporting/ReportBuilder.tsx` |
+| Email inválido | `src/components/reporting/ScheduledReportFormDialog.tsx` |
+| Email já adicionado | `src/components/reporting/ScheduledReportFormDialog.tsx` |
+| Não foi possível gerar link | `src/components/reporting/ScheduledReportRunsDrawer.tsx` |
+| Erro ao salvar configurações | `src/components/reports/EmailReportConfig.tsx` |
+| Informe um email | `src/components/reports/EmailReportConfig.tsx` |
+| Usuário não autenticado | `src/components/reports/EmailReportConfig.tsx` |
+| Forecast ainda não calculado | `src/components/revenue-intelligence/ForecastNarrative.tsx` |
+| Resposta vazia da IA | `src/components/revenue-intelligence/ForecastNarrative.tsx` |
+| Cliente sem e-mail cadastrado. | `src/components/sales/AIEmailDialog.tsx` |
+| Cliente sem vínculo cadastrado. | `src/components/sales/AIEmailDialog.tsx` |
+| Erro ao gerar e-mail com IA | `src/components/sales/AIEmailDialog.tsx` |
+| Falha ao enviar e-mail | `src/components/sales/AIEmailDialog.tsx` |
+| Erro ao carregar templates | `src/components/sales/cadence/CadenceAlertConfig.tsx` |
+| Erro ao excluir | `src/components/sales/cadence/CadenceAlertConfig.tsx` |
+| Erro ao salvar:  | `src/components/sales/cadence/CadenceAlertConfig.tsx` |
+| Nome e conteúdo são obrigatórios | `src/components/sales/cadence/CadenceAlertConfig.tsx` |
+| Preencha todos os campos obrigatórios | `src/components/sales/cadence/CadenceFunnelConfig.tsx` |
+| Erro ao carregar regras | `src/components/sales/cadence/CadenceOutcomeConfig.tsx` |
+| Erro ao excluir | `src/components/sales/cadence/CadenceOutcomeConfig.tsx` |
+| Erro:  | `src/components/sales/cadence/CadenceOutcomeConfig.tsx` |
+| Erro ao processar evento no banco | `src/components/sales/cadence/CadenceSimulationDialog.tsx` |
+| Selecione um lead para a simulação | `src/components/sales/cadence/CadenceSimulationDialog.tsx` |
+|  className= | `src/components/sales/cadence/CadenceTemplateManager.tsx` |
+| Por favor, preencha o nome e o conteúdo do template. | `src/components/sales/cadence/CadenceTemplateManager.tsx` |
+| Seu usuário não está vinculado a um vendedor. | `src/components/sales/cadence/CadenceTemplateManager.tsx` |
+| ; import { Clock, ShieldAlert, Zap, Save, Loader2 } from  | `src/components/sales/cadence/ContactFrequencyRules.tsx` |
+| Erro ao salvar regras de frequência: ${e instanceof Error ? e.message : String(e)} | `src/components/sales/cadence/ContactFrequencyRules.tsx` |
+| Erro ao salvar qualificação:  | `src/components/sdr/MQLQualificationForm.tsx` |
+| Handoff necessário | `src/components/sdr/MQLQualificationForm.tsx` |
+| Nenhum lead selecionado | `src/components/sdr/MQLQualificationForm.tsx` |
+| Preencha os campos obrigatórios | `src/components/sdr/MQLQualificationForm.tsx` |
+| Erro ao agendar bloco de foco. | `src/components/sdr/PredictiveSuccessMap.tsx` |
+| Você precisa estar logado para agendar blocos. | `src/components/sdr/PredictiveSuccessMap.tsx` |
+| Erro ao atualizar threshold | `src/components/sdr/SDRAlertHistory.tsx` |
+| Valor inválido | `src/components/sdr/SDRAlertHistory.tsx` |
+| Erro ao testar alertas | `src/components/sdr/TestSDRAlertButton.tsx` |
+| Arquivo inválido | `src/components/search/VisualSearchButton.tsx` |
+| Falha na busca visual | `src/components/search/VisualSearchButton.tsx` |
+| Imagem muito grande | `src/components/search/VisualSearchButton.tsx` |
+| Endereço IP inválido | `src/components/security/BlockedIPsPanel.tsx` |
+| Informe o motivo do bloqueio | `src/components/security/BlockedIPsPanel.tsx` |
+|  className= | `src/components/security/BlockedRegionsPanel.tsx` |
+| Erro ao atualizar:  | `src/components/security/GeoBlockingManager.tsx` |
+| Erro ao remover país:  | `src/components/security/GeoBlockingManager.tsx` |
+| País não encontrado | `src/components/security/GeoBlockingManager.tsx` |
+| Erro ao remover IP | `src/components/security/IPWhitelistManager.tsx` |
+| ; import { knownDeviceService } from  | `src/components/security/KnownDevices.tsx` |
+| Erro ao atualizar dispositivo | `src/components/security/KnownDevices.tsx` |
+| Erro ao remover dispositivo | `src/components/security/KnownDevices.tsx` |
+| ; import { Skeleton } from  | `src/components/security/MFASetup.tsx` |
+| Código deve ter 6 dígitos | `src/components/security/MFASetup.tsx` |
+| Número de telefone inválido | `src/components/security/MFASetup.tsx` |
+| ; import { CheckCircle2, Smartphone } from  | `src/components/security/MFATotpTab.tsx` |
+| Código deve ter 6 dígitos | `src/components/security/MFATotpTab.tsx` |
+| Código inválido | `src/components/security/MFAVerification.tsx` |
+| Erro ao aprovar:  | `src/components/security/PasswordResetApproval.tsx` |
+| Erro ao rejeitar:  | `src/components/security/PasswordResetApproval.tsx` |
+| ; import { useReauthentication } from  | `src/components/security/ReauthDialog.tsx` |
+| ; import { useSessionManagement } from  | `src/components/security/SessionManager.tsx` |
+| API não configurada | `src/components/settings/AIAssistantSettings.tsx` |
+| Erro ao testar voz | `src/components/settings/AIAssistantSettings.tsx` |
+| Erro ao testar alerta | `src/components/settings/AccessDeniedLogs.tsx` |
+| Nome da companhia é obrigatório | `src/components/settings/ApiIntegrationSettings.tsx` |
+| Preencha todos os campos | `src/components/settings/CustomFieldsManager.tsx` |
+| Erro ao criar flag | `src/components/settings/FeatureFlagsAdmin.tsx` |
+| Erro ao salvar | `src/components/settings/FeatureFlagsAdmin.tsx` |
+| Apenas administradores podem alterar as configurações. | `src/components/settings/FollowUpSettings.tsx` |
+| Erro ao atualizar configurações:  | `src/components/settings/FollowUpSettings.tsx` |
+| Acesso negado. | `src/components/settings/FollowUpTerritoryRules.tsx` |
+| Erro ao adicionar regra:  | `src/components/settings/FollowUpTerritoryRules.tsx` |
+| Erro ao atualizar permissão | `src/components/settings/PermissionMatrix.tsx` |
+| Erro ao atualizar permissões | `src/components/settings/PermissionMatrix.tsx` |
+| Erro ao salvar | `src/components/settings/SecurityAlertSettings.tsx` |
+| Settings not found | `src/components/settings/SecurityAlertSettings.tsx` |
+| Valores inválidos | `src/components/settings/SecurityAlertSettings.tsx` |
+|            aria-live= | `src/components/shared/GlobalErrorBoundary.tsx` |
+| Selecione pelo menos uma tarefa | `src/components/tasks/RescheduleDialog.tsx` |
+|      className={cn(alertVariants({ variant }), className)}     {...props}   /> )); Alert.displayName =  | `src/components/ui/alert.tsx` |
+| useChart must be used within a <ChartContainer /> | `src/components/ui/chart.tsx` |
+| useFormField should be used within <FormField> | `src/components/ui/form.tsx` |
+| useSidebar must be used within a SidebarProvider. | `src/components/ui/sidebar.tsx` |
+| Erro ao atualizar | `src/components/vendedores/GoalEditDialog.tsx` |
+| Vendedor não selecionado | `src/components/vendedores/GoalEditDialog.tsx` |
+| Erro ao cadastrar | `src/components/vendedores/SalespersonForm.tsx` |
+| Erro ao aplicar insight | `src/components/win-loss/ActionableInsightsPanel.tsx` |
+| Falha ao copiar | `src/components/win-loss/ReplayInvocationsPanel.tsx` |
+| Cole o ID do dead-letter para buscar. | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
+| Falha ao copiar | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
+| ID inválido — esperado um UUID. | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
+| Limite de ${BULK_REPLAY_HARD_CAP} itens por reenvio (selecionado: ${ids.length}). | `src/components/win-loss/WebhookDeadLetterPanel.tsx` |
+| Erro ao reenviar webhooks. | `src/components/win-loss/WebhookDeliveriesDrawer.tsx` |
+|              className= | `src/components/win-loss/WebhookHealthPanel.tsx` |
+| … +743 linhas — lista completa em `context.json` | |
+
+## J. Controle de acesso no código (checagens de perfil/permissão)
+
+| Valor comparado | Arquivo |
+|---|---|
+| `selectedRole` | `src/components/analytics/PerformanceComparison.tsx` |
+| `user` | `src/components/assistant/MessageBubble.tsx` |
+| `user` | `src/components/assistant/PersonalAssistantDrawer.tsx` |
+| `assistant` | `src/components/assistant/SalesAssistantChat.tsx` |
+| `dev` | `src/components/auth/DevOnly.tsx` |
+| `role` | `src/components/auth/ProtectedRoute.tsx` |
+| `sdr` | `src/components/closer/SDRHandoffContext.tsx` |
+| `closer` | `src/components/dashboard/DashboardHeader.tsx` |
+| `hybrid` | `src/components/dashboard/DashboardHeader.tsx` |
+| `sdr` | `src/components/dashboard/DashboardHeader.tsx` |
+| `champion` | `src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx` |
+| `economic` | `src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx` |
+| `technical` | `src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx` |
+| `role` | `src/components/deal-intelligence/committee/RoleCoverageMatrix.tsx` |
+| `admin` | `src/components/mobile/MobileDrawer.tsx` |
+| `manager` | `src/components/mobile/MobileDrawer.tsx` |
+| `admin` | `src/components/organisms/AppSidebar.tsx` |
+| `manager` | `src/components/organisms/AppSidebar.tsx` |
+| `closer` | `src/components/pipeline/QuickActionsMenu.tsx` |
+| `hybrid` | `src/components/pipeline/QuickActionsMenu.tsx` |
+| `closer` | `src/components/portfolio/AssignClientDialog.tsx` |
+| `hybrid` | `src/components/portfolio/AssignClientDialog.tsx` |
+| `sdr` | `src/components/roi/ROIRankingList.tsx` |
+| `closer` | `src/components/sales/CreateSaleDialog.tsx` |
+| `hybrid` | `src/components/sales/CreateSaleDialog.tsx` |
+| `sdr` | `src/components/sales/CreateSaleDialog.tsx` |
+| `closer` | `src/components/sdr/MQLQualificationForm.tsx` |
+| `hybrid` | `src/components/sdr/MQLQualificationForm.tsx` |
+| `denied` | `src/components/security/PushNotificationSettings.tsx` |
+| `denied` | `src/components/settings/BrowserPushSettings.tsx` |
+| `granted` | `src/components/settings/BrowserPushSettings.tsx` |
+| `admin` | `src/components/settings/PermissionMatrix.tsx` |
+| `permissionId` | `src/components/settings/PermissionMatrix.tsx` |
+| `role` | `src/components/settings/PermissionMatrix.tsx` |
+| `hybrid` | `src/components/teams/CreateTeamDialog.tsx` |
+| `sdr` | `src/components/teams/CreateTeamDialog.tsx` |
+| `hybrid` | `src/components/teams/EditTeamDialog.tsx` |
+| `sdr` | `src/components/teams/EditTeamDialog.tsx` |
+| `closer` | `src/components/vendedores/RankingGridItem.tsx` |
+| `sdr` | `src/components/vendedores/RankingGridItem.tsx` |
+| `default` | `src/hooks/useCelebration.ts` |
+| `granted` | `src/hooks/useCelebration.ts` |
+| `closer` | `src/hooks/useLeadAssignment.ts` |
+| `admin` | `src/hooks/usePermissions.ts` |
+| `manager` | `src/hooks/usePermissions.ts` |
+| `permission` | `src/hooks/usePermissions.ts` |
+| `granted` | `src/hooks/usePushNotifications.ts` |
+| `default` | `src/hooks/useSDRAlertNotifications.ts` |
+| `granted` | `src/hooks/useSDRAlertNotifications.ts` |
+| `granted` | `src/hooks/useSecurityAlertNotifications.ts` |
+| `admin` | `src/hooks/useUserRoles.ts` |
+| `closer` | `src/hooks/useUserRoles.ts` |
+| `hybrid` | `src/hooks/useUserRoles.ts` |
+| `manager` | `src/hooks/useUserRoles.ts` |
+| `role` | `src/hooks/useUserRoles.ts` |
+| `sdr` | `src/hooks/useUserRoles.ts` |
+| `closer` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `sdr` | `src/hooks/dashboard/useDashboardKPIsPeriod.ts` |
+| `closer` | `src/hooks/dashboard/useDashboardRedirect.ts` |
+| `hybrid` | `src/hooks/dashboard/useDashboardRedirect.ts` |
+| `sdr` | `src/hooks/dashboard/useDashboardRedirect.ts` |
+| `default` | `src/hooks/sales/useSalesRealtime.ts` |
+| `granted` | `src/hooks/sales/useSalesRealtime.ts` |
+| `null` | `src/pages/FeatureFlagsAdmin.tsx` |
+| `sdr` | `src/pages/Index.tsx` |
+| `admin` | `src/pages/Metas.tsx` |
+| `manager` | `src/pages/Metas.tsx` |
+| `user` | `src/pages/MeuAssistente.tsx` |
+| `closer` | `src/pages/Portfolio.tsx` |
+| `hybrid` | `src/pages/Portfolio.tsx` |
+| `authenticated` | `supabase/functions/_shared/auth-client.ts` |
+| `champion` | `supabase/functions/account-engagement-aggregator/index.ts` |
+| `decision_maker` | `supabase/functions/account-engagement-aggregator/index.ts` |
+| `blocker` | `supabase/functions/calculate-committee-coverage/index.ts` |
+| `string` | `supabase/functions/nlq-query/index.ts` |
+| `null` | `supabase/functions/ranking-api/index.ts` |
+| `assistant` | `supabase/functions/sales-assistant-chat/index.ts` |
+| `closer` | `supabase/functions/sales-assistant-chat/index.ts` |
+| `sdr` | `supabase/functions/sales-assistant-chat/index.ts` |
+| `user` | `supabase/functions/sales-assistant-chat/index.ts` |
+| `create` | `supabase/migrations/20251228000002_advanced_permissions.sql` |
+| `admin` | `supabase/migrations/20260417193322_744fd297-7c0e-4c6d-8ce7-79fb68e00dca.sql` |
+| `manager` | `supabase/migrations/20260417193322_744fd297-7c0e-4c6d-8ce7-79fb68e00dca.sql` |
+| `admin` | `supabase/migrations/20260417195120_e6042ca1-c9ed-4411-ad92-08f88fff9a24.sql` |
+| `manager` | `supabase/migrations/20260417195120_e6042ca1-c9ed-4411-ad92-08f88fff9a24.sql` |
+| `admin` | `supabase/migrations/20260708125556_bff05f17-7b7e-4b33-a72e-b37ea1147c87.sql` |
+| `admin` | `supabase/migrations/20260708125950_37e29cae-9643-4f28-8d79-8e53d534207c.sql` |
+| `admin` | `supabase/migrations/20260708131452_51c83881-2872-405e-b486-a81d212174e6.sql` |
+| `admin` | `supabase/migrations/20260708132809_4962962a-5310-4b63-9686-b7952f4b3ce3.sql` |
+| `admin` | `supabase/migrations/20260708132928_792c1922-0e95-43a9-a639-0e0a6ea7897b.sql` |
+| `admin` | `supabase/migrations/20260708133041_2f01ba16-b10f-4769-87d3-bff881b9ac57.sql` |
+| `admin` | `supabase/migrations/20260708133313_898cab6d-d606-4161-8094-150091e9e683.sql` |
+| `admin` | `supabase/migrations/20260710142058_6b19ba08-4a71-42a5-8e9e-b029b6f72f4d.sql` |
+| `admin` | `supabase/migrations/20260710142606_502f6e24-0b43-463f-9cc3-202ff44796a6.sql` |
+| `admin` | `supabase/migrations/20260711151406_fd14194a-1b24-422f-bd8a-c274b1fe60e6.sql` |
+| `admin` | `supabase/migrations/20260712232718_6cfc1884-5c14-4d44-b3b3-ba91edde064a.sql` |
+| `admin` | `supabase/migrations/20261027120000_sales_status_canonizacao_rpcs.sql` |
+| `manager` | `supabase/migrations/20261027120000_sales_status_canonizacao_rpcs.sql` |
+| `admin` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
+| `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
+| `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
+
+## K. Testes como especificação (2372 testes em 321 arquivos — nomes completos em `context.json`)
+
+| Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
+|---|---|---|
+| `tests/e2e/pages-reports-hubs.spec.ts` | 61 | Dashboard — Visão Geral · carrega sem crash · title da página correto · Relatórios … |
+| `tests/e2e/pages-admin-config.spec.ts` | 54 | Configurações — System Core · carrega heading  · title da página correto · mostra tabs de configuração … |
+| `tests/e2e/pages-bi-analytics.spec.ts` | 45 | BI Vendedor · carrega heading  · title da página correto · BI SDR … |
+| `src/hooks/reports/salesReportHelpers.test.ts` | 44 | salesReportHelpers.buildKpis · agrega apenas vendas ganhas (completed/won/closed) na receita · devolve zeros num array vazio · trata amount nulo como zero … |
+| `src/lib/mergeTags.test.ts` | 33 | applyMergeTags · substitui tags de cliente · faz fallback para sale.client_name se client.name ausente · mostra placeholder [x] quando ausente … |
+| `tests/e2e/pages-customer-success.spec.ts` | 31 | Customer Success Hub · carrega página sem crash · title da página correto · NPS & Satisfação … |
+| `src/lib/revenueForecast/forecastEngine.test.ts` | 28 | computeRevenueForecast · produz horizonte solicitado · respeita bounds do horizonte (1-24) · usa defaults quando opts não fornecido (cobre horizon ?? 3 e simulations ?? 1000) … |
+| `tests/e2e/pages-automation-ai.spec.ts` | 26 | Automation Builder · carrega heading  · title da página correto · mostra botão Novo Workflow … |
+| `src/hooks/abm/useAccounts.test.tsx` | 25 | useCreateAccount · vendedor: grava owner_id = vendedor logado (exigido pela RLS de accounts) · admin/gestor sem vendedor vinculado: segue com owner_id null · owner_id vindo no payload é respeitado, sem consultar o vendedor logado … |
+| `src/lib/staleAssetRecovery.test.ts` | 24 | isRecoverableAssetError · recognizes failed dynamic import pattern · recognizes importing module script failed · recognizes loading chunk errors … |
+| `src/lib/validators/brDocuments.test.ts` | 24 | isValidCPF · aceita CPF válido: %s · rejeita CPF com dígito verificador errado: %s · rejeita CPF com tamanho ou conteúdo inválido: %s … |
+| `tests/e2e/pages-gamification.spec.ts` | 23 | Ranking Competitivo — Circuito de Vencedores · carrega heading · title da página correto · mostra tabs de ranking … |
+| `scripts/codemod-typography.test.mjs` | 22 | sem --write: só simula · h1 com tamanho+peso vira o token · classes de layout e cor são mantidas · variantes com prefixo (md:, hover:, !) ficam INTEIRAS — antes sobrava  … |
+| `src/lib/markupHelpers.test.ts` | 22 | markupHelpers · computeMarkupPct · calcula markup positivo · retorna 0 quando amount = custo … |
+| `src/lib/gamification.test.ts` | 20 | getLevelFromXP · retorna nível 1 para XP 0 · retorna nível correto no limiar inferior · progressPercent aumenta dentro do nível … |
+| `tests/e2e/pages-critical-routes.spec.ts` | 20 | Dashboard SDR · carrega heading · title da página correto · Dashboard Closer … |
+| `scripts/db-audit/gen-migration-probes.test.mjs` | 19 | ALTER TABLE com vários ADD em uma linha carrega a tabela em todos · ALTER TABLE IF EXISTS não captura  · ALTER TABLE IF EXISTS com , ADD encadeado resolve a tabela certa · DROP CONSTRAINT + ADD CONSTRAINT na mesma statement resolve a tabela … |
+| `src/components/analytics/insightsDeDesempenho.test.ts` | 19 | variacao · devolve null quando nao ha base anterior · arredonda o percentual · formatarVariacao … |
+| `src/hooks/email/failedDraftsHelpers.test.ts` | 19 | isPermanentError · não classifica ausência de erro como permanente · marca  · mantém  … |
+| `src/hooks/email/recoveryRateHelpers.test.ts` | 19 | failureTypeLabel · traduz códigos conhecidos · devolve o código bruto quando desconhecido · isPermanentFailureType … |
+| `src/routes/routeAccess.test.ts` | 19 | routeAccess — paridade com o roteador · lista de rotas exclusivas de admin bate com os wrappers <Admin> · lista de rotas de gestor bate com os wrappers <Manager> · nenhuma rota aparece nas duas listas … |
+| `src/components/conversational/intentHelpers.test.ts` | 18 | derivarIntents — intents a partir do banco, sem instante inventado · sem fonte nenhuma devolve lista vazia · objecao entra sem instante, porque objections_summary nao tem timestamp · categoria diferente de preço vira followup … |
+| `src/lib/workflows/nos.test.ts` | 18 | vocabulário front × edge · oferece exatamente as ações que o executor suporta · oferece estágios de venda reais · tipoDoNo … |
+| `tests/e2e/pages-crm-core.spec.ts` | 18 | Vendas — Deals Pipeline · carrega heading e filtros · title da página correto · Clientes — Client Hub … |
+| `src/components/gamification/decidirCelebracao.test.ts` | 17 | decidirLevelUp · celebra quando o nivel realmente sobe · NAO celebra quando ganha XP sem trocar de nivel · NAO celebra quando falta o XP antigo — o caso do REPLICA IDENTITY default … |
+| `src/lib/orderTracking/stages.test.ts` | 17 | stages catálogo · OPERATIONAL_STAGES tem 8 estágios com order 1-8 · FINANCIAL_STAGES tem 4 estágios · POST_SALE_STAGES tem 3 estágios … |
+| `src/components/pipeline/motivoDePerda.test.ts` | 16 | vocabulario · tem  · pede concorrente so nos dois motivos que citam concorrente · pede detalhe so em  … |
+| `src/components/reporting/funnelReportHelpers.test.ts` | 16 | funnelReportHelpers.computeStageDeltas · calcula delta absoluto, percentual, valor e conversão por estágio · trata previous ausente como zero (novo estágio ganha 100%) · retorna 0% quando previous é 0 e current também … |
+| `src/hooks/assistant/usePersonalAssistantHelpers.test.ts` | 16 | parseSSELine · extrai delta.content de linha data: · retorna string vazia para [DONE] · retorna string vazia para linha sem prefixo data: … |
+| `src/services/salesService.test.ts` | 16 | salesService.getSales · mapeia rows do Supabase para o formato do domínio · faz fallback para client_name/product_name quando joins vêm nulos · sanitiza o searchTerm (remove vírgulas/parênteses) e chama .or() … |
+| `supabase/functions/cron-failure-alerter/index.test.ts` | 16 | fn_cron_expected_interval → cada schedule mapeia para o intervalo correto · fn_cron_stalled_threshold → 5min job usa piso de 30min · fn_cron_stalled_threshold → 15min job usa 30min (2× intervalo) · fn_cron_stalled_threshold → 30min job usa 60min (2× intervalo) … |
+| `src/lib/winloss/riskReasons.test.ts` | 15 | getReasonKindMeta · todos os códigos retornam meta com label + variant · STAGNATION_HIGH tem contribMax=50 e source=stagnation · COMPETITOR_PRESSURE tem source=competitor e variant=destructive … |
+| `src/pages/objecoesCriticas.test.ts` | 15 | motivosDePerda · lista vazia sem perda no periodo · ignora perda sem motivo registrado · ordena por frequencia e calcula a fatia … |
+| `src/pages/winLossInsights.test.ts` | 15 | percentual · arredonda para inteiro · não divide por zero nem devolve NaN · destaque de ganho … |
+| `src/test/quote-conversion-errors.test.ts` | 15 | parseConvertQuoteError · extrai código de  · devolve UNKNOWN para mensagens sem prefixo, vazias ou desconhecidas · tolera espaços em branco antes do prefixo … |
+| `src/components/clients/OrderDetailsDialog.test.tsx` | 14 | OrderDetailsDialog — exportar detalhes · exporta os campos que existem de verdade no pedido · nao promete comprovante: o rotulo diz o que o botao entrega · OrderDetailsDialog — historico de etapas … |
+| `src/components/pipeline/DealCard.test.tsx` | 14 | DealCard — sem dado inventado · não mostra comitê fictício, selo RevOps nem ações falsas · mostra a contagem real de stakeholders do deal · abre o WhatsApp com o telefone cadastrado do cliente … |
+| `src/components/purchase-intelligence/resumoFinanceiro.test.ts` | 14 | chaveDoCliente · prefere o id · cai para o nome normalizado quando nao ha id · devolve null sem id e sem nome … |
+| `src/lib/winloss/riskSeverity.test.ts` | 14 | deriveSeverity — matriz de severidade Win/Loss · classifica como critical apenas quando final≥80 E conf≥0.7 · classifica como high para final entre 65 e 79 (independente de conf) · classifica como medium para final entre 50 e 64 … |
+| `src/lib/winloss/winlossContract.test.ts` | 14 | contrato front/edge — severity · deriveSeverity (front) === severityFromScore (edge) para toda a grade · adapter score-only do front (conf=1) === edge com conf plena · SEVERITY_RULES (tabela UI) bate com o contrato em toda a grade … |
+| `src/test/regressions.test.ts` | 14 | Regression: ABC Analysis · handles empty performance array · handles zero total revenue · classifies by Pareto 80/15/5 … |
+| `src/test/smoke-target-helpers.test.ts` | 14 | isAccessDenied · detecta códigos de negação do PostgREST · detecta mensagens de RLS/JWT · ignora erros não relacionados a acesso … |
+| `scripts/graphify/graphify-utils.test.mjs` | 13 | aceita caminho dentro da raiz e recusa travessia · valida inteiro positivo · exige a versão completa e exata do Graphify · recusa arestas órfãs e ids repetidos … |
+| `src/hooks/email/campaignDeliveryHelpers.test.ts` | 13 | campaignDeliveryHelpers · toFiniteNumber trata nulos, strings e NaN · normalizeDeliveryRow preenche defaults seguros · failureRate calcula sobre o total processado … |
+| `src/hooks/email/emailOptOutMetricsHelpers.test.ts` | 13 | aggregateOptOutMetrics · retorna estrutura vazia coerente sem registros · conta janelas de 7 e 30 dias corretamente · calcula delta percentual contra os 7 dias anteriores … |
+| `src/hooks/sales/useSalesEnablement.test.tsx` | 13 | useSalesEnablement — editar, arquivar e reativar materiais · lista só materiais ativos por padrão e só arquivados quando pedido · edita pelo id e grava campos vazios como null · falha ao editar quando a RLS bloqueia (0 linhas) … |
+| `src/lib/validators/brSchemas.test.ts` | 13 | brPhoneField · aceita campo vazio (opcional):  · brCpfOrCnpjField · aceita documento válido: %s … |
+| `supabase/functions/_shared/retry-policy.test.ts` | 13 | erros permanentes são reconhecidos · erros transitórios não são permanentes · já enviado é ignorado · sem erro é ignorado … |
+| `tests/e2e/pages-sales-commerce.spec.ts` | 13 | Orçamentos — CPQ Engine · carrega heading  · title da página correto · mostra filtros de status … |
+| `src/components/sales/cadence/CadenceTemplateManager.test.tsx` | 12 | CadenceTemplateManager (message_templates) · mostra estado vazio sem template fictício · mostra erro com opção de tentar novamente · lista os templates reais do banco … |
+| `src/hooks/useUnsavedDialogGuard.test.ts` | 12 | useUnsavedDialogGuard · sem nada digitado, fecha direto e não pergunta · com dado digitado, clique fora NÃO fecha o diálogo · sem dado digitado, clique fora fecha normalmente (comportamento do Radix) … |
+| `src/hooks/useUserRoles.test.ts` | 12 | pickHighestRole · o papel desconhecido do caso vem antes de admin na ordenacao · escolhe admin entre admin e salesperson · ignora papel fora da lista conhecida que viria antes de admin no alfabeto … |
+| `src/lib/bi/markupOverviewHelpers.test.ts` | 12 | aggregateMarkupOverview · lista vazia → resumo zerado e sem vendedores · agrupa média por vendedor e ordena desc · conta vendas críticas abaixo do limiar … |
+| `src/lib/log/pii.test.ts` | 12 | maskEmail · preserva primeira e última letra do local + domínio · retorna vazio para entrada nula e *** para formato inválido · maskPhone … |
+| `supabase/functions/_shared/campaign-health.test.ts` | 12 | percent protege contra divisão por zero · campanha saudável não gera alertas · snapshot inválido não gera alertas · opt-out acima do limiar gera warning e crítico … |
+| `supabase/functions/receive-design-sync/mapping.test.ts` | 12 | isUuid aceita uuid v4 minusculo · isUuid rejeita string vazia, null e uuid truncado · schema aceita o payload completo que o Promo Design emite · toDesignRow traduz todos os campos do payload … |
+| `scripts/lib/seguranca-processo.test.mjs` | 11 | resolverExecutavel devolve caminho absoluto existente igual ao do shell · resolverExecutavel lanca para comando inexistente · estaDentro aceita a raiz e subpastas · estaDentro recusa  … |
+| `src/hooks/useRunRateProjection.test.ts` | 11 | computeRunRateProjection · primeiro dia do mês: paceDaily = mtd, projeta para todos os dias do mês · meio do mês com bom ritmo: confidence media, projeção acima da meta · gap grande: dailyPaceRequired calculado corretamente … |
+| `src/hooks/sales/useContactFrequencyRules.test.tsx` | 11 | parseContactRules / serializeContactRules · retorna null quando não há regras salvas · lê o formato gravado por ContactRulesDialog e completa o que falta com o padrão · ignora valores inválidos no jsonb … |
+| `src/lib/navigationGuard.test.tsx` | 11 | navigationGuard · requestNavigation executa direto sem sujeira · requestNavigation confirma antes de sair com sujeira · requestNavigation bloqueia quando o usuário cancela … |
+| `src/lib/auth/passwordErrorMessages.test.ts` | 11 | classifyPasswordError · returns unknown for null/undefined · detects HIBP leaked password via message · detects HIBP via weak_password code even when message is empty … |
+| `src/lib/winloss/scenarioChartKey.test.ts` | 11 | buildScenarioChartKey · retorna scenario-empty quando data vazia · retorna scenario-empty quando fitN=0 mesmo com data · retorna scenario-insufficient com fitN < 3 … |
+| `src/pages/cicloDeVendas.test.ts` | 11 | mediaDoPipeline · devolve null sem estagio medido · ignora estagio com zero dia e arredonda a uma casa · comparativoDeEstagios … |
+| `src/services/comboService.test.ts` | 11 | comboService.getComboTier · retorna o maior tier cujo minActions foi atingido · não há gap entre tiers: todo count mapeia para algum tier · comboService.getComboTierIndex … |
+| `tests/e2e/pages-navigation.spec.ts` | 11 | Auth Page · mostra título de login · não redireciona para /auth quando já autenticado (redireciona para /) · Protected Routes — redirect anonymous users to /auth … |
+| `scripts/graphify/extract-code-only.test.mjs` | 10 | publica somente snapshot validado com metadados de origem · aceita escopo de arquivo regular e registra uma única entrada · recusa link simbólico intermediário antes de criar saída externa · recusa link simbólico aninhado no escopo antes de chamar o extrator … |
+| `src/components/analytics/semNumeroInventado.test.tsx` | 10 | painel de churn sem massa inventada · estado vazio em vez de cliente de exemplo · sem prop nenhuma também não inventa cliente · mostra o cliente medido quando existe risco … |
+| `src/components/customer-success/ChurnRiskDetailDialog.test.tsx` | 10 | ChurnRiskDetailDialog — fatores medidos, nao literais · mostra os fatores que a edge function calculou · nao mostra mais os tres fatores inventados · nao finge comparacao com benchmark de tier … |
+| `src/hooks/auth/useMfaEnforcement.test.ts` | 10 | deveExigirCadastroDeFator — guard de 2FA obrigatorio · flag desligada nao exige nada, mesmo sem fator · enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar · com fator verificado nao redireciona … |
+| `src/hooks/conversational/useLiveIntelligenceFeed.test.ts` | 10 | montarFeed — feed de inteligencia a partir do banco · nao inventa nada: sem linha no banco, feed vazio · transforma objecao, dica de coaching e momento-chave em cartoes · aceita objecao como objeto {text} e descarta item vazio … |
+| `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |
+| `src/test/action-items-viram-tarefas.test.ts` | 10 | ${FN}: action item vira tarefa, não atividade · não usa mais os literais que estouravam 22P02 · insere em public.tasks com task_type/task_status válidos · mapeia a prioridade PT-BR da IA para task_priority … |
+| `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
+| `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
+| `src/components/sequences/sendTimeHelpers.test.ts` | 9 | formatWindow · formata dia da semana e hora com dois digitos · usa interrogacao para dia fora da faixa · normalizeScore … |
+| `src/config/deployEnv.test.ts` | 9 | projectRefFromUrl · extrai o ref de uma URL de projeto Supabase · devolve null para o que não é projeto Supabase · isNonProductionBuildOnProductionDb … |
+| `src/hooks/useBackNavigation.test.ts` | 9 | resolveBackFallback · sobe um nível quando o último segmento é uuid (página de detalhe) · sobe um nível quando o último segmento é numérico · usa o override quando o prefixo não é rota de listagem … |
+| `src/hooks/useEligibleBonuses.test.ts` | 9 | evaluateBonus · rejects inactive · rejects individual bonus for other salesperson · milestone: achieved when mtdRevenue >= threshold … |
+| `src/hooks/useLoginRateLimiter.test.tsx` | 9 | useLoginRateLimiter · consome somente o resumo agregado e normaliza o e-mail · bloqueia enquanto lockout_until estiver no futuro · falha aberta quando o resumo não está disponível … |
+| `src/hooks/bi/useABCAnalysis.test.tsx` | 9 | useABCAnalysis · calcula a concentração dos maiores clientes a partir das vendas reais · não devolve insights, movimentações nem automações fictícias · concentração até o limiar documentado é informativa, não alerta … |
+| `src/hooks/bi/useClientVsIndustry.test.ts` | 9 | combinar — cliente x setor a partir da mesma RPC · cruza as metricas pelo nome e calcula o insight com a diferenca real · descarta metrica que existe num lado e nao no outro · descarta linha com valor nulo ou nao numerico em vez de virar NaN na tela … |
+| `src/components/analytics/ABCMatrixShift.test.ts` | 8 | buildAbcMatrixShifts · não gera nada quando falta uma das janelas · ignora cliente que não mudou de classe · ignora cliente ausente de uma das janelas (sem comparação possível) … |
+| `src/components/competitive/LeagueSystem.test.tsx` | 8 | LeagueSystem · não coloca vendedores sem inscrição na Liga Bronze · sem liga cadastrada não oferece botão de entrar e explica o motivo · inscreve o vendedor logado na liga de entrada ao clicar em Entrar na Liga … |
+| `src/components/purchase-intelligence/IntelligenceSettings.test.tsx` | 8 | IntelligenceSettings — diálogo que persiste parâmetros (etapa 107) · exibe os percentuais atuais em vez de texto fixo · salva o novo limiar de churn ao mover o slider · salva a frequência escolhida no seletor … |
+| `src/components/sales/cadence/ContactFrequencyRules.test.tsx` | 8 | ContactFrequencyRules · avisa que as regras ainda não são aplicadas automaticamente · marca os valores como padrão quando nada foi salvo · mostra as regras salvas no banco … |
+| `src/hooks/salesRealtimeUtils.test.ts` | 8 | awardSaleXP quando o servidor creditou primeiro · recupera o XP da venda em vez de devolver null · detecta a subida de nível pelo total menos o XP desta venda · não inventa subida de nível quando o crédito não cruzou limiar … |
+| `src/hooks/useDigitalSignatures.test.tsx` | 8 | useDigitalSignatures sem provedor configurado · não altera o status ao tentar enviar um documento · não permite registrar assinatura ou recusa pelo cliente · useDigitalSignatures — edição e remoção de signatários … |
+| `src/hooks/useFormDraft.test.tsx` | 8 | useFormDraft · restaura rascunho existente uma vez · não restaura nem grava com chave nula · primeira edição antes do debounce é gravada (baseline da montagem) … |
+| `src/hooks/useRegistrarPerda.test.ts` | 8 | useRegistrarPerda · grava motivo, concorrente e nota, e confirma a linha · zero linha com error null vira SEM_PERMISSAO · data null com error null tambem vira SEM_PERMISSAO … |
+| `src/hooks/admin/useQuoteToSaleInvariants.test.ts` | 8 | listarProblemas — invariantes de cotação → pedido · tudo em ordem nao gera problema nenhum · numero de pedido duplicado aparece com a contagem · venda orfa de cotacao e sinalizada … |
+| `src/hooks/dialer/useVoiceConsent.test.tsx` | 8 | useVoiceConsent · lê o consentimento pela mesma função que a edge function usa · não consulta nada quando o telefone é ausente · recusa quando o telefone não resolve nenhum titular … |
+| `src/lib/draftMigration.test.ts` | 8 | migrateLegacyDraft · retorna none quando não há legado · migra quando o destino não existe · migra por cima de destino que é só baseline vazio … |
+| `src/lib/markupSummary.test.ts` | 8 | summarizeMarkup · lista vazia → tudo zerado e sem média · classifica por faixa e ignora nulos na média · mediana com quantidade par usa a média central … |
+| `src/lib/winRate.test.ts` | 8 | winRate — fonte única da fórmula · calcula percentual entre deals decididos · retorna 0 quando não há deals decididos · retorna 100 quando só há vitórias … |
+| `src/pages/Index.test.tsx` | 8 | Dashboard Integration Tests · recalculates KPIs when period is changed · shows skeleton states while loading · handles data fetch failure and recovery … |
+| `src/pages/semFraseInventada.test.ts` | 8 | ClosingTimePage · nao afirma percentual fixo de gargalo · nao tem mais o array de benchmark de industria · usa o modulo medido … |
+| `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
+| `src/components/playbooks/PlaybookFormDialog.test.tsx` | 7 | PlaybookFormDialog — criação de playbook · salva o playbook com etapa e título e fecha o diálogo · só oferece as 4 etapas agrupadas pelo manager · sem título o Salvar fica desabilitado e nada é inserido … |
+| `src/hooks/useLeadRoutingEngine.test.ts` | 7 | regras de roteamento — RLS não pode passar por sucesso · criar regra barrada pela RLS (0 linhas) acusa falta de permissão · criar regra com permissão devolve o id e avisa que já vale · desligar regra barrada pela RLS acusa em vez de dizer  … |
+| `src/hooks/usePermissions.test.ts` | 7 | usePermissions · sem papel em user_roles devolve zero permissões (fail-closed) · lê a concessão do banco, não o JSON do papel · papel com zero linhas no banco perde o acesso (a matriz passa a valer) … |
+| `src/hooks/usePushPreferences.test.ts` | 7 | sanitizePushPreferences · devolve os padrões quando nada foi gravado · preserva escolhas válidas e descarta lixo · isPushSuppressed … |
+| `src/hooks/useSessionManagement.sessao.test.ts` | 7 | useSessionManagement — contrato de segurança · encerrar outras sessões revoga no servidor, não só apaga linha · a revogação acusa erro em vez de dizer sucesso · validateSession separa  … |
+| `src/hooks/useTheme.test.tsx` | 7 | useTheme · lê o tema que já está aplicado no documento · setTheme aplica a classe no <html> e persiste · duas instâncias ficam em sincronia — era o bug … |
+| `src/hooks/admin/rankingApiCatalog.test.ts` | 7 | catálogo da ranking-api · cobre exatamente as rotas registradas no handler · marca como exclusiva de time toda rota que devolve 400 sem team_id · montagem da requisição … |
+| `src/hooks/automation/useAutomationWorkflows.test.tsx` | 7 | useUpdateWorkflow · atualiza o mesmo registro com os campos do construtor · mostra toast de erro quando o banco recusa · trata UPDATE sem linha afetada (RLS) como erro de permissão, não sucesso … |
+| `src/hooks/cadences/useCadenceReport.test.tsx` | 7 | aggregateCadenceReport · sem linhas devolve zeros (sem número inventado) · pondera resposta/conversão pelo número de inscritos de cada cadência · useCadenceChannelExecution … |
+| `src/hooks/dashboard/__tests__/useDashboardKPIs.contract.test.ts` | 7 | get_dashboard_kpis RPC contract · returns a fully-shaped KPI payload for authorized callers · surfaces  · returns zeroed metrics for a salesperson with no own sales (RLS scoping) … |
+| `src/hooks/intelligence/useClientIntelligenceAlerts.test.ts` | 7 | montarAlertas · nao devolve alerta nenhum sem medicao · todo numero do alerta vem da linha medida · omite a parte do intervalo ou do limite quando o motor nao mediu … |
+| `src/hooks/race/useCalmMode.test.tsx` | 7 | useCalmMode · lê a preferência salva na montagem · assume desligado quando não há preferência ou o valor é inválido · alterna, grava e sincroniza as outras instâncias pela mesma fonte … |
+| `src/hooks/win-loss/useWinLossAggregations.test.ts` | 7 | aggregateBySalesperson (usa lib winRate) · calcula winRate = wins/(wins+losses) por vendedor · vendedor sem deals decididos não aparece (sale_id sem mapa é ignorado) · 0 wins e 0 losses → winRate 0 … |
+| `src/integrations/supabase/contracts.test.ts` | 7 | contratos do front com o banco · encontra o catalogo gerado do banco · nao consulta tabela/view ausente do types.ts · nao chama RPC ausente do types.ts … |
+| `src/lib/winloss/severityFromScore.test.ts` | 7 | severityFromScore · classifica critical em score >= 80 · classifica high entre 65 e 79 · classifica medium entre 50 e 64 … |
+| `src/components/activities/ActivityItemRow.test.tsx` | 6 | ActivityItemRow — exclusão · mantém o diálogo aberto com  · mantém o diálogo aberto e mostra o erro quando a exclusão falha · ActivityItemRow — histórico de alterações … |
+| `src/components/admin/AdminQuickLinks.test.tsx` | 6 | AdminQuickLinks — telas de alerta de webhook (etapa 110) · leva às configurações de alerta de webhook · leva ao histórico de alertas de webhook · AdminQuickLinks — telas de conformidade (etapa 111) … |
+| `src/components/admin/QuoteToSaleInvariantsCard.test.tsx` | 6 | QuoteToSaleInvariantsCard · mostra carregando · mostra erro sem derrubar o painel · tudo ok mostra o selo e a sequence … |
+| `src/components/dashboard/IntegrationStatusPanel.test.tsx` | 6 | IntegrationStatusPanel · nao consulta o banco nem renderiza para quem nao le os logs de email · le os logs reais de email em vez da tabela sem produtor · mostra o evento de email gravado pelo servidor … |
+| `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
+| `src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx` | 6 | abaDoModulo · mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence · CriticalAlertsFeed — a seta leva o alerta ao modulo · chama onNavigate com a aba do modulo do alerta clicado … |
+| `src/hooks/useIdleTimeout.test.ts` | 6 | useIdleTimeout · não dispara timeout enquanto houver atividade · emite aviso no último minuto e encerra após o limite · mostra o aviso quando falta menos que warningMs … |
+| `src/hooks/usePipeline.test.tsx` | 6 | saleStatusToStage · mantém status que já são colunas do board · venda concluída vai para  · estágios abertos iniciais e status ausente vão para a primeira coluna … |
+| `src/hooks/useSLATracking.test.ts` | 6 | cadastro de política de SLA · grava a política com as horas e o estágio escolhidos · acusa falta de permissão quando a RLS devolve zero linha sem erro · traduz a violação de unicidade de estágio em mensagem legível … |
+| `src/hooks/useScrollRestoration.test.tsx` | 6 | useScrollRestoration · vai ao topo em navegação PUSH · restaura posição salva ao voltar (POP) · retentativas reaplicam a posição quando não há scroll externo … |
+| `src/hooks/useSyncedSetting.test.tsx` | 6 | useSyncedSetting · A-88: reenvio para o servidor usa o valor corrente, nao o da primeira renderizacao · carimbos iguais entre local e servidor nao disparam upsert · valor do servidor mais novo vence e atualiza o cache local … |
+| `src/hooks/activities/useActivities.test.tsx` | 6 | useUpdateActivity · atualiza só atividades não excluídas e invalida lista, stats e ranking · mostra erro quando a RLS bloqueia a alteração (0 linhas afetadas) · useDeleteActivity … |
+| `src/hooks/cadences/useCadenceChannelStats.test.ts` | 6 | fetchCadenceChannelStats · conta no banco (HEAD + count exato) filtrando o período, sem trazer linhas · usa janela de N dias incluindo hoje (N=30 → hoje e os 29 anteriores; N=1 → só hoje) · calcula taxa geral e por canal a partir das contagens reais (acima de 1000 linhas) … |
+| `src/hooks/crm/client360Ganhas.test.ts` | 6 | apenasVendasGanhas · mantém os três status de venda ganha, inclusive closed · descarta perdida, cancelada e tudo que ainda está em aberto · não soma no LTV o valor de proposta perdida nem de pedido cancelado … |
+| `src/hooks/reports/useMarkupMinSamplePreference.test.tsx` | 6 | useMarkupMinSamplePreference · começa com a amostra padrão 1 e expõe as opções · lê valor válido persistido no localStorage · ignora valor inválido persistido e volta ao padrão … |
+| `src/hooks/sales/useSalesBattles.test.tsx` | 6 | useSalesBattles — editar e cancelar · atualiza somente os campos da batalha pelo id · falha quando a RLS não deixa editar (0 linhas) · cancela a batalha pelo id sem apagar a linha … |
+| `src/lib/a11y/clicavel.test.tsx` | 6 | propsClicavel · expõe o elemento como botão alcançável por teclado · Enter ativa · Espaço ativa e não rola a página … |
+| `src/lib/supabase/chunkedIn.test.ts` | 6 | chunkedIn · short-circuits on empty array · splits into chunks of chunkSize and concatenates data · preserves order in sequential mode … |
+| `src/pages/admin/AdminCreditAnalysisPage.test.tsx` | 6 | AdminCreditAnalysisPage — fila de crédito da 1ª venda (#761) · lista pedido aguardando crédito com cliente, CNPJ e valor · sinaliza como  · conta solicitações entregues e falhas no cabeçalho … |
+| `src/test/consoleGuard.test.ts` | 6 | consoleGuard · formata erro, string e objeto numa linha · trunca mensagens longas · aponta o que não foi declarado e silencia o que foi … |
+| `supabase/functions/_shared/retry.test.ts` | 6 | withRetry — sucesso na primeira tentativa não retorna RetryError · withRetry — success_after_retry após 5xx transient · withRetry — retry_exhausted lança RetryError com attempts=maxAttempts · withRetry — non_retryable (4xx) não faz retry … |
+| `supabase/functions/check-v4-callback-alerts/index.test.ts` | 6 | no alerts when under thresholds · skips failure rate when below min_events · fires high_failure_rate · fires exhausted_spike … |
+| `supabase/functions/notify-v4-quote-status/index.test.ts` | 6 | isValidUrl rejeita string vazia e valores mal formados · isValidUrl aceita https e http · backoff cresce exponencialmente até saturar · MAX_ATTEMPTS é 5 (contrato do painel) … |
+| `tests/e2e/auth-navigation.spec.ts` | 6 | Authentication and Navigation Flows · should redirect unauthenticated users from /dashboard to /auth · should allow a user to login and see the dashboard · should navigate between pages after login … |
+| `tests/e2e/dashboard-navigation.spec.ts` | 6 | Dashboard — navegação entre módulos · rota raiz carrega sem erro para usuário autenticado · rota /analytics/win-loss é acessível diretamente · rota /competencias é acessível diretamente … |
+| `tests/e2e/quote-to-sale-validations.spec.ts` | 6 | Conversão de orçamento — validações e concorrência · EMPTY_ITEMS: orçamento sem itens é bloqueado e mensagem PT-BR na UI · Tolerância ±R$ 0,02: 3× 33,33 vs total 100,00 converte (0,01 de diff) · TOTAL_MISMATCH: diferença de R$ 0,05 é bloqueada … |
+| `tests/e2e/rls-authorization-edge-cases.spec.ts` | 6 | SEC-02 — RLS edge cases (anon) · anon não lê ${table} (select cru) · anon não lê ${table} com filtro user_id fabricado · apikey ausente é bloqueado pelo gateway … |
+| `tests/e2e/rls-scope-salesperson.spec.ts` | 6 | SEC-RLS-Scope — salesperson não cruza escopo · sessão é salesperson (skip se admin/manager) · ${c.table}: filtro ${c.ownerCol}=neq.<meu> não retorna linhas de terceiros · ${c.table}: INSERT com dono fabricado é rejeitado … |
+| `src/components/cadences/ContactRulesDialog.test.tsx` | 5 | ContactRulesDialog · cria a linha via upsert quando o vendedor ainda não tem preferências · preserva chaves gravadas por outra tela ao salvar · mostra erro e não confirma quando o banco recusa a gravação … |
+| `src/components/clients/Client360HealthNbaSection.test.tsx` | 5 | Client360HealthNbaSection · não exibe confiança fixa inventada · não rotula a regra estática como IA · Agendar follow-up cria tarefa real para o cliente … |
+| `src/components/customer-success/CustomerSuccessHub.test.tsx` | 5 | CustomerSuccessHub — acoes globais · o botao de QBR dispara a geracao de verdade · exporta as contas do filtro atual, com os campos de negocio · a exportacao respeita a busca, levando so o que esta filtrado … |
+| `src/components/enablement/SalesEnablementHub.test.tsx` | 5 | SalesEnablementHub — materiais arquivados · gestor alterna para Arquivados e reativa o material · vendedor não vê o filtro de arquivados nem ações de gestão · vendedor não vê  … |
+| `src/components/pipeline/InactivityPanel.test.tsx` | 5 | InactivityPanel · mostra skeleton durante o carregamento, sem estado vazio · mostra erro com retry quando a consulta falha, sem estado vazio · mostra estado vazio só quando carregou sem deals inativos … |
+| `src/components/pipeline/PipelineBoard.test.tsx` | 5 | PipelineBoard — vendas ganhas na semana · mostra a contagem real de vendas ganhas nos últimos 7 dias · não exibe o indicador fixo de Pipeline Health (92.4%) · usa singular quando há uma única venda ganha … |
+| `src/components/predictive/PredictiveScenarioPlanner.test.tsx` | 5 | PredictiveScenarioPlanner · mostra skeleton enquanto carrega a base real · mostra erro honesto quando a consulta falha · mostra estado vazio sem vendas ganhas, sem projeção inventada … |
+| `src/components/pricing/CompetitorRadarCard.test.tsx` | 5 | CompetitorRadarCard · sem ameaça: diz que não há preço de concorrente, sem inventar produto · threats undefined também não vira dado inventado · com ameaça real mostra o produto, o delta medido e o concorrente … |
+| `src/components/pricing/PricingIntelligenceHub.test.tsx` | 5 | PricingIntelligenceHub: ligação com curva e simulador · com histórico medido, acende a curva de elasticidade e o simulador · margem média 0 (nenhum custo cadastrado) mantém o simulador no estado vazio · amostra abaixo do piso de 10 vendas ganhas mantém o simulador no estado vazio … |
+| `src/components/purchase-intelligence/DuplicateBlockAudit.test.tsx` | 5 | DuplicateBlockAudit — busca e erro da consulta (etapa 106) · filtra a lista pelo termo digitado · mostra erro da consulta em vez de lista vazia · filtra por status e exporta apenas as linhas filtradas … |
+| `src/components/quotes/QuoteDetailDialog.test.tsx` | 5 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
+| `src/components/sales/SaleHUDCard.test.tsx` | 5 | SaleHUDCard · renders sale information correctly · shows AI insights when brain icon is clicked · applies correct color for high prediction scores … |
+| `src/components/sales/cadence/CadenceReportPanel.test.tsx` | 5 | CadenceReportPanel · busca o período semanal (7 dias) por padrão · sem dados mostra estado vazio honesto e nenhum valor fixo antigo · mostra métricas consolidadas e execução por canal vindas do banco … |
+| `src/components/security/BlockedRegionsPanel.test.tsx` | 5 | BlockedRegionsPanel · sem pais bloqueado, diz que o acesso e liberado · lista os paises bloqueados de verdade, com codigo e motivo · erro de leitura aparece sem derrubar o painel … |
+| `src/components/security/KnownDevices.test.tsx` | 5 | KnownDevices · sai do estado de loading quando não há usuário autenticado · lista dispositivos quando o usuário está autenticado · não atualiza estado quando o componente desmonta durante o fetch … |
+| `src/config/dominio-publico.test.ts` | 5 | domínio público do app · %s não referencia domínio legado da Lovable · APP_URL padrão é o domínio de produção · canonical, og:url, twitter:url e imagens do index.html usam o domínio de produção … |
+| `src/contexts/DashboardThemeContext.test.tsx` | 5 | DashboardThemeContext · usa cyber como padrão quando não há preferência salva · respeita a preferência salva ao montar · alterna, aplica a classe e grava a preferência para a próxima sessão … |
+| `src/hooks/useCriticalMoments.test.tsx` | 5 | useCriticalMoments · entrega o momento com gravação, vendedor e estado de leitura resolvidos · aplica o filtro de status na consulta em vez de filtrar no cliente · propaga erro de permissão em vez de devolver lista vazia … |
+| `src/hooks/useDealProbability.test.tsx` | 5 | useDealProbability — origem do número (etapa 117) · marca a análise vinda do servidor como  · marca a heurística local como  · marca como  … |
+| `src/hooks/useInactiveDeals.test.tsx` | 5 | useInactiveDeals · começa carregando e expõe o vendedor real do deal para notificação · sinaliza erro quando a consulta de vendas falha (não mostra  · começa em loading e termina com os deals inativos reais … |
+| `src/hooks/admin/useApprovalWorkflows.test.tsx` | 5 | CRUD de workflows de aprovação · atualiza os campos editáveis do workflow · ativa/desativa via is_active e falha quando RLS não altera nenhuma linha · exclui workflow sem solicitações vinculadas … |
+| `src/hooks/automation/executeWorkflowActions.test.ts` | 5 | execute-workflow — log_activity · usa um outcome que existe no enum activity_outcome · grava o salespeople.id recebido e um activity_type válido · execute-workflow — create_task … |
+| `src/hooks/conversational/useCompetitorMarketIntel.test.tsx` | 5 | useCompetitorMarketIntel · combina registro, contagem de menções e battle card, ordenando por menções · mutations de concorrente · salvar concorrente invalida também a Market Intel … |
+| `src/hooks/dialer/usePowerDialer.test.tsx` | 5 | usePowerDialer — editar e excluir fila · atualiza nome, estratégia e filtro da fila e invalida a lista · acusa erro quando o RLS não deixa alterar a fila (0 linhas) · exclui a fila e invalida a lista … |
+| `src/hooks/forecast/useScenarioBaseline.test.tsx` | 5 | computeScenarioBaseline · soma só vendas ganhas na janela e calcula win-rate e receita por vendedor · sem vendas fechadas devolve base zerada e métricas nulas (sem número inventado) · useScenarioBaseline … |
+| `src/hooks/suppliers/useSupplierMutations.test.tsx` | 5 | useSupplierMutations — produtos do fornecedor · atualiza preço, qtd. mínima e preferido e invalida a lista · exclui o vínculo e invalida a lista · mostra erro quando a exclusão não afeta nenhuma linha (RLS) … |
+| `src/hooks/tasks/useTaskMutations.test.tsx` | 5 | useCreateTask — dono da tarefa (policy de INSERT de tasks) · sem responsável escolhido, grava a tarefa com o vendedor logado · responsável vazio ( · respeita o responsável escolhido sem consultar o vendedor logado … |
+| `src/lib/safeNavigation.test.ts` | 5 | isSafeInternalPath · aceita rota interna com query e hash · safeNavigationHref · preserva somente HTTP(S), hash e rotas internas seguras … |
+| `src/lib/revenueForecast/csvExport.test.ts` | 5 | buildRevenueForecastCsv · emite header + linhas de história e forecast · escapa períodos com vírgula · adiciona prefixo  … |
+| `src/pages/AdminComissoes.test.tsx` | 5 | AdminComissoes — filtro de busca · mantém na lista a comissão sem vendedor e sem cliente quando a busca está vazia · esconde a comissão sem vínculo quando o termo buscado não casa nada · filtra pelo nome do vendedor mantendo a busca existente … |
+| `src/pages/ImportExport.test.tsx` | 5 | ImportExport - formatos de exportacao · oferece CSV, XLSX e JSON · XLSX usa o exportador de planilha em vez de montar CSV · JSON baixa a base serializada sem passar pelo exportador de planilha … |
+| `src/pages/InactivityTriggers.test.tsx` | 5 | InactivityTriggers · não afirma  · mostra erro com nova tentativa real quando a consulta falha · notifica o vendedor via send_notification e só confirma após sucesso … |
+| `src/test/csv-export.test.ts` | 5 | CSV Export Utils · formatDateForExport should format correctly · formatPercentForExport should format correctly · formatCurrencyForExport should format correctly … |
+| `src/test/feed-batalha-post-unico.test.ts` | 5 | migration feed_batalha_post_unico · remove o trigger duplicado tr_victory_battle de forma idempotente · nenhuma migration posterior recria tr_victory_battle · fn_notify_victory vira o caminho único e idempotente por battle_id … |
+| `src/test/quote-error-messages.test.ts` | 5 | parseConvertQuoteError (módulo standalone) · normaliza espaços em branco antes do prefixo · devolve UNKNOWN para prefixo inválido ou desconhecido · todos os códigos têm mensagem PT-BR não-vazia mapeada … |
+| `src/test/reduced-motion.test.ts` | 5 | preferência de movimento reduzido · a tag MotionConfig do App traz reducedMotion= · o MotionConfig com a prop é o que envolve as rotas · não existe um segundo MotionConfig sem a prop sobrepondo o primeiro … |
+| `src/test/sale-status.test.ts` | 5 | sale status helpers · treats manual and integration successful statuses as won · recognises lost statuses · treats pipeline stages as open (neither won nor lost) … |
+| `src/test/security/accounts-delete-policy.test.ts` | 5 | accounts — RLS de DELETE só para gestor · existe policy viva cobrindo DELETE · nenhuma policy que cobre DELETE aceita o dono (vendedor) · a policy FOR ALL antiga foi removida … |
+| `src/utils/reportDownload.test.ts` | 5 | Exportacao de relatorios em CSV, Excel e PDF · gera PDF do relatorio de vendas com jspdf · gera Excel do relatorio de clientes · gera PDF do relatorio de produtos … |
+| `supabase/functions/create-stagnant-tasks/index.test.ts` | 5 | create-stagnant-tasks - should respond with valid structure · lead-scoring - should respond to invocation · deal-probability - should respond to invocation · next-best-action - should respond to invocation … |
+| `supabase/functions/receive-quote-sync/index.test.ts` | 5 | GET is not allowed · body não-JSON retorna 400 · PromoGifts sem x-webhook-signature retorna 401 · PromoGifts com signature inválida retorna 401 … |
+| `tests/e2e/pipeline-flows.spec.ts` | 5 | Pipeline — fluxos críticos · redireciona anônimo de /pipeline para /auth · carrega board com heading e descrição · painel lateral de risco alterna visibilidade … |
+| `tests/e2e/sales-markup-rls-salesperson.spec.ts` | 5 | SEC-Markup — salesperson não vê custos · sessão é de salesperson (skip se admin/manager) · sales_with_markup expõe markup_pct e mascara unit_cost/total_cost · tabela base sales não retorna unit_cost/total_cost com valor > 0 … |
+| `tests/e2e/win-loss-analysis.spec.ts` | 5 | Win/Loss Analysis — página dedicada · redireciona usuário anônimo para /auth · renderiza header, título e ações principais quando autenticado · exibe painéis laterais de Estratégia e Projeção … |
+| `scripts/graphify/multigraph.test.mjs` | 4 | preserva relações múltiplas dirigidas entre os mesmos nós · materializa importações externas e mantém todas as relações da fonte · impacto reverso conserva evidência e informa relações ambíguas · rejeita documento que perde uma relação da fonte |
+| `scripts/graphify/static-contracts.test.mjs` | 4 | extrai referências literais entre código e Supabase · registra SQL dinâmico em corpo de função como lacuna e não como objeto comprovado · não interpreta comentário ou string como DDL e expõe ACL/RLS como lacuna · não confunde delimitadores de comentário dentro de literal com comentário SQL |
+| `src/components/activities/ActivityLogForm.test.tsx` | 4 | ActivityLogForm · envia o vendedor logado como salesperson_id sem abrir o combo Vendedor · preenche o vendedor logado quando o perfil carrega depois da montagem · %s grava no vendedor logado, não no primeiro da lista |
+| `src/components/admin/connections/WebhooksTab.test.tsx` | 4 | WebhooksTab (confirmação de remoção) · não remove o webhook antes da confirmação · remove o webhook ao confirmar · cancelar mantém o webhook |
+| `src/components/analytics/ABCAnalysis.test.tsx` | 4 | ABCAnalysis · mostra só o insight calculado, sem automações, movimentações nem ações falsas · usa rótulos factuais, sem prometer IA ou versão inexistente · sem vendas, não exibe a seção de insights |
+| `src/components/cadences/EnrollCadenceDialog.test.tsx` | 4 | EnrollCadenceDialog — responsável da inscrição · vendedor sem escolher responsável inscreve com o próprio salesperson_id · vendedor só vê a si mesmo na lista de responsáveis · admin/gestor continua vendo todos os vendedores |
+| `src/components/competitive/FeatureComparison.test.tsx` | 4 | FeatureComparison (Market Intel) · mostra estado vazio honesto quando não há concorrentes cadastrados · lista concorrentes reais com menções e battle card vinculado · mostra erro com ação de tentar novamente |
+| `src/components/conversational/BattleCardSuggestion.test.tsx` | 4 | BattleCardSuggestion · busca só battle card ativo (arquivado não é sugerido) · não renderiza nada quando o material não volta (arquivado ou inexistente) · mostra o material ativo sugerido |
+| `src/components/dialer/ClickToCallButton.test.tsx` | 4 | ClickToCallButton — portão de consentimento de gravação · não disca direto: abre o diálogo de consentimento primeiro · registra o consentimento e disca quando o vendedor confirma · telefone já consentido não pede consentimento de novo |
+| `src/components/effects/CyberArenaBackground.test.tsx` | 4 | CyberArenaBackground · não desenha nada no modo claro, mesmo com o eixo cyber ativo · desenha no modo escuro · não desenha quando o eixo é standard |
+| `src/components/email/aiEmailComposer.test.ts` | 4 | AIEmailComposer mapping logic · should map form values to API input correctly · should include contact_context for manual recipient type · should use fallback values for missing fields |
+| `src/components/executive-briefing/BriefingNarrative.test.tsx` | 4 | BriefingNarrative · não cria elemento nem handler a partir de HTML no texto do briefing · não executa HTML cru nem em heading nem em item de lista · continua renderizando o markdown que o briefing realmente usa |
+| `src/components/purchase-intelligence/PurchasePredictionCard.test.tsx` | 4 | PurchasePredictionCard — ações da recomendação (etapa 104) · leva para a agenda ao clicar em Agendar · leva para os orçamentos ao clicar em Proposta · recarrega a análise quando a IA falha |
+| `src/components/sales/cadence/EliteCadenceAnalytics.test.tsx` | 4 | EliteCadenceAnalytics · mostra taxa de conclusão real e não exibe score, fluxo ou ação fictícios · mostra estado vazio quando não há tarefas no período · mostra erro quando a consulta falha |
+| `src/components/sdr/SDRCommandBar.test.tsx` | 4 | SDRCommandBar · abre o formulario de registro com o tipo do botao clicado · usa tipos distintos para email e social · nao abre o formulario sem clique |
+| `src/components/vendedor/EligibleBonusesCard.test.tsx` | 4 | EligibleBonusesCard (QA-061) · mostra erro com nova tentativa quando a leitura falha · avisa que o dado é parcial quando sequência ou total de vendas falharam · nao mostra o aviso de parcial quando todas as leituras funcionaram |
+| `src/components/vendedores/GoalEditDialog.test.tsx` | 4 | GoalEditDialog — guarda de descarte · Esc fecha direto quando nada foi alterado · Esc pergunta antes de descartar depois de o gestor mudar a meta · aceitar a confirmação fecha o diálogo |
+| `src/contexts/RaceCalmContext.test.tsx` | 4 | RaceCalmContext · com provider, mantém uma única assinatura para vários consumidores · com provider, um consumidor alterna e os outros veem o mesmo estado · fora do provider, o consumidor segue funcionando sozinho |
+| `src/hooks/rolePermissions.test.ts` | 4 | fonte única de permissões (role-permissions.json) · migration versionada é idêntica ao SQL gerado do JSON (sem drift) · toda permissão declarada tem policy viva cobrindo a ação na tabela mapeada · papeis e recursos declarados usam o vocabulário esperado |
+| `src/hooks/useLeadRouting.test.tsx` | 4 | useLeadRouting · delega round-robin à RPC transacional sem gravar estado no navegador · mantém as estratégias de melhor desempenho e manual no contrato do servidor · recusa estratégia sem implementação no servidor em vez de escolher um vendedor arbitrário |
+| `src/hooks/useQuotes.sincronizacao.guard.test.ts` | 4 | useQuotes — sincronização com o pipeline é do banco · não chama transition_sale_status · não reintroduz o mapeamento divergente do front · segue atualizando a tabela quotes (o conserto não tirou a escrita) |
+| `src/hooks/useVictoryFeed.test.tsx` | 4 | useVictoryFeed — comentários próprios · edita o conteúdo do comentário pelo id · exclui o comentário pelo id · falha com toast de erro quando o RLS não afeta nenhuma linha |
+| `src/hooks/cadences/useTodaysCadenceTasks.test.ts` | 4 | tarefas de cadência pausada/cancelada · useTodaysCadenceTasks só lista tarefa de cadência ativa · useTodaysCadenceTasks usa !inner: a tarefa sai da lista em vez de vir sem o pai · useTodaysQuoteCadenceTasks não conta tarefa de cadência pausada no badge do topo |
+| `src/hooks/gamification/useWeeklyChallenges.test.tsx` | 4 | useDeactivateWeeklyChallenge · desativa via is_active=false (soft-delete) e invalida a lista · trata 0 linhas afetadas (bloqueio de RLS) como erro · propaga erro do Supabase com toast |
+| `src/hooks/pipeline/useWeeklyWonDeals.test.tsx` | 4 | useWeeklyWonDeals · conta vendas ganhas não excluídas fechadas nos últimos 7 dias · retorna 0 quando o banco não devolve contagem · propaga erro do banco em vez de inventar número |
+| `src/hooks/playbooks/usePlaybookMutations.test.tsx` | 4 | useTogglePlaybookItem — marcar item do checklist · envia completed_by com o salespeople.id do vendedor logado (exigido pela RLS) · admin/gestor sem registro de vendedor grava completed_by NULL · não insere se a consulta do vendedor falhar |
+| `src/lib/qbr/qbrSchedulerAgendaEvent.test.ts` | 4 | qbr-scheduler — linha de agenda_events · respeita os CHECKs de event_type, status e priority · mantém dono, horário e título reconhecível pelo dedup · a edge usa o builder, deduplica pelo mesmo tipo e não engole erro do insert |
+| `src/pages/AccountBasedSelling.test.tsx` | 4 | AccountBasedSelling — editar/excluir conta · vendedor (dono) vê Editar mas não vê Excluir · dono edita a conta: envia id e campos do formulário · admin/gestor vê Excluir, com aviso da cascata, e confirma a exclusão |
+| `src/pages/WinLossAnalysisPage.test.tsx` | 4 | WinLossAnalysisPage · exporta todos os negocios carregados quando nao ha filtro · filtra por resultado, reflete na tela e exporta so o que sobrou · filtra por vendedor e limpa os filtros |
+| `src/pages/admin/AdminComercial.test.tsx` | 4 | AdminComercial — histórico de auditoria (etapa 102) · filtra o histórico pelo termo digitado · exporta apenas as linhas que passam pelo filtro · avisa quando o filtro não encontra nenhum registro |
+| `src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx` | 4 | Playground da ranking-api · não chama a API sem token · chama a function com o Bearer e exibe o JSON da resposta · mostra o motivo do erro HTTP devolvido pela API |
+| `src/test/activities-bets-migration.test.ts` | 4 | migration 20261112140200 — apostas de performance · remove os dois triggers de process_performance_bet_event (activities e sales) · update_performance_bet_progress credita XP da aposta ganha só via xp_history · handle_performance_update credita XP só via xp_history |
+| `src/test/bi-helpers.test.ts` | 4 | BI Helpers · buildSalespeoplePerformance should calculate correct metrics · computePipelineHealth should calculate health metrics · computeForecast should calculate forecast metrics |
+| `src/utils/dateHelpers.test.ts` | 4 | getLocalISODate · formata data no formato YYYY-MM-DD · usa Date.now() como default · mês/dia com zero-pad |
+| `supabase/functions/forecast-narrative/index.test.ts` | 4 | GET → 405 Method not allowed · OPTIONS → 200 CORS preflight · Sem Authorization → 401 · Bearer inválido → 401 Invalid or expired token |
+| `supabase/functions/winloss-webhook-drain/contract.test.ts` | 4 | buildDispatcherBody repassa o payload com o evento no topo · o evento da linha vence o que estiver no payload · payload nulo ainda produz corpo valido para o schema do dispatcher · isDispatched aceita a faixa 2xx e recusa o resto |
+| `tests/e2e/core-flows.spec.ts` | 4 | Freight Quest - Core User Flows · should navigate to dashboard and check for sale cards · should open AI Insights on a Sale card · should show validation error on invalid login |
+| `tests/e2e/quote-to-sale-audit-log.spec.ts` | 4 | audit_logs: convert_quote_to_sale grava histórico corretamente · reuso (approved/PED-*): grava audit com order_number e reused_order=true · criação (won/ORC-*): grava audit com order_number e reused_order=false · idempotente: 2ª chamada NÃO grava audit_log duplicado |
+| `tests/e2e/reset-password-hibp.spec.ts` | 4 | /reset-password — HIBP end-to-end · senha vazada Password123! é bloqueada com mensagem PT-BR · senha forte é aceita e mostra estado de sucesso · rejeita senha curta antes de chamar backend |
+| `tests/e2e/revenue-forecast-v2.spec.ts` | 4 | Revenue Forecast v2 — /revenue-forecast-v2 · renderiza header, sliders what-if e cards P10/P50/P90 · mover slider what-if de win rate recalcula os cards P50 · export CSV baixa arquivo com header P10/P50/P90 e linhas de forecast |
+| `tests/e2e/v4-callbacks-admin.spec.ts` | 4 | Admin V4 Callbacks · rota /admin/v4-callbacks carrega sem crash · dispatcher notify-v4-quote-status responde 200 com secrets ativos · cron de alertas check-v4-callback-alerts responde 200 |
+| `scripts/graphify/catalog-adapter.test.mjs` | 3 | normaliza catálogo rico sem incluir linhas de negócio · recusa projeto, sessão e linhas não comprovados · reconciliação trata ausência como pendência, não como remoção |
+| `scripts/graphify/docs-index.test.mjs` | 3 | indexa links explícitos sem concluir implementação · recusa documentação alcançada por link simbólico · não classifica como local um link para symlink externo |
+| `src/components/admin/connections/ConnectionsOverviewTable.test.tsx` | 3 | ConnectionsOverviewTable (confirmação de remoção) · não remove a conexão antes da confirmação · remove a conexão ao confirmar |
+| `src/components/admin/task-console/SquadManager.test.tsx` | 3 | SquadManager - confirmacao de exclusao · nao exclui o squad antes da confirmacao no dialogo · cancelar mantem o squad |
+| `src/components/assistant/DealChatHistory.test.tsx` | 3 | DealChatHistory — apagar pergunta · pede confirmacao antes de apagar e so apaga no confirmar · cancelar mantem a pergunta no historico |
+| `src/components/deal-intelligence/NextBestActionPanel.test.tsx` | 3 | NextBestActionPanel · mostra estado vazio sem recomendação real (sem texto inventado) · exibe ações e raciocínio vindos de deal_health_scores |
+| `src/components/intelligence/PipelineStrategicReview.test.tsx` | 3 | PipelineStrategicReview · mostra estado vazio sem inspeção nem win rate (sem números inventados) · calcula indicadores a partir da inspeção e do win rate reais |
+| `src/components/pricing/MarginAlertsCard.test.tsx` | 3 | MarginAlertsCard · mostra estado vazio quando não há vendas com markup crítico · lista vendas reais com markup crítico e conta os incidentes |
+| `src/components/pricing/PricingHealthBanner.test.tsx` | 3 | PricingHealthBanner — exportação da auditoria (etapa 103) · exporta resumo, faixas, vendedores e produtos em CSV · exporta apenas o resumo quando o hub não passa os detalhes |
+| `src/components/pricing/ProductRecommenderCard.test.tsx` | 3 | ProductRecommenderCard — exportar sugestoes de tabela de preco · exporta a lista INTEIRA, nao apenas as 5 linhas visiveis na tabela · nao oferece exportacao quando nao existe recomendacao |
+| `src/components/pricing/TopDiscountersCard.test.tsx` | 3 | TopDiscountersCard — ver ranking completo de erosao · abre o ranking inteiro e volta para o top 5 · nao mostra o botao quando a lista cabe no top 5 |
+| `src/components/purchase-intelligence/EmptyStateGuide.test.tsx` | 3 | EmptyStateGuide — guia de estado vazio com ações reais (etapa 105) · leva para a configuração ao clicar em Começar Configuração · leva para a documentação ao clicar em Ver Documentação |
+| `src/components/purchase-intelligence/PurchaseHeatmapGrid.test.tsx` | 3 | PurchaseHeatmapGrid — exportação do mapa de compras (etapa 104) · exporta em CSV as células visíveis, somando receita por cliente e mês · mostra estado vazio, sem exportação, quando não há compras no período |
+| `src/components/reporting/EmbedTokenManagerDialog.test.tsx` | 3 | EmbedTokenManagerDialog — revogar e excluir token · pede confirmacao antes de revogar o link publico · pede confirmacao antes de excluir o token e cancelar nao apaga |
+| `src/components/sales/cadence/ApprovalQueue.test.tsx` | 3 | Filas de aprovação de cadência · ApprovalQueue mostra estado vazio sem leads fictícios nem botões falsos · aba Fila de Aprovação do gerenciador não exibe itens fictícios |
+| `src/components/settings/FeatureFlagsAdmin.test.tsx` | 3 | FeatureFlagsAdmin — excluir flag · pede confirmacao citando a chave antes de excluir a flag · cancelar nao exclui a flag |
+| `src/components/tasks/CreateTaskDialog.test.tsx` | 3 | CreateTaskDialog — opções de responsável · vendedor só pode escolher a si mesmo (a policy recusa outro responsável) · admin/gestor continua vendo todos os vendedores |
+| `src/config/assets-referenciados.test.ts` | 3 | assets referenciados existem em public/ · index.html não aponta para arquivo inexistente · manifest.json não aponta para arquivo inexistente |
+| `src/hooks/useEvolutionCurves.test.tsx` | 3 | useEvolutionCurves · indexa a receita acumulada pelo id, sem somar vendedores homônimos · filtra pelos ids selecionados |
+| `src/hooks/useMultichannel.test.tsx` | 3 | useUpdateTemplate · atualiza a linha em message_templates pelo id · propaga erro do banco sem toast de sucesso |
+| `src/hooks/useNPSSurveys.test.tsx` | 3 | useCreateNPSSurvey · grava a pesquisa no vendedor logado quando a tela não informa o dono · respeita o salesperson_id explícito sem consultar o vendedor logado |
+| `src/hooks/useNotificationPreferences.test.tsx` | 3 | useCreateNotificationPreference · envia user_id do usuário logado (RLS exige user_id = auth.uid()) · não chama o banco sem usuário autenticado |
+| `src/hooks/usePortfolioSettings.test.tsx` | 3 | useUpdatePortfolioSetting · falha quando o update não altera linha nenhuma (RLS de não-admin) · conclui quando o update devolve a linha alterada (admin) |
+| `src/hooks/useProductRecommendations.test.tsx` | 3 | useProductRecommendations — regressão Onda J/K · particiona 250 client IDs em 3 chunks (100/100/50) via chunkedIn · agrega counts ignorando product_id null e tolera product_name/amount nulos |
+| `src/hooks/activities/activitiesSoftDelete.guard.test.ts` | 3 | soft-delete de activities — guard-rail · toda leitura de activities no front filtra deleted_at IS NULL · toda leitura de activities nas edge functions filtra deleted_at IS NULL |
+| `src/hooks/deal-intelligence/useDealAnalyticsVelocity.test.ts` | 3 | computeSalespersonVelocity · calcula média de dias até o ganho por vendedor, do mais rápido ao mais lento · ignora vendedores sem deal ganho e vendas sem vendedor |
+| `src/hooks/email/useFailedDrafts.test.tsx` | 3 | mutações de rascunhos com falha · particiona o reenvio manual e mantém o mesmo horário para todos os chunks · particiona o descarte manual de rascunhos |
+| `src/hooks/gamification/useStreakRanking.test.tsx` | 3 | useStreakRanking — agregação sem N+1 · busca conquistas de todos os vendedores em uma única query .in() · monta ranking correto com múltiplos vendedores e conquistas |
+| `src/hooks/gamification/useWeeklyRanking.test.ts` | 3 | useWeeklyRanking (QA-069) · consulta sales com deleted_at nulo · mantem o recorte de status ganho e de janela da semana |
+| `src/hooks/orders/useOrderTracking.test.tsx` | 3 | useOrderTracking · retorna somente pedidos persistidos, sem complementar a listagem com mocks · consulta o detalhe diretamente, sem depender do limite da listagem |
+| `src/hooks/race/useGhostCar.test.tsx` | 3 | useGhostCar — histórico sem N+1 · busca progresso de todas as seasons em uma única query .in() · usa a melhor season do usuário como referência do ghost |
+| `src/hooks/sales/useSalesAssistant.test.tsx` | 3 | useSalesAssistant.deleteConversation · RLS bloqueia as mensagens: avisa o usuario e preserva a conversa · sucesso: apaga mensagens e depois a conversa, sem aviso de erro |
+| `src/hooks/sales/useSalespersonPreferences.test.tsx` | 3 | useSalespersonPreferences.updatePreferences · grava via upsert por salesperson_id, sem update/insert separados · mostra erro e não confirma quando o banco recusa |
+| `src/hooks/win-loss/useSentimentTrend.test.tsx` | 3 | useSentimentTrend · le o sentimento de call_insights e nunca da call_recordings.sentiment_score · agrega por trimestre usando a data da gravacao e resolve o desfecho pela venda |
+| `src/lib/recordingMime.test.ts` | 3 | resolveRecordingMimeType · normaliza %s (%s) para %s · preserva MIME desconhecido para o Storage rejeitá-lo |
+| `src/lib/usageAnalytics.test.ts` | 3 | usage analytics · agrega visualizações a partir de eventos reais · mantém somente a última atividade observada por usuário |
+| `src/lib/supabase/pagination-guard.test.ts` | 3 | guard-rail de paginação (fetchAllRows) · nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows · a lista de tabelas vigiadas não ficou vazia por acidente |
+| `src/pages/AdminSupressaoEmails.test.tsx` | 3 | AdminSupressaoEmails \u2014 remover da supressao · pede confirmacao antes de liberar o e-mail para disparo · cancelar mantem o e-mail suprimido |
+| `src/pages/PowerDialer.test.tsx` | 3 | PowerDialer — permissão de editar/excluir fila · usuário não admin (ex.: gestor) só vê Editar/Excluir nas próprias filas · admin vê Editar/Excluir em todas as filas |
+| `src/services/callFeedbackService.test.ts` | 3 | callFeedbackService.submitCallFeedback · insere evento call_feedback em lead_detailed_logs · propaga erro do insert |
+| `src/test/activities-soft-delete-functions.test.ts` | 3 | funções SQL ignoram activities apagadas (soft delete) · %s: toda leitura de activities filtra deleted_at IS NULL · a correção não desfaz o status canônico nem o alias anti-ambiguidade |
+| `src/test/arrastar-com-teclado.test.ts` | 3 | arrastar com teclado · toda superfície de arrastar registra KeyboardSensor · o KeyboardSensor recebe o coordinateGetter de lista ordenável |
+| `src/test/security/battle-participants-insert-policy.test.ts` | 3 | battle_participants — INSERT para admin/gestor · existe policy de INSERT viva liberando is_admin_or_manager(auth.uid()) · vendedor continua limitado à auto-inscrição |
+| `supabase/functions/receive-credit-decision/contract.test.ts` | 3 | assinatura HMAC confere com vetor conhecido · payload aprovado com limite e parcelas passa · decisao fora de aprovado/reprovado e pedido sem UUID sao rejeitados |
+| `supabase/functions/supply-dispatch/contract.test.ts` | 3 | assinatura HMAC confere com vetor conhecido · envelope preserva payload e usa id da fila como correlation_key · apenas 2xx conta como entregue |
+| `tests/e2e/quote-to-sale-error-payload-ui.spec.ts` | 3 | Payload de erro padronizado + toast UI (TOTAL_MISMATCH, FORBIDDEN) · TOTAL_MISMATCH: RPC devolve [TOTAL_MISMATCH] e UI mostra mensagem padronizada · FORBIDDEN: RPC devolve [FORBIDDEN] e UI mostra mensagem padronizada |
+| `tests/e2e/quote-to-sale-seq-no-advance.spec.ts` | 3 | Sequence: falha de conversão não avança sequence · TOTAL_MISMATCH: sequence estável e zero orders/sales · FORBIDDEN: sequence estável e zero orders/sales |
+| `tests/e2e/quote-to-sale-won-path.spec.ts` | 3 | Path novo (won): RPC cria ORC-* e avança sequence · won: 1 conversão gera ORC-* e sequence +1 · won x3 quotes independentes: sequence avança exatamente +3, números únicos |
+| `tests/e2e/smoke.spec.ts` | 3 | Smoke Tests · should load the home page · should redirect to auth if not logged in |
+| `src/components/competitive/BattleArena.test.tsx` | 2 | BattleArena — gerenciar batalhas · mostra editar/cancelar só na batalha ativa, nunca na finalizada |
+| `src/components/competitive/ImprovementPlan.test.tsx` | 2 | ImprovementPlan — rodape do roadmap · exporta as 10 etapas do plano em vez de um botao sem acao |
+| `src/components/conversational/ConversationalIntelligenceHub.test.tsx` | 2 | ConversationalIntelligenceHub — KPIs · mostra os valores reais sem tendência inventada ao lado |
+| `src/components/playbooks/PlaybookItemRow.test.tsx` | 2 | PlaybookItemRow - confirmacao de exclusao · pede confirmacao antes de remover o item |
+| `src/components/pricing/RevenueLeakageCard.test.tsx` | 2 | RevenueLeakageCard · leva às vendas com markup crítico em vez de só exibir um toast |
+| `src/components/reports/EmailReportConfig.test.tsx` | 2 | EmailReportConfig — primeira configuração · insere com user_id do usuário logado (RLS exige user_id = auth.uid()) |
+| `src/components/sequences/SequenceStepCard.test.tsx` | 2 | SequenceStepCard — nome acessível dos botões de ícone · editar e excluir são encontráveis pelo nome, como um leitor de tela faria |
+| `src/hooks/useClientsNeedingContact.test.tsx` | 2 | useClientsNeedingContact · particiona a busca de contatos para carteiras grandes |
+| `src/hooks/useLeadAssignment.test.ts` | 2 | assignLeadRoundRobin · não mantém cursor de round-robin no módulo do navegador |
+| `src/hooks/useLeadScoring.test.tsx` | 2 | useLeadScoring · le a serie historica da tabela alimentada pelo servidor e monta a tendencia |
+| `src/hooks/bi/useChurnOverdueBySeller.test.tsx` | 2 | useChurnOverdueBySeller · particiona a consulta de vendedores quando há mais de 100 IDs |
+| `src/hooks/crm/useClientPortfolio.test.tsx` | 2 | useAssignClient · usa a RPC de atribuição manual, que é idempotente e registra auditoria no banco |
+| `src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx` | 2 | useDashboardKPIsPeriod · deve buscar KPIs corretamente |
+| `src/hooks/reports/useSalesReport.test.tsx` | 2 | useSalesReport · propaga o erro do fetch de salespeople em vez de ranking vazio |
+| `src/lib/supabase/all-in-calls.test.ts` | 2 | chunkedInClient guard-rail · no high-cardinality .in() call escapes chunkedInClient |
+| `src/pages/DealVelocityPage.test.tsx` | 2 | DealVelocityPage · mostra o comparativo real e não exibe o botão Exportar sem ação |
+| `src/pages/DesafiosSemanais.test.tsx` | 2 | DesafiosSemanais - desafios do vendedor logado · pede os desafios do vendedor autenticado, nao do primeiro da lista |
+| `src/pages/EvolutionCurvesPage.test.tsx` | 2 | EvolutionCurvesPage · mostra a receita de cada vendedor homônimo separadamente, sem botões sem ação |
+| `src/pages/MetasAtividades.test.tsx` | 2 | MetasAtividades · mostra indicadores calculados das metas reais, sem valores fixos |
+| `src/pages/RaceSpectator.test.tsx` | 2 | RaceSpectator — canais de tempo real liberados (etapa 138) · remove o canal ao desmontar a tela |
+| `src/test/botao-escrita-travado.test.ts` | 2 | botão de escrita travado · nenhum botão chama .mutate() sem disabled no clique |
+| `src/test/clicavel-teclado.test.ts` | 2 | acionável por teclado · nenhum elemento clicável fora de <button> fica sem acesso por teclado |
+| `src/test/icon-button-names.test.ts` | 2 | nome acessível em botão só de ícone · nenhum botão só-ícone com ação fica sem nome acessível |
+| `src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts` | 2 | has_function_privilege confirma bloqueio de anon/authenticated/public e permite service_role · anon executando fn_cleanup_webhook_dedupe recebe permission denied |
+| `supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts` | 2 | fn_admin_list_dead_letter_ingest_jobs — anon (403) · fn_admin_replay_dead_letter_ingest_job — anon (403) |
+| `tests/e2e/auth-logout.spec.ts` | 2 | Auth — logout desktop · signOut limpa sessão e redireciona para /auth |
+| … +21 linhas — lista completa em `context.json` | | |
+
+## L. Eventos de webhook tratados (contratos com sistemas externos)
+
+| Evento | Arquivo |
+|---|---|
+| `SKIP_WAITING` | `public/sw.js` |
+| `social` | `src/components/activities/ArenaPulseFeed.tsx` |
+| `stealth` | `src/components/activities/ArenaPulseFeed.tsx` |
+| `victory` | `src/components/activities/ArenaPulseFeed.tsx` |
+| `activity` | `src/components/pipeline/DealTimeline.tsx` |
+| `chat` | `src/components/pipeline/DealTimeline.tsx` |
+| `outcome` | `src/components/pipeline/DealTimeline.tsx` |
+| `stage_change` | `src/components/pipeline/DealTimeline.tsx` |
+| `task_completed` | `src/components/pipeline/DealTimeline.tsx` |
+| `cliente.email` | `src/lib/mergeTags.ts` |
+| `cliente.empresa` | `src/lib/mergeTags.ts` |
+| `cliente.nome` | `src/lib/mergeTags.ts` |
+| `cliente.telefone` | `src/lib/mergeTags.ts` |
+| `data.amanha` | `src/lib/mergeTags.ts` |
+| `data.hoje` | `src/lib/mergeTags.ts` |
+| `negocio.categoria` | `src/lib/mergeTags.ts` |
+| `negocio.estagio` | `src/lib/mergeTags.ts` |
+| `negocio.fonte` | `src/lib/mergeTags.ts` |
+| `negocio.valor` | `src/lib/mergeTags.ts` |
+| `singu.noticia_empresa` | `src/lib/mergeTags.ts` |
+| `singu.primeira_frase` | `src/lib/mergeTags.ts` |
+| `singu.tecnologias` | `src/lib/mergeTags.ts` |
+| `vendedor.email` | `src/lib/mergeTags.ts` |
+| `vendedor.nome` | `src/lib/mergeTags.ts` |
+
+## M. Efeitos colaterais (e-mail, SMS, cobrança, fila — não são idempotentes por padrão)
+
+| Chamada | Arquivo |
+|---|---|
+| `invoke(` | `src/components/admin/BackendAutomationMonitor.tsx` |
+| `invoke(` | `src/components/admin/ExternalDBSettings.tsx` |
+| `invoke(` | `src/components/admin/connections/EdgeRetryThresholdCard.tsx` |
+| `invoke(` | `src/components/analytics/CoachingComparison.tsx` |
+| `.add('printing-briefings'` | `src/components/assistant/BriefingHistoryTimeline.tsx` |
+| `invoke(` | `src/components/cadences/EnrollmentRulesDialog.tsx` |
+| `invoke(` | `src/components/customer-success/HelpdeskConnectorPanel.tsx` |
+| `invoke(` | `src/components/customer-success/SurveyTriggerDialog.tsx` |
+| `invoke(` | `src/components/dashboard/PredictiveRevenueForecast.tsx` |
+| `invoke(` | `src/components/debug/WebhookSimulationPanel.tsx` |
+| `invoke(` | `src/components/gamification/DailyChallengesCard.tsx` |
+| `invoke(` | `src/components/map/ClientsMap.tsx` |
+| `notify_sales_email` | `src/components/notifications/NotificationCenter.tsx` |
+| `notify_sales_in_app` | `src/components/notifications/NotificationCenter.tsx` |
+| `invoke(` | `src/components/notifications/NotificationPreferenceCard.tsx` |
+| `notify_at_risk_goals` | `src/components/notifications/NotificationPreferenceCard.tsx` |
+| `notify_inactive_clients` | `src/components/notifications/NotificationPreferenceCard.tsx` |
+| `notify_stagnant_deals` | `src/components/notifications/NotificationPreferenceCard.tsx` |
+| `invoke(` | `src/components/quotes/QuoteCard.tsx` |
+| `notify_at_risk_goals` | `src/components/reports/EmailReportConfig.tsx` |
+| `notify_inactive_clients` | `src/components/reports/EmailReportConfig.tsx` |
+| `notify_stagnant_deals` | `src/components/reports/EmailReportConfig.tsx` |
+| `invoke(` | `src/components/sales/AIEmailDialog.tsx` |
+| `sendEmail` | `src/components/sales/AIEmailDialog.tsx` |
+| `notify_email` | `src/components/sales/cadence/CadenceFunnelConfig.tsx` |
+| `notify_push` | `src/components/sales/cadence/CadenceFunnelConfig.tsx` |
+| `invoke(` | `src/components/sdr/TestSDRAlertButton.tsx` |
+| `invoke(` | `src/components/security/PasswordResetApproval.tsx` |
+| `invoke(` | `src/components/settings/AccessDeniedLogs.tsx` |
+| `invoke(` | `src/components/win-loss/ExportPdfButton.tsx` |
+| `notify_sales_email` | `src/contexts/AuthContext.tsx` |
+| `notify_sales_in_app` | `src/contexts/AuthContext.tsx` |
+| `invoke(` | `src/hooks/useBehavioralAnalysis.ts` |
+| `invoke(` | `src/hooks/useBitrix24.ts` |
+| `sendPush` | `src/hooks/useCelebration.ts` |
+| `invoke(` | `src/hooks/useCoachingIntelligence.ts` |
+| `.add('high-contrast'` | `src/hooks/useCustomTheme.ts` |
+| `.add('reduce-motion'` | `src/hooks/useCustomTheme.ts` |
+| `invoke(` | `src/hooks/useDealProbability.ts` |
+| `invoke(` | `src/hooks/useDemandForecast.ts` |
+| `.add('focus-dim-inactive'` | `src/hooks/useFocusMode.ts` |
+| `.add('focus-hide-gamification'` | `src/hooks/useFocusMode.ts` |
+| `.add('focus-hide-notifications'` | `src/hooks/useFocusMode.ts` |
+| `.add('focus-hide-sidebar'` | `src/hooks/useFocusMode.ts` |
+| `.add('focus-mode'` | `src/hooks/useFocusMode.ts` |
+| `invoke(` | `src/hooks/useLeadEnrichment.ts` |
+| `invoke(` | `src/hooks/useNextBestAction.ts` |
+| `notify_at_risk_goals` | `src/hooks/useNotificationPreferences.ts` |
+| `notify_inactive_clients` | `src/hooks/useNotificationPreferences.ts` |
+| `notify_stagnant_deals` | `src/hooks/useNotificationPreferences.ts` |
+| `invoke(` | `src/hooks/usePredictiveIntelligence.ts` |
+| `invoke(` | `src/hooks/usePushNotifications.ts` |
+| `invoke(` | `src/hooks/useQuotes.ts` |
+| `notify` | `src/hooks/useQuotes.ts` |
+| `invoke(` | `src/hooks/useRankingNotifications.ts` |
+| `notify` | `src/hooks/useRankingNotifications.ts` |
+| `invoke(` | `src/hooks/useStagnantTasks.ts` |
+| `invoke(` | `src/hooks/useWebAuthn.ts` |
+| `invoke(` | `src/hooks/useWebhooks.ts` |
+| `invoke(` | `src/hooks/useWhatsApp.ts` |
+| `invoke(` | `src/hooks/useWorkflows.ts` |
+| `invoke(` | `src/hooks/admin/useIntegrationConnections.ts` |
+| `invoke(` | `src/hooks/admin/useV4Callbacks.ts` |
+| `notify` | `src/hooks/admin/useV4Callbacks.ts` |
+| `invoke(` | `src/hooks/automation/useAutomationIntelligence.ts` |
+| `invoke(` | `src/hooks/automation/useAutomationWorkflows.ts` |
+| `notify_email` | `src/hooks/cadences/useCadenceQueries.ts` |
+| `notify_push` | `src/hooks/cadences/useCadenceQueries.ts` |
+| `invoke(` | `src/hooks/coaching/useCoachingImpact.ts` |
+| `invoke(` | `src/hooks/coaching/useCoachingOpportunities.ts` |
+| `invoke(` | `src/hooks/coaching/useCoachingSessions.ts` |
+| `invoke(` | `src/hooks/coaching/useSkillGapAnalyzer.ts` |
+| `invoke(` | `src/hooks/conversation-intelligence/useAnalyzeConversation.ts` |
+| `invoke(` | `src/hooks/conversational/useCallRecordings.ts` |
+| `invoke(` | `src/hooks/conversational/useCoachingActions.ts` |
+| `invoke(` | `src/hooks/conversational/useCoachingScorecard.ts` |
+| `invoke(` | `src/hooks/conversational/useCompetitorMentions.ts` |
+| `invoke(` | `src/hooks/conversational/useConversationMetrics.ts` |
+| `invoke(` | `src/hooks/conversational/useCriticalMoments.ts` |
+| `invoke(` | `src/hooks/conversational/useDiarizeRecording.ts` |
+| `invoke(` | `src/hooks/conversational/useObjectionAnalysis.ts` |
+| `invoke(` | `src/hooks/conversational/useQuestionAnalysis.ts` |
+| `invoke(` | `src/hooks/conversational/useSentimentTimeline.ts` |
+| `invoke(` | `src/hooks/conversational/useSummarizeRecording.ts` |
+| `invoke(` | `src/hooks/conversational/useTranscribeRecording.ts` |
+| `invoke(` | `src/hooks/conversational/useUploadCallRecording.ts` |
+| `invoke(` | `src/hooks/deal-intelligence/useAtRiskDeals.ts` |
+| `invoke(` | `src/hooks/deal-intelligence/useCommitteeCoverage.ts` |
+| `invoke(` | `src/hooks/deal-intelligence/useDealHealth.ts` |
+| `invoke(` | `src/hooks/deal-intelligence/useDealStakeholders.ts` |
+| `invoke(` | `src/hooks/deal-intelligence/useDealVelocity.ts` |
+| `invoke(` | `src/hooks/deal-intelligence/useStageConversion.ts` |
+| `invoke(` | `src/hooks/deal-intelligence/useWinLoss.ts` |
+| `invoke(` | `src/hooks/dialer/useClickToCall.ts` |
+| `invoke(` | `src/hooks/dialer/usePowerDialer.ts` |
+| `invoke(` | `src/hooks/email/useComposeEmail.ts` |
+| `invoke(` | `src/hooks/email/useFailedDrafts.ts` |
+| `invoke(` | `src/hooks/engagement/useAccountEngagement.ts` |
+| `invoke(` | `src/hooks/engagement/useBulkComposer.ts` |
+| `invoke(` | `src/hooks/engagement/useEmailEngagementScore.ts` |
+| `invoke(` | `src/hooks/engagement/useEngagementScore.ts` |
+| `invoke(` | `src/hooks/engagement/useSendTimeOptimization.ts` |
+| `invoke(` | `src/hooks/executive-briefing/useGenerateBriefing.ts` |
+| `invoke(` | `src/hooks/forecast/useRevenueForecast.ts` |
+| `sendPush` | `src/hooks/gamification/useLevelUpCelebration.ts` |
+| `invoke(` | `src/hooks/multichannel/useChannelCredentials.ts` |
+| `invoke(` | `src/hooks/nlq/useNLQ.ts` |
+| `invoke(` | `src/hooks/pipeline-pulse/usePipelinePulse.ts` |
+| `invoke(` | `src/hooks/pipeline-pulse/useQuickAction.ts` |
+| `invoke(` | `src/hooks/purchase-intelligence/usePurchaseIntelligence.ts` |
+| `invoke(` | `src/hooks/race/useRaceCommentary.ts` |
+| `invoke(` | `src/hooks/race/useRacePowerups.ts` |
+| `invoke(` | `src/hooks/race/useRaceTrigger.ts` |
+| `notify` | `src/hooks/race/useSessionDuration.ts` |
+| `invoke(` | `src/hooks/race/useStartRaceSeason.ts` |
+| `invoke(` | `src/hooks/reporting/useReportExecution.ts` |
+| `invoke(` | `src/hooks/reporting/useTriggerScheduledReport.ts` |
+| `invoke(` | `src/hooks/revenue/useQuotaAttainment.ts` |
+| `invoke(` | `src/hooks/revenue/useRevenueIntelligenceHub.ts` |
+| `invoke(` | `src/hooks/revenue/useWinProbabilityCalibration.ts` |
+| `invoke(` | `src/hooks/revenue-intelligence/useForecastAccuracy.ts` |
+| `invoke(` | `src/hooks/revenue-intelligence/useRevenueForecast.ts` |
+| `sendNotification` | `src/hooks/sales/useSalesEnablement.ts` |
+| `notify_sales_email` | `src/hooks/sales/useSalespeople.ts` |
+| `notify_sales_in_app` | `src/hooks/sales/useSalespeople.ts` |
+| `invoke(` | `src/hooks/scoring/useExplainBatch.ts` |
+| `invoke(` | `src/hooks/scoring/useLeadScoreExplanation.ts` |
+| `invoke(` | `src/hooks/semantic/useIndexEntity.ts` |
+| `invoke(` | `src/hooks/sequences/useAIEmailComposer.ts` |
+| `invoke(` | `src/hooks/sequences/useEnrollContacts.ts` |
+| `invoke(` | `src/hooks/sequences/usePromoteWinners.ts` |
+| `invoke(` | `src/hooks/sequences/useSendTimeOptimization.ts` |
+| `invoke(` | `src/hooks/win-loss/useAsyncReplayQueue.ts` |
+| `invoke(` | `src/hooks/win-loss/useAtRiskFromPatterns.ts` |
+| `invoke(` | `src/hooks/win-loss/useInsightExplanation.ts` |
+| `invoke(` | `src/hooks/win-loss/useRunWinLossAnalysis.ts` |
+| `invoke(` | `src/hooks/win-loss/useWebhookDeadLetters.ts` |
+| `invoke(` | `src/hooks/win-loss/useWebhookDeliveries.ts` |
+| `invoke(` | `src/pages/AdminAlertasChurn.tsx` |
+| `invoke(` | `src/pages/AdminFilaTarefasAutomaticas.tsx` |
+| `invoke(` | `src/pages/Cadencias.tsx` |
+| `sendWhatsApp` | `src/pages/FollowUpInteligente.tsx` |
+| `invoke(` | `src/pages/HistoricoDesafiosDiarios.tsx` |
+| `notifyingId` | `src/pages/InactivityTriggers.tsx` |
+| `sendNotification` | `src/pages/InactivityTriggers.tsx` |
+| `notify_at_risk_goals` | `src/pages/Notificacoes.tsx` |
+| `notify_inactive_clients` | `src/pages/Notificacoes.tsx` |
+| `notify_stagnant_deals` | `src/pages/Notificacoes.tsx` |
+| `notify` | `src/pages/RaceArenaHub.tsx` |
+| `notify` | `supabase/functions/_shared/canonical-hardening_contract_test.ts` |
+| `notify` | `supabase/functions/_shared/operational-cron-auth_contract_test.ts` |
+| `notify` | `supabase/functions/access-denied-alerts/index.ts` |
+| `resend.emails.send` | `supabase/functions/access-denied-alerts/index.ts` |
+| `notify_sales_email` | `supabase/functions/broadcast-sale-notification/index.ts` |
+| `notify_sales_in_app` | `supabase/functions/broadcast-sale-notification/index.ts` |
+| `resend.emails.send` | `supabase/functions/broadcast-sale-notification/index.ts` |
+| `notifyError` | `supabase/functions/campaign-health-alert/index.ts` |
+| `notifyEmail` | `supabase/functions/check-lead-sla/index.ts` |
+| `resend.emails.send` | `supabase/functions/check-lead-sla/index.ts` |
+| `notifyError` | `supabase/functions/check-quote-expiration/index.ts` |
+| `notify_failed` | `supabase/functions/check-quote-expiration/index.ts` |
+| `slack.attempted` | `supabase/functions/deal-risk-digest/index.ts` |
+| `slack.error` | `supabase/functions/deal-risk-digest/index.ts` |
+| `slack.ok` | `supabase/functions/deal-risk-digest/index.ts` |
+| `.add('high'` | `supabase/functions/detect-winloss-at-risk/scenarios_test.ts` |
+| `notifyAuthUserId` | `supabase/functions/execute-workflow/actions.ts` |
+| `notifyAuthUserId` | `supabase/functions/execute-workflow/index.ts` |
+| `notify_sales_email` | `supabase/functions/external-db-bridge/index.ts` |
+| `notify_sales_in_app` | `supabase/functions/external-db-bridge/index.ts` |
+| `invoke(` | `supabase/functions/extract-committee-from-call/index.ts` |
+| `resend.emails.send` | `supabase/functions/new-device-alert/index.ts` |
+| `notify` | `supabase/functions/notify-critical-pattern/index.ts` |
+| `notify_critical_pattern_failed` | `supabase/functions/notify-critical-pattern/index.ts` |
+| `notify` | `supabase/functions/notify-quote-conversion/index.ts` |
+| `notify` | `supabase/functions/notify-ranking-position/index.ts` |
+| `notify` | `supabase/functions/notify-v4-quote-status/index.ts` |
+| `enqueue(` | `supabase/functions/personal-assistant-stream/fallback.ts` |
+| `enqueue(` | `supabase/functions/personal-assistant-stream/index.ts` |
+| `invoke(` | `supabase/functions/process-cadence-tasks/index.ts` |
+| `invoke(` | `supabase/functions/process-scheduled-sends/index.ts` |
+| `resend.emails.send` | `supabase/functions/sdr-consecutive-alerts/index.ts` |
+| `sendNotification` | `supabase/functions/sdr-consecutive-alerts/index.ts` |
+| `notify_at_risk_goals` | `supabase/functions/send-alert-notifications/index.ts` |
+| `notify_inactive_clients` | `supabase/functions/send-alert-notifications/index.ts` |
+| `notify_stagnant_deals` | `supabase/functions/send-alert-notifications/index.ts` |
+| `resend.emails.send` | `supabase/functions/send-alert-notifications/index.ts` |
+| `resend.emails.send` | `supabase/functions/send-password-reset/index.ts` |
+| `invoke(` | `supabase/functions/send-quote-to-client/index.ts` |
+| `invoke(` | `supabase/functions/send-transactional-email/callers_test.ts` |
+| `invoke(` | `supabase/functions/sequence-runner/index.ts` |
+| `invoke(` | `supabase/functions/winloss-webhook-replay/index.ts` |
+| `notify_at_risk_goals` | `supabase/migrations/20251213010319_3edab12d-13d1-46fb-bdb6-e1a8edac611a.sql` |
+| `notify_inactive_clients` | `supabase/migrations/20251213010319_3edab12d-13d1-46fb-bdb6-e1a8edac611a.sql` |
+| `notify_stagnant_deals` | `supabase/migrations/20251213010319_3edab12d-13d1-46fb-bdb6-e1a8edac611a.sql` |
+| `notify_critical_moment_created` | `supabase/migrations/20260417202813_6803938d-e003-42c1-8b38-f8515132e8f5.sql` |
+| `notify` | `supabase/migrations/20260420210849_5e5fd280-33bb-4015-9d44-9aea02b83b83.sql` |
+| `notify_critical_winloss_pattern` | `supabase/migrations/20260420210849_5e5fd280-33bb-4015-9d44-9aea02b83b83.sql` |
+| `notify_email` | `supabase/migrations/20260508141126_292b6f0c-6a25-4221-b648-8a5e4e4f3585.sql` |
+| `notify_push` | `supabase/migrations/20260508141126_292b6f0c-6a25-4221-b648-8a5e4e4f3585.sql` |
+| `notify_asset_ai_status` | `supabase/migrations/20260511193055_5e3b9a97-97de-4f2d-af49-4b5fc1d4672c.sql` |
+| `notify_asset_influence_boost` | `supabase/migrations/20260511193055_5e3b9a97-97de-4f2d-af49-4b5fc1d4672c.sql` |
+| `notify` | `supabase/migrations/20260512162448_b9eaf42a-cff1-4a89-97f7-ef4de13a96e7.sql` |
+| `notify` | `supabase/migrations/20260512192519_769ada8c-cdd4-4329-a74f-b884464f38bf.sql` |
+| `notify_sale_completion` | `supabase/migrations/20260512192519_769ada8c-cdd4-4329-a74f-b884464f38bf.sql` |
+| `notify_sale_completion` | `supabase/migrations/20260512192535_e29eeb89-47d4-42fc-8bb8-1d358014d73d.sql` |
+| `notify_sale_completion` | `supabase/migrations/20260512192603_9ecb3ed1-a9bf-4da5-8fbb-f5f524f305ba.sql` |
+| `notify` | `supabase/migrations/20260512192931_a3224c81-646c-41f5-9efe-bf59c6850c9c.sql` |
+| `notify_sale_completion` | `supabase/migrations/20260512192931_a3224c81-646c-41f5-9efe-bf59c6850c9c.sql` |
+| `notify_sales_email` | `supabase/migrations/20260512213243_8e4190b5-be17-4171-bb9c-614b97b107a7.sql` |
+| `notify_sales_in_app` | `supabase/migrations/20260512213243_8e4190b5-be17-4171-bb9c-614b97b107a7.sql` |
+| `notify_asset_ai_status` | `supabase/migrations/20260513192607_6ac577a4-6ab2-4c3e-b5c7-656f81de14b1.sql` |
+| `notify_critical_winloss_pattern` | `supabase/migrations/20260514211202_a6925846-148b-41a2-a354-f5391d6c5051.sql` |
+| `notify_critical_moment_created` | `supabase/migrations/20260619143950_d6aae558-c974-4edc-b5e5-6e64b8ab8be0.sql` |
+| `notify_critical_winloss_pattern` | `supabase/migrations/20260619143950_d6aae558-c974-4edc-b5e5-6e64b8ab8be0.sql` |
+| `notify_salesperson_on_bonus_paid` | `supabase/migrations/20260723132212_21cd0f38-cda7-4ffd-9fff-31d375ce1722.sql` |
+| `notify` | `supabase/migrations/20260723145549_1d9beb05-6f0b-4c9e-8f9f-985fc1c9d301.sql` |
+| `notify` | `supabase/migrations/20260831170000_secure_operational_edge_crons.sql` |
+| `notify` | `supabase/migrations/20260910153000_reconcile_operational_edge_crons.sql` |
+| `notify` | `supabase/migrations/20261001144000_schedule_wal_and_webhook_health_crons.sql` |
+| `notify` | `supabase/migrations/20261002010000_webvitals_regression_alert_cron.sql` |
+| `notify` | `supabase/migrations/20261013120000_agenda_crons_maquina_vendas.sql` |
+| `notify` | `supabase/migrations/20261013170000_bitrix24_sync_cron.sql` |
+| `notify` | `supabase/migrations/20261014000000_gamificacao_server_side.sql` |
+| `notify` | `supabase/migrations/20261014000001_fix_allowlist_bitrix24_gamificacao.sql` |
+| `notify_sale_completion` | `supabase/migrations/20261027120000_sales_status_canonizacao_rpcs.sql` |
+| `notify_sale_completion` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
+| `notify` | `supabase/migrations/20261112224500_fix_agenda_crons_maquina_vendas.sql` |
+| `notify` | `supabase/migrations/20261122000000_schedule_semantic_reindex_cron.sql` |
+| `notify` | `supabase/migrations/20261124120000_retry_trigger_internal_edge_job.sql` |
+| `notify` | `supabase/migrations/20261124130000_reconcilia_retry_edge_jobs.sql` |
+| `notify` | `supabase/migrations/20261125110000_espalha_schedules_cron_evita_startup_timeout.sql` |
+| `notify` | `supabase/migrations/20261126090000_champions_supply_outbox.sql` |
+| `notify` | `supabase/migrations/20261128130000_analise_credito_primeira_venda.sql` |
+| `notify` | `supabase/migrations/20261201234500_winloss_webhook_outbox.sql` |
+| `notify` | `tests/migrations/canonical_hardening_contract_test.ts` |
+
+## N. Regras citadas em comentários do código
+
+| Comentário | Arquivo |
+|---|---|
+| apenas quando o teste falha definitivamente (Playwright já descarta | `playwright.config.ts` |
+| Page-level smoke tests — all pages must load with correct title/heading | `playwright.config.ts` |
+| `vendor-????????.js` casa apenas o hash de 8 chars, excluindo os | `vite.config.ts` |
+| sobrar no pacote publicado — e a remocao nao pode depender do token existir. | `vite.config.ts` |
+| Somente exportações em PDF e o assistente de IA carregado via React.lazy() | `vite.config.ts` |
+| regra o Rollup o alocava dentro de vendor-pdf, arrastando 591 KB de | `vite.config.ts` |
+| shadcn/ui: primitivas geradas, sem lógica de negócio própria. | `vitest.config.ts` |
+| // Registro do Service Worker (produção apenas — um SW em dev cacheia chunks | `public/register-sw.js` |
+| Mesmas regras de validação do formulário de criação (ActivityLogForm). | `src/components/activities/ActivityEditDialog.tsx` |
+| Regra real: gap entre líder e lanterna indica desempenho disperso | `src/components/activities/ArenaAITips.tsx` |
+| * Limite acima do qual o sistema deve alertar (rollbacks/min). */ | `src/components/admin/connections/DbRollbackRatePanel.tsx` |
+| de exibicao) fora de ABCAnalysis, que ja opera no limite do ratchet de | `src/components/analytics/ABCMatrixShift.tsx` |
+| chunked-in-safe: leadIds já capados por .limit() upstream | `src/components/analytics/LeadSLAMonitor.tsx` |
+| admin/manager) — o seletor espelha a mesma regra para não oferecer 403. | `src/components/assistant/SalesAssistantChat.tsx` |
+| que o LIMIT 1 sem filtro que rodava antes. | `src/components/atoms/SystemHealthBadge.tsx` |
+| SessionManager, que aparece apenas na tela de Segurança, então quem não | `src/components/auth/SessionIdleGuard.tsx` |
+| Daily Required */} | `src/components/bi/BIProjectionCard.tsx` |
+| Ranking completo para exportação (sem limite) | `src/components/bi/ChurnOverdueRankingCard.tsx` |
+| Validation before save | `src/components/cadences/CadenceStepRow.tsx` |
+| Filtra apenas cadências de quote_followup ativas | `src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx` |
+| Extracted to keep the main component below the 400-LoC limit. | `src/components/clients/Client360ViewHelpers.ts` |
+| O bloco de totais mostrava "Subtotal Bruto", "Desconto de | `src/components/clients/OrderDetailsDialog.tsx` |
+| * Market Intel da Arena: mostra apenas dados reais de concorrentes | `src/components/competitive/FeatureComparison.tsx` |
+| * Escolhe a mencao a concorrente que o cartao de battle card deve usar numa | `src/components/conversational/intentHelpers.ts` |
+| * Regra: entre as mencoes que tem battle_card_id, vence a mais proxima do | `src/components/conversational/intentHelpers.ts` |
+| Era "Validar Health Score": não existe validação de health de conta | `src/components/customer-success/CustomerSuccessHub.tsx` |
+| envio de email estava parado. Sem permissao de leitura, nao ha o que exibir. | `src/components/dashboard/IntegrationStatusPanel.tsx` |
+| Enquanto o papel nao resolve, e para quem nao pode ler os logs, nao renderiza | `src/components/dashboard/IntegrationStatusPanel.tsx` |
+| Generate 7-day mini heatmap data (must be before early returns) | `src/components/gamification/StreakWidget.tsx` |
+| * Quando a tela PODE celebrar — e quando não pode. | `src/components/gamification/decidirCelebracao.ts` |
+| `payload.old` **somente a chave primária** — `total_xp` vem `undefined`. | `src/components/gamification/decidirCelebracao.ts` |
+| * Criar e editar regra de roteamento de lead. | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| Sem regra, `auto_assign_lead` não tem o que aplicar e o roteamento | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| valor fá-la-ia levantar "Estratégia de regra não suportada". | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| guarda UF do cliente, então regra com UF preenchida não casa com nada | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| (migration 20261202060000). Oferecer o campo seria oferecer uma regra morta. | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| * Quando informada, o diálogo edita esta regra em vez de criar uma nova. */ | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| Preferência salva só vale se o papel atual tiver permissão para o modo. | `src/components/organisms/AppSidebar.tsx` |
+| Date + historico do negocio. A timeline so consulta o banco quando | `src/components/pipeline/DealCard.tsx` |
+| * Negócio que acabou de ir para "Perdido"; `null` fecha o diálogo. */ | `src/components/pipeline/MotivoDePerdaDialog.tsx` |
+| * Negócio que acabou de ir para "Perdido" e ainda não tem motivo. | `src/components/pipeline/PipelineBoard.tsx` |
+| KeyboardSensor junto do PointerSensor: sem ele, mover negócio de etapa só | `src/components/pipeline/PipelineBoard.tsx` |
+| funciona com mouse — e mover negócio de etapa é a ação central do pipeline. | `src/components/pipeline/PipelineBoard.tsx` |
+| O negócio arrastado é o `dealId`; o `dealInStage` só indica a etapa | `src/components/pipeline/PipelineBoard.tsx` |
+| * Este módulo é a regra de negócio do registro: vocabulário dos motivos, | `src/components/pipeline/motivoDePerda.ts` |
+| validação, e a montagem da atualização. Puro, para ter teste próprio. | `src/components/pipeline/motivoDePerda.ts` |
+| TabsList escondida — usada apenas para a11y (linkagem tab↔panel) */} | `src/components/playbooks/PlaybooksManager.tsx` |
+| * Win-rate medido na faixa de ~0% de desconto (0-1). */ | `src/components/pricing/DiscountOptimizer.tsx` |
+| * Variação de win-rate por ponto percentual de desconto (slope medido). */ | `src/components/pricing/DiscountOptimizer.tsx` |
+| Desconto que maximiza lucro esperado sob o modelo medido | `src/components/pricing/DiscountOptimizer.tsx` |
+| Aparece somente se houver eventos. Posicionado no rodapé, acima do MiniMap. | `src/components/race/BroadcastOverlay.tsx` |
+| * Limite máximo (em fração) para exibir o badge — padrão 5%. */ | `src/components/race/LeaderGapIndicator.tsx` |
+| * Nome do piloto em pit (mostra apenas o primeiro). */ | `src/components/race/PitLane.tsx` |
+| ===== Número do piloto (renderizado apenas quando explicitamente passado > 0) ===== */} | `src/components/race/RaceCar.tsx` |
+| * Memoizado com comparator custom: re-renderiza apenas quando props visualmente | `src/components/race/RaceCar.tsx` |
+| eventos da corrida. Cada item entra com fade + slide e expira após 12s. | `src/components/race/RaceEventTicker.tsx` |
+| ---------- Parser mínimo + amostragem De Casteljau ---------- | `src/components/race/raceTrackHelpers.ts` |
+| borda branca fina visível (limite interno do curb) */} | `src/components/race/track/TrackAsphalt.tsx` |
+| Base: apenas vendas ganhas com custo conhecido — vendedores sem custo não aparecem. | `src/components/reports/sales/SalesMarkupRankingTable.tsx` |
+| * Convite para criar a primeira passkey, exibido só depois do login e apenas | `src/components/security/PasskeyOnboardingPrompt.tsx` |
+| Permission Denied Warning */} | `src/components/security/PushNotificationSettings.tsx` |
+| * O curinga do admin não pode ser revogado por esta tela. | `src/components/settings/PermissionMatrix.tsx` |
+| * `src/hooks/usePermissions.ts` lê a permissão `*` como acesso total; sem esta | `src/components/settings/PermissionMatrix.tsx` |
+| Writes agregados em até 2 queries (evita N+1 por permissão). | `src/components/settings/PermissionMatrix.tsx` |
+| A permissão curinga '*' (migration 20261202200000) é sentinela de | `src/components/settings/PermissionMatrix.tsx` |
+| mecanismo, não uma permissão a conceder. Contá-la no total faria os | `src/components/settings/PermissionMatrix.tsx` |
+| Grupo onde toda permissão é travada (o curinga do admin) não | `src/components/settings/PermissionMatrix.tsx` |
+| Permissão curinga (`*`) cadastrada por | `src/components/settings/PermissionRoleCards.tsx` |
+| consome: estágio, faixa de aviso, limite máximo e se está ativa (description | `src/components/sla/NovaPoliticaSLADialog.tsx` |
+| o seletor espelha a mesma regra para não oferecer um responsável que dá erro. | `src/components/tasks/CreateTaskDialog.tsx` |
+| Validation: must have exactly 2 Closers | `src/components/teams/CreateTeamDialog.tsx` |
+| * Percentual de comissão do vendedor (ex.: 5 para 5%). */ | `src/components/vendedor/RunRateProjectionCard.tsx` |
+| Comissão projetada no bolso do vendedor */} | `src/components/vendedor/RunRateProjectionCard.tsx` |
+| Severidade — qual regra acionou e qual matriz produziu a action */} | `src/components/win-loss/RiskDebugPanel.tsx` |
+| Falha em um chart/painel não derruba a página inteira — apenas a seção. | `src/components/win-loss/WinLossErrorBoundary.tsx` |
+| * Bloco visível APENAS na impressão (CSS @media print). | `src/components/win-loss/WinLossPrintLayout.tsx` |
+| gate de complexidade do CI (`npm run lint:complexity`, máximo 20). | `src/components/workflows/InspetorDeNo.tsx` |
+| * Intervalo entre geocodificações (ms) — respeita rate limit Nominatim */ | `src/config/constants.ts` |
+| ===== VALIDAÇÃO ===== | `src/constants/index.ts` |
+| sales_status_check constraint, so revenue/conversion logic must treat them | `src/constants/index.ts` |
+| banco — apenas 'won'/'lost'). Centraliza as comparações de resultado. | `src/constants/index.ts` |
+| - Executa apenas quando o dashboard exibido pertence ao usuário autenticado | `src/hooks/useAutoAwardBonuses.ts` |
+| Request notification permission on mount | `src/hooks/useCelebration.ts` |
+| gestão, `critical_moment_notifications` libera apenas o destinatário. Por isso | `src/hooks/useCriticalMoments.ts` |
+| RLS filtra a linha sem erro: nenhuma linha afetada = sem permissão | `src/hooks/useDigitalSignatures.ts` |
+| RLS filtra a linha sem erro: nenhuma linha afetada = sem permissão | `src/hooks/useDigitalSignatures.ts` |
+| - `clearDraft()` deve ser chamado após submit bem-sucedido. | `src/hooks/useFormDraft.ts` |
+| SEM .limit deliberadamente: Estoque.tsx calcula criticalCount/lowCount/ | `src/hooks/useInventory.ts` |
+| * Calcula somente uma sugestão para a interface. A atribuição persistente de | `src/hooks/useLeadAssignment.ts` |
+| leads deve passar pela RPC `auto_assign_lead`, que serializa a estratégia | `src/hooks/useLeadAssignment.ts` |
+| do cliente, então `auto_assign_lead` passou a NÃO casar regra com UF | `src/hooks/useLeadRoutingEngine.ts` |
+| Deixar o campo na tela criaria regra que nunca roteia nada. | `src/hooks/useLeadRoutingEngine.ts` |
+| zero linha: sem conferir, desligar uma regra sem permissão aparecia | `src/hooks/useLeadRoutingEngine.ts` |
+| como sucesso e a regra continuava valendo. | `src/hooks/useLeadRoutingEngine.ts` |
+| Limit batch size | `src/hooks/useLeadScoring.ts` |
+| Contrato do webhook aceita no máximo 500 dealIds por chamada. | `src/hooks/useLeadScoring.ts` |
+| do e-mail anterior não pode sobrescrever o status do e-mail atual. | `src/hooks/useLoginRateLimiter.ts` |
+| e-mail — a resposta tardia da primeira não pode sobrescrever a segunda). | `src/hooks/useLoginRateLimiter.ts` |
+| Falha de fetch não pode parecer "MFA inativo" — expõe o erro. | `src/hooks/useMFA.ts` |
+| QueryClient global nao pode servir dados da sessao anterior. | `src/hooks/usePipelineVelocity.ts` |
+| verde "Configuração salva com sucesso" com a regra da empresa | `src/hooks/usePortfolioSettings.ts` |
+| Request notification permission | `src/hooks/usePushNotifications.ts` |
+| payload de `send-push-notification` (`data.category`) e por isso não pode | `src/hooks/usePushPreferences.ts` |
+| * Verdadeiro quando o envio deve ser suprimido pelas preferências do usuário. | `src/hooks/usePushPreferences.ts` |
+| sem limite, o teto de 1000 linhas do PostgREST truncava silencioso. | `src/hooks/useQuotes.ts` |
+| a negócio SEMPRE terminava em erro vermelho na tela — embora a | `src/hooks/useQuotes.ts` |
+| A função no banco cuida de: lock, idempotência, autorização, validação | `src/hooks/useQuotes.ts` |
+| Hook para gerenciar configurações de rate limit | `src/hooks/useRateLimit.ts` |
+| Hook para logs de rate limit | `src/hooks/useRateLimit.ts` |
+| Hook para estatísticas de rate limit | `src/hooks/useRateLimit.ts` |
+| de 5 minutos — o cliente não pode mais fazer UPDATE direto na tabela. | `src/hooks/useReauthentication.ts` |
+| Tests must reference these instead of duplicating literals. | `src/hooks/useRetryMutation.ts` |
+| Comissão pessoal (opcional — só populado quando commissionRate > 0) | `src/hooks/useRunRateProjection.ts` |
+| * Comissão como fração (0.05 = 5%). Se omitido, campos de comissão vêm zerados. */ | `src/hooks/useRunRateProjection.ts` |
+| Request notification permission on mount | `src/hooks/useSDRAlertNotifications.ts` |
+| Limit to recent activities for speed | `src/hooks/useSDRMetrics.ts` |
+| retorno de `.select('id')`: sem isso, salvar sem permissão aparecia como | `src/hooks/useSLATracking.ts` |
+| Atualizar atividade da sessão — throttle: no máximo 1x a cada 10s | `src/hooks/useSessionManagement.ts` |
+| renovacao de token e a cada foco) e nao pode capturar o estado da 1a render. | `src/hooks/useSyncedSetting.ts` |
+| O cache de módulo não expira sozinho: no logout/troca de conta a | `src/hooks/useUnreadNotificationsCount.ts` |
+| A escolha era feita por `.order('role').limit(1)` — ordem alfabética, que só | `src/hooks/useUserRoles.ts` |
+| Falha de listagem não pode parecer "nenhuma passkey" — expõe erro. | `src/hooks/useWebAuthn.ts` |
+| verifyOtp falhando não pode ser tratado como login bem-sucedido. | `src/hooks/useWebAuthn.ts` |
+| * Lançado quando o fluxo tem solicitações vinculadas e não pode ser excluído. */ | `src/hooks/admin/useApprovalWorkflows.ts` |
+| * Fila da análise de crédito da primeira venda (regra da #761). | `src/hooks/admin/useCreditAnalysis.ts` |
+| - Limite defensivo de 30 registros para não pesar o Hub. | `src/hooks/assistant/useBriefingHistory.ts` |
+| - staleTime alto pois histórico muda no máximo 1x por dia. | `src/hooks/assistant/useBriefingHistory.ts` |
+| Check if MFA upgrade is required (AAL1 → AAL2) | `src/hooks/auth/useAuthForm.ts` |
+| * Decisao pura: o usuario deve ser levado ao cadastro de fator? | `src/hooks/auth/useMfaEnforcement.ts` |
+| regra ("carregando nao exige", "rota de cadastro nunca redireciona") e o que | `src/hooks/auth/useMfaEnforcement.ts` |
+| * Minimo de empresas no ramo para a media setorial dizer algo. */ | `src/hooks/bi/useClientVsIndustry.ts` |
+| Fonte: view `sales_with_markup` (mascara custos absolutos conforme permissão). | `src/hooks/bi/useMarkupOverview.ts` |
+| Janela de N dias corridos incluindo hoje (data local), mesma regra do | `src/hooks/cadences/useCadenceChannelStats.ts` |
+| tarefas com vencimento entre (hoje - dias + 1) e hoje, e quantas foram concluídas. | `src/hooks/cadences/useCadenceReport.ts` |
+| Usa contagem exata (head) para não truncar no limite de linhas do PostgREST. | `src/hooks/cadences/useCadenceReport.ts` |
+| útil ali — o que não pode é entrar na conta do dinheiro. | `src/hooks/crm/client360Ganhas.ts` |
+| Próxima ação sugerida: regra estática baseada só nos dados reais do cliente | `src/hooks/crm/useClient360.ts` |
+| * Dias entre criação e última atualização de um deal ganho (mínimo 1). */ | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
+| venda tem no maximo 4 linhas de historico (medido | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
+| RLS filtra silenciosamente: 0 linhas = sem permissão ou fila inexistente. | `src/hooks/dialer/usePowerDialer.ts` |
+| * Número máximo de tentativas automáticas — espelha MAX_RETRIES do backend. */ | `src/hooks/email/failedDraftsHelpers.ts` |
+| `public.normalize_bulk_failure_reason`; aqui apenas traduzimos os códigos | `src/hooks/email/recoveryRateHelpers.ts` |
+| * Limite (%) abaixo do qual uma falha transitória indica problema operacional. */ | `src/hooks/email/recoveryRateHelpers.ts` |
+| * Limite de risco (%) acima do qual a campanha deve ser revisada. */ | `src/hooks/email/useCampaignOptOutRates.ts` |
+| * Limite defensivo para não trazer páginas gigantes ao cliente. */ | `src/hooks/email/useEmailOptOutMetrics.ts` |
+| * Ganhas / (ganhas + perdidas) em %, ou null sem negócio fechado. */ | `src/hooks/forecast/useScenarioBaseline.ts` |
+| RLS bloqueia sem erro: 0 linhas afetadas = sem permissão. | `src/hooks/gamification/useWeeklyChallenges.ts` |
+| última compra, qual é o intervalo médio dele e qual limite disparou o alerta. | `src/hooks/intelligence/useClientIntelligenceAlerts.ts` |
+| * Lista somente pedidos existentes e autorizados pelas políticas RLS. | `src/hooks/orders/useOrderTracking.ts` |
+| sem depender do limite da listagem. | `src/hooks/orders/useOrderTracking.ts` |
+| revenue-forecast-ai é somente leitura e não "atualiza" nada. | `src/hooks/pipeline-pulse/useQuickAction.ts` |
+| * Hook do Daily Briefing cinemático. Decide se deve mostrar (1x/dia) | `src/hooks/race/useDailyBriefing.ts` |
+| Primeiro snapshot: apenas registra, não dispara | `src/hooks/race/useLeaderTakeoverDetector.ts` |
+| Falha ao gravar (ex.: RLS) nao pode impedir de mostrar o rival. | `src/hooks/race/useMyRival.ts` |
+| pace vs. required pace, and a contextual recommendation string. | `src/hooks/race/usePitStopAnalysis.ts` |
+| * Telemetria detalhada. Em focus, mostramos apenas 1 KPI dominante. */ | `src/hooks/race/useRaceViewMode.ts` |
+| * Notifica via toast 1x quando atingir o limite. */ | `src/hooks/race/useSessionDuration.ts` |
+| Markup médio considera apenas vendas ganhas com custo conhecido (markup_pct != null). | `src/hooks/reports/salesReportHelpers.ts` |
+| Considera apenas vendas ganhas com custo conhecido (markup_pct != null). | `src/hooks/reports/salesReportHelpers.ts` |
+| * Série temporal do markup médio (apenas vendas ganhas com custo conhecido). | `src/hooks/reports/salesReportHelpers.ts` |
+| Janela por DATA, não por limit cego: com order ASC + limit, as 1000 | `src/hooks/tasks/useTaskQueries.ts` |
+| * Returns the preset id whose (threshold, limit) match exactly; null otherwise. */ | `src/hooks/win-loss/atRiskPresets.ts` |
+| production no-console rule. In production it's a no-op aside from | `src/hooks/win-loss/replayValidationDiagnostics.ts` |
+| is required; the hook stays disabled until that is satisfied. | `src/hooks/win-loss/useWebhookTimeline.ts` |
+| - n < 3 → bandas colapsam (sem regressão); o caller deve tratar como | `src/hooks/win-loss/useWinLossScenarios.ts` |
+| * Client-side validation for webhook replay IDs. | `src/hooks/win-loss/validateReplayIds.ts` |
+| * Falhas são engolidas — analytics jamais deve quebrar o app. | `src/lib/analytics.ts` |
+| NÃO grava mais no DB na entrada; apenas registra estado em memória. | `src/lib/analytics.ts` |
+| * Datas de negócio (America/Sao_Paulo) para o frontend. | `src/lib/date.ts` |
+| * Re-exporta o contrato compartilhado `supabase/functions/_shared/business-date.ts` | `src/lib/date.ts` |
+| agregações e campos de negócio. | `src/lib/date.ts` |
+| Deve ser instalada uma única vez pelo `NavigationGuardBridge`. | `src/lib/navigationGuard.ts` |
+| swallow — telemetry must never break UX */ | `src/lib/webVitals.ts` |
+| notificação, escolher negócio na tabela de cobertura. | `src/lib/a11y/clicavel.ts` |
+| * Limite de markup considerado crítico (espelha classifyMarkup). */ | `src/lib/bi/markupOverviewHelpers.ts` |
+| // Único ponto de saída para logs de aplicação (a regra eslint `no-console` | `src/lib/log/logger.ts` |
+| * NÃO reintroduzir `as unknown as T` nas chamadas: a regra | `src/lib/supabase/parseRows.ts` |
+| Validação de dígito verificador de CPF e CNPJ (módulo 11), sem dependência externa. | `src/lib/validators/brDocuments.ts` |
+| * Inclusive lower bound on `risk_score`. Required when included. */ | `src/lib/winloss/atRiskFixtures.ts` |
+| * Inclusive upper bound on `risk_score`. Required when included. */ | `src/lib/winloss/atRiskFixtures.ts` |
+| * `breakdown.matched_pattern_type` must equal one of these. */ | `src/lib/winloss/atRiskFixtures.ts` |
+| * Each substring must appear in at least one of `result.reasons` (case-insensitive). */ | `src/lib/winloss/atRiskFixtures.ts` |
+| * Substring(s) that must appear in `result.suggested_action` (case-insensitive). | `src/lib/winloss/atRiskFixtures.ts` |
+| - `string`: substring must appear. | `src/lib/winloss/atRiskFixtures.ts` |
+| - `string[]`: OR semantics — at least one substring must appear. | `src/lib/winloss/atRiskFixtures.ts` |
+| * Optional substring (case-insensitive) that must appear in `result.matched_pattern`. | `src/lib/winloss/atRiskFixtures.ts` |
+| mas o matched_pattern.label deve carregar a família "Pressão competitiva". | `src/lib/winloss/atRiskFixtures.ts` |
+| Cases here should ALL be excluded — pipeline não pode marcar deals saudáveis | `src/lib/winloss/atRiskFixtures.ts` |
+| * Substring that must appear in `result.matched_pattern` for every | `src/lib/winloss/atRiskFixtures.ts` |
+| * Plain-text expression of the rule, monospace-friendly. */ | `src/lib/winloss/riskSeverity.ts` |
+| sincronia: a tela não pode oferecer uma ação que o executor não executa. | `src/lib/workflows/nos.ts` |
+| `'default'`), então o tipo de negócio do nó vive em `data.kind`. | `src/lib/workflows/nos.ts` |
+| * Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual), | `src/lib/workflows/nos.ts` |
+| Workflow com "Atualizar estágio" ou "Atribuir responsável" não pode ser | `src/pages/AutomationBuilder.tsx` |
+| Portfolio configura REGRA GLOBAL de rotacao de carteira | `src/pages/Configuracoes.tsx` |
+| biblioteca a um negocio — entao a tela passou a mostrar o que a propria | `src/pages/ObjectionsLibraryPage.tsx` |
+| `kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que | `src/pages/WorkflowsPage.tsx` |
+| negócio, então não existe como saber a conversão de quem usa contra quem não | `src/pages/objecoesCriticas.ts` |
+| Em produção isso aparecia como leitura do próprio negócio, ao lado de | `src/pages/winLossInsights.ts` |
+| * `Math.floor` nos negócios recuperados: meio negócio não existe, e arredondar | `src/pages/winLossInsights.ts` |
+| Front-end validation mirroring DB CHECK constraints | `src/pages/admin/WebhookAlertSettingsPage.tsx` |
+| * ''/undefined = todas exceto 'lost'; 'lost' = apenas perdidas; demais = eq. */ | `src/services/salesService.ts` |
+| Seleciona apenas `markup_pct` e percorre janelas de `.range()`. | `src/services/salesService.ts` |
+| - Este arquivo mantém apenas aliases compatíveis com o schema gerado e | `src/types/index.ts` |
+| * Representa uma oportunidade de negócio no pipeline de vendas | `src/types/index.ts` |
+| * Representa uma oportunidade de negócio no pipeline de vendas | `src/types/index.ts` |
+| // Remetente Resend: ALERT_FROM_EMAIL deve apontar para um remetente do domínio | `supabase/functions/_shared/alert-escalation.ts` |
+| Alerta nunca deve morrer por causa do canal de alerta. | `supabase/functions/_shared/alert-escalation_test.ts` |
+| // Regra de bolso: | `supabase/functions/_shared/auth-client.ts` |
+| em tabelas de auditoria que o usuário não pode escrever direto) → | `supabase/functions/_shared/auth-client.ts` |
+| * Client com service_role. USE APENAS quando o fluxo precisa bypass de RLS | `supabase/functions/_shared/auth-client.ts` |
+| Usado apenas como documentação inline; não é enviado. | `supabase/functions/_shared/auth-client.ts` |
+| * Datas de negócio no fuso canônico da operação (America/Sao_Paulo). | `supabase/functions/_shared/business-date.ts` |
+| filtros, agregações, chaves de período ou campos de negócio (due_date, | `supabase/functions/_shared/business-date.ts` |
+| * Fuso canônico do negócio. */ | `supabase/functions/_shared/business-date.ts` |
+| * "YYYY-MM-DD" no fuso de negócio. Aceita Date, ISO string ou epoch ms. */ | `supabase/functions/_shared/business-date.ts` |
+| * Alias pedido pela auditoria: data de negócio para usecases/serviços. */ | `supabase/functions/_shared/business-date.ts` |
+| * "YYYY-MM" no fuso de negócio. */ | `supabase/functions/_shared/business-date.ts` |
+| * "YYYY-MM-01" — primeiro dia do mês de negócio (chave de metas/quotas). */ | `supabase/functions/_shared/business-date.ts` |
+| * Instante (Date) da virada do mês corrente no fuso de negócio — | `supabase/functions/_shared/business-date.ts` |
+| * Último dia do mês de negócio ("YYYY-MM-DD"). */ | `supabase/functions/_shared/business-date.ts` |
+| * "YYYY-MM-DDTHH" — bucket de hora no fuso de negócio (agregações por hora). */ | `supabase/functions/_shared/business-date.ts` |
+| * Mínimo de envios para a taxa ser estatisticamente relevante. */ | `supabase/functions/_shared/campaign-health.ts` |
+| // Contexto: PostgREST (via edge gateway) impõe um limite prático de ~8KB na URL. | `supabase/functions/_shared/chunked-in.ts` |
+| limite e o edge runtime derruba a conexão com | `supabase/functions/_shared/chunked-in.ts` |
+| // Chunk padrão de 100 UUIDs mantém a URL confortavelmente abaixo do limite | `supabase/functions/_shared/chunked-in.ts` |
+| * Se true, executa chunks em paralelo com Promise.all (sem limite). Padrão: false (sequencial, mais gentil com o DB). Preferir maxConcurrency com limite explícito. */ | `supabase/functions/_shared/chunked-in.ts` |
+| * Limite de chunks simultâneos (pool). Tem precedência sobre `parallel` quando > 0. */ | `supabase/functions/_shared/chunked-in.ts` |
+| * Rule: dentro de `supabase/functions/**`, chamadas `.in('coluna', arrayDinamico)` | `supabase/functions/_shared/chunked_in_lint_test.ts` |
+| Testes in-process e runtimes sem permissão de ambiente mantêm o | `supabase/functions/_shared/cors.ts` |
+| * Rule: `corsHeaders` MUST be declared exactly once across the entire | `supabase/functions/_shared/cors_lint_test.ts` |
+| 1. The canonical declaration must exist. | `supabase/functions/_shared/cors_lint_test.ts` |
+| * Heurística (somente sinais já persistidos): | `supabase/functions/_shared/deal-probability-calc.ts` |
+| 2 entradas não acionam o fator (regra exige > 2 registros) | `supabase/functions/_shared/deal-probability-calc_test.ts` |
+| corpo cru `error: 'forbidden'`, que o envelope substituiu — a intenção | `supabase/functions/_shared/edge-runtime-regressions_contract_test.ts` |
+| ["']FORBIDDEN["']/); | `supabase/functions/_shared/edge-runtime-regressions_contract_test.ts` |
+| Validação de "magic bytes" (assinatura binária) para uploads. | `supabase/functions/_shared/file-signature.ts` |
+| O Content-Type declarado pelo cliente é apenas um header — o servidor | `supabase/functions/_shared/file-signature.ts` |
+| Regra: assinatura conhecida fora do conjunto OU assinatura desconhecida | `supabase/functions/_shared/file-signature.ts` |
+| missing required page | `supabase/functions/_shared/fuzz_test.ts` |
+| service_role. Não substitui a autenticação de usuário: só deve ser usada | `supabase/functions/_shared/internal-service-auth.ts` |
+| inteiro deve falhar (ex.: cron-failure-alerter — nada é melhor que dado ruim). | `supabase/functions/_shared/notification-categories.ts` |
+| * Split-based: separa válidas de inválidas. Use quando o job deve continuar | `supabase/functions/_shared/notification-categories.ts` |
+| Todo edge function que insere em `notifications` DEVE passar por | `supabase/functions/_shared/notification-inserters_test.ts` |
+| `NaN`, e `NaN > limite` é sempre `false` — o alerta nunca disparava. | `supabase/functions/_shared/pg-size.ts` |
+| `NaN > limite` é sempre false — era por isso que o alerta de replication slot | `supabase/functions/_shared/pg-size_test.ts` |
+| * Motivo pelo qual o push deve ser suprimido, ou `null` se pode ser enviado. | `supabase/functions/_shared/push-preferences.ts` |
+| Data local explicita: a regra usa hora local do servidor. | `supabase/functions/_shared/push-preferences_test.ts` |
+| * Validação de `quotes.pdf_url`. | `supabase/functions/_shared/quote-pdf-url.ts` |
+| * Tamanho máximo aceito, para não gravar texto arbitrário na coluna. */ | `supabase/functions/_shared/quote-pdf-url.ts` |
+| * `true` somente quando `valor` é uma URL de objeto do bucket `quote-pdfs` | `supabase/functions/_shared/quote-pdf-url.ts` |
+| _shared/rate-limit.ts | `supabase/functions/_shared/rate-limit.ts` |
+| limiter — the effective global limit is (instances × limit). For basic abuse | `supabase/functions/_shared/rate-limit.ts` |
+| como chave de bucket de rate limit. A verificação de identidade continua | `supabase/functions/_shared/rate-limit.ts` |
+| A presença de um Bearer não prova autenticação. A validação de JWT é | `supabase/functions/_shared/rate-limit.ts` |
+| * Convenience: enforce a limit and return a 429 Response when exceeded. | `supabase/functions/_shared/rate-limit.ts` |
+| mensagem real ("simulated_failure") vai apenas para o log estruturado. | `supabase/functions/_shared/request-id-fuzz_test.ts` |
+| Serve apenas para correlação em logs — nunca para decisão de autorização. | `supabase/functions/_shared/request-id.ts` |
+| * Número máximo de tentativas adicionais após a falha inicial. */ | `supabase/functions/_shared/retry-policy.ts` |
+| * Lint test: lista de status "venda ganha" escrita à mão não pode omitir | `supabase/functions/_shared/sale_status_won_lint_test.ts` |
+| * Regra: **todo array literal que contiver 'won' deve conter também | `supabase/functions/_shared/sale_status_won_lint_test.ts` |
+| 'unsafe-inline' apenas para style (as páginas usam <style>/style=). | `supabase/functions/_shared/security-headers.ts` |
+| * Objetivo: nunca estourar o limite por minuto do provedor nem monopolizar a | `supabase/functions/_shared/send-pacer.ts` |
+| * Máximo de mensagens enfileiradas por minuto. */ | `supabase/functions/_shared/send-pacer.ts` |
+| * Regra: bounce permanente (hard), reclamação de spam e descadastro no | `supabase/functions/_shared/unsubscribe.ts` |
+| * Shared validation utilities for Edge Functions | `supabase/functions/_shared/validation.ts` |
+| Uses Zod-like manual validation for Deno edge runtime. | `supabase/functions/_shared/validation.ts` |
+| * Collect validation errors, returning a 400 response if any | `supabase/functions/_shared/validation.ts` |
+| * Testes do validador compartilhado de payloads (AUD-VALIDACAO). | `supabase/functions/_shared/validation_test.ts` |
+| * A validação precisa ocorrer sobre o corpo bruto, antes de qualquer parse ou | `supabase/functions/_shared/webhook-auth.ts` |
+| * Limite conhecido, hoje inofensivo: em bounce do Resend o contato sai do | `supabase/functions/_shared/webhook-integrity.ts` |
+| contrato de validação). Null é falha segura: o chamador registra em log e não | `supabase/functions/_shared/webhook-integrity.ts` |
+| Com `to` presente a precedência não pode inverter: no contrato genérico | `supabase/functions/_shared/webhook-integrity_test.ts` |
+| * Score mínimo para um deal entrar na lista de at-risk (lente win-loss | `supabase/functions/_shared/winloss-contract.ts` |
+| * Regra nova: **dimensão sem medição é `null`, não um número.** A nota final sai | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
+| * Forças e brechas saem apenas das dimensões medidas: dimensão sem medição não | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
+| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-agent-orchestrator/index.ts` |
+| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-copilot/index.ts` |
+| Contract validation | `supabase/functions/ai-copilot/index.ts` |
+| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-email-composer/index.ts` |
+| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/analyze-call/index.ts` |
+| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/analyze-conversation/index.ts` |
+| Rate limit por IP — endpoint de IA consome créditos | `supabase/functions/analyze-pipeline-coverage/index.ts` |
+| anônimo não pode gravar snapshots gerenciais nem gastar créditos de IA. | `supabase/functions/analyze-pipeline-coverage/index.ts` |
+| Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/analyze-sentiment-timeline/index.ts` |
+| Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/analyze-skill-gaps/index.ts` |
+| Generate AI tracks (limit concurrency: sequential to avoid rate limits) | `supabase/functions/analyze-skill-gaps/index.ts` |
+| Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/analyze-stage-conversion/index.ts` |
+| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/analyze-win-loss/index.ts` |
+| Phase 1: run all rule-match RPCs in parallel (was sequential per saleId) | `supabase/functions/auto-enroll-cadence/index.ts` |
+| Falha na consulta da regra NÃO é "nenhuma regra casou": antes as duas | `supabase/functions/auto-enroll-cadence/index.ts` |
+| esconde erro de banco atrás de um resultado de negócio. | `supabase/functions/auto-enroll-cadence/index.ts` |
+| Por que nenhuma venda foi inscrita? Sem isto, "nenhuma regra casou" e | `supabase/functions/auto-enroll-cadence/index.ts` |
+| "não existe regra cadastrada" eram indistinguíveis — e hoje, em | `supabase/functions/auto-enroll-cadence/index.ts` |
+| 86400000).toISOString()).limit(50), | `supabase/functions/automation-suggestions/index.ts` |
+| 86400000).toISOString()).limit(10000), | `supabase/functions/automation-suggestions/index.ts` |
+| Autenticação antes do limite: o bucket é chaveado pelo usuário, porque o | `supabase/functions/behavioral-analysis/index.ts` |
+| Refresh token — apenas chamadas internas (service_role) ou admin/manager. | `supabase/functions/bitrix24-oauth/index.ts` |
+| callback não pode anunciar "autorizado" e o `?action=refresh` não pode | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
+| * Cliente mínimo exigido para gravar: facilita o teste sem service_role. */ | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
+| … +250 linhas — lista completa em `context.json` | |
