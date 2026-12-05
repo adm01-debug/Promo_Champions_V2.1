@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): conquista, coaching e território param de ignorar a venda closed (#962)",
    "fix(cron): agenda os 6 crons que as branches de agente nunca agendaram (#976)",
    "feat(crons): agenda crons de Customer Success e aceita cron nas expansões (#973)",
    "feat(services): resgata os webhooks de saida com produtor real (fila webhook_outbox) da #884 (#967)",
-   "fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)",
-   "fix(sales): forecast deixa de zerar o score e gate novo barra tabela inexistente (#960)"
+   "fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

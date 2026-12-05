@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d39ef2b7c44d8ac6080258916ca821194b70d65d",
+  "sha": "a8a28dc6e4bcc343684354c311319dc817749444",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 07:01 UTC",
-  "files_total": 3934,
-  "code_files": 3565,
-  "code_lines": 515676
+  "generated_at": "2026-12-05 07:05 UTC",
+  "files_total": 3937,
+  "code_files": 3568,
+  "code_lines": 516535
  },
  "version": "1.3.2",
- "facts_hash": "a05bc7ac64039907",
+ "facts_hash": "9919751984541e4c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   "languages": {
    ".tsx": 1458,
    ".ts": 1252,
-   ".sql": 773,
+   ".sql": 776,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -50914,23 +50914,6 @@
      "xp_history"
     ]
    },
-   "handle_territory_conquest": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_territory_id UUID; v_top_salesperson_id UUID; v_current_owner_id UUID; BEGIN IF NEW.territory_id IS NULL THEN RETURN NEW; END IF; v_territory_id := NEW.territory_id; UPDATE public.territories SET total_revenue = total_revenue + NEW.amount, total_deals = total_deals + 1, updated_at = now() WHERE id = v_territory_id RETURNING current_owner_id INTO v_current_owner_id; SELECT salesperson_id INTO v_top_salesperson_id FROM ( SELECT salesperson_id, SUM(amount) as revenue FROM public.sales WHERE territory_id = v_territory_id AND (status = 'won' OR status = 'completed') GROUP BY salesperson_id ORDER BY revenue DESC LIMIT 1 ) sub; IF v_top_salesperson_id IS NOT NULL AND (v_current_owner_id I …",
-    "raises": [],
-    "tables": [
-     "sales",
-     "territories",
-     "territory_history",
-     "v_current_owner_id",
-     "v_top_salesperson_id"
-    ]
-   },
    "notify_sale_completion": {
     "args": "",
     "returns": "trigger",
@@ -53769,6 +53752,40 @@
     "raises": [],
     "tables": [
      "webhook_outbox"
+    ]
+   },
+   "sincronizar_territorio": {
+    "args": "p_territory_id UUID",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_top_salesperson_id UUID; v_top_revenue NUMERIC; v_top_deals INTEGER; v_current_owner_id UUID; BEGIN IF p_territory_id IS NULL THEN RETURN; END IF; SELECT salesperson_id, revenue, deals INTO v_top_salesperson_id, v_top_revenue, v_top_deals FROM ( SELECT s.salesperson_id, SUM(s.amount) AS revenue, COUNT(*)::INTEGER AS deals FROM public.sales s WHERE s.territory_id = p_territory_id AND s.deal_status = 'completed'::public.deal_status AND s.salesperson_id IS NOT NULL GROUP BY s.salesperson_id ORDER BY revenue DESC LIMIT 1 ) sub; SELECT current_owner_id INTO v_current_owner_id FROM public.territories WHERE id = p_territory_id; UPDATE public.territories SET total_revenue = COALESCE(( SELE …",
+    "raises": [],
+    "tables": [
+     "sales",
+     "territories",
+     "territory_history",
+     "v_current_owner_id",
+     "v_top_salesperson_id"
+    ]
+   },
+   "handle_territory_conquest": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_territory_id UUID; v_top_salesperson_id UUID; v_current_owner_id UUID; BEGIN IF NEW.territory_id IS NULL THEN RETURN NEW; END IF; v_territory_id := NEW.territory_id; UPDATE public.territories SET total_revenue = total_revenue + NEW.amount, total_deals = total_deals + 1, updated_at = now() WHERE id = v_territory_id RETURNING current_owner_id INTO v_current_owner_id; SELECT salesperson_id INTO v_top_salesperson_id FROM ( SELECT salesperson_id, SUM(amount) as revenue FROM public.sales WHERE territory_id = v_territory_id AND (status = 'won' OR status = 'completed') GROUP BY salesperson_id ORDER BY revenue DESC LIMIT 1 ) sub; IF v_top_salesperson_id IS NOT NULL AND (v_current_owner_id I …",
+    "raises": [],
+    "tables": [
+     "sales",
+     "territories",
+     "territory_history",
+     "v_current_owner_id",
+     "v_top_salesperson_id"
     ]
    },
    "check_rls": {
@@ -69361,12 +69378,15 @@
    "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
    "supabase/migrations/20261208460000_crons_customer_success.sql",
    "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
+   "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql",
+   "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
    "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/canonical_role_simulation.sql",
    "supabase/tests/commission_status_transitions_assertions.sql",
+   "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
    "supabase/tests/cron_jobs_diagnostics.sql",
    "supabase/tests/dados_de_teste_diagnostics.sql",
@@ -75669,6 +75689,14 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261208530000_webhook_outbox_generico.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.handle_territory_conquest",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261208541000_territorio_fonte_unica.sql"
    },
    {
     "kind": "grant",
@@ -111186,8 +111214,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 754,
-   "lines": 65663,
+   "files": 756,
+   "lines": 66202,
    "tables": [
     "user_permissions_cache"
    ],
@@ -111286,8 +111314,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 16,
-   "lines": 1953,
+   "files": 17,
+   "lines": 2273,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -111297,6 +111325,7 @@
     "supabase/tests/canonical_post_migration_assertions.sql",
     "supabase/tests/canonical_role_simulation.sql",
     "supabase/tests/commission_status_transitions_assertions.sql",
+    "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
     "supabase/tests/credenciais_grants_diagnostics.sql",
     "supabase/tests/cron_jobs_diagnostics.sql",
     "supabase/tests/dados_de_teste_diagnostics.sql",
@@ -192243,23 +192272,6 @@
      "xp_history"
     ]
    },
-   "handle_territory_conquest": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_territory_id UUID; v_top_salesperson_id UUID; v_current_owner_id UUID; BEGIN IF NEW.territory_id IS NULL THEN RETURN NEW; END IF; v_territory_id := NEW.territory_id; UPDATE public.territories SET total_revenue = total_revenue + NEW.amount, total_deals = total_deals + 1, updated_at = now() WHERE id = v_territory_id RETURNING current_owner_id INTO v_current_owner_id; SELECT salesperson_id INTO v_top_salesperson_id FROM ( SELECT salesperson_id, SUM(amount) as revenue FROM public.sales WHERE territory_id = v_territory_id AND (status = 'won' OR status = 'completed') GROUP BY salesperson_id ORDER BY revenue DESC LIMIT 1 ) sub; IF v_top_salesperson_id IS NOT NULL AND (v_current_owner_id I …",
-    "raises": [],
-    "tables": [
-     "sales",
-     "territories",
-     "territory_history",
-     "v_current_owner_id",
-     "v_top_salesperson_id"
-    ]
-   },
    "notify_sale_completion": {
     "args": "",
     "returns": "trigger",
@@ -195098,6 +195110,40 @@
     "raises": [],
     "tables": [
      "webhook_outbox"
+    ]
+   },
+   "sincronizar_territorio": {
+    "args": "p_territory_id UUID",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_top_salesperson_id UUID; v_top_revenue NUMERIC; v_top_deals INTEGER; v_current_owner_id UUID; BEGIN IF p_territory_id IS NULL THEN RETURN; END IF; SELECT salesperson_id, revenue, deals INTO v_top_salesperson_id, v_top_revenue, v_top_deals FROM ( SELECT s.salesperson_id, SUM(s.amount) AS revenue, COUNT(*)::INTEGER AS deals FROM public.sales s WHERE s.territory_id = p_territory_id AND s.deal_status = 'completed'::public.deal_status AND s.salesperson_id IS NOT NULL GROUP BY s.salesperson_id ORDER BY revenue DESC LIMIT 1 ) sub; SELECT current_owner_id INTO v_current_owner_id FROM public.territories WHERE id = p_territory_id; UPDATE public.territories SET total_revenue = COALESCE(( SELE …",
+    "raises": [],
+    "tables": [
+     "sales",
+     "territories",
+     "territory_history",
+     "v_current_owner_id",
+     "v_top_salesperson_id"
+    ]
+   },
+   "handle_territory_conquest": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_territory_id UUID; v_top_salesperson_id UUID; v_current_owner_id UUID; BEGIN IF NEW.territory_id IS NULL THEN RETURN NEW; END IF; v_territory_id := NEW.territory_id; UPDATE public.territories SET total_revenue = total_revenue + NEW.amount, total_deals = total_deals + 1, updated_at = now() WHERE id = v_territory_id RETURNING current_owner_id INTO v_current_owner_id; SELECT salesperson_id INTO v_top_salesperson_id FROM ( SELECT salesperson_id, SUM(amount) as revenue FROM public.sales WHERE territory_id = v_territory_id AND (status = 'won' OR status = 'completed') GROUP BY salesperson_id ORDER BY revenue DESC LIMIT 1 ) sub; IF v_top_salesperson_id IS NOT NULL AND (v_current_owner_id I …",
+    "raises": [],
+    "tables": [
+     "sales",
+     "territories",
+     "territory_history",
+     "v_current_owner_id",
+     "v_top_salesperson_id"
     ]
    },
    "check_rls": {
@@ -207685,6 +207731,7 @@
    "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
    "supabase/migrations/20261208460000_crons_customer_success.sql",
    "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
+   "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
@@ -207949,6 +207996,7 @@
    "set_sdr_id_on_insert",
    "settle_performance_bets",
    "setup_sms_mfa",
+   "sincronizar_territorio",
    "snapshot_committee_coverage",
    "snapshot_engagement_score",
    "snapshot_race_daily",
@@ -213910,6 +213958,14 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261208530000_webhook_outbox_generico.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.handle_territory_conquest",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261208541000_territorio_fonte_unica.sql"
    },
    {
     "kind": "grant",
@@ -311256,6 +311312,15 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql": {
+   "path": "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql",
+   "lines": 254
+  },
+  "supabase/migrations/20261208541000_territorio_fonte_unica.sql": {
+   "path": "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
+   "lines": 285,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql": {
    "path": "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
    "lines": 75
@@ -311278,6 +311343,16 @@
    "path": "supabase/tests/commission_status_transitions_assertions.sql",
    "lines": 56,
    "is_test": true
+  },
+  "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql": {
+   "path": "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
+   "lines": 320,
+   "is_test": true,
+   "temporal": [
+    "VALUES ('Cliente Pos deal_status', 'Produto Pos', 2000.00, 'closed', 'subscription', v_salesperson_id, now() - interval '5 days');",
+    "VALUES ('Cliente Pre deal_status', 'Produto Pre', 1000.00, 'closed', 'subscription', v_salesperson_id, now() - interval '20 days');",
+    "VALUES (v_salesperson_id, v_coach_id, now() - interval '15 days', 'completed', now() - interval '15 days', 4)"
+   ]
   },
   "supabase/tests/credenciais_grants_diagnostics.sql": {
    "path": "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -313429,10 +313504,22 @@
   }
  },
  "git": {
-  "sha": "d39ef2b7c44d8ac6080258916ca821194b70d65d",
+  "sha": "a8a28dc6e4bcc343684354c311319dc817749444",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a8a28dc",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(db): conquista, coaching e território param de ignorar a venda closed (#962)",
+    "files": [
+     "scripts/run-sql-tests.sh",
+     "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql",
+     "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
+     "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql"
+    ]
+   },
    {
     "sha": "d39ef2b",
     "date": "2026-12-05",
@@ -313778,13 +313865,6 @@
     "files": [
      "src/hooks/race/useMyRival.ts"
     ]
-   },
-   {
-    "sha": "cf3d2c2",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(admin): botão para reexecutar o backfill da sequence de conversão (#921)",
-    "files": []
    }
   ],
   "hot_files": [
@@ -313811,6 +313891,22 @@
    [
     ".github/workflows/migrations-drift.yml",
     2
+   ],
+   [
+    "scripts/run-sql-tests.sh",
+    1
+   ],
+   [
+    "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
+    1
+   ],
+   [
+    "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
+    1
    ],
    [
     "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
@@ -313850,22 +313946,6 @@
    ],
    [
     "supabase/functions/webhook-outbox-drain/contract_test.ts",
-    1
-   ],
-   [
-    "supabase/functions/webhook-outbox-drain/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
-    1
-   ],
-   [
-    "supabase/functions/wal-health-alert/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261208440000_wal_health_leitura_interna.sql",
     1
    ]
   ]

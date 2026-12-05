@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 754,
+ "migrations": 756,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -1807,13 +1807,6 @@
    "funcao": "sync_territory_ownership"
   },
   {
-   "nome": "tr_territory_conquest",
-   "quando": "after",
-   "evento": "insert",
-   "tabela": "sales",
-   "funcao": "handle_territory_conquest"
-  },
-  {
    "nome": "tr_update_client_ltv",
    "quando": "after",
    "evento": "insert or update",
@@ -1952,13 +1945,6 @@
    "evento": "update",
    "tabela": "sales",
    "funcao": "update_updated_at_column"
-  },
-  {
-   "nome": "update_territories_on_sale",
-   "quando": "after",
-   "evento": "insert or update",
-   "tabela": "sales",
-   "funcao": "trigger_update_territories"
   },
   {
    "nome": "tr_notify_battle_victory",
@@ -37231,7 +37217,6 @@
     "tr_sync_battle_score_sales",
     "tr_sync_bets_sales",
     "tr_sync_territory",
-    "tr_territory_conquest",
     "tr_update_client_ltv",
     "tr_update_client_total_value",
     "tr_update_client_value",
@@ -37251,8 +37236,7 @@
     "trg_webhook_outbox_from_sale",
     "trg_winloss_enqueue_from_sale",
     "update_bets_on_sale",
-    "update_sales_updated_at",
-    "update_territories_on_sale"
+    "update_sales_updated_at"
    ],
    "sem_rls": false,
    "nao_usada": false

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d39ef2b7c44d8ac6080258916ca821194b70d65d",
+  "commit": "a8a28dc6e4bcc343684354c311319dc817749444",
   "branch": "main",
-  "data_commit": "2026-12-05T03:59:36-03:00",
+  "data_commit": "2026-12-05T04:04:18-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a8a28dc",
+    "data": "2026-12-05",
+    "assunto": "fix(db): conquista, coaching e território param de ignorar a venda closed (#962)"
+   },
    {
     "sha": "d39ef2b",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "0f8d51b",
     "data": "2026-12-04",
     "assunto": "chore(ci): alinha o CLI do Supabase em 3.1.0 e o gate de drift para de mascarar a causa (#912)"
-   },
-   {
-    "sha": "9bcaf09",
-    "data": "2026-12-04",
-    "assunto": "fix(db): crons de risco e retry passam pelo dispatcher com auth (#918)"
    }
   ],
-  "arquivos_mudados_7d": 569,
+  "arquivos_mudados_7d": 572,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -246,6 +246,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/components/admin/AdminQuickLinks.tsx",
     "mudancas": 6
    },
@@ -256,10 +260,6 @@
    {
     "arquivo": "supabase/config.toml",
     "mudancas": 6
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 5
    },
    {
     "arquivo": "src/App.tsx",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3930,
+  "arquivos_total": 3933,
   "arquivos_codigo": 2792,
   "linhas_codigo": 474159,
   "rotas": 174,
@@ -326,9 +326,9 @@
   "hooks": 498,
   "edge_functions": 177,
   "tabelas": 424,
-  "migrations": 754,
+  "migrations": 756,
   "cron_jobs": 62,
-  "testes": 367,
+  "testes": 368,
   "workflows": 32,
   "scripts": 78,
   "docs_md": 248
