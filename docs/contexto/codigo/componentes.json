@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1309,
+ "total": 1310,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -15885,7 +15885,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 126,
+   "usado_por": 127,
    "orfao": false
   },
   {
@@ -15970,7 +15970,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 563,
+   "usado_por": 564,
    "orfao": false
   },
   {
@@ -16004,7 +16004,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 555,
+   "usado_por": 556,
    "orfao": false
   },
   {
@@ -16036,7 +16036,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 723,
+   "usado_por": 724,
    "orfao": false
   },
   {
@@ -18451,6 +18451,22 @@
     "stage_inactivity_rules"
    ],
    "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/AdminSaudeSecrets.tsx",
+   "exports": [
+    "AdminSaudeSecrets"
+   ],
+   "export_default": "AdminSaudeSecrets",
+   "linhas": 149,
+   "dominio": "pages",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [
+    "secrets-health"
+   ],
    "usado_por": 1,
    "orfao": false
   },
@@ -20965,7 +20981,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1190,
+   "linhas": 1199,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

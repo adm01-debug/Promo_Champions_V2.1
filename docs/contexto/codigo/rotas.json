@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 174,
+  "urls": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 149,
-  "lazy": 237
+  "itens_menu": 150,
+  "lazy": 238
  },
  "urls": [
   {
@@ -1675,6 +1675,45 @@
    "flags": [],
    "papeis": [],
    "arquivos_puxados": 13
+  },
+  {
+   "protegida": true,
+   "wrappers": [
+    "Admin"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/saude-secrets",
+   "componente": "AdminSaudeSecrets",
+   "arquivo": "src/pages/AdminSaudeSecrets.tsx",
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useCallback",
+    "useContext",
+    "useEffect",
+    "useLocation",
+    "useMemo",
+    "useNavigationType",
+    "usePageTransitionConfig",
+    "useReducedMotion",
+    "useRef",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useReducedMotion"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [
+    "secrets-health"
+   ],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 9
   },
   {
    "protegida": true,
@@ -4877,6 +4916,7 @@
     "access-denied-alerts",
     "elevenlabs-tts",
     "elevenlabs-voice",
+    "mfa-sms-code",
     "push-subscribe",
     "send-password-reset",
     "webauthn"
@@ -11180,7 +11220,9 @@
     "verify_and_enable_sms",
     "verify_mfa_code"
    ],
-   "edges": [],
+   "edges": [
+    "mfa-sms-code"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -13766,6 +13808,15 @@
    "resolve_para": "src/pages/DealIntelligence.tsx"
   },
   {
+   "rotulo": "Saúde dos secrets",
+   "destino": "/admin/saude-secrets",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/AdminSaudeSecrets.tsx"
+  },
+  {
    "rotulo": "Segurança",
    "destino": "/seguranca",
    "grupo": null,
@@ -14009,6 +14060,7 @@
   "AdminQuoteSyncInboundPage": "src/pages/admin/AdminQuoteSyncInboundPage.tsx",
   "AdminRankingApiPlaygroundPage": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
   "AdminRegrasInatividade": "src/pages/AdminRegrasInatividade.tsx",
+  "AdminSaudeSecrets": "src/pages/AdminSaudeSecrets.tsx",
   "AdminSolicitacoesTitular": "src/pages/AdminSolicitacoesTitular.tsx",
   "AdminSupressaoEmails": "src/pages/AdminSupressaoEmails.tsx",
   "AdminTasksPage": "src/pages/AdminTasksPage.tsx",

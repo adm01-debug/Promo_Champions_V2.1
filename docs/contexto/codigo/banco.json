@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 756,
+ "migrations": 762,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -395,6 +395,7 @@
   "generate_device_fingerprint",
   "generate_mfa_backup_codes",
   "generate_sales_forecast",
+  "gerar_codigo_sms_mfa",
   "get_ab_test_results",
   "get_account_engagement_summary",
   "get_active_salespeople",
@@ -491,6 +492,7 @@
   "match_weekly_players",
   "match_whatsapp_reply_to_enrollment",
   "merge_clients",
+  "mfa_sms_status",
   "next_dialer_item",
   "normalize_bulk_failure_reason",
   "notify_asset_ai_status",
@@ -1807,27 +1809,6 @@
    "funcao": "sync_territory_ownership"
   },
   {
-   "nome": "tr_update_client_ltv",
-   "quando": "after",
-   "evento": "insert or update",
-   "tabela": "sales",
-   "funcao": "update_client_ltv_on_sale"
-  },
-  {
-   "nome": "tr_update_client_total_value",
-   "quando": "after",
-   "evento": "insert or update or delete",
-   "tabela": "sales",
-   "funcao": "handle_client_ltv_update"
-  },
-  {
-   "nome": "tr_update_client_value",
-   "quando": "after",
-   "evento": "insert or update or delete",
-   "tabela": "sales",
-   "funcao": "update_client_total_value"
-  },
-  {
    "nome": "tr_update_product_stock",
    "quando": "after",
    "evento": "insert or update",
@@ -1905,11 +1886,11 @@
    "funcao": "record_sale_stage_transition"
   },
   {
-   "nome": "trg_refresh_ranking_on_sale_change",
+   "nome": "trg_refresh_ranking_apos_venda",
    "quando": "after",
    "evento": "insert or update or delete",
    "tabela": "sales",
-   "funcao": "trg_refresh_ranking_on_sale"
+   "funcao": "private"
   },
   {
    "nome": "trg_sales_stamp_closed_at",
@@ -24054,6 +24035,54 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "internal_edge_job_allowlist": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "function_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "note": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "internal_edge_job_allowlist_admin_all",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "internal_edge_job_allowlist_read",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209015000_allowlist_de_cron_vira_tabela.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "inventory_levels": {
    "colunas": {
     "created_at": {
@@ -37217,9 +37246,6 @@
     "tr_sync_battle_score_sales",
     "tr_sync_bets_sales",
     "tr_sync_territory",
-    "tr_update_client_ltv",
-    "tr_update_client_total_value",
-    "tr_update_client_value",
     "tr_update_product_stock",
     "tr_victory_sale",
     "trg_auto_assign_lead_on_sale",
@@ -37231,7 +37257,7 @@
     "trg_deal_stage_history",
     "trg_enforce_status_transition",
     "trg_record_sale_stage_transition",
-    "trg_refresh_ranking_on_sale_change",
+    "trg_refresh_ranking_apos_venda",
     "trg_sales_stamp_closed_at",
     "trg_webhook_outbox_from_sale",
     "trg_winloss_enqueue_from_sale",
@@ -51060,6 +51086,11 @@
   },
   {
    "nome": "generate_api_token",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "gerar_codigo_sms_mfa",
    "definida": true,
    "usada_em": 1
   },

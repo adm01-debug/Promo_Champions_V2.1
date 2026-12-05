@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 78,
+ "total": 80,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -156,6 +156,29 @@
     "deploy.yml",
     "pr-checks.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-rls-policies-diff.mjs",
+   "descricao": "* Etapa 26 do plano (docs/execucao/STATUS_100_ETAPAS_2026-08-30.md:154):",
+   "linhas": 194,
+   "env": [
+    "SUPABASE_DB_URL"
+   ],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-service-role-usage.mjs",
+   "descricao": "* Gate da Fase 3 do SEC-08 (docs/SEC-08_SERVICE_ROLE_AUDIT.md:64):",
+   "linhas": 138,
+   "env": [],
+   "npm_scripts": [
+    "check:service-role",
+    "check:service-role:update"
+   ],
+   "workflows": [],
    "orfao": false
   },
   {
@@ -685,7 +708,7 @@
   {
    "arquivo": "scripts/run-sql-tests.sh",
    "descricao": "Executor das suites SQL de RLS/contrato (supabase/tests/). Modos:",
-   "linhas": 181,
+   "linhas": 209,
    "env": [],
    "npm_scripts": [
     "test:sql"

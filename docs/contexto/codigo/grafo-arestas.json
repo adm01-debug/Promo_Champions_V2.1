@@ -10325,6 +10325,13 @@
    "src/components/ui/switch.tsx",
    "src/integrations/supabase/client.ts"
   ],
+  "src/pages/AdminSaudeSecrets.tsx": [
+   "src/components/transitions/PageTransition.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
   "src/pages/AdminSolicitacoesTitular.tsx": [
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/alert-dialog.tsx",
@@ -12328,6 +12335,7 @@
    "src/pages/AdminHistoricoAlertasChurn.tsx",
    "src/pages/AdminPremiacoes.tsx",
    "src/pages/AdminRegrasInatividade.tsx",
+   "src/pages/AdminSaudeSecrets.tsx",
    "src/pages/AdminSolicitacoesTitular.tsx",
    "src/pages/AdminSupressaoEmails.tsx",
    "src/pages/AdminTasksPage.tsx",
@@ -12573,6 +12581,14 @@
    "src/integrations/supabase/client.ts",
    "src/utils/csvExport.ts"
   ],
+  "supabase/functions/_shared/ai-gateway.ts": [
+   "supabase/functions/_shared/circuit-breaker.ts",
+   "supabase/functions/_shared/retry.ts"
+  ],
+  "supabase/functions/_shared/ai-gateway_test.ts": [
+   "supabase/functions/_shared/ai-gateway.ts",
+   "supabase/functions/_shared/circuit-breaker.ts"
+  ],
   "supabase/functions/_shared/alert-escalation.ts": [
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/trace.ts"
@@ -12729,7 +12745,6 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -12753,7 +12768,6 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/validation.ts"
@@ -12766,7 +12780,6 @@
   "supabase/functions/analyze-conversation/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -12782,7 +12795,6 @@
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts",
@@ -12897,7 +12909,6 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts"
@@ -12963,7 +12974,6 @@
   "supabase/functions/coaching-session-prep/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -13095,7 +13105,6 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -13189,7 +13198,6 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -13256,7 +13264,6 @@
   "supabase/functions/email-composer-bulk/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -13327,7 +13334,6 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -13341,7 +13347,6 @@
   "supabase/functions/forecast-narrative/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/retry.ts"
@@ -13349,7 +13354,6 @@
   "supabase/functions/generate-coaching-actions/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -13375,7 +13379,6 @@
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -13439,6 +13442,12 @@
    "supabase/functions/_shared/request-body.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
+  "supabase/functions/mfa-sms-code/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/validation.ts"
+  ],
   "supabase/functions/mine-win-loss-patterns/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
@@ -13484,7 +13493,6 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/validation.ts",
@@ -13587,7 +13595,6 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -13628,7 +13635,6 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/validation.ts"
@@ -13645,7 +13651,6 @@
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -13795,7 +13800,6 @@
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/validation.ts"
@@ -13837,6 +13841,11 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/pii.ts",
+   "supabase/functions/_shared/request-id.ts"
+  ],
+  "supabase/functions/secrets-health/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/semantic-coverage/index.ts": [
@@ -13995,7 +14004,6 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -14082,6 +14090,7 @@
    "supabase/functions/webhook-outbox-drain/contract.ts"
   ],
   "supabase/functions/webhook-outbox-drain/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",

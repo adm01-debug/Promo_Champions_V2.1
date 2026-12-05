@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 368,
+ "total": 374,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 286
+  "unit": 288
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 272
+   "arquivos": 274
   },
   {
    "padrao": "tests/",
@@ -49,6 +49,15 @@
     "scripts/automation.mjs"
    ],
    "casos": 32
+  },
+  {
+   "arquivo": "scripts/check-rls-policies-diff.test.mjs",
+   "tipo": "unit",
+   "linhas": 76,
+   "testa": [
+    "scripts/check-rls-policies-diff.mjs"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "scripts/ci/ai-context-generator.unit.mjs",
@@ -1653,6 +1662,15 @@
    "casos": 8
   },
   {
+   "arquivo": "src/hooks/useMFA.test.ts",
+   "tipo": "unit",
+   "linhas": 109,
+   "testa": [
+    "src/hooks/useMFA.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/hooks/useMultichannel.test.tsx",
    "tipo": "unit",
    "linhas": 86,
@@ -2607,7 +2625,7 @@
   {
    "arquivo": "supabase/functions/cron-failure-alerter/index.test.ts",
    "tipo": "unit",
-   "linhas": 357,
+   "linhas": 369,
    "testa": [],
    "casos": 16
   },
@@ -2741,7 +2759,7 @@
   {
    "arquivo": "tests/e2e/helpers/quote-to-sale-fixtures.ts",
    "tipo": "e2e",
-   "linhas": 167,
+   "linhas": 174,
    "testa": [],
    "casos": 0
   },
@@ -3089,6 +3107,8 @@
   }
  ],
  "sql": [
+  "supabase/tests/auto_enroll_log_assertions.sql",
+  "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
   "supabase/tests/canonical_post_migration_assertions.sql",
   "supabase/tests/canonical_role_simulation.sql",
   "supabase/tests/commission_status_transitions_assertions.sql",
@@ -3097,6 +3117,7 @@
   "supabase/tests/cron_jobs_diagnostics.sql",
   "supabase/tests/dados_de_teste_diagnostics.sql",
   "supabase/tests/db01_default_acl_assertions.sql",
+  "supabase/tests/internal_edge_job_allowlist_assertions.sql",
   "supabase/tests/jsonb_pii_varredura_assertions.sql",
   "supabase/tests/quote-to-sale-stress.sql",
   "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
@@ -3104,11 +3125,13 @@
   "supabase/tests/revoga_anon_em_ddl_assertions.sql",
   "supabase/tests/rls_test_suite.sql",
   "supabase/tests/role_helpers_matrix_assertions.sql",
+  "supabase/tests/sales_trigger_profile_assertions.sql",
   "supabase/tests/supply_outbox_diagnostics.sql",
   "supabase/tests/supply_outbox_estado.sql"
  ],
  "cobertura_por_arquivo": {
   "scripts/automation.mjs": 1,
+  "scripts/check-rls-policies-diff.mjs": 1,
   "scripts/ci/check-workflow-pins-resolvem.mjs": 1,
   "scripts/db-audit/gen-migration-probes.mjs": 1,
   "scripts/generate-role-permissions-seed.mjs": 1,
@@ -3300,6 +3323,7 @@
   "src/hooks/useLeadRoutingEngine.ts": 1,
   "src/hooks/useLeadScoring.ts": 1,
   "src/hooks/useLoginRateLimiter.ts": 1,
+  "src/hooks/useMFA.ts": 1,
   "src/hooks/useMultichannel.ts": 1,
   "src/hooks/useNPSSurveys.ts": 1,
   "src/hooks/useNotificationPreferences.ts": 1,
@@ -3419,6 +3443,7 @@
    "src/pages/AdminHistoricoAlertasChurn.tsx",
    "src/pages/AdminPremiacoes.tsx",
    "src/pages/AdminRegrasInatividade.tsx",
+   "src/pages/AdminSaudeSecrets.tsx",
    "src/pages/AdminSolicitacoesTitular.tsx",
    "src/pages/AdminTasksPage.tsx",
    "src/pages/AdminTelemetria.tsx",
@@ -3843,7 +3868,6 @@
    "src/hooks/useLeadEnrichment.ts",
    "src/hooks/useLeadSourceAnalysis.ts",
    "src/hooks/useMediaQuery.ts",
-   "src/hooks/useMFA.ts",
    "src/hooks/useMicroGoals.ts",
    "src/hooks/useMobileNavigation.ts",
    "src/hooks/useMultiplePipelines.ts",
@@ -4042,6 +4066,7 @@
    "inbound-email-webhook",
    "lead-scoring",
    "log-web-vitals",
+   "mfa-sms-code",
    "mine-win-loss-patterns",
    "multichannel-status-webhook",
    "new-device-alert",
@@ -4084,6 +4109,7 @@
    "scheduled-report-trigger",
    "scheduled-reports-runner",
    "sdr-consecutive-alerts",
+   "secrets-health",
    "semantic-coverage",
    "semantic-index-entity",
    "semantic-reindex-batch",

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `89965901a1` · branch `main` · 2026-12-05 11:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b7d0d3819b` · branch `main` · 2026-12-05 13:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -194,6 +194,7 @@
 | `integration_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `integration_secret_refs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `intent_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
+| `internal_edge_job_allowlist` | SSOT dos nomes aceitos por public.trigger_internal_edge_job(text). Incluir  | 3 colunas | migration |
 | `inventory_levels` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `ip_whitelist` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `known_devices` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
@@ -306,8 +307,7 @@
 | `report_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `revenue_forecasts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
 | `role_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
-| `sale_notifications_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| … +358 linhas — lista completa em `context.json` | | | |
+| … +359 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -357,6 +357,9 @@
 | status | valor `exited` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/sequences/sequenceHelpers.ts` |
 | status | valor `signed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/AssinaturaDigital.tsx`<br>`escreve:src/hooks/useDigitalSignatures.ts` |
 | status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/auth/useMfaEnforcement.ts`<br>`compara:src/hooks/useMFA.ts` |
+| status | valor `enviado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMFA.ts`<br>`compara:supabase/functions/mfa-sms-code/index.ts`<br>`escreve:supabase/functions/mfa-sms-code/index.ts` |
+| status | valor `sem_canal_sms` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMFA.ts` |
+| status | valor `aguarde` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMFA.ts` |
 | status | valor `replied` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMultichannel.ts` |
 | status | valor `responded` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNPSSurveys.ts`<br>`compara:src/pages/NPSDashboard.tsx`<br>`escreve:src/hooks/useNPSSurveys.ts` |
 | status | valor `Proposta` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNextBestAction.ts` |
@@ -388,6 +391,7 @@
 | status | valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/email-bulk-send/index.ts` |
 | status | valor `generating` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/email-composer-bulk/index.ts` |
 | status | valor `very_slow` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/external-db-bridge/index.ts` |
+| status | valor `falha_envio` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/mfa-sms-code/index.ts` |
 | status | valor `Fechado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/pricing-intelligence/index.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/process-call-recording-ingest/index.ts`<br>`compara:supabase/functions/send-push-notification/index.ts` |
 | status | valor `duplicate_ignored` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/receive-credit-decision/index.ts`<br>`escreve:supabase/functions/receive-design-sync/index.ts`<br>`escreve:supabase/functions/receive-quote-sync/index.ts`<br>`escreve:supabase/functions/receive-quote-webhook/index.ts` |
@@ -692,7 +696,7 @@
 - `status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 404/419 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
+- 404/420 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

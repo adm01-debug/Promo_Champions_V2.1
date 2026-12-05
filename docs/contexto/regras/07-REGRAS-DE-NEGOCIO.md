@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `89965901a1` · branch `main` · 2026-12-05 11:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b7d0d3819b` · branch `main` · 2026-12-05 13:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -113,6 +113,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `winloss_webhook_outbox` | winloss_webhook_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `page_analytics` | Admins can view all analytics | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
 | `webhook_outbox` | webhook_outbox_admin_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `internal_edge_job_allowlist` | internal_edge_job_allowlist_read | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` |  |
+| `internal_edge_job_allowlist` | internal_edge_job_allowlist_admin_all | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
 | `_internal_secrets` | Deny all access to _internal_secrets | ALL | authenticated, anon | permissive | `false` | `false` |
 | `ab_tests` | Admins and managers can manage ab_tests | ALL | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `access_denied_logs` | Admins can view access logs | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))` |  |
@@ -309,9 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `coaching_opportunities` | coaching_opp_write_admin_manager | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | `coaching_scorecard_config` | Allow read for all authenticated users | SELECT | PUBLIC | permissive | `(auth.role() = 'authenticated'::text)` |  |
 | `coaching_sessions` | Admins and managers manage all coaching sessions | ALL | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| `coaching_sessions` | Coaches manage their own sessions | ALL | authenticated | permissive | `(coach_id = auth.uid())` | `(coach_id = auth.uid())` |
-| `coaching_sessions` | Salespeople view their own sessions | SELECT | authenticated | permissive | `(salesperson_id IN ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid())))` |  |
-| … +819 linhas — lista completa em `context.json` | | | | | | |
+| … +821 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `chat_conversations` | `updated_at` | default now() |
 | `chat_messages` | `id` | default gen_random_uuid() |
 | `chat_messages` | `conversation_id` | obrigatório |
-| … +2708 linhas — lista completa em `context.json` | | |
+| … +2710 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -645,6 +645,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_webhook_outbox_from_client | AFTER INSERT | `clients` | `tg_webhook_outbox_from_client` |  |
 | trg_webhook_outbox_from_task | AFTER UPDATE OF STATUS | `tasks` | `tg_webhook_outbox_from_task` |  |
 | trg_webhook_outbox_from_approval | AFTER INSERT OR UPDATE OF STATUS | `approval_requests` | `tg_webhook_outbox_from_approval` |  |
+| trg_refresh_ranking_apos_venda | AFTER INSERT OR UPDATE OR DELETE | `sales` | `refresh_ranking_after_sales_change` |  |
 | set_updated_at | BEFORE UPDATE | `account_contacts` | `handle_updated_at` |  |
 | trg_account_contacts_updated_at | BEFORE UPDATE | `account_contacts` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `account_plans` | `handle_updated_at` |  |
@@ -922,8 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_refresh_ranking_on_sale_change | AFTER INSERT OR DELETE OR UPDATE | `sales` | `trg_refresh_ranking_on_sale` |  |
 | trg_sales_stamp_closed_at | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `trg_sales_stamp_closed_at` |  |
 | update_bets_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_performance_bets` |  |
-| update_sales_updated_at | BEFORE UPDATE | `sales` | `update_updated_at_column` |  |
-| … +100 linhas — lista completa em `context.json` | | | | |
+| … +101 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -941,6 +941,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anonymize_jsonb_pii` | forbidden: somente admin/manager ou service_role podem varrer PII em JSONB | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
 | `anonymize_jsonb_pii` | pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip) | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
 | `anonymize_jsonb_pii` | sem primary key de coluna unica: update por caminho nao aplicavel | `supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql` |
+| `mfa_sms_status` | unauthorized | `supabase/migrations/20261209010000_mfa_sms_entrega_real.sql` |
 | `compute_cohort_retention` | Cohort não encontrado ou sem permissão | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
@@ -1500,6 +1501,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `actioned` | compara, escreve | `src/components/conversational/CriticalMomentsList.tsx`<br>`src/pages/MomentosCriticos.tsx` |
 | `status` | `active` | compara, escreve, filtra | `src/components/analytics/ClientHealthPanel.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/clients/ClientKanban.tsx`<br>`src/components/competitive/BattleArena.tsx`<br>… +37 |
 | `status` | `aguardando_credito` | compara | `src/components/orders/orderHelpers.ts` |
+| `status` | `aguarde` | compara | `src/hooks/useMFA.ts` |
 | `status` | `ahead` | compara | `src/components/race/GhostStatusBadge.tsx` |
 | `status` | `all` | compara, escreve | `src/components/sdr/RecentProspects.tsx`<br>`src/components/sdr/SDRAdvancedFilters.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/sequences/useSendTimeOptimization.ts`<br>`src/hooks/useCriticalMoments.ts`<br>… +3 |
 | `status` | `analyzing` | escreve | `supabase/functions/analyze-call/index.ts` |
@@ -1534,6 +1536,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `done` | escreve | `src/hooks/dialer/usePowerDialer.ts` |
 | `status` | `draft` | compara, escreve | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx`<br>`src/hooks/cadences/useABTests.ts`<br>`src/hooks/useDigitalSignatures.ts`<br>… +2 |
 | `status` | `duplicate_ignored` | escreve | `supabase/functions/receive-credit-decision/index.ts`<br>`supabase/functions/receive-design-sync/index.ts`<br>`supabase/functions/receive-quote-sync/index.ts`<br>`supabase/functions/receive-quote-webhook/index.ts` |
+| `status` | `enviado` | compara, escreve | `src/hooks/useMFA.ts`<br>`supabase/functions/mfa-sms-code/index.ts` |
 | `status` | `erro` | compara | `src/components/admin/AdminSystemStatus.tsx` |
 | `status` | `error` | compara, escreve | `src/components/admin/BackendAutomationMonitor.tsx`<br>`src/components/admin/QuoteSyncLogsPanel.tsx`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/hooks/useQueryPerformance.ts`<br>… +7 |
 | `status` | `etapa_inexistente` | escreve | `supabase/functions/_shared/deal-probability-calc_test.ts` |
@@ -1545,6 +1548,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `external_quote_id_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `fail` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts` |
 | `status` | `failed` | compara, escreve | `src/components/conversational/TranscribeButton.tsx`<br>`src/components/engagement/SendTime/ScheduledSendsPanel.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/reporting/ScheduledReportRunsDrawer.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +19 |
+| `status` | `falha_envio` | escreve | `supabase/functions/mfa-sms-code/index.ts` |
 | `status` | `finished` | compara, escreve, filtra | `src/components/race/admin/SeasonsManagerTable.tsx`<br>`src/hooks/race/useChampionsHistory.ts`<br>`src/hooks/race/useGhostCar.ts`<br>`src/hooks/race/useMonthlyChampion.ts`<br>`src/hooks/race/useMyCareer.ts`<br>… +2 |
 | `status` | `fired` | compara | `src/hooks/win-loss/useWebhookAlertHistory.ts` |
 | `status` | `fulfilled` | compara | `supabase/functions/process-call-recording-ingest/index.ts`<br>`supabase/functions/send-push-notification/index.ts` |
@@ -1588,10 +1592,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `passed` | compara, escreve | `supabase/functions/run-retry-tests/index.ts` |
 | `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
 | `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
-| `status` | `pendente` | compara | `src/components/admin/AdminSystemStatus.tsx` |
-| `status` | `pending` | compara, escreve, filtra | `src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>`src/components/clients/OrdersTimeline.tsx`<br>… +59 |
-| `status` | `pending_approval` | compara, filtra | `supabase/functions/ai-agent-orchestrator/index.ts` |
-| … +148 linhas — lista completa em `context.json` | | | |
+| … +152 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -3680,7 +3681,7 @@ _nenhum item encontrado_
 | `const HIT_TTL_MS = 90 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
 | `const MISS_TTL_MS = 14 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
 | `const daysInPipeline = Math.floor((Date.now() - new Date(firstEntry.entered_at).getTime()) / (1000 * 60 * 60 * 24));` | `supabase/functions/lead-scoring/index.ts` |
-| … +175 linhas — lista completa em `context.json` | |
+| … +177 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4292,7 +4293,7 @@ _nenhum item encontrado_
 | Limite de ${BULK_REPLAY_HARD_CAP} itens por reenvio (selecionado: ${ids.length}). | `src/components/win-loss/WebhookDeadLetterPanel.tsx` |
 | Erro ao reenviar webhooks. | `src/components/win-loss/WebhookDeliveriesDrawer.tsx` |
 |              className= | `src/components/win-loss/WebhookHealthPanel.tsx` |
-| … +749 linhas — lista completa em `context.json` | |
+| … +758 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4400,7 +4401,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2382 testes em 322 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2395 testes em 324 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4477,6 +4478,7 @@ _nenhum item encontrado_
 | `src/hooks/conversational/useLiveIntelligenceFeed.test.ts` | 10 | montarFeed — feed de inteligencia a partir do banco · nao inventa nada: sem linha no banco, feed vazio · transforma objecao, dica de coaching e momento-chave em cartoes · aceita objecao como objeto {text} e descarta item vazio … |
 | `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |
 | `src/test/action-items-viram-tarefas.test.ts` | 10 | ${FN}: action item vira tarefa, não atividade · não usa mais os literais que estouravam 22P02 · insere em public.tasks com task_type/task_status válidos · mapeia a prioridade PT-BR da IA para task_priority … |
+| `scripts/check-rls-policies-diff.test.mjs` | 9 | sem mudanca nao reporta nada · policy nova e reportada · policy removida e reportada · USING alterado e reportado com o campo … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
 | `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
 | `src/components/sequences/sendTimeHelpers.test.ts` | 9 | formatWindow · formata dia da semana e hora com dois digitos · usa interrogacao para dia fora da faixa · normalizeScore … |
@@ -4609,6 +4611,7 @@ _nenhum item encontrado_
 | `src/contexts/RaceCalmContext.test.tsx` | 4 | RaceCalmContext · com provider, mantém uma única assinatura para vários consumidores · com provider, um consumidor alterna e os outros veem o mesmo estado · fora do provider, o consumidor segue funcionando sozinho |
 | `src/hooks/rolePermissions.test.ts` | 4 | fonte única de permissões (role-permissions.json) · migration versionada é idêntica ao SQL gerado do JSON (sem drift) · toda permissão declarada tem policy viva cobrindo a ação na tabela mapeada · papeis e recursos declarados usam o vocabulário esperado |
 | `src/hooks/useLeadRouting.test.tsx` | 4 | useLeadRouting · delega round-robin à RPC transacional sem gravar estado no navegador · mantém as estratégias de melhor desempenho e manual no contrato do servidor · recusa estratégia sem implementação no servidor em vez de escolher um vendedor arbitrário |
+| `src/hooks/useMFA.test.ts` | 4 | useMFA.setupSMS · anuncia o envio apenas quando a entrega confirma o envio · não afirma envio quando o canal SMS não está configurado · não afirma envio quando o provedor falha |
 | `src/hooks/useQuotes.sincronizacao.guard.test.ts` | 4 | useQuotes — sincronização com o pipeline é do banco · não chama transition_sale_status · não reintroduz o mapeamento divergente do front · segue atualizando a tabela quotes (o conserto não tirou a escrita) |
 | `src/hooks/useVictoryFeed.test.tsx` | 4 | useVictoryFeed — comentários próprios · edita o conteúdo do comentário pelo id · exclui o comentário pelo id · falha com toast de erro quando o RLS não afeta nenhuma linha |
 | `src/hooks/cadences/useTodaysCadenceTasks.test.ts` | 4 | tarefas de cadência pausada/cancelada · useTodaysCadenceTasks só lista tarefa de cadência ativa · useTodaysCadenceTasks usa !inner: a tarefa sai da lista em vez de vir sem o pai · useTodaysQuoteCadenceTasks não conta tarefa de cadência pausada no badge do topo |
@@ -4702,9 +4705,7 @@ _nenhum item encontrado_
 | `src/test/botao-escrita-travado.test.ts` | 2 | botão de escrita travado · nenhum botão chama .mutate() sem disabled no clique |
 | `src/test/clicavel-teclado.test.ts` | 2 | acionável por teclado · nenhum elemento clicável fora de <button> fica sem acesso por teclado |
 | `src/test/icon-button-names.test.ts` | 2 | nome acessível em botão só de ícone · nenhum botão só-ícone com ação fica sem nome acessível |
-| `src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts` | 2 | has_function_privilege confirma bloqueio de anon/authenticated/public e permite service_role · anon executando fn_cleanup_webhook_dedupe recebe permission denied |
-| `supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts` | 2 | fn_admin_list_dead_letter_ingest_jobs — anon (403) · fn_admin_replay_dead_letter_ingest_job — anon (403) |
-| … +22 linhas — lista completa em `context.json` | | |
+| … +24 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4785,6 +4786,7 @@ _nenhum item encontrado_
 | `.add('focus-hide-sidebar'` | `src/hooks/useFocusMode.ts` |
 | `.add('focus-mode'` | `src/hooks/useFocusMode.ts` |
 | `invoke(` | `src/hooks/useLeadEnrichment.ts` |
+| `invoke(` | `src/hooks/useMFA.ts` |
 | `invoke(` | `src/hooks/useNextBestAction.ts` |
 | `notify_at_risk_goals` | `src/hooks/useNotificationPreferences.ts` |
 | `notify_inactive_clients` | `src/hooks/useNotificationPreferences.ts` |
@@ -4879,6 +4881,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/hooks/win-loss/useWebhookDeliveries.ts` |
 | `invoke(` | `src/pages/AdminAlertasChurn.tsx` |
 | `invoke(` | `src/pages/AdminFilaTarefasAutomaticas.tsx` |
+| `invoke(` | `src/pages/AdminSaudeSecrets.tsx` |
 | `invoke(` | `src/pages/Cadencias.tsx` |
 | `sendWhatsApp` | `src/pages/FollowUpInteligente.tsx` |
 | `invoke(` | `src/pages/HistoricoDesafiosDiarios.tsx` |
@@ -4909,6 +4912,7 @@ _nenhum item encontrado_
 | `notify_sales_email` | `supabase/functions/external-db-bridge/index.ts` |
 | `notify_sales_in_app` | `supabase/functions/external-db-bridge/index.ts` |
 | `invoke(` | `supabase/functions/extract-committee-from-call/index.ts` |
+| `invoke(` | `supabase/functions/mfa-sms-code/index.ts` |
 | `resend.emails.send` | `supabase/functions/new-device-alert/index.ts` |
 | `notify` | `supabase/functions/notify-critical-pattern/index.ts` |
 | `notify_critical_pattern_failed` | `supabase/functions/notify-critical-pattern/index.ts` |
@@ -4975,6 +4979,8 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261201234500_winloss_webhook_outbox.sql` |
 | `notify` | `supabase/migrations/20261208460000_crons_customer_success.sql` |
 | `notify` | `supabase/migrations/20261208530000_webhook_outbox_generico.sql` |
+| `notify` | `supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql` |
+| `notify` | `supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql` |
 | `notify` | `tests/migrations/canonical_hardening_contract_test.ts` |
 
 ## N. Regras citadas em comentários do código
@@ -5281,4 +5287,4 @@ _nenhum item encontrado_
 | 86400000).toISOString()).limit(50), | `supabase/functions/automation-suggestions/index.ts` |
 | 86400000).toISOString()).limit(10000), | `supabase/functions/automation-suggestions/index.ts` |
 | Autenticação antes do limite: o bucket é chaveado pelo usuário, porque o | `supabase/functions/behavioral-analysis/index.ts` |
-| … +258 linhas — lista completa em `context.json` | |
+| … +260 linhas — lista completa em `context.json` | |

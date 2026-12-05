@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2711)",
-   "SQL (776)",
-   "Markdown (249)",
-   "JavaScript (78)",
+   "TypeScript (2716)",
+   "SQL (786)",
+   "Markdown (250)",
+   "JavaScript (81)",
+   "JSON (35)",
    "YAML (34)",
-   "JSON (33)",
    "Shell (7)",
    "Python (5)"
   ],
@@ -63,6 +63,8 @@
    "check:data-layer": "node scripts/check-data-layer.mjs",
    "check:domain-boundaries": "node scripts/check-domain-boundaries.mjs",
    "check:migrations": "node scripts/check-migrations.mjs",
+   "check:service-role": "node scripts/check-service-role-usage.mjs",
+   "check:service-role:update": "node scripts/check-service-role-usage.mjs --update",
    "ci": "npm run lint && npm run typecheck && npm run security:secrets && npm run graphify:test && npm run test:coverage && npm run build && node scripts/check-bundle-budget.mjs",
    "contexto:ia": "node scripts/ai-context/gerar.mjs --out docs/contexto/codigo",
    "contexto:ia:test": "node --test scripts/ai-context/gerar.unit.mjs",
@@ -1414,7 +1416,7 @@
   {
    "arquivo": "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
    "titulo": "SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY`",
-   "linhas": 83
+   "linhas": 87
   },
   {
    "arquivo": "docs/SECRETS_ROTATION.md",
@@ -1424,7 +1426,7 @@
   {
    "arquivo": "docs/SECURITY.md",
    "titulo": "Security Guidelines",
-   "linhas": 135
+   "linhas": 154
   },
   {
    "arquivo": "docs/SECURITY_HARDENING.md",
@@ -1528,12 +1530,12 @@
    "arquivos_md": 11
   },
   {
-   "pasta": "docs/graphify",
+   "pasta": "docs/execucao",
    "arquivos_md": 9
   },
   {
-   "pasta": "docs/execucao",
-   "arquivos_md": 8
+   "pasta": "docs/graphify",
+   "arquivos_md": 9
   },
   {
    "pasta": "docs/qa",
@@ -2130,7 +2132,7 @@
    },
    {
     "papel": "authenticated",
-    "ocorrencias": 8
+    "ocorrencias": 9
    },
    {
     "papel": "list",
@@ -2344,7 +2346,7 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/navigation/NavigationGuard.tsx"
   ],
-  "rotas_protegidas": 39,
+  "rotas_protegidas": 40,
   "rotas_publicas": [
    "/*",
    "/abm",

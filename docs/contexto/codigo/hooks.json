@@ -9502,7 +9502,7 @@
    "hooks_exportados": [
     "useMFA"
    ],
-   "linhas": 442,
+   "linhas": 471,
    "dominio": "hooks",
    "tabelas": [
     "user_mfa_settings"
@@ -9517,7 +9517,9 @@
     "verify_and_enable_sms",
     "verify_mfa_code"
    ],
-   "edges": [],
+   "edges": [
+    "mfa-sms-code"
+   ],
    "hooks_internos": [
     "useAuth",
     "useCallback",
@@ -9532,7 +9534,7 @@
     "src/components/security/MFAVerification.tsx",
     "src/pages/Configuracoes.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useMicroGoals.ts",

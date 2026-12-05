@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2441,
- "arestas": 10019,
+ "nos": 2447,
+ "arestas": 10018,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 723
+   "importado_por": 724
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 566
+   "importado_por": 567
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 563
+   "importado_por": 564
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 555
+   "importado_por": 556
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -38,11 +38,11 @@
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
-   "importado_por": 179
+   "importado_por": 181
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 178
+   "importado_por": 180
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -53,16 +53,16 @@
    "importado_por": 136
   },
   {
+   "arquivo": "src/components/transitions/PageTransition.tsx",
+   "importado_por": 127
+  },
+  {
    "arquivo": "src/components/ui/dialog.tsx",
    "importado_por": 127
   },
   {
-   "arquivo": "src/components/transitions/PageTransition.tsx",
-   "importado_por": 126
-  },
-  {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
-   "importado_por": 120
+   "importado_por": 123
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
@@ -93,10 +93,6 @@
    "importado_por": 76
   },
   {
-   "arquivo": "supabase/functions/_shared/fetch-with-timeout.ts",
-   "importado_por": 75
-  },
-  {
    "arquivo": "src/components/ui/textarea.tsx",
    "importado_por": 69
   },
@@ -113,6 +109,10 @@
    "importado_por": 56
   },
   {
+   "arquivo": "supabase/functions/_shared/fetch-with-timeout.ts",
+   "importado_por": 56
+  },
+  {
    "arquivo": "src/lib/supabase/realtime.ts",
    "importado_por": 48
   },
@@ -125,12 +125,12 @@
    "importado_por": 43
   },
   {
-   "arquivo": "supabase/functions/_shared/chunked-in.ts",
+   "arquivo": "supabase/functions/_shared/ai-gateway.ts",
    "importado_por": 42
   },
   {
-   "arquivo": "supabase/functions/_shared/ai-gateway.ts",
-   "importado_por": 41
+   "arquivo": "supabase/functions/_shared/chunked-in.ts",
+   "importado_por": 42
   },
   {
    "arquivo": "supabase/functions/_shared/cron-request-auth.ts",
@@ -150,7 +150,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/validation.ts",
-   "importado_por": 31
+   "importado_por": 32
   },
   {
    "arquivo": "src/lib/supabase/chunkedIn.ts",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "89965901a1dcffce8e02f4e18ed55160ca1b3ddc",
+  "sha": "b7d0d3819b6de853bec318b5dd0b6ee612674d3f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 11:47 UTC",
-  "files_total": 3939,
-  "code_files": 3568,
-  "code_lines": 516535
+  "generated_at": "2026-12-05 13:03 UTC",
+  "files_total": 3960,
+  "code_files": 3586,
+  "code_lines": 518466
  },
  "version": "1.3.2",
- "facts_hash": "9919751984541e4c",
+ "facts_hash": "4d16645bfeac0884",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -125,6 +125,8 @@
    "prepare": "husky",
    "deps:check": "depcruise --config .dependency-cruiser.cjs src supabase/functions/_shared",
    "check:data-layer": "node scripts/check-data-layer.mjs",
+   "check:service-role": "node scripts/check-service-role-usage.mjs",
+   "check:service-role:update": "node scripts/check-service-role-usage.mjs --update",
    "check:domain-boundaries": "node scripts/check-domain-boundaries.mjs",
    "deps:graph": "depcruise --config .dependency-cruiser.cjs --output-type dot src supabase/functions/_shared | dot -Tsvg -o dependency-graph.svg",
    "a11y:sweep": "playwright test -c playwright.a11y.config.ts",
@@ -433,10 +435,10 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1458,
-   ".ts": 1252,
-   ".sql": 776,
-   ".mjs": 72,
+   ".tsx": 1459,
+   ".ts": 1256,
+   ".sql": 786,
+   ".mjs": 75,
    ".js": 6,
    ".py": 5,
    ".cjs": 1
@@ -32671,6 +32673,35 @@
     "comment": "Fila dos nove eventos de negocio dos webhooks genericos de saida, a entregar por dispatch-webhook. ",
     "origin": "migration"
    },
+   "internal_edge_job_allowlist": {
+    "columns": [
+     {
+      "name": "function_name",
+      "type": "text PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
+     },
+     {
+      "name": "note",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
+    "comment": "SSOT dos nomes aceitos por public.trigger_internal_edge_job(text). Incluir ",
+    "origin": "migration"
+   },
    "pii_probe_leads": {
     "columns": [
      {
@@ -33743,6 +33774,26 @@
     "using": "public.is_admin_or_manager(auth.uid())",
     "check": "",
     "src": "supabase/migrations/20261208530000_webhook_outbox_generico.sql"
+   },
+   {
+    "name": "internal_edge_job_allowlist_read",
+    "table": "internal_edge_job_allowlist",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
+   },
+   {
+    "name": "internal_edge_job_allowlist_admin_all",
+    "table": "internal_edge_job_allowlist",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid())",
+    "check": "public.is_admin_or_manager(auth.uid())",
+    "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
    },
    {
     "name": "Deny all access to _internal_secrets",
@@ -44115,6 +44166,15 @@
     "src": "supabase/migrations/20261208530000_webhook_outbox_generico.sql"
    },
    {
+    "name": "trg_refresh_ranking_apos_venda",
+    "when": "AFTER INSERT OR UPDATE OR DELETE",
+    "table": "sales",
+    "function": "refresh_ranking_after_sales_change",
+    "condition": "",
+    "each": "statement",
+    "src": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "account_contacts",
@@ -53786,6 +53846,69 @@
      "territory_history",
      "v_current_owner_id",
      "v_top_salesperson_id"
+    ]
+   },
+   "mfa_sms_status": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_phone text; v_enabled boolean; v_tem_canal boolean; v_ultimo timestamptz; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'unauthorized' USING ERRCODE = '42501'; END IF; SELECT phone_number, coalesce(sms_enabled, false) INTO v_phone, v_enabled FROM user_mfa_settings WHERE user_id = v_uid; SELECT EXISTS ( SELECT 1 FROM channel_credentials cc WHERE cc.owner_id = v_uid AND cc.provider = 'twilio' AND cc.enabled = true ) INTO v_tem_canal; SELECT created_at INTO v_ultimo FROM sms_verification_codes WHERE user_id = v_uid ORDER BY created_at DESC LIMIT 1; RETURN jsonb_build_object( 'sms_enabled', v_enabled, 'phone_number', v_phone, 'channel_ready', v_tem_canal, 'retry …",
+    "raises": [
+     "unauthorized"
+    ],
+    "tables": [
+     "channel_credentials",
+     "sms_verification_codes",
+     "user_mfa_settings",
+     "v_phone",
+     "v_tem_canal",
+     "v_ultimo"
+    ]
+   },
+   "gerar_codigo_sms_mfa": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_phone text; v_tem_canal boolean; v_ultimo timestamptz; v_code text; BEGIN SELECT phone_number INTO v_phone FROM user_mfa_settings WHERE user_id = auth.uid(); IF v_phone IS NULL OR btrim(v_phone) = '' THEN RETURN jsonb_build_object('status', 'telefone_ausente'); END IF; SELECT EXISTS ( SELECT 1 FROM channel_credentials cc WHERE cc.owner_id = auth.uid() AND cc.provider = 'twilio' AND cc.enabled = true ) INTO v_tem_canal; IF NOT v_tem_canal THEN RETURN jsonb_build_object('status', 'sem_canal_sms'); END IF; SELECT created_at INTO v_ultimo FROM sms_verification_codes WHERE user_id = auth.uid() ORDER BY created_at DESC LIMIT 1; IF v_ultimo IS NOT NULL AND v_ultimo > now() - interval '60 …",
+    "raises": [],
+    "tables": [
+     "channel_credentials",
+     "sms_verification_codes",
+     "user_mfa_settings",
+     "v_phone",
+     "v_tem_canal",
+     "v_ultimo"
+    ]
+   },
+   "refresh_ranking_after_sales_change": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT pg_trigger_depth() > 1 THEN PERFORM private.refresh_competitive_ranking(); END IF; RETURN NULL; END;",
+    "raises": [],
+    "tables": []
+   },
+   "sync_client_total_value": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_fechada_antes boolean; v_fechada_agora boolean; BEGIN IF TG_OP IN ('UPDATE', 'DELETE') THEN v_fechada_antes := (TG_OP = 'DELETE' OR NEW.client_id IS DISTINCT FROM OLD.client_id) AND (OLD.status IN ('won', 'closed') OR OLD.deal_status = 'completed'); END IF; IF TG_OP IN ('INSERT', 'UPDATE') THEN v_fechada_agora := NEW.status IN ('won', 'closed') OR NEW.deal_status = 'completed'; END IF; IF TG_OP = 'DELETE' THEN IF v_fechada_antes THEN UPDATE public.clients SET total_value = GREATEST(0, COALESCE(total_value, 0) - OLD.amount), updated_at = now() WHERE id = OLD.client_id; END IF; RETURN NULL; END IF; IF TG_OP = 'UPDATE' AND NEW.client_id IS DISTINCT FROM OLD.client_id THEN IF v_fechada …",
+    "raises": [],
+    "tables": [
+     "OLD",
+     "clients"
     ]
    },
    "check_rls": {
@@ -69381,8 +69504,16 @@
    "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql",
    "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
    "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
+   "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
+   "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+   "supabase/migrations/20261209012000_auto_enroll_sem_regra_vira_log.sql",
+   "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
+   "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
+   "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
+   "supabase/tests/auto_enroll_log_assertions.sql",
+   "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/canonical_role_simulation.sql",
    "supabase/tests/commission_status_transitions_assertions.sql",
@@ -69391,6 +69522,7 @@
    "supabase/tests/cron_jobs_diagnostics.sql",
    "supabase/tests/dados_de_teste_diagnostics.sql",
    "supabase/tests/db01_default_acl_assertions.sql",
+   "supabase/tests/internal_edge_job_allowlist_assertions.sql",
    "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "supabase/tests/quote-to-sale-stress.sql",
    "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
@@ -69398,6 +69530,7 @@
    "supabase/tests/revoga_anon_em_ddl_assertions.sql",
    "supabase/tests/rls_test_suite.sql",
    "supabase/tests/role_helpers_matrix_assertions.sql",
+   "supabase/tests/sales_trigger_profile_assertions.sql",
    "supabase/tests/supply_outbox_diagnostics.sql",
    "supabase/tests/supply_outbox_estado.sql",
    "src/integrations/supabase/types.ts"
@@ -69817,6 +69950,7 @@
    "credit_outbox": "enabled",
    "winloss_webhook_outbox": "enabled",
    "webhook_outbox": "enabled",
+   "internal_edge_job_allowlist": "enabled",
    "ab_tests": "enabled",
    "experiment_assignments": "enabled",
    "experiment_variants": "enabled",
@@ -75697,6 +75831,86 @@
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261208541000_territorio_fonte_unica.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mfa_sms_status",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mfa_sms_status",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "gerar_codigo_sms_mfa",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "gerar_codigo_sms_mfa",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.refresh_ranking_after_sales_change",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.sync_client_total_value",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.auto_enroll_in_cadence",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209012000_auto_enroll_sem_regra_vira_log.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.auto_enroll_in_cadence",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261209012000_auto_enroll_sem_regra_vira_log.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal_edge_job_allowlist",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "internal_edge_job_allowlist",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
    },
    {
     "kind": "grant",
@@ -94825,6 +95039,11 @@
     "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
    },
    {
+    "function": "mfa_sms_status",
+    "msg": "unauthorized",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql"
+   },
+   {
     "function": "compute_cohort_retention",
     "msg": "Cohort não encontrado ou sem permissão",
     "src": "supabase/schema.sql"
@@ -95837,6 +96056,7 @@
    "table:salesperson_xp": "XP acumulado por vendedor. REPLICA IDENTITY FULL desde 20261202160000: o ",
    "table:sales_streaks": "Sequencia de dias com venda por vendedor. REPLICA IDENTITY FULL desde ",
    "table:webhook_outbox": "Fila dos nove eventos de negocio dos webhooks genericos de saida, a entregar por dispatch-webhook. ",
+   "table:internal_edge_job_allowlist": "SSOT dos nomes aceitos por public.trigger_internal_edge_job(text). Incluir ",
    "column:activities.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:client_portfolio.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:products.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
@@ -96009,6 +96229,15 @@
     "invokes_transitive": [],
     "rpc_transitive": [],
     "deps_count": 12
+   },
+   {
+    "path": "",
+    "file": "src/pages/AdminSaudeSecrets.tsx",
+    "component": "AdminSaudeSecrets",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 8
    },
    {
     "path": "",
@@ -97198,7 +97427,9 @@
      "salespeople",
      "user_mfa_settings"
     ],
-    "invokes_transitive": [],
+    "invokes_transitive": [
+     "mfa-sms-code"
+    ],
     "rpc_transitive": [
      "disable_sms",
      "disable_totp",
@@ -97847,6 +98078,7 @@
     ],
     "invokes_transitive": [
      "access-denied-alerts",
+     "mfa-sms-code",
      "push-subscribe",
      "send-password-reset",
      "webauthn"
@@ -99161,13 +99393,14 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "activities",
      "agenda_events",
      "ai_agent_actions",
      "ai_agent_runs",
      "client_portfolio",
+     "edge_retry_events",
      "lead_scores",
      "salespeople"
     ],
@@ -99198,6 +99431,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "activities",
+     "edge_retry_events",
      "sales",
      "salespeople",
      "tasks"
@@ -99250,11 +99484,12 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "call_insights",
      "call_recordings",
-     "call_transcripts"
+     "call_transcripts",
+     "edge_retry_events"
     ],
     "env": [
      "OPENROUTER_API_KEY",
@@ -99301,7 +99536,8 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
-     "conversation_analyses"
+     "conversation_analyses",
+     "edge_retry_events"
     ],
     "env": [
      "OPENROUTER_API_KEY",
@@ -99349,9 +99585,10 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "_internal_secrets",
+     "edge_retry_events",
      "pipeline_coverage_recommendations",
      "pipeline_coverage_snapshots",
      "sales",
@@ -99401,7 +99638,8 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "call_recordings",
-     "call_sentiment_timeline"
+     "call_sentiment_timeline",
+     "edge_retry_events"
     ],
     "env": [
      "OPENROUTER_API_KEY"
@@ -99426,6 +99664,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "coaching_opportunities",
+     "edge_retry_events",
      "salespeople",
      "skill_assessments",
      "skill_development_tracks"
@@ -99455,6 +99694,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "deal_stage_history",
+     "edge_retry_events",
      "sales",
      "stage_bottleneck_insights",
      "stage_conversion_metrics"
@@ -99480,6 +99720,7 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "edge_retry_events",
      "sales",
      "win_loss_analyses"
     ],
@@ -99582,7 +99823,8 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
-     "automation_runs"
+     "automation_runs",
+     "edge_retry_events"
     ],
     "env": [
      "OPENROUTER_API_KEY"
@@ -99740,6 +99982,7 @@
      "coaching_actions",
      "competitor_mentions",
      "deal_health_scores",
+     "edge_retry_events",
      "sales",
      "salespeople"
     ],
@@ -99772,10 +100015,7 @@
      "stage_probabilities",
      "win_probability_calibrations"
     ],
-    "env": [
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
+    "env": [],
     "external": [],
     "invokes": [],
     "doc": "",
@@ -99985,6 +100225,7 @@
     "tables": [
      "activities",
      "call_coaching_scorecards",
+     "edge_retry_events",
      "sales",
      "salespeople"
     ],
@@ -100185,10 +100426,7 @@
      "sales",
      "support_tickets"
     ],
-    "env": [
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
+    "env": [],
     "external": [],
     "invokes": [],
     "doc": "",
@@ -100210,10 +100448,7 @@
      "sales",
      "support_tickets"
     ],
-    "env": [
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
+    "env": [],
     "external": [],
     "invokes": [],
     "doc": "",
@@ -100310,6 +100545,7 @@
     "tables": [
      "activities",
      "deal_stage_history",
+     "edge_retry_events",
      "sales"
     ],
     "env": [
@@ -100366,6 +100602,7 @@
      "activities",
      "coaching_opportunities",
      "coaching_skill_benchmarks",
+     "edge_retry_events",
      "sales",
      "salespeople"
     ],
@@ -100409,11 +100646,12 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "call_critical_moments",
      "call_recordings",
-     "call_sentiment_timeline"
+     "call_sentiment_timeline",
+     "edge_retry_events"
     ],
     "env": [
      "OPENROUTER_API_KEY"
@@ -100502,9 +100740,10 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
-     "call_recordings"
+     "call_recordings",
+     "edge_retry_events"
     ],
     "env": [
      "OPENROUTER_API_KEY"
@@ -100703,6 +100942,7 @@
     "tables": [
      "activities",
      "clients",
+     "edge_retry_events",
      "email_bulk_drafts",
      "email_bulk_jobs",
      "sales"
@@ -100946,11 +101186,12 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "call_recordings",
      "committee_extraction_runs",
      "deal_stakeholders",
+     "edge_retry_events",
      "sales"
     ],
     "env": [
@@ -100978,11 +101219,11 @@
     "tables": [
      "call_recordings",
      "deal_stakeholders",
+     "edge_retry_events",
      "sales",
      "salespeople"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -100990,7 +101231,7 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     "AI gateway: ${aiResp.status}"
+     "AI gateway: ${aiRes.status}"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -101033,7 +101274,8 @@
     "tables": [
      "_internal_secrets",
      "call_recordings",
-     "coaching_actions"
+     "coaching_actions",
+     "edge_retry_events"
     ],
     "env": [
      "OPENROUTER_API_KEY",
@@ -101057,6 +101299,7 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "edge_retry_events",
      "executive_briefings"
     ],
     "env": [
@@ -101112,6 +101355,7 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "edge_retry_events",
      "forecast_deal_contributions",
      "revenue_forecasts",
      "sales",
@@ -101336,6 +101580,27 @@
     "idempotency": false
    },
    {
+    "name": "mfa-sms-code",
+    "file": "supabase/functions/mfa-sms-code/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
+    "tables": [],
+    "env": [],
+    "external": [],
+    "invokes": [
+     "send-multichannel-message"
+    ],
+    "doc": "",
+    "errors": [],
+    "side_effects": [
+     "invoke("
+    ],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
     "name": "mine-win-loss-patterns",
     "file": "supabase/functions/mine-win-loss-patterns/index.ts",
     "methods": [
@@ -101431,6 +101696,7 @@
      "accounts",
      "activities",
      "deal_outcomes",
+     "edge_retry_events",
      "lead_scores",
      "sales",
      "sales_goals",
@@ -101460,6 +101726,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "activities",
+     "edge_retry_events",
      "sales",
      "salespeople_public"
     ],
@@ -101667,6 +101934,7 @@
      "deal_health_scores",
      "deal_stage_history",
      "deal_velocity_predictions",
+     "edge_retry_events",
      "sales",
      "salespeople",
      "stage_velocity_baselines"
@@ -101722,6 +101990,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "clients",
+     "edge_retry_events",
      "lead_scores",
      "sales",
      "stage_probabilities"
@@ -101743,8 +102012,9 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "edge_retry_events",
      "lead_score_explanations",
      "lead_scores",
      "sales",
@@ -101910,7 +102180,9 @@
      "OPTIONS"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
-    "tables": [],
+    "tables": [
+     "edge_retry_events"
+    ],
     "env": [
      "OPENROUTER_API_KEY",
      "SUPABASE_ANON_KEY",
@@ -101953,17 +102225,15 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "_internal_secrets",
+     "edge_retry_events",
      "qbr_reports",
      "sales"
     ],
     "env": [
-     "OPENROUTER_API_KEY",
-     "SUPABASE_ANON_KEY",
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
+     "OPENROUTER_API_KEY"
     ],
     "external": [],
     "invokes": [],
@@ -102007,7 +102277,9 @@
      "OPTIONS"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
-    "tables": [],
+    "tables": [
+     "edge_retry_events"
+    ],
     "env": [
      "OPENROUTER_API_KEY"
     ],
@@ -102258,6 +102530,7 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "edge_retry_events",
      "revenue_forecast_view"
     ],
     "env": [
@@ -102364,12 +102637,13 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "activities",
      "activity_goals",
      "deal_outcomes",
      "deal_stage_history",
+     "edge_retry_events",
      "lead_scores",
      "objections_library",
      "sales",
@@ -102401,6 +102675,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "deal_outcomes",
+     "edge_retry_events",
      "salespeople"
     ],
     "env": [
@@ -102537,6 +102812,23 @@
     "idempotency": false
    },
    {
+    "name": "secrets-health",
+    "file": "supabase/functions/secrets-health/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
+    "tables": [],
+    "env": [],
+    "external": [],
+    "invokes": [],
+    "doc": "",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
     "name": "semantic-coverage",
     "file": "supabase/functions/semantic-coverage/index.ts",
     "methods": [
@@ -102565,6 +102857,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "client_portfolio",
+     "edge_retry_events",
      "semantic_index"
     ],
     "env": [
@@ -102592,6 +102885,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "_internal_secrets",
+     "edge_retry_events",
      "sales",
      "semantic_index"
     ],
@@ -102621,7 +102915,9 @@
      "OPTIONS"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
-    "tables": [],
+    "tables": [
+     "edge_retry_events"
+    ],
     "env": [
      "OPENROUTER_API_KEY",
      "SUPABASE_ANON_KEY",
@@ -102648,7 +102944,9 @@
      "OPTIONS"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
-    "tables": [],
+    "tables": [
+     "edge_retry_events"
+    ],
     "env": [
      "OPENROUTER_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
@@ -103089,6 +103387,7 @@
     "tables": [
      "call_recordings",
      "clients",
+     "edge_retry_events",
      "sales"
     ],
     "env": [
@@ -103195,6 +103494,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "call_recordings",
+     "edge_retry_events",
      "salespeople"
     ],
     "env": [
@@ -103301,7 +103601,9 @@
      "OPTIONS"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
-    "tables": [],
+    "tables": [
+     "edge_retry_events"
+    ],
     "env": [
      "OPENROUTER_API_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
@@ -103398,7 +103700,6 @@
      "_internal_secrets"
     ],
     "env": [
-     "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
     "external": [],
@@ -103974,6 +104275,13 @@
    {
     "path": "/admin/regras-inatividade",
     "component": "Manager",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
+    "path": "/admin/saude-secrets",
+    "component": "Admin",
     "guard": "",
     "roles": [],
     "file": "src/routes/AppRoutes.tsx"
@@ -109208,8 +109516,8 @@
   },
   {
    "module": "scripts",
-   "files": 97,
-   "lines": 24331,
+   "files": 100,
+   "lines": 24739,
    "tables": [
     "a",
     "achievements",
@@ -109257,6 +109565,7 @@
    ],
    "exports": [
     "automation.mjs: parseArgs, validateConfig, execute, appendExclude, removeExclude, main",
+    "check-rls-policies-diff.mjs: chavePolicy, diffPolicies",
     "generate-role-permissions-seed.mjs: SQL_HEADER, generateSql",
     "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph",
     "smokeTargetHelpers.ts: CheckStatus, CheckResult, PostgrestLikeError, isAccessDenied, anonReadIsIsolated, summarize",
@@ -109344,6 +109653,9 @@
     "scripts/check-deno-types.mjs",
     "scripts/check-domain-boundaries.mjs",
     "scripts/check-migrations.mjs",
+    "scripts/check-rls-policies-diff.mjs",
+    "scripts/check-rls-policies-diff.test.mjs",
+    "scripts/check-service-role-usage.mjs",
     "scripts/check-test-spec-patterns.ts",
     "scripts/check-typecheck-baseline.mjs",
     "scripts/codemod-money.mjs",
@@ -109410,10 +109722,7 @@
     "scripts/graphify/reconcile-catalog.mjs",
     "scripts/graphify/static-contracts.mjs",
     "scripts/graphify/static-contracts.test.mjs",
-    "scripts/graphify/verify-output.mjs",
-    "scripts/inventario/banco.sql",
-    "scripts/inventario/gerar-banco.mjs",
-    "scripts/inventario/gerar-repo.mjs"
+    "scripts/graphify/verify-output.mjs"
    ]
   },
   {
@@ -109454,7 +109763,7 @@
   {
    "module": "src/components",
    "files": 1293,
-   "lines": 202461,
+   "lines": 202462,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109789,8 +110098,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 597,
-   "lines": 71100,
+   "files": 598,
+   "lines": 71238,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110436,8 +110745,8 @@
   },
   {
    "module": "src/pages",
-   "files": 199,
-   "lines": 48417,
+   "files": 200,
+   "lines": 48566,
    "tables": [
     "achievements",
     "activities",
@@ -110485,6 +110794,7 @@
     "AdminHistoricoAlertasChurn.tsx: AdminHistoricoAlertasChurn",
     "AdminPremiacoes.tsx: AdminPremiacoes",
     "AdminRegrasInatividade.tsx: AdminRegrasInatividade",
+    "AdminSaudeSecrets.tsx: AdminSaudeSecrets",
     "AdminSolicitacoesTitular.tsx: AdminSolicitacoesTitular",
     "AdminSupressaoEmails.tsx: AdminSupressaoEmails",
     "AdminTasksPage.tsx: AdminTasksPage",
@@ -110507,8 +110817,7 @@
     "BISDR.tsx: BISDR",
     "BIVendedor.tsx: BIVendedor",
     "BadgesGalleryPage.tsx: BadgesGalleryPage",
-    "Bitrix24.tsx: Bitrix24",
-    "BulkComposer.tsx: BulkComposerPage"
+    "Bitrix24.tsx: Bitrix24"
    ],
    "docs": [
     "Analytics.tsx: Analytics page - MainLayout is applied at route level",
@@ -110570,6 +110879,7 @@
     "src/pages/AdminHistoricoAlertasChurn.tsx",
     "src/pages/AdminPremiacoes.tsx",
     "src/pages/AdminRegrasInatividade.tsx",
+    "src/pages/AdminSaudeSecrets.tsx",
     "src/pages/AdminSolicitacoesTitular.tsx",
     "src/pages/AdminSupressaoEmails.test.tsx",
     "src/pages/AdminSupressaoEmails.tsx",
@@ -110630,14 +110940,13 @@
     "src/pages/EmbedReportPage.tsx",
     "src/pages/Estoque.tsx",
     "src/pages/EvolutionCurvesPage.test.tsx",
-    "src/pages/EvolutionCurvesPage.tsx",
-    "src/pages/FeatureFlagsAdmin.tsx"
+    "src/pages/EvolutionCurvesPage.tsx"
    ]
   },
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 1973,
+   "lines": 1986,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -110861,8 +111170,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 380,
-   "lines": 74341,
+   "files": 383,
+   "lines": 74700,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -111068,10 +111377,10 @@
     "workflows"
    ],
    "exports": [
-    "ai-gateway.ts: AI_EMBEDDING_MODEL, AI_EMBEDDING_DIMENSIONS, LOVABLE_AI_CHAT_COMPLETIONS_URL, LOVABLE_AI_EMBEDDINGS_URL",
+    "ai-gateway.ts: AI_EMBEDDING_MODEL, AI_EMBEDDING_DIMENSIONS, LOVABLE_AI_CHAT_COMPLETIONS_URL, LOVABLE_AI_EMBEDDINGS_URL, AiGatewayError, CallAiOptions",
     "alert-escalation.ts: runbookUrl, alertFromEmail, resolveAlertRecipients, EscalationInput, EscalationResult, escalateCriticalAlert",
     "auth-client-canary.ts: nomeDaFlag, canarioLigado, usaClientDoUsuario",
-    "auth-client.ts: AuthenticatedContext, UnauthorizedError, getUserClient, getServiceClient, requireAdmin",
+    "auth-client.ts: AuthenticatedContext, UnauthorizedError, getUserClient, getServiceClient, getServiceRoleKey, requireAdmin",
     "business-date.ts: BUSINESS_TZ, toBusinessDate, usecaseDate, toBusinessMonth, toBusinessMonthStart, businessMonthStartInstant",
     "campaign-health.ts: CampaignAlertType, CampaignAlertSeverity, CampaignSnapshot, CampaignAlertThresholds, DEFAULT_THRESHOLDS, CampaignAlert",
     "chunked-in.ts: PostgrestLike, ChunkedInOptions, chunkedIn",
@@ -111131,6 +111440,7 @@
    ],
    "file_list": [
     "supabase/functions/_shared/ai-gateway.ts",
+    "supabase/functions/_shared/ai-gateway_test.ts",
     "supabase/functions/_shared/alert-escalation.ts",
     "supabase/functions/_shared/alert-escalation_test.ts",
     "supabase/functions/_shared/auth-client-canary.ts",
@@ -111208,14 +111518,13 @@
     "supabase/functions/_shared/webauthn-helpers_test.ts",
     "supabase/functions/_shared/webhook-auth.ts",
     "supabase/functions/_shared/webhook-auth_test.ts",
-    "supabase/functions/_shared/webhook-auth_twilio_any_test.ts",
-    "supabase/functions/_shared/webhook-integrity.ts"
+    "supabase/functions/_shared/webhook-auth_twilio_any_test.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 756,
-   "lines": 66202,
+   "files": 762,
+   "lines": 66899,
    "tables": [
     "user_permissions_cache"
    ],
@@ -111314,14 +111623,16 @@
   },
   {
    "module": "supabase/tests",
-   "files": 17,
-   "lines": 2273,
+   "files": 21,
+   "lines": 2432,
    "tables": [],
    "exports": [],
    "docs": [],
    "deps": [],
    "imports_modules": [],
    "file_list": [
+    "supabase/tests/auto_enroll_log_assertions.sql",
+    "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
     "supabase/tests/canonical_post_migration_assertions.sql",
     "supabase/tests/canonical_role_simulation.sql",
     "supabase/tests/commission_status_transitions_assertions.sql",
@@ -111330,6 +111641,7 @@
     "supabase/tests/cron_jobs_diagnostics.sql",
     "supabase/tests/dados_de_teste_diagnostics.sql",
     "supabase/tests/db01_default_acl_assertions.sql",
+    "supabase/tests/internal_edge_job_allowlist_assertions.sql",
     "supabase/tests/jsonb_pii_varredura_assertions.sql",
     "supabase/tests/quote-to-sale-stress.sql",
     "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
@@ -111337,6 +111649,7 @@
     "supabase/tests/revoga_anon_em_ddl_assertions.sql",
     "supabase/tests/rls_test_suite.sql",
     "supabase/tests/role_helpers_matrix_assertions.sql",
+    "supabase/tests/sales_trigger_profile_assertions.sql",
     "supabase/tests/supply_outbox_diagnostics.sql",
     "supabase/tests/supply_outbox_estado.sql"
    ]
@@ -111344,7 +111657,7 @@
   {
    "module": "tests",
    "files": 59,
-   "lines": 8308,
+   "lines": 8315,
    "tables": [
     "accounts",
     "audit_logs",
@@ -118178,6 +118491,8 @@
     "supabase/functions/detect-winloss-at-risk/_dump_scenarios.ts"
    ],
    "OPENROUTER_API_KEY": [
+    "supabase/functions/_shared/ai-gateway.ts",
+    "supabase/functions/_shared/ai-gateway_test.ts",
     "supabase/functions/ai-agent-orchestrator/index.ts",
     "supabase/functions/ai-copilot/index.ts",
     "supabase/functions/ai-email-composer/index.ts",
@@ -118198,7 +118513,6 @@
     "supabase/functions/email-composer-bulk/index.ts",
     "supabase/functions/extract-coaching-actions/index.ts",
     "supabase/functions/extract-committee-from-call/index.ts",
-    "supabase/functions/extract-deal-stakeholders/index.ts",
     "supabase/functions/forecast-narrative/index.ts",
     "supabase/functions/generate-coaching-actions/index.ts",
     "supabase/functions/generate-executive-briefing/index.ts",
@@ -118375,7 +118689,6 @@
     "supabase/functions/nlq-query/index.ts",
     "supabase/functions/notify-quote-conversion/index.ts",
     "supabase/functions/purchase-intelligence-forecast/index.ts",
-    "supabase/functions/qbr-generator/index.ts",
     "supabase/functions/report-builder-execute/index.ts",
     "supabase/functions/revenue-intelligence/index.ts",
     "supabase/functions/semantic-coverage/index.ts",
@@ -118397,6 +118710,7 @@
     "scripts/inventario/gerar-banco.mjs"
    ],
    "SUPABASE_DB_URL": [
+    "scripts/check-rls-policies-diff.mjs",
     "scripts/supabase_snapshot/snapshot.py"
    ],
    "SUPABASE_PROJECT_REF": [
@@ -118426,7 +118740,6 @@
     "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/calculate-committee-coverage/index.ts",
     "supabase/functions/calculate-deal-health/index.ts",
-    "supabase/functions/calibrate-win-probability/index.ts",
     "supabase/functions/campaign-health-alert/index.ts",
     "supabase/functions/challenge-expiration-alerts/index.ts",
     "supabase/functions/check-lead-sla/index.ts",
@@ -118437,8 +118750,6 @@
     "supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts",
     "supabase/functions/cron-failure-alerter/index.test.ts",
     "supabase/functions/cron-failure-alerter/index.ts",
-    "supabase/functions/customer-success-360/index.ts",
-    "supabase/functions/customer-success-hub/index.ts",
     "supabase/functions/deal-risk-digest/index.ts",
     "supabase/functions/detect-client-churn-alerts/index.ts",
     "supabase/functions/detect-coaching-opportunities/index.ts",
@@ -118468,7 +118779,6 @@
     "supabase/functions/process-call-recording-ingest/index.ts",
     "supabase/functions/process-race-event/index.ts",
     "supabase/functions/process-scheduled-sends/index.ts",
-    "supabase/functions/qbr-generator/index.ts",
     "supabase/functions/ranking-api/index.ts",
     "supabase/functions/receive-credit-decision/index.ts",
     "supabase/functions/receive-design-sync/index.ts",
@@ -118499,7 +118809,6 @@
     "supabase/functions/visual-search/index.ts",
     "supabase/functions/wal-health-alert/index.ts",
     "supabase/functions/webauthn/index.ts",
-    "supabase/functions/webhook-outbox-drain/index.ts",
     "supabase/functions/webvitals-regression-alert/index.ts",
     "supabase/functions/whatsapp-inbound-webhook/index.ts",
     "supabase/functions/winloss-webhook-dispatcher/index.ts",
@@ -118537,7 +118846,6 @@
     "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/calculate-committee-coverage/index.ts",
     "supabase/functions/calculate-deal-health/index.ts",
-    "supabase/functions/calibrate-win-probability/index.ts",
     "supabase/functions/campaign-health-alert/index.ts",
     "supabase/functions/challenge-expiration-alerts/index.ts",
     "supabase/functions/check-lead-sla/index.ts",
@@ -118550,8 +118858,6 @@
     "supabase/functions/credit-dispatch/index.ts",
     "supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts",
     "supabase/functions/cron-failure-alerter/index.ts",
-    "supabase/functions/customer-success-360/index.ts",
-    "supabase/functions/customer-success-hub/index.ts",
     "supabase/functions/deal-risk-digest/index.ts",
     "supabase/functions/detect-client-churn-alerts/index.ts",
     "supabase/functions/detect-coaching-opportunities/index.ts",
@@ -118585,7 +118891,6 @@
     "supabase/functions/process-race-event/index.ts",
     "supabase/functions/process-scheduled-sends/index.ts",
     "supabase/functions/purchase-intelligence-forecast/index.ts",
-    "supabase/functions/qbr-generator/index.ts",
     "supabase/functions/ranking-api/index.ts",
     "supabase/functions/receive-credit-decision/index.ts",
     "supabase/functions/receive-design-sync/index.ts",
@@ -119030,6 +119335,9 @@
    ],
    "generate_api_token": [
     "src/hooks/useApiTokens.ts"
+   ],
+   "gerar_codigo_sms_mfa": [
+    "supabase/functions/mfa-sms-code/index.ts"
    ],
    "get_ab_test_results": [
     "src/hooks/cadences/useABTests.ts"
@@ -119660,6 +119968,9 @@
    "lead-scoring": [
     "scripts/ci/inventario-rotas.unit.mjs"
    ],
+   "mfa-sms-code": [
+    "src/hooks/useMFA.ts"
+   ],
    "mine-win-loss-patterns": [
     "src/hooks/deal-intelligence/useWinLoss.ts",
     "src/hooks/win-loss/useRunWinLossAnalysis.ts"
@@ -119763,6 +120074,9 @@
    "sdr-consecutive-alerts": [
     "src/components/sdr/TestSDRAlertButton.tsx"
    ],
+   "secrets-health": [
+    "src/pages/AdminSaudeSecrets.tsx"
+   ],
    "semantic-index-entity": [
     "src/hooks/semantic/useIndexEntity.ts"
    ],
@@ -119778,6 +120092,7 @@
    "send-multichannel-message": [
     "src/hooks/multichannel/useChannelCredentials.ts",
     "src/hooks/useWhatsApp.ts",
+    "supabase/functions/mfa-sms-code/index.ts",
     "supabase/functions/process-cadence-tasks/index.ts",
     "supabase/functions/process-scheduled-sends/index.ts",
     "supabase/functions/send-quote-to-client/index.ts",
@@ -120050,6 +120365,7 @@
    "external_seller_map",
    "follow_up_notifications",
    "integration_logs",
+   "internal_edge_job_allowlist",
    "lead_score_trends",
    "league_history",
    "maintenance_log",
@@ -123257,6 +123573,10 @@
    },
    {
     "file": "src/hooks/useMFA.ts",
+    "msg": "Envio de SMS não está configurado. Use o autenticador (TOTP) ou peça ao administrador para ativar o canal."
+   },
+   {
+    "file": "src/hooks/useMFA.ts",
     "msg": "Erro ao configurar SMS"
    },
    {
@@ -123286,6 +123606,10 @@
    {
     "file": "src/hooks/useMFA.ts",
     "msg": "Inicie a configuração novamente"
+   },
+   {
+    "file": "src/hooks/useMFA.ts",
+    "msg": "Não foi possível enviar o código por SMS"
    },
    {
     "file": "src/hooks/useMFA.ts",
@@ -124804,6 +125128,18 @@
     "msg": ";\nimport {\n  useWebhookTimeline,\n  type TimelineItem,\n  type TimelineSource,\n} from "
    },
    {
+    "file": "supabase/functions/_shared/ai-gateway.ts",
+    "msg": "AI gateway respondeu ${res.status}"
+   },
+   {
+    "file": "supabase/functions/_shared/ai-gateway.ts",
+    "msg": "OPENROUTER_API_KEY is not configured"
+   },
+   {
+    "file": "supabase/functions/_shared/ai-gateway_test.ts",
+    "msg": "payload ruim"
+   },
+   {
     "file": "supabase/functions/_shared/alert-escalation.ts",
     "msg": "resend ${res.status}: ${body.slice(0, 200)}"
    },
@@ -124829,7 +125165,15 @@
    },
    {
     "file": "supabase/functions/_shared/auth-client.ts",
+    "msg": "credential de service_role indisponivel"
+   },
+   {
+    "file": "supabase/functions/_shared/auth-client.ts",
     "msg": "getServiceClient requires a non-trivial reason for the RLS bypass"
+   },
+   {
+    "file": "supabase/functions/_shared/auth-client.ts",
+    "msg": "getServiceRoleKey requires a non-trivial reason"
    },
    {
     "file": "supabase/functions/_shared/auth-client.ts",
@@ -125257,7 +125601,7 @@
    },
    {
     "file": "supabase/functions/extract-deal-stakeholders/index.ts",
-    "msg": "AI gateway: ${aiResp.status}"
+    "msg": "AI gateway: ${aiRes.status}"
    },
    {
     "file": "supabase/functions/generate-executive-briefing/index.ts",
@@ -126054,6 +126398,14 @@
    {
     "file": "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
     "msg": ",\n      "
+   },
+   {
+    "file": "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
+    "msg": ",\n      "
+   },
+   {
+    "file": "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
+    "msg": ",\n      -- máquina de vendas (Onda 1)\n      "
    },
    {
     "file": "tests/migrations/canonical_hardening_contract_test.ts",
@@ -128092,6 +128444,10 @@
     "text": "Telemetria pública não deve aceitar um Bearer sintático como bypass de limite."
    },
    {
+    "file": "supabase/functions/mfa-sms-code/index.ts",
+    "text": "validacao: `acao` precisa estar na lista fechada e `codigo` segue o formato"
+   },
+   {
     "file": "supabase/functions/mine-win-loss-patterns/index.ts",
     "text": "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos"
    },
@@ -128326,6 +128682,10 @@
    {
     "file": "supabase/functions/scheduled-reports-runner/index.ts",
     "text": "Autorização: apenas chamada interna (service_role ou X-Cron-Secret do pg_cron)."
+   },
+   {
+    "file": "supabase/functions/secrets-health/index.ts",
+    "text": "* O `health` publico nao pode fazer isso: ele responde sem auth e um"
    },
    {
     "file": "supabase/functions/semantic-index-entity/index.ts",
@@ -143740,6 +144100,16 @@
     "rule": "CONSTRAINT webhook_outbox_status_check CHECK (status = ANY (ARRAY['pending', 'processing', 'delivered', 'dead']::text[]))"
    },
    {
+    "table": "internal_edge_job_allowlist",
+    "column": "function_name",
+    "rule": "PK"
+   },
+   {
+    "table": "internal_edge_job_allowlist",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
     "table": "pii_probe_leads",
     "column": "id",
     "rule": "PK; default gen_random_uuid()"
@@ -149837,6 +150207,24 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/useMFA.ts",
+    "field": "status",
+    "value": "enviado",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/useMFA.ts",
+    "field": "status",
+    "value": "sem_canal_sms",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/useMFA.ts",
+    "field": "status",
+    "value": "aguarde",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/useMicroGoals.ts",
     "field": "type",
     "value": "overtake",
@@ -155829,6 +156217,30 @@
     "field": "status",
     "value": "sent",
     "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/mfa-sms-code/index.ts",
+    "field": "status",
+    "value": "falha_envio",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/mfa-sms-code/index.ts",
+    "field": "status",
+    "value": "falha_envio",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/mfa-sms-code/index.ts",
+    "field": "status",
+    "value": "enviado",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/mfa-sms-code/index.ts",
+    "field": "status",
+    "value": "enviado",
+    "kind": "compara"
    },
    {
     "file": "supabase/functions/mine-win-loss-patterns/index.ts",
@@ -161975,6 +162387,14 @@
    {
     "file": "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
     "line": "OR (o.status = 'processing' AND o.updated_at < now() - interval '5 minutes')"
+   },
+   {
+    "file": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
+    "line": "IF v_ultimo IS NOT NULL AND v_ultimo > now() - interval '60 seconds' THEN"
+   },
+   {
+    "file": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
+    "line": "VALUES (auth.uid(), v_phone, v_code, now() + interval '10 minutes');"
    }
   ],
   "percents": [
@@ -163504,6 +163924,42 @@
    }
   ],
   "tests": [
+   {
+    "file": "scripts/check-rls-policies-diff.test.mjs",
+    "name": "sem mudanca nao reporta nada"
+   },
+   {
+    "file": "scripts/check-rls-policies-diff.test.mjs",
+    "name": "policy nova e reportada"
+   },
+   {
+    "file": "scripts/check-rls-policies-diff.test.mjs",
+    "name": "policy removida e reportada"
+   },
+   {
+    "file": "scripts/check-rls-policies-diff.test.mjs",
+    "name": "USING alterado e reportado com o campo"
+   },
+   {
+    "file": "scripts/check-rls-policies-diff.test.mjs",
+    "name": "trocar PERMISSIVE por RESTRICTIVE conta como alteracao"
+   },
+   {
+    "file": "scripts/check-rls-policies-diff.test.mjs",
+    "name": "roles em ordem diferente nao e alteracao"
+   },
+   {
+    "file": "scripts/check-rls-policies-diff.test.mjs",
+    "name": "mudanca de comando e reportada"
+   },
+   {
+    "file": "scripts/check-rls-policies-diff.test.mjs",
+    "name": "chave e schema.tabela.nome"
+   },
+   {
+    "file": "scripts/check-rls-policies-diff.test.mjs",
+    "name": "same nome em tabelas diferentes nao colide"
+   },
    {
     "file": "scripts/codemod-typography.test.mjs",
     "name": "sem --write: só simula"
@@ -166199,6 +166655,22 @@
    {
     "file": "src/hooks/useLoginRateLimiter.test.tsx",
     "name": "descarta resposta atrasada do MESMO e-mail consultado duas vezes (A→B→A)"
+   },
+   {
+    "file": "src/hooks/useMFA.test.ts",
+    "name": "useMFA.setupSMS"
+   },
+   {
+    "file": "src/hooks/useMFA.test.ts",
+    "name": "anuncia o envio apenas quando a entrega confirma o envio"
+   },
+   {
+    "file": "src/hooks/useMFA.test.ts",
+    "name": "não afirma envio quando o canal SMS não está configurado"
+   },
+   {
+    "file": "src/hooks/useMFA.test.ts",
+    "name": "não afirma envio quando o provedor falha"
    },
    {
     "file": "src/hooks/useMultichannel.test.tsx",
@@ -173317,6 +173789,10 @@
     "call": "invoke("
    },
    {
+    "file": "src/hooks/useMFA.ts",
+    "call": "invoke("
+   },
+   {
     "file": "src/hooks/useNextBestAction.ts",
     "call": "invoke("
    },
@@ -173693,6 +174169,10 @@
     "call": "invoke("
    },
    {
+    "file": "src/pages/AdminSaudeSecrets.tsx",
+    "call": "invoke("
+   },
+   {
     "file": "src/pages/Cadencias.tsx",
     "call": "invoke("
    },
@@ -173810,6 +174290,10 @@
    },
    {
     "file": "supabase/functions/extract-committee-from-call/index.ts",
+    "call": "invoke("
+   },
+   {
+    "file": "supabase/functions/mfa-sms-code/index.ts",
     "call": "invoke("
    },
    {
@@ -174074,6 +174558,14 @@
    },
    {
     "file": "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
+    "call": "notify"
+   },
+   {
+    "file": "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
+    "call": "notify"
+   },
+   {
+    "file": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
     "call": "notify"
    },
    {
@@ -175101,6 +175593,26 @@
     "using": "public.is_admin_or_manager(auth.uid())",
     "check": "",
     "src": "supabase/migrations/20261208530000_webhook_outbox_generico.sql"
+   },
+   {
+    "name": "internal_edge_job_allowlist_read",
+    "table": "internal_edge_job_allowlist",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
+   },
+   {
+    "name": "internal_edge_job_allowlist_admin_all",
+    "table": "internal_edge_job_allowlist",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid())",
+    "check": "public.is_admin_or_manager(auth.uid())",
+    "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
    },
    {
     "name": "Deny all access to _internal_secrets",
@@ -185473,6 +185985,15 @@
     "src": "supabase/migrations/20261208530000_webhook_outbox_generico.sql"
    },
    {
+    "name": "trg_refresh_ranking_apos_venda",
+    "when": "AFTER INSERT OR UPDATE OR DELETE",
+    "table": "sales",
+    "function": "refresh_ranking_after_sales_change",
+    "condition": "",
+    "each": "statement",
+    "src": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "account_contacts",
@@ -195146,6 +195667,69 @@
      "v_top_salesperson_id"
     ]
    },
+   "mfa_sms_status": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_phone text; v_enabled boolean; v_tem_canal boolean; v_ultimo timestamptz; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'unauthorized' USING ERRCODE = '42501'; END IF; SELECT phone_number, coalesce(sms_enabled, false) INTO v_phone, v_enabled FROM user_mfa_settings WHERE user_id = v_uid; SELECT EXISTS ( SELECT 1 FROM channel_credentials cc WHERE cc.owner_id = v_uid AND cc.provider = 'twilio' AND cc.enabled = true ) INTO v_tem_canal; SELECT created_at INTO v_ultimo FROM sms_verification_codes WHERE user_id = v_uid ORDER BY created_at DESC LIMIT 1; RETURN jsonb_build_object( 'sms_enabled', v_enabled, 'phone_number', v_phone, 'channel_ready', v_tem_canal, 'retry …",
+    "raises": [
+     "unauthorized"
+    ],
+    "tables": [
+     "channel_credentials",
+     "sms_verification_codes",
+     "user_mfa_settings",
+     "v_phone",
+     "v_tem_canal",
+     "v_ultimo"
+    ]
+   },
+   "gerar_codigo_sms_mfa": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_phone text; v_tem_canal boolean; v_ultimo timestamptz; v_code text; BEGIN SELECT phone_number INTO v_phone FROM user_mfa_settings WHERE user_id = auth.uid(); IF v_phone IS NULL OR btrim(v_phone) = '' THEN RETURN jsonb_build_object('status', 'telefone_ausente'); END IF; SELECT EXISTS ( SELECT 1 FROM channel_credentials cc WHERE cc.owner_id = auth.uid() AND cc.provider = 'twilio' AND cc.enabled = true ) INTO v_tem_canal; IF NOT v_tem_canal THEN RETURN jsonb_build_object('status', 'sem_canal_sms'); END IF; SELECT created_at INTO v_ultimo FROM sms_verification_codes WHERE user_id = auth.uid() ORDER BY created_at DESC LIMIT 1; IF v_ultimo IS NOT NULL AND v_ultimo > now() - interval '60 …",
+    "raises": [],
+    "tables": [
+     "channel_credentials",
+     "sms_verification_codes",
+     "user_mfa_settings",
+     "v_phone",
+     "v_tem_canal",
+     "v_ultimo"
+    ]
+   },
+   "refresh_ranking_after_sales_change": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT pg_trigger_depth() > 1 THEN PERFORM private.refresh_competitive_ranking(); END IF; RETURN NULL; END;",
+    "raises": [],
+    "tables": []
+   },
+   "sync_client_total_value": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_fechada_antes boolean; v_fechada_agora boolean; BEGIN IF TG_OP IN ('UPDATE', 'DELETE') THEN v_fechada_antes := (TG_OP = 'DELETE' OR NEW.client_id IS DISTINCT FROM OLD.client_id) AND (OLD.status IN ('won', 'closed') OR OLD.deal_status = 'completed'); END IF; IF TG_OP IN ('INSERT', 'UPDATE') THEN v_fechada_agora := NEW.status IN ('won', 'closed') OR NEW.deal_status = 'completed'; END IF; IF TG_OP = 'DELETE' THEN IF v_fechada_antes THEN UPDATE public.clients SET total_value = GREATEST(0, COALESCE(total_value, 0) - OLD.amount), updated_at = now() WHERE id = OLD.client_id; END IF; RETURN NULL; END IF; IF TG_OP = 'UPDATE' AND NEW.client_id IS DISTINCT FROM OLD.client_id THEN IF v_fechada …",
+    "raises": [],
+    "tables": [
+     "OLD",
+     "clients"
+    ]
+   },
    "check_rls": {
     "args": "tbl_name text",
     "returns": "boolean",
@@ -195338,6 +195922,11 @@
     "function": "anonymize_jsonb_pii",
     "msg": "sem primary key de coluna unica: update por caminho nao aplicavel",
     "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "function": "mfa_sms_status",
+    "msg": "unauthorized",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql"
    },
    {
     "function": "compute_cohort_retention",
@@ -200679,6 +201268,17 @@
       "compara:src/hooks/auth/useMfaEnforcement.ts",
       "compara:src/hooks/useMFA.ts"
      ],
+     "enviado": [
+      "compara:src/hooks/useMFA.ts",
+      "compara:supabase/functions/mfa-sms-code/index.ts",
+      "escreve:supabase/functions/mfa-sms-code/index.ts"
+     ],
+     "sem_canal_sms": [
+      "compara:src/hooks/useMFA.ts"
+     ],
+     "aguarde": [
+      "compara:src/hooks/useMFA.ts"
+     ],
      "replied": [
       "compara:src/hooks/useMultichannel.ts"
      ],
@@ -200825,6 +201425,9 @@
      ],
      "slow": [
       "compara:supabase/functions/external-db-bridge/index.ts"
+     ],
+     "falha_envio": [
+      "escreve:supabase/functions/mfa-sms-code/index.ts"
      ],
      "Fechado": [
       "compara:supabase/functions/pricing-intelligence/index.ts"
@@ -204211,6 +204814,22 @@
     "UPDATE": [],
     "DELETE": []
    },
+   "internal_edge_job_allowlist": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: public.is_admin_or_manager(auth.uid())",
+     "authenticated: public.is_admin_or_manager(auth.uid())"
+    ],
+    "INSERT": [
+     "authenticated: public.is_admin_or_manager(auth.uid())"
+    ],
+    "UPDATE": [
+     "authenticated: public.is_admin_or_manager(auth.uid())"
+    ],
+    "DELETE": [
+     "authenticated: public.is_admin_or_manager(auth.uid())"
+    ]
+   },
    "inventory_levels": {
     "rls": "enabled",
     "SELECT": [
@@ -207373,6 +207992,7 @@
   "service_role_files": [
    "scripts/ai-context/cenarios.mjs",
    "scripts/ai-context/gerar.unit.mjs",
+   "scripts/check-service-role-usage.mjs",
    "scripts/deno-test-suite.mjs",
    "scripts/gen-api-catalog.mjs",
    "scripts/inventario/gerar-banco.mjs",
@@ -207432,7 +208052,6 @@
    "supabase/functions/broadcast-sale-notification/index.ts",
    "supabase/functions/calculate-committee-coverage/index.ts",
    "supabase/functions/calculate-deal-health/index.ts",
-   "supabase/functions/calibrate-win-probability/index.ts",
    "supabase/functions/campaign-health-alert/authz_test.ts",
    "supabase/functions/campaign-health-alert/index.ts",
    "supabase/functions/challenge-expiration-alerts/index.ts",
@@ -207445,8 +208064,6 @@
    "supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts",
    "supabase/functions/cron-failure-alerter/index.test.ts",
    "supabase/functions/cron-failure-alerter/index.ts",
-   "supabase/functions/customer-success-360/index.ts",
-   "supabase/functions/customer-success-hub/index.ts",
    "supabase/functions/deal-risk-digest/index.ts",
    "supabase/functions/demand-forecast/index.ts",
    "supabase/functions/detect-client-churn-alerts/index.ts",
@@ -207732,6 +208349,9 @@
    "supabase/migrations/20261208460000_crons_customer_success.sql",
    "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
    "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
+   "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
+   "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
+   "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
@@ -207872,6 +208492,7 @@
    "generate_cadence_tasks",
    "generate_device_fingerprint",
    "generate_mfa_backup_codes",
+   "gerar_codigo_sms_mfa",
    "get_ab_test_results",
    "get_account_engagement_summary",
    "get_active_salespeople",
@@ -207947,6 +208568,7 @@
    "match_semantic",
    "match_weekly_players",
    "match_whatsapp_reply_to_enrollment",
+   "mfa_sms_status",
    "next_dialer_item",
    "notify_critical_moment_created",
    "notify_critical_winloss_pattern",
@@ -207975,6 +208597,7 @@
    "refresh_competitive_ranking",
    "refresh_cron_job_last_run",
    "refresh_monthly_sales_summary",
+   "refresh_ranking_after_sales_change",
    "refresh_session",
    "regenerate_backup_codes",
    "register_race_daily_checkin",
@@ -208004,6 +208627,7 @@
    "spin_prize_wheel",
    "sync_battle_score",
    "sync_challenge_progress",
+   "sync_client_total_value",
    "sync_combo_on_activity",
    "sync_performance_bets",
    "sync_quote_from_webhook",
@@ -213966,6 +214590,86 @@
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261208541000_territorio_fonte_unica.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mfa_sms_status",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mfa_sms_status",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "gerar_codigo_sms_mfa",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "gerar_codigo_sms_mfa",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.refresh_ranking_after_sales_change",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.sync_client_total_value",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.auto_enroll_in_cadence",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209012000_auto_enroll_sem_regra_vira_log.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.auto_enroll_in_cadence",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261209012000_auto_enroll_sem_regra_vira_log.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal_edge_job_allowlist",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "internal_edge_job_allowlist",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql"
    },
    {
     "kind": "grant",
@@ -234742,6 +235446,9 @@
     "created_at",
     "updated_at"
    ],
+   "internal_edge_job_allowlist": [
+    "created_at"
+   ],
    "pii_probe_leads": [],
    "pii_probe_events": []
   },
@@ -235399,6 +236106,29 @@
    },
    {
     "kind": "status",
+    "msg": "valor `enviado` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/hooks/useMFA.ts",
+     "compara:supabase/functions/mfa-sms-code/index.ts",
+     "escreve:supabase/functions/mfa-sms-code/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `sem_canal_sms` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/hooks/useMFA.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `aguarde` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/hooks/useMFA.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `replied` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/hooks/useMultichannel.ts"
@@ -235621,6 +236351,13 @@
     "msg": "valor `very_slow` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:supabase/functions/external-db-bridge/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `falha_envio` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:supabase/functions/mfa-sms-code/index.ts"
     ]
    },
    {
@@ -236828,7 +237565,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "404/419 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
+   "404/420 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -237116,6 +237853,40 @@
     }
    ],
    "doc": "!/usr/bin/env node Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório): 1. Todo arquivo em supabase/migrations/ segue ^\\d{8,14}_.*\\.sql$ (sem testes, docs ou versões com letras misturadas ao timestamp). 2. Versões (prefi …"
+  },
+  "scripts/check-rls-policies-diff.mjs": {
+   "path": "scripts/check-rls-policies-diff.mjs",
+   "lines": 194,
+   "exports": [
+    "function chavePolicy",
+    "function diffPolicies"
+   ],
+   "env": [
+    "SUPABASE_DB_URL"
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/check-rls-policies-diff.test.mjs": {
+   "path": "scripts/check-rls-policies-diff.test.mjs",
+   "lines": 76,
+   "is_test": true,
+   "tests": [
+    "sem mudanca nao reporta nada",
+    "policy nova e reportada",
+    "policy removida e reportada",
+    "USING alterado e reportado com o campo",
+    "trocar PERMISSIVE por RESTRICTIVE conta como alteracao",
+    "roles em ordem diferente nao e alteracao",
+    "mudanca de comando e reportada",
+    "chave e schema.tabela.nome",
+    "same nome em tabelas diferentes nao colide"
+   ]
+  },
+  "scripts/check-service-role-usage.mjs": {
+   "path": "scripts/check-service-role-usage.mjs",
+   "lines": 138,
+   "doc": "!/usr/bin/env node",
+   "uses_service_role": true
   },
   "scripts/check-test-spec-patterns.ts": {
    "path": "scripts/check-test-spec-patterns.ts",
@@ -249677,7 +250448,7 @@
   },
   "src/components/layout/sidebar/sidebarMenuData.ts": {
    "path": "src/components/layout/sidebar/sidebarMenuData.ts",
-   "lines": 456,
+   "lines": 457,
    "exports": [
     "interface MenuItem",
     "interface MenuGroup",
@@ -262185,9 +262956,23 @@
     "useLoginRateLimiter"
    ]
   },
+  "src/hooks/useMFA.test.ts": {
+   "path": "src/hooks/useMFA.test.ts",
+   "lines": 109,
+   "is_test": true,
+   "tests": [
+    "useMFA.setupSMS",
+    "anuncia o envio apenas quando a entrega confirma o envio",
+    "não afirma envio quando o canal SMS não está configurado",
+    "não afirma envio quando o provedor falha"
+   ],
+   "side_effects": [
+    "invoke("
+   ]
+  },
   "src/hooks/useMFA.ts": {
    "path": "src/hooks/useMFA.ts",
-   "lines": 442,
+   "lines": 471,
    "exports": [
     "const useMFA"
    ],
@@ -262207,12 +262992,16 @@
     "verify_and_enable_sms",
     "verify_mfa_code"
    ],
+   "invokes": [
+    "mfa-sms-code"
+   ],
    "env": [
     "DEV"
    ],
    "errors": [
     "Código inválido",
     "Código inválido ou expirado",
+    "Envio de SMS não está configurado. Use o autenticador (TOTP) ou peça ao administrador para ativar o canal.",
     "Erro ao configurar SMS",
     "Erro ao desativar SMS",
     "Erro ao desativar TOTP",
@@ -262221,6 +263010,7 @@
     "Erro ao verificar SMS",
     "Erro na verificação MFA",
     "Inicie a configuração novamente",
+    "Não foi possível enviar o código por SMS",
     "Tipo de fator inesperado"
    ],
    "status_values": [
@@ -262238,6 +263028,21 @@
      "field": "type",
      "value": "totp",
      "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "enviado",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "sem_canal_sms",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "aguarde",
+     "kind": "compara"
     }
    ],
    "rule_comments": [
@@ -262245,6 +263050,9 @@
    ],
    "hooks": [
     "useMFA"
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/hooks/useMediaQuery.ts": {
@@ -283115,6 +283923,19 @@
     "Moderado deve ser maior que Leve"
    ]
   },
+  "src/pages/AdminSaudeSecrets.tsx": {
+   "path": "src/pages/AdminSaudeSecrets.tsx",
+   "lines": 149,
+   "exports": [
+    "function AdminSaudeSecrets"
+   ],
+   "invokes": [
+    "secrets-health"
+   ],
+   "side_effects": [
+    "invoke("
+   ]
+  },
   "src/pages/AdminSolicitacoesTitular.tsx": {
    "path": "src/pages/AdminSolicitacoesTitular.tsx",
    "lines": 505,
@@ -286335,7 +287156,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1190,
+   "lines": 1199,
    "exports": [
     "function AppRoutes"
    ],
@@ -287343,6 +288164,12 @@
      "roles": []
     },
     {
+     "path": "/admin/saude-secrets",
+     "component": "Admin",
+     "guard": "",
+     "roles": []
+    },
+    {
      "path": "/admin/comercial",
      "component": "Manager",
      "guard": "",
@@ -287458,7 +288285,7 @@
   },
   "src/routes/lazyPages.ts": {
    "path": "src/routes/lazyPages.ts",
-   "lines": 373,
+   "lines": 376,
    "exports": [
     "const Index",
     "const Auth",
@@ -287560,7 +288387,7 @@
   },
   "src/routes/routeAccess.ts": {
    "path": "src/routes/routeAccess.ts",
-   "lines": 168,
+   "lines": 169,
    "exports": [
     "const adminOnlyRoutes",
     "const managerOnlyRoutes",
@@ -288595,17 +289422,25 @@
   },
   "supabase/functions/_shared/ai-gateway.ts": {
    "path": "supabase/functions/_shared/ai-gateway.ts",
-   "lines": 23,
+   "lines": 125,
    "exports": [
     "const AI_EMBEDDING_MODEL",
     "const AI_EMBEDDING_DIMENSIONS",
     "const LOVABLE_AI_CHAT_COMPLETIONS_URL",
-    "const LOVABLE_AI_EMBEDDINGS_URL"
+    "const LOVABLE_AI_EMBEDDINGS_URL",
+    "class AiGatewayError",
+    "interface CallAiOptions",
+    "function callAi"
    ],
    "env": [
     "AI_EMBEDDING_MODEL",
+    "OPENROUTER_API_KEY",
     "OPENROUTER_BASE_URL",
     "OPENROUTER_EMBEDDINGS_BASE_URL"
+   ],
+   "errors": [
+    "AI gateway respondeu ${res.status}",
+    "OPENROUTER_API_KEY is not configured"
    ],
    "params": [
     {
@@ -288614,6 +289449,16 @@
     }
    ],
    "doc": "Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar, defina o env OPENROUTER_BASE_URL (ex.: \"https://openrouter.ai/api/v1\"). Ambos usam o env OPENROUTER_API_KEY (sk-or-...)."
+  },
+  "supabase/functions/_shared/ai-gateway_test.ts": {
+   "path": "supabase/functions/_shared/ai-gateway_test.ts",
+   "lines": 113,
+   "env": [
+    "OPENROUTER_API_KEY"
+   ],
+   "errors": [
+    "payload ruim"
+   ]
   },
   "supabase/functions/_shared/alert-escalation.ts": {
    "path": "supabase/functions/_shared/alert-escalation.ts",
@@ -288684,12 +289529,13 @@
   },
   "supabase/functions/_shared/auth-client.ts": {
    "path": "supabase/functions/_shared/auth-client.ts",
-   "lines": 112,
+   "lines": 134,
    "exports": [
     "interface AuthenticatedContext",
     "class UnauthorizedError",
     "function getUserClient",
     "function getServiceClient",
+    "function getServiceRoleKey",
     "function requireAdmin"
    ],
    "rpc": [
@@ -288705,7 +289551,9 @@
     "SUPABASE_URL/SUPABASE_ANON_KEY not configured",
     "SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY not configured",
     "admin_role_required",
+    "credential de service_role indisponivel",
     "getServiceClient requires a non-trivial reason for the RLS bypass",
+    "getServiceRoleKey requires a non-trivial reason",
     "invalid_or_expired_token",
     "missing_bearer_token",
     "role_check_failed:${error.message}"
@@ -289104,7 +289952,7 @@
   },
   "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts": {
    "path": "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
-   "lines": 55,
+   "lines": 70,
    "rule_comments": [
     "corpo cru `error: 'forbidden'`, que o envelope substituiu — a intenção",
     "[\"']FORBIDDEN[\"']/);"
@@ -290745,7 +291593,7 @@
   },
   "supabase/functions/ai-agent-orchestrator/index.ts": {
    "path": "supabase/functions/ai-agent-orchestrator/index.ts",
-   "lines": 598,
+   "lines": 591,
    "tables": [
     {
      "table": "salespeople",
@@ -291024,7 +291872,7 @@
   },
   "supabase/functions/ai-copilot/index.ts": {
    "path": "supabase/functions/ai-copilot/index.ts",
-   "lines": 306,
+   "lines": 300,
    "tables": [
     {
      "table": "salespeople",
@@ -291238,7 +292086,7 @@
   },
   "supabase/functions/analyze-call/index.ts": {
    "path": "supabase/functions/analyze-call/index.ts",
-   "lines": 149,
+   "lines": 142,
    "tables": [
     {
      "table": "call_recordings",
@@ -291320,7 +292168,7 @@
   },
   "supabase/functions/analyze-conversation/index.ts": {
    "path": "supabase/functions/analyze-conversation/index.ts",
-   "lines": 154,
+   "lines": 147,
    "tables": [
     {
      "table": "conversation_analyses",
@@ -291445,7 +292293,7 @@
   },
   "supabase/functions/analyze-pipeline-coverage/index.ts": {
    "path": "supabase/functions/analyze-pipeline-coverage/index.ts",
-   "lines": 302,
+   "lines": 295,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -292829,7 +293677,7 @@
   },
   "supabase/functions/calculate-deal-health/index.ts": {
    "path": "supabase/functions/calculate-deal-health/index.ts",
-   "lines": 477,
+   "lines": 473,
    "tables": [
     {
      "table": "sales",
@@ -293035,7 +293883,7 @@
   },
   "supabase/functions/calibrate-win-probability/index.ts": {
    "path": "supabase/functions/calibrate-win-probability/index.ts",
-   "lines": 238,
+   "lines": 239,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -293072,10 +293920,6 @@
    "rpc": [
     "is_admin_or_manager"
    ],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
    "rule_comments": [
     "essas 86 vendas GANHAS caíam no balde de negócio ABERTO e ganhavam linha em"
    ],
@@ -293087,8 +293931,7 @@
    ],
    "pagination": [
     "50000"
-   ],
-   "uses_service_role": true
+   ]
   },
   "supabase/functions/campaign-health-alert/authz_test.ts": {
    "path": "supabase/functions/campaign-health-alert/authz_test.ts",
@@ -293614,7 +294457,7 @@
   },
   "supabase/functions/coaching-session-prep/index.ts": {
    "path": "supabase/functions/coaching-session-prep/index.ts",
-   "lines": 197,
+   "lines": 193,
    "tables": [
     {
      "table": "salespeople",
@@ -293986,7 +294829,7 @@
   },
   "supabase/functions/cron-failure-alerter/index.test.ts": {
    "path": "supabase/functions/cron-failure-alerter/index.test.ts",
-   "lines": 357,
+   "lines": 369,
    "is_test": true,
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -294007,6 +294850,9 @@
    "doc": "Automated regression tests for cron monitoring. Cobre: • Limiares por schedule (5/10/15/30 min, hourly, daily, weekly, unknown → default) • Detecção de cron travado quando gap > threshold • Deduplicação de 6h (repetidas simulações do MESMO job ficam suprimidas) • Falhas intermitentes (mesmo start_ti …",
    "cron": [
     "*/5 * * * *"
+   ],
+   "temporal": [
+    "await new Promise((r) => setTimeout(r, 5000));"
    ],
    "tests": [
     "fn_cron_expected_interval → cada schedule mapeia para o intervalo correto",
@@ -294147,7 +294993,7 @@
   },
   "supabase/functions/customer-success-360/index.ts": {
    "path": "supabase/functions/customer-success-360/index.ts",
-   "lines": 238,
+   "lines": 240,
    "tables": [
     {
      "table": "accounts",
@@ -294307,10 +295153,6 @@
    "rpc": [
     "is_admin_or_manager"
    ],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
    "status_values": [
     {
      "field": "status",
@@ -294393,8 +295235,7 @@
     "100",
     "200",
     "500"
-   ],
-   "uses_service_role": true
+   ]
   },
   "supabase/functions/customer-success-hub/fator-suporte.ts": {
    "path": "supabase/functions/customer-success-hub/fator-suporte.ts",
@@ -294464,7 +295305,7 @@
   },
   "supabase/functions/customer-success-hub/index.ts": {
    "path": "supabase/functions/customer-success-hub/index.ts",
-   "lines": 197,
+   "lines": 200,
    "tables": [
     {
      "table": "accounts",
@@ -294502,10 +295343,6 @@
    "rpc": [
     "is_admin_or_manager"
    ],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
    "status_values": [
     {
      "field": "status",
@@ -294523,8 +295360,7 @@
    ],
    "pagination": [
     "100"
-   ],
-   "uses_service_role": true
+   ]
   },
   "supabase/functions/customer-success-hub/recommended-action.ts": {
    "path": "supabase/functions/customer-success-hub/recommended-action.ts",
@@ -295054,7 +295890,7 @@
   },
   "supabase/functions/detect-critical-moments/index.ts": {
    "path": "supabase/functions/detect-critical-moments/index.ts",
-   "lines": 231,
+   "lines": 222,
    "tables": [
     {
      "table": "call_recordings",
@@ -295760,7 +296596,7 @@
   },
   "supabase/functions/diarize-call-recording/index.ts": {
    "path": "supabase/functions/diarize-call-recording/index.ts",
-   "lines": 253,
+   "lines": 246,
    "tables": [
     {
      "table": "call_recordings",
@@ -296185,7 +297021,7 @@
   },
   "supabase/functions/email-composer-bulk/index.ts": {
    "path": "supabase/functions/email-composer-bulk/index.ts",
-   "lines": 268,
+   "lines": 261,
    "tables": [
     {
      "table": "sales",
@@ -297074,7 +297910,7 @@
   },
   "supabase/functions/extract-committee-from-call/index.ts": {
    "path": "supabase/functions/extract-committee-from-call/index.ts",
-   "lines": 283,
+   "lines": 275,
    "tables": [
     {
      "table": "call_recordings",
@@ -297210,7 +298046,7 @@
   },
   "supabase/functions/extract-deal-stakeholders/index.ts": {
    "path": "supabase/functions/extract-deal-stakeholders/index.ts",
-   "lines": 286,
+   "lines": 280,
    "tables": [
     {
      "table": "call_recordings",
@@ -297262,12 +298098,11 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "errors": [
-    "AI gateway: ${aiResp.status}"
+    "AI gateway: ${aiRes.status}"
    ],
    "status_values": [
     {
@@ -297377,7 +298212,7 @@
   },
   "supabase/functions/forecast-narrative/index.ts": {
    "path": "supabase/functions/forecast-narrative/index.ts",
-   "lines": 310,
+   "lines": 303,
    "tables": [
     {
      "table": "revenue_forecasts",
@@ -297461,7 +298296,7 @@
   },
   "supabase/functions/generate-coaching-actions/index.ts": {
    "path": "supabase/functions/generate-coaching-actions/index.ts",
-   "lines": 226,
+   "lines": 222,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -297750,7 +298585,7 @@
   },
   "supabase/functions/generate-revenue-forecast/index.ts": {
    "path": "supabase/functions/generate-revenue-forecast/index.ts",
-   "lines": 296,
+   "lines": 292,
    "tables": [
     {
      "table": "stage_probabilities",
@@ -298407,6 +299242,44 @@
     }
    ]
   },
+  "supabase/functions/mfa-sms-code/index.ts": {
+   "path": "supabase/functions/mfa-sms-code/index.ts",
+   "lines": 137,
+   "rpc": [
+    "gerar_codigo_sms_mfa"
+   ],
+   "invokes": [
+    "send-multichannel-message"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "falha_envio",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "falha_envio",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "enviado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "enviado",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "validacao: `acao` precisa estar na lista fechada e `codigo` segue o formato"
+   ],
+   "side_effects": [
+    "invoke("
+   ]
+  },
   "supabase/functions/mine-win-loss-patterns/index.ts": {
    "path": "supabase/functions/mine-win-loss-patterns/index.ts",
    "lines": 380,
@@ -298964,7 +299837,7 @@
   },
   "supabase/functions/nlq-query/index.ts": {
    "path": "supabase/functions/nlq-query/index.ts",
-   "lines": 355,
+   "lines": 348,
    "env": [
     "OPENROUTER_API_KEY",
     "SUPABASE_ANON_KEY",
@@ -300242,7 +301115,7 @@
   },
   "supabase/functions/predictive-scoring-explain/index.ts": {
    "path": "supabase/functions/predictive-scoring-explain/index.ts",
-   "lines": 332,
+   "lines": 328,
    "tables": [
     {
      "table": "lead_scores",
@@ -300904,7 +301777,7 @@
   },
   "supabase/functions/purchase-intelligence-forecast/index.ts": {
    "path": "supabase/functions/purchase-intelligence-forecast/index.ts",
-   "lines": 178,
+   "lines": 169,
    "rpc": [
     "get_client_purchase_heatmap",
     "get_purchase_intelligence_summary"
@@ -301022,7 +301895,7 @@
   },
   "supabase/functions/qbr-generator/index.ts": {
    "path": "supabase/functions/qbr-generator/index.ts",
-   "lines": 183,
+   "lines": 172,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -301053,10 +301926,7 @@
     ]
    },
    "env": [
-    "OPENROUTER_API_KEY",
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
+    "OPENROUTER_API_KEY"
    ],
    "status_values": [
     {
@@ -302607,7 +303477,7 @@
   },
   "supabase/functions/sales-assistant-chat/index.ts": {
    "path": "supabase/functions/sales-assistant-chat/index.ts",
-   "lines": 486,
+   "lines": 479,
    "tables": [
     {
      "table": "salespeople",
@@ -303358,6 +304228,13 @@
     "50000"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/secrets-health/index.ts": {
+   "path": "supabase/functions/secrets-health/index.ts",
+   "lines": 80,
+   "rule_comments": [
+    "* O `health` publico nao pode fazer isso: ele responde sem auth e um"
+   ]
   },
   "supabase/functions/semantic-coverage/index.ts": {
    "path": "supabase/functions/semantic-coverage/index.ts",
@@ -304723,7 +305600,7 @@
   },
   "supabase/functions/summarize-call-recording/index.ts": {
    "path": "supabase/functions/summarize-call-recording/index.ts",
-   "lines": 238,
+   "lines": 229,
    "tables": [
     {
      "table": "call_recordings",
@@ -305792,7 +306669,7 @@
   },
   "supabase/functions/webhook-outbox-drain/index.ts": {
    "path": "supabase/functions/webhook-outbox-drain/index.ts",
-   "lines": 189,
+   "lines": 202,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -305810,7 +306687,6 @@
     "finish_webhook_outbox"
    ],
    "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "params": [
@@ -311298,7 +312174,7 @@
   },
   "supabase/migrations/20261208530000_webhook_outbox_generico.sql": {
    "path": "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
-   "lines": 568,
+   "lines": 575,
    "errors": [
     " THEN 60000\n    WHEN ",
     ",\n      "
@@ -311324,6 +312200,57 @@
   "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql": {
    "path": "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
    "lines": 75
+  },
+  "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql": {
+   "path": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
+   "lines": 133,
+   "temporal": [
+    "IF v_ultimo IS NOT NULL AND v_ultimo > now() - interval '60 seconds' THEN",
+    "VALUES (auth.uid(), v_phone, v_code, now() + interval '10 minutes');"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql": {
+   "path": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+   "lines": 155
+  },
+  "supabase/migrations/20261209012000_auto_enroll_sem_regra_vira_log.sql": {
+   "path": "supabase/migrations/20261209012000_auto_enroll_sem_regra_vira_log.sql",
+   "lines": 72
+  },
+  "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql": {
+   "path": "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
+   "lines": 101,
+   "errors": [
+    ",\n      ",
+    ",\n      -- máquina de vendas (Onda 1)\n      "
+   ],
+   "side_effects": [
+    "notify"
+   ]
+  },
+  "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql": {
+   "path": "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
+   "lines": 78
+  },
+  "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql": {
+   "path": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
+   "lines": 151,
+   "side_effects": [
+    "notify"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/tests/auto_enroll_log_assertions.sql": {
+   "path": "supabase/tests/auto_enroll_log_assertions.sql",
+   "lines": 30,
+   "is_test": true,
+   "uses_service_role": true
+  },
+  "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql": {
+   "path": "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
+   "lines": 20,
+   "is_test": true
   },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
@@ -311378,6 +312305,11 @@
    "lines": 87,
    "is_test": true
   },
+  "supabase/tests/internal_edge_job_allowlist_assertions.sql": {
+   "path": "supabase/tests/internal_edge_job_allowlist_assertions.sql",
+   "lines": 47,
+   "is_test": true
+  },
   "supabase/tests/jsonb_pii_varredura_assertions.sql": {
    "path": "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "lines": 101,
@@ -311420,6 +312352,11 @@
   "supabase/tests/role_helpers_matrix_assertions.sql": {
    "path": "supabase/tests/role_helpers_matrix_assertions.sql",
    "lines": 66,
+   "is_test": true
+  },
+  "supabase/tests/sales_trigger_profile_assertions.sql": {
+   "path": "supabase/tests/sales_trigger_profile_assertions.sql",
+   "lines": 62,
    "is_test": true
   },
   "supabase/tests/supply_outbox_diagnostics.sql": {
@@ -313318,7 +314255,7 @@
   },
   "tests/e2e/helpers/quote-to-sale-fixtures.ts": {
    "path": "tests/e2e/helpers/quote-to-sale-fixtures.ts",
-   "lines": 167,
+   "lines": 174,
    "is_test": true,
    "exports": [
     "const RUN_ID",
@@ -313504,10 +314441,86 @@
   }
  },
  "git": {
-  "sha": "89965901a1dcffce8e02f4e18ed55160ca1b3ddc",
+  "sha": "b7d0d3819b6de853bec318b5dd0b6ee612674d3f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b7d0d38",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "feat: resgata a pilha de 11 PRs do agente (MFA SMS, ai-gateway, secrets-health, Bitrix fora do cron, etapa 26) (#965)",
+    "files": [
+     ".github/workflows/ci-failure-alert.yml",
+     "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
+     "docs/SECURITY.md",
+     "docs/estado/policies-snapshot.json",
+     "docs/execucao/PROFILING_SALES_2026-12-06.md",
+     "docs/execucao/STATUS_100_ETAPAS_2026-08-30.md",
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/check-rls-policies-diff.mjs",
+     "scripts/check-rls-policies-diff.test.mjs",
+     "scripts/check-service-role-usage.mjs",
+     "scripts/run-sql-tests.sh",
+     "scripts/service-role-baseline.json",
+     "src/components/layout/sidebar/sidebarMenuData.ts",
+     "src/components/security/MFAVerification.tsx",
+     "src/hooks/useMFA.test.ts",
+     "src/hooks/useMFA.ts",
+     "src/pages/AdminSaudeSecrets.tsx",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/lazyPages.ts",
+     "src/routes/routeAccess.ts",
+     "supabase/config.toml",
+     "supabase/functions/_shared/ai-gateway.ts",
+     "supabase/functions/_shared/ai-gateway_test.ts",
+     "supabase/functions/_shared/auth-client.ts",
+     "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
+     "supabase/functions/ai-agent-orchestrator/index.ts",
+     "supabase/functions/ai-copilot/index.ts",
+     "supabase/functions/analyze-call/index.ts",
+     "supabase/functions/analyze-conversation/index.ts",
+     "supabase/functions/analyze-pipeline-coverage/index.ts",
+     "supabase/functions/calculate-deal-health/index.ts",
+     "supabase/functions/calibrate-win-probability/index.ts",
+     "supabase/functions/coaching-session-prep/index.ts",
+     "supabase/functions/cron-failure-alerter/index.test.ts",
+     "supabase/functions/customer-success-360/index.ts",
+     "supabase/functions/customer-success-hub/index.ts",
+     "supabase/functions/detect-critical-moments/index.ts",
+     "supabase/functions/diarize-call-recording/index.ts",
+     "supabase/functions/email-composer-bulk/index.ts",
+     "supabase/functions/extract-committee-from-call/index.ts",
+     "supabase/functions/extract-deal-stakeholders/index.ts",
+     "supabase/functions/forecast-narrative/index.ts",
+     "supabase/functions/generate-coaching-actions/index.ts",
+     "supabase/functions/generate-revenue-forecast/index.ts",
+     "supabase/functions/mfa-sms-code/index.ts",
+     "supabase/functions/nlq-query/index.ts",
+     "supabase/functions/predictive-scoring-explain/index.ts",
+     "supabase/functions/purchase-intelligence-forecast/index.ts",
+     "supabase/functions/qbr-generator/index.ts",
+     "supabase/functions/sales-assistant-chat/index.ts",
+     "supabase/functions/secrets-health/index.ts",
+     "supabase/functions/summarize-call-recording/index.ts",
+     "supabase/functions/webhook-outbox-drain/index.ts",
+     "supabase/migrations/20261120000000_t15_multichannel_retry.sql",
+     "supabase/migrations/20261121000000_fix_search_path_similarity_e_pgvector.sql",
+     "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
+     "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
+     "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+     "supabase/migrations/20261209012000_auto_enroll_sem_regra_vira_log.sql",
+     "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
+     "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
+     "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
+     "supabase/tests/auto_enroll_log_assertions.sql",
+     "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
+     "supabase/tests/internal_edge_job_allowlist_assertions.sql",
+     "supabase/tests/sales_trigger_profile_assertions.sql",
+     "tests/e2e/helpers/quote-to-sale-fixtures.ts"
+    ]
+   },
    {
     "sha": "8996590",
     "date": "2026-12-05",
@@ -313854,18 +314867,6 @@
      "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
      "supabase/tests/jsonb_pii_varredura_assertions.sql"
     ]
-   },
-   {
-    "sha": "27551fb",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(sec): canario USE_USER_CLIENT_ passa a existir de verdade (SEC-08) (#957)",
-    "files": [
-     "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
-     "supabase/functions/_shared/auth-client-canary.ts",
-     "supabase/functions/_shared/auth-client-canary_test.ts",
-     "supabase/functions/_shared/auth-client.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -313876,6 +314877,34 @@
    [
     "src/integrations/supabase/types.ts",
     3
+   ],
+   [
+    ".github/workflows/ci-failure-alert.yml",
+    2
+   ],
+   [
+    "scripts/run-sql-tests.sh",
+    2
+   ],
+   [
+    "supabase/config.toml",
+    2
+   ],
+   [
+    "supabase/functions/calibrate-win-probability/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/qbr-generator/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/webhook-outbox-drain/index.ts",
+    2
+   ],
+   [
+    "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
+    2
    ],
    [
     ".github/workflows/db-backup.yml",
@@ -313890,63 +314919,35 @@
     2
    ],
    [
-    "docs/auditoria/reverificacao-2026-12-05/README.md",
+    "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
     1
    ],
    [
-    "docs/auditoria/reverificacao-2026-12-05/itens.csv",
+    "docs/SECURITY.md",
     1
    ],
    [
-    "scripts/run-sql-tests.sh",
+    "docs/estado/policies-snapshot.json",
     1
    ],
    [
-    "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql",
+    "docs/execucao/PROFILING_SALES_2026-12-06.md",
     1
    ],
    [
-    "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
+    "docs/execucao/STATUS_100_ETAPAS_2026-08-30.md",
     1
    ],
    [
-    "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
+    "package.json",
     1
    ],
    [
-    "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
+    "scripts/automation.config.json",
     1
    ],
    [
-    "supabase/migrations/20261208460000_crons_customer_success.sql",
-    1
-   ],
-   [
-    "src/components/webhooks/FilaDeEventos.tsx",
-    1
-   ],
-   [
-    "src/hooks/useWebhookOutbox.test.ts",
-    1
-   ],
-   [
-    "src/hooks/useWebhookOutbox.ts",
-    1
-   ],
-   [
-    "src/pages/WebhooksPage.tsx",
-    1
-   ],
-   [
-    "supabase/config.toml",
-    1
-   ],
-   [
-    "supabase/functions/dispatch-webhook/authz_test.ts",
-    1
-   ],
-   [
-    "supabase/functions/dispatch-webhook/index.ts",
+    "scripts/check-rls-policies-diff.mjs",
     1
    ]
   ]
