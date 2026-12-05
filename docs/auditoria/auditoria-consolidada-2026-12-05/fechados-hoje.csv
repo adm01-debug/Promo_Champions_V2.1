@@ -1,0 +1,4 @@
+id,pr,evidencia
+F3563,#977 8f93ddb,Item aceita 'ou remover o tipo morto': grep 'interface Achievement\b' src/types/index.ts = 0 (13 linhas removidas). Colunas category/tier não criadas (não exigido nessa alternativa).
+F2745,#960 d748c39,migration 20261208400000 (INSERT cron_failure_alerts 365d) no ledger e run apply-migration 2026-12-05T06:52:58Z success (head d748c39). Linha em si não visível no snapshot (sem dados). DEAD_TABLES.md:72 já dizia que existia.
+L2443,#962 a8a28dc,"views.md:126+ coaching_impact_metrics usa deal_status='completed' (generated, cobre won/closed); private.sincronizar_territorio existe e não cria território; tr_territory_conquest e tr_sync_territory delegam a ela. Backfill das 86 'closed' e limpeza dos territórios de teste NÃO feitos (PR declara)."
