@@ -33,8 +33,10 @@ import { PipelineColumn } from './PipelineColumn';
 import { PipelineSelector } from './PipelineSelector';
 import { PipelineHealthScore } from './PipelineHealthScore';
 import { DealCard } from './DealCard';
+import { BulkStageBar } from './BulkStageBar';
+import { useBulkTransitionSales } from '@/hooks/useBulkTransitionSales';
 import { Skeleton } from '@/components/ui/skeleton';
-import { RefreshCw, Zap, TrendingUp, Sparkles, Filter, Database } from 'lucide-react';
+import { RefreshCw, Zap, TrendingUp, Sparkles, Filter, Database, CheckSquare } from 'lucide-react';
 import {
   Tooltip,
   TooltipContent,
@@ -95,6 +97,37 @@ export const PipelineBoard = () => {
     isRefetching: legacyRefetching,
   } = usePipelineDeals();
   const moveDeal = useMoveDeal();
+  const bulkTransition = useBulkTransitionSales();
+
+  // Etapa 8: Bulk Operations Mode — seleção múltipla para mover de etapa em lote.
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedDealIds, setSelectedDealIds] = useState<Set<string>>(
+    () => new Set()
+  );
+
+  const toggleSelect = (dealId: string) => {
+    setSelectedDealIds(prev => {
+      const next = new Set(prev);
+      if (next.has(dealId)) next.delete(dealId);
+      else next.add(dealId);
+      return next;
+    });
+  };
+
+  const clearSelection = () => {
+    setSelectedDealIds(new Set());
+    setSelectionMode(false);
+  };
+
+  const aplicarTransferencia = (stageId: string) => {
+    bulkTransition.mutate(
+      {
+        saleIds: Array.from(selectedDealIds),
+        newStage: stageId as PipelineStageId,
+      },
+      { onSettled: () => setSelectedDealIds(new Set()) }
+    );
+  };
   /**
    * Negócio que acabou de ir para "Perdido" e ainda não tem motivo.
    *
@@ -603,6 +636,23 @@ export const PipelineBoard = () => {
             <Button
               variant="outline"
               size="sm"
+              className={cn(
+                'h-11 px-5 rounded-xl border-border/40 bg-muted/20 text-[10px] font-black uppercase tracking-widest hover:border-primary/50 transition-all duration-300',
+                selectionMode && 'border-primary bg-primary/10 text-primary'
+              )}
+              onClick={() => {
+                if (selectionMode) clearSelection();
+                else setSelectionMode(true);
+              }}
+              aria-pressed={selectionMode}
+              title="Seleciona várias vendas para mover de etapa de uma vez"
+            >
+              <CheckSquare className="h-3.5 w-3.5 mr-2" />
+              {selectionMode ? 'Sair da seleção' : 'Selecionar'}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               className="h-11 px-5 rounded-xl border-border/40 bg-muted/20 text-[10px] font-black uppercase tracking-widest hover:border-primary/50 transition-all duration-300"
               onClick={handleRefetch}
               disabled={isRefetching}
@@ -616,6 +666,15 @@ export const PipelineBoard = () => {
         </div>
 
         {/* Kanban Board */}
+        {selectionMode && (
+          <BulkStageBar
+            selectedCount={selectedDealIds.size}
+            stages={currentStages}
+            isPending={bulkTransition.isPending}
+            onApply={aplicarTransferencia}
+            onClear={clearSelection}
+          />
+        )}
         <DndContext
           sensors={sensors}
           collisionDetection={closestCorners}
@@ -649,6 +708,8 @@ export const PipelineBoard = () => {
                     clientPhones={clientPhones}
                     showFunnelLayer={showFunnelLayer}
                     conversionRate={conversionRate}
+                    selectedIds={selectionMode ? selectedDealIds : undefined}
+                    onToggleSelect={selectionMode ? toggleSelect : undefined}
                   />
                 </div>
               );
