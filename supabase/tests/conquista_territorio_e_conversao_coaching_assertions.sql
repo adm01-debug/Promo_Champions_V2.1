@@ -50,7 +50,7 @@ BEGIN;
 -- distingue nada (o trigger antigo ja tem esse texto) e a suite rodava mesmo
 -- assim, medindo o banco errado. O discriminador correto e a existencia da
 -- fonte unica private.sincronizar_territorio, criada por esta migration.
--- pre-migration: SELECT CASE WHEN COALESCE((SELECT pg_get_functiondef(p.oid) ILIKE '%event_type%' FROM pg_proc p WHERE p.proname = 'sincronizar_territorio' LIMIT 1), false) THEN 0 ELSE 1 END
+-- pre-migration: SELECT CASE WHEN COALESCE((SELECT pg_get_functiondef(p.oid) ILIKE '%event_type%' FROM pg_proc p WHERE p.proname = 'sincronizar_territorio' LIMIT 1), false) THEN 1 ELSE 0 END
 
 -- Serializa execuções simultâneas (CI de várias PRs no mesmo banco).
 SELECT pg_advisory_xact_lock(hashtext('supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql'));
