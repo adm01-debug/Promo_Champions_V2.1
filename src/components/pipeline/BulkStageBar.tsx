@@ -45,7 +45,8 @@ export function BulkStageBar({
     <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3 backdrop-blur-xl">
       <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-primary">
         <CheckSquare className="h-4 w-4" />
-        {selectedCount} {selectedCount === 1 ? 'venda selecionada' : 'vendas selecionadas'}
+        {selectedCount}{' '}
+        {selectedCount === 1 ? 'venda selecionada' : 'vendas selecionadas'}
       </div>
 
       <div className="flex flex-1 items-center gap-2">

@@ -41,9 +41,7 @@ describe('BulkStageBar', () => {
     );
 
     expect(screen.getByText(/3 vendas selecionadas/i)).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /mover selecionadas/i })
-    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: /mover selecionadas/i })).toBeDisabled();
   });
 
   it('dispara limpar seleção', () => {

@@ -34,9 +34,7 @@ export const useBulkTransitionSales = () => {
       );
       if (error) throw error;
 
-      const row = (Array.isArray(data) ? data[0] : data) as
-        | BulkTransitionResult
-        | null;
+      const row = (Array.isArray(data) ? data[0] : data) as BulkTransitionResult | null;
       return {
         p_updated: row?.p_updated ?? 0,
         p_skipped: row?.p_skipped ?? [],

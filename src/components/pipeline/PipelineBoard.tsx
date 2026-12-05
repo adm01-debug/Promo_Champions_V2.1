@@ -36,7 +36,15 @@ import { DealCard } from './DealCard';
 import { BulkStageBar } from './BulkStageBar';
 import { useBulkTransitionSales } from '@/hooks/useBulkTransitionSales';
 import { Skeleton } from '@/components/ui/skeleton';
-import { RefreshCw, Zap, TrendingUp, Sparkles, Filter, Database, CheckSquare } from 'lucide-react';
+import {
+  RefreshCw,
+  Zap,
+  TrendingUp,
+  Sparkles,
+  Filter,
+  Database,
+  CheckSquare,
+} from 'lucide-react';
 import {
   Tooltip,
   TooltipContent,
@@ -101,9 +109,7 @@ export const PipelineBoard = () => {
 
   // Etapa 8: Bulk Operations Mode — seleção múltipla para mover de etapa em lote.
   const [selectionMode, setSelectionMode] = useState(false);
-  const [selectedDealIds, setSelectedDealIds] = useState<Set<string>>(
-    () => new Set()
-  );
+  const [selectedDealIds, setSelectedDealIds] = useState<Set<string>>(() => new Set());
 
   const toggleSelect = (dealId: string) => {
     setSelectedDealIds(prev => {
