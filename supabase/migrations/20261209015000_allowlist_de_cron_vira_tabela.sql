@@ -13,6 +13,10 @@
 -- job novo passa a ser INSERT, nunca editar a definicao da funcao. O corpo da
 -- funcao (segredos, base url, http_post, headers) fica identico ao vigente;
 -- muda apenas a clausula de autorizacao.
+-- POS-MERGE: rode scripts/check-rls-policies-diff.mjs --export e commite
+-- docs/estado/policies-snapshot.json com as duas policies desta tabela. O
+-- snapshot versionado reflete o banco ATUAL, entao ele so pode receber essas
+-- linhas depois que a migration estiver aplicada em producao.
 CREATE TABLE IF NOT EXISTS public.internal_edge_job_allowlist (
   function_name text PRIMARY KEY,
   note text,

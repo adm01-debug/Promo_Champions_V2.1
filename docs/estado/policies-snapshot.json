@@ -4311,26 +4311,6 @@
   },
   {
     "schema": "public",
-    "tabela": "internal_edge_job_allowlist",
-    "nome": "internal_edge_job_allowlist_admin_all",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": "is_admin_or_manager(auth.uid())"
-  },
-  {
-    "schema": "public",
-    "tabela": "internal_edge_job_allowlist",
-    "nome": "internal_edge_job_allowlist_read",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
     "tabela": "inventory_levels",
     "nome": "Admin/manager can view inventory levels",
     "permissiva": "PERMISSIVE",
