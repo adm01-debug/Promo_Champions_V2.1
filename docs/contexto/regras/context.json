@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c3120913e3988c905442ad06906b11366afd2918",
+  "sha": "fef9bc5b9942b0b220bafb360835a0b6adb61222",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 18:22 UTC",
+  "generated_at": "2026-12-05 23:14 UTC",
   "files_total": 3973,
   "code_files": 3589,
-  "code_lines": 518689
+  "code_lines": 518703
  },
  "version": "1.3.2",
- "facts_hash": "8c6677ce37c02fcb",
+ "facts_hash": "ff90c7b8611f65d9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -109450,7 +109450,7 @@
   {
    "module": "(raiz)",
    "files": 9,
-   "lines": 1271,
+   "lines": 1275,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -111047,7 +111047,7 @@
   {
    "module": "src/test",
    "files": 23,
-   "lines": 2082,
+   "lines": 2092,
    "tables": [],
    "exports": [
     "consoleGuard.ts: ConsoleLevel, formatConsoleArgs, allowConsoleError, allowConsoleWarn, resetConsoleGuard, unexpectedConsoleOutput",
@@ -237665,7 +237665,7 @@
   },
   "vitest.config.ts": {
    "path": "vitest.config.ts",
-   "lines": 79,
+   "lines": 83,
    "exports": [
     "default defineConfig"
    ],
@@ -289111,7 +289111,7 @@
   },
   "src/test/setup.ts": {
    "path": "src/test/setup.ts",
-   "lines": 77,
+   "lines": 87,
    "is_test": true,
    "errors": [
     "Saída inesperada no console durante o teste:\\n${unexpected.join("
@@ -314459,10 +314459,20 @@
   }
  },
  "git": {
-  "sha": "c3120913e3988c905442ad06906b11366afd2918",
+  "sha": "fef9bc5b9942b0b220bafb360835a0b6adb61222",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "fef9bc5",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(config): espera de findBy* deixa de estourar em runner frio (#987)",
+    "files": [
+     "src/test/setup.ts",
+     "vitest.config.ts"
+    ]
+   },
    {
     "sha": "c312091",
     "date": "2026-12-05",
@@ -314862,18 +314872,6 @@
     "files": [
      "supabase/migrations/20261202150000_fecha_escrita_de_giro_e_forja_de_login.sql"
     ]
-   },
-   {
-    "sha": "8b4076a",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(db): action item da gravacao vira tarefa e para de estourar 22P02 (#900)",
-    "files": [
-     "src/components/conversational/ActionItemsList.tsx",
-     "src/hooks/conversational/useCreateActivitiesFromSummary.ts",
-     "src/test/action-items-viram-tarefas.test.ts",
-     "supabase/migrations/20261202180000_action_items_viram_tarefas.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -314942,19 +314940,19 @@
     2
    ],
    [
+    "src/test/setup.ts",
+    1
+   ],
+   [
+    "vitest.config.ts",
+    1
+   ],
+   [
     "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
     1
    ],
    [
     "supabase/migrations/20261209030000_cron_nao_chama_rota_de_evento.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql",
-    1
-   ],
-   [
-    ".release-please-manifest.json",
     1
    ]
   ]

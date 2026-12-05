@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c3120913e3988c905442ad06906b11366afd2918",
+  "commit": "fef9bc5b9942b0b220bafb360835a0b6adb61222",
   "branch": "main",
-  "data_commit": "2026-12-05T14:44:09-03:00",
+  "data_commit": "2026-12-05T19:57:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "fef9bc5",
+    "data": "2026-12-05",
+    "assunto": "fix(config): espera de findBy* deixa de estourar em runner frio (#987)"
+   },
    {
     "sha": "c312091",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "c3eaec1",
     "data": "2026-12-04",
     "assunto": "docs(runbook): aponta as duas migrations reais da Race Arena (ex-#930) (#971)"
-   },
-   {
-    "sha": "651ed5a",
-    "data": "2026-12-04",
-    "assunto": "fix(suppliers): painel de alertas de preco deixa de ficar desatualizado (#920)"
    }
   ],
-  "arquivos_mudados_7d": 628,
+  "arquivos_mudados_7d": 624,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3969,
   "arquivos_codigo": 2800,
-  "linhas_codigo": 475287,
+  "linhas_codigo": 475301,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -648,7 +648,7 @@
   },
   "src/test": {
    "arquivos": 23,
-   "linhas": 2082
+   "linhas": 2092
   },
   "src/types": {
    "arquivos": 4,
@@ -684,7 +684,7 @@
   },
   "vitest.config.ts": {
    "arquivos": 1,
-   "linhas": 79
+   "linhas": 83
   }
  },
  "maiores_arquivos": [
