@@ -9945,6 +9945,25 @@ export type Database = {
         }
         Relationships: []
       }
+      internal_edge_job_allowlist: {
+        Row: {
+          created_at: string
+          function_name: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          function_name: string
+          note?: string | null
+        }
+        Update: {
+          created_at?: string
+          function_name?: string
+          note?: string | null
+        }
+        Relationships: []
+      }
       inventory_levels: {
         Row: {
           created_at: string
@@ -25273,6 +25292,7 @@ export type Database = {
           period_start: string
         }[]
       }
+      gerar_codigo_sms_mfa: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ab_test_results: {
         Args: { _ab_test_id: string }
         Returns: {
@@ -25791,6 +25811,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      mfa_sms_status: { Args: Record<PropertyKey, never>; Returns: Json }
       next_dialer_item: {
         Args: { _queue_id: string }
         Returns: {
