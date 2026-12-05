@@ -63,6 +63,12 @@ export default function Configuracoes() {
   // ?mfa=obrigatorio. Sem explicar, o usuario e jogado numa tela de
   // configuracoes sem saber por que saiu de onde estava.
   const mfaObrigatorio = searchParams.get('mfa') === 'obrigatorio';
+  // Links profundos (ex.: botão de Campos Personalizados no board do pipeline)
+  // chegam com ?tab=custom-fields. Antes o Tabs era não controlado e a aba
+  // pedida era ignorada, então o botão levava para a primeira aba.
+  const [abaAtiva, setAbaAtiva] = useState(
+    mfaObrigatorio ? 'passkeys' : (searchParams.get('tab') ?? 'roles')
+  );
   const [mfaVerified, setMfaVerified] = useState(false);
   const [reauthOpen, setReauthOpen] = useState(false);
   const [adminReauthVerified, setAdminReauthVerified] = useState(false);
@@ -118,7 +124,7 @@ export default function Configuracoes() {
             </div>
           )}
 
-          <Tabs defaultValue={mfaObrigatorio ? 'passkeys' : 'roles'} className="w-full">
+          <Tabs value={abaAtiva} onValueChange={setAbaAtiva} className="w-full">
             <div className="bg-muted/20 border border-border/10 p-1.5 rounded-2xl mb-8 overflow-hidden">
               <ScrollArea className="w-full whitespace-nowrap">
                 <TabsList className="inline-flex w-max gap-2 bg-transparent h-12">
