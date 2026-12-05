@@ -22,7 +22,7 @@
  * tentativa por webhook, então 30 segundos de indisponibilidade no destino
  * perdiam o evento para sempre.
  */
-import { getServiceClient } from '../_shared/auth-client.ts';
+import { getServiceClient, getServiceRoleKey } from '../_shared/auth-client.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { errorEnvelope, jsonResponse } from '../_shared/http-envelope.ts';
@@ -130,6 +130,9 @@ Deno.serve(
     }
 
     const dispatchUrl = `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/dispatch-webhook`;
+    const serviceRoleKey = getServiceRoleKey(
+      'webhook-outbox-drain encadeia dispatch-webhook sem JWT de usuario',
+    );
 
     let dispatched = 0;
     let failed = 0;
@@ -147,7 +150,7 @@ Deno.serve(
               // service_role (isInternalServiceRequest). Aqui a chamada é
               // máquina-a-máquina: o evento nasceu numa trigger de banco,
               // não há JWT de usuário a propagar.
-              Authorization: `Bearer ${serviceKey}`,
+              Authorization: `Bearer ${serviceRoleKey}`,
               'X-Request-Id': ctx.requestId,
             },
             body: JSON.stringify(buildDispatchBody(row)),
