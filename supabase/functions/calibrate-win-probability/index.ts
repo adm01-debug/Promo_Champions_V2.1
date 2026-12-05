@@ -1,6 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { errorEnvelope } from "../_shared/http-envelope.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getStageProbabilities } from "../_shared/stage-probabilities.ts";

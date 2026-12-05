@@ -45,7 +45,12 @@ Deno.test("funções globais provam autorização antes do service_role", async 
   for (const name of ["calibrate-win-probability"]) {
     const source = await readFunction(name);
     const roleGate = source.indexOf("is_admin_or_manager");
-    const adminClient = source.indexOf("const supabase = createClient");
+    // O cliente admin nasce por getServiceClient(getServiceClient) desde o gate
+    // SEC-08 (service_role so via helper). O contrato e o mesmo: autorizar antes.
+    const adminClient = Math.max(
+      source.indexOf("const supabase = createClient"),
+      source.indexOf("= getServiceClient("),
+    );
     assert(roleGate >= 0 && roleGate < adminClient, `${name}: RBAC ocorre tarde demais`);
     // Formato de erro: envelope de _shared/http-envelope.ts, exigido pelo
     // AGENTS.md §7 para função nova ou tocada. As asserções antigas pediam o
