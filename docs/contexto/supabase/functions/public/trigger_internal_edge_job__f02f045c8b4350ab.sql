@@ -10,46 +10,12 @@ DECLARE
   v_cron_secret text;
   v_request_id bigint;
 BEGIN
-  IF p_function_name IS NULL OR NOT (
-    p_function_name = ANY (ARRAY[
-      -- operacionais pre-existentes
-      'notify-v4-quote-status',
-      'check-v4-callback-alerts',
-      'cron-failure-alerter',
-      'process-call-recording-ingest',
-      'edge-retry-threshold-alert',
-      'deal-risk-digest',
-      'email-bulk-retry',
-      'wal-health-alert',
-      'winloss-webhook-health-monitor',
-      'webvitals-regression-alert',
-      -- maquina de vendas (Onda 1)
-      'sequence-runner',
-      'process-cadence-tasks',
-      'process-scheduled-sends',
-      'check-quote-expiration',
-      'check-lead-sla',
-      'sdr-consecutive-alerts',
-      'activity-goal-alerts',
-      'challenge-expiration-alerts',
-      'send-alert-notifications',
-      'auto-reassign-inactive',
-      'access-denied-alerts',
-      'scheduled-reports-runner',
-      -- gamificacao (Onda B)
-      'rotate-daily-challenges',
-      -- integracao Bitrix24
-      'bitrix24-sync',
-      -- busca semantica
-      'semantic-reindex-batch',
-      -- customer success
-      'expansion-detector',
-      'helpdesk-sync',
-      'qbr-scheduler',
-      'renewal-automation'
-    ]::text[])
+  IF p_function_name IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.internal_edge_job_allowlist AS a
+    WHERE a.function_name = p_function_name
   ) THEN
-    RAISE EXCEPTION 'internal_edge_job_not_allowed';
+    RAISE EXCEPTION 'internal_edge_job_not_allowed'
+      USING HINT = format('Inclua %L em public.internal_edge_job_allowlist.', p_function_name);
   END IF;
 
   SELECT

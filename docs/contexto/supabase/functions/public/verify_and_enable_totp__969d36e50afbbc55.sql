@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.verify_and_enable_totp(p_token text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'extensions'
 AS $function$
 DECLARE
   v_secret text;

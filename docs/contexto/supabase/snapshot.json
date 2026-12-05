@@ -25291,6 +25291,45 @@
         "type": "jsonb"
       },
       {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "function_name",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "internal_edge_job_allowlist",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "note",
+        "nullable": true,
+        "position": 2,
+        "schema": "public",
+        "table": "internal_edge_job_allowlist",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "internal_edge_job_allowlist",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Identificador único do registro de estoque.",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -69166,6 +69205,23 @@
       },
       {
         "columns": [
+          "function_name"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (function_name)",
+        "name": "internal_edge_job_allowlist_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "internal_edge_job_allowlist",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -81897,15 +81953,6 @@
         },
         {
           "active": true,
-          "command": "SELECT public.trigger_internal_edge_job('bitrix24-sync');",
-          "database": "postgres",
-          "jobid": 48,
-          "jobname": "bitrix24-sync-hourly",
-          "schedule": "17 * * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
           "command": "SELECT public.resolve_weekly_matchups()",
           "database": "postgres",
           "jobid": 49,
@@ -82194,15 +82241,6 @@
         },
         {
           "active": true,
-          "command": "SELECT public.trigger_internal_edge_job('winloss-webhook-dispatcher');",
-          "database": "postgres",
-          "jobid": 264,
-          "jobname": "winloss-webhook-dispatcher-5min",
-          "schedule": "*/5 * * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
           "command": "SELECT public.trigger_internal_edge_job('calculate-committee-coverage');",
           "database": "postgres",
           "jobid": 265,
@@ -82271,15 +82309,6 @@
           "jobid": 273,
           "jobname": "renewal-automation-daily",
           "schedule": "50 6 * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
-          "command": "SELECT public.trigger_internal_edge_job('qbr-scheduler');",
-          "database": "postgres",
-          "jobid": 274,
-          "jobname": "qbr-scheduler-weekly",
-          "schedule": "5 7 * * 1",
           "username": "postgres"
         }
       ]
@@ -82490,11 +82519,11 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, private, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "07a7f5dd99e70f60",
-        "execute_api_roles": "authenticated, service_role",
+        "definition_sha": "e2e671f134eb4d39",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
@@ -83741,11 +83770,16 @@
             {
               "file": "supabase/migrations/20261005200000_trg_refresh_ranking_security_definer.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
+            "private.refresh_ranking_after_sales_change",
             "public.trg_refresh_ranking_on_sale"
           ],
           "triggers": [],
@@ -83819,6 +83853,43 @@
         "name": "refresh_monthly_sales_summary",
         "owner": "postgres",
         "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_refresh_ranking_apos_venda"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, private, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "92c0e7d73fdc7f36",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "refresh_ranking_after_sales_change",
+        "owner": "postgres",
+        "returns": "trigger",
         "schema": "private",
         "security_definer": true,
         "strict": false,
@@ -83932,6 +84003,43 @@
         "name": "snapshot_race_daily",
         "owner": "postgres",
         "returns": "integer",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.tr_sync_client_total_value"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "4da578542f592c8e",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "sync_client_total_value",
+        "owner": "postgres",
+        "returns": "trigger",
         "schema": "private",
         "security_definer": true,
         "strict": false,
@@ -84327,9 +84435,13 @@
             {
               "file": "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "private.trigger_update_territories"
@@ -84391,6 +84503,41 @@
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.transition_commission_status"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": null,
+        "definition": null,
+        "definition_sha": "8b1733540a22bb89",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "actor_autenticado",
+        "owner": "postgres",
+        "returns": "uuid",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "p_salesperson_id uuid, p_xp integer",
@@ -87417,7 +87564,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "fc07800dbce08bf0",
+        "definition_sha": "61715e60d5d0749a",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -89884,6 +90031,41 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/mfa-sms-code/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "3e9570de22b5d06a",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "gerar_codigo_sms_mfa",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "_ab_test_id uuid",
         "callers": {
           "code": [
@@ -91496,9 +91678,7 @@
           "code_total_files": 1,
           "cron": [],
           "db": [],
-          "triggers": [
-            "public.sales.tr_update_client_total_value"
-          ],
+          "triggers": [],
           "views": []
         },
         "comment": null,
@@ -91528,11 +91708,17 @@
             {
               "file": "supabase/migrations/20260509162507_90a60455-df25-4ebc-844e-d47c5dc02cdf.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.update_product_stock"
+          ],
           "triggers": [
             "public.sales.tr_handle_stock_on_sale"
           ],
@@ -91543,7 +91729,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "ac6f0f76ff39d6c0",
+        "definition_sha": "27659296eb0c6038",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -92574,7 +92760,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 199,
+          "code_total_files": 200,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -92765,7 +92951,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 199,
+          "code_total_files": 200,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -93692,11 +93878,17 @@
             {
               "file": "supabase/migrations/20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.update_product_stock"
+          ],
           "triggers": [
             "public.sales.tr_manage_stock"
           ],
@@ -93707,7 +93899,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "6250ac6c67444a26",
+        "definition_sha": "ac1d3252a4b0fa99",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -94012,7 +94204,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "4f101990865cd60f",
+        "definition_sha": "664c3161aa66748f",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -94024,6 +94216,36 @@
         "returns": "void",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "8e6373cefd97ad8b",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "mfa_sms_status",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -95006,13 +95228,13 @@
           "triggers": [],
           "views": []
         },
-        "comment": "SECURITY DEFINER wrapper for recording login attempts. Bypasses RLS safely — caller must be service_role. Restores capability removed by migration 20260619143547.",
+        "comment": "ORFA e sem EXECUTE para authenticated desde 20261202150000: insere em login_attempts com os valores do chamador, sem conferir auth.uid(), e login_attempts alimenta get_login_lockout_status — dava para travar o login de outra pessoa. O caminho oficial e record_failed_login_attempt / record_successful_login_attempt.",
         "config": [
           "search_path=public"
         ],
         "definition": null,
         "definition_sha": "0902fbc7bb654e21",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -97208,12 +97430,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "approved_by/paid_by vem de auth.uid(), nunca do parametro p_actor (que fica na assinatura so por compatibilidade de chamada).",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "b374cfd4e8328cf2",
+        "definition_sha": "62d14e0b0fe5b416",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -97484,9 +97706,7 @@
           "code_total_files": 2,
           "cron": [],
           "db": [],
-          "triggers": [
-            "public.sales.trg_refresh_ranking_on_sale_change"
-          ],
+          "triggers": [],
           "views": []
         },
         "comment": null,
@@ -97764,7 +97984,7 @@
             },
             {
               "file": "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
-              "hits": 16
+              "hits": 15
             },
             {
               "file": "supabase/migrations/20261208460000_crons_customer_success.sql",
@@ -97777,9 +97997,25 @@
             {
               "file": "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 20,
+          "code_total_files": 24,
           "cron": [
             "36:notify-v4-quote-status-every-5min",
             "37:check-v4-callback-alerts-every-5min",
@@ -97790,7 +98026,6 @@
             "42:winloss-webhook-health-monitor-15min",
             "44:webvitals-regression-alert-daily",
             "46:rotate-daily-challenges-daily",
-            "48:bitrix24-sync-hourly",
             "77:sequence-runner-5min",
             "78:process-cadence-tasks-5min",
             "79:process-scheduled-sends-15min",
@@ -97820,14 +98055,12 @@
             "261:engagement-score-recompute-daily",
             "262:email-engagement-scorer-daily",
             "263:send-time-optimizer-daily",
-            "264:winloss-webhook-dispatcher-5min",
             "265:calculate-committee-coverage-daily",
             "266:create-stagnant-tasks-daily",
             "270:webhook-outbox-drain-5min",
             "271:expansion-detector-daily",
             "272:helpdesk-sync-daily",
-            "273:renewal-automation-daily",
-            "274:qbr-scheduler-weekly"
+            "273:renewal-automation-daily"
           ],
           "db": [
             "public.admin_edge_cron_status"
@@ -97840,7 +98073,7 @@
           "search_path=public, net"
         ],
         "definition": null,
-        "definition_sha": "07054223aa7e8631",
+        "definition_sha": "77c50657f6d2045b",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -98128,9 +98361,7 @@
           "code_total_files": 2,
           "cron": [],
           "db": [],
-          "triggers": [
-            "public.sales.tr_update_client_ltv"
-          ],
+          "triggers": [],
           "views": []
         },
         "comment": null,
@@ -98246,9 +98477,7 @@
           "code_total_files": 4,
           "cron": [],
           "db": [],
-          "triggers": [
-            "public.sales.tr_update_client_value"
-          ],
+          "triggers": [],
           "views": []
         },
         "comment": null,
@@ -98372,9 +98601,13 @@
             {
               "file": "supabase/migrations/20260513191959_5056e64f-3123-42f4-b84c-03035d301fa5.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [
@@ -98387,7 +98620,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "26ff00e37f18a798",
+        "definition_sha": "3d5ffb249c0a1881",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -99092,10 +99325,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "b677c1a6b05ec5a7",
+        "definition_sha": "790099b336653e9f",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -99131,10 +99364,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "c0314ca112745ae9",
+        "definition_sha": "5a0b6de3b9d05dd6",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -100071,13 +100304,13 @@
         },
         {
           "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "privileges": "REFERENCES, SELECT, TRIGGER",
           "schema": "public",
           "table": "available_spins"
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "privileges": "REFERENCES, SELECT, TRIGGER",
           "schema": "public",
           "table": "available_spins"
         },
@@ -102966,6 +103199,12 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "intent_audit_logs"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "internal_edge_job_allowlist"
         },
         {
           "grantee": "anon",
@@ -116307,6 +116546,20 @@
       },
       {
         "columns": [
+          "function_name"
+        ],
+        "definition": "CREATE UNIQUE INDEX internal_edge_job_allowlist_pkey ON public.internal_edge_job_allowlist USING btree (function_name)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "internal_edge_job_allowlist_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "internal_edge_job_allowlist"
+      },
+      {
+        "columns": [
           "product_id"
         ],
         "definition": "CREATE INDEX idx_inventory_levels_product_id ON public.inventory_levels USING btree (product_id)",
@@ -128337,12 +128590,6 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.available_spins.Users can view their own spins",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.battle_participants.Admins can add battle participants",
         "severity": "BAIXA"
       },
@@ -130077,6 +130324,18 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.internal_edge_job_allowlist.internal_edge_job_allowlist_admin_all",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.internal_edge_job_allowlist.internal_edge_job_allowlist_read",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.inventory_levels.Admin/manager can view inventory levels",
         "severity": "BAIXA"
       },
@@ -130570,6 +130829,12 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.outbound_messages.Owners can view their outbound messages",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.page_analytics.Admins can view all analytics",
         "severity": "BAIXA"
       },
       {
@@ -133233,12 +133498,6 @@
       {
         "code": "realtime_replica_identity",
         "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
-        "object": "public.sales_streaks",
-        "severity": "INFO"
-      },
-      {
-        "code": "realtime_replica_identity",
-        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
         "object": "public.sales_territories",
         "severity": "INFO"
       },
@@ -133246,12 +133505,6 @@
         "code": "realtime_replica_identity",
         "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
         "object": "public.salesperson_badges",
-        "severity": "INFO"
-      },
-      {
-        "code": "realtime_replica_identity",
-        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
-        "object": "public.salesperson_xp",
         "severity": "INFO"
       },
       {
@@ -137050,6 +137303,11 @@
         "version": "20261202090000"
       },
       {
+        "name": null,
+        "statements": null,
+        "version": "20261202100000"
+      },
+      {
         "name": "20261202110000_scheduled_report_runs_entrega",
         "statements": null,
         "version": "20261202110000"
@@ -137060,9 +137318,29 @@
         "version": "20261202120000"
       },
       {
+        "name": null,
+        "statements": null,
+        "version": "20261202140000"
+      },
+      {
+        "name": null,
+        "statements": null,
+        "version": "20261202150000"
+      },
+      {
+        "name": null,
+        "statements": null,
+        "version": "20261202160000"
+      },
+      {
         "name": "20261202170000_crons_de_risco_e_retry_usam_o_dispatcher",
         "statements": null,
         "version": "20261202170000"
+      },
+      {
+        "name": null,
+        "statements": null,
+        "version": "20261202180000"
       },
       {
         "name": "20261202190000_sla_politicas_reseed_e_estagio_canonico",
@@ -137138,6 +137416,46 @@
         "name": "20261209000000_agenda_crons_perdidos_das_branches",
         "statements": null,
         "version": "20261209000000"
+      },
+      {
+        "name": "20261209010000_mfa_sms_entrega_real",
+        "statements": null,
+        "version": "20261209010000"
+      },
+      {
+        "name": "20261209011000_profiling_sales_triggers_redundantes",
+        "statements": null,
+        "version": "20261209011000"
+      },
+      {
+        "name": "20261209012000_auto_enroll_sem_regra_vira_log",
+        "statements": null,
+        "version": "20261209012000"
+      },
+      {
+        "name": "20261209013000_bitrix24_sai_do_cron",
+        "statements": null,
+        "version": "20261209013000"
+      },
+      {
+        "name": "20261209015000_allowlist_de_cron_vira_tabela",
+        "statements": null,
+        "version": "20261209015000"
+      },
+      {
+        "name": "20261209020000_estoque_merge_e_comissao",
+        "statements": null,
+        "version": "20261209020000"
+      },
+      {
+        "name": "20261209030000_cron_nao_chama_rota_de_evento",
+        "statements": null,
+        "version": "20261209030000"
+      },
+      {
+        "name": "20261209040000_qbr_scheduler_um_job_so",
+        "statements": null,
+        "version": "20261209040000"
       }
     ],
     "policies": [
@@ -137947,18 +138265,6 @@
         "with_check": null
       },
       {
-        "cmd": "ALL",
-        "name": "Own spins manage",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "available_spins",
-        "using": "(salesperson_id = get_current_salesperson_id())",
-        "with_check": null
-      },
-      {
         "cmd": "SELECT",
         "name": "Users can view own or admin can view all spins",
         "permissive": "PERMISSIVE",
@@ -137968,18 +138274,6 @@
         "schema": "public",
         "table": "available_spins",
         "using": "((salesperson_id IN ( SELECT salespeople.id\n   FROM salespeople\n  WHERE (salespeople.auth_user_id = auth.uid()))) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
-        "with_check": null
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Users can view their own spins",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "public"
-        ],
-        "schema": "public",
-        "table": "available_spins",
-        "using": "(salesperson_id IN ( SELECT salespeople.id\n   FROM salespeople\n  WHERE (salespeople.auth_user_id = auth.uid())))",
         "with_check": null
       },
       {
@@ -142293,6 +142587,30 @@
         "with_check": "(auth.uid() IS NOT NULL)"
       },
       {
+        "cmd": "ALL",
+        "name": "internal_edge_job_allowlist_admin_all",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "internal_edge_job_allowlist",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "internal_edge_job_allowlist_read",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "internal_edge_job_allowlist",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": null
+      },
+      {
         "cmd": "SELECT",
         "name": "Admin/manager can view inventory levels",
         "permissive": "PERMISSIVE",
@@ -143454,6 +143772,18 @@
         "schema": "public",
         "table": "outbound_messages",
         "using": "((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Admins can view all analytics",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "page_analytics",
+        "using": "has_role(auth.uid(), 'admin'::app_role)",
         "with_check": null
       },
       {
@@ -150665,7 +150995,7 @@
         "schema": "public"
       },
       {
-        "comment": "Tabela public.available_spins. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, spins_count integer NOT NULL DEFAULT 0, updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id).",
+        "comment": "Saldo de giros da roleta de premios. Leitura: o proprio vendedor e admin/gestor. Escrita: SOMENTE pelas funcoes SECURITY DEFINER spin_prize_wheel, maintain_sales_streaks e auto_victory_post. A policy ALL \"Own spins manage\" foi removida em 20261202150000 porque tinha WITH CHECK nulo e deixava o vendedor gravar o proprio saldo.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -153005,6 +153335,21 @@
         "schema": "public"
       },
       {
+        "comment": "SSOT dos nomes aceitos por public.trigger_internal_edge_job(text). Incluir um job novo aqui, nao na definicao da funcao: a funcao le esta tabela.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "internal_edge_job_allowlist",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": "Nível atual de estoque e parâmetros de reposição por produto.",
         "from_extension": false,
         "is_partition": false,
@@ -153575,7 +153920,7 @@
         "schema": "public"
       },
       {
-        "comment": "Tabela public.page_analytics. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NULLABLE, route text NOT NULL, page_title text NULLABLE, duration_seconds integer NULLABLE DEFAULT 0, interactions integer NULLABLE DEFAULT 0, session_id text NULLABLE, device_type text NULLABLE DEFAULT 'desktop'::text, referrer_route text NULLABLE, entered_at timestamp with time zone NOT NULL DEFAULT now(), exited_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id).",
+        "comment": "Uso do sistema por vendedor. Cada pessoa lê e grava o próprio uso; admin lê tudo (policy \"Admins can view all analytics\", 20261202100000), porque /usage-analytics é rota de admin e mostrava só os próprios acessos.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -154730,7 +155075,7 @@
         "schema": "public"
       },
       {
-        "comment": "Sequências atuais e recordes de vendas consecutivas por vendedor.",
+        "comment": "Sequencia de dias com venda por vendedor. REPLICA IDENTITY FULL desde 20261202160000: o overlay de marco de sequencia precisa do current_streak antigo para saber se o marco foi CRUZADO neste update, em vez de recelebrar marcos que a pessoa ja tinha passado.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -154739,7 +155084,7 @@
         "parent": null,
         "partition_bound": null,
         "partition_key": null,
-        "replica_identity": "default",
+        "replica_identity": "full",
         "rls_enabled": true,
         "rls_forced": false,
         "schema": "public"
@@ -154880,7 +155225,7 @@
         "schema": "public"
       },
       {
-        "comment": "Resumo do total de XP e do nível atual de cada vendedor.",
+        "comment": "XP acumulado por vendedor. REPLICA IDENTITY FULL desde 20261202160000: o overlay de level-up compara o total_xp antigo com o novo, e com replica identity default o Realtime manda so a PK em payload.old — o overlay disparava em todo ganho de XP em vez de so na subida de nivel.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -154889,7 +155234,7 @@
         "parent": null,
         "partition_bound": null,
         "partition_key": null,
-        "replica_identity": "default",
+        "replica_identity": "full",
         "rls_enabled": true,
         "rls_forced": false,
         "schema": "public"
@@ -159460,6 +159805,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER tr_sync_client_total_value AFTER INSERT OR DELETE OR UPDATE OF status, deal_status, amount, client_id ON sales FOR EACH ROW EXECUTE FUNCTION private.sync_client_total_value()",
+        "events": "INSERT OR DELETE OR UPDATE",
+        "function": "private.sync_client_total_value",
+        "level": "ROW",
+        "name": "tr_sync_client_total_value",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER tr_sync_territory AFTER INSERT OR DELETE OR UPDATE ON sales FOR EACH ROW EXECUTE FUNCTION sync_territory_ownership()",
         "events": "INSERT OR DELETE OR UPDATE",
         "function": "public.sync_territory_ownership",
@@ -159476,39 +159832,6 @@
         "function": "private.handle_territory_conquest",
         "level": "ROW",
         "name": "tr_territory_conquest",
-        "schema": "public",
-        "status": "enabled",
-        "table": "sales",
-        "timing": "AFTER"
-      },
-      {
-        "definition": "CREATE TRIGGER tr_update_client_ltv AFTER INSERT OR UPDATE ON sales FOR EACH ROW EXECUTE FUNCTION update_client_ltv_on_sale()",
-        "events": "INSERT OR UPDATE",
-        "function": "public.update_client_ltv_on_sale",
-        "level": "ROW",
-        "name": "tr_update_client_ltv",
-        "schema": "public",
-        "status": "enabled",
-        "table": "sales",
-        "timing": "AFTER"
-      },
-      {
-        "definition": "CREATE TRIGGER tr_update_client_total_value AFTER INSERT OR DELETE OR UPDATE ON sales FOR EACH ROW EXECUTE FUNCTION handle_client_ltv_update()",
-        "events": "INSERT OR DELETE OR UPDATE",
-        "function": "public.handle_client_ltv_update",
-        "level": "ROW",
-        "name": "tr_update_client_total_value",
-        "schema": "public",
-        "status": "enabled",
-        "table": "sales",
-        "timing": "AFTER"
-      },
-      {
-        "definition": "CREATE TRIGGER tr_update_client_value AFTER INSERT OR DELETE OR UPDATE ON sales FOR EACH ROW EXECUTE FUNCTION update_client_total_value()",
-        "events": "INSERT OR DELETE OR UPDATE",
-        "function": "public.update_client_total_value",
-        "level": "ROW",
-        "name": "tr_update_client_value",
         "schema": "public",
         "status": "enabled",
         "table": "sales",
@@ -159658,11 +159981,11 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER trg_refresh_ranking_on_sale_change AFTER INSERT OR DELETE OR UPDATE ON sales FOR EACH STATEMENT EXECUTE FUNCTION trg_refresh_ranking_on_sale()",
+        "definition": "CREATE TRIGGER trg_refresh_ranking_apos_venda AFTER INSERT OR DELETE OR UPDATE ON sales FOR EACH STATEMENT EXECUTE FUNCTION private.refresh_ranking_after_sales_change()",
         "events": "INSERT OR DELETE OR UPDATE",
-        "function": "public.trg_refresh_ranking_on_sale",
+        "function": "private.refresh_ranking_after_sales_change",
         "level": "STATEMENT",
-        "name": "trg_refresh_ranking_on_sale_change",
+        "name": "trg_refresh_ranking_apos_venda",
         "schema": "public",
         "status": "enabled",
         "table": "sales",

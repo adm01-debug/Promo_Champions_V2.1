@@ -95,8 +95,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.automation_workflows | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.automation_workflows | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.automation_workflows | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.available_spins | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.available_spins | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.available_spins | anon | REFERENCES, SELECT, TRIGGER |
+| public.available_spins | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.available_spins | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.battle_participants | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.battle_participants | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -578,6 +578,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.intent_audit_logs | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.intent_audit_logs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.intent_audit_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.internal_edge_job_allowlist | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.inventory_levels | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.inventory_levels | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.inventory_levels | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

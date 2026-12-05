@@ -32,9 +32,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-05 18:00:00 | succeeded | 0.04 | 1 row |
+| 2026-12-05 12:00:00 | succeeded | 0.07 | 1 row |
 | 2026-12-05 06:00:00 | succeeded | 0.03 | 1 row |
-| 2026-12-05 00:00:00 | succeeded | 0.07 | 1 row |
-| 2026-12-04 18:00:00 | succeeded | 0.05 | 1 row |
 
 
 ## 7 · cleanup-stale-logs-daily
@@ -84,18 +84,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:30:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:00:00 | succeeded | 0.05 | 1 row |
-| 2026-12-05 10:30:00 | succeeded | 0.04 | 1 row |
+| 2026-12-05 20:00:00 | succeeded | 0.04 | 1 row |
+| 2026-12-05 19:30:00 | succeeded | 0.04 | 1 row |
+| 2026-12-05 19:00:00 | succeeded | 0.03 | 1 row |
 
 
 ## 13 · capture-rollback-snapshot-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:45:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:40:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:35:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:20:00 | succeeded | 0.04 | 1 row |
+| 2026-12-05 20:15:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 20:10:00 | succeeded | 0.02 | 1 row |
 
 
 ## 14 · purge-rollback-snapshots-daily
@@ -120,99 +120,99 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:20:00 | succeeded | 0.08 | 1 row |
-| 2026-12-05 10:20:00 | succeeded | 0.08 | 1 row |
-| 2026-12-05 09:20:00 | succeeded | 0.09 | 1 row |
+| 2026-12-05 20:20:00 | succeeded | 0.09 | 1 row |
+| 2026-12-05 19:20:00 | succeeded | 0.10 | 1 row |
+| 2026-12-05 18:20:00 | succeeded | 0.09 | 1 row |
 
 
 ## 17 · detect-stalled-cron-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:45:00 | succeeded | 0.07 | 1 row |
-| 2026-12-05 11:30:00 | succeeded | 0.04 | 1 row |
-| 2026-12-05 11:15:00 | succeeded | 0.07 | 1 row |
+| 2026-12-05 20:15:00 | succeeded | 0.04 | 1 row |
+| 2026-12-05 20:00:00 | succeeded | 0.07 | 1 row |
+| 2026-12-05 19:45:00 | succeeded | 0.06 | 1 row |
 
 
 ## 29 · auto-task-queue-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:00:00 | succeeded | 0.05 | 1 row |
-| 2026-12-05 10:00:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 09:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 19:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 18:00:00 | succeeded | 0.03 | 1 row |
 
 
 ## 30 · detect-client-churn-alerts-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:15:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 10:15:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 09:15:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:15:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 19:15:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 18:15:00 | succeeded | 0.02 | 1 row |
 
 
 ## 36 · notify-v4-quote-status-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:41:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:36:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:31:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:21:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:16:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:11:00 | succeeded | 0.01 | 1 row |
 
 
 ## 37 · check-v4-callback-alerts-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:42:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:37:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:32:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 20:22:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:17:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:12:00 | succeeded | 0.02 | 1 row |
 
 
 ## 38 · cron-failure-alerter-10min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:40:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:30:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:20:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:20:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:10:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:00:00 | succeeded | 0.02 | 1 row |
 
 
 ## 39 · process-call-recording-ingest-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:45:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:44:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:43:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:24:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:23:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:22:00 | succeeded | 0.02 | 1 row |
 
 
 ## 40 · edge-retry-threshold-alert-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:32:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:17:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:02:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 20:17:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:02:00 | succeeded | 0.04 | 1 row |
+| 2026-12-05 19:47:00 | succeeded | 0.03 | 1 row |
 
 
 ## 41 · wal-health-alert-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:43:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:38:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:33:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:23:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:18:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:13:00 | succeeded | 0.01 | 1 row |
 
 
 ## 42 · winloss-webhook-health-monitor-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:33:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:18:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:03:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:18:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:03:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 19:48:00 | succeeded | 0.02 | 1 row |
 
 
 ## 44 · webvitals-regression-alert-daily
@@ -249,15 +249,6 @@
 | 2026-11-30 00:01:00 | succeeded | 0.05 | 1 row |
 
 
-## 48 · bitrix24-sync-hourly
-
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-12-05 11:17:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 10:17:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 09:17:00 | succeeded | 0.01 | 1 row |
-
-
 ## 49 · weekly-matchups-resolution
 
 | início (UTC) | status | duração (s) | mensagem |
@@ -278,27 +269,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:44:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:39:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:34:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:24:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:19:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:14:00 | succeeded | 0.02 | 1 row |
 
 
 ## 78 · process-cadence-tasks-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:45:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:40:00 | succeeded | 0.03 | 1 row |
-| 2026-12-05 11:35:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:20:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 20:15:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 20:10:00 | succeeded | 0.02 | 1 row |
 
 
 ## 79 · process-scheduled-sends-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:34:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:19:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:04:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 20:19:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:04:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 19:49:00 | succeeded | 0.02 | 1 row |
 
 
 ## 80 · check-quote-expiration-daily
@@ -314,9 +305,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:35:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:20:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:05:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:20:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 20:05:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 19:50:00 | succeeded | 0.03 | 1 row |
 
 
 ## 82 · sdr-consecutive-alerts-daily
@@ -332,27 +323,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-05 18:00:00 | succeeded | 0.04 | 1 row |
 | 2026-12-04 18:00:00 | succeeded | 0.06 | 1 row |
 | 2026-12-03 18:00:00 | succeeded | 0.21 | 1 row |
-| 2026-12-02 18:00:00 | succeeded | 0.06 | 1 row |
 
 
 ## 84 · challenge-expiration-alerts-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-05 12:00:00 | succeeded | 0.06 | 1 row |
 | 2026-12-04 12:00:00 | succeeded | 0.06 | 1 row |
 | 2026-12-03 12:00:00 | succeeded | 0.07 | 1 row |
-| 2026-12-02 12:00:00 | succeeded | 0.03 | 1 row |
 
 
 ## 85 · send-alert-notifications-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:42:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:37:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:32:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 20:22:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 20:17:00 | succeeded | 0.04 | 1 row |
+| 2026-12-05 20:12:00 | succeeded | 0.02 | 1 row |
 
 
 ## 86 · auto-reassign-inactive-daily
@@ -368,18 +359,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:00:00 | succeeded | 0.04 | 1 row |
-| 2026-12-05 10:00:00 | succeeded | 0.04 | 1 row |
-| 2026-12-05 09:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:00:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 19:00:00 | succeeded | 0.05 | 1 row |
+| 2026-12-05 18:00:00 | succeeded | 0.03 | 1 row |
 
 
 ## 88 · scheduled-reports-runner-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:10:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 10:10:00 | succeeded | 0.03 | 1 row |
-| 2026-12-05 09:10:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:10:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 19:10:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 18:10:00 | succeeded | 0.02 | 1 row |
 
 
 ## 95 · semantic-reindex-daily
@@ -395,36 +386,36 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:44:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:42:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:40:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:24:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:22:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:20:00 | succeeded | 0.03 | 1 row |
 
 
 ## 125 · supply-dispatch-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:45:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 11:44:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 11:43:00 | failed | 0.00 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
+| 2026-12-05 20:24:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:23:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:22:00 | succeeded | 0.03 | 1 row |
 
 
 ## 126 · credit-dispatch-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:45:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 11:44:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 11:43:00 | failed | 0.00 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
+| 2026-12-05 20:24:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:23:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:22:00 | succeeded | 0.03 | 1 row |
 
 
 ## 127 · winloss-webhook-drain-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:41:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 11:36:00 | failed | 0.00 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 11:31:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
+| 2026-12-05 20:21:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:16:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:11:00 | succeeded | 0.01 | 1 row |
 
 
 ## 250 · deal-risk-digest-daily
@@ -438,9 +429,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:31:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:16:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 11:01:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:16:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:01:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 19:46:00 | succeeded | 0.02 | 1 row |
 
 
 ## 253 · qbr-scheduler-daily
@@ -466,9 +457,7 @@
 
 ## 256 · generate-executive-briefing-daily
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-12-05 07:00:00 | failed | 0.02 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
+_nenhum_
 
 
 ## 257 · snapshot-forecast-monthly
@@ -490,9 +479,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:10:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 10:10:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 09:10:00 | failed | 0.00 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
+| 2026-12-05 20:10:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 19:10:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 18:10:00 | succeeded | 0.04 | 1 row |
 
 
 ## 261 · engagement-score-recompute-daily
@@ -516,15 +505,6 @@ _nenhum_
 | 2026-12-05 03:00:00 | succeeded | 0.03 | 1 row |
 
 
-## 264 · winloss-webhook-dispatcher-5min
-
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-12-05 11:45:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 11:40:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 11:35:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-
-
 ## 265 · calculate-committee-coverage-daily
 
 | início (UTC) | status | duração (s) | mensagem |
@@ -534,36 +514,34 @@ _nenhum_
 
 ## 266 · create-stagnant-tasks-daily
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-12-05 08:00:00 | failed | 0.02 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
+_nenhum_
 
 
 ## 267 · cleanup-expired-narrative-cache-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:15:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 10:15:00 | succeeded | 0.01 | 1 row |
-| 2026-12-05 09:15:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:15:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 19:15:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 18:15:00 | succeeded | 0.02 | 1 row |
 
 
 ## 268 · slo-burn-rate-check-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:45:00 | succeeded | 0.03 | 1 row |
-| 2026-12-05 11:30:00 | succeeded | 0.02 | 1 row |
-| 2026-12-05 11:15:00 | succeeded | 0.01 | 1 row |
+| 2026-12-05 20:15:00 | succeeded | 0.04 | 1 row |
+| 2026-12-05 20:00:00 | succeeded | 0.03 | 1 row |
+| 2026-12-05 19:45:00 | succeeded | 0.03 | 1 row |
 
 
 ## 270 · webhook-outbox-drain-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-05 11:42:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 11:37:00 | failed | 0.01 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
-| 2026-12-05 11:32:00 | failed | 0.00 | ERROR:  internal_edge_job_not_allowed CONTEXT:  PL/pgSQL function trigger_internal_edge_job(text) line 47 at RAISE  |
+| 2026-12-05 20:22:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:17:00 | succeeded | 0.02 | 1 row |
+| 2026-12-05 20:12:00 | succeeded | 0.03 | 1 row |
 
 
 ## 271 · expansion-detector-daily
@@ -577,10 +555,5 @@ _nenhum_
 
 
 ## 273 · renewal-automation-daily
-
-_nenhum_
-
-
-## 274 · qbr-scheduler-weekly
 
 _nenhum_

@@ -2,6 +2,26 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-05 20:24 UTC
+
+- **colunas** adicionado (3): `public.internal_edge_job_allowlist.created_at`, `public.internal_edge_job_allowlist.function_name`, `public.internal_edge_job_allowlist.note`
+- **constraints** adicionado (1): `public.internal_edge_job_allowlist.internal_edge_job_allowlist_pkey`
+- **cron jobs** removido (3): `264:winloss-webhook-dispatcher-5min`, `274:qbr-scheduler-weekly`, `48:bitrix24-sync-hourly`
+- **functions** adicionado (5): `private.refresh_ranking_after_sales_change()`, `private.sync_client_total_value()`, `public.actor_autenticado()`, `public.gerar_codigo_sms_mfa()`, `public.mfa_sms_status()`
+- **functions** alterado (19): `private.auto_enroll_in_cadence()`, `private.refresh_competitive_ranking()`, `private.update_territory_conquests()`, `public.create_activities_from_action_items(_recording_id uuid)`, `public.handle_client_ltv_update()`, `public.handle_stock_management()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.manage_stock_on_sale()`, `public.merge_clients(target_id uuid, duplicate_ids uuid[], preferred_fields jsonb)`, `public.record_login_attempt(p_email text, p_ip_address inet, p_success boolean)`, `public.transition_commission_status(p_commission_id uuid, p_new_status text, p_actor uuid, p_payment_notes text)`, `public.trg_refresh_ranking_on_sale()`, `public.trigger_internal_edge_job(p_function_name text)`, `public.update_client_ltv_on_sale()`, `public.update_client_total_value()`, `public.update_product_stock()`, `public.verify_and_enable_totp(p_token text)`, `public.verify_mfa_code(p_code text, p_method text)`
+- **grants** adicionado (1): `public.internal_edge_job_allowlist:service_role`
+- **grants** alterado (2): `public.available_spins:anon`, `public.available_spins:authenticated`
+- **indexes** adicionado (1): `public.internal_edge_job_allowlist_pkey`
+- **lints** adicionado (3): `policy_auth_fn_not_wrapped:public.internal_edge_job_allowlist.internal_edge_job_allowlist_admin_all`, `policy_auth_fn_not_wrapped:public.internal_edge_job_allowlist.internal_edge_job_allowlist_read`, `policy_auth_fn_not_wrapped:public.page_analytics.Admins can view all analytics`
+- **lints** removido (3): `policy_auth_fn_not_wrapped:public.available_spins.Users can view their own spins`, `realtime_replica_identity:public.sales_streaks`, `realtime_replica_identity:public.salesperson_xp`
+- **migrations** adicionado (13): `20261202100000_`, `20261202140000_`, `20261202150000_`, `20261202160000_`, `20261202180000_`, `20261209010000_20261209010000_mfa_sms_entrega_real`, `20261209011000_20261209011000_profiling_sales_triggers_redundantes`, `20261209012000_20261209012000_auto_enroll_sem_regra_vira_log`, `20261209013000_20261209013000_bitrix24_sai_do_cron`, `20261209015000_20261209015000_allowlist_de_cron_vira_tabela`, `20261209020000_20261209020000_estoque_merge_e_comissao`, `20261209030000_20261209030000_cron_nao_chama_rota_de_evento`, `20261209040000_20261209040000_qbr_scheduler_um_job_so`
+- **policies (RLS)** adicionado (3): `public.internal_edge_job_allowlist.internal_edge_job_allowlist_admin_all`, `public.internal_edge_job_allowlist.internal_edge_job_allowlist_read`, `public.page_analytics.Admins can view all analytics`
+- **policies (RLS)** removido (2): `public.available_spins.Own spins manage`, `public.available_spins.Users can view their own spins`
+- **tabelas** adicionado (1): `public.internal_edge_job_allowlist`
+- **tabelas** alterado (4): `public.available_spins`, `public.page_analytics`, `public.sales_streaks`, `public.salesperson_xp`
+- **triggers** adicionado (2): `public.sales.tr_sync_client_total_value`, `public.sales.trg_refresh_ranking_apos_venda`
+- **triggers** removido (4): `public.sales.tr_update_client_ltv`, `public.sales.tr_update_client_total_value`, `public.sales.tr_update_client_value`, `public.sales.trg_refresh_ranking_on_sale_change`
+
 ## 2026-12-05 11:45 UTC
 
 - Snapshot inicial.

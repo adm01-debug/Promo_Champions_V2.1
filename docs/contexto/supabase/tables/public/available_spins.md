@@ -1,6 +1,6 @@
 # public.available_spins
 
-> Tabela public.available_spins. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, spins_count integer NOT NULL DEFAULT 0, updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id).
+> Saldo de giros da roleta de premios. Leitura: o proprio vendedor e admin/gestor. Escrita: SOMENTE pelas funcoes SECURITY DEFINER spin_prize_wheel, maintain_sales_streaks e auto_victory_post. A policy ALL "Own spins manage" foi removida em 20261202150000 porque tinha WITH CHECK nulo e deixava o vendedor gravar o proprio saldo.
 
 | propriedade | valor |
 |---|---|
@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 3 |
+| policies | 1 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -43,16 +43,6 @@
 
 ## Policies (RLS)
 
-### `Own spins manage`
-
-| campo | valor |
-|---|---|
-| comando | ALL |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `(salesperson_id = get_current_salesperson_id())` |
-| WITH CHECK |  |
-
 ### `Users can view own or admin can view all spins`
 
 | campo | valor |
@@ -61,16 +51,6 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING | `((salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid()))) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
-| WITH CHECK |  |
-
-### `Users can view their own spins`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | public |
-| USING | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |
 | WITH CHECK |  |
 
 
@@ -85,6 +65,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | REFERENCES, SELECT, TRIGGER |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

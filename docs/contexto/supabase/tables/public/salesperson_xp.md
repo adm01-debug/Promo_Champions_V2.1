@@ -1,6 +1,6 @@
 # public.salesperson_xp
 
-> Resumo do total de XP e do nível atual de cada vendedor.
+> XP acumulado por vendedor. REPLICA IDENTITY FULL desde 20261202160000: o overlay de level-up compara o total_xp antigo com o novo, e com replica identity default o Realtime manda so a PK em payload.old — o overlay disparava em todo ganho de XP em vez de so na subida de nivel.
 
 | propriedade | valor |
 |---|---|
@@ -10,7 +10,7 @@
 | RLS forçado (owner) | não |
 | policies | 2 |
 | realtime (publication) | sim |
-| replica identity | default |
+| replica identity | full |
 | vem de extensão | não |
 
 

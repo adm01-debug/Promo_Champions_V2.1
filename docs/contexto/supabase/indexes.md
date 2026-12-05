@@ -626,6 +626,7 @@ Uso e tamanho em `stats.md`.
 | public.integration_secret_refs | integration_secret_refs_pkey | btree | id | sim | sim |  |
 | public.intent_audit_logs | idx_intent_audit_logs_lead_id | btree | lead_id | não | sim |  |
 | public.intent_audit_logs | intent_audit_logs_pkey | btree | id | sim | sim |  |
+| public.internal_edge_job_allowlist | internal_edge_job_allowlist_pkey | btree | function_name | sim | sim |  |
 | public.inventory_levels | idx_inventory_levels_product_id | btree | product_id | não | sim |  |
 | public.inventory_levels | inventory_levels_pkey | btree | id | sim | sim |  |
 | public.inventory_levels | inventory_levels_product_id_key | btree | product_id | sim | sim |  |

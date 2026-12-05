@@ -32,7 +32,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 45 | data-retention-purge-daily | `45 3 * * *` | sim | postgres | postgres | `SELECT public.fn_apply_data_retention();` |
 | 46 | rotate-daily-challenges-daily | `10 3 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('rotate-daily-challenges');` |
 | 47 | weekly-matchmaking | `1 0 * * 1` | sim | postgres | postgres | `SELECT public.match_weekly_players()` |
-| 48 | bitrix24-sync-hourly | `17 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('bitrix24-sync');` |
 | 49 | weekly-matchups-resolution | `5 0 * * 1` | sim | postgres | postgres | `SELECT public.resolve_weekly_matchups()` |
 | 76 | challenge-progress-sync | `15 3 * * *` | sim | postgres | postgres | `SELECT public.sync_challenge_progress()` |
 | 77 | sequence-runner-5min | `4-59/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('sequence-runner');` |
@@ -65,7 +64,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 261 | engagement-score-recompute-daily | `40 2 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('engagement-score-recompute');` |
 | 262 | email-engagement-scorer-daily | `50 2 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('email-engagement-scorer');` |
 | 263 | send-time-optimizer-daily | `0 3 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('send-time-optimizer');` |
-| 264 | winloss-webhook-dispatcher-5min | `*/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('winloss-webhook-dispatcher');` |
 | 265 | calculate-committee-coverage-daily | `30 5 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('calculate-committee-coverage');` |
 | 266 | create-stagnant-tasks-daily | `0 8 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('create-stagnant-tasks');` |
 | 267 | cleanup-expired-narrative-cache-hourly | `15 * * * *` | sim | postgres | postgres | `SELECT public.cleanup_expired_narrative_cache();` |
@@ -74,4 +72,3 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 271 | expansion-detector-daily | `20 6 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('expansion-detector');` |
 | 272 | helpdesk-sync-daily | `35 6 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('helpdesk-sync');` |
 | 273 | renewal-automation-daily | `50 6 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('renewal-automation');` |
-| 274 | qbr-scheduler-weekly | `5 7 * * 1` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('qbr-scheduler');` |

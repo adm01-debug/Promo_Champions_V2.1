@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.verify_mfa_code(p_code text, p_method text DEF
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'extensions'
 AS $function$
 DECLARE
   v_settings RECORD;

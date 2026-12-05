@@ -2,10 +2,11 @@ CREATE OR REPLACE FUNCTION private.auto_enroll_in_cadence()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'private', 'pg_temp'
 AS $function$
 DECLARE
   matching_rule RECORD;
+  v_regras_ativas integer;
 BEGIN
   SELECT r.id, r.cadence_id INTO matching_rule
   FROM public.cadence_enrollment_rules r
@@ -25,7 +26,33 @@ BEGIN
   IF matching_rule.id IS NOT NULL THEN
     INSERT INTO public.prospect_cadences (sale_id, cadence_id, salesperson_id, status, next_action_date)
     VALUES (NEW.id, matching_rule.cadence_id, NEW.salesperson_id, 'active', CURRENT_DATE);
+    RETURN NEW;
   END IF;
+
+  -- Sem regra compatível: registra por quê, distinguindo "nenhuma regra ativa
+  -- cadastrada" (configuração ausente) de "existe regra, mas nenhuma casou"
+  -- (regra a ajustar).
+  SELECT count(*) INTO v_regras_ativas
+  FROM public.cadence_enrollment_rules
+  WHERE is_active = true;
+
+  INSERT INTO public.audit_logs (action, entity_type, entity_id, table_name, record_id, metadata)
+  VALUES (
+    'cadence_auto_enroll_sem_regra',
+    'sale',
+    NEW.id::text,
+    'sales',
+    NEW.id::text,
+    jsonb_build_object(
+      'regras_ativas_cadastradas', v_regras_ativas,
+      'status', NEW.status,
+      'category', NEW.category,
+      'source', NEW.source,
+      'amount', NEW.amount,
+      'salesperson_id', NEW.salesperson_id
+    )
+  );
+
   RETURN NEW;
 END;
 $function$

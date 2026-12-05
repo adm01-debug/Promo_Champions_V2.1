@@ -72,9 +72,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.automation_runs | automation_runs_select_admin_manager | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.automation_workflows | Admins/managers manage workflows | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.automation_workflows | Authenticated users can view active workflows | SELECT | PERMISSIVE | public | `(auth.uid() IS NOT NULL)` |  |
-| public.available_spins | Own spins manage | ALL | PERMISSIVE | authenticated | `(salesperson_id = get_current_salesperson_id())` |  |
 | public.available_spins | Users can view own or admin can view all spins | SELECT | PERMISSIVE | authenticated | `((salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid()))) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
-| public.available_spins | Users can view their own spins | SELECT | PERMISSIVE | public | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |  |
 | public.battle_participants | Admins can add battle participants | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
 | public.battle_participants | Admins can update participants | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.battle_participants | Authenticated can read battle_participants | SELECT | PERMISSIVE | public | `(auth.uid() IS NOT NULL)` |  |
@@ -434,6 +432,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.intent_audit_logs | Authenticated users can view intent audit logs | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.intent_audit_logs | Permitir leitura para todos autenticados | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
 | public.intent_audit_logs | Users can only insert their own intent logs | INSERT | PERMISSIVE | public |  | `(auth.uid() IS NOT NULL)` |
+| public.internal_edge_job_allowlist | internal_edge_job_allowlist_admin_all | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
+| public.internal_edge_job_allowlist | internal_edge_job_allowlist_read | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.inventory_levels | Admin/manager can view inventory levels | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.inventory_levels | Admins and managers can delete inventory levels | DELETE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.inventory_levels | Admins and managers can insert inventory levels | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
@@ -531,6 +531,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.outbound_messages | Owners can insert their outbound messages | INSERT | PERMISSIVE | authenticated |  | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |
 | public.outbound_messages | Owners can update their outbound messages | UPDATE | PERMISSIVE | authenticated | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.outbound_messages | Owners can view their outbound messages | SELECT | PERMISSIVE | authenticated | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
+| public.page_analytics | Admins can view all analytics | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.page_analytics | Users can insert own analytics | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |
 | public.page_analytics | Users can update own analytics | UPDATE | PERMISSIVE | authenticated | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |  |
 | public.page_analytics | Users can view own analytics | SELECT | PERMISSIVE | authenticated | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |  |

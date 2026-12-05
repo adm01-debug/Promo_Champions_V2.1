@@ -68,11 +68,11 @@
 | supabase_realtime | public.revenue_forecasts | default |
 | supabase_realtime | public.sales | default |
 | supabase_realtime | public.sales_battles | default |
-| supabase_realtime | public.sales_streaks | default |
+| supabase_realtime | public.sales_streaks | full |
 | supabase_realtime | public.sales_territories | default |
 | supabase_realtime | public.salesperson_badges | default |
 | supabase_realtime | public.salesperson_coaching_aggregates | full |
-| supabase_realtime | public.salesperson_xp | default |
+| supabase_realtime | public.salesperson_xp | full |
 | supabase_realtime | public.skill_assessments | full |
 | supabase_realtime | public.skill_development_tracks | full |
 | supabase_realtime | public.stage_bottleneck_insights | full |

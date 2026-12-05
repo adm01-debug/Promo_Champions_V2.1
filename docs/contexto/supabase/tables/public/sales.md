@@ -334,11 +334,9 @@
 | tr_set_sdr_id | BEFORE | INSERT | ROW | enabled | public.set_sdr_id_on_insert |
 | tr_sync_battle_score_sales | AFTER | INSERT OR UPDATE | ROW | enabled | public.sync_battle_score |
 | tr_sync_bets_sales | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.sync_performance_bets |
+| tr_sync_client_total_value | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | private.sync_client_total_value |
 | tr_sync_territory | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.sync_territory_ownership |
 | tr_territory_conquest | AFTER | INSERT OR UPDATE | ROW | enabled | private.handle_territory_conquest |
-| tr_update_client_ltv | AFTER | INSERT OR UPDATE | ROW | enabled | public.update_client_ltv_on_sale |
-| tr_update_client_total_value | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.handle_client_ltv_update |
-| tr_update_client_value | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.update_client_total_value |
 | tr_update_product_stock | AFTER | INSERT OR UPDATE | ROW | enabled | public.update_product_stock |
 | tr_victory_sale | AFTER | UPDATE | ROW | enabled | public.auto_victory_post |
 | trg_auto_assign_lead_on_sale | AFTER | INSERT | ROW | enabled | public.tg_auto_assign_lead_on_sale |
@@ -352,7 +350,7 @@
 | trg_enforce_status_transition | BEFORE | UPDATE | ROW | enabled | public.enforce_status_transition |
 | trg_process_race_event_on_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.process_race_event_on_sale |
 | trg_record_sale_stage_transition | AFTER | INSERT OR UPDATE | ROW | enabled | public.record_sale_stage_transition |
-| trg_refresh_ranking_on_sale_change | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | public.trg_refresh_ranking_on_sale |
+| trg_refresh_ranking_apos_venda | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | private.refresh_ranking_after_sales_change |
 | trg_sales_stamp_closed_at | BEFORE | INSERT OR UPDATE | ROW | enabled | public.trg_sales_stamp_closed_at |
 | trg_webhook_outbox_from_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_webhook_outbox_from_sale |
 | trg_winloss_enqueue_from_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_winloss_enqueue_from_sale |

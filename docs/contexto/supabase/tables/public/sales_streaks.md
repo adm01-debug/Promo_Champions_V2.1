@@ -1,6 +1,6 @@
 # public.sales_streaks
 
-> Sequências atuais e recordes de vendas consecutivas por vendedor.
+> Sequencia de dias com venda por vendedor. REPLICA IDENTITY FULL desde 20261202160000: o overlay de marco de sequencia precisa do current_streak antigo para saber se o marco foi CRUZADO neste update, em vez de recelebrar marcos que a pessoa ja tinha passado.
 
 | propriedade | valor |
 |---|---|
@@ -10,7 +10,7 @@
 | RLS forçado (owner) | não |
 | policies | 3 |
 | realtime (publication) | sim |
-| replica identity | default |
+| replica identity | full |
 | vem de extensão | não |
 
 

@@ -4,15 +4,9 @@ CREATE OR REPLACE FUNCTION public.update_product_stock()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-    IF (TG_OP = 'INSERT' AND NEW.status = 'completed') OR (TG_OP = 'UPDATE' AND NEW.status = 'completed' AND OLD.status != 'completed') THEN
-        UPDATE public.products 
-        SET stock_quantity = GREATEST(0, stock_quantity - 1)
-        WHERE id = NEW.product_id;
-    ELSIF (TG_OP = 'UPDATE' AND OLD.status = 'completed' AND NEW.status != 'completed') THEN
-        UPDATE public.products 
-        SET stock_quantity = stock_quantity + 1
-        WHERE id = NEW.product_id;
-    END IF;
+    -- Debito/estorno de estoque e responsabilidade unica de
+    -- manage_stock_on_sale() + handle_stock_management(). As tres funcoes
+    -- debitavam o mesmo produto; esta fica vazia para nao contar 3 vezes.
     RETURN NEW;
 END;
 $function$

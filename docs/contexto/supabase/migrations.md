@@ -737,9 +737,14 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261202070000 | [20261202070000_claim_email_bulk_drafts_for_retry](migrations/20261202070000_20261202070000_claim_email_bulk_drafts_for_retry.sql) | 0 |
 | 20261202073000 | [20261202073000_consentimento_de_gravacao_pelo_dialer](migrations/20261202073000_20261202073000_consentimento_de_gravacao_pelo_dialer.sql) | 0 |
 | 20261202090000 | [20261202090000_roteamento_de_lead_dispara_na_venda](migrations/20261202090000_20261202090000_roteamento_de_lead_dispara_na_venda.sql) | 0 |
+| 20261202100000 | [](migrations/20261202100000.sql) | 0 |
 | 20261202110000 | [20261202110000_scheduled_report_runs_entrega](migrations/20261202110000_20261202110000_scheduled_report_runs_entrega.sql) | 0 |
 | 20261202120000 | [20261202120000_corrige_rpcs_deals_e_activities_archive](migrations/20261202120000_20261202120000_corrige_rpcs_deals_e_activities_archive.sql) | 0 |
+| 20261202140000 | [](migrations/20261202140000.sql) | 0 |
+| 20261202150000 | [](migrations/20261202150000.sql) | 0 |
+| 20261202160000 | [](migrations/20261202160000.sql) | 0 |
 | 20261202170000 | [20261202170000_crons_de_risco_e_retry_usam_o_dispatcher](migrations/20261202170000_20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql) | 0 |
+| 20261202180000 | [](migrations/20261202180000.sql) | 0 |
 | 20261202190000 | [20261202190000_sla_politicas_reseed_e_estagio_canonico](migrations/20261202190000_20261202190000_sla_politicas_reseed_e_estagio_canonico.sql) | 0 |
 | 20261202200000 | [20261202200000_role_permissions_admin_curinga](migrations/20261202200000_20261202200000_role_permissions_admin_curinga.sql) | 0 |
 | 20261204020000 | [20261204020000_cron_deal_risk_passa_pelo_dispatcher](migrations/20261204020000_20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql) | 0 |
@@ -755,3 +760,11 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261208540000 | [20261208540000_conquista_e_conversao_usam_deal_status](migrations/20261208540000_20261208540000_conquista_e_conversao_usam_deal_status.sql) | 0 |
 | 20261208541000 | [20261208541000_territorio_fonte_unica](migrations/20261208541000_20261208541000_territorio_fonte_unica.sql) | 0 |
 | 20261209000000 | [20261209000000_agenda_crons_perdidos_das_branches](migrations/20261209000000_20261209000000_agenda_crons_perdidos_das_branches.sql) | 0 |
+| 20261209010000 | [20261209010000_mfa_sms_entrega_real](migrations/20261209010000_20261209010000_mfa_sms_entrega_real.sql) | 0 |
+| 20261209011000 | [20261209011000_profiling_sales_triggers_redundantes](migrations/20261209011000_20261209011000_profiling_sales_triggers_redundantes.sql) | 0 |
+| 20261209012000 | [20261209012000_auto_enroll_sem_regra_vira_log](migrations/20261209012000_20261209012000_auto_enroll_sem_regra_vira_log.sql) | 0 |
+| 20261209013000 | [20261209013000_bitrix24_sai_do_cron](migrations/20261209013000_20261209013000_bitrix24_sai_do_cron.sql) | 0 |
+| 20261209015000 | [20261209015000_allowlist_de_cron_vira_tabela](migrations/20261209015000_20261209015000_allowlist_de_cron_vira_tabela.sql) | 0 |
+| 20261209020000 | [20261209020000_estoque_merge_e_comissao](migrations/20261209020000_20261209020000_estoque_merge_e_comissao.sql) | 0 |
+| 20261209030000 | [20261209030000_cron_nao_chama_rota_de_evento](migrations/20261209030000_20261209030000_cron_nao_chama_rota_de_evento.sql) | 0 |
+| 20261209040000 | [20261209040000_qbr_scheduler_um_job_so](migrations/20261209040000_20261209040000_qbr_scheduler_um_job_so.sql) | 0 |

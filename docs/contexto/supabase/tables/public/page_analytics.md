@@ -1,6 +1,6 @@
 # public.page_analytics
 
-> Tabela public.page_analytics. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NULLABLE, route text NOT NULL, page_title text NULLABLE, duration_seconds integer NULLABLE DEFAULT 0, interactions integer NULLABLE DEFAULT 0, session_id text NULLABLE, device_type text NULLABLE DEFAULT 'desktop'::text, referrer_route text NULLABLE, entered_at timestamp with time zone NOT NULL DEFAULT now(), exited_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id).
+> Uso do sistema por vendedor. Cada pessoa lê e grava o próprio uso; admin lê tudo (policy "Admins can view all analytics", 20261202100000), porque /usage-analytics é rota de admin e mostrava só os próprios acessos.
 
 | propriedade | valor |
 |---|---|
@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 3 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -52,6 +52,16 @@
 
 
 ## Policies (RLS)
+
+### `Admins can view all analytics`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `has_role(auth.uid(), 'admin'::app_role)` |
+| WITH CHECK |  |
 
 ### `Users can insert own analytics`
 
