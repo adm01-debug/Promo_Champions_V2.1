@@ -712,6 +712,22 @@ jobs:
             exit 1
           fi
           if ! diff -q src/integrations/supabase/types.ts /tmp/generated_types.ts > /dev/null 2>&1; then
+            # PRs que criam tabela/coluna nova declaram '-- types-drift: pre-migration'
+            # no cabecalho da migration. O types.ts ja descreve o schema pos-merge,
+            # entao o drift e esperado ate o auto-apply rodar. Sem esse marcador o
+            # drift continua sendo erro.
+            BASE="origin/${{ github.base_ref }}"
+            git rev-parse --verify -q "$BASE" >/dev/null || git fetch -q origin "${{ github.base_ref }}:$BASE" || true
+            MIGRATIONS=$(git diff --name-only "$BASE...HEAD" -- supabase/migrations 2>/dev/null)
+            MARCADA=0
+            while IFS= read -r f; do
+              [ -n "$f" ] && [ -f "$f" ] && grep -q -- '-- types-drift: pre-migration' "$f" && MARCADA=1
+            done <<< "$MIGRATIONS"
+            if [ "$MARCADA" = "1" ]; then
+              echo "Drift esperado: a PR traz migration marcada com '-- types-drift: pre-migration'."
+              diff src/integrations/supabase/types.ts /tmp/generated_types.ts | head -20
+              exit 0
+            fi
             echo "::error::Types are out of sync. Run: supabase gen types typescript --project-id usyxfpqlsspldubptrdl > src/integrations/supabase/types.ts"
             diff src/integrations/supabase/types.ts /tmp/generated_types.ts | head -60
             exit 1
