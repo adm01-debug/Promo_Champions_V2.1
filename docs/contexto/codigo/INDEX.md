@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0f9639fdef6216719a51da71506c6fb72372fde7` (2026-12-05T03:58:04-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d39ef2b7c44d8ac6080258916ca821194b70d65d` (2026-12-05T03:59:36-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2711), SQL (772), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
+- linguagens: TypeScript (2711), SQL (773), Markdown (248), JavaScript (78), YAML (34), JSON (33), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3929 |
+| arquivos_total | 3930 |
 | arquivos_codigo | 2792 |
 | linhas_codigo | 474159 |
 | rotas | 174 |
@@ -46,8 +46,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 498 |
 | edge_functions | 177 |
 | tabelas | 424 |
-| migrations | 753 |
-| cron_jobs | 60 |
+| migrations | 754 |
+| cron_jobs | 62 |
 | testes | 367 |
 | workflows | 32 |
 | scripts | 78 |
@@ -556,6 +556,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `expansion-detector-daily` 0 6 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `gc-call-recording-ingest-jobs` 15 3 * * * (20260712232346_aec818ed-0486-4b47-8528-f607bf2d2811.sql)
 - `generate-executive-briefing-daily` 0 7 * * * (20261208300000_agenda_crons_orfaos.sql)
+- `helpdesk-sync-daily` 35 6 * * * (20261209000000_agenda_crons_perdidos_das_branches.sql)
 - `notify-v4-quote-status-every-5min` 1-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `process-cadence-tasks-5min` 0-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `process-call-recording-ingest-1min` * * * * * (20260831170000_secure_operational_edge_crons.sql)
@@ -567,6 +568,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `qbr-generator-daily` 30 6 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `qbr-scheduler-daily` 15 6 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `recompute-stage-baselines-weekly` 20 4 * * 1 (20261208300000_agenda_crons_orfaos.sql)
+- `renewal-automation-daily` 50 6 * * * (20261209000000_agenda_crons_perdidos_das_branches.sql)
 - `reset-pg-stat-statements-weekly` 0 4 * * 1 (20260712212750_1c79fa22-b782-498b-a765-b4766cd0a61a.sql)
 - `retry-pending-internal-edge-jobs-2min` */2 * * * * (20261124130000_reconcilia_retry_edge_jobs.sql)
 - `rotate-daily-challenges-daily` 10 3 * * * (20261014000000_gamificacao_server_side.sql)
@@ -618,7 +620,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28769 nós · 81309 arestas · 1287 comunidades · grafo do commit `0f9639fd`
+- 28770 nós · 81309 arestas · 1288 comunidades · grafo do commit `d39ef2b7`
 - comunidades maiores: Card (1010), Button (799), schema.sql (574), Parcial (501) (495), Badge (329), Parcial (325) (323), @tanstack/react-query (300), vitest (287), public (281), Avatar (271), withRequestId (252), public.sales (248)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -805,6 +807,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-05 `d39ef2b` fix(cron): agenda os 6 crons que as branches de agente nunca agendaram (#976)
 - 2026-12-05 `0f9639f` feat(crons): agenda crons de Customer Success e aceita cron nas expansões (#973)
 - 2026-12-05 `d5e21f8` feat(services): resgata os webhooks de saida com produtor real (fila webhook_outbox) da #884 (#967)
 - 2026-12-05 `d2303d2` fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)
@@ -819,7 +822,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `417ef69` ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)
 - 2026-12-04 `83ac509` fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)
 - 2026-12-04 `46f2b39` fix(helpdesk): migration de unique de tickets usa versao livre e nao colide (#963)
-- 2026-12-04 `c3eaec1` docs(runbook): aponta as duas migrations reais da Race Arena (ex-#930) (#971)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

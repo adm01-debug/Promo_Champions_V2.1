@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0f9639fdef6216719a51da71506c6fb72372fde7",
+  "sha": "d39ef2b7c44d8ac6080258916ca821194b70d65d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 06:59 UTC",
-  "files_total": 3933,
-  "code_files": 3564,
-  "code_lines": 515601
+  "generated_at": "2026-12-05 07:01 UTC",
+  "files_total": 3934,
+  "code_files": 3565,
+  "code_lines": 515676
  },
  "version": "1.3.2",
- "facts_hash": "d0a5307af68c0fb4",
+ "facts_hash": "a05bc7ac64039907",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   "languages": {
    ".tsx": 1458,
    ".ts": 1252,
-   ".sql": 772,
+   ".sql": 773,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -69361,6 +69361,7 @@
    "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
    "supabase/migrations/20261208460000_crons_customer_success.sql",
    "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
+   "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -111185,8 +111186,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 753,
-   "lines": 65588,
+   "files": 754,
+   "lines": 65663,
    "tables": [
     "user_permissions_cache"
    ],
@@ -311255,6 +311256,10 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql": {
+   "path": "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
+   "lines": 75
+  },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
    "lines": 318,
@@ -313424,10 +313429,19 @@
   }
  },
  "git": {
-  "sha": "0f9639fdef6216719a51da71506c6fb72372fde7",
+  "sha": "d39ef2b7c44d8ac6080258916ca821194b70d65d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d39ef2b",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(cron): agenda os 6 crons que as branches de agente nunca agendaram (#976)",
+    "files": [
+     "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql"
+    ]
+   },
    {
     "sha": "0f9639f",
     "date": "2026-12-05",
@@ -313771,18 +313785,6 @@
     "author": "adm01-debug",
     "subject": "feat(admin): botão para reexecutar o backfill da sequence de conversão (#921)",
     "files": []
-   },
-   {
-    "sha": "21e6cb3",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(segurança): timeout de inatividade de 30 minutos valendo em todo o app (#924)",
-    "files": [
-     "src/components/auth/ProtectedRoute.tsx",
-     "src/components/auth/SessionIdleGuard.tsx",
-     "src/hooks/useSessionManagement.sessao.test.ts",
-     "src/hooks/useSessionManagement.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -313809,6 +313811,10 @@
    [
     ".github/workflows/migrations-drift.yml",
     2
+   ],
+   [
+    "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
+    1
    ],
    [
     "supabase/migrations/20261208460000_crons_customer_success.sql",
@@ -313860,10 +313866,6 @@
    ],
    [
     "supabase/migrations/20261208440000_wal_health_leitura_interna.sql",
-    1
-   ],
-   [
-    "src/hooks/useLeadScoring.ts",
     1
    ]
   ]

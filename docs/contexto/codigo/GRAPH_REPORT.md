@@ -1,17 +1,17 @@
 # Graph Report - Promo_Champions_V2.1  (2026-12-05)
 
 ## Corpus Check
-- 3882 files · ~3,065,038 words
+- 3883 files · ~3,065,406 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: (none) 9, .toml 6, .lock 2)
 
 ## Summary
-- 28769 nodes · 81309 edges · 1287 communities (936 shown, 351 thin omitted)
+- 28770 nodes · 81309 edges · 1288 communities (936 shown, 352 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1064 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0f9639fd`
+- Built from commit: `d39ef2b7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1050,7 +1050,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (1287 total, 351 thin omitted)
+## Communities (1288 total, 352 thin omitted)
 
 ### Community 0 - "Card"
 Cohesion: 0.01
@@ -4798,14 +4798,14 @@ Nodes (3): idx_experiment_variants_experiment_id_fk, idx_experiment_variants_exp
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `PATH`, `@/views/Home.vue`, `RFC-4180`, `ADR-0010`, `RFC-8058` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 12226 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **351 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 12227 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **352 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `Button` to `Card`, `Badge`, `@tanstack/react-query`, `vitest`, `Avatar`, `CredentialsSourceFilterContext.tsx`, `utils.ts`, `package.json`, `MapaClientes.tsx`, `ThemeCustomizer.tsx`, `cn`, `useUserRoles`, `framer-motion`, `useAutomationWorkflows.test.tsx`, `useSalesEnablement.test.tsx`, `ActivityList.tsx`, `lazyPages.ts`, `useQuotes.ts`, `pages/SDRDashboard.tsx`, `useAuth`, `WinLossIntelligence.tsx`, `constants/index.ts`, `date-fns`, `PageLoadingSkeleton.tsx`, `semNumeroInventado.test.tsx`, `ScoreContributionBar.tsx`, `RaceArena.tsx`, `Cadencias.tsx`, `uniqueChannelTopic`, `NotificationCenter.tsx`, `getLocalISODate`, `RevenueIntelligenceHub.tsx`, `chunkedIn.ts`, `usePricingIntelligence.ts`, `Auth.tsx`, `Configuracoes.tsx`, `ConversationalIntelligence.tsx`, `Client360View.tsx`, `PipelineBoard.tsx`, `useActivities.ts`, `App.tsx`, `RiskDebugPanel.tsx`, `RecordingSummaryDrawer.tsx`, `HelpdeskConnectorPanel.tsx`, `ScoreBreakdownCard.tsx`, `gamified-toast.tsx`, `usePowerDialer.test.tsx`, `useSalesRealtime.ts`, `isWonSaleStatus`, `useSLATracking.test.ts`, `RaceArenaHub.tsx`, `ref_node_url`, `useNextBestAction.ts`, `race/index.ts`, `CarCustomizer.tsx`, `RaceLeaderboardEntry`, `react-router-dom`, `ClientPurchaseHistory.tsx`, `Clientes.tsx`, `ActivityLogForm.tsx`, `deal-intelligence/BuyingCommitteeCard.tsx`, `useSalespersonXP.ts`, `VendedorDashboard.tsx`, `ArenaCompetitiva.tsx`, `BIGestor.tsx`, `SalesReportPage.tsx`, `DealCard.tsx`, `BISDRCharts.tsx`, `WinLossAnalysisPage.tsx`, `QuotaPredictorAdvancedPanel.tsx`, `useSalesBattles.test.tsx`, `useSupplierMutations.test.tsx`, `use-toast.ts`, `errorTracking.ts`, `useUserRoles.test.ts`, `ScenarioForecastChart.tsx`, `useTaskMutations.ts`, `consoleGuard.ts`, `RaceLeaderboardSidebar.tsx`, `ProtectedRoute`, `QuestionQualityCard.tsx`, `useAuthForm.ts`, `CoachingScorecardCard.tsx`, `ReportBuilder.tsx`, `WorkflowsPage.tsx`, `BusinessIntelligencePage.tsx`, `EdgeRetryTimeSeriesChart.tsx`, `admin/PerformanceMonitor.tsx`, `ObjectionHandlingCard.tsx`, `useAsyncReplayQueue.ts`, `useCompetitorMarketIntel.test.tsx`, `useWeeklyChallenges.test.tsx`, `PeriodTrendChart.tsx`, `FailedDraftsCard.tsx`, `CriticalAlertsFeed.tsx`, `useIdleTimeout.ts`, `useRetryMutation.ts`, `CoachingGapByRepTable.tsx`, `BriefingHub.tsx`, `RevenueForecastHub.tsx`, `navigationGuard.ts`, `RaceArenaHeader.tsx`, `EligibleBonusesCard.tsx`, `CoachingActionsList.tsx`, `playbooks/PlaybookCard.tsx`, `ConversationMetricsCard.tsx`, `DealTimeline.tsx`, `useInsightExplanation.ts`, `CriticalMomentsList.tsx`, `useWeeklyChallenges.ts`, `SmokeTestChecklist.tsx`, `useBackNavigation.ts`, `biService.ts`, `IntelligenceCockpit.tsx`, `Index.test.tsx`, `useReducedMotion`, `useFeatureFlags.ts`, `useSyncedSetting.ts`, `motivoDePerda.ts`, `ChannelCredentialsManager.tsx`, `nlqHelpers.ts`, `staleAssetRecovery.ts`, `QuoteCadenceDetailDrawer.tsx`, `SalespersonWinLossTable.tsx`, `useScoreTrend.ts`, `SkillMaturityMatrix.tsx`, `WebhookHealthPanel.tsx`, `ScheduledSendsPanel.tsx`, `useWebhookReplayPersistence.ts`, `ActionableInsightsPanel.tsx`, `ClickToCallButton.tsx`, `useFunnelComparison.ts`, `SequenceBuilder.tsx`, `RiskCompareModal.tsx`, `RaceCarsLayer.tsx`, `RaceTransitionWrapper.tsx`, `VirtualDealsList.tsx`, `global.d.ts`, `useAccounts.test.tsx`, `usePersonalAssistant.ts`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+  _High betweenness centrality (0.076) - this node is a cross-community bridge._
 - **What connects `PATH`, `@/views/Home.vue`, `RFC-4180` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Card` be split into smaller, more focused modules?**
@@ -4814,7 +4814,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `Button` be split into smaller, more focused modules?**
   _Cohesion score 0.013993055228810449 - nodes in this community are weakly interconnected._
-- **Why does ``ABCMatrixShift` — remontado sobre dado real (PR #568, 17/11)` connect `ABCActionableAutomations.tsx` to `now`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `now()` connect `now` to `.collect`, `Índice`, `ABCActionableAutomations.tsx`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Should `schema.sql` be split into smaller, more focused modules?**
   _Cohesion score 0.005691664994436033 - nodes in this community are weakly interconnected._

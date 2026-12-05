@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(cron): agenda os 6 crons que as branches de agente nunca agendaram (#976)",
    "feat(crons): agenda crons de Customer Success e aceita cron nas expansões (#973)",
    "feat(services): resgata os webhooks de saida com produtor real (fila webhook_outbox) da #884 (#967)",
    "fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)",
-   "fix(sales): forecast deixa de zerar o score e gate novo barra tabela inexistente (#960)",
-   "fix(bitrix24): so anuncia autorizado quando o par de tokens novo foi gravado (#978)"
+   "fix(sales): forecast deixa de zerar o score e gate novo barra tabela inexistente (#960)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
