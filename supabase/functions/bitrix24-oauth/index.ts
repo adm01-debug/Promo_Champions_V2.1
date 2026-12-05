@@ -18,6 +18,7 @@ import {
   createSignedOAuthState,
   verifySignedOAuthState,
 } from '../_shared/oauth-state.ts';
+import { persistirTokensBitrix24 } from './persistencia-tokens.ts';
 
 const BITRIX24_DOMAIN = Deno.env.get('BITRIX24_DOMAIN');
 const BITRIX24_CLIENT_ID = Deno.env.get('BITRIX24_CLIENT_ID');
@@ -153,29 +154,20 @@ Deno.serve(
 
         const tokens = await tokenResponse.json();
 
-        // Store tokens in portfolio_settings
-        await supabase.from('portfolio_settings').upsert(
-          [
-            {
-              setting_key: 'bitrix24_access_token',
-              setting_value: tokens.access_token,
-              description: 'Bitrix24 OAuth2 access token',
-            },
-            {
-              setting_key: 'bitrix24_refresh_token',
-              setting_value: tokens.refresh_token,
-              description: 'Bitrix24 OAuth2 refresh token',
-            },
-            {
-              setting_key: 'bitrix24_token_expires',
-              setting_value: new Date(
-                Date.now() + tokens.expires_in * 1000
-              ).toISOString(),
-              description: 'Bitrix24 token expiration time',
-            },
-          ],
-          { onConflict: 'setting_key' }
-        );
+        // Store tokens in portfolio_settings — a gravação é verificada: sem
+        // o novo par no banco a autorização não se concretizou e a tela não
+        // pode dizer que concluiu (o sync continuaria com o token velho).
+        const falhaPersistencia = await persistirTokensBitrix24(supabase, tokens);
+        if (falhaPersistencia) {
+          ctx.log('error', 'bitrix24_oauth_persist_failed', {
+            motivo: falhaPersistencia,
+          });
+          return jsonResponse(
+            { error: falhaPersistencia },
+            502,
+            corsHeaders
+          );
+        }
 
         // Trilha de auditoria: quem autorizou e quando.
         const { error: auditError } = await supabase.from('audit_logs').insert({
@@ -277,28 +269,15 @@ Deno.serve(
 
         const tokens = await tokenResponse.json();
 
-        await supabase.from('portfolio_settings').upsert(
-          [
-            {
-              setting_key: 'bitrix24_access_token',
-              setting_value: tokens.access_token,
-              description: 'Bitrix24 OAuth2 access token',
-            },
-            {
-              setting_key: 'bitrix24_refresh_token',
-              setting_value: tokens.refresh_token,
-              description: 'Bitrix24 OAuth2 refresh token',
-            },
-            {
-              setting_key: 'bitrix24_token_expires',
-              setting_value: new Date(
-                Date.now() + tokens.expires_in * 1000
-              ).toISOString(),
-              description: 'Bitrix24 token expiration time',
-            },
-          ],
-          { onConflict: 'setting_key' }
-        );
+        // `success: true` só depois de confirmar o novo par no banco: o
+        // bitrix24-sync trata a resposta como prova de renovação.
+        const falhaRefresh = await persistirTokensBitrix24(supabase, tokens);
+        if (falhaRefresh) {
+          ctx.log('error', 'bitrix24_oauth_refresh_persist_failed', {
+            motivo: falhaRefresh,
+          });
+          return jsonResponse({ error: falhaRefresh }, 502, corsHeaders);
+        }
 
         return new Response(
           JSON.stringify({ success: true, message: 'Token refreshed' }),

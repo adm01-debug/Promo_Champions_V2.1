@@ -12,6 +12,7 @@ import {
   UnauthorizedError,
 } from '../_shared/auth-client.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
+import { validarTokenRenovado } from './validacao-token.ts';
 
 const BITRIX24_DOMAIN = Deno.env.get('BITRIX24_DOMAIN');
 const BITRIX24_CLIENT_ID = Deno.env.get('BITRIX24_CLIENT_ID');
@@ -132,7 +133,10 @@ async function readStoredToken(requestId = '-'): Promise<{
 
 // Delega o refresh ao bitrix24-oauth (?action=refresh), que só aceita chamadas
 // internas assinadas com a service_role e já persiste os novos tokens.
-async function refreshAccessToken(requestId = '-'): Promise<string | null> {
+async function refreshAccessToken(
+  requestId = '-',
+  tokenAnterior: string | null = null
+): Promise<string | null> {
   try {
     const response = await fetchWithTrace(
       `${SUPABASE_URL}/functions/v1/bitrix24-oauth?action=refresh`,
@@ -158,7 +162,20 @@ async function refreshAccessToken(requestId = '-'): Promise<string | null> {
       return null;
     }
 
-    const { accessToken } = await readStoredToken(requestId);
+    // 2xx do oauth não prova renovação: confirma o novo par no banco antes de
+    // devolvê-lo, senão o sync reenvia o token expirado e toma 401 de novo.
+    const { accessToken, expiresAt } = await readStoredToken(requestId);
+    const validacao = validarTokenRenovado({
+      accessToken,
+      expiresAt,
+      tokenAnterior,
+    });
+    if (!validacao.usavel) {
+      logWithRequestId('warn', 'bitrix24-sync', requestId, 'bitrix24_token_refresh_nao_persistido', {
+        motivo: validacao.motivo,
+      });
+      return null;
+    }
     return accessToken;
   } catch (error) {
     logWithRequestId('error', 'bitrix24-sync', requestId, 'bitrix24_token_refresh_error', {
@@ -179,7 +196,7 @@ async function getAccessToken(requestId = '-'): Promise<string | null> {
   }
 
   // Token expirado/expirando (ou sem registro de expiração): renova antes de usar.
-  const refreshed = await refreshAccessToken(requestId);
+  const refreshed = await refreshAccessToken(requestId, accessToken);
   if (refreshed) return refreshed;
 
   if (accessToken && expiresInMs > 0) {
@@ -206,7 +223,7 @@ async function bitrixApiCallJson(
   // Token pode ter expirado entre a leitura e a chamada (ou estar revogado):
   // renova uma única vez e reenvia.
   if (response.status === 401) {
-    const refreshed = await refreshAccessToken(requestId);
+    const refreshed = await refreshAccessToken(requestId, accessToken);
     if (!refreshed) {
       throw new Error('Bitrix24 API error: 401 - token refresh failed');
     }
