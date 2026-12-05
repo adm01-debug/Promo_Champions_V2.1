@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { BulkStageBar } from './BulkStageBar';
 import type { PipelineStageConfig } from '@/hooks/usePipeline';
 
-const stages = [
+const stages: PipelineStageConfig[] = [
   { id: 'lead', label: 'Lead', color: 'bg-blue-500', probability: 10, order: 1 },
   {
     id: 'proposal',
@@ -12,7 +12,7 @@ const stages = [
     probability: 50,
     order: 2,
   },
-] as unknown as PipelineStageConfig[];
+];
 
 describe('BulkStageBar', () => {
   it('não renderiza nada sem seleção', () => {
