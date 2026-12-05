@@ -22,6 +22,10 @@ export default defineConfig({
         },
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     exclude: ['node_modules', 'dist', 'tests/e2e', 'tests/load'],
+    // Acima do asyncUtilTimeout de 8000ms do src/test/setup.ts: sem essa folga o
+    // vitest mata o teste antes de a espera de findBy* desistir, e o sintoma
+    // vira "test timed out" em vez do elemento que faltou.
+    testTimeout: 15000,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'json-summary', 'html'],
