@@ -1,11 +1,21 @@
 import '@testing-library/jest-dom/vitest';
 import { vi, afterEach, beforeEach } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import {
   installConsoleGuard,
   resetConsoleGuard,
   unexpectedConsoleOutput,
 } from './consoleGuard';
+
+// Teto de espera de findBy*/waitFor. O padrão do Testing Library é 1000ms e o
+// teste passa a maior parte dele esperando o `lazy()` do React resolver um
+// chunk com recharts — que no runner frio estoura esse teto de forma aleatória.
+// Medido em 05/12: PricingIntelligenceHub.test.tsx levou 1549ms na tentativa que
+// reprovou e 1513ms na que passou logo depois; o job `Unit Tests` do PR Checks
+// registrou como Flaky, mas o deploy.yml roda sem retry e o release parou.
+// 8000ms não deixa o teste mais lento no caminho feliz (a espera termina quando
+// o elemento aparece) e fica abaixo do testTimeout de 15000ms do vitest.config.ts.
+configure({ asyncUtilTimeout: 8000 });
 
 // Mock Supabase
 vi.mock('@supabase/supabase-js', () => ({
