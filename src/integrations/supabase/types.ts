@@ -25273,6 +25273,7 @@ export type Database = {
           period_start: string
         }[]
       }
+      gerar_codigo_sms_mfa: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ab_test_results: {
         Args: { _ab_test_id: string }
         Returns: {
@@ -25791,6 +25792,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      mfa_sms_status: { Args: Record<PropertyKey, never>; Returns: Json }
       next_dialer_item: {
         Args: { _queue_id: string }
         Returns: {
