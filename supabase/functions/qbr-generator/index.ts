@@ -1,7 +1,6 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { withRequestId } from "../_shared/request-id.ts";
-import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { callAi } from "../_shared/ai-gateway.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
@@ -15,9 +14,8 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
     // Job interno do pg_cron chega com apikey + X-Cron-Secret, sem JWT: exigir
     // JWT fazia o agendamento responder 401 e a automacao nunca rodar. Chamada
     // humana continua exigindo JWT.
-    const serviceClient = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    const serviceClient = getServiceClient(
+      "qbr-generator: ler o segredo do cron que autoriza o job interno do pg_cron",
     );
     const cronCall = await isAuthorizedCronRequest(req, async () => {
       const { data } = await serviceClient
@@ -29,8 +27,10 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
     });
     let caller: Awaited<ReturnType<typeof getUserClient>> | null = null;
     try {
+      // Chamada humana exige JWT; job do cron se autentica pelo X-Cron-Secret
+      // acima e segue sem caller. Atribuir caller fora do if fazia todo job de
+      // cron cair no 401 e a automacao nunca rodar.
       if (!cronCall) caller = await getUserClient(req);
-      caller = await getUserClient(req);
     } catch (err) {
       if (err instanceof UnauthorizedError) {
         return new Response(JSON.stringify({ error: "unauthorized" }), {
@@ -46,13 +46,11 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
     if (rl) return rl;
 
   try {
-    const authHeader = caller ? req.headers.get("Authorization") ?? "" : `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`;
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
-
+    // Job do cron nao tem JWT: usa o client de service_role ja autorizado pelo
+    // X-Cron-Secret acima. Chamada humana usa o client do proprio usuario (RLS).
+    const supabase = caller
+      ? caller.client
+      : serviceClient;
     const body = await req.json().catch(() => ({}));
     const periodStart = body.period_start ?? toBusinessDate(Date.now() - 90 * 86400000);
     const periodEnd = body.period_end ?? toBusinessDate();

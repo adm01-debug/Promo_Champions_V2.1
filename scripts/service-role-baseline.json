@@ -23,7 +23,6 @@
   "supabase/functions/bitrix24-sync/index.ts": 8,
   "supabase/functions/calculate-committee-coverage/index.ts": 1,
   "supabase/functions/calculate-deal-health/index.ts": 1,
-  "supabase/functions/calibrate-win-probability/index.ts": 1,
   "supabase/functions/campaign-health-alert/index.ts": 1,
   "supabase/functions/challenge-expiration-alerts/index.ts": 1,
   "supabase/functions/check-lead-sla/index.ts": 1,

@@ -149,13 +149,15 @@ remote_checks() {
   echo "[sql-tests] remote — sales_trigger_profile_assertions.sql (triggers redundantes de sales removidos)"
   remote_suite_psql sales_trigger_profile_assertions.sql || rc=1
 
+  # As duas abaixo cobram a migration da propria PR: em producao o job do Bitrix24
+  # ainda esta agendado e o auto-enroll ainda nao grava a ausencia de regra. Vao
+  # por remote_suite_psql para respeitar o marcador `-- pre-migration:` e pular
+  # com aviso ate o merge aplicar a migration.
   echo "[sql-tests] remote — auto_enroll_log_assertions.sql (auto-enroll registra quando não há regra)"
-  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
-    -f supabase/tests/auto_enroll_log_assertions.sql || rc=1
+  remote_suite_psql auto_enroll_log_assertions.sql --single-transaction || rc=1
 
   echo "[sql-tests] remote — bitrix_fora_do_ecossistema_assertions.sql (nenhum cron chama Bitrix24)"
-  psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
-    -f supabase/tests/bitrix_fora_do_ecossistema_assertions.sql || rc=1
+  remote_suite_psql bitrix_fora_do_ecossistema_assertions.sql --single-transaction || rc=1
 
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
