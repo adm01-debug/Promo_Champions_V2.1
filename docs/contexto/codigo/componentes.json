@@ -11170,7 +11170,7 @@
     "QuoteCard"
    ],
    "export_default": null,
-   "linhas": 237,
+   "linhas": 248,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -11186,7 +11186,7 @@
     "QuoteDetailDialog"
    ],
    "export_default": null,
-   "linhas": 326,
+   "linhas": 330,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useConvertQuoteToSale"

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0d58dec521832f85aa35197dc2bb7533c4f188af",
+  "sha": "1b8de8b252e2b4edbd2c2aed4638961a898d5863",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 01:25 UTC",
-  "files_total": 3913,
-  "code_files": 3544,
-  "code_lines": 513101
+  "generated_at": "2026-12-05 04:32 UTC",
+  "files_total": 3918,
+  "code_files": 3549,
+  "code_lines": 513671
  },
  "version": "1.3.2",
- "facts_hash": "e43af3003f91e2ed",
+ "facts_hash": "27d133ebce052d59",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -433,8 +433,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1456,
-   ".ts": 1238,
+   ".tsx": 1457,
+   ".ts": 1242,
    ".sql": 768,
    ".mjs": 72,
    ".js": 6,
@@ -104909,7 +104909,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1291,
+  "components_count": 1292,
   "hooks": [
    {
     "name": "useContacts",
@@ -108969,8 +108969,8 @@
   },
   {
    "module": "src/components",
-   "files": 1291,
-   "lines": 202144,
+   "files": 1292,
+   "lines": 202315,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110377,8 +110377,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 368,
-   "lines": 73127,
+   "files": 372,
+   "lines": 73526,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -110607,6 +110607,7 @@
     "pg-size.ts: parsePgSizePretty",
     "pii.ts: maskEmail, maskPhone, maskDoc, maskFreeText",
     "push-preferences.ts: PUSH_PREFS_KEY, PushPreferences, SuppressReason, suppressReasons, isSuppressed",
+    "quote-pdf-url.ts: MAX_PDF_URL_LENGTH, ehUrlPdfDoProjeto, extrairCaminhoPdf",
     "rate-limit.ts: RateLimitConfig, rateLimitUserKey, RateLimitResult, checkRateLimit, rateLimitHeaders, enforceRateLimit",
     "request-body.ts: readUtf8BodyWithinLimit",
     "request-id.ts: extractOrMintRequestId, extractUserIdFromJwt, withRequestIdHeader, attachRequestId, logWithRequestId, RequestIdContext",
@@ -110621,8 +110622,7 @@
     "test-utils.ts: createMockSupabaseClient, createMockRequest",
     "trace.ts: traceIdFromRequestId, newSpanId, traceparentFor",
     "transactional-email-sender.ts: sendTransactionalEmail",
-    "unsubscribe.ts: OptOutFilterResult, normalizeEmail, makeUnsubscribeToken, safeEqual, verifyUnsubscribeToken, buildUnsubscribeUrl",
-    "validation.ts: ValidationError, ValidationResult, validateString, validateUUID, validateArray, validateNumber"
+    "unsubscribe.ts: OptOutFilterResult, normalizeEmail, makeUnsubscribeToken, safeEqual, verifyUnsubscribeToken, buildUnsubscribeUrl"
    ],
    "docs": [
     "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar, defina o env OPENROUTER_BASE_URL (ex.: \"https://openrouter.ai/api/v1\"). Ambos usam o env OPENROUTER_API_KEY (sk-or-...).",
@@ -110690,6 +110690,8 @@
     "supabase/functions/_shared/privileged-churn-auth_contract_test.ts",
     "supabase/functions/_shared/push-preferences.ts",
     "supabase/functions/_shared/push-preferences_test.ts",
+    "supabase/functions/_shared/quote-pdf-url.ts",
+    "supabase/functions/_shared/quote-pdf-url_test.ts",
     "supabase/functions/_shared/race-leaderboard-status_contract_test.ts",
     "supabase/functions/_shared/rate-limit.ts",
     "supabase/functions/_shared/request-body.ts",
@@ -110722,9 +110724,7 @@
     "supabase/functions/_shared/webhook-auth_test.ts",
     "supabase/functions/_shared/webhook-auth_twilio_any_test.ts",
     "supabase/functions/_shared/webhook-integrity.ts",
-    "supabase/functions/_shared/webhook-integrity_test.ts",
-    "supabase/functions/_shared/webhook-validator.ts",
-    "supabase/functions/_shared/winloss-contract.ts"
+    "supabase/functions/_shared/webhook-integrity_test.ts"
    ]
   },
   {
@@ -115187,6 +115187,7 @@
      "supabase/functions/receive-quote-webhook/index.ts"
     ],
     "ref": [
+     "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
      "supabase/functions/twilio-call-status/index.ts"
     ]
    },
@@ -118103,6 +118104,7 @@
     "supabase/functions/receive-credit-decision/index.ts",
     "supabase/functions/receive-design-sync/index.ts",
     "supabase/functions/receive-quote-sync/index.ts",
+    "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
     "supabase/functions/receive-quote-webhook/index.ts",
     "supabase/functions/report-builder-execute/index.ts",
     "supabase/functions/report-embed-public/index.ts",
@@ -122150,7 +122152,15 @@
    },
    {
     "file": "src/components/quotes/QuoteCard.tsx",
+    "msg": "Orçamento enviado${destino}, mas SEM o PDF anexado. Gere o PDF novamente ou envie o arquivo manualmente."
+   },
+   {
+    "file": "src/components/quotes/QuoteCard.tsx",
     "msg": "Orçamento não enviado — ${detail || "
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.tsx",
+    "msg": "Link do PDF inválido nesta cotação"
    },
    {
     "file": "src/components/quotes/QuoteDetailDialog.tsx",
@@ -126925,6 +126935,18 @@
     "text": "Data local explicita: a regra usa hora local do servidor."
    },
    {
+    "file": "supabase/functions/_shared/quote-pdf-url.ts",
+    "text": "* Validação de `quotes.pdf_url`."
+   },
+   {
+    "file": "supabase/functions/_shared/quote-pdf-url.ts",
+    "text": "* Tamanho máximo aceito, para não gravar texto arbitrário na coluna. */"
+   },
+   {
+    "file": "supabase/functions/_shared/quote-pdf-url.ts",
+    "text": "* `true` somente quando `valor` é uma URL de objeto do bucket `quote-pdfs`"
+   },
+   {
     "file": "supabase/functions/_shared/rate-limit.ts",
     "text": "_shared/rate-limit.ts"
    },
@@ -127635,6 +127657,18 @@
    {
     "file": "supabase/functions/receive-quote-sync/index.ts",
     "text": "S1: rate-limit por IP — 300 req / 60s (webhook legítimo raramente ultrapassa; HMAC valida acima)"
+   },
+   {
+    "file": "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
+    "text": "(src/components/quotes/QuoteDetailDialog.tsx). Sem validação de origem, um"
+   },
+   {
+    "file": "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
+    "text": "Se a coluna sair da lista aceita, esta validação perde sentido — e o"
+   },
+   {
+    "file": "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
+    "text": "contrário também: voltar a coluna sem validação reabre o buraco."
    },
    {
     "file": "supabase/functions/receive-quote-webhook/index.ts",
@@ -143855,6 +143889,11 @@
     "value": "\"X-Request-Id\""
    },
    {
+    "file": "supabase/functions/_shared/quote-pdf-url_test.ts",
+    "name": "PROJETO",
+    "value": "\"https://usyxfpqlsspldubptrdl.supabase.co\""
+   },
+   {
     "file": "supabase/functions/_shared/request-id.ts",
     "name": "REQ_ID_HEADER",
     "value": "\"X-Request-Id\""
@@ -156308,6 +156347,12 @@
    {
     "file": "supabase/functions/receive-quote-sync/index.ts",
     "field": "status",
+    "value": "bad_request",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/receive-quote-sync/index.ts",
+    "field": "status",
     "value": "duplicate_ignored",
     "kind": "escreve"
    },
@@ -164568,6 +164613,26 @@
    {
     "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
     "name": "mes sem venda nao aparece como zero"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "QuoteDetailDialog — botão PDF Original"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "não abre nada quando pdf_url aponta para fora do padrão do bucket"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "assina o caminho e abre a URL assinada quando o pdf_url é do bucket"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "mostra erro e não abre nada quando a assinatura falha"
    },
    {
     "file": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
@@ -199851,6 +199916,9 @@
      "external_quote_id_required": [
       "escreve:supabase/functions/receive-quote-sync/index.ts"
      ],
+     "bad_request": [
+      "escreve:supabase/functions/receive-quote-sync/index.ts"
+     ],
      "dedupe_failed": [
       "escreve:supabase/functions/receive-quote-sync/index.ts"
      ],
@@ -234538,6 +234606,13 @@
    },
    {
     "kind": "status",
+    "msg": "valor `bad_request` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:supabase/functions/receive-quote-sync/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `dedupe_failed` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/receive-quote-sync/index.ts"
@@ -251032,7 +251107,7 @@
   },
   "src/components/quotes/QuoteCard.tsx": {
    "path": "src/components/quotes/QuoteCard.tsx",
-   "lines": 237,
+   "lines": 248,
    "exports": [
     "const QuoteCard"
    ],
@@ -251041,6 +251116,7 @@
    ],
    "errors": [
     "Falha ao enviar orçamento: ${e instanceof Error ? e.message : ",
+    "Orçamento enviado${destino}, mas SEM o PDF anexado. Gere o PDF novamente ou envie o arquivo manualmente.",
     "Orçamento não enviado — ${detail || "
    ],
    "status_values": [
@@ -251079,9 +251155,24 @@
     "invoke("
    ]
   },
+  "src/components/quotes/QuoteDetailDialog.test.tsx": {
+   "path": "src/components/quotes/QuoteDetailDialog.test.tsx",
+   "lines": 156,
+   "is_test": true,
+   "rule_comments": [
+    "receive-quote-sync), então o botão \"PDF Original\" não pode abrir o valor cru"
+   ],
+   "tests": [
+    "QuoteDetailDialog — botão PDF Original",
+    "não abre nada quando pdf_url aponta para fora do padrão do bucket",
+    "host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto",
+    "assina o caminho e abre a URL assinada quando o pdf_url é do bucket",
+    "mostra erro e não abre nada quando a assinatura falha"
+   ]
+  },
   "src/components/quotes/QuoteDetailDialog.tsx": {
    "path": "src/components/quotes/QuoteDetailDialog.tsx",
-   "lines": 326,
+   "lines": 330,
    "exports": [
     "function QuoteDetailDialog"
    ],
@@ -251089,6 +251180,7 @@
     "quote-pdfs"
    ],
    "errors": [
+    "Link do PDF inválido nesta cotação",
     "Sem acesso ao PDF desta cotação"
    ],
    "status_values": [
@@ -288175,6 +288267,30 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/_shared/quote-pdf-url.ts": {
+   "path": "supabase/functions/_shared/quote-pdf-url.ts",
+   "lines": 113,
+   "exports": [
+    "const MAX_PDF_URL_LENGTH",
+    "function ehUrlPdfDoProjeto",
+    "function extrairCaminhoPdf"
+   ],
+   "rule_comments": [
+    "* Validação de `quotes.pdf_url`.",
+    "* Tamanho máximo aceito, para não gravar texto arbitrário na coluna. */",
+    "* `true` somente quando `valor` é uma URL de objeto do bucket `quote-pdfs`"
+   ]
+  },
+  "supabase/functions/_shared/quote-pdf-url_test.ts": {
+   "path": "supabase/functions/_shared/quote-pdf-url_test.ts",
+   "lines": 145,
+   "params": [
+    {
+     "name": "PROJETO",
+     "value": "\"https://usyxfpqlsspldubptrdl.supabase.co\""
+    }
+   ]
+  },
   "supabase/functions/_shared/race-leaderboard-status_contract_test.ts": {
    "path": "supabase/functions/_shared/race-leaderboard-status_contract_test.ts",
    "lines": 32
@@ -300259,7 +300375,7 @@
   },
   "supabase/functions/receive-quote-sync/index.ts": {
    "path": "supabase/functions/receive-quote-sync/index.ts",
-   "lines": 456,
+   "lines": 487,
    "tables": [
     {
      "table": "quote_sync_inbound_log",
@@ -300368,6 +300484,11 @@
     {
      "field": "status",
      "value": "external_quote_id_required",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "bad_request",
      "kind": "escreve"
     },
     {
@@ -300501,6 +300622,25 @@
    ],
    "doc": "receive-quote-sync Endpoint único que atende DOIS emissores: A) Fluxo V4 (legado) — sem header x-webhook-event - Secret: QUOTE_SYNC_WEBHOOK_SECRET - Body: { event, data, correlation_key } - Destino: upsert em public.quotes (por external_quote_id) - Resposta: { status: \"ok\"|\"duplicate_ignored\", ... }",
    "uses_service_role": true
+  },
+  "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts": {
+   "path": "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
+   "lines": 33,
+   "tables": [
+    {
+     "table": "webhook_inbound_dedupe",
+     "op": "ref"
+    }
+   ],
+   "env": [
+    "SUPABASE_URL"
+   ],
+   "rule_comments": [
+    "(src/components/quotes/QuoteDetailDialog.tsx). Sem validação de origem, um",
+    "Se a coluna sair da lista aceita, esta validação perde sentido — e o",
+    "contrário também: voltar a coluna sem validação reabre o buraco."
+   ],
+   "doc": "Guard-rail estático: `pdf_url` está em QUOTE_COLUMNS, então o payload externo do fluxo V4 grava direto em `public.quotes`, e o front abre esse valor (src/components/quotes/QuoteDetailDialog.tsx). Sem validação de origem, um emissor externo transformava o CRM em redirecionador para endereço de tercei …"
   },
   "supabase/functions/receive-quote-sync/security_test.ts": {
    "path": "supabase/functions/receive-quote-sync/security_test.ts",
@@ -302589,7 +302729,7 @@
   },
   "supabase/functions/send-quote-to-client/index.ts": {
    "path": "supabase/functions/send-quote-to-client/index.ts",
-   "lines": 256,
+   "lines": 288,
    "tables": [
     {
      "table": "quotes",
@@ -302662,6 +302802,11 @@
     "invoke("
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/send-quote-to-client/pdf_fallback_test.ts": {
+   "path": "supabase/functions/send-quote-to-client/pdf_fallback_test.ts",
+   "lines": 45,
+   "doc": "Guard-rail estático contra a volta do fallback que mandava link morto ao cliente: quando `createSignedUrl` falhava (ou o caminho não casava), a edge fazia `signedPdfUrl = quote.pdf_url`. O bucket `quote-pdfs` é privado (supabase/schema.sql cria com `public` = false; migration 20260402110607 faz `UPD …"
   },
   "supabase/functions/send-time-optimizer/index.ts": {
    "path": "supabase/functions/send-time-optimizer/index.ts",
@@ -311971,10 +312116,27 @@
   }
  },
  "git": {
-  "sha": "0d58dec521832f85aa35197dc2bb7533c4f188af",
+  "sha": "1b8de8b252e2b4edbd2c2aed4638961a898d5863",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "1b8de8b",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)",
+    "files": [
+     "src/components/quotes/QuoteCard.tsx",
+     "src/components/quotes/QuoteDetailDialog.test.tsx",
+     "src/components/quotes/QuoteDetailDialog.tsx",
+     "supabase/functions/_shared/quote-pdf-url.ts",
+     "supabase/functions/_shared/quote-pdf-url_test.ts",
+     "supabase/functions/receive-quote-sync/index.ts",
+     "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
+     "supabase/functions/send-quote-to-client/index.ts",
+     "supabase/functions/send-quote-to-client/pdf_fallback_test.ts"
+    ]
+   },
    {
     "sha": "0d58dec",
     "date": "2026-12-04",
@@ -312297,22 +312459,6 @@
      "src/components/sdr/SDRCommandBar.test.tsx",
      "src/components/sdr/SDRCommandBar.tsx"
     ]
-   },
-   {
-    "sha": "21dbb55",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(bi): ciclo de vendas e objecoes param de afirmar numero inventado (#887)",
-    "files": [
-     "src/hooks/useObjecoesCriticas.ts",
-     "src/pages/ClosingTimePage.tsx",
-     "src/pages/ObjectionsLibraryPage.tsx",
-     "src/pages/cicloDeVendas.test.ts",
-     "src/pages/cicloDeVendas.ts",
-     "src/pages/objecoesCriticas.test.ts",
-     "src/pages/objecoesCriticas.ts",
-     "src/pages/semFraseInventada.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -312331,6 +312477,42 @@
    [
     ".github/workflows/migrations-drift.yml",
     2
+   ],
+   [
+    "src/components/quotes/QuoteCard.tsx",
+    1
+   ],
+   [
+    "src/components/quotes/QuoteDetailDialog.test.tsx",
+    1
+   ],
+   [
+    "src/components/quotes/QuoteDetailDialog.tsx",
+    1
+   ],
+   [
+    "supabase/functions/_shared/quote-pdf-url.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/quote-pdf-url_test.ts",
+    1
+   ],
+   [
+    "supabase/functions/receive-quote-sync/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
+    1
+   ],
+   [
+    "supabase/functions/send-quote-to-client/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/send-quote-to-client/pdf_fallback_test.ts",
+    1
    ],
    [
     "scripts/check-migrations.mjs",
@@ -312358,42 +312540,6 @@
    ],
    [
     "supabase/functions/calibrate-win-probability/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/email-engagement-scorer/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/engagement-score-recompute/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/expansion-detector/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/qbr-generator/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/qbr-scheduler/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/recompute-stage-baselines/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/renewal-automation/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/send-time-optimizer/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
     1
    ]
   ]

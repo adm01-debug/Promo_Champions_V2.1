@@ -12634,6 +12634,9 @@
   "supabase/functions/_shared/push-preferences_test.ts": [
    "supabase/functions/_shared/push-preferences.ts"
   ],
+  "supabase/functions/_shared/quote-pdf-url_test.ts": [
+   "supabase/functions/_shared/quote-pdf-url.ts"
+  ],
   "supabase/functions/_shared/rate-limit.ts": [
    "supabase/functions/_shared/cors.ts"
   ],
@@ -13677,6 +13680,7 @@
   ],
   "supabase/functions/receive-quote-sync/index.ts": [
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/quote-pdf-url.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-body.ts",
    "supabase/functions/_shared/request-id.ts"
@@ -13904,6 +13908,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/html-escape.ts",
+   "supabase/functions/_shared/quote-pdf-url.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/send-time-optimizer/index.ts": [

@@ -10333,7 +10333,7 @@
     "src/lib/quotePdfExporter.ts",
     "src/pages/Orcamentos.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useRankingNotifications.ts",

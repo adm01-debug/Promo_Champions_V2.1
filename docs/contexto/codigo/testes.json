@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 365,
+ "total": 366,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 284
+  "unit": 285
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 270
+   "arquivos": 271
   },
   {
    "padrao": "tests/",
@@ -810,6 +810,16 @@
     "src/components/purchase-intelligence/resumoFinanceiro.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "src/components/quotes/QuoteDetailDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 156,
+   "testa": [
+    "src/components/quotes/QuoteDetailDialog.tsx",
+    "src/hooks/useQuotes.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
@@ -3173,6 +3183,7 @@
   "src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx": 1,
   "src/components/purchase-intelligence/PurchasePredictionCard.tsx": 1,
   "src/components/purchase-intelligence/resumoFinanceiro.ts": 1,
+  "src/components/quotes/QuoteDetailDialog.tsx": 1,
   "src/components/reporting/EmbedTokenManagerDialog.tsx": 1,
   "src/components/reporting/funnelReportHelpers.ts": 1,
   "src/components/reports/EmailReportConfig.tsx": 1,
@@ -3289,6 +3300,7 @@
   "src/hooks/usePricingIntelligence.ts": 4,
   "src/hooks/useProductRecommendations.ts": 1,
   "src/hooks/usePushPreferences.ts": 1,
+  "src/hooks/useQuotes.ts": 1,
   "src/hooks/useRegistrarPerda.ts": 1,
   "src/hooks/useRunRateProjection.ts": 1,
   "src/hooks/useSLATracking.ts": 1,
@@ -3840,7 +3852,6 @@
    "src/hooks/useProgressiveGoals.ts",
    "src/hooks/usePushNotifications.ts",
    "src/hooks/useQueryPerformance.ts",
-   "src/hooks/useQuotes.ts",
    "src/hooks/useRankingNotifications.ts",
    "src/hooks/useRankNotifications.ts",
    "src/hooks/useRateLimit.ts",

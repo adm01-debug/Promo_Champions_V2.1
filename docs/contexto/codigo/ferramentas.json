@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2695)",
+   "TypeScript (2700)",
    "SQL (768)",
    "Markdown (248)",
    "JavaScript (78)",
@@ -1780,7 +1780,7 @@
    },
    {
     "host": "usyxfpqlsspldubptrdl.supabase.co",
-    "arquivos": 4
+    "arquivos": 5
    },
    {
     "host": "api.elevenlabs.io",
@@ -1812,6 +1812,14 @@
    },
    {
     "host": "c.test",
+    "arquivos": 2
+   },
+   {
+    "host": "evil.example",
+    "arquivos": 2
+   },
+   {
+    "host": "test.supabase.co",
     "arquivos": 2
    },
    {
@@ -1860,6 +1868,10 @@
    },
    {
     "host": "app.promobrindes.com.br",
+    "arquivos": 1
+   },
+   {
+    "host": "assinada.example",
     "arquivos": 1
    },
    {
@@ -1991,7 +2003,7 @@
     "arquivos": 1
    },
    {
-    "host": "test.supabase.co",
+    "host": "usyxfpqlsspldubptrdl.supabase.co.evil.example",
     "arquivos": 1
    },
    {

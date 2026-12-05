@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2427,
- "arestas": 9997,
+ "nos": 2431,
+ "arestas": 10000,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -234,6 +234,7 @@
   "supabase/functions/race-commentary/index_test.ts",
   "supabase/functions/ranking-api/time_test.ts",
   "supabase/functions/receive-design-sync/contract_test.ts",
+  "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
   "supabase/functions/receive-quote-sync/security_test.ts",
   "supabase/functions/recompute-stage-baselines/janela_test.ts",
   "supabase/functions/scheduled-reports-runner/entrega_test.ts",
@@ -241,6 +242,7 @@
   "supabase/functions/send-multichannel-message/authz_test.ts",
   "supabase/functions/send-password-reset/authz_test.ts",
   "supabase/functions/send-quote-to-client/authz_test.ts",
+  "supabase/functions/send-quote-to-client/pdf_fallback_test.ts",
   "supabase/functions/send-transactional-email/callers_test.ts",
   "supabase/functions/send-transactional-email/contract_test.ts",
   "supabase/functions/sequence-runner/integrity_test.ts",

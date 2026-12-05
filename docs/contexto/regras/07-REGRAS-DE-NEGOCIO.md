@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0d58dec521` · branch `main` · 2026-12-05 01:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1b8de8b252` · branch `main` · 2026-12-05 04:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1510,6 +1510,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `attempted` | escreve | `src/pages/FollowUpInteligente.tsx` |
 | `status` | `awaiting_approval` | compara | `src/pages/AIAgents.tsx` |
 | `status` | `bad` | escreve | `supabase/functions/customer-success-hub/fator-suporte.ts`<br>`supabase/functions/customer-success-hub/fator-suporte_test.ts` |
+| `status` | `bad_request` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `behind` | compara | `src/components/race/GhostStatusBadge.tsx` |
 | `status` | `breached` | compara | `src/components/pipeline/SLADashboard.tsx`<br>`src/hooks/useDealSLAs.ts` |
 | `status` | `busy` | compara | `supabase/functions/twilio-call-status/index.ts` |
@@ -1589,8 +1590,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `pendente` | compara | `src/components/admin/AdminSystemStatus.tsx` |
 | `status` | `pending` | compara, escreve, filtra | `src/components/analytics/LeadSLAMonitor.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>`src/components/clients/OrderDetailsDialog.tsx`<br>`src/components/clients/OrdersTable.tsx`<br>`src/components/clients/OrdersTimeline.tsx`<br>… +59 |
 | `status` | `pending_approval` | compara, filtra | `supabase/functions/ai-agent-orchestrator/index.ts` |
-| `status` | `permanent` | compara | `src/hooks/email/failedDraftsHelpers.ts` |
-| … +147 linhas — lista completa em `context.json` | | | |
+| … +148 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -3231,6 +3231,7 @@ _nenhum item encontrado_
 | `MS_PER_DAY` | `1000` | `supabase/functions/_shared/deal-probability-calc.ts` |
 | `DAY_MS` | `1000` | `supabase/functions/_shared/deal-probability-calc_test.ts` |
 | `REQ_ID_HEADER` | `"X-Request-Id"` | `supabase/functions/_shared/http-envelope.ts` |
+| `PROJETO` | `"https://usyxfpqlsspldubptrdl.supabase.co"` | `supabase/functions/_shared/quote-pdf-url_test.ts` |
 | `REQ_ID_HEADER` | `"X-Request-Id"` | `supabase/functions/_shared/request-id.ts` |
 | `MAX_RETRIES` | `4` | `supabase/functions/_shared/retry-policy.ts` |
 | `BASE_DELAY_MIN` | `5` | `supabase/functions/_shared/retry-policy.ts` |
@@ -4178,7 +4179,9 @@ _nenhum item encontrado_
 | Erro ao executar macro | `src/components/pipeline/QuickActionsMenu.tsx` |
 | >             Não foi possível carregar a receita ganha dos últimos {SCENARIO_BASELINE_DAYS}{ | `src/components/predictive/PredictiveScenarioPlanner.tsx` |
 | Falha ao enviar orçamento: ${e instanceof Error ? e.message :  | `src/components/quotes/QuoteCard.tsx` |
+| Orçamento enviado${destino}, mas SEM o PDF anexado. Gere o PDF novamente ou envie o arquivo manualmente. | `src/components/quotes/QuoteCard.tsx` |
 | Orçamento não enviado — ${detail \|\|  | `src/components/quotes/QuoteCard.tsx` |
+| Link do PDF inválido nesta cotação | `src/components/quotes/QuoteDetailDialog.tsx` |
 | Sem acesso ao PDF desta cotação | `src/components/quotes/QuoteDetailDialog.tsx` |
 |              >               <motion.div                 aria-hidden                 className= | `src/components/race/LeaderTakeoverCelebration.tsx` |
 |                  >                   <motion.div                     aria-hidden                     className= | `src/components/race/OvertakeHighlight.tsx` |
@@ -4280,9 +4283,7 @@ _nenhum item encontrado_
 | Limite de ${BULK_REPLAY_HARD_CAP} itens por reenvio (selecionado: ${ids.length}). | `src/components/win-loss/WebhookDeadLetterPanel.tsx` |
 | Erro ao reenviar webhooks. | `src/components/win-loss/WebhookDeliveriesDrawer.tsx` |
 |              className= | `src/components/win-loss/WebhookHealthPanel.tsx` |
-| Falha ao copiar | `src/components/win-loss/WebhookSubscriptionLatestList.tsx` |
-|        aria-live= | `src/components/win-loss/WinLossAnomalyBanner.tsx` |
-| … +740 linhas — lista completa em `context.json` | |
+| … +742 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4390,7 +4391,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2367 testes em 320 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2372 testes em 321 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4544,6 +4545,7 @@ _nenhum item encontrado_
 | `src/components/pricing/CompetitorRadarCard.test.tsx` | 5 | CompetitorRadarCard · sem ameaça: diz que não há preço de concorrente, sem inventar produto · threats undefined também não vira dado inventado · com ameaça real mostra o produto, o delta medido e o concorrente … |
 | `src/components/pricing/PricingIntelligenceHub.test.tsx` | 5 | PricingIntelligenceHub: ligação com curva e simulador · com histórico medido, acende a curva de elasticidade e o simulador · margem média 0 (nenhum custo cadastrado) mantém o simulador no estado vazio · amostra abaixo do piso de 10 vendas ganhas mantém o simulador no estado vazio … |
 | `src/components/purchase-intelligence/DuplicateBlockAudit.test.tsx` | 5 | DuplicateBlockAudit — busca e erro da consulta (etapa 106) · filtra a lista pelo termo digitado · mostra erro da consulta em vez de lista vazia · filtra por status e exporta apenas as linhas filtradas … |
+| `src/components/quotes/QuoteDetailDialog.test.tsx` | 5 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
 | `src/components/sales/SaleHUDCard.test.tsx` | 5 | SaleHUDCard · renders sale information correctly · shows AI insights when brain icon is clicked · applies correct color for high prediction scores … |
 | `src/components/sales/cadence/CadenceReportPanel.test.tsx` | 5 | CadenceReportPanel · busca o período semanal (7 dias) por padrão · sem dados mostra estado vazio honesto e nenhum valor fixo antigo · mostra métricas consolidadas e execução por canal vindas do banco … |
 | `src/components/security/BlockedRegionsPanel.test.tsx` | 5 | BlockedRegionsPanel · sem pais bloqueado, diz que o acesso e liberado · lista os paises bloqueados de verdade, com codigo e motivo · erro de leitura aparece sem derrubar o painel … |
@@ -4693,8 +4695,7 @@ _nenhum item encontrado_
 | `src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts` | 2 | has_function_privilege confirma bloqueio de anon/authenticated/public e permite service_role · anon executando fn_cleanup_webhook_dedupe recebe permission denied |
 | `supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts` | 2 | fn_admin_list_dead_letter_ingest_jobs — anon (403) · fn_admin_replay_dead_letter_ingest_job — anon (403) |
 | `tests/e2e/auth-logout.spec.ts` | 2 | Auth — logout desktop · signOut limpa sessão e redireciona para /auth |
-| `tests/e2e/mobile-auth-smoke.spec.ts` | 2 | Mobile smoke • ${name} · redireciona deep link → /auth → faz login → volta ao deep link → sign-out |
-| … +20 linhas — lista completa em `context.json` | | |
+| … +21 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5217,6 +5218,9 @@ _nenhum item encontrado_
 | `NaN > limite` é sempre false — era por isso que o alerta de replication slot | `supabase/functions/_shared/pg-size_test.ts` |
 | * Motivo pelo qual o push deve ser suprimido, ou `null` se pode ser enviado. | `supabase/functions/_shared/push-preferences.ts` |
 | Data local explicita: a regra usa hora local do servidor. | `supabase/functions/_shared/push-preferences_test.ts` |
+| * Validação de `quotes.pdf_url`. | `supabase/functions/_shared/quote-pdf-url.ts` |
+| * Tamanho máximo aceito, para não gravar texto arbitrário na coluna. */ | `supabase/functions/_shared/quote-pdf-url.ts` |
+| * `true` somente quando `valor` é uma URL de objeto do bucket `quote-pdfs` | `supabase/functions/_shared/quote-pdf-url.ts` |
 | _shared/rate-limit.ts | `supabase/functions/_shared/rate-limit.ts` |
 | limiter — the effective global limit is (instances × limit). For basic abuse | `supabase/functions/_shared/rate-limit.ts` |
 | como chave de bucket de rate limit. A verificação de identidade continua | `supabase/functions/_shared/rate-limit.ts` |
@@ -5266,7 +5270,4 @@ _nenhum item encontrado_
 | Refresh token — apenas chamadas internas (service_role) ou admin/manager. | `supabase/functions/bitrix24-oauth/index.ts` |
 | Margem de segurança: o access token do Bitrix24 expira em ~1h; renovamos | `supabase/functions/bitrix24-sync/index.ts` |
 | Os métodos *.list do Bitrix24 retornam no máximo 50 itens por chamada e | `supabase/functions/bitrix24-sync/index.ts` |
-| Paginação completa com ORDER estável: `.limit(1000)` solto lia só a | `supabase/functions/bitrix24-sync/index.ts` |
-| os dois, o marcador expira e o próximo run reclama. | `supabase/functions/bitrix24-sync/index.ts` |
-| ux_icp_data_bitrix_id. O lease expira por TTL — um run morto não | `supabase/functions/bitrix24-sync/index.ts` |
-| … +242 linhas — lista completa em `context.json` | |
+| … +248 linhas — lista completa em `context.json` | |

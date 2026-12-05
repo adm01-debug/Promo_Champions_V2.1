@@ -78,6 +78,8 @@
   "supabase/functions/_shared/privileged-churn-auth_contract_test.ts",
   "supabase/functions/_shared/push-preferences.ts",
   "supabase/functions/_shared/push-preferences_test.ts",
+  "supabase/functions/_shared/quote-pdf-url.ts",
+  "supabase/functions/_shared/quote-pdf-url_test.ts",
   "supabase/functions/_shared/race-leaderboard-status_contract_test.ts",
   "supabase/functions/_shared/rate-limit.ts",
   "supabase/functions/_shared/request-body.ts",
@@ -4739,8 +4741,8 @@
   {
    "nome": "receive-quote-sync",
    "entrada": "supabase/functions/receive-quote-sync/index.ts",
-   "arquivos": 2,
-   "linhas": 498,
+   "arquivos": 3,
+   "linhas": 562,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -4764,6 +4766,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "quote-pdf-url.ts",
     "rate-limit.ts",
     "request-body.ts",
     "request-id.ts"
@@ -5799,8 +5802,8 @@
   {
    "nome": "send-quote-to-client",
    "entrada": "supabase/functions/send-quote-to-client/index.ts",
-   "arquivos": 2,
-   "linhas": 294,
+   "arquivos": 3,
+   "linhas": 371,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -5826,6 +5829,7 @@
     "auth-client.ts",
     "cors.ts",
     "html-escape.ts",
+    "quote-pdf-url.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [
