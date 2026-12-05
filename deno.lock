@@ -90,7 +90,7 @@
     "npm:jsdom@^31.0.1": "31.0.1",
     "npm:jspdf-autotable@^5.0.8": "5.0.8_jspdf@4.2.1",
     "npm:jspdf@^4.2.1": "4.2.1",
-    "npm:leaflet.markercluster@^1.5.3": "1.5.3_leaflet@1.9.4",
+    "npm:leaflet.markercluster@2": "2.0.0_leaflet@1.9.4",
     "npm:leaflet@^1.9.4": "1.9.4",
     "npm:lint-staged@^17.6.0": "17.6.0",
     "npm:lucide-react@1.76.0": "1.76.0_@types+react@19.3.3_react@19.3.1",
@@ -6147,8 +6147,8 @@
     "leac@0.6.0": {
       "integrity": "sha512-y+SqErxb8h7nE/fiEX07jsbuhrpO9lL8eca7/Y1nuWV2moNlXhyd59iDGcRf6moVyDMbmTNzL40SUyrFU/yDpg=="
     },
-    "leaflet.markercluster@1.5.3_leaflet@1.9.4": {
-      "integrity": "sha512-vPTw/Bndq7eQHjLBVlWpnGeLa3t+3zGiuM7fJwCkiMFq+nmRuG3RI3f7f4N4TDX7T4NpbAXpR2+NTRSEGfCSeA==",
+    "leaflet.markercluster@2.0.0_leaflet@1.9.4": {
+      "integrity": "sha512-wHc5qUVEkJI0LcR8PnVBYJDkgu2LZgV/+7eaNgU4KNvfXastsVQigz2eSAfoLJAQ6fJt3rrMb5nwQfimHfJ/zg==",
       "dependencies": [
         "leaflet"
       ]
@@ -8974,7 +8974,7 @@
         "npm:jsdom@^31.0.1",
         "npm:jspdf-autotable@^5.0.8",
         "npm:jspdf@^4.2.1",
-        "npm:leaflet.markercluster@^1.5.3",
+        "npm:leaflet.markercluster@2",
         "npm:leaflet@^1.9.4",
         "npm:lint-staged@^17.6.0",
         "npm:lucide-react@1.76.0",
