@@ -3,9 +3,8 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.4
 import { withRequestId } from '../_shared/request-id.ts';
 import { chunkedIn } from '../_shared/chunked-in.ts';
 import { OPEN_SALE_STATUSES } from '../_shared/sale-statuses.ts';
-import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { callAi } from "../_shared/ai-gateway.ts";
 
 interface Sale {
   id: string;
@@ -267,10 +266,7 @@ Ações de coaching pendentes: ${ctx.pendingCoachingActions}
 Menções a concorrentes: ${ctx.competitorMentions}
 Próximo passo definido: ${ctx.hasNextStep ? 'sim' : 'não'}`;
 
-    const resp = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    const resp = await callAi({ functionName: 'calculate-deal-health', apiKey: apiKey, body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
           {

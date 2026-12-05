@@ -293,16 +293,28 @@ Deno.test("guard-rail: fn_test_cleanup_cron_alerts rejeita jobid >= 0", async ()
 // injetamos dados sintéticos lá — apenas confirmamos que o handler responde
 // 200 com o envelope esperado e que dedupe/idempotência não regridem.
 Deno.test("E2E — cron-failure-alerter responde 200 com envelope válido", async () => {
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/cron-failure-alerter?since_minutes=30`, {
-    method: "POST",
-    headers: {
-      apikey: SERVICE_ROLE,
-      Authorization: `Bearer ${SERVICE_ROLE}`,
-      "Content-Type": "application/json",
-    },
-    body: "{}",
-  });
-  const text = await res.text();
+  // 504/503 aqui e cold start do edge runtime, nao defeito do handler: o
+  // gateway desiste antes da primeira invocacao terminar (medido no CI: 2m40s
+  // de espera; a mesma chamada responde 200 em menos de 1s ja aquecida).
+  // Reprova so depois de tres tentativas realmente invocadas.
+  const callEdge = () =>
+    fetch(`${SUPABASE_URL}/functions/v1/cron-failure-alerter?since_minutes=30`, {
+      method: "POST",
+      headers: {
+        apikey: SERVICE_ROLE,
+        Authorization: `Bearer ${SERVICE_ROLE}`,
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+    });
+  let res = await callEdge();
+  let text = await res.text();
+  for (let i = 0; i < 2 && (res.status === 504 || res.status === 503); i++) {
+    console.warn(`E2E retry ${i + 1}: edge respondeu ${res.status} (cold start)`);
+    await new Promise((r) => setTimeout(r, 5000));
+    res = await callEdge();
+    text = await res.text();
+  }
   if (res.status === 401) {
     console.warn(`E2E skip: cron-failure-alerter retornou 401 — SUPABASE_SERVICE_ROLE_KEY do CI diverge do ambiente da edge function. Atualize o secret em GitHub Settings → Secrets → SUPABASE_SERVICE_ROLE_KEY.`);
     return;

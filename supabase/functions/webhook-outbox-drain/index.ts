@@ -22,7 +22,7 @@
  * tentativa por webhook, então 30 segundos de indisponibilidade no destino
  * perdiam o evento para sempre.
  */
-import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
+import { getServiceClient, getServiceRoleKey } from '../_shared/auth-client.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { errorEnvelope, jsonResponse } from '../_shared/http-envelope.ts';
@@ -58,14 +58,24 @@ Deno.serve(
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    if (!supabaseUrl || !serviceKey) {
+    if (!supabaseUrl) {
       return errorEnvelope('INTERNAL_ERROR', 'supabase_env_missing', {
         status: 503,
         requestId: ctx.requestId,
       });
     }
-    const supabase = createClient(supabaseUrl, serviceKey);
+    // Fila global de todos os tenants: nao ha usuario na requisicao do cron,
+    // entao o RLS de `webhook_outbox` bloquearia o claim. O client vem do
+    // helper, que valida SUPABASE_URL/SERVICE_ROLE_KEY e explica o bypass.
+    let supabase;
+    try {
+      supabase = getServiceClient('drenar fila global webhook_outbox em job de cron');
+    } catch {
+      return errorEnvelope('INTERNAL_ERROR', 'supabase_env_missing', {
+        status: 503,
+        requestId: ctx.requestId,
+      });
+    }
 
     // Corpo opcional: o cron manda só `scheduled_at`. `limit` serve para
     // reprocessar a fila à mão sem esperar o próximo ciclo.
@@ -120,6 +130,9 @@ Deno.serve(
     }
 
     const dispatchUrl = `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/dispatch-webhook`;
+    const serviceRoleKey = getServiceRoleKey(
+      'webhook-outbox-drain encadeia dispatch-webhook sem JWT de usuario',
+    );
 
     let dispatched = 0;
     let failed = 0;
@@ -137,7 +150,7 @@ Deno.serve(
               // service_role (isInternalServiceRequest). Aqui a chamada é
               // máquina-a-máquina: o evento nasceu numa trigger de banco,
               // não há JWT de usuário a propagar.
-              Authorization: `Bearer ${serviceKey}`,
+              Authorization: `Bearer ${serviceRoleKey}`,
               'X-Request-Id': ctx.requestId,
             },
             body: JSON.stringify(buildDispatchBody(row)),

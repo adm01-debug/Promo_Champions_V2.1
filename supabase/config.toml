@@ -124,3 +124,8 @@ verify_jwt = false
 # Sem JWT; autenticação por X-Cron-Secret (isAuthorizedCronRequest) no handler.
 [functions.webhook-outbox-drain]
 verify_jwt = false
+
+# Diagnostico admin-only de secrets de IA/integracoes (F1113).
+# Devolve apenas {presente, tamanho} — nunca o valor. Exige JWT de admin.
+[functions.secrets-health]
+verify_jwt = true

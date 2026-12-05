@@ -26,7 +26,11 @@ Deno.test("handlers reparados são parseáveis e usam contrato HTTP explícito",
 
   const nlq = await readFunction("nlq-query");
   assertNotMatch(nlq, /import\s*\{\s*import\s*\{/);
-  assertMatch(nlq, /import\s*\{\s*fetchWithTimeout\s*\}/);
+  // O nlq-query passou a falar com o gateway por `callAi` (que encapsula
+  // timeout e retry) em vez de chamar `fetchWithTimeout` direto. O contrato
+  // que importa — a função não monta `fetch` cru para a IA — segue guardado.
+  assertMatch(nlq, /import\s*\{\s*callAi\s*\}/);
+  assertNotMatch(nlq, /await\s+fetch\(/);
 });
 
 Deno.test("funções globais provam autorização antes do service_role", async () => {
@@ -41,7 +45,18 @@ Deno.test("funções globais provam autorização antes do service_role", async 
   for (const name of ["calibrate-win-probability"]) {
     const source = await readFunction(name);
     const roleGate = source.indexOf("is_admin_or_manager");
-    const adminClient = source.indexOf("const supabase = createClient");
+    // O cliente admin nasce por getServiceClient desde o gate SEC-08 (service_role
+    // so via helper). O contrato e o mesmo: autorizar antes.
+    //
+    // Medir so o ULTIMO client admin. Estas funcoes tem um client de service_role
+    // anterior ao RBAC por necessidade: ele le o segredo do pg_cron em
+    // _internal_secrets para autenticar o job interno, que nao tem JWT. O client
+    // que executa a operacao privilegiada de verdade vem depois do RBAC.
+    const adminCandidates = [
+      source.lastIndexOf("const supabase = createClient"),
+      source.indexOf("const supabase = getServiceClient("),
+    ];
+    const adminClient = Math.max(...adminCandidates);
     assert(roleGate >= 0 && roleGate < adminClient, `${name}: RBAC ocorre tarde demais`);
     // Formato de erro: envelope de _shared/http-envelope.ts, exigido pelo
     // AGENTS.md §7 para função nova ou tocada. As asserções antigas pediam o

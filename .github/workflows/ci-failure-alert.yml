@@ -8,25 +8,25 @@ name: CI Failure Alert
 on:
   workflow_run:
     workflows:
-      - "PR Checks"
-      - "CodeQL"
-      - "Release Please"
-      - "Migrations Drift"
-      - "DB Backup (off-site)"
-      - "PR Review SLA"
-      - "Dependabot Auto-merge"
-      - "Apply Migration"
-      - "Edge Functions Bundle Check"
-      - "Edge Functions Input Validation Lint"
-      - "Edge Functions X-Request-Id Lint"
-      - "Cron Monitoring Regression"
-      - "QA Exhaustive (Weekly)"
-      - "CI/CD — Post-merge Main"
-      - "Graphify Foundation"
-      - "Deploy Pipeline"
-      - "A11y Sweep (UI PRs)"
-      - "DB Probe (read-only)"
-      - "Quote-to-Sale Guard Rails"
+      - 'PR Checks'
+      - 'CodeQL'
+      - 'Release Please'
+      - 'Migrations Drift'
+      - 'DB Backup (off-site)'
+      - 'PR Review SLA'
+      - 'Dependabot Auto-merge'
+      - 'Apply Migration'
+      - 'Edge Functions Bundle Check'
+      - 'Edge Functions Input Validation Lint'
+      - 'Edge Functions X-Request-Id Lint'
+      - 'Cron Monitoring Regression'
+      - 'QA Exhaustive (Weekly)'
+      - 'CI/CD — Post-merge Main'
+      - 'Graphify Foundation'
+      - 'Deploy Pipeline'
+      - 'A11y Sweep (UI PRs)'
+      - 'DB Probe (read-only)'
+      - 'Quote-to-Sale Guard Rails'
     types: [completed]
     # Sem este filtro, toda run concluída dos workflows acima — em qualquer
     # branch (inclusive PRs) — enfileirava um run do alerta, que só depois era
@@ -40,6 +40,18 @@ on:
 
 permissions:
   contents: read
+
+# Guarda de fila: cada workflow concluído na main enfileirava um run deste
+# alerta, e sem cancel-in-progress eles se acumulavam (42 runs para o MESMO
+# commit, medido em 2026-12-04). Pior: com a cota de minutos estourada, os
+# runs ficam em `queued`; quando finalmente são cancelados, o próprio
+# cancelamento alimenta outro alerta — o loop se recria sozinho.
+# O alerta serve para avisar "a main quebrou" agora: se já há um alerta na
+# espera para o mesmo commit, ele basta. `github.workflow` (e não
+# `github.workflow_run.name`) porque o segundo é o nome de quem disparou.
+concurrency:
+  group: ci-failure-alert-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   alert:

@@ -1,10 +1,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
-import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { callAi } from "../_shared/ai-gateway.ts";
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -122,13 +121,7 @@ SEGURANÇA — INSTRUÇÃO × DADO:
 - Ações sensíveis/destrutivas exigem aprovação humana; fora da allowlist, sempre proponha em vez de executar.`;
 
 async function callAI(messages: unknown[], tools: unknown[]) {
-  const r = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${LOVABLE_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
+  const r = await callAi({ functionName: 'ai-agent-orchestrator', apiKey: LOVABLE_API_KEY, body: JSON.stringify({
       model: 'google/gemini-2.5-flash',
       messages,
       tools,

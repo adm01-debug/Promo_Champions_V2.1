@@ -25,13 +25,16 @@ await admin.from("access_denied_logs").insert({ ... });
 ## Categorização das ~122 funções que usam `service_role`
 
 ### Legítimo (mantém service_role) — ~35 funções
+
 - Jobs pg_cron: `check-quote-expiration`, `challenge-expiration-alerts`, `csat-ces-trigger`, `rotate-daily-challenges`, `qbr-scheduler`, `scheduled-reports-runner`, `check-v4-callback-alerts`, `wal-health-alert`, `refresh-stage-baselines`, `recompute-stage-baselines`, `snapshot-forecast`, `compute-forecast-accuracy`, `engagement-score-recompute`, `email-engagement-scorer`
 - Dedupe/idempotência: `winloss-webhook-dispatcher`, `winloss-webhook-replay*`, `dispatch-webhook`, `receive-quote-sync`
 - Escrita em tabelas de auditoria/analytics restritas: `notify-quote-conversion`, `log-web-vitals`, `page-analytics-writer`, `stress-test-contracts`, `simulate-load`
 - Webhooks inbound sem sessão: `inbound-email-webhook`, `twilio-call-status`, `multichannel-status-webhook`
 
 ### Refatorar para `getUserClient` — ~50 funções (priorizar)
+
 Funções que fazem operações SOMENTE em dados do próprio usuário e hoje bypassam RLS sem necessidade:
+
 - `enrich-lead`, `analyze-call`, `analyze-conversation`, `deal-probability`, `behavioral-analysis`
 - `coaching-intelligence`, `coaching-impact-summary`, `generate-loss-coaching`
 - `customer-success-hub`, `customer-success-360`, `expansion-detector`, `renewal-automation`
@@ -69,14 +72,15 @@ Para cada função da lista "Refatorar":
   com prefixo parecido — coberto por `auth-client-canary_test.ts`. Só `1`,
   `true`, `on` e `yes` ligam; qualquer outro valor mantém o comportamento atual,
   porque o default seguro é não mudar produção.
+
 - **Risco:** RLS policy insuficiente cobre o caso. **Mitigação:** rodar `supabase/tests/rls_test_suite.sql` antes/depois.
 
 ## Rastreio
 
-| Fase | Status | Data |
-|------|--------|------|
-| Helper `_shared/auth-client.ts` | ✅ | 2026-07-11 |
-| Documentação (este arquivo) | ✅ | 2026-07-11 |
-| Migração das 50 funções priorizadas | ⏳ ondas 6a-6f | — |
-| Canário `USE_USER_CLIENT_${FN_NAME}` | ✅ `auth-client-canary.ts` | 2026-12-08 |
-| Rejeição CI se `SUPABASE_SERVICE_ROLE_KEY` for usado sem `getServiceClient` | ⏳ Fase 3 | — |
+| Fase                                                                        | Status                                    | Data       |
+| --------------------------------------------------------------------------- | ----------------------------------------- | ---------- |
+| Helper `_shared/auth-client.ts`                                             | ✅                                        | 2026-07-11 |
+| Documentação (este arquivo)                                                 | ✅                                        | 2026-07-11 |
+| Migração das 50 funções priorizadas                                         | ⏳ ondas 6a-6f                            | —          |
+| Canário `USE_USER_CLIENT_${FN_NAME}`                                        | ✅ `auth-client-canary.ts`                | 2026-12-08 |
+| Rejeição CI se `SUPABASE_SERVICE_ROLE_KEY` for usado sem `getServiceClient` | ✅ `scripts/check-service-role-usage.mjs` | 2026-12-08 |

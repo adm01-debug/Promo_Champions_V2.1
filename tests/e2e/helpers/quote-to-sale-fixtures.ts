@@ -82,6 +82,7 @@ export const test = base.extend<QuoteToSaleFixtures>({
       });
       page.on('pageerror', (err) => {
         try {
+          if (netErrLog.writableEnded) return;
           netErrLog.write(
             `[${new Date().toISOString()}] [pageerror] ${err.name}: ${err.message}\n${err.stack ?? ''}\n`,
           );
@@ -90,6 +91,7 @@ export const test = base.extend<QuoteToSaleFixtures>({
         }
       });
       page.on('requestfailed', (req) => {
+        if (netErrLog.writableEnded) return;
         try {
           netErrLog.write(
             `[${new Date().toISOString()}] [requestfailed] ${req.method()} ${req.url()} — ${req.failure()?.errorText ?? 'unknown'}\n`,
@@ -99,6 +101,11 @@ export const test = base.extend<QuoteToSaleFixtures>({
         }
       });
       page.on('response', (resp) => {
+        // O handler de rede continua vivo depois do teardown: uma resposta em voo
+        // chega quando os streams ja receberam end(), e write() num stream fechado
+        // emite 'error' fora do try/catch ? o teste falha com "write after end" mesmo
+        // tendo passado. Guardar writableEnded evita esse falso negativo.
+        if (netAllLog.writableEnded || netErrLog.writableEnded) return;
         try {
           const line = `[${new Date().toISOString()}] ${resp.status()} ${resp.request().method()} ${resp.url()}\n`;
           netAllLog.write(line);

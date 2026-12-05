@@ -5,8 +5,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import { withRetry, RetryError } from '../_shared/retry.ts';
-import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { callAi } from "../_shared/ai-gateway.ts";
 
 interface Factor { label: string; impact: 'positive' | 'negative' | 'neutral'; detail: string }
 interface ForecastRow {
@@ -81,7 +80,6 @@ Deno.serve(withRequestId('forecast-narrative', async (req, ctx) => {
     });
   }
 
-
   const { data: forecast, error: fErr } = await authClient
     .from('revenue_forecasts')
     .select('period_type,period_start,period_end,commit_amount,best_case_amount,upside_amount,weighted_pipeline,goal_amount,gap_to_goal,confidence_score,deals_count,factors')
@@ -146,7 +144,6 @@ Deno.serve(withRequestId('forecast-narrative', async (req, ctx) => {
     );
   }
 
-
   const factorsText = (forecast.factors ?? [])
     .map((f) => `- [${f.impact.toUpperCase()}] ${f.label}: ${f.detail}`)
     .join('\n') || '(sem fatores registrados)';
@@ -172,10 +169,7 @@ Gere a narrativa executiva.`;
   let aiRes: Response;
   try {
     aiRes = await withRetry(async (_attempt, signal) => {
-      const r = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${lovableApiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const r = await callAi({ functionName: 'forecast-narrative', apiKey: lovableApiKey, body: JSON.stringify({
           model,
           messages: [
             { role: 'system', content: systemPrompt },
@@ -278,7 +272,6 @@ Gere a narrativa executiva.`;
       status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-
 
   const expiresAt = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();
   await serviceClient.from('ai_narrative_cache').upsert(

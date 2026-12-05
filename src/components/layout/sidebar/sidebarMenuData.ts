@@ -402,6 +402,7 @@ export const adminOnlyItems: MenuItem[] = [
     icon: ScrollText,
   },
   { title: 'Telemetria', url: '/admin/telemetria', icon: Activity },
+  { title: 'Saúde dos secrets', url: '/admin/saude-secrets', icon: ShieldCheck },
   { title: 'Playground da API', url: '/admin/ranking-api', icon: KeyRound },
   { title: 'Console de Tarefas & XP', url: '/admin/tarefas', icon: ScrollText },
   { title: 'Audit Trail', url: '/audit-logs', icon: ScrollText },

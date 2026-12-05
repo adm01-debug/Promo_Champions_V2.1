@@ -1,7 +1,6 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { errorEnvelope } from "../_shared/http-envelope.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getStageProbabilities } from "../_shared/stage-probabilities.ts";
 import {
@@ -57,9 +56,8 @@ Deno.serve(withRequestId("calibrate-win-probability", async (req, ctx) => {
     // Job interno do pg_cron chega com apikey + X-Cron-Secret, sem JWT: exigir
     // JWT fazia o agendamento responder 401 e a automacao nunca rodar. Chamada
     // humana continua exigindo JWT + papel privilegiado.
-    const serviceClient = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    const serviceClient = getServiceClient(
+      "calibrate-win-probability: ler o segredo do cron que autoriza o job interno do pg_cron",
     );
     const cronCall = await isAuthorizedCronRequest(req, async () => {
       const { data } = await serviceClient
@@ -83,9 +81,12 @@ Deno.serve(withRequestId("calibrate-win-probability", async (req, ctx) => {
       });
     }
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    // Bypass de RLS deliberado: a calibracao agrega vendas de TODOS os
+    // vendedores para recalcular a probabilidade por estagio, entao o client do
+    // usuario nao serve. Autorizacao ja foi feita acima (cron secret ou
+    // is_admin_or_manager).
+    const supabase = getServiceClient(
+      "calibrate-win-probability: agregar vendas de todos os vendedores no recalculo da probabilidade",
     );
 
     stageBaseline = await getStageProbabilities(supabase);

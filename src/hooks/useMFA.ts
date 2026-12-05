@@ -242,14 +242,43 @@ export const useMFA = () => {
       if (!uid) return false;
 
       try {
+        // Grava o telefone e o código (`setup_sms_mfa`), depois dispara a
+        // entrega. Antes só a RPC rodava e a tela anunciava "código enviado"
+        // sem que nada saísse do servidor.
         const { data, error } = await supabase.rpc('setup_sms_mfa', {
           p_phone: phoneNumber,
         });
 
         if (error) throw error;
         if (userRef.current?.id !== uid) return false;
-        toast.info(`Código enviado para ${phoneNumber}`);
-        return !!data;
+        if (!data) return false;
+
+        const { data: envio, error: envioError } = await supabase.functions.invoke(
+          'mfa-sms-code',
+          { body: {} }
+        );
+
+        if (userRef.current?.id !== uid) return false;
+        if (envioError) throw envioError;
+
+        const status = (envio as { status?: string } | null)?.status;
+        if (status === 'enviado') {
+          toast.success(`Código enviado por SMS para ${phoneNumber}`);
+          return true;
+        }
+        if (status === 'sem_canal_sms') {
+          toast.error(
+            'Envio de SMS não está configurado. Use o autenticador (TOTP) ou peça ao administrador para ativar o canal.'
+          );
+          return false;
+        }
+        if (status === 'aguarde') {
+          toast.info('Aguarde um instante antes de pedir um novo código.');
+          return false;
+        }
+
+        toast.error('Não foi possível enviar o código por SMS');
+        return false;
       } catch (error) {
         if (import.meta.env.DEV) {
           console.error('Error setting up SMS:', error);

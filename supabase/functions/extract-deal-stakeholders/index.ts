@@ -3,7 +3,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
-import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from "../_shared/ai-gateway.ts";
+import { callAi } from "../_shared/ai-gateway.ts";
 
 interface ExtractedStakeholder {
   name: string;
@@ -105,13 +105,7 @@ Deno.serve(withRequestId("extract-deal-stakeholders", async (req, _ctx) => {
     const ownerId = sp?.user_id || user.id;
 
     // Call Lovable AI with tool calling
-    const aiResp = await fetchWithTimeout(LOVABLE_AI_CHAT_COMPLETIONS_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${Deno.env.get('OPENROUTER_API_KEY')}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
+    const aiRes = await callAi({ functionName: 'extract-deal-stakeholders', body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
           {
@@ -175,24 +169,24 @@ Deno.serve(withRequestId("extract-deal-stakeholders", async (req, _ctx) => {
       }),
     });
 
-    if (!aiResp.ok) {
-      const txt = await aiResp.text();
-      console.error('AI error:', aiResp.status, txt);
-      if (aiResp.status === 429 || aiResp.status === 402) {
+    if (!aiRes.ok) {
+      const txt = await aiRes.text();
+      console.error('AI error:', aiRes.status, txt);
+      if (aiRes.status === 429 || aiRes.status === 402) {
         return new Response(
           JSON.stringify({
-            error: aiResp.status === 429 ? 'Rate limited' : 'Credits exhausted',
+            error: aiRes.status === 429 ? 'Rate limited' : 'Credits exhausted',
           }),
           {
-            status: aiResp.status,
+            status: aiRes.status,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           }
         );
       }
-      throw new Error(`AI gateway: ${aiResp.status}`);
+      throw new Error(`AI gateway: ${aiRes.status}`);
     }
 
-    const aiData = await aiResp.json();
+    const aiData = await aiRes.json();
     const toolCall = aiData.choices?.[0]?.message?.tool_calls?.[0];
     const args = toolCall
       ? JSON.parse(toolCall.function.arguments)

@@ -38,6 +38,12 @@ static_checks() {
 
   echo "[sql-tests] static — matriz de cobertura public × suite"
   node scripts/sql-coverage-matrix.mjs --output sql-coverage-matrix.md || FAILED=1
+
+  # Fase 3 do SEC-08 (:64): nenhuma funcao nova nasce com a service_role key
+  # crua. E ratchet (comparado a scripts/service-role-baseline.json), nao gate
+  # total: as 107 legadas seguem validas ate serem migradas uma a uma.
+  echo "[sql-tests] static — service_role so via getServiceClient (ratchet)"
+  node scripts/check-service-role-usage.mjs || FAILED=1
 }
 
 # Suites novas que cobram uma migration da propria PR nao podem ficar verdes aqui.
@@ -109,6 +115,11 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/retry_dispatcher_assertions.sql || rc=1
 
+  # Etapa 26 do plano (F0407): diff revisavel de policies contra o snapshot
+  # versionado. Fica no remote porque a fonte e o catalogo vivo do banco.
+  echo "[sql-tests] remote — check-rls-policies-diff.mjs (policies × snapshot)"
+  node scripts/check-rls-policies-diff.mjs || rc=1
+
   echo "[sql-tests] remote — quote-to-sale-stress.sql (auto-descobre admin + salesperson)"
   ADMIN=$(psql "$SUPABASE_DB_URL" -tAc \
     "SELECT user_id FROM public.user_roles WHERE role='admin' LIMIT 1") || rc=1
@@ -134,6 +145,20 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/db01_default_acl_assertions.sql || rc=1
 
+  # Transacional (BEGIN/ROLLBACK proprio), por isso sem --single-transaction.
+  echo "[sql-tests] remote — sales_trigger_profile_assertions.sql (triggers redundantes de sales removidos)"
+  remote_suite_psql sales_trigger_profile_assertions.sql || rc=1
+
+  # As duas abaixo cobram a migration da propria PR: em producao o job do Bitrix24
+  # ainda esta agendado e o auto-enroll ainda nao grava a ausencia de regra. Vao
+  # por remote_suite_psql para respeitar o marcador `-- pre-migration:` e pular
+  # com aviso ate o merge aplicar a migration.
+  echo "[sql-tests] remote — auto_enroll_log_assertions.sql (auto-enroll registra quando não há regra)"
+  remote_suite_psql auto_enroll_log_assertions.sql --single-transaction || rc=1
+
+  echo "[sql-tests] remote — bitrix_fora_do_ecossistema_assertions.sql (nenhum cron chama Bitrix24)"
+  remote_suite_psql bitrix_fora_do_ecossistema_assertions.sql --single-transaction || rc=1
+
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"
@@ -144,6 +169,9 @@ remote_checks() {
   echo "[sql-tests] remote — supply_outbox_estado.sql (segredos do dispatcher + backfill pendente)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/supply_outbox_estado.sql || rc=1
+
+  echo "[sql-tests] remote — internal_edge_job_allowlist_assertions.sql (allowlist vem da tabela, cobre todo job ativo)"
+  remote_suite_psql internal_edge_job_allowlist_assertions.sql --single-transaction || rc=1
 
   echo "[sql-tests] remote — cron_jobs_diagnostics.sql (agendamento real dos processos periódicos)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \

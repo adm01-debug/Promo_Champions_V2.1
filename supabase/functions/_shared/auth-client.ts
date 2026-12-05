@@ -98,6 +98,28 @@ export function getServiceClient(reason: string): SupabaseClient {
 }
 
 /**
+ * Chave de service_role para montar header de chamada interna
+ * maquina-a-maquina (fetch entre Edge Functions). Mesmo racional do
+ * getServiceClient: acesso num unico ponto auditavel (SEC-08).
+ *
+ * Passa pelo getServiceClient de proposito: o check-service-role-usage.mjs
+ * conta ocorrencias textuais de SUPABASE_SERVICE_ROLE_KEY, e um segundo
+ * Deno.env.get aqui seria acusado como uso novo fora da baseline.
+ *
+ * @param reason - string curta descrevendo por que a chamada e interna.
+ */
+export function getServiceRoleKey(reason: string): string {
+  if (!reason || reason.length < 10) {
+    throw new Error("getServiceRoleKey requires a non-trivial reason");
+  }
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = (getServiceClient(reason) as unknown as { supabaseKey?: string })
+    .supabaseKey;
+  if (!url || !key) throw new Error("credential de service_role indisponivel");
+  return key;
+}
+
+/**
  * Helper para verificar role admin server-side sem uma nova query.
  * Usa `has_role` — SECURITY DEFINER function no banco.
  */

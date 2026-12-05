@@ -1,8 +1,7 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from "../_shared/request-id.ts";
-import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { chunkedIn } from "../_shared/chunked-in.ts";
-import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { recommendedAction } from "./recommended-action.ts";
 import { fatorDeSuporte, TICKET_ABERTO } from "./fator-suporte.ts";
 
@@ -31,9 +30,6 @@ Deno.serve(withRequestId("customer-success-hub", async (req, _ctx) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, serviceKey);
 
     // Autorização: exige usuário autenticado com papel admin/manager (dashboard agrega dados de todas as contas).
     try {
@@ -62,6 +58,13 @@ Deno.serve(withRequestId("customer-success-hub", async (req, _ctx) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Bypass de RLS deliberado e delimitado: o dashboard agrega dados de TODAS
+    // as contas, e as policies de accounts/support_tickets/... liberam so o que
+    // e do proprio vendedor. Chamada depois da autorizacao acima, nunca antes.
+    const supabase = getServiceClient(
+      "customer-success-hub agrega todas as contas para admin/manager; RLS por vendedor esconderia o resto",
+    );
 
     const { data: accounts } = await supabase
       .from('accounts')
