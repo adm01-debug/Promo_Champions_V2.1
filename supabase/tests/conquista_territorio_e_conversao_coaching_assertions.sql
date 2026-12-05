@@ -36,11 +36,21 @@
 
 BEGIN;
 
--- A migration que conserta o trigger so chega ao banco DEPOIS do merge
+-- A migration que conserta a conquista so chega ao banco DEPOIS do merge
 -- (workflow Auto Apply Migrations). O job SQL Suites roda contra producao
--- a cada PR, entao esta suite se declara pre-migration: enquanto o trigger
--- antigo estiver em producao, scripts/run-sql-tests.sh a pula com aviso.
--- pre-migration: SELECT CASE WHEN COALESCE((SELECT pg_get_triggerdef(t.oid) LIKE '%new.status%' FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE c.relname = 'sales' AND t.tgname = 'tr_territory_conquest'), false) THEN 0 ELSE 1 END
+-- a cada PR, entao esta suite se declara pre-migration: enquanto a producao
+-- ainda tiver o handle_territory_conquest antigo, scripts/run-sql-tests.sh a
+-- pula com aviso.
+--
+-- O marcador tem de detectar o QUE ESTA SUITE ASSERE, nao um sintoma qualquer.
+-- Medido em producao (2026-12-05): o trigger antigo tem WHEN `status='won'
+-- OR 'completed'` e grava em territory_history colunas que nao existem
+-- (`event_type`, `description`). Ou seja, as vendas `won` ABORTAM o INSERT e as
+-- `closed` nem disparam. Procurar '%new.status%' na definicao do trigger nao
+-- distingue nada (o trigger antigo ja tem esse texto) e a suite rodava mesmo
+-- assim, medindo o banco errado. O discriminador correto e a existencia da
+-- fonte unica private.sincronizar_territorio, criada por esta migration.
+-- pre-migration: SELECT CASE WHEN COALESCE((SELECT pg_get_functiondef(p.oid) ILIKE '%event_type%' FROM pg_proc p WHERE p.proname = 'sincronizar_territorio' LIMIT 1), false) THEN 0 ELSE 1 END
 
 -- Serializa execuções simultâneas (CI de várias PRs no mesmo banco).
 SELECT pg_advisory_xact_lock(hashtext('supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql'));
@@ -86,7 +96,11 @@ DECLARE
   v_post NUMERIC;
   v_pre_ticket NUMERIC;
 BEGIN
-  SELECT id INTO v_salesperson_id FROM public.salespeople ORDER BY created_at LIMIT 1;
+  -- O vendedor precisa estar ATIVO. Em producao o registro mais antigo
+  -- (f30b3354..., "Administrador Promo Brindes") esta inativo e, com ele, o
+  -- trigger de conquista nunca dispara: o teste mede is_active, nao conquista.
+  SELECT id INTO v_salesperson_id FROM public.salespeople
+   WHERE COALESCE(is_active, true) ORDER BY (auth_user_id IS NOT NULL) DESC, created_at LIMIT 1;
   IF v_salesperson_id IS NULL THEN
     RAISE EXCEPTION 'sem_vendedor_para_o_teste: public.salespeople está vazia';
   END IF;
