@@ -1,4 +1,4 @@
-﻿-- F2519: o trigger de auto-enroll parava em silêncio quando nenhuma regra casava.
+-- F2519: o trigger de auto-enroll parava em silêncio quando nenhuma regra casava.
 --
 -- Estado real (produção, 2026-12-06): public.cadence_enrollment_rules tem 0 linhas
 -- e public.cadences também está vazia. Com isso trg_auto_enroll_on_sale nunca

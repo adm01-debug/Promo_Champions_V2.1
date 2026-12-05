@@ -1,4 +1,4 @@
-﻿-- Bitrix24 está fora do ecossistema de aplicativos.
+-- Bitrix24 está fora do ecossistema de aplicativos.
 --
 -- A função trigger_internal_edge_job() já não aceita 'bitrix24-sync' (a versão
 -- em produção não o lista), mas o job 'bitrix24-sync-hourly' continuava agendado

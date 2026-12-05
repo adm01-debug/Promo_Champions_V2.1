@@ -1,4 +1,4 @@
-﻿-- F2519: o trigger de auto-enroll precisa registrar quando nenhuma regra casa.
+-- F2519: o trigger de auto-enroll precisa registrar quando nenhuma regra casa.
 -- pre-migration: SELECT CASE WHEN position('cadence_auto_enroll_sem_regra' in pg_get_functiondef('private.auto_enroll_in_cadence()'::regprocedure)) > 0 THEN 1 ELSE 0 END
 -- Somente leitura.
 DO $t$

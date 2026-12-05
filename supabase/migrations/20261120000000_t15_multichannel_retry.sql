@@ -1,4 +1,4 @@
-﻿-- T15: habilita retry de envios agendados que falharam com erro transitorio.
+-- T15: habilita retry de envios agendados que falharam com erro transitorio.
 -- Motivo: o processador grava 'processing' no claim, mas o CHECK atual
 -- (scheduled_sends_status_check) nao inclui esse valor -> 23514 em todo claim.
 -- Alem disso, falha transitoria virava 'failed' definitivo, sem reprocessamento.

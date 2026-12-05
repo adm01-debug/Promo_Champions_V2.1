@@ -1,4 +1,4 @@
-﻿-- pg_trgm e pgvector vivem no schema `extensions` neste projeto, mas
+-- pg_trgm e pgvector vivem no schema `extensions` neste projeto, mas
 -- match_semantic / search_products_semantic / search_products_vector declaram
 -- SET search_path = public. Sem `extensions` no path, o Postgres não resolve
 -- similarity() nem o operador de distância <=>, e as três funções falham em
