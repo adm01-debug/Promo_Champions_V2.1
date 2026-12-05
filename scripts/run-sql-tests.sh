@@ -48,7 +48,12 @@ static_checks() {
 suite_aguarda_migration() {
   local file="$1"
   local query
-  query=$(sed -n 's/^-- *pre-migration: *//p' "supabase/tests/$file" | head -1)
+  # Ancorado em '^-- pre-migration:' e SEM tolerar preenchimento antes dos dois
+  # tracos: o cabecalho das suites cita a expressao "se declara pre-migration:"
+  # no meio de uma frase de prosa, e um sed frouxo casava essa linha de
+  # comentario, mandava texto nao-SQL para o psql, a query falhava e a suite
+  # rodava mesmo assim ? o marcador nunca funcionou.
+  query=$(sed -n 's/^-- pre-migration: *//p' "supabase/tests/$file" | head -1)
   [ -z "$query" ] && return 1
   local pronto
   pronto=$(psql "$SUPABASE_DB_URL" -tAc "$query" 2>/dev/null | tr -d '[:space:]')
