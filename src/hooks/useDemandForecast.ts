@@ -241,6 +241,56 @@ export function useDemandForecast() {
     },
   });
 
+  // Projeção manual de demanda: o analista informa a quantidade prevista
+  // para um produto numa data e ela convive com as previsões do modelo
+  // (factors.origem = 'manual').
+  const saveManualProjection = useMutation({
+    mutationFn: async ({
+      productId,
+      forecastDate,
+      predictedQuantity,
+      predictedRevenue,
+      note,
+    }: {
+      productId: string;
+      forecastDate: string;
+      predictedQuantity: number;
+      predictedRevenue?: number;
+      note?: string;
+    }) => {
+      const { data, error } = await supabase
+        .from('demand_forecasts')
+        .insert({
+          product_id: productId,
+          forecast_date: forecastDate,
+          predicted_quantity: predictedQuantity,
+          predicted_revenue: predictedRevenue ?? 0,
+          model_version: 'manual',
+          confidence_score: 1,
+          factors: { origem: 'manual', observacao: note ?? null },
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Projeção salva',
+        description: 'A projeção manual foi registrada com sucesso.',
+      });
+      queryClient.invalidateQueries({ queryKey: ['demand-forecasts'] });
+    },
+    onError: error => {
+      toast({
+        title: 'Erro ao salvar projeção',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
   // Get stock movements history
   const { data: stockMovements } = useQuery({
     queryKey: ['stock-movements'],
@@ -281,5 +331,9 @@ export function useDemandForecast() {
     recordMovement: recordMovement.mutate,
     isRecordingMovement: recordMovement.isPending,
     stockMovements,
+
+    // Projeção manual
+    saveManualProjection: saveManualProjection.mutate,
+    isSavingProjection: saveManualProjection.isPending,
   };
 }

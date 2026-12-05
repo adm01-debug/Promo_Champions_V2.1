@@ -19,6 +19,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { useDemandForecast } from '@/hooks/useDemandForecast';
+import { ManualForecastDialog } from '@/components/analytics/ManualForecastDialog';
 import {
   Table,
   TableBody,
@@ -37,6 +38,8 @@ export function DemandForecastDashboard() {
     forecastsLoading,
     inventoryLevels,
     inventoryLoading,
+    saveManualProjection,
+    isSavingProjection,
   } = useDemandForecast();
 
   const getTrendIcon = (trend: string) => {
@@ -81,14 +84,21 @@ export function DemandForecastDashboard() {
             Análise preditiva de demanda de produtos
           </p>
         </div>
-        <Button
-          onClick={() => generateForecasts()}
-          disabled={isGenerating}
-          className="gap-2"
-        >
-          <RefreshCw className={`h-4 w-4 ${isGenerating ? 'animate-spin' : ''}`} />
-          {isGenerating ? 'Gerando...' : 'Gerar Previsões'}
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <ManualForecastDialog
+            inventoryLevels={inventoryLevels ?? []}
+            onSubmit={saveManualProjection}
+            isSaving={isSavingProjection}
+          />
+          <Button
+            onClick={() => generateForecasts()}
+            disabled={isGenerating}
+            className="gap-2"
+          >
+            <RefreshCw className={`h-4 w-4 ${isGenerating ? 'animate-spin' : ''}`} />
+            {isGenerating ? 'Gerando...' : 'Gerar Previsões'}
+          </Button>
+        </div>
       </div>
 
       {/* Summary Cards */}
