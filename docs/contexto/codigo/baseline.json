@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1f90a7ae64551d8ad774f9b3fc7cf0bdc27f2a2a",
+  "commit": "c3120913e3988c905442ad06906b11366afd2918",
   "branch": "main",
-  "data_commit": "2026-12-05T14:42:20-03:00",
+  "data_commit": "2026-12-05T14:44:09-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c312091",
+    "data": "2026-12-05",
+    "assunto": "fix(cron): allowlist em tabela nao e sobrescrita por migration antiga + snapshot (#982)"
+   },
    {
     "sha": "1f90a7a",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "651ed5a",
     "data": "2026-12-04",
     "assunto": "fix(suppliers): painel de alertas de preco deixa de ficar desatualizado (#920)"
-   },
-   {
-    "sha": "4d646b4",
-    "data": "2026-12-04",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#961)"
    }
   ],
-  "arquivos_mudados_7d": 636,
+  "arquivos_mudados_7d": 628,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",

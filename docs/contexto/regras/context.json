@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1f90a7ae64551d8ad774f9b3fc7cf0bdc27f2a2a",
+  "sha": "c3120913e3988c905442ad06906b11366afd2918",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 17:59 UTC",
+  "generated_at": "2026-12-05 18:22 UTC",
   "files_total": 3973,
   "code_files": 3589,
-  "code_lines": 518747
+  "code_lines": 518689
  },
  "version": "1.3.2",
- "facts_hash": "da97cfc9b9f311bf",
+ "facts_hash": "8c6677ce37c02fcb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -111538,7 +111538,7 @@
   {
    "module": "supabase/migrations",
    "files": 765,
-   "lines": 67180,
+   "lines": 67119,
    "tables": [
     "user_permissions_cache"
    ],
@@ -111638,7 +111638,7 @@
   {
    "module": "supabase/tests",
    "files": 21,
-   "lines": 2432,
+   "lines": 2435,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -126412,14 +126412,6 @@
    {
     "file": "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
     "msg": ",\n      "
-   },
-   {
-    "file": "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
-    "msg": ",\n      "
-   },
-   {
-    "file": "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
-    "msg": ",\n      -- máquina de vendas (Onda 1)\n      "
    },
    {
     "file": "tests/migrations/canonical_hardening_contract_test.ts",
@@ -174572,10 +174564,6 @@
    },
    {
     "file": "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
-    "call": "notify"
-   },
-   {
-    "file": "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
     "call": "notify"
    },
    {
@@ -312245,14 +312233,7 @@
   },
   "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql": {
    "path": "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
-   "lines": 101,
-   "errors": [
-    ",\n      ",
-    ",\n      -- máquina de vendas (Onda 1)\n      "
-   ],
-   "side_effects": [
-    "notify"
-   ]
+   "lines": 38
   },
   "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql": {
    "path": "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
@@ -312260,7 +312241,7 @@
   },
   "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql": {
    "path": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
-   "lines": 151,
+   "lines": 153,
    "side_effects": [
     "notify"
    ],
@@ -312286,7 +312267,7 @@
   },
   "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql": {
    "path": "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
-   "lines": 20,
+   "lines": 23,
    "is_test": true
   },
   "supabase/tests/canonical_post_migration_assertions.sql": {
@@ -314478,10 +314459,21 @@
   }
  },
  "git": {
-  "sha": "1f90a7ae64551d8ad774f9b3fc7cf0bdc27f2a2a",
+  "sha": "c3120913e3988c905442ad06906b11366afd2918",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "c312091",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(cron): allowlist em tabela nao e sobrescrita por migration antiga + snapshot (#982)",
+    "files": [
+     "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
+     "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
+     "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql"
+    ]
+   },
    {
     "sha": "1f90a7a",
     "date": "2026-12-05",
@@ -314882,41 +314874,6 @@
      "src/test/action-items-viram-tarefas.test.ts",
      "supabase/migrations/20261202180000_action_items_viram_tarefas.sql"
     ]
-   },
-   {
-    "sha": "56ab90a",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "ci: fixa os jobs em ubuntu-24.04 porque o label ubuntu-latest parou de receber runner (#895)",
-    "files": [
-     ".github/workflows/a11y-sweep.yml",
-     ".github/workflows/apply-migration.yml",
-     ".github/workflows/auto-apply-migrations.yml",
-     ".github/workflows/automation-local.yml",
-     ".github/workflows/ci-failure-alert.yml",
-     ".github/workflows/codeql.yml",
-     ".github/workflows/cron-monitoring.yml",
-     ".github/workflows/db-backup.yml",
-     ".github/workflows/db-probe.yml",
-     ".github/workflows/dependabot-automerge.yml",
-     ".github/workflows/dependabot-fix-lockfile.yml",
-     ".github/workflows/deploy.yml",
-     ".github/workflows/edge-functions-bundle.yml",
-     ".github/workflows/edge-functions-input-validation.yml",
-     ".github/workflows/edge-functions-request-id.yml",
-     ".github/workflows/graphify.yml",
-     ".github/workflows/main.yml",
-     ".github/workflows/migrations-drift.yml",
-     ".github/workflows/pr-checks.yml",
-     ".github/workflows/pr-review-sla.yml",
-     ".github/workflows/provisionar-secret-design-sync.yml",
-     ".github/workflows/provisionar-secret-finance-credito.yml",
-     ".github/workflows/provisionar-secret-resend.yml",
-     ".github/workflows/provisionar-secret-supply-webhook.yml",
-     ".github/workflows/qa-exhaustive.yml",
-     ".github/workflows/quote-to-sale-e2e.yml",
-     ".github/workflows/release-please.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -314925,8 +314882,16 @@
     4
    ],
    [
-    ".github/workflows/pr-checks.yml",
-    3
+    "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
+    2
+   ],
+   [
+    "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
+    2
+   ],
+   [
+    "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
+    2
    ],
    [
     "docs/estado/policies-snapshot.json",
@@ -314946,10 +314911,6 @@
    ],
    [
     "package.json",
-    2
-   ],
-   [
-    ".github/workflows/ci-failure-alert.yml",
     2
    ],
    [
@@ -314977,7 +314938,7 @@
     2
    ],
    [
-    ".github/workflows/db-backup.yml",
+    ".github/workflows/pr-checks.yml",
     2
    ],
    [
@@ -314994,10 +314955,6 @@
    ],
    [
     ".release-please-manifest.json",
-    1
-   ],
-   [
-    "CHANGELOG.md",
     1
    ]
   ]

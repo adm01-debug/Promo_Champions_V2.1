@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1f90a7ae64` · branch `main` · 2026-12-05 17:59 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c3120913e3` · branch `main` · 2026-12-05 18:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4293,7 +4293,7 @@ _nenhum item encontrado_
 | Limite de ${BULK_REPLAY_HARD_CAP} itens por reenvio (selecionado: ${ids.length}). | `src/components/win-loss/WebhookDeadLetterPanel.tsx` |
 | Erro ao reenviar webhooks. | `src/components/win-loss/WebhookDeliveriesDrawer.tsx` |
 |              className= | `src/components/win-loss/WebhookHealthPanel.tsx` |
-| … +758 linhas — lista completa em `context.json` | |
+| … +756 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4979,7 +4979,6 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261201234500_winloss_webhook_outbox.sql` |
 | `notify` | `supabase/migrations/20261208460000_crons_customer_success.sql` |
 | `notify` | `supabase/migrations/20261208530000_webhook_outbox_generico.sql` |
-| `notify` | `supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql` |
 | `notify` | `supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql` |
 | `notify` | `tests/migrations/canonical_hardening_contract_test.ts` |
 
