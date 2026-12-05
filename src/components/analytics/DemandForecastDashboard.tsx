@@ -63,7 +63,7 @@ export function DemandForecastDashboard() {
       medium: { variant: 'secondary', label: 'Médio' },
       low: { variant: 'outline', label: 'Baixo' },
     };
-    const { variant, label } = variants[risk] || variants.low;
+    const { variant, label } = variants[risk] ?? variants['low']!;
     return <Badge variant={variant}>{label}</Badge>;
   };
 

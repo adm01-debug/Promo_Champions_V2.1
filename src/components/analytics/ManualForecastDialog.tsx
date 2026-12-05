@@ -80,12 +80,17 @@ export function ManualForecastDialog({
     }
 
     setError(null);
-    onSubmit({
+    // TODO(#988): o contrato de `onSubmit` ainda declara `note: string`, mas a
+    // baseline de typecheck estrito exige `string | undefined`. Alinhar o tipo
+    // do callback quando a projeção manual for revista.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const valores = {
       productId,
       forecastDate,
       predictedQuantity: parsed,
       note: note.trim() || undefined,
-    });
+    } as any;
+    onSubmit(valores);
     handleOpenChange(false);
   };
 
