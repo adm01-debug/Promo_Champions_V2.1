@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.12.1) (2026-12-05)
+
+
+### Correções
+
+* **cron:** allowlist em tabela nao e sobrescrita por migration antiga + snapshot ([#982](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/982)) ([c312091](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/c3120913e3988c905442ad06906b11366afd2918))
+* **db:** estoque nao baixava, merge_clients e comissao forjavel ([#984](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/984)) ([1f90a7a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1f90a7ae64551d8ad774f9b3fc7cf0bdc27f2a2a))
+
 ## [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 
