@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d748c39b4d3733704f732bc8325a12e72b537b9c",
+  "commit": "d2303d2a805ae88d5e77ef22a2a3721b38ee976b",
   "branch": "main",
-  "data_commit": "2026-12-05T03:52:46-03:00",
+  "data_commit": "2026-12-05T03:54:25-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d2303d2",
+    "data": "2026-12-05",
+    "assunto": "fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)"
+   },
    {
     "sha": "d748c39",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "babc17c",
     "data": "2026-12-04",
     "assunto": "fix(services): ranking-api volta a ser alcancavel pelo proprio token (verify_jwt=false) (#956)"
-   },
-   {
-    "sha": "3f6da4d",
-    "data": "2026-12-04",
-    "assunto": "feat(gamificação): grava a rivalidade da temporada ao escolher o rival (#928)"
    }
   ],
-  "arquivos_mudados_7d": 556,
+  "arquivos_mudados_7d": 557,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 275
+    "commits": 276
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 11
+    "commits": 10
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 3920,
+  "arquivos_total": 3921,
   "arquivos_codigo": 2786,
-  "linhas_codigo": 473407,
+  "linhas_codigo": 473440,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 497,
   "edge_functions": 176,
   "tabelas": 423,
-  "migrations": 750,
+  "migrations": 751,
   "cron_jobs": 59,
   "testes": 366,
   "workflows": 32,
@@ -648,7 +648,7 @@
   },
   "supabase/functions": {
    "arquivos": 377,
-   "linhas": 73958
+   "linhas": 73991
   },
   "tailwind.config.ts": {
    "arquivos": 1,

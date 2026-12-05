@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d748c39b4d` · branch `main` · 2026-12-05 06:53 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d2303d2a80` · branch `main` · 2026-12-05 06:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4288,7 +4288,7 @@ _nenhum item encontrado_
 | Limite de ${BULK_REPLAY_HARD_CAP} itens por reenvio (selecionado: ${ids.length}). | `src/components/win-loss/WebhookDeadLetterPanel.tsx` |
 | Erro ao reenviar webhooks. | `src/components/win-loss/WebhookDeliveriesDrawer.tsx` |
 |              className= | `src/components/win-loss/WebhookHealthPanel.tsx` |
-| … +743 linhas — lista completa em `context.json` | |
+| … +745 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5275,4 +5275,4 @@ _nenhum item encontrado_
 | Refresh token — apenas chamadas internas (service_role) ou admin/manager. | `supabase/functions/bitrix24-oauth/index.ts` |
 | callback não pode anunciar "autorizado" e o `?action=refresh` não pode | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
 | * Cliente mínimo exigido para gravar: facilita o teste sem service_role. */ | `supabase/functions/bitrix24-oauth/persistencia-tokens.ts` |
-| … +250 linhas — lista completa em `context.json` | |
+| … +251 linhas — lista completa em `context.json` | |

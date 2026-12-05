@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 750,
+ "migrations": 751,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -385,6 +385,7 @@
   "fn_test_cleanup_dedupe_privileges",
   "fn_test_mark_cron_failure",
   "fn_test_simulate_stalled_check",
+  "fn_wal_health_interno",
   "fn_website_visitor_log_consent",
   "generate_api_token",
   "generate_cadence_tasks",
@@ -50869,6 +50870,11 @@
   },
   {
    "nome": "fn_record_conversion_attempt",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_wal_health_interno",
    "definida": true,
    "usada_em": 1
   },

@@ -6585,16 +6585,17 @@
    "nome": "wal-health-alert",
    "entrada": "supabase/functions/wal-health-alert/index.ts",
    "arquivos": 1,
-   "linhas": 299,
+   "linhas": 332,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
-    "_internal_secrets",
-    "v_platform_wal_health"
+    "_internal_secrets"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "fn_wal_health_interno"
+   ],
    "env": [
     "SLACK_WEBHOOK_URL",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -6613,7 +6614,8 @@
     "fetch-with-timeout.ts",
     "pg-size.ts",
     "request-id.ts",
-    "retry.ts"
+    "retry.ts",
+    "validation.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],

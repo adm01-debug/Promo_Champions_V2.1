@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d748c39b4d3733704f732bc8325a12e72b537b9c",
+  "sha": "d2303d2a805ae88d5e77ef22a2a3721b38ee976b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 06:53 UTC",
-  "files_total": 3924,
-  "code_files": 3555,
-  "code_lines": 514116
+  "generated_at": "2026-12-05 06:55 UTC",
+  "files_total": 3925,
+  "code_files": 3556,
+  "code_lines": 514214
  },
  "version": "1.3.2",
- "facts_hash": "f1fce7c65622dccd",
+ "facts_hash": "30b12805aef68ece",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   "languages": {
    ".tsx": 1457,
    ".ts": 1247,
-   ".sql": 769,
+   ".sql": 770,
    ".mjs": 72,
    ".js": 6,
    ".py": 5,
@@ -53483,6 +53483,19 @@
      "v_n"
     ]
    },
+   "fn_wal_health_interno": {
+    "args": "",
+    "returns": "SETOF public.v_platform_wal_health",
+    "lang": "sql",
+    "src": "supabase/migrations/20261208440000_wal_health_leitura_interna.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT * FROM public.v_platform_wal_health;",
+    "raises": [],
+    "tables": [
+     "v_platform_wal_health"
+    ]
+   },
    "_revoga_anon_em_ddl": {
     "args": "",
     "returns": "event_trigger",
@@ -69053,6 +69066,7 @@
    "supabase/migrations/20261208160000_support_tickets_unique_nao_parcial.sql",
    "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
    "supabase/migrations/20261208400000_retencao_cron_failure_alerts.sql",
+   "supabase/migrations/20261208440000_wal_health_leitura_interna.sql",
    "supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql",
    "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
    "supabase/schema.sql",
@@ -75233,6 +75247,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_wal_health_interno",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261208440000_wal_health_leitura_interna.sql"
    },
    {
     "kind": "revoke",
@@ -102870,8 +102892,7 @@
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "_internal_secrets",
-     "edge_retry_events",
-     "v_platform_wal_health"
+     "edge_retry_events"
     ],
     "env": [
      "SLACK_WEBHOOK_URL",
@@ -102889,8 +102910,9 @@
      ",\n      });\n      if (escal.slack === ",
      ",\n    async () => {\n      await withRetry(\n        async (_attempt, signal) => {\n          const res = await fetchWithTimeout(webhook, {\n            method: ",
      ", async (req, ctx) => {\n    const corsHeaders = getCorsHeaders(req);\n    if (req.method === ",
+     "fn_wal_health_interno returned no rows",
      "slack webhook ${res.status}: ${body.slice(0, 200)}",
-     "v_platform_wal_health returned no rows"
+     "wal_health_rpc: ${error.message}"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -110379,7 +110401,7 @@
   {
    "module": "supabase/functions",
    "files": 377,
-   "lines": 73958,
+   "lines": 73991,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -110562,7 +110584,6 @@
     "v4_callback_alert_settings",
     "v4_callback_alerts",
     "v4_callback_dead_letters",
-    "v_platform_wal_health",
     "v_web_vitals_p75",
     "web_vitals_samples",
     "webauthn_challenges",
@@ -110732,8 +110753,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 750,
-   "lines": 64809,
+   "files": 751,
+   "lines": 64874,
    "tables": [
     "user_permissions_cache"
    ],
@@ -115117,11 +115138,6 @@
      "src/hooks/admin/useV4Callbacks.ts"
     ]
    },
-   "v_platform_wal_health": {
-    "select": [
-     "supabase/functions/wal-health-alert/index.ts"
-    ]
-   },
    "v_quote_to_sale_invariants": {
     "select": [
      "src/hooks/admin/useQuoteToSaleInvariants.ts"
@@ -117234,14 +117250,6 @@
     "failed",
     "sent_ok"
    ],
-   "v_platform_wal_health": [
-    "active_slots",
-    "inactive_slots",
-    "long_running_tx_count",
-    "max_slot_lag_bytes",
-    "oldest_tx_age_seconds",
-    "wal_dir_size"
-   ],
    "v_web_vitals_p75": [
     "budget_p75",
     "day",
@@ -118545,6 +118553,9 @@
    ],
    "fn_record_conversion_attempt": [
     "supabase/functions/notify-quote-conversion/index.ts"
+   ],
+   "fn_wal_health_interno": [
+    "supabase/functions/wal-health-alert/index.ts"
    ],
    "generate_api_token": [
     "src/hooks/useApiTokens.ts"
@@ -125265,11 +125276,15 @@
    },
    {
     "file": "supabase/functions/wal-health-alert/index.ts",
+    "msg": "fn_wal_health_interno returned no rows"
+   },
+   {
+    "file": "supabase/functions/wal-health-alert/index.ts",
     "msg": "slack webhook ${res.status}: ${body.slice(0, 200)}"
    },
    {
     "file": "supabase/functions/wal-health-alert/index.ts",
-    "msg": "v_platform_wal_health returned no rows"
+    "msg": "wal_health_rpc: ${error.message}"
    },
    {
     "file": "supabase/functions/webauthn/index.ts",
@@ -125542,6 +125557,10 @@
    {
     "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
     "msg": ",\n      "
+   },
+   {
+    "file": "supabase/migrations/20261208440000_wal_health_leitura_interna.sql",
+    "msg": " responde 500 em 100% das execucoes.\n--\n-- CAUSA (medida em producao em 04/12/2026, projeto usyxfpqlsspldubptrdl)\n--\n-- "
    },
    {
     "file": "tests/migrations/canonical_hardening_contract_test.ts",
@@ -127898,6 +127917,10 @@
    {
     "file": "supabase/functions/wal-health-alert/index.ts",
     "text": "Autorização: apenas chamada interna (service_role ou X-Cron-Secret do pg_cron)."
+   },
+   {
+    "file": "supabase/functions/wal-health-alert/index.ts",
+    "text": "`service_role`, então a leitura voltava 42501 \"permission denied for"
    },
    {
     "file": "supabase/functions/wal-health-alert/index.ts",
@@ -194241,6 +194264,19 @@
      "v_n"
     ]
    },
+   "fn_wal_health_interno": {
+    "args": "",
+    "returns": "SETOF public.v_platform_wal_health",
+    "lang": "sql",
+    "src": "supabase/migrations/20261208440000_wal_health_leitura_interna.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT * FROM public.v_platform_wal_health;",
+    "raises": [],
+    "tables": [
+     "v_platform_wal_health"
+    ]
+   },
    "_revoga_anon_em_ddl": {
     "args": "",
     "returns": "event_trigger",
@@ -206809,6 +206845,7 @@
    "supabase/migrations/20261202090000_roteamento_de_lead_dispara_na_venda.sql",
    "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql",
    "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
+   "supabase/migrations/20261208440000_wal_health_leitura_interna.sql",
    "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -206942,6 +206979,7 @@
    "fn_test_cleanup_cron_alerts",
    "fn_test_mark_cron_failure",
    "fn_test_simulate_stalled_check",
+   "fn_wal_health_interno",
    "generate_api_token",
    "generate_cadence_tasks",
    "generate_device_fingerprint",
@@ -212898,6 +212936,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_wal_health_interno",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261208440000_wal_health_leitura_interna.sql"
    },
    {
     "kind": "revoke",
@@ -304417,14 +304463,10 @@
   },
   "supabase/functions/wal-health-alert/index.ts": {
    "path": "supabase/functions/wal-health-alert/index.ts",
-   "lines": 299,
+   "lines": 332,
    "tables": [
     {
      "table": "_internal_secrets",
-     "op": "select"
-    },
-    {
-     "table": "v_platform_wal_health",
      "op": "select"
     }
    ],
@@ -304432,16 +304474,11 @@
     "_internal_secrets": [
      "key",
      "value"
-    ],
-    "v_platform_wal_health": [
-     "active_slots",
-     "inactive_slots",
-     "long_running_tx_count",
-     "max_slot_lag_bytes",
-     "oldest_tx_age_seconds",
-     "wal_dir_size"
     ]
    },
+   "rpc": [
+    "fn_wal_health_interno"
+   ],
    "env": [
     "SLACK_WEBHOOK_URL",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -304455,8 +304492,9 @@
     ",\n      });\n      if (escal.slack === ",
     ",\n    async () => {\n      await withRetry(\n        async (_attempt, signal) => {\n          const res = await fetchWithTimeout(webhook, {\n            method: ",
     ", async (req, ctx) => {\n    const corsHeaders = getCorsHeaders(req);\n    if (req.method === ",
+    "fn_wal_health_interno returned no rows",
     "slack webhook ${res.status}: ${body.slice(0, 200)}",
-    "v_platform_wal_health returned no rows"
+    "wal_health_rpc: ${error.message}"
    ],
    "params": [
     {
@@ -304492,6 +304530,7 @@
    ],
    "rule_comments": [
     "Autorização: apenas chamada interna (service_role ou X-Cron-Secret do pg_cron).",
+    "`service_role`, então a leitura voltava 42501 \"permission denied for",
     "`NaN > limite` é sempre false: o alerta de lag jamais subia.",
     "Replication slot lag* — ${bytes(slotLag)} (limite ${",
     "WAL size acima do limite* — ${bytes(walSize)} (limite ${"
@@ -310067,6 +310106,14 @@
    "path": "supabase/migrations/20261208400000_retencao_cron_failure_alerts.sql",
    "lines": 19
   },
+  "supabase/migrations/20261208440000_wal_health_leitura_interna.sql": {
+   "path": "supabase/migrations/20261208440000_wal_health_leitura_interna.sql",
+   "lines": 65,
+   "errors": [
+    " responde 500 em 100% das execucoes.\n--\n-- CAUSA (medida em producao em 04/12/2026, projeto usyxfpqlsspldubptrdl)\n--\n-- "
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql": {
    "path": "supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql",
    "lines": 172,
@@ -312248,10 +312295,20 @@
   }
  },
  "git": {
-  "sha": "d748c39b4d3733704f732bc8325a12e72b537b9c",
+  "sha": "d2303d2a805ae88d5e77ef22a2a3721b38ee976b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d2303d2",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)",
+    "files": [
+     "supabase/functions/wal-health-alert/index.ts",
+     "supabase/migrations/20261208440000_wal_health_leitura_interna.sql"
+    ]
+   },
    {
     "sha": "d748c39",
     "date": "2026-12-05",
@@ -312587,16 +312644,6 @@
      "src/pages/admin/AdminQuoteConversionsPage.tsx",
      "supabase/migrations/20261204020000_cron_deal_risk_passa_pelo_dispatcher.sql"
     ]
-   },
-   {
-    "sha": "b37e628",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(ci): destrava o Lint & Type Check que bloqueia todas as PRs (TS2550 + ratchet) (#959)",
-    "files": [
-     "package.json",
-     "src/lib/navigationGuard.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -312615,6 +312662,14 @@
    [
     ".github/workflows/migrations-drift.yml",
     2
+   ],
+   [
+    "supabase/functions/wal-health-alert/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261208440000_wal_health_leitura_interna.sql",
+    1
    ],
    [
     "src/hooks/useLeadScoring.ts",
@@ -312670,14 +312725,6 @@
    ],
    [
     "src/components/quotes/QuoteDetailDialog.tsx",
-    1
-   ],
-   [
-    "supabase/functions/_shared/quote-pdf-url.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/quote-pdf-url_test.ts",
     1
    ]
   ]

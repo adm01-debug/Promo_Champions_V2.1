@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)",
    "fix(sales): forecast deixa de zerar o score e gate novo barra tabela inexistente (#960)",
    "fix(bitrix24): so anuncia autorizado quando o par de tokens novo foi gravado (#978)",
    "chore(types): remove a interface Achievement, que nao tem consumidor (#977)",
-   "fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)",
-   "fix(seguranca): resgata auditoria que engolia falha e revoga anon em DDL novo (ex-#947) (#970)"
+   "fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

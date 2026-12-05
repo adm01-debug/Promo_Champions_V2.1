@@ -14059,7 +14059,8 @@
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/pg-size.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/retry.ts"
+   "supabase/functions/_shared/retry.ts",
+   "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/webauthn/index.ts": [
    "supabase/functions/_shared/cors.ts",
