@@ -170,6 +170,9 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/supply_outbox_estado.sql || rc=1
 
+  echo "[sql-tests] remote — internal_edge_job_allowlist_assertions.sql (allowlist vem da tabela, cobre todo job ativo)"
+  remote_suite_psql internal_edge_job_allowlist_assertions.sql --single-transaction || rc=1
+
   echo "[sql-tests] remote — cron_jobs_diagnostics.sql (agendamento real dos processos periódicos)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/cron_jobs_diagnostics.sql || rc=1
