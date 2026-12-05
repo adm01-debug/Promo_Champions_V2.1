@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (2716)",
    "SQL (786)",
-   "Markdown (250)",
+   "Markdown (254)",
    "JavaScript (81)",
    "JSON (35)",
    "YAML (34)",
@@ -43,7 +43,7 @@
  "workspaces": [],
  "package": {
   "nome": "promo-champions-v2",
-  "versao": "1.11.0",
+  "versao": "1.12.0",
   "scripts": {
    "a11y:report": "A11Y_REPORT_ONLY=1 playwright test -c playwright.a11y.config.ts",
    "a11y:sweep": "playwright test -c playwright.a11y.config.ts",
@@ -1216,7 +1216,7 @@
   {
    "arquivo": "CHANGELOG.md",
    "titulo": "Changelog",
-   "linhas": 383
+   "linhas": 431
   },
   {
    "arquivo": "CLAUDE.md",
@@ -1507,7 +1507,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/auditoria",
-   "arquivos_md": 46
+   "arquivos_md": 50
   },
   {
    "pasta": "docs/estado",
@@ -1570,7 +1570,7 @@
    "arquivos_md": 1
   }
  ],
- "changelog_topo": "[1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)",
+ "changelog_topo": "[1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)",
  "env": {
   "declaradas_no_env_example": [
    "VITE_SUPABASE_PUBLISHABLE_KEY",

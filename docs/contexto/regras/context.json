@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "b7d0d3819b6de853bec318b5dd0b6ee612674d3f",
+  "sha": "9a851b2ca1341ed84634f3be296812bba461cccd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 13:03 UTC",
-  "files_total": 3960,
+  "generated_at": "2026-12-05 17:29 UTC",
+  "files_total": 3970,
   "code_files": 3586,
   "code_lines": 518466
  },
@@ -314441,10 +314441,40 @@
   }
  },
  "git": {
-  "sha": "b7d0d3819b6de853bec318b5dd0b6ee612674d3f",
+  "sha": "9a851b2ca1341ed84634f3be296812bba461cccd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "9a851b2",
+    "date": "2026-12-05",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.12.0 (#793)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "007abe1",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "docs: auditoria consolidada do que falta para concluir o sistema (05/12) (#981)",
+    "files": [
+     "docs/auditoria/auditoria-consolidada-2026-12-05/README.md",
+     "docs/auditoria/auditoria-consolidada-2026-12-05/decisoes-do-dono.md",
+     "docs/auditoria/auditoria-consolidada-2026-12-05/delta-merges-05-12.csv",
+     "docs/auditoria/auditoria-consolidada-2026-12-05/fechados-hoje.csv",
+     "docs/auditoria/auditoria-consolidada-2026-12-05/inventario-edge-functions.csv",
+     "docs/auditoria/auditoria-consolidada-2026-12-05/itens.csv",
+     "docs/auditoria/auditoria-consolidada-2026-12-05/plano-qa-255-etapas.csv",
+     "docs/auditoria/auditoria-consolidada-2026-12-05/por-modulo.md",
+     "docs/auditoria/auditoria-consolidada-2026-12-05/quebrado-agora.md",
+     "docs/auditoria/auditoria-consolidada-2026-12-05/refutados.csv"
+    ]
+   },
    {
     "sha": "b7d0d38",
     "date": "2026-12-05",
@@ -314847,26 +314877,6 @@
      ".github/workflows/pr-checks.yml",
      ".github/workflows/types-sync.yml"
     ]
-   },
-   {
-    "sha": "9bcaf09",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(db): crons de risco e retry passam pelo dispatcher com auth (#918)",
-    "files": [
-     "supabase/migrations/20261202170000_crons_de_risco_e_retry_usam_o_dispatcher.sql"
-    ]
-   },
-   {
-    "sha": "7bf60af",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(lgpd): varredura automatica de PII em JSONB livre (F2720) (#958)",
-    "files": [
-     "docs/LGPD.md",
-     "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
-     "supabase/tests/jsonb_pii_varredura_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -314877,6 +314887,14 @@
    [
     "src/integrations/supabase/types.ts",
     3
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
    ],
    [
     ".github/workflows/ci-failure-alert.yml",
@@ -314919,35 +314937,27 @@
     2
    ],
    [
-    "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
+    ".release-please-manifest.json",
     1
    ],
    [
-    "docs/SECURITY.md",
+    "CHANGELOG.md",
     1
    ],
    [
-    "docs/estado/policies-snapshot.json",
+    "docs/auditoria/auditoria-consolidada-2026-12-05/README.md",
     1
    ],
    [
-    "docs/execucao/PROFILING_SALES_2026-12-06.md",
+    "docs/auditoria/auditoria-consolidada-2026-12-05/decisoes-do-dono.md",
     1
    ],
    [
-    "docs/execucao/STATUS_100_ETAPAS_2026-08-30.md",
+    "docs/auditoria/auditoria-consolidada-2026-12-05/delta-merges-05-12.csv",
     1
    ],
    [
-    "package.json",
-    1
-   ],
-   [
-    "scripts/automation.config.json",
-    1
-   ],
-   [
-    "scripts/check-rls-policies-diff.mjs",
+    "docs/auditoria/auditoria-consolidada-2026-12-05/fechados-hoje.csv",
     1
    ]
   ]

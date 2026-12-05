@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(main): release 1.12.0 (#793)",
+   "docs: auditoria consolidada do que falta para concluir o sistema (05/12) (#981)",
    "feat: resgata a pilha de 11 PRs do agente (MFA SMS, ai-gateway, secrets-health, Bitrix fora do cron, etapa 26) (#965)",
    "docs: reverificação das pendências catalogadas em 05/12 (#980)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#979)",
-   "fix(db): conquista, coaching e território param de ignorar a venda closed (#962)",
-   "fix(cron): agenda os 6 crons que as branches de agente nunca agendaram (#976)"
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#979)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

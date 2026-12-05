@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b7d0d3819b6de853bec318b5dd0b6ee612674d3f",
+  "commit": "9a851b2ca1341ed84634f3be296812bba461cccd",
   "branch": "main",
-  "data_commit": "2026-12-05T09:51:15-03:00",
+  "data_commit": "2026-12-05T17:22:56Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9a851b2",
+    "data": "2026-12-05",
+    "assunto": "chore(main): release 1.12.0 (#793)"
+   },
+   {
+    "sha": "007abe1",
+    "data": "2026-12-05",
+    "assunto": "docs: auditoria consolidada do que falta para concluir o sistema (05/12) (#981)"
+   },
    {
     "sha": "b7d0d38",
     "data": "2026-12-05",
@@ -121,19 +131,9 @@
     "sha": "6c88fbf",
     "data": "2026-12-04",
     "assunto": "fix(services): helpdesk-sync para de jogar todo ticket na primeira conta (#877)"
-   },
-   {
-    "sha": "717733a",
-    "data": "2026-12-04",
-    "assunto": "fix(db): verificacao de TOTP volta a enxergar a pgcrypto (#885)"
-   },
-   {
-    "sha": "7d676be",
-    "data": "2026-12-04",
-    "assunto": "fix(db): vendedor para de escrever o proprio saldo de giros e de forjar login (#888)"
    }
   ],
-  "arquivos_mudados_7d": 624,
+  "arquivos_mudados_7d": 633,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "package.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "deno.lock",
@@ -230,15 +230,15 @@
     "mudancas": 9
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 8
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "CHANGELOG.md",
     "mudancas": 7
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 277
+    "commits": 276
    },
    {
     "autor": "dependabot[bot]",
@@ -309,12 +309,12 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 11
+    "commits": 12
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 3956,
+  "arquivos_total": 3966,
   "arquivos_codigo": 2800,
   "linhas_codigo": 475266,
   "rotas": 175,
@@ -331,7 +331,7 @@
   "testes": 374,
   "workflows": 32,
   "scripts": 80,
-  "docs_md": 250
+  "docs_md": 254
  },
  "por_pasta": {
   "commitlint.config.js": {
