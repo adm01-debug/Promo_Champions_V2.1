@@ -22,79 +22,16 @@ $fn$;
 -- voltaria a funcionar e o teste `bitrix_fora_do_ecossistema_assertions.sql`
 -- seguia vermelho em produção (medido: position(...) = 1 na função vigente).
 -- O corpo abaixo é idêntico ao vigente; só a entrada de bitrix24-sync sai.
-CREATE OR REPLACE FUNCTION public.trigger_internal_edge_job(p_function_name text)
- RETURNS bigint
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'net'
-AS $function$
-DECLARE
-  v_base_url text;
-  v_anon_key text;
-  v_cron_secret text;
-  v_request_id bigint;
+-- A allowlist desta mesma funcao tambem aceitava 'bitrix24-sync'. Desde a
+-- 20261209015000 os nomes aceitos vivem em public.internal_edge_job_allowlist,
+-- nao mais no corpo da funcao: basta remover a linha da tabela. Reinstalar a
+-- funcao aqui com lista literal (como esta migration fazia) sobrescrevia a
+-- versao que le a tabela e derrubava todos os jobs que so existem nela.
+DO $fn$
 BEGIN
-  IF p_function_name IS NULL OR NOT (
-    p_function_name = ANY (ARRAY[
-      -- operacionais pré-existentes
-      'notify-v4-quote-status',
-      'check-v4-callback-alerts',
-      'cron-failure-alerter',
-      'process-call-recording-ingest',
-      'edge-retry-threshold-alert',
-      'deal-risk-digest',
-      'email-bulk-retry',
-      'wal-health-alert',
-      'winloss-webhook-health-monitor',
-      'webvitals-regression-alert',
-      -- máquina de vendas (Onda 1)
-      'sequence-runner',
-      'process-cadence-tasks',
-      'process-scheduled-sends',
-      'check-quote-expiration',
-      'check-lead-sla',
-      'sdr-consecutive-alerts',
-      'activity-goal-alerts',
-      'challenge-expiration-alerts',
-      'send-alert-notifications',
-      'auto-reassign-inactive',
-      'access-denied-alerts',
-      'scheduled-reports-runner',
-      -- gamificação (Onda B)
-      'rotate-daily-challenges'
-      -- Bitrix24 removido: fora do ecossistema de aplicativos.
-    ]::text[])
-  ) THEN
-    RAISE EXCEPTION 'internal_edge_job_not_allowed';
+  IF to_regclass('public.internal_edge_job_allowlist') IS NOT NULL THEN
+    DELETE FROM public.internal_edge_job_allowlist WHERE function_name = 'bitrix24-sync';
   END IF;
+END
+$fn$;
 
-  SELECT
-    max(s.value) FILTER (WHERE s.key = 'functions_base_url'),
-    max(s.value) FILTER (WHERE s.key = 'anon_key'),
-    max(s.value) FILTER (WHERE s.key = 'coaching_cron_secret')
-  INTO v_base_url, v_anon_key, v_cron_secret
-  FROM public._internal_secrets AS s;
-
-  IF v_base_url IS NULL OR v_anon_key IS NULL OR v_cron_secret IS NULL THEN
-    RAISE EXCEPTION 'internal_edge_job_secrets_missing';
-  END IF;
-  IF v_base_url !~ '^https://[^[:space:]]+$' THEN
-    RAISE EXCEPTION 'internal_edge_job_base_url_must_be_https';
-  END IF;
-
-  SELECT net.http_post(
-    url := rtrim(v_base_url, '/') || '/' || p_function_name,
-    headers := jsonb_build_object(
-      'Content-Type', 'application/json',
-      'apikey', v_anon_key,
-      'Authorization', 'Bearer ' || v_anon_key,
-      'X-Cron-Secret', v_cron_secret
-    ),
-    body := jsonb_build_object('scheduled_at', now())
-  )
-  INTO v_request_id;
-
-  RETURN v_request_id;
-END;
-$function$
-;
