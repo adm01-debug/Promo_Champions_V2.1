@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1b8de8b252e2b4edbd2c2aed4638961a898d5863` (2026-12-05T01:29:22-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8f93ddbcaaa18cc6e81f4fcf132a388f17cbdca7` (2026-12-05T02:37:02-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3914 |
 | arquivos_codigo | 2781 |
-| linhas_codigo | 472981 |
+| linhas_codigo | 472968 |
 | rotas | 174 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -616,19 +616,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 28699 nós · 81140 arestas · 1277 comunidades · grafo do commit `1b8de8b2`
-- comunidades maiores: schema.sql (581), Parcial (501) (495), cn (415), DialogContent (390), CardHeader (378), vitest (375), Badge (340), Parcial (325) (323), @tanstack/react-query (314), SelectContent (308), lucide-react (302), react (298)
+- 28698 nós · 81138 arestas · 1227 comunidades · grafo do commit `8f93ddbc`
+- comunidades maiores: schema.sql (590), react (495), Parcial (501) (495), Índice (395), vitest (387), CardHeader (330), Parcial (325) (323), @tanstack/react-query (312), getCorsHeaders (305), Card (303), Skeleton (296), public (281)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (32)
-- package-lock.json (24)
-- package.json (21)
+- package-lock.json (23)
+- package.json (20)
 - deno.lock (13)
 - src/integrations/supabase/types.ts (11)
 - src/routes/AppRoutes.tsx (10)
-- CHANGELOG.md (9)
+- CHANGELOG.md (8)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/routeAccess.ts (8)
 - AGENTS.md (7)
@@ -803,6 +803,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.11.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.10.1...promo-champions-v2-v1.11.0) (2026-11-28)
 
 ## Últimos commits
+- 2026-12-05 `8f93ddb` chore(types): remove a interface Achievement, que nao tem consumidor (#977)
 - 2026-12-05 `1b8de8b` fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)
 - 2026-12-04 `0d58dec` fix(seguranca): resgata auditoria que engolia falha e revoga anon em DDL novo (ex-#947) (#970)
 - 2026-12-04 `324ed86` fix(ci): drift de types aceita migration marcada como pre-migration (#975)
@@ -817,7 +818,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `6c88fbf` fix(services): helpdesk-sync para de jogar todo ticket na primeira conta (#877)
 - 2026-12-04 `717733a` fix(db): verificacao de TOTP volta a enxergar a pgcrypto (#885)
 - 2026-12-04 `7d676be` fix(db): vendedor para de escrever o proprio saldo de giros e de forjar login (#888)
-- 2026-12-04 `8b4076a` fix(db): action item da gravacao vira tarefa e para de estourar 22P02 (#900)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

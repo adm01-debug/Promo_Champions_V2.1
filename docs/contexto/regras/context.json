@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1b8de8b252e2b4edbd2c2aed4638961a898d5863",
+  "sha": "8f93ddbcaaa18cc6e81f4fcf132a388f17cbdca7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 04:32 UTC",
+  "generated_at": "2026-12-05 05:37 UTC",
   "files_total": 3918,
   "code_files": 3549,
-  "code_lines": 513671
+  "code_lines": 513658
  },
  "version": "1.3.2",
- "facts_hash": "27d133ebce052d59",
+ "facts_hash": "615f8507667a162b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -110302,7 +110302,7 @@
   {
    "module": "src/types",
    "files": 4,
-   "lines": 414,
+   "lines": 401,
    "tables": [],
    "exports": [
     "bi.ts: SalespersonPerformanceData, BIGestorData, BIVendedorData",
@@ -287156,7 +287156,7 @@
   },
   "src/types/index.ts": {
    "path": "src/types/index.ts",
-   "lines": 237,
+   "lines": 224,
    "exports": [
     "interface Deal",
     "type Client",
@@ -287166,7 +287166,6 @@
     "interface Product",
     "interface Cadence",
     "interface CadenceStep",
-    "interface Achievement",
     "interface Goal",
     "interface Task",
     "interface DateRange",
@@ -312116,10 +312115,19 @@
   }
  },
  "git": {
-  "sha": "1b8de8b252e2b4edbd2c2aed4638961a898d5863",
+  "sha": "8f93ddbcaaa18cc6e81f4fcf132a388f17cbdca7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "8f93ddb",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "chore(types): remove a interface Achievement, que nao tem consumidor (#977)",
+    "files": [
+     "src/types/index.ts"
+    ]
+   },
    {
     "sha": "1b8de8b",
     "date": "2026-12-05",
@@ -312449,16 +312457,6 @@
      "src/pages/ImportExport.test.tsx",
      "src/pages/ImportExport.tsx"
     ]
-   },
-   {
-    "sha": "025787c",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(ui): botoes Log Call/Email/Social do SDR abrem o registro de atividade (#943)",
-    "files": [
-     "src/components/sdr/SDRCommandBar.test.tsx",
-     "src/components/sdr/SDRCommandBar.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -312477,6 +312475,10 @@
    [
     ".github/workflows/migrations-drift.yml",
     2
+   ],
+   [
+    "src/types/index.ts",
+    1
    ],
    [
     "src/components/quotes/QuoteCard.tsx",
@@ -312536,10 +312538,6 @@
    ],
    [
     "package-lock.json",
-    1
-   ],
-   [
-    "supabase/functions/calibrate-win-probability/index.ts",
     1
    ]
   ]

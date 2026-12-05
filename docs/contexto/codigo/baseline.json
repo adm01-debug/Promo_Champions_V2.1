@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1b8de8b252e2b4edbd2c2aed4638961a898d5863",
+  "commit": "8f93ddbcaaa18cc6e81f4fcf132a388f17cbdca7",
   "branch": "main",
-  "data_commit": "2026-12-05T01:29:22-03:00",
+  "data_commit": "2026-12-05T02:37:02-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8f93ddb",
+    "data": "2026-12-05",
+    "assunto": "chore(types): remove a interface Achievement, que nao tem consumidor (#977)"
+   },
    {
     "sha": "1b8de8b",
     "data": "2026-12-05",
@@ -126,11 +131,6 @@
     "sha": "21e6cb3",
     "data": "2026-12-04",
     "assunto": "feat(segurança): timeout de inatividade de 30 minutos valendo em todo o app (#924)"
-   },
-   {
-    "sha": "5a022e4",
-    "data": "2026-12-04",
-    "assunto": "fix(gamificação): evita setState depois de desmontar nas animações de celebração (#926)"
    }
   ],
   "arquivos_mudados_7d": 547,
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 24
+    "mudancas": 23
    },
    {
     "arquivo": "package.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "deno.lock",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3914,
   "arquivos_codigo": 2781,
-  "linhas_codigo": 472981,
+  "linhas_codigo": 472968,
   "rotas": 174,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -640,7 +640,7 @@
   },
   "src/types": {
    "arquivos": 4,
-   "linhas": 414
+   "linhas": 401
   },
   "src/utils": {
    "arquivos": 6,

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(types): remove a interface Achievement, que nao tem consumidor (#977)",
    "fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)",
    "fix(seguranca): resgata auditoria que engolia falha e revoga anon em DDL novo (ex-#947) (#970)",
    "fix(ci): drift de types aceita migration marcada como pre-migration (#975)",
-   "chore(deps-dev): bump minimatch from 11.0.9 to 11.0.10 (#974)",
-   "feat(db): resgata as 18 automacoes orfas da #940 (agendadas e dentro do baseline de lint) (#968)"
+   "chore(deps-dev): bump minimatch from 11.0.9 to 11.0.10 (#974)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
