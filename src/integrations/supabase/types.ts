@@ -21418,7 +21418,7 @@ export type Database = {
           id: string
           last_error: string | null
           next_attempt_at: string
-          payload: Json
+          payload: NonNullable<Json>
           source_id: string
           source_table: string
           status: string
@@ -21433,7 +21433,7 @@ export type Database = {
           id?: string
           last_error?: string | null
           next_attempt_at?: string
-          payload: Json
+          payload: NonNullable<Json>
           source_id: string
           source_table: string
           status?: string
@@ -21447,7 +21447,7 @@ export type Database = {
           id?: string
           last_error?: string | null
           next_attempt_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           source_id?: string
           source_table?: string
           status?: string
@@ -24775,6 +24775,7 @@ export type Database = {
         Returns: Json
       }
       claim_supply_outbox: { Args: { p_limit?: number }; Returns: Json }
+      claim_webhook_outbox: { Args: { p_limit?: number }; Returns: Json }
       claim_weekly_challenge_reward: {
         Args: { p_challenge_id: string }
         Returns: Json
@@ -24925,6 +24926,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      enqueue_webhook_event: {
+        Args: {
+          p_event: string
+          p_payload: Json
+          p_source_id: string
+          p_source_table: string
+        }
+        Returns: boolean
+      }
       enroll_quote_in_cadence: {
         Args: { _cadence_id: string; _quote_id: string }
         Returns: string
@@ -24943,6 +24953,10 @@ export type Database = {
         Returns: number
       }
       finish_supply_outbox: {
+        Args: { p_error?: string; p_ids: string[]; p_ok: boolean }
+        Returns: number
+      }
+      finish_webhook_outbox: {
         Args: { p_error?: string; p_ids: string[]; p_ok: boolean }
         Returns: number
       }
@@ -25222,6 +25236,24 @@ export type Database = {
           _schedule: string
         }
         Returns: Json
+      }
+      fn_wal_health_interno: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_slots: number | null
+          db_size: string | null
+          inactive_slots: number | null
+          long_running_tx_count: number | null
+          max_slot_lag_bytes: string | null
+          oldest_tx_age_seconds: number | null
+          wal_dir_size: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "v_platform_wal_health"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       generate_api_token: { Args: Record<PropertyKey, never>; Returns: string }
       generate_device_fingerprint: {
