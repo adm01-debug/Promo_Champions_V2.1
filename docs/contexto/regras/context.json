@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9a851b2ca1341ed84634f3be296812bba461cccd",
+  "sha": "1f90a7ae64551d8ad774f9b3fc7cf0bdc27f2a2a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 17:29 UTC",
-  "files_total": 3970,
-  "code_files": 3586,
-  "code_lines": 518466
+  "generated_at": "2026-12-05 17:59 UTC",
+  "files_total": 3973,
+  "code_files": 3589,
+  "code_lines": 518747
  },
  "version": "1.3.2",
- "facts_hash": "4d16645bfeac0884",
+ "facts_hash": "da97cfc9b9f311bf",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -437,7 +437,7 @@
   "languages": {
    ".tsx": 1459,
    ".ts": 1256,
-   ".sql": 786,
+   ".sql": 789,
    ".mjs": 75,
    ".js": 6,
    ".py": 5,
@@ -53911,6 +53911,17 @@
      "clients"
     ]
    },
+   "actor_autenticado": {
+    "args": "",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT auth.uid();",
+    "raises": [],
+    "tables": []
+   },
    "check_rls": {
     "args": "tbl_name text",
     "returns": "boolean",
@@ -69510,6 +69521,9 @@
    "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
    "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
    "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
+   "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
+   "supabase/migrations/20261209030000_cron_nao_chama_rota_de_evento.sql",
+   "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
@@ -111523,8 +111537,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 762,
-   "lines": 66899,
+   "files": 765,
+   "lines": 67180,
    "tables": [
     "user_permissions_cache"
    ],
@@ -195729,6 +195743,17 @@
      "OLD",
      "clients"
     ]
+   },
+   "actor_autenticado": {
+    "args": "",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT auth.uid();",
+    "raises": [],
+    "tables": []
    },
    "check_rls": {
     "args": "tbl_name text",
@@ -312162,7 +312187,7 @@
   },
   "supabase/migrations/20261208460000_crons_customer_success.sql": {
    "path": "supabase/migrations/20261208460000_crons_customer_success.sql",
-   "lines": 146,
+   "lines": 148,
    "errors": [
     ",\n      ",
     ",\n      -- maquina de vendas (Onda 1)\n      "
@@ -312240,6 +312265,18 @@
     "notify"
    ],
    "uses_service_role": true
+  },
+  "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql": {
+   "path": "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
+   "lines": 218
+  },
+  "supabase/migrations/20261209030000_cron_nao_chama_rota_de_evento.sql": {
+   "path": "supabase/migrations/20261209030000_cron_nao_chama_rota_de_evento.sql",
+   "lines": 33
+  },
+  "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql": {
+   "path": "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql",
+   "lines": 28
   },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
@@ -314441,10 +314478,25 @@
   }
  },
  "git": {
-  "sha": "9a851b2ca1341ed84634f3be296812bba461cccd",
+  "sha": "1f90a7ae64551d8ad774f9b3fc7cf0bdc27f2a2a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "1f90a7a",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(db): estoque nao baixava, merge_clients e comissao forjavel (#984)",
+    "files": [
+     "docs/estado/policies-snapshot.json",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
+     "supabase/migrations/20261208460000_crons_customer_success.sql",
+     "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
+     "supabase/migrations/20261209030000_cron_nao_chama_rota_de_evento.sql",
+     "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql"
+    ]
+   },
    {
     "sha": "9a851b2",
     "date": "2026-12-05",
@@ -314865,28 +314917,28 @@
      ".github/workflows/quote-to-sale-e2e.yml",
      ".github/workflows/release-please.yml"
     ]
-   },
-   {
-    "sha": "0f8d51b",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "chore(ci): alinha o CLI do Supabase em 3.1.0 e o gate de drift para de mascarar a causa (#912)",
-    "files": [
-     ".github/workflows/deploy.yml",
-     ".github/workflows/migrations-drift.yml",
-     ".github/workflows/pr-checks.yml",
-     ".github/workflows/types-sync.yml"
-    ]
    }
   ],
   "hot_files": [
    [
-    ".github/workflows/pr-checks.yml",
+    "src/integrations/supabase/types.ts",
     4
    ],
    [
-    "src/integrations/supabase/types.ts",
+    ".github/workflows/pr-checks.yml",
     3
+   ],
+   [
+    "docs/estado/policies-snapshot.json",
+    2
+   ],
+   [
+    "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
+    2
+   ],
+   [
+    "supabase/migrations/20261208460000_crons_customer_success.sql",
+    2
    ],
    [
     "package-lock.json",
@@ -314929,12 +314981,16 @@
     2
    ],
    [
-    ".github/workflows/deploy.yml",
-    2
+    "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
+    1
    ],
    [
-    ".github/workflows/migrations-drift.yml",
-    2
+    "supabase/migrations/20261209030000_cron_nao_chama_rota_de_evento.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql",
+    1
    ],
    [
     ".release-please-manifest.json",
@@ -314942,22 +314998,6 @@
    ],
    [
     "CHANGELOG.md",
-    1
-   ],
-   [
-    "docs/auditoria/auditoria-consolidada-2026-12-05/README.md",
-    1
-   ],
-   [
-    "docs/auditoria/auditoria-consolidada-2026-12-05/decisoes-do-dono.md",
-    1
-   ],
-   [
-    "docs/auditoria/auditoria-consolidada-2026-12-05/delta-merges-05-12.csv",
-    1
-   ],
-   [
-    "docs/auditoria/auditoria-consolidada-2026-12-05/fechados-hoje.csv",
     1
    ]
   ]

@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 762,
+ "migrations": 765,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "64 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "65 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -229,6 +229,7 @@
  ],
  "funcoes": [
   "_revoga_anon_em_ddl",
+  "actor_autenticado",
   "add_league_weekly_xp",
   "add_salesperson_xp",
   "admin_capture_rollback_snapshot",
@@ -2630,11 +2631,6 @@
    "nome": "weekly-matchups-resolution",
    "agenda": "5 0 * * 1",
    "migration": "20261018190100_gamificacao_claim_matchups_rotations.sql"
-  },
-  {
-   "nome": "winloss-webhook-dispatcher-5min",
-   "agenda": "*/5 * * * *",
-   "migration": "20261208300000_agenda_crons_orfaos.sql"
   },
   {
    "nome": "winloss-webhook-drain-5min",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9a851b2ca1341ed84634f3be296812bba461cccd",
+  "commit": "1f90a7ae64551d8ad774f9b3fc7cf0bdc27f2a2a",
   "branch": "main",
-  "data_commit": "2026-12-05T17:22:56Z",
+  "data_commit": "2026-12-05T14:42:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1f90a7a",
+    "data": "2026-12-05",
+    "assunto": "fix(db): estoque nao baixava, merge_clients e comissao forjavel (#984)"
+   },
    {
     "sha": "9a851b2",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "4d646b4",
     "data": "2026-12-04",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#961)"
-   },
-   {
-    "sha": "6c88fbf",
-    "data": "2026-12-04",
-    "assunto": "fix(services): helpdesk-sync para de jogar todo ticket na primeira conta (#877)"
    }
   ],
-  "arquivos_mudados_7d": 633,
+  "arquivos_mudados_7d": 636,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -210,11 +210,11 @@
     "mudancas": 21
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 13
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 14
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "deno.lock",
     "mudancas": 13
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3966,
+  "arquivos_total": 3969,
   "arquivos_codigo": 2800,
-  "linhas_codigo": 475266,
+  "linhas_codigo": 475287,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,8 +326,8 @@
   "hooks": 498,
   "edge_functions": 179,
   "tabelas": 425,
-  "migrations": 762,
-  "cron_jobs": 62,
+  "migrations": 765,
+  "cron_jobs": 61,
   "testes": 374,
   "workflows": 32,
   "scripts": 80,
@@ -624,7 +624,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 26990
+   "linhas": 27011
   },
   "src/lib": {
    "arquivos": 86,
@@ -690,7 +690,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26597
+   "linhas": 26618
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

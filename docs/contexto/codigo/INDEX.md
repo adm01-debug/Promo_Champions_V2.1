@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9a851b2ca1341ed84634f3be296812bba461cccd` (2026-12-05T17:22:56Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1f90a7ae64551d8ad774f9b3fc7cf0bdc27f2a2a` (2026-12-05T14:42:20-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2716), SQL (786), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
+- linguagens: TypeScript (2716), SQL (789), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3966 |
+| arquivos_total | 3969 |
 | arquivos_codigo | 2800 |
-| linhas_codigo | 475266 |
+| linhas_codigo | 475287 |
 | rotas | 175 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,8 +46,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 498 |
 | edge_functions | 179 |
 | tabelas | 425 |
-| migrations | 762 |
-| cron_jobs | 62 |
+| migrations | 765 |
+| cron_jobs | 61 |
 | testes | 374 |
 | workflows | 32 |
 | scripts | 80 |
@@ -588,7 +588,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `weekly-league-reset` 0 0 * * 1 (20260512144635_35f7f178-2af8-41cb-98c9-aabc4cdc043f.sql)
 - `weekly-matchmaking` 1 0 * * 1 (20260512144635_35f7f178-2af8-41cb-98c9-aabc4cdc043f.sql)
 - `weekly-matchups-resolution` 5 0 * * 1 (20261018190100_gamificacao_claim_matchups_rotations.sql)
-- `winloss-webhook-dispatcher-5min` */5 * * * * (20261208300000_agenda_crons_orfaos.sql)
 - `winloss-webhook-drain-5min` 6-59/5 * * * * (20261201234500_winloss_webhook_outbox.sql)
 - `winloss-webhook-health-monitor-15min` 3-59/15 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 
@@ -623,8 +622,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29030 nós · 81653 arestas · 1332 comunidades · grafo do commit `9a851b2c`
-- comunidades maiores: Card (610), schema.sql (583), Badge (502), Parcial (501) (495), @tanstack/react-query (391), PageTransition (363), Button (340), Parcial (325) (323), SelectContent (291), formatBRL (284), AccountBasedSelling.tsx (279), public (274)
+- 29038 nós · 81675 arestas · 1312 comunidades · grafo do commit `1f90a7ae`
+- comunidades maiores: Card (623), schema.sql (573), Parcial (501) (496), cn (379), SelectContent (335), Parcial (325) (323), public (287), @tanstack/react-query (277), getCorsHeaders (257), Badge (257), formatBRL (251), ref_npm_supabase (233)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -632,8 +631,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/qa/05-PROGRESSO.md (32)
 - package-lock.json (23)
 - package.json (21)
+- src/integrations/supabase/types.ts (14)
 - deno.lock (13)
-- src/integrations/supabase/types.ts (13)
 - src/routes/AppRoutes.tsx (11)
 - src/components/layout/sidebar/sidebarMenuData.ts (9)
 - src/routes/routeAccess.ts (9)
@@ -812,6 +811,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 ## Últimos commits
+- 2026-12-05 `1f90a7a` fix(db): estoque nao baixava, merge_clients e comissao forjavel (#984)
 - 2026-12-05 `9a851b2` chore(main): release 1.12.0 (#793)
 - 2026-12-05 `007abe1` docs: auditoria consolidada do que falta para concluir o sistema (05/12) (#981)
 - 2026-12-05 `b7d0d38` feat: resgata a pilha de 11 PRs do agente (MFA SMS, ai-gateway, secrets-health, Bitrix fora do cron, etapa 26) (#965)
@@ -826,7 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `9ebb847` fix(bitrix24): so anuncia autorizado quando o par de tokens novo foi gravado (#978)
 - 2026-12-05 `8f93ddb` chore(types): remove a interface Achievement, que nao tem consumidor (#977)
 - 2026-12-05 `1b8de8b` fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)
-- 2026-12-04 `0d58dec` fix(seguranca): resgata auditoria que engolia falha e revoga anon em DDL novo (ex-#947) (#970)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
