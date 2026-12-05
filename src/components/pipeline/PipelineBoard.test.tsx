@@ -1,6 +1,8 @@
 import { render } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/react';
 import { screen } from '@testing-library/dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const weekly: { data: number | undefined; isError: boolean } = {
@@ -18,6 +20,11 @@ const emptyStages = {
 };
 const idleMutation = { mutate: vi.fn(), isPending: false };
 
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="rota-atual">{location.pathname + location.search}</div>;
+}
+
 function renderBoard() {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -26,7 +33,19 @@ function renderBoard() {
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <PipelineBoard />
+      <MemoryRouter initialEntries={['/pipeline']}>
+        <Routes>
+          <Route
+            path="*"
+            element={
+              <>
+                <PipelineBoard />
+                <LocationProbe />
+              </>
+            }
+          />
+        </Routes>
+      </MemoryRouter>
     </QueryClientProvider>
   );
 }
@@ -117,5 +136,32 @@ describe('PipelineBoard — vendas ganhas na semana', () => {
     const value = screen.getByTestId('weekly-won-deals');
     expect(value).toHaveTextContent('—');
     expect(value).toHaveAttribute('title', 'Não foi possível carregar');
+  });
+});
+
+describe('PipelineBoard — atalhos do cabeçalho', () => {
+  beforeEach(() => {
+    weekly.data = 0;
+    weekly.isError = false;
+  });
+
+  it('leva o usuário à aba de campos personalizados em Configurações', async () => {
+    renderBoard();
+
+    fireEvent.click(screen.getByLabelText('Campos Personalizados'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('rota-atual')).toHaveTextContent(
+        '/configuracoes?tab=custom-fields'
+      )
+    );
+  });
+
+  it('leva o usuário ao painel de regras de automação', async () => {
+    renderBoard();
+
+    fireEvent.click(screen.getByLabelText('Regras de Automação'));
+
+    await waitFor(() => expect(screen.getByTestId('rota-atual')).toHaveTextContent('/admin'));
   });
 });

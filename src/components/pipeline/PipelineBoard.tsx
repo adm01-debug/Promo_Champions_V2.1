@@ -33,6 +33,7 @@ import { PipelineColumn } from './PipelineColumn';
 import { PipelineSelector } from './PipelineSelector';
 import { PipelineHealthScore } from './PipelineHealthScore';
 import { DealCard } from './DealCard';
+import { useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RefreshCw, Zap, TrendingUp, Sparkles, Filter, Database } from 'lucide-react';
 import {
@@ -95,6 +96,7 @@ export const PipelineBoard = () => {
     isRefetching: legacyRefetching,
   } = usePipelineDeals();
   const moveDeal = useMoveDeal();
+  const navigate = useNavigate();
   /**
    * Negócio que acabou de ir para "Perdido" e ainda não tem motivo.
    *
@@ -520,6 +522,8 @@ export const PipelineBoard = () => {
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7 hover:text-primary"
+                  onClick={() => navigate('/configuracoes?tab=custom-fields')}
+                  aria-label="Campos Personalizados"
                 >
                   <Database className="h-3.5 w-3.5" />
                 </Button>
@@ -534,6 +538,8 @@ export const PipelineBoard = () => {
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7 hover:text-indigo-500"
+                  onClick={() => navigate('/admin')}
+                  aria-label="Regras de Automação"
                 >
                   <Filter className="h-3.5 w-3.5" />
                 </Button>
