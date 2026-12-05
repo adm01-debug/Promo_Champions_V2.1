@@ -48,7 +48,12 @@ DECLARE
     'winloss-webhook-dispatcher',
     'detect-stuck-deals',
     'calculate-committee-coverage',
-    'create-stagnant-tasks'
+    'create-stagnant-tasks',
+    -- chamados por cron.job e ausentes da lista literal em producao
+    'credit-dispatch',
+    'supply-dispatch',
+    'webhook-outbox-drain',
+    'winloss-webhook-drain'
   ];
   v_add text := '';
 BEGIN
