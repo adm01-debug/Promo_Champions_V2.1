@@ -41346,7 +41346,7 @@
    "indices": [],
    "fks": [],
    "criada_em": "20260416181418_6d978eeb-e572-497a-be87-f6935ebd7af2.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "trg_sla_policies_updated"

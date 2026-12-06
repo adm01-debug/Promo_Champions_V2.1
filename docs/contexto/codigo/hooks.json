@@ -8790,11 +8790,12 @@
    "hooks_exportados": [
     "useDealSLAs"
    ],
-   "linhas": 150,
+   "linhas": 203,
    "dominio": "hooks",
    "tabelas": [
     "deal_stage_history",
-    "sales"
+    "sales",
+    "sla_policies"
    ],
    "rpcs": [],
    "edges": [],

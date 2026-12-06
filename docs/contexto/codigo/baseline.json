@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bcf68a03acc5c4c321c16de15819614d664b3372",
+  "commit": "a5e62e07f762554fd3e1a4c03385b6cc90059f9d",
   "branch": "main",
-  "data_commit": "2026-12-06T13:29:47Z",
+  "data_commit": "2026-12-06T13:36:22Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a5e62e0",
+    "data": "2026-12-06",
+    "assunto": "fix: painel de SLA usa os prazos da tabela sla_policies (#1046)"
+   },
    {
     "sha": "bcf68a0",
     "data": "2026-12-06",
@@ -126,11 +131,6 @@
     "sha": "f72c2c5",
     "data": "2026-12-06",
     "assunto": "feat(hooks): ditado por voz funciona em navegadores sem SpeechRecognition (#1019)"
-   },
-   {
-    "sha": "beb7a08",
-    "data": "2026-12-06",
-    "assunto": "feat(auth): aba de SMS do MFA mostra quando não há canal de envio (#1022)"
    }
   ],
   "arquivos_mudados_7d": 707,
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 29
+    "mudancas": 28
    },
    {
     "arquivo": "package-lock.json",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4015,
   "arquivos_codigo": 2846,
-  "linhas_codigo": 479504,
+  "linhas_codigo": 479624,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -620,7 +620,7 @@
   },
   "src/hooks": {
    "arquivos": 615,
-   "linhas": 73023
+   "linhas": 73143
   },
   "src/integrations": {
    "arquivos": 5,

@@ -1729,11 +1729,11 @@
   {
    "arquivo": "src/hooks/useDealSLAs.test.ts",
    "tipo": "unit",
-   "linhas": 64,
+   "linhas": 131,
    "testa": [
     "src/hooks/useDealSLAs.ts"
    ],
-   "casos": 6
+   "casos": 12
   },
   {
    "arquivo": "src/hooks/useDigitalSignatures.test.tsx",

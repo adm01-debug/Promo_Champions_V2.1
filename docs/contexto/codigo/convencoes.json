@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: painel de SLA usa os prazos da tabela sla_policies (#1046)",
    "fix: card da arena usa XP real e deixa de sortear reacoes (#1045)",
    "fix: analise de performance do pedido usa dado do cliente (#1044)",
    "fix: proximo melhor negocio nao recomenda venda fechada nem cancelada (#1043)",
-   "fix: painel de SLA conta so negocio aberto, sem ganho nem perdido (#1042)",
-   "fix: tela de contas estrategicas separa falha de leitura de base vazia (#1041)"
+   "fix: painel de SLA conta so negocio aberto, sem ganho nem perdido (#1042)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

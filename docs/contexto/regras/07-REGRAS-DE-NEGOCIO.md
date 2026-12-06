@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bcf68a03ac` · branch `main` · 2026-12-06 13:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a5e62e07f7` · branch `main` · 2026-12-06 13:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3065,6 +3065,7 @@ _nenhum item encontrado_
 | `particleCount: Math.floor(count * 0.2),` | `src/hooks/useCelebration.ts` |
 | `particleCount: Math.floor(count * 0.25),` | `src/hooks/useCelebration.ts` |
 | `particleCount: Math.floor(count * 0.35),` | `src/hooks/useCelebration.ts` |
+| `* (prazo zero faria o painel marcar 150% de uso em qualquer negocio). Sem` | `src/hooks/useDealSLAs.ts` |
 | `if (gap > 0 && gap < mySales * 0.5) {` | `src/hooks/useMicroGoals.ts` |
 | `const worstCase = deals.reduce((s, d) => s + d.amount * d.probability * 0.6, 0);` | `src/hooks/useWeightedForecast.ts` |
 | `* de 50% da receita ganha, metade do faturamento depende de poucos clientes e o` | `src/hooks/bi/useABCAnalysis.ts` |
@@ -3090,8 +3091,7 @@ _nenhum item encontrado_
 | `* 90% → 1.645 · 95% → 1.960 · 99% → 2.576` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `* Default `1` (≈68% de cobertura). Presets úteis:` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `* INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50%` | `src/lib/analytics.ts` |
-| `* 20 – 40% → saudável (warning)` | `src/lib/markupHelpers.ts` |
-| … +83 linhas — lista completa em `context.json` | |
+| … +84 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -4415,7 +4415,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2614 testes em 350 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2622 testes em 350 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4451,6 +4451,7 @@ _nenhum item encontrado_
 | `src/hooks/assistant/usePersonalAssistantHelpers.test.ts` | 16 | parseSSELine · extrai delta.content de linha data: · retorna string vazia para [DONE] · retorna string vazia para linha sem prefixo data: … |
 | `src/services/salesService.test.ts` | 16 | salesService.getSales · mapeia rows do Supabase para o formato do domínio · faz fallback para client_name/product_name quando joins vêm nulos · sanitiza o searchTerm (remove vírgulas/parênteses) e chama .or() … |
 | `supabase/functions/cron-failure-alerter/index.test.ts` | 16 | fn_cron_expected_interval → cada schedule mapeia para o intervalo correto · fn_cron_stalled_threshold → 5min job usa piso de 30min · fn_cron_stalled_threshold → 15min job usa 30min (2× intervalo) · fn_cron_stalled_threshold → 30min job usa 60min (2× intervalo) … |
+| `src/hooks/useDealSLAs.test.ts` | 15 | statusesDeSla · nao gera prazo para negocio ganho nem perdido · marca estourado quando passou do prazo da etapa · marca atencao entre o prazo de escalonamento e o limite … |
 | `src/lib/winloss/riskReasons.test.ts` | 15 | getReasonKindMeta · todos os códigos retornam meta com label + variant · STAGNATION_HIGH tem contribMax=50 e source=stagnation · COMPETITOR_PRESSURE tem source=competitor e variant=destructive … |
 | `src/pages/objecoesCriticas.test.ts` | 15 | motivosDePerda · lista vazia sem perda no periodo · ignora perda sem motivo registrado · ordena por frequencia e calcula a fatia … |
 | `src/pages/winLossInsights.test.ts` | 15 | percentual · arredonda para inteiro · não divide por zero nem devolve NaN · destaque de ganho … |
@@ -4537,7 +4538,6 @@ _nenhum item encontrado_
 | `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
 | `src/components/playbooks/PlaybookFormDialog.test.tsx` | 7 | PlaybookFormDialog — criação de playbook · salva o playbook com etapa e título e fecha o diálogo · só oferece as 4 etapas agrupadas pelo manager · sem título o Salvar fica desabilitado e nada é inserido … |
 | `src/components/purchase-intelligence/SeasonalityHeatmap.test.ts` | 7 | multiplicadorDoPico · compara o pico com a média das células com venda · ignora células sem receita na média · arredonda para uma casa decimal … |
-| `src/hooks/useDealSLAs.test.ts` | 7 | statusesDeSla · nao gera prazo para negocio ganho nem perdido · marca estourado quando passou do prazo da etapa · marca atencao entre o prazo de escalonamento e o limite … |
 | `src/hooks/useLeadRoutingEngine.test.ts` | 7 | regras de roteamento — RLS não pode passar por sucesso · criar regra barrada pela RLS (0 linhas) acusa falta de permissão · criar regra com permissão devolve o id e avisa que já vale · desligar regra barrada pela RLS acusa em vez de dizer  … |
 | `src/hooks/usePermissions.test.ts` | 7 | usePermissions · sem papel em user_roles devolve zero permissões (fail-closed) · lê a concessão do banco, não o JSON do papel · papel com zero linhas no banco perde o acesso (a matriz passa a valer) … |
 | `src/hooks/usePushPreferences.test.ts` | 7 | sanitizePushPreferences · devolve os padrões quando nada foi gravado · preserva escolhas válidas e descarta lixo · isPushSuppressed … |
@@ -5088,8 +5088,11 @@ _nenhum item encontrado_
 | - Executa apenas quando o dashboard exibido pertence ao usuário autenticado | `src/hooks/useAutoAwardBonuses.ts` |
 | Request notification permission on mount | `src/hooks/useCelebration.ts` |
 | gestão, `critical_moment_notifications` libera apenas o destinatário. Por isso | `src/hooks/useCriticalMoments.ts` |
-| * Prazo por etapa ABERTA do pipeline. | `src/hooks/useDealSLAs.ts` |
+| * Prazo por etapa ABERTA do pipeline, usado SO quando `sla_policies` nao | `src/hooks/useDealSLAs.ts` |
 | * `won` e `lost` sairam daqui: negocio ganho ou perdido nao tem prazo a | `src/hooks/useDealSLAs.ts` |
+| * Linha de `sla_policies` que o painel precisa para calcular o prazo. */ | `src/hooks/useDealSLAs.ts` |
+| entao mudar o prazo na tela nao mudava nada no painel. | `src/hooks/useDealSLAs.ts` |
+| (prazo zero faria o painel marcar 150% de uso em qualquer negocio). Sem | `src/hooks/useDealSLAs.ts` |
 | * Status de SLA de cada negocio aberto. Negocio em etapa sem prazo | `src/hooks/useDealSLAs.ts` |
 | RLS filtra a linha sem erro: nenhuma linha afetada = sem permissão | `src/hooks/useDigitalSignatures.ts` |
 | RLS filtra a linha sem erro: nenhuma linha afetada = sem permissão | `src/hooks/useDigitalSignatures.ts` |
@@ -5297,7 +5300,4 @@ _nenhum item encontrado_
 | Rate limit por IP — endpoint de IA consome créditos | `supabase/functions/analyze-pipeline-coverage/index.ts` |
 | anônimo não pode gravar snapshots gerenciais nem gastar créditos de IA. | `supabase/functions/analyze-pipeline-coverage/index.ts` |
 | Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/analyze-sentiment-timeline/index.ts` |
-| Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/analyze-skill-gaps/index.ts` |
-| Generate AI tracks (limit concurrency: sequential to avoid rate limits) | `supabase/functions/analyze-skill-gaps/index.ts` |
-| Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador) | `supabase/functions/analyze-stage-conversion/index.ts` |
-| … +269 linhas — lista completa em `context.json` | |
+| … +272 linhas — lista completa em `context.json` | |

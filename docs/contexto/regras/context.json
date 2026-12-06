@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bcf68a03acc5c4c321c16de15819614d664b3372",
+  "sha": "a5e62e07f762554fd3e1a4c03385b6cc90059f9d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 13:30 UTC",
+  "generated_at": "2026-12-06 13:37 UTC",
   "files_total": 4019,
   "code_files": 3635,
-  "code_lines": 522879
+  "code_lines": 522999
  },
  "version": "1.3.2",
- "facts_hash": "89d84cc1b5ef2b46",
+ "facts_hash": "6791e93aa6c0626d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -98944,6 +98944,7 @@
      "revenue_forecast_view",
      "sales",
      "salespeople",
+     "sla_policies",
      "stage_inactivity_rules",
      "tasks"
     ],
@@ -110187,7 +110188,7 @@
   {
    "module": "src/hooks",
    "files": 615,
-   "lines": 73023,
+   "lines": 73143,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110496,7 +110497,7 @@
     "useCustomerSuccess.ts: AccountHealth, useCustomerSuccess",
     "useDealChatHistory.ts: QuestionType, QUESTION_TYPES, useDealChatHistory",
     "useDealProbability.ts: ProbabilitySource, DealProbabilityResult, DealProbabilityEntry, useDealProbability, useDealProbabilities",
-    "useDealSLAs.ts: DealSLAStatus, VendaParaSla, EtapaDoHistorico, statusesDeSla, useDealSLAs",
+    "useDealSLAs.ts: SLAConfig, DEFAULT_SLA_CONFIGS, DealSLAStatus, PoliticaDeSla, configsDeSla, VendaParaSla",
     "useDealTimeline.ts: TimelineEventType, DealTimelineEvent, useDealTimeline",
     "useDebouncedValue.ts: useDebouncedValue",
     "useDemandForecast.ts: useDemandForecast",
@@ -115544,6 +115545,7 @@
    },
    "sla_policies": {
     "select": [
+     "src/hooks/useDealSLAs.ts",
      "src/hooks/useSLATracking.ts"
     ],
     "update": [
@@ -117955,7 +117957,12 @@
     "trend"
    ],
    "sla_policies": [
-    "id"
+    "description",
+    "id",
+    "is_active",
+    "max_hours",
+    "stage",
+    "warning_hours"
    ],
    "sla_violations": [
     "id",
@@ -127304,11 +127311,23 @@
    },
    {
     "file": "src/hooks/useDealSLAs.ts",
-    "text": "* Prazo por etapa ABERTA do pipeline."
+    "text": "* Prazo por etapa ABERTA do pipeline, usado SO quando `sla_policies` nao"
    },
    {
     "file": "src/hooks/useDealSLAs.ts",
     "text": "* `won` e `lost` sairam daqui: negocio ganho ou perdido nao tem prazo a"
+   },
+   {
+    "file": "src/hooks/useDealSLAs.ts",
+    "text": "* Linha de `sla_policies` que o painel precisa para calcular o prazo. */"
+   },
+   {
+    "file": "src/hooks/useDealSLAs.ts",
+    "text": "entao mudar o prazo na tela nao mudava nada no painel."
+   },
+   {
+    "file": "src/hooks/useDealSLAs.ts",
+    "text": "(prazo zero faria o painel marcar 150% de uso em qualquer negocio). Sem"
    },
    {
     "file": "src/hooks/useDealSLAs.ts",
@@ -163685,6 +163704,10 @@
     "line": "particleCount: Math.floor(count * 0.35),"
    },
    {
+    "file": "src/hooks/useDealSLAs.ts",
+    "line": "* (prazo zero faria o painel marcar 150% de uso em qualquer negocio). Sem"
+   },
+   {
     "file": "src/hooks/useMicroGoals.ts",
     "line": "if (gap > 0 && gap < mySales * 0.5) {"
    },
@@ -167057,6 +167080,38 @@
    {
     "file": "src/hooks/useDealSLAs.test.ts",
     "name": "ignora etapa sem prazo definido em vez de inventar um"
+   },
+   {
+    "file": "src/hooks/useDealSLAs.test.ts",
+    "name": "configsDeSla"
+   },
+   {
+    "file": "src/hooks/useDealSLAs.test.ts",
+    "name": "usa o prazo da tabela, nao o do codigo"
+   },
+   {
+    "file": "src/hooks/useDealSLAs.test.ts",
+    "name": "cai nos prazos padrao quando a tabela nao tem politica utilizavel"
+   },
+   {
+    "file": "src/hooks/useDealSLAs.test.ts",
+    "name": "descarta prazo zero ou negativo em vez de marcar tudo como estourado"
+   },
+   {
+    "file": "src/hooks/useDealSLAs.test.ts",
+    "name": "usa a descricao como rotulo quando o gestor preencheu"
+   },
+   {
+    "file": "src/hooks/useDealSLAs.test.ts",
+    "name": "statusesDeSla com politicas do banco"
+   },
+   {
+    "file": "src/hooks/useDealSLAs.test.ts",
+    "name": "estoura no prazo editado pelo gestor, nao nas 24h fixas do codigo"
+   },
+   {
+    "file": "src/hooks/useDealSLAs.test.ts",
+    "name": "negocio em etapa sem politica ativa sai da lista"
    },
    {
     "file": "src/hooks/useDigitalSignatures.test.tsx",
@@ -262920,8 +262975,11 @@
   },
   "src/hooks/useDealSLAs.test.ts": {
    "path": "src/hooks/useDealSLAs.test.ts",
-   "lines": 64,
+   "lines": 131,
    "is_test": true,
+   "rule_comments": [
+    "Com os prazos escritos no codigo (lead = 24h) o mesmo negocio ficava 'ok'."
+   ],
    "tests": [
     "statusesDeSla",
     "nao gera prazo para negocio ganho nem perdido",
@@ -262929,20 +262987,36 @@
     "marca atencao entre o prazo de escalonamento e o limite",
     "marca ok antes do escalonamento",
     "conta as horas desde a entrada na etapa, nao desde o updated_at",
-    "ignora etapa sem prazo definido em vez de inventar um"
+    "ignora etapa sem prazo definido em vez de inventar um",
+    "configsDeSla",
+    "usa o prazo da tabela, nao o do codigo",
+    "cai nos prazos padrao quando a tabela nao tem politica utilizavel",
+    "descarta prazo zero ou negativo em vez de marcar tudo como estourado",
+    "usa a descricao como rotulo quando o gestor preencheu",
+    "statusesDeSla com politicas do banco",
+    "estoura no prazo editado pelo gestor, nao nas 24h fixas do codigo",
+    "negocio em etapa sem politica ativa sai da lista"
    ]
   },
   "src/hooks/useDealSLAs.ts": {
    "path": "src/hooks/useDealSLAs.ts",
-   "lines": 150,
+   "lines": 203,
    "exports": [
+    "interface SLAConfig",
+    "const DEFAULT_SLA_CONFIGS",
     "interface DealSLAStatus",
+    "interface PoliticaDeSla",
+    "function configsDeSla",
     "interface VendaParaSla",
     "interface EtapaDoHistorico",
     "function statusesDeSla",
     "const useDealSLAs"
    ],
    "tables": [
+    {
+     "table": "sla_policies",
+     "op": "select"
+    },
     {
      "table": "deal_stage_history",
      "op": "select"
@@ -262953,6 +263027,13 @@
     }
    ],
    "table_cols": {
+    "sla_policies": [
+     "description",
+     "is_active",
+     "max_hours",
+     "stage",
+     "warning_hours"
+    ],
     "deal_stage_history": [
      "entered_at",
      "exited_at",
@@ -263014,12 +263095,18 @@
     }
    ],
    "rule_comments": [
-    "* Prazo por etapa ABERTA do pipeline.",
+    "* Prazo por etapa ABERTA do pipeline, usado SO quando `sla_policies` nao",
     "* `won` e `lost` sairam daqui: negocio ganho ou perdido nao tem prazo a",
+    "* Linha de `sla_policies` que o painel precisa para calcular o prazo. */",
+    "entao mudar o prazo na tela nao mudava nada no painel.",
+    "(prazo zero faria o painel marcar 150% de uso em qualquer negocio). Sem",
     "* Status de SLA de cada negocio aberto. Negocio em etapa sem prazo"
    ],
    "hooks": [
     "useDealSLAs"
+   ],
+   "percents": [
+    "* (prazo zero faria o painel marcar 150% de uso em qualquer negocio). Sem"
    ]
   },
   "src/hooks/useDealTimeline.ts": {
@@ -316325,10 +316412,20 @@
   }
  },
  "git": {
-  "sha": "bcf68a03acc5c4c321c16de15819614d664b3372",
+  "sha": "a5e62e07f762554fd3e1a4c03385b6cc90059f9d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a5e62e0",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: painel de SLA usa os prazos da tabela sla_policies (#1046)",
+    "files": [
+     "src/hooks/useDealSLAs.test.ts",
+     "src/hooks/useDealSLAs.ts"
+    ]
+   },
    {
     "sha": "bcf68a0",
     "date": "2026-12-06",
@@ -316664,24 +316761,17 @@
      "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
      "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql"
     ]
-   },
-   {
-    "sha": "1f90a7a",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "fix(db): estoque nao baixava, merge_clients e comissao forjavel (#984)",
-    "files": [
-     "docs/estado/policies-snapshot.json",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
-     "supabase/migrations/20261208460000_crons_customer_success.sql",
-     "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
-     "supabase/migrations/20261209030000_cron_nao_chama_rota_de_evento.sql",
-     "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/hooks/useDealSLAs.test.ts",
+    2
+   ],
+   [
+    "src/hooks/useDealSLAs.ts",
+    2
+   ],
    [
     "src/pages/Clientes.tsx",
     2
@@ -316728,14 +316818,6 @@
    ],
    [
     "src/hooks/win-loss/useNextBestWinLossDeal.ts",
-    1
-   ],
-   [
-    "src/hooks/useDealSLAs.test.ts",
-    1
-   ],
-   [
-    "src/hooks/useDealSLAs.ts",
     1
    ],
    [

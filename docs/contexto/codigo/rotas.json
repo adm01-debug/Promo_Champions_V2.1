@@ -8941,6 +8941,7 @@
     "sales_goals",
     "sales_with_markup",
     "salespeople",
+    "sla_policies",
     "stage_inactivity_rules",
     "stage_probabilities",
     "tasks",

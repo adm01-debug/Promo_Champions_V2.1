@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bcf68a03acc5c4c321c16de15819614d664b3372` (2026-12-06T13:29:47Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a5e62e07f762554fd3e1a4c03385b6cc90059f9d` (2026-12-06T13:36:22Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4015 |
 | arquivos_codigo | 2846 |
-| linhas_codigo | 479504 |
+| linhas_codigo | 479624 |
 | rotas | 175 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -101,9 +101,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/lead-routing | 0 | 0 | 7 | 7 | 0 | 4 |
 | components/lead-scoring | 0 | 0 | 13 | 5 | 1 | 8 |
 | components/multichannel | 0 | 0 | 11 | 17 | 3 | 5 |
-| components/navigation | 0 | 0 | 9 | 391 | 35 | 173 |
+| components/navigation | 0 | 0 | 9 | 391 | 35 | 174 |
 | components/nlq | 0 | 0 | 5 | 1 | 1 | 0 |
-| components/pipeline | 0 | 0 | 20 | 66 | 3 | 30 |
+| components/pipeline | 0 | 0 | 20 | 66 | 3 | 31 |
 | components/pipeline-pulse | 0 | 0 | 7 | 2 | 1 | 1 |
 | components/playbooks | 0 | 0 | 6 | 8 | 0 | 3 |
 | components/portfolio | 0 | 0 | 11 | 17 | 0 | 7 |
@@ -622,13 +622,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29236 nós · 82268 arestas · 1352 comunidades · grafo do commit `bcf68a03`
-- comunidades maiores: Button (716), CardContent (650), Badge (596), schema.sql (562), Card (518), Parcial (501) (496), react (380), @tanstack/react-query (354), Parcial (325) (323), public (275), getCorsHeaders (247), constants/index.ts (222)
+- 29239 nós · 82275 arestas · 1310 comunidades · grafo do commit `a5e62e07`
+- comunidades maiores: Card (799), react (611), schema.sql (570), Parcial (501) (495), vitest (413), Índice (395), @tanstack/react-query (359), Badge (352), Parcial (325) (323), Button (321), cn (296), date-fns (291)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (29)
+- docs/qa/05-PROGRESSO.md (28)
 - package-lock.json (23)
 - package.json (21)
 - src/integrations/supabase/types.ts (14)
@@ -811,6 +811,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 ## Últimos commits
+- 2026-12-06 `a5e62e0` fix: painel de SLA usa os prazos da tabela sla_policies (#1046)
 - 2026-12-06 `bcf68a0` fix: card da arena usa XP real e deixa de sortear reacoes (#1045)
 - 2026-12-06 `c454313` fix: analise de performance do pedido usa dado do cliente (#1044)
 - 2026-12-06 `ffb12d1` fix: proximo melhor negocio nao recomenda venda fechada nem cancelada (#1043)
@@ -825,7 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `641f132` fix(ui): previsao de vendas usa pipeline aberto e acuracia medida (#1033)
 - 2026-12-06 `b9237f0` fix(ui): duelo de atividades projeta atividades reais em vez de fator inventado (#1031)
 - 2026-12-06 `c845752` fix(ui): remove selos de versao e nota 10/10 inventados (#1032)
-- 2026-12-06 `89251fd` fix(ui): comparativo semanal mostra carregando e erro em vez de numeros fixos (#1030)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
