@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  buildConversionByMonth,
   buildSalespeoplePerformance,
   computePipelineHealth,
   computePipelineByStage,
@@ -85,6 +86,34 @@ describe('BI Helpers', () => {
     expect(health.atRiskDeals).toBe(1);
     expect(health.avgDaysInPipeline).toBeGreaterThan(0);
     expect(health.dealsByStage.find(s => s.stage === 'qualified')?.count).toBe(1);
+  });
+
+  it('buildConversionByMonth devolve a taxa real, nao zero', () => {
+    const vendas = [
+      { id: 'a', amount: 1000, status: 'completed', created_at: '2026-10-05T10:00:00Z' },
+      { id: 'b', amount: 1000, status: 'lost', created_at: '2026-10-20T10:00:00Z' },
+      { id: 'c', amount: 1000, status: 'won', created_at: '2026-11-03T10:00:00Z' },
+      {
+        id: 'd',
+        amount: 1000,
+        status: 'negotiation',
+        created_at: '2026-11-10T10:00:00Z',
+      },
+      { id: 'e', amount: 1000, status: 'lost', created_at: '2026-11-11T10:00:00Z' },
+      { id: 'f', amount: 1000, status: 'cancelled', created_at: '2026-11-12T10:00:00Z' },
+    ];
+
+    const serie = buildConversionByMonth(vendas);
+
+    // Falha se a taxa voltar a ser o zero fixo que o payload devolvia.
+    expect(serie).toEqual([
+      { month: 'Oct/26', rate: 50 },
+      { month: 'Nov/26', rate: 25 },
+    ]);
+  });
+
+  it('buildConversionByMonth devolve lista vazia sem venda no periodo', () => {
+    expect(buildConversionByMonth([])).toEqual([]);
   });
 
   it('contagemPorEtapa conta lead e prospecting na primeira etapa', () => {
