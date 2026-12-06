@@ -3,6 +3,10 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { WON_SALE_STATUSES } from "../_shared/sale-statuses.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { usaClientDoUsuario } from "../_shared/auth-client-canary.ts";
+
+// Nome da funcao, como o diretorio: a flag do canario SEC-08 deriva dele.
+const FUNCTION_NAME = "demand-forecast";
 
 interface InventoryLevel {
   product_id: string;
@@ -33,7 +37,11 @@ Deno.serve(withRequestId("demand-forecast", async (req, _ctx) => {
     // Exige JWT válido: sem isso a function rodava como service_role para qualquer chamador com a anon key.
     const caller = await getUserClient(req);
 
-    const supabase = getServiceClient("forecast de demanda lê todo o catálogo e grava demand_forecasts");
+    // SEC-08 canario: com USE_USER_CLIENT_DEMAND_FORECAST ligada, o bypass vira
+    // client do usuario (RLS vale) sem deploy - ver auth-client-canary.ts.
+    const supabase = usaClientDoUsuario(FUNCTION_NAME, Deno.env.toObject())
+      ? caller.client
+      : getServiceClient("forecast de demanda lê todo o catálogo e grava demand_forecasts");
 
     const { action, product_id } = await req.json();
 

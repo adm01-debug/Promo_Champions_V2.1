@@ -3,6 +3,10 @@ updates:
   # NPM dependencies — grupos evitam PRs individuais por pacote Radix/React/etc.
   - package-ecosystem: "npm"
     directory: "/"
+    # Janela de 5 dias entre a publicação do pacote e a PR: da tempo de o
+    # registry retirar versao comprometida antes de ela chegar no repositorio.
+    cooldown:
+      default-days: 5
     schedule:
       interval: "weekly"
       day: "monday"
@@ -43,6 +47,9 @@ updates:
   # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
+    # Mesma janela para actions: tag movida/republicada nao entra na hora.
+    cooldown:
+      default-days: 5
     schedule:
       interval: "weekly"
       day: "monday"

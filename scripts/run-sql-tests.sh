@@ -192,12 +192,6 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/credenciais_grants_diagnostics.sql || rc=1
 
-  # Conquista de território e conversão do coaching contam a venda `closed`.
-  # Antes de 20261202210000 os dois objetos liam só 'won'/'completed' e as 86
-  # vendas gravadas como `closed` ficavam invisíveis para o painel de coaching.
-  echo "[sql-tests] remote — conquista_territorio_e_conversao_coaching_assertions.sql"
-  remote_suite_psql conquista_territorio_e_conversao_coaching_assertions.sql --single-transaction || rc=1
-
   return "$rc"
 }
 

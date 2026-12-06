@@ -55,7 +55,32 @@ Deno.serve(
         .limit(1)
         .maybeSingle();
 
-      const stagnantDays = prefs?.stagnant_threshold_days || 14;
+      // action=analyze devolve a lista sem criar nada: e o que alimenta a
+      // inbox "Deals Esquecidos". Sem a acao, o comportamento e o de sempre.
+      let action = 'create';
+      let thresholdOverride: number | null = null;
+      if (req.method === 'POST') {
+        try {
+          const body = await req.json();
+          if (body?.action === 'analyze') action = 'analyze';
+          // O select de dias da inbox so afeta a LEITURA; a criacao continua
+          // presa ao que o gestor configurou em notification_preferences.
+          const raw = Number(body?.threshold_days);
+          if (
+            action === 'analyze' &&
+            Number.isFinite(raw) &&
+            raw >= 1 &&
+            raw <= 365
+          ) {
+            thresholdOverride = Math.floor(raw);
+          }
+        } catch {
+          // corpo vazio = criacao (cron e botao da pagina Tarefas)
+        }
+      }
+
+      const stagnantDays =
+        thresholdOverride ?? prefs?.stagnant_threshold_days ?? 14;
       const stagnantDate = new Date();
       stagnantDate.setDate(stagnantDate.getDate() - stagnantDays);
 
@@ -87,6 +112,7 @@ Deno.serve(
           JSON.stringify({
             message: 'No stagnant deals found',
             tasksCreated: 0,
+            ...(action === 'analyze' ? { deals: [], thresholdDays: stagnantDays } : {}),
           }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
@@ -111,6 +137,27 @@ Deno.serve(
       );
 
       const existingDealIds = new Set(existingTasks.map(t => t.sale_id));
+
+      if (action === 'analyze') {
+        const nowMs = Date.now();
+        return new Response(
+          JSON.stringify({
+            message: `Analisados ${stagnantDeals.length} deals estagnados`,
+            tasksCreated: 0,
+            stagnantDealsFound: stagnantDeals.length,
+            dealsAlreadyWithTasks: existingDealIds.size,
+            thresholdDays: stagnantDays,
+            deals: stagnantDeals.map(d => ({
+              ...d,
+              days_stagnant: Math.floor(
+                (nowMs - new Date(d.updated_at).getTime()) / (1000 * 60 * 60 * 24)
+              ),
+              has_task: existingDealIds.has(d.id),
+            })),
+          }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
 
       // Filter out deals that already have pending tasks
       const dealsNeedingTasks = stagnantDeals.filter(d => !existingDealIds.has(d.id));
