@@ -24485,7 +24485,6 @@ export type Database = {
       }
     }
     Functions: {
-      actor_autenticado: { Args: Record<PropertyKey, never>; Returns: string }
       add_league_weekly_xp: {
         Args: { p_salesperson_id: string; p_xp: number }
         Returns: boolean

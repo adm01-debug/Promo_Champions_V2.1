@@ -20,15 +20,19 @@ export interface NotificationPreference {
 }
 
 export const useNotificationPreferences = () => {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['notificationpreferences'],
     queryFn: async () => {
-      const { data } = await supabase.from('notification_preferences').select('*');
+      // O `.error` era descartado e o hook devolvia [] com sucesso: falha de
+      // RLS ou de rede ficava indistinguivel de "nenhum destinatario
+      // configurado" na tela de Notificacoes.
+      const { data, error } = await supabase.from('notification_preferences').select('*');
+      if (error) throw error;
       return (data || []) as NotificationPreference[];
     },
   });
 
-  return { data, isLoading };
+  return { data, isLoading, isError, refetch };
 };
 
 export const useCreateNotificationPreference = () => {
