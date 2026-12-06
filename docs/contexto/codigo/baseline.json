@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ec97b306014975d1ae64fef75e2459c2430d0e54",
+  "commit": "e9ab140b6c279b460476d0cb07b7bc73a7fa320f",
   "branch": "main",
-  "data_commit": "2026-12-06T14:34:58Z",
+  "data_commit": "2026-12-06T14:45:33Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "e9ab140",
+    "data": "2026-12-06",
+    "assunto": "fix: falha de leitura nao vira premiacao vazia no admin (#1058)"
+   },
    {
     "sha": "ec97b30",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "641f132",
     "data": "2026-12-06",
     "assunto": "fix(ui): previsao de vendas usa pipeline aberto e acuracia medida (#1033)"
-   },
-   {
-    "sha": "b9237f0",
-    "data": "2026-12-06",
-    "assunto": "fix(ui): duelo de atividades projeta atividades reais em vez de fator inventado (#1031)"
    }
   ],
-  "arquivos_mudados_7d": 729,
+  "arquivos_mudados_7d": 730,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -203,15 +203,15 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 17
-   },
-   {
-    "arquivo": "package.json",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 15
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 14
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -238,15 +238,15 @@
     "mudancas": 7
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 7
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "deno.lock",
     "mudancas": 6
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4026,
-  "arquivos_codigo": 2856,
-  "linhas_codigo": 480811,
+  "arquivos_total": 4027,
+  "arquivos_codigo": 2857,
+  "linhas_codigo": 480885,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 766,
   "cron_jobs": 61,
-  "testes": 408,
+  "testes": 409,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 207,
-   "linhas": 49395
+   "arquivos": 208,
+   "linhas": 49469
   },
   "src/routes": {
    "arquivos": 5,

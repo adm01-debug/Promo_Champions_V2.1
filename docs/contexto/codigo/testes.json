@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 408,
+ "total": 409,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 322
+  "unit": 323
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 308
+   "arquivos": 309
   },
   {
    "padrao": "tests/",
@@ -2441,6 +2441,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/pages/AdminPremiacoes.test.tsx",
+   "tipo": "unit",
+   "linhas": 55,
+   "testa": [
+    "src/pages/AdminPremiacoes.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/pages/AdminSupressaoEmails.test.tsx",
    "tipo": "unit",
    "linhas": 90,
@@ -3725,6 +3734,7 @@
   "src/lib/workflows/nos.ts": 1,
   "src/pages/AccountBasedSelling.tsx": 1,
   "src/pages/AdminComissoes.tsx": 1,
+  "src/pages/AdminPremiacoes.tsx": 1,
   "src/pages/AdminSupressaoEmails.tsx": 1,
   "src/pages/Agenda.tsx": 1,
   "src/pages/Auth.tsx": 1,
@@ -3791,7 +3801,6 @@
    "src/pages/AdminDashboard.tsx",
    "src/pages/AdminFilaTarefasAutomaticas.tsx",
    "src/pages/AdminHistoricoAlertasChurn.tsx",
-   "src/pages/AdminPremiacoes.tsx",
    "src/pages/AdminRegrasInatividade.tsx",
    "src/pages/AdminSaudeSecrets.tsx",
    "src/pages/AdminSolicitacoesTitular.tsx",

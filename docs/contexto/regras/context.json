@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ec97b306014975d1ae64fef75e2459c2430d0e54",
+  "sha": "e9ab140b6c279b460476d0cb07b7bc73a7fa320f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 14:35 UTC",
-  "files_total": 4030,
-  "code_files": 3646,
-  "code_lines": 524249
+  "generated_at": "2026-12-06 14:48 UTC",
+  "files_total": 4031,
+  "code_files": 3647,
+  "code_lines": 524323
  },
  "version": "1.3.2",
- "facts_hash": "6884c77d5842d882",
+ "facts_hash": "6af50e53801a7ee1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1486,
+   ".tsx": 1487,
    ".ts": 1285,
    ".sql": 790,
    ".mjs": 75,
@@ -96223,6 +96223,15 @@
    },
    {
     "path": "",
+    "file": "src/pages/AdminPremiacoes.test.tsx",
+    "component": "AdminPremiacoes.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 0
+   },
+   {
+    "path": "",
     "file": "src/pages/AdminPremiacoes.tsx",
     "component": "AdminPremiacoes",
     "tables_transitive": [
@@ -110876,8 +110885,8 @@
   },
   {
    "module": "src/pages",
-   "files": 207,
-   "lines": 49395,
+   "files": 208,
+   "lines": 49469,
    "tables": [
     "achievements",
     "activities",
@@ -111008,6 +111017,7 @@
     "src/pages/AdminDashboard.tsx",
     "src/pages/AdminFilaTarefasAutomaticas.tsx",
     "src/pages/AdminHistoricoAlertasChurn.tsx",
+    "src/pages/AdminPremiacoes.test.tsx",
     "src/pages/AdminPremiacoes.tsx",
     "src/pages/AdminRegrasInatividade.tsx",
     "src/pages/AdminSaudeSecrets.tsx",
@@ -111070,8 +111080,7 @@
     "src/pages/DesafiosSemanais.tsx",
     "src/pages/Docs.tsx",
     "src/pages/EmailAnalyticsPage.tsx",
-    "src/pages/EmailEngagementScoring.tsx",
-    "src/pages/EmailTracking.tsx"
+    "src/pages/EmailEngagementScoring.tsx"
    ]
   },
   {
@@ -127846,6 +127855,10 @@
    {
     "file": "src/lib/workflows/nos.ts",
     "text": "* Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual),"
+   },
+   {
+    "file": "src/pages/AdminPremiacoes.tsx",
+    "text": "Falha de leitura NAO pode virar 'Nenhuma premiacao cadastrada':"
    },
    {
     "file": "src/pages/Agenda.tsx",
@@ -171638,6 +171651,18 @@
    {
     "file": "src/pages/AdminComissoes.test.tsx",
     "name": "busca pelo cliente mesmo sem vendedor vinculado"
+   },
+   {
+    "file": "src/pages/AdminPremiacoes.test.tsx",
+    "name": "AdminPremiacoes"
+   },
+   {
+    "file": "src/pages/AdminPremiacoes.test.tsx",
+    "name": "falha de leitura nao vira "
+   },
+   {
+    "file": "src/pages/AdminPremiacoes.test.tsx",
+    "name": "lista realmente vazia continua mostrando o estado vazio"
    },
    {
     "file": "src/pages/AdminSupressaoEmails.test.tsx",
@@ -286187,9 +286212,19 @@
     }
    ]
   },
+  "src/pages/AdminPremiacoes.test.tsx": {
+   "path": "src/pages/AdminPremiacoes.test.tsx",
+   "lines": 55,
+   "is_test": true,
+   "tests": [
+    "AdminPremiacoes",
+    "falha de leitura nao vira ",
+    "lista realmente vazia continua mostrando o estado vazio"
+   ]
+  },
   "src/pages/AdminPremiacoes.tsx": {
    "path": "src/pages/AdminPremiacoes.tsx",
-   "lines": 478,
+   "lines": 497,
    "exports": [
     "function AdminPremiacoes"
    ],
@@ -286208,6 +286243,9 @@
      "field": "priority",
      "rules": "type=number"
     }
+   ],
+   "rule_comments": [
+    "Falha de leitura NAO pode virar 'Nenhuma premiacao cadastrada':"
    ]
   },
   "src/pages/AdminRegrasInatividade.tsx": {
@@ -316888,10 +316926,20 @@
   }
  },
  "git": {
-  "sha": "ec97b306014975d1ae64fef75e2459c2430d0e54",
+  "sha": "e9ab140b6c279b460476d0cb07b7bc73a7fa320f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "e9ab140",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: falha de leitura nao vira premiacao vazia no admin (#1058)",
+    "files": [
+     "src/pages/AdminPremiacoes.test.tsx",
+     "src/pages/AdminPremiacoes.tsx"
+    ]
+   },
    {
     "sha": "ec97b30",
     "date": "2026-12-06",
@@ -317221,16 +317269,6 @@
      "src/components/competitive/temporada.test.ts",
      "src/components/competitive/temporada.ts"
     ]
-   },
-   {
-    "sha": "6fa0cba",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(ui): pulso da Arena para de inventar horário e evento social (#1028)",
-    "files": [
-     "src/components/activities/ArenaPulseFeed.test.ts",
-     "src/components/activities/ArenaPulseFeed.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -317275,6 +317313,14 @@
     2
    ],
    [
+    "src/pages/AdminPremiacoes.test.tsx",
+    1
+   ],
+   [
+    "src/pages/AdminPremiacoes.tsx",
+    1
+   ],
+   [
     "src/integrations/supabase/types.ts",
     1
    ],
@@ -317304,14 +317350,6 @@
    ],
    [
     "src/components/activities/ActivityList.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar.sql",
-    1
-   ],
-   [
-    "src/pages/Produtos.test.tsx",
     1
    ]
   ]
