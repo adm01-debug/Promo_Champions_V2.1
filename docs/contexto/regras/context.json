@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9a79259ed02185b528f3b766682ca91c08ca6b31",
+  "sha": "871a9b810b85aa1f53db22c57a4051f0382d4579",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 15:42 UTC",
-  "files_total": 4044,
-  "code_files": 3660,
-  "code_lines": 525975
+  "generated_at": "2026-12-06 15:44 UTC",
+  "files_total": 4045,
+  "code_files": 3661,
+  "code_lines": 526099
  },
  "version": "1.3.2",
- "facts_hash": "249679652bcbf1b9",
+ "facts_hash": "dbc83748d600a325",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1494,
+   ".tsx": 1495,
    ".ts": 1291,
    ".sql": 790,
    ".mjs": 75,
@@ -105852,7 +105852,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1329,
+  "components_count": 1330,
   "hooks": [
    {
     "name": "useContacts",
@@ -109953,8 +109953,8 @@
   },
   {
    "module": "src/components",
-   "files": 1329,
-   "lines": 205688,
+   "files": 1330,
+   "lines": 205812,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -127195,6 +127195,18 @@
    {
     "file": "src/components/analytics/ABCMatrixShift.tsx",
     "text": "de exibicao) fora de ABCAnalysis, que ja opera no limite do ratchet de"
+   },
+   {
+    "file": "src/components/analytics/LTVBySegment.tsx",
+    "text": "Venda apagada (soft delete) NAO pode entrar no LTV: sem o filtro"
+   },
+   {
+    "file": "src/components/analytics/LTVBySegment.tsx",
+    "text": "segmento somavam negocio que o time ja excluiu."
+   },
+   {
+    "file": "src/components/analytics/LTVBySegment.tsx",
+    "text": "Falha de leitura NAO pode virar 'Dados insuficientes': o dono"
    },
    {
     "file": "src/components/analytics/LeadSLAMonitor.tsx",
@@ -165262,6 +165274,22 @@
    {
     "file": "src/components/analytics/ABCMatrixShift.test.ts",
     "name": "não divide por zero quando a janela anterior tinha receita 0"
+   },
+   {
+    "file": "src/components/analytics/LTVBySegment.test.tsx",
+    "name": "LTVBySegment"
+   },
+   {
+    "file": "src/components/analytics/LTVBySegment.test.tsx",
+    "name": "ignora venda apagada ao somar o LTV"
+   },
+   {
+    "file": "src/components/analytics/LTVBySegment.test.tsx",
+    "name": "falha em sales avisa em vez de "
+   },
+   {
+    "file": "src/components/analytics/LTVBySegment.test.tsx",
+    "name": "falha em clients também avisa, em vez de segmentar errado em silêncio"
    },
    {
     "file": "src/components/analytics/WeeklyPerformanceComparison.test.tsx",
@@ -244698,9 +244726,20 @@
     "const ForecastTopDeals"
    ]
   },
+  "src/components/analytics/LTVBySegment.test.tsx": {
+   "path": "src/components/analytics/LTVBySegment.test.tsx",
+   "lines": 97,
+   "is_test": true,
+   "tests": [
+    "LTVBySegment",
+    "ignora venda apagada ao somar o LTV",
+    "falha em sales avisa em vez de ",
+    "falha em clients também avisa, em vez de segmentar errado em silêncio"
+   ]
+  },
   "src/components/analytics/LTVBySegment.tsx": {
    "path": "src/components/analytics/LTVBySegment.tsx",
-   "lines": 325,
+   "lines": 352,
    "exports": [
     "const LTVBySegment"
    ],
@@ -244720,6 +244759,7 @@
      "client_id",
      "client_name",
      "created_at",
+     "deleted_at",
      "product_name",
      "status"
     ],
@@ -244731,6 +244771,11 @@
      "total_value"
     ]
    },
+   "rule_comments": [
+    "Venda apagada (soft delete) NAO pode entrar no LTV: sem o filtro",
+    "segmento somavam negocio que o time ja excluiu.",
+    "Falha de leitura NAO pode virar 'Dados insuficientes': o dono"
+   ],
    "percents": [
     "const thresholdHigh = maxLTV * 0.6;",
     "const thresholdMed = maxLTV * 0.25;"
@@ -317631,10 +317676,20 @@
   }
  },
  "git": {
-  "sha": "9a79259ed02185b528f3b766682ca91c08ca6b31",
+  "sha": "871a9b810b85aa1f53db22c57a4051f0382d4579",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "871a9b8",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)",
+    "files": [
+     "src/components/analytics/LTVBySegment.test.tsx",
+     "src/components/analytics/LTVBySegment.tsx"
+    ]
+   },
    {
     "sha": "9a79259",
     "date": "2026-12-06",
@@ -317945,16 +318000,6 @@
      "src/pages/AccountBasedSelling.test.tsx",
      "src/pages/AccountBasedSelling.tsx"
     ]
-   },
-   {
-    "sha": "6eccf13",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: tela de Estoque distingue falha de leitura de estoque zerado (#1040)",
-    "files": [
-     "src/pages/Estoque.test.tsx",
-     "src/pages/Estoque.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -317989,6 +318034,14 @@
    [
     "src/hooks/useDealSLAs.ts",
     2
+   ],
+   [
+    "src/components/analytics/LTVBySegment.test.tsx",
+    1
+   ],
+   [
+    "src/components/analytics/LTVBySegment.tsx",
+    1
    ],
    [
     "src/hooks/dashboard/useROIDashboard.ts",
@@ -318028,14 +318081,6 @@
    ],
    [
     "src/components/admin/filasTravadas.test.ts",
-    1
-   ],
-   [
-    "src/components/admin/filasTravadas.ts",
-    1
-   ],
-   [
-    "src/hooks/admin/useFilasTravadas.ts",
     1
    ]
   ]

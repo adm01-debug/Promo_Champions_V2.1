@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 417,
+ "total": 418,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 331
+  "unit": 332
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 317
+   "arquivos": 318
   },
   {
    "padrao": "tests/",
@@ -413,6 +413,15 @@
     "src/components/analytics/insightsDeDesempenho.ts"
    ],
    "casos": 13
+  },
+  {
+   "arquivo": "src/components/analytics/LTVBySegment.test.tsx",
+   "tipo": "unit",
+   "linhas": 97,
+   "testa": [
+    "src/components/analytics/LTVBySegment.tsx"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/components/analytics/semNumeroInventado.test.tsx",
@@ -3561,6 +3570,7 @@
   "src/components/analytics/ChurnPredictionPanel.tsx": 1,
   "src/components/analytics/ChurnPredictionPanelConectado.tsx": 1,
   "src/components/analytics/CompetencyRadar.tsx": 1,
+  "src/components/analytics/LTVBySegment.tsx": 1,
   "src/components/analytics/WeeklyPerformanceComparison.tsx": 1,
   "src/components/analytics/emailEngagementFunnel.ts": 1,
   "src/components/analytics/insightsDeDesempenho.ts": 1,

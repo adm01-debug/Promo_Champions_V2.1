@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9a79259ed02185b528f3b766682ca91c08ca6b31",
+  "commit": "871a9b810b85aa1f53db22c57a4051f0382d4579",
   "branch": "main",
-  "data_commit": "2026-12-06T15:38:45Z",
+  "data_commit": "2026-12-06T15:42:34Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "871a9b8",
+    "data": "2026-12-06",
+    "assunto": "fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)"
+   },
    {
     "sha": "9a79259",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "a5e62e0",
     "data": "2026-12-06",
     "assunto": "fix: painel de SLA usa os prazos da tabela sla_policies (#1046)"
-   },
-   {
-    "sha": "bcf68a0",
-    "data": "2026-12-06",
-    "assunto": "fix: card da arena usa XP real e deixa de sortear reacoes (#1045)"
    }
   ],
-  "arquivos_mudados_7d": 753,
+  "arquivos_mudados_7d": 754,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 74
+    "mudancas": 76
    },
    {
     "pasta": "src/components/win-loss",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4040,
-  "arquivos_codigo": 2870,
-  "linhas_codigo": 482536,
+  "arquivos_total": 4041,
+  "arquivos_codigo": 2871,
+  "linhas_codigo": 482660,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 766,
   "cron_jobs": 61,
-  "testes": 417,
+  "testes": 418,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1329,
-   "linhas": 205689
+   "arquivos": 1330,
+   "linhas": 205813
   },
   "src/config": {
    "arquivos": 7,

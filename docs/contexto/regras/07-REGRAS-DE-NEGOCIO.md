@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9a79259ed0` · branch `main` · 2026-12-06 15:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `871a9b810b` · branch `main` · 2026-12-06 15:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4420,7 +4420,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2713 testes em 367 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2717 testes em 368 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4641,6 +4641,7 @@ _nenhum item encontrado_
 | `src/components/activities/ActivityLogForm.test.tsx` | 4 | ActivityLogForm · envia o vendedor logado como salesperson_id sem abrir o combo Vendedor · preenche o vendedor logado quando o perfil carrega depois da montagem · %s grava no vendedor logado, não no primeiro da lista |
 | `src/components/admin/connections/WebhooksTab.test.tsx` | 4 | WebhooksTab (confirmação de remoção) · não remove o webhook antes da confirmação · remove o webhook ao confirmar · cancelar mantém o webhook |
 | `src/components/analytics/ABCAnalysis.test.tsx` | 4 | ABCAnalysis · mostra só o insight calculado, sem automações, movimentações nem ações falsas · usa rótulos factuais, sem prometer IA ou versão inexistente · sem vendas, não exibe a seção de insights |
+| `src/components/analytics/LTVBySegment.test.tsx` | 4 | LTVBySegment · ignora venda apagada ao somar o LTV · falha em sales avisa em vez de  · falha em clients também avisa, em vez de segmentar errado em silêncio |
 | `src/components/arena/EnhancedActivityCard.test.tsx` | 4 | EnhancedActivityCard · mostra nivel e XP derivados do progresso das metas · nao mostra o texto fixo de 125 XP da maquete · nao mostra selo de reacoes sorteado nem botao que nao grava nada |
 | `src/components/cadences/EnrollCadenceDialog.test.tsx` | 4 | EnrollCadenceDialog — responsável da inscrição · vendedor sem escolher responsável inscreve com o próprio salesperson_id · vendedor só vê a si mesmo na lista de responsáveis · admin/gestor continua vendo todos os vendedores |
 | `src/components/competitive/FeatureComparison.test.tsx` | 4 | FeatureComparison (Market Intel) · mostra estado vazio honesto quando não há concorrentes cadastrados · lista concorrentes reais com menções e battle card vinculado · mostra erro com ação de tentar novamente |
@@ -4723,8 +4724,7 @@ _nenhum item encontrado_
 | `src/lib/usageAnalytics.test.ts` | 3 | usage analytics · agrega visualizações a partir de eventos reais · mantém somente a última atividade observada por usuário |
 | `src/lib/supabase/pagination-guard.test.ts` | 3 | guard-rail de paginação (fetchAllRows) · nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows · a lista de tabelas vigiadas não ficou vazia por acidente |
 | `src/pages/AdminPremiacoes.test.tsx` | 3 | AdminPremiacoes · falha de leitura nao vira  · lista realmente vazia continua mostrando o estado vazio |
-| `src/pages/AdminSupressaoEmails.test.tsx` | 3 | AdminSupressaoEmails \u2014 remover da supressao · pede confirmacao antes de liberar o e-mail para disparo · cancelar mantem o e-mail suprimido |
-| … +67 linhas — lista completa em `context.json` | | |
+| … +68 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5021,6 +5021,9 @@ _nenhum item encontrado_
 | * Painel das entregas que o sistema deve ao mundo de fora. | `src/components/admin/AdminFilasTravadas.tsx` |
 | * Limite acima do qual o sistema deve alertar (rollbacks/min). */ | `src/components/admin/connections/DbRollbackRatePanel.tsx` |
 | de exibicao) fora de ABCAnalysis, que ja opera no limite do ratchet de | `src/components/analytics/ABCMatrixShift.tsx` |
+| Venda apagada (soft delete) NAO pode entrar no LTV: sem o filtro | `src/components/analytics/LTVBySegment.tsx` |
+| segmento somavam negocio que o time ja excluiu. | `src/components/analytics/LTVBySegment.tsx` |
+| Falha de leitura NAO pode virar 'Dados insuficientes': o dono | `src/components/analytics/LTVBySegment.tsx` |
 | chunked-in-safe: leadIds já capados por .limit() upstream | `src/components/analytics/LeadSLAMonitor.tsx` |
 | admin/manager) — o seletor espelha a mesma regra para não oferecer 403. | `src/components/assistant/SalesAssistantChat.tsx` |
 | que o LIMIT 1 sem filtro que rodava antes. | `src/components/atoms/SystemHealthBadge.tsx` |
@@ -5302,7 +5305,4 @@ _nenhum item encontrado_
 | Serve apenas para correlação em logs — nunca para decisão de autorização. | `supabase/functions/_shared/request-id.ts` |
 | * Número máximo de tentativas adicionais após a falha inicial. */ | `supabase/functions/_shared/retry-policy.ts` |
 | * Lint test: lista de status "venda ganha" escrita à mão não pode omitir | `supabase/functions/_shared/sale_status_won_lint_test.ts` |
-| * Regra: **todo array literal que contiver 'won' deve conter também | `supabase/functions/_shared/sale_status_won_lint_test.ts` |
-| 'unsafe-inline' apenas para style (as páginas usam <style>/style=). | `supabase/functions/_shared/security-headers.ts` |
-| * Objetivo: nunca estourar o limite por minuto do provedor nem monopolizar a | `supabase/functions/_shared/send-pacer.ts` |
-| … +295 linhas — lista completa em `context.json` | |
+| … +298 linhas — lista completa em `context.json` | |

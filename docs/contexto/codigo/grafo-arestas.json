@@ -962,6 +962,7 @@
   ],
   "src/components/analytics/LTVBySegment.tsx": [
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
