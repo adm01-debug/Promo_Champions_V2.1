@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Send, MessageCircle, History, Zap } from 'lucide-react';
+import { Loader2, Send, MessageCircle, History, Zap, AlertTriangle } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -45,6 +45,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const FollowUpInteligente = memo(() => {
@@ -65,7 +66,12 @@ const FollowUpInteligente = memo(() => {
 
   const { data: followUpSettings } = useFollowUpSettings();
   const { data: auditLogs = [] } = useFollowUpAuditLogs(selectedLeadForAudit?.id);
-  const { data: coldLeads = [], isLoading } = useFollowUpLeads(minDaysInactive);
+  const {
+    data: coldLeads = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useFollowUpLeads(minDaysInactive);
 
   const logAction = useMutation({
     mutationFn: async ({
@@ -365,69 +371,92 @@ const FollowUpInteligente = memo(() => {
               isAdmin={isAdmin}
             />
 
-            <FollowUpStatsGrid leads={coldLeads} onFilterChange={setFilterTemp} />
+            {/* Falha de leitura NAO pode virar "Tudo em dia!": a tela diria ao
+                vendedor que nenhum lead esta esfriando quando o que houve foi
+                erro de consulta, e o lead continuaria esquecido. */}
+            {isError ? (
+              <Card className="border-dashed border-destructive/40">
+                <CardContent className="p-12 text-center space-y-3">
+                  <AlertTriangle className="h-12 w-12 mx-auto text-destructive/50" />
+                  <h3 className="text-section-title text-destructive">
+                    Não foi possível carregar os leads esfriando
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    A leitura falhou agora. Isso não significa que está tudo em dia — pode
+                    haver lead esfriando sem follow-up.
+                  </p>
+                  <Button variant="outline" onClick={() => refetch()}>
+                    Tentar novamente
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <>
+                <FollowUpStatsGrid leads={coldLeads} onFilterChange={setFilterTemp} />
 
-            <FollowUpValueAtRisk
-              leads={coldLeads}
-              onSelectCritical={handleSelectCritical}
-            />
-
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-section-title">
-                  Leads que precisam de atenção
-                  <span className="text-sm font-normal text-muted-foreground ml-2">
-                    ({filteredLeads.length} de {coldLeads.length})
-                  </span>
-                </h2>
-                <Select value={filterTemp} onValueChange={setFilterTemp}>
-                  <SelectTrigger className="w-44">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="hot">🔥 Quentes</SelectItem>
-                    <SelectItem value="warm">🌡️ Mornos</SelectItem>
-                    <SelectItem value="cold">❄️ Frios</SelectItem>
-                    <SelectItem value="frozen">🧊 Congelados</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {filteredLeads.length === 0 ? (
-                <FollowUpEmptyState
-                  isFiltered={filterTemp !== 'all' || searchQuery.trim().length > 0}
+                <FollowUpValueAtRisk
+                  leads={coldLeads}
+                  onSelectCritical={handleSelectCritical}
                 />
-              ) : (
-                <AnimatePresence mode="popLayout">
-                  {filteredLeads.map((lead, i) => (
-                    <FollowUpLeadCard
-                      key={lead.id}
-                      lead={lead}
-                      index={i}
-                      isSelected={selectedLeads.has(lead.id)}
-                      onToggle={toggleLead}
-                      onCreateTask={l => createFollowUpTask.mutate(l)}
-                      onWhatsAppClick={handleWhatsAppClick}
-                      isCreating={creatingLeadId === lead.id}
-                      onOpenAudit={l => {
-                        setSelectedLeadForAudit(l);
-                        setIsAuditModalOpen(true);
-                      }}
-                      onReactivate={l => {
-                        setReactivateLead(l);
-                        setIsReactivateModalOpen(true);
-                      }}
-                      onQuickAction={(lead, action) => {
-                        if (action === 'script') {
-                          handleWhatsAppClick(lead);
-                        }
-                      }}
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-section-title">
+                      Leads que precisam de atenção
+                      <span className="text-sm font-normal text-muted-foreground ml-2">
+                        ({filteredLeads.length} de {coldLeads.length})
+                      </span>
+                    </h2>
+                    <Select value={filterTemp} onValueChange={setFilterTemp}>
+                      <SelectTrigger className="w-44">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Todos</SelectItem>
+                        <SelectItem value="hot">🔥 Quentes</SelectItem>
+                        <SelectItem value="warm">🌡️ Mornos</SelectItem>
+                        <SelectItem value="cold">❄️ Frios</SelectItem>
+                        <SelectItem value="frozen">🧊 Congelados</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {filteredLeads.length === 0 ? (
+                    <FollowUpEmptyState
+                      isFiltered={filterTemp !== 'all' || searchQuery.trim().length > 0}
                     />
-                  ))}
-                </AnimatePresence>
-              )}
-            </div>
+                  ) : (
+                    <AnimatePresence mode="popLayout">
+                      {filteredLeads.map((lead, i) => (
+                        <FollowUpLeadCard
+                          key={lead.id}
+                          lead={lead}
+                          index={i}
+                          isSelected={selectedLeads.has(lead.id)}
+                          onToggle={toggleLead}
+                          onCreateTask={l => createFollowUpTask.mutate(l)}
+                          onWhatsAppClick={handleWhatsAppClick}
+                          isCreating={creatingLeadId === lead.id}
+                          onOpenAudit={l => {
+                            setSelectedLeadForAudit(l);
+                            setIsAuditModalOpen(true);
+                          }}
+                          onReactivate={l => {
+                            setReactivateLead(l);
+                            setIsReactivateModalOpen(true);
+                          }}
+                          onQuickAction={(lead, action) => {
+                            if (action === 'script') {
+                              handleWhatsAppClick(lead);
+                            }
+                          }}
+                        />
+                      ))}
+                    </AnimatePresence>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </PageTransition>
       </SkeletonTransition>
