@@ -83,8 +83,13 @@ const DEFAULT_PREF: {
 };
 
 export default function Notificacoes() {
-  const { data: preferences, isLoading } = useNotificationPreferences();
-  const { data: audits, isLoading: isLoadingAudits } = useSaleNotificationAudits(50);
+  const { data: preferences, isLoading, isError, refetch } = useNotificationPreferences();
+  const {
+    data: audits,
+    isLoading: isLoadingAudits,
+    isError: isErrorAudits,
+    refetch: refetchAudits,
+  } = useSaleNotificationAudits(50);
   const createPreference = useCreateNotificationPreference();
   const updatePreference = useUpdateNotificationPreference();
   const deletePreference = useDeleteNotificationPreference();
@@ -307,6 +312,28 @@ export default function Notificacoes() {
                       <Skeleton key={i} className="h-64 rounded-xl" />
                     ))}
                   </div>
+                ) : isError ? (
+                  /* Falha de leitura NAO pode virar area em branco: o hook
+                     agora lanca em erro (useNotificationPreferences.ts:30) e
+                     `preferences?.length === 0` da falso com undefined, entao
+                     sem este ramo a grade renderizava vazia sem aviso — o
+                     admin cadastraria de novo um destinatario que ja recebe
+                     os alertas. */
+                  <Card className="glass border-dashed border-destructive/40">
+                    <CardContent className="flex flex-col items-center justify-center py-12">
+                      <AlertTriangle className="h-12 w-12 text-destructive/50 mb-4" />
+                      <h3 className="text-section-title mb-2 text-destructive">
+                        Não foi possível carregar as configurações
+                      </h3>
+                      <p className="text-muted-foreground text-center mb-4">
+                        A leitura falhou agora. Isso não significa que não há destinatário
+                        configurado — não cadastre de novo.
+                      </p>
+                      <Button variant="outline" onClick={() => refetch()}>
+                        Tentar novamente
+                      </Button>
+                    </CardContent>
+                  </Card>
                 ) : preferences?.length === 0 ? (
                   <Card className="glass">
                     <CardContent className="flex flex-col items-center justify-center py-12">
@@ -405,6 +432,27 @@ export default function Notificacoes() {
                           {[...Array(5)].map((_, i) => (
                             <Skeleton key={i} className="h-16 rounded-xl" />
                           ))}
+                        </div>
+                      ) : isErrorAudits ? (
+                        /* Mesmo caso do bloco de configuracoes: sem este ramo
+                           a trilha de eventos ficava em branco e parecia que
+                           nenhum alerta de venda foi disparado. */
+                        <div className="p-20 text-center space-y-3">
+                          <AlertTriangle className="h-12 w-12 mx-auto text-destructive/50" />
+                          <p className="text-sm font-black uppercase tracking-widest text-destructive">
+                            Não foi possível carregar os eventos
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            A leitura falhou agora. Isso não significa que nenhum alerta
+                            foi disparado.
+                          </p>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => refetchAudits()}
+                          >
+                            Tentar novamente
+                          </Button>
                         </div>
                       ) : audits?.length === 0 ? (
                         <div className="p-20 text-center opacity-40">
