@@ -46,7 +46,12 @@ export function useROIDashboard(periodMonths: number = 3) {
     return d.toISOString();
   }, [periodMonths]);
 
-  const { data: salespeople, isLoading: loadingSalespeople } = useQuery({
+  const {
+    data: salespeople,
+    isLoading: loadingSalespeople,
+    isError: erroSalespeople,
+    refetch: recarregarSalespeople,
+  } = useQuery({
     queryKey: ['roi-salespeople'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -58,19 +63,34 @@ export function useROIDashboard(periodMonths: number = 3) {
     },
   });
 
-  const { data: sales, isLoading: loadingSales } = useQuery({
+  const {
+    data: sales,
+    isLoading: loadingSales,
+    isError: erroSales,
+    refetch: recarregarSales,
+  } = useQuery({
     queryKey: ['roi-sales', startDate],
     queryFn: async () => {
+      // Venda apagada (soft delete) NAO pode entrar no ROI: sem o filtro
+      // `deleted_at is null` o faturamento, o CAC e o LTV do vendedor
+      // somavam negocio que o time ja excluiu. Mesmo filtro da consulta de
+      // activities abaixo e do biService.ts.
       const { data, error } = await supabase
         .from('sales')
         .select('id, salesperson_id, amount, status, created_at')
+        .is('deleted_at', null)
         .gte('created_at', startDate);
       if (error) throw error;
       return data || [];
     },
   });
 
-  const { data: activities, isLoading: loadingActivities } = useQuery({
+  const {
+    data: activities,
+    isLoading: loadingActivities,
+    isError: erroActivities,
+    refetch: recarregarActivities,
+  } = useQuery({
     queryKey: ['roi-activities', startDate],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -181,5 +201,13 @@ export function useROIDashboard(periodMonths: number = 3) {
     roiData,
     summary,
     isLoading: loadingSalespeople || loadingSales || loadingActivities,
+    // Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,
+    // CAC R$ 0 e LTV R$ 0, numero que o dono usa para justificar comissao.
+    isError: erroSalespeople || erroSales || erroActivities,
+    refetch: () => {
+      void recarregarSalespeople();
+      void recarregarSales();
+      void recarregarActivities();
+    },
   };
 }
