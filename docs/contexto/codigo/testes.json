@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 392,
+ "total": 393,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 306
+  "unit": 307
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 292
+   "arquivos": 293
   },
   {
    "padrao": "tests/",
@@ -2375,6 +2375,15 @@
    "casos": 8
   },
   {
+   "arquivo": "src/pages/Clientes.test.tsx",
+   "tipo": "unit",
+   "linhas": 73,
+   "testa": [
+    "src/pages/Clientes.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/pages/DealVelocityPage.test.tsx",
    "tipo": "unit",
    "linhas": 47,
@@ -3565,7 +3574,7 @@
   "src/pages/AdminComissoes.tsx": 1,
   "src/pages/AdminSupressaoEmails.tsx": 1,
   "src/pages/Auth.tsx": 1,
-  "src/pages/Clientes.tsx": 1,
+  "src/pages/Clientes.tsx": 2,
   "src/pages/DealVelocityPage.tsx": 1,
   "src/pages/DesafiosSemanais.tsx": 1,
   "src/pages/EvolutionCurvesPage.tsx": 1,

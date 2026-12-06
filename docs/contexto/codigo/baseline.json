@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d458729b5f383285093f6d8694ff51d947827f2e",
+  "commit": "ade68c2b8777368475313719dd62fde2d896464b",
   "branch": "main",
-  "data_commit": "2026-12-06T12:52:02Z",
+  "data_commit": "2026-12-06T12:55:37Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ade68c2",
+    "data": "2026-12-06",
+    "assunto": "fix: tela de Clientes distingue falha de consulta de base vazia (#1038)"
+   },
    {
     "sha": "d458729",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "007abe1",
     "data": "2026-12-05",
     "assunto": "docs: auditoria consolidada do que falta para concluir o sistema (05/12) (#981)"
-   },
-   {
-    "sha": "b7d0d38",
-    "data": "2026-12-05",
-    "assunto": "feat: resgata a pilha de 11 PRs do agente (MFA SMS, ai-gateway, secrets-health, Bitrix fora do cron, etapa 26) (#965)"
    }
   ],
-  "arquivos_mudados_7d": 692,
+  "arquivos_mudados_7d": 693,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4005,
-  "arquivos_codigo": 2836,
-  "linhas_codigo": 478666,
+  "arquivos_total": 4006,
+  "arquivos_codigo": 2837,
+  "linhas_codigo": 478758,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 392,
+  "testes": 393,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 200,
-   "linhas": 48561
+   "arquivos": 201,
+   "linhas": 48653
   },
   "src/routes": {
    "arquivos": 5,
