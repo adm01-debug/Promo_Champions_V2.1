@@ -74,11 +74,17 @@ export const usePeriodTrend = (period: KPIPeriod) => {
       const s = format(start, 'yyyy-MM-dd');
       const e = format(end, 'yyyy-MM-dd');
 
-      const { data } = await supabase
+      // O `.error` era descartado: falha de RLS ou de rede devolvia serie
+      // vazia com sucesso e o grafico mostrava "sem telemetria" como se o
+      // periodo nao tivesse venda. Venda apagada (soft delete) tambem
+      // entrava na tendencia de receita.
+      const { data, error } = await supabase
         .from('sales')
         .select('amount, status, created_at')
+        .is('deleted_at', null)
         .gte('created_at', s)
         .lte('created_at', e + 'T23:59:59');
+      if (error) throw error;
 
       const completed = (data ?? []).filter(r => isWonSaleStatus(r.status));
 
