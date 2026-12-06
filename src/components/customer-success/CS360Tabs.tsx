@@ -7,6 +7,8 @@ import { CS360Trends, type EvolutionData } from './CS360Trends';
 import { CS360Cohorts, type CohortData, type OrdersByStatus } from './CS360Cohorts';
 import { HelpdeskConnectorPanel } from './HelpdeskConnectorPanel';
 import { SurveyTriggerDialog } from './SurveyTriggerDialog';
+import { CS360Whitespace } from './CS360Whitespace';
+import type { WhitespaceAnalysis } from '@/hooks/customer-success/useFilteredCS360Data';
 import type {
   CS360AccountRow,
   CS360Renewal,
@@ -49,6 +51,7 @@ interface CS360TabsProps {
   cohortData: CohortData[];
   ordersByStatus: OrdersByStatus[];
   onStatusClick: (status: string) => void;
+  whitespace: WhitespaceAnalysis;
 }
 
 export function CS360Tabs({
@@ -65,6 +68,7 @@ export function CS360Tabs({
   cohortData,
   ordersByStatus,
   onStatusClick,
+  whitespace,
 }: CS360TabsProps) {
   return (
     <>
@@ -95,6 +99,9 @@ export function CS360Tabs({
         </TabsTrigger>
         <TabsTrigger value="expansion" className="rounded-lg">
           Expansion
+        </TabsTrigger>
+        <TabsTrigger value="whitespace" className="rounded-lg">
+          <Sparkles className="h-3.5 w-3.5 mr-1" /> Whitespace
         </TabsTrigger>
         <TabsTrigger value="surveys" className="rounded-lg">
           CSAT/CES
@@ -409,6 +416,10 @@ export function CS360Tabs({
             )}
           </CardContent>
         </Card>
+      </TabsContent>
+
+      <TabsContent value="whitespace" className="mt-4">
+        <CS360Whitespace analysis={whitespace} />
       </TabsContent>
 
       <TabsContent value="surveys" className="mt-4">

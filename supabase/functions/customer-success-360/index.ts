@@ -136,6 +136,37 @@ Deno.serve(withRequestId("customer-success-360", async (req, _ctx) => {
           [a.name.trim().toLowerCase(), a.id] as const,
       ),
     );
+    // Whitespace analysis (F0083): categoria de cada pedido. order_items nao
+    // tem FK para products, entao o vinculo e por nome (mesma regra que a
+    // conferencia de estoque usa). Item sem produto casado fica sem categoria.
+    const orderIds = rawOrders.map((o) => o.id);
+    const orderItems = await chunkedIn<{ order_id: string; product_name: string }>(
+      orderIds,
+      (chunk) =>
+        supabase.from("order_items").select("order_id, product_name").in("order_id", chunk),
+      { maxConcurrency: 4, label: "cs360-order-items" },
+    );
+    const { data: productCats } = await supabase
+      .from("products")
+      .select("name, category")
+      .not("category", "is", null);
+    const categoryByName = new Map(
+      (productCats ?? [])
+        .filter((p: { name: string | null; category: string | null }) => p.name && p.category)
+        .map((p: { name: string; category: string }) => [
+          p.name.trim().toLowerCase(),
+          p.category,
+        ] as const),
+    );
+    const categoriesByOrder = new Map<string, string[]>();
+    for (const item of orderItems) {
+      const cat = categoryByName.get(item.product_name.trim().toLowerCase());
+      if (!cat) continue;
+      const atuais = categoriesByOrder.get(item.order_id) ?? [];
+      if (!atuais.includes(cat)) atuais.push(cat);
+      categoriesByOrder.set(item.order_id, atuais);
+    }
+
     const orders = rawOrders.map((o) => {
       const quote = o.quote_id ? quoteById.get(o.quote_id) : undefined;
       const client = clientById.get(o.client_id ?? quote?.client_id ?? "");
@@ -146,7 +177,12 @@ Deno.serve(withRequestId("customer-success-360", async (req, _ctx) => {
             accountIdByName.get(client.name.trim().toLowerCase())
           : undefined) ??
         null;
-      return { ...o, account_id: accountId, client_name: client?.name ?? null };
+      return {
+        ...o,
+        account_id: accountId,
+        client_name: client?.name ?? null,
+        categories: categoriesByOrder.get(o.id) ?? [],
+      };
     });
 
     const now = Date.now();
@@ -237,6 +273,7 @@ Deno.serve(withRequestId("customer-success-360", async (req, _ctx) => {
         surveys: surveys.slice(0, 100),
         qbrs,
         orders,
+        catalog_categories: [...new Set((productCats ?? []).map((p: { category: string | null }) => p.category).filter(Boolean))].sort(),
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );

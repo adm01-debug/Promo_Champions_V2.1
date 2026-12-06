@@ -34,7 +34,7 @@ export interface CS360AccountRow {
   created_at: string;
 }
 
-interface CS360Order {
+export interface CS360Order {
   id: string;
   user_id: string | null;
   client_id: string | null;
@@ -46,6 +46,9 @@ interface CS360Order {
   total: number;
   created_at: string;
   cancellation_reason: string | null;
+  // Categoria do(s) produto(s) do pedido (orders → order_items → products.category).
+  // Vazio quando o item nao tem produto vinculado (pedido manual/kit).
+  categories: string[];
 }
 
 export interface CS360Ticket {
@@ -132,6 +135,8 @@ export interface CS360Response {
   surveys: CS360SurveyRow[];
   qbrs: CS360QBRRow[];
   orders: CS360Order[];
+  /** Categorias do catalogo (products.category) — base da whitespace analysis. */
+  catalog_categories?: string[];
 }
 
 export function useCustomerSuccess360() {
