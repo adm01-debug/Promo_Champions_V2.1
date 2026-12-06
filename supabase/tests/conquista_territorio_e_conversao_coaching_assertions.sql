@@ -38,18 +38,15 @@ BEGIN;
 
 -- A migration que conserta a conquista so chega ao banco DEPOIS do merge
 -- (workflow Auto Apply Migrations). O job SQL Suites roda contra producao
--- a cada PR, entao esta suite se declara pre-migration: enquanto a producao
--- ainda tiver o handle_territory_conquest antigo, scripts/run-sql-tests.sh a
--- pula com aviso.
+-- a cada PR, entao esta suite se declara pre-migration: enquanto producao
+-- nao tiver a correcao aplicada, scripts/run-sql-tests.sh a pula com aviso.
 --
--- O marcador tem de detectar o QUE ESTA SUITE ASSERE, nao um sintoma qualquer.
--- Medido em producao (2026-12-05): o trigger antigo tem WHEN `status='won'
--- OR 'completed'` e grava em territory_history colunas que nao existem
--- (`event_type`, `description`). Ou seja, as vendas `won` ABORTAM o INSERT e as
--- `closed` nem disparam. Procurar '%new.status%' na definicao do trigger nao
--- distingue nada (o trigger antigo ja tem esse texto) e a suite rodava mesmo
--- assim, medindo o banco errado. O discriminador correto e a existencia da
--- fonte unica private.sincronizar_territorio, criada por esta migration.
+-- O marcador tem de detectar o QUE ESTA SUITE ASSERE: a funcao
+-- private.sincronizar_territorio, fonte unica criada por
+-- 20261202210000_conquista_e_conversao_usam_deal_status.sql. Em producao a
+-- migracao ja foi registrada pelo canal de DDL do dono -- a funcao existe e
+-- nao grava as colunas fantasma (event_type/description) que a versao
+-- anterior tentava. Devolve 1 quando a suite pode medir.
 -- pre-migration: SELECT CASE WHEN COALESCE((SELECT pg_get_functiondef(p.oid) ILIKE '%event_type%' FROM pg_proc p WHERE p.proname = 'sincronizar_territorio' LIMIT 1), false) THEN 1 ELSE 0 END
 
 -- Serializa execuções simultâneas (CI de várias PRs no mesmo banco).
