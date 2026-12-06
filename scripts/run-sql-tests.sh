@@ -120,6 +120,13 @@ remote_checks() {
   echo "[sql-tests] remote — check-rls-policies-diff.mjs (policies × snapshot)"
   node scripts/check-rls-policies-diff.mjs || rc=1
 
+  # O trigger de conquista passou a usar deal_status e a RECOMPUTAR os totais.
+  # A fonte unica private.sincronizar_territorio nasce na migration
+  # 20261202210000 (resgate das #906/#908) e o Auto Apply roda so depois do
+  # merge: a suite declara `-- pre-migration:` e e pulada com aviso ate la.
+  echo "[sql-tests] remote — conquista_territorio_e_conversao_coaching_assertions.sql (conquista e conversao usam deal_status)"
+  remote_suite_psql conquista_territorio_e_conversao_coaching_assertions.sql --single-transaction || rc=1
+
   echo "[sql-tests] remote — quote-to-sale-stress.sql (auto-descobre admin + salesperson)"
   ADMIN=$(psql "$SUPABASE_DB_URL" -tAc \
     "SELECT user_id FROM public.user_roles WHERE role='admin' LIMIT 1") || rc=1
