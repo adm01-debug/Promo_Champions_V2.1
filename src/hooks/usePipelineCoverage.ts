@@ -86,7 +86,7 @@ export function usePipelineCoverage() {
       if (ownerIds.length > 0) {
         const sellers = await chunkedIn<{ id: string | null; name: string | null }>(
           ownerIds,
-          (chunk) =>
+          chunk =>
             supabase
               .from('salespeople_public')
               .select('id, name')

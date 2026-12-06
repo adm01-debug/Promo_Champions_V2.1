@@ -104,7 +104,7 @@ export function useMarkDealsReviewed() {
       const now = new Date().toISOString();
       const touched = await chunkedIn<{ id: string }>(
         dealIds,
-        (chunk) =>
+        chunk =>
           supabase
             .from('sales')
             .update({ updated_at: now }, { count: 'exact' })
