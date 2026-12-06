@@ -109,7 +109,7 @@ const healthVariant = (status: string) => {
 };
 
 export default function AccountBasedSelling() {
-  const { data: accounts, isLoading } = useAccounts();
+  const { data: accounts, isLoading, isError, refetch } = useAccounts();
   const [selected, setSelected] = useState<Account | null>(null);
   const { data: contacts } = useAccountContacts(selected?.id ?? null);
   const createAccount = useCreateAccount();
@@ -389,7 +389,21 @@ export default function AccountBasedSelling() {
               {isLoading && (
                 <p className="text-sm text-muted-foreground">Carregando...</p>
               )}
-              {!isLoading && (!accounts || accounts.length === 0) && (
+              {!isLoading && isError && (
+                <div className="space-y-2">
+                  <p className="text-sm text-destructive">
+                    Não foi possível carregar as contas.
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    A leitura falhou agora. Isso não significa que a base está vazia — não
+                    recadastre antes de recarregar.
+                  </p>
+                  <Button variant="outline" size="sm" onClick={() => refetch()}>
+                    Tentar novamente
+                  </Button>
+                </div>
+              )}
+              {!isLoading && !isError && (!accounts || accounts.length === 0) && (
                 <p className="text-sm text-muted-foreground">
                   Nenhuma conta cadastrada ainda.
                 </p>
