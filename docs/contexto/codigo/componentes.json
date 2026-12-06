@@ -19521,7 +19521,7 @@
     "Estoque"
    ],
    "export_default": "Estoque",
-   "linhas": 784,
+   "linhas": 847,
    "dominio": "pages",
    "hooks_locais": [
     "useAddStockMovement",

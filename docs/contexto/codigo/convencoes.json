@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (294)",
+   "co-localizado (*.test) (295)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: tela de Estoque distingue falha de leitura de estoque zerado (#1040)",
    "fix: tela de Orcamentos distingue falha de carga de lista vazia (#1039)",
    "fix: tela de Clientes distingue falha de consulta de base vazia (#1038)",
    "fix: funil de e-mail usa taxas reais em vez de valores de maquete (#1037)",
-   "fix(ui): funil do dashboard mostra so etapa aberta e na ordem do funil (#1036)",
-   "fix(hooks): comparativo semanal mede receita pela data de fechamento (#1035)"
+   "fix(ui): funil do dashboard mostra so etapa aberta e na ordem do funil (#1036)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

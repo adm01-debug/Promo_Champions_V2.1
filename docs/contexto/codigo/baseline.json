@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "51e13890f62a838f77e73e28a67eccf586262122",
+  "commit": "6eccf134becbce652171c99d8c2627c28c356e85",
   "branch": "main",
-  "data_commit": "2026-12-06T13:01:07Z",
+  "data_commit": "2026-12-06T13:03:49Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6eccf13",
+    "data": "2026-12-06",
+    "assunto": "fix: tela de Estoque distingue falha de leitura de estoque zerado (#1040)"
+   },
    {
     "sha": "51e1389",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "1f90a7a",
     "data": "2026-12-05",
     "assunto": "fix(db): estoque nao baixava, merge_clients e comissao forjavel (#984)"
-   },
-   {
-    "sha": "9a851b2",
-    "data": "2026-12-05",
-    "assunto": "chore(main): release 1.12.0 (#793)"
    }
   ],
-  "arquivos_mudados_7d": 694,
+  "arquivos_mudados_7d": 696,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4007,
-  "arquivos_codigo": 2838,
-  "linhas_codigo": 478845,
+  "arquivos_total": 4008,
+  "arquivos_codigo": 2839,
+  "linhas_codigo": 478975,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 394,
+  "testes": 395,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 202,
-   "linhas": 48740
+   "arquivos": 203,
+   "linhas": 48870
   },
   "src/routes": {
    "arquivos": 5,
@@ -753,6 +753,10 @@
    "linhas": 859
   },
   {
+   "arquivo": "src/pages/Estoque.tsx",
+   "linhas": 847
+  },
+  {
    "arquivo": "src/pages/AccountBasedSelling.tsx",
    "linhas": 843
   },
@@ -771,10 +775,6 @@
   {
    "arquivo": "src/pages/ApprovalWorkflowsPage.tsx",
    "linhas": 786
-  },
-  {
-   "arquivo": "src/pages/Estoque.tsx",
-   "linhas": 784
   },
   {
    "arquivo": "src/components/activities/ActivityLogForm.tsx",

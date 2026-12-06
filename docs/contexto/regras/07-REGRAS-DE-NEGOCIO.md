@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `51e13890f6` · branch `main` · 2026-12-06 13:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6eccf134be` · branch `main` · 2026-12-06 13:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4411,7 +4411,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2567 testes em 344 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2570 testes em 345 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4700,6 +4700,7 @@ _nenhum item encontrado_
 | `src/lib/supabase/pagination-guard.test.ts` | 3 | guard-rail de paginação (fetchAllRows) · nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows · a lista de tabelas vigiadas não ficou vazia por acidente |
 | `src/pages/AdminSupressaoEmails.test.tsx` | 3 | AdminSupressaoEmails \u2014 remover da supressao · pede confirmacao antes de liberar o e-mail para disparo · cancelar mantem o e-mail suprimido |
 | `src/pages/Clientes.test.tsx` | 3 | Clientes · mostra estado de erro com nova tentativa, nao  · mantem  |
+| `src/pages/Estoque.test.tsx` | 3 | Estoque · mostra erro do estoque com nova tentativa, nao o estado vazio, quando a leitura falha · mantem o estado vazio quando a leitura deu certo e veio sem produto |
 | `src/pages/Orcamentos.test.tsx` | 3 | Orcamentos · mostra erro com nova tentativa, nao  · mantem  |
 | `src/pages/PowerDialer.test.tsx` | 3 | PowerDialer — permissão de editar/excluir fila · usuário não admin (ex.: gestor) só vê Editar/Excluir nas próprias filas · admin vê Editar/Excluir em todas as filas |
 | `src/services/callFeedbackService.test.ts` | 3 | callFeedbackService.submitCallFeedback · insere evento call_feedback em lead_detailed_logs · propaga erro do insert |
@@ -4714,8 +4715,7 @@ _nenhum item encontrado_
 | `tests/e2e/smoke.spec.ts` | 3 | Smoke Tests · should load the home page · should redirect to auth if not logged in |
 | `src/components/competitive/BattleArena.test.tsx` | 2 | BattleArena — gerenciar batalhas · mostra editar/cancelar só na batalha ativa, nunca na finalizada |
 | `src/components/competitive/ImprovementPlan.test.tsx` | 2 | ImprovementPlan — rodape do roadmap · exporta as 10 etapas do plano em vez de um botao sem acao |
-| `src/components/conversational/ConversationalIntelligenceHub.test.tsx` | 2 | ConversationalIntelligenceHub — KPIs · mostra os valores reais sem tendência inventada ao lado |
-| … +44 linhas — lista completa em `context.json` | | |
+| … +45 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
