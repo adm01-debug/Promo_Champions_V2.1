@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7980c09800` · branch `main` · 2026-12-06 14:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `90ffbb624b` · branch `main` · 2026-12-06 14:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2796,6 +2796,8 @@ _nenhum item encontrado_
 | `// ~99% sobre <1% do código e circulava como se fosse a cobertura do sistema.` | `vitest.config.ts` |
 | `* Falha de LEITURA era 100% silenciosa: o `onError` global abaixo é de` | `src/App.tsx` |
 | `85%` | `src/components/activities/AchievementBadgeDisplay.tsx` |
+| `// Falha de leitura NAO pode virar 0,0% em toda a coluna: o gestor avaliaria` | `src/components/activities/ActivityEffectiveness.tsx` |
+| `A leitura falhou agora. As taxas não são 0% — não foram lidas.` | `src/components/activities/ActivityEffectiveness.tsx` |
 | `transition={{ delay: index * 0.05 }}` | `src/components/activities/ActivityLeaderboard.tsx` |
 | `fillOpacity={1 - index * 0.15}` | `src/components/activities/ActivityStatsCharts.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/analytics/ABCActionableAutomations.tsx` |
@@ -3089,9 +3091,7 @@ _nenhum item encontrado_
 | `* (default) ≈ 68% confidence; configurable via `confidenceZ` for other coverages.` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `* 1.00=68% · 1.28=80% · 1.645=90% · 1.96=95%` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `* 90% → 1.645 · 95% → 1.960 · 99% → 2.576` | `src/hooks/win-loss/useWinLossScenarios.ts` |
-| `* Default `1` (≈68% de cobertura). Presets úteis:` | `src/hooks/win-loss/useWinLossScenarios.ts` |
-| `* INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50%` | `src/lib/analytics.ts` |
-| … +87 linhas — lista completa em `context.json` | |
+| … +89 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -4417,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2659 testes em 357 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2664 testes em 358 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4586,6 +4586,7 @@ _nenhum item encontrado_
 | `tests/e2e/quote-to-sale-validations.spec.ts` | 6 | Conversão de orçamento — validações e concorrência · EMPTY_ITEMS: orçamento sem itens é bloqueado e mensagem PT-BR na UI · Tolerância ±R$ 0,02: 3× 33,33 vs total 100,00 converte (0,01 de diff) · TOTAL_MISMATCH: diferença de R$ 0,05 é bloqueada … |
 | `tests/e2e/rls-authorization-edge-cases.spec.ts` | 6 | SEC-02 — RLS edge cases (anon) · anon não lê ${table} (select cru) · anon não lê ${table} com filtro user_id fabricado · apikey ausente é bloqueado pelo gateway … |
 | `tests/e2e/rls-scope-salesperson.spec.ts` | 6 | SEC-RLS-Scope — salesperson não cruza escopo · sessão é salesperson (skip se admin/manager) · ${c.table}: filtro ${c.ownerCol}=neq.<meu> não retorna linhas de terceiros · ${c.table}: INSERT com dono fabricado é rejeitado … |
+| `src/components/activities/paineisDeAtividade.test.tsx` | 5 | paineis de atividade na falha de leitura · ActivityStats nao mostra contador zerado quando a leitura falha · ActivityEffectiveness nao mostra taxa 0,0% quando a leitura falha · ActivityChannelEffectiveness avisa em vez de desaparecer da tela … |
 | `src/components/cadences/ContactRulesDialog.test.tsx` | 5 | ContactRulesDialog · cria a linha via upsert quando o vendedor ainda não tem preferências · preserva chaves gravadas por outra tela ao salvar · mostra erro e não confirma quando o banco recusa a gravação … |
 | `src/components/clients/Client360HealthNbaSection.test.tsx` | 5 | Client360HealthNbaSection · não exibe confiança fixa inventada · não rotula a regra estática como IA · Agendar follow-up cria tarefa real para o cliente … |
 | `src/components/customer-success/CustomerSuccessHub.test.tsx` | 5 | CustomerSuccessHub — acoes globais · o botao de QBR dispara a geracao de verdade · exporta as contas do filtro atual, com os campos de negocio · a exportacao respeita a busca, levando so o que esta filtrado … |
@@ -4720,8 +4721,7 @@ _nenhum item encontrado_
 | `src/pages/Estoque.test.tsx` | 3 | Estoque · mostra erro do estoque com nova tentativa, nao o estado vazio, quando a leitura falha · mantem o estado vazio quando a leitura deu certo e veio sem produto |
 | `src/pages/Orcamentos.test.tsx` | 3 | Orcamentos · mostra erro com nova tentativa, nao  · mantem  |
 | `src/pages/PowerDialer.test.tsx` | 3 | PowerDialer — permissão de editar/excluir fila · usuário não admin (ex.: gestor) só vê Editar/Excluir nas próprias filas · admin vê Editar/Excluir em todas as filas |
-| `src/pages/Produtos.test.tsx` | 3 | Produtos · falha de leitura nao aparece como catalogo vazio · catalogo realmente vazio continua convidando a cadastrar |
-| … +57 linhas — lista completa em `context.json` | | |
+| … +58 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5011,7 +5011,9 @@ _nenhum item encontrado_
 | shadcn/ui: primitivas geradas, sem lógica de negócio própria. | `vitest.config.ts` |
 | // Registro do Service Worker (produção apenas — um SW em dev cacheia chunks | `public/register-sw.js` |
 | Mesmas regras de validação do formulário de criação (ActivityLogForm). | `src/components/activities/ActivityEditDialog.tsx` |
+| Falha de leitura NAO pode virar 0,0% em toda a coluna: o gestor avaliaria | `src/components/activities/ActivityEffectiveness.tsx` |
 | Falha de leitura NAO pode virar 'Nenhuma atividade registrada': o | `src/components/activities/ActivityList.tsx` |
+| Falha de leitura NAO pode virar nove cartoes com zero: o SDR concluiria | `src/components/activities/ActivityStats.tsx` |
 | Regra real: gap entre líder e lanterna indica desempenho disperso | `src/components/activities/ArenaAITips.tsx` |
 | * Limite acima do qual o sistema deve alertar (rollbacks/min). */ | `src/components/admin/connections/DbRollbackRatePanel.tsx` |
 | de exibicao) fora de ABCAnalysis, que ja opera no limite do ratchet de | `src/components/analytics/ABCMatrixShift.tsx` |
@@ -5300,6 +5302,4 @@ _nenhum item encontrado_
 | * Regra nova: **dimensão sem medição é `null`, não um número.** A nota final sai | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
 | * Forças e brechas saem apenas das dimensões medidas: dimensão sem medição não | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-agent-orchestrator/index.ts` |
-| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-copilot/index.ts` |
-| Contract validation | `supabase/functions/ai-copilot/index.ts` |
-| … +278 linhas — lista completa em `context.json` | |
+| … +280 linhas — lista completa em `context.json` | |

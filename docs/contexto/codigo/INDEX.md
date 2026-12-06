@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7980c0980058593738a146b5943a534f453067cc` (2026-12-06T14:15:43Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `90ffbb624b3960b65cec423534441ccaaad9a67e` (2026-12-06T14:24:17Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2770), SQL (790), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
+- linguagens: TypeScript (2772), SQL (790), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4024 |
-| arquivos_codigo | 2854 |
-| linhas_codigo | 480504 |
+| arquivos_total | 4026 |
+| arquivos_codigo | 2856 |
+| linhas_codigo | 480690 |
 | rotas | 175 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 150 |
 | modulos | 187 |
-| componentes | 1316 |
+| componentes | 1317 |
 | hooks | 504 |
 | edge_functions | 179 |
 | tabelas | 425 |
 | migrations | 766 |
 | cron_jobs | 61 |
-| testes | 407 |
+| testes | 408 |
 | workflows | 32 |
 | scripts | 80 |
 | docs_md | 254 |
 
 ## Onde ficam as coisas
 - telas: src/pages (169)
-- componentes: src/components (1132), src/pages (177), src/contexts (5)
+- componentes: src/components (1133), src/pages (177), src/contexts (5)
 - hooks: src/hooks (492), src/contexts (6), src/components (4)
 - servicos_logica: src/lib (56), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (307), tests/ (59), outro (19)
+- testes: co-localizado (*.test) (308), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -70,7 +70,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
 | components/achievements | 0 | 0 | 5 | 8 | 0 | 5 |
-| components/activities | 0 | 0 | 22 | 23 | 0 | 11 |
+| components/activities | 0 | 0 | 23 | 23 | 0 | 11 |
 | components/admin | 0 | 0 | 61 | 44 | 7 | 28 |
 | components/agents | 0 | 0 | 5 | 3 | 0 | 1 |
 | components/analytics | 0 | 0 | 55 | 36 | 2 | 22 |
@@ -622,19 +622,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29273 nós · 82361 arestas · 1327 comunidades · grafo do commit `7980c098`
-- comunidades maiores: Card (636), schema.sql (592), Parcial (501) (495), Badge (421), lucide-react (414), vitest (413), button.tsx (397), react (371), PageTransition (325), Parcial (325) (323), @tanstack/react-query (322), DialogContent (306)
+- 29279 nós · 82397 arestas · 1319 comunidades · grafo do commit `90ffbb62`
+- comunidades maiores: Button (838), Card (738), Badge (597), schema.sql (564), Parcial (501) (496), framer-motion (473), Índice (395), vitest (344), Parcial (325) (323), @tanstack/react-query (315), public (290), Skeleton (281)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (27)
-- package-lock.json (19)
-- package.json (17)
+- package-lock.json (18)
+- package.json (16)
 - src/integrations/supabase/types.ts (14)
 - src/routes/AppRoutes.tsx (10)
-- deno.lock (9)
 - CHANGELOG.md (8)
+- deno.lock (8)
 - scripts/run-sql-tests.sh (8)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/routeAccess.ts (8)
@@ -811,6 +811,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 ## Últimos commits
+- 2026-12-06 `90ffbb6` fix: paineis de atividade nao mostram zero quando a leitura falha (#1054)
 - 2026-12-06 `7980c09` fix: log de atividades separa falha de leitura de dia sem registro (#1053)
 - 2026-12-06 `5e849cd` fix(db): remove a funcao auxiliar actor_autenticado e destrava o Types Drift (#1000)
 - 2026-12-06 `0e3657c` fix: funil do BI passa a contar oportunidade em lead e prospecting (#1052)
@@ -825,7 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `ffb12d1` fix: proximo melhor negocio nao recomenda venda fechada nem cancelada (#1043)
 - 2026-12-06 `018af19` fix: painel de SLA conta so negocio aberto, sem ganho nem perdido (#1042)
 - 2026-12-06 `6ca13ea` fix: tela de contas estrategicas separa falha de leitura de base vazia (#1041)
-- 2026-12-06 `6eccf13` fix: tela de Estoque distingue falha de leitura de estoque zerado (#1040)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

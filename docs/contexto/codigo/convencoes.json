@@ -6,7 +6,7 @@
    "src/pages (169)"
   ],
   "componentes": [
-   "src/components (1132)",
+   "src/components (1133)",
    "src/pages (177)",
    "src/contexts (5)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (307)",
+   "co-localizado (*.test) (308)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1316)"
+  ".tsx (1317)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: paineis de atividade nao mostram zero quando a leitura falha (#1054)",
    "fix: log de atividades separa falha de leitura de dia sem registro (#1053)",
    "fix(db): remove a funcao auxiliar actor_autenticado e destrava o Types Drift (#1000)",
    "fix: funil do BI passa a contar oportunidade em lead e prospecting (#1052)",
-   "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)",
-   "fix: agenda separa falha de leitura de dia sem compromisso (#1050)"
+   "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

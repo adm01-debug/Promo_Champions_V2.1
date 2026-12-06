@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 407,
+ "total": 408,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 321
+  "unit": 322
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 307
+   "arquivos": 308
   },
   {
    "padrao": "tests/",
@@ -302,6 +302,17 @@
     "src/hooks/activities/useActivityGoals.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/components/activities/paineisDeAtividade.test.tsx",
+   "tipo": "unit",
+   "linhas": 85,
+   "testa": [
+    "src/components/activities/ActivityChannelEffectiveness.tsx",
+    "src/components/activities/ActivityEffectiveness.tsx",
+    "src/components/activities/ActivityStats.tsx"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/admin/AdminQuickLinks.test.tsx",
@@ -3451,9 +3462,12 @@
   "scripts/maintenance/run.mjs": 1,
   "scripts/smokeTargetHelpers.ts": 1,
   "scripts/types-sync/validar.mjs": 1,
+  "src/components/activities/ActivityChannelEffectiveness.tsx": 1,
+  "src/components/activities/ActivityEffectiveness.tsx": 1,
   "src/components/activities/ActivityItemRow.tsx": 1,
   "src/components/activities/ActivityList.tsx": 1,
   "src/components/activities/ActivityLogForm.tsx": 1,
+  "src/components/activities/ActivityStats.tsx": 1,
   "src/components/activities/ArenaPulseFeed.tsx": 1,
   "src/components/activities/duelo.ts": 1,
   "src/components/admin/AdminQuickLinks.tsx": 1,

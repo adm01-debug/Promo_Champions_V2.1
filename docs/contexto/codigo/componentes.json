@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1316,
+ "total": 1317,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -213,7 +213,7 @@
     "ActivityChannelEffectiveness"
    ],
    "export_default": null,
-   "linhas": 68,
+   "linhas": 89,
    "dominio": "components/activities",
    "hooks_locais": [
     "useActivityStats"
@@ -246,7 +246,7 @@
     "ActivityEffectiveness"
    ],
    "export_default": null,
-   "linhas": 130,
+   "linhas": 154,
    "dominio": "components/activities",
    "hooks_locais": [
     "useActivityStats"
@@ -384,7 +384,7 @@
     "ActivityStats"
    ],
    "export_default": null,
-   "linhas": 159,
+   "linhas": 182,
    "dominio": "components/activities",
    "hooks_locais": [
     "useActivityGoals",
@@ -467,6 +467,20 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/activities/FalhaDeLeituraDoPainel.tsx",
+   "exports": [
+    "FalhaDeLeituraDoPainel"
+   ],
+   "export_default": null,
+   "linhas": 33,
+   "dominio": "components/activities",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -16085,7 +16099,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 561,
+   "usado_por": 564,
    "orfao": false
   },
   {
@@ -16117,7 +16131,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 727,
+   "usado_por": 728,
    "orfao": false
   },
   {

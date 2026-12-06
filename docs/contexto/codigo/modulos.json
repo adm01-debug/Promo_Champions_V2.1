@@ -129,13 +129,13 @@
   },
   {
    "modulo": "components/activities",
-   "arquivos": 22,
-   "testes": 5,
-   "linhas": 4888,
+   "arquivos": 23,
+   "testes": 6,
+   "linhas": 4989,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 19,
+   "componentes": 20,
    "hooks_locais": [
     "useActivities",
     "useActivityGoalProgress",

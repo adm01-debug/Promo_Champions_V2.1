@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7980c0980058593738a146b5943a534f453067cc",
+  "commit": "90ffbb624b3960b65cec423534441ccaaad9a67e",
   "branch": "main",
-  "data_commit": "2026-12-06T14:15:43Z",
+  "data_commit": "2026-12-06T14:24:17Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "90ffbb6",
+    "data": "2026-12-06",
+    "assunto": "fix: paineis de atividade nao mostram zero quando a leitura falha (#1054)"
+   },
    {
     "sha": "7980c09",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "89251fd",
     "data": "2026-12-06",
     "assunto": "fix(ui): comparativo semanal mostra carregando e erro em vez de numeros fixos (#1030)"
-   },
-   {
-    "sha": "65559be",
-    "data": "2026-12-06",
-    "assunto": "fix(ui): heatmap de sazonalidade calcula o pico em vez de afirmar 3.4x (#1029)"
    }
   ],
-  "arquivos_mudados_7d": 724,
+  "arquivos_mudados_7d": 729,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -184,16 +184,16 @@
     "mudancas": 46
    },
    {
+    "pasta": "src/components/activities",
+    "mudancas": 39
+   },
+   {
     "pasta": "src/components/revenue-intelligence",
     "mudancas": 38
    },
    {
     "pasta": "src/components/purchase-intelligence",
     "mudancas": 37
-   },
-   {
-    "pasta": "src/components/activities",
-    "mudancas": 34
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": "package.json",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -218,11 +218,11 @@
     "mudancas": 10
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 9
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 8
    },
    {
-    "arquivo": "CHANGELOG.md",
+    "arquivo": "deno.lock",
     "mudancas": 8
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 279
+    "commits": 280
    },
    {
     "autor": "github-actions[bot]",
@@ -309,26 +309,26 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 9
+    "commits": 8
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4024,
-  "arquivos_codigo": 2854,
-  "linhas_codigo": 480504,
+  "arquivos_total": 4026,
+  "arquivos_codigo": 2856,
+  "linhas_codigo": 480690,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 150,
   "modulos": 187,
-  "componentes": 1316,
+  "componentes": 1317,
   "hooks": 504,
   "edge_functions": 179,
   "tabelas": 425,
   "migrations": 766,
   "cron_jobs": 61,
-  "testes": 407,
+  "testes": 408,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1323,
-   "linhas": 204883
+   "arquivos": 1325,
+   "linhas": 205069
   },
   "src/config": {
    "arquivos": 7,

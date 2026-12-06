@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7980c0980058593738a146b5943a534f453067cc",
+  "sha": "90ffbb624b3960b65cec423534441ccaaad9a67e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 14:17 UTC",
-  "files_total": 4028,
-  "code_files": 3644,
-  "code_lines": 523943
+  "generated_at": "2026-12-06 14:27 UTC",
+  "files_total": 4030,
+  "code_files": 3646,
+  "code_lines": 524129
  },
  "version": "1.3.2",
- "facts_hash": "88a592b211b5cf4d",
+ "facts_hash": "d7c52983d7ac4e69",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1484,
+   ".tsx": 1486,
    ".ts": 1285,
    ".sql": 790,
    ".mjs": 75,
@@ -97887,7 +97887,7 @@
     "rpc_transitive": [
      "merge_clients"
     ],
-    "deps_count": 71
+    "deps_count": 72
    },
    {
     "path": "/auth",
@@ -105794,7 +105794,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1323,
+  "components_count": 1325,
   "hooks": [
    {
     "name": "useContacts",
@@ -109891,8 +109891,8 @@
   },
   {
    "module": "src/components",
-   "files": 1323,
-   "lines": 204882,
+   "files": 1325,
+   "lines": 205068,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109989,6 +109989,7 @@
     "ArenaAITips.tsx: ArenaAITips",
     "ArenaPulseFeed.tsx: PulseEvent, derivarEventosDoPulso, ArenaPulseFeed",
     "DailyActivityRanking.tsx: DailyActivityRanking",
+    "FalhaDeLeituraDoPainel.tsx: FalhaDeLeituraDoPainel",
     "PredictiveVelocity.tsx: PredictiveVelocity",
     "SDRAlertSettings.tsx: SDRAlertSettings",
     "activityConstants.ts: activityIcons, activityLabels, outcomeLabels, activityTypeOptions, outcomeOptions",
@@ -110003,8 +110004,7 @@
     "BackendAutomationMonitor.tsx: BackendAutomationMonitor",
     "ExternalDBSettings.tsx: ExternalDBSettings",
     "InboundReplyLogPanel.tsx: InboundReplyLogPanel",
-    "MergeConflictsResolver.tsx: MergeConflictsResolver",
-    "PerformanceMonitor.tsx: PerformanceMonitor"
+    "MergeConflictsResolver.tsx: MergeConflictsResolver"
    ],
    "docs": [
     "DealVelocityChart.tsx: DealVelocityChart - visualizes deal pipeline velocity",
@@ -110085,12 +110085,14 @@
     "src/components/activities/ArenaPulseFeed.test.ts",
     "src/components/activities/ArenaPulseFeed.tsx",
     "src/components/activities/DailyActivityRanking.tsx",
+    "src/components/activities/FalhaDeLeituraDoPainel.tsx",
     "src/components/activities/PredictiveVelocity.tsx",
     "src/components/activities/SDRAlertSettings.tsx",
     "src/components/activities/activityConstants.ts",
     "src/components/activities/duelo.test.ts",
     "src/components/activities/duelo.ts",
     "src/components/activities/exportUtils.ts",
+    "src/components/activities/paineisDeAtividade.test.tsx",
     "src/components/admin/AdminQuickLinks.test.tsx",
     "src/components/admin/AdminQuickLinks.tsx",
     "src/components/admin/AdminQuickStats.tsx",
@@ -110134,9 +110136,7 @@
     "src/components/admin/connections/IntegrationHealthHistorySheet.tsx",
     "src/components/admin/connections/IntegrationsHealthCard.tsx",
     "src/components/admin/connections/McpTab.tsx",
-    "src/components/admin/connections/N8nTab.tsx",
-    "src/components/admin/connections/SlowQueryAlertsPanel.tsx",
-    "src/components/admin/connections/SmokeTestChecklist.tsx"
+    "src/components/admin/connections/N8nTab.tsx"
    ]
   },
   {
@@ -127043,8 +127043,16 @@
     "text": "Mesmas regras de validação do formulário de criação (ActivityLogForm)."
    },
    {
+    "file": "src/components/activities/ActivityEffectiveness.tsx",
+    "text": "Falha de leitura NAO pode virar 0,0% em toda a coluna: o gestor avaliaria"
+   },
+   {
     "file": "src/components/activities/ActivityList.tsx",
     "text": "Falha de leitura NAO pode virar 'Nenhuma atividade registrada': o"
+   },
+   {
+    "file": "src/components/activities/ActivityStats.tsx",
+    "text": "Falha de leitura NAO pode virar nove cartoes com zero: o SDR concluiria"
    },
    {
     "file": "src/components/activities/ArenaAITips.tsx",
@@ -162713,6 +162721,14 @@
     "line": "85%"
    },
    {
+    "file": "src/components/activities/ActivityEffectiveness.tsx",
+    "line": "// Falha de leitura NAO pode virar 0,0% em toda a coluna: o gestor avaliaria"
+   },
+   {
+    "file": "src/components/activities/ActivityEffectiveness.tsx",
+    "line": "A leitura falhou agora. As taxas não são 0% — não foram lidas."
+   },
+   {
     "file": "src/components/activities/ActivityLeaderboard.tsx",
     "line": "transition={{ delay: index * 0.05 }}"
    },
@@ -164749,6 +164765,26 @@
    {
     "file": "src/components/activities/duelo.test.ts",
     "name": "não inventa fator 1.5 nem janela de 2h"
+   },
+   {
+    "file": "src/components/activities/paineisDeAtividade.test.tsx",
+    "name": "paineis de atividade na falha de leitura"
+   },
+   {
+    "file": "src/components/activities/paineisDeAtividade.test.tsx",
+    "name": "ActivityStats nao mostra contador zerado quando a leitura falha"
+   },
+   {
+    "file": "src/components/activities/paineisDeAtividade.test.tsx",
+    "name": "ActivityEffectiveness nao mostra taxa 0,0% quando a leitura falha"
+   },
+   {
+    "file": "src/components/activities/paineisDeAtividade.test.tsx",
+    "name": "ActivityChannelEffectiveness avisa em vez de desaparecer da tela"
+   },
+   {
+    "file": "src/components/activities/paineisDeAtividade.test.tsx",
+    "name": "com dados reais os paineis seguem mostrando as metricas"
    },
    {
     "file": "src/components/admin/AdminQuickLinks.test.tsx",
@@ -242192,7 +242228,7 @@
   },
   "src/components/activities/ActivityChannelEffectiveness.tsx": {
    "path": "src/components/activities/ActivityChannelEffectiveness.tsx",
-   "lines": 68,
+   "lines": 89,
    "exports": [
     "function ActivityChannelEffectiveness"
    ]
@@ -242221,9 +242257,16 @@
   },
   "src/components/activities/ActivityEffectiveness.tsx": {
    "path": "src/components/activities/ActivityEffectiveness.tsx",
-   "lines": 130,
+   "lines": 154,
    "exports": [
     "function ActivityEffectiveness"
+   ],
+   "rule_comments": [
+    "Falha de leitura NAO pode virar 0,0% em toda a coluna: o gestor avaliaria"
+   ],
+   "percents": [
+    "// Falha de leitura NAO pode virar 0,0% em toda a coluna: o gestor avaliaria",
+    "A leitura falhou agora. As taxas não são 0% — não foram lidas."
    ]
   },
   "src/components/activities/ActivityGoalEditDialog.tsx": {
@@ -242375,9 +242418,12 @@
   },
   "src/components/activities/ActivityStats.tsx": {
    "path": "src/components/activities/ActivityStats.tsx",
-   "lines": 159,
+   "lines": 182,
    "exports": [
     "function ActivityStats"
+   ],
+   "rule_comments": [
+    "Falha de leitura NAO pode virar nove cartoes com zero: o SDR concluiria"
    ]
   },
   "src/components/activities/ActivityStatsCharts.tsx": {
@@ -242490,6 +242536,13 @@
     "setTimeout(() => { setActiveReactions(prev => prev.filter(r => r.id !== id)); }, 1000);"
    ]
   },
+  "src/components/activities/FalhaDeLeituraDoPainel.tsx": {
+   "path": "src/components/activities/FalhaDeLeituraDoPainel.tsx",
+   "lines": 33,
+   "exports": [
+    "function FalhaDeLeituraDoPainel"
+   ]
+  },
   "src/components/activities/PredictiveVelocity.tsx": {
    "path": "src/components/activities/PredictiveVelocity.tsx",
    "lines": 172,
@@ -242556,6 +242609,18 @@
    "exports": [
     "const exportActivitiesToCSV",
     "const exportActivitiesToPDF"
+   ]
+  },
+  "src/components/activities/paineisDeAtividade.test.tsx": {
+   "path": "src/components/activities/paineisDeAtividade.test.tsx",
+   "lines": 85,
+   "is_test": true,
+   "tests": [
+    "paineis de atividade na falha de leitura",
+    "ActivityStats nao mostra contador zerado quando a leitura falha",
+    "ActivityEffectiveness nao mostra taxa 0,0% quando a leitura falha",
+    "ActivityChannelEffectiveness avisa em vez de desaparecer da tela",
+    "com dados reais os paineis seguem mostrando as metricas"
    ]
   },
   "src/components/admin/AdminQuickLinks.test.tsx": {
@@ -316806,10 +316871,23 @@
   }
  },
  "git": {
-  "sha": "7980c0980058593738a146b5943a534f453067cc",
+  "sha": "90ffbb624b3960b65cec423534441ccaaad9a67e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "90ffbb6",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: paineis de atividade nao mostram zero quando a leitura falha (#1054)",
+    "files": [
+     "src/components/activities/ActivityChannelEffectiveness.tsx",
+     "src/components/activities/ActivityEffectiveness.tsx",
+     "src/components/activities/ActivityStats.tsx",
+     "src/components/activities/FalhaDeLeituraDoPainel.tsx",
+     "src/components/activities/paineisDeAtividade.test.tsx"
+    ]
+   },
    {
     "sha": "7980c09",
     "date": "2026-12-06",
@@ -317140,18 +317218,6 @@
      "src/hooks/webhooks/useWebhookAllowedDomains.ts",
      "src/pages/WebhooksPage.tsx"
     ]
-   },
-   {
-    "sha": "6a38e46",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(bi): comparativo com o período anterior nos relatórios (#1024)",
-    "files": [
-     "src/components/analytics/ComparativoPeriodoCard.tsx",
-     "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
-     "src/hooks/analytics/useHistoricalBenchmark.ts",
-     "src/pages/Relatorios.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -317188,6 +317254,26 @@
     2
    ],
    [
+    "src/components/activities/ActivityChannelEffectiveness.tsx",
+    1
+   ],
+   [
+    "src/components/activities/ActivityEffectiveness.tsx",
+    1
+   ],
+   [
+    "src/components/activities/ActivityStats.tsx",
+    1
+   ],
+   [
+    "src/components/activities/FalhaDeLeituraDoPainel.tsx",
+    1
+   ],
+   [
+    "src/components/activities/paineisDeAtividade.test.tsx",
+    1
+   ],
+   [
     "src/components/activities/ActivityList.test.tsx",
     1
    ],
@@ -317213,26 +317299,6 @@
    ],
    [
     "src/pages/Agenda.tsx",
-    1
-   ],
-   [
-    "src/pages/BIGestor.test.tsx",
-    1
-   ],
-   [
-    "src/pages/BIGestor.tsx",
-    1
-   ],
-   [
-    "src/pages/BIVendedor.test.tsx",
-    1
-   ],
-   [
-    "src/pages/BIVendedor.tsx",
-    1
-   ],
-   [
-    "src/components/sdr/SDRAlertHistory.test.tsx",
     1
    ]
   ]

@@ -132,7 +132,9 @@
    "src/lib/utils.ts"
   ],
   "src/components/activities/ActivityChannelEffectiveness.tsx": [
+   "src/components/activities/FalhaDeLeituraDoPainel.tsx",
    "src/components/activities/activityConstants.ts",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
    "src/hooks/activities/useActivities.ts"
@@ -148,6 +150,8 @@
    "src/hooks/activities/useActivities.ts"
   ],
   "src/components/activities/ActivityEffectiveness.tsx": [
+   "src/components/activities/FalhaDeLeituraDoPainel.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
    "src/hooks/activities/useActivities.ts"
@@ -233,6 +237,7 @@
   ],
   "src/components/activities/ActivityStats.tsx": [
    "src/components/icons/Linkedin.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
    "src/contexts/AuthContext.tsx",
@@ -275,6 +280,9 @@
    "src/components/ui/tooltip.tsx",
    "src/hooks/activities/useActivityGoals.ts",
    "src/hooks/gamification/useSalespersonXP.ts"
+  ],
+  "src/components/activities/FalhaDeLeituraDoPainel.tsx": [
+   "src/components/ui/card.tsx"
   ],
   "src/components/activities/PredictiveVelocity.tsx": [
    "src/components/ui/badge.tsx",
