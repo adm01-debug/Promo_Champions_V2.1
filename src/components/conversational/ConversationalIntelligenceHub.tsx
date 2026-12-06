@@ -38,6 +38,7 @@ import { QuestionFeedPanel } from './questions/QuestionFeedPanel';
 import { ObjectionLibraryPanel } from './objections/ObjectionLibraryPanel';
 import { CoachingLeaderboardPanel } from './coaching/CoachingLeaderboardPanel';
 import { LiveIntelligenceFeed } from './LiveIntelligenceFeed';
+import { ConversationScoreboardPanel } from './ConversationScoreboardPanel';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { NeuralSoundwave } from './NeuralSoundwave';
@@ -422,6 +423,10 @@ export const ConversationalIntelligenceHub = () => {
               <CoachingLeaderboardPanel />
             </>
           )}
+
+          <div className="mt-12">
+            <ConversationScoreboardPanel />
+          </div>
 
           <div className="h-px bg-white/5 my-12" />
 
