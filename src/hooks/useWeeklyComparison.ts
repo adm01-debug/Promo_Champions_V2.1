@@ -12,6 +12,17 @@ interface WeeklyMetrics {
   newClients: number;
 }
 
+/**
+ * Primeiro erro entre os resultados das consultas da semana.
+ *
+ * Antes o hook ignorava `.error` e caia em `|| []`, devolvendo um objeto de
+ * zeros: uma falha de permissao ou de rede aparecia na tela como 'semana sem
+ * nenhuma venda'. Agora o erro sobe e a tela mostra estado de erro.
+ */
+export function primeiroErroDeConsulta(resultados: { error: unknown }[]): unknown | null {
+  return resultados.find(r => r.error)?.error ?? null;
+}
+
 export function useWeeklyComparison() {
   return useQuery({
     queryKey: ['weekly-comparison'],
@@ -59,6 +70,16 @@ export function useWeeklyComparison() {
           .gte('created_at', lastWeekStart.toISOString())
           .lte('created_at', lastWeekEnd.toISOString()),
       ]);
+
+      const erro = primeiroErroDeConsulta([
+        thisSales,
+        lastSales,
+        thisActivities,
+        lastActivities,
+        thisClients,
+        lastClients,
+      ]);
+      if (erro) throw erro;
 
       const buildMetrics = (
         sales: { id: string; amount: number | null; status: string | null }[],
