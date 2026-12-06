@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import {
   TrendingUp,
@@ -20,6 +21,7 @@ import {
   Activity,
   Award,
   Calendar,
+  AlertTriangle,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -75,7 +77,12 @@ const RelatoriosExecutivos = () => {
     return { start: quarterStart, end: quarterEnd };
   }, [period]);
 
-  const { data: salesData, isLoading } = useQuery({
+  const {
+    data: salesData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['exec-report-sales', period],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -83,6 +90,9 @@ const RelatoriosExecutivos = () => {
         .select(
           'id, amount, status, created_at, salesperson_id, client_name, product_name'
         )
+        // Venda apagada (soft delete) NAO pode entrar no relatorio do dono:
+        // a consulta de activities abaixo ja filtrava, a de sales nao.
+        .is('deleted_at', null)
         .gte('created_at', dateRange.start.toISOString())
         .lte('created_at', dateRange.end.toISOString());
       if (error) throw error;
@@ -93,7 +103,8 @@ const RelatoriosExecutivos = () => {
   const { data: salespeople } = useQuery({
     queryKey: ['exec-report-sp'],
     queryFn: async () => {
-      const { data } = await supabase.rpc('get_active_salespeople');
+      const { data, error } = await supabase.rpc('get_active_salespeople');
+      if (error) throw error;
       return data || [];
     },
     staleTime: 5 * 60 * 1000,
@@ -102,12 +113,13 @@ const RelatoriosExecutivos = () => {
   const { data: activities } = useQuery({
     queryKey: ['exec-report-activities', period],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('activities')
         .select('id, activity_type, outcome, salesperson_id, created_at')
         .is('deleted_at', null)
         .gte('created_at', dateRange.start.toISOString())
         .lte('created_at', dateRange.end.toISOString());
+      if (error) throw error;
       return data || [];
     },
   });
@@ -304,6 +316,25 @@ const RelatoriosExecutivos = () => {
                 <Skeleton key={i} className="h-28 rounded-xl" />
               ))}
             </div>
+          ) : isError ? (
+            /* Falha de leitura NAO pode virar relatorio em branco: `metrics`
+               fica null, `kpis` vira [] e a grade sumia sem aviso — o dono
+               leria o periodo como sem faturamento e sem venda ganha. */
+            <Card className="border-dashed border-destructive/40">
+              <CardContent className="p-12 text-center space-y-3">
+                <AlertTriangle className="h-12 w-12 mx-auto text-destructive/50" />
+                <h2 className="text-section-title text-destructive">
+                  Não foi possível carregar o relatório
+                </h2>
+                <p className="text-muted-foreground">
+                  A leitura falhou agora. Os números deste período não foram lidos — não é
+                  faturamento zero.
+                </p>
+                <Button variant="outline" onClick={() => refetch()}>
+                  Tentar novamente
+                </Button>
+              </CardContent>
+            </Card>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {kpis.map((kpi, i) => (
