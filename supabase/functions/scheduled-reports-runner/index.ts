@@ -1,9 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 import { chunkedIn, type PostgrestLike } from "../_shared/chunked-in.ts";
 import { sendTransactionalEmail } from "../_shared/transactional-email-sender.ts";
+import { resolverEntidade } from "./entidade.ts";
 import {
   assuntoDoEmail,
   corpoDoEmail,
@@ -64,9 +66,11 @@ async function executeReport(
   if (error || !report) throw new Error(`Report ${reportId} não encontrado`);
 
   const cfg = (report.config ?? {}) as Record<string, unknown>;
-  let entity = String(report.entity);
-  if (entity === "salespeople") entity = "salespeople_public";
-  if (entity === "cross") entity = String(cfg.base ?? "sales");
+  // `report.entity` e `cfg.base` sao gravaveis pelo dono do relatorio
+  // (`config` e JSONB sem CHECK) e o client aqui usa service_role, que ignora
+  // RLS: sem allowlist, `config.base` apontava para qualquer tabela do banco,
+  // inclusive `_internal_secrets`. Lanca em vez de consultar.
+  const entity = resolverEntidade(report.entity, cfg.base);
 
   const cols = Array.isArray(cfg.columns) && cfg.columns.length
     ? (cfg.columns as string[]).filter((c) => /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(c)).join(",") || "*"
@@ -262,7 +266,7 @@ async function processSchedule(admin: ReturnType<typeof createClient>, s: Schedu
   }
 }
 
-Deno.serve(withRequestId("scheduled-reports-runner", async (req, _ctx) => {
+Deno.serve(withRequestId("scheduled-reports-runner", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -281,16 +285,17 @@ Deno.serve(withRequestId("scheduled-reports-runner", async (req, _ctx) => {
         return (data as { value?: string | null } | null)?.value;
       });
       if (!authorized) {
-        return new Response(JSON.stringify({ error: "unauthorized" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        return errorEnvelope("UNAUTHORIZED", "unauthorized", {
+          requestId: ctx.requestId,
+          extraHeaders: corsHeaders,
         });
       }
     } catch (error) {
       console.error("scheduled-reports-runner authorization failed:", error);
-      return new Response(JSON.stringify({ error: "authorization_unavailable" }), {
+      return errorEnvelope("UPSTREAM_ERROR", "authorization_unavailable", {
         status: 503,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        requestId: ctx.requestId,
+        extraHeaders: corsHeaders,
       });
     }
 
@@ -316,9 +321,10 @@ Deno.serve(withRequestId("scheduled-reports-runner", async (req, _ctx) => {
     });
   } catch (err) {
     console.error('scheduled-reports-runner error:', err);
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : "Erro" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    return errorEnvelope(
+      "INTERNAL_ERROR",
+      err instanceof Error ? err.message : "Erro",
+      { requestId: ctx.requestId, extraHeaders: corsHeaders },
     );
   }
 }));
