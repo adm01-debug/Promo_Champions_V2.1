@@ -100,9 +100,6 @@ export const ScenarioSimulator = () => {
               Previsão Dinâmica de Receita e Impacto Estratégico
             </CardDescription>
           </div>
-          <Badge className="bg-primary/20 text-primary border-primary/30 text-[9px] font-black uppercase tracking-tighter">
-            AI Engine v4.2
-          </Badge>
         </div>
       </CardHeader>
 

@@ -61,7 +61,6 @@ import { SDRCommandBar } from '@/components/sdr/SDRCommandBar';
 import { LazySection } from '@/components/atoms/LazySection';
 
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -254,12 +253,6 @@ export default function SDRDashboard() {
                       <div>
                         <div className="flex items-center gap-3 mb-1">
                           <h1 className="text-page-title gradient-text">Dashboard SDR</h1>
-                          <Badge
-                            variant="outline"
-                            className="h-5 px-1.5 text-[10px] font-bold border-primary/30 text-primary animate-pulse"
-                          >
-                            SDR 10/10
-                          </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">
                           Análise preditiva de prospecção e taxa de agendamento

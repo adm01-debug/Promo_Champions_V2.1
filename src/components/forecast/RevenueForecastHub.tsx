@@ -117,7 +117,7 @@ export const RevenueForecastHub: FC = () => {
             </Badge>
           </div>
           <h1 className="text-page-title bg-clip-text text-transparent bg-linear-to-r from-foreground via-foreground/80 to-muted-foreground">
-            Revenue Intelligence 10/10
+            Revenue Intelligence
           </h1>
           <p className="text-muted-foreground max-w-lg leading-relaxed font-medium">
             Projeção neural multivariada combinando telemetria de pipeline, ciclo de vida
