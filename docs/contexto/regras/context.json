@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c8457524c19336ac1fb130cf1d753af42afd74de",
+  "sha": "b9237f0e3272db01bbfc4160c4973ecb6d0fbf9a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 09:34 UTC",
-  "files_total": 4001,
-  "code_files": 3617,
-  "code_lines": 521233
+  "generated_at": "2026-12-06 09:55 UTC",
+  "files_total": 4003,
+  "code_files": 3619,
+  "code_lines": 521431
  },
  "version": "1.3.2",
- "facts_hash": "de17dfd905d2ff66",
+ "facts_hash": "b6d99eab266dbceb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -436,7 +436,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1474,
-   ".ts": 1269,
+   ".ts": 1271,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -96972,7 +96972,7 @@
     "rpc_transitive": [
      "merge_clients"
     ],
-    "deps_count": 68
+    "deps_count": 69
    },
    {
     "path": "",
@@ -98689,7 +98689,7 @@
     "rpc_transitive": [
      "merge_clients"
     ],
-    "deps_count": 70
+    "deps_count": 71
    },
    {
     "path": "/metricas-categoria",
@@ -105725,7 +105725,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1306,
+  "components_count": 1308,
   "hooks": [
    {
     "name": "useContacts",
@@ -109822,8 +109822,8 @@
   },
   {
    "module": "src/components",
-   "files": 1306,
-   "lines": 203586,
+   "files": 1308,
+   "lines": 203784,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109922,6 +109922,7 @@
     "PredictiveVelocity.tsx: PredictiveVelocity",
     "SDRAlertSettings.tsx: SDRAlertSettings",
     "activityConstants.ts: activityIcons, activityLabels, outcomeLabels, activityTypeOptions, outcomeOptions",
+    "duelo.ts: ViradaDoDuelo, viradaDoDuelo",
     "exportUtils.ts: exportActivitiesToCSV, exportActivitiesToPDF",
     "AdminQuickLinks.tsx: AdminQuickLinks",
     "AdminQuickStats.tsx: AdminQuickStats",
@@ -109933,8 +109934,7 @@
     "ExternalDBSettings.tsx: ExternalDBSettings",
     "InboundReplyLogPanel.tsx: InboundReplyLogPanel",
     "MergeConflictsResolver.tsx: MergeConflictsResolver",
-    "PerformanceMonitor.tsx: PerformanceMonitor",
-    "QuoteSyncLogsPanel.tsx: QuoteSyncLogsPanel"
+    "PerformanceMonitor.tsx: PerformanceMonitor"
    ],
    "docs": [
     "DealVelocityChart.tsx: DealVelocityChart - visualizes deal pipeline velocity",
@@ -110017,6 +110017,8 @@
     "src/components/activities/PredictiveVelocity.tsx",
     "src/components/activities/SDRAlertSettings.tsx",
     "src/components/activities/activityConstants.ts",
+    "src/components/activities/duelo.test.ts",
+    "src/components/activities/duelo.ts",
     "src/components/activities/exportUtils.ts",
     "src/components/admin/AdminQuickLinks.test.tsx",
     "src/components/admin/AdminQuickLinks.tsx",
@@ -110064,9 +110066,7 @@
     "src/components/admin/connections/N8nTab.tsx",
     "src/components/admin/connections/SlowQueryAlertsPanel.tsx",
     "src/components/admin/connections/SmokeTestChecklist.tsx",
-    "src/components/admin/connections/SupabaseConnectionsTab.tsx",
-    "src/components/admin/connections/TopQueriesPanel.tsx",
-    "src/components/admin/connections/WebhooksTab.test.tsx"
+    "src/components/admin/connections/SupabaseConnectionsTab.tsx"
    ]
   },
   {
@@ -164512,6 +164512,38 @@
    {
     "file": "src/components/activities/ArenaPulseFeed.test.ts",
     "name": "devolve lista vazia sem vendedores"
+   },
+   {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "viradaDoDuelo"
+   },
+   {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "converte a diferença de percentual em unidades reais da atividade"
+   },
+   {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "divide os pontos pelo número de metas ativas"
+   },
+   {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "escolhe a atividade pendente que exige menos esforço"
+   },
+   {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "devolve null quando nenhuma meta pendente fecha a diferença sozinha"
+   },
+   {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "devolve null quando o desafiante já empatou ou passou"
+   },
+   {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "devolve null quando o desafiante não tem meta ativa"
+   },
+   {
+    "file": "src/components/activities/duelo.test.ts",
+    "name": "não inventa fator 1.5 nem janela de 2h"
    },
    {
     "file": "src/components/admin/AdminQuickLinks.test.tsx",
@@ -241538,7 +241570,7 @@
   },
   "src/components/activities/ActivityVersusDuel.tsx": {
    "path": "src/components/activities/ActivityVersusDuel.tsx",
-   "lines": 153,
+   "lines": 165,
    "exports": [
     "const ActivityVersusDuel"
    ]
@@ -241668,6 +241700,32 @@
     "const outcomeLabels",
     "const activityTypeOptions",
     "const outcomeOptions"
+   ]
+  },
+  "src/components/activities/duelo.test.ts": {
+   "path": "src/components/activities/duelo.test.ts",
+   "lines": 129,
+   "is_test": true,
+   "rule_comments": [
+    "Diferença 100 pontos; cada meta zerada vale no máximo 50."
+   ],
+   "tests": [
+    "viradaDoDuelo",
+    "converte a diferença de percentual em unidades reais da atividade",
+    "divide os pontos pelo número de metas ativas",
+    "escolhe a atividade pendente que exige menos esforço",
+    "devolve null quando nenhuma meta pendente fecha a diferença sozinha",
+    "devolve null quando o desafiante já empatou ou passou",
+    "devolve null quando o desafiante não tem meta ativa",
+    "não inventa fator 1.5 nem janela de 2h"
+   ]
+  },
+  "src/components/activities/duelo.ts": {
+   "path": "src/components/activities/duelo.ts",
+   "lines": 57,
+   "exports": [
+    "type ViradaDoDuelo",
+    "function viradaDoDuelo"
    ]
   },
   "src/components/activities/exportUtils.ts": {
@@ -315473,10 +315531,21 @@
   }
  },
  "git": {
-  "sha": "c8457524c19336ac1fb130cf1d753af42afd74de",
+  "sha": "b9237f0e3272db01bbfc4160c4973ecb6d0fbf9a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b9237f0",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(ui): duelo de atividades projeta atividades reais em vez de fator inventado (#1031)",
+    "files": [
+     "src/components/activities/ActivityVersusDuel.tsx",
+     "src/components/activities/duelo.test.ts",
+     "src/components/activities/duelo.ts"
+    ]
+   },
    {
     "sha": "c845752",
     "date": "2026-12-06",
@@ -315902,15 +315971,6 @@
      "supabase/functions/bitrix24-sync/validacao-token.ts",
      "supabase/functions/bitrix24-sync/validacao_token_test.ts"
     ]
-   },
-   {
-    "sha": "8f93ddb",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "chore(types): remove a interface Achievement, que nao tem consumidor (#977)",
-    "files": [
-     "src/types/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -315967,6 +316027,18 @@
     2
    ],
    [
+    "src/components/activities/ActivityVersusDuel.tsx",
+    1
+   ],
+   [
+    "src/components/activities/duelo.test.ts",
+    1
+   ],
+   [
+    "src/components/activities/duelo.ts",
+    1
+   ],
+   [
     "src/components/activities/ArenaAITips.tsx",
     1
    ],
@@ -315980,18 +316052,6 @@
    ],
    [
     "src/components/email/EmailTrackingDashboard.tsx",
-    1
-   ],
-   [
-    "src/components/forecast/ForecastNarrativeCard.tsx",
-    1
-   ],
-   [
-    "src/components/forecast/RevenueForecastHub.tsx",
-    1
-   ],
-   [
-    "src/components/intelligence/ScenarioSimulator.tsx",
     1
    ]
   ]

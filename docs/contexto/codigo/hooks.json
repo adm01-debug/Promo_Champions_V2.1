@@ -423,7 +423,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "usado_por_arquivos": [
     "src/components/activities/ActivityGoalEditDialog.tsx",
     "src/components/activities/ActivityVersusDuel.tsx",
@@ -431,10 +431,11 @@
     "src/components/activities/ArenaPulseFeed.tsx",
     "src/components/activities/DailyActivityRanking.tsx",
     "src/components/activities/PredictiveVelocity.tsx",
+    "src/components/activities/duelo.ts",
     "src/components/arena/EnhancedActivityCard.tsx",
     "src/pages/MetasAtividades.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/activities/useActivityQualityScore.ts",

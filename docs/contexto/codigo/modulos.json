@@ -129,9 +129,9 @@
   },
   {
    "modulo": "components/activities",
-   "arquivos": 21,
-   "testes": 3,
-   "linhas": 4801,
+   "arquivos": 22,
+   "testes": 4,
+   "linhas": 4870,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

@@ -247,6 +247,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/activities/ActivityVersusDuel.tsx": [
+   "src/components/activities/duelo.ts",
    "src/components/ui/avatar.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/activities/useActivityGoals.ts"
@@ -292,6 +293,9 @@
   "src/components/activities/activityConstants.ts": [
    "src/components/icons/Linkedin.tsx",
    "src/hooks/activities/useActivities.ts"
+  ],
+  "src/components/activities/duelo.ts": [
+   "src/hooks/activities/useActivityGoals.ts"
   ],
   "src/components/activities/exportUtils.ts": [
    "src/components/activities/activityConstants.ts",

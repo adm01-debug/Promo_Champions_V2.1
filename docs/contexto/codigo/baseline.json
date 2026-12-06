@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c8457524c19336ac1fb130cf1d753af42afd74de",
+  "commit": "b9237f0e3272db01bbfc4160c4973ecb6d0fbf9a",
   "branch": "main",
-  "data_commit": "2026-12-06T09:32:00Z",
+  "data_commit": "2026-12-06T09:49:57Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b9237f0",
+    "data": "2026-12-06",
+    "assunto": "fix(ui): duelo de atividades projeta atividades reais em vez de fator inventado (#1031)"
+   },
    {
     "sha": "c845752",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "d39ef2b",
     "data": "2026-12-05",
     "assunto": "fix(cron): agenda os 6 crons que as branches de agente nunca agendaram (#976)"
-   },
-   {
-    "sha": "0f9639f",
-    "data": "2026-12-05",
-    "assunto": "feat(crons): agenda crons de Customer Success e aceita cron nas expansões (#973)"
    }
   ],
-  "arquivos_mudados_7d": 680,
+  "arquivos_mudados_7d": 683,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 32
+    "mudancas": 31
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3997,
-  "arquivos_codigo": 2828,
-  "linhas_codigo": 477858,
+  "arquivos_total": 3999,
+  "arquivos_codigo": 2830,
+  "linhas_codigo": 478056,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 388,
+  "testes": 389,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1306,
-   "linhas": 203587
+   "arquivos": 1308,
+   "linhas": 203785
   },
   "src/config": {
    "arquivos": 7,

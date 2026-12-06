@@ -416,7 +416,7 @@
     "ActivityVersusDuel"
    ],
    "export_default": null,
-   "linhas": 153,
+   "linhas": 165,
    "dominio": "components/activities",
    "hooks_locais": [],
    "tabelas": [],
