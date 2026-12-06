@@ -9,103 +9,92 @@ interface ArenaPulseFeedProps {
   data: ActivityGoalProgress[];
 }
 
-interface PulseEvent {
+export interface PulseEvent {
   id: string;
-  type: 'victory' | 'streak' | 'velocity' | 'milestone' | 'stealth' | 'social';
+  type: 'victory' | 'streak' | 'velocity' | 'milestone' | 'stealth';
   salesperson: string;
   message: string;
-  time: string;
   icon: React.ElementType;
   color: string;
   bgColor: string;
 }
 
+/**
+ * Eventos do pulso da Arena, derivados do progresso de hoje.
+ *
+ * `ActivityGoalProgress` (useActivityGoals.ts:18-46) nao tem nenhum campo de
+ * data/hora: antes a tela estampava horarios literais ('LIVE', '5m', '10m',
+ * '20m', '2m') e um evento social gerado por `index % 3`, nada disso existia no
+ * dado. Agora cada evento sai de um numero real do progresso.
+ */
+export function derivarEventosDoPulso(data: ActivityGoalProgress[]): PulseEvent[] {
+  const newEvents: PulseEvent[] = [];
+
+  data.forEach(sp => {
+    if (sp.progress.overall >= 100) {
+      newEvents.push({
+        id: `victory-${sp.salesperson_id}`,
+        type: 'victory',
+        salesperson: sp.salesperson_name,
+        message: 'META DIÁRIA ATINGIDA! 🏆',
+        icon: Crown,
+        color: 'text-status-success',
+        bgColor: 'bg-status-success/20',
+      });
+    } else if (sp.progress.overall >= 80) {
+      newEvents.push({
+        id: `milestone-${sp.salesperson_id}`,
+        type: 'milestone',
+        salesperson: sp.salesperson_name,
+        message: 'Rumo ao topo: 80% concluído!',
+        icon: Medal,
+        color: 'text-info',
+        bgColor: 'bg-info/20',
+      });
+    }
+
+    if (sp.current.calls > 20) {
+      newEvents.push({
+        id: `streak-${sp.salesperson_id}`,
+        type: 'streak',
+        salesperson: sp.salesperson_name,
+        message: `Hot Streak: ${sp.current.calls} Conexões!`,
+        icon: Flame,
+        color: 'text-status-warning',
+        bgColor: 'bg-status-warning/20',
+      });
+    }
+
+    if (sp.progress.overall < 20 && sp.hasGoals) {
+      newEvents.push({
+        id: `stealth-${sp.salesperson_id}`,
+        type: 'stealth',
+        salesperson: sp.salesperson_name,
+        message: 'Modo Stealth: Aquecendo motores...',
+        icon: Ghost,
+        color: 'text-muted-foreground',
+        bgColor: 'bg-muted/20',
+      });
+    }
+  });
+
+  // Sort by type priority
+  return newEvents
+    .sort((a, b) => {
+      const priority = {
+        victory: 0,
+        streak: 1,
+        milestone: 2,
+        velocity: 3,
+        stealth: 4,
+      };
+      return priority[a.type] - priority[b.type];
+    })
+    .slice(0, 8);
+}
+
 export const ArenaPulseFeed: React.FC<ArenaPulseFeedProps> = ({ data }) => {
-  const events = useMemo(() => {
-    const newEvents: PulseEvent[] = [];
-
-    // Derive events from progress data
-    data.forEach((sp, index) => {
-      if (sp.progress.overall >= 100) {
-        newEvents.push({
-          id: `victory-${sp.salesperson_id}`,
-          type: 'victory',
-          salesperson: sp.salesperson_name,
-          message: 'META DIÁRIA ATINGIDA! 🏆',
-          time: 'LIVE',
-          icon: Crown,
-          color: 'text-status-success',
-          bgColor: 'bg-status-success/20',
-        });
-      } else if (sp.progress.overall >= 80) {
-        newEvents.push({
-          id: `milestone-${sp.salesperson_id}`,
-          type: 'milestone',
-          salesperson: sp.salesperson_name,
-          message: 'Rumo ao topo: 80% concluído!',
-          time: '5m',
-          icon: Medal,
-          color: 'text-info',
-          bgColor: 'bg-info/20',
-        });
-      }
-
-      if (sp.current.calls > 20) {
-        newEvents.push({
-          id: `streak-${sp.salesperson_id}`,
-          type: 'streak',
-          salesperson: sp.salesperson_name,
-          message: `Hot Streak: ${sp.current.calls} Conexões!`,
-          time: '10m',
-          icon: Flame,
-          color: 'text-status-warning',
-          bgColor: 'bg-status-warning/20',
-        });
-      }
-
-      if (sp.progress.overall < 20 && sp.hasGoals) {
-        newEvents.push({
-          id: `stealth-${sp.salesperson_id}`,
-          type: 'stealth',
-          salesperson: sp.salesperson_name,
-          message: 'Modo Stealth: Aquecendo motores...',
-          time: '20m',
-          icon: Ghost,
-          color: 'text-muted-foreground',
-          bgColor: 'bg-muted/20',
-        });
-      }
-
-      // Add social interaction event simulation
-      if (index % 3 === 0 && sp.progress.overall > 50) {
-        newEvents.push({
-          id: `social-${sp.salesperson_id}`,
-          type: 'social',
-          salesperson: sp.salesperson_name,
-          message: 'Recebeu reações da equipe! ⚡',
-          time: '2m',
-          icon: Zap,
-          color: 'text-primary',
-          bgColor: 'bg-primary/20',
-        });
-      }
-    });
-
-    // Sort by type priority
-    return newEvents
-      .sort((a, b) => {
-        const priority = {
-          victory: 0,
-          streak: 1,
-          milestone: 2,
-          velocity: 3,
-          social: 4,
-          stealth: 5,
-        };
-        return priority[a.type] - priority[b.type];
-      })
-      .slice(0, 8);
-  }, [data]);
+  const events = useMemo(() => derivarEventosDoPulso(data), [data]);
 
   return (
     <Card
@@ -124,13 +113,13 @@ export const ArenaPulseFeed: React.FC<ArenaPulseFeedProps> = ({ data }) => {
                 <Activity className="h-4 w-4 text-primary animate-pulse" />
                 <div className="absolute -inset-1 bg-primary/20 blur-sm rounded-full animate-pulse" />
               </div>
-              Pulse da Arena Live
+              Pulso da Arena · Hoje
             </div>
             <Badge
               variant="outline"
-              className="bg-primary/5 text-[8px] font-black border-primary/30 animate-pulse"
+              className="bg-primary/5 text-[8px] font-black border-primary/30"
             >
-              SISTEMA ATIVO
+              {events.length} {events.length === 1 ? 'DESTAQUE' : 'DESTAQUES'}
             </Badge>
           </CardTitle>
           <div className="flex items-center gap-2 px-1">
@@ -183,12 +172,7 @@ export const ArenaPulseFeed: React.FC<ArenaPulseFeedProps> = ({ data }) => {
                       <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground group-hover/item:text-foreground transition-colors">
                         {event.salesperson}
                       </p>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[8px] font-bold text-muted-foreground/40 font-mono">
-                          {event.time}
-                        </span>
-                        <div className="h-1 w-1 rounded-full bg-primary/40" />
-                      </div>
+                      <div className="h-1 w-1 rounded-full bg-primary/40" />
                     </div>
 
                     <p className="text-xs font-bold leading-relaxed tracking-tight group-hover/item:text-primary transition-colors">
@@ -201,25 +185,7 @@ export const ArenaPulseFeed: React.FC<ArenaPulseFeedProps> = ({ data }) => {
                           <Badge className="text-[7px] bg-status-success hover:bg-status-success text-white font-black px-2 py-0 h-4 border-none shadow-glow-success/40">
                             MVP STATUS
                           </Badge>
-                          <Badge
-                            variant="outline"
-                            className="text-[7px] border-primary/30 text-primary bg-primary/10 font-black h-4 px-2 py-0"
-                          >
-                            +500 XP Gained
-                          </Badge>
                         </>
-                      )}
-                      {event.type === 'social' && (
-                        <div className="flex gap-1">
-                          {['🔥', '⚡', '👏'].map((emoji, i) => (
-                            <button
-                              key={i}
-                              className="w-5 h-5 rounded-md bg-white/5 border border-white/10 flex items-center justify-center text-[10px] hover:bg-primary/20 transition-colors"
-                            >
-                              {emoji}
-                            </button>
-                          ))}
-                        </div>
                       )}
                     </div>
 
@@ -243,10 +209,10 @@ export const ArenaPulseFeed: React.FC<ArenaPulseFeedProps> = ({ data }) => {
                 <Radar className="h-12 w-12 text-muted-foreground/20 mx-auto animate-spin-slow" />
                 <div className="space-y-1">
                   <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/50 italic">
-                    Sincronizando com a Arena...
+                    Nenhum destaque hoje
                   </p>
-                  <p className="text-[8px] text-muted-foreground/30 font-mono">
-                    Status: WAITING_FOR_OPERATIONS
+                  <p className="text-[8px] text-muted-foreground/30">
+                    Os destaques aparecem conforme a equipe avança nas metas do dia.
                   </p>
                 </div>
               </div>
@@ -256,7 +222,7 @@ export const ArenaPulseFeed: React.FC<ArenaPulseFeedProps> = ({ data }) => {
 
         <div className="p-3 bg-black/20 border-t border-white/5 text-center">
           <p className="text-[8px] font-black uppercase tracking-[0.5em] text-muted-foreground/30 animate-pulse">
-            End of Live Feed
+            Progresso do dia
           </p>
         </div>
       </CardContent>
