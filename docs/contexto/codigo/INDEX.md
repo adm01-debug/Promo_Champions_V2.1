@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `871a9b810b85aa1f53db22c57a4051f0382d4579` (2026-12-06T15:42:34Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e0ce9272fd336d7282e7b17f6c392cab78c5b495` (2026-12-06T13:34:41-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2787), SQL (790), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
+- linguagens: TypeScript (2790), SQL (791), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,21 +34,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4041 |
-| arquivos_codigo | 2871 |
-| linhas_codigo | 482660 |
+| arquivos_total | 4045 |
+| arquivos_codigo | 2874 |
+| linhas_codigo | 482860 |
 | rotas | 175 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 171 |
 | modulos | 187 |
 | componentes | 1318 |
-| hooks | 505 |
+| hooks | 506 |
 | edge_functions | 179 |
 | tabelas | 425 |
-| migrations | 766 |
+| migrations | 767 |
 | cron_jobs | 61 |
-| testes | 418 |
+| testes | 419 |
 | workflows | 32 |
 | scripts | 80 |
 | docs_md | 254 |
@@ -56,9 +56,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Onde ficam as coisas
 - telas: src/pages (169)
 - componentes: src/components (1134), src/pages (177), src/contexts (5)
-- hooks: src/hooks (493), src/contexts (6), src/components (4)
+- hooks: src/hooks (494), src/contexts (6), src/components (4)
 - servicos_logica: src/lib (56), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (318), tests/ (59), outro (19)
+- testes: co-localizado (*.test) (319), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -109,7 +109,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/portfolio | 0 | 0 | 11 | 17 | 0 | 7 |
 | components/pricing | 0 | 0 | 13 | 3 | 1 | 1 |
 | components/purchase-intelligence | 0 | 0 | 13 | 7 | 1 | 9 |
-| components/race | 0 | 0 | 102 | 47 | 3 | 16 |
+| components/race | 0 | 0 | 102 | 48 | 3 | 17 |
 | components/ranking | 0 | 0 | 5 | 6 | 1 | 2 |
 | components/reporting | 0 | 0 | 15 | 19 | 1 | 7 |
 | components/reports | 0 | 0 | 13 | 6 | 0 | 6 |
@@ -139,7 +139,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/email | 0 | 0 | 12 | 15 | 3 | 3 |
 | hooks/engagement | 0 | 0 | 7 | 24 | 6 | 11 |
 | hooks/gamification | 0 | 0 | 17 | 30 | 0 | 22 |
-| hooks/race | 0 | 0 | 41 | 49 | 3 | 16 |
+| hooks/race | 0 | 0 | 43 | 50 | 3 | 17 |
 | hooks/reporting | 0 | 0 | 10 | 18 | 3 | 7 |
 | hooks/revenue | 0 | 0 | 5 | 18 | 4 | 9 |
 | hooks/sales | 0 | 0 | 18 | 38 | 3 | 27 |
@@ -148,8 +148,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib | 0 | 0 | 29 | 10 | 2 | 9 |
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
-| pages | 134 | 156 | 165 | 852 | 116 | 304 |
-| pages/admin | 13 | 15 | 15 | 85 | 9 | 49 |
+| pages | 134 | 156 | 165 | 853 | 116 | 305 |
+| pages/admin | 13 | 15 | 15 | 86 | 9 | 50 |
 | services | 0 | 0 | 6 | 0 | 0 | 13 |
 
 ## Rotas (url → arquivo)
@@ -622,13 +622,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29342 nós · 82592 arestas · 1350 comunidades · grafo do commit `871a9b81`
-- comunidades maiores: Card (628), schema.sql (593), Parcial (501) (495), Badge (426), react (407), Parcial (325) (325), Button (282), public (278), @tanstack/react-query (277), formatBRL (271), ApprovalWorkflowsPage.tsx (270), getCorsHeaders (251)
+- 29353 nós · 82619 arestas · 1342 comunidades · grafo do commit `e0ce9272`
+- comunidades maiores: schema.sql (590), CardContent (497), Parcial (501) (495), Badge (446), Input (382), Button (350), getCorsHeaders (328), Parcial (325) (323), badge.tsx (297), formatBRL (282), public (269), @tanstack/react-query (266)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (17)
+- docs/qa/05-PROGRESSO.md (16)
 - package-lock.json (16)
 - src/integrations/supabase/types.ts (15)
 - package.json (14)
@@ -811,6 +811,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 ## Últimos commits
+- 2026-12-06 `e0ce927` fix(race): rivalidades voltam a aparecer na arena (#1073)
 - 2026-12-06 `871a9b8` fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)
 - 2026-12-06 `9a79259` fix: roi por vendedor nao mostra numero zerado nem venda apagada (#1071)
 - 2026-12-06 `4916ea3` fix(edge): relatório agendado só consulta entidade da allowlist (#1061)
@@ -825,7 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `0bc37fc` fix: bi deixa de contar venda excluida como faturamento (#1060)
 - 2026-12-06 `e9ab140` fix: falha de leitura nao vira premiacao vazia no admin (#1058)
 - 2026-12-06 `ec97b30` feat: taxa de conversao por mes deixa de ser zero e ganha tela no BI (#1056)
-- 2026-12-06 `d60a854` chore(types): sincroniza types.ts com o banco oficial [auto] (#1055)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

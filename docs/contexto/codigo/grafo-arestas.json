@@ -5656,12 +5656,14 @@
    "src/components/race/PredictedRankBadge.tsx",
    "src/components/race/RacePanelEmptyState.tsx",
    "src/components/race/RankBadge.tsx",
+   "src/components/race/RivalryBadge.tsx",
    "src/components/race/TeamLeaderboard.tsx",
    "src/components/ui/avatar.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
    "src/hooks/race/useRaceLeaderboard.ts",
    "src/hooks/race/useRacePredictions.ts",
+   "src/hooks/race/useRaceRivalries.ts",
    "src/lib/money.ts",
    "src/lib/utils.ts"
   ],
@@ -9088,6 +9090,10 @@
   ],
   "src/hooks/race/useRaceReplay.ts": [
    "src/hooks/race/useRaceLeaderboard.ts"
+  ],
+  "src/hooks/race/useRaceRivalries.ts": [
+   "src/hooks/race/rivalidades.ts",
+   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/race/useRaceScoringRules.ts": [
    "src/integrations/supabase/client.ts",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 505,
+ "total": 506,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -5957,6 +5957,26 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/race/RaceArena.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/race/useRaceRivalries.ts",
+   "hooks_exportados": [
+    "useRaceRivalries"
+   ],
+   "linhas": 36,
+   "dominio": "hooks/race",
+   "tabelas": [
+    "race_rivalries_view"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/race/RaceLeaderboardSidebar.tsx"
    ],
    "coberto_por_testes": 0
   },

@@ -11,7 +11,7 @@
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (493)",
+   "src/hooks (494)",
    "src/contexts (6)",
    "src/components (4)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (318)",
+   "co-localizado (*.test) (319)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(race): rivalidades voltam a aparecer na arena (#1073)",
    "fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)",
    "fix: roi por vendedor nao mostra numero zerado nem venda apagada (#1071)",
    "fix(edge): relatório agendado só consulta entidade da allowlist (#1061)",
-   "feat(menu): 21 telas prontas ganham entrada no menu lateral (#1059)",
-   "feat(admin): painel mostra entregas travadas e religa integração bloqueada (#1069)"
+   "feat(menu): 21 telas prontas ganham entrada no menu lateral (#1059)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

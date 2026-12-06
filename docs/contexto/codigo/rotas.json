@@ -1400,6 +1400,7 @@
     "useRacePredictions",
     "useRaceReactions",
     "useRaceReplay",
+    "useRaceRivalries",
     "useRaceScoringRules",
     "useRaceSeason",
     "useRaceSeasonByRole",
@@ -1448,6 +1449,7 @@
     "useRacePredictions",
     "useRaceReactions",
     "useRaceReplay",
+    "useRaceRivalries",
     "useRaceScoringRules",
     "useRaceSeason",
     "useRaceSeasonByRole",
@@ -1475,6 +1477,7 @@
     "race_overlay_telemetry",
     "race_reactions",
     "race_rivalries_persistent",
+    "race_rivalries_view",
     "race_scoring_rules",
     "race_seasons",
     "race_team_members",
@@ -1507,7 +1510,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 171
+   "arquivos_puxados": 173
   },
   {
    "protegida": true,
@@ -9504,6 +9507,7 @@
     "useRacePredictions",
     "useRaceReactions",
     "useRaceReplay",
+    "useRaceRivalries",
     "useRaceScoringRules",
     "useRaceSeason",
     "useRaceSeasonByRole",
@@ -9555,6 +9559,7 @@
     "useRacePredictions",
     "useRaceReactions",
     "useRaceReplay",
+    "useRaceRivalries",
     "useRaceScoringRules",
     "useRaceSeason",
     "useRaceSeasonByRole",
@@ -9583,6 +9588,7 @@
     "race_powerups",
     "race_reactions",
     "race_rivalries_persistent",
+    "race_rivalries_view",
     "race_scoring_rules",
     "race_seasons",
     "race_team_members",
@@ -9622,7 +9628,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 168
+   "arquivos_puxados": 170
   },
   {
    "protegida": false,
@@ -9742,6 +9748,7 @@
     "useRacePredictions",
     "useRaceReactions",
     "useRaceReplay",
+    "useRaceRivalries",
     "useRaceScoringRules",
     "useRaceSeason",
     "useRaceSeasonByRole",
@@ -9793,6 +9800,7 @@
     "useRacePredictions",
     "useRaceReactions",
     "useRaceReplay",
+    "useRaceRivalries",
     "useRaceScoringRules",
     "useRaceSeason",
     "useRaceSeasonByRole",
@@ -9821,6 +9829,7 @@
     "race_powerups",
     "race_reactions",
     "race_rivalries_persistent",
+    "race_rivalries_view",
     "race_scoring_rules",
     "race_seasons",
     "race_team_members",
@@ -9860,7 +9869,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 168
+   "arquivos_puxados": 170
   },
   {
    "protegida": false,
@@ -9941,6 +9950,7 @@
     "useRacePredictions",
     "useRaceReactions",
     "useRaceReplay",
+    "useRaceRivalries",
     "useRaceScoringRules",
     "useRaceSeason",
     "useRaceSeasonByRole",
@@ -9989,6 +9999,7 @@
     "useRacePredictions",
     "useRaceReactions",
     "useRaceReplay",
+    "useRaceRivalries",
     "useRaceScoringRules",
     "useRaceSeason",
     "useRaceSeasonByRole",
@@ -10015,6 +10026,7 @@
     "race_leaderboard_view",
     "race_reactions",
     "race_rivalries_persistent",
+    "race_rivalries_view",
     "race_scoring_rules",
     "race_seasons",
     "race_team_members",
@@ -10046,7 +10058,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 164
+   "arquivos_puxados": 166
   },
   {
    "protegida": false,

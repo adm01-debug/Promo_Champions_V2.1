@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 418,
+ "total": 419,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 332
+  "unit": 333
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 318
+   "arquivos": 319
   },
   {
    "padrao": "tests/",
@@ -1600,6 +1600,15 @@
     "src/hooks/playbooks/usePlaybookMutations.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/race/rivalidades.test.ts",
+   "tipo": "unit",
+   "linhas": 81,
+   "testa": [
+    "src/hooks/race/rivalidades.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/hooks/race/useCalmMode.test.tsx",
@@ -3717,6 +3726,7 @@
   "src/hooks/playbooks/usePlaybookMutations.ts": 1,
   "src/hooks/purchase-intelligence/usePurchaseIntelligence.ts": 2,
   "src/hooks/quoteErrorMessages.ts": 5,
+  "src/hooks/race/rivalidades.ts": 1,
   "src/hooks/race/useCalmMode.ts": 1,
   "src/hooks/race/useGhostCar.ts": 1,
   "src/hooks/reports/salesReportHelpers.ts": 1,
@@ -4193,6 +4203,7 @@
    "src/hooks/race/useRacePredictions.ts",
    "src/hooks/race/useRaceReactions.ts",
    "src/hooks/race/useRaceReplay.ts",
+   "src/hooks/race/useRaceRivalries.ts",
    "src/hooks/race/useRaceScoringRules.ts",
    "src/hooks/race/useRaceSeason.ts",
    "src/hooks/race/useRaceSeasonByRole.ts",

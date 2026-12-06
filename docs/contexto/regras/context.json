@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "871a9b810b85aa1f53db22c57a4051f0382d4579",
+  "sha": "e0ce9272fd336d7282e7b17f6c392cab78c5b495",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 15:44 UTC",
-  "files_total": 4045,
-  "code_files": 3661,
-  "code_lines": 526099
+  "generated_at": "2026-12-06 16:42 UTC",
+  "files_total": 4049,
+  "code_files": 3665,
+  "code_lines": 526359
  },
  "version": "1.3.2",
- "facts_hash": "dbc83748d600a325",
+ "facts_hash": "c6c0c70c6ad11384",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -436,8 +436,8 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1495,
-   ".ts": 1291,
-   ".sql": 790,
+   ".ts": 1294,
+   ".sql": 791,
    ".mjs": 75,
    ".js": 6,
    ".py": 5,
@@ -69514,6 +69514,7 @@
    "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql",
    "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
    "supabase/migrations/20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar.sql",
+   "supabase/migrations/20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
@@ -97275,6 +97276,7 @@
      "race_leaderboard_view",
      "race_powerups",
      "race_reactions",
+     "race_rivalries_view",
      "race_scoring_rules",
      "race_seasons",
      "sales",
@@ -97289,7 +97291,7 @@
     "rpc_transitive": [
      "register_race_daily_checkin"
     ],
-    "deps_count": 159
+    "deps_count": 160
    },
    {
     "path": "",
@@ -97345,6 +97347,7 @@
      "race_leaderboard_view",
      "race_powerups",
      "race_reactions",
+     "race_rivalries_view",
      "race_scoring_rules",
      "race_seasons",
      "sales",
@@ -97359,7 +97362,7 @@
     "rpc_transitive": [
      "register_race_daily_checkin"
     ],
-    "deps_count": 159
+    "deps_count": 160
    },
    {
     "path": "",
@@ -97375,6 +97378,7 @@
      "race_powerups",
      "race_reactions",
      "race_rivalries_persistent",
+     "race_rivalries_view",
      "race_scoring_rules",
      "race_seasons",
      "race_team_members",
@@ -97391,7 +97395,7 @@
     "rpc_transitive": [
      "register_race_daily_checkin"
     ],
-    "deps_count": 166
+    "deps_count": 168
    },
    {
     "path": "",
@@ -99085,6 +99089,7 @@
      "race_leaderboard_view",
      "race_reactions",
      "race_rivalries_persistent",
+     "race_rivalries_view",
      "race_scoring_rules",
      "race_seasons",
      "race_team_members",
@@ -99099,7 +99104,7 @@
     "rpc_transitive": [
      "register_race_daily_checkin"
     ],
-    "deps_count": 159
+    "deps_count": 161
    },
    {
     "path": "/ranking",
@@ -107643,6 +107648,10 @@
     "file": "src/hooks/race/useRaceReplay.ts"
    },
    {
+    "name": "useRaceRivalries",
+    "file": "src/hooks/race/useRaceRivalries.ts"
+   },
+   {
     "name": "useRaceScoringRules",
     "file": "src/hooks/race/useRaceScoringRules.ts"
    },
@@ -109954,7 +109963,7 @@
   {
    "module": "src/components",
    "files": 1330,
-   "lines": 205812,
+   "lines": 205827,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110290,8 +110299,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 616,
-   "lines": 73282,
+   "files": 619,
+   "lines": 73467,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110468,6 +110477,7 @@
     "race_powerups",
     "race_reactions",
     "race_rivalries_persistent",
+    "race_rivalries_view",
     "race_scoring_rules",
     "race_seasons",
     "race_team_members",
@@ -111723,8 +111733,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 766,
-   "lines": 67159,
+   "files": 767,
+   "lines": 67219,
    "tables": [
     "user_permissions_cache"
    ],
@@ -114740,6 +114750,11 @@
      "src/hooks/race/useMyRival.ts"
     ]
    },
+   "race_rivalries_view": {
+    "select": [
+     "src/hooks/race/useRaceRivalries.ts"
+    ]
+   },
    "race_scoring_rules": {
     "select": [
      "src/hooks/race/useRaceScoringRules.ts",
@@ -117708,6 +117723,13 @@
     "car_id",
     "rival_car_id",
     "season_id"
+   ],
+   "race_rivalries_view": [
+    "last_swap_at",
+    "rival_a",
+    "rival_b",
+    "season_id",
+    "swap_count"
    ],
    "race_scoring_rules": [
     "id",
@@ -160552,6 +160574,18 @@
     "body": "for (const row of rows) { XP_CONFIG_APPLIERS[row.key as (typeof XP_CONFIG_KEYS)[number]]?.(row.value); }"
    },
    {
+    "file": "src/hooks/race/rivalidades.ts",
+    "name": "rivalidadePorVendedor",
+    "params": "pares: ParDeRivalidade[]",
+    "body": "const porVendedor = new Map<string, RivalidadeDoVendedor>(); const considerar = (dono: string, rivalId: string, par: ParDeRivalidade) => { const swapCount = par.swap_count ?? 0; if (swapCount <= 0) return; const atual = porVendedor.get(dono); if (atual && !maisAcirrada(swapCount, par.last_swap_at, atual)) return; porVendedor.set(dono, { rivalId, swapCount, lastSwapAt: par.last_swap_at ?? null }); }; for (const par of pares) { const a = par.rival_a; const b = par.rival_b; if (!a || !b || a === b) …"
+   },
+   {
+    "file": "src/hooks/race/rivalidades.ts",
+    "name": "maisAcirrada",
+    "params": "swapCount: number, lastSwapAt: string | null, atual: RivalidadeDoVendedor",
+    "body": "if (swapCount !== atual.swapCount) return swapCount > atual.swapCount; const nova = lastSwapAt ? Date.parse(lastSwapAt) : 0; const velha = atual.lastSwapAt ? Date.parse(atual.lastSwapAt) : 0; return nova > velha;"
+   },
+   {
     "file": "src/hooks/race/useRaceStreak.ts",
     "name": "computeStreak",
     "params": "saleDates: string[]",
@@ -169730,6 +169764,34 @@
    {
     "file": "src/hooks/playbooks/usePlaybookMutations.test.tsx",
     "name": "não insere se a consulta do vendedor falhar"
+   },
+   {
+    "file": "src/hooks/race/rivalidades.test.ts",
+    "name": "rivalidadePorVendedor"
+   },
+   {
+    "file": "src/hooks/race/rivalidades.test.ts",
+    "name": "um par vale para os dois lados"
+   },
+   {
+    "file": "src/hooks/race/rivalidades.test.ts",
+    "name": "para cada vendedor fica a disputa mais acirrada"
+   },
+   {
+    "file": "src/hooks/race/rivalidades.test.ts",
+    "name": "empate na contagem decide pela ultrapassagem mais recente"
+   },
+   {
+    "file": "src/hooks/race/rivalidades.test.ts",
+    "name": "linha incompleta da view nao entra"
+   },
+   {
+    "file": "src/hooks/race/rivalidades.test.ts",
+    "name": "sem rivalidade nenhuma devolve mapa vazio"
+   },
+   {
+    "file": "src/hooks/race/rivalidades.test.ts",
+    "name": "data ausente no empate nao quebra a escolha"
    },
    {
     "file": "src/hooks/race/useCalmMode.test.tsx",
@@ -199305,6 +199367,10 @@
    },
    {
     "file": "src/hooks/race/useRaceReactions.ts",
+    "limit": "200"
+   },
+   {
+    "file": "src/hooks/race/useRaceRivalries.ts",
     "limit": "200"
    },
    {
@@ -256205,7 +256271,7 @@
   },
   "src/components/race/RaceLeaderboardSidebar.tsx": {
    "path": "src/components/race/RaceLeaderboardSidebar.tsx",
-   "lines": 150,
+   "lines": 165,
    "exports": [
     "function RaceLeaderboardSidebar"
    ],
@@ -278853,6 +278919,42 @@
     "invoke("
    ]
   },
+  "src/hooks/race/rivalidades.test.ts": {
+   "path": "src/hooks/race/rivalidades.test.ts",
+   "lines": 81,
+   "is_test": true,
+   "tests": [
+    "rivalidadePorVendedor",
+    "um par vale para os dois lados",
+    "para cada vendedor fica a disputa mais acirrada",
+    "empate na contagem decide pela ultrapassagem mais recente",
+    "linha incompleta da view nao entra",
+    "sem rivalidade nenhuma devolve mapa vazio",
+    "data ausente no empate nao quebra a escolha"
+   ]
+  },
+  "src/hooks/race/rivalidades.ts": {
+   "path": "src/hooks/race/rivalidades.ts",
+   "lines": 68,
+   "exports": [
+    "interface ParDeRivalidade",
+    "interface RivalidadeDoVendedor",
+    "function rivalidadePorVendedor"
+   ],
+   "doc": "Rivalidades da arena: do par bruto da view para o que a tela mostra. A view public.race_rivalries_view entrega o par já normalizado (rival_a < rival_b) com a contagem de ultrapassagens entre os dois. A tela mostra o badge na linha de CADA vendedor, então é preciso virar a tabela: para um vendedor, q …",
+   "calc_fns": [
+    {
+     "name": "rivalidadePorVendedor",
+     "params": "pares: ParDeRivalidade[]",
+     "body": "const porVendedor = new Map<string, RivalidadeDoVendedor>(); const considerar = (dono: string, rivalId: string, par: ParDeRivalidade) => { const swapCount = par.swap_count ?? 0; if (swapCount <= 0) return; const atual = porVendedor.get(dono); if (atual && !maisAcirrada(swapCount, par.last_swap_at, atual)) return; porVendedor.set(dono, { rivalId, swapCount, lastSwapAt: par.last_swap_at ?? null }); }; for (const par of pares) { const a = par.rival_a; const b = par.rival_b; if (!a || !b || a === b) …"
+    },
+    {
+     "name": "maisAcirrada",
+     "params": "swapCount: number, lastSwapAt: string | null, atual: RivalidadeDoVendedor",
+     "body": "if (swapCount !== atual.swapCount) return swapCount > atual.swapCount; const nova = lastSwapAt ? Date.parse(lastSwapAt) : 0; const velha = atual.lastSwapAt ? Date.parse(atual.lastSwapAt) : 0; return nova > velha;"
+    }
+   ]
+  },
   "src/hooks/race/useCalmMode.test.tsx": {
    "path": "src/hooks/race/useCalmMode.test.tsx",
    "lines": 73,
@@ -279539,6 +279641,34 @@
    ],
    "hooks": [
     "useRaceReplay"
+   ]
+  },
+  "src/hooks/race/useRaceRivalries.ts": {
+   "path": "src/hooks/race/useRaceRivalries.ts",
+   "lines": 36,
+   "exports": [
+    "function useRaceRivalries"
+   ],
+   "tables": [
+    {
+     "table": "race_rivalries_view",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "race_rivalries_view": [
+     "last_swap_at",
+     "rival_a",
+     "rival_b",
+     "season_id",
+     "swap_count"
+    ]
+   },
+   "hooks": [
+    "useRaceRivalries"
+   ],
+   "pagination": [
+    "200"
    ]
   },
   "src/hooks/race/useRaceScoringRules.ts": {
@@ -315476,6 +315606,10 @@
    "path": "supabase/migrations/20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar.sql",
    "lines": 64
   },
+  "supabase/migrations/20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql": {
+   "path": "supabase/migrations/20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql",
+   "lines": 60
+  },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
    "lines": 30,
@@ -317676,10 +317810,23 @@
   }
  },
  "git": {
-  "sha": "871a9b810b85aa1f53db22c57a4051f0382d4579",
+  "sha": "e0ce9272fd336d7282e7b17f6c392cab78c5b495",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "e0ce927",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(race): rivalidades voltam a aparecer na arena (#1073)",
+    "files": [
+     "src/components/race/RaceLeaderboardSidebar.tsx",
+     "src/hooks/race/rivalidades.test.ts",
+     "src/hooks/race/rivalidades.ts",
+     "src/hooks/race/useRaceRivalries.ts",
+     "supabase/migrations/20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql"
+    ]
+   },
    {
     "sha": "871a9b8",
     "date": "2026-12-06",
@@ -317990,16 +318137,6 @@
      "src/hooks/useDealSLAs.test.ts",
      "src/hooks/useDealSLAs.ts"
     ]
-   },
-   {
-    "sha": "6ca13ea",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: tela de contas estrategicas separa falha de leitura de base vazia (#1041)",
-    "files": [
-     "src/pages/AccountBasedSelling.test.tsx",
-     "src/pages/AccountBasedSelling.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -318036,6 +318173,26 @@
     2
    ],
    [
+    "src/components/race/RaceLeaderboardSidebar.tsx",
+    1
+   ],
+   [
+    "src/hooks/race/rivalidades.test.ts",
+    1
+   ],
+   [
+    "src/hooks/race/rivalidades.ts",
+    1
+   ],
+   [
+    "src/hooks/race/useRaceRivalries.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql",
+    1
+   ],
+   [
     "src/components/analytics/LTVBySegment.test.tsx",
     1
    ],
@@ -318061,26 +318218,6 @@
    ],
    [
     "supabase/functions/scheduled-reports-runner/entidade_test.ts",
-    1
-   ],
-   [
-    "supabase/functions/scheduled-reports-runner/index.ts",
-    1
-   ],
-   [
-    "src/components/layout/sidebar/sidebarMenuData.ts",
-    1
-   ],
-   [
-    "src/components/admin/AdminFilasTravadas.tsx",
-    1
-   ],
-   [
-    "src/components/admin/AdminSystemStatus.tsx",
-    1
-   ],
-   [
-    "src/components/admin/filasTravadas.test.ts",
     1
    ]
   ]

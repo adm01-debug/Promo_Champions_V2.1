@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `871a9b810b` · branch `main` · 2026-12-06 15:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e0ce9272fd` · branch `main` · 2026-12-06 16:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2480,6 +2480,14 @@ _nenhum item encontrado_
   ```
   for (const row of rows) { XP_CONFIG_APPLIERS[row.key as (typeof XP_CONFIG_KEYS)[number]]?.(row.value); }
   ```
+- **rivalidadePorVendedor(pares: ParDeRivalidade[])** — `src/hooks/race/rivalidades.ts`
+  ```
+  const porVendedor = new Map<string, RivalidadeDoVendedor>(); const considerar = (dono: string, rivalId: string, par: ParDeRivalidade) => { const swapCount = par.swap_count ?? 0; if (swapCount <= 0) return; const atual = porVendedor.get(dono); if (atual && !maisAcirrada(swapCount, par.last_swap_at, atual)) return; porVendedor.set(dono, { rivalId, swapCount, lastSwapAt: par.last_swap_at ?? null }); }; for (const par of pares) { const a = par.rival_a; const b = par.rival_b; if (!a || !b || a === b) …
+  ```
+- **maisAcirrada(swapCount: number, lastSwapAt: string | null, atual: RivalidadeDoVendedor)** — `src/hooks/race/rivalidades.ts`
+  ```
+  if (swapCount !== atual.swapCount) return swapCount > atual.swapCount; const nova = lastSwapAt ? Date.parse(lastSwapAt) : 0; const velha = atual.lastSwapAt ? Date.parse(atual.lastSwapAt) : 0; return nova > velha;
+  ```
 - **computeStreak(saleDates: string[])** — `src/hooks/race/useRaceStreak.ts`
   ```
   if (saleDates.length === 0) return 0; const days = new Set(saleDates.map(toDayKey)); let streak = 0; const cursor = new Date(); // Allow grace: if no sale today, start from yesterday let startKey = getLocalISODate(cursor); if (!days.has(startKey)) { cursor.setDate(cursor.getDate() - 1); startKey = getLocalISODate(cursor); if (!days.has(startKey)) return 0; } while (days.has(getLocalISODate(cursor))) { streak += 1; cursor.setDate(cursor.getDate() - 1); } return streak;
@@ -3820,6 +3828,7 @@ _nenhum item encontrado_
 | 1 | `src/hooks/race/useMonthlyChampion.ts` |
 | 30 | `src/hooks/race/useRaceEvents.ts` |
 | 200 | `src/hooks/race/useRaceReactions.ts` |
+| 200 | `src/hooks/race/useRaceRivalries.ts` |
 | 1 | `src/hooks/race/useRaceSeason.ts` |
 | 1 | `src/hooks/race/useRaceSeasonByRole.ts` |
 | 50 | `src/hooks/reporting/useScheduledReportRuns.ts` |
@@ -4003,8 +4012,7 @@ _nenhum item encontrado_
 | 200 | `supabase/functions/ranking-api/index.ts` |
 | 500 | `supabase/functions/ranking-api/index.ts` |
 | 50000 | `supabase/functions/recompute-stage-baselines/index.ts` |
-| 1000 | `supabase/functions/renewal-automation/index.ts` |
-| … +44 linhas — lista completa em `context.json` | |
+| … +45 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4420,7 +4428,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2717 testes em 368 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2724 testes em 369 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4556,6 +4564,7 @@ _nenhum item encontrado_
 | `src/hooks/cadences/useCadenceReport.test.tsx` | 7 | aggregateCadenceReport · sem linhas devolve zeros (sem número inventado) · pondera resposta/conversão pelo número de inscritos de cada cadência · useCadenceChannelExecution … |
 | `src/hooks/dashboard/__tests__/useDashboardKPIs.contract.test.ts` | 7 | get_dashboard_kpis RPC contract · returns a fully-shaped KPI payload for authorized callers · surfaces  · returns zeroed metrics for a salesperson with no own sales (RLS scoping) … |
 | `src/hooks/intelligence/useClientIntelligenceAlerts.test.ts` | 7 | montarAlertas · nao devolve alerta nenhum sem medicao · todo numero do alerta vem da linha medida · omite a parte do intervalo ou do limite quando o motor nao mediu … |
+| `src/hooks/race/rivalidades.test.ts` | 7 | rivalidadePorVendedor · um par vale para os dois lados · para cada vendedor fica a disputa mais acirrada · empate na contagem decide pela ultrapassagem mais recente … |
 | `src/hooks/race/useCalmMode.test.tsx` | 7 | useCalmMode · lê a preferência salva na montagem · assume desligado quando não há preferência ou o valor é inválido · alterna, grava e sincroniza as outras instâncias pela mesma fonte … |
 | `src/hooks/win-loss/useNextBestWinLossDeal.test.ts` | 7 | STATUS_ELEGIVEIS_PARA_PROXIMO_MELHOR · nao recomenda negocio fechado nem cancelado · mantem as etapas abertas elegiveis · montarProximoMelhorNegocio … |
 | `src/hooks/win-loss/useWinLossAggregations.test.ts` | 7 | aggregateBySalesperson (usa lib winRate) · calcula winRate = wins/(wins+losses) por vendedor · vendedor sem deals decididos não aparece (sale_id sem mapa é ignorado) · 0 wins e 0 losses → winRate 0 … |
@@ -4723,8 +4732,7 @@ _nenhum item encontrado_
 | `src/lib/recordingMime.test.ts` | 3 | resolveRecordingMimeType · normaliza %s (%s) para %s · preserva MIME desconhecido para o Storage rejeitá-lo |
 | `src/lib/usageAnalytics.test.ts` | 3 | usage analytics · agrega visualizações a partir de eventos reais · mantém somente a última atividade observada por usuário |
 | `src/lib/supabase/pagination-guard.test.ts` | 3 | guard-rail de paginação (fetchAllRows) · nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows · a lista de tabelas vigiadas não ficou vazia por acidente |
-| `src/pages/AdminPremiacoes.test.tsx` | 3 | AdminPremiacoes · falha de leitura nao vira  · lista realmente vazia continua mostrando o estado vazio |
-| … +68 linhas — lista completa em `context.json` | | |
+| … +69 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

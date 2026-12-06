@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "871a9b810b85aa1f53db22c57a4051f0382d4579",
+  "commit": "e0ce9272fd336d7282e7b17f6c392cab78c5b495",
   "branch": "main",
-  "data_commit": "2026-12-06T15:42:34Z",
+  "data_commit": "2026-12-06T13:34:41-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "e0ce927",
+    "data": "2026-12-06",
+    "assunto": "fix(race): rivalidades voltam a aparecer na arena (#1073)"
+   },
    {
     "sha": "871a9b8",
     "data": "2026-12-06",
@@ -126,18 +131,13 @@
     "sha": "6235c05",
     "data": "2026-12-06",
     "assunto": "fix: mapa do comite usa stakeholders reais no resumo (#1047)"
-   },
-   {
-    "sha": "a5e62e0",
-    "data": "2026-12-06",
-    "assunto": "fix: painel de SLA usa os prazos da tabela sla_policies (#1046)"
    }
   ],
-  "arquivos_mudados_7d": 754,
+  "arquivos_mudados_7d": 759,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
-    "mudancas": 107
+    "mudancas": 108
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -172,12 +172,12 @@
     "mudancas": 54
    },
    {
-    "pasta": "src/components/competitive",
-    "mudancas": 49
+    "pasta": "src/hooks/race",
+    "mudancas": 51
    },
    {
-    "pasta": "src/hooks/race",
-    "mudancas": 48
+    "pasta": "src/components/competitive",
+    "mudancas": 49
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": "package-lock.json",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4041,
-  "arquivos_codigo": 2871,
-  "linhas_codigo": 482660,
+  "arquivos_total": 4045,
+  "arquivos_codigo": 2874,
+  "linhas_codigo": 482860,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 171,
   "modulos": 187,
   "componentes": 1318,
-  "hooks": 505,
+  "hooks": 506,
   "edge_functions": 179,
   "tabelas": 425,
-  "migrations": 766,
+  "migrations": 767,
   "cron_jobs": 61,
-  "testes": 418,
+  "testes": 419,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -604,7 +604,7 @@
   },
   "src/components": {
    "arquivos": 1330,
-   "linhas": 205813
+   "linhas": 205828
   },
   "src/config": {
    "arquivos": 7,
@@ -619,8 +619,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 616,
-   "linhas": 73282
+   "arquivos": 619,
+   "linhas": 73467
   },
   "src/integrations": {
    "arquivos": 5,
