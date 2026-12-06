@@ -6913,7 +6913,7 @@
     "RelationshipHealthGraph"
    ],
    "export_default": null,
-   "linhas": 389,
+   "linhas": 393,
    "dominio": "components/deal-intelligence",
    "hooks_locais": [
     "useDealStakeholders"

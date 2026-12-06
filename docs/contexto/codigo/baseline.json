@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a5e62e07f762554fd3e1a4c03385b6cc90059f9d",
+  "commit": "6235c05374ae70df642b551fac71ebf2ee34955c",
   "branch": "main",
-  "data_commit": "2026-12-06T13:36:22Z",
+  "data_commit": "2026-12-06T13:38:51Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6235c05",
+    "data": "2026-12-06",
+    "assunto": "fix: mapa do comite usa stakeholders reais no resumo (#1047)"
+   },
    {
     "sha": "a5e62e0",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "ce6969e",
     "data": "2026-12-06",
     "assunto": "feat(ui): resumo de entrega por lote no histórico do Composer IA (#1021)"
-   },
-   {
-    "sha": "f72c2c5",
-    "data": "2026-12-06",
-    "assunto": "feat(hooks): ditado por voz funciona em navegadores sem SpeechRecognition (#1019)"
    }
   ],
-  "arquivos_mudados_7d": 707,
+  "arquivos_mudados_7d": 709,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 79
+    "mudancas": 78
    },
    {
     "pasta": "src/components/dashboard",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/components/deal-intelligence",
-    "mudancas": 51
+    "mudancas": 54
    },
    {
     "pasta": "src/components/competitive",
@@ -219,11 +219,7 @@
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "src/routes/routeAccess.ts",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -238,11 +234,15 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/routes/lazyPages.ts",
+    "arquivo": "src/routes/routeAccess.ts",
     "mudancas": 8
    },
    {
     "arquivo": "AGENTS.md",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 7
    },
    {
@@ -254,15 +254,15 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/admin/AdminQuickLinks.tsx",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
     "mudancas": 6
    },
    {
     "arquivo": "src/App.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/components/admin/AdminQuickLinks.tsx",
     "mudancas": 5
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4015,
-  "arquivos_codigo": 2846,
-  "linhas_codigo": 479624,
+  "arquivos_total": 4017,
+  "arquivos_codigo": 2848,
+  "linhas_codigo": 479810,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 400,
+  "testes": 401,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1319,
-   "linhas": 204514
+   "arquivos": 1321,
+   "linhas": 204700
   },
   "src/config": {
    "arquivos": 7,

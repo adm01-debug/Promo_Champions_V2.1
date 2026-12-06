@@ -3427,6 +3427,7 @@
    "src/hooks/deal-intelligence/useCommitteeCoverage.ts"
   ],
   "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx": [
+   "src/components/deal-intelligence/committee/saudeDoRelacionamento.ts",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/dialog.tsx",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a5e62e07f7` · branch `main` · 2026-12-06 13:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6235c05374` · branch `main` · 2026-12-06 13:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4327,6 +4327,8 @@ _nenhum item encontrado_
 | `economic` | `src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx` |
 | `technical` | `src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx` |
 | `role` | `src/components/deal-intelligence/committee/RoleCoverageMatrix.tsx` |
+| `blocker` | `src/components/deal-intelligence/committee/saudeDoRelacionamento.ts` |
+| `champion` | `src/components/deal-intelligence/committee/saudeDoRelacionamento.ts` |
 | `admin` | `src/components/mobile/MobileDrawer.tsx` |
 | `manager` | `src/components/mobile/MobileDrawer.tsx` |
 | `admin` | `src/components/organisms/AppSidebar.tsx` |
@@ -4415,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2622 testes em 350 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2634 testes em 351 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4473,6 +4475,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/retry-policy.test.ts` | 13 | erros permanentes são reconhecidos · erros transitórios não são permanentes · já enviado é ignorado · sem erro é ignorado … |
 | `tests/e2e/pages-sales-commerce.spec.ts` | 13 | Orçamentos — CPQ Engine · carrega heading  · title da página correto · mostra filtros de status … |
 | `src/components/dashboard/salesForecast.test.ts` | 12 | projecaoPonderada · pondera cada negócio aberto pela probabilidade do estágio · ignora won, closed e cancelled, que a consulta antiga deixava passar · não soma 15% da receita ganha histórica … |
+| `src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts` | 12 | diasDesdeInteracao · conta os dias cheios desde a ultima interacao · devolve null sem registro de interacao, em vez de supor 12 dias · devolve null com data no futuro, em vez de dias negativos … |
 | `src/components/sales/cadence/CadenceTemplateManager.test.tsx` | 12 | CadenceTemplateManager (message_templates) · mostra estado vazio sem template fictício · mostra erro com opção de tentar novamente · lista os templates reais do banco … |
 | `src/hooks/useUnsavedDialogGuard.test.ts` | 12 | useUnsavedDialogGuard · sem nada digitado, fecha direto e não pergunta · com dado digitado, clique fora NÃO fecha o diálogo · sem dado digitado, clique fora fecha normalmente (comportamento do Radix) … |
 | `src/hooks/useUserRoles.test.ts` | 12 | pickHighestRole · o papel desconhecido do caso vem antes de admin na ordenacao · escolhe admin entre admin e salesperson · ignora papel fora da lista conhecida que viria antes de admin no alfabeto … |
@@ -4718,8 +4721,7 @@ _nenhum item encontrado_
 | `src/test/security/battle-participants-insert-policy.test.ts` | 3 | battle_participants — INSERT para admin/gestor · existe policy de INSERT viva liberando is_admin_or_manager(auth.uid()) · vendedor continua limitado à auto-inscrição |
 | `supabase/functions/receive-credit-decision/contract.test.ts` | 3 | assinatura HMAC confere com vetor conhecido · payload aprovado com limite e parcelas passa · decisao fora de aprovado/reprovado e pedido sem UUID sao rejeitados |
 | `supabase/functions/supply-dispatch/contract.test.ts` | 3 | assinatura HMAC confere com vetor conhecido · envelope preserva payload e usa id da fila como correlation_key · apenas 2xx conta como entregue |
-| `tests/e2e/quote-to-sale-error-payload-ui.spec.ts` | 3 | Payload de erro padronizado + toast UI (TOTAL_MISMATCH, FORBIDDEN) · TOTAL_MISMATCH: RPC devolve [TOTAL_MISMATCH] e UI mostra mensagem padronizada · FORBIDDEN: RPC devolve [FORBIDDEN] e UI mostra mensagem padronizada |
-| … +50 linhas — lista completa em `context.json` | | |
+| … +51 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

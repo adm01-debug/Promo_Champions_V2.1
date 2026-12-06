@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a5e62e07f762554fd3e1a4c03385b6cc90059f9d",
+  "sha": "6235c05374ae70df642b551fac71ebf2ee34955c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 13:37 UTC",
-  "files_total": 4019,
-  "code_files": 3635,
-  "code_lines": 522999
+  "generated_at": "2026-12-06 13:39 UTC",
+  "files_total": 4021,
+  "code_files": 3637,
+  "code_lines": 523185
  },
  "version": "1.3.2",
- "facts_hash": "6791e93aa6c0626d",
+ "facts_hash": "ac25227c32abc34e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -436,7 +436,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1478,
-   ".ts": 1283,
+   ".ts": 1285,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -98344,7 +98344,7 @@
      "winloss-webhook-replay"
     ],
     "rpc_transitive": [],
-    "deps_count": 194
+    "deps_count": 195
    },
    {
     "path": "/desafios",
@@ -105753,7 +105753,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1319,
+  "components_count": 1321,
   "hooks": [
    {
     "name": "useContacts",
@@ -109850,8 +109850,8 @@
   },
   {
    "module": "src/components",
-   "files": 1319,
-   "lines": 204513,
+   "files": 1321,
+   "lines": 204699,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -126606,6 +126606,14 @@
    {
     "file": "src/components/deal-intelligence/committee/RoleCoverageMatrix.tsx",
     "value": "role"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.ts",
+    "value": "blocker"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.ts",
+    "value": "champion"
    },
    {
     "file": "src/components/mobile/MobileDrawer.tsx",
@@ -165624,6 +165632,54 @@
    {
     "file": "src/components/deal-intelligence/NextBestActionPanel.test.tsx",
     "name": "exibe ações e raciocínio vindos de deal_health_scores"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "diasDesdeInteracao"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "conta os dias cheios desde a ultima interacao"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "devolve null sem registro de interacao, em vez de supor 12 dias"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "devolve null com data no futuro, em vez de dias negativos"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "textoDaUltimaInteracao"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "diz quantos dias faz, com o primeiro nome"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "nao devolve o texto de maquete dos 12 dias por email"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "usa singular e "
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "resumoDoComite"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "conta champions, detratores e influencia alta"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "comite sem champion e sem detrator devolve zero, nao o rotulo fixo"
+   },
+   {
+    "file": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    "name": "comite vazio devolve zeros"
    },
    {
     "file": "src/components/dialer/ClickToCallButton.test.tsx",
@@ -250037,7 +250093,7 @@
   },
   "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx": {
    "path": "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx",
-   "lines": 389,
+   "lines": 393,
    "exports": [
     "function RelationshipHealthGraph"
    ],
@@ -250067,6 +250123,41 @@
    "role_checks": [
     "role"
    ]
+  },
+  "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts": {
+   "path": "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+   "lines": 111,
+   "is_test": true,
+   "tests": [
+    "diasDesdeInteracao",
+    "conta os dias cheios desde a ultima interacao",
+    "devolve null sem registro de interacao, em vez de supor 12 dias",
+    "devolve null com data no futuro, em vez de dias negativos",
+    "textoDaUltimaInteracao",
+    "diz quantos dias faz, com o primeiro nome",
+    "nao devolve o texto de maquete dos 12 dias por email",
+    "usa singular e ",
+    "resumoDoComite",
+    "conta champions, detratores e influencia alta",
+    "comite sem champion e sem detrator devolve zero, nao o rotulo fixo",
+    "comite vazio devolve zeros"
+   ]
+  },
+  "src/components/deal-intelligence/committee/saudeDoRelacionamento.ts": {
+   "path": "src/components/deal-intelligence/committee/saudeDoRelacionamento.ts",
+   "lines": 71,
+   "exports": [
+    "interface StakeholderParaSaude",
+    "function diasDesdeInteracao",
+    "function textoDaUltimaInteracao",
+    "interface ResumoDoComite",
+    "function resumoDoComite"
+   ],
+   "role_checks": [
+    "blocker",
+    "champion"
+   ],
+   "doc": "Indicadores do mapa de influencia do comite de compra, calculados dos stakeholders gravados em `deal_stakeholders`. Antes o painel trazia dois blocos de maquete: o \"Blind Spot Analysis\" afirmava sempre \"Nenhuma interacao direta via email nos ultimos 12 dias\" (numero fixo, sem olhar `last_interaction …"
   },
   "src/components/deal-intelligence/health/CriticalDealsTable.tsx": {
    "path": "src/components/deal-intelligence/health/CriticalDealsTable.tsx",
@@ -316412,10 +316503,21 @@
   }
  },
  "git": {
-  "sha": "a5e62e07f762554fd3e1a4c03385b6cc90059f9d",
+  "sha": "6235c05374ae70df642b551fac71ebf2ee34955c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6235c05",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: mapa do comite usa stakeholders reais no resumo (#1047)",
+    "files": [
+     "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx",
+     "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+     "src/components/deal-intelligence/committee/saudeDoRelacionamento.ts"
+    ]
+   },
    {
     "sha": "a5e62e0",
     "date": "2026-12-06",
@@ -316750,17 +316852,6 @@
      "src/test/setup.ts",
      "vitest.config.ts"
     ]
-   },
-   {
-    "sha": "c312091",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "fix(cron): allowlist em tabela nao e sobrescrita por migration antiga + snapshot (#982)",
-    "files": [
-     "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
-     "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
-     "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -316783,6 +316874,18 @@
    [
     "src/hooks/useWeeklyComparison.ts",
     2
+   ],
+   [
+    "src/components/deal-intelligence/committee/RelationshipHealthGraph.tsx",
+    1
+   ],
+   [
+    "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
+    1
+   ],
+   [
+    "src/components/deal-intelligence/committee/saudeDoRelacionamento.ts",
+    1
    ],
    [
     "src/components/arena/EnhancedActivityCard.test.tsx",
@@ -316830,18 +316933,6 @@
    ],
    [
     "src/pages/Estoque.test.tsx",
-    1
-   ],
-   [
-    "src/pages/Estoque.tsx",
-    1
-   ],
-   [
-    "src/pages/Orcamentos.test.tsx",
-    1
-   ],
-   [
-    "src/pages/Orcamentos.tsx",
     1
    ]
   ]
