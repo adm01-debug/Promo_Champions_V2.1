@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { useProgressiveGoals } from '@/hooks/useProgressiveGoals';
+import { RegistrarAvancoMetaDialog } from '@/components/competitive/RegistrarAvancoMetaDialog';
 
 interface ProgressiveGoalsProps {
   salespersonId?: string;
@@ -138,6 +139,14 @@ const ProgressiveGoalsComponent: FC<ProgressiveGoalsProps> = ({ salespersonId })
                   </div>
                   <Progress value={pct} className="h-3" />
                   <p className="text-[10px] text-muted-foreground text-center">{pct}%</p>
+                  <div className="flex justify-center pt-1">
+                    <RegistrarAvancoMetaDialog
+                      goalId={goal.id}
+                      rotuloDaMeta={label.label}
+                      progressoAtual={goal.current_progress}
+                      alvo={goal.current_target}
+                    />
+                  </div>
                 </div>
 
                 {/* Next level preview */}
