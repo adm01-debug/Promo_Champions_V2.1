@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 499,
+ "total": 501,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -4112,6 +4112,28 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/engagement/useBulkJobSummary.ts",
+   "hooks_exportados": [
+    "useBulkJobSummary"
+   ],
+   "linhas": 46,
+   "dominio": "hooks/engagement",
+   "tabelas": [],
+   "rpcs": [
+    "get_bulk_job_summary"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/engagement/BulkComposer/ResumoDoLote.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/engagement/useEmailEngagementScore.ts",
    "hooks_exportados": [
     "useEmailEngagementLeaderboard",
@@ -7257,6 +7279,29 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/sales/useUpdateOwnSale.ts",
+   "hooks_exportados": [
+    "useUpdateOwnSale"
+   ],
+   "linhas": 54,
+   "dominio": "hooks/sales",
+   "tabelas": [],
+   "rpcs": [
+    "update_own_sale"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/sales/CorrigirNegocioDialog.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/scoring/useExplainBatch.ts",
    "hooks_exportados": [
     "useExplainBatch"
@@ -8831,7 +8876,7 @@
    "hooks_exportados": [
     "useElevenLabsVoice"
    ],
-   "linhas": 327,
+   "linhas": 377,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

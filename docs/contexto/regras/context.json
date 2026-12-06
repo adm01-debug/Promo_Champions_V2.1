@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "beb7a088631db3b4e5bb18c03787dbaeda786e4d",
+  "sha": "ef5a51e771e18d40ecd6ea532dce20d8d603ef12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 08:12 UTC",
-  "files_total": 3976,
-  "code_files": 3592,
-  "code_lines": 518894
+  "generated_at": "2026-12-06 08:16 UTC",
+  "files_total": 3984,
+  "code_files": 3600,
+  "code_lines": 519612
  },
  "version": "1.3.2",
- "facts_hash": "2a57982b1810f7f4",
+ "facts_hash": "7f729ceb1b545a47",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,8 +435,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1461,
-   ".ts": 1257,
+   ".tsx": 1465,
+   ".ts": 1261,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -97786,9 +97786,11 @@
      "salesperson_preferences",
      "user_roles"
     ],
-    "invokes_transitive": [],
+    "invokes_transitive": [
+     "elevenlabs-stt"
+    ],
     "rpc_transitive": [],
-    "deps_count": 42
+    "deps_count": 43
    },
    {
     "path": "/atividades",
@@ -98093,6 +98095,7 @@
     ],
     "invokes_transitive": [
      "access-denied-alerts",
+     "elevenlabs-stt",
      "mfa-sms-code",
      "push-subscribe",
      "send-password-reset",
@@ -98111,7 +98114,7 @@
      "verify_mfa_code",
      "verify_reauth_request"
     ],
-    "deps_count": 109
+    "deps_count": 110
    },
    {
     "path": "/conversational-intelligence",
@@ -98419,8 +98422,10 @@
      "email-composer-bulk",
      "schedule-optimal-send"
     ],
-    "rpc_transitive": [],
-    "deps_count": 23
+    "rpc_transitive": [
+     "get_bulk_job_summary"
+    ],
+    "deps_count": 25
    },
    {
     "path": "/engagement/dialer",
@@ -99179,9 +99184,10 @@
      "enroll_quote_in_cadence",
      "get_auto_paused_count",
      "get_current_salesperson_id",
-     "merge_clients"
+     "merge_clients",
+     "update_own_sale"
     ],
-    "deps_count": 84
+    "deps_count": 86
    },
    {
     "path": "/vendedor/:id",
@@ -105713,7 +105719,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1294,
+  "components_count": 1296,
   "hooks": [
    {
     "name": "useContacts",
@@ -107044,6 +107050,10 @@
     "file": "src/hooks/engagement/useBulkComposer.ts"
    },
    {
+    "name": "useBulkJobSummary",
+    "file": "src/hooks/engagement/useBulkJobSummary.ts"
+   },
+   {
     "name": "useEmailEngagementScore",
     "file": "src/hooks/engagement/useEmailEngagementScore.ts"
    },
@@ -107874,6 +107884,10 @@
    {
     "name": "useSalespersonPreferences",
     "file": "src/hooks/sales/useSalespersonPreferences.ts"
+   },
+   {
+    "name": "useUpdateOwnSale",
+    "file": "src/hooks/sales/useUpdateOwnSale.ts"
    },
    {
     "name": "useExplainBatch",
@@ -109782,8 +109796,8 @@
   },
   {
    "module": "src/components",
-   "files": 1294,
-   "lines": 202519,
+   "files": 1296,
+   "lines": 202702,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110118,8 +110132,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 600,
-   "lines": 71399,
+   "files": 606,
+   "lines": 71916,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110766,7 +110780,7 @@
   {
    "module": "src/pages",
    "files": 200,
-   "lines": 48566,
+   "lines": 48584,
    "tables": [
     "achievements",
     "activities",
@@ -119377,6 +119391,9 @@
    "get_auto_paused_count": [
     "src/hooks/cadences/useCadenceQueries.ts"
    ],
+   "get_bulk_job_summary": [
+    "src/hooks/engagement/useBulkJobSummary.ts"
+   ],
    "get_cadence_metrics": [
     "src/hooks/cadences/useCadenceMetrics.ts"
    ],
@@ -119759,6 +119776,9 @@
     "src/hooks/crm/useClientKanban.ts",
     "src/hooks/crm/useClientPortfolio.ts"
    ],
+   "update_own_sale": [
+    "src/hooks/sales/useUpdateOwnSale.ts"
+   ],
    "upsert_semantic_entry": [
     "supabase/functions/semantic-index-entity/index.ts",
     "supabase/functions/semantic-reindex-batch/index.ts"
@@ -119923,6 +119943,9 @@
    ],
    "edge-retry-threshold-alert": [
     "src/components/admin/connections/EdgeRetryThresholdCard.tsx"
+   ],
+   "elevenlabs-stt": [
+    "src/hooks/voice/transcricaoNoServidor.ts"
    ],
    "email-bulk-retry": [
     "src/hooks/email/useFailedDrafts.ts"
@@ -127083,6 +127106,14 @@
     "text": "Base: apenas vendas ganhas com custo conhecido — vendedores sem custo não aparecem."
    },
    {
+    "file": "src/components/sales/CorrigirNegocioDialog.tsx",
+    "text": "* Correção de cliente e produto de um negócio da própria carteira. Grava pela"
+   },
+   {
+    "file": "src/components/sales/CorrigirNegocioDialog.tsx",
+    "text": "RPC update_own_sale, que recusa negócio de outro vendedor."
+   },
+   {
     "file": "src/components/security/PasskeyOnboardingPrompt.tsx",
     "text": "* Convite para criar a primeira passkey, exibido só depois do login e apenas"
    },
@@ -127493,6 +127524,10 @@
    {
     "file": "src/hooks/reports/salesReportHelpers.ts",
     "text": "* Série temporal do markup médio (apenas vendas ganhas com custo conhecido)."
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.ts",
+    "text": "* Corrige cliente e produto de um negócio próprio pela RPC update_own_sale, que"
    },
    {
     "file": "src/hooks/tasks/useTaskQueries.ts",
@@ -150100,6 +150135,12 @@
     "kind": "escreve"
    },
    {
+    "file": "src/hooks/useElevenLabsVoice.ts",
+    "field": "state",
+    "value": "inactive",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/useEmailMetrics.ts",
     "field": "status",
     "value": "sent",
@@ -160074,6 +160115,12 @@
     "body": "if (sales.length === 0) return 0; return sales.reduce((sum, s) => sum + Number(s.amount), 0) / sales.length;"
    },
    {
+    "file": "src/hooks/sales/useUpdateOwnSale.ts",
+    "name": "textoValido",
+    "params": "valor: string",
+    "body": "const limpo = valor.trim(); return limpo.length >= 2 && limpo.length <= 200;"
+   },
+   {
     "file": "src/hooks/win-loss/usePreviousPeriodKpis.ts",
     "name": "computeKpiDelta",
     "params": "current: WLKpis, previous: WLKpis",
@@ -168180,6 +168227,38 @@
     "name": "particiona o descarte manual de rascunhos"
    },
    {
+    "file": "src/hooks/engagement/useBulkJobSummary.test.tsx",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/hooks/engagement/useBulkJobSummary.test.tsx",
+    "name": "traduz falta de permissão"
+   },
+   {
+    "file": "src/hooks/engagement/useBulkJobSummary.test.tsx",
+    "name": "repassa mensagem desconhecida e cai no texto padrão sem mensagem"
+   },
+   {
+    "file": "src/hooks/engagement/useBulkJobSummary.test.tsx",
+    "name": "useBulkJobSummary"
+   },
+   {
+    "file": "src/hooks/engagement/useBulkJobSummary.test.tsx",
+    "name": "chama a RPC com o argumento do contrato e traduz as colunas"
+   },
+   {
+    "file": "src/hooks/engagement/useBulkJobSummary.test.tsx",
+    "name": "devolve nulo quando a RPC não retorna linha"
+   },
+   {
+    "file": "src/hooks/engagement/useBulkJobSummary.test.tsx",
+    "name": "propaga erro da RPC"
+   },
+   {
+    "file": "src/hooks/engagement/useBulkJobSummary.test.tsx",
+    "name": "não chama a RPC sem jobId nem quando desabilitado"
+   },
+   {
     "file": "src/hooks/forecast/useScenarioBaseline.test.tsx",
     "name": "computeScenarioBaseline"
    },
@@ -168744,6 +168823,38 @@
     "name": "mostra erro e não confirma quando o banco recusa"
    },
    {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "textoValido"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "exige de 2 a 200 caracteres sem contar espaços nas pontas"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "traduz as exceções da RPC"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "useUpdateOwnSale"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "envia os campos aparados e avisa o sucesso"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "omite campo vazio para a RPC manter o valor atual"
+   },
+   {
+    "file": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "name": "mostra a mensagem traduzida quando a RPC recusa"
+   },
+   {
     "file": "src/hooks/security/useMfaSmsStatus.test.tsx",
     "name": "interpretarStatus"
    },
@@ -168818,6 +168929,54 @@
    {
     "file": "src/hooks/tasks/useTaskMutations.test.tsx",
     "name": "usuário sem cadastro de vendedor (ex.: admin) segue com responsável nulo"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "base64DeBytes"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "codifica os bytes como base64"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "formatoDeGravacaoSuportado"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "devolve o primeiro formato que o navegador aceita"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "devolve undefined sem MediaRecorder no navegador"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "mensagemDeErroStt"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "traduz cada recusa da edge function"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "transcreverNoServidor"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "manda o áudio em base64 para elevenlabs-stt e devolve o texto"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "propaga erro de transporte"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "propaga erro devolvido no corpo com status 200"
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
+    "name": "devolve string vazia quando a resposta não traz texto"
    },
    {
     "file": "src/hooks/win-loss/useSentimentTrend.test.tsx",
@@ -174189,6 +174348,10 @@
    },
    {
     "file": "src/hooks/sequences/useSendTimeOptimization.ts",
+    "call": "invoke("
+   },
+   {
+    "file": "src/hooks/voice/transcricaoNoServidor.ts",
     "call": "invoke("
    },
    {
@@ -202042,6 +202205,9 @@
      ],
      "expanded": [
       "escreve:src/components/ui/sidebar.tsx"
+     ],
+     "inactive": [
+      "compara:src/hooks/useElevenLabsVoice.ts"
      ],
      "unblocked": [
       "escreve:src/hooks/useFormGuard.ts"
@@ -236740,6 +236906,13 @@
    },
    {
     "kind": "status",
+    "msg": "valor `inactive` para `state` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/hooks/useElevenLabsVoice.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `unblocked` para `state` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/hooks/useFormGuard.ts"
@@ -249369,6 +249542,13 @@
     "function BulkDraftRow"
    ]
   },
+  "src/components/engagement/BulkComposer/ResumoDoLote.tsx": {
+   "path": "src/components/engagement/BulkComposer/ResumoDoLote.tsx",
+   "lines": 62,
+   "exports": [
+    "function ResumoDoLote"
+   ]
+  },
   "src/components/engagement/BulkComposer/bulkComposerHelpers.ts": {
    "path": "src/components/engagement/BulkComposer/bulkComposerHelpers.ts",
    "lines": 43,
@@ -255449,6 +255629,17 @@
     "sendEmail"
    ]
   },
+  "src/components/sales/CorrigirNegocioDialog.tsx": {
+   "path": "src/components/sales/CorrigirNegocioDialog.tsx",
+   "lines": 115,
+   "exports": [
+    "function CorrigirNegocioDialog"
+   ],
+   "rule_comments": [
+    "* Correção de cliente e produto de um negócio da própria carteira. Grava pela",
+    "RPC update_own_sale, que recusa negócio de outro vendedor."
+   ]
+  },
   "src/components/sales/CreateSaleDialog.tsx": {
    "path": "src/components/sales/CreateSaleDialog.tsx",
    "lines": 428,
@@ -255513,7 +255704,7 @@
   },
   "src/components/sales/SaleHUDCard.tsx": {
    "path": "src/components/sales/SaleHUDCard.tsx",
-   "lines": 438,
+   "lines": 444,
    "exports": [
     "const SaleHUDCard"
    ]
@@ -261899,7 +262090,7 @@
   },
   "src/hooks/useElevenLabsVoice.ts": {
    "path": "src/hooks/useElevenLabsVoice.ts",
-   "lines": 327,
+   "lines": 377,
    "exports": [
     "const VOICE_OPTIONS",
     "type VoiceId",
@@ -261907,6 +262098,13 @@
    ],
    "env": [
     "DEV"
+   ],
+   "status_values": [
+    {
+     "field": "state",
+     "value": "inactive",
+     "kind": "compara"
+    }
    ],
    "hooks": [
     "useElevenLabsVoice"
@@ -274140,6 +274338,36 @@
     "50"
    ]
   },
+  "src/hooks/engagement/useBulkJobSummary.test.tsx": {
+   "path": "src/hooks/engagement/useBulkJobSummary.test.tsx",
+   "lines": 101,
+   "is_test": true,
+   "tests": [
+    "mensagemDeErro",
+    "traduz falta de permissão",
+    "repassa mensagem desconhecida e cai no texto padrão sem mensagem",
+    "useBulkJobSummary",
+    "chama a RPC com o argumento do contrato e traduz as colunas",
+    "devolve nulo quando a RPC não retorna linha",
+    "propaga erro da RPC",
+    "não chama a RPC sem jobId nem quando desabilitado"
+   ]
+  },
+  "src/hooks/engagement/useBulkJobSummary.ts": {
+   "path": "src/hooks/engagement/useBulkJobSummary.ts",
+   "lines": 46,
+   "exports": [
+    "interface ResumoDoLote",
+    "function mensagemDeErro",
+    "function useBulkJobSummary"
+   ],
+   "rpc": [
+    "get_bulk_job_summary"
+   ],
+   "hooks": [
+    "useBulkJobSummary"
+   ]
+  },
   "src/hooks/engagement/useEmailEngagementScore.ts": {
    "path": "src/hooks/engagement/useEmailEngagementScore.ts",
    "lines": 96,
@@ -279285,6 +279513,47 @@
     "useSalespersonPreferences"
    ]
   },
+  "src/hooks/sales/useUpdateOwnSale.test.tsx": {
+   "path": "src/hooks/sales/useUpdateOwnSale.test.tsx",
+   "lines": 119,
+   "is_test": true,
+   "tests": [
+    "textoValido",
+    "exige de 2 a 200 caracteres sem contar espaços nas pontas",
+    "mensagemDeErro",
+    "traduz as exceções da RPC",
+    "useUpdateOwnSale",
+    "envia os campos aparados e avisa o sucesso",
+    "omite campo vazio para a RPC manter o valor atual",
+    "mostra a mensagem traduzida quando a RPC recusa"
+   ]
+  },
+  "src/hooks/sales/useUpdateOwnSale.ts": {
+   "path": "src/hooks/sales/useUpdateOwnSale.ts",
+   "lines": 54,
+   "exports": [
+    "interface CorrecaoDeNegocio",
+    "function mensagemDeErro",
+    "function textoValido",
+    "function useUpdateOwnSale"
+   ],
+   "rpc": [
+    "update_own_sale"
+   ],
+   "rule_comments": [
+    "* Corrige cliente e produto de um negócio próprio pela RPC update_own_sale, que"
+   ],
+   "hooks": [
+    "useUpdateOwnSale"
+   ],
+   "calc_fns": [
+    {
+     "name": "textoValido",
+     "params": "valor: string",
+     "body": "const limpo = valor.trim(); return limpo.length >= 2 && limpo.length <= 200;"
+    }
+   ]
+  },
   "src/hooks/scoring/useExplainBatch.ts": {
    "path": "src/hooks/scoring/useExplainBatch.ts",
    "lines": 35,
@@ -280140,6 +280409,41 @@
    ],
    "pagination": [
     "2000"
+   ]
+  },
+  "src/hooks/voice/transcricaoNoServidor.test.ts": {
+   "path": "src/hooks/voice/transcricaoNoServidor.test.ts",
+   "lines": 91,
+   "is_test": true,
+   "tests": [
+    "base64DeBytes",
+    "codifica os bytes como base64",
+    "formatoDeGravacaoSuportado",
+    "devolve o primeiro formato que o navegador aceita",
+    "devolve undefined sem MediaRecorder no navegador",
+    "mensagemDeErroStt",
+    "traduz cada recusa da edge function",
+    "transcreverNoServidor",
+    "manda o áudio em base64 para elevenlabs-stt e devolve o texto",
+    "propaga erro de transporte",
+    "propaga erro devolvido no corpo com status 200",
+    "devolve string vazia quando a resposta não traz texto"
+   ]
+  },
+  "src/hooks/voice/transcricaoNoServidor.ts": {
+   "path": "src/hooks/voice/transcricaoNoServidor.ts",
+   "lines": 56,
+   "exports": [
+    "function formatoDeGravacaoSuportado",
+    "function base64DeBytes",
+    "function mensagemDeErroStt",
+    "function transcreverNoServidor"
+   ],
+   "invokes": [
+    "elevenlabs-stt"
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/hooks/win-loss/atRiskPresets.ts": {
@@ -284456,7 +284760,7 @@
   },
   "src/pages/BulkComposer.tsx": {
    "path": "src/pages/BulkComposer.tsx",
-   "lines": 117,
+   "lines": 135,
    "exports": [
     "function BulkComposerPage"
    ]
@@ -314550,10 +314854,45 @@
   }
  },
  "git": {
-  "sha": "beb7a088631db3b4e5bb18c03787dbaeda786e4d",
+  "sha": "ef5a51e771e18d40ecd6ea532dce20d8d603ef12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ef5a51e",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(crm): vendedor corrige cliente e produto do negócio próprio (#1023)",
+    "files": [
+     "src/components/sales/CorrigirNegocioDialog.tsx",
+     "src/components/sales/SaleHUDCard.tsx",
+     "src/hooks/sales/useUpdateOwnSale.test.tsx",
+     "src/hooks/sales/useUpdateOwnSale.ts"
+    ]
+   },
+   {
+    "sha": "ce6969e",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(ui): resumo de entrega por lote no histórico do Composer IA (#1021)",
+    "files": [
+     "src/components/engagement/BulkComposer/ResumoDoLote.tsx",
+     "src/hooks/engagement/useBulkJobSummary.test.tsx",
+     "src/hooks/engagement/useBulkJobSummary.ts",
+     "src/pages/BulkComposer.tsx"
+    ]
+   },
+   {
+    "sha": "f72c2c5",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(hooks): ditado por voz funciona em navegadores sem SpeechRecognition (#1019)",
+    "files": [
+     "src/hooks/useElevenLabsVoice.ts",
+     "src/hooks/voice/transcricaoNoServidor.test.ts",
+     "src/hooks/voice/transcricaoNoServidor.ts"
+    ]
+   },
    {
     "sha": "beb7a08",
     "date": "2026-12-06",
@@ -314937,43 +315276,15 @@
     "files": [
      "supabase/migrations/20261208160000_support_tickets_unique_nao_parcial.sql"
     ]
-   },
-   {
-    "sha": "c3eaec1",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "docs(runbook): aponta as duas migrations reais da Race Arena (ex-#930) (#971)",
-    "files": [
-     "docs/runbooks/race-arena.md"
-    ]
-   },
-   {
-    "sha": "651ed5a",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(suppliers): painel de alertas de preco deixa de ficar desatualizado (#920)",
-    "files": [
-     "src/hooks/suppliers/useSupplierMutations.test.tsx",
-     "src/hooks/suppliers/useSupplierMutations.ts"
-    ]
-   },
-   {
-    "sha": "4d646b4",
-    "date": "2026-12-04",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#961)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "src/integrations/supabase/types.ts",
-    4
+    "scripts/run-sql-tests.sh",
+    3
    ],
    [
-    "scripts/run-sql-tests.sh",
+    "src/integrations/supabase/types.ts",
     3
    ],
    [
@@ -315037,15 +315348,15 @@
     2
    ],
    [
-    "src/components/security/EnvioDeCodigoSms.tsx",
+    "src/components/sales/CorrigirNegocioDialog.tsx",
     1
    ],
    [
-    "src/components/security/MFASetup.tsx",
+    "src/components/sales/SaleHUDCard.tsx",
     1
    ],
    [
-    "src/hooks/security/useMfaSmsStatus.test.tsx",
+    "src/hooks/sales/useUpdateOwnSale.test.tsx",
     1
    ]
   ]

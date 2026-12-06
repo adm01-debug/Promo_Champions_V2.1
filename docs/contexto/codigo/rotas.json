@@ -100,6 +100,7 @@
     "useUpdateCadence",
     "useUpdateCadenceStep",
     "useUpdateLeadStage",
+    "useUpdateOwnSale",
     "useUpdateSalesperson",
     "useUserRoles",
     "useWhatsApp"
@@ -152,6 +153,7 @@
     "useUpdateCadence",
     "useUpdateCadenceStep",
     "useUpdateLeadStage",
+    "useUpdateOwnSale",
     "useUpdateSalesperson",
     "useUserRoles",
     "useWhatsApp"
@@ -180,7 +182,8 @@
     "enroll_quote_in_cadence",
     "get_auto_paused_count",
     "get_current_salesperson_id",
-    "merge_clients"
+    "merge_clients",
+    "update_own_sale"
    ],
    "edges": [
     "ai-email-composer",
@@ -199,7 +202,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 91
+   "arquivos_puxados": 93
   },
   {
    "protegida": false,
@@ -3913,6 +3916,7 @@
    ],
    "rpcs": [],
    "edges": [
+    "elevenlabs-stt",
     "elevenlabs-voice",
     "sales-assistant-chat"
    ],
@@ -3930,7 +3934,7 @@
     "status",
     "user"
    ],
-   "arquivos_puxados": 44
+   "arquivos_puxados": 45
   },
   {
    "protegida": false,
@@ -4917,6 +4921,7 @@
    ],
    "edges": [
     "access-denied-alerts",
+    "elevenlabs-stt",
     "elevenlabs-tts",
     "elevenlabs-voice",
     "mfa-sms-code",
@@ -4936,7 +4941,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 110
+   "arquivos_puxados": 111
   },
   {
    "protegida": false,
@@ -6251,6 +6256,7 @@
    "redireciona": null,
    "hooks": [
     "useBulkJob",
+    "useBulkJobSummary",
     "useBulkJobs",
     "useCallback",
     "useCancelScheduledSend",
@@ -6271,6 +6277,7 @@
    ],
    "hooks_locais": [
     "useBulkJob",
+    "useBulkJobSummary",
     "useBulkJobs",
     "useCancelScheduledSend",
     "useCreateBulkJob",
@@ -6287,7 +6294,9 @@
     "scheduled_sends",
     "sequences"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "get_bulk_job_summary"
+   ],
    "edges": [
     "email-bulk-send",
     "email-composer-bulk",
@@ -6296,7 +6305,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,

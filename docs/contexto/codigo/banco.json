@@ -51119,6 +51119,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_bulk_job_summary",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_cadence_metrics",
    "definida": true,
    "usada_em": 1
@@ -51517,6 +51522,11 @@
    "nome": "update_client_portfolio_status",
    "definida": true,
    "usada_em": 2
+  },
+  {
+   "nome": "update_own_sale",
+   "definida": true,
+   "usada_em": 1
   },
   {
    "nome": "upsert_semantic_entry",

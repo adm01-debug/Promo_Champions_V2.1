@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `beb7a08863` · branch `main` · 2026-12-06 08:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ef5a51e771` · branch `main` · 2026-12-06 08:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1592,7 +1592,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `passed` | compara, escreve | `supabase/functions/run-retry-tests/index.ts` |
 | `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
 | `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
-| … +152 linhas — lista completa em `context.json` | | | |
+| … +153 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2484,6 +2484,10 @@ _nenhum item encontrado_
 - **calcAvgTicket(sales: typeof currentSales)** — `src/hooks/sales/useSalesInsights.ts`
   ```
   if (sales.length === 0) return 0; return sales.reduce((sum, s) => sum + Number(s.amount), 0) / sales.length;
+  ```
+- **textoValido(valor: string)** — `src/hooks/sales/useUpdateOwnSale.ts`
+  ```
+  const limpo = valor.trim(); return limpo.length >= 2 && limpo.length <= 200;
   ```
 - **computeKpiDelta(current: WLKpis, previous: WLKpis)** — `src/hooks/win-loss/usePreviousPeriodKpis.ts`
   ```
@@ -4401,7 +4405,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2404 testes em 325 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2432 testes em 328 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4457,6 +4461,7 @@ _nenhum item encontrado_
 | `src/components/sales/cadence/CadenceTemplateManager.test.tsx` | 12 | CadenceTemplateManager (message_templates) · mostra estado vazio sem template fictício · mostra erro com opção de tentar novamente · lista os templates reais do banco … |
 | `src/hooks/useUnsavedDialogGuard.test.ts` | 12 | useUnsavedDialogGuard · sem nada digitado, fecha direto e não pergunta · com dado digitado, clique fora NÃO fecha o diálogo · sem dado digitado, clique fora fecha normalmente (comportamento do Radix) … |
 | `src/hooks/useUserRoles.test.ts` | 12 | pickHighestRole · o papel desconhecido do caso vem antes de admin na ordenacao · escolhe admin entre admin e salesperson · ignora papel fora da lista conhecida que viria antes de admin no alfabeto … |
+| `src/hooks/voice/transcricaoNoServidor.test.ts` | 12 | base64DeBytes · codifica os bytes como base64 · formatoDeGravacaoSuportado · devolve o primeiro formato que o navegador aceita … |
 | `src/lib/bi/markupOverviewHelpers.test.ts` | 12 | aggregateMarkupOverview · lista vazia → resumo zerado e sem vendedores · agrupa média por vendedor e ordena desc · conta vendas críticas abaixo do limiar … |
 | `src/lib/log/pii.test.ts` | 12 | maskEmail · preserva primeira e última letra do local + domínio · retorna vazio para entrada nula e *** para formato inválido · maskPhone … |
 | `supabase/functions/_shared/campaign-health.test.ts` | 12 | percent protege contra divisão por zero · campanha saudável não gera alertas · snapshot inválido não gera alertas · opt-out acima do limiar gera warning e crítico … |
@@ -4499,6 +4504,8 @@ _nenhum item encontrado_
 | `src/hooks/useRegistrarPerda.test.ts` | 8 | useRegistrarPerda · grava motivo, concorrente e nota, e confirma a linha · zero linha com error null vira SEM_PERMISSAO · data null com error null tambem vira SEM_PERMISSAO … |
 | `src/hooks/admin/useQuoteToSaleInvariants.test.ts` | 8 | listarProblemas — invariantes de cotação → pedido · tudo em ordem nao gera problema nenhum · numero de pedido duplicado aparece com a contagem · venda orfa de cotacao e sinalizada … |
 | `src/hooks/dialer/useVoiceConsent.test.tsx` | 8 | useVoiceConsent · lê o consentimento pela mesma função que a edge function usa · não consulta nada quando o telefone é ausente · recusa quando o telefone não resolve nenhum titular … |
+| `src/hooks/engagement/useBulkJobSummary.test.tsx` | 8 | mensagemDeErro · traduz falta de permissão · repassa mensagem desconhecida e cai no texto padrão sem mensagem · useBulkJobSummary … |
+| `src/hooks/sales/useUpdateOwnSale.test.tsx` | 8 | textoValido · exige de 2 a 200 caracteres sem contar espaços nas pontas · mensagemDeErro · traduz as exceções da RPC … |
 | `src/lib/draftMigration.test.ts` | 8 | migrateLegacyDraft · retorna none quando não há legado · migra quando o destino não existe · migra por cima de destino que é só baseline vazio … |
 | `src/lib/markupSummary.test.ts` | 8 | summarizeMarkup · lista vazia → tudo zerado e sem média · classifica por faixa e ignora nulos na média · mediana com quantidade par usa a média central … |
 | `src/lib/winRate.test.ts` | 8 | winRate — fonte única da fórmula · calcula percentual entre deals decididos · retorna 0 quando não há deals decididos · retorna 100 quando só há vitórias … |
@@ -4702,10 +4709,7 @@ _nenhum item encontrado_
 | `src/pages/DesafiosSemanais.test.tsx` | 2 | DesafiosSemanais - desafios do vendedor logado · pede os desafios do vendedor autenticado, nao do primeiro da lista |
 | `src/pages/EvolutionCurvesPage.test.tsx` | 2 | EvolutionCurvesPage · mostra a receita de cada vendedor homônimo separadamente, sem botões sem ação |
 | `src/pages/MetasAtividades.test.tsx` | 2 | MetasAtividades · mostra indicadores calculados das metas reais, sem valores fixos |
-| `src/pages/RaceSpectator.test.tsx` | 2 | RaceSpectator — canais de tempo real liberados (etapa 138) · remove o canal ao desmontar a tela |
-| `src/test/botao-escrita-travado.test.ts` | 2 | botão de escrita travado · nenhum botão chama .mutate() sem disabled no clique |
-| `src/test/clicavel-teclado.test.ts` | 2 | acionável por teclado · nenhum elemento clicável fora de <button> fica sem acesso por teclado |
-| … +25 linhas — lista completa em `context.json` | | |
+| … +28 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4873,6 +4877,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/hooks/sequences/useEnrollContacts.ts` |
 | `invoke(` | `src/hooks/sequences/usePromoteWinners.ts` |
 | `invoke(` | `src/hooks/sequences/useSendTimeOptimization.ts` |
+| `invoke(` | `src/hooks/voice/transcricaoNoServidor.ts` |
 | `invoke(` | `src/hooks/win-loss/useAsyncReplayQueue.ts` |
 | `invoke(` | `src/hooks/win-loss/useAtRiskFromPatterns.ts` |
 | `invoke(` | `src/hooks/win-loss/useInsightExplanation.ts` |
@@ -5045,6 +5050,8 @@ _nenhum item encontrado_
 | ---------- Parser mínimo + amostragem De Casteljau ---------- | `src/components/race/raceTrackHelpers.ts` |
 | borda branca fina visível (limite interno do curb) */} | `src/components/race/track/TrackAsphalt.tsx` |
 | Base: apenas vendas ganhas com custo conhecido — vendedores sem custo não aparecem. | `src/components/reports/sales/SalesMarkupRankingTable.tsx` |
+| * Correção de cliente e produto de um negócio da própria carteira. Grava pela | `src/components/sales/CorrigirNegocioDialog.tsx` |
+| RPC update_own_sale, que recusa negócio de outro vendedor. | `src/components/sales/CorrigirNegocioDialog.tsx` |
 | * Convite para criar a primeira passkey, exibido só depois do login e apenas | `src/components/security/PasskeyOnboardingPrompt.tsx` |
 | Permission Denied Warning */} | `src/components/security/PushNotificationSettings.tsx` |
 | * O curinga do admin não pode ser revogado por esta tela. | `src/components/settings/PermissionMatrix.tsx` |
@@ -5148,6 +5155,7 @@ _nenhum item encontrado_
 | Markup médio considera apenas vendas ganhas com custo conhecido (markup_pct != null). | `src/hooks/reports/salesReportHelpers.ts` |
 | Considera apenas vendas ganhas com custo conhecido (markup_pct != null). | `src/hooks/reports/salesReportHelpers.ts` |
 | * Série temporal do markup médio (apenas vendas ganhas com custo conhecido). | `src/hooks/reports/salesReportHelpers.ts` |
+| * Corrige cliente e produto de um negócio próprio pela RPC update_own_sale, que | `src/hooks/sales/useUpdateOwnSale.ts` |
 | Janela por DATA, não por limit cego: com order ASC + limit, as 1000 | `src/hooks/tasks/useTaskQueries.ts` |
 | * Returns the preset id whose (threshold, limit) match exactly; null otherwise. */ | `src/hooks/win-loss/atRiskPresets.ts` |
 | production no-console rule. In production it's a no-op aside from | `src/hooks/win-loss/replayValidationDiagnostics.ts` |
@@ -5283,7 +5291,4 @@ _nenhum item encontrado_
 | esconde erro de banco atrás de um resultado de negócio. | `supabase/functions/auto-enroll-cadence/index.ts` |
 | Por que nenhuma venda foi inscrita? Sem isto, "nenhuma regra casou" e | `supabase/functions/auto-enroll-cadence/index.ts` |
 | "não existe regra cadastrada" eram indistinguíveis — e hoje, em | `supabase/functions/auto-enroll-cadence/index.ts` |
-| 86400000).toISOString()).limit(50), | `supabase/functions/automation-suggestions/index.ts` |
-| 86400000).toISOString()).limit(10000), | `supabase/functions/automation-suggestions/index.ts` |
-| Autenticação antes do limite: o bucket é chaveado pelo usuário, porque o | `supabase/functions/behavioral-analysis/index.ts` |
-| … +260 linhas — lista completa em `context.json` | |
+| … +263 linhas — lista completa em `context.json` | |

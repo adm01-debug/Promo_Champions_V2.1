@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1311,
+ "total": 1313,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -7948,6 +7948,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/engagement/BulkComposer/ResumoDoLote.tsx",
+   "exports": [
+    "ResumoDoLote"
+   ],
+   "export_default": null,
+   "linhas": 62,
+   "dominio": "components/engagement",
+   "hooks_locais": [
+    "useBulkJobSummary"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/engagement/EmailScore/EmailScoreBadge.tsx",
    "exports": [
     "EmailScoreBadge"
@@ -13834,6 +13850,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/sales/CorrigirNegocioDialog.tsx",
+   "exports": [
+    "CorrigirNegocioDialog"
+   ],
+   "export_default": null,
+   "linhas": 115,
+   "dominio": "components/sales",
+   "hooks_locais": [
+    "useUpdateOwnSale"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/sales/CreateSaleDialog.tsx",
    "exports": [
     "CreateSaleDialog"
@@ -13861,7 +13893,7 @@
     "SaleHUDCard"
    ],
    "export_default": null,
-   "linhas": 438,
+   "linhas": 444,
    "dominio": "components/sales",
    "hooks_locais": [],
    "tabelas": [],
@@ -16019,7 +16051,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 557,
+   "usado_por": 558,
    "orfao": false
   },
   {
@@ -16122,7 +16154,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 127,
+   "usado_por": 128,
    "orfao": false
   },
   {
@@ -16193,7 +16225,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 196,
+   "usado_por": 197,
    "orfao": false
   },
   {
@@ -16207,7 +16239,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 148,
+   "usado_por": 149,
    "orfao": false
   },
   {
@@ -18904,7 +18936,7 @@
     "BulkComposerPage"
    ],
    "export_default": "BulkComposerPage",
-   "linhas": 117,
+   "linhas": 135,
    "dominio": "pages",
    "hooks_locais": [
     "useBulkJobs"

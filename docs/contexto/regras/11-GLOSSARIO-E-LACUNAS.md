@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `beb7a08863` · branch `main` · 2026-12-06 08:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ef5a51e771` · branch `main` · 2026-12-06 08:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -434,6 +434,7 @@
 | status | valor `any` para `trigger_stage` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/cadences/EnrollmentRulesDialog.tsx`<br>`escreve:src/components/cadences/EnrollmentRulesDialog.tsx` |
 | status | valor `collapsed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/organisms/AppSidebar.tsx`<br>`compara:src/components/ui/sidebar.tsx` |
 | status | valor `expanded` para `state` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/ui/sidebar.tsx` |
+| status | valor `inactive` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useElevenLabsVoice.ts` |
 | status | valor `unblocked` para `state` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/useFormGuard.ts` |
 | status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/race/useRaceSounds.ts` |
 | status | valor `activated` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/swUpdater.ts` |

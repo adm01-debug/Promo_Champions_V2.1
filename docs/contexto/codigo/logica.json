@@ -419,7 +419,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 565,
+   "usado_por": 568,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -509,6 +509,7 @@
     "hooks/sequences",
     "hooks/suppliers",
     "hooks/tasks",
+    "hooks/voice",
     "hooks/win-loss",
     "integrations/lovable",
     "lib",

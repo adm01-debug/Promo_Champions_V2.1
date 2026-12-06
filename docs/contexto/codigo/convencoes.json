@@ -6,12 +6,12 @@
    "src/pages (169)"
   ],
   "componentes": [
-   "src/components (1127)",
+   "src/components (1129)",
    "src/pages (177)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (487)",
+   "src/hooks (489)",
    "src/contexts (6)",
    "src/components (4)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (275)",
+   "co-localizado (*.test) (278)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1311)"
+  ".tsx (1313)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(crm): vendedor corrige cliente e produto do negócio próprio (#1023)",
+   "feat(ui): resumo de entrega por lote no histórico do Composer IA (#1021)",
+   "feat(hooks): ditado por voz funciona em navegadores sem SpeechRecognition (#1019)",
    "feat(auth): aba de SMS do MFA mostra quando não há canal de envio (#1022)",
-   "fix(ci): auto-apply aplica migrations em ordem e falha quando uma falha (#986)",
-   "fix(db): conquista de territorio e conversao do coaching usam deal_status (#906/#908) (#997)",
-   "fix(config): espera de findBy* deixa de estourar em runner frio (#987)",
-   "fix(cron): allowlist em tabela nao e sobrescrita por migration antiga + snapshot (#982)"
+   "fix(ci): auto-apply aplica migrations em ordem e falha quando uma falha (#986)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -755,6 +755,7 @@
    ],
    "hooks_definidos": [],
    "edges": [
+    "elevenlabs-stt",
     "elevenlabs-voice",
     "personal-assistant-stream",
     "sales-assistant-chat"
@@ -3137,19 +3138,20 @@
   },
   {
    "modulo": "components/engagement",
-   "arquivos": 18,
+   "arquivos": 19,
    "testes": 0,
-   "linhas": 1749,
+   "linhas": 1811,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 14,
+   "componentes": 15,
    "hooks_locais": [
     "useAccount",
     "useAccountContacts",
     "useAccountSummary",
     "useAuth",
     "useBulkJob",
+    "useBulkJobSummary",
     "useBulkJobs",
     "useCancelScheduledSend",
     "useCreateBulkJob",
@@ -3198,6 +3200,7 @@
    ],
    "rpcs": [
     "get_account_engagement_summary",
+    "get_bulk_job_summary",
     "get_engagement_leaderboard",
     "get_top_accounts"
    ],
@@ -4835,6 +4838,7 @@
     "useUpdateLeadStage",
     "useUpdateNotificationPreference",
     "useUpdateObjection",
+    "useUpdateOwnSale",
     "useUpdatePortfolioSetting",
     "useUpdateProduct",
     "useUpdateQuoteStatus",
@@ -4869,6 +4873,7 @@
     "detect-at-risk-deals",
     "detect-critical-moments",
     "dialer-queue-builder",
+    "elevenlabs-stt",
     "elevenlabs-tts",
     "elevenlabs-voice",
     "engagement-score-recompute",
@@ -5114,6 +5119,7 @@
     "toggle_workflow_active",
     "transition_commission_status",
     "transition_sale_status",
+    "update_own_sale",
     "validate_session",
     "verify_and_enable_sms",
     "verify_mfa_code",
@@ -5843,6 +5849,7 @@
     "useUpdateLeadStage",
     "useUpdateNotificationPreference",
     "useUpdateObjection",
+    "useUpdateOwnSale",
     "useUpdatePortfolioSetting",
     "useUpdateProduct",
     "useUpdateQuoteStatus",
@@ -5877,6 +5884,7 @@
     "detect-at-risk-deals",
     "detect-critical-moments",
     "dialer-queue-builder",
+    "elevenlabs-stt",
     "elevenlabs-tts",
     "elevenlabs-voice",
     "engagement-score-recompute",
@@ -6123,6 +6131,7 @@
     "toggle_workflow_active",
     "transition_commission_status",
     "transition_sale_status",
+    "update_own_sale",
     "validate_session",
     "verify_and_enable_sms",
     "verify_mfa_code",
@@ -7627,13 +7636,13 @@
   },
   {
    "modulo": "components/sales",
-   "arquivos": 16,
+   "arquivos": 17,
    "testes": 6,
-   "linhas": 4187,
+   "linhas": 4308,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 16,
+   "componentes": 17,
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
     "useAudio",
@@ -7685,6 +7694,7 @@
     "useUpdateCadence",
     "useUpdateCadenceStep",
     "useUpdateLeadStage",
+    "useUpdateOwnSale",
     "useUpdateSalesperson",
     "useUpdateTemplate",
     "useUserRoles",
@@ -7728,7 +7738,8 @@
     "get_cadence_metrics",
     "get_current_salesperson_id",
     "merge_clients",
-    "process_lead_intent_event"
+    "process_lead_intent_event",
+    "update_own_sale"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -8358,6 +8369,7 @@
    "hooks_definidos": [],
    "edges": [
     "access-denied-alerts",
+    "elevenlabs-stt",
     "elevenlabs-tts",
     "elevenlabs-voice",
     "push-subscribe"
@@ -9204,6 +9216,7 @@
     "useUpdateLeadStage",
     "useUpdateNotificationPreference",
     "useUpdateObjection",
+    "useUpdateOwnSale",
     "useUpdatePortfolioSetting",
     "useUpdateProduct",
     "useUpdateQuoteStatus",
@@ -9239,6 +9252,7 @@
     "detect-at-risk-deals",
     "detect-critical-moments",
     "dialer-queue-builder",
+    "elevenlabs-stt",
     "elevenlabs-tts",
     "elevenlabs-voice",
     "engagement-score-recompute",
@@ -9487,6 +9501,7 @@
     "toggle_workflow_active",
     "transition_commission_status",
     "transition_sale_status",
+    "update_own_sale",
     "validate_session",
     "verify_and_enable_sms",
     "verify_mfa_code",
@@ -10517,7 +10532,7 @@
    "modulo": "hooks",
    "arquivos": 154,
    "testes": 38,
-   "linhas": 21530,
+   "linhas": 21580,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -11029,6 +11044,7 @@
     "deal-probability",
     "demand-forecast",
     "dispatch-webhook",
+    "elevenlabs-stt",
     "elevenlabs-voice",
     "enrich-lead",
     "mfa-sms-code",
@@ -11475,6 +11491,7 @@
     "hooks/playbooks",
     "hooks/suppliers",
     "hooks/tasks",
+    "hooks/voice",
     "integrations/supabase",
     "lib",
     "lib/log",
@@ -13537,9 +13554,9 @@
   },
   {
    "modulo": "hooks/engagement",
-   "arquivos": 6,
-   "testes": 0,
-   "linhas": 724,
+   "arquivos": 7,
+   "testes": 1,
+   "linhas": 770,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -13549,6 +13566,7 @@
     "useAccountContacts",
     "useAccountSummary",
     "useBulkJob",
+    "useBulkJobSummary",
     "useBulkJobs",
     "useContactSendProfile",
     "useCreateBulkJob",
@@ -13580,6 +13598,7 @@
     "useCreateBulkJob",
     "useSendBulkJob",
     "useUpdateDraft",
+    "useBulkJobSummary",
     "useEmailEngagementLeaderboard",
     "useEmailEngagementScore",
     "useRecomputeEngagementScores",
@@ -13616,6 +13635,7 @@
    ],
    "rpcs": [
     "get_account_engagement_summary",
+    "get_bulk_job_summary",
     "get_engagement_leaderboard",
     "get_global_send_time_stats",
     "get_top_accounts"
@@ -13653,6 +13673,7 @@
     ],
     "rpcs": [
      "get_account_engagement_summary",
+     "get_bulk_job_summary",
      "get_engagement_leaderboard",
      "get_global_send_time_stats",
      "get_top_accounts"
@@ -15105,9 +15126,9 @@
   },
   {
    "modulo": "hooks/sales",
-   "arquivos": 16,
-   "testes": 5,
-   "linhas": 2434,
+   "arquivos": 17,
+   "testes": 6,
+   "linhas": 2488,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -15146,6 +15167,7 @@
     "useSoundSettings",
     "useSystemSoundSettings",
     "useToast",
+    "useUpdateOwnSale",
     "useUpdateSalesperson",
     "useUserRoles",
     "useXPHistory"
@@ -15181,9 +15203,11 @@
     "useSalespersonCustomFields",
     "useSalespersonPreferences",
     "useSalesRealtime",
-    "useSalesStreaks"
+    "useSalesStreaks",
+    "useUpdateOwnSale"
    ],
    "edges": [
+    "elevenlabs-stt",
     "elevenlabs-voice",
     "sales-assistant-chat"
    ],
@@ -15221,7 +15245,8 @@
     "calculate_asset_efficiency",
     "get_current_salesperson_id",
     "mark_all_notifications_read",
-    "send_notification"
+    "send_notification",
+    "update_own_sale"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -15269,7 +15294,8 @@
     ],
     "rpcs": [
      "calculate_asset_efficiency",
-     "get_current_salesperson_id"
+     "get_current_salesperson_id",
+     "update_own_sale"
     ]
    },
    "importado_por_outros_modulos": [
@@ -15787,6 +15813,46 @@
    ]
   },
   {
+   "modulo": "hooks/voice",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 56,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [
+    "elevenlabs-stt"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [
+     "elevenlabs-stt"
+    ],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "hooks"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
+   "pacotes_externos": []
+  },
+  {
    "modulo": "hooks/win-loss",
    "arquivos": 54,
    "testes": 2,
@@ -16135,6 +16201,7 @@
     "hooks/sequences",
     "hooks/suppliers",
     "hooks/tasks",
+    "hooks/voice",
     "hooks/win-loss",
     "integrations/lovable",
     "lib",
@@ -16854,7 +16921,7 @@
    "modulo": "pages",
    "arquivos": 165,
    "testes": 17,
-   "linhas": 41316,
+   "linhas": 41334,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -17224,6 +17291,7 @@
     "useBulkApprovals",
     "useBulkCancelQuoteCadences",
     "useBulkJob",
+    "useBulkJobSummary",
     "useBulkJobs",
     "useBulkPauseQuoteCadences",
     "useBulkResumeQuoteCadences",
@@ -17903,6 +17971,7 @@
     "useUpdateLeadStage",
     "useUpdateNotificationPreference",
     "useUpdateObjection",
+    "useUpdateOwnSale",
     "useUpdatePlaybookItem",
     "useUpdatePortfolioSetting",
     "useUpdatePortfolioStatus",
@@ -18028,6 +18097,7 @@
     "dialer-queue-builder",
     "diarize-call-recording",
     "dispatch-webhook",
+    "elevenlabs-stt",
     "elevenlabs-tts",
     "elevenlabs-voice",
     "email-bulk-retry",
@@ -18435,6 +18505,7 @@
     "get_account_engagement_summary",
     "get_active_salespeople",
     "get_auto_paused_count",
+    "get_bulk_job_summary",
     "get_cadence_metrics",
     "get_campaign_delivery_stats",
     "get_campaign_optout_rates",
@@ -18489,6 +18560,7 @@
     "transition_sale_status",
     "unlock_race_item",
     "update_client_portfolio_status",
+    "update_own_sale",
     "validate_session",
     "verify_and_enable_sms",
     "verify_mfa_code",
@@ -19129,6 +19201,7 @@
     "useBulkApprovals",
     "useBulkCancelQuoteCadences",
     "useBulkJob",
+    "useBulkJobSummary",
     "useBulkJobs",
     "useBulkPauseQuoteCadences",
     "useBulkResumeQuoteCadences",
@@ -19832,6 +19905,7 @@
     "useUpdateLeadStage",
     "useUpdateNotificationPreference",
     "useUpdateObjection",
+    "useUpdateOwnSale",
     "useUpdatePlaybookItem",
     "useUpdatePortfolioSetting",
     "useUpdatePortfolioStatus",
@@ -19968,6 +20042,7 @@
     "diarize-call-recording",
     "dispatch-webhook",
     "edge-retry-threshold-alert",
+    "elevenlabs-stt",
     "elevenlabs-tts",
     "elevenlabs-voice",
     "email-bulk-retry",
@@ -20413,6 +20488,7 @@
     "get_account_engagement_summary",
     "get_active_salespeople",
     "get_auto_paused_count",
+    "get_bulk_job_summary",
     "get_cadence_metrics",
     "get_campaign_delivery_stats",
     "get_campaign_optout_rates",
@@ -20467,6 +20543,7 @@
     "transition_sale_status",
     "unlock_race_item",
     "update_client_portfolio_status",
+    "update_own_sale",
     "validate_session",
     "verify_and_enable_sms",
     "verify_mfa_code",

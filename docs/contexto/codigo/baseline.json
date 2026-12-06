@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "beb7a088631db3b4e5bb18c03787dbaeda786e4d",
+  "commit": "ef5a51e771e18d40ecd6ea532dce20d8d603ef12",
   "branch": "main",
-  "data_commit": "2026-12-06T08:03:56Z",
+  "data_commit": "2026-12-06T08:12:59Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ef5a51e",
+    "data": "2026-12-06",
+    "assunto": "feat(crm): vendedor corrige cliente e produto do negócio próprio (#1023)"
+   },
+   {
+    "sha": "ce6969e",
+    "data": "2026-12-06",
+    "assunto": "feat(ui): resumo de entrega por lote no histórico do Composer IA (#1021)"
+   },
+   {
+    "sha": "f72c2c5",
+    "data": "2026-12-06",
+    "assunto": "feat(hooks): ditado por voz funciona em navegadores sem SpeechRecognition (#1019)"
+   },
    {
     "sha": "beb7a08",
     "data": "2026-12-06",
@@ -116,24 +131,9 @@
     "sha": "324ed86",
     "data": "2026-12-04",
     "assunto": "fix(ci): drift de types aceita migration marcada como pre-migration (#975)"
-   },
-   {
-    "sha": "ba05450",
-    "data": "2026-12-04",
-    "assunto": "chore(deps-dev): bump minimatch from 11.0.9 to 11.0.10 (#974)"
-   },
-   {
-    "sha": "d9557db",
-    "data": "2026-12-04",
-    "assunto": "feat(db): resgata as 18 automacoes orfas da #940 (agendadas e dentro do baseline de lint) (#968)"
-   },
-   {
-    "sha": "417ef69",
-    "data": "2026-12-04",
-    "assunto": "ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)"
    }
   ],
-  "arquivos_mudados_7d": 630,
+  "arquivos_mudados_7d": 640,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3972,
-  "arquivos_codigo": 2803,
-  "linhas_codigo": 475519,
+  "arquivos_total": 3980,
+  "arquivos_codigo": 2811,
+  "linhas_codigo": 476237,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 150,
-  "modulos": 184,
-  "componentes": 1311,
-  "hooks": 499,
+  "modulos": 185,
+  "componentes": 1313,
+  "hooks": 501,
   "edge_functions": 179,
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 375,
+  "testes": 378,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1294,
-   "linhas": 202520
+   "arquivos": 1296,
+   "linhas": 202703
   },
   "src/config": {
    "arquivos": 7,
@@ -619,8 +619,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 600,
-   "linhas": 71399
+   "arquivos": 606,
+   "linhas": 71916
   },
   "src/integrations": {
    "arquivos": 5,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 200,
-   "linhas": 48566
+   "linhas": 48584
   },
   "src/routes": {
    "arquivos": 5,
@@ -897,7 +897,6 @@
    "customer-success-360",
    "customer-success-hub",
    "detect-stuck-deals",
-   "elevenlabs-stt",
    "generate-loss-coaching",
    "get-client-ip",
    "lead-scoring",
