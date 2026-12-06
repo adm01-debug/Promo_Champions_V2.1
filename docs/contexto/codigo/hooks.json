@@ -11721,7 +11721,7 @@
    "hooks_exportados": [
     "useWeeklyComparison"
    ],
-   "linhas": 97,
+   "linhas": 118,
    "dominio": "hooks",
    "tabelas": [
     "activities",
@@ -11738,7 +11738,7 @@
    "usado_por_arquivos": [
     "src/components/analytics/WeeklyPerformanceComparison.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useWeightedForecast.ts",

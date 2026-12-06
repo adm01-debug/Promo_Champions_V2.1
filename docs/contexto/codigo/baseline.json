@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "65559be451d49d8408b3cd819eeb9526c1521a4b",
+  "commit": "89251fd8f4bea1ca8a64b762cb0ac381922926b2",
   "branch": "main",
-  "data_commit": "2026-12-06T09:10:47Z",
+  "data_commit": "2026-12-06T09:15:34Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "89251fd",
+    "data": "2026-12-06",
+    "assunto": "fix(ui): comparativo semanal mostra carregando e erro em vez de numeros fixos (#1030)"
+   },
    {
     "sha": "65559be",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "d5e21f8",
     "data": "2026-12-05",
     "assunto": "feat(services): resgata os webhooks de saida com produtor real (fila webhook_outbox) da #884 (#967)"
-   },
-   {
-    "sha": "d2303d2",
-    "data": "2026-12-05",
-    "assunto": "fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)"
    }
   ],
-  "arquivos_mudados_7d": 659,
+  "arquivos_mudados_7d": 663,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 70
+    "mudancas": 72
    },
    {
     "pasta": "src/components/dashboard",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3995,
-  "arquivos_codigo": 2826,
-  "linhas_codigo": 477749,
+  "arquivos_total": 3997,
+  "arquivos_codigo": 2828,
+  "linhas_codigo": 477918,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 386,
+  "testes": 388,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1305,
-   "linhas": 203491
+   "arquivos": 1306,
+   "linhas": 203618
   },
   "src/config": {
    "arquivos": 7,
@@ -619,8 +619,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 612,
-   "linhas": 72628
+   "arquivos": 613,
+   "linhas": 72670
   },
   "src/integrations": {
    "arquivos": 5,

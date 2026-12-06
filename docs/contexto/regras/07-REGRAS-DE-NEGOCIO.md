@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `65559be451` · branch `main` · 2026-12-06 09:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `89251fd8f4` · branch `main` · 2026-12-06 09:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4410,7 +4410,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2494 testes em 336 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2506 testes em 338 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4504,6 +4504,7 @@ _nenhum item encontrado_
 | `src/hooks/security/useMfaSmsStatus.test.tsx` | 9 | interpretarStatus · lê o jsonb da RPC · assume desligado e sem canal quando o campo falta ou vem torto · nunca devolve segundos negativos e arredonda para cima … |
 | `src/components/activities/ArenaPulseFeed.test.ts` | 8 | derivarEventosDoPulso · marca vitória quando o progresso fecha 100% · marca marco em 80% e não marca vitória · usa o número real de conexões na mensagem da sequência … |
 | `src/components/analytics/ABCMatrixShift.test.ts` | 8 | buildAbcMatrixShifts · não gera nada quando falta uma das janelas · ignora cliente que não mudou de classe · ignora cliente ausente de uma das janelas (sem comparação possível) … |
+| `src/components/analytics/WeeklyPerformanceComparison.test.tsx` | 8 | WeeklyPerformanceComparison · mostra carregando sem inventar número enquanto a consulta não resolve · mostra mensagem de erro em vez de números quando a consulta falha · mostra os números reais quando a consulta responde … |
 | `src/components/competitive/LeagueSystem.test.tsx` | 8 | LeagueSystem · não coloca vendedores sem inscrição na Liga Bronze · sem liga cadastrada não oferece botão de entrar e explica o motivo · inscreve o vendedor logado na liga de entrada ao clicar em Entrar na Liga … |
 | `src/components/purchase-intelligence/IntelligenceSettings.test.tsx` | 8 | IntelligenceSettings — diálogo que persiste parâmetros (etapa 107) · exibe os percentuais atuais em vez de texto fixo · salva o novo limiar de churn ao mover o slider · salva a frequência escolhida no seletor … |
 | `src/components/sales/cadence/ContactFrequencyRules.test.tsx` | 8 | ContactFrequencyRules · avisa que as regras ainda não são aplicadas automaticamente · marca os valores como padrão quando nada foi salvo · mostra as regras salvas no banco … |
@@ -4635,6 +4636,7 @@ _nenhum item encontrado_
 | `src/hooks/useMFA.test.ts` | 4 | useMFA.setupSMS · anuncia o envio apenas quando a entrega confirma o envio · não afirma envio quando o canal SMS não está configurado · não afirma envio quando o provedor falha |
 | `src/hooks/useQuotes.sincronizacao.guard.test.ts` | 4 | useQuotes — sincronização com o pipeline é do banco · não chama transition_sale_status · não reintroduz o mapeamento divergente do front · segue atualizando a tabela quotes (o conserto não tirou a escrita) |
 | `src/hooks/useVictoryFeed.test.tsx` | 4 | useVictoryFeed — comentários próprios · edita o conteúdo do comentário pelo id · exclui o comentário pelo id · falha com toast de erro quando o RLS não afeta nenhuma linha |
+| `src/hooks/useWeeklyComparison.test.ts` | 4 | primeiroErroDeConsulta · devolve null quando nenhuma consulta falhou · devolve o primeiro erro encontrado · devolve null com a lista vazia |
 | `src/hooks/cadences/useTodaysCadenceTasks.test.ts` | 4 | tarefas de cadência pausada/cancelada · useTodaysCadenceTasks só lista tarefa de cadência ativa · useTodaysCadenceTasks usa !inner: a tarefa sai da lista em vez de vir sem o pai · useTodaysQuoteCadenceTasks não conta tarefa de cadência pausada no badge do topo |
 | `src/hooks/gamification/useWeeklyChallenges.test.tsx` | 4 | useDeactivateWeeklyChallenge · desativa via is_active=false (soft-delete) e invalida a lista · trata 0 linhas afetadas (bloqueio de RLS) como erro · propaga erro do Supabase com toast |
 | `src/hooks/pipeline/useWeeklyWonDeals.test.tsx` | 4 | useWeeklyWonDeals · conta vendas ganhas não excluídas fechadas nos últimos 7 dias · retorna 0 quando o banco não devolve contagem · propaga erro do banco em vez de inventar número |
@@ -4712,9 +4714,7 @@ _nenhum item encontrado_
 | `src/components/sequences/SequenceStepCard.test.tsx` | 2 | SequenceStepCard — nome acessível dos botões de ícone · editar e excluir são encontráveis pelo nome, como um leitor de tela faria |
 | `src/hooks/useClientsNeedingContact.test.tsx` | 2 | useClientsNeedingContact · particiona a busca de contatos para carteiras grandes |
 | `src/hooks/useLeadAssignment.test.ts` | 2 | assignLeadRoundRobin · não mantém cursor de round-robin no módulo do navegador |
-| `src/hooks/useLeadScoring.test.tsx` | 2 | useLeadScoring · le a serie historica da tabela alimentada pelo servidor e monta a tendencia |
-| `src/hooks/bi/useChurnOverdueBySeller.test.tsx` | 2 | useChurnOverdueBySeller · particiona a consulta de vendedores quando há mais de 100 IDs |
-| … +36 linhas — lista completa em `context.json` | | |
+| … +38 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5122,6 +5122,7 @@ _nenhum item encontrado_
 | Falha de listagem não pode parecer "nenhuma passkey" — expõe erro. | `src/hooks/useWebAuthn.ts` |
 | verifyOtp falhando não pode ser tratado como login bem-sucedido. | `src/hooks/useWebAuthn.ts` |
 | * Antes da migration 20261208210000 os nove eventos de negócio oferecidos na | `src/hooks/useWebhookOutbox.ts` |
+| zeros: uma falha de permissao ou de rede aparecia na tela como 'semana sem | `src/hooks/useWeeklyComparison.ts` |
 | * Lançado quando o fluxo tem solicitações vinculadas e não pode ser excluído. */ | `src/hooks/admin/useApprovalWorkflows.ts` |
 | * Fila da análise de crédito da primeira venda (regra da #761). | `src/hooks/admin/useCreditAnalysis.ts` |
 | - Limite defensivo de 30 registros para não pesar o Hub. | `src/hooks/assistant/useBriefingHistory.ts` |
@@ -5294,5 +5295,4 @@ _nenhum item encontrado_
 | Falha na consulta da regra NÃO é "nenhuma regra casou": antes as duas | `supabase/functions/auto-enroll-cadence/index.ts` |
 | esconde erro de banco atrás de um resultado de negócio. | `supabase/functions/auto-enroll-cadence/index.ts` |
 | Por que nenhuma venda foi inscrita? Sem isto, "nenhuma regra casou" e | `supabase/functions/auto-enroll-cadence/index.ts` |
-| "não existe regra cadastrada" eram indistinguíveis — e hoje, em | `supabase/functions/auto-enroll-cadence/index.ts` |
-| … +263 linhas — lista completa em `context.json` | |
+| … +264 linhas — lista completa em `context.json` | |

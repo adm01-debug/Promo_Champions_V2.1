@@ -540,8 +540,8 @@
   {
    "modulo": "components/analytics",
    "arquivos": 54,
-   "testes": 5,
-   "linhas": 10831,
+   "testes": 6,
+   "linhas": 10867,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -10559,8 +10559,8 @@
   {
    "modulo": "hooks",
    "arquivos": 154,
-   "testes": 38,
-   "linhas": 21580,
+   "testes": 39,
+   "linhas": 21601,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

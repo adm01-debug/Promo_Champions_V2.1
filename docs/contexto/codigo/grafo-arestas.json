@@ -1038,6 +1038,7 @@
   "src/components/analytics/WeeklyPerformanceComparison.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
    "src/hooks/useWeeklyComparison.ts",
    "src/lib/money.ts",
    "src/lib/utils.ts"
