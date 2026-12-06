@@ -33,6 +33,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { DealTimelineExpand } from '@/components/win-loss/DealTimelineExpand';
+import { resumoDoComite, textoDaUltimaInteracao } from './saudeDoRelacionamento';
 
 interface Props {
   saleId: string | null | undefined;
@@ -83,6 +84,8 @@ export function RelationshipHealthGraph({ saleId }: Props) {
       </Card>
     );
   }
+
+  const resumo = resumoDoComite(stakeholders);
 
   // Calculate layout positions (simple circle for now)
   const centerX = 200;
@@ -295,11 +298,10 @@ export function RelationshipHealthGraph({ saleId }: Props) {
               <div className="space-y-3">
                 <div className="p-3 rounded-lg bg-black/40 border border-white/5">
                   <p className="text-[9px] font-black uppercase tracking-widest text-primary mb-2 flex items-center gap-1">
-                    <AlertCircle className="size-3" /> Blind Spot Analysis
+                    <AlertCircle className="size-3" /> Última interação
                   </p>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    Nenhuma interação direta via email nos últimos 12 dias. Risco de
-                    desalinhamento com {selectedStakeholder.name.split(' ')[0]}.
+                    {textoDaUltimaInteracao(selectedStakeholder, new Date())}
                   </p>
                 </div>
 
@@ -334,17 +336,17 @@ export function RelationshipHealthGraph({ saleId }: Props) {
           )}
         </AnimatePresence>
 
-        {/* Legend/Summary Overlay */}
+        {/* Resumo contado dos stakeholders deste deal */}
         <div className="absolute bottom-4 left-4 right-4 grid grid-cols-2 gap-4">
           <div className="p-2 rounded-lg bg-card/50 border border-border/20 backdrop-blur-md flex items-center gap-3">
             <div className="p-1.5 rounded-full bg-emerald-500/10 text-emerald-500">
               <TrendingUp className="h-3.5 w-3.5" />
             </div>
             <div>
-              <p className="text-[10px] text-muted-foreground leading-none">
-                Champion Ativo
+              <p className="text-[10px] text-muted-foreground leading-none">Champions</p>
+              <p className="text-xs font-bold">
+                {resumo.champions} de {resumo.total} no comitê
               </p>
-              <p className="text-xs font-bold">Influência Crítica</p>
             </div>
           </div>
           <div className="p-2 rounded-lg bg-card/50 border border-border/20 backdrop-blur-md flex items-center gap-3">
@@ -353,9 +355,11 @@ export function RelationshipHealthGraph({ saleId }: Props) {
             </div>
             <div>
               <p className="text-[10px] text-muted-foreground leading-none">
-                Risco de Perda
+                Detratores na DMU
               </p>
-              <p className="text-xs font-bold">Detrator na DMU</p>
+              <p className="text-xs font-bold">
+                {resumo.detratores} de {resumo.total} no comitê
+              </p>
             </div>
           </div>
         </div>
