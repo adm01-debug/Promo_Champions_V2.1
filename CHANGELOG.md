@@ -1,5 +1,61 @@
 # Changelog
 
+## [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
+
+
+### Funcionalidades
+
+* **admin:** painel mostra entregas travadas e religa integração bloqueada ([#1069](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1069)) ([8c6ef7f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8c6ef7fc8953f83b4b305ac01dc41912f7cd50c6))
+* **bi:** comparativo com o período anterior nos relatórios ([#1024](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1024)) ([6a38e46](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6a38e46604630376977b3cd51f6c451beebf14bd))
+* **crm:** vendedor corrige cliente e produto do negócio próprio ([#1023](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1023)) ([ef5a51e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ef5a51e771e18d40ecd6ea532dce20d8d603ef12))
+* **hooks:** ditado por voz funciona em navegadores sem SpeechRecognition ([#1019](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1019)) ([f72c2c5](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f72c2c542ac87700dadb4ef8bde5640cfcc031c1))
+* **menu:** 21 telas prontas ganham entrada no menu lateral ([#1059](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1059)) ([545c732](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/545c732db82b123b34a217ae79f63240133a5905))
+* taxa de conversao por mes deixa de ser zero e ganha tela no BI ([#1056](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1056)) ([ec97b30](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ec97b306014975d1ae64fef75e2459c2430d0e54))
+* **ui:** resumo de entrega por lote no histórico do Composer IA ([#1021](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1021)) ([ce6969e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ce6969ecb011a32bd04c15a3a481f676f444bdb9))
+* **ui:** tela dos domínios liberados para webhook de saída ([#1025](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1025)) ([50b6aae](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/50b6aae81c518a5cf2557593f2c382498d3d1343))
+
+
+### Correções
+
+* agenda separa falha de leitura de dia sem compromisso ([#1050](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1050)) ([f95ff42](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f95ff42691227fc2ecc9ed52b407cc3e39288a4c))
+* analise de performance do pedido usa dado do cliente ([#1044](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1044)) ([c454313](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/c45431304d2189bcb267c579c92eb53a555ff42e))
+* bi deixa de contar venda excluida como faturamento ([#1060](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1060)) ([0bc37fc](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/0bc37fc87ead537ea274489267a7c3d599573586))
+* cadencias separa falha de leitura de lista vazia ([#1068](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1068)) ([448df68](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/448df68223a86f7ce64185d126b53b6b15c02f69))
+* card da arena usa XP real e deixa de sortear reacoes ([#1045](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1045)) ([bcf68a0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/bcf68a03acc5c4c321c16de15819614d664b3372))
+* catalogo de produtos separa falha de leitura de catalogo vazio ([#1051](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1051)) ([884bf5c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/884bf5c6bee1d2d69fe8423962d205760feb125a))
+* **db:** remove a funcao auxiliar actor_autenticado e destrava o Types Drift ([#1000](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1000)) ([5e849cd](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5e849cd1ab94a49deb04aa5f1b1d08140105b112))
+* **edge:** relatório agendado só consulta entidade da allowlist ([#1061](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1061)) ([4916ea3](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4916ea3137458a879ad1a1ca971af11f7c64389a))
+* falha de leitura nao vira premiacao vazia no admin ([#1058](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1058)) ([e9ab140](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e9ab140b6c279b460476d0cb07b7bc73a7fa320f))
+* funil de e-mail usa taxas reais em vez de valores de maquete ([#1037](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1037)) ([d458729](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d458729b5f383285093f6d8694ff51d947827f2e))
+* funil do BI passa a contar oportunidade em lead e prospecting ([#1052](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1052)) ([0e3657c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/0e3657c737439ddd7ed610af8350774a7a4f4be5))
+* historico de alertas SDR separa falha de leitura de periodo vazio ([#1048](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1048)) ([c1ea178](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/c1ea178b64debe47fa88089a58ec5478b6217d05))
+* **hooks:** comparativo semanal mede receita pela data de fechamento ([#1035](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1035)) ([b4fe49b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b4fe49b9bf0c47feea06e9d281d56fd09c27c7a3))
+* log de atividades separa falha de leitura de dia sem registro ([#1053](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1053)) ([7980c09](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7980c0980058593738a146b5943a534f453067cc))
+* ltv por segmento ignora venda apagada e avisa falha de leitura ([#1072](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1072)) ([871a9b8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/871a9b810b85aa1f53db22c57a4051f0382d4579))
+* mapa do comite usa stakeholders reais no resumo ([#1047](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1047)) ([6235c05](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6235c05374ae70df642b551fac71ebf2ee34955c))
+* notificacoes separa falha de leitura de lista vazia ([#1065](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1065)) ([5006eee](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5006eee60a1bc9be8fc8872ce241b0a68c0ef925))
+* paineis de atividade nao mostram zero quando a leitura falha ([#1054](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1054)) ([90ffbb6](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/90ffbb624b3960b65cec423534441ccaaad9a67e))
+* painel de nps avisa quando a leitura falha ([#1070](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1070)) ([bfc22d2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/bfc22d2eee05f6eaf451473336f89ee9a0793485))
+* painel de SLA conta so negocio aberto, sem ganho nem perdido ([#1042](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1042)) ([018af19](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/018af19ce1320d189304c7bf609cf5d9223ca01c))
+* painel de SLA usa os prazos da tabela sla_policies ([#1046](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1046)) ([a5e62e0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a5e62e07f762554fd3e1a4c03385b6cc90059f9d))
+* **race:** rivalidades voltam a aparecer na arena ([#1073](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1073)) ([e0ce927](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e0ce9272fd336d7282e7b17f6c392cab78c5b495))
+* relatorio executivo nao mostra numero inventado ([#1066](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1066)) ([14cec7c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/14cec7cb26ce71da09c2b1fff3f02c8d0119c338))
+* roi por vendedor nao mostra numero zerado nem venda apagada ([#1071](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1071)) ([9a79259](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/9a79259ed02185b528f3b766682ca91c08ca6b31))
+* tela de Clientes distingue falha de consulta de base vazia ([#1038](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1038)) ([ade68c2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ade68c2b8777368475313719dd62fde2d896464b))
+* tela de contas estrategicas separa falha de leitura de base vazia ([#1041](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1041)) ([6ca13ea](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6ca13ea9d142b89da6f1b8a8d659845491456f8b))
+* tela de Estoque distingue falha de leitura de estoque zerado ([#1040](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1040)) ([6eccf13](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6eccf134becbce652171c99d8c2627c28c356e85))
+* tela de Orcamentos distingue falha de carga de lista vazia ([#1039](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1039)) ([51e1389](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/51e13890f62a838f77e73e28a67eccf586262122))
+* telas de BI nao mostram zero quando a consulta falha ([#1049](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1049)) ([96bd6a8](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/96bd6a8f6f85e08a531325d33e271546757b0988))
+* tendencia do periodo separa falha de leitura de periodo sem venda ([#1067](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1067)) ([8004feb](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8004feb4900c099a757fbe119e35d2e3e15215b6))
+* **ui:** aba Performance do Sales Enablement usa dados reais ([#1026](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1026)) ([f5bd642](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f5bd6423396c8336bce5fc0b6bb94b9af6e46713))
+* **ui:** barra da temporada usa as datas reais da temporada ([#1027](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1027)) ([b630f37](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b630f37801fbd3e0d112f272b43c20791b511241))
+* **ui:** comparativo semanal mostra carregando e erro em vez de numeros fixos ([#1030](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1030)) ([89251fd](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/89251fd8f4bea1ca8a64b762cb0ac381922926b2))
+* **ui:** funil do dashboard mostra so etapa aberta e na ordem do funil ([#1036](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1036)) ([b14e26c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b14e26c2aa698e8dc650d5aab20d2d0f8c83e677))
+* **ui:** heatmap de sazonalidade calcula o pico em vez de afirmar 3.4x ([#1029](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1029)) ([65559be](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/65559be451d49d8408b3cd819eeb9526c1521a4b))
+* **ui:** previsao de vendas usa pipeline aberto e acuracia medida ([#1033](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1033)) ([641f132](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/641f132eb08842c791f14ff54defb3dd288a72b4))
+* **ui:** pulso da Arena para de inventar horário e evento social ([#1028](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1028)) ([6fa0cba](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6fa0cbab802c0c8f761e466010b852200f7e6c1f))
+* **ui:** remove selos de versao e nota 10/10 inventados ([#1032](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1032)) ([c845752](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/c8457524c19336ac1fb130cf1d753af42afd74de))
+
 ## [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 
