@@ -340,7 +340,7 @@ function EventCard({
 }
 
 export default function Agenda() {
-  const { data: events = [], isLoading } = useAgendaEvents();
+  const { data: events = [], isLoading, isError, refetch } = useAgendaEvents();
   const grouped = useMemo(() => {
     const g: Record<AgendaEventStatus, AgendaEvent[]> = {
       pending: [],
@@ -382,6 +382,22 @@ export default function Agenda() {
               <Skeleton key={i} className="h-24 rounded-lg" />
             ))}
           </div>
+        ) : isError ? (
+          // Falha de leitura NAO pode virar "Nenhum evento" nas quatro colunas:
+          // o vendedor concluiria que nao tem compromisso marcado.
+          <Card className="p-8 text-center space-y-3 border-dashed border-destructive/40">
+            <CalendarClock className="h-10 w-10 mx-auto text-destructive/40" />
+            <p className="text-sm font-semibold text-destructive">
+              Não foi possível carregar a agenda
+            </p>
+            <p className="text-sm text-muted-foreground">
+              A leitura falhou agora. Isso não significa que você não tem compromisso
+              marcado.
+            </p>
+            <Button variant="outline" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
+          </Card>
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
             {sectionConfig.map(section => (
