@@ -85,7 +85,8 @@ jobs:
         run: |
           deno test --frozen --allow-read --allow-env --no-check --node-modules-dir=none \
             supabase/functions/lead-scoring/lead-scoring_test.ts \
-            supabase/functions/execute-workflow/contracts_test.ts
+            supabase/functions/execute-workflow/contracts_test.ts \
+            supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts
 
       - name: Static guard — chunkedInClient enforcement
         run: npx vitest run src/lib/supabase/all-in-calls.test.ts --reporter=verbose
