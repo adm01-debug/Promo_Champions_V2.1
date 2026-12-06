@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "90ffbb624b3960b65cec423534441ccaaad9a67e",
+  "sha": "ec97b306014975d1ae64fef75e2459c2430d0e54",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 14:27 UTC",
+  "generated_at": "2026-12-06 14:35 UTC",
   "files_total": 4030,
   "code_files": 3646,
-  "code_lines": 524129
+  "code_lines": 524249
  },
  "version": "1.3.2",
- "facts_hash": "d7c52983d7ac4e69",
+ "facts_hash": "6884c77d5842d882",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -110877,7 +110877,7 @@
   {
    "module": "src/pages",
    "files": 207,
-   "lines": 49328,
+   "lines": 49395,
    "tables": [
     "achievements",
     "activities",
@@ -111164,7 +111164,7 @@
   {
    "module": "src/test",
    "files": 23,
-   "lines": 2152,
+   "lines": 2181,
    "tables": [],
    "exports": [
     "consoleGuard.ts: ConsoleLevel, formatConsoleArgs, allowConsoleError, allowConsoleWarn, resetConsoleGuard, unexpectedConsoleOutput",
@@ -111253,7 +111253,7 @@
   {
    "module": "src/utils",
    "files": 6,
-   "lines": 826,
+   "lines": 850,
    "tables": [
     "category_metrics",
     "clients",
@@ -111273,6 +111273,7 @@
     "vitest"
    ],
    "imports_modules": [
+    "src/constants",
     "src/integrations",
     "src/lib",
     "src/types"
@@ -171675,6 +171676,10 @@
     "name": "sem falha nao mostra o bloco de erro"
    },
    {
+    "file": "src/pages/BIGestor.test.tsx",
+    "name": "mostra a taxa de conversao por mes que o servico devolve"
+   },
+   {
     "file": "src/pages/BIVendedor.test.tsx",
     "name": "BIVendedor"
    },
@@ -172413,6 +172418,14 @@
    {
     "file": "src/test/bi-helpers.test.ts",
     "name": "computePipelineHealth should calculate health metrics"
+   },
+   {
+    "file": "src/test/bi-helpers.test.ts",
+    "name": "buildConversionByMonth devolve a taxa real, nao zero"
+   },
+   {
+    "file": "src/test/bi-helpers.test.ts",
+    "name": "buildConversionByMonth devolve lista vazia sem venda no periodo"
    },
    {
     "file": "src/test/bi-helpers.test.ts",
@@ -286634,17 +286647,18 @@
   },
   "src/pages/BIGestor.test.tsx": {
    "path": "src/pages/BIGestor.test.tsx",
-   "lines": 92,
+   "lines": 121,
    "is_test": true,
    "tests": [
     "BIGestor",
     "falha de leitura nao vira painel zerado",
-    "sem falha nao mostra o bloco de erro"
+    "sem falha nao mostra o bloco de erro",
+    "mostra a taxa de conversao por mes que o servico devolve"
    ]
   },
   "src/pages/BIGestor.tsx": {
    "path": "src/pages/BIGestor.tsx",
-   "lines": 514,
+   "lines": 552,
    "exports": [
     "default BIGestor"
    ],
@@ -291243,12 +291257,14 @@
   },
   "src/test/bi-helpers.test.ts": {
    "path": "src/test/bi-helpers.test.ts",
-   "lines": 168,
+   "lines": 197,
    "is_test": true,
    "tests": [
     "BI Helpers",
     "buildSalespeoplePerformance should calculate correct metrics",
     "computePipelineHealth should calculate health metrics",
+    "buildConversionByMonth devolve a taxa real, nao zero",
+    "buildConversionByMonth devolve lista vazia sem venda no periodo",
     "contagemPorEtapa conta lead e prospecting na primeira etapa",
     "computePipelineHealth e computePipelineByStage usam as mesmas etapas",
     "computeForecast should calculate forecast metrics",
@@ -291663,7 +291679,7 @@
   },
   "src/utils/bi-helpers.ts": {
    "path": "src/utils/bi-helpers.ts",
-   "lines": 309,
+   "lines": 333,
    "exports": [
     "function primeiroErroDeConsulta",
     "function buildSalespeoplePerformance",
@@ -291672,6 +291688,7 @@
     "function computePipelineHealth",
     "function computeForecast",
     "function buildRevenueByMonth",
+    "function buildConversionByMonth",
     "function buildDealsBySource",
     "function buildABCAnalysis",
     "function computeRanking",
@@ -316871,10 +316888,32 @@
   }
  },
  "git": {
-  "sha": "90ffbb624b3960b65cec423534441ccaaad9a67e",
+  "sha": "ec97b306014975d1ae64fef75e2459c2430d0e54",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ec97b30",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat: taxa de conversao por mes deixa de ser zero e ganha tela no BI (#1056)",
+    "files": [
+     "src/pages/BIGestor.test.tsx",
+     "src/pages/BIGestor.tsx",
+     "src/services/biService.ts",
+     "src/test/bi-helpers.test.ts",
+     "src/utils/bi-helpers.ts"
+    ]
+   },
+   {
+    "sha": "d60a854",
+    "date": "2026-12-06",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1055)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
    {
     "sha": "90ffbb6",
     "date": "2026-12-06",
@@ -317192,45 +317231,27 @@
      "src/components/activities/ArenaPulseFeed.test.ts",
      "src/components/activities/ArenaPulseFeed.tsx"
     ]
-   },
-   {
-    "sha": "f5bd642",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(ui): aba Performance do Sales Enablement usa dados reais (#1026)",
-    "files": [
-     "src/components/enablement/AssetEfficiencyPanel.test.tsx",
-     "src/components/enablement/AssetEfficiencyPanel.tsx",
-     "src/components/enablement/SalesEnablementHub.tsx",
-     "src/hooks/sales/useAssetsEfficiency.test.tsx",
-     "src/hooks/sales/useAssetsEfficiency.ts"
-    ]
-   },
-   {
-    "sha": "50b6aae",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(ui): tela dos domínios liberados para webhook de saída (#1025)",
-    "files": [
-     "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
-     "src/components/webhooks/DominiosLiberadosPanel.tsx",
-     "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
-     "src/hooks/webhooks/useWebhookAllowedDomains.ts",
-     "src/pages/WebhooksPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/services/biService.ts",
-    2
+    3
    ],
    [
     "src/test/bi-helpers.test.ts",
-    2
+    3
    ],
    [
     "src/utils/bi-helpers.ts",
+    3
+   ],
+   [
+    "src/pages/BIGestor.test.tsx",
+    2
+   ],
+   [
+    "src/pages/BIGestor.tsx",
     2
    ],
    [
@@ -317252,6 +317273,10 @@
    [
     "src/hooks/useWeeklyComparison.ts",
     2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    1
    ],
    [
     "src/components/activities/ActivityChannelEffectiveness.tsx",
@@ -317287,18 +317312,6 @@
    ],
    [
     "src/pages/Produtos.test.tsx",
-    1
-   ],
-   [
-    "src/pages/Produtos.tsx",
-    1
-   ],
-   [
-    "src/pages/Agenda.test.tsx",
-    1
-   ],
-   [
-    "src/pages/Agenda.tsx",
     1
    ]
   ]

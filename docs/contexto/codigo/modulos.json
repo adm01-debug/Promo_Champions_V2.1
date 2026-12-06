@@ -10464,7 +10464,8 @@
     "lib",
     "pages",
     "services",
-    "types"
+    "types",
+    "utils"
    ],
    "depende_de_modulos": [],
    "pacotes_externos": []
@@ -16223,7 +16224,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 26648,
+   "linhas": 26649,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17061,7 +17062,7 @@
    "modulo": "pages",
    "arquivos": 165,
    "testes": 24,
-   "linhas": 41519,
+   "linhas": 41557,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -20959,7 +20960,7 @@
    "modulo": "utils",
    "arquivos": 4,
    "testes": 2,
-   "linhas": 704,
+   "linhas": 728,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -21029,6 +21030,7 @@
     "services"
    ],
    "depende_de_modulos": [
+    "constants",
     "integrations/supabase",
     "lib",
     "types"

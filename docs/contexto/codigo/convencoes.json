@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: taxa de conversao por mes deixa de ser zero e ganha tela no BI (#1056)",
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1055)",
    "fix: paineis de atividade nao mostram zero quando a leitura falha (#1054)",
    "fix: log de atividades separa falha de leitura de dia sem registro (#1053)",
-   "fix(db): remove a funcao auxiliar actor_autenticado e destrava o Types Drift (#1000)",
-   "fix: funil do BI passa a contar oportunidade em lead e prospecting (#1052)",
-   "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)"
+   "fix(db): remove a funcao auxiliar actor_autenticado e destrava o Types Drift (#1000)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

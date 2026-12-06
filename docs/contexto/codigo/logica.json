@@ -574,7 +574,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 26618,
+   "linhas": 26619,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2547,6 +2547,7 @@
    "exports": [
     "ETAPAS_DO_FUNIL",
     "buildABCAnalysis",
+    "buildConversionByMonth",
     "buildDealsBySource",
     "buildRevenueByMonth",
     "buildSalesByCategory",
@@ -2562,7 +2563,7 @@
     "primeiroErroDeConsulta"
    ],
    "export_default": null,
-   "linhas": 309,
+   "linhas": 333,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

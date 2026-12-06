@@ -2462,11 +2462,11 @@
   {
    "arquivo": "src/pages/BIGestor.test.tsx",
    "tipo": "unit",
-   "linhas": 92,
+   "linhas": 121,
    "testa": [
     "src/pages/BIGestor.tsx"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "src/pages/BIVendedor.test.tsx",
@@ -2716,11 +2716,11 @@
   {
    "arquivo": "src/test/bi-helpers.test.ts",
    "tipo": "unit",
-   "linhas": 168,
+   "linhas": 197,
    "testa": [
     "src/utils/bi-helpers.ts"
    ],
-   "casos": 8
+   "casos": 10
   },
   {
    "arquivo": "src/test/botao-escrita-travado.test.ts",

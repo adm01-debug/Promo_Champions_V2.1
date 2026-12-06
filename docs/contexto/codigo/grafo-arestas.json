@@ -12670,6 +12670,7 @@
    "src/integrations/supabase/types.ts"
   ],
   "src/utils/bi-helpers.ts": [
+   "src/constants/index.ts",
    "src/lib/stageProbabilities.ts",
    "src/types/bi.ts"
   ],

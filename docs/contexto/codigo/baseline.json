@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "90ffbb624b3960b65cec423534441ccaaad9a67e",
+  "commit": "ec97b306014975d1ae64fef75e2459c2430d0e54",
   "branch": "main",
-  "data_commit": "2026-12-06T14:24:17Z",
+  "data_commit": "2026-12-06T14:34:58Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ec97b30",
+    "data": "2026-12-06",
+    "assunto": "feat: taxa de conversao por mes deixa de ser zero e ganha tela no BI (#1056)"
+   },
+   {
+    "sha": "d60a854",
+    "data": "2026-12-06",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1055)"
+   },
    {
     "sha": "90ffbb6",
     "data": "2026-12-06",
@@ -121,16 +131,6 @@
     "sha": "b9237f0",
     "data": "2026-12-06",
     "assunto": "fix(ui): duelo de atividades projeta atividades reais em vez de fator inventado (#1031)"
-   },
-   {
-    "sha": "c845752",
-    "data": "2026-12-06",
-    "assunto": "fix(ui): remove selos de versao e nota 10/10 inventados (#1032)"
-   },
-   {
-    "sha": "89251fd",
-    "data": "2026-12-06",
-    "assunto": "fix(ui): comparativo semanal mostra carregando e erro em vez de numeros fixos (#1030)"
    }
   ],
   "arquivos_mudados_7d": 729,
@@ -199,19 +199,19 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 27
+    "mudancas": 26
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "package.json",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -219,10 +219,6 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "deno.lock",
     "mudancas": 8
    },
    {
@@ -239,6 +235,10 @@
    },
    {
     "arquivo": "AGENTS.md",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "deno.lock",
     "mudancas": 7
    },
    {
@@ -301,22 +301,22 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 280
+    "commits": 281
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 12
+    "commits": 13
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 8
+    "commits": 6
    }
   ]
  },
  "contagens": {
   "arquivos_total": 4026,
   "arquivos_codigo": 2856,
-  "linhas_codigo": 480690,
+  "linhas_codigo": 480811,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -624,7 +624,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27011
+   "linhas": 27012
   },
   "src/lib": {
    "arquivos": 86,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 207,
-   "linhas": 49328
+   "linhas": 49395
   },
   "src/routes": {
    "arquivos": 5,
@@ -648,7 +648,7 @@
   },
   "src/test": {
    "arquivos": 23,
-   "linhas": 2152
+   "linhas": 2181
   },
   "src/types": {
    "arquivos": 4,
@@ -656,7 +656,7 @@
   },
   "src/utils": {
    "arquivos": 6,
-   "linhas": 826
+   "linhas": 850
   },
   "supabase/functions": {
    "arquivos": 383,
@@ -690,7 +690,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26618
+   "linhas": 26619
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

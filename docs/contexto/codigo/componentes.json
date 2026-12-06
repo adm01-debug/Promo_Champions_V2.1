@@ -18936,7 +18936,7 @@
     "BIGestor"
    ],
    "export_default": "BIGestor",
-   "linhas": 514,
+   "linhas": 552,
    "dominio": "pages",
    "hooks_locais": [
     "useBIGestor"
