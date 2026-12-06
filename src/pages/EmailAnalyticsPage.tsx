@@ -1,11 +1,26 @@
 import { Helmet } from 'react-helmet-async';
 import { EmailMetricsDashboard } from '@/components/analytics/EmailMetricsDashboard';
+import {
+  etapasDeEngajamento,
+  mensagemDeErro,
+} from '@/components/analytics/emailEngagementFunnel';
 import { PageTransition } from '@/components/transitions/PageTransition';
-import { Mail, BarChart3, Zap } from 'lucide-react';
+import { Mail, BarChart3 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useEmailMetrics } from '@/hooks/useEmailMetrics';
+
+const CORES_DAS_ETAPAS: Record<string, string> = {
+  Entregues: 'bg-primary/60',
+  Abertos: 'bg-status-info/60',
+  Clicados: 'bg-status-success/60',
+};
 
 export default function EmailAnalyticsPage() {
+  const { data: metricas, isLoading, error } = useEmailMetrics();
+  const etapas = metricas ? etapasDeEngajamento(metricas) : [];
+
   return (
     <>
       <Helmet>
@@ -51,60 +66,39 @@ export default function EmailAnalyticsPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">Entregues</span>
-                      <span className="font-bold">100%</span>
+                  {isLoading && (
+                    <div className="space-y-4">
+                      <Skeleton className="h-8 w-full" />
+                      <Skeleton className="h-8 w-full" />
+                      <Skeleton className="h-8 w-full" />
                     </div>
-                    <div className="h-2 w-full bg-muted/20 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary/60 rounded-full"
-                        style={{ width: '100%' }}
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">Abertos</span>
-                      <span className="font-bold">24.5%</span>
-                    </div>
-                    <div className="h-2 w-full bg-muted/20 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-status-info/60 rounded-full"
-                        style={{ width: '24.5%' }}
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">Clicados</span>
-                      <span className="font-bold">3.2%</span>
-                    </div>
-                    <div className="h-2 w-full bg-muted/20 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-status-success/60 rounded-full"
-                        style={{ width: '13.1%' }}
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="glass border-primary/20 bg-primary/5">
-                <CardHeader>
-                  <CardTitle className="text-section-title text-sm flex items-center gap-2 text-primary">
-                    <Zap className="h-4 w-4" />
-                    Insight de Otimização
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Assuntos que iniciam com uma{' '}
-                    <span className="text-foreground font-semibold">pergunta</span> estão
-                    gerando taxas de abertura{' '}
-                    <span className="text-status-success font-bold">40% maiores</span> que
-                    afirmações diretas.
-                  </p>
+                  )}
+                  {!isLoading && error && (
+                    <p className="text-xs text-destructive">{mensagemDeErro(error)}</p>
+                  )}
+                  {!isLoading && !error && metricas && metricas.totalSent === 0 && (
+                    <p className="text-xs text-muted-foreground italic">
+                      Nenhum e-mail enviado nos últimos 30 dias.
+                    </p>
+                  )}
+                  {!isLoading &&
+                    !error &&
+                    metricas &&
+                    metricas.totalSent > 0 &&
+                    etapas.map(({ etapa, pct }) => (
+                      <div key={etapa} className="space-y-2">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-muted-foreground">{etapa}</span>
+                          <span className="font-bold">{pct.toFixed(1)}%</span>
+                        </div>
+                        <div className="h-2 w-full bg-muted/20 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${CORES_DAS_ETAPAS[etapa] ?? 'bg-primary/60'}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
                 </CardContent>
               </Card>
             </div>
