@@ -1,0 +1,81 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
+
+const estado = {
+  isError: false,
+};
+
+const resumoVazio = {
+  totalRevenue: 0,
+  totalCosts: 0,
+  overallROI: 0,
+  avgCAC: 0,
+  avgLTV: 0,
+  avgPayback: 0,
+  bestPerformer: null,
+  worstPerformer: null,
+};
+
+const resumoCheio = {
+  totalRevenue: 100000,
+  totalCosts: 40000,
+  overallROI: 150,
+  avgCAC: 4000,
+  avgLTV: 25000,
+  avgPayback: 30,
+  bestPerformer: null,
+  worstPerformer: null,
+};
+
+vi.mock('@/hooks/dashboard/useROIDashboard', () => ({
+  useROIDashboard: () => ({
+    roiData: [],
+    summary: estado.isError ? resumoVazio : resumoCheio,
+    isLoading: false,
+    isError: estado.isError,
+    refetch: vi.fn(),
+  }),
+}));
+
+vi.mock('@/components/roi/ROIRankingList', () => ({
+  ROIRankingList: () => <div data-testid="ranking" />,
+}));
+
+describe('ROIDashboard', () => {
+  beforeEach(() => {
+    estado.isError = false;
+  });
+
+  it('falha de leitura avisa em vez de mostrar ROI zerado', async () => {
+    estado.isError = true;
+    const { default: Page } = await import('./ROIDashboard');
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <Page />
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+    expect(screen.getByText(/Não foi possível carregar o ROI/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Tentar novamente/i })).toBeInTheDocument();
+    // O painel de numeros nao pode aparecer junto com o aviso de falha.
+    expect(screen.queryByTestId('ranking')).not.toBeInTheDocument();
+  });
+
+  it('sucesso mostra o painel de ROI', async () => {
+    const { default: Page } = await import('./ROIDashboard');
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <Page />
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+    expect(
+      screen.queryByText(/Não foi possível carregar o ROI/i)
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('ranking')).toBeInTheDocument();
+  });
+});

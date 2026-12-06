@@ -11,7 +11,9 @@ import {
   BarChart3,
   ArrowUpRight,
   ArrowDownRight,
+  AlertTriangle,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -46,7 +48,7 @@ const periodOptions = [
 
 const ROIDashboard = () => {
   const [period, setPeriod] = useState(3);
-  const { roiData, summary, isLoading } = useROIDashboard(period);
+  const { roiData, summary, isLoading, isError, refetch } = useROIDashboard(period);
 
   const animatedROI = useCountUp(summary.overallROI, { duration: 1400, decimals: 1 });
   const animatedCAC = useCountUp(summary.avgCAC, { duration: 1400 });
@@ -64,6 +66,38 @@ const ROIDashboard = () => {
             ))}
           </div>
           <Skeleton className="h-96 rounded-xl" />
+        </div>
+      </PageTransition>
+    );
+  }
+
+  // Falha de leitura NAO pode virar ROI 0%, CAC R$ 0 e LTV R$ 0: as tres
+  // consultas lancam em erro (useROIDashboard.ts:61, :83 e :101), roiData fica
+  // vazio e o summary devolve tudo zero (useROIDashboard.ts:168-177). O dono
+  // leria o time como prejuizo e cortaria comissao com numero nao lido.
+  if (isError) {
+    return (
+      <PageTransition>
+        <Helmet>
+          <title>ROI por Vendedor | PROMO CHAMPIONS</title>
+        </Helmet>
+        <div className="p-4 lg:p-8 space-y-6">
+          <h1 className="text-page-title lg: gradient-text">ROI por Vendedor</h1>
+          <Card className="border-dashed border-destructive/40">
+            <CardContent className="p-8 text-center space-y-3">
+              <AlertTriangle className="h-10 w-10 mx-auto text-destructive/50" />
+              <h3 className="font-semibold text-destructive">
+                Não foi possível carregar o ROI
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                A leitura falhou agora. O ROI não é 0%, o CAC não é R$ 0 e o LTV não é R$
+                0 — esses números não foram lidos.
+              </p>
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </PageTransition>
     );
