@@ -63,10 +63,11 @@ export const biService = {
         .select('salesperson_id, activity_type')
         .is('deleted_at', null)
         .gte('created_at', monthStart.toISOString()),
+      // Sem filtro de status: a serie de receita usa so as ganhas (filtro
+      // abaixo), mas a taxa de conversao precisa do total do mes.
       supabase
         .from('sales')
         .select('amount, status, created_at')
-        .in('status', [...WON_SALE_STATUSES])
         .gte('created_at', subMonths(now, 6).toISOString()),
       fetchStageProbabilities(),
     ]);
@@ -89,6 +90,7 @@ export const biService = {
     const pipelineDeals = pipelineRes.data || [];
     const activities = activitiesRes.data || [];
     const last6MonthsSales = last6MonthsSalesRes.data || [];
+    const last6MonthsWonSales = last6MonthsSales.filter(s => isWonSaleStatus(s.status));
 
     const completedSales = currentSales.filter(s => isWonSaleStatus(s.status));
     const totalTeamRevenue = completedSales.reduce((sum, s) => sum + Number(s.amount), 0);
@@ -156,10 +158,8 @@ export const biService = {
       salespeoplePerformance,
       topPerformers,
       underperformers,
-      revenueByMonth: helpers.buildRevenueByMonth(last6MonthsSales),
-      conversionByMonth: helpers
-        .buildRevenueByMonth(last6MonthsSales)
-        .map(r => ({ month: r.month, rate: 0 })),
+      revenueByMonth: helpers.buildRevenueByMonth(last6MonthsWonSales),
+      conversionByMonth: helpers.buildConversionByMonth(last6MonthsSales),
       dealsBySource: helpers.buildDealsBySource(completedSales),
       abcClients: helpers.buildABCAnalysis(salespeoplePerformance),
       stagnantDeals: atRiskDeals,

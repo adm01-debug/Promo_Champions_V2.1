@@ -309,6 +309,44 @@ const BIGestor = () => {
                 </Card>
 
                 <Card
+                  className="lg:col-span-2 glass-card animate-slide-up"
+                  style={{ animationDelay: '420ms' }}
+                >
+                  <CardHeader>
+                    <CardTitle className="text-section-title flex items-center gap-2">
+                      <div className="p-2 rounded-lg bg-linear-to-br from-primary to-primary-glow">
+                        <TrendingUp className="h-4 w-4 text-primary-foreground" />
+                      </div>
+                      Taxa de Conversão por Mês (6 meses)
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {data?.conversionByMonth && data.conversionByMonth.length > 0 ? (
+                      <div className="space-y-3">
+                        {data.conversionByMonth.map(mes => (
+                          <div key={mes.month} className="space-y-1">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="font-medium capitalize">{mes.month}</span>
+                              <span className="font-bold font-display">
+                                {mes.rate.toFixed(1)}%
+                              </span>
+                            </div>
+                            <Progress value={mes.rate} className="h-1.5" />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="h-[120px] flex items-center justify-center text-muted-foreground">
+                        <div className="text-center">
+                          <BarChart3 className="h-10 w-10 mx-auto mb-2 text-muted-foreground/50" />
+                          <p>Sem dados</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                <Card
                   className="glass-card animate-slide-up"
                   style={{ animationDelay: '450ms' }}
                 >
