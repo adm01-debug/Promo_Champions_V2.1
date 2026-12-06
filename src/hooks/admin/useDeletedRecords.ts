@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { supabase } from '@/integrations/supabase/client';
+import { chunkedIn } from '@/lib/supabase/chunkedIn';
 
 /**
  * Tabelas aceitas por `restore_deleted_record` / `get_deleted_records`.
@@ -63,16 +64,25 @@ export function useDeletedRecords(tableName: SoftDeleteTable, limit = 50) {
       }>;
       if (rows.length === 0) return [];
 
-      // `activities` nao tem coluna `name`: o rotulo humano ali e o contato.
+      // `activities` nao tem coluna `name`: o rotulo humano ali e o contato. Essa
+      // tabela tem soft-delete e a leitura das linhas apagadas esbarraria na RLS
+      // (que esconde `deleted_at` preenchido) e no guard-rail de soft-delete:
+      // sem rotulo, a UI cai para o id, que ja vem da RPC.
       const ids = rows.map(r => r.id);
       const linhas =
         tableName === 'activities'
-          ? (
-              await supabase.from('activities').select('id, contact_name').in('id', ids)
-            ).data?.map(r => ({ id: r.id, label: r.contact_name }))
-          : (await supabase.from(tableName).select('id, name').in('id', ids)).data?.map(
-              r => ({ id: r.id, label: r.name })
-            );
+          ? []
+          : (
+              await chunkedIn<{ id: string; name: string | null }>(
+                ids,
+                chunk =>
+                  supabase
+                    .from(tableName)
+                    .select('id, name')
+                    .in('id', chunk as string[]),
+                { label: `useDeletedRecords.${tableName}` }
+              )
+            ).map(r => ({ id: r.id, label: r.name }));
 
       const rotulos = new Map<string, string>();
       for (const linha of linhas ?? []) {
