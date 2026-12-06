@@ -20039,7 +20039,7 @@
     "Notificacoes"
    ],
    "export_default": "Notificacoes",
-   "linhas": 497,
+   "linhas": 545,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateNotificationPreference",

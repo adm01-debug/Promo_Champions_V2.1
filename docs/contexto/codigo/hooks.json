@@ -9824,7 +9824,7 @@
     "useNotificationPreferences",
     "useUpdateNotificationPreference"
    ],
-   "linhas": 99,
+   "linhas": 103,
    "dominio": "hooks",
    "tabelas": [
     "notification_preferences"

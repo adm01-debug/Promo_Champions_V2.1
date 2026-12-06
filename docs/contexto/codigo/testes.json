@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 410,
+ "total": 411,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 324
+  "unit": 325
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 310
+   "arquivos": 311
   },
   {
    "padrao": "tests/",
@@ -2584,6 +2584,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/pages/Notificacoes.test.tsx",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/pages/objecoesCriticas.test.ts",
    "tipo": "unit",
    "linhas": 136,
@@ -3757,6 +3766,7 @@
   "src/pages/Index.tsx": 1,
   "src/pages/MetasAtividades.tsx": 1,
   "src/pages/NotFound.tsx": 1,
+  "src/pages/Notificacoes.tsx": 1,
   "src/pages/Orcamentos.tsx": 1,
   "src/pages/PowerDialer.tsx": 1,
   "src/pages/Produtos.tsx": 1,
@@ -3877,7 +3887,6 @@
    "src/pages/MomentosCriticos.tsx",
    "src/pages/Multichannel.tsx",
    "src/pages/NPSDashboard.tsx",
-   "src/pages/Notificacoes.tsx",
    "src/pages/ObjectionsLibraryPage.tsx",
    "src/pages/OnboardingTracking.tsx",
    "src/pages/OrderDetailPage.tsx",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0bc37fc87e` · branch `main` · 2026-12-06 14:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5006eee60a` · branch `main` · 2026-12-06 15:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4417,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2673 testes em 360 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2677 testes em 361 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4664,6 +4664,7 @@ _nenhum item encontrado_
 | `src/hooks/playbooks/usePlaybookMutations.test.tsx` | 4 | useTogglePlaybookItem — marcar item do checklist · envia completed_by com o salespeople.id do vendedor logado (exigido pela RLS) · admin/gestor sem registro de vendedor grava completed_by NULL · não insere se a consulta do vendedor falhar |
 | `src/lib/qbr/qbrSchedulerAgendaEvent.test.ts` | 4 | qbr-scheduler — linha de agenda_events · respeita os CHECKs de event_type, status e priority · mantém dono, horário e título reconhecível pelo dedup · a edge usa o builder, deduplica pelo mesmo tipo e não engole erro do insert |
 | `src/pages/BIGestor.test.tsx` | 4 | BIGestor · falha de leitura nao vira painel zerado · sem falha nao mostra o bloco de erro · mostra a taxa de conversao por mes que o servico devolve |
+| `src/pages/Notificacoes.test.tsx` | 4 | Notificacoes · falha nas configuracoes mostra aviso em vez de area em branco · falha na trilha de eventos nao vira  · sem configuracao e sem evento mantem os estados vazios |
 | `src/pages/WinLossAnalysisPage.test.tsx` | 4 | WinLossAnalysisPage · exporta todos os negocios carregados quando nao ha filtro · filtra por resultado, reflete na tela e exporta so o que sobrou · filtra por vendedor e limpa os filtros |
 | `src/pages/admin/AdminComercial.test.tsx` | 4 | AdminComercial — histórico de auditoria (etapa 102) · filtra o histórico pelo termo digitado · exporta apenas as linhas que passam pelo filtro · avisa quando o filtro não encontra nenhum registro |
 | `src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx` | 4 | Playground da ranking-api · não chama a API sem token · chama a function com o Bearer e exibe o JSON da resposta · mostra o motivo do erro HTTP devolvido pela API |
@@ -4720,8 +4721,7 @@ _nenhum item encontrado_
 | `src/pages/BIVendedor.test.tsx` | 3 | BIVendedor · falha de leitura nao vira painel zerado · sem falha nao mostra o bloco de erro |
 | `src/pages/Clientes.test.tsx` | 3 | Clientes · mostra estado de erro com nova tentativa, nao  · mantem  |
 | `src/pages/Estoque.test.tsx` | 3 | Estoque · mostra erro do estoque com nova tentativa, nao o estado vazio, quando a leitura falha · mantem o estado vazio quando a leitura deu certo e veio sem produto |
-| `src/pages/Orcamentos.test.tsx` | 3 | Orcamentos · mostra erro com nova tentativa, nao  · mantem  |
-| … +60 linhas — lista completa em `context.json` | | |
+| … +61 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5219,6 +5219,7 @@ _nenhum item encontrado_
 | Falha de leitura NAO pode virar painel zerado: o vendedor leria receita 0, | `src/pages/BIVendedor.tsx` |
 | comissao 0 e meta 0% como fato do mes. | `src/pages/BIVendedor.tsx` |
 | Portfolio configura REGRA GLOBAL de rotacao de carteira | `src/pages/Configuracoes.tsx` |
+| Falha de leitura NAO pode virar area em branco: o hook | `src/pages/Notificacoes.tsx` |
 | biblioteca a um negocio — entao a tela passou a mostrar o que a propria | `src/pages/ObjectionsLibraryPage.tsx` |
 | Falha de leitura NAO pode cair no estado vazio: o vendedor | `src/pages/Produtos.tsx` |
 | A fila e o produtor dos nove eventos de negocio (migration | `src/pages/WebhooksPage.tsx` |
@@ -5301,5 +5302,4 @@ _nenhum item encontrado_
 | contrato de validação). Null é falha segura: o chamador registra em log e não | `supabase/functions/_shared/webhook-integrity.ts` |
 | Com `to` presente a precedência não pode inverter: no contrato genérico | `supabase/functions/_shared/webhook-integrity_test.ts` |
 | * Score mínimo para um deal entrar na lista de at-risk (lente win-loss | `supabase/functions/_shared/winloss-contract.ts` |
-| * Regra nova: **dimensão sem medição é `null`, não um número.** A nota final sai | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
-| … +282 linhas — lista completa em `context.json` | |
+| … +283 linhas — lista completa em `context.json` | |

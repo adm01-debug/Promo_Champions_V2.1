@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0bc37fc87ead537ea274489267a7c3d599573586",
+  "commit": "5006eee60a1bc9be8fc8872ce241b0a68c0ef925",
   "branch": "main",
-  "data_commit": "2026-12-06T14:52:44Z",
+  "data_commit": "2026-12-06T15:09:05Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5006eee",
+    "data": "2026-12-06",
+    "assunto": "fix: notificacoes separa falha de leitura de lista vazia (#1065)"
+   },
    {
     "sha": "0bc37fc",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "b14e26c",
     "data": "2026-12-06",
     "assunto": "fix(ui): funil do dashboard mostra so etapa aberta e na ordem do funil (#1036)"
-   },
-   {
-    "sha": "b4fe49b",
-    "data": "2026-12-06",
-    "assunto": "fix(hooks): comparativo semanal mede receita pela data de fechamento (#1035)"
    }
   ],
-  "arquivos_mudados_7d": 731,
+  "arquivos_mudados_7d": 734,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4028,
-  "arquivos_codigo": 2858,
-  "linhas_codigo": 480954,
+  "arquivos_total": 4029,
+  "arquivos_codigo": 2859,
+  "linhas_codigo": 481106,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 766,
   "cron_jobs": 61,
-  "testes": 410,
+  "testes": 411,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -620,7 +620,7 @@
   },
   "src/hooks": {
    "arquivos": 615,
-   "linhas": 73143
+   "linhas": 73147
   },
   "src/integrations": {
    "arquivos": 5,
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 208,
-   "linhas": 49469
+   "arquivos": 209,
+   "linhas": 49617
   },
   "src/routes": {
    "arquivos": 5,
@@ -795,7 +795,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 9,
-  "arquivos_acima_500_linhas": 76
+  "arquivos_acima_500_linhas": 77
  },
  "todos": [
   {
