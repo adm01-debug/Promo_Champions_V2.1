@@ -27,6 +27,7 @@ import {
   Download,
   FileJson,
   FileText as PdfIcon,
+  AlertTriangle,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -73,7 +74,7 @@ const ActivityListComponent = ({
   showPagination = true,
   showFilters = true,
 }: ActivityListProps) => {
-  const { data: activities, isLoading } = useRecentActivities(limit);
+  const { data: activities, isLoading, isError, refetch } = useRecentActivities(limit);
   const { data: salespeople } = useSalespeople();
 
   const [sortBy, setSortBy] = useState('date_desc');
@@ -468,7 +469,24 @@ const ActivityListComponent = ({
           />
         )}
         <div className="space-y-2">
-          {filteredAndSortedActivities.length === 0 && (
+          {/* Falha de leitura NAO pode virar 'Nenhuma atividade registrada': o
+              SDR registraria de novo ligacao e e-mail que ja estao no log. */}
+          {isError && (
+            <div className="text-center py-8 space-y-2 bg-muted/20 rounded-lg border border-dashed border-destructive/40">
+              <AlertTriangle className="h-8 w-8 mx-auto text-destructive/50" />
+              <p className="text-xs font-medium text-destructive">
+                Não foi possível carregar o log de atividades
+              </p>
+              <p className="text-xs text-muted-foreground">
+                A leitura falhou agora. Isso não significa que nenhuma atividade foi
+                registrada.
+              </p>
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
+            </div>
+          )}
+          {!isError && filteredAndSortedActivities.length === 0 && (
             <div className="text-center py-8 bg-muted/20 rounded-lg border border-dashed border-border/50">
               <ClipboardList className="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
               <p className="text-xs text-muted-foreground">
