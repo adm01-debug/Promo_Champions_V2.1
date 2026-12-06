@@ -13,6 +13,7 @@ import {
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useWeeklyComparison } from '@/hooks/useWeeklyComparison';
 
 import { formatBRL } from '@/lib/money';
@@ -31,22 +32,13 @@ interface WeeklyPerformanceComparisonProps {
   className?: string;
 }
 
-const DEFAULT_CURRENT: WeeklyMetrics = {
-  revenue: 45000,
-  salesCount: 12,
-  conversionRate: 32,
-  avgTicket: 3750,
-  activitiesCount: 48,
-  newClients: 8,
-};
-const DEFAULT_PREVIOUS: WeeklyMetrics = {
-  revenue: 38000,
-  salesCount: 10,
-  conversionRate: 28,
-  avgTicket: 3800,
-  activitiesCount: 42,
-  newClients: 6,
-};
+export function mensagemDeErro(error: unknown): string {
+  const texto = error instanceof Error ? error.message : String(error ?? '');
+  if (/row-level security|permission|42501/i.test(texto)) {
+    return 'Você não tem permissão para ver o comparativo semanal.';
+  }
+  return 'Não foi possível carregar o comparativo semanal.';
+}
 
 function getChangePercent(current: number, previous: number): number {
   if (previous === 0) return current > 0 ? 100 : 0;
@@ -88,15 +80,15 @@ function ChangeIndicator({
   );
 }
 
-export function WeeklyPerformanceComparison({
-  currentWeek: propCurrentWeek,
-  previousWeek: propPreviousWeek,
+function ComparativoCarregado({
+  currentWeek,
+  previousWeek,
   className,
-}: WeeklyPerformanceComparisonProps) {
-  const { data: liveData } = useWeeklyComparison();
-  const currentWeek = propCurrentWeek || liveData?.currentWeek || DEFAULT_CURRENT;
-  const previousWeek = propPreviousWeek || liveData?.previousWeek || DEFAULT_PREVIOUS;
-
+}: {
+  currentWeek: WeeklyMetrics;
+  previousWeek: WeeklyMetrics;
+  className?: string;
+}) {
   const metrics = useMemo(
     () => [
       {
@@ -212,5 +204,49 @@ export function WeeklyPerformanceComparison({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+export function WeeklyPerformanceComparison({
+  currentWeek: propCurrentWeek,
+  previousWeek: propPreviousWeek,
+  className,
+}: WeeklyPerformanceComparisonProps) {
+  const { data: liveData, error } = useWeeklyComparison();
+  const currentWeek = propCurrentWeek ?? liveData?.currentWeek;
+  const previousWeek = propPreviousWeek ?? liveData?.previousWeek;
+
+  // Antes daqui faltar dado caia em DEFAULT_CURRENT/DEFAULT_PREVIOUS, literais
+  // (R$ 45.000, 12 vendas, 32%) que a tela exibia como se fossem da semana.
+  if (!currentWeek || !previousWeek) {
+    return (
+      <Card className={className}>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-section-title flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-primary" />
+            Comparativo Semanal
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {error ? (
+            <p className="text-xs text-destructive">{mensagemDeErro(error)}</p>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {Array.from({ length: 6 }, (_, i) => (
+                <Skeleton key={i} className="h-20 rounded-lg" />
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <ComparativoCarregado
+      currentWeek={currentWeek}
+      previousWeek={previousWeek}
+      className={className}
+    />
   );
 }
