@@ -19,6 +19,12 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { getServiceClient } from "../_shared/auth-client.ts";
 import { withRequestId, logWithRequestId } from "../_shared/request-id.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
+import {
+  collectErrors,
+  validateArray,
+  validateNumber,
+  validateString,
+} from "../_shared/validation.ts";
 
 const encoder = new TextEncoder();
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -138,23 +144,43 @@ Deno.serve(withRequestId("receive-catalog-sync", async (req, ctx) => {
     return json(req, 401, { ok: false, error: "hmac_mismatch" });
   }
 
-  let parsed: { event?: string; payload?: { products?: unknown } };
+  let parsed: unknown;
   try {
     parsed = JSON.parse(rawBody);
   } catch {
     return json(req, 400, { ok: false, error: "invalid_json" });
   }
 
-  const rawList = parsed.payload?.products;
-  if (!Array.isArray(rawList) || rawList.length === 0) {
-    return json(req, 400, { ok: false, error: "products_required" });
-  }
-  if (rawList.length > MAX_PRODUCTS) {
-    return json(req, 400, { ok: false, error: "too_many_products", max: MAX_PRODUCTS });
+  const envelope = (parsed ?? {}) as { event?: unknown; payload?: { products?: unknown } };
+  const rawList = envelope.payload?.products;
+
+  // Valida o envelope e cada produto antes de qualquer escrita. O gate
+  // `scripts/lint-input-validation.ts` exige esta checagem explicita.
+  const errors = collectErrors([
+    validateString(envelope.event, "event", { required: true, maxLength: 120 }),
+    validateArray(rawList, "payload.products", { required: true, maxLength: MAX_PRODUCTS }),
+  ]);
+  const list = Array.isArray(rawList) ? rawList : [];
+  list.slice(0, MAX_PRODUCTS).forEach((item, i) => {
+    if (item === null || typeof item !== "object") {
+      errors.push({ field: `payload.products[${i}]`, message: "deve ser um objeto" });
+      return;
+    }
+    const p = item as IncomingProduct;
+    const itemErrors = collectErrors([
+      validateString(p.sku, `payload.products[${i}].sku`, { required: true, maxLength: 120 }),
+      validateString(p.name, `payload.products[${i}].name`, { maxLength: 500 }),
+      validateNumber(p.sale_price, `payload.products[${i}].sale_price`, { min: 0 }),
+      validateNumber(p.stock_quantity, `payload.products[${i}].stock_quantity`, { integer: true }),
+    ]);
+    errors.push(...itemErrors);
+  });
+  if (errors.length > 0) {
+    return json(req, 400, { ok: false, error: "validation_failed", details: errors });
   }
 
-  const rows = rawList.map(toRow).filter((r): r is UpsertRow => r !== null);
-  const skipped = rawList.length - rows.length;
+  const rows = list.map(toRow).filter((r): r is UpsertRow => r !== null);
+  const skipped = list.length - rows.length;
   if (rows.length === 0) {
     return json(req, 400, { ok: false, error: "no_valid_products", skipped });
   }
@@ -175,7 +201,7 @@ Deno.serve(withRequestId("receive-catalog-sync", async (req, ctx) => {
   logWithRequestId("info", "receive-catalog-sync", ctx.requestId, "catalogo_espelhado", {
     recebidos: rows.length,
     ignorados: skipped,
-    evento: parsed.event ?? null,
+    evento: typeof envelope.event === "string" ? envelope.event : null,
   });
   return json(req, 200, {
     ok: true,
