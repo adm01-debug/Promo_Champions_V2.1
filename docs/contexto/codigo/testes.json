@@ -2312,12 +2312,12 @@
   {
    "arquivo": "src/pages/AccountBasedSelling.test.tsx",
    "tipo": "unit",
-   "linhas": 110,
+   "linhas": 159,
    "testa": [
     "src/hooks/abm/useAccounts.ts",
     "src/pages/AccountBasedSelling.tsx"
    ],
-   "casos": 3
+   "casos": 5
   },
   {
    "arquivo": "src/pages/admin/AdminComercial.test.tsx",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6eccf134becbce652171c99d8c2627c28c356e85",
+  "commit": "6ca13ea9d142b89da6f1b8a8d659845491456f8b",
   "branch": "main",
-  "data_commit": "2026-12-06T13:03:49Z",
+  "data_commit": "2026-12-06T13:07:22Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6ca13ea",
+    "data": "2026-12-06",
+    "assunto": "fix: tela de contas estrategicas separa falha de leitura de base vazia (#1041)"
+   },
    {
     "sha": "6eccf13",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "c312091",
     "data": "2026-12-05",
     "assunto": "fix(cron): allowlist em tabela nao e sobrescrita por migration antiga + snapshot (#982)"
-   },
-   {
-    "sha": "1f90a7a",
-    "data": "2026-12-05",
-    "assunto": "fix(db): estoque nao baixava, merge_clients e comissao forjavel (#984)"
    }
   ],
-  "arquivos_mudados_7d": 696,
+  "arquivos_mudados_7d": 698,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4008,
   "arquivos_codigo": 2839,
-  "linhas_codigo": 478975,
+  "linhas_codigo": 479038,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 203,
-   "linhas": 48870
+   "linhas": 48933
   },
   "src/routes": {
    "arquivos": 5,
@@ -753,12 +753,12 @@
    "linhas": 859
   },
   {
-   "arquivo": "src/pages/Estoque.tsx",
-   "linhas": 847
+   "arquivo": "src/pages/AccountBasedSelling.tsx",
+   "linhas": 857
   },
   {
-   "arquivo": "src/pages/AccountBasedSelling.tsx",
-   "linhas": 843
+   "arquivo": "src/pages/Estoque.tsx",
+   "linhas": 847
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-health-monitor/index.ts",

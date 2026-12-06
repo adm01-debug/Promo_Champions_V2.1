@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6eccf134becbce652171c99d8c2627c28c356e85` (2026-12-06T13:03:49Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6ca13ea9d142b89da6f1b8a8d659845491456f8b` (2026-12-06T13:07:22Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4008 |
 | arquivos_codigo | 2839 |
-| linhas_codigo | 478975 |
+| linhas_codigo | 479038 |
 | rotas | 175 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -622,8 +622,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29206 nós · 82193 arestas · 1323 comunidades · grafo do commit `6eccf134`
-- comunidades maiores: schema.sql (553), Parcial (501) (495), Card (443), vitest (416), cn (404), Label (359), @tanstack/react-query (329), Parcial (325) (323), PageTransition (309), Input (309), Badge (276), public (273)
+- 29208 nós · 82195 arestas · 1308 comunidades · grafo do commit `6ca13ea9`
+- comunidades maiores: Card (720), schema.sql (574), Parcial (501) (495), lucide-react (432), Skeleton (415), Badge (412), vitest (409), Índice (395), getCorsHeaders (363), Parcial (325) (323), @tanstack/react-query (312), Label (308)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -811,6 +811,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 ## Últimos commits
+- 2026-12-06 `6ca13ea` fix: tela de contas estrategicas separa falha de leitura de base vazia (#1041)
 - 2026-12-06 `6eccf13` fix: tela de Estoque distingue falha de leitura de estoque zerado (#1040)
 - 2026-12-06 `51e1389` fix: tela de Orcamentos distingue falha de carga de lista vazia (#1039)
 - 2026-12-06 `ade68c2` fix: tela de Clientes distingue falha de consulta de base vazia (#1038)
@@ -825,7 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `b630f37` fix(ui): barra da temporada usa as datas reais da temporada (#1027)
 - 2026-12-06 `6fa0cba` fix(ui): pulso da Arena para de inventar horário e evento social (#1028)
 - 2026-12-06 `f5bd642` fix(ui): aba Performance do Sales Enablement usa dados reais (#1026)
-- 2026-12-06 `50b6aae` feat(ui): tela dos domínios liberados para webhook de saída (#1025)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
