@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/tooltip';
 import {
   CalendarDays,
-  Clock,
   TrendingUp,
   Sparkles,
   ChevronRight,
@@ -24,7 +23,35 @@ import {
   intensityColor,
 } from './purchaseIntelligenceHelpers';
 import { motion } from 'framer-motion';
-import { Badge } from '@/components/ui/badge';
+
+type CelulaDaMatriz = { revenue: number; deals: number };
+
+/**
+ * Quantas vezes a celula de maior receita supera a media das celulas com
+ * movimento, na propria matriz mes x dia da semana.
+ *
+ * Antes a tela afirmava um literal '3.4x maior que a media base', que nao saia
+ * de conta nenhuma. Devolve null quando ha menos de duas celulas com receita:
+ * com uma celula a comparacao com a media nao diz nada.
+ */
+export function multiplicadorDoPico(
+  grid: Record<string, CelulaDaMatriz>
+): { multiplicador: number; celulas: number } | null {
+  const receitas = Object.values(grid)
+    .map(c => c.revenue)
+    .filter(r => Number.isFinite(r) && r > 0);
+
+  if (receitas.length < 2) return null;
+
+  const media = receitas.reduce((soma, r) => soma + r, 0) / receitas.length;
+  if (media <= 0) return null;
+
+  const pico = Math.max(...receitas);
+  return {
+    multiplicador: Math.round((pico / media) * 10) / 10,
+    celulas: receitas.length,
+  };
+}
 
 export function SeasonalityHeatmap() {
   const { data, isLoading } = useGlobalSeasonality();
@@ -57,6 +84,8 @@ export function SeasonalityHeatmap() {
     const [m, d] = key.split('-').map(Number);
     return { month: MONTH_LABELS_PT[m - 1], dow: DOW_LABELS_PT[d], revenue: topVal };
   }, [matrix]);
+
+  const pico = useMemo(() => multiplicadorDoPico(matrix.grid), [matrix]);
 
   if (isLoading) return <Skeleton className="h-[600px] rounded-2xl" />;
 
@@ -195,21 +224,6 @@ export function SeasonalityHeatmap() {
                                       </span>
                                     </div>
                                   </div>
-
-                                  <div className="pt-2 border-t border-border/50">
-                                    <div className="flex items-center gap-2 text-[9px] font-bold text-muted-foreground uppercase">
-                                      <Clock className="h-3 w-3" /> Horário Recomendado
-                                    </div>
-                                    <div className="mt-1 text-xs font-medium text-foreground">
-                                      10:30h — 11:45h{' '}
-                                      <Badge
-                                        variant="outline"
-                                        className="text-[8px] h-3 ml-2"
-                                      >
-                                        IA Estima
-                                      </Badge>
-                                    </div>
-                                  </div>
                                 </motion.div>
                               </TooltipContent>
                             )}
@@ -236,9 +250,18 @@ export function SeasonalityHeatmap() {
             <p className="text-xs text-muted-foreground leading-relaxed">
               O heatmap de sazonalidade reflete o comportamento agregado de todo o
               ecossistema. Use estes picos para planejar campanhas de reativação massiva.
-              Células com maior densidade térmica indicam períodos onde a propensão ao
-              fechamento é <span className="text-primary font-bold">3.4x maior</span> que
-              a média base.
+              {pico ? (
+                <>
+                  {' '}
+                  No histórico atual, a célula de maior movimento concentra{' '}
+                  <span className="text-primary font-bold">
+                    {pico.multiplicador.toLocaleString('pt-BR')}x
+                  </span>{' '}
+                  a receita média das {pico.celulas} células com venda registrada.
+                </>
+              ) : (
+                ' Ainda não há células suficientes com venda registrada para comparar o pico com a média.'
+              )}
             </p>
           </div>
         </div>
