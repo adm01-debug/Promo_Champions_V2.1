@@ -14,7 +14,6 @@ import {
   Trophy,
   Flame,
   Calendar,
-  Cpu,
 } from 'lucide-react';
 import {
   useActivityGoalProgress,
@@ -273,12 +272,6 @@ export default function MetasAtividades() {
                   <div className="space-y-4 relative z-10">
                     <div className="flex flex-wrap items-center gap-3 mb-2">
                       <ArenaStatusBadge status="online" label="Arena de Operações Live" />
-                      <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 animate-pulse">
-                        <Cpu className="h-3 w-3 text-primary" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-primary">
-                          Sincronização Neural v14.0
-                        </span>
-                      </div>
                     </div>
 
                     <div className="relative">

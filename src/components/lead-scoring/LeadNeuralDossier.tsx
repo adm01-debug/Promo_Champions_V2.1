@@ -325,8 +325,7 @@ export const LeadNeuralDossier = ({ lead, isOpen, onClose }: LeadNeuralDossierPr
               <div className="flex items-center gap-2">
                 <Info className="h-3.5 w-3.5 text-muted-foreground/40" />
                 <span className="text-[9px] font-bold text-muted-foreground/40 uppercase tracking-[0.2em]">
-                  Data Source: Neural Analytics Engine v4.0.2 / Hash:{' '}
-                  {lead.id.substring(0, 8).toUpperCase()}
+                  Registro {lead.id.substring(0, 8).toUpperCase()}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/5 border border-primary/10">

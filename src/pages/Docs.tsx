@@ -160,7 +160,7 @@ const DocsPage = () => {
               <CardHeader>
                 <CardTitle className="text-section-title flex items-center gap-2">
                   <Zap className="h-5 w-5 text-primary" />
-                  PageTransition & Loading (Performance 10/10)
+                  PageTransition & Loading
                 </CardTitle>
                 <CardDescription>
                   Sistemas de orquestração visual para transições suaves e carregamento

@@ -174,7 +174,7 @@ const Index = () => {
         <title>Dashboard | Circuito de Vencedores</title>
         <meta
           name="description"
-          content="Acompanhe sua performance em tempo real no Circuito de Vencedores. KPIs de vendas, ranking competitivo e inteligência comercial 10/10."
+          content="Acompanhe sua performance em tempo real no Circuito de Vencedores. KPIs de vendas, ranking competitivo e inteligência comercial."
         />
         <meta
           name="keywords"

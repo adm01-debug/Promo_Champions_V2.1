@@ -11,7 +11,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLeadScoringMetrics } from '@/hooks/scoring/useLeadScoringMetrics';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BarChart3, TrendingUp, Info } from 'lucide-react';
+import { BarChart3, TrendingUp } from 'lucide-react';
 
 export function LeadScoreDistribution() {
   const { data, isLoading } = useLeadScoringMetrics();
@@ -128,12 +128,6 @@ export function LeadScoreDistribution() {
                 Cold
               </span>
             </div>
-          </div>
-          <div className="flex items-center gap-1 text-muted-foreground/60">
-            <Info className="h-3 w-3" />
-            <span className="text-[9px] font-bold italic uppercase tracking-tighter">
-              Engine v4.2 Predictive
-            </span>
           </div>
         </div>
       </CardContent>

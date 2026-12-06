@@ -175,7 +175,7 @@ export const PerformanceMonitor = memo(() => {
               />
             </div>
             <span className="text-[11px] font-mono font-bold tracking-widest uppercase text-muted-foreground/80">
-              Engine Health 2.1
+              Engine Health
             </span>
           </div>
           <div className="flex items-center gap-1 pointer-events-auto">

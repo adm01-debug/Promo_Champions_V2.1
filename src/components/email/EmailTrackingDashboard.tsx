@@ -101,10 +101,6 @@ export function EmailTrackingDashboard() {
           <div>
             <h1 className="text-page-title uppercase italic">Comms Intel</h1>
             <div className="flex items-center gap-3 mt-1">
-              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none">
-                Tracking System v1.2
-              </span>
-              <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
               <p className="text-[10px] text-primary font-bold uppercase tracking-wider">
                 MONITORING {stats?.total_sent || 0} OUTBOUND SIGNALS
               </p>
