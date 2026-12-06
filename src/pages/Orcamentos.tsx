@@ -77,7 +77,7 @@ export default function Orcamentos() {
   const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
   const { salesperson, user } = useAuth();
 
-  const { data: quotes, isLoading } = useQuotes(statusFilter);
+  const { data: quotes, isLoading, isError, refetch } = useQuotes(statusFilter);
   const { data: summary } = useQuoteSummary();
   const createQuote = useCreateQuote();
   const updateStatus = useUpdateQuoteStatus();
@@ -649,6 +649,20 @@ export default function Orcamentos() {
                   </Card>
                 ))}
               </div>
+            ) : isError ? (
+              <Card className="p-12 text-center border-dashed border-destructive/40">
+                <FileText className="h-12 w-12 mx-auto text-destructive/40 mb-4" />
+                <p className="text-destructive font-bold uppercase text-xs tracking-widest mb-2">
+                  Não foi possível carregar as propostas
+                </p>
+                <p className="text-sm text-muted-foreground mb-4">
+                  A lista não pôde ser lida agora. Isso não significa que você está sem
+                  proposta aberta.
+                </p>
+                <Button variant="outline" onClick={() => refetch()}>
+                  Tentar novamente
+                </Button>
+              </Card>
             ) : !quotes?.length ? (
               <Card className="p-12 text-center border-dashed">
                 <FileText className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />
