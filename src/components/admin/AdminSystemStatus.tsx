@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Zap,
   Database,
@@ -8,10 +9,12 @@ import {
   CheckCircle2,
   XCircle,
   BarChart3,
+  RotateCcw,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 interface AdminSystemStatusProps {
@@ -52,6 +55,32 @@ function cronJobStatus(j: CronJobStatus): 'ok' | 'erro' | 'pendente' | 'inativo'
 }
 
 export function AdminSystemStatus({ edgeStatus, queryMetrics }: AdminSystemStatusProps) {
+  const queryClient = useQueryClient();
+
+  // Religar a integração bloqueada era só pelo banco: a RPC existe com GRANT
+  // para authenticated desde 2026-07, e nenhuma tela a chamava.
+  const rearmar = useMutation({
+    mutationFn: async (circuitName: string) => {
+      const { error } = await supabase.rpc('fn_admin_reset_circuit', {
+        _circuit_name: circuitName,
+        _reason: 'rearmado_pelo_painel_admin',
+      });
+      if (error) throw error;
+      return circuitName;
+    },
+    onSuccess: circuitName => {
+      toast.success(`Integração "${circuitName}" religada`);
+      void queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+    },
+    onError: (err: unknown) => {
+      toast.error(
+        err instanceof Error && err.message
+          ? `Não foi possível religar: ${err.message}`
+          : 'Não foi possível religar a integração'
+      );
+    },
+  });
+
   const { data: cronJobs } = useQuery({
     queryKey: ['admin-edge-cron-status'],
     queryFn: async () => {
@@ -173,7 +202,19 @@ export function AdminSystemStatus({ edgeStatus, queryMetrics }: AdminSystemStatu
               {edgeStatus.openCircuits.map((circuit, i: number) => (
                 <div key={i} className="flex items-center gap-2 text-xs text-destructive">
                   <XCircle className="h-3 w-3" />
-                  {circuit.circuit_name}
+                  <span className="flex-1 truncate">{circuit.circuit_name}</span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-6 gap-1 px-2 text-[10px]"
+                    disabled={rearmar.isPending}
+                    onClick={() => rearmar.mutate(circuit.circuit_name)}
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    {rearmar.isPending && rearmar.variables === circuit.circuit_name
+                      ? 'Religando...'
+                      : 'Religar'}
+                  </Button>
                 </div>
               ))}
             </div>
