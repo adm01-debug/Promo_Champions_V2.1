@@ -204,21 +204,28 @@ export function useCadenceStats() {
     queryFn: async () => {
       const today = format(new Date(), 'yyyy-MM-dd');
 
-      const { count: prospectsInCadence } = await supabase
+      // Os tres `.error` eram descartados: falha de RLS ou de rede virava
+      // 0 prospect em cadencia, 0 tarefa concluida e 0 auto-pausada, com
+      // sucesso aparente na tela de Cadencias.
+      const { count: prospectsInCadence, error: erroProspects } = await supabase
         .from('prospect_cadences')
         .select('*', { count: 'exact', head: true })
         .eq('status', 'active');
+      if (erroProspects) throw erroProspects;
 
-      const { count: tasksCompletedToday } = await supabase
+      const { count: tasksCompletedToday, error: erroTarefas } = await supabase
         .from('cadence_tasks')
         .select('*', { count: 'exact', head: true })
         .eq('status', 'completed')
         .gte('completed_at', `${today}T00:00:00`)
         .lte('completed_at', `${today}T23:59:59`);
+      if (erroTarefas) throw erroTarefas;
 
-      const { data: autoPaused } = await supabase.rpc('get_auto_paused_count', {
-        _days: 7,
-      });
+      const { data: autoPaused, error: erroAutoPausadas } = await supabase.rpc(
+        'get_auto_paused_count',
+        { _days: 7 }
+      );
+      if (erroAutoPausadas) throw erroAutoPausadas;
 
       return {
         prospectsInCadence: prospectsInCadence || 0,
