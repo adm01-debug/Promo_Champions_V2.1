@@ -30,8 +30,19 @@ vi.mock('@/hooks/useUserRoles', () => ({
   useUserRoles: () => ({ isAdminOrManager }),
 }));
 
+const refetchAccounts = vi.fn();
+const estadoDasContas: { isError: boolean; data: Account[] } = {
+  isError: false,
+  data: [account],
+};
+
 vi.mock('@/hooks/abm/useAccounts', () => ({
-  useAccounts: () => ({ data: [account], isLoading: false }),
+  useAccounts: () => ({
+    data: estadoDasContas.data,
+    isLoading: false,
+    isError: estadoDasContas.isError,
+    refetch: refetchAccounts,
+  }),
   useAccountContacts: () => ({ data: [] }),
   useAccountPlan: () => ({ data: null, isLoading: false }),
   useUpdateAccountPlan: () => mutation(),
@@ -59,6 +70,8 @@ describe('AccountBasedSelling — editar/excluir conta', () => {
   beforeEach(() => {
     updateMutate.mockReset();
     deleteMutate.mockReset();
+    estadoDasContas.isError = false;
+    estadoDasContas.data = [account];
   });
 
   it('vendedor (dono) vê Editar mas não vê Excluir', () => {
@@ -105,5 +118,41 @@ describe('AccountBasedSelling — editar/excluir conta', () => {
     fireEvent.click(confirm!);
 
     expect(deleteMutate).toHaveBeenCalledWith('acc-1', expect.any(Object));
+  });
+});
+
+describe('AccountBasedSelling — falha de leitura das contas', () => {
+  beforeEach(() => {
+    refetchAccounts.mockReset();
+  });
+
+  it('mostra falha com nova tentativa, nao "Nenhuma conta cadastrada ainda"', () => {
+    estadoDasContas.isError = true;
+    estadoDasContas.data = [];
+    render(
+      <HelmetProvider>
+        <AccountBasedSelling />
+      </HelmetProvider>
+    );
+
+    expect(screen.getByText('Não foi possível carregar as contas.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Tentar novamente/ }));
+    expect(refetchAccounts).toHaveBeenCalled();
+    expect(screen.queryByText('Nenhuma conta cadastrada ainda.')).not.toBeInTheDocument();
+  });
+
+  it('mantem "Nenhuma conta cadastrada ainda" quando a consulta deu certo e veio vazia', () => {
+    estadoDasContas.isError = false;
+    estadoDasContas.data = [];
+    render(
+      <HelmetProvider>
+        <AccountBasedSelling />
+      </HelmetProvider>
+    );
+
+    expect(screen.getByText('Nenhuma conta cadastrada ainda.')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Não foi possível carregar as contas.')
+    ).not.toBeInTheDocument();
   });
 });
