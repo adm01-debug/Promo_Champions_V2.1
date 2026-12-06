@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Conquista de território e as CTEs de conversão do coaching param de ignorar
 -- a venda gravada como `closed`.
 --
@@ -83,16 +84,9 @@
 --
 -- E as vendas `closed` JÁ GRAVADAS não conquistam retroativamente: isso exige
 -- backfill, que é escrita de dado em produção e decisão do dono (AGENTS §5.8).
--- O trigger passa a cobrir UPDATE das três colunas que decidem o resultado do
--- handler (status -> deal_status, amount -> SUM, salesperson_id -> dono). Sem
--- isso, editar o valor de uma venda fechada deixava o território com o número
--- velho: a venda mudava, o total não. Resgatado da #908
--- (20261202220000_conquista_recomputa_e_cobre_update.sql), do outro agente.
--- `deal_status` fica de fora da lista por ser coluna GENERATED — muda sempre
--- junto com `status`.
 DROP TRIGGER IF EXISTS tr_territory_conquest ON public.sales;
 CREATE TRIGGER tr_territory_conquest
-  AFTER INSERT OR UPDATE OF status, amount, salesperson_id ON public.sales
+  AFTER INSERT ON public.sales
   FOR EACH ROW
   WHEN (NEW.deal_status = 'completed'::public.deal_status)
   EXECUTE FUNCTION private.handle_territory_conquest();
@@ -113,8 +107,6 @@ DECLARE
     v_top_revenue NUMERIC;
     v_top_deals INTEGER;
     v_current_owner_id UUID;
-    v_total_revenue NUMERIC;
-    v_total_deals INTEGER;
 BEGIN
     -- Venda sem território não conquista nada.
     IF NEW.territory_id IS NULL THEN
@@ -123,31 +115,16 @@ BEGIN
 
     v_territory_id := NEW.territory_id;
 
-    -- Totais do território RECOMPUTADOS do zero, não somados. A versão anterior
-    -- fazia `total_revenue + NEW.amount`, o que só está certo no INSERT e só se
-    -- nenhum outro caminho já tiver contado a venda: com o trigger cobrindo
-    -- UPDATE (acima) e com tr_sync_territory delegando para
-    -- private.sincronizar_territorio (migration irmã), somar duplicaria a
-    -- receita. Resgatado da #908 (20261202220000_conquista_recomputa_e_cobre_update.sql).
-    SELECT COALESCE(SUM(amount), 0), COUNT(*)::INTEGER
-      INTO v_total_revenue, v_total_deals
-      FROM public.sales
-     WHERE territory_id = v_territory_id
-       AND deal_status = 'completed'::public.deal_status;
-
+    -- Atualiza os totais do território
     UPDATE public.territories
-    SET total_revenue = v_total_revenue,
-        total_deals = v_total_deals,
+    SET total_revenue = total_revenue + NEW.amount,
+        total_deals = total_deals + 1,
         updated_at = now()
     WHERE id = v_territory_id
     RETURNING current_owner_id INTO v_current_owner_id;
 
     -- Vendedor com a maior receita ganha no território. `deal_status` cobre
     -- completed/won/closed; `status` cru deixava as vendas `closed` de fora.
-    -- `salesperson_id IS NOT NULL` é obrigatório: sem ele o grupo NULL (vendas
-    -- sem vendedor) ganha o ORDER BY quando é a maior receita, e o território
-    -- fica sem dono. A #908 mediu a divergência contra a função irmã, com a
-    -- mesma população: 9000,00/2/(sem dono) por ID contra 9000,00/2/Bruno por NOME.
     SELECT salesperson_id, revenue, deals
       INTO v_top_salesperson_id, v_top_revenue, v_top_deals
     FROM (
@@ -157,7 +134,6 @@ BEGIN
         FROM public.sales
         WHERE territory_id = v_territory_id
           AND deal_status = 'completed'::public.deal_status
-          AND salesperson_id IS NOT NULL
         GROUP BY salesperson_id
         ORDER BY revenue DESC
         LIMIT 1
