@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e0ce9272fd336d7282e7b17f6c392cab78c5b495",
+  "commit": "d4aae7aa89476b97a5a92b2b713a360b4116ce69",
   "branch": "main",
-  "data_commit": "2026-12-06T13:34:41-03:00",
+  "data_commit": "2026-12-06T17:00:32Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d4aae7a",
+    "data": "2026-12-06",
+    "assunto": "chore(main): release 1.13.0 (#985)"
+   },
    {
     "sha": "e0ce927",
     "data": "2026-12-06",
@@ -126,11 +131,6 @@
     "sha": "c1ea178",
     "data": "2026-12-06",
     "assunto": "fix: historico de alertas SDR separa falha de leitura de periodo vazio (#1048)"
-   },
-   {
-    "sha": "6235c05",
-    "data": "2026-12-06",
-    "assunto": "fix: mapa do comite usa stakeholders reais no resumo (#1047)"
    }
   ],
   "arquivos_mudados_7d": 759,
@@ -198,32 +198,32 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 16
+    "arquivo": "package-lock.json",
+    "mudancas": 17
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 16
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 15
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 15
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 15
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 14
-   },
-   {
     "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 10
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "arquivo": "CHANGELOG.md",
     "mudancas": 9
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 8
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 9
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 281
+    "commits": 280
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 14
+    "commits": 15
    },
    {
     "autor": "dependabot[bot]",

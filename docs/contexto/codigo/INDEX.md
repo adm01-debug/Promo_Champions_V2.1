@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e0ce9272fd336d7282e7b17f6c392cab78c5b495` (2026-12-06T13:34:41-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d4aae7aa89476b97a5a92b2b713a360b4116ce69` (2026-12-06T17:00:32Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -622,19 +622,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29353 nós · 82619 arestas · 1342 comunidades · grafo do commit `e0ce9272`
-- comunidades maiores: schema.sql (590), CardContent (497), Parcial (501) (495), Badge (446), Input (382), Button (350), getCorsHeaders (328), Parcial (325) (323), badge.tsx (297), formatBRL (282), public (269), @tanstack/react-query (266)
+- 29356 nós · 82622 arestas · 1362 comunidades · grafo do commit `d4aae7aa`
+- comunidades maiores: Button (934), Card (915), Badge (699), schema.sql (585), Parcial (501) (496), Índice (395), @tanstack/react-query (328), Parcial (325) (323), date-fns (302), getCorsHeaders (280), public (277), ref_npm_supabase (240)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (16)
-- package-lock.json (16)
+- package-lock.json (17)
+- docs/qa/05-PROGRESSO.md (15)
+- package.json (15)
 - src/integrations/supabase/types.ts (15)
-- package.json (14)
 - src/routes/AppRoutes.tsx (10)
+- CHANGELOG.md (9)
 - src/components/layout/sidebar/sidebarMenuData.ts (9)
-- CHANGELOG.md (8)
 - scripts/run-sql-tests.sh (8)
 - src/routes/routeAccess.ts (8)
 - src/routes/lazyPages.ts (7)
@@ -749,7 +749,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/ENVIRONMENTS.md` — GitHub Environments — Modelo de Segurança (73 linhas)
 - `.github/pull_request_template.md` (84 linhas)
 - `AGENTS.md` — AGENTS.md — Promo_Champions_V2.1 (87 linhas)
-- `CHANGELOG.md` — Changelog (431 linhas)
+- `CHANGELOG.md` — Changelog (487 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CODE_OF_CONDUCT.md` — Código de Conduta — Promo Champions (38 linhas)
 - `CONTRIBUTING.md` — Contribuindo com Promo Champions v2 (78 linhas)
@@ -808,9 +808,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - subpastas de docs/: docs/auditoria (50), docs/estado (19), docs/runbooks (18), docs/agentes (12), docs/decisions (11), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/qa (8), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
-- CHANGELOG topo: [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
+- CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-06 `d4aae7a` chore(main): release 1.13.0 (#985)
 - 2026-12-06 `e0ce927` fix(race): rivalidades voltam a aparecer na arena (#1073)
 - 2026-12-06 `871a9b8` fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)
 - 2026-12-06 `9a79259` fix: roi por vendedor nao mostra numero zerado nem venda apagada (#1071)
@@ -825,7 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `5006eee` fix: notificacoes separa falha de leitura de lista vazia (#1065)
 - 2026-12-06 `0bc37fc` fix: bi deixa de contar venda excluida como faturamento (#1060)
 - 2026-12-06 `e9ab140` fix: falha de leitura nao vira premiacao vazia no admin (#1058)
-- 2026-12-06 `ec97b30` feat: taxa de conversao por mes deixa de ser zero e ganha tela no BI (#1056)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

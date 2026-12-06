@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e0ce9272fd336d7282e7b17f6c392cab78c5b495",
+  "sha": "d4aae7aa89476b97a5a92b2b713a360b4116ce69",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 16:42 UTC",
+  "generated_at": "2026-12-06 17:18 UTC",
   "files_total": 4049,
   "code_files": 3665,
   "code_lines": 526359
@@ -317810,10 +317810,22 @@
   }
  },
  "git": {
-  "sha": "e0ce9272fd336d7282e7b17f6c392cab78c5b495",
+  "sha": "d4aae7aa89476b97a5a92b2b713a360b4116ce69",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d4aae7a",
+    "date": "2026-12-06",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.13.0 (#985)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "e0ce927",
     "date": "2026-12-06",
@@ -318127,16 +318139,6 @@
      "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
      "src/hooks/win-loss/useNextBestWinLossDeal.ts"
     ]
-   },
-   {
-    "sha": "018af19",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: painel de SLA conta so negocio aberto, sem ganho nem perdido (#1042)",
-    "files": [
-     "src/hooks/useDealSLAs.test.ts",
-     "src/hooks/useDealSLAs.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -318165,12 +318167,20 @@
     2
    ],
    [
-    "src/hooks/useDealSLAs.test.ts",
-    2
+    ".release-please-manifest.json",
+    1
    ],
    [
-    "src/hooks/useDealSLAs.ts",
-    2
+    "CHANGELOG.md",
+    1
+   ],
+   [
+    "package-lock.json",
+    1
+   ],
+   [
+    "package.json",
+    1
    ],
    [
     "src/components/race/RaceLeaderboardSidebar.tsx",
@@ -318210,14 +318220,6 @@
    ],
    [
     "src/pages/ROIDashboard.tsx",
-    1
-   ],
-   [
-    "supabase/functions/scheduled-reports-runner/entidade.ts",
-    1
-   ],
-   [
-    "supabase/functions/scheduled-reports-runner/entidade_test.ts",
     1
    ]
   ]
