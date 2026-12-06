@@ -6849,9 +6849,9 @@
   },
   {
    "modulo": "components/purchase-intelligence",
-   "arquivos": 12,
-   "testes": 7,
-   "linhas": 2862,
+   "arquivos": 13,
+   "testes": 8,
+   "linhas": 2961,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

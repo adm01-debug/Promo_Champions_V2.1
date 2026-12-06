@@ -5242,6 +5242,7 @@
   ],
   "src/components/purchase-intelligence/ClientPurchaseHistory.tsx": [
    "src/components/orders/orderHelpers.ts",
+   "src/components/purchase-intelligence/desempenhoDoPedido.ts",
    "src/components/purchase-intelligence/purchaseIntelligenceHelpers.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",

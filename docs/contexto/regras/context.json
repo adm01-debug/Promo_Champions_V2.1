@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ffb12d16c642ceb39a1c11d9f9d9361a05679eff",
+  "sha": "c45431304d2189bcb267c579c92eb53a555ff42e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 13:19 UTC",
-  "files_total": 4014,
-  "code_files": 3630,
-  "code_lines": 522582
+  "generated_at": "2026-12-06 13:22 UTC",
+  "files_total": 4016,
+  "code_files": 3632,
+  "code_lines": 522785
  },
  "version": "1.3.2",
- "facts_hash": "083a39d1af98e0d4",
+ "facts_hash": "7a8652f08ca9bc60",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -436,7 +436,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1477,
-   ".ts": 1279,
+   ".ts": 1281,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -98610,7 +98610,7 @@
      "get_client_purchase_heatmap",
      "get_purchase_intelligence_summary"
     ],
-    "deps_count": 46
+    "deps_count": 47
    },
    {
     "path": "/inteligencia-preditiva",
@@ -105752,7 +105752,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1314,
+  "components_count": 1316,
   "hooks": [
    {
     "name": "useContacts",
@@ -109849,8 +109849,8 @@
   },
   {
    "module": "src/components",
-   "files": 1314,
-   "lines": 204216,
+   "files": 1316,
+   "lines": 204419,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -159829,6 +159829,12 @@
     "body": "// Sem fallback sintético: só exibimos pontos medidos no histórico real. const chartData = useMemo(() => data ?? [], [data]); const hasData = chartData.length > 0 && optimalPrice != null; const optPrice = optimalPrice ?? 0; return ( <Card className=\"glass border-white/5 overflow-hidden shadow-2xl bg-slate-950/40 relative\"> {/* Background Decor */} <div className=\"absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_50%_120%,rgba(var(--primary),0.1),transparent)] pointer-events-none …"
    },
    {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.ts",
+    "name": "totalUtilizavel",
+    "params": "total: number | null | undefined",
+    "body": "if (total === null || total === undefined) return null; const valor = Number(total); return Number.isFinite(valor) ? valor : null;"
+   },
+   {
     "file": "src/components/purchase-intelligence/resumoFinanceiro.ts",
     "name": "taxaDeRecompra",
     "params": "vendas: VendaDoResumo[]",
@@ -160863,6 +160869,10 @@
    {
     "file": "src/components/pipeline/StagnantDealAlert.tsx",
     "line": "return Math.floor((Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60 * 24));"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.ts",
+    "line": "return Math.round((decidido - criado) / (1000 * 60 * 60 * 24));"
    },
    {
     "file": "src/components/race/Fireworks.tsx",
@@ -163197,10 +163207,6 @@
    {
     "file": "src/components/pricing/RevenueLeakageCard.tsx",
     "line": "transition={{ delay: i * 0.1 }}"
-   },
-   {
-    "file": "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
-    "line": "+12.4% no ticket médio"
    },
    {
     "file": "src/components/purchase-intelligence/EmptyStateGuide.tsx",
@@ -166195,6 +166201,58 @@
    {
     "file": "src/components/purchase-intelligence/SeasonalityHeatmap.test.ts",
     "name": "não devolve o 3.4x fixo que a tela afirmava"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "variacaoContraMediaDosOutros"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "compara o total do pedido com a media dos demais pedidos do cliente"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "nao devolve o 12.4 da maquete quando o dado e outro"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "devolve null com um pedido so, em vez de inventar comparacao"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "devolve null quando a media dos outros e zero"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "ignora total nao numerico dos outros pedidos"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "diasAteDecisaoDeCredito"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "conta os dias entre criacao e decisao de credito"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "devolve null sem decisao registrada, em vez do "
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "devolve null quando a decisao e anterior a criacao"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "textos"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "mostra o sinal da variacao"
+   },
+   {
+    "file": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    "name": "usa singular, plural e mesmo dia na janela de credito"
    },
    {
     "file": "src/components/purchase-intelligence/resumoFinanceiro.test.ts",
@@ -253924,12 +253982,9 @@
   },
   "src/components/purchase-intelligence/ClientPurchaseHistory.tsx": {
    "path": "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
-   "lines": 540,
+   "lines": 563,
    "exports": [
     "function ClientPurchaseHistory"
-   ],
-   "percents": [
-    "+12.4% no ticket médio"
    ]
   },
   "src/components/purchase-intelligence/ClientSelector.tsx": {
@@ -254188,6 +254243,48 @@
    ],
    "percents": [
     "{cell && cell.revenue > matrix.max * 0.7 && ("
+   ]
+  },
+  "src/components/purchase-intelligence/desempenhoDoPedido.test.ts": {
+   "path": "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+   "lines": 104,
+   "is_test": true,
+   "tests": [
+    "variacaoContraMediaDosOutros",
+    "compara o total do pedido com a media dos demais pedidos do cliente",
+    "nao devolve o 12.4 da maquete quando o dado e outro",
+    "devolve null com um pedido so, em vez de inventar comparacao",
+    "devolve null quando a media dos outros e zero",
+    "ignora total nao numerico dos outros pedidos",
+    "diasAteDecisaoDeCredito",
+    "conta os dias entre criacao e decisao de credito",
+    "devolve null sem decisao registrada, em vez do ",
+    "devolve null quando a decisao e anterior a criacao",
+    "textos",
+    "mostra o sinal da variacao",
+    "usa singular, plural e mesmo dia na janela de credito"
+   ]
+  },
+  "src/components/purchase-intelligence/desempenhoDoPedido.ts": {
+   "path": "src/components/purchase-intelligence/desempenhoDoPedido.ts",
+   "lines": 76,
+   "exports": [
+    "interface PedidoParaDesempenho",
+    "function variacaoContraMediaDosOutros",
+    "function diasAteDecisaoDeCredito",
+    "function textoDaVariacao",
+    "function textoDaJanelaDeCredito"
+   ],
+   "doc": "Indicadores do painel \"Análise de Performance\" do pedido. Antes os dois blocos eram literais de maquete: `+12.4% no ticket médio` e `Fechamento em 4 dias (Fast-track)` apareciam iguais para qualquer cliente e qualquer pedido, sem ler `orders`. Aqui a conta sai do dado do proprio cliente e devolve `n …",
+   "calc_fns": [
+    {
+     "name": "totalUtilizavel",
+     "params": "total: number | null | undefined",
+     "body": "if (total === null || total === undefined) return null; const valor = Number(total); return Number.isFinite(valor) ? valor : null;"
+    }
+   ],
+   "temporal": [
+    "return Math.round((decidido - criado) / (1000 * 60 * 60 * 24));"
    ]
   },
   "src/components/purchase-intelligence/purchaseIntelligenceHelpers.ts": {
@@ -316127,10 +316224,21 @@
   }
  },
  "git": {
-  "sha": "ffb12d16c642ceb39a1c11d9f9d9361a05679eff",
+  "sha": "c45431304d2189bcb267c579c92eb53a555ff42e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "c454313",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: analise de performance do pedido usa dado do cliente (#1044)",
+    "files": [
+     "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
+     "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+     "src/components/purchase-intelligence/desempenhoDoPedido.ts"
+    ]
+   },
    {
     "sha": "ffb12d1",
     "date": "2026-12-06",
@@ -316470,24 +316578,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "007abe1",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "docs: auditoria consolidada do que falta para concluir o sistema (05/12) (#981)",
-    "files": [
-     "docs/auditoria/auditoria-consolidada-2026-12-05/README.md",
-     "docs/auditoria/auditoria-consolidada-2026-12-05/decisoes-do-dono.md",
-     "docs/auditoria/auditoria-consolidada-2026-12-05/delta-merges-05-12.csv",
-     "docs/auditoria/auditoria-consolidada-2026-12-05/fechados-hoje.csv",
-     "docs/auditoria/auditoria-consolidada-2026-12-05/inventario-edge-functions.csv",
-     "docs/auditoria/auditoria-consolidada-2026-12-05/itens.csv",
-     "docs/auditoria/auditoria-consolidada-2026-12-05/plano-qa-255-etapas.csv",
-     "docs/auditoria/auditoria-consolidada-2026-12-05/por-modulo.md",
-     "docs/auditoria/auditoria-consolidada-2026-12-05/quebrado-agora.md",
-     "docs/auditoria/auditoria-consolidada-2026-12-05/refutados.csv"
-    ]
    }
   ],
   "hot_files": [
@@ -316502,6 +316592,18 @@
    [
     "src/hooks/useWeeklyComparison.ts",
     2
+   ],
+   [
+    "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
+    1
+   ],
+   [
+    "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
+    1
+   ],
+   [
+    "src/components/purchase-intelligence/desempenhoDoPedido.ts",
+    1
    ],
    [
     "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
@@ -316557,18 +316659,6 @@
    ],
    [
     "src/pages/EmailAnalyticsPage.tsx",
-    1
-   ],
-   [
-    "src/components/dashboard/widgets/PipelineFunnelWidget.tsx",
-    1
-   ],
-   [
-    "src/components/dashboard/widgets/pipelineFunnel.test.ts",
-    1
-   ],
-   [
-    "src/components/dashboard/widgets/pipelineFunnel.ts",
     1
    ]
   ]

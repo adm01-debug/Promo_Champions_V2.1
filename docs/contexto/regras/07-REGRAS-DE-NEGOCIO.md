@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ffb12d16c6` · branch `main` · 2026-12-06 13:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c45431304d` · branch `main` · 2026-12-06 13:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2226,6 +2226,10 @@ _nenhum item encontrado_
   ```
   // Sem fallback sintético: só exibimos pontos medidos no histórico real. const chartData = useMemo(() => data ?? [], [data]); const hasData = chartData.length > 0 && optimalPrice != null; const optPrice = optimalPrice ?? 0; return ( <Card className="glass border-white/5 overflow-hidden shadow-2xl bg-slate-950/40 relative"> {/* Background Decor */} <div className="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_50%_120%,rgba(var(--primary),0.1),transparent)] pointer-events-none …
   ```
+- **totalUtilizavel(total: number | null | undefined)** — `src/components/purchase-intelligence/desempenhoDoPedido.ts`
+  ```
+  if (total === null || total === undefined) return null; const valor = Number(total); return Number.isFinite(valor) ? valor : null;
+  ```
 - **taxaDeRecompra(vendas: VendaDoResumo[])** — `src/components/purchase-intelligence/resumoFinanceiro.ts`
   ```
   const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };
@@ -2942,7 +2946,6 @@ _nenhum item encontrado_
 | `marginErosion={data.leakage_segments?.erosion ?? k.revenue_lost * 0.15}` | `src/components/pricing/PricingIntelligenceHub.tsx` |
 | `delay: i * 0.2,` | `src/components/pricing/RevenueLeakageCard.tsx` |
 | `transition={{ delay: i * 0.1 }}` | `src/components/pricing/RevenueLeakageCard.tsx` |
-| `+12.4% no ticket médio` | `src/components/purchase-intelligence/ClientPurchaseHistory.tsx` |
 | `transition={{ delay: 0.2 + i * 0.1 }}` | `src/components/purchase-intelligence/EmptyStateGuide.tsx` |
 | `if (cell.totalRevenue < avgMonthly * 0.3 && avgMonthly > 1000) cell.anomaly = 'low';` | `src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx` |
 | `transition={{ delay: idx * 0.02 }}` | `src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx` |
@@ -3087,7 +3090,8 @@ _nenhum item encontrado_
 | `* Default `1` (≈68% de cobertura). Presets úteis:` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `* INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50%` | `src/lib/analytics.ts` |
 | `* 20 – 40% → saudável (warning)` | `src/lib/markupHelpers.ts` |
-| … +83 linhas — lista completa em `context.json` | |
+| `* < 20% → crítico (destructive)` | `src/lib/markupHelpers.ts` |
+| … +82 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -3441,6 +3445,7 @@ _nenhum item encontrado_
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/pipeline/DealSummaryCard.tsx` |
 | `(Date.now() - new Date(updatedAt).getTime()) / (1000 * 60 * 60 * 24)` | `src/components/pipeline/SLACountdown.tsx` |
 | `return Math.floor((Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60 * 24));` | `src/components/pipeline/StagnantDealAlert.tsx` |
+| `return Math.round((decidido - criado) / (1000 * 60 * 60 * 24));` | `src/components/purchase-intelligence/desempenhoDoPedido.ts` |
 | `const timer = window.setTimeout(() => setBursts([]), 2400);` | `src/components/race/Fireworks.tsx` |
 | `const t = window.setTimeout(() => setZoomActive(false), 2000);` | `src/components/race/RaceArena.tsx` |
 | `const t1 = window.setTimeout(() => setShowFinaleFlag(false), 2200);` | `src/components/race/RaceArena.tsx` |
@@ -3690,8 +3695,7 @@ _nenhum item encontrado_
 | `const since = new Date(Date.now() - windowH * 60 * 60 * 1000).toISOString();` | `supabase/functions/edge-retry-threshold-alert/index.ts` |
 | `const expiresAt = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();` | `supabase/functions/forecast-narrative/index.ts` |
 | `const HIT_TTL_MS = 90 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
-| `const MISS_TTL_MS = 14 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
-| … +178 linhas — lista completa em `context.json` | |
+| … +179 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4411,7 +4415,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2587 testes em 347 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2600 testes em 348 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4459,6 +4463,7 @@ _nenhum item encontrado_
 | `src/test/regressions.test.ts` | 14 | Regression: ABC Analysis · handles empty performance array · handles zero total revenue · classifies by Pareto 80/15/5 … |
 | `src/test/smoke-target-helpers.test.ts` | 14 | isAccessDenied · detecta códigos de negação do PostgREST · detecta mensagens de RLS/JWT · ignora erros não relacionados a acesso … |
 | `scripts/graphify/graphify-utils.test.mjs` | 13 | aceita caminho dentro da raiz e recusa travessia · valida inteiro positivo · exige a versão completa e exata do Graphify · recusa arestas órfãs e ids repetidos … |
+| `src/components/purchase-intelligence/desempenhoDoPedido.test.ts` | 13 | variacaoContraMediaDosOutros · compara o total do pedido com a media dos demais pedidos do cliente · nao devolve o 12.4 da maquete quando o dado e outro · devolve null com um pedido so, em vez de inventar comparacao … |
 | `src/hooks/email/campaignDeliveryHelpers.test.ts` | 13 | campaignDeliveryHelpers · toFiniteNumber trata nulos, strings e NaN · normalizeDeliveryRow preenche defaults seguros · failureRate calcula sobre o total processado … |
 | `src/hooks/email/emailOptOutMetricsHelpers.test.ts` | 13 | aggregateOptOutMetrics · retorna estrutura vazia coerente sem registros · conta janelas de 7 e 30 dias corretamente · calcula delta percentual contra os 7 dias anteriores … |
 | `src/hooks/sales/useSalesEnablement.test.tsx` | 13 | useSalesEnablement — editar, arquivar e reativar materiais · lista só materiais ativos por padrão e só arquivados quando pedido · edita pelo id e grava campos vazios como null · falha ao editar quando a RLS bloqueia (0 linhas) … |
@@ -4714,8 +4719,7 @@ _nenhum item encontrado_
 | `tests/e2e/quote-to-sale-error-payload-ui.spec.ts` | 3 | Payload de erro padronizado + toast UI (TOTAL_MISMATCH, FORBIDDEN) · TOTAL_MISMATCH: RPC devolve [TOTAL_MISMATCH] e UI mostra mensagem padronizada · FORBIDDEN: RPC devolve [FORBIDDEN] e UI mostra mensagem padronizada |
 | `tests/e2e/quote-to-sale-seq-no-advance.spec.ts` | 3 | Sequence: falha de conversão não avança sequence · TOTAL_MISMATCH: sequence estável e zero orders/sales · FORBIDDEN: sequence estável e zero orders/sales |
 | `tests/e2e/quote-to-sale-won-path.spec.ts` | 3 | Path novo (won): RPC cria ORC-* e avança sequence · won: 1 conversão gera ORC-* e sequence +1 · won x3 quotes independentes: sequence avança exatamente +3, números únicos |
-| `tests/e2e/smoke.spec.ts` | 3 | Smoke Tests · should load the home page · should redirect to auth if not logged in |
-| … +47 linhas — lista completa em `context.json` | | |
+| … +48 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

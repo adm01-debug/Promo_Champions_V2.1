@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ffb12d16c642ceb39a1c11d9f9d9361a05679eff",
+  "commit": "c45431304d2189bcb267c579c92eb53a555ff42e",
   "branch": "main",
-  "data_commit": "2026-12-06T13:18:48Z",
+  "data_commit": "2026-12-06T13:21:08Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c454313",
+    "data": "2026-12-06",
+    "assunto": "fix: analise de performance do pedido usa dado do cliente (#1044)"
+   },
    {
     "sha": "ffb12d1",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "709267b",
     "data": "2026-12-06",
     "assunto": "fix(ci): auto-apply aplica migrations em ordem e falha quando uma falha (#986)"
-   },
-   {
-    "sha": "2bbbe82",
-    "data": "2026-12-06",
-    "assunto": "fix(db): conquista de territorio e conversao do coaching usam deal_status (#906/#908) (#997)"
    }
   ],
-  "arquivos_mudados_7d": 701,
+  "arquivos_mudados_7d": 703,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "src/components/purchase-intelligence",
-    "mudancas": 34
+    "mudancas": 37
    },
    {
     "pasta": "src/components/bi",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 30
+    "mudancas": 29
    },
    {
     "arquivo": "package-lock.json",
@@ -222,10 +222,6 @@
     "mudancas": 11
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 9
-   },
-   {
     "arquivo": "src/routes/routeAccess.ts",
     "mudancas": 9
    },
@@ -235,6 +231,10 @@
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 8
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4010,
-  "arquivos_codigo": 2841,
-  "linhas_codigo": 479207,
+  "arquivos_total": 4012,
+  "arquivos_codigo": 2843,
+  "linhas_codigo": 479410,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 397,
+  "testes": 398,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1314,
-   "linhas": 204217
+   "arquivos": 1316,
+   "linhas": 204420
   },
   "src/config": {
    "arquivos": 7,

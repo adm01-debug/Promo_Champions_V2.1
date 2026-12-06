@@ -11063,7 +11063,7 @@
     "ClientPurchaseHistory"
    ],
    "export_default": null,
-   "linhas": 540,
+   "linhas": 563,
    "dominio": "components/purchase-intelligence",
    "hooks_locais": [
     "usePurchaseHistory"
