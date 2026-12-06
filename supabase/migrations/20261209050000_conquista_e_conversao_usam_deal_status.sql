@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Conquista de território e as CTEs de conversão do coaching param de ignorar
 -- a venda gravada como `closed`.
 --
