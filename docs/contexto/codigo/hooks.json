@@ -11722,7 +11722,7 @@
    "hooks_exportados": [
     "useWeeklyComparison"
    ],
-   "linhas": 118,
+   "linhas": 177,
    "dominio": "hooks",
    "tabelas": [
     "activities",

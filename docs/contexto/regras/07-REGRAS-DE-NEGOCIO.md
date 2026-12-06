@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `641f132eb0` · branch `main` · 2026-12-06 10:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b4fe49b9bf` · branch `main` · 2026-12-06 12:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4410,7 +4410,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2526 testes em 340 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2539 testes em 340 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4439,6 +4439,7 @@ _nenhum item encontrado_
 | `src/lib/workflows/nos.test.ts` | 18 | vocabulário front × edge · oferece exatamente as ações que o executor suporta · oferece estágios de venda reais · tipoDoNo … |
 | `tests/e2e/pages-crm-core.spec.ts` | 18 | Vendas — Deals Pipeline · carrega heading e filtros · title da página correto · Clientes — Client Hub … |
 | `src/components/gamification/decidirCelebracao.test.ts` | 17 | decidirLevelUp · celebra quando o nivel realmente sobe · NAO celebra quando ganha XP sem trocar de nivel · NAO celebra quando falta o XP antigo — o caso do REPLICA IDENTITY default … |
+| `src/hooks/useWeeklyComparison.test.ts` | 17 | primeiroErroDeConsulta · devolve null quando nenhuma consulta falhou · devolve o primeiro erro encontrado · devolve null com a lista vazia … |
 | `src/lib/orderTracking/stages.test.ts` | 17 | stages catálogo · OPERATIONAL_STAGES tem 8 estágios com order 1-8 · FINANCIAL_STAGES tem 4 estágios · POST_SALE_STAGES tem 3 estágios … |
 | `src/components/pipeline/motivoDePerda.test.ts` | 16 | vocabulario · tem  · pede concorrente so nos dois motivos que citam concorrente · pede detalhe so em  … |
 | `src/components/reporting/funnelReportHelpers.test.ts` | 16 | funnelReportHelpers.computeStageDeltas · calcula delta absoluto, percentual, valor e conversão por estágio · trata previous ausente como zero (novo estágio ganha 100%) · retorna 0% quando previous é 0 e current também … |
@@ -4638,7 +4639,6 @@ _nenhum item encontrado_
 | `src/hooks/useMFA.test.ts` | 4 | useMFA.setupSMS · anuncia o envio apenas quando a entrega confirma o envio · não afirma envio quando o canal SMS não está configurado · não afirma envio quando o provedor falha |
 | `src/hooks/useQuotes.sincronizacao.guard.test.ts` | 4 | useQuotes — sincronização com o pipeline é do banco · não chama transition_sale_status · não reintroduz o mapeamento divergente do front · segue atualizando a tabela quotes (o conserto não tirou a escrita) |
 | `src/hooks/useVictoryFeed.test.tsx` | 4 | useVictoryFeed — comentários próprios · edita o conteúdo do comentário pelo id · exclui o comentário pelo id · falha com toast de erro quando o RLS não afeta nenhuma linha |
-| `src/hooks/useWeeklyComparison.test.ts` | 4 | primeiroErroDeConsulta · devolve null quando nenhuma consulta falhou · devolve o primeiro erro encontrado · devolve null com a lista vazia |
 | `src/hooks/cadences/useTodaysCadenceTasks.test.ts` | 4 | tarefas de cadência pausada/cancelada · useTodaysCadenceTasks só lista tarefa de cadência ativa · useTodaysCadenceTasks usa !inner: a tarefa sai da lista em vez de vir sem o pai · useTodaysQuoteCadenceTasks não conta tarefa de cadência pausada no badge do topo |
 | `src/hooks/gamification/useWeeklyChallenges.test.tsx` | 4 | useDeactivateWeeklyChallenge · desativa via is_active=false (soft-delete) e invalida a lista · trata 0 linhas afetadas (bloqueio de RLS) como erro · propaga erro do Supabase com toast |
 | `src/hooks/pipeline/useWeeklyWonDeals.test.tsx` | 4 | useWeeklyWonDeals · conta vendas ganhas não excluídas fechadas nos últimos 7 dias · retorna 0 quando o banco não devolve contagem · propaga erro do banco em vez de inventar número |

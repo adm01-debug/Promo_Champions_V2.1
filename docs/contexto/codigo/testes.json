@@ -1969,11 +1969,11 @@
   {
    "arquivo": "src/hooks/useWeeklyComparison.test.ts",
    "tipo": "unit",
-   "linhas": 21,
+   "linhas": 146,
    "testa": [
     "src/hooks/useWeeklyComparison.ts"
    ],
-   "casos": 3
+   "casos": 13
   },
   {
    "arquivo": "src/hooks/voice/transcricaoNoServidor.test.ts",
