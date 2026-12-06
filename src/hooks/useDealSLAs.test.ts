@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { statusesDeSla } from './useDealSLAs';
+import {
+  DEFAULT_SLA_CONFIGS,
+  configsDeSla,
+  statusesDeSla,
+  type PoliticaDeSla,
+} from './useDealSLAs';
 
 const AGORA = new Date('2026-12-06T12:00:00Z');
 
@@ -59,5 +64,67 @@ describe('statusesDeSla', () => {
 
   it('ignora etapa sem prazo definido em vez de inventar um', () => {
     expect(statusesDeSla([venda('a', 'prospecting', 300)], [], AGORA)).toEqual([]);
+  });
+});
+
+function politica(p: Partial<PoliticaDeSla> & { stage: string }): PoliticaDeSla {
+  return {
+    max_hours: 8,
+    warning_hours: 4,
+    is_active: true,
+    description: null,
+    ...p,
+  };
+}
+
+describe('configsDeSla', () => {
+  it('usa o prazo da tabela, nao o do codigo', () => {
+    const configs = configsDeSla([
+      politica({ stage: 'lead', max_hours: 8, warning_hours: 4 }),
+    ]);
+    expect(configs).toEqual([
+      { stage: 'lead', maxHours: 8, escalationHours: 4, label: 'lead' },
+    ]);
+  });
+
+  it('cai nos prazos padrao quando a tabela nao tem politica utilizavel', () => {
+    expect(configsDeSla([])).toBe(DEFAULT_SLA_CONFIGS);
+    expect(configsDeSla([politica({ stage: 'lead', is_active: false })])).toBe(
+      DEFAULT_SLA_CONFIGS
+    );
+  });
+
+  it('descarta prazo zero ou negativo em vez de marcar tudo como estourado', () => {
+    expect(configsDeSla([politica({ stage: 'lead', max_hours: 0 })])).toBe(
+      DEFAULT_SLA_CONFIGS
+    );
+    expect(configsDeSla([politica({ stage: 'lead', max_hours: -5 })])).toBe(
+      DEFAULT_SLA_CONFIGS
+    );
+  });
+
+  it('usa a descricao como rotulo quando o gestor preencheu', () => {
+    const [config] = configsDeSla([
+      politica({ stage: 'proposal', description: 'Proposta enviada' }),
+    ]);
+    expect(config?.label).toBe('Proposta enviada');
+  });
+});
+
+describe('statusesDeSla com politicas do banco', () => {
+  it('estoura no prazo editado pelo gestor, nao nas 24h fixas do codigo', () => {
+    const vendas = [venda('a', 'lead', 10)];
+    const configs = configsDeSla([
+      politica({ stage: 'lead', max_hours: 8, warning_hours: 4 }),
+    ]);
+
+    expect(statusesDeSla(vendas, [], AGORA, configs)[0]?.status).toBe('breached');
+    // Com os prazos escritos no codigo (lead = 24h) o mesmo negocio ficava 'ok'.
+    expect(statusesDeSla(vendas, [], AGORA)[0]?.status).toBe('ok');
+  });
+
+  it('negocio em etapa sem politica ativa sai da lista', () => {
+    const configs = configsDeSla([politica({ stage: 'lead' })]);
+    expect(statusesDeSla([venda('a', 'proposal', 100)], [], AGORA, configs)).toEqual([]);
   });
 });
