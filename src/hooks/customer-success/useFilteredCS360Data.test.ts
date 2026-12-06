@@ -51,9 +51,9 @@ describe('buildWhitespaceAnalysis (F0083)', () => {
       ['brindes', 'vestuario']
     );
     // Alfa: ticket 500 x 1 lacuna = 500. Beta: ticket medio geral 500 x 2 = 1000.
-    expect(r.rows[0].accountId).toBe('a2');
-    expect(r.rows[0].missingRevenue).toBe(1000);
-    expect(r.rows[1].missingRevenue).toBe(500);
+    expect(r.rows[0]?.accountId).toBe('a2');
+    expect(r.rows[0]?.missingRevenue).toBe(1000);
+    expect(r.rows[1]?.missingRevenue).toBe(500);
   });
 
   it('ignora pedido sem conta e soma receita do periodo', () => {
@@ -87,6 +87,6 @@ describe('buildWhitespaceAnalysis (F0083)', () => {
       ['brindes']
     );
     expect(r.matrix).toHaveLength(1);
-    expect(r.matrix[0].accountName).toBe('Gama');
+    expect(r.matrix[0]?.accountName).toBe('Gama');
   });
 });
