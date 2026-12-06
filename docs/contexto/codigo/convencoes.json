@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (301)",
+   "co-localizado (*.test) (302)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: historico de alertas SDR separa falha de leitura de periodo vazio (#1048)",
    "fix: mapa do comite usa stakeholders reais no resumo (#1047)",
    "fix: painel de SLA usa os prazos da tabela sla_policies (#1046)",
    "fix: card da arena usa XP real e deixa de sortear reacoes (#1045)",
-   "fix: analise de performance do pedido usa dado do cliente (#1044)",
-   "fix: proximo melhor negocio nao recomenda venda fechada nem cancelada (#1043)"
+   "fix: analise de performance do pedido usa dado do cliente (#1044)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

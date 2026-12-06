@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6235c05374ae70df642b551fac71ebf2ee34955c",
+  "commit": "c1ea178b64debe47fa88089a58ec5478b6217d05",
   "branch": "main",
-  "data_commit": "2026-12-06T13:38:51Z",
+  "data_commit": "2026-12-06T13:47:10Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c1ea178",
+    "data": "2026-12-06",
+    "assunto": "fix: historico de alertas SDR separa falha de leitura de periodo vazio (#1048)"
+   },
    {
     "sha": "6235c05",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "ef5a51e",
     "data": "2026-12-06",
     "assunto": "feat(crm): vendedor corrige cliente e produto do negócio próprio (#1023)"
-   },
-   {
-    "sha": "ce6969e",
-    "data": "2026-12-06",
-    "assunto": "feat(ui): resumo de entrega por lote no histórico do Composer IA (#1021)"
    }
   ],
-  "arquivos_mudados_7d": 709,
+  "arquivos_mudados_7d": 711,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -176,12 +176,12 @@
     "mudancas": 49
    },
    {
-    "pasta": "src/components/ui",
+    "pasta": "src/hooks/race",
     "mudancas": 48
    },
    {
-    "pasta": "src/hooks/race",
-    "mudancas": 48
+    "pasta": "src/components/ui",
+    "mudancas": 46
    },
    {
     "pasta": "src/components/revenue-intelligence",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 28
+    "mudancas": 27
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4017,
-  "arquivos_codigo": 2848,
-  "linhas_codigo": 479810,
+  "arquivos_total": 4018,
+  "arquivos_codigo": 2849,
+  "linhas_codigo": 479915,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 401,
+  "testes": 402,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1321,
-   "linhas": 204700
+   "arquivos": 1322,
+   "linhas": 204805
   },
   "src/config": {
    "arquivos": 7,

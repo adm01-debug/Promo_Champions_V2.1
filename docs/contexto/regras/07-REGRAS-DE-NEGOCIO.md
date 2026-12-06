@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6235c05374` · branch `main` · 2026-12-06 13:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c1ea178b64` · branch `main` · 2026-12-06 13:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4417,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2634 testes em 351 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2638 testes em 352 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4645,6 +4645,7 @@ _nenhum item encontrado_
 | `src/components/executive-briefing/BriefingNarrative.test.tsx` | 4 | BriefingNarrative · não cria elemento nem handler a partir de HTML no texto do briefing · não executa HTML cru nem em heading nem em item de lista · continua renderizando o markdown que o briefing realmente usa |
 | `src/components/purchase-intelligence/PurchasePredictionCard.test.tsx` | 4 | PurchasePredictionCard — ações da recomendação (etapa 104) · leva para a agenda ao clicar em Agendar · leva para os orçamentos ao clicar em Proposta · recarrega a análise quando a IA falha |
 | `src/components/sales/cadence/EliteCadenceAnalytics.test.tsx` | 4 | EliteCadenceAnalytics · mostra taxa de conclusão real e não exibe score, fluxo ou ação fictícios · mostra estado vazio quando não há tarefas no período · mostra erro quando a consulta falha |
+| `src/components/sdr/SDRAlertHistory.test.tsx` | 4 | SDRAlertHistory · falha de leitura nao aparece como  · periodo realmente sem alerta continua mostrando o estado vazio · lista o alerta gravado pela edge function |
 | `src/components/sdr/SDRCommandBar.test.tsx` | 4 | SDRCommandBar · abre o formulario de registro com o tipo do botao clicado · usa tipos distintos para email e social · nao abre o formulario sem clique |
 | `src/components/vendedor/EligibleBonusesCard.test.tsx` | 4 | EligibleBonusesCard (QA-061) · mostra erro com nova tentativa quando a leitura falha · avisa que o dado é parcial quando sequência ou total de vendas falharam · nao mostra o aviso de parcial quando todas as leituras funcionaram |
 | `src/components/vendedores/GoalEditDialog.test.tsx` | 4 | GoalEditDialog — guarda de descarte · Esc fecha direto quando nada foi alterado · Esc pergunta antes de descartar depois de o gestor mudar a meta · aceitar a confirmação fecha o diálogo |
@@ -4720,8 +4721,7 @@ _nenhum item encontrado_
 | `src/test/arrastar-com-teclado.test.ts` | 3 | arrastar com teclado · toda superfície de arrastar registra KeyboardSensor · o KeyboardSensor recebe o coordinateGetter de lista ordenável |
 | `src/test/security/battle-participants-insert-policy.test.ts` | 3 | battle_participants — INSERT para admin/gestor · existe policy de INSERT viva liberando is_admin_or_manager(auth.uid()) · vendedor continua limitado à auto-inscrição |
 | `supabase/functions/receive-credit-decision/contract.test.ts` | 3 | assinatura HMAC confere com vetor conhecido · payload aprovado com limite e parcelas passa · decisao fora de aprovado/reprovado e pedido sem UUID sao rejeitados |
-| `supabase/functions/supply-dispatch/contract.test.ts` | 3 | assinatura HMAC confere com vetor conhecido · envelope preserva payload e usa id da fila como correlation_key · apenas 2xx conta como entregue |
-| … +51 linhas — lista completa em `context.json` | | |
+| … +52 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

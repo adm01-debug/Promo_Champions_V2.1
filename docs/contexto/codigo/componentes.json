@@ -14188,7 +14188,7 @@
     "SDRAlertHistory"
    ],
    "export_default": null,
-   "linhas": 311,
+   "linhas": 322,
    "dominio": "components/sdr",
    "hooks_locais": [],
    "tabelas": [
