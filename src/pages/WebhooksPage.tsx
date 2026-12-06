@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FilaDeEventos } from '@/components/webhooks/FilaDeEventos';
+import { DominiosLiberadosPanel } from '@/components/webhooks/DominiosLiberadosPanel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -278,6 +279,7 @@ const WebhooksPage = () => {
               <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
               <TabsTrigger value="deliveries">Entregas Recentes</TabsTrigger>
               <TabsTrigger value="fila">Fila de Eventos</TabsTrigger>
+              <TabsTrigger value="dominios">Domínios Liberados</TabsTrigger>
             </TabsList>
 
             <TabsContent value="webhooks" className="space-y-3 mt-4">
@@ -457,6 +459,13 @@ const WebhooksPage = () => {
                 emissor nenhum. */}
             <TabsContent value="fila" className="space-y-2 mt-4">
               <FilaDeEventos />
+            </TabsContent>
+
+            {/* Allowlist fail-closed de is_webhook_host_allowed (migration
+                20261117050000): lista vazia recusa todo destino, e ate aqui
+                nao havia tela para cadastrar os dominios do cliente. */}
+            <TabsContent value="dominios" className="mt-4">
+              <DominiosLiberadosPanel />
             </TabsContent>
           </Tabs>
         </motion.div>
