@@ -33,6 +33,7 @@ import {
   Cadencias,
   QuoteCadencias,
   Tarefas,
+  DealsEsquecidos,
   ICP,
   FonteLeads,
   Playbooks,
@@ -289,6 +290,7 @@ export function AppRoutes() {
                           element={<QuoteCadencias />}
                         />
                         <Route path="/tarefas" element={<Tarefas />} />
+                        <Route path="/deals-esquecidos" element={<DealsEsquecidos />} />
                         <Route
                           path="/icp"
                           element={
