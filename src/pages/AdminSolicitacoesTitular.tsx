@@ -52,6 +52,7 @@ import {
   useDataSubjectRequests,
   useUpdateDataSubjectRequest,
 } from '@/hooks/admin/useDataSubjectRequests';
+import { JsonbPiiScanPanel } from '@/components/admin/JsonbPiiScanPanel';
 
 const PAGE_SIZE = 25;
 
@@ -463,6 +464,8 @@ function AdminSolicitacoesTitular() {
             )}
           </CardContent>
         </Card>
+
+        <JsonbPiiScanPanel />
       </div>
 
       <AlertDialog
