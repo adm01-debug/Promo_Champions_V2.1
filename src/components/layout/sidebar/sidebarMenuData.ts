@@ -135,6 +135,8 @@ const sdrGroupedItems: MenuGroup[] = [
       { title: 'Mapa Clientes', url: '/mapa-clientes', icon: MapPin },
       { title: 'Calendário', url: '/calendario', icon: Calendar },
       { title: 'Tarefas', url: '/tarefas', icon: Target },
+      { title: 'Produtos', url: '/produtos', icon: Package },
+      { title: 'Follow-up Inteligente', url: '/follow-up', icon: CalendarCheck },
     ],
   },
   {
@@ -229,6 +231,8 @@ const closerGroupedItems: MenuGroup[] = [
       { title: 'Mapa Clientes', url: '/mapa-clientes', icon: MapPin },
       { title: 'Calendário', url: '/calendario', icon: Calendar },
       { title: 'Tarefas', url: '/tarefas', icon: Target },
+      { title: 'Produtos', url: '/produtos', icon: Package },
+      { title: 'Follow-up Inteligente', url: '/follow-up', icon: CalendarCheck },
     ],
   },
   {
@@ -319,6 +323,10 @@ const gestaoGroupedItems: MenuGroup[] = [
       { title: 'Meu Dashboard', url: '/dashboard-custom', icon: LayoutGrid },
       { title: 'Relatórios Email', url: '/relatorios-email', icon: MailCheck },
       { title: 'Relatórios Agendados', url: '/relatorios-agendados', icon: Calendar },
+      { title: 'Previsão de Demanda', url: '/previsao-demanda', icon: TrendingUp },
+      { title: 'Relatórios Executivos', url: '/relatorios-executivos', icon: FileText },
+      { title: 'Relatório de Vendas', url: '/relatorios/vendas', icon: LineChart },
+      { title: 'Intelligence Cockpit', url: '/inteligencia', icon: Zap },
     ],
   },
   {
@@ -338,6 +346,10 @@ const gestaoGroupedItems: MenuGroup[] = [
       { title: 'Alertas de Churn', url: '/admin/alertas-churn', icon: ShieldAlert },
       { title: 'Customer Success', url: '/customer-success', icon: HeartPulse },
       { title: 'Customer Success 360', url: '/customer-success-360', icon: HeartPulse },
+      { title: 'Produtos', url: '/produtos', icon: Package },
+      { title: 'Fornecedores', url: '/fornecedores', icon: Building2 },
+      { title: 'Assinatura Digital', url: '/assinatura-digital', icon: ScrollText },
+      { title: 'Follow-up Inteligente', url: '/follow-up', icon: CalendarCheck },
     ],
   },
   {
@@ -351,6 +363,8 @@ const gestaoGroupedItems: MenuGroup[] = [
       { title: 'Perfil Gamer', url: '/perfil-gamer', icon: Gamepad2 },
       { title: 'Histórico de Desafios', url: '/desafios-diarios', icon: CalendarCheck },
       { title: 'Multichannel', url: '/multichannel', icon: MessageSquare },
+      { title: 'Race TV', url: '/race-arena/tv', icon: Flag },
+      { title: 'Carreira do Piloto', url: '/race-arena/career', icon: Gamepad2 },
     ],
   },
   {
@@ -373,6 +387,7 @@ const gestaoGroupedItems: MenuGroup[] = [
       { title: 'Feed Equipe', url: '/team-activity', icon: Rss },
       { title: 'Inatividade', url: '/gatilhos-inatividade', icon: Timer },
       { title: 'Regras de Inatividade', url: '/admin/regras-inatividade', icon: Timer },
+      { title: 'Territórios', url: '/territorios', icon: MapPin },
     ],
   },
   {
@@ -420,6 +435,28 @@ export const adminOnlyItems: MenuItem[] = [
     icon: ShieldCheck,
   },
   { title: 'Supressão de E-mails', url: '/admin/supressao-emails', icon: MailX },
+  { title: 'Análise de Crédito', url: '/admin/analise-credito', icon: DollarSign },
+  { title: 'Conexões & Integrações', url: '/admin/conexoes', icon: Webhook },
+  { title: 'SLO da Plataforma', url: '/admin/platform-slo', icon: Gauge },
+  { title: 'Conversões de Orçamento', url: '/admin/quote-conversions', icon: FileText },
+  { title: 'Web Vitals', url: '/admin/web-vitals', icon: Activity },
+  { title: 'Callbacks V4', url: '/admin/v4-callbacks', icon: Webhook },
+  { title: 'Design Inbound', url: '/admin/design-inbound', icon: Sparkles },
+  {
+    title: 'Webhooks — Histórico de Alertas',
+    url: '/admin/webhooks-alert-history',
+    icon: ScrollText,
+  },
+  {
+    title: 'Webhooks — Regras de Alerta',
+    url: '/admin/webhooks-alert-settings',
+    icon: Settings,
+  },
+  {
+    title: 'Webhooks — Dead Letters',
+    url: '/admin/webhooks-dead-letters',
+    icon: ShieldAlert,
+  },
 ];
 
 export const viewModes: {
