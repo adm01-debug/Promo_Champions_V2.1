@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6fa0cbab802c0c8f761e466010b852200f7e6c1f",
+  "commit": "b630f37801fbd3e0d112f272b43c20791b511241",
   "branch": "main",
-  "data_commit": "2026-12-06T09:05:57Z",
+  "data_commit": "2026-12-06T09:06:37Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b630f37",
+    "data": "2026-12-06",
+    "assunto": "fix(ui): barra da temporada usa as datas reais da temporada (#1027)"
+   },
    {
     "sha": "6fa0cba",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "d748c39",
     "data": "2026-12-05",
     "assunto": "fix(sales): forecast deixa de zerar o score e gate novo barra tabela inexistente (#960)"
-   },
-   {
-    "sha": "9ebb847",
-    "data": "2026-12-05",
-    "assunto": "fix(bitrix24): so anuncia autorizado quando o par de tokens novo foi gravado (#978)"
    }
   ],
-  "arquivos_mudados_7d": 654,
+  "arquivos_mudados_7d": 657,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -176,12 +176,12 @@
     "mudancas": 50
    },
    {
-    "pasta": "src/components/ui",
-    "mudancas": 48
+    "pasta": "src/components/competitive",
+    "mudancas": 49
    },
    {
-    "pasta": "src/components/competitive",
-    "mudancas": 46
+    "pasta": "src/components/ui",
+    "mudancas": 48
    },
    {
     "pasta": "src/components/revenue-intelligence",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3992,
-  "arquivos_codigo": 2823,
-  "linhas_codigo": 477592,
+  "arquivos_total": 3994,
+  "arquivos_codigo": 2825,
+  "linhas_codigo": 477675,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 384,
+  "testes": 385,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1302,
-   "linhas": 203334
+   "arquivos": 1304,
+   "linhas": 203417
   },
   "src/config": {
    "arquivos": 7,

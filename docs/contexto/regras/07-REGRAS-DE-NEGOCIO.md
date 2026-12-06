@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6fa0cbab80` · branch `main` · 2026-12-06 09:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b630f37801` · branch `main` · 2026-12-06 09:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2855,6 +2855,7 @@ _nenhum item encontrado_
 | `transition={{ delay: i * 0.05 }}` | `src/components/competitive/PerformanceBets.tsx` |
 | `transition={{ delay: i * 0.1 }}` | `src/components/competitive/ProgressiveGoals.tsx` |
 | `transition={{ delay: i * 0.05 }}` | `src/components/competitive/RankNotifications.tsx` |
+| `// Antes a barra animava sempre para 65%, fixo. Agora o percentual vem das` | `src/components/competitive/SeasonAndPowerUps.tsx` |
 | `transition={{ delay: i * 0.1 }}` | `src/components/competitive/SeasonAndPowerUps.tsx` |
 | `transition={{ delay: i * 0.08 }}` | `src/components/competitive/StreakTracker.tsx` |
 | `const isContested = challenger && challenger.revenue > currentOwner.revenue * 0.7;` | `src/components/competitive/TerritoryWars.tsx` |
@@ -2863,6 +2864,7 @@ _nenhum item encontrado_
 | `transition={{ delay: index * 0.05 }}` | `src/components/competitive/VictoryFeed.tsx` |
 | `transition={{ delay: i * 0.05 }}` | `src/components/competitive/WallOfFame.tsx` |
 | `transition={{ delay: i * 0.1 }}` | `src/components/competitive/WeeklyRanking.tsx` |
+| `* Antes a barra de progresso animava sempre para 65%, fixo, sem nenhuma relacao` | `src/components/competitive/temporada.ts` |
 | `Prob. Sucesso: 88%` | `src/components/conversational/ConversationalIntelligenceHub.tsx` |
 | `transition={{ delay: idx * 0.1 }}` | `src/components/conversational/LiveIntelligenceFeed.tsx` |
 | `ofereça o plano trimestral antecipado com 12% off.` | `src/components/conversational/NeuralSentimentTimeline.tsx` |
@@ -3084,9 +3086,7 @@ _nenhum item encontrado_
 | `* Default `1` (≈68% de cobertura). Presets úteis:` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `* INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50%` | `src/lib/analytics.ts` |
 | `* 20 – 40% → saudável (warning)` | `src/lib/markupHelpers.ts` |
-| `* < 20% → crítico (destructive)` | `src/lib/markupHelpers.ts` |
-| `* >= 40% → excelente (success)` | `src/lib/markupHelpers.ts` |
-| … +81 linhas — lista completa em `context.json` | |
+| … +83 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -4410,7 +4410,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2480 testes em 334 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2487 testes em 335 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4520,6 +4520,7 @@ _nenhum item encontrado_
 | `src/lib/winRate.test.ts` | 8 | winRate — fonte única da fórmula · calcula percentual entre deals decididos · retorna 0 quando não há deals decididos · retorna 100 quando só há vitórias … |
 | `src/pages/Index.test.tsx` | 8 | Dashboard Integration Tests · recalculates KPIs when period is changed · shows skeleton states while loading · handles data fetch failure and recovery … |
 | `src/pages/semFraseInventada.test.ts` | 8 | ClosingTimePage · nao afirma percentual fixo de gargalo · nao tem mais o array de benchmark de industria · usa o modulo medido … |
+| `src/components/competitive/temporada.test.ts` | 7 | progressoDaTemporada · devolve a fracao decorrida entre inicio e fim · devolve 0 antes do inicio da temporada · devolve 100 depois do fim da temporada … |
 | `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
 | `src/components/playbooks/PlaybookFormDialog.test.tsx` | 7 | PlaybookFormDialog — criação de playbook · salva o playbook com etapa e título e fecha o diálogo · só oferece as 4 etapas agrupadas pelo manager · sem título o Salvar fica desabilitado e nada é inserido … |
 | `src/hooks/useLeadRoutingEngine.test.ts` | 7 | regras de roteamento — RLS não pode passar por sucesso · criar regra barrada pela RLS (0 linhas) acusa falta de permissão · criar regra com permissão devolve o id e avisa que já vale · desligar regra barrada pela RLS acusa em vez de dizer  … |
@@ -4713,8 +4714,7 @@ _nenhum item encontrado_
 | `src/hooks/useLeadScoring.test.tsx` | 2 | useLeadScoring · le a serie historica da tabela alimentada pelo servidor e monta a tendencia |
 | `src/hooks/bi/useChurnOverdueBySeller.test.tsx` | 2 | useChurnOverdueBySeller · particiona a consulta de vendedores quando há mais de 100 IDs |
 | `src/hooks/crm/useClientPortfolio.test.tsx` | 2 | useAssignClient · usa a RPC de atribuição manual, que é idempotente e registra auditoria no banco |
-| `src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx` | 2 | useDashboardKPIsPeriod · deve buscar KPIs corretamente |
-| … +34 linhas — lista completa em `context.json` | | |
+| … +35 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -2271,6 +2271,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/competitive/SeasonAndPowerUps.tsx": [
+   "src/components/competitive/temporada.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/useCompetitiveSeasons.ts",

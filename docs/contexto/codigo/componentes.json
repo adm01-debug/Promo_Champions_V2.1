@@ -4758,7 +4758,7 @@
     "SeasonAndPowerUps"
    ],
    "export_default": null,
-   "linhas": 203,
+   "linhas": 218,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useCompetitiveSeasons"
