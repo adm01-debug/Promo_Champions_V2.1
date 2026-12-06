@@ -286,10 +286,7 @@ const FollowUpInteligente = memo(() => {
       const template = followUpSettings?.whatsapp_template || DEFAULT_WHATSAPP_TEMPLATE;
       let message = template;
       templateVariables(template).forEach(v => {
-        message = message.replace(
-          `{{${v}}}`,
-          String(lead[v as keyof ColdLead] || '')
-        );
+        message = message.replace(`{{${v}}}`, String(lead[v as keyof ColdLead] || ''));
       });
 
       logAction.mutate({
