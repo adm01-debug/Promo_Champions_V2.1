@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d4aae7aa89476b97a5a92b2b713a360b4116ce69",
+  "sha": "358f1da28bafb9fcbbd6f0394e70b41ee4bbd68c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 17:18 UTC",
+  "generated_at": "2026-12-06 17:34 UTC",
   "files_total": 4049,
   "code_files": 3665,
-  "code_lines": 526359
+  "code_lines": 526368
  },
  "version": "1.3.2",
- "facts_hash": "c6c0c70c6ad11384",
+ "facts_hash": "bd091b238c5ab947",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -100464,7 +100464,6 @@
     ],
     "env": [
      "SUPABASE_ANON_KEY",
-     "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
     "external": [],
@@ -111381,7 +111380,7 @@
   {
    "module": "supabase/functions",
    "files": 385,
-   "lines": 74850,
+   "lines": 74859,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -119034,7 +119033,6 @@
     "supabase/functions/check-lead-sla/index.ts",
     "supabase/functions/check-quote-expiration/index.ts",
     "supabase/functions/check-v4-callback-alerts/index.ts",
-    "supabase/functions/conversational-intelligence/index.ts",
     "supabase/functions/credit-dispatch/index.ts",
     "supabase/functions/cron-failure-alerter/dead-letter-rbac.test.ts",
     "supabase/functions/cron-failure-alerter/index.test.ts",
@@ -128561,6 +128559,14 @@
    {
     "file": "supabase/functions/coaching-session-prep/index.ts",
     "text": "Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador)"
+   },
+   {
+    "file": "supabase/functions/conversational-intelligence/index.ts",
+    "text": "SERVICE_ROLE depois de apenas confirmar que existia uma sessao. Service_role"
+   },
+   {
+    "file": "supabase/functions/conversational-intelligence/index.ts",
+    "text": "// A correcao nao reimplementa a regra em TypeScript: usa o cliente do proprio"
    },
    {
     "file": "supabase/functions/create-stagnant-tasks/index.ts",
@@ -297970,7 +297976,7 @@
   },
   "supabase/functions/conversational-intelligence/index.ts": {
    "path": "supabase/functions/conversational-intelligence/index.ts",
-   "lines": 171,
+   "lines": 180,
    "tables": [
     {
      "table": "call_recordings",
@@ -298008,8 +298014,11 @@
    },
    "env": [
     "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
+   ],
+   "rule_comments": [
+    "SERVICE_ROLE depois de apenas confirmar que existia uma sessao. Service_role",
+    "// A correcao nao reimplementa a regra em TypeScript: usa o cliente do proprio"
    ],
    "pagination": [
     "200"
@@ -317810,10 +317819,20 @@
   }
  },
  "git": {
-  "sha": "d4aae7aa89476b97a5a92b2b713a360b4116ce69",
+  "sha": "358f1da28bafb9fcbbd6f0394e70b41ee4bbd68c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "358f1da",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: gravação de ligação para de vazar entre vendedores (#1075)",
+    "files": [
+     "scripts/service-role-baseline.json",
+     "supabase/functions/conversational-intelligence/index.ts"
+    ]
+   },
    {
     "sha": "d4aae7a",
     "date": "2026-12-06",
@@ -318129,16 +318148,6 @@
      "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
      "src/components/purchase-intelligence/desempenhoDoPedido.ts"
     ]
-   },
-   {
-    "sha": "ffb12d1",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: proximo melhor negocio nao recomenda venda fechada nem cancelada (#1043)",
-    "files": [
-     "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
-     "src/hooks/win-loss/useNextBestWinLossDeal.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -318165,6 +318174,14 @@
    [
     "src/pages/BIGestor.tsx",
     2
+   ],
+   [
+    "scripts/service-role-baseline.json",
+    1
+   ],
+   [
+    "supabase/functions/conversational-intelligence/index.ts",
+    1
    ],
    [
     ".release-please-manifest.json",
@@ -318212,14 +318229,6 @@
    ],
    [
     "src/hooks/dashboard/useROIDashboard.ts",
-    1
-   ],
-   [
-    "src/pages/ROIDashboard.test.tsx",
-    1
-   ],
-   [
-    "src/pages/ROIDashboard.tsx",
     1
    ]
   ]

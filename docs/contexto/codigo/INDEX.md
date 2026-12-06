@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d4aae7aa89476b97a5a92b2b713a360b4116ce69` (2026-12-06T17:00:32Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `358f1da28bafb9fcbbd6f0394e70b41ee4bbd68c` (2026-12-06T14:00:57-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4045 |
 | arquivos_codigo | 2874 |
-| linhas_codigo | 482860 |
+| linhas_codigo | 482869 |
 | rotas | 175 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -622,16 +622,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29356 nós · 82622 arestas · 1362 comunidades · grafo do commit `d4aae7aa`
-- comunidades maiores: Button (934), Card (915), Badge (699), schema.sql (585), Parcial (501) (496), Índice (395), @tanstack/react-query (328), Parcial (325) (323), date-fns (302), getCorsHeaders (280), public (277), ref_npm_supabase (240)
+- 29356 nós · 82624 arestas · 1355 comunidades · grafo do commit `358f1da2`
+- comunidades maiores: Card (980), Button (679), schema.sql (598), Badge (551), Parcial (501) (496), SelectContent (465), Índice (395), @tanstack/react-query (344), Parcial (325) (323), getCorsHeaders (290), public (272), public.sales (248)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - package-lock.json (17)
-- docs/qa/05-PROGRESSO.md (15)
 - package.json (15)
 - src/integrations/supabase/types.ts (15)
+- docs/qa/05-PROGRESSO.md (14)
 - src/routes/AppRoutes.tsx (10)
 - CHANGELOG.md (9)
 - src/components/layout/sidebar/sidebarMenuData.ts (9)
@@ -811,6 +811,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-06 `358f1da` fix: gravação de ligação para de vazar entre vendedores (#1075)
 - 2026-12-06 `d4aae7a` chore(main): release 1.13.0 (#985)
 - 2026-12-06 `e0ce927` fix(race): rivalidades voltam a aparecer na arena (#1073)
 - 2026-12-06 `871a9b8` fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)
@@ -825,7 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `b0cc84e` chore(types): sincroniza types.ts com o banco oficial [auto] (#1064)
 - 2026-12-06 `5006eee` fix: notificacoes separa falha de leitura de lista vazia (#1065)
 - 2026-12-06 `0bc37fc` fix: bi deixa de contar venda excluida como faturamento (#1060)
-- 2026-12-06 `e9ab140` fix: falha de leitura nao vira premiacao vazia no admin (#1058)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

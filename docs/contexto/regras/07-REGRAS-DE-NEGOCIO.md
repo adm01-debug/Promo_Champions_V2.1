@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d4aae7aa89` · branch `main` · 2026-12-06 17:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `358f1da28b` · branch `main` · 2026-12-06 17:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5313,4 +5313,4 @@ _nenhum item encontrado_
 | Serve apenas para correlação em logs — nunca para decisão de autorização. | `supabase/functions/_shared/request-id.ts` |
 | * Número máximo de tentativas adicionais após a falha inicial. */ | `supabase/functions/_shared/retry-policy.ts` |
 | * Lint test: lista de status "venda ganha" escrita à mão não pode omitir | `supabase/functions/_shared/sale_status_won_lint_test.ts` |
-| … +298 linhas — lista completa em `context.json` | |
+| … +300 linhas — lista completa em `context.json` | |

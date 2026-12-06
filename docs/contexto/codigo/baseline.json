@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d4aae7aa89476b97a5a92b2b713a360b4116ce69",
+  "commit": "358f1da28bafb9fcbbd6f0394e70b41ee4bbd68c",
   "branch": "main",
-  "data_commit": "2026-12-06T17:00:32Z",
+  "data_commit": "2026-12-06T14:00:57-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "358f1da",
+    "data": "2026-12-06",
+    "assunto": "fix: gravação de ligação para de vazar entre vendedores (#1075)"
+   },
    {
     "sha": "d4aae7a",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "96bd6a8",
     "data": "2026-12-06",
     "assunto": "fix: telas de BI nao mostram zero quando a consulta falha (#1049)"
-   },
-   {
-    "sha": "c1ea178",
-    "data": "2026-12-06",
-    "assunto": "fix: historico de alertas SDR separa falha de leitura de periodo vazio (#1048)"
    }
   ],
-  "arquivos_mudados_7d": 759,
+  "arquivos_mudados_7d": 760,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -202,16 +202,16 @@
     "mudancas": 17
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 15
-   },
-   {
     "arquivo": "package.json",
     "mudancas": 15
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 15
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 14
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4045,
   "arquivos_codigo": 2874,
-  "linhas_codigo": 482860,
+  "linhas_codigo": 482869,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -660,7 +660,7 @@
   },
   "supabase/functions": {
    "arquivos": 385,
-   "linhas": 74850
+   "linhas": 74859
   },
   "tailwind.config.ts": {
    "arquivos": 1,

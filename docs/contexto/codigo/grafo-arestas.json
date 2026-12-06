@@ -13114,6 +13114,7 @@
   "supabase/functions/conversational-intelligence/index.ts": [
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/create-stagnant-tasks/index.ts": [
