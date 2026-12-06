@@ -63,10 +63,9 @@ export const calcularConversao = (
   dealsByStage: Record<string, Deal[]> | undefined,
   index: number
 ) => {
-  const atual = dealsByStage?.[stages[index].id]?.length || 0;
-  const proxima = stages[index + 1]
-    ? dealsByStage?.[stages[index + 1].id]?.length || 0
-    : 0;
+  const atual = dealsByStage?.[stages[index]?.id ?? '']?.length || 0;
+  const nextStage = stages[index + 1];
+  const proxima = nextStage ? dealsByStage?.[nextStage.id]?.length || 0 : 0;
   if (atual === 0) return 0;
   return Math.round((proxima / (atual + proxima)) * 100);
 };
