@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useCompetitiveSeasons } from '@/hooks/useCompetitiveSeasons';
+import { progressoDaTemporada } from './temporada';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -32,6 +33,12 @@ const SeasonAndPowerUpsComponent: FC = () => {
   if (isLoading) {
     return <div className="h-48 rounded-xl bg-muted/30 animate-pulse" />;
   }
+
+  // Antes a barra animava sempre para 65%, fixo. Agora o percentual vem das
+  // datas da propria temporada (starts_at / ends_at).
+  const decorrido = currentSeason
+    ? progressoDaTemporada(currentSeason.starts_at, currentSeason.ends_at)
+    : 0;
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -93,10 +100,18 @@ const SeasonAndPowerUpsComponent: FC = () => {
               </div>
             </CardHeader>
             <CardContent className="pt-0 pb-6">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                  Temporada decorrida
+                </span>
+                <span className="text-[10px] font-black text-foreground tabular-nums">
+                  {decorrido}%
+                </span>
+              </div>
               <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden shadow-inner border border-white/5">
                 <motion.div
                   initial={{ width: 0 }}
-                  animate={{ width: '65%' }}
+                  animate={{ width: `${decorrido}%` }}
                   transition={{ duration: 1.5, ease: 'circOut' }}
                   className="h-full bg-linear-to-r from-primary to-accent relative"
                 >
