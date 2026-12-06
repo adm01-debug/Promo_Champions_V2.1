@@ -81,7 +81,14 @@ jobs:
 
       - name: Aplicar migration
         if: steps.check.outputs.applied == '0' && inputs.dry_run == false
-        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$file"
+        # app.project_ref alimenta migrations que montam URL em runtime em vez de
+        # gravar literal de dominio (check-migrations.mjs recusa *.supabase.co).
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 \
+            -c "SELECT set_config('app.project_ref', current_database(), false)" \
+            -f "$file"
+        # set_config com is_local=false vale para a MESMA sessao do psql, entao
+        # precisa vir no mesmo psql -c/-f (comandos separados = sessoes novas).
 
       - name: Registrar versão no ledger
         if: steps.check.outputs.applied == '0' && inputs.dry_run == false
