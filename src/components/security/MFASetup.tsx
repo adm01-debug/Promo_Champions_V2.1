@@ -15,6 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMFA } from '@/hooks/useMFA';
+import { useMfaSmsStatus } from '@/hooks/security/useMfaSmsStatus';
+import { EnvioDeCodigoSms } from '@/components/security/EnvioDeCodigoSms';
 import {
   Shield,
   Key,
@@ -47,6 +49,7 @@ export const MFASetup = () => {
   } = useMFA();
 
   const [smsCode, setSmsCode] = useState('');
+  const { data: statusSms } = useMfaSmsStatus();
   const [phoneNumber, setPhoneNumber] = useState('');
 
   const handleSetupSMS = async () => {
@@ -204,18 +207,12 @@ export const MFASetup = () => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Número de telefone</Label>
-                    <div className="flex gap-2">
-                      <Input
-                        type="tel"
-                        placeholder="+55 11 99999-9999"
-                        value={phoneNumber}
-                        onChange={e => setPhoneNumber(e.target.value)}
-                      />
-                      <Button onClick={handleSetupSMS}>Enviar código</Button>
-                    </div>
-                  </div>
+                  <EnvioDeCodigoSms
+                    status={statusSms}
+                    telefone={phoneNumber}
+                    onTelefoneChange={setPhoneNumber}
+                    onEnviar={handleSetupSMS}
+                  />
                   <div className="space-y-2">
                     <Label>Código de verificação</Label>
                     <div className="flex gap-2">
