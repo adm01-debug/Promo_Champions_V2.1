@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 409,
+ "total": 410,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 323
+  "unit": 324
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 309
+   "arquivos": 310
   },
   {
    "padrao": "tests/",
@@ -2730,6 +2730,13 @@
     "src/utils/bi-helpers.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "src/test/bi-ignora-venda-excluida.test.ts",
+   "tipo": "unit",
+   "linhas": 56,
+   "testa": [],
+   "casos": 2
   },
   {
    "arquivo": "src/test/botao-escrita-travado.test.ts",

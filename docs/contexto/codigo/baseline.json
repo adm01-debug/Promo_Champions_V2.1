@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e9ab140b6c279b460476d0cb07b7bc73a7fa320f",
+  "commit": "0bc37fc87ead537ea274489267a7c3d599573586",
   "branch": "main",
-  "data_commit": "2026-12-06T14:45:33Z",
+  "data_commit": "2026-12-06T14:52:44Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "0bc37fc",
+    "data": "2026-12-06",
+    "assunto": "fix: bi deixa de contar venda excluida como faturamento (#1060)"
+   },
    {
     "sha": "e9ab140",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "b4fe49b",
     "data": "2026-12-06",
     "assunto": "fix(hooks): comparativo semanal mede receita pela data de fechamento (#1035)"
-   },
-   {
-    "sha": "641f132",
-    "data": "2026-12-06",
-    "assunto": "fix(ui): previsao de vendas usa pipeline aberto e acuracia medida (#1033)"
    }
   ],
-  "arquivos_mudados_7d": 730,
+  "arquivos_mudados_7d": 731,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 26
+    "mudancas": 25
    },
    {
     "arquivo": "package-lock.json",
@@ -270,6 +270,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/services/biService.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": ".github/workflows/codeql.yml",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
     "mudancas": 4
-   },
-   {
-    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 281
+    "commits": 282
    },
    {
     "autor": "github-actions[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 6
+    "commits": 5
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4027,
-  "arquivos_codigo": 2857,
-  "linhas_codigo": 480885,
+  "arquivos_total": 4028,
+  "arquivos_codigo": 2858,
+  "linhas_codigo": 480954,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 766,
   "cron_jobs": 61,
-  "testes": 409,
+  "testes": 410,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -644,11 +644,11 @@
   },
   "src/services": {
    "arquivos": 9,
-   "linhas": 1357
+   "linhas": 1370
   },
   "src/test": {
-   "arquivos": 23,
-   "linhas": 2181
+   "arquivos": 24,
+   "linhas": 2237
   },
   "src/types": {
    "arquivos": 4,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e9ab140b6c` · branch `main` · 2026-12-06 14:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0bc37fc87e` · branch `main` · 2026-12-06 14:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4417,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2670 testes em 359 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2673 testes em 360 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4721,7 +4721,7 @@ _nenhum item encontrado_
 | `src/pages/Clientes.test.tsx` | 3 | Clientes · mostra estado de erro com nova tentativa, nao  · mantem  |
 | `src/pages/Estoque.test.tsx` | 3 | Estoque · mostra erro do estoque com nova tentativa, nao o estado vazio, quando a leitura falha · mantem o estado vazio quando a leitura deu certo e veio sem produto |
 | `src/pages/Orcamentos.test.tsx` | 3 | Orcamentos · mostra erro com nova tentativa, nao  · mantem  |
-| … +59 linhas — lista completa em `context.json` | | |
+| … +60 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5227,6 +5227,7 @@ _nenhum item encontrado_
 | Em produção isso aparecia como leitura do próprio negócio, ao lado de | `src/pages/winLossInsights.ts` |
 | * `Math.floor` nos negócios recuperados: meio negócio não existe, e arredondar | `src/pages/winLossInsights.ts` |
 | Front-end validation mirroring DB CHECK constraints | `src/pages/admin/WebhookAlertSettingsPage.tsx` |
+| Venda apagada (soft delete) NAO pode contar no BI: sem o filtro | `src/services/biService.ts` |
 | * ''/undefined = todas exceto 'lost'; 'lost' = apenas perdidas; demais = eq. */ | `src/services/salesService.ts` |
 | Seleciona apenas `markup_pct` e percorre janelas de `.range()`. | `src/services/salesService.ts` |
 | - Este arquivo mantém apenas aliases compatíveis com o schema gerado e | `src/types/index.ts` |
@@ -5301,5 +5302,4 @@ _nenhum item encontrado_
 | Com `to` presente a precedência não pode inverter: no contrato genérico | `supabase/functions/_shared/webhook-integrity_test.ts` |
 | * Score mínimo para um deal entrar na lista de at-risk (lente win-loss | `supabase/functions/_shared/winloss-contract.ts` |
 | * Regra nova: **dimensão sem medição é `null`, não um número.** A nota final sai | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
-| * Forças e brechas saem apenas das dimensões medidas: dimensão sem medição não | `supabase/functions/aggregate-coaching-scorecard/pontuacao.ts` |
-| … +281 linhas — lista completa em `context.json` | |
+| … +282 linhas — lista completa em `context.json` | |
