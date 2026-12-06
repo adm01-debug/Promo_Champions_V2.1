@@ -25,7 +25,10 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { useAtRiskFromPatterns } from '@/hooks/win-loss/useAtRiskFromPatterns';
+import {
+  useAtRiskFromPatterns,
+  type AtRiskDealFromPattern,
+} from '@/hooks/win-loss/useAtRiskFromPatterns';
 import { useAtRiskSettings } from '@/hooks/win-loss/useAtRiskSettings';
 import { useWinLossPatterns } from '@/hooks/deal-intelligence/useWinLoss';
 import { DOMINANT_PATTERNS_LIST, type DominantPatternEntry } from '@/lib/winloss';
@@ -46,6 +49,333 @@ const tone = (score: number) =>
 const scoreLabel = (score: number) =>
   score >= 75 ? 'Crítico' : score >= 50 ? 'Alto risco' : 'Atenção';
 
+type PadraoDoCatalogo = Pick<
+  DominantPatternEntry,
+  'family' | 'theme' | 'label' | 'pattern'
+>;
+
+/**
+ * Catalogo de padroes dominantes do painel de risco. Fica irmão do painel
+ * (e nao dentro dele) para o componente principal caber no teto de
+ * complexidade do lint:complexity.
+ */
+export function AtRiskPatternsCatalog({
+  padroesCatalogo,
+  matchedFamilyLabels,
+  carregandoPadroes,
+  padroesReaisAtivos,
+  open,
+  onOpenChange,
+}: {
+  padroesCatalogo: PadraoDoCatalogo[];
+  matchedFamilyLabels: Set<string>;
+  carregandoPadroes: boolean;
+  padroesReaisAtivos: boolean;
+  open: boolean;
+  onOpenChange: (aberto: boolean) => void;
+}) {
+  const aberto = open;
+
+  return (
+    <Collapsible
+      open={aberto}
+      onOpenChange={onOpenChange}
+      className="mt-3 pt-3 border-t border-border/50"
+    >
+      <CollapsibleTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full justify-between h-8 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+          aria-expanded={aberto}
+        >
+          <span className="flex items-center gap-1.5">
+            <Layers className="h-3 w-3" aria-hidden />
+            Padrões dominantes considerados ({padroesCatalogo.length})
+          </span>
+          <ChevronDown
+            className={`h-3 w-3 transition-transform ${aberto ? 'rotate-180' : ''}`}
+            aria-hidden
+          />
+        </Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent className="mt-2">
+        <ul className="grid gap-1.5" aria-label="Catálogo de padrões dominantes">
+          {padroesCatalogo.map(entry => {
+            const matched = matchedFamilyLabels.has(entry.label);
+            const p = entry.pattern;
+            return (
+              <li
+                key={entry.family}
+                className={`rounded border px-2.5 py-1.5 text-[11px] ${
+                  matched
+                    ? 'border-primary/40 bg-primary/5'
+                    : 'border-border/50 bg-muted/30'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium truncate">{entry.theme}</span>
+                  {matched && (
+                    <Badge
+                      variant="outline"
+                      className="h-4 px-1 text-[9px] border-primary/40 text-primary shrink-0"
+                    >
+                      ativo
+                    </Badge>
+                  )}
+                </div>
+                <p className="opacity-70 truncate" title={entry.label}>
+                  {entry.label}
+                </p>
+                {p && (
+                  <p className="mt-0.5 opacity-60 tabular-nums text-[10px]">
+                    ticket-alvo {formatBRL(p.avg_amount ?? 0)} · ciclo{' '}
+                    {p.avg_cycle_days ?? 0}d · conf{' '}
+                    {Math.round((p.confidence ?? 0) * 100)}%
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-2 text-[10px] text-muted-foreground">
+          Famílias destacadas correspondem ao padrão dominante de pelo menos um deal
+          acima.
+        </p>
+        {carregandoPadroes ? (
+          <p className="mt-1 text-[10px] text-muted-foreground">
+            Carregando padrões calculados…
+          </p>
+        ) : (
+          <p className="mt-1 text-[10px] text-muted-foreground">
+            {padroesReaisAtivos
+              ? 'Fonte: padrões minerados da base de vendas (win_loss_patterns).'
+              : 'Nenhum padrão minerado ainda — exibindo catálogo de referência. A mineração roda diariamente às 05:40 UTC.'}
+          </p>
+        )}
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
+type FiltrosDeRisco = {
+  kw: string;
+  stages: string[];
+  codes: string[];
+  sevs: RiskSeverity[];
+};
+
+type DealParaFiltro = {
+  stage?: string | null;
+  client_name?: string | null;
+  matched_pattern?: string | null;
+  suggested_action?: string | null;
+  risk_score: number;
+  reasons?: string[] | null;
+  breakdown?: {
+    severity?: RiskSeverity;
+    reasons?: string[];
+    reasons_v2?: Array<{ code: string }>;
+  } | null;
+};
+
+/** Um deal passa quando atende a TODOS os filtros ativos do painel. */
+function passaNosFiltrosDeRisco(d: DealParaFiltro, f: FiltrosDeRisco): boolean {
+  if (f.stages.length > 0 && !f.stages.includes(d.stage ?? '')) return false;
+  if (f.kw) {
+    const hay =
+      `${d.client_name ?? ''} ${d.matched_pattern ?? ''} ${d.suggested_action ?? ''}`.toLowerCase();
+    if (!hay.includes(f.kw)) return false;
+  }
+  if (f.codes.length > 0 && !casaAlgumMotivo(d, f.codes)) return false;
+  if (f.sevs.length > 0) {
+    const sev = d.breakdown?.severity ?? severityFromScore(d.risk_score);
+    if (!f.sevs.includes(sev)) return false;
+  }
+  return true;
+}
+
+/**
+ * reasons_v2 (codigos ja normalizados) tem prioridade; sem ele, deriva o
+ * codigo das mensagens antigas. Evita que o filtro ignorante de motivo
+ * selecione deals cuja razao so existe no formato legado.
+ */
+function casaAlgumMotivo(d: DealParaFiltro, codes: string[]): boolean {
+  const doDeal = (d.breakdown?.reasons_v2 ?? []).map(r => r.code);
+  const efetivos = doDeal.length
+    ? doDeal
+    : (d.breakdown?.reasons ?? d.reasons ?? []).map(m => inferReasonCode(m));
+  return codes.some(c => efetivos.includes(c));
+}
+
+export function AtRiskDealsList({
+  deals,
+  compareIds,
+  debug,
+  onToggleCompare,
+  onLimparComparacao,
+  onAbrirComparacao,
+}: {
+  deals: readonly AtRiskDealFromPattern[];
+  compareIds: string[];
+  debug: boolean;
+  onToggleCompare: (id: string) => void;
+  onLimparComparacao: () => void;
+  onAbrirComparacao: () => void;
+}) {
+  return (
+    <>
+      {debug && compareIds.length > 0 && (
+        <div
+          className="mb-2 flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-2.5 py-1.5"
+          role="region"
+          aria-label="Seleção para comparar"
+        >
+          <GitCompare className="h-3 w-3 text-primary shrink-0" aria-hidden />
+          <span className="text-[11px] text-muted-foreground">
+            {compareIds.length === 1
+              ? 'Selecione mais 1 deal para comparar'
+              : '2 deals selecionados'}
+          </span>
+          <div className="ml-auto flex items-center gap-1">
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-6 px-2 text-[11px] gap-1"
+              disabled={compareIds.length < 2}
+              onClick={onAbrirComparacao}
+            >
+              <GitCompare className="h-3 w-3" aria-hidden />
+              Comparar ({compareIds.length})
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 px-1.5 text-[11px]"
+              onClick={onLimparComparacao}
+              aria-label="Limpar seleção de comparação"
+            >
+              <X className="h-3 w-3" />
+            </Button>
+          </div>
+        </div>
+      )}
+      <ul className="space-y-2" aria-label="Deals em risco identificados">
+        {deals.map(d => (
+          <li
+            key={d.sale_id}
+            className={`rounded-md border px-3 py-2 ${tone(d.risk_score)}`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              {debug && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span>
+                      <Checkbox
+                        checked={compareIds.includes(d.sale_id)}
+                        disabled={
+                          !compareIds.includes(d.sale_id) && compareIds.length >= 2
+                        }
+                        onCheckedChange={() => onToggleCompare(d.sale_id)}
+                        aria-label={`Selecionar ${d.client_name ?? 'deal'} para comparar`}
+                        className="shrink-0"
+                      />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="text-xs">
+                    {compareIds.includes(d.sale_id)
+                      ? 'Remover da comparação'
+                      : compareIds.length >= 2
+                        ? 'Máximo 2 deals para comparar'
+                        : 'Selecionar para comparar'}
+                  </TooltipContent>
+                </Tooltip>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium truncate">
+                  {d.client_name ?? 'Cliente'}
+                </p>
+                <p className="text-[11px] opacity-80 truncate" title={d.matched_pattern}>
+                  {d.matched_pattern}
+                </p>
+              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Badge
+                    variant="outline"
+                    className="tabular-nums shrink-0 cursor-help gap-1"
+                    aria-label={`Risco ${d.risk_score} de 100 — ${scoreLabel(d.risk_score)}`}
+                  >
+                    {d.risk_score}
+                    <Info className="h-3 w-3 opacity-60" aria-hidden />
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent side="left" className="max-w-xs text-xs">
+                  <p className="font-medium mb-1">
+                    {scoreLabel(d.risk_score)} · {d.risk_score}/100
+                  </p>
+                  {d.breakdown && (
+                    <ul className="space-y-0.5 mb-2 opacity-90">
+                      <li>
+                        Estagnação:{' '}
+                        <span className="tabular-nums">{d.breakdown.stagnation}</span>
+                        /50
+                      </li>
+                      <li>
+                        Alinhamento de ticket:{' '}
+                        <span className="tabular-nums">
+                          {d.breakdown.amount_alignment}
+                        </span>
+                        /25
+                      </li>
+                      <li>
+                        Estágio travado:{' '}
+                        <span className="tabular-nums">{d.breakdown.stage_match}</span>
+                        /25
+                      </li>
+                      <li>
+                        Confiança do padrão:{' '}
+                        <span className="tabular-nums">
+                          {Math.round(d.breakdown.matched_confidence * 100)}%
+                        </span>
+                      </li>
+                    </ul>
+                  )}
+                  {d.reasons && d.reasons.length > 0 && (
+                    <ul className="space-y-0.5 list-disc pl-4 opacity-90">
+                      {d.reasons.map((r: string, i: number) => (
+                        <li key={i}>{r}</li>
+                      ))}
+                    </ul>
+                  )}
+                </TooltipContent>
+              </Tooltip>
+            </div>
+            <div className="flex items-center justify-between mt-1.5">
+              <p
+                className="text-[11px] opacity-75 truncate pr-2"
+                title={d.suggested_action}
+              >
+                {d.suggested_action}
+              </p>
+              <span className="text-[11px] tabular-nums font-medium shrink-0">
+                {formatBRL(d.amount)}
+              </span>
+            </div>
+            {debug && d.breakdown && (
+              <RiskDebugPanel
+                breakdown={d.breakdown}
+                riskScore={d.risk_score}
+                suggestedAction={d.suggested_action}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function AtRiskDealsFromPatterns() {
   const { settings, update, reset, clearFilters, syncStatus } = useAtRiskSettings();
   const {
@@ -63,8 +393,7 @@ export function AtRiskDealsFromPatterns() {
 
   // Padrões calculados em produção (mine-win-loss-patterns). Quando a tabela
   // está vazia — mineração nunca rodou — a lista fixa é só o fallback.
-  const { data: padroesReais = [], isLoading: carregandoPadroes } =
-    useWinLossPatterns();
+  const { data: padroesReais = [], isLoading: carregandoPadroes } = useWinLossPatterns();
   const padroesCatalogo = useMemo<
     Array<Pick<DominantPatternEntry, 'family' | 'theme' | 'label' | 'pattern'>>
   >(() => {
@@ -129,26 +458,7 @@ export function AtRiskDealsFromPatterns() {
     const sevs = settings.severityFilter;
     if (stages.length === 0 && !kw && codes.length === 0 && sevs.length === 0)
       return data;
-    return data.filter(d => {
-      if (stages.length > 0 && !stages.includes(d.stage ?? '')) return false;
-      if (kw) {
-        const hay =
-          `${d.client_name ?? ''} ${d.matched_pattern ?? ''} ${d.suggested_action ?? ''}`.toLowerCase();
-        if (!hay.includes(kw)) return false;
-      }
-      if (codes.length > 0) {
-        const dealCodes = (d.breakdown?.reasons_v2 ?? []).map(r => r.code);
-        const effective = dealCodes.length
-          ? dealCodes
-          : (d.breakdown?.reasons ?? d.reasons ?? []).map(m => inferReasonCode(m));
-        if (!codes.some(c => effective.includes(c))) return false;
-      }
-      if (sevs.length > 0) {
-        const sev = d.breakdown?.severity ?? severityFromScore(d.risk_score);
-        if (!sevs.includes(sev)) return false;
-      }
-      return true;
-    });
+    return data.filter(d => passaNosFiltrosDeRisco(d, { kw, stages, codes, sevs }));
   }, [
     data,
     settings.keywordFilter,
@@ -265,163 +575,14 @@ export function AtRiskDealsFromPatterns() {
               </Button>
             </div>
           ) : (
-            <>
-              {debug && compareIds.length > 0 && (
-                <div
-                  className="mb-2 flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-2.5 py-1.5"
-                  role="region"
-                  aria-label="Seleção para comparar"
-                >
-                  <GitCompare className="h-3 w-3 text-primary shrink-0" aria-hidden />
-                  <span className="text-[11px] text-muted-foreground">
-                    {compareIds.length === 1
-                      ? 'Selecione mais 1 deal para comparar'
-                      : '2 deals selecionados'}
-                  </span>
-                  <div className="ml-auto flex items-center gap-1">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-6 px-2 text-[11px] gap-1"
-                      disabled={compareIds.length < 2}
-                      onClick={() => setCompareOpen(true)}
-                    >
-                      <GitCompare className="h-3 w-3" aria-hidden />
-                      Comparar ({compareIds.length})
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-6 px-1.5 text-[11px]"
-                      onClick={clearCompare}
-                      aria-label="Limpar seleção de comparação"
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </div>
-                </div>
-              )}
-              <ul className="space-y-2" aria-label="Deals em risco identificados">
-                {visible.map(d => (
-                  <li
-                    key={d.sale_id}
-                    className={`rounded-md border px-3 py-2 ${tone(d.risk_score)}`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      {debug && (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span>
-                              <Checkbox
-                                checked={compareIds.includes(d.sale_id)}
-                                disabled={
-                                  !compareIds.includes(d.sale_id) &&
-                                  compareIds.length >= 2
-                                }
-                                onCheckedChange={() => toggleCompare(d.sale_id)}
-                                aria-label={`Selecionar ${d.client_name ?? 'deal'} para comparar`}
-                                className="shrink-0"
-                              />
-                            </span>
-                          </TooltipTrigger>
-                          <TooltipContent side="right" className="text-xs">
-                            {compareIds.includes(d.sale_id)
-                              ? 'Remover da comparação'
-                              : compareIds.length >= 2
-                                ? 'Máximo 2 deals para comparar'
-                                : 'Selecionar para comparar'}
-                          </TooltipContent>
-                        </Tooltip>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate">
-                          {d.client_name ?? 'Cliente'}
-                        </p>
-                        <p
-                          className="text-[11px] opacity-80 truncate"
-                          title={d.matched_pattern}
-                        >
-                          {d.matched_pattern}
-                        </p>
-                      </div>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Badge
-                            variant="outline"
-                            className="tabular-nums shrink-0 cursor-help gap-1"
-                            aria-label={`Risco ${d.risk_score} de 100 — ${scoreLabel(d.risk_score)}`}
-                          >
-                            {d.risk_score}
-                            <Info className="h-3 w-3 opacity-60" aria-hidden />
-                          </Badge>
-                        </TooltipTrigger>
-                        <TooltipContent side="left" className="max-w-xs text-xs">
-                          <p className="font-medium mb-1">
-                            {scoreLabel(d.risk_score)} · {d.risk_score}/100
-                          </p>
-                          {d.breakdown && (
-                            <ul className="space-y-0.5 mb-2 opacity-90">
-                              <li>
-                                Estagnação:{' '}
-                                <span className="tabular-nums">
-                                  {d.breakdown.stagnation}
-                                </span>
-                                /50
-                              </li>
-                              <li>
-                                Alinhamento de ticket:{' '}
-                                <span className="tabular-nums">
-                                  {d.breakdown.amount_alignment}
-                                </span>
-                                /25
-                              </li>
-                              <li>
-                                Estágio travado:{' '}
-                                <span className="tabular-nums">
-                                  {d.breakdown.stage_match}
-                                </span>
-                                /25
-                              </li>
-                              <li>
-                                Confiança do padrão:{' '}
-                                <span className="tabular-nums">
-                                  {Math.round(d.breakdown.matched_confidence * 100)}%
-                                </span>
-                              </li>
-                            </ul>
-                          )}
-                          {d.reasons && d.reasons.length > 0 && (
-                            <ul className="space-y-0.5 list-disc pl-4 opacity-90">
-                              {d.reasons.map((r, i) => (
-                                <li key={i}>{r}</li>
-                              ))}
-                            </ul>
-                          )}
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
-                    <div className="flex items-center justify-between mt-1.5">
-                      <p
-                        className="text-[11px] opacity-75 truncate pr-2"
-                        title={d.suggested_action}
-                      >
-                        {d.suggested_action}
-                      </p>
-                      <span className="text-[11px] tabular-nums font-medium shrink-0">
-                        {formatBRL(d.amount)}
-                      </span>
-                    </div>
-                    {debug && d.breakdown && (
-                      <RiskDebugPanel
-                        breakdown={d.breakdown}
-                        riskScore={d.risk_score}
-                        suggestedAction={d.suggested_action}
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </>
+            <AtRiskDealsList
+              deals={visible}
+              compareIds={compareIds}
+              debug={debug}
+              onToggleCompare={toggleCompare}
+              onLimparComparacao={clearCompare}
+              onAbrirComparacao={() => setCompareOpen(true)}
+            />
           )}
           {(filtered.length > visible.length || (filtersActive && data.length > 0)) && (
             <p className="mt-2 text-[10px] text-muted-foreground text-center">
@@ -433,84 +594,14 @@ export function AtRiskDealsFromPatterns() {
             </p>
           )}
 
-          <Collapsible
+          <AtRiskPatternsCatalog
+            padroesCatalogo={padroesCatalogo}
+            matchedFamilyLabels={matchedFamilyLabels}
+            carregandoPadroes={carregandoPadroes}
+            padroesReaisAtivos={padroesReaisAtivos}
             open={showCatalog}
             onOpenChange={setShowCatalog}
-            className="mt-3 pt-3 border-t border-border/50"
-          >
-            <CollapsibleTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full justify-between h-8 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
-                aria-expanded={showCatalog}
-              >
-                <span className="flex items-center gap-1.5">
-                  <Layers className="h-3 w-3" aria-hidden />
-                  Padrões dominantes considerados ({padroesCatalogo.length})
-                </span>
-                <ChevronDown
-                  className={`h-3 w-3 transition-transform ${showCatalog ? 'rotate-180' : ''}`}
-                  aria-hidden
-                />
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="mt-2">
-              <ul className="grid gap-1.5" aria-label="Catálogo de padrões dominantes">
-                {padroesCatalogo.map(entry => {
-                  const matched = matchedFamilyLabels.has(entry.label);
-                  const p = entry.pattern;
-                  return (
-                    <li
-                      key={entry.family}
-                      className={`rounded border px-2.5 py-1.5 text-[11px] ${
-                        matched
-                          ? 'border-primary/40 bg-primary/5'
-                          : 'border-border/50 bg-muted/30'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium truncate">{entry.theme}</span>
-                        {matched && (
-                          <Badge
-                            variant="outline"
-                            className="h-4 px-1 text-[9px] border-primary/40 text-primary shrink-0"
-                          >
-                            ativo
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="opacity-70 truncate" title={entry.label}>
-                        {entry.label}
-                      </p>
-                      {p && (
-                        <p className="mt-0.5 opacity-60 tabular-nums text-[10px]">
-                          ticket-alvo {formatBRL(p.avg_amount ?? 0)} · ciclo{' '}
-                          {p.avg_cycle_days ?? 0}d · conf{' '}
-                          {Math.round((p.confidence ?? 0) * 100)}%
-                        </p>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="mt-2 text-[10px] text-muted-foreground">
-                Famílias destacadas correspondem ao padrão dominante de pelo menos um deal
-                acima.
-              </p>
-              {carregandoPadroes ? (
-                <p className="mt-1 text-[10px] text-muted-foreground">
-                  Carregando padrões calculados…
-                </p>
-              ) : (
-                <p className="mt-1 text-[10px] text-muted-foreground">
-                  {padroesReaisAtivos
-                    ? 'Fonte: padrões minerados da base de vendas (win_loss_patterns).'
-                    : 'Nenhum padrão minerado ainda — exibindo catálogo de referência. A mineração roda diariamente às 05:40 UTC.'}
-                </p>
-              )}
-            </CollapsibleContent>
-          </Collapsible>
+          />
         </CardContent>
       </Card>
       <RiskCompareModal

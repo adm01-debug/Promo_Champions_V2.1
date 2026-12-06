@@ -60,7 +60,9 @@ import {
   BookOpen,
   Star,
   Gamepad2,
-  CalendarCheck, AlertTriangle } from 'lucide-react';
+  CalendarCheck,
+  AlertTriangle,
+} from 'lucide-react';
 
 export interface MenuItem {
   title: string;
