@@ -42,6 +42,7 @@ vi.mock('@/integrations/supabase/client', () => {
     const query: Record<string, unknown> = {
       select: () => query,
       in: () => query,
+      is: () => query,
       then: (resolve: (value: unknown) => unknown) =>
         Promise.resolve({ data: linhasVisiveis, error: null }).then(resolve),
     };

@@ -64,14 +64,25 @@ export function useDeletedRecords(tableName: SoftDeleteTable, limit = 50) {
       }>;
       if (rows.length === 0) return [];
 
-      // `activities` nao tem coluna `name`: o rotulo humano ali e o contato. Essa
-      // tabela tem soft-delete e a leitura das linhas apagadas esbarraria na RLS
-      // (que esconde `deleted_at` preenchido) e no guard-rail de soft-delete:
-      // sem rotulo, a UI cai para o id, que ja vem da RPC.
+      // `activities` nao tem coluna `name`: o rotulo humano ali e o contato.
+      // Essa tabela tem soft-delete: o filtro `deleted_at IS NULL` e obrigatorio
+      // pelo guard-rail, e o rotulo continua best-effort (a UI cai para o id).
       const ids = rows.map(r => r.id);
       const linhas =
         tableName === 'activities'
-          ? []
+          ? (
+              await chunkedIn<{ id: string; contact_name: string | null }>(
+                ids,
+                chunk =>
+                  supabase
+                    // paginacao-safe: ids vem da RPC get_deleted_records, limitada a 50 itens
+                    .from('activities')
+                    .select('id, contact_name')
+                    .is('deleted_at', null)
+                    .in('id', chunk as string[]),
+                { label: 'useDeletedRecords.activities' }
+              )
+            ).map(r => ({ id: r.id, label: r.contact_name }))
           : (
               await chunkedIn<{ id: string; name: string | null }>(
                 ids,
