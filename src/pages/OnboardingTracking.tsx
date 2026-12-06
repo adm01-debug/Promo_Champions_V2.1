@@ -1,125 +1,63 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { PageTransition, itemVariants } from '@/components/transitions/PageTransition';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { Rocket, Check, Plus, ChevronDown, ChevronUp, Users, Target } from 'lucide-react';
+import {
+  AlertCircle,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Plus,
+  Rocket,
+  Target,
+  Users,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { propsClicavel } from '@/lib/a11y/clicavel';
+import { useAccounts } from '@/hooks/abm/useAccounts';
+import {
+  useOnboardingJourneys,
+  useStartOnboarding,
+  useToggleOnboardingStep,
+  type OnboardingJourneyStatus,
+} from '@/hooks/customer-success/useOnboardingJourneys';
 
-interface OnboardingMilestone {
-  id: string;
-  title: string;
-  completed: boolean;
-  completed_at: string | null;
-}
-
-interface OnboardingTrack {
-  id: string;
-  client_name: string;
-  started_at: string;
-  status: 'in_progress' | 'completed' | 'stalled';
-  milestones: OnboardingMilestone[];
-  progress: number;
-}
-
-// Local state — can be migrated to DB later
-const DEFAULT_MILESTONES = [
-  'Kickoff realizado',
-  'Dados de acesso enviados',
-  'Treinamento inicial agendado',
-  'Configuração concluída',
-  'Primeiro uso registrado',
-  'Feedback coletado',
-];
+const STATUS_LABELS: Record<OnboardingJourneyStatus, string> = {
+  not_started: 'Não iniciado',
+  in_progress: 'Em Progresso',
+  completed: 'Concluído',
+  stalled: 'Parado',
+};
 
 const OnboardingTracking = () => {
-  const [tracks, setTracks] = useState<OnboardingTrack[]>([
-    {
-      id: '1',
-      client_name: 'Empresa Alpha',
-      started_at: new Date(Date.now() - 7 * 86400000).toISOString(),
-      status: 'in_progress',
-      milestones: DEFAULT_MILESTONES.map((m, i) => ({
-        id: `m1-${i}`,
-        title: m,
-        completed: i < 3,
-        completed_at: i < 3 ? new Date().toISOString() : null,
-      })),
-      progress: 50,
-    },
-    {
-      id: '2',
-      client_name: 'Corp Beta',
-      started_at: new Date(Date.now() - 14 * 86400000).toISOString(),
-      status: 'completed',
-      milestones: DEFAULT_MILESTONES.map((m, i) => ({
-        id: `m2-${i}`,
-        title: m,
-        completed: true,
-        completed_at: new Date().toISOString(),
-      })),
-      progress: 100,
-    },
-  ]);
+  const { data: journeys, isLoading, error } = useOnboardingJourneys();
+  const { data: accounts } = useAccounts();
+  const startOnboarding = useStartOnboarding();
+  const toggleStep = useToggleOnboardingStep();
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [newClientName, setNewClientName] = useState('');
+  const [selectedAccountId, setSelectedAccountId] = useState<string>('');
 
-  const handleAddTrack = useCallback(() => {
-    if (!newClientName.trim()) {
-      toast.error('Digite o nome do cliente');
-      return;
-    }
-    const newTrack: OnboardingTrack = {
-      id: crypto.randomUUID(),
-      client_name: newClientName,
-      started_at: new Date().toISOString(),
-      status: 'in_progress',
-      milestones: DEFAULT_MILESTONES.map((m, i) => ({
-        id: `m-${Date.now()}-${i}`,
-        title: m,
-        completed: false,
-        completed_at: null,
-      })),
-      progress: 0,
-    };
-    setTracks(prev => [newTrack, ...prev]);
-    setNewClientName('');
-    toast.success(`Onboarding criado para ${newClientName}`);
-  }, [newClientName]);
+  const tracks = useMemo(() => journeys ?? [], [journeys]);
 
-  const toggleMilestone = useCallback((trackId: string, milestoneId: string) => {
-    setTracks(prev =>
-      prev.map(t => {
-        if (t.id !== trackId) return t;
-        const milestones = t.milestones.map(m =>
-          m.id === milestoneId
-            ? {
-                ...m,
-                completed: !m.completed,
-                completed_at: !m.completed ? new Date().toISOString() : null,
-              }
-            : m
-        );
-        const completed = milestones.filter(m => m.completed).length;
-        const progress = Math.round((completed / milestones.length) * 100);
-        const status =
-          progress === 100
-            ? ('completed' as const)
-            : progress === 0
-              ? ('stalled' as const)
-              : ('in_progress' as const);
-        return { ...t, milestones, progress, status };
-      })
-    );
-  }, []);
+  const accountsWithoutJourney = useMemo(() => {
+    const emJornada = new Set(tracks.map(t => t.account_id));
+    return (accounts ?? []).filter(a => !emJornada.has(a.id));
+  }, [accounts, tracks]);
 
   const summary = useMemo(
     () => ({
@@ -132,6 +70,16 @@ const OnboardingTracking = () => {
     }),
     [tracks]
   );
+
+  const handleStart = () => {
+    if (!selectedAccountId) {
+      toast.error('Escolha a conta do onboarding');
+      return;
+    }
+    startOnboarding.mutate(selectedAccountId, {
+      onSuccess: () => setSelectedAccountId(''),
+    });
+  };
 
   return (
     <>
@@ -179,85 +127,135 @@ const OnboardingTracking = () => {
           </motion.div>
 
           {/* Add new */}
-          <motion.div variants={itemVariants} className="flex gap-2">
-            <Input
-              placeholder="Nome do cliente para onboarding..."
-              value={newClientName}
-              onChange={e => setNewClientName(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleAddTrack()}
-              className="max-w-sm"
-            />
-            <Button onClick={handleAddTrack} size="sm" className="gap-1">
-              <Plus className="h-4 w-4" /> Iniciar Onboarding
+          <motion.div variants={itemVariants} className="flex flex-wrap gap-2">
+            <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
+              <SelectTrigger className="max-w-sm" aria-label="Conta para onboarding">
+                <SelectValue placeholder="Escolha a conta para onboarding..." />
+              </SelectTrigger>
+              <SelectContent>
+                {accountsWithoutJourney.length === 0 ? (
+                  <SelectItem value="sem-conta" disabled>
+                    Nenhuma conta sem onboarding
+                  </SelectItem>
+                ) : (
+                  accountsWithoutJourney.map(a => (
+                    <SelectItem key={a.id} value={a.id}>
+                      {a.name}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+            <Button
+              onClick={handleStart}
+              size="sm"
+              className="gap-1"
+              disabled={startOnboarding.isPending}
+            >
+              <Plus className="h-4 w-4" />
+              {startOnboarding.isPending ? 'Iniciando...' : 'Iniciar Onboarding'}
             </Button>
           </motion.div>
 
           {/* Tracks */}
-          <motion.div variants={itemVariants} className="space-y-3">
-            {tracks.map(track => (
-              <Card key={track.id} className="glass border-border/40 overflow-hidden">
-                <div
-                  className="p-4 flex items-center gap-4 cursor-pointer"
-                  {...propsClicavel(() =>
-                    setExpandedId(expandedId === track.id ? null : track.id)
-                  )}
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium text-sm">{track.client_name}</p>
-                      <Badge
-                        variant={track.status === 'completed' ? 'default' : 'outline'}
-                        className="text-[10px]"
-                      >
-                        {track.status === 'completed'
-                          ? 'Concluído'
-                          : track.status === 'in_progress'
-                            ? 'Em Progresso'
-                            : 'Parado'}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center gap-3 mt-2">
-                      <Progress value={track.progress} className="h-1.5 flex-1" />
-                      <span className="text-xs font-semibold text-muted-foreground">
-                        {track.progress}%
-                      </span>
-                    </div>
-                  </div>
-                  {expandedId === track.id ? (
-                    <ChevronUp className="h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" />
-                  )}
-                </div>
-
-                {expandedId === track.id && (
-                  <div className="px-4 pb-4 border-t border-border/30 pt-3 space-y-2 animate-in fade-in-0 slide-in-from-top-1">
-                    {track.milestones.map(m => (
-                      <div key={m.id} className="flex items-center gap-3 py-1">
-                        <Checkbox
-                          checked={m.completed}
-                          onCheckedChange={() => toggleMilestone(track.id, m.id)}
-                        />
-                        <span
-                          className={cn(
-                            'text-sm',
-                            m.completed && 'line-through text-muted-foreground'
-                          )}
+          {isLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map(i => (
+                <Skeleton key={i} className="h-20 w-full" />
+              ))}
+            </div>
+          ) : error ? (
+            <Card className="p-6 text-center space-y-2 border-destructive/30">
+              <AlertCircle className="h-10 w-10 mx-auto text-destructive" />
+              <p className="text-sm text-muted-foreground">
+                Erro ao carregar os onboardings:{' '}
+                {error instanceof Error ? error.message : 'falha desconhecida'}
+              </p>
+            </Card>
+          ) : tracks.length === 0 ? (
+            <Card className="p-6 text-center space-y-2 glass border-border/40">
+              <Rocket className="h-10 w-10 mx-auto text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">
+                Nenhum onboarding em andamento — escolha uma conta acima para iniciar.
+              </p>
+            </Card>
+          ) : (
+            <motion.div variants={itemVariants} className="space-y-3">
+              {tracks.map(track => (
+                <Card key={track.id} className="glass border-border/40 overflow-hidden">
+                  <div
+                    className="p-4 flex items-center gap-4 cursor-pointer"
+                    {...propsClicavel(() =>
+                      setExpandedId(expandedId === track.id ? null : track.id)
+                    )}
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="font-medium text-sm">{track.account_name}</p>
+                        <Badge
+                          variant={track.status === 'completed' ? 'default' : 'outline'}
+                          className="text-[10px]"
                         >
-                          {m.title}
-                        </span>
-                        {m.completed && m.completed_at && (
-                          <span className="text-[10px] text-muted-foreground ml-auto">
-                            {new Date(m.completed_at).toLocaleDateString('pt-BR')}
-                          </span>
-                        )}
+                          {STATUS_LABELS[track.status] ?? track.status}
+                        </Badge>
                       </div>
-                    ))}
+                      <div className="flex items-center gap-3 mt-2">
+                        <Progress value={track.progress} className="h-1.5 flex-1" />
+                        <span className="text-xs font-semibold text-muted-foreground">
+                          {track.progress}%
+                        </span>
+                      </div>
+                    </div>
+                    {expandedId === track.id ? (
+                      <ChevronUp className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" />
+                    )}
                   </div>
-                )}
-              </Card>
-            ))}
-          </motion.div>
+
+                  {expandedId === track.id && (
+                    <div className="px-4 pb-4 border-t border-border/30 pt-3 space-y-2 animate-in fade-in-0 slide-in-from-top-1">
+                      {track.steps.length === 0 ? (
+                        <p className="text-sm text-muted-foreground py-1">
+                          Essa jornada não tem etapas cadastradas.
+                        </p>
+                      ) : (
+                        track.steps.map(step => (
+                          <div key={step.id} className="flex items-center gap-3 py-1">
+                            <Checkbox
+                              checked={step.completed}
+                              disabled={toggleStep.isPending}
+                              aria-label={step.title}
+                              onCheckedChange={() =>
+                                toggleStep.mutate({
+                                  journeyId: track.id,
+                                  stepId: step.id,
+                                  completed: !step.completed,
+                                })
+                              }
+                            />
+                            <span
+                              className={cn(
+                                'text-sm',
+                                step.completed && 'line-through text-muted-foreground'
+                              )}
+                            >
+                              {step.title}
+                            </span>
+                            {step.completed && step.completed_at && (
+                              <span className="text-[10px] text-muted-foreground ml-auto">
+                                {new Date(step.completed_at).toLocaleDateString('pt-BR')}
+                              </span>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </Card>
+              ))}
+            </motion.div>
+          )}
         </div>
       </PageTransition>
     </>
