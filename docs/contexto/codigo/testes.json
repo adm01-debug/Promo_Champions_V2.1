@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 393,
+ "total": 394,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 307
+  "unit": 308
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 293
+   "arquivos": 294
   },
   {
    "padrao": "tests/",
@@ -2463,6 +2463,15 @@
    "casos": 12
   },
   {
+   "arquivo": "src/pages/Orcamentos.test.tsx",
+   "tipo": "unit",
+   "linhas": 73,
+   "testa": [
+    "src/pages/Orcamentos.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/pages/PowerDialer.test.tsx",
    "tipo": "unit",
    "linhas": 88,
@@ -3583,6 +3592,7 @@
   "src/pages/Index.tsx": 1,
   "src/pages/MetasAtividades.tsx": 1,
   "src/pages/NotFound.tsx": 1,
+  "src/pages/Orcamentos.tsx": 1,
   "src/pages/PowerDialer.tsx": 1,
   "src/pages/RaceSpectator.tsx": 1,
   "src/pages/WinLossAnalysisPage.tsx": 1,
@@ -3709,7 +3719,6 @@
    "src/pages/Notificacoes.tsx",
    "src/pages/ObjectionsLibraryPage.tsx",
    "src/pages/OnboardingTracking.tsx",
-   "src/pages/Orcamentos.tsx",
    "src/pages/OrderDetailPage.tsx",
    "src/pages/Pipeline.tsx",
    "src/pages/Playbooks.tsx",

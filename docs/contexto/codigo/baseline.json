@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ade68c2b8777368475313719dd62fde2d896464b",
+  "commit": "51e13890f62a838f77e73e28a67eccf586262122",
   "branch": "main",
-  "data_commit": "2026-12-06T12:55:37Z",
+  "data_commit": "2026-12-06T13:01:07Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "51e1389",
+    "data": "2026-12-06",
+    "assunto": "fix: tela de Orcamentos distingue falha de carga de lista vazia (#1039)"
+   },
    {
     "sha": "ade68c2",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "9a851b2",
     "data": "2026-12-05",
     "assunto": "chore(main): release 1.12.0 (#793)"
-   },
-   {
-    "sha": "007abe1",
-    "data": "2026-12-05",
-    "assunto": "docs: auditoria consolidada do que falta para concluir o sistema (05/12) (#981)"
    }
   ],
-  "arquivos_mudados_7d": 693,
+  "arquivos_mudados_7d": 694,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4006,
-  "arquivos_codigo": 2837,
-  "linhas_codigo": 478758,
+  "arquivos_total": 4007,
+  "arquivos_codigo": 2838,
+  "linhas_codigo": 478845,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 393,
+  "testes": 394,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 201,
-   "linhas": 48653
+   "arquivos": 202,
+   "linhas": 48740
   },
   "src/routes": {
    "arquivos": 5,
