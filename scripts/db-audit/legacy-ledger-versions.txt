@@ -239,3 +239,8 @@
 20260726202423
 20260726202547
 20260726202805
+# 04/12/2026: a duplicata 20261208540000_conquista_e_conversao_usam_deal_status.sql
+# foi aplicada direto na base (o arquivo saiu do repo quando a migration virou
+# 20261209050000). Registrada aqui para o drift nao ficar cego; a versao mais
+# nova roda de novo e e idempotente.
+20261208540000
