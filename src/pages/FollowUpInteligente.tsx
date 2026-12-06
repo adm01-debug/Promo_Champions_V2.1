@@ -33,6 +33,12 @@ import { FollowUpLeadCard } from '@/components/follow-up/FollowUpLeadCard';
 import { FollowUpEmptyState } from '@/components/follow-up/FollowUpEmptyState';
 import { ColdLeadsError } from './ColdLeadsError';
 import { type ColdLead } from '@/components/follow-up/types';
+import {
+  DEFAULT_WHATSAPP_TEMPLATE,
+  missingTemplateVariables,
+  renderTemplate,
+  templateVariables,
+} from '@/components/follow-up/whatsappTemplate';
 import { FollowUpLoadingSkeleton } from '@/components/skeletons/FollowUpLoadingSkeleton';
 import {
   Dialog,
@@ -247,26 +253,27 @@ const FollowUpInteligente = memo(() => {
   const [currentLeadForWA, setCurrentLeadForWA] = useState<ColdLead | null>(null);
   const [missingVariables, setMissingVariables] = useState<string[]>([]);
 
-  const validateTemplate = useCallback((template: string, lead: ColdLead) => {
-    const vars = template.match(/{{(.*?)}}/g) || [];
-    const missing = vars
-      .map(v => v.replace(/{{|}}/g, ''))
-      .filter(v => !lead[v as keyof ColdLead]);
-    return missing;
-  }, []);
+  const whatsAppPreview = useMemo(
+    () =>
+      currentLeadForWA
+        ? renderTemplate(
+            followUpSettings?.whatsapp_template || DEFAULT_WHATSAPP_TEMPLATE,
+            currentLeadForWA
+          )
+        : '',
+    [currentLeadForWA, followUpSettings?.whatsapp_template]
+  );
 
   const handleWhatsAppClick = useCallback(
     (lead: ColdLead) => {
-      const template =
-        followUpSettings?.whatsapp_template ||
-        'Olá {{client_name}}! Sou o seu consultor na PROMO CHAMPIONS. Notei que nossa negociação sobre o {{product_name}} está na etapa de {{status}} e faz uns dias que não nos falamos. Como posso te ajudar a avançar hoje?';
+      const template = followUpSettings?.whatsapp_template || DEFAULT_WHATSAPP_TEMPLATE;
 
-      const missing = validateTemplate(template, lead);
+      const missing = missingTemplateVariables(template, lead);
       setMissingVariables(missing);
       setCurrentLeadForWA(lead);
       setIsPreviewOpen(true);
     },
-    [followUpSettings, validateTemplate]
+    [followUpSettings]
   );
 
   const sendWhatsApp = useCallback(
@@ -276,15 +283,13 @@ const FollowUpInteligente = memo(() => {
         return;
       }
 
-      const template =
-        followUpSettings?.whatsapp_template ||
-        'Olá {{client_name}}! Sou o seu consultor na PROMO CHAMPIONS. Notei que nossa negociação sobre o {{product_name}} está na etapa de {{status}} e faz uns dias que não nos falamos. Como posso te ajudar a avançar hoje?';
-
+      const template = followUpSettings?.whatsapp_template || DEFAULT_WHATSAPP_TEMPLATE;
       let message = template;
-      const vars = template.match(/{{(.*?)}}/g) || [];
-      vars.forEach(v => {
-        const key = v.replace(/{{|}}/g, '');
-        message = message.replace(v, String(lead[key as keyof ColdLead] || ''));
+      templateVariables(template).forEach(v => {
+        message = message.replace(
+          `{{${v}}}`,
+          String(lead[v as keyof ColdLead] || '')
+        );
       });
 
       logAction.mutate({
@@ -599,30 +604,7 @@ const FollowUpInteligente = memo(() => {
               <div className="flex justify-start">
                 <div className="bg-white dark:bg-zinc-800 p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] border border-border/50">
                   <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                    {currentLeadForWA &&
-                      (() => {
-                        const template =
-                          followUpSettings?.whatsapp_template ||
-                          'Olá {{client_name}}! Sou o seu consultor na PROMO CHAMPIONS. Notei que nossa negociação sobre o {{product_name}} está na etapa de {{status}}...';
-                        let msg = template;
-                        const vars = template.match(/{{(.*?)}}/g) || [];
-                        vars.forEach(v => {
-                          const key = v.replace(/{{|}}/g, '');
-
-                          /* eslint-disable no-restricted-syntax */
-                          msg = msg.replace(
-                            v,
-                            (
-                              currentLeadForWA as unknown as Record<
-                                string,
-                                string | undefined
-                              >
-                            )[key] || `[${key}?]`
-                          );
-                          /* eslint-enable no-restricted-syntax */
-                        });
-                        return msg;
-                      })()}
+                    {currentLeadForWA && whatsAppPreview}
                   </p>
                   <span className="text-[10px] text-muted-foreground mt-1 block text-right">
                     Agora

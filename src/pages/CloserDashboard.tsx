@@ -29,16 +29,18 @@ import { CloserHandoffs } from '@/components/closer/CloserHandoffs';
 
 import { formatBRL } from '@/lib/money';
 import { CloserMetricsError } from './CloserMetricsError';
+
+const PERIOD_LABELS: Record<PeriodFilter, string> = {
+  week: 'Esta semana',
+  month: 'Este mês',
+  quarter: 'Este trimestre',
+};
+
 export default function CloserDashboard() {
   const [period, setPeriod] = useState<PeriodFilter>('month');
   const { data: metrics, isLoading, isError, refetch } = useCloserMetrics(period);
 
-  const periodLabel =
-    period === 'week'
-      ? 'Esta semana'
-      : period === 'month'
-        ? 'Este mês'
-        : 'Este trimestre';
+  const periodLabel = PERIOD_LABELS[period];
 
   // Falha de leitura NAO pode virar faturamento R$ 0,00 e conversao 0,0%:
   // o hook lanca em erro (useCloserMetrics.ts:143) e a tela so lia `metrics?`
