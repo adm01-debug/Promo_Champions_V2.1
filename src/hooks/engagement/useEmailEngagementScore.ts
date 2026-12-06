@@ -93,3 +93,62 @@ export function useRecomputeEngagementScores() {
     onError: (e: Error) => toast.error(`Falha ao recalcular: ${e.message}`),
   });
 }
+
+/** Janelas de tempo oferecidas na tela de tendência. */
+export type EngagementHistoryWindow = 30 | 90;
+
+/** Sinaliza se o engajamento do negócio subiu, caiu ou ficou estável na janela. */
+export type EngagementTrendDirection = 'subiu' | 'caiu' | 'estavel';
+
+export interface EngagementScoreTrend {
+  pontos: EngagementHistoryPoint[];
+  primeiro: number | null;
+  ultimo: number | null;
+  variacao: number;
+  direcao: EngagementTrendDirection;
+}
+
+export function resumirTendencia(pontos: EngagementHistoryPoint[]): EngagementScoreTrend {
+  if (pontos.length === 0) {
+    return { pontos, primeiro: null, ultimo: null, variacao: 0, direcao: 'estavel' };
+  }
+  const primeiro = pontos[0]?.score ?? 0;
+  const ultimo = pontos[pontos.length - 1]?.score ?? 0;
+  const variacao = ultimo - primeiro;
+  const direcao: EngagementTrendDirection =
+    variacao > 0 ? 'subiu' : variacao < 0 ? 'caiu' : 'estavel';
+  return { pontos, primeiro, ultimo, variacao, direcao };
+}
+
+/**
+ * Histórico de pontuação de e-mail de UM negócio. O dado é gravado pelo trigger
+ * trg_snapshot_engagement_score a cada mudança de score/faixa, alimentado pelo
+ * cron diário `email-engagement-scorer-daily`.
+ */
+export function useEmailEngagementScoreHistory(
+  saleId?: string,
+  janela: EngagementHistoryWindow = 90
+) {
+  return useQuery({
+    queryKey: ['email-engagement-score-history', saleId, janela],
+    queryFn: async (): Promise<EngagementScoreTrend> => {
+      if (!saleId) return resumirTendencia([]);
+      const desde = new Date(Date.now() - janela * 24 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await supabase
+        .from('email_engagement_score_history')
+        .select('captured_at, score, tier')
+        .eq('sale_id', saleId)
+        .gte('captured_at', desde)
+        .order('captured_at', { ascending: true });
+      if (error) throw error;
+      const pontos = (data ?? []).map(linha => ({
+        captured_at: linha.captured_at,
+        score: linha.score,
+        tier: linha.tier as EngagementTier,
+      }));
+      return resumirTendencia(pontos);
+    },
+    enabled: Boolean(saleId),
+    staleTime: 60_000,
+  });
+}
