@@ -29,6 +29,7 @@ import { MFASetup } from '@/components/security/MFASetup';
 import { BlockedIPsPanel } from '@/components/security/BlockedIPsPanel';
 import { RateLimitDashboard } from '@/components/security/RateLimitDashboard';
 import { SessionManager } from '@/components/security/SessionManager';
+import { SecurityEventsPanel } from '@/components/security/SecurityEventsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const SecurityDashboard = () => {
@@ -272,10 +273,11 @@ const SecurityDashboard = () => {
           </motion.div>
 
           <Tabs defaultValue="blocked-ips" className="space-y-4">
-            <TabsList className="grid w-full max-w-lg grid-cols-3">
+            <TabsList className="grid w-full max-w-2xl grid-cols-4">
               <TabsTrigger value="blocked-ips">IPs Bloqueados</TabsTrigger>
               <TabsTrigger value="rate-limiting">Rate Limiting</TabsTrigger>
               <TabsTrigger value="sessions">Sessões Ativas</TabsTrigger>
+              <TabsTrigger value="events">Eventos</TabsTrigger>
             </TabsList>
             <TabsContent value="blocked-ips">
               <BlockedIPsPanel />
@@ -285,6 +287,9 @@ const SecurityDashboard = () => {
             </TabsContent>
             <TabsContent value="sessions">
               <SessionManager />
+            </TabsContent>
+            <TabsContent value="events">
+              <SecurityEventsPanel />
             </TabsContent>
           </Tabs>
         </div>
