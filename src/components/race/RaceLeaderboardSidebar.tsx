@@ -7,9 +7,11 @@ import { Flag } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { RaceLeaderboardEntry } from '@/hooks/race/useRaceLeaderboard';
 import { useRacePredictions } from '@/hooks/race/useRacePredictions';
+import { useRaceRivalries } from '@/hooks/race/useRaceRivalries';
 import { NextGoalPanel } from './NextGoalPanel';
 import { PredictedRankBadge } from './PredictedRankBadge';
 import { RankBadge } from './RankBadge';
+import { RivalryBadge } from './RivalryBadge';
 import { TeamLeaderboard } from './TeamLeaderboard';
 import { MyRivalCard } from './MyRivalCard';
 import { cn } from '@/lib/utils';
@@ -47,6 +49,12 @@ export function RaceLeaderboardSidebar({
     end_date: seasonEnd,
   });
   const [hoveredRivalId, setHoveredRivalId] = useState<string | null>(null);
+  // race_rivalries_view estava sem leitor e o RivalryBadge sem quem o
+  // renderizasse: quem disputa posicao com quem nao aparecia em lugar nenhum.
+  const { data: rivalidades } = useRaceRivalries(seasonId);
+  const nomePorVendedor = new Map(
+    deferredEntries.map(e => [e.salesperson_id, e.salesperson_name])
+  );
 
   return (
     <Card className="h-full flex flex-col">
@@ -77,6 +85,7 @@ export function RaceLeaderboardSidebar({
           {deferredEntries.map((e, i) => {
             const gap =
               leader && i > 0 ? Number(leader.total_sales) - Number(e.total_sales) : 0;
+            const rivalidade = rivalidades?.get(e.salesperson_id);
             return (
               <motion.div
                 key={e.car_id}
@@ -110,6 +119,12 @@ export function RaceLeaderboardSidebar({
                   <div className="flex justify-between items-baseline gap-1">
                     <p className="text-sm font-semibold truncate">{e.salesperson_name}</p>
                     <div className="flex items-center gap-1 shrink-0">
+                      {rivalidade && (
+                        <RivalryBadge
+                          swapCount={rivalidade.swapCount}
+                          rivalName={nomePorVendedor.get(rivalidade.rivalId)}
+                        />
+                      )}
                       <PredictedRankBadge
                         prediction={predictions.get(e.salesperson_id)}
                       />
