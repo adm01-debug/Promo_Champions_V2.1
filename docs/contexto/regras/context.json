@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c1ea178b64debe47fa88089a58ec5478b6217d05",
+  "sha": "96bd6a8f6f85e08a531325d33e271546757b0988",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 13:48 UTC",
-  "files_total": 4022,
-  "code_files": 3638,
-  "code_lines": 523290
+  "generated_at": "2026-12-06 13:54 UTC",
+  "files_total": 4024,
+  "code_files": 3640,
+  "code_lines": 523568
  },
  "version": "1.3.2",
- "facts_hash": "d9b2a59928ad5915",
+ "facts_hash": "f170b49278bfc1d8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1479,
+   ".tsx": 1481,
    ".ts": 1285,
    ".sql": 789,
    ".mjs": 75,
@@ -96449,6 +96449,15 @@
    },
    {
     "path": "",
+    "file": "src/pages/BIGestor.test.tsx",
+    "component": "BIGestor.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 0
+   },
+   {
+    "path": "",
     "file": "src/pages/BIGestor.tsx",
     "component": "BIGestor",
     "tables_transitive": [
@@ -96472,6 +96481,15 @@
     ],
     "rpc_transitive": [],
     "deps_count": 55
+   },
+   {
+    "path": "",
+    "file": "src/pages/BIVendedor.test.tsx",
+    "component": "BIVendedor.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 0
    },
    {
     "path": "",
@@ -97943,7 +97961,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 34
+    "deps_count": 35
    },
    {
     "path": "/busca",
@@ -110835,8 +110853,8 @@
   },
   {
    "module": "src/pages",
-   "files": 203,
-   "lines": 48933,
+   "files": 205,
+   "lines": 49156,
    "tables": [
     "achievements",
     "activities",
@@ -110989,8 +111007,10 @@
     "src/pages/Automacoes.tsx",
     "src/pages/AutomationBuilder.tsx",
     "src/pages/BICloser.tsx",
+    "src/pages/BIGestor.test.tsx",
     "src/pages/BIGestor.tsx",
     "src/pages/BISDR.tsx",
+    "src/pages/BIVendedor.test.tsx",
     "src/pages/BIVendedor.tsx",
     "src/pages/BadgesGalleryPage.tsx",
     "src/pages/Bitrix24.tsx",
@@ -111028,9 +111048,7 @@
     "src/pages/EmailAnalyticsPage.tsx",
     "src/pages/EmailEngagementScoring.tsx",
     "src/pages/EmailTracking.tsx",
-    "src/pages/EmbedReportPage.tsx",
-    "src/pages/Estoque.test.tsx",
-    "src/pages/Estoque.tsx"
+    "src/pages/EmbedReportPage.tsx"
    ]
   },
   {
@@ -111071,7 +111089,7 @@
   {
    "module": "src/services",
    "files": 9,
-   "lines": 1330,
+   "lines": 1357,
    "tables": [
     "achievements",
     "activities",
@@ -111123,7 +111141,7 @@
   {
    "module": "src/test",
    "files": 23,
-   "lines": 2092,
+   "lines": 2108,
    "tables": [],
    "exports": [
     "consoleGuard.ts: ConsoleLevel, formatConsoleArgs, allowConsoleError, allowConsoleWarn, resetConsoleGuard, unexpectedConsoleOutput",
@@ -111212,7 +111230,7 @@
   {
    "module": "src/utils",
    "files": 6,
-   "lines": 797,
+   "lines": 809,
    "tables": [
     "category_metrics",
     "clients",
@@ -111221,7 +111239,7 @@
     "sales"
    ],
    "exports": [
-    "bi-helpers.ts: buildSalespeoplePerformance, computePipelineHealth, computeForecast, buildRevenueByMonth, buildDealsBySource, buildABCAnalysis",
+    "bi-helpers.ts: primeiroErroDeConsulta, buildSalespeoplePerformance, computePipelineHealth, computeForecast, buildRevenueByMonth, buildDealsBySource",
     "csvExport.ts: sanitizeCsvCell, exportToCSV, formatDateForExport, formatPercentForExport, formatCurrencyForExport",
     "dateHelpers.ts: getLocalISODate",
     "reportDownload.ts: ReportFormat, buildReportFile, downloadSalesReport, downloadClientsReport, downloadProductsReport"
@@ -127796,6 +127814,18 @@
    {
     "file": "src/pages/AutomationBuilder.tsx",
     "text": "Workflow com \"Atualizar estágio\" ou \"Atribuir responsável\" não pode ser"
+   },
+   {
+    "file": "src/pages/BIGestor.tsx",
+    "text": "Falha de leitura NAO pode virar painel zerado: o gestor leria receita 0,"
+   },
+   {
+    "file": "src/pages/BIVendedor.tsx",
+    "text": "Falha de leitura NAO pode virar painel zerado: o vendedor leria receita 0,"
+   },
+   {
+    "file": "src/pages/BIVendedor.tsx",
+    "text": "comissao 0 e meta 0% como fato do mes."
    },
    {
     "file": "src/pages/Configuracoes.tsx",
@@ -163844,6 +163874,14 @@
     "line": "// Pode entrar marginal: 10/44*50≈11 + 25*0.81≈20 = 31 raw, *0.81 = 25 → null. Excluído."
    },
    {
+    "file": "src/pages/BIGestor.tsx",
+    "line": "// pipeline 0 e meta 0% como fato do mes."
+   },
+   {
+    "file": "src/pages/BIVendedor.tsx",
+    "line": "// comissao 0 e meta 0% como fato do mes."
+   },
+   {
     "file": "src/pages/Clientes.tsx",
     "line": "delay: index * 0.05,"
    },
@@ -163962,6 +164000,10 @@
    {
     "file": "src/pages/admin/AdminPlatformSLOPage.tsx",
     "line": "total de logs) em <code>error_logs</code>. Meta 99%."
+   },
+   {
+    "file": "src/utils/bi-helpers.ts",
+    "line": "* meta 0% na tela do gestor. Mesmo tratamento de"
    },
    {
     "file": "supabase/functions/_shared/http-envelope.ts",
@@ -171514,6 +171556,30 @@
     "name": "cancelar mantem o e-mail suprimido"
    },
    {
+    "file": "src/pages/BIGestor.test.tsx",
+    "name": "BIGestor"
+   },
+   {
+    "file": "src/pages/BIGestor.test.tsx",
+    "name": "falha de leitura nao vira painel zerado"
+   },
+   {
+    "file": "src/pages/BIGestor.test.tsx",
+    "name": "sem falha nao mostra o bloco de erro"
+   },
+   {
+    "file": "src/pages/BIVendedor.test.tsx",
+    "name": "BIVendedor"
+   },
+   {
+    "file": "src/pages/BIVendedor.test.tsx",
+    "name": "falha de leitura nao vira painel zerado"
+   },
+   {
+    "file": "src/pages/BIVendedor.test.tsx",
+    "name": "sem falha nao mostra o bloco de erro"
+   },
+   {
     "file": "src/pages/Clientes.test.tsx",
     "name": "Clientes"
    },
@@ -172232,6 +172298,22 @@
    {
     "file": "src/test/bi-helpers.test.ts",
     "name": "computeForecast should calculate forecast metrics"
+   },
+   {
+    "file": "src/test/bi-helpers.test.ts",
+    "name": "primeiroErroDeConsulta"
+   },
+   {
+    "file": "src/test/bi-helpers.test.ts",
+    "name": "devolve null quando nenhuma consulta do BI falhou"
+   },
+   {
+    "file": "src/test/bi-helpers.test.ts",
+    "name": "devolve o primeiro erro, para o BI nao exibir zeros como fato"
+   },
+   {
+    "file": "src/test/bi-helpers.test.ts",
+    "name": "devolve null com a lista vazia"
    },
    {
     "file": "src/test/botao-escrita-travado.test.ts",
@@ -286366,14 +286448,30 @@
     "default BICloser"
    ]
   },
+  "src/pages/BIGestor.test.tsx": {
+   "path": "src/pages/BIGestor.test.tsx",
+   "lines": 92,
+   "is_test": true,
+   "tests": [
+    "BIGestor",
+    "falha de leitura nao vira painel zerado",
+    "sem falha nao mostra o bloco de erro"
+   ]
+  },
   "src/pages/BIGestor.tsx": {
    "path": "src/pages/BIGestor.tsx",
-   "lines": 485,
+   "lines": 514,
    "exports": [
     "default BIGestor"
    ],
    "navigates": [
     "/conversational-intelligence"
+   ],
+   "rule_comments": [
+    "Falha de leitura NAO pode virar painel zerado: o gestor leria receita 0,"
+   ],
+   "percents": [
+    "// pipeline 0 e meta 0% como fato do mes."
    ]
   },
   "src/pages/BISDR.tsx": {
@@ -286383,11 +286481,28 @@
     "default BISDR"
    ]
   },
+  "src/pages/BIVendedor.test.tsx": {
+   "path": "src/pages/BIVendedor.test.tsx",
+   "lines": 73,
+   "is_test": true,
+   "tests": [
+    "BIVendedor",
+    "falha de leitura nao vira painel zerado",
+    "sem falha nao mostra o bloco de erro"
+   ]
+  },
   "src/pages/BIVendedor.tsx": {
    "path": "src/pages/BIVendedor.tsx",
-   "lines": 401,
+   "lines": 430,
    "exports": [
     "default BIVendedor"
+   ],
+   "rule_comments": [
+    "Falha de leitura NAO pode virar painel zerado: o vendedor leria receita 0,",
+    "comissao 0 e meta 0% como fato do mes."
+   ],
+   "percents": [
+    "// comissao 0 e meta 0% como fato do mes."
    ]
   },
   "src/pages/BadgesGalleryPage.tsx": {
@@ -290492,7 +290607,7 @@
   },
   "src/services/biService.ts": {
    "path": "src/services/biService.ts",
-   "lines": 359,
+   "lines": 386,
    "exports": [
     "const biService"
    ],
@@ -290940,13 +291055,17 @@
   },
   "src/test/bi-helpers.test.ts": {
    "path": "src/test/bi-helpers.test.ts",
-   "lines": 108,
+   "lines": 124,
    "is_test": true,
    "tests": [
     "BI Helpers",
     "buildSalespeoplePerformance should calculate correct metrics",
     "computePipelineHealth should calculate health metrics",
-    "computeForecast should calculate forecast metrics"
+    "computeForecast should calculate forecast metrics",
+    "primeiroErroDeConsulta",
+    "devolve null quando nenhuma consulta do BI falhou",
+    "devolve o primeiro erro, para o BI nao exibir zeros como fato",
+    "devolve null com a lista vazia"
    ]
   },
   "src/test/botao-escrita-travado.test.ts": {
@@ -291354,8 +291473,9 @@
   },
   "src/utils/bi-helpers.ts": {
    "path": "src/utils/bi-helpers.ts",
-   "lines": 280,
+   "lines": 292,
    "exports": [
+    "function primeiroErroDeConsulta",
     "function buildSalespeoplePerformance",
     "function computePipelineHealth",
     "function computeForecast",
@@ -291400,6 +291520,9 @@
      "params": "pipelineDeals: SaleRecord[], now: Date",
      "body": "const pipelineValue = pipelineDeals.reduce((sum, s) => sum + Number(s.amount), 0); const dealsByStage = ['pending', 'qualified', 'proposal', 'negotiation'].map(stage => ({ stage, count: pipelineDeals.filter(d => d.status === stage).length, value: pipelineDeals .filter(d => d.status === stage) .reduce((sum, d) => sum + Number(d.amount), 0), })); const avgDaysInPipeline = pipelineDeals.length > 0 ? pipelineDeals.reduce( (sum, d) => sum + differenceInDays(now, parseISO(d.created_at)), 0 ) / pipelin …"
     }
+   ],
+   "percents": [
+    "* meta 0% na tela do gestor. Mesmo tratamento de"
    ]
   },
   "src/utils/csvExport.ts": {
@@ -316530,10 +316653,25 @@
   }
  },
  "git": {
-  "sha": "c1ea178b64debe47fa88089a58ec5478b6217d05",
+  "sha": "96bd6a8f6f85e08a531325d33e271546757b0988",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "96bd6a8",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: telas de BI nao mostram zero quando a consulta falha (#1049)",
+    "files": [
+     "src/pages/BIGestor.test.tsx",
+     "src/pages/BIGestor.tsx",
+     "src/pages/BIVendedor.test.tsx",
+     "src/pages/BIVendedor.tsx",
+     "src/services/biService.ts",
+     "src/test/bi-helpers.test.ts",
+     "src/utils/bi-helpers.ts"
+    ]
+   },
    {
     "sha": "c1ea178",
     "date": "2026-12-06",
@@ -316867,18 +317005,6 @@
     "files": [
      ".github/workflows/auto-apply-migrations.yml"
     ]
-   },
-   {
-    "sha": "2bbbe82",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(db): conquista de territorio e conversao do coaching usam deal_status (#906/#908) (#997)",
-    "files": [
-     "scripts/db-audit/legacy-ledger-versions.txt",
-     "scripts/run-sql-tests.sh",
-     "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
-     "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -316901,6 +317027,34 @@
    [
     "src/hooks/useWeeklyComparison.ts",
     2
+   ],
+   [
+    "src/pages/BIGestor.test.tsx",
+    1
+   ],
+   [
+    "src/pages/BIGestor.tsx",
+    1
+   ],
+   [
+    "src/pages/BIVendedor.test.tsx",
+    1
+   ],
+   [
+    "src/pages/BIVendedor.tsx",
+    1
+   ],
+   [
+    "src/services/biService.ts",
+    1
+   ],
+   [
+    "src/test/bi-helpers.test.ts",
+    1
+   ],
+   [
+    "src/utils/bi-helpers.ts",
+    1
    ],
    [
     "src/components/sdr/SDRAlertHistory.test.tsx",
@@ -316932,34 +317086,6 @@
    ],
    [
     "src/components/arena/progressoDaArena.test.ts",
-    1
-   ],
-   [
-    "src/components/arena/progressoDaArena.ts",
-    1
-   ],
-   [
-    "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
-    1
-   ],
-   [
-    "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
-    1
-   ],
-   [
-    "src/components/purchase-intelligence/desempenhoDoPedido.ts",
-    1
-   ],
-   [
-    "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
-    1
-   ],
-   [
-    "src/hooks/win-loss/useNextBestWinLossDeal.ts",
-    1
-   ],
-   [
-    "src/pages/AccountBasedSelling.test.tsx",
     1
    ]
   ]

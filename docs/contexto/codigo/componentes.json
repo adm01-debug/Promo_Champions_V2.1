@@ -16085,7 +16085,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 559,
+   "usado_por": 561,
    "orfao": false
   },
   {
@@ -18922,7 +18922,7 @@
     "BIGestor"
    ],
    "export_default": "BIGestor",
-   "linhas": 485,
+   "linhas": 514,
    "dominio": "pages",
    "hooks_locais": [
     "useBIGestor"
@@ -18972,7 +18972,7 @@
     "BIVendedor"
    ],
    "export_default": "BIVendedor",
-   "linhas": 401,
+   "linhas": 430,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

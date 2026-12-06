@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c1ea178b64debe47fa88089a58ec5478b6217d05",
+  "commit": "96bd6a8f6f85e08a531325d33e271546757b0988",
   "branch": "main",
-  "data_commit": "2026-12-06T13:47:10Z",
+  "data_commit": "2026-12-06T13:53:47Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "96bd6a8",
+    "data": "2026-12-06",
+    "assunto": "fix: telas de BI nao mostram zero quando a consulta falha (#1049)"
+   },
    {
     "sha": "c1ea178",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "6a38e46",
     "data": "2026-12-06",
     "assunto": "feat(bi): comparativo com o período anterior nos relatórios (#1024)"
-   },
-   {
-    "sha": "ef5a51e",
-    "data": "2026-12-06",
-    "assunto": "feat(crm): vendedor corrige cliente e produto do negócio próprio (#1023)"
    }
   ],
-  "arquivos_mudados_7d": 711,
+  "arquivos_mudados_7d": 718,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -246,15 +246,15 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/config.toml",
-    "mudancas": 7
-   },
-   {
     "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 6
    },
    {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/config.toml",
     "mudancas": 6
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4018,
-  "arquivos_codigo": 2849,
-  "linhas_codigo": 479915,
+  "arquivos_total": 4020,
+  "arquivos_codigo": 2851,
+  "linhas_codigo": 480193,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 402,
+  "testes": 404,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 203,
-   "linhas": 48933
+   "arquivos": 205,
+   "linhas": 49156
   },
   "src/routes": {
    "arquivos": 5,
@@ -644,11 +644,11 @@
   },
   "src/services": {
    "arquivos": 9,
-   "linhas": 1330
+   "linhas": 1357
   },
   "src/test": {
    "arquivos": 23,
-   "linhas": 2092
+   "linhas": 2108
   },
   "src/types": {
    "arquivos": 4,
@@ -656,7 +656,7 @@
   },
   "src/utils": {
    "arquivos": 6,
-   "linhas": 797
+   "linhas": 809
   },
   "supabase/functions": {
    "arquivos": 383,
@@ -795,7 +795,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 9,
-  "arquivos_acima_500_linhas": 75
+  "arquivos_acima_500_linhas": 76
  },
  "todos": [
   {

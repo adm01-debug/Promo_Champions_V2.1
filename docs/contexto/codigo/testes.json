@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 402,
+ "total": 404,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 316
+  "unit": 318
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 302
+   "arquivos": 304
   },
   {
    "padrao": "tests/",
@@ -2430,6 +2430,24 @@
    "casos": 2
   },
   {
+   "arquivo": "src/pages/BIGestor.test.tsx",
+   "tipo": "unit",
+   "linhas": 92,
+   "testa": [
+    "src/pages/BIGestor.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/pages/BIVendedor.test.tsx",
+   "tipo": "unit",
+   "linhas": 73,
+   "testa": [
+    "src/pages/BIVendedor.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/pages/cicloDeVendas.test.ts",
    "tipo": "unit",
    "linhas": 64,
@@ -2658,11 +2676,11 @@
   {
    "arquivo": "src/test/bi-helpers.test.ts",
    "tipo": "unit",
-   "linhas": 108,
+   "linhas": 124,
    "testa": [
     "src/utils/bi-helpers.ts"
    ],
-   "casos": 3
+   "casos": 6
   },
   {
    "arquivo": "src/test/botao-escrita-travado.test.ts",
@@ -3663,6 +3681,8 @@
   "src/pages/AdminComissoes.tsx": 1,
   "src/pages/AdminSupressaoEmails.tsx": 1,
   "src/pages/Auth.tsx": 1,
+  "src/pages/BIGestor.tsx": 1,
+  "src/pages/BIVendedor.tsx": 1,
   "src/pages/Clientes.tsx": 2,
   "src/pages/DealVelocityPage.tsx": 1,
   "src/pages/DesafiosSemanais.tsx": 1,
@@ -3742,9 +3762,7 @@
    "src/pages/Automacoes.tsx",
    "src/pages/AutomationBuilder.tsx",
    "src/pages/BICloser.tsx",
-   "src/pages/BIGestor.tsx",
    "src/pages/BISDR.tsx",
-   "src/pages/BIVendedor.tsx",
    "src/pages/BadgesGalleryPage.tsx",
    "src/pages/BulkComposer.tsx",
    "src/pages/BusinessIntelligencePage.tsx",
