@@ -2336,9 +2336,9 @@
   },
   {
    "modulo": "components/dashboard",
-   "arquivos": 58,
-   "testes": 2,
-   "linhas": 10424,
+   "arquivos": 59,
+   "testes": 3,
+   "linhas": 10493,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

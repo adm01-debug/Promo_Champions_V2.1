@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b4fe49b9bf0c47feea06e9d281d56fd09c27c7a3",
+  "sha": "b14e26c2aa698e8dc650d5aab20d2d0f8c83e677",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 12:38 UTC",
-  "files_total": 4005,
-  "code_files": 3621,
-  "code_lines": 521769
+  "generated_at": "2026-12-06 12:44 UTC",
+  "files_total": 4007,
+  "code_files": 3623,
+  "code_lines": 521928
  },
  "version": "1.3.2",
- "facts_hash": "56c6bf6a160d1573",
+ "facts_hash": "62b581da93262059",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -436,7 +436,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1474,
-   ".ts": 1273,
+   ".ts": 1275,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -98263,7 +98263,7 @@
     "rpc_transitive": [
      "get_dashboard_kpis"
     ],
-    "deps_count": 55
+    "deps_count": 56
    },
    {
     "path": "/deal-intelligence",
@@ -105725,7 +105725,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1310,
+  "components_count": 1312,
   "hooks": [
    {
     "name": "useContacts",
@@ -109822,8 +109822,8 @@
   },
   {
    "module": "src/components",
-   "files": 1310,
-   "lines": 203938,
+   "files": 1312,
+   "lines": 204097,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -121279,6 +121279,11 @@
     "file": "src/components/conversational/questions/questionHelpers.ts",
     "name": "QuestionCategory",
     "values": "open | closed | discovery | impact | leading | other"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.ts",
+    "name": "ORDEM_DO_FUNIL",
+    "values": "'lead', 'pending', 'prospecting', 'qualified', 'proposal', 'negotiation',"
    },
    {
     "file": "src/components/deal-intelligence/committeeHelpers.ts",
@@ -165373,6 +165378,50 @@
    {
     "file": "src/components/dashboard/salesForecast.test.ts",
     "name": "não depende do número de negócios"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "etapasDoFunil"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "devolve as etapas na ordem do funil, nao por volume"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "soma quantidade e valor por etapa"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "status nulo entra como pending em vez de virar etapa vazia"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "amount nulo ou invalido conta como zero sem virar NaN"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "etapa desconhecida vai para o fim em vez de desaparecer"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "lista vazia devolve lista vazia"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "nao coloca negotiation antes de lead so porque tem mais negocios"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "usa a mensagem do erro quando existe"
+   },
+   {
+    "file": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    "name": "cai no texto padrao com erro sem mensagem"
    },
    {
     "file": "src/components/deal-intelligence/NextBestActionPanel.test.tsx",
@@ -249056,7 +249105,7 @@
   },
   "src/components/dashboard/widgets/PipelineFunnelWidget.tsx": {
    "path": "src/components/dashboard/widgets/PipelineFunnelWidget.tsx",
-   "lines": 138,
+   "lines": 137,
    "exports": [
     "const PipelineFunnelWidget"
    ],
@@ -249069,6 +249118,7 @@
    "table_cols": {
     "sales": [
      "amount",
+     "deleted_at",
      "status"
     ]
    }
@@ -249159,6 +249209,42 @@
    "exports": [
     "const VelocityScoreWidget"
    ]
+  },
+  "src/components/dashboard/widgets/pipelineFunnel.test.ts": {
+   "path": "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+   "lines": 90,
+   "is_test": true,
+   "tests": [
+    "etapasDoFunil",
+    "devolve as etapas na ordem do funil, nao por volume",
+    "soma quantidade e valor por etapa",
+    "status nulo entra como pending em vez de virar etapa vazia",
+    "amount nulo ou invalido conta como zero sem virar NaN",
+    "etapa desconhecida vai para o fim em vez de desaparecer",
+    "lista vazia devolve lista vazia",
+    "nao coloca negotiation antes de lead so porque tem mais negocios",
+    "mensagemDeErro",
+    "usa a mensagem do erro quando existe",
+    "cai no texto padrao com erro sem mensagem"
+   ]
+  },
+  "src/components/dashboard/widgets/pipelineFunnel.ts": {
+   "path": "src/components/dashboard/widgets/pipelineFunnel.ts",
+   "lines": 70,
+   "exports": [
+    "const ORDEM_DO_FUNIL",
+    "interface VendaDoFunil",
+    "interface EtapaDoFunil",
+    "function etapasDoFunil",
+    "function mensagemDeErro"
+   ],
+   "enums": [
+    {
+     "name": "ORDEM_DO_FUNIL",
+     "values": "'lead', 'pending', 'prospecting', 'qualified', 'proposal', 'negotiation',"
+    }
+   ],
+   "doc": "Agregacao do widget \"Funil de Pipeline\". Antes deste modulo o widget consultava `.not('status','in','(completed,lost)')`: won, closed e cancelled escapavam do filtro e apareciam como etapa do funil aberto (STAGE_CONFIG rotulava won como 'Ganho' dentro do funil). E ordenava as etapas por quantidade d …"
   },
   "src/components/deal-intelligence/BuyingCommitteeCard.tsx": {
    "path": "src/components/deal-intelligence/BuyingCommitteeCard.tsx",
@@ -315689,10 +315775,21 @@
   }
  },
  "git": {
-  "sha": "b4fe49b9bf0c47feea06e9d281d56fd09c27c7a3",
+  "sha": "b14e26c2aa698e8dc650d5aab20d2d0f8c83e677",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b14e26c",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(ui): funil do dashboard mostra so etapa aberta e na ordem do funil (#1036)",
+    "files": [
+     "src/components/dashboard/widgets/PipelineFunnelWidget.tsx",
+     "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+     "src/components/dashboard/widgets/pipelineFunnel.ts"
+    ]
+   },
    {
     "sha": "b4fe49b",
     "date": "2026-12-06",
@@ -316114,16 +316211,6 @@
      "supabase/functions/webhook-outbox-drain/index.ts",
      "supabase/migrations/20261208530000_webhook_outbox_generico.sql"
     ]
-   },
-   {
-    "sha": "d2303d2",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)",
-    "files": [
-     "supabase/functions/wal-health-alert/index.ts",
-     "supabase/migrations/20261208440000_wal_health_leitura_interna.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -316188,23 +316275,23 @@
     2
    ],
    [
+    "src/components/dashboard/widgets/PipelineFunnelWidget.tsx",
+    1
+   ],
+   [
+    "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    1
+   ],
+   [
+    "src/components/dashboard/widgets/pipelineFunnel.ts",
+    1
+   ],
+   [
     "src/components/dashboard/SalesForecast.tsx",
     1
    ],
    [
     "src/components/dashboard/salesForecast.test.ts",
-    1
-   ],
-   [
-    "src/components/dashboard/salesForecast.ts",
-    1
-   ],
-   [
-    "src/components/activities/ActivityVersusDuel.tsx",
-    1
-   ],
-   [
-    "src/components/activities/duelo.test.ts",
     1
    ]
   ]

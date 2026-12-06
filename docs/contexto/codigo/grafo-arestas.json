@@ -3225,8 +3225,10 @@
    "src/lib/utils.ts"
   ],
   "src/components/dashboard/widgets/PipelineFunnelWidget.tsx": [
+   "src/components/dashboard/widgets/pipelineFunnel.ts",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/utils.ts"
   ],

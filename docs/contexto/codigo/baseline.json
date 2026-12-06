@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b4fe49b9bf0c47feea06e9d281d56fd09c27c7a3",
+  "commit": "b14e26c2aa698e8dc650d5aab20d2d0f8c83e677",
   "branch": "main",
-  "data_commit": "2026-12-06T12:36:43Z",
+  "data_commit": "2026-12-06T12:43:56Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b14e26c",
+    "data": "2026-12-06",
+    "assunto": "fix(ui): funil do dashboard mostra so etapa aberta e na ordem do funil (#1036)"
+   },
    {
     "sha": "b4fe49b",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "8996590",
     "data": "2026-12-05",
     "assunto": "docs: reverificação das pendências catalogadas em 05/12 (#980)"
-   },
-   {
-    "sha": "504165c",
-    "data": "2026-12-05",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#979)"
    }
   ],
-  "arquivos_mudados_7d": 686,
+  "arquivos_mudados_7d": 689,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 73
+    "mudancas": 76
    },
    {
     "pasta": "src/components/analytics",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4001,
-  "arquivos_codigo": 2832,
-  "linhas_codigo": 478394,
+  "arquivos_total": 4003,
+  "arquivos_codigo": 2834,
+  "linhas_codigo": 478553,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 390,
+  "testes": 391,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1310,
-   "linhas": 203939
+   "arquivos": 1312,
+   "linhas": 204098
   },
   "src/config": {
    "arquivos": 7,
