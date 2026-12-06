@@ -10,7 +10,14 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
-import { Activity, DollarSign, ShoppingBag, TrendingUp } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  DollarSign,
+  ShoppingBag,
+  TrendingUp,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { usePeriodTrend } from '@/hooks/usePeriodTrend';
 import { TrendChartSkeleton } from './skeletons/SpeedometerSkeletons';
 import { PERIOD_LABELS, type KPIPeriod } from '@/hooks/dashboard/useDashboardKPIsPeriod';
@@ -89,7 +96,7 @@ export const PeriodTrendChart = () => {
     };
   }, [period]);
 
-  const { data, isLoading, isFetching } = usePeriodTrend(period);
+  const { data, isLoading, isFetching, isError, refetch } = usePeriodTrend(period);
 
   const totals = useMemo(() => {
     const arr = data ?? [];
@@ -245,6 +252,22 @@ export const PeriodTrendChart = () => {
 
           {isLoading ? (
             <TrendChartSkeleton />
+          ) : isError ? (
+            /* Falha de leitura NAO pode virar "sem telemetria": a serie
+               vazia e a serie que nao foi lida apareciam iguais, e a
+               tendencia de receita parecia um periodo sem venda. */
+            <div className="h-full flex flex-col items-center justify-center space-y-2 text-center">
+              <AlertTriangle className="h-8 w-8 text-destructive/60" />
+              <p className="font-mono text-[10px] uppercase tracking-widest text-destructive">
+                Não foi possível carregar a tendência
+              </p>
+              <p className="text-[10px] text-muted-foreground max-w-[220px]">
+                A leitura falhou agora. Isso não significa período sem venda.
+              </p>
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
+            </div>
           ) : chartData.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center space-y-2 opacity-50">
               <Activity className="h-8 w-8 text-muted-foreground animate-pulse" />
