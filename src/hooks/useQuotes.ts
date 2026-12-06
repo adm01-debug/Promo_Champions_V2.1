@@ -7,6 +7,10 @@ import {
   isOptimisticLockConflict,
 } from '@/lib/supabase/optimisticLock';
 import { parseRow, parseRows, toJson } from '@/lib/supabase/parseRows';
+import {
+  MOTIVO_OBRIGATORIO,
+  rejeicaoValida,
+} from '@/components/quotes/rejeicaoDeOrcamento';
 
 export interface Quote {
   id: string;
@@ -198,12 +202,15 @@ export function useUpdateQuoteStatus() {
       /** Versão lida do orçamento (optimistic locking) — quando presente, exige casar. */
       version?: number;
     }) => {
+      // Rejeição só com motivo da lista do dono (RB-042) — vale para qualquer tela.
+      if (!rejeicaoValida(status, rejection_reason)) throw new Error(MOTIVO_OBRIGATORIO);
+
       const updates: TableUpdate<'quotes'> = { status };
       if (status === 'sent') updates.sent_at = new Date().toISOString();
       if (status === 'approved') updates.approved_at = new Date().toISOString();
       if (status === 'rejected') {
         updates.rejected_at = new Date().toISOString();
-        if (rejection_reason) updates.rejection_reason = rejection_reason;
+        updates.rejection_reason = rejection_reason?.trim() ?? null;
       }
 
       let updateQuery = supabase.from('quotes').update(updates).eq('id', id);
@@ -265,6 +272,8 @@ export function useUpdateQuoteStatus() {
       if (isOptimisticLockConflict(err)) {
         qc.invalidateQueries({ queryKey: ['quotes'] });
         toast.warning('Registro alterado por outro usuário — dados atualizados');
+      } else if ((err as Error)?.message === MOTIVO_OBRIGATORIO) {
+        toast.error('Escolha o motivo da rejeição');
       } else {
         toast.error('Erro ao atualizar status');
       }

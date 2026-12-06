@@ -28,46 +28,27 @@
  */
 
 /**
- * Vocabulário controlado, e não texto livre.
+ * Vocabulário controlado, e não texto livre: a lista do dono (Valor, Prazo,
+ * Atendimento, Desistiu da compra), que mora no contrato compartilhado com as
+ * edge functions. Com texto livre, "preço", "Preço alto" e "caro" viram três
+ * categorias e o agrupamento perde sentido.
  *
- * A matriz de motivos e o fluxo de perda agrupam por motivo: com texto livre,
- * "preço", "Preço alto" e "caro" viram três categorias e o agrupamento perde
- * sentido. "Outro" existe para o caso que não cabe, e aí o texto livre é
- * obrigatório — mas fica identificado como exceção, não como categoria nova.
+ * O motivo é OBRIGATÓRIO (cartão RB-042): sem um dos quatro, não grava. O
+ * concorrente que levou o negócio e a observação continuam opcionais.
  */
-export const MOTIVOS_DE_PERDA = [
-  'Preço',
-  'Prazo de entrega',
-  'Concorrência',
-  'Sem orçamento',
-  'Sem resposta do cliente',
-  'Produto não atende',
-  'Decisão interna do cliente',
-  'Comprou de outro fornecedor',
-  'Outro',
-] as const;
+import { ehMotivoDePerda } from '../../../supabase/functions/_shared/motivos-de-perda';
 
-export type MotivoDePerda = (typeof MOTIVOS_DE_PERDA)[number];
-
-/** `Concorrência` e `Comprou de outro fornecedor` pedem o nome de quem levou. */
-const MOTIVOS_QUE_PEDEM_CONCORRENTE: readonly string[] = [
-  'Concorrência',
-  'Comprou de outro fornecedor',
-];
-
-export function pedeConcorrente(motivo: string): boolean {
-  return MOTIVOS_QUE_PEDEM_CONCORRENTE.includes(motivo);
-}
-
-export function pedeDetalhe(motivo: string): boolean {
-  return motivo === 'Outro';
-}
+export {
+  MOTIVOS_DE_PERDA,
+  MAPA_MOTIVOS_ANTIGOS,
+  ehMotivoDePerda,
+  motivoCanonico,
+  type MotivoDePerda,
+} from '../../../supabase/functions/_shared/motivos-de-perda';
 
 export interface RegistroDePerda {
   motivo: string;
-  /** Obrigatório quando o motivo é "Outro". */
-  detalhe?: string;
-  /** Obrigatório quando o motivo cita concorrente. */
+  /** Quem levou o negócio, quando se sabe. Opcional. */
   concorrente?: string;
   /** Observação livre, sempre opcional. */
   observacao?: string;
@@ -83,14 +64,8 @@ const limpo = (v: string | undefined): string => (v ?? '').trim();
 export function validarRegistroDePerda(r: RegistroDePerda): Validacao {
   const erros: Record<string, string> = {};
 
-  if (!MOTIVOS_DE_PERDA.includes(r.motivo as MotivoDePerda)) {
-    erros.motivo = 'Escolha um motivo.';
-  }
-  if (pedeDetalhe(r.motivo) && limpo(r.detalhe).length < 3) {
-    erros.detalhe = 'Descreva o motivo em pelo menos 3 caracteres.';
-  }
-  if (pedeConcorrente(r.motivo) && limpo(r.concorrente).length < 2) {
-    erros.concorrente = 'Informe o concorrente que levou o negócio.';
+  if (!ehMotivoDePerda(r.motivo)) {
+    erros.motivo = 'Escolha o motivo da perda.';
   }
 
   return { valido: Object.keys(erros).length === 0, erros };
@@ -108,8 +83,8 @@ export interface AtualizacaoDaPerda {
  * Três decisões que valem registro:
  *
  *  • `loss_reason` guarda o motivo do vocabulário, não o texto livre — é o
- *    campo por onde a matriz agrupa. Quando o motivo é "Outro", o texto livre
- *    vai para `notes`, não para `loss_reason`, para não criar categoria nova.
+ *    campo por onde a matriz agrupa. Texto livre vai para `notes`, não para
+ *    `loss_reason`, para não criar categoria nova.
  *  • `notes` recebe uma frase montada com o motivo, o concorrente e a
  *    observação, SEMPRE com 10 caracteres ou mais. Esse é o gatilho que
  *    `analyze-win-loss` usa para chamar a classificação em vez de devolver
@@ -124,12 +99,10 @@ export function montarAtualizacao(
   notesAtuais?: string | null
 ): AtualizacaoDaPerda {
   const motivo = r.motivo;
-  const concorrente = pedeConcorrente(motivo) ? limpo(r.concorrente) : '';
-  const detalhe = pedeDetalhe(motivo) ? limpo(r.detalhe) : '';
+  const concorrente = limpo(r.concorrente);
   const observacao = limpo(r.observacao);
 
   const partes = [`Perda registrada — motivo: ${motivo}.`];
-  if (detalhe) partes.push(`Detalhe: ${detalhe}.`);
   if (concorrente) partes.push(`Concorrente: ${concorrente}.`);
   if (observacao) partes.push(observacao);
   const frase = partes.join(' ');

@@ -37,8 +37,31 @@ describe('motivosDePerda', () => {
       AGORA
     );
     expect(saida).toEqual([
-      { motivo: 'Preço', perdas: 3, percentual: 75 },
+      { motivo: 'Valor', perdas: 3, percentual: 75 },
       { motivo: 'Prazo', perdas: 1, percentual: 25 },
+    ]);
+  });
+
+  it('conta o motivo antigo no motivo novo do dono, sem perder o texto desconhecido', () => {
+    const saida = motivosDePerda(
+      [
+        perda({ loss_reason: 'Valor' }),
+        perda({ loss_reason: 'Preço' }),
+        perda({ loss_reason: 'Sem orçamento' }),
+        perda({ loss_reason: 'Prazo de entrega' }),
+        perda({ loss_reason: 'Sem resposta do cliente' }),
+        perda({ loss_reason: 'Desistiu da compra' }),
+        perda({ loss_reason: 'Atendimento' }),
+        perda({ loss_reason: 'Outro' }),
+      ],
+      AGORA
+    );
+    expect(saida).toEqual([
+      { motivo: 'Valor', perdas: 3, percentual: 38 },
+      { motivo: 'Desistiu da compra', perdas: 2, percentual: 25 },
+      { motivo: 'Atendimento', perdas: 1, percentual: 13 },
+      { motivo: 'Outro', perdas: 1, percentual: 13 },
+      { motivo: 'Prazo', perdas: 1, percentual: 13 },
     ]);
   });
 
