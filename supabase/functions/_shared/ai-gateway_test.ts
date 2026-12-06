@@ -1,4 +1,4 @@
-import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { assert, assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
 import { AiGatewayError, callAi } from "./ai-gateway.ts";
 import { CircuitBreakerOpenError, resetEdgeCircuit } from "./circuit-breaker.ts";
