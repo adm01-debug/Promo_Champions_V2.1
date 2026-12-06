@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6a38e46604630376977b3cd51f6c451beebf14bd",
+  "sha": "50b6aae81c518a5cf2557593f2c382498d3d1343",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 08:21 UTC",
-  "files_total": 3987,
-  "code_files": 3603,
-  "code_lines": 519920
+  "generated_at": "2026-12-06 08:40 UTC",
+  "files_total": 3991,
+  "code_files": 3607,
+  "code_lines": 520456
  },
  "version": "1.3.2",
- "facts_hash": "6d373f03ae474683",
+ "facts_hash": "d64190de9f5aed2c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,8 +435,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1467,
-   ".ts": 1262,
+   ".tsx": 1470,
+   ".ts": 1263,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -97567,6 +97567,8 @@
     "tables_transitive": [
      "salespeople",
      "teams",
+     "user_roles",
+     "webhook_allowed_domains",
      "webhook_deliveries",
      "webhooks"
     ],
@@ -97574,8 +97576,10 @@
      "dispatch-webhook",
      "stress-test-contracts"
     ],
-    "rpc_transitive": [],
-    "deps_count": 29
+    "rpc_transitive": [
+     "get_user_permissions"
+    ],
+    "deps_count": 33
    },
    {
     "path": "",
@@ -105721,7 +105725,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1297,
+  "components_count": 1299,
   "hooks": [
    {
     "name": "useContacts",
@@ -109116,6 +109120,18 @@
     "file": "src/hooks/useWorkflows.ts"
    },
    {
+    "name": "useWebhookAllowedDomains",
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.ts"
+   },
+   {
+    "name": "useCreateWebhookAllowedDomain",
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.ts"
+   },
+   {
+    "name": "useDeleteWebhookAllowedDomain",
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.ts"
+   },
+   {
     "name": "useAsyncReplayQueue",
     "file": "src/hooks/win-loss/useAsyncReplayQueue.ts"
    },
@@ -109802,8 +109818,8 @@
   },
   {
    "module": "src/components",
-   "files": 1297,
-   "lines": 202821,
+   "files": 1299,
+   "lines": 203088,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110138,8 +110154,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 608,
-   "lines": 72102,
+   "files": 610,
+   "lines": 72362,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110390,6 +110406,7 @@
     "v4_callback_metrics",
     "v_quote_to_sale_invariants",
     "victory_feed",
+    "webhook_allowed_domains",
     "webhook_deliveries",
     "webhooks",
     "weekly_challenges",
@@ -110786,7 +110803,7 @@
   {
    "module": "src/pages",
    "files": 200,
-   "lines": 48587,
+   "lines": 48596,
    "tables": [
     "achievements",
     "activities",
@@ -116002,6 +116019,17 @@
      "supabase/functions/webauthn/index.ts"
     ]
    },
+   "webhook_allowed_domains": {
+    "select": [
+     "src/hooks/webhooks/useWebhookAllowedDomains.ts"
+    ],
+    "insert": [
+     "src/hooks/webhooks/useWebhookAllowedDomains.ts"
+    ],
+    "delete": [
+     "src/hooks/webhooks/useWebhookAllowedDomains.ts"
+    ]
+   },
    "webhook_deliveries": {
     "select": [
      "src/hooks/useWebhooks.ts"
@@ -118091,6 +118119,9 @@
     "last_used_at",
     "transports",
     "user_id"
+   ],
+   "webhook_allowed_domains": [
+    "id"
    ],
    "webhook_inbound_dedupe": [
     "id"
@@ -120456,7 +120487,6 @@
    "user_2fa",
    "user_2fa_backup_codes",
    "user_2fa_log",
-   "webhook_allowed_domains",
    "webhook_dispatch_rate",
    "webhook_events",
    "webhook_inbound_log",
@@ -160130,6 +160160,12 @@
     "body": "const limpo = valor.trim(); return limpo.length >= 2 && limpo.length <= 200;"
    },
    {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.ts",
+    "name": "validarPadrao",
+    "params": "bruto: string",
+    "body": "const padrao = normalizarPadrao(bruto); if (!padrao) return 'Informe o domínio.'; if (/[\\s/:@]/.test(padrao)) { return 'Informe só o domínio, sem https://, porta ou caminho.'; } if (!HOST_EXATO.test(padrao) && !SUFIXO_UM_NIVEL.test(padrao)) { return 'Use um domínio como api.cliente.com ou *.cliente.com.'; } return null;"
+   },
+   {
     "file": "src/hooks/win-loss/usePreviousPeriodKpis.ts",
     "name": "computeKpiDelta",
     "params": "current: WLKpis, previous: WLKpis",
@@ -166244,6 +166280,22 @@
     "name": "aceitar a confirmação fecha o diálogo"
    },
    {
+    "file": "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
+    "name": "DominiosLiberadosPanel"
+   },
+   {
+    "file": "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
+    "name": "avisa que lista vazia bloqueia toda entrega de webhook"
+   },
+   {
+    "file": "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
+    "name": "mostra o domínio cadastrado e marca o curinga de subdomínio"
+   },
+   {
+    "file": "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
+    "name": "esconde o formulário e o remover de quem não é admin"
+   },
+   {
     "file": "src/config/assets-referenciados.test.ts",
     "name": "assets referenciados existem em public/"
    },
@@ -169022,6 +169074,58 @@
    {
     "file": "src/hooks/voice/transcricaoNoServidor.test.ts",
     "name": "devolve string vazia quando a resposta não traz texto"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "validarPadrao"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "aceita host exato e sufixo de um nível"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "recusa URL, porta, espaço e vazio"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "normaliza caixa e ponto final"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "traduz os códigos do Postgres que o usuário pode causar"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "useWebhookAllowedDomains"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "lista os domínios cadastrados"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "propaga erro de leitura para a mensagem de permissão"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "mutações"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "grava o padrão normalizado e o autor"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "não chega ao banco quando o formato é inválido"
+   },
+   {
+    "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+    "name": "remove pelo id"
    },
    {
     "file": "src/hooks/win-loss/useSentimentTrend.test.tsx",
@@ -259145,6 +259249,24 @@
     "const podiumConfig"
    ]
   },
+  "src/components/webhooks/DominiosLiberadosPanel.test.tsx": {
+   "path": "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
+   "lines": 76,
+   "is_test": true,
+   "tests": [
+    "DominiosLiberadosPanel",
+    "avisa que lista vazia bloqueia toda entrega de webhook",
+    "mostra o domínio cadastrado e marca o curinga de subdomínio",
+    "esconde o formulário e o remover de quem não é admin"
+   ]
+  },
+  "src/components/webhooks/DominiosLiberadosPanel.tsx": {
+   "path": "src/components/webhooks/DominiosLiberadosPanel.tsx",
+   "lines": 191,
+   "exports": [
+    "const DominiosLiberadosPanel"
+   ]
+  },
   "src/components/webhooks/FilaDeEventos.tsx": {
    "path": "src/components/webhooks/FilaDeEventos.tsx",
    "lines": 146,
@@ -280530,6 +280652,70 @@
     "invoke("
    ]
   },
+  "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx": {
+   "path": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+   "lines": 144,
+   "is_test": true,
+   "tests": [
+    "validarPadrao",
+    "aceita host exato e sufixo de um nível",
+    "recusa URL, porta, espaço e vazio",
+    "normaliza caixa e ponto final",
+    "mensagemDeErro",
+    "traduz os códigos do Postgres que o usuário pode causar",
+    "useWebhookAllowedDomains",
+    "lista os domínios cadastrados",
+    "propaga erro de leitura para a mensagem de permissão",
+    "mutações",
+    "grava o padrão normalizado e o autor",
+    "não chega ao banco quando o formato é inválido",
+    "remove pelo id"
+   ]
+  },
+  "src/hooks/webhooks/useWebhookAllowedDomains.ts": {
+   "path": "src/hooks/webhooks/useWebhookAllowedDomains.ts",
+   "lines": 116,
+   "exports": [
+    "type DominioLiberado",
+    "function normalizarPadrao",
+    "function validarPadrao",
+    "function mensagemDeErro",
+    "function useWebhookAllowedDomains",
+    "function useCreateWebhookAllowedDomain",
+    "function useDeleteWebhookAllowedDomain"
+   ],
+   "tables": [
+    {
+     "table": "webhook_allowed_domains",
+     "op": "select"
+    },
+    {
+     "table": "webhook_allowed_domains",
+     "op": "insert"
+    },
+    {
+     "table": "webhook_allowed_domains",
+     "op": "delete"
+    }
+   ],
+   "table_cols": {
+    "webhook_allowed_domains": [
+     "id"
+    ]
+   },
+   "hooks": [
+    "useWebhookAllowedDomains",
+    "useCreateWebhookAllowedDomain",
+    "useDeleteWebhookAllowedDomain"
+   ],
+   "calc_fns": [
+    {
+     "name": "validarPadrao",
+     "params": "bruto: string",
+     "body": "const padrao = normalizarPadrao(bruto); if (!padrao) return 'Informe o domínio.'; if (/[\\s/:@]/.test(padrao)) { return 'Informe só o domínio, sem https://, porta ou caminho.'; } if (!HOST_EXATO.test(padrao) && !SUFIXO_UM_NIVEL.test(padrao)) { return 'Use um domínio como api.cliente.com ou *.cliente.com.'; } return null;"
+    }
+   ]
+  },
   "src/hooks/win-loss/atRiskPresets.ts": {
    "path": "src/hooks/win-loss/atRiskPresets.ts",
    "lines": 108,
@@ -286873,7 +287059,7 @@
   },
   "src/pages/WebhooksPage.tsx": {
    "path": "src/pages/WebhooksPage.tsx",
-   "lines": 487,
+   "lines": 496,
    "exports": [
     "default WebhooksPage"
    ],
@@ -314938,10 +315124,23 @@
   }
  },
  "git": {
-  "sha": "6a38e46604630376977b3cd51f6c451beebf14bd",
+  "sha": "50b6aae81c518a5cf2557593f2c382498d3d1343",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "50b6aae",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(ui): tela dos domínios liberados para webhook de saída (#1025)",
+    "files": [
+     "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
+     "src/components/webhooks/DominiosLiberadosPanel.tsx",
+     "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
+     "src/hooks/webhooks/useWebhookAllowedDomains.ts",
+     "src/pages/WebhooksPage.tsx"
+    ]
+   },
    {
     "sha": "6a38e46",
     "date": "2026-12-06",
@@ -315354,15 +315553,6 @@
      ".github/workflows/db-backup.yml",
      "docs/DR_PLAN.md"
     ]
-   },
-   {
-    "sha": "83ac509",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)",
-    "files": [
-     "supabase/functions/_shared/cron-job-auth.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -315373,6 +315563,10 @@
    [
     "src/integrations/supabase/types.ts",
     3
+   ],
+   [
+    "src/pages/WebhooksPage.tsx",
+    2
    ],
    [
     "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
@@ -315435,15 +315629,11 @@
     2
    ],
    [
-    "src/components/analytics/ComparativoPeriodoCard.tsx",
+    "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
     1
    ],
    [
-    "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/analytics/useHistoricalBenchmark.ts",
+    "src/components/webhooks/DominiosLiberadosPanel.tsx",
     1
    ]
   ]

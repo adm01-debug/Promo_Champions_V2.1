@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2456,
- "arestas": 10046,
+ "nos": 2458,
+ "arestas": 10058,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 725
+   "importado_por": 726
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 572
+   "importado_por": 573
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 564
+   "importado_por": 565
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 558
+   "importado_por": 559
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,11 +26,11 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 327
+   "importado_por": 328
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 197
+   "importado_por": 198
   },
   {
    "arquivo": "src/lib/money.ts",
@@ -46,7 +46,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 149
+   "importado_por": 150
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -157,12 +157,12 @@
    "importado_por": 30
   },
   {
-   "arquivo": "src/components/skeletons/SkeletonTransition.tsx",
+   "arquivo": "src/components/shared/DeleteConfirmDialog.tsx",
    "importado_por": 29
   },
   {
-   "arquivo": "src/components/shared/DeleteConfirmDialog.tsx",
-   "importado_por": 28
+   "arquivo": "src/components/skeletons/SkeletonTransition.tsx",
+   "importado_por": 29
   }
  ],
  "ciclos": {
@@ -291,17 +291,17 @@
   {
    "modulo": "integrations/supabase",
    "depende_de": 0,
-   "importado_por": 101
+   "importado_por": 102
+  },
+  {
+   "modulo": "lib/supabase",
+   "depende_de": 1,
+   "importado_por": 41
   },
   {
    "modulo": "contexts",
    "depende_de": 4,
    "importado_por": 37
-  },
-  {
-   "modulo": "lib/supabase",
-   "depende_de": 1,
-   "importado_por": 40
   },
   {
    "modulo": "hooks/sales",
@@ -344,14 +344,14 @@
    "importado_por": 5
   },
   {
+   "modulo": "components/shared",
+   "depende_de": 3,
+   "importado_por": 17
+  },
+  {
    "modulo": "components/templates",
    "depende_de": 19,
    "importado_por": 1
-  },
-  {
-   "modulo": "components/shared",
-   "depende_de": 3,
-   "importado_por": 16
   },
   {
    "modulo": "components/activities",

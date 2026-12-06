@@ -7730,6 +7730,17 @@
    "src/components/vendedores/podium/NeonText.tsx",
    "src/lib/utils.ts"
   ],
+  "src/components/webhooks/DominiosLiberadosPanel.tsx": [
+   "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/usePermissions.ts",
+   "src/hooks/webhooks/useWebhookAllowedDomains.ts"
+  ],
   "src/components/webhooks/FilaDeEventos.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -9884,6 +9895,10 @@
   ],
   "src/hooks/voice/transcricaoNoServidor.ts": [
    "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/webhooks/useWebhookAllowedDomains.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/typed-payloads.ts"
   ],
   "src/hooks/win-loss/atRiskPresets.ts": [
    "src/lib/winloss/severityFromScore.ts"
@@ -12073,6 +12088,7 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/switch.tsx",
    "src/components/ui/tabs.tsx",
+   "src/components/webhooks/DominiosLiberadosPanel.tsx",
    "src/components/webhooks/FilaDeEventos.tsx",
    "src/hooks/useWebhooks.ts",
    "src/lib/utils.ts"

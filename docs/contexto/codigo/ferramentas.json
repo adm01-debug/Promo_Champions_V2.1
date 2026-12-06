@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2730)",
+   "TypeScript (2734)",
    "SQL (789)",
    "Markdown (254)",
    "JavaScript (81)",
@@ -1838,6 +1838,10 @@
    },
    {
     "host": "abcdefghijklmnopqrst.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "api.acme.com",
     "arquivos": 1
    },
    {

@@ -419,7 +419,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 569,
+   "usado_por": 570,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -511,6 +511,7 @@
     "hooks/suppliers",
     "hooks/tasks",
     "hooks/voice",
+    "hooks/webhooks",
     "hooks/win-loss",
     "integrations/lovable",
     "lib",
@@ -1876,7 +1877,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 22,
+   "usado_por": 23,
    "usado_por_modulos": [
     "components/admin",
     "hooks",
@@ -1889,6 +1890,7 @@
     "hooks/playbooks",
     "hooks/reporting",
     "hooks/tasks",
+    "hooks/webhooks",
     "hooks/win-loss"
    ],
    "coberto_por_testes": 1,

@@ -12018,7 +12018,9 @@
     "useCallback",
     "useContext",
     "useCreateWebhook",
+    "useCreateWebhookAllowedDomain",
     "useDeleteWebhook",
+    "useDeleteWebhookAllowedDomain",
     "useEffect",
     "useIdleTimeout",
     "useLocation",
@@ -12026,6 +12028,7 @@
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
+    "usePermissions",
     "useQuery",
     "useQueryClient",
     "useReducedMotion",
@@ -12034,6 +12037,7 @@
     "useTestWebhook",
     "useToast",
     "useUpdateWebhook",
+    "useWebhookAllowedDomains",
     "useWebhookDeliveries",
     "useWebhookOutbox",
     "useWebhooks"
@@ -12041,31 +12045,42 @@
    "hooks_locais": [
     "useAuth",
     "useCreateWebhook",
+    "useCreateWebhookAllowedDomain",
     "useDeleteWebhook",
+    "useDeleteWebhookAllowedDomain",
     "useIdleTimeout",
+    "usePermissions",
     "useReducedMotion",
     "useTestWebhook",
     "useToast",
     "useUpdateWebhook",
+    "useWebhookAllowedDomains",
     "useWebhookDeliveries",
     "useWebhookOutbox",
     "useWebhooks"
    ],
    "tabelas": [
     "salespeople",
+    "user_roles",
+    "webhook_allowed_domains",
     "webhook_deliveries",
     "webhook_outbox",
     "webhooks"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "get_user_permissions"
+   ],
    "edges": [
     "dispatch-webhook",
     "stress-test-contracts"
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 30
+   "papeis": [
+    "admin",
+    "manager"
+   ],
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,

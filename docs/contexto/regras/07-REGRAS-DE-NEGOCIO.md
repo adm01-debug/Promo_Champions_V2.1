@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6a38e46604` · branch `main` · 2026-12-06 08:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `50b6aae81c` · branch `main` · 2026-12-06 08:40 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2489,6 +2489,10 @@ _nenhum item encontrado_
   ```
   const limpo = valor.trim(); return limpo.length >= 2 && limpo.length <= 200;
   ```
+- **validarPadrao(bruto: string)** — `src/hooks/webhooks/useWebhookAllowedDomains.ts`
+  ```
+  const padrao = normalizarPadrao(bruto); if (!padrao) return 'Informe o domínio.'; if (/[\s/:@]/.test(padrao)) { return 'Informe só o domínio, sem https://, porta ou caminho.'; } if (!HOST_EXATO.test(padrao) && !SUFIXO_UM_NIVEL.test(padrao)) { return 'Use um domínio como api.cliente.com ou *.cliente.com.'; } return null;
+  ```
 - **computeKpiDelta(current: WLKpis, previous: WLKpis)** — `src/hooks/win-loss/usePreviousPeriodKpis.ts`
   ```
   const pct = (cur: number, prev: number): number => { if (!prev) return cur ? 100 : 0; return ((cur - prev) / Math.abs(prev)) * 100; }; return { winRate: pct(current.winRate, previous.winRate), total: pct(current.total, previous.total), avgCycleWon: -pct(current.avgCycleWon, previous.avgCycleWon), // menor é melhor avgAmountWon: pct(current.avgAmountWon, previous.avgAmountWon), };
@@ -4405,7 +4409,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2441 testes em 329 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2458 testes em 331 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4455,6 +4459,7 @@ _nenhum item encontrado_
 | `src/hooks/email/campaignDeliveryHelpers.test.ts` | 13 | campaignDeliveryHelpers · toFiniteNumber trata nulos, strings e NaN · normalizeDeliveryRow preenche defaults seguros · failureRate calcula sobre o total processado … |
 | `src/hooks/email/emailOptOutMetricsHelpers.test.ts` | 13 | aggregateOptOutMetrics · retorna estrutura vazia coerente sem registros · conta janelas de 7 e 30 dias corretamente · calcula delta percentual contra os 7 dias anteriores … |
 | `src/hooks/sales/useSalesEnablement.test.tsx` | 13 | useSalesEnablement — editar, arquivar e reativar materiais · lista só materiais ativos por padrão e só arquivados quando pedido · edita pelo id e grava campos vazios como null · falha ao editar quando a RLS bloqueia (0 linhas) … |
+| `src/hooks/webhooks/useWebhookAllowedDomains.test.tsx` | 13 | validarPadrao · aceita host exato e sufixo de um nível · recusa URL, porta, espaço e vazio · normaliza caixa e ponto final … |
 | `src/lib/validators/brSchemas.test.ts` | 13 | brPhoneField · aceita campo vazio (opcional):  · brCpfOrCnpjField · aceita documento válido: %s … |
 | `supabase/functions/_shared/retry-policy.test.ts` | 13 | erros permanentes são reconhecidos · erros transitórios não são permanentes · já enviado é ignorado · sem erro é ignorado … |
 | `tests/e2e/pages-sales-commerce.spec.ts` | 13 | Orçamentos — CPQ Engine · carrega heading  · title da página correto · mostra filtros de status … |
@@ -4617,6 +4622,7 @@ _nenhum item encontrado_
 | `src/components/sdr/SDRCommandBar.test.tsx` | 4 | SDRCommandBar · abre o formulario de registro com o tipo do botao clicado · usa tipos distintos para email e social · nao abre o formulario sem clique |
 | `src/components/vendedor/EligibleBonusesCard.test.tsx` | 4 | EligibleBonusesCard (QA-061) · mostra erro com nova tentativa quando a leitura falha · avisa que o dado é parcial quando sequência ou total de vendas falharam · nao mostra o aviso de parcial quando todas as leituras funcionaram |
 | `src/components/vendedores/GoalEditDialog.test.tsx` | 4 | GoalEditDialog — guarda de descarte · Esc fecha direto quando nada foi alterado · Esc pergunta antes de descartar depois de o gestor mudar a meta · aceitar a confirmação fecha o diálogo |
+| `src/components/webhooks/DominiosLiberadosPanel.test.tsx` | 4 | DominiosLiberadosPanel · avisa que lista vazia bloqueia toda entrega de webhook · mostra o domínio cadastrado e marca o curinga de subdomínio · esconde o formulário e o remover de quem não é admin |
 | `src/contexts/RaceCalmContext.test.tsx` | 4 | RaceCalmContext · com provider, mantém uma única assinatura para vários consumidores · com provider, um consumidor alterna e os outros veem o mesmo estado · fora do provider, o consumidor segue funcionando sozinho |
 | `src/hooks/rolePermissions.test.ts` | 4 | fonte única de permissões (role-permissions.json) · migration versionada é idêntica ao SQL gerado do JSON (sem drift) · toda permissão declarada tem policy viva cobrindo a ação na tabela mapeada · papeis e recursos declarados usam o vocabulário esperado |
 | `src/hooks/useLeadRouting.test.tsx` | 4 | useLeadRouting · delega round-robin à RPC transacional sem gravar estado no navegador · mantém as estratégias de melhor desempenho e manual no contrato do servidor · recusa estratégia sem implementação no servidor em vez de escolher um vendedor arbitrário |
@@ -4707,9 +4713,7 @@ _nenhum item encontrado_
 | `src/hooks/reports/useSalesReport.test.tsx` | 2 | useSalesReport · propaga o erro do fetch de salespeople em vez de ranking vazio |
 | `src/lib/supabase/all-in-calls.test.ts` | 2 | chunkedInClient guard-rail · no high-cardinality .in() call escapes chunkedInClient |
 | `src/pages/DealVelocityPage.test.tsx` | 2 | DealVelocityPage · mostra o comparativo real e não exibe o botão Exportar sem ação |
-| `src/pages/DesafiosSemanais.test.tsx` | 2 | DesafiosSemanais - desafios do vendedor logado · pede os desafios do vendedor autenticado, nao do primeiro da lista |
-| `src/pages/EvolutionCurvesPage.test.tsx` | 2 | EvolutionCurvesPage · mostra a receita de cada vendedor homônimo separadamente, sem botões sem ação |
-| … +29 linhas — lista completa em `context.json` | | |
+| … +31 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

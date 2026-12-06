@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6a38e46604630376977b3cd51f6c451beebf14bd",
+  "commit": "50b6aae81c518a5cf2557593f2c382498d3d1343",
   "branch": "main",
-  "data_commit": "2026-12-06T08:20:24Z",
+  "data_commit": "2026-12-06T08:40:02Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "50b6aae",
+    "data": "2026-12-06",
+    "assunto": "feat(ui): tela dos domínios liberados para webhook de saída (#1025)"
+   },
    {
     "sha": "6a38e46",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "1b8de8b",
     "data": "2026-12-05",
     "assunto": "fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)"
-   },
-   {
-    "sha": "0d58dec",
-    "data": "2026-12-04",
-    "assunto": "fix(seguranca): resgata auditoria que engolia falha e revoga anon em DDL novo (ex-#947) (#970)"
    }
   ],
-  "arquivos_mudados_7d": 643,
+  "arquivos_mudados_7d": 647,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3983,
-  "arquivos_codigo": 2814,
-  "linhas_codigo": 476545,
+  "arquivos_total": 3987,
+  "arquivos_codigo": 2818,
+  "linhas_codigo": 477081,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 150,
-  "modulos": 186,
-  "componentes": 1314,
-  "hooks": 502,
+  "modulos": 187,
+  "componentes": 1315,
+  "hooks": 503,
   "edge_functions": 179,
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 379,
+  "testes": 381,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1297,
-   "linhas": 202822
+   "arquivos": 1299,
+   "linhas": 203089
   },
   "src/config": {
    "arquivos": 7,
@@ -619,8 +619,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 608,
-   "linhas": 72102
+   "arquivos": 610,
+   "linhas": 72362
   },
   "src/integrations": {
    "arquivos": 5,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 200,
-   "linhas": 48587
+   "linhas": 48596
   },
   "src/routes": {
    "arquivos": 5,

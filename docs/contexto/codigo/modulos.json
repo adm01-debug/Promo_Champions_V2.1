@@ -8534,6 +8534,7 @@
     "components/portfolio",
     "components/sequences",
     "components/settings",
+    "components/webhooks",
     "pages"
    ],
    "depende_de_modulos": [
@@ -10051,22 +10052,34 @@
   },
   {
    "modulo": "components/webhooks",
-   "arquivos": 1,
-   "testes": 0,
-   "linhas": 146,
+   "arquivos": 2,
+   "testes": 1,
+   "linhas": 337,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 1,
+   "componentes": 2,
    "hooks_locais": [
+    "useAuth",
+    "useCreateWebhookAllowedDomain",
+    "useDeleteWebhookAllowedDomain",
+    "useIdleTimeout",
+    "usePermissions",
+    "useToast",
+    "useWebhookAllowedDomains",
     "useWebhookOutbox"
    ],
    "hooks_definidos": [],
    "edges": [],
    "tabelas": [
+    "salespeople",
+    "user_roles",
+    "webhook_allowed_domains",
     "webhook_outbox"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "get_user_permissions"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -10075,7 +10088,10 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "manager"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -10085,8 +10101,10 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/shared",
     "components/ui",
-    "hooks"
+    "hooks",
+    "hooks/webhooks"
    ],
    "pacotes_externos": [
     "date-fns",
@@ -15908,6 +15926,58 @@
    "pacotes_externos": []
   },
   {
+   "modulo": "hooks/webhooks",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 116,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useCreateWebhookAllowedDomain",
+    "useDeleteWebhookAllowedDomain",
+    "useWebhookAllowedDomains"
+   ],
+   "hooks_definidos": [
+    "useCreateWebhookAllowedDomain",
+    "useDeleteWebhookAllowedDomain",
+    "useWebhookAllowedDomains"
+   ],
+   "edges": [],
+   "tabelas": [
+    "webhook_allowed_domains"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "webhook_allowed_domains"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/webhooks"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase",
+    "lib/supabase"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "sonner"
+   ]
+  },
+  {
    "modulo": "hooks/win-loss",
    "arquivos": 54,
    "testes": 2,
@@ -16258,6 +16328,7 @@
     "hooks/suppliers",
     "hooks/tasks",
     "hooks/voice",
+    "hooks/webhooks",
     "hooks/win-loss",
     "integrations/lovable",
     "lib",
@@ -16847,6 +16918,7 @@
     "hooks/sales",
     "hooks/sequences",
     "hooks/tasks",
+    "hooks/webhooks",
     "hooks/win-loss",
     "pages",
     "pages/admin",
@@ -16977,7 +17049,7 @@
    "modulo": "pages",
    "arquivos": 165,
    "testes": 17,
-   "linhas": 41337,
+   "linhas": 41346,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -17486,6 +17558,7 @@
     "useCreateTeam",
     "useCreateTemplate",
     "useCreateWebhook",
+    "useCreateWebhookAllowedDomain",
     "useCreateWorkflow",
     "useCreateWorkflowRule",
     "useCriticalMarkupSales",
@@ -17563,6 +17636,7 @@
     "useDeleteTeam",
     "useDeleteTemplate",
     "useDeleteWebhook",
+    "useDeleteWebhookAllowedDomain",
     "useDeleteWinLossView",
     "useDeleteWorkflow",
     "useDeleteWorkflowRule",
@@ -18068,6 +18142,7 @@
     "useWeakCoverageDeals",
     "useWebAuthn",
     "useWebhookAlerts",
+    "useWebhookAllowedDomains",
     "useWebhookAttemptSlice",
     "useWebhookDeadLetters",
     "useWebhookDeliveries",
@@ -18511,6 +18586,7 @@
     "user_winloss_preferences",
     "v_quote_to_sale_invariants",
     "victory_feed",
+    "webhook_allowed_domains",
     "webhook_deliveries",
     "webhook_outbox",
     "webhooks",
@@ -19399,6 +19475,7 @@
     "useCreateTeam",
     "useCreateTemplate",
     "useCreateWebhook",
+    "useCreateWebhookAllowedDomain",
     "useCreateWorkflow",
     "useCreateWorkflowRule",
     "useCredentialsSource",
@@ -19483,6 +19560,7 @@
     "useDeleteTeam",
     "useDeleteTemplate",
     "useDeleteWebhook",
+    "useDeleteWebhookAllowedDomain",
     "useDeleteWinLossView",
     "useDeleteWorkflow",
     "useDeleteWorkflowRule",
@@ -20013,6 +20091,7 @@
     "useWebhookAlertHistory",
     "useWebhookAlertSettings",
     "useWebhookAlerts",
+    "useWebhookAllowedDomains",
     "useWebhookAttemptSlice",
     "useWebhookDeadLetters",
     "useWebhookDeliveries",
@@ -20481,6 +20560,7 @@
     "v_quote_conversion_metrics_daily",
     "v_quote_to_sale_invariants",
     "victory_feed",
+    "webhook_allowed_domains",
     "webhook_deliveries",
     "webhook_outbox",
     "webhooks",

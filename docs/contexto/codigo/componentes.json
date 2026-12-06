@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1314,
+ "total": 1315,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -15459,7 +15459,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 28,
+   "usado_por": 29,
    "orfao": false
   },
   {
@@ -16033,7 +16033,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 564,
+   "usado_por": 565,
    "orfao": false
   },
   {
@@ -16067,7 +16067,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 558,
+   "usado_por": 559,
    "orfao": false
   },
   {
@@ -16099,7 +16099,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 725,
+   "usado_por": 726,
    "orfao": false
   },
   {
@@ -16241,7 +16241,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 197,
+   "usado_por": 198,
    "orfao": false
   },
   {
@@ -16255,7 +16255,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 149,
+   "usado_por": 150,
    "orfao": false
   },
   {
@@ -16486,7 +16486,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 327,
+   "usado_por": 328,
    "orfao": false
   },
   {
@@ -16930,6 +16930,25 @@
    "dominio": "components/vendedores",
    "hooks_locais": [
     "useCountUp"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/webhooks/DominiosLiberadosPanel.tsx",
+   "exports": [
+    "DominiosLiberadosPanel"
+   ],
+   "export_default": null,
+   "linhas": 191,
+   "dominio": "components/webhooks",
+   "hooks_locais": [
+    "useCreateWebhookAllowedDomain",
+    "useDeleteWebhookAllowedDomain",
+    "usePermissions",
+    "useWebhookAllowedDomains"
    ],
    "tabelas": [],
    "edges": [],
@@ -20956,7 +20975,7 @@
     "WebhooksPage"
    ],
    "export_default": "WebhooksPage",
-   "linhas": 487,
+   "linhas": 496,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateWebhook",

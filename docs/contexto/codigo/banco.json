@@ -46895,13 +46895,13 @@
     "created_by->auth"
    ],
    "criada_em": "20261117050000_webhook_ssrf_e_rate_limit.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "set_updated_at_webhook_allowed_domains"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "webhook_deliveries": {
    "colunas": {
