@@ -12,7 +12,8 @@ import {
   ResponsiveContainer,
   Cell,
 } from 'recharts';
-import { DollarSign, TrendingUp, Users } from 'lucide-react';
+import { AlertTriangle, DollarSign, TrendingUp, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 import { formatBRL } from '@/lib/money';
 import { WON_SALE_STATUSES } from '@/constants';
@@ -44,7 +45,7 @@ export const LTVBySegment: FC<{
   currentClientLTV?: number;
   currentClientAvgTicket?: number;
 }> = ({ currentClientLTV, currentClientAvgTicket }) => {
-  const { data, isLoading } = useQuery<SegmentLTV[]>({
+  const { data, isLoading, isError, refetch } = useQuery<SegmentLTV[]>({
     queryKey: ['ltv-by-segment'],
     queryFn: async () => {
       // Fetch all completed sales with client names
@@ -52,17 +53,26 @@ export const LTVBySegment: FC<{
       // Bitrix24 grava 'won'/'closed', e filtrar so 'completed' escondia essas
       // vendas do LTV (mesma unificacao que o resto do sistema ja usa por
       // isWonSaleStatus).
+      // Venda apagada (soft delete) NAO pode entrar no LTV: sem o filtro
+      // `deleted_at is null` o valor de vida do cliente e a receita por
+      // segmento somavam negocio que o time ja excluiu.
       const { data: sales, error } = await supabase
         .from('sales')
         .select('client_id, client_name, amount, status, product_name, created_at')
+        .is('deleted_at', null)
         .in('status', WON_SALE_STATUSES);
 
       if (error) throw error;
 
       // Fetch client data for segmentation
-      const { data: clients } = await supabase
+      // O `.error` era descartado: falha de RLS ou de rede em clients
+      // deixava todo cliente sem empresa e jogava o LTV nos segmentos
+      // errados, sem nenhum aviso na tela.
+      const { data: clients, error: erroClients } = await supabase
         .from('clients')
         .select('id, name, company, total_value, created_at');
+
+      if (erroClients) throw erroClients;
 
       // Chave por `id`, nao por `name`: a juncao por nome agrupava dois
       // clientes homonimos como um so (e separava o mesmo cliente quando o
@@ -180,6 +190,23 @@ export const LTVBySegment: FC<{
           <div className="animate-pulse space-y-3">
             <div className="h-48 bg-muted rounded" />
             <div className="h-20 bg-muted rounded" />
+          </div>
+        ) : isError ? (
+          /* Falha de leitura NAO pode virar 'Dados insuficientes': o dono
+             leria como cliente sem historico de compra e trataria carteira
+             boa como carteira fria. */
+          <div className="text-center py-8 space-y-3">
+            <AlertTriangle className="h-8 w-8 mx-auto text-destructive/50" />
+            <p className="text-sm font-medium text-destructive">
+              Não foi possível carregar o LTV
+            </p>
+            <p className="text-sm text-muted-foreground">
+              A leitura falhou agora. Não é falta de dado do cliente — os valores não
+              foram lidos.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
           </div>
         ) : !data?.length ? (
           <div className="text-center py-8 text-muted-foreground text-sm">
