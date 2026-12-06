@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Swords, TrendingUp, TrendingDown } from 'lucide-react';
 import { ActivityGoalProgress } from '@/hooks/activities/useActivityGoals';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { viradaDoDuelo } from './duelo';
 
 interface ActivityVersusDuelProps {
   data: ActivityGoalProgress[];
@@ -19,6 +20,8 @@ export const ActivityVersusDuel: React.FC<ActivityVersusDuelProps> = ({ data }) 
   if (duelists.length < 2) return null;
 
   const [d1, d2] = duelists;
+  if (!d1 || !d2) return null;
+  const virada = viradaDoDuelo(d1, d2);
 
   return (
     <Card
@@ -133,15 +136,24 @@ export const ActivityVersusDuel: React.FC<ActivityVersusDuelProps> = ({ data }) 
             </div>
             <div className="space-y-0.5">
               <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
-                Projeção Arena Predictor
+                Para empatar hoje
               </p>
               <p className="text-[10px] font-black text-foreground">
                 <span className="text-accent">{d2.salesperson_name.split(' ')[0]}</span>{' '}
-                precisa de{' '}
-                <span className="text-primary">
-                  +{((d1.progress.overall - d2.progress.overall) * 1.5).toFixed(0)} calls
-                </span>{' '}
-                para virar o jogo nas próximas 2h.
+                {virada ? (
+                  <>
+                    precisa de{' '}
+                    <span className="text-primary">
+                      +{virada.quantidade} {virada.rotulo}
+                    </span>{' '}
+                    para empatar o percentual de hoje.
+                  </>
+                ) : (
+                  <>
+                    precisa bater mais de uma meta pendente para empatar o percentual de
+                    hoje.
+                  </>
+                )}
               </p>
             </div>
           </div>
