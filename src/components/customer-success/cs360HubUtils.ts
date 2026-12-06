@@ -121,10 +121,8 @@ export function contarPedidosPorStatus(
 
   orders.forEach(o => {
     const bucket = bucketDoPedido(o.status);
-    const entry = statusMap[bucket];
-    if (!entry) return;
-    entry.count += 1;
-    entry.value += Number(o.total);
+    statusMap[bucket].count += 1;
+    statusMap[bucket].value += Number(o.total);
   });
 
   return Object.values(statusMap);
