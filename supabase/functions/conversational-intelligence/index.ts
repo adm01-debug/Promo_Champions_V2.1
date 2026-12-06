@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 
 interface RecordingRow {
@@ -28,13 +29,26 @@ interface InsightRow {
   coaching_tips: unknown;
 }
 
-Deno.serve(withRequestId("conversational-intelligence", async (req, _ctx) => {
+// ESCOPO DE LEITURA
+//
+// Esta function lia `call_recordings` e `call_insights` com o cliente de
+// SERVICE_ROLE depois de apenas confirmar que existia uma sessao. Service_role
+// ignora RLS, e as duas tabelas tem RLS exatamente para limitar o vendedor ao
+// que e dele: "Salespeople view own recordings" e "View insights via recording
+// access" liberam `salesperson_id = get_current_salesperson_id()` OU
+// `is_admin_or_manager(auth.uid())`. Sem filtro equivalente no codigo, qualquer
+// usuario autenticado (SDR, closer) recebia gravacao, resumo, objecoes, dicas de
+// coaching e sentimento das ligacoes de TODOS os vendedores.
+//
+// A correcao nao reimplementa a regra em TypeScript: usa o cliente do proprio
+// usuario, e a RLS que ja esta correta volta a valer. Admin e manager continuam
+// vendo a empresa inteira pela segunda metade da mesma policy.
+Deno.serve(withRequestId("conversational-intelligence", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const authHeader = req.headers.get("Authorization") ?? "";
 
     const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
@@ -42,18 +56,16 @@ Deno.serve(withRequestId("conversational-intelligence", async (req, _ctx) => {
     });
     const { data: userData } = await userClient.auth.getUser();
     if (!userData.user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      return errorEnvelope("UNAUTHORIZED", "sessao ausente ou invalida", {
+        requestId: ctx.requestId,
       });
     }
 
-    const admin = createClient(supabaseUrl, serviceKey);
     const url = new URL(req.url);
     const days = Number(url.searchParams.get("days") ?? "30");
     const since = new Date(Date.now() - days * 86400_000).toISOString();
 
-    const { data: recordings, error: recErr } = await admin
+    const { data: recordings, error: recErr } = await userClient
       .from("call_recordings")
       .select("id,title,duration_seconds,recorded_at,status,salesperson_id,client_id,sale_id")
       .gte("recorded_at", since)
@@ -67,7 +79,7 @@ Deno.serve(withRequestId("conversational-intelligence", async (req, _ctx) => {
       insights = await chunkedIn<InsightRow>(
         ids,
         (chunk) =>
-          admin
+          userClient
             .from("call_insights")
             .select("recording_id, sentiment_score, sentiment_label, talk_ratio_salesperson, talk_ratio_client, questions_asked, summary, topics, objections, next_steps, coaching_tips")
             .in("recording_id", chunk),
@@ -160,11 +172,8 @@ Deno.serve(withRequestId("conversational-intelligence", async (req, _ctx) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
-    console.error('conversational-intelligence error:', e);
     const msg = e instanceof Error ? e.message : "Unknown error";
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    ctx.log("error", "conversational_intelligence_failed", { error: msg });
+    return errorEnvelope("INTERNAL_ERROR", msg, { requestId: ctx.requestId });
   }
 }));
