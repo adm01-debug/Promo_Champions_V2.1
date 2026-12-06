@@ -5,7 +5,7 @@
   "urls": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 150,
+  "itens_menu": 171,
   "lazy": 238
  },
  "urls": [
@@ -485,6 +485,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useFilasTravadas",
     "useIdleTimeout",
     "useInboundReplyEvents",
     "useLocation",
@@ -523,6 +524,7 @@
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
+    "useFilasTravadas",
     "useIdleTimeout",
     "useInboundReplyEvents",
     "useMfaEnforcement",
@@ -546,6 +548,7 @@
     "bitrix24_sync_logs",
     "circuit_breaker_events",
     "commercial_approval_requests",
+    "edge_call_failures",
     "email_logs",
     "email_tracking_events",
     "error_logs",
@@ -558,12 +561,15 @@
     "security_alert_history",
     "sequence_enrollments",
     "sequences",
+    "supply_outbox",
     "user_roles",
     "v_quote_to_sale_invariants",
-    "winloss_webhook_dead_letters"
+    "winloss_webhook_dead_letters",
+    "winloss_webhook_outbox"
    ],
    "rpcs": [
     "admin_edge_cron_status",
+    "fn_admin_reset_circuit",
     "refresh_session",
     "toggle_workflow_active",
     "validate_session"
@@ -587,7 +593,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 72
   },
   {
    "protegida": true,
@@ -12785,6 +12791,15 @@
    "resolve_para": "src/pages/AdminAlertasChurn.tsx"
   },
   {
+   "rotulo": "Análise de Crédito",
+   "destino": "/admin/analise-credito",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/AdminCreditAnalysisPage.tsx"
+  },
+  {
    "rotulo": "Análise de Funil",
    "destino": "/funil",
    "grupo": null,
@@ -12819,6 +12834,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": "src/pages/ApprovalWorkflowsPage.tsx"
+  },
+  {
+   "rotulo": "Assinatura Digital",
+   "destino": "/assinatura-digital",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/AssinaturaDigital.tsx"
   },
   {
    "rotulo": "Assistente IA",
@@ -12965,6 +12989,24 @@
    "resolve_para": "src/pages/Calendario.tsx"
   },
   {
+   "rotulo": "Callbacks V4",
+   "destino": "/admin/v4-callbacks",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/AdminV4CallbacksPage.tsx"
+  },
+  {
+   "rotulo": "Carreira do Piloto",
+   "destino": "/race-arena/career",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/RaceArenaCareer.tsx"
+  },
+  {
    "rotulo": "Circuito",
    "destino": "/arena",
    "grupo": null,
@@ -13091,6 +13133,15 @@
    "resolve_para": "src/pages/BulkComposer.tsx"
   },
   {
+   "rotulo": "Conexões & Integrações",
+   "destino": "/admin/conexoes",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/AdminConexoesPage.tsx"
+  },
+  {
    "rotulo": "Configurações",
    "destino": "/configuracoes",
    "grupo": null,
@@ -13116,6 +13167,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": "src/pages/AccountBasedSelling.tsx"
+  },
+  {
+   "rotulo": "Conversões de Orçamento",
+   "destino": "/admin/quote-conversions",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/AdminQuoteConversionsPage.tsx"
   },
   {
    "rotulo": "Customer Success",
@@ -13152,6 +13212,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": "src/pages/DesafiosSemanais.tsx"
+  },
+  {
+   "rotulo": "Design Inbound",
+   "destino": "/admin/design-inbound",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/AdminDesignInboundPage.tsx"
   },
   {
    "rotulo": "Email Analytics",
@@ -13253,6 +13322,15 @@
    "resolve_para": "src/pages/AdminFilaTarefasAutomaticas.tsx"
   },
   {
+   "rotulo": "Follow-up Inteligente",
+   "destino": "/follow-up",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/FollowUpInteligente.tsx"
+  },
+  {
    "rotulo": "Fonte de Leads",
    "destino": "/fonte-leads",
    "grupo": null,
@@ -13269,6 +13347,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": "src/pages/ForecastPonderado.tsx"
+  },
+  {
+   "rotulo": "Fornecedores",
+   "destino": "/fornecedores",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/Fornecedores.tsx"
   },
   {
    "rotulo": "Health Score",
@@ -13377,6 +13464,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": "src/pages/InteligenciaPreditiva.tsx"
+  },
+  {
+   "rotulo": "Intelligence Cockpit",
+   "destino": "/inteligencia",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/Intelligence.tsx"
   },
   {
    "rotulo": "Kanban Clientes",
@@ -13667,6 +13763,15 @@
    "resolve_para": "src/pages/AdminPremiacoes.tsx"
   },
   {
+   "rotulo": "Previsão de Demanda",
+   "destino": "/previsao-demanda",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/PrevisaoDemanda.tsx"
+  },
+  {
    "rotulo": "Pricing Intelligence",
    "destino": "/pricing-intelligence",
    "grupo": null,
@@ -13674,6 +13779,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": "src/pages/PricingIntelligenceHub.tsx"
+  },
+  {
+   "rotulo": "Produtos",
+   "destino": "/produtos",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/Produtos.tsx"
   },
   {
    "rotulo": "Pular para a busca",
@@ -13730,6 +13844,15 @@
    "resolve_para": "src/pages/RaceArenaHub.tsx"
   },
   {
+   "rotulo": "Race TV",
+   "destino": "/race-arena/tv",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/RaceArenaTV.tsx"
+  },
+  {
    "rotulo": "Ranking",
    "destino": "/ranking",
    "grupo": null,
@@ -13775,6 +13898,15 @@
    "resolve_para": "src/pages/FunnelReportPage.tsx"
   },
   {
+   "rotulo": "Relatório de Vendas",
+   "destino": "/relatorios/vendas",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/SalesReportPage.tsx"
+  },
+  {
    "rotulo": "Relatórios",
    "destino": "/relatorios",
    "grupo": null,
@@ -13800,6 +13932,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": "src/pages/RelatoriosEmail.tsx"
+  },
+  {
+   "rotulo": "Relatórios Executivos",
+   "destino": "/relatorios-executivos",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/RelatoriosExecutivos.tsx"
   },
   {
    "rotulo": "Revenue Forecast v2",
@@ -13892,6 +14033,15 @@
    "resolve_para": "src/pages/SLATrackingPage.tsx"
   },
   {
+   "rotulo": "SLO da Plataforma",
+   "destino": "/admin/platform-slo",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/AdminPlatformSLOPage.tsx"
+  },
+  {
    "rotulo": "Supressão de E-mails",
    "destino": "/admin/supressao-emails",
    "grupo": null,
@@ -13935,6 +14085,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": "src/pages/CompetitiveSeasonsAdmin.tsx"
+  },
+  {
+   "rotulo": "Territórios",
+   "destino": "/territorios",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/Territorios.tsx"
   },
   {
    "rotulo": "Territory Optimization",
@@ -14027,6 +14186,15 @@
    "resolve_para": "src/pages/VictoryFeedPage.tsx"
   },
   {
+   "rotulo": "Web Vitals",
+   "destino": "/admin/web-vitals",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/AdminWebVitalsPage.tsx"
+  },
+  {
    "rotulo": "Webhooks",
    "destino": "/webhooks",
    "grupo": null,
@@ -14034,6 +14202,33 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": "src/pages/WebhooksPage.tsx"
+  },
+  {
+   "rotulo": "Webhooks — Dead Letters",
+   "destino": "/admin/webhooks-dead-letters",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/WebhooksDeadLettersAdmin.tsx"
+  },
+  {
+   "rotulo": "Webhooks — Histórico de Alertas",
+   "destino": "/admin/webhooks-alert-history",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/WebhookAlertHistoryPage.tsx"
+  },
+  {
+   "rotulo": "Webhooks — Regras de Alerta",
+   "destino": "/admin/webhooks-alert-settings",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/WebhookAlertSettingsPage.tsx"
   },
   {
    "rotulo": "Win/Loss Analysis",

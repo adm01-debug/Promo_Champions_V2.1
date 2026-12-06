@@ -310,6 +310,13 @@
    "src/hooks/activities/useActivities.ts",
    "src/utils/csvExport.ts"
   ],
+  "src/components/admin/AdminFilasTravadas.tsx": [
+   "src/components/admin/filasTravadas.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/hooks/admin/useFilasTravadas.ts"
+  ],
   "src/components/admin/AdminQuickLinks.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -332,6 +339,7 @@
   ],
   "src/components/admin/AdminSystemStatus.tsx": [
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/integrations/supabase/client.ts"
   ],
@@ -8322,6 +8330,10 @@
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts"
   ],
+  "src/hooks/admin/useFilasTravadas.ts": [
+   "src/components/admin/filasTravadas.ts",
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/admin/useIntegrationConnections.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/supabase/typed-payloads.ts"
@@ -10349,6 +10361,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/AdminDashboard.tsx": [
+   "src/components/admin/AdminFilasTravadas.tsx",
    "src/components/admin/AdminQuickLinks.tsx",
    "src/components/admin/AdminQuickStats.tsx",
    "src/components/admin/AdminSecurityPanel.tsx",
@@ -13925,6 +13938,9 @@
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
+  "supabase/functions/scheduled-reports-runner/entidade_test.ts": [
+   "supabase/functions/scheduled-reports-runner/entidade.ts"
+  ],
   "supabase/functions/scheduled-reports-runner/entrega_test.ts": [
    "supabase/functions/scheduled-reports-runner/entrega.ts"
   ],
@@ -13932,8 +13948,10 @@
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/transactional-email-sender.ts",
+   "supabase/functions/scheduled-reports-runner/entidade.ts",
    "supabase/functions/scheduled-reports-runner/entrega.ts"
   ],
   "supabase/functions/sdr-consecutive-alerts/index.ts": [

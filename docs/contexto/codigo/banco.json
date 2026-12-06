@@ -19258,11 +19258,11 @@
    ],
    "fks": [],
    "criada_em": "20261001160000_centralize_internal_edge_calls.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "edge_job_locks": {
    "colunas": {
@@ -43551,11 +43551,11 @@
     "order_id->orders"
    ],
    "criada_em": "20261126090000_champions_supply_outbox.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "support_tickets": {
    "colunas": {
@@ -49847,13 +49847,13 @@
     "sale_id->sales"
    ],
    "criada_em": "20261201234500_winloss_webhook_outbox.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_winloss_outbox_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "winloss_webhook_replay_audit": {
    "colunas": {
@@ -51054,6 +51054,11 @@
   },
   {
    "nome": "fn_admin_replay_dead_letter_ingest_job",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_admin_reset_circuit",
    "definida": true,
    "usada_em": 1
   },

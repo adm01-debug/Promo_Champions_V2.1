@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 415,
+ "total": 416,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 329
+  "unit": 330
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 315
+   "arquivos": 316
   },
   {
    "padrao": "tests/",
@@ -340,6 +340,15 @@
     "src/components/admin/connections/WebhooksTab.tsx"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/components/admin/filasTravadas.test.ts",
+   "tipo": "unit",
+   "linhas": 140,
+   "testa": [
+    "src/components/admin/filasTravadas.ts"
+   ],
+   "casos": 13
   },
   {
    "arquivo": "src/components/admin/QuoteToSaleInvariantsCard.test.tsx",
@@ -3535,6 +3544,7 @@
   "src/components/admin/QuoteToSaleInvariantsCard.tsx": 1,
   "src/components/admin/connections/ConnectionsOverviewTable.tsx": 1,
   "src/components/admin/connections/WebhooksTab.tsx": 1,
+  "src/components/admin/filasTravadas.ts": 1,
   "src/components/admin/task-console/SquadManager.tsx": 1,
   "src/components/analytics/ABCActionableAutomations.tsx": 1,
   "src/components/analytics/ABCAnalysis.tsx": 1,
@@ -4007,6 +4017,7 @@
    "src/hooks/admin/useConnectionMetrics.ts",
    "src/hooks/admin/useCreditAnalysis.ts",
    "src/hooks/admin/useDataSubjectRequests.ts",
+   "src/hooks/admin/useFilasTravadas.ts",
    "src/hooks/admin/useIntegrationConnections.ts",
    "src/hooks/admin/usePlatformSLO.ts",
    "src/hooks/admin/useUsageAnalytics.ts",

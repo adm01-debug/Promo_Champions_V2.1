@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 504,
+ "total": 505,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -784,6 +784,28 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/pages/AdminSolicitacoesTitular.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useFilasTravadas.ts",
+   "hooks_exportados": [
+    "useFilasTravadas"
+   ],
+   "linhas": 94,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "edge_call_failures",
+    "supply_outbox",
+    "winloss_webhook_outbox"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/AdminFilasTravadas.tsx"
    ],
    "coberto_por_testes": 0
   },

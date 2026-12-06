@@ -5316,8 +5316,8 @@
   {
    "nome": "scheduled-reports-runner",
    "entrada": "supabase/functions/scheduled-reports-runner/index.ts",
-   "arquivos": 3,
-   "linhas": 542,
+   "arquivos": 5,
+   "linhas": 692,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5347,6 +5347,7 @@
     "chunked-in.ts",
     "cors.ts",
     "cron-request-auth.ts",
+    "http-envelope.ts",
     "request-id.ts",
     "transactional-email-sender.ts"
    ],

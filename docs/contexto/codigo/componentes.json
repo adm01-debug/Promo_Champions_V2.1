@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1317,
+ "total": 1318,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -514,6 +514,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/admin/AdminFilasTravadas.tsx",
+   "exports": [
+    "AdminFilasTravadas"
+   ],
+   "export_default": null,
+   "linhas": 243,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useFilasTravadas"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/admin/AdminQuickLinks.tsx",
    "exports": [
     "AdminQuickLinks"
@@ -565,7 +581,7 @@
     "AdminSystemStatus"
    ],
    "export_default": null,
-   "linhas": 209,
+   "linhas": 250,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -16065,7 +16081,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 563,
+   "usado_por": 564,
    "orfao": false
   },
   {
@@ -16099,7 +16115,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 566,
+   "usado_por": 567,
    "orfao": false
   },
   {
@@ -16131,7 +16147,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 728,
+   "usado_por": 729,
    "orfao": false
   },
   {
@@ -16395,7 +16411,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 104,
+   "usado_por": 105,
    "orfao": false
   },
   {
@@ -18486,7 +18502,7 @@
     "AdminDashboard"
    ],
    "export_default": "AdminDashboard",
-   "linhas": 226,
+   "linhas": 228,
    "dominio": "pages",
    "hooks_locais": [
     "useAdminStats"

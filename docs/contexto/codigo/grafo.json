@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2469,
- "arestas": 10088,
+ "nos": 2474,
+ "arestas": 10100,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 728
+   "importado_por": 729
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 574
+   "importado_por": 575
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 566
+   "importado_por": 567
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 563
+   "importado_por": 564
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -70,7 +70,7 @@
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 104
+   "importado_por": 105
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
@@ -239,6 +239,7 @@
   "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
   "supabase/functions/receive-quote-sync/security_test.ts",
   "supabase/functions/recompute-stage-baselines/janela_test.ts",
+  "supabase/functions/scheduled-reports-runner/entidade_test.ts",
   "supabase/functions/scheduled-reports-runner/entrega_test.ts",
   "supabase/functions/send-alert-notifications/config_guard_test.ts",
   "supabase/functions/send-multichannel-message/authz_test.ts",
@@ -334,13 +335,13 @@
    "importado_por": 20
   },
   {
-   "modulo": "components/analytics",
-   "depende_de": 16,
-   "importado_por": 5
-  },
-  {
    "modulo": "components/admin",
    "depende_de": 15,
+   "importado_por": 6
+  },
+  {
+   "modulo": "components/analytics",
+   "depende_de": 16,
    "importado_por": 5
   },
   {

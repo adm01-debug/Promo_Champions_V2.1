@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bfc22d2eee05f6eaf451473336f89ee9a0793485",
+  "sha": "4916ea3137458a879ad1a1ca971af11f7c64389a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 15:35 UTC",
-  "files_total": 4037,
-  "code_files": 3653,
-  "code_lines": 525030
+  "generated_at": "2026-12-06 15:39 UTC",
+  "files_total": 4043,
+  "code_files": 3659,
+  "code_lines": 525831
  },
  "version": "1.3.2",
- "facts_hash": "22e256d49c4721aa",
+ "facts_hash": "e17c6aa3818f656a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,8 +435,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1492,
-   ".ts": 1286,
+   ".tsx": 1493,
+   ".ts": 1291,
    ".sql": 790,
    ".mjs": 75,
    ".js": 6,
@@ -96173,6 +96173,7 @@
      "bitrix24_sync_logs",
      "circuit_breaker_events",
      "commercial_approval_requests",
+     "edge_call_failures",
      "email_logs",
      "email_tracking_events",
      "error_logs",
@@ -96185,10 +96186,12 @@
      "security_alert_history",
      "sequence_enrollments",
      "sequences",
+     "supply_outbox",
      "teams",
      "user_roles",
      "v_quote_to_sale_invariants",
-     "winloss_webhook_dead_letters"
+     "winloss_webhook_dead_letters",
+     "winloss_webhook_outbox"
     ],
     "invokes_transitive": [
      "external-db-bridge",
@@ -96197,11 +96200,12 @@
     ],
     "rpc_transitive": [
      "admin_edge_cron_status",
+     "fn_admin_reset_circuit",
      "refresh_session",
      "toggle_workflow_active",
      "validate_session"
     ],
-    "deps_count": 68
+    "deps_count": 71
    },
    {
     "path": "",
@@ -105839,7 +105843,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1326,
+  "components_count": 1329,
   "hooks": [
    {
     "name": "useContacts",
@@ -106084,6 +106088,10 @@
    {
     "name": "useAnonymizeDataSubject",
     "file": "src/hooks/admin/useDataSubjectRequests.ts"
+   },
+   {
+    "name": "useFilasTravadas",
+    "file": "src/hooks/admin/useFilasTravadas.ts"
    },
    {
     "name": "useIntegrationConnections",
@@ -109936,8 +109944,8 @@
   },
   {
    "module": "src/components",
-   "files": 1326,
-   "lines": 205133,
+   "files": 1329,
+   "lines": 205688,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110040,6 +110048,7 @@
     "activityConstants.ts: activityIcons, activityLabels, outcomeLabels, activityTypeOptions, outcomeOptions",
     "duelo.ts: ViradaDoDuelo, viradaDoDuelo",
     "exportUtils.ts: exportActivitiesToCSV, exportActivitiesToPDF",
+    "AdminFilasTravadas.tsx: AdminFilasTravadas",
     "AdminQuickLinks.tsx: AdminQuickLinks",
     "AdminQuickStats.tsx: AdminQuickStats",
     "AdminSecurityPanel.tsx: AdminSecurityPanel",
@@ -110048,8 +110057,7 @@
     "AwardActions.tsx: AwardRowActions, AwardDestructiveDialogs",
     "BackendAutomationMonitor.tsx: BackendAutomationMonitor",
     "ExternalDBSettings.tsx: ExternalDBSettings",
-    "InboundReplyLogPanel.tsx: InboundReplyLogPanel",
-    "MergeConflictsResolver.tsx: MergeConflictsResolver"
+    "InboundReplyLogPanel.tsx: InboundReplyLogPanel"
    ],
    "docs": [
     "DealVelocityChart.tsx: DealVelocityChart - visualizes deal pipeline velocity",
@@ -110138,6 +110146,7 @@
     "src/components/activities/duelo.ts",
     "src/components/activities/exportUtils.ts",
     "src/components/activities/paineisDeAtividade.test.tsx",
+    "src/components/admin/AdminFilasTravadas.tsx",
     "src/components/admin/AdminQuickLinks.test.tsx",
     "src/components/admin/AdminQuickLinks.tsx",
     "src/components/admin/AdminQuickStats.tsx",
@@ -110154,6 +110163,8 @@
     "src/components/admin/QuoteToSaleInvariantsCard.test.tsx",
     "src/components/admin/QuoteToSaleInvariantsCard.tsx",
     "src/components/admin/SemanticReindexPanel.tsx",
+    "src/components/admin/filasTravadas.test.ts",
+    "src/components/admin/filasTravadas.ts",
     "src/components/admin/churn/ChurnHistoryChart.tsx",
     "src/components/admin/commercial/CommercialDiffViewer.tsx",
     "src/components/admin/connections/AutoTestIntervalCard.tsx",
@@ -110178,10 +110189,7 @@
     "src/components/admin/connections/HealthStatusFilter.tsx",
     "src/components/admin/connections/IntegrationHealthCard.tsx",
     "src/components/admin/connections/IntegrationHealthCardsGrid.tsx",
-    "src/components/admin/connections/IntegrationHealthHistorySheet.tsx",
-    "src/components/admin/connections/IntegrationsHealthCard.tsx",
-    "src/components/admin/connections/McpTab.tsx",
-    "src/components/admin/connections/N8nTab.tsx"
+    "src/components/admin/connections/IntegrationHealthHistorySheet.tsx"
    ]
   },
   {
@@ -110273,8 +110281,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 615,
-   "lines": 73160,
+   "files": 616,
+   "lines": 73254,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110371,6 +110379,7 @@
     "dialer_queues",
     "digital_signatures",
     "document_signers",
+    "edge_call_failures",
     "email_bulk_drafts",
     "email_bulk_jobs",
     "email_engagement_scores",
@@ -110507,6 +110516,7 @@
     "supplier_products",
     "supplier_risk_assessments",
     "suppliers",
+    "supply_outbox",
     "task_assignments",
     "task_catalog",
     "tasks",
@@ -110539,6 +110549,7 @@
     "winloss_webhook_alerts",
     "winloss_webhook_dead_letters",
     "winloss_webhook_deliveries",
+    "winloss_webhook_outbox",
     "winloss_webhook_replay_audit",
     "winloss_webhook_replay_invocations",
     "winloss_webhook_subscriptions",
@@ -110922,7 +110933,7 @@
   {
    "module": "src/pages",
    "files": 212,
-   "lines": 50025,
+   "lines": 50027,
    "tables": [
     "achievements",
     "activities",
@@ -111350,8 +111361,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 383,
-   "lines": 74700,
+   "files": 385,
+   "lines": 74850,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -113436,6 +113447,11 @@
    "duplicate_block_logs": {
     "select": [
      "src/components/purchase-intelligence/DuplicateBlockAudit.tsx"
+    ]
+   },
+   "edge_call_failures": {
+    "select": [
+     "src/hooks/admin/useFilasTravadas.ts"
     ]
    },
    "edge_retry_events": {
@@ -115791,6 +115807,11 @@
      "src/hooks/suppliers/useSupplierMutations.ts"
     ]
    },
+   "supply_outbox": {
+    "select": [
+     "src/hooks/admin/useFilasTravadas.ts"
+    ]
+   },
    "support_tickets": {
     "select": [
      "supabase/functions/customer-success-360/index.ts",
@@ -116357,6 +116378,11 @@
    "winloss_webhook_dispatch_metrics": {
     "insert": [
      "supabase/functions/winloss-webhook-dispatcher/index.ts"
+    ]
+   },
+   "winloss_webhook_outbox": {
+    "select": [
+     "src/hooks/admin/useFilasTravadas.ts"
     ]
    },
    "winloss_webhook_replay_audit": {
@@ -117122,6 +117148,13 @@
     "document_id",
     "id",
     "sign_order"
+   ],
+   "edge_call_failures": [
+    "created_at",
+    "error_message",
+    "function_name",
+    "id",
+    "target_function"
    ],
    "edge_retry_events": [
     "created_at",
@@ -118111,6 +118144,16 @@
     "id",
     "name"
    ],
+   "supply_outbox": [
+    "attempts",
+    "created_at",
+    "event",
+    "id",
+    "last_error",
+    "next_attempt_at",
+    "order_id",
+    "status"
+   ],
    "support_tickets": [
     "account_id",
     "created_at",
@@ -118361,6 +118404,16 @@
     "status",
     "subscription_id",
     "succeeded"
+   ],
+   "winloss_webhook_outbox": [
+    "attempts",
+    "created_at",
+    "event",
+    "id",
+    "last_error",
+    "next_attempt_at",
+    "sale_id",
+    "status"
    ],
    "winloss_webhook_replay_audit": [
     "dead_letter_id"
@@ -119506,6 +119559,9 @@
    "fn_admin_replay_dead_letter_ingest_job": [
     "src/components/admin/connections/DeadLetterIngestPanel.tsx"
    ],
+   "fn_admin_reset_circuit": [
+    "src/components/admin/AdminSystemStatus.tsx"
+   ],
    "fn_admin_web_vitals_p75": [
     "src/hooks/admin/useWebVitalsP75.ts"
    ],
@@ -120478,6 +120534,10 @@
     "count": 1
    },
    {
+    "file": "supabase/functions/scheduled-reports-runner/entidade.ts",
+    "count": 1
+   },
+   {
     "file": "supabase/functions/scheduled-reports-runner/index.ts",
     "count": 2
    },
@@ -120574,7 +120634,6 @@
    "dead_letter_replay_audit",
    "deal_risk_signals",
    "deals",
-   "edge_call_failures",
    "edge_job_locks",
    "email_engagement_score_history",
    "embedded_report_tokens",
@@ -120617,7 +120676,6 @@
    "slow_query_alerts",
    "sms_verification_codes",
    "status_transitions",
-   "supply_outbox",
    "territories",
    "user_2fa",
    "user_2fa_backup_codes",
@@ -120630,8 +120688,7 @@
    "website_visitor_logs",
    "win_calibration_buckets",
    "win_loss_insight_comments",
-   "win_probability_deal_calibrations",
-   "winloss_webhook_outbox"
+   "win_probability_deal_calibrations"
   ],
   "columns_unknown": [
    {
@@ -121280,6 +121337,11 @@
    }
   ],
   "enums": [
+   {
+    "file": "src/components/admin/filasTravadas.ts",
+    "name": "Severidade",
+    "values": "morta | atrasada | processando | na_fila"
+   },
    {
     "file": "src/components/admin/connections/CredentialsSourceContext.ts",
     "name": "CredentialsSource",
@@ -122394,6 +122456,11 @@
     "file": "supabase/functions/run-retry-tests/retry.ts",
     "name": "LogLevel",
     "values": "info | warn | error"
+   },
+   {
+    "file": "supabase/functions/scheduled-reports-runner/entidade.ts",
+    "name": "ALLOWED_ENTITIES",
+    "values": "'sales', 'accounts', 'activities', 'leads', 'salespeople_public', 'clients',"
    },
    {
     "file": "supabase/functions/winloss-webhook-dispatcher/retry.ts",
@@ -127109,6 +127176,10 @@
     "text": "Regra real: gap entre líder e lanterna indica desempenho disperso"
    },
    {
+    "file": "src/components/admin/AdminFilasTravadas.tsx",
+    "text": "* Painel das entregas que o sistema deve ao mundo de fora."
+   },
+   {
     "file": "src/components/admin/connections/DbRollbackRatePanel.tsx",
     "text": "* Limite acima do qual o sistema deve alertar (rollbacks/min). */"
    },
@@ -129015,6 +129086,10 @@
    {
     "file": "supabase/functions/salesperson-coaching/index.ts",
     "text": "Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador)"
+   },
+   {
+    "file": "supabase/functions/scheduled-reports-runner/entidade.ts",
+    "text": "* Resolucao e validacao da entidade consultada pelo relatorio agendado."
    },
    {
     "file": "supabase/functions/scheduled-reports-runner/index.ts",
@@ -144828,6 +144903,11 @@
     "value": "'Atividade não encontrada ou sem permissão para alterá-la'"
    },
    {
+    "file": "src/hooks/admin/useFilasTravadas.ts",
+    "name": "LIMITE",
+    "value": "50"
+   },
+   {
     "file": "src/hooks/admin/useV4Callbacks.ts",
     "name": "MAX_ATTEMPTS",
     "value": "5"
@@ -146080,6 +146160,24 @@
     "file": "src/components/admin/QuoteSyncLogsPanel.tsx",
     "field": "status",
     "value": "error",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.ts",
+    "field": "status",
+    "value": "dead",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.ts",
+    "field": "status",
+    "value": "processing",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.ts",
+    "field": "status",
+    "value": "pending",
     "kind": "compara"
    },
    {
@@ -151007,6 +151105,18 @@
     "field": "status",
     "value": "in_progress",
     "kind": "compara"
+   },
+   {
+    "file": "src/hooks/admin/useFilasTravadas.ts",
+    "field": "status",
+    "value": "delivered",
+    "kind": "filtra"
+   },
+   {
+    "file": "src/hooks/admin/useFilasTravadas.ts",
+    "field": "status",
+    "value": "delivered",
+    "kind": "filtra"
    },
    {
     "file": "src/hooks/admin/useV4Callbacks.ts",
@@ -164915,6 +165025,78 @@
    {
     "file": "src/components/admin/QuoteToSaleInvariantsCard.test.tsx",
     "name": "sem linha para o perfil, explica em vez de mostrar zeros"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "severidadeDaLinha"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "dead e a pior: o sistema desistiu"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "pending com nova tentativa vencida esta atrasada, nao esperando"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "pending com nova tentativa no futuro e fila normal"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "processing aparece como em entrega"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "delivered nao entra no painel"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "linhasTravadas"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "deixa de fora so a fila normal"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "fila inteira saudavel devolve vazio"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "ordenarPorUrgencia"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "morta antes de atrasada antes de processando"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "na mesma severidade, a mais antiga primeiro"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "nao muda o array recebido"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "erroCurto"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "sem erro devolve nulo"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "junta quebras de linha e corta no limite"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "rotuloDaSeveridade"
+   },
+   {
+    "file": "src/components/admin/filasTravadas.test.ts",
+    "name": "fala a lingua do dono, nao o status do banco"
    },
    {
     "file": "src/components/admin/connections/ConnectionsOverviewTable.test.tsx",
@@ -202175,6 +202357,95 @@
       "escreve:supabase/functions/workflow-executor/index.ts",
       "escreve:supabase/functions/workflow-executor/passos.ts"
      ],
+     "dead": [
+      "compara:src/components/admin/filasTravadas.ts",
+      "compara:src/components/webhooks/FilaDeEventos.tsx",
+      "compara:src/hooks/admin/useCreditAnalysis.ts",
+      "compara:src/hooks/useWebhookOutbox.ts",
+      "compara:src/pages/admin/AdminCreditAnalysisPage.tsx"
+     ],
+     "processing": [
+      "compara:src/components/admin/filasTravadas.ts",
+      "compara:src/components/webhooks/FilaDeEventos.tsx",
+      "compara:src/hooks/useWebhookOutbox.ts",
+      "escreve:supabase/functions/process-scheduled-sends/index.ts",
+      "escreve:supabase/functions/receive-quote-webhook/index.ts",
+      "filtra:supabase/functions/process-scheduled-sends/index.ts"
+     ],
+     "pending": [
+      "compara:src/components/admin/filasTravadas.ts",
+      "compara:src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
+      "compara:src/components/clients/OrderDetailsDialog.tsx",
+      "compara:src/components/clients/OrdersTable.tsx",
+      "compara:src/components/clients/OrdersTimeline.tsx",
+      "compara:src/components/conversational/CoachingActionsList.tsx",
+      "compara:src/components/dashboard/MyAssignedTasks.tsx",
+      "compara:src/components/engagement/SendTime/ScheduledSendsPanel.tsx",
+      "compara:src/components/orders/orderHelpers.ts",
+      "compara:src/components/security/PasswordResetApproval.tsx",
+      "compara:src/components/security/password/PasswordResetRequestList.tsx",
+      "compara:src/components/vendedor/VendedorBottomRow.tsx",
+      "compara:src/components/win-loss/ReplayStatusByIdPanel.tsx",
+      "compara:src/hooks/admin/useV4Callbacks.ts",
+      "compara:src/hooks/follow-up/useFollowUpData.ts",
+      "compara:src/hooks/win-loss/useAsyncReplayQueue.ts",
+      "compara:src/pages/AdminAuditoriaPremiacoes.tsx",
+      "compara:src/pages/AdminComissoes.tsx",
+      "compara:src/pages/AdminSolicitacoesTitular.tsx",
+      "compara:src/pages/ApprovalWorkflowsPage.tsx",
+      "compara:src/pages/AssinaturaDigital.tsx",
+      "compara:src/pages/Comissoes.tsx",
+      "compara:src/pages/MinhasPremiacoes.tsx",
+      "compara:src/pages/VendedorDashboard.tsx",
+      "compara:src/pages/admin/AdminComercial.tsx",
+      "compara:supabase/functions/customer-success-360/index.ts",
+      "compara:supabase/functions/revops-hub/index.ts",
+      "escreve:src/components/sales/CreateSaleDialog.tsx",
+      "escreve:src/components/sdr/PredictiveSuccessMap.tsx",
+      "escreve:src/components/security/PasswordResetApproval.tsx",
+      "escreve:src/components/security/password/PasswordResetRequestList.tsx",
+      "escreve:src/hooks/cadences/useQuoteCadenceMutations.ts",
+      "escreve:src/hooks/conversational/useCallRecordings.ts",
+      "escreve:src/hooks/customer-success/useAgendarRetencao.ts",
+      "escreve:src/hooks/engagement/useSendTimeOptimization.ts",
+      "escreve:src/hooks/sequences/useSendTimeOptimization.ts",
+      "escreve:src/hooks/tasks/useTaskMutations.ts",
+      "escreve:src/hooks/useDigitalSignatures.ts",
+      "escreve:src/hooks/useNPSSurveys.ts",
+      "escreve:src/hooks/win-loss/useAsyncReplayQueue.ts",
+      "escreve:src/hooks/win-loss/useInsightTaskCreation.ts",
+      "escreve:src/lib/winloss/atRiskFixtures.ts",
+      "escreve:src/pages/AdminAuditoriaPremiacoes.tsx",
+      "escreve:src/pages/admin/AdminComercial.tsx",
+      "escreve:src/types/sales.ts",
+      "escreve:supabase/functions/create-stagnant-tasks/index.ts",
+      "escreve:supabase/functions/detect-client-churn-alerts/index.ts",
+      "escreve:supabase/functions/dialer-queue-builder/index.ts",
+      "escreve:supabase/functions/execute-workflow/index.ts",
+      "escreve:supabase/functions/extract-coaching-actions/index.ts",
+      "escreve:supabase/functions/generate-coaching-actions/index.ts",
+      "escreve:supabase/functions/generate-urgent-client-tasks/index.ts",
+      "escreve:supabase/functions/helpdesk-sync/vinculo_test.ts",
+      "escreve:supabase/functions/onboarding-launcher/index.ts",
+      "escreve:supabase/functions/renewal-automation/index.ts",
+      "escreve:supabase/functions/sequence-runner/index.ts",
+      "escreve:supabase/functions/winloss-webhook-dispatcher/index.ts",
+      "filtra:src/components/analytics/LeadSLAMonitor.tsx",
+      "filtra:src/hooks/admin/useAdminStats.ts",
+      "filtra:src/hooks/cadences/useCadenceQueries.ts",
+      "filtra:src/hooks/cadences/useTodaysQuoteCadenceTasks.ts",
+      "filtra:src/hooks/useDealProbability.ts",
+      "filtra:src/hooks/useUnreadNotificationsCount.ts",
+      "filtra:src/hooks/useWeightedForecast.ts",
+      "filtra:src/hooks/win-loss/useDeadLetterErrorGroups.ts",
+      "filtra:src/lib/generateMonthlyReport.ts",
+      "filtra:supabase/functions/calculate-deal-health/index.ts",
+      "filtra:supabase/functions/detect-client-churn-alerts/index.ts",
+      "filtra:supabase/functions/dialer-queue-builder/index.ts",
+      "filtra:supabase/functions/extract-coaching-actions/index.ts",
+      "filtra:supabase/functions/personal-assistant-stream/index.ts",
+      "filtra:supabase/functions/snapshot-forecast/index.ts"
+     ],
      "succeeded": [
       "compara:src/components/admin/connections/CronJobsPanel.tsx",
       "compara:src/components/win-loss/AsyncReplayQueueDialog.tsx",
@@ -202288,79 +202559,6 @@
       "filtra:supabase/functions/check-quote-expiration/index.ts",
       "filtra:supabase/functions/inbound-email-webhook/index.ts",
       "filtra:supabase/functions/whatsapp-inbound-webhook/index.ts"
-     ],
-     "pending": [
-      "compara:src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
-      "compara:src/components/clients/OrderDetailsDialog.tsx",
-      "compara:src/components/clients/OrdersTable.tsx",
-      "compara:src/components/clients/OrdersTimeline.tsx",
-      "compara:src/components/conversational/CoachingActionsList.tsx",
-      "compara:src/components/dashboard/MyAssignedTasks.tsx",
-      "compara:src/components/engagement/SendTime/ScheduledSendsPanel.tsx",
-      "compara:src/components/orders/orderHelpers.ts",
-      "compara:src/components/security/PasswordResetApproval.tsx",
-      "compara:src/components/security/password/PasswordResetRequestList.tsx",
-      "compara:src/components/vendedor/VendedorBottomRow.tsx",
-      "compara:src/components/win-loss/ReplayStatusByIdPanel.tsx",
-      "compara:src/hooks/admin/useV4Callbacks.ts",
-      "compara:src/hooks/follow-up/useFollowUpData.ts",
-      "compara:src/hooks/win-loss/useAsyncReplayQueue.ts",
-      "compara:src/pages/AdminAuditoriaPremiacoes.tsx",
-      "compara:src/pages/AdminComissoes.tsx",
-      "compara:src/pages/AdminSolicitacoesTitular.tsx",
-      "compara:src/pages/ApprovalWorkflowsPage.tsx",
-      "compara:src/pages/AssinaturaDigital.tsx",
-      "compara:src/pages/Comissoes.tsx",
-      "compara:src/pages/MinhasPremiacoes.tsx",
-      "compara:src/pages/VendedorDashboard.tsx",
-      "compara:src/pages/admin/AdminComercial.tsx",
-      "compara:supabase/functions/customer-success-360/index.ts",
-      "compara:supabase/functions/revops-hub/index.ts",
-      "escreve:src/components/sales/CreateSaleDialog.tsx",
-      "escreve:src/components/sdr/PredictiveSuccessMap.tsx",
-      "escreve:src/components/security/PasswordResetApproval.tsx",
-      "escreve:src/components/security/password/PasswordResetRequestList.tsx",
-      "escreve:src/hooks/cadences/useQuoteCadenceMutations.ts",
-      "escreve:src/hooks/conversational/useCallRecordings.ts",
-      "escreve:src/hooks/customer-success/useAgendarRetencao.ts",
-      "escreve:src/hooks/engagement/useSendTimeOptimization.ts",
-      "escreve:src/hooks/sequences/useSendTimeOptimization.ts",
-      "escreve:src/hooks/tasks/useTaskMutations.ts",
-      "escreve:src/hooks/useDigitalSignatures.ts",
-      "escreve:src/hooks/useNPSSurveys.ts",
-      "escreve:src/hooks/win-loss/useAsyncReplayQueue.ts",
-      "escreve:src/hooks/win-loss/useInsightTaskCreation.ts",
-      "escreve:src/lib/winloss/atRiskFixtures.ts",
-      "escreve:src/pages/AdminAuditoriaPremiacoes.tsx",
-      "escreve:src/pages/admin/AdminComercial.tsx",
-      "escreve:src/types/sales.ts",
-      "escreve:supabase/functions/create-stagnant-tasks/index.ts",
-      "escreve:supabase/functions/detect-client-churn-alerts/index.ts",
-      "escreve:supabase/functions/dialer-queue-builder/index.ts",
-      "escreve:supabase/functions/execute-workflow/index.ts",
-      "escreve:supabase/functions/extract-coaching-actions/index.ts",
-      "escreve:supabase/functions/generate-coaching-actions/index.ts",
-      "escreve:supabase/functions/generate-urgent-client-tasks/index.ts",
-      "escreve:supabase/functions/helpdesk-sync/vinculo_test.ts",
-      "escreve:supabase/functions/onboarding-launcher/index.ts",
-      "escreve:supabase/functions/renewal-automation/index.ts",
-      "escreve:supabase/functions/sequence-runner/index.ts",
-      "escreve:supabase/functions/winloss-webhook-dispatcher/index.ts",
-      "filtra:src/components/analytics/LeadSLAMonitor.tsx",
-      "filtra:src/hooks/admin/useAdminStats.ts",
-      "filtra:src/hooks/cadences/useCadenceQueries.ts",
-      "filtra:src/hooks/cadences/useTodaysQuoteCadenceTasks.ts",
-      "filtra:src/hooks/useDealProbability.ts",
-      "filtra:src/hooks/useUnreadNotificationsCount.ts",
-      "filtra:src/hooks/useWeightedForecast.ts",
-      "filtra:src/hooks/win-loss/useDeadLetterErrorGroups.ts",
-      "filtra:src/lib/generateMonthlyReport.ts",
-      "filtra:supabase/functions/calculate-deal-health/index.ts",
-      "filtra:supabase/functions/detect-client-churn-alerts/index.ts",
-      "filtra:supabase/functions/dialer-queue-builder/index.ts",
-      "filtra:supabase/functions/extract-coaching-actions/index.ts",
-      "filtra:supabase/functions/personal-assistant-stream/index.ts",
-      "filtra:supabase/functions/snapshot-forecast/index.ts"
      ],
      "online": [
       "escreve:src/components/arena/ArenaStatusBadge.tsx"
@@ -202650,7 +202848,8 @@
       "compara:src/hooks/dashboard/useBIDossierExport.ts",
       "compara:src/hooks/useWebhookOutbox.ts",
       "compara:src/pages/AcompanhamentoPedidos.tsx",
-      "compara:src/pages/admin/AdminCreditAnalysisPage.tsx"
+      "compara:src/pages/admin/AdminCreditAnalysisPage.tsx",
+      "filtra:src/hooks/admin/useFilasTravadas.ts"
      ],
      "warning": [
       "compara:src/components/customer-success/CustomerSuccessHub.tsx",
@@ -202841,19 +203040,6 @@
      ],
      "exited": [
       "compara:src/components/sequences/sequenceHelpers.ts"
-     ],
-     "processing": [
-      "compara:src/components/webhooks/FilaDeEventos.tsx",
-      "compara:src/hooks/useWebhookOutbox.ts",
-      "escreve:supabase/functions/process-scheduled-sends/index.ts",
-      "escreve:supabase/functions/receive-quote-webhook/index.ts",
-      "filtra:supabase/functions/process-scheduled-sends/index.ts"
-     ],
-     "dead": [
-      "compara:src/components/webhooks/FilaDeEventos.tsx",
-      "compara:src/hooks/admin/useCreditAnalysis.ts",
-      "compara:src/hooks/useWebhookOutbox.ts",
-      "compara:src/pages/admin/AdminCreditAnalysisPage.tsx"
      ],
      "archived": [
       "compara:src/components/win-loss/ReplayStatusByIdPanel.tsx",
@@ -209736,6 +209922,7 @@
    "supabase/functions/salesperson-coaching/index.ts",
    "supabase/functions/schedule-optimal-send/index.ts",
    "supabase/functions/scheduled-report-trigger/index.ts",
+   "supabase/functions/scheduled-reports-runner/entidade.ts",
    "supabase/functions/scheduled-reports-runner/index.ts",
    "supabase/functions/sdr-consecutive-alerts/index.ts",
    "supabase/functions/semantic-index-entity/index.ts",
@@ -239021,6 +239208,13 @@
    },
    {
     "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "supabase/functions/scheduled-reports-runner/entidade.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
     "msg": "2 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "supabase/functions/scheduled-reports-runner/index.ts"
@@ -242817,6 +243011,16 @@
     "com dados reais os paineis seguem mostrando as metricas"
    ]
   },
+  "src/components/admin/AdminFilasTravadas.tsx": {
+   "path": "src/components/admin/AdminFilasTravadas.tsx",
+   "lines": 243,
+   "exports": [
+    "function AdminFilasTravadas"
+   ],
+   "rule_comments": [
+    "* Painel das entregas que o sistema deve ao mundo de fora."
+   ]
+  },
   "src/components/admin/AdminQuickLinks.test.tsx": {
    "path": "src/components/admin/AdminQuickLinks.test.tsx",
    "lines": 58,
@@ -242853,12 +243057,13 @@
   },
   "src/components/admin/AdminSystemStatus.tsx": {
    "path": "src/components/admin/AdminSystemStatus.tsx",
-   "lines": 209,
+   "lines": 250,
    "exports": [
     "function AdminSystemStatus"
    ],
    "rpc": [
-    "admin_edge_cron_status"
+    "admin_edge_cron_status",
+    "fn_admin_reset_circuit"
    ],
    "status_values": [
     {
@@ -243058,6 +243263,67 @@
    "lines": 176,
    "exports": [
     "function SemanticReindexPanel"
+   ]
+  },
+  "src/components/admin/filasTravadas.test.ts": {
+   "path": "src/components/admin/filasTravadas.test.ts",
+   "lines": 140,
+   "is_test": true,
+   "tests": [
+    "severidadeDaLinha",
+    "dead e a pior: o sistema desistiu",
+    "pending com nova tentativa vencida esta atrasada, nao esperando",
+    "pending com nova tentativa no futuro e fila normal",
+    "processing aparece como em entrega",
+    "delivered nao entra no painel",
+    "linhasTravadas",
+    "deixa de fora so a fila normal",
+    "fila inteira saudavel devolve vazio",
+    "ordenarPorUrgencia",
+    "morta antes de atrasada antes de processando",
+    "na mesma severidade, a mais antiga primeiro",
+    "nao muda o array recebido",
+    "erroCurto",
+    "sem erro devolve nulo",
+    "junta quebras de linha e corta no limite",
+    "rotuloDaSeveridade",
+    "fala a lingua do dono, nao o status do banco"
+   ]
+  },
+  "src/components/admin/filasTravadas.ts": {
+   "path": "src/components/admin/filasTravadas.ts",
+   "lines": 94,
+   "exports": [
+    "interface LinhaDeFila",
+    "type Severidade",
+    "function severidadeDaLinha",
+    "function linhasTravadas",
+    "function rotuloDaSeveridade",
+    "function ordenarPorUrgencia",
+    "function erroCurto"
+   ],
+   "enums": [
+    {
+     "name": "Severidade",
+     "values": "morta | atrasada | processando | na_fila"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "dead",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "processing",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "compara"
+    }
    ]
   },
   "src/components/admin/churn/ChurnHistoryChart.tsx": {
@@ -252469,7 +252735,7 @@
   },
   "src/components/layout/sidebar/sidebarMenuData.ts": {
    "path": "src/components/layout/sidebar/sidebarMenuData.ts",
-   "lines": 457,
+   "lines": 494,
    "exports": [
     "interface MenuItem",
     "interface MenuGroup",
@@ -270199,6 +270465,79 @@
     "useAnonymizeDataSubject"
    ]
   },
+  "src/hooks/admin/useFilasTravadas.ts": {
+   "path": "src/hooks/admin/useFilasTravadas.ts",
+   "lines": 94,
+   "exports": [
+    "interface FalhaDeEdge",
+    "interface FilasTravadas",
+    "function useFilasTravadas"
+   ],
+   "tables": [
+    {
+     "table": "supply_outbox",
+     "op": "select"
+    },
+    {
+     "table": "winloss_webhook_outbox",
+     "op": "select"
+    },
+    {
+     "table": "edge_call_failures",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "supply_outbox": [
+     "attempts",
+     "created_at",
+     "event",
+     "id",
+     "last_error",
+     "next_attempt_at",
+     "order_id",
+     "status"
+    ],
+    "winloss_webhook_outbox": [
+     "attempts",
+     "created_at",
+     "event",
+     "id",
+     "last_error",
+     "next_attempt_at",
+     "sale_id",
+     "status"
+    ],
+    "edge_call_failures": [
+     "created_at",
+     "error_message",
+     "function_name",
+     "id",
+     "target_function"
+    ]
+   },
+   "params": [
+    {
+     "name": "LIMITE",
+     "value": "50"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "delivered",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "delivered",
+     "kind": "filtra"
+    }
+   ],
+   "hooks": [
+    "useFilasTravadas"
+   ]
+  },
   "src/hooks/admin/useIntegrationConnections.ts": {
    "path": "src/hooks/admin/useIntegrationConnections.ts",
    "lines": 185,
@@ -286273,7 +286612,7 @@
   },
   "src/pages/AdminDashboard.tsx": {
    "path": "src/pages/AdminDashboard.tsx",
-   "lines": 226,
+   "lines": 228,
    "exports": [
     "function AdminDashboard"
    ],
@@ -306642,6 +306981,30 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/scheduled-reports-runner/entidade.ts": {
+   "path": "supabase/functions/scheduled-reports-runner/entidade.ts",
+   "lines": 65,
+   "exports": [
+    "const ALLOWED_ENTITIES",
+    "class EntidadeNaoPermitidaError",
+    "function resolverEntidade"
+   ],
+   "dyn_from": 1,
+   "enums": [
+    {
+     "name": "ALLOWED_ENTITIES",
+     "values": "'sales', 'accounts', 'activities', 'leads', 'salespeople_public', 'clients',"
+    }
+   ],
+   "rule_comments": [
+    "* Resolucao e validacao da entidade consultada pelo relatorio agendado."
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/scheduled-reports-runner/entidade_test.ts": {
+   "path": "supabase/functions/scheduled-reports-runner/entidade_test.ts",
+   "lines": 79
+  },
   "supabase/functions/scheduled-reports-runner/entrega.ts": {
    "path": "supabase/functions/scheduled-reports-runner/entrega.ts",
    "lines": 103,
@@ -306677,7 +307040,7 @@
   },
   "supabase/functions/scheduled-reports-runner/index.ts": {
    "path": "supabase/functions/scheduled-reports-runner/index.ts",
-   "lines": 325,
+   "lines": 331,
    "tables": [
     {
      "table": "custom_reports",
@@ -317185,10 +317548,44 @@
   }
  },
  "git": {
-  "sha": "bfc22d2eee05f6eaf451473336f89ee9a0793485",
+  "sha": "4916ea3137458a879ad1a1ca971af11f7c64389a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "4916ea3",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(edge): relatório agendado só consulta entidade da allowlist (#1061)",
+    "files": [
+     "supabase/functions/scheduled-reports-runner/entidade.ts",
+     "supabase/functions/scheduled-reports-runner/entidade_test.ts",
+     "supabase/functions/scheduled-reports-runner/index.ts"
+    ]
+   },
+   {
+    "sha": "545c732",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(menu): 21 telas prontas ganham entrada no menu lateral (#1059)",
+    "files": [
+     "src/components/layout/sidebar/sidebarMenuData.ts"
+    ]
+   },
+   {
+    "sha": "8c6ef7f",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(admin): painel mostra entregas travadas e religa integração bloqueada (#1069)",
+    "files": [
+     "src/components/admin/AdminFilasTravadas.tsx",
+     "src/components/admin/AdminSystemStatus.tsx",
+     "src/components/admin/filasTravadas.test.ts",
+     "src/components/admin/filasTravadas.ts",
+     "src/hooks/admin/useFilasTravadas.ts",
+     "src/pages/AdminDashboard.tsx"
+    ]
+   },
    {
     "sha": "bfc22d2",
     "date": "2026-12-06",
@@ -317474,38 +317871,6 @@
      "src/pages/Orcamentos.test.tsx",
      "src/pages/Orcamentos.tsx"
     ]
-   },
-   {
-    "sha": "ade68c2",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: tela de Clientes distingue falha de consulta de base vazia (#1038)",
-    "files": [
-     "src/pages/Clientes.test.tsx",
-     "src/pages/Clientes.tsx"
-    ]
-   },
-   {
-    "sha": "d458729",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: funil de e-mail usa taxas reais em vez de valores de maquete (#1037)",
-    "files": [
-     "src/components/analytics/emailEngagementFunnel.test.ts",
-     "src/components/analytics/emailEngagementFunnel.ts",
-     "src/pages/EmailAnalyticsPage.tsx"
-    ]
-   },
-   {
-    "sha": "b14e26c",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(ui): funil do dashboard mostra so etapa aberta e na ordem do funil (#1036)",
-    "files": [
-     "src/components/dashboard/widgets/PipelineFunnelWidget.tsx",
-     "src/components/dashboard/widgets/pipelineFunnel.test.ts",
-     "src/components/dashboard/widgets/pipelineFunnel.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -317542,51 +317907,51 @@
     2
    ],
    [
+    "supabase/functions/scheduled-reports-runner/entidade.ts",
+    1
+   ],
+   [
+    "supabase/functions/scheduled-reports-runner/entidade_test.ts",
+    1
+   ],
+   [
+    "supabase/functions/scheduled-reports-runner/index.ts",
+    1
+   ],
+   [
+    "src/components/layout/sidebar/sidebarMenuData.ts",
+    1
+   ],
+   [
+    "src/components/admin/AdminFilasTravadas.tsx",
+    1
+   ],
+   [
+    "src/components/admin/AdminSystemStatus.tsx",
+    1
+   ],
+   [
+    "src/components/admin/filasTravadas.test.ts",
+    1
+   ],
+   [
+    "src/components/admin/filasTravadas.ts",
+    1
+   ],
+   [
+    "src/hooks/admin/useFilasTravadas.ts",
+    1
+   ],
+   [
+    "src/pages/AdminDashboard.tsx",
+    1
+   ],
+   [
     "src/pages/NPSDashboard.test.tsx",
     1
    ],
    [
     "src/pages/NPSDashboard.tsx",
-    1
-   ],
-   [
-    "src/hooks/cadences/useCadenceQueries.ts",
-    1
-   ],
-   [
-    "src/pages/Cadencias.test.tsx",
-    1
-   ],
-   [
-    "src/pages/Cadencias.tsx",
-    1
-   ],
-   [
-    "src/components/dashboard/PeriodTrendChart.test.tsx",
-    1
-   ],
-   [
-    "src/components/dashboard/PeriodTrendChart.tsx",
-    1
-   ],
-   [
-    "src/hooks/usePeriodTrend.ts",
-    1
-   ],
-   [
-    "src/pages/RelatoriosExecutivos.test.tsx",
-    1
-   ],
-   [
-    "src/pages/RelatoriosExecutivos.tsx",
-    1
-   ],
-   [
-    "src/hooks/useNotificationPreferences.ts",
-    1
-   ],
-   [
-    "src/pages/Notificacoes.test.tsx",
     1
    ]
   ]

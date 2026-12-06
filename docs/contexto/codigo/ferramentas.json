@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2779)",
+   "TypeScript (2785)",
    "SQL (790)",
    "Markdown (254)",
    "JavaScript (81)",
@@ -2343,6 +2343,7 @@
    "fn_admin_mark_cron_failure_alerted",
    "fn_admin_platform_slo",
    "fn_admin_replay_dead_letter_ingest_job",
+   "fn_admin_reset_circuit",
    "fn_admin_web_vitals_p75",
    "get_user_permissions",
    "has_phone_consent",

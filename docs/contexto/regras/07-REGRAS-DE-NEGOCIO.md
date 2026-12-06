@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bfc22d2eee` · branch `main` · 2026-12-06 15:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4916ea3137` · branch `main` · 2026-12-06 15:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1527,10 +1527,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `correlation_key_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `critical` | compara | `src/components/sdr/PredictiveSuccessMap.tsx`<br>`src/pages/AccountBasedSelling.tsx` |
 | `status` | `data_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `dead` | compara | `src/components/webhooks/FilaDeEventos.tsx`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/useWebhookOutbox.ts`<br>`src/pages/admin/AdminCreditAnalysisPage.tsx` |
+| `status` | `dead` | compara | `src/components/admin/filasTravadas.ts`<br>`src/components/webhooks/FilaDeEventos.tsx`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/useWebhookOutbox.ts`<br>`src/pages/admin/AdminCreditAnalysisPage.tsx` |
 | `status` | `dead_letter` | filtra | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
 | `status` | `dedupe_failed` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `delivered` | compara | `src/components/customer-success/CustomerSuccess360Hub.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/dashboard/useBIDossierExport.ts`<br>… +3 |
+| `status` | `delivered` | compara, filtra | `src/components/customer-success/CustomerSuccess360Hub.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/admin/useFilasTravadas.ts`<br>… +4 |
 | `status` | `dismissed` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/components/conversational/CriticalMomentsList.tsx`<br>`src/pages/MomentosCriticos.tsx` |
 | `status` | `done` | escreve | `src/hooks/dialer/usePowerDialer.ts` |
 | `status` | `draft` | compara, escreve | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx`<br>`src/hooks/cadences/useABTests.ts`<br>`src/hooks/useDigitalSignatures.ts`<br>… +2 |
@@ -1612,6 +1612,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | integration_source | `db`, `env`, `secret` | banco |
 | integration_health_status | `success`, `failure`, `degraded`, `pending` | banco |
 | integration_trigger | `manual`, `auto` | banco |
+| Severidade | morta \| atrasada \| processando \| na_fila | `src/components/admin/filasTravadas.ts` |
 | CredentialsSource | all \| db \| env \| secret | `src/components/admin/connections/CredentialsSourceContext.ts` |
 | HealthStatusFilter | all \| healthy \| warning \| failing | `src/components/admin/connections/CredentialsSourceContext.ts` |
 | TaskDifficulty | easy \| medium \| hard \| epic | `src/components/admin/task-console/taskConsoleHelpers.ts` |
@@ -1835,6 +1836,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AssistantFallbackMode | briefing \| chat \| proactive_nudge | `supabase/functions/personal-assistant-stream/fallback.ts` |
 | PapelNoTime | sdr \| closer \| hybrid | `supabase/functions/ranking-api/time.ts` |
 | LogLevel | info \| warn \| error | `supabase/functions/run-retry-tests/retry.ts` |
+| ALLOWED_ENTITIES | 'sales', 'accounts', 'activities', 'leads', 'salespeople_public', 'clients', | `supabase/functions/scheduled-reports-runner/entidade.ts` |
 | LogLevel | info \| warn \| error | `supabase/functions/winloss-webhook-dispatcher/retry.ts` |
 | TipoDeNo | trigger \| condition \| action | `supabase/functions/workflow-executor/passos.ts` |
 | ACOES_SUPORTADAS | "create_task", "log_activity", "update_stage" | `supabase/functions/workflow-executor/passos.ts` |
@@ -3172,6 +3174,7 @@ _nenhum item encontrado_
 | `IDLE_TIMEOUT_MS` | `30` | `src/hooks/useSessionManagement.ts` |
 | `IDLE_WARNING_MS` | `5` | `src/hooks/useSessionManagement.ts` |
 | `NO_PERMISSION_MESSAGE` | `'Atividade não encontrada ou sem permissão para alterá-la'` | `src/hooks/activities/useActivities.ts` |
+| `LIMITE` | `50` | `src/hooks/admin/useFilasTravadas.ts` |
 | `MAX_ATTEMPTS` | `5` | `src/hooks/admin/useV4Callbacks.ts` |
 | `CONCENTRATION_WARNING_THRESHOLD_PCT` | `50` | `src/hooks/bi/useABCAnalysis.ts` |
 | `ABC_WINDOW_DAYS` | `365` | `src/hooks/bi/useABCAnalysis.ts` |
@@ -4417,7 +4420,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2692 testes em 365 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2710 testes em 366 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4442,6 +4445,7 @@ _nenhum item encontrado_
 | `src/hooks/email/failedDraftsHelpers.test.ts` | 19 | isPermanentError · não classifica ausência de erro como permanente · marca  · mantém  … |
 | `src/hooks/email/recoveryRateHelpers.test.ts` | 19 | failureTypeLabel · traduz códigos conhecidos · devolve o código bruto quando desconhecido · isPermanentFailureType … |
 | `src/routes/routeAccess.test.ts` | 19 | routeAccess — paridade com o roteador · lista de rotas exclusivas de admin bate com os wrappers <Admin> · lista de rotas de gestor bate com os wrappers <Manager> · nenhuma rota aparece nas duas listas … |
+| `src/components/admin/filasTravadas.test.ts` | 18 | severidadeDaLinha · dead e a pior: o sistema desistiu · pending com nova tentativa vencida esta atrasada, nao esperando · pending com nova tentativa no futuro e fila normal … |
 | `src/components/conversational/intentHelpers.test.ts` | 18 | derivarIntents — intents a partir do banco, sem instante inventado · sem fonte nenhuma devolve lista vazia · objecao entra sem instante, porque objections_summary nao tem timestamp · categoria diferente de preço vira followup … |
 | `src/lib/workflows/nos.test.ts` | 18 | vocabulário front × edge · oferece exatamente as ações que o executor suporta · oferece estágios de venda reais · tipoDoNo … |
 | `tests/e2e/pages-crm-core.spec.ts` | 18 | Vendas — Deals Pipeline · carrega heading e filtros · title da página correto · Clientes — Client Hub … |
@@ -4720,8 +4724,7 @@ _nenhum item encontrado_
 | `src/lib/supabase/pagination-guard.test.ts` | 3 | guard-rail de paginação (fetchAllRows) · nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows · a lista de tabelas vigiadas não ficou vazia por acidente |
 | `src/pages/AdminPremiacoes.test.tsx` | 3 | AdminPremiacoes · falha de leitura nao vira  · lista realmente vazia continua mostrando o estado vazio |
 | `src/pages/AdminSupressaoEmails.test.tsx` | 3 | AdminSupressaoEmails \u2014 remover da supressao · pede confirmacao antes de liberar o e-mail para disparo · cancelar mantem o e-mail suprimido |
-| `src/pages/Agenda.test.tsx` | 3 | Agenda · falha de leitura nao aparece como agenda vazia · agenda realmente vazia continua mostrando  |
-| … +65 linhas — lista completa em `context.json` | | |
+| … +66 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5015,6 +5018,7 @@ _nenhum item encontrado_
 | Falha de leitura NAO pode virar 'Nenhuma atividade registrada': o | `src/components/activities/ActivityList.tsx` |
 | Falha de leitura NAO pode virar nove cartoes com zero: o SDR concluiria | `src/components/activities/ActivityStats.tsx` |
 | Regra real: gap entre líder e lanterna indica desempenho disperso | `src/components/activities/ArenaAITips.tsx` |
+| * Painel das entregas que o sistema deve ao mundo de fora. | `src/components/admin/AdminFilasTravadas.tsx` |
 | * Limite acima do qual o sistema deve alertar (rollbacks/min). */ | `src/components/admin/connections/DbRollbackRatePanel.tsx` |
 | de exibicao) fora de ABCAnalysis, que ja opera no limite do ratchet de | `src/components/analytics/ABCMatrixShift.tsx` |
 | chunked-in-safe: leadIds já capados por .limit() upstream | `src/components/analytics/LeadSLAMonitor.tsx` |
@@ -5301,5 +5305,4 @@ _nenhum item encontrado_
 | * Shared validation utilities for Edge Functions | `supabase/functions/_shared/validation.ts` |
 | Uses Zod-like manual validation for Deno edge runtime. | `supabase/functions/_shared/validation.ts` |
 | * Collect validation errors, returning a 400 response if any | `supabase/functions/_shared/validation.ts` |
-| * Testes do validador compartilhado de payloads (AUD-VALIDACAO). | `supabase/functions/_shared/validation_test.ts` |
-| … +288 linhas — lista completa em `context.json` | |
+| … +290 linhas — lista completa em `context.json` | |

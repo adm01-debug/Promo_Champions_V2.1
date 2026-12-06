@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bfc22d2eee05f6eaf451473336f89ee9a0793485",
+  "commit": "4916ea3137458a879ad1a1ca971af11f7c64389a",
   "branch": "main",
-  "data_commit": "2026-12-06T15:31:31Z",
+  "data_commit": "2026-12-06T12:36:38-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "4916ea3",
+    "data": "2026-12-06",
+    "assunto": "fix(edge): relatório agendado só consulta entidade da allowlist (#1061)"
+   },
+   {
+    "sha": "545c732",
+    "data": "2026-12-06",
+    "assunto": "feat(menu): 21 telas prontas ganham entrada no menu lateral (#1059)"
+   },
+   {
+    "sha": "8c6ef7f",
+    "data": "2026-12-06",
+    "assunto": "feat(admin): painel mostra entregas travadas e religa integração bloqueada (#1069)"
+   },
    {
     "sha": "bfc22d2",
     "data": "2026-12-06",
@@ -116,24 +131,9 @@
     "sha": "c454313",
     "data": "2026-12-06",
     "assunto": "fix: analise de performance do pedido usa dado do cliente (#1044)"
-   },
-   {
-    "sha": "ffb12d1",
-    "data": "2026-12-06",
-    "assunto": "fix: proximo melhor negocio nao recomenda venda fechada nem cancelada (#1043)"
-   },
-   {
-    "sha": "018af19",
-    "data": "2026-12-06",
-    "assunto": "fix: painel de SLA conta so negocio aberto, sem ganho nem perdido (#1042)"
-   },
-   {
-    "sha": "6ca13ea",
-    "data": "2026-12-06",
-    "assunto": "fix: tela de contas estrategicas separa falha de leitura de base vazia (#1041)"
    }
   ],
-  "arquivos_mudados_7d": 743,
+  "arquivos_mudados_7d": 750,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 78
+    "mudancas": 82
    },
    {
     "pasta": "src/components/dashboard",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 21
+    "mudancas": 19
    },
    {
     "arquivo": "package-lock.json",
@@ -218,15 +218,15 @@
     "mudancas": 10
    },
    {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "CHANGELOG.md",
     "mudancas": 8
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 8
    },
    {
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4033,
-  "arquivos_codigo": 2863,
-  "linhas_codigo": 481591,
+  "arquivos_total": 4039,
+  "arquivos_codigo": 2869,
+  "linhas_codigo": 482392,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 150,
+  "itens_menu": 171,
   "modulos": 187,
-  "componentes": 1317,
-  "hooks": 504,
+  "componentes": 1318,
+  "hooks": 505,
   "edge_functions": 179,
   "tabelas": 425,
   "migrations": 766,
   "cron_jobs": 61,
-  "testes": 415,
+  "testes": 416,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1326,
-   "linhas": 205134
+   "arquivos": 1329,
+   "linhas": 205689
   },
   "src/config": {
    "arquivos": 7,
@@ -619,8 +619,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 615,
-   "linhas": 73160
+   "arquivos": 616,
+   "linhas": 73254
   },
   "src/integrations": {
    "arquivos": 5,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 212,
-   "linhas": 50025
+   "linhas": 50027
   },
   "src/routes": {
    "arquivos": 5,
@@ -659,8 +659,8 @@
    "linhas": 850
   },
   "supabase/functions": {
-   "arquivos": 383,
-   "linhas": 74700
+   "arquivos": 385,
+   "linhas": 74850
   },
   "tailwind.config.ts": {
    "arquivos": 1,
