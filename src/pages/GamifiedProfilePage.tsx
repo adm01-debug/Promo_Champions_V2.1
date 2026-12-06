@@ -3,6 +3,7 @@ import { PageTransition } from '@/components/transitions/PageTransition';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGamifiedProfile } from '@/hooks/gamification/useGamifiedProfile';
 import { BadgesGallery } from '@/components/competitive/BadgesGallery';
+import { EditarMeuPerfilDialog } from '@/components/profile/EditarMeuPerfilDialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -57,6 +58,10 @@ export default function GamifiedProfilePage() {
                   >
                     LVL {Math.floor((profile?.totalXp || 0) / 1000) + 1}
                   </Badge>
+                  <EditarMeuPerfilDialog
+                    nomeAtual={profile?.name ?? ''}
+                    avatarAtual={profile?.avatar_url ?? null}
+                  />
                 </div>
                 <p className="text-muted-foreground font-medium flex items-center justify-center md:justify-start gap-2">
                   <Crown className="h-4 w-4 text-rank-gold" />
