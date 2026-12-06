@@ -17060,8 +17060,8 @@
   {
    "modulo": "pages",
    "arquivos": 165,
-   "testes": 22,
-   "linhas": 41479,
+   "testes": 23,
+   "linhas": 41495,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",

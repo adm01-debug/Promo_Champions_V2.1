@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 404,
+ "total": 405,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 318
+  "unit": 319
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 304
+   "arquivos": 305
   },
   {
    "padrao": "tests/",
@@ -2430,6 +2430,16 @@
    "casos": 2
   },
   {
+   "arquivo": "src/pages/Agenda.test.tsx",
+   "tipo": "unit",
+   "linhas": 66,
+   "testa": [
+    "src/hooks/calendar/useAgendaEvents.ts",
+    "src/pages/Agenda.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/pages/BIGestor.test.tsx",
    "tipo": "unit",
    "linhas": 92,
@@ -3550,6 +3560,7 @@
   "src/hooks/cadences/useCadenceQueries.ts": 2,
   "src/hooks/cadences/useCadenceReport.ts": 2,
   "src/hooks/cadences/useTodaysQuoteCadenceTasks.ts": 1,
+  "src/hooks/calendar/useAgendaEvents.ts": 1,
   "src/hooks/conversational/useCompetitorsRegistry.ts": 2,
   "src/hooks/conversational/useCreateActivitiesFromSummary.ts": 1,
   "src/hooks/conversational/useLiveIntelligenceFeed.ts": 2,
@@ -3680,6 +3691,7 @@
   "src/pages/AccountBasedSelling.tsx": 1,
   "src/pages/AdminComissoes.tsx": 1,
   "src/pages/AdminSupressaoEmails.tsx": 1,
+  "src/pages/Agenda.tsx": 1,
   "src/pages/Auth.tsx": 1,
   "src/pages/BIGestor.tsx": 1,
   "src/pages/BIVendedor.tsx": 1,
@@ -3749,7 +3761,6 @@
    "src/pages/AdminSolicitacoesTitular.tsx",
    "src/pages/AdminTasksPage.tsx",
    "src/pages/AdminTelemetria.tsx",
-   "src/pages/Agenda.tsx",
    "src/pages/Analytics.tsx",
    "src/pages/ApprovalWorkflowsPage.tsx",
    "src/pages/ArenaCompetitiva.tsx",
@@ -3943,7 +3954,6 @@
    "src/hooks/cadences/useQuoteCadenceRealtime.ts",
    "src/hooks/cadences/useQuoteCadences.ts",
    "src/hooks/cadences/useQuoteCadenceShortcuts.ts",
-   "src/hooks/calendar/useAgendaEvents.ts",
    "src/hooks/coaching/useCoachingImpact.ts",
    "src/hooks/coaching/useCoachingOpportunities.ts",
    "src/hooks/coaching/useCoachingSessions.ts",

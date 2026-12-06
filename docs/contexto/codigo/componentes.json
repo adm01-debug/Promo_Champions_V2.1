@@ -18645,7 +18645,7 @@
     "Agenda"
    ],
    "export_default": "Agenda",
-   "linhas": 411,
+   "linhas": 427,
    "dominio": "pages",
    "hooks_locais": [
     "useAgendaEvents",

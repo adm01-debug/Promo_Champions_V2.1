@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "96bd6a8f6f85e08a531325d33e271546757b0988",
+  "sha": "f95ff42691227fc2ecc9ed52b407cc3e39288a4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 13:54 UTC",
-  "files_total": 4024,
-  "code_files": 3640,
-  "code_lines": 523568
+  "generated_at": "2026-12-06 14:05 UTC",
+  "files_total": 4025,
+  "code_files": 3641,
+  "code_lines": 523650
  },
  "version": "1.3.2",
- "facts_hash": "f170b49278bfc1d8",
+ "facts_hash": "5f4103686cf50eb8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1481,
+   ".tsx": 1482,
    ".ts": 1285,
    ".sql": 789,
    ".mjs": 75,
@@ -96334,6 +96334,19 @@
    },
    {
     "path": "",
+    "file": "src/pages/Agenda.test.tsx",
+    "component": "Agenda.test",
+    "tables_transitive": [
+     "agenda_events"
+    ],
+    "invokes_transitive": [],
+    "rpc_transitive": [
+     "get_current_salesperson_id"
+    ],
+    "deps_count": 3
+   },
+   {
+    "path": "",
     "file": "src/pages/Analytics.tsx",
     "component": "Analytics",
     "tables_transitive": [
@@ -110853,8 +110866,8 @@
   },
   {
    "module": "src/pages",
-   "files": 205,
-   "lines": 49156,
+   "files": 206,
+   "lines": 49238,
    "tables": [
     "achievements",
     "activities",
@@ -110993,6 +111006,7 @@
     "src/pages/AdminSupressaoEmails.tsx",
     "src/pages/AdminTasksPage.tsx",
     "src/pages/AdminTelemetria.tsx",
+    "src/pages/Agenda.test.tsx",
     "src/pages/Agenda.tsx",
     "src/pages/Analytics.tsx",
     "src/pages/ApprovalWorkflowsPage.tsx",
@@ -111047,8 +111061,7 @@
     "src/pages/Docs.tsx",
     "src/pages/EmailAnalyticsPage.tsx",
     "src/pages/EmailEngagementScoring.tsx",
-    "src/pages/EmailTracking.tsx",
-    "src/pages/EmbedReportPage.tsx"
+    "src/pages/EmailTracking.tsx"
    ]
   },
   {
@@ -127810,6 +127823,10 @@
    {
     "file": "src/lib/workflows/nos.ts",
     "text": "* Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual),"
+   },
+   {
+    "file": "src/pages/Agenda.tsx",
+    "text": "Falha de leitura NAO pode virar \"Nenhum evento\" nas quatro colunas:"
    },
    {
     "file": "src/pages/AutomationBuilder.tsx",
@@ -171554,6 +171571,18 @@
    {
     "file": "src/pages/AdminSupressaoEmails.test.tsx",
     "name": "cancelar mantem o e-mail suprimido"
+   },
+   {
+    "file": "src/pages/Agenda.test.tsx",
+    "name": "Agenda"
+   },
+   {
+    "file": "src/pages/Agenda.test.tsx",
+    "name": "falha de leitura nao aparece como agenda vazia"
+   },
+   {
+    "file": "src/pages/Agenda.test.tsx",
+    "name": "agenda realmente vazia continua mostrando "
    },
    {
     "file": "src/pages/BIGestor.test.tsx",
@@ -286219,9 +286248,19 @@
     "500"
    ]
   },
+  "src/pages/Agenda.test.tsx": {
+   "path": "src/pages/Agenda.test.tsx",
+   "lines": 66,
+   "is_test": true,
+   "tests": [
+    "Agenda",
+    "falha de leitura nao aparece como agenda vazia",
+    "agenda realmente vazia continua mostrando "
+   ]
+  },
   "src/pages/Agenda.tsx": {
    "path": "src/pages/Agenda.tsx",
-   "lines": 411,
+   "lines": 427,
    "exports": [
     "function Agenda"
    ],
@@ -286242,6 +286281,9 @@
      "value": "cancelled",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Falha de leitura NAO pode virar \"Nenhum evento\" nas quatro colunas:"
    ]
   },
   "src/pages/Analytics.tsx": {
@@ -316653,10 +316695,20 @@
   }
  },
  "git": {
-  "sha": "96bd6a8f6f85e08a531325d33e271546757b0988",
+  "sha": "f95ff42691227fc2ecc9ed52b407cc3e39288a4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f95ff42",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: agenda separa falha de leitura de dia sem compromisso (#1050)",
+    "files": [
+     "src/pages/Agenda.test.tsx",
+     "src/pages/Agenda.tsx"
+    ]
+   },
    {
     "sha": "96bd6a8",
     "date": "2026-12-06",
@@ -316996,15 +317048,6 @@
      "src/hooks/security/useMfaSmsStatus.test.tsx",
      "src/hooks/security/useMfaSmsStatus.ts"
     ]
-   },
-   {
-    "sha": "709267b",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(ci): auto-apply aplica migrations em ordem e falha quando uma falha (#986)",
-    "files": [
-     ".github/workflows/auto-apply-migrations.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -317027,6 +317070,14 @@
    [
     "src/hooks/useWeeklyComparison.ts",
     2
+   ],
+   [
+    "src/pages/Agenda.test.tsx",
+    1
+   ],
+   [
+    "src/pages/Agenda.tsx",
+    1
    ],
    [
     "src/pages/BIGestor.test.tsx",
@@ -317078,14 +317129,6 @@
    ],
    [
     "src/components/arena/EnhancedActivityCard.test.tsx",
-    1
-   ],
-   [
-    "src/components/arena/EnhancedActivityCard.tsx",
-    1
-   ],
-   [
-    "src/components/arena/progressoDaArena.test.ts",
     1
    ]
   ]

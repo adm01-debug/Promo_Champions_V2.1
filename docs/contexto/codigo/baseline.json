@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "96bd6a8f6f85e08a531325d33e271546757b0988",
+  "commit": "f95ff42691227fc2ecc9ed52b407cc3e39288a4c",
   "branch": "main",
-  "data_commit": "2026-12-06T13:53:47Z",
+  "data_commit": "2026-12-06T13:59:01Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f95ff42",
+    "data": "2026-12-06",
+    "assunto": "fix: agenda separa falha de leitura de dia sem compromisso (#1050)"
+   },
    {
     "sha": "96bd6a8",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "50b6aae",
     "data": "2026-12-06",
     "assunto": "feat(ui): tela dos domínios liberados para webhook de saída (#1025)"
-   },
-   {
-    "sha": "6a38e46",
-    "data": "2026-12-06",
-    "assunto": "feat(bi): comparativo com o período anterior nos relatórios (#1024)"
    }
   ],
-  "arquivos_mudados_7d": 718,
+  "arquivos_mudados_7d": 719,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4020,
-  "arquivos_codigo": 2851,
-  "linhas_codigo": 480193,
+  "arquivos_total": 4021,
+  "arquivos_codigo": 2852,
+  "linhas_codigo": 480275,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 404,
+  "testes": 405,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 205,
-   "linhas": 49156
+   "arquivos": 206,
+   "linhas": 49238
   },
   "src/routes": {
    "arquivos": 5,

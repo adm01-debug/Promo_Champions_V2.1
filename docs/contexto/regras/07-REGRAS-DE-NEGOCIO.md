@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `96bd6a8f6f` · branch `main` · 2026-12-06 13:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f95ff42691` · branch `main` · 2026-12-06 14:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4417,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2648 testes em 354 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2651 testes em 355 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4712,6 +4712,7 @@ _nenhum item encontrado_
 | `src/lib/usageAnalytics.test.ts` | 3 | usage analytics · agrega visualizações a partir de eventos reais · mantém somente a última atividade observada por usuário |
 | `src/lib/supabase/pagination-guard.test.ts` | 3 | guard-rail de paginação (fetchAllRows) · nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows · a lista de tabelas vigiadas não ficou vazia por acidente |
 | `src/pages/AdminSupressaoEmails.test.tsx` | 3 | AdminSupressaoEmails \u2014 remover da supressao · pede confirmacao antes de liberar o e-mail para disparo · cancelar mantem o e-mail suprimido |
+| `src/pages/Agenda.test.tsx` | 3 | Agenda · falha de leitura nao aparece como agenda vazia · agenda realmente vazia continua mostrando  |
 | `src/pages/BIGestor.test.tsx` | 3 | BIGestor · falha de leitura nao vira painel zerado · sem falha nao mostra o bloco de erro |
 | `src/pages/BIVendedor.test.tsx` | 3 | BIVendedor · falha de leitura nao vira painel zerado · sem falha nao mostra o bloco de erro |
 | `src/pages/Clientes.test.tsx` | 3 | Clientes · mostra estado de erro com nova tentativa, nao  · mantem  |
@@ -4720,8 +4721,7 @@ _nenhum item encontrado_
 | `src/pages/PowerDialer.test.tsx` | 3 | PowerDialer — permissão de editar/excluir fila · usuário não admin (ex.: gestor) só vê Editar/Excluir nas próprias filas · admin vê Editar/Excluir em todas as filas |
 | `src/services/callFeedbackService.test.ts` | 3 | callFeedbackService.submitCallFeedback · insere evento call_feedback em lead_detailed_logs · propaga erro do insert |
 | `src/test/activities-soft-delete-functions.test.ts` | 3 | funções SQL ignoram activities apagadas (soft delete) · %s: toda leitura de activities filtra deleted_at IS NULL · a correção não desfaz o status canônico nem o alias anti-ambiguidade |
-| `src/test/arrastar-com-teclado.test.ts` | 3 | arrastar com teclado · toda superfície de arrastar registra KeyboardSensor · o KeyboardSensor recebe o coordinateGetter de lista ordenável |
-| … +54 linhas — lista completa em `context.json` | | |
+| … +55 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5209,6 +5209,7 @@ _nenhum item encontrado_
 | sincronia: a tela não pode oferecer uma ação que o executor não executa. | `src/lib/workflows/nos.ts` |
 | `'default'`), então o tipo de negócio do nó vive em `data.kind`. | `src/lib/workflows/nos.ts` |
 | * Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual), | `src/lib/workflows/nos.ts` |
+| Falha de leitura NAO pode virar "Nenhum evento" nas quatro colunas: | `src/pages/Agenda.tsx` |
 | Workflow com "Atualizar estágio" ou "Atribuir responsável" não pode ser | `src/pages/AutomationBuilder.tsx` |
 | Falha de leitura NAO pode virar painel zerado: o gestor leria receita 0, | `src/pages/BIGestor.tsx` |
 | Falha de leitura NAO pode virar painel zerado: o vendedor leria receita 0, | `src/pages/BIVendedor.tsx` |
@@ -5301,5 +5302,4 @@ _nenhum item encontrado_
 | Contract validation | `supabase/functions/ai-copilot/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-email-composer/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/analyze-call/index.ts` |
-| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/analyze-conversation/index.ts` |
-| … +275 linhas — lista completa em `context.json` | |
+| … +276 linhas — lista completa em `context.json` | |
