@@ -8790,7 +8790,7 @@
    "hooks_exportados": [
     "useDealSLAs"
    ],
-   "linhas": 121,
+   "linhas": 150,
    "dominio": "hooks",
    "tabelas": [
     "deal_stage_history",
@@ -8807,7 +8807,7 @@
    "usado_por_arquivos": [
     "src/components/pipeline/SLADashboard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useDealTimeline.ts",

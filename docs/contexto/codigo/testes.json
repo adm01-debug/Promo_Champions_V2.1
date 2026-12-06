@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 395,
+ "total": 396,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 309
+  "unit": 310
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 295
+   "arquivos": 296
   },
   {
    "padrao": "tests/",
@@ -1697,6 +1697,15 @@
     "src/hooks/useDealProbability.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/useDealSLAs.test.ts",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/hooks/useDealSLAs.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/hooks/useDigitalSignatures.test.tsx",
@@ -3518,6 +3527,7 @@
   "src/hooks/useCriticalMoments.ts": 1,
   "src/hooks/useCustomerSuccess.ts": 2,
   "src/hooks/useDealProbability.ts": 1,
+  "src/hooks/useDealSLAs.ts": 1,
   "src/hooks/useDigitalSignatures.ts": 1,
   "src/hooks/useEligibleBonuses.ts": 1,
   "src/hooks/useEvolutionCurves.ts": 1,
@@ -4057,7 +4067,6 @@
    "src/hooks/useCountUp.ts",
    "src/hooks/useCustomTheme.ts",
    "src/hooks/useDealChatHistory.ts",
-   "src/hooks/useDealSLAs.ts",
    "src/hooks/useDealTimeline.ts",
    "src/hooks/useDebouncedValue.ts",
    "src/hooks/useDemandForecast.ts",

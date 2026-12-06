@@ -10564,8 +10564,8 @@
   {
    "modulo": "hooks",
    "arquivos": 154,
-   "testes": 39,
-   "linhas": 21660,
+   "testes": 40,
+   "linhas": 21689,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
