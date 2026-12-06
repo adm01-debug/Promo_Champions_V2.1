@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d509ab05fd` · branch `main` · 2026-12-06 22:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `240137c5b2` · branch `main` · 2026-12-06 23:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `report_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `revenue_forecasts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
 | `role_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
-| … +373 linhas — lista completa em `context.json` | | | |
+| … +379 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -531,6 +531,7 @@
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `scripts/regras_negocio/generate.py` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useMultichannel.test.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useVictoryFeed.test.tsx` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/admin/useDeletedRecords.ts` |
 | dinâmico | 3 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/win-loss/useInsightComments.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/export-winloss-pdf/index.ts` |

@@ -1133,22 +1133,34 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useCronJobs",
     "useMemo",
     "usePlatformSLO",
-    "useQuery"
+    "useQuery",
+    "useSecurityDefinerExposure",
+    "useTopQueries",
+    "useWalHealth"
    ],
    "hooks_locais": [
-    "usePlatformSLO"
+    "useCronJobs",
+    "usePlatformSLO",
+    "useSecurityDefinerExposure",
+    "useTopQueries",
+    "useWalHealth"
    ],
    "tabelas": [],
    "rpcs": [
-    "fn_admin_platform_slo"
+    "admin_top_queries",
+    "fn_admin_platform_slo",
+    "fn_admin_security_definer_exposure",
+    "fn_admin_wal_health",
+    "fn_list_cron_jobs"
    ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 9
+   "arquivos_puxados": 12
   },
   {
    "protegida": true,
@@ -1289,10 +1301,12 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useExternalSellerMap",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLinkExternalSeller",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
@@ -1303,30 +1317,40 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSalespeopleMin",
     "useSessionManagement",
     "useState",
     "useToast",
+    "useUnlinkExternalSeller",
+    "useUnmappedInboundSellers",
     "useUserRoles"
    ],
    "hooks_locais": [
     "useAuth",
+    "useExternalSellerMap",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useIdleTimeout",
+    "useLinkExternalSeller",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSalespeopleMin",
     "useSessionManagement",
     "useToast",
+    "useUnlinkExternalSeller",
+    "useUnmappedInboundSellers",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "external_seller_map",
     "feature_flags",
     "quote_sync_inbound_log",
     "quotes_inbound",
     "salespeople",
+    "salespeople_public",
     "user_roles"
    ],
    "rpcs": [
@@ -1346,7 +1370,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 33
   },
   {
    "protegida": true,
@@ -1748,6 +1772,7 @@
     "useCreateDataSubjectRequest",
     "useDataSubjectRequests",
     "useEffect",
+    "useJsonbPiiScan",
     "useLocation",
     "useMemo",
     "useMutation",
@@ -1763,6 +1788,7 @@
     "useAnonymizeDataSubject",
     "useCreateDataSubjectRequest",
     "useDataSubjectRequests",
+    "useJsonbPiiScan",
     "useReducedMotion",
     "useUpdateDataSubjectRequest"
    ],
@@ -1770,13 +1796,16 @@
     "data_subject_requests"
    ],
    "rpcs": [
-    "anonymize_data_subject"
+    "anonymize_data_subject",
+    "anonymize_jsonb_pii"
    ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 15
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 19
   },
   {
    "protegida": true,
@@ -2842,32 +2871,61 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
     "useCallback",
     "useContext",
     "useEffect",
+    "useGenerateLossCoaching",
+    "useIdleTimeout",
     "useLocation",
+    "useLostAnalyses",
     "useMemo",
+    "useMutation",
     "useNavigate",
     "useNavigationType",
     "usePageTransitionConfig",
+    "useQuery",
+    "useQueryClient",
     "useReducedMotion",
     "useRef",
     "useState",
+    "useToast",
+    "useUserRoles",
     "useWinLossAnalysis"
    ],
    "hooks_locais": [
+    "useAuth",
+    "useGenerateLossCoaching",
+    "useIdleTimeout",
+    "useLostAnalyses",
     "useReducedMotion",
+    "useToast",
+    "useUserRoles",
     "useWinLossAnalysis"
    ],
    "tabelas": [
-    "deal_outcomes"
+    "deal_outcomes",
+    "sales",
+    "salespeople",
+    "salespeople_public",
+    "user_roles",
+    "win_loss_analyses"
    ],
    "rpcs": [],
-   "edges": [],
+   "edges": [
+    "generate-loss-coaching"
+   ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 24
+   "papeis": [
+    "admin",
+    "closer",
+    "hybrid",
+    "manager",
+    "salesperson",
+    "sdr"
+   ],
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -2975,6 +3033,7 @@
     "useEvolutionCurves",
     "useGamifiedProfile",
     "useIdleTimeout",
+    "useIncrementGoalProgress",
     "useJoinLeague",
     "useKudos",
     "useLeagueEnrollment",
@@ -3028,6 +3087,7 @@
     "useEvolutionCurves",
     "useGamifiedProfile",
     "useIdleTimeout",
+    "useIncrementGoalProgress",
     "useJoinLeague",
     "useKudos",
     "useLeagueEnrollment",
@@ -3103,6 +3163,7 @@
    "rpcs": [
     "claim_daily_challenge_reward",
     "get_active_salespeople",
+    "increment_goal_progress",
     "spin_prize_wheel",
     "sync_challenge_progress"
    ],
@@ -3118,7 +3179,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 103
+   "arquivos_puxados": 105
   },
   {
    "protegida": false,
@@ -3295,6 +3356,7 @@
     "useAuditLogs",
     "useCallback",
     "useContext",
+    "useDeletedRecords",
     "useEffect",
     "useLocation",
     "useLogAuditEvent",
@@ -3303,26 +3365,33 @@
     "useNavigationType",
     "usePageTransitionConfig",
     "useQuery",
+    "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useRestoreDeletedRecord",
     "useState"
    ],
    "hooks_locais": [
     "useAuditLogs",
+    "useDeletedRecords",
     "useLogAuditEvent",
-    "useReducedMotion"
+    "useReducedMotion",
+    "useRestoreDeletedRecord"
    ],
    "tabelas": [
+    "activities",
     "audit_logs"
    ],
    "rpcs": [
-    "log_audit_event"
+    "get_deleted_records",
+    "log_audit_event",
+    "restore_deleted_record"
    ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 23
   },
   {
    "protegida": true,
@@ -5007,6 +5076,7 @@
     "useContext",
     "useConversationMetrics",
     "useConversationMetricsFeed",
+    "useConversationScoreboard",
     "useConversationalIntelligence",
     "useCreateActivitiesFromSummary",
     "useCreateRecordingWithAnalysis",
@@ -5065,6 +5135,7 @@
     "useCompetitorsRegistry",
     "useConversationMetrics",
     "useConversationMetricsFeed",
+    "useConversationScoreboard",
     "useConversationalIntelligence",
     "useCreateActivitiesFromSummary",
     "useCreateRecordingWithAnalysis",
@@ -5111,6 +5182,7 @@
     "committee_coverage_history",
     "competitor_mentions",
     "competitors_registry",
+    "conversation_insights_summary",
     "deal_committee_coverage",
     "lead_detailed_logs",
     "objection_library",
@@ -5153,7 +5225,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 111
   },
   {
    "protegida": false,
@@ -5262,6 +5334,7 @@
     "useContext",
     "useConversationMetrics",
     "useConversationMetricsFeed",
+    "useConversationScoreboard",
     "useConversationalIntelligence",
     "useCreateActivitiesFromSummary",
     "useCreateRecordingWithAnalysis",
@@ -5320,6 +5393,7 @@
     "useCompetitorsRegistry",
     "useConversationMetrics",
     "useConversationMetricsFeed",
+    "useConversationScoreboard",
     "useConversationalIntelligence",
     "useCreateActivitiesFromSummary",
     "useCreateRecordingWithAnalysis",
@@ -5366,6 +5440,7 @@
     "committee_coverage_history",
     "competitor_mentions",
     "competitors_registry",
+    "conversation_insights_summary",
     "deal_committee_coverage",
     "lead_detailed_logs",
     "objection_library",
@@ -5408,7 +5483,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 111
   },
   {
    "protegida": false,
@@ -5528,11 +5603,14 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAccountTiers",
     "useAuth",
     "useCallback",
     "useContext",
     "useCustomerSuccess360",
+    "useDeletePlaybook",
     "useEffect",
+    "useExpansionPlaybooks",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
@@ -5548,14 +5626,19 @@
     "useQueryClient",
     "useReducedMotion",
     "useRef",
+    "useSavePlaybook",
     "useSessionManagement",
     "useState",
     "useToast",
+    "useTogglePlaybook",
     "useUserRoles"
    ],
    "hooks_locais": [
+    "useAccountTiers",
     "useAuth",
     "useCustomerSuccess360",
+    "useDeletePlaybook",
+    "useExpansionPlaybooks",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
@@ -5563,13 +5646,17 @@
     "useIdleTimeout",
     "useMfaEnforcement",
     "useReducedMotion",
+    "useSavePlaybook",
     "useSessionManagement",
     "useToast",
+    "useTogglePlaybook",
     "useUserRoles"
    ],
    "tabelas": [
     "access_denied_logs",
+    "accounts",
     "active_sessions",
+    "expansion_playbooks",
     "feature_flags",
     "salespeople",
     "user_roles"
@@ -5599,7 +5686,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 48
+   "arquivos_puxados": 52
   },
   {
    "protegida": false,
@@ -6431,6 +6518,7 @@
     "useCallback",
     "useEmailEngagementLeaderboard",
     "useEmailEngagementScore",
+    "useEmailEngagementScoreHistory",
     "useMutation",
     "useQuery",
     "useQueryClient",
@@ -6439,9 +6527,11 @@
    "hooks_locais": [
     "useEmailEngagementLeaderboard",
     "useEmailEngagementScore",
+    "useEmailEngagementScoreHistory",
     "useRecomputeEngagementScores"
    ],
    "tabelas": [
+    "email_engagement_score_history",
     "email_engagement_scores"
    ],
    "rpcs": [
@@ -6452,8 +6542,10 @@
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 14
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 17
   },
   {
    "protegida": false,
@@ -8511,29 +8603,49 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAccounts",
     "useCallback",
     "useContext",
     "useEffect",
     "useLocation",
     "useMemo",
+    "useMutation",
     "useNavigationType",
+    "useOnboardingJourneys",
     "usePageTransitionConfig",
+    "useQuery",
+    "useQueryClient",
     "useReducedMotion",
     "useRef",
-    "useState"
+    "useStartOnboarding",
+    "useState",
+    "useToggleOnboardingStep"
    ],
    "hooks_locais": [
-    "useReducedMotion"
+    "useAccounts",
+    "useOnboardingJourneys",
+    "useReducedMotion",
+    "useStartOnboarding",
+    "useToggleOnboardingStep"
    ],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "account_contacts",
+    "account_plans",
+    "accounts",
+    "onboarding_journeys",
+    "onboarding_steps"
+   ],
+   "rpcs": [
+    "calculate_account_score",
+    "get_current_salesperson_id"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 10
+   "arquivos_puxados": 17
   },
   {
    "protegida": false,
@@ -8684,13 +8796,16 @@
     "useIdleTimeout",
     "useLocation",
     "useMemo",
+    "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
     "useQuery",
+    "useQueryClient",
     "useReducedMotion",
     "useRef",
     "useState",
-    "useToast"
+    "useToast",
+    "useUpdateOwnProfile"
    ],
    "hooks_locais": [
     "useAuth",
@@ -8698,7 +8813,8 @@
     "useGamifiedProfile",
     "useIdleTimeout",
     "useReducedMotion",
-    "useToast"
+    "useToast",
+    "useUpdateOwnProfile"
    ],
    "tabelas": [
     "collectible_badges",
@@ -8710,12 +8826,14 @@
     "salesperson_leagues",
     "weekly_matchups"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "update_own_profile"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 21
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,
@@ -10995,22 +11113,57 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAuth",
+    "useCallback",
+    "useContext",
+    "useEffect",
+    "useIdleTimeout",
+    "useMarkCoverageRecommendation",
+    "useMemo",
+    "useMutation",
+    "usePipelineCoverage",
     "useQuery",
+    "useQueryClient",
+    "useRef",
     "useRevOpsHub",
-    "useState"
+    "useRunPipelineCoverage",
+    "useState",
+    "useToast",
+    "useUserRoles"
    ],
    "hooks_locais": [
-    "useRevOpsHub"
+    "useAuth",
+    "useIdleTimeout",
+    "useMarkCoverageRecommendation",
+    "usePipelineCoverage",
+    "useRevOpsHub",
+    "useRunPipelineCoverage",
+    "useToast",
+    "useUserRoles"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "pipeline_coverage_recommendations",
+    "pipeline_coverage_snapshots",
+    "salespeople",
+    "salespeople_public",
+    "user_roles"
+   ],
    "rpcs": [],
    "edges": [
+    "analyze-pipeline-coverage",
     "revops-hub"
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 14
+   "papeis": [
+    "admin",
+    "closer",
+    "hybrid",
+    "manager",
+    "salesperson",
+    "sdr"
+   ],
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -11210,6 +11363,7 @@
     "useRateLimitStats",
     "useReducedMotion",
     "useRef",
+    "useSecurityEvents",
     "useSecurityStats",
     "useSessionManagement",
     "useState",
@@ -11230,6 +11384,7 @@
     "useRateLimitSettings",
     "useRateLimitStats",
     "useReducedMotion",
+    "useSecurityEvents",
     "useSecurityStats",
     "useSessionManagement",
     "useToast"
@@ -11244,6 +11399,7 @@
     "rate_limit_logs",
     "rate_limit_settings",
     "salespeople",
+    "security_events",
     "user_mfa_settings"
    ],
    "rpcs": [
@@ -11271,7 +11427,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 41
+   "arquivos_puxados": 43
   },
   {
    "protegida": false,
@@ -11494,6 +11650,7 @@
     "useIdleTimeout",
     "useIndexEntity",
     "useLocation",
+    "useMarkDealsReviewed",
     "useMemo",
     "useMutation",
     "useNavigationType",
@@ -11512,6 +11669,7 @@
     "useSensor",
     "useSensors",
     "useSortable",
+    "useStagnantDeals",
     "useState",
     "useSystemSoundSettings",
     "useToast",
@@ -11529,6 +11687,7 @@
     "useCreateTask",
     "useIdleTimeout",
     "useIndexEntity",
+    "useMarkDealsReviewed",
     "useNextBestAction",
     "useNextBestActionQuery",
     "useReducedMotion",
@@ -11536,6 +11695,7 @@
     "useSalesData",
     "useSalespeople",
     "useSalespeopleRanking",
+    "useStagnantDeals",
     "useSystemSoundSettings",
     "useToast",
     "useTodayTasks",

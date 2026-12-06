@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2476,
- "arestas": 10107,
+ "nos": 2500,
+ "arestas": 10230,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 729
+   "importado_por": 739
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 576
+   "importado_por": 588
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 569
+   "importado_por": 577
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 564
+   "importado_por": 574
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,15 +26,15 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 331
+   "importado_por": 341
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 198
+   "importado_por": 202
   },
   {
    "arquivo": "src/lib/money.ts",
-   "importado_por": 195
+   "importado_por": 197
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
@@ -46,15 +46,15 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 150
+   "importado_por": 154
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 136
+   "importado_por": 143
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 128
+   "importado_por": 131
   },
   {
    "arquivo": "src/components/transitions/PageTransition.tsx",
@@ -66,7 +66,7 @@
   },
   {
    "arquivo": "src/constants/index.ts",
-   "importado_por": 107
+   "importado_por": 108
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
@@ -86,7 +86,7 @@
   },
   {
    "arquivo": "src/components/ui/avatar.tsx",
-   "importado_por": 76
+   "importado_por": 77
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
@@ -94,11 +94,11 @@
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 69
+   "importado_por": 70
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 67
+   "importado_por": 68
   },
   {
    "arquivo": "supabase/functions/_shared/rate-limit.ts",
@@ -106,7 +106,7 @@
   },
   {
    "arquivo": "src/components/ui/table.tsx",
-   "importado_por": 56
+   "importado_por": 62
   },
   {
    "arquivo": "supabase/functions/_shared/fetch-with-timeout.ts",
@@ -118,7 +118,7 @@
   },
   {
    "arquivo": "src/hooks/useUserRoles.ts",
-   "importado_por": 43
+   "importado_por": 45
   },
   {
    "arquivo": "src/utils/dateHelpers.ts",
@@ -141,6 +141,10 @@
    "importado_por": 37
   },
   {
+   "arquivo": "src/lib/supabase/chunkedIn.ts",
+   "importado_por": 34
+  },
+  {
    "arquivo": "src/hooks/race/useRaceLeaderboard.ts",
    "importado_por": 33
   },
@@ -153,15 +157,11 @@
    "importado_por": 32
   },
   {
-   "arquivo": "src/lib/supabase/chunkedIn.ts",
+   "arquivo": "src/components/ui/alert-dialog.tsx",
    "importado_por": 30
   },
   {
    "arquivo": "src/components/shared/DeleteConfirmDialog.tsx",
-   "importado_por": 29
-  },
-  {
-   "arquivo": "src/components/skeletons/SkeletonTransition.tsx",
    "importado_por": 29
   }
  ],
@@ -271,8 +271,13 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 134,
+   "depende_de": 136,
    "importado_por": 3
+  },
+  {
+   "modulo": "lib",
+   "depende_de": 6,
+   "importado_por": 104
   },
   {
    "modulo": "components/ui",
@@ -280,24 +285,19 @@
    "importado_por": 106
   },
   {
-   "modulo": "lib",
-   "depende_de": 6,
-   "importado_por": 103
-  },
-  {
    "modulo": "hooks",
    "depende_de": 20,
-   "importado_por": 88
+   "importado_por": 89
   },
   {
    "modulo": "integrations/supabase",
    "depende_de": 0,
-   "importado_por": 102
+   "importado_por": 103
   },
   {
    "modulo": "lib/supabase",
    "depende_de": 1,
-   "importado_por": 41
+   "importado_por": 42
   },
   {
    "modulo": "contexts",
@@ -305,14 +305,14 @@
    "importado_por": 37
   },
   {
+   "modulo": "constants",
+   "depende_de": 0,
+   "importado_por": 35
+  },
+  {
    "modulo": "hooks/sales",
    "depende_de": 14,
    "importado_por": 21
-  },
-  {
-   "modulo": "constants",
-   "depende_de": 0,
-   "importado_por": 34
   },
   {
    "modulo": "utils",

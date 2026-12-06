@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2790)",
+   "TypeScript (2840)",
    "SQL (791)",
    "Markdown (254)",
    "JavaScript (81)",
@@ -88,7 +88,7 @@
    "graphify:test": "node --test scripts/graphify/*.test.mjs",
    "graphify:verify": "node scripts/graphify/verify-output.mjs",
    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 132",
+   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 133",
    "lint:fix": "eslint . --fix",
    "maintenance:check": "sh scripts/maintenance/run.sh check --root . --ref origin/main",
    "maintenance:doctor": "sh scripts/maintenance/run.sh doctor --root .",
@@ -1821,6 +1821,10 @@
     "arquivos": 2
    },
    {
+    "host": "ex.com",
+    "arquivos": 2
+   },
+   {
     "host": "test.supabase.co",
     "arquivos": 2
    },
@@ -2344,6 +2348,8 @@
    "fn_admin_platform_slo",
    "fn_admin_replay_dead_letter_ingest_job",
    "fn_admin_reset_circuit",
+   "fn_admin_security_definer_exposure",
+   "fn_admin_wal_health",
    "fn_admin_web_vitals_p75",
    "get_user_permissions",
    "has_phone_consent",

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d509ab05fd` · branch `main` · 2026-12-06 22:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `240137c5b2` · branch `main` · 2026-12-06 23:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 369 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 376 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -339,7 +339,14 @@
 - `scripts/seed-race-cars.ts`
 - `scripts/seed-real-people.ts`
 - `scripts/supabase_snapshot/snapshot.py`
+- `src/components/admin/JsonbPiiScanPanel.test.tsx`
+- `src/components/admin/PlatformDiagnosticsPanel.test.tsx`
+- `src/components/admin/PlatformDiagnosticsPanel.tsx`
 - `src/hooks/activities/activitiesSoftDelete.guard.test.ts`
+- `src/hooks/admin/useJsonbPiiScan.test.tsx`
+- `src/hooks/admin/useJsonbPiiScan.ts`
+- `src/hooks/admin/usePlatformDiagnostics.test.tsx`
+- `src/hooks/admin/usePlatformDiagnostics.ts`
 - `src/hooks/engagement/useEngagementScore.ts`
 - `src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts`
 - `supabase/functions/_shared/alert-escalation.ts`
@@ -465,14 +472,7 @@
 - `supabase/functions/send-password-reset/index.ts`
 - `supabase/functions/send-push-notification/index.ts`
 - `supabase/functions/send-quote-to-client/authz_test.ts`
-- `supabase/functions/send-quote-to-client/index.ts`
-- `supabase/functions/send-transactional-email/contract_test.ts`
-- `supabase/functions/send-transactional-email/index.ts`
-- `supabase/functions/sequence-enroll/index.ts`
-- `supabase/functions/sequence-record-reply/index.ts`
-- `supabase/functions/sequence-runner/index.ts`
-- `supabase/functions/sequence-runner/integrity_test.ts`
-- … +219 (lista completa em `context.json`)
+- … +226 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

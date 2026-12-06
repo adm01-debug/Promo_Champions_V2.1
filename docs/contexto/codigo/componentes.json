@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1318,
+ "total": 1330,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -1140,6 +1140,23 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/admin/DeletedRecordsPanel.tsx",
+   "exports": [
+    "DeletedRecordsPanel"
+   ],
+   "export_default": null,
+   "linhas": 148,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useDeletedRecords",
+    "useRestoreDeletedRecord"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/admin/ExternalDBSettings.tsx",
    "exports": [
     "ExternalDBSettings"
@@ -1165,6 +1182,22 @@
    "dominio": "components/admin",
    "hooks_locais": [
     "useInboundReplyEvents"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/JsonbPiiScanPanel.tsx",
+   "exports": [
+    "JsonbPiiScanPanel"
+   ],
+   "export_default": "JsonbPiiScanPanel",
+   "linhas": 274,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useJsonbPiiScan"
    ],
    "tabelas": [],
    "edges": [],
@@ -1200,6 +1233,25 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/admin/PlatformDiagnosticsPanel.tsx",
+   "exports": [
+    "PlatformDiagnosticsPanel"
+   ],
+   "export_default": "PlatformDiagnosticsPanel",
+   "linhas": 305,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useCronJobs",
+    "useSecurityDefinerExposure",
+    "useTopQueries",
+    "useWalHealth"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/admin/QuoteSyncLogsPanel.tsx",
    "exports": [
     "QuoteSyncLogsPanel"
@@ -1225,6 +1277,26 @@
    "dominio": "components/admin",
    "hooks_locais": [
     "useQuoteToSaleInvariants"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/SellerMapPanel.tsx",
+   "exports": [
+    "SellerMapPanel"
+   ],
+   "export_default": null,
+   "linhas": 219,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useExternalSellerMap",
+    "useLinkExternalSeller",
+    "useSalespeopleMin",
+    "useUnlinkExternalSeller",
+    "useUnmappedInboundSellers"
    ],
    "tabelas": [],
    "edges": [],
@@ -4756,7 +4828,7 @@
     "ProgressiveGoals"
    ],
    "export_default": null,
-   "linhas": 165,
+   "linhas": 174,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useProgressiveGoals"
@@ -4776,6 +4848,22 @@
    "dominio": "components/competitive",
    "hooks_locais": [
     "useRankNotifications"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/competitive/RegistrarAvancoMetaDialog.tsx",
+   "exports": [
+    "RegistrarAvancoMetaDialog"
+   ],
+   "export_default": null,
+   "linhas": 109,
+   "dominio": "components/competitive",
+   "hooks_locais": [
+    "useIncrementGoalProgress"
    ],
    "tabelas": [],
    "edges": [],
@@ -5263,11 +5351,27 @@
     "ConversationalIntelligenceHub"
    ],
    "export_default": null,
-   "linhas": 620,
+   "linhas": 625,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useConversationalIntelligence",
     "useRecordingSummaryDrawer"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/conversational/ConversationScoreboardPanel.tsx",
+   "exports": [
+    "ConversationScoreboardPanel"
+   ],
+   "export_default": null,
+   "linhas": 130,
+   "dominio": "components/conversational",
+   "hooks_locais": [
+    "useConversationScoreboard"
    ],
    "tabelas": [],
    "edges": [],
@@ -5860,7 +5964,7 @@
     "CS360Tabs"
    ],
    "export_default": null,
-   "linhas": 509,
+   "linhas": 514,
    "dominio": "components/customer-success",
    "hooks_locais": [],
    "tabelas": [],
@@ -5912,6 +6016,26 @@
    "hooks_locais": [
     "useCustomerSuccess",
     "useGenerateQBR"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/customer-success/ExpansionPlaybooksPanel.tsx",
+   "exports": [
+    "ExpansionPlaybooksPanel"
+   ],
+   "export_default": null,
+   "linhas": 457,
+   "dominio": "components/customer-success",
+   "hooks_locais": [
+    "useAccountTiers",
+    "useDeletePlaybook",
+    "useExpansionPlaybooks",
+    "useSavePlaybook",
+    "useTogglePlaybook"
    ],
    "tabelas": [],
    "edges": [],
@@ -8051,6 +8175,23 @@
    "dominio": "components/engagement",
    "hooks_locais": [
     "useEmailEngagementLeaderboard"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/engagement/EmailScore/EngagementScoreTrendCard.tsx",
+   "exports": [
+    "EngagementScoreTrendCard"
+   ],
+   "export_default": null,
+   "linhas": 177,
+   "dominio": "components/engagement",
+   "hooks_locais": [
+    "useEmailEngagementLeaderboard",
+    "useEmailEngagementScoreHistory"
    ],
    "tabelas": [],
    "edges": [],
@@ -11054,6 +11195,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/profile/EditarMeuPerfilDialog.tsx",
+   "exports": [
+    "EditarMeuPerfilDialog"
+   ],
+   "export_default": null,
+   "linhas": 120,
+   "dominio": "components/profile",
+   "hooks_locais": [
+    "useUpdateOwnProfile"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/profile/MyRaceCarMiniCard.tsx",
    "exports": [
     "MyRaceCarMiniCard"
@@ -13666,12 +13823,31 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/revops/PipelineCoveragePanel.tsx",
+   "exports": [
+    "PipelineCoveragePanel"
+   ],
+   "export_default": null,
+   "linhas": 317,
+   "dominio": "components/revops",
+   "hooks_locais": [
+    "useMarkCoverageRecommendation",
+    "usePipelineCoverage",
+    "useRunPipelineCoverage",
+    "useUserRoles"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/revops/RevOpsHub.tsx",
    "exports": [
     "RevOpsHub"
    ],
    "export_default": null,
-   "linhas": 305,
+   "linhas": 311,
    "dominio": "components/revops",
    "hooks_locais": [
     "useRevOpsHub"
@@ -14756,6 +14932,22 @@
    "dominio": "components/security",
    "hooks_locais": [
     "useReauthentication"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/security/SecurityEventsPanel.tsx",
+   "exports": [
+    "SecurityEventsPanel"
+   ],
+   "export_default": null,
+   "linhas": 177,
+   "dominio": "components/security",
+   "hooks_locais": [
+    "useSecurityEvents"
    ],
    "tabelas": [],
    "edges": [],
@@ -16019,7 +16211,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 28,
+   "usado_por": 30,
    "orfao": false
   },
   {
@@ -16035,7 +16227,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 9,
+   "usado_por": 11,
    "orfao": false
   },
   {
@@ -16067,7 +16259,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 76,
+   "usado_por": 77,
    "orfao": false
   },
   {
@@ -16082,7 +16274,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 564,
+   "usado_por": 574,
    "orfao": false
   },
   {
@@ -16116,7 +16308,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 569,
+   "usado_por": 577,
    "orfao": false
   },
   {
@@ -16148,7 +16340,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 729,
+   "usado_por": 739,
    "orfao": false
   },
   {
@@ -16219,7 +16411,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 128,
+   "usado_por": 131,
    "orfao": false
   },
   {
@@ -16290,7 +16482,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 198,
+   "usado_por": 202,
    "orfao": false
   },
   {
@@ -16304,7 +16496,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 150,
+   "usado_por": 154,
    "orfao": false
   },
   {
@@ -16444,7 +16636,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 136,
+   "usado_por": 143,
    "orfao": false
   },
   {
@@ -16535,7 +16727,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 331,
+   "usado_por": 341,
    "orfao": false
   },
   {
@@ -16563,7 +16755,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 67,
+   "usado_por": 68,
    "orfao": false
   },
   {
@@ -16582,7 +16774,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 56,
+   "usado_por": 62,
    "orfao": false
   },
   {
@@ -16613,7 +16805,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 69,
+   "usado_por": 70,
    "orfao": false
   },
   {
@@ -17969,6 +18161,24 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/winloss/LossCoachingPanel.tsx",
+   "exports": [
+    "LossCoachingPanel"
+   ],
+   "export_default": null,
+   "linhas": 153,
+   "dominio": "components/winloss",
+   "hooks_locais": [
+    "useGenerateLossCoaching",
+    "useLostAnalyses",
+    "useUserRoles"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/workflows/InspetorDeNo.tsx",
    "exports": [
     "InspetorDeNo",
@@ -18262,7 +18472,7 @@
     "AdminPlatformSLOPage"
    ],
    "export_default": "AdminPlatformSLOPage",
-   "linhas": 276,
+   "linhas": 279,
    "dominio": "pages/admin",
    "hooks_locais": [
     "usePlatformSLO"
@@ -18295,7 +18505,7 @@
     "AdminQuoteSyncInboundPage"
    ],
    "export_default": "AdminQuoteSyncInboundPage",
-   "linhas": 337,
+   "linhas": 343,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -18607,7 +18817,7 @@
     "AdminSolicitacoesTitular"
    ],
    "export_default": "AdminSolicitacoesTitular",
-   "linhas": 505,
+   "linhas": 508,
    "dominio": "pages",
    "hooks_locais": [
     "useAnonymizeDataSubject",
@@ -18835,7 +19045,7 @@
     "AuditLogsPage"
    ],
    "export_default": "AuditLogsPage",
-   "linhas": 302,
+   "linhas": 307,
    "dominio": "pages",
    "hooks_locais": [
     "useAuditLogs"
@@ -19505,7 +19715,7 @@
     "EmailEngagementScoringPage"
    ],
    "export_default": "EmailEngagementScoringPage",
-   "linhas": 95,
+   "linhas": 98,
    "dominio": "pages",
    "hooks_locais": [
     "useEmailEngagementLeaderboard",
@@ -19724,7 +19934,7 @@
     "GamifiedProfilePage"
    ],
    "export_default": "GamifiedProfilePage",
-   "linhas": 219,
+   "linhas": 224,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -20113,9 +20323,14 @@
     "OnboardingTracking"
    ],
    "export_default": "OnboardingTracking",
-   "linhas": 268,
+   "linhas": 266,
    "dominio": "pages",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAccounts",
+    "useOnboardingJourneys",
+    "useStartOnboarding",
+    "useToggleOnboardingStep"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -20735,7 +20950,7 @@
     "SecurityDashboard"
    ],
    "export_default": "SecurityDashboard",
-   "linhas": 297,
+   "linhas": 302,
    "dominio": "pages",
    "hooks_locais": [
     "useCircuitBreakerHistory",
@@ -21047,7 +21262,7 @@
     "WinLossAnalysisPage"
    ],
    "export_default": "WinLossAnalysisPage",
-   "linhas": 218,
+   "linhas": 221,
    "dominio": "pages",
    "hooks_locais": [
     "useWinLossAnalysis"

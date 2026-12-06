@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d509ab05fd3e85887004db6a90b2a6e9a07a744c",
+  "sha": "240137c5b2428b8ccdd0ae894ea5e308499f7a01",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 22:09 UTC",
-  "files_total": 4049,
-  "code_files": 3665,
-  "code_lines": 526368
+  "generated_at": "2026-12-06 23:12 UTC",
+  "files_total": 4099,
+  "code_files": 3715,
+  "code_lines": 534105
  },
  "version": "1.3.2",
- "facts_hash": "d435816d96520ac2",
+ "facts_hash": "cafcff84e29ee00b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -115,7 +115,7 @@
    "test:e2e": "playwright test",
    "test:e2e:ui": "playwright test --ui",
    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 132",
+   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 133",
    "lint:fix": "eslint . --fix",
    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
    "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json}\"",
@@ -435,8 +435,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1495,
-   ".ts": 1294,
+   ".tsx": 1533,
+   ".ts": 1306,
    ".sql": 791,
    ".mjs": 75,
    ".js": 6,
@@ -96351,9 +96351,10 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
-     "anonymize_data_subject"
+     "anonymize_data_subject",
+     "anonymize_jsonb_pii"
     ],
-    "deps_count": 14
+    "deps_count": 18
    },
    {
     "path": "",
@@ -96495,13 +96496,17 @@
     "file": "src/pages/AuditLogsPage.tsx",
     "component": "AuditLogsPage",
     "tables_transitive": [
-     "audit_logs"
+     "activities",
+     "audit_logs",
+     "sales"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
-     "log_audit_event"
+     "get_deleted_records",
+     "log_audit_event",
+     "restore_deleted_record"
     ],
-    "deps_count": 18
+    "deps_count": 22
    },
    {
     "path": "",
@@ -96743,7 +96748,9 @@
     "component": "CustomerSuccess360",
     "tables_transitive": [
      "access_denied_logs",
+     "accounts",
      "active_sessions",
+     "expansion_playbooks",
      "feature_flags",
      "salespeople",
      "user_roles"
@@ -96760,7 +96767,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 47
+    "deps_count": 51
    },
    {
     "path": "",
@@ -97153,6 +97160,25 @@
    },
    {
     "path": "",
+    "file": "src/pages/OnboardingTracking.test.tsx",
+    "component": "OnboardingTracking.test",
+    "tables_transitive": [
+     "account_contacts",
+     "account_plans",
+     "accounts",
+     "onboarding_journeys",
+     "onboarding_steps",
+     "teams"
+    ],
+    "invokes_transitive": [],
+    "rpc_transitive": [
+     "calculate_account_score",
+     "get_current_salesperson_id"
+    ],
+    "deps_count": 17
+   },
+   {
+    "path": "",
     "file": "src/pages/Orcamentos.test.tsx",
     "component": "Orcamentos.test",
     "tables_transitive": [],
@@ -97536,10 +97562,19 @@
     "path": "",
     "file": "src/pages/RevOpsHub.tsx",
     "component": "RevOpsHub",
-    "tables_transitive": [],
-    "invokes_transitive": [],
+    "tables_transitive": [
+     "pipeline_coverage_recommendations",
+     "pipeline_coverage_snapshots",
+     "sales",
+     "salespeople",
+     "salespeople_public",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "analyze-pipeline-coverage"
+    ],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 22
    },
    {
     "path": "",
@@ -97648,6 +97683,7 @@
      "rate_limit_logs",
      "rate_limit_settings",
      "salespeople",
+     "security_events",
      "user_mfa_settings"
     ],
     "invokes_transitive": [
@@ -97670,7 +97706,7 @@
      "verify_and_enable_sms",
      "verify_mfa_code"
     ],
-    "deps_count": 39
+    "deps_count": 41
    },
    {
     "path": "",
@@ -97793,22 +97829,36 @@
     "file": "src/pages/WinLossAnalysisPage.test.tsx",
     "component": "WinLossAnalysisPage.test",
     "tables_transitive": [
-     "deal_outcomes"
+     "deal_outcomes",
+     "sales",
+     "salespeople",
+     "salespeople_public",
+     "user_roles",
+     "win_loss_analyses"
     ],
-    "invokes_transitive": [],
+    "invokes_transitive": [
+     "generate-loss-coaching"
+    ],
     "rpc_transitive": [],
-    "deps_count": 24
+    "deps_count": 30
    },
    {
     "path": "",
     "file": "src/pages/WinLossAnalysisPage.tsx",
     "component": "WinLossAnalysisPage",
     "tables_transitive": [
-     "deal_outcomes"
+     "deal_outcomes",
+     "sales",
+     "salespeople",
+     "salespeople_public",
+     "user_roles",
+     "win_loss_analyses"
     ],
-    "invokes_transitive": [],
+    "invokes_transitive": [
+     "generate-loss-coaching"
+    ],
     "rpc_transitive": [],
-    "deps_count": 23
+    "deps_count": 31
    },
    {
     "path": "",
@@ -97978,10 +98028,11 @@
     "rpc_transitive": [
      "claim_daily_challenge_reward",
      "get_active_salespeople",
+     "increment_goal_progress",
      "spin_prize_wheel",
      "sync_challenge_progress"
     ],
-    "deps_count": 98
+    "deps_count": 100
    },
    {
     "path": "/assistente",
@@ -98378,6 +98429,7 @@
      "committee_coverage_history",
      "competitor_mentions",
      "competitors_registry",
+     "conversation_insights_summary",
      "deal_committee_coverage",
      "lead_detailed_logs",
      "objection_library",
@@ -98408,7 +98460,7 @@
      "get_current_salesperson_id",
      "search_call_library"
     ],
-    "deps_count": 99
+    "deps_count": 102
    },
    {
     "path": "/corrida/espectador/:seasonId, /race-arena/spectator/:seasonId",
@@ -98673,6 +98725,7 @@
     "file": "src/pages/EmailEngagementScoring.tsx",
     "component": "EmailEngagementScoring",
     "tables_transitive": [
+     "email_engagement_score_history",
      "email_engagement_scores"
     ],
     "invokes_transitive": [
@@ -98681,7 +98734,7 @@
     "rpc_transitive": [
      "get_engagement_leaderboard"
     ],
-    "deps_count": 13
+    "deps_count": 16
    },
    {
     "path": "/engagement/send-time",
@@ -99035,10 +99088,20 @@
     "path": "/onboarding-tracking",
     "file": "src/pages/OnboardingTracking.tsx",
     "component": "OnboardingTracking",
-    "tables_transitive": [],
+    "tables_transitive": [
+     "account_contacts",
+     "account_plans",
+     "accounts",
+     "onboarding_journeys",
+     "onboarding_steps",
+     "teams"
+    ],
     "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 10
+    "rpc_transitive": [
+     "calculate_account_score",
+     "get_current_salesperson_id"
+    ],
+    "deps_count": 16
    },
    {
     "path": "/orcamentos",
@@ -99082,8 +99145,10 @@
      "weekly_matchups"
     ],
     "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 20
+    "rpc_transitive": [
+     "update_own_profile"
+    ],
+    "deps_count": 23
    },
    {
     "path": "/perguntar",
@@ -99328,7 +99393,7 @@
      "get_current_salesperson_id",
      "merge_clients"
     ],
-    "deps_count": 63
+    "deps_count": 64
    },
    {
     "path": "/team-activity",
@@ -101576,9 +101641,7 @@
     "external": [],
     "invokes": [],
     "doc": "",
-    "errors": [
-     "analysis_id required"
-    ],
+    "errors": [],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -105879,6 +105942,16 @@
    },
    {
     "kind": "cron (código)",
+    "detail": "45 6 * * *",
+    "file": "src/components/admin/PlatformDiagnosticsPanel.test.tsx"
+   },
+   {
+    "kind": "cron (código)",
+    "detail": "45 6 * * *",
+    "file": "src/hooks/admin/usePlatformDiagnostics.test.tsx"
+   },
+   {
+    "kind": "cron (código)",
     "detail": "*/5 * * * *",
     "file": "supabase/functions/cron-failure-alerter/index.test.ts"
    },
@@ -105933,7 +106006,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1330,
+  "components_count": 1354,
   "hooks": [
    {
     "name": "useContacts",
@@ -106180,6 +106253,30 @@
     "file": "src/hooks/admin/useDataSubjectRequests.ts"
    },
    {
+    "name": "useDeletedRecords",
+    "file": "src/hooks/admin/useDeletedRecords.ts"
+   },
+   {
+    "name": "useRestoreDeletedRecord",
+    "file": "src/hooks/admin/useDeletedRecords.ts"
+   },
+   {
+    "name": "useExternalSellerMap",
+    "file": "src/hooks/admin/useExternalSellerMap.ts"
+   },
+   {
+    "name": "useUnmappedInboundSellers",
+    "file": "src/hooks/admin/useExternalSellerMap.ts"
+   },
+   {
+    "name": "useLinkExternalSeller",
+    "file": "src/hooks/admin/useExternalSellerMap.ts"
+   },
+   {
+    "name": "useUnlinkExternalSeller",
+    "file": "src/hooks/admin/useExternalSellerMap.ts"
+   },
+   {
     "name": "useFilasTravadas",
     "file": "src/hooks/admin/useFilasTravadas.ts"
    },
@@ -106206,6 +106303,26 @@
    {
     "name": "useIntegrationHealth",
     "file": "src/hooks/admin/useIntegrationConnections.ts"
+   },
+   {
+    "name": "useJsonbPiiScan",
+    "file": "src/hooks/admin/useJsonbPiiScan.ts"
+   },
+   {
+    "name": "useCronJobs",
+    "file": "src/hooks/admin/usePlatformDiagnostics.ts"
+   },
+   {
+    "name": "useWalHealth",
+    "file": "src/hooks/admin/usePlatformDiagnostics.ts"
+   },
+   {
+    "name": "useSecurityDefinerExposure",
+    "file": "src/hooks/admin/usePlatformDiagnostics.ts"
+   },
+   {
+    "name": "useTopQueries",
+    "file": "src/hooks/admin/usePlatformDiagnostics.ts"
    },
    {
     "name": "usePlatformSLO",
@@ -106680,6 +106797,10 @@
     "file": "src/hooks/conversation-intelligence/useConversationInsights.ts"
    },
    {
+    "name": "useConversationScoreboard",
+    "file": "src/hooks/conversation-intelligence/useConversationScoreboard.ts"
+   },
+   {
     "name": "useSearchCallLibrary",
     "file": "src/hooks/conversational/useCallLibrarySearch.ts"
    },
@@ -106920,8 +107041,40 @@
     "file": "src/hooks/customer-success/useCustomerSuccess360.ts"
    },
    {
+    "name": "useExpansionPlaybooks",
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.ts"
+   },
+   {
+    "name": "useAccountTiers",
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.ts"
+   },
+   {
+    "name": "useSavePlaybook",
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.ts"
+   },
+   {
+    "name": "useTogglePlaybook",
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.ts"
+   },
+   {
+    "name": "useDeletePlaybook",
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.ts"
+   },
+   {
     "name": "useFilteredCS360Data",
     "file": "src/hooks/customer-success/useFilteredCS360Data.ts"
+   },
+   {
+    "name": "useOnboardingJourneys",
+    "file": "src/hooks/customer-success/useOnboardingJourneys.ts"
+   },
+   {
+    "name": "useStartOnboarding",
+    "file": "src/hooks/customer-success/useOnboardingJourneys.ts"
+   },
+   {
+    "name": "useToggleOnboardingStep",
+    "file": "src/hooks/customer-success/useOnboardingJourneys.ts"
    },
    {
     "name": "useBIDossierExport",
@@ -107288,6 +107441,10 @@
     "file": "src/hooks/engagement/useEmailEngagementScore.ts"
    },
    {
+    "name": "useEmailEngagementScoreHistory",
+    "file": "src/hooks/engagement/useEmailEngagementScore.ts"
+   },
+   {
     "name": "useEngagementScore",
     "file": "src/hooks/engagement/useEngagementScore.ts"
    },
@@ -107422,6 +107579,10 @@
    {
     "name": "useGamifiedProfile",
     "file": "src/hooks/gamification/useGamifiedProfile.ts"
+   },
+   {
+    "name": "useIncrementGoalProgress",
+    "file": "src/hooks/gamification/useIncrementGoalProgress.ts"
    },
    {
     "name": "useLeagues",
@@ -107606,6 +107767,10 @@
    {
     "name": "usePlaybookAdherence",
     "file": "src/hooks/playbooks/usePlaybookQueries.ts"
+   },
+   {
+    "name": "useUpdateOwnProfile",
+    "file": "src/hooks/profile/useUpdateOwnProfile.ts"
    },
    {
     "name": "usePurchaseHeatmap",
@@ -108142,6 +108307,10 @@
    {
     "name": "useMfaSmsStatus",
     "file": "src/hooks/security/useMfaSmsStatus.ts"
+   },
+   {
+    "name": "useSecurityEvents",
+    "file": "src/hooks/security/useSecurityEvents.ts"
    },
    {
     "name": "useIndexEntity",
@@ -108888,6 +109057,18 @@
     "file": "src/hooks/usePipeline.ts"
    },
    {
+    "name": "usePipelineCoverage",
+    "file": "src/hooks/usePipelineCoverage.ts"
+   },
+   {
+    "name": "useRunPipelineCoverage",
+    "file": "src/hooks/usePipelineCoverage.ts"
+   },
+   {
+    "name": "useMarkCoverageRecommendation",
+    "file": "src/hooks/usePipelineCoverage.ts"
+   },
+   {
     "name": "usePipelineVelocity",
     "file": "src/hooks/usePipelineVelocity.ts"
    },
@@ -109164,6 +109345,14 @@
     "file": "src/hooks/useStagnantTasks.ts"
    },
    {
+    "name": "useStagnantDeals",
+    "file": "src/hooks/useStagnantTasks.ts"
+   },
+   {
+    "name": "useMarkDealsReviewed",
+    "file": "src/hooks/useStagnantTasks.ts"
+   },
+   {
     "name": "useStockForecast",
     "file": "src/hooks/useStockForecast.ts"
    },
@@ -109394,6 +109583,14 @@
    {
     "name": "useInsightsImpact",
     "file": "src/hooks/win-loss/useInsightsImpact.ts"
+   },
+   {
+    "name": "useLostAnalyses",
+    "file": "src/hooks/win-loss/useLossCoaching.ts"
+   },
+   {
+    "name": "useGenerateLossCoaching",
+    "file": "src/hooks/win-loss/useLossCoaching.ts"
    },
    {
     "name": "useNextBestWinLossDeal",
@@ -110038,8 +110235,8 @@
   },
   {
    "module": "src/components",
-   "files": 1330,
-   "lines": 205827,
+   "files": 1354,
+   "lines": 209712,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110150,16 +110347,16 @@
     "AutomationRulesPanel.tsx: AutomationRulesPanel",
     "AwardActions.tsx: AwardRowActions, AwardDestructiveDialogs",
     "BackendAutomationMonitor.tsx: BackendAutomationMonitor",
-    "ExternalDBSettings.tsx: ExternalDBSettings",
-    "InboundReplyLogPanel.tsx: InboundReplyLogPanel"
+    "DeletedRecordsPanel.tsx: DeletedRecordsPanel",
+    "ExternalDBSettings.tsx: ExternalDBSettings"
    ],
    "docs": [
+    "JsonbPiiScanPanel.tsx: JsonbPiiScanPanel — varredura de PII em campos livres (JSONB) para o fluxo LGPD do titular. Consome a RPC `anonymize_jsonb_pii`, que existia no banco sem nenhuma tela. Fluxo obrigatório: prévia (p_dry_run=true) → confirmação → aplicar (p_dry_run=false). O botão de aplicar só aparece depois de uma pr …",
+    "PlatformDiagnosticsPanel.tsx: PlatformDiagnosticsPanel — tela para as quatro RPCs de diagnóstico que o banco já expunha sem nenhuma chamada no front: jobs do pg_cron, saúde de WAL e transações, exposição de funções SECURITY DEFINER e consultas mais caras. Admin-only pela própria RPC (has_role / 42501). Para quem não é admin, as …",
     "DealVelocityChart.tsx: DealVelocityChart - visualizes deal pipeline velocity",
     "PerformanceComparison.tsx: PerformanceComparison - role-grouped performance benchmarks",
     "RouteTracker.tsx: RouteTracker — invisible component that tracks page navigation. Placed once in the app layout. Listens to route changes and delegates to the analytics lib.",
-    "emailEngagementFunnel.ts: Funil de engajamento de e-mail a partir das metricas reais. Antes a tela de Email Analytics mostrava 100% / 24.5% / 3.2% escritos no JSX (e uma barra de 13.1% que nem batia com o 3.2% exibido). Nenhum desses numeros lia dado. Aqui a derivacao fica em funcao pura e testada.",
-    "progressoDaArena.ts: Progressao exibida no card de atividade da arena. Nivel e XP sao derivados do progresso real das metas do vendedor (ActivityGoalProgress.progress.overall, calculado em useActivityGoals.ts). Antes o card tambem mostrava um selo de reacoes com `Math.floor(Math.random() * 12)` e o texto fixo \"+125 XP p …",
-    "SessionIdleGuard.tsx: Guard global do timeout de inatividade (docs/SECURITY.md: \"30-minute idle timeout\"). Fica montado em ProtectedRoute, ou seja, em toda rota que exige login — antes disso o relógio de sessão só existia dentro de SessionManager, que aparece apenas na tela de Segurança, então quem não abria essa tela nu …"
+    "emailEngagementFunnel.ts: Funil de engajamento de e-mail a partir das metricas reais. Antes a tela de Email Analytics mostrava 100% / 24.5% / 3.2% escritos no JSX (e uma barra de 13.1% que nem batia com o 3.2% exibido). Nenhum desses numeros lia dado. Aqui a derivacao fica em funcao pura e testada."
    ],
    "deps": [
     "@dnd-kit/core",
@@ -110249,13 +110446,21 @@
     "src/components/admin/AutomationRulesPanel.tsx",
     "src/components/admin/AwardActions.tsx",
     "src/components/admin/BackendAutomationMonitor.tsx",
+    "src/components/admin/DeletedRecordsPanel.test.tsx",
+    "src/components/admin/DeletedRecordsPanel.tsx",
     "src/components/admin/ExternalDBSettings.tsx",
     "src/components/admin/InboundReplyLogPanel.tsx",
+    "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "src/components/admin/JsonbPiiScanPanel.tsx",
     "src/components/admin/MergeConflictsResolver.tsx",
     "src/components/admin/PerformanceMonitor.tsx",
+    "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
+    "src/components/admin/PlatformDiagnosticsPanel.tsx",
     "src/components/admin/QuoteSyncLogsPanel.tsx",
     "src/components/admin/QuoteToSaleInvariantsCard.test.tsx",
     "src/components/admin/QuoteToSaleInvariantsCard.tsx",
+    "src/components/admin/SellerMapPanel.test.tsx",
+    "src/components/admin/SellerMapPanel.tsx",
     "src/components/admin/SemanticReindexPanel.tsx",
     "src/components/admin/filasTravadas.test.ts",
     "src/components/admin/filasTravadas.ts",
@@ -110275,15 +110480,7 @@
     "src/components/admin/connections/DbRollbackRatePanel.tsx",
     "src/components/admin/connections/DeadLetterIngestPanel.tsx",
     "src/components/admin/connections/EdgeRetryEventsPanel.tsx",
-    "src/components/admin/connections/EdgeRetryThresholdCard.tsx",
-    "src/components/admin/connections/EdgeRetryTimeSeriesChart.tsx",
-    "src/components/admin/connections/FailureWindowCard.tsx",
-    "src/components/admin/connections/ForecastNarrativeDlqPanel.tsx",
-    "src/components/admin/connections/GlobalRefreshFromDbButton.tsx",
-    "src/components/admin/connections/HealthStatusFilter.tsx",
-    "src/components/admin/connections/IntegrationHealthCard.tsx",
-    "src/components/admin/connections/IntegrationHealthCardsGrid.tsx",
-    "src/components/admin/connections/IntegrationHealthHistorySheet.tsx"
+    "src/components/admin/connections/EdgeRetryThresholdCard.tsx"
    ]
   },
   {
@@ -110375,8 +110572,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 619,
-   "lines": 73467,
+   "files": 644,
+   "lines": 77148,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110448,6 +110645,7 @@
     "contact_best_send_window",
     "contact_engagement_score",
     "conversation_analyses",
+    "conversation_insights_summary",
     "credit_outbox",
     "critical_moment_notifications",
     "custom_reports",
@@ -110476,6 +110674,7 @@
     "edge_call_failures",
     "email_bulk_drafts",
     "email_bulk_jobs",
+    "email_engagement_score_history",
     "email_engagement_scores",
     "email_logs",
     "email_opt_outs",
@@ -110483,6 +110682,8 @@
     "engagement_score_history",
     "engagement_score_leaderboard",
     "executive_briefings",
+    "expansion_playbooks",
+    "external_seller_map",
     "feature_flags",
     "feed_comments",
     "feed_reactions",
@@ -110520,6 +110721,8 @@
     "nps_surveys",
     "objection_library",
     "objections_library",
+    "onboarding_journeys",
+    "onboarding_steps",
     "order_items",
     "order_status_events",
     "orders",
@@ -110528,6 +110731,8 @@
     "password_reset_requests",
     "personal_assistant_briefings",
     "personal_assistant_nudges",
+    "pipeline_coverage_recommendations",
+    "pipeline_coverage_snapshots",
     "pipeline_stages",
     "pipelines",
     "playbook_items",
@@ -110546,6 +110751,7 @@
     "quota_attainment_forecasts",
     "quota_attainment_predictions",
     "quotes",
+    "quotes_inbound",
     "race_badges",
     "race_cars",
     "race_events",
@@ -110589,6 +110795,7 @@
     "score_change_logs",
     "sdr_alert_history",
     "security_alert_history",
+    "security_events",
     "send_time_profiles",
     "sequence_enrollments",
     "sequence_step_variants",
@@ -111027,8 +111234,8 @@
   },
   {
    "module": "src/pages",
-   "files": 213,
-   "lines": 50143,
+   "files": 214,
+   "lines": 50278,
    "tables": [
     "achievements",
     "activities",
@@ -111457,7 +111664,7 @@
   {
    "module": "supabase/functions",
    "files": 385,
-   "lines": 74859,
+   "lines": 74895,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -112152,6 +112359,7 @@
    "accounts": {
     "select": [
      "src/hooks/abm/useAccounts.ts",
+     "src/hooks/customer-success/useExpansionPlaybooks.ts",
      "src/hooks/engagement/useAccountEngagement.ts",
      "supabase/functions/account-engagement-aggregator/index.ts",
      "supabase/functions/csat-ces-trigger/index.ts",
@@ -112245,6 +112453,7 @@
      "src/hooks/activities/useActivities.ts",
      "src/hooks/activities/useActivityGoals.ts",
      "src/hooks/activities/useActivityQualityScore.ts",
+     "src/hooks/admin/useDeletedRecords.ts",
      "src/hooks/bi/useBISDR.ts",
      "src/hooks/crm/useClient360.ts",
      "src/hooks/dashboard/useROIDashboard.ts",
@@ -113216,6 +113425,11 @@
      "supabase/functions/analyze-conversation/index.ts"
     ]
    },
+   "conversation_insights_summary": {
+    "select": [
+     "src/hooks/conversation-intelligence/useConversationScoreboard.ts"
+    ]
+   },
    "credit_outbox": {
     "select": [
      "src/hooks/admin/useCreditAnalysis.ts"
@@ -113597,6 +113811,11 @@
      "supabase/functions/email-composer-bulk/index.ts"
     ]
    },
+   "email_engagement_score_history": {
+    "select": [
+     "src/hooks/engagement/useEmailEngagementScore.ts"
+    ]
+   },
    "email_engagement_scores": {
     "select": [
      "src/hooks/engagement/useEmailEngagementScore.ts",
@@ -113696,7 +113915,28 @@
    },
    "expansion_playbooks": {
     "select": [
+     "src/hooks/customer-success/useExpansionPlaybooks.ts",
      "supabase/functions/expansion-detector/index.ts"
+    ],
+    "update": [
+     "src/hooks/customer-success/useExpansionPlaybooks.ts"
+    ],
+    "insert": [
+     "src/hooks/customer-success/useExpansionPlaybooks.ts"
+    ],
+    "delete": [
+     "src/hooks/customer-success/useExpansionPlaybooks.ts"
+    ]
+   },
+   "external_seller_map": {
+    "select": [
+     "src/hooks/admin/useExternalSellerMap.ts"
+    ],
+    "upsert": [
+     "src/hooks/admin/useExternalSellerMap.ts"
+    ],
+    "delete": [
+     "src/hooks/admin/useExternalSellerMap.ts"
     ]
    },
    "fantasma": {
@@ -114268,14 +114508,24 @@
    },
    "onboarding_journeys": {
     "select": [
+     "src/hooks/customer-success/useOnboardingJourneys.ts",
      "supabase/functions/customer-success-360/index.ts",
      "supabase/functions/onboarding-launcher/index.ts"
+    ],
+    "ref": [
+     "src/hooks/customer-success/useOnboardingJourneys.ts"
     ],
     "insert": [
      "supabase/functions/onboarding-launcher/index.ts"
     ]
    },
    "onboarding_steps": {
+    "ref": [
+     "src/hooks/customer-success/useOnboardingJourneys.ts"
+    ],
+    "select": [
+     "src/hooks/customer-success/useOnboardingJourneys.ts"
+    ],
     "insert": [
      "supabase/functions/onboarding-launcher/index.ts"
     ]
@@ -114400,15 +114650,22 @@
     ]
    },
    "pipeline_coverage_recommendations": {
+    "select": [
+     "src/hooks/usePipelineCoverage.ts"
+    ],
+    "update": [
+     "src/hooks/usePipelineCoverage.ts"
+    ],
     "insert": [
      "supabase/functions/analyze-pipeline-coverage/index.ts"
     ]
    },
    "pipeline_coverage_snapshots": {
-    "insert": [
+    "select": [
+     "src/hooks/usePipelineCoverage.ts",
      "supabase/functions/analyze-pipeline-coverage/index.ts"
     ],
-    "select": [
+    "insert": [
      "supabase/functions/analyze-pipeline-coverage/index.ts"
     ]
    },
@@ -114737,6 +114994,9 @@
     ]
    },
    "quotes_inbound": {
+    "select": [
+     "src/hooks/admin/useExternalSellerMap.ts"
+    ],
     "upsert": [
      "supabase/functions/receive-quote-sync/index.ts"
     ]
@@ -115105,12 +115365,14 @@
      "src/hooks/useRunRateProjection.ts",
      "src/hooks/useSDRMetrics.ts",
      "src/hooks/useSelfBenchmark.ts",
+     "src/hooks/useStagnantTasks.ts",
      "src/hooks/useStockForecast.ts",
      "src/hooks/useTeamActivityFeed.ts",
      "src/hooks/useTrendsData.ts",
      "src/hooks/useVendasMacro.ts",
      "src/hooks/useWeeklyComparison.ts",
      "src/hooks/useWeightedForecast.ts",
+     "src/hooks/win-loss/useLossCoaching.ts",
      "src/hooks/win-loss/useNextBestWinLossDeal.ts",
      "src/hooks/win-loss/useScriptABTest.ts",
      "src/hooks/win-loss/useSentimentTrend.ts",
@@ -115215,6 +115477,7 @@
      "src/components/pipeline/QuickActionsMenu.tsx",
      "src/components/sdr/MQLQualificationForm.tsx",
      "src/hooks/useRegistrarPerda.ts",
+     "src/hooks/useStagnantTasks.ts",
      "src/hooks/useWhatsApp.ts",
      "src/pages/FollowUpInteligente.tsx",
      "supabase/functions/bitrix24-sync/index.ts",
@@ -115350,6 +115613,7 @@
      "src/hooks/bi/useChurnOverdueBySeller.ts",
      "src/hooks/bi/useMarkupOverview.ts",
      "src/hooks/cadences/useTodaysQuoteCadenceTasks.ts",
+     "src/hooks/conversation-intelligence/useConversationScoreboard.ts",
      "src/hooks/dashboard/useGoalsDashboard.ts",
      "src/hooks/dashboard/useROIDashboard.ts",
      "src/hooks/gamification/useAchievements.ts",
@@ -115367,6 +115631,7 @@
      "src/hooks/sales/useSalespeopleList.ts",
      "src/hooks/sales/useSalespersonActivityReport.ts",
      "src/hooks/sales/useSalespersonCoaching.ts",
+     "src/hooks/security/useSecurityEvents.ts",
      "src/hooks/useAutoAwardBonuses.ts",
      "src/hooks/useCloserMetrics.ts",
      "src/hooks/useCommissions.ts",
@@ -115454,10 +115719,13 @@
    "salespeople_public": {
     "select": [
      "src/components/forecast/RevenueForecastHub.tsx",
+     "src/hooks/admin/useExternalSellerMap.ts",
      "src/hooks/gamification/useFuturisticRanking.ts",
      "src/hooks/reports/useSalesReport.ts",
      "src/hooks/sales/useSalespeopleMin.ts",
+     "src/hooks/usePipelineCoverage.ts",
      "src/hooks/win-loss/useInsightComments.ts",
+     "src/hooks/win-loss/useLossCoaching.ts",
      "src/hooks/win-loss/useWinLossData.ts",
      "src/hooks/win-loss/useWinLossSalespersonStats.ts",
      "supabase/functions/nlq-query/queryResolvers.ts",
@@ -115620,6 +115888,11 @@
     ],
     "update": [
      "src/components/settings/SecurityAlertSettings.tsx"
+    ]
+   },
+   "security_events": {
+    "select": [
+     "src/hooks/security/useSecurityEvents.ts"
     ]
    },
    "semantic_index": {
@@ -116373,6 +116646,7 @@
      "src/components/win-loss/WinLossLastRunCard.tsx",
      "src/hooks/deal-intelligence/useWinLoss.ts",
      "src/hooks/win-loss/useInsightsImpact.ts",
+     "src/hooks/win-loss/useLossCoaching.ts",
      "src/hooks/win-loss/usePreviousPeriodKpis.ts",
      "src/hooks/win-loss/useWinLossData.ts",
      "supabase/functions/export-winloss-pdf/index.ts",
@@ -117093,6 +117367,18 @@
     "created_at",
     "sentiment"
    ],
+   "conversation_insights_summary": [
+    "avg_buying_signals",
+    "avg_objections",
+    "avg_risk_signals",
+    "last_analysis_at",
+    "mixed_count",
+    "negative_count",
+    "neutral_count",
+    "positive_count",
+    "total_analyses",
+    "user_id"
+   ],
    "credit_outbox": [
     "order_id"
    ],
@@ -117286,6 +117572,12 @@
     "prompt",
     "status"
    ],
+   "email_engagement_score_history": [
+    "captured_at",
+    "sale_id",
+    "score",
+    "tier"
+   ],
    "email_engagement_scores": [
     "sale_id",
     "score",
@@ -117338,13 +117630,25 @@
     "type"
    ],
    "expansion_playbooks": [
+    "created_at",
+    "description",
     "expansion_type",
     "id",
     "is_active",
     "name",
     "recommended_action",
     "trigger_config",
-    "trigger_type"
+    "trigger_type",
+    "updated_at"
+   ],
+   "external_seller_map": [
+    "external_email",
+    "external_id",
+    "external_name",
+    "external_source",
+    "id",
+    "salesperson_id",
+    "updated_at"
    ],
    "feature_flags": [
     "id"
@@ -117551,12 +117855,19 @@
    "onboarding_journeys": [
     "account_id",
     "completed_at",
+    "created_at",
     "current_step",
     "id",
     "owner_salesperson_id",
     "started_at",
     "status",
+    "template_key",
     "total_steps"
+   ],
+   "onboarding_steps": [
+    "id",
+    "journey_id",
+    "status"
    ],
    "order_items": [
     "order_id"
@@ -117606,12 +117917,31 @@
    "personal_assistant_nudges": [
     "id"
    ],
+   "pipeline_coverage_recommendations": [
+    "acted_on",
+    "action",
+    "ai_generated",
+    "expected_impact_amount",
+    "id",
+    "priority",
+    "snapshot_id",
+    "title"
+   ],
    "pipeline_coverage_snapshots": [
+    "calculated_at",
+    "coverage_ratio",
+    "deals_count",
     "gap_to_target",
     "health",
     "id",
     "owner_id",
-    "stage"
+    "period_end",
+    "period_start",
+    "pipeline_amount",
+    "quota_amount",
+    "stage",
+    "target_ratio",
+    "weighted_pipeline"
    ],
    "pipeline_stages": [
     "pipeline_id"
@@ -117736,6 +118066,10 @@
     "status",
     "total_value",
     "valid_until"
+   ],
+   "quotes_inbound": [
+    "seller_email",
+    "source"
    ],
    "race_badges": [
     "salesperson_id"
@@ -118112,6 +118446,17 @@
     "id",
     "spike_threshold",
     "time_window_hours"
+   ],
+   "security_events": [
+    "created_at",
+    "description",
+    "event_type",
+    "id",
+    "ip_address",
+    "metadata",
+    "severity",
+    "user_agent",
+    "user_id"
    ],
    "semantic_index": [
     "content_hash",
@@ -119486,10 +119831,14 @@
     "scripts/ci/inventario-rotas.unit.mjs"
    ],
    "admin_top_queries": [
-    "src/components/admin/connections/TopQueriesPanel.tsx"
+    "src/components/admin/connections/TopQueriesPanel.tsx",
+    "src/hooks/admin/usePlatformDiagnostics.ts"
    ],
    "anonymize_data_subject": [
     "src/hooks/admin/useDataSubjectRequests.ts"
+   ],
+   "anonymize_jsonb_pii": [
+    "src/hooks/admin/useJsonbPiiScan.ts"
    ],
    "aplicar_decisao_credito": [
     "supabase/functions/receive-credit-decision/index.ts"
@@ -119668,6 +120017,12 @@
    "fn_admin_reset_circuit": [
     "src/components/admin/AdminSystemStatus.tsx"
    ],
+   "fn_admin_security_definer_exposure": [
+    "src/hooks/admin/usePlatformDiagnostics.ts"
+   ],
+   "fn_admin_wal_health": [
+    "src/hooks/admin/usePlatformDiagnostics.ts"
+   ],
    "fn_admin_web_vitals_p75": [
     "src/hooks/admin/useWebVitalsP75.ts"
    ],
@@ -119694,6 +120049,9 @@
     "scripts/verify-quote-to-sale-invariants.ts",
     "src/pages/admin/AdminQuoteConversionsPage.tsx",
     "tests/e2e/helpers/quote-to-sale-helpers.ts"
+   ],
+   "fn_list_cron_jobs": [
+    "src/hooks/admin/usePlatformDiagnostics.ts"
    ],
    "fn_record_conversion_attempt": [
     "supabase/functions/notify-quote-conversion/index.ts"
@@ -119760,6 +120118,7 @@
     "src/hooks/conversational/useCallRecordings.ts",
     "src/hooks/conversational/useUploadCallRecording.ts",
     "src/hooks/customer-success/useAgendarRetencao.ts",
+    "src/hooks/customer-success/useOnboardingJourneys.ts",
     "src/hooks/playbooks/usePlaybookMutations.ts",
     "src/hooks/sales/useSalesEnablement.ts",
     "src/hooks/tasks/useTaskMutations.ts",
@@ -119772,6 +120131,9 @@
     "src/hooks/dashboard/__tests__/useDashboardKPIs.contract.test.ts",
     "src/hooks/dashboard/useDashboardKPIs.ts",
     "src/pages/Index.test.tsx"
+   ],
+   "get_deleted_records": [
+    "src/hooks/admin/useDeletedRecords.ts"
    ],
    "get_dialer_queue_stats": [
     "src/hooks/dialer/usePowerDialer.ts"
@@ -119845,6 +120207,9 @@
     "supabase/functions/dialer-queue-builder/index.ts",
     "supabase/functions/send-password-reset/index.ts",
     "tests/e2e/quote-to-sale-validations.spec.ts"
+   ],
+   "increment_goal_progress": [
+    "src/hooks/gamification/useIncrementGoalProgress.ts"
    ],
    "increment_race_car_overtakes": [
     "supabase/functions/process-race-event/index.ts"
@@ -120030,6 +120395,9 @@
    "release_edge_job_lock": [
     "supabase/functions/bitrix24-sync/index.ts"
    ],
+   "restore_deleted_record": [
+    "src/hooks/admin/useDeletedRecords.ts"
+   ],
    "revoke_voice_recording_consent": [
     "src/hooks/dialer/useVoiceConsent.ts"
    ],
@@ -120113,6 +120481,9 @@
     "src/hooks/crm/useClientKanban.ts",
     "src/hooks/crm/useClientPortfolio.ts"
    ],
+   "update_own_profile": [
+    "src/hooks/profile/useUpdateOwnProfile.ts"
+   ],
    "update_own_sale": [
     "src/hooks/sales/useUpdateOwnSale.ts"
    ],
@@ -120172,6 +120543,9 @@
    "analyze-objection-handling": [
     "src/hooks/conversational/useObjectionAnalysis.ts",
     "src/hooks/conversational/useTranscribeRecording.ts"
+   ],
+   "analyze-pipeline-coverage": [
+    "src/hooks/usePipelineCoverage.ts"
    ],
    "analyze-question-quality": [
     "src/hooks/conversational/useQuestionAnalysis.ts",
@@ -120329,6 +120703,9 @@
    ],
    "generate-executive-briefing": [
     "src/hooks/executive-briefing/useGenerateBriefing.ts"
+   ],
+   "generate-loss-coaching": [
+    "src/hooks/win-loss/useLossCoaching.ts"
    ],
    "generate-revenue-forecast": [
     "src/hooks/revenue-intelligence/useRevenueForecast.ts"
@@ -120612,6 +120989,10 @@
     "count": 1
    },
    {
+    "file": "src/hooks/admin/useDeletedRecords.ts",
+    "count": 1
+   },
+   {
     "file": "src/hooks/win-loss/useInsightComments.ts",
     "count": 3
    },
@@ -120741,14 +121122,12 @@
    "deal_risk_signals",
    "deals",
    "edge_job_locks",
-   "email_engagement_score_history",
    "embedded_report_tokens",
    "enriched_company_intelligence",
    "entity_versions",
    "experiment_assignments",
    "experiment_variants",
    "experiments",
-   "external_seller_map",
    "follow_up_notifications",
    "integration_logs",
    "internal_edge_job_allowlist",
@@ -120777,7 +121156,6 @@
    "report_schedules",
    "salesperson_performance_telemetry",
    "sdr_performance_settings",
-   "security_events",
    "session_activity",
    "slow_query_alerts",
    "sms_verification_codes",
@@ -121247,6 +121625,11 @@
   "rhf": [],
   "html_constraints": [
    {
+    "file": "src/components/admin/JsonbPiiScanPanel.tsx",
+    "field": "pii-email",
+    "rules": "type=email"
+   },
+   {
     "file": "src/components/auth/AuthFormCard.tsx",
     "field": "email",
     "rules": "type=email"
@@ -121262,9 +121645,24 @@
     "rules": "type=number, min=15, max=240, step=15"
    },
    {
+    "file": "src/components/competitive/RegistrarAvancoMetaDialog.tsx",
+    "field": "avanco-meta",
+    "rules": "type=number, min=AVANCO_MINIMO, max=AVANCO_MAXIMO"
+   },
+   {
     "file": "src/components/customer-success/ChurnRiskDetailDialog.tsx",
     "field": "retencao-data",
     "rules": "type=date"
+   },
+   {
+    "file": "src/components/customer-success/ExpansionPlaybooksPanel.tsx",
+    "field": "pb-min-score",
+    "rules": "min, type=number, min"
+   },
+   {
+    "file": "src/components/customer-success/ExpansionPlaybooksPanel.tsx",
+    "field": "pb-min-adoption",
+    "rules": "min, type=number, min"
    },
    {
     "file": "src/components/deal-intelligence/StakeholderFormDialog.tsx",
@@ -121909,6 +122307,11 @@
     "values": "lead | qualified | proposal | negotiation | won | lost | closed"
    },
    {
+    "file": "src/hooks/usePipelineCoverage.ts",
+    "name": "CoverageHealth",
+    "values": "critical | weak | healthy | strong"
+   },
+   {
     "file": "src/hooks/usePricingIntelligence.ts",
     "name": "PricingHealth",
     "values": "excellent | healthy | warning | critical"
@@ -122029,6 +122432,11 @@
     "values": "pending | processing | delivered | dead"
    },
    {
+    "file": "src/hooks/admin/useDeletedRecords.ts",
+    "name": "SOFT_DELETE_TABLES",
+    "values": "'clients', 'activities', 'products', 'suppliers', 'teams',"
+   },
+   {
     "file": "src/hooks/admin/useV4Callbacks.ts",
     "name": "V4DeadLetterStatus",
     "values": "pending | exhausted | resolved"
@@ -122124,6 +122532,16 @@
     "values": "battlecard | objection | sentiment | competitor"
    },
    {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.ts",
+    "name": "TRIGGER_TYPES",
+    "values": "'tier', 'health_score', 'usage_threshold'"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.ts",
+    "name": "OnboardingJourneyStatus",
+    "values": "not_started | in_progress | completed | stalled"
+   },
+   {
     "file": "src/hooks/dashboard/useDashboardKPIsPeriod.ts",
     "name": "KPIPeriod",
     "values": "week | current_month | last_month | quarter | year"
@@ -122142,6 +122560,11 @@
     "file": "src/hooks/email/failedDraftsHelpers.ts",
     "name": "DraftFailureStatus",
     "values": "permanent | exhausted | scheduled | pending"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScore.ts",
+    "name": "EngagementTrendDirection",
+    "values": "subiu | caiu | estavel"
    },
    {
     "file": "src/hooks/engagement/useEngagementScore.ts",
@@ -122282,6 +122705,11 @@
     "file": "src/hooks/sales/useSalespersonPreferences.ts",
     "name": "ResponseMode",
     "values": "text | audio | both"
+   },
+   {
+    "file": "src/hooks/security/useSecurityEvents.ts",
+    "name": "SEVERITIES",
+    "values": "'critical', 'high', 'medium', 'low'"
    },
    {
     "file": "src/hooks/tasks/types.ts",
@@ -123054,6 +123482,10 @@
     "msg": "Falha: "
    },
    {
+    "file": "src/components/admin/JsonbPiiScanPanel.tsx",
+    "msg": ";\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from "
+   },
+   {
     "file": "src/components/admin/QuoteToSaleInvariantsCard.tsx",
     "msg": " className="
    },
@@ -123300,6 +123732,10 @@
    {
     "file": "src/components/dialer/ClickToCallButton.tsx",
     "msg": "Twilio não configurado"
+   },
+   {
+    "file": "src/components/engagement/EmailScore/EngagementScoreTrendCard.tsx",
+    "msg": ";\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from "
    },
    {
     "file": "src/components/gamification/CreateChallengeDialog.tsx",
@@ -124250,6 +124686,10 @@
     "msg": "Erro ao criar tarefas"
    },
    {
+    "file": "src/hooks/useStagnantTasks.ts",
+    "msg": "Erro ao marcar como revisado"
+   },
+   {
     "file": "src/hooks/useTerritoryOptimization.ts",
     "msg": "Territory optimization failed: ${resp.status}"
    },
@@ -124472,6 +124912,18 @@
    {
     "file": "src/hooks/admin/useDataSubjectRequests.ts",
     "msg": "E-mail do titular inválido"
+   },
+   {
+    "file": "src/hooks/admin/useDeletedRecords.ts",
+    "msg": "actor_mismatch"
+   },
+   {
+    "file": "src/hooks/admin/useExternalSellerMap.ts",
+    "msg": "Erro ao remover vínculo: ${e.message}"
+   },
+   {
+    "file": "src/hooks/admin/useExternalSellerMap.ts",
+    "msg": "Erro ao salvar vínculo: ${e.message}"
    },
    {
     "file": "src/hooks/admin/useIntegrationConnections.ts",
@@ -124800,6 +125252,14 @@
    {
     "file": "src/hooks/crm/useClients.ts",
     "msg": "Erro ao excluir cliente"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.ts",
+    "msg": "Erro ao atualizar etapa: ${e.message}"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.ts",
+    "msg": "Erro ao iniciar onboarding: ${e.message}"
    },
    {
     "file": "src/hooks/dashboard/useBIDossierExport.ts",
@@ -125238,6 +125698,22 @@
     "msg": "Sem insight selecionado"
    },
    {
+    "file": "src/hooks/win-loss/useLossCoaching.ts",
+    "msg": "A IA não retornou lições. Tente novamente."
+   },
+   {
+    "file": "src/hooks/win-loss/useLossCoaching.ts",
+    "msg": "Essa análise não é uma perda — nada a gerar."
+   },
+   {
+    "file": "src/hooks/win-loss/useLossCoaching.ts",
+    "msg": "Lições geradas, mas a sessão não foi salva: ${result.save_error}"
+   },
+   {
+    "file": "src/hooks/win-loss/useLossCoaching.ts",
+    "msg": "Resposta inesperada da função de coaching"
+   },
+   {
     "file": "src/hooks/win-loss/useRunWinLossAnalysis.ts",
     "msg": "${resumo} — ${motivo}"
    },
@@ -125459,7 +125935,7 @@
    },
    {
     "file": "src/pages/OnboardingTracking.tsx",
-    "msg": "Digite o nome do cliente"
+    "msg": "Escolha a conta do onboarding"
    },
    {
     "file": "src/pages/RaceArenaView.tsx",
@@ -126024,10 +126500,6 @@
    {
     "file": "supabase/functions/generate-executive-briefing/index.ts",
     "msg": "Tool call sem headline/narrative"
-   },
-   {
-    "file": "supabase/functions/generate-loss-coaching/index.ts",
-    "msg": "analysis_id required"
    },
    {
     "file": "supabase/functions/helpdesk-sync/index.ts",
@@ -127286,6 +127758,10 @@
     "text": "* Painel das entregas que o sistema deve ao mundo de fora."
    },
    {
+    "file": "src/components/admin/PlatformDiagnosticsPanel.tsx",
+    "text": "três primeiras devolvem vazio e a quarta devolve erro de permissão."
+   },
+   {
     "file": "src/components/admin/connections/DbRollbackRatePanel.tsx",
     "text": "* Limite acima do qual o sistema deve alertar (rollbacks/min). */"
    },
@@ -127774,6 +128250,10 @@
     "text": "Atualizar atividade da sessão — throttle: no máximo 1x a cada 10s"
    },
    {
+    "file": "src/hooks/useStagnantTasks.ts",
+    "text": "* F2403 — lista de deals esquecidos (parado alem do limite) sem criar nada."
+   },
+   {
     "file": "src/hooks/useSyncedSetting.ts",
     "text": "renovacao de token e a cada foco) e nao pode capturar o estado da 1a render."
    },
@@ -127808,6 +128288,10 @@
    {
     "file": "src/hooks/admin/useCreditAnalysis.ts",
     "text": "* Fila da análise de crédito da primeira venda (regra da #761)."
+   },
+   {
+    "file": "src/hooks/admin/useJsonbPiiScan.ts",
+    "text": "`forbidden`. GRANT EXECUTE para `authenticated` (linha 298)."
    },
    {
     "file": "src/hooks/assistant/useBriefingHistory.ts",
@@ -127900,6 +128384,14 @@
    {
     "file": "src/hooks/email/useEmailOptOutMetrics.ts",
     "text": "* Limite defensivo para não trazer páginas gigantes ao cliente. */"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScore.ts",
+    "text": "* Sinaliza se o engajamento do negócio subiu, caiu ou ficou estável na janela. */"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScore.ts",
+    "text": "* Histórico de pontuação de e-mail de UM negócio. O dado é gravado pelo trigger"
    },
    {
     "file": "src/hooks/forecast/useScenarioBaseline.ts",
@@ -144894,6 +145386,11 @@
     "value": "30"
    },
    {
+    "file": "src/components/security/SecurityEventsPanel.tsx",
+    "name": "TODAS",
+    "value": "'todas'"
+   },
+   {
     "file": "src/components/ui/sidebar.tsx",
     "name": "SIDEBAR_COOKIE_MAX_AGE",
     "value": "60"
@@ -145104,6 +145601,16 @@
     "value": "-0.3"
    },
    {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.ts",
+    "name": "STEP_DONE",
+    "value": "'completed'"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.ts",
+    "name": "STEP_PENDING",
+    "value": "'pending'"
+   },
+   {
     "file": "src/hooks/dashboard/useROIDashboard.ts",
     "name": "BASE_SALARY_MONTHLY",
     "value": "3500"
@@ -145147,6 +145654,16 @@
     "file": "src/hooks/forecast/useScenarioBaseline.ts",
     "name": "SCENARIO_BASELINE_DAYS",
     "value": "90"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.ts",
+    "name": "AVANCO_MINIMO",
+    "value": "1"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.ts",
+    "name": "AVANCO_MAXIMO",
+    "value": "100"
    },
    {
     "file": "src/hooks/nlq/useNLQ.ts",
@@ -151727,6 +152244,18 @@
     "kind": "escreve"
    },
    {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.ts",
+    "field": "status",
+    "value": "in_progress",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.ts",
+    "field": "status",
+    "value": "completed",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/dashboard/useBIDossierExport.ts",
     "field": "status",
     "value": "delivered",
@@ -153626,30 +154155,6 @@
     "file": "src/pages/OnboardingTracking.tsx",
     "field": "status",
     "value": "in_progress",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/OnboardingTracking.tsx",
-    "field": "status",
-    "value": "in_progress",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/OnboardingTracking.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/OnboardingTracking.tsx",
-    "field": "status",
-    "value": "in_progress",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/OnboardingTracking.tsx",
-    "field": "status",
-    "value": "in_progress",
     "kind": "compara"
    },
    {
@@ -153662,18 +154167,6 @@
     "file": "src/pages/OnboardingTracking.tsx",
     "field": "status",
     "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/OnboardingTracking.tsx",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/OnboardingTracking.tsx",
-    "field": "status",
-    "value": "in_progress",
     "kind": "compara"
    },
    {
@@ -156704,6 +157197,12 @@
     "file": "supabase/functions/generate-loss-coaching/index.ts",
     "field": "type",
     "value": "json_object",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/generate-loss-coaching/index.ts",
+    "field": "status",
+    "value": "scheduled",
     "kind": "escreve"
    },
    {
@@ -160627,6 +161126,12 @@
     "body": "const entries = Array.from(map.entries()).sort((a, b) => b[1].revenue - a[1].revenue); const positions = new Map<string, number>(); entries.forEach(([id], i) => positions.set(id, i + 1)); return positions;"
    },
    {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.ts",
+    "name": "avancoValido",
+    "params": "valor: number",
+    "body": "return Number.isInteger(valor) && valor >= AVANCO_MINIMO && valor <= AVANCO_MAXIMO;"
+   },
+   {
     "file": "src/hooks/gamification/useSalespersonXP.ts",
     "name": "calculateLevelFromXP",
     "params": "totalXP: number",
@@ -160655,6 +161160,12 @@
     "name": "applyXpConfig",
     "params": "rows: AppConfigRow[]",
     "body": "for (const row of rows) { XP_CONFIG_APPLIERS[row.key as (typeof XP_CONFIG_KEYS)[number]]?.(row.value); }"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.ts",
+    "name": "nomeValido",
+    "params": "valor: string",
+    "body": "const limpo = valor.trim(); return limpo.length >= 2 && limpo.length <= 120;"
    },
    {
     "file": "src/hooks/race/rivalidades.ts",
@@ -161907,6 +162418,10 @@
    {
     "file": "src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts",
     "line": "staleTime: 1000 * 60 * 60,"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScore.ts",
+    "line": "const desde = new Date(Date.now() - janela * 24 * 60 * 60 * 1000).toISOString();"
    },
    {
     "file": "src/hooks/follow-up/useFollowUpData.ts",
@@ -165173,6 +165688,82 @@
     "name": "leva à supressão de e-mails"
    },
    {
+    "file": "src/components/admin/DeletedRecordsPanel.test.tsx",
+    "name": "DeletedRecordsPanel"
+   },
+   {
+    "file": "src/components/admin/DeletedRecordsPanel.test.tsx",
+    "name": "avisa quando a lixeira da tabela está vazia"
+   },
+   {
+    "file": "src/components/admin/DeletedRecordsPanel.test.tsx",
+    "name": "mostra o rótulo, quem apagou e o motivo, e restaura pelo id"
+   },
+   {
+    "file": "src/components/admin/DeletedRecordsPanel.test.tsx",
+    "name": "cai para o id curto quando a RLS esconde o nome do registro"
+   },
+   {
+    "file": "src/components/admin/DeletedRecordsPanel.test.tsx",
+    "name": "troca a tabela consultada pelo seletor"
+   },
+   {
+    "file": "src/components/admin/DeletedRecordsPanel.test.tsx",
+    "name": "mostra o erro de carregamento"
+   },
+   {
+    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "name": "JsonbPiiScanPanel"
+   },
+   {
+    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "name": "só libera a varredura depois de um identificador"
+   },
+   {
+    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "name": "a prévia mostra por tabela e deixa claro que nada foi alterado"
+   },
+   {
+    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "name": "não oferece aplicar sem prévia, e só aplica após confirmar"
+   },
+   {
+    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "name": "mostra as tabelas que a varredura não conseguiu ler"
+   },
+   {
+    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "name": "avisa quem não é admin em vez de mostrar erro cru do banco"
+   },
+   {
+    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "name": "avisa quando o titular não tem dado em campo livre"
+   },
+   {
+    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "name": "descarta o resultado quando o identificador muda, para não aplicar prévia velha"
+   },
+   {
+    "file": "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
+    "name": "PlatformDiagnosticsPanel"
+   },
+   {
+    "file": "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
+    "name": "mostra tamanho do banco, job desligado e função para revisar"
+   },
+   {
+    "file": "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
+    "name": "lista a consulta mais cara com média e pior tempo"
+   },
+   {
+    "file": "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
+    "name": "mostra recado de permissão quando a RPC de consultas nega acesso"
+   },
+   {
+    "file": "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
+    "name": "mostra estado vazio por seção quando o banco não devolve nada"
+   },
+   {
     "file": "src/components/admin/QuoteToSaleInvariantsCard.test.tsx",
     "name": "QuoteToSaleInvariantsCard"
    },
@@ -165195,6 +165786,26 @@
    {
     "file": "src/components/admin/QuoteToSaleInvariantsCard.test.tsx",
     "name": "sem linha para o perfil, explica em vez de mostrar zeros"
+   },
+   {
+    "file": "src/components/admin/SellerMapPanel.test.tsx",
+    "name": "SellerMapPanel"
+   },
+   {
+    "file": "src/components/admin/SellerMapPanel.test.tsx",
+    "name": "avisa quando todos os e-mails já têm vínculo"
+   },
+   {
+    "file": "src/components/admin/SellerMapPanel.test.tsx",
+    "name": "lista o e-mail pendente e só libera o botão depois de escolher o vendedor"
+   },
+   {
+    "file": "src/components/admin/SellerMapPanel.test.tsx",
+    "name": "remove o vínculo pelo id da linha"
+   },
+   {
+    "file": "src/components/admin/SellerMapPanel.test.tsx",
+    "name": "mostra o erro de carregamento"
    },
    {
     "file": "src/components/admin/filasTravadas.test.ts",
@@ -165845,6 +166456,26 @@
     "name": "mostra erro quando a consulta falha"
    },
    {
+    "file": "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
+    "name": "RegistrarAvancoMetaDialog"
+   },
+   {
+    "file": "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
+    "name": "abre com avanço 1 e mostra o progresso previsto"
+   },
+   {
+    "file": "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
+    "name": "recusa avanço acima de 100"
+   },
+   {
+    "file": "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
+    "name": "recusa zero"
+   },
+   {
+    "file": "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
+    "name": "registra o avanço informado"
+   },
+   {
     "file": "src/components/competitive/temporada.test.ts",
     "name": "progressoDaTemporada"
    },
@@ -165887,6 +166518,22 @@
    {
     "file": "src/components/conversational/BattleCardSuggestion.test.tsx",
     "name": "mostra o material ativo sugerido"
+   },
+   {
+    "file": "src/components/conversational/ConversationScoreboardPanel.test.tsx",
+    "name": "ConversationScoreboardPanel"
+   },
+   {
+    "file": "src/components/conversational/ConversationScoreboardPanel.test.tsx",
+    "name": "mostra estado vazio quando ninguém analisou conversa"
+   },
+   {
+    "file": "src/components/conversational/ConversationScoreboardPanel.test.tsx",
+    "name": "lista o analista com o percentual positivo e as médias"
+   },
+   {
+    "file": "src/components/conversational/ConversationScoreboardPanel.test.tsx",
+    "name": "mostra o erro de carregamento"
    },
    {
     "file": "src/components/conversational/ConversationalIntelligenceHub.test.tsx",
@@ -166091,6 +166738,38 @@
    {
     "file": "src/components/customer-success/CustomerSuccessHub.test.tsx",
     "name": "nao oferece exportacao quando nao ha conta no filtro"
+   },
+   {
+    "file": "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
+    "name": "ExpansionPlaybooksPanel"
+   },
+   {
+    "file": "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
+    "name": "avisa que sem playbook a detecção não cria oportunidade"
+   },
+   {
+    "file": "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
+    "name": "lista o playbook com o gatilho em português e a ação sugerida"
+   },
+   {
+    "file": "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
+    "name": "marca o playbook cujo gatilho o detector não avalia"
+   },
+   {
+    "file": "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
+    "name": "desativa pelo switch da linha"
+   },
+   {
+    "file": "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
+    "name": "cria playbook com o trigger_config no formato que o detector lê"
+   },
+   {
+    "file": "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
+    "name": "pede confirmação antes de excluir"
+   },
+   {
+    "file": "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
+    "name": "mostra o erro de carregamento"
    },
    {
     "file": "src/components/dashboard/IntegrationStatusPanel.test.tsx",
@@ -166363,6 +167042,42 @@
    {
     "file": "src/components/enablement/SalesEnablementHub.test.tsx",
     "name": "mostra estado vazio honesto quando não há arquivados"
+   },
+   {
+    "file": "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+    "name": "traduz bloqueio de RLS"
+   },
+   {
+    "file": "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+    "name": "cai no texto genérico sem mensagem"
+   },
+   {
+    "file": "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+    "name": "faixaAtual"
+   },
+   {
+    "file": "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+    "name": "aceita faixas conhecidas e cai em cold no resto"
+   },
+   {
+    "file": "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+    "name": "EngagementScoreTrendCard"
+   },
+   {
+    "file": "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+    "name": "pede para escolher um negócio antes de qualquer gráfico"
+   },
+   {
+    "file": "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+    "name": "mostra o título da tela"
+   },
+   {
+    "file": "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+    "name": "oferece os dois filtros de período"
    },
    {
     "file": "src/components/executive-briefing/BriefingNarrative.test.tsx",
@@ -166821,6 +167536,30 @@
     "name": "nao mostra o botao quando a lista cabe no top 5"
    },
    {
+    "file": "src/components/profile/EditarMeuPerfilDialog.test.tsx",
+    "name": "EditarMeuPerfilDialog"
+   },
+   {
+    "file": "src/components/profile/EditarMeuPerfilDialog.test.tsx",
+    "name": "abre com os valores atuais já preenchidos"
+   },
+   {
+    "file": "src/components/profile/EditarMeuPerfilDialog.test.tsx",
+    "name": "mantém Salvar desligado enquanto nada mudou"
+   },
+   {
+    "file": "src/components/profile/EditarMeuPerfilDialog.test.tsx",
+    "name": "recusa nome curto e não deixa salvar"
+   },
+   {
+    "file": "src/components/profile/EditarMeuPerfilDialog.test.tsx",
+    "name": "recusa link de foto que não é http(s)"
+   },
+   {
+    "file": "src/components/profile/EditarMeuPerfilDialog.test.tsx",
+    "name": "salva o que mudou"
+   },
+   {
     "file": "src/components/purchase-intelligence/DuplicateBlockAudit.test.tsx",
     "name": "DuplicateBlockAudit — busca e erro da consulta (etapa 106)"
    },
@@ -167153,6 +167892,22 @@
     "name": "insere com user_id do usuário logado (RLS exige user_id = auth.uid())"
    },
    {
+    "file": "src/components/revops/PipelineCoveragePanel.test.tsx",
+    "name": "PipelineCoveragePanel"
+   },
+   {
+    "file": "src/components/revops/PipelineCoveragePanel.test.tsx",
+    "name": "mostra estado vazio com ação de recálculo para gestor"
+   },
+   {
+    "file": "src/components/revops/PipelineCoveragePanel.test.tsx",
+    "name": "esconde o recálculo de quem não é admin nem gestor"
+   },
+   {
+    "file": "src/components/revops/PipelineCoveragePanel.test.tsx",
+    "name": "renderiza totais, tabela e recomendações do último lote"
+   },
+   {
     "file": "src/components/sales/SaleHUDCard.test.tsx",
     "name": "SaleHUDCard"
    },
@@ -167373,6 +168128,30 @@
     "name": "descarta resposta antiga quando o usuário troca durante o fetch"
    },
    {
+    "file": "src/components/security/SecurityEventsPanel.test.tsx",
+    "name": "SecurityEventsPanel"
+   },
+   {
+    "file": "src/components/security/SecurityEventsPanel.test.tsx",
+    "name": "avisa quando não há evento registrado"
+   },
+   {
+    "file": "src/components/security/SecurityEventsPanel.test.tsx",
+    "name": "mostra o evento com severidade, pessoa, ip e contagem"
+   },
+   {
+    "file": "src/components/security/SecurityEventsPanel.test.tsx",
+    "name": "filtra pela busca livre sem ir ao banco de novo"
+   },
+   {
+    "file": "src/components/security/SecurityEventsPanel.test.tsx",
+    "name": "manda a severidade escolhida para o hook"
+   },
+   {
+    "file": "src/components/security/SecurityEventsPanel.test.tsx",
+    "name": "mostra o erro de carregamento"
+   },
+   {
     "file": "src/components/sequences/SequenceStepCard.test.tsx",
     "name": "SequenceStepCard — nome acessível dos botões de ícone"
    },
@@ -167487,6 +168266,22 @@
    {
     "file": "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
     "name": "esconde o formulário e o remover de quem não é admin"
+   },
+   {
+    "file": "src/components/winloss/LossCoachingPanel.test.tsx",
+    "name": "LossCoachingPanel"
+   },
+   {
+    "file": "src/components/winloss/LossCoachingPanel.test.tsx",
+    "name": "mostra estado vazio quando não há perda analisada"
+   },
+   {
+    "file": "src/components/winloss/LossCoachingPanel.test.tsx",
+    "name": "esconde o botão de quem não é admin nem gestor"
+   },
+   {
+    "file": "src/components/winloss/LossCoachingPanel.test.tsx",
+    "name": "dispara a geração com a análise e o vendedor da venda"
    },
    {
     "file": "src/config/assets-referenciados.test.ts",
@@ -168139,6 +168934,18 @@
    {
     "file": "src/hooks/usePipeline.test.tsx",
     "name": "agrupa as vendas pela coluna correta do status real"
+   },
+   {
+    "file": "src/hooks/usePipelineCoverage.test.tsx",
+    "name": "usePipelineCoverage"
+   },
+   {
+    "file": "src/hooks/usePipelineCoverage.test.tsx",
+    "name": "soma a meta uma vez por vendedor e resolve o nome do dono"
+   },
+   {
+    "file": "src/hooks/usePipelineCoverage.test.tsx",
+    "name": "liga cada recomendação ao vendedor e estágio do snapshot"
    },
    {
     "file": "src/hooks/usePortfolioSettings.test.tsx",
@@ -168817,6 +169624,110 @@
     "name": "bloqueia exclusão quando há solicitações vinculadas (FK em cascata)"
    },
    {
+    "file": "src/hooks/admin/useDeletedRecords.test.tsx",
+    "name": "useDeletedRecords"
+   },
+   {
+    "file": "src/hooks/admin/useDeletedRecords.test.tsx",
+    "name": "chama a RPC com a tabela e o limite e enriquece o rótulo quando a linha é visível"
+   },
+   {
+    "file": "src/hooks/admin/useDeletedRecords.test.tsx",
+    "name": "usa contact_name como rótulo em atividades"
+   },
+   {
+    "file": "src/hooks/admin/useDeletedRecords.test.tsx",
+    "name": "useRestoreDeletedRecord"
+   },
+   {
+    "file": "src/hooks/admin/useDeletedRecords.test.tsx",
+    "name": "manda p_user_id do usuário logado e avisa o sucesso"
+   },
+   {
+    "file": "src/hooks/admin/useDeletedRecords.test.tsx",
+    "name": "traduz o guard forbidden do banco"
+   },
+   {
+    "file": "src/hooks/admin/useExternalSellerMap.test.tsx",
+    "name": "useExternalSellerMap"
+   },
+   {
+    "file": "src/hooks/admin/useExternalSellerMap.test.tsx",
+    "name": "resolve o nome do vendedor do CRM no de-para"
+   },
+   {
+    "file": "src/hooks/admin/useExternalSellerMap.test.tsx",
+    "name": "useUnmappedInboundSellers"
+   },
+   {
+    "file": "src/hooks/admin/useExternalSellerMap.test.tsx",
+    "name": "ignora quem já tem vínculo, agrupa por e-mail e conta orçamentos"
+   },
+   {
+    "file": "src/hooks/admin/useExternalSellerMap.test.tsx",
+    "name": "useLinkExternalSeller"
+   },
+   {
+    "file": "src/hooks/admin/useExternalSellerMap.test.tsx",
+    "name": "faz upsert na chave única com o e-mail em minúsculas"
+   },
+   {
+    "file": "src/hooks/admin/useJsonbPiiScan.test.tsx",
+    "name": "useJsonbPiiScan"
+   },
+   {
+    "file": "src/hooks/admin/useJsonbPiiScan.test.tsx",
+    "name": "manda a prévia com p_dry_run true e omite os campos vazios"
+   },
+   {
+    "file": "src/hooks/admin/useJsonbPiiScan.test.tsx",
+    "name": "manda p_dry_run false quando a aplicação é confirmada"
+   },
+   {
+    "file": "src/hooks/admin/useJsonbPiiScan.test.tsx",
+    "name": "traduz o forbidden da RPC em recado de permissão"
+   },
+   {
+    "file": "src/hooks/admin/useJsonbPiiScan.test.tsx",
+    "name": "exige pelo menos um identificador, ignorando espaços"
+   },
+   {
+    "file": "src/hooks/admin/useJsonbPiiScan.test.tsx",
+    "name": "normaliza o jsonb da RPC sem quebrar com campo faltando"
+   },
+   {
+    "file": "src/hooks/admin/useJsonbPiiScan.test.tsx",
+    "name": "ordena tabelas da mais afetada para a menos e erros por nome"
+   },
+   {
+    "file": "src/hooks/admin/usePlatformDiagnostics.test.tsx",
+    "name": "usePlatformDiagnostics"
+   },
+   {
+    "file": "src/hooks/admin/usePlatformDiagnostics.test.tsx",
+    "name": "lê os jobs agendados pela RPC fn_list_cron_jobs"
+   },
+   {
+    "file": "src/hooks/admin/usePlatformDiagnostics.test.tsx",
+    "name": "devolve a primeira linha de fn_admin_wal_health, ou null quando vem vazio"
+   },
+   {
+    "file": "src/hooks/admin/usePlatformDiagnostics.test.tsx",
+    "name": "converte schema_name e function_name, que vêm como "
+   },
+   {
+    "file": "src/hooks/admin/usePlatformDiagnostics.test.tsx",
+    "name": "passa o limite pedido para admin_top_queries"
+   },
+   {
+    "file": "src/hooks/admin/usePlatformDiagnostics.test.tsx",
+    "name": "traduz o 42501 da RPC em recado de permissão"
+   },
+   {
+    "file": "src/hooks/admin/usePlatformDiagnostics.test.tsx",
+    "name": "marca para revisão função executável por visitante ou sem search_path fixo"
+   },
+   {
     "file": "src/hooks/admin/useQuoteToSaleInvariants.test.ts",
     "name": "listarProblemas — invariantes de cotação → pedido"
    },
@@ -169185,6 +170096,18 @@
     "name": "useTodaysQuoteCadenceTasks não conta tarefa de cadência pausada no badge do topo"
    },
    {
+    "file": "src/hooks/conversation-intelligence/useConversationScoreboard.test.tsx",
+    "name": "useConversationScoreboard"
+   },
+   {
+    "file": "src/hooks/conversation-intelligence/useConversationScoreboard.test.tsx",
+    "name": "calcula % positivo por analista e resolve o nome do vendedor"
+   },
+   {
+    "file": "src/hooks/conversation-intelligence/useConversationScoreboard.test.tsx",
+    "name": "pondera as médias da equipe pelo volume de cada analista"
+   },
+   {
     "file": "src/hooks/conversational/useCompetitorMarketIntel.test.tsx",
     "name": "useCompetitorMarketIntel"
    },
@@ -169275,6 +170198,90 @@
    {
     "file": "src/hooks/crm/useClientPortfolio.test.tsx",
     "name": "usa a RPC de atribuição manual, que é idempotente e registra auditoria no banco"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "useExpansionPlaybooks"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "lê os playbooks cadastrados"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "useAccountTiers"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "devolve as faixas distintas das contas, ordenadas e sem vazio"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "useSavePlaybook"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "faz insert quando não há id"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "faz update filtrando pelo id quando está editando"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "traduz a recusa da RLS"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "useTogglePlaybook e useDeletePlaybook"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "ativa pelo id"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "exclui pelo id"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "descreverConfig e gatilhoInerte"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "descreve cada gatilho conhecido"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+    "name": "marca como inerte o gatilho que o detector não avalia"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.test.tsx",
+    "name": "useOnboardingJourneys"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.test.tsx",
+    "name": "ordena etapas por order_index e calcula o progresso real"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.test.tsx",
+    "name": "useStartOnboarding"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.test.tsx",
+    "name": "cria a jornada com dono e o roteiro padrão de 6 etapas"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.test.tsx",
+    "name": "useToggleOnboardingStep"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.test.tsx",
+    "name": "fecha a jornada quando a última etapa é marcada"
+   },
+   {
+    "file": "src/hooks/customer-success/useOnboardingJourneys.test.tsx",
+    "name": "volta a jornada para não iniciada quando nenhuma etapa fica marcada"
    },
    {
     "file": "src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx",
@@ -169677,6 +170684,38 @@
     "name": "não chama a RPC sem jobId nem quando desabilitado"
    },
    {
+    "file": "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
+    "name": "resumirTendencia"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
+    "name": "devolve estável e nulos quando não há pontos"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
+    "name": "marca subiu quando o último score é maior que o primeiro"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
+    "name": "marca caiu quando o engajamento regride"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
+    "name": "useEmailEngagementScoreHistory"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
+    "name": "não consulta nada sem negócio escolhido"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
+    "name": "converte as linhas do banco em tendência ordenada"
+   },
+   {
+    "file": "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
+    "name": "propaga erro do banco"
+   },
+   {
     "file": "src/hooks/forecast/useScenarioBaseline.test.tsx",
     "name": "computeScenarioBaseline"
    },
@@ -169695,6 +170734,42 @@
    {
     "file": "src/hooks/forecast/useScenarioBaseline.test.tsx",
     "name": "consulta sales ganhas/perdidas não excluídas e agrega o resultado"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+    "name": "avancoValido"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+    "name": "aceita só inteiro de 1 a 100"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+    "name": "traduz a recusa da guarda da RPC"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+    "name": "traduz o limite de incremento"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+    "name": "cai no texto genérico sem mensagem"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+    "name": "useIncrementGoalProgress"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+    "name": "chama increment_goal_progress com o id e o avanço"
+   },
+   {
+    "file": "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+    "name": "avisa o vendedor quando a meta não é dele"
    },
    {
     "file": "src/hooks/gamification/useLeagues.test.tsx",
@@ -169847,6 +170922,46 @@
    {
     "file": "src/hooks/playbooks/usePlaybookMutations.test.tsx",
     "name": "não insere se a consulta do vendedor falhar"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+    "name": "nomeValido"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+    "name": "exige de 2 a 120 caracteres sem contar espaços nas pontas"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+    "name": "urlDeAvatarValida"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+    "name": "aceita vazio e http(s), recusa javascript: e texto solto"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+    "name": "explica o bloqueio de RLS em texto de negócio"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+    "name": "cai no texto genérico sem mensagem"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+    "name": "useUpdateOwnProfile"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+    "name": "chama update_own_profile e não envia campo em branco"
+   },
+   {
+    "file": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+    "name": "avisa o usuário quando a RPC recusa"
    },
    {
     "file": "src/hooks/race/rivalidades.test.ts",
@@ -170377,6 +171492,26 @@
     "name": "propaga erro da RPC e não consulta quando desabilitado"
    },
    {
+    "file": "src/hooks/security/useSecurityEvents.test.tsx",
+    "name": "useSecurityEvents"
+   },
+   {
+    "file": "src/hooks/security/useSecurityEvents.test.tsx",
+    "name": "resolve o nome de quem causou o evento e mantém Sistema quando não há usuário"
+   },
+   {
+    "file": "src/hooks/security/useSecurityEvents.test.tsx",
+    "name": "aplica o filtro de severidade na consulta"
+   },
+   {
+    "file": "src/hooks/security/useSecurityEvents.test.tsx",
+    "name": "contarPorSeveridade"
+   },
+   {
+    "file": "src/hooks/security/useSecurityEvents.test.tsx",
+    "name": "conta por severidade e ignora valor fora do CHECK do banco"
+   },
+   {
     "file": "src/hooks/suppliers/useSupplierMutations.test.tsx",
     "name": "useSupplierMutations — produtos do fornecedor"
    },
@@ -170515,6 +171650,30 @@
    {
     "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
     "name": "remove pelo id"
+   },
+   {
+    "file": "src/hooks/win-loss/useLossCoaching.test.tsx",
+    "name": "useLostAnalyses"
+   },
+   {
+    "file": "src/hooks/win-loss/useLossCoaching.test.tsx",
+    "name": "resolve vendedor da perda pelo sale_id"
+   },
+   {
+    "file": "src/hooks/win-loss/useLossCoaching.test.tsx",
+    "name": "marca perda sem vendedor sem quebrar a lista"
+   },
+   {
+    "file": "src/hooks/win-loss/useLossCoaching.test.tsx",
+    "name": "useGenerateLossCoaching"
+   },
+   {
+    "file": "src/hooks/win-loss/useLossCoaching.test.tsx",
+    "name": "desembrulha o envelope de sucesso da edge function"
+   },
+   {
+    "file": "src/hooks/win-loss/useLossCoaching.test.tsx",
+    "name": "propaga a mensagem do envelope de erro"
    },
    {
     "file": "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
@@ -172367,6 +173526,18 @@
    {
     "file": "src/pages/Notificacoes.test.tsx",
     "name": "sem configuracao e sem evento mantem os estados vazios"
+   },
+   {
+    "file": "src/pages/OnboardingTracking.test.tsx",
+    "name": "OnboardingTracking"
+   },
+   {
+    "file": "src/pages/OnboardingTracking.test.tsx",
+    "name": "mostra estado vazio quando não há jornada no banco"
+   },
+   {
+    "file": "src/pages/OnboardingTracking.test.tsx",
+    "name": "marca a etapa pela jornada real ao clicar no checkbox"
    },
    {
     "file": "src/pages/Orcamentos.test.tsx",
@@ -175817,6 +176988,10 @@
     "call": "notify_stagnant_deals"
    },
    {
+    "file": "src/hooks/usePipelineCoverage.ts",
+    "call": "invoke("
+   },
+   {
     "file": "src/hooks/usePredictiveIntelligence.ts",
     "call": "invoke("
    },
@@ -176158,6 +177333,10 @@
    },
    {
     "file": "src/hooks/win-loss/useInsightExplanation.ts",
+    "call": "invoke("
+   },
+   {
+    "file": "src/hooks/win-loss/useLossCoaching.ts",
     "call": "invoke("
    },
    {
@@ -199330,6 +200509,10 @@
     "limit": "1"
    },
    {
+    "file": "src/hooks/usePipelineCoverage.ts",
+    "limit": "1"
+   },
+   {
     "file": "src/hooks/usePriceHistory.ts",
     "limit": "100"
    },
@@ -199384,6 +200567,10 @@
    {
     "file": "src/hooks/admin/useAdminStats.ts",
     "limit": "5"
+   },
+   {
+    "file": "src/hooks/admin/useExternalSellerMap.ts",
+    "limit": "500"
    },
    {
     "file": "src/hooks/admin/useUsageAnalytics.ts",
@@ -199452,6 +200639,10 @@
    {
     "file": "src/hooks/customer-success/useAgendarRetencao.ts",
     "limit": "1"
+   },
+   {
+    "file": "src/hooks/customer-success/useExpansionPlaybooks.ts",
+    "limit": "1000"
    },
    {
     "file": "src/hooks/deal-intelligence/useCommitteeCoverage.ts",
@@ -202920,6 +204111,7 @@
       "compara:src/hooks/bi/useChurnTaskCompletion.ts",
       "compara:src/hooks/cadences/useABTests.ts",
       "compara:src/hooks/cadences/useQuoteCadenceComparison.ts",
+      "compara:src/hooks/customer-success/useOnboardingJourneys.ts",
       "compara:src/hooks/follow-up/useFollowUpData.ts",
       "compara:src/hooks/useSDRMetrics.ts",
       "compara:src/pages/AdminSolicitacoesTitular.tsx",
@@ -202953,7 +204145,6 @@
       "escreve:src/hooks/calendar/useAgendaEvents.ts",
       "escreve:src/hooks/tasks/useTaskMutations.ts",
       "escreve:src/pages/CompetitiveSeasonsAdmin.tsx",
-      "escreve:src/pages/OnboardingTracking.tsx",
       "escreve:supabase/functions/_shared/deal-probability-calc_test.ts",
       "escreve:supabase/functions/behavioral-analysis/index.ts",
       "escreve:supabase/functions/email-bulk-send/index.ts",
@@ -203067,7 +204258,8 @@
      ],
      "scheduled": [
       "compara:src/components/coaching/sessions/CoachingSessionPlanner.tsx",
-      "compara:src/hooks/email/failedDraftsHelpers.ts"
+      "compara:src/hooks/email/failedDraftsHelpers.ts",
+      "escreve:supabase/functions/generate-loss-coaching/index.ts"
      ],
      "won": [
       "compara:src/components/competitive/PerformanceBets.tsx",
@@ -203205,7 +204397,7 @@
       "compara:src/pages/OnboardingTracking.tsx",
       "compara:supabase/functions/customer-success-360/index.ts",
       "escreve:src/components/dashboard/MyAssignedTasks.tsx",
-      "escreve:src/pages/OnboardingTracking.tsx",
+      "escreve:src/hooks/customer-success/useOnboardingJourneys.ts",
       "escreve:supabase/functions/onboarding-launcher/index.ts"
      ],
      "high": [
@@ -210146,7 +211338,14 @@
    "scripts/seed-race-cars.ts",
    "scripts/seed-real-people.ts",
    "scripts/supabase_snapshot/snapshot.py",
+   "src/components/admin/JsonbPiiScanPanel.test.tsx",
+   "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
+   "src/components/admin/PlatformDiagnosticsPanel.tsx",
    "src/hooks/activities/activitiesSoftDelete.guard.test.ts",
+   "src/hooks/admin/useJsonbPiiScan.test.tsx",
+   "src/hooks/admin/useJsonbPiiScan.ts",
+   "src/hooks/admin/usePlatformDiagnostics.test.tsx",
+   "src/hooks/admin/usePlatformDiagnostics.ts",
    "src/hooks/engagement/useEngagementScore.ts",
    "src/test/security/fn-cleanup-webhook-dedupe-privileges.test.ts",
    "supabase/functions/_shared/alert-escalation.ts",
@@ -239462,6 +240661,13 @@
    },
    {
     "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "src/hooks/admin/useDeletedRecords.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
     "msg": "3 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "src/hooks/win-loss/useInsightComments.ts"
@@ -243451,6 +244657,26 @@
     "invoke("
    ]
   },
+  "src/components/admin/DeletedRecordsPanel.test.tsx": {
+   "path": "src/components/admin/DeletedRecordsPanel.test.tsx",
+   "lines": 112,
+   "is_test": true,
+   "tests": [
+    "DeletedRecordsPanel",
+    "avisa quando a lixeira da tabela está vazia",
+    "mostra o rótulo, quem apagou e o motivo, e restaura pelo id",
+    "cai para o id curto quando a RLS esconde o nome do registro",
+    "troca a tabela consultada pelo seletor",
+    "mostra o erro de carregamento"
+   ]
+  },
+  "src/components/admin/DeletedRecordsPanel.tsx": {
+   "path": "src/components/admin/DeletedRecordsPanel.tsx",
+   "lines": 148,
+   "exports": [
+    "function DeletedRecordsPanel"
+   ]
+  },
   "src/components/admin/ExternalDBSettings.tsx": {
    "path": "src/components/admin/ExternalDBSettings.tsx",
    "lines": 132,
@@ -243474,6 +244700,39 @@
     "function InboundReplyLogPanel"
    ]
   },
+  "src/components/admin/JsonbPiiScanPanel.test.tsx": {
+   "path": "src/components/admin/JsonbPiiScanPanel.test.tsx",
+   "lines": 194,
+   "is_test": true,
+   "tests": [
+    "JsonbPiiScanPanel",
+    "só libera a varredura depois de um identificador",
+    "a prévia mostra por tabela e deixa claro que nada foi alterado",
+    "não oferece aplicar sem prévia, e só aplica após confirmar",
+    "mostra as tabelas que a varredura não conseguiu ler",
+    "avisa quem não é admin em vez de mostrar erro cru do banco",
+    "avisa quando o titular não tem dado em campo livre",
+    "descarta o resultado quando o identificador muda, para não aplicar prévia velha"
+   ],
+   "uses_service_role": true
+  },
+  "src/components/admin/JsonbPiiScanPanel.tsx": {
+   "path": "src/components/admin/JsonbPiiScanPanel.tsx",
+   "lines": 274,
+   "exports": [
+    "function JsonbPiiScanPanel"
+   ],
+   "errors": [
+    ";\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from "
+   ],
+   "html_constraints": [
+    {
+     "field": "pii-email",
+     "rules": "type=email"
+    }
+   ],
+   "doc": "JsonbPiiScanPanel — varredura de PII em campos livres (JSONB) para o fluxo LGPD do titular. Consome a RPC `anonymize_jsonb_pii`, que existia no banco sem nenhuma tela. Fluxo obrigatório: prévia (p_dry_run=true) → confirmação → aplicar (p_dry_run=false). O botão de aplicar só aparece depois de uma pr …"
+  },
   "src/components/admin/MergeConflictsResolver.tsx": {
    "path": "src/components/admin/MergeConflictsResolver.tsx",
    "lines": 184,
@@ -243491,6 +244750,34 @@
     "DEV",
     "MODE"
    ]
+  },
+  "src/components/admin/PlatformDiagnosticsPanel.test.tsx": {
+   "path": "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
+   "lines": 162,
+   "is_test": true,
+   "cron": [
+    "45 6 * * *"
+   ],
+   "tests": [
+    "PlatformDiagnosticsPanel",
+    "mostra tamanho do banco, job desligado e função para revisar",
+    "lista a consulta mais cara com média e pior tempo",
+    "mostra recado de permissão quando a RPC de consultas nega acesso",
+    "mostra estado vazio por seção quando o banco não devolve nada"
+   ],
+   "uses_service_role": true
+  },
+  "src/components/admin/PlatformDiagnosticsPanel.tsx": {
+   "path": "src/components/admin/PlatformDiagnosticsPanel.tsx",
+   "lines": 305,
+   "exports": [
+    "function PlatformDiagnosticsPanel"
+   ],
+   "rule_comments": [
+    "três primeiras devolvem vazio e a quarta devolve erro de permissão."
+   ],
+   "doc": "PlatformDiagnosticsPanel — tela para as quatro RPCs de diagnóstico que o banco já expunha sem nenhuma chamada no front: jobs do pg_cron, saúde de WAL e transações, exposição de funções SECURITY DEFINER e consultas mais caras. Admin-only pela própria RPC (has_role / 42501). Para quem não é admin, as …",
+   "uses_service_role": true
   },
   "src/components/admin/QuoteSyncLogsPanel.tsx": {
    "path": "src/components/admin/QuoteSyncLogsPanel.tsx",
@@ -243554,6 +244841,25 @@
    ],
    "errors": [
     " className="
+   ]
+  },
+  "src/components/admin/SellerMapPanel.test.tsx": {
+   "path": "src/components/admin/SellerMapPanel.test.tsx",
+   "lines": 101,
+   "is_test": true,
+   "tests": [
+    "SellerMapPanel",
+    "avisa quando todos os e-mails já têm vínculo",
+    "lista o e-mail pendente e só libera o botão depois de escolher o vendedor",
+    "remove o vínculo pelo id da linha",
+    "mostra o erro de carregamento"
+   ]
+  },
+  "src/components/admin/SellerMapPanel.tsx": {
+   "path": "src/components/admin/SellerMapPanel.tsx",
+   "lines": 219,
+   "exports": [
+    "function SellerMapPanel"
    ]
   },
   "src/components/admin/SemanticReindexPanel.tsx": {
@@ -248315,7 +249621,7 @@
   },
   "src/components/competitive/ProgressiveGoals.tsx": {
    "path": "src/components/competitive/ProgressiveGoals.tsx",
-   "lines": 165,
+   "lines": 174,
    "exports": [
     "const ProgressiveGoals"
    ],
@@ -248331,6 +249637,31 @@
    ],
    "percents": [
     "transition={{ delay: i * 0.05 }}"
+   ]
+  },
+  "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx": {
+   "path": "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
+   "lines": 63,
+   "is_test": true,
+   "tests": [
+    "RegistrarAvancoMetaDialog",
+    "abre com avanço 1 e mostra o progresso previsto",
+    "recusa avanço acima de 100",
+    "recusa zero",
+    "registra o avanço informado"
+   ]
+  },
+  "src/components/competitive/RegistrarAvancoMetaDialog.tsx": {
+   "path": "src/components/competitive/RegistrarAvancoMetaDialog.tsx",
+   "lines": 109,
+   "exports": [
+    "function RegistrarAvancoMetaDialog"
+   ],
+   "html_constraints": [
+    {
+     "field": "avanco-meta",
+     "rules": "type=number, min=AVANCO_MINIMO, max=AVANCO_MAXIMO"
+    }
    ]
   },
   "src/components/competitive/SeasonAndPowerUps.tsx": {
@@ -248764,9 +250095,27 @@
     "function CompetitorsAdminDialog"
    ]
   },
+  "src/components/conversational/ConversationScoreboardPanel.test.tsx": {
+   "path": "src/components/conversational/ConversationScoreboardPanel.test.tsx",
+   "lines": 74,
+   "is_test": true,
+   "tests": [
+    "ConversationScoreboardPanel",
+    "mostra estado vazio quando ninguém analisou conversa",
+    "lista o analista com o percentual positivo e as médias",
+    "mostra o erro de carregamento"
+   ]
+  },
+  "src/components/conversational/ConversationScoreboardPanel.tsx": {
+   "path": "src/components/conversational/ConversationScoreboardPanel.tsx",
+   "lines": 130,
+   "exports": [
+    "function ConversationScoreboardPanel"
+   ]
+  },
   "src/components/conversational/ConversationalIntelligenceHub.test.tsx": {
    "path": "src/components/conversational/ConversationalIntelligenceHub.test.tsx",
-   "lines": 70,
+   "lines": 73,
    "is_test": true,
    "tests": [
     "ConversationalIntelligenceHub — KPIs",
@@ -248775,7 +250124,7 @@
   },
   "src/components/conversational/ConversationalIntelligenceHub.tsx": {
    "path": "src/components/conversational/ConversationalIntelligenceHub.tsx",
-   "lines": 620,
+   "lines": 625,
    "exports": [
     "const ConversationalIntelligenceHub"
    ],
@@ -249497,7 +250846,7 @@
   },
   "src/components/customer-success/CS360Tabs.tsx": {
    "path": "src/components/customer-success/CS360Tabs.tsx",
-   "lines": 509,
+   "lines": 514,
    "exports": [
     "function CS360Tabs"
    ],
@@ -249657,6 +251006,38 @@
    "percents": [
     "transition={{ delay: i * 0.05 }}",
     "transition={{ duration: 1, delay: i * 0.1 }}"
+   ]
+  },
+  "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx": {
+   "path": "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
+   "lines": 144,
+   "is_test": true,
+   "tests": [
+    "ExpansionPlaybooksPanel",
+    "avisa que sem playbook a detecção não cria oportunidade",
+    "lista o playbook com o gatilho em português e a ação sugerida",
+    "marca o playbook cujo gatilho o detector não avalia",
+    "desativa pelo switch da linha",
+    "cria playbook com o trigger_config no formato que o detector lê",
+    "pede confirmação antes de excluir",
+    "mostra o erro de carregamento"
+   ]
+  },
+  "src/components/customer-success/ExpansionPlaybooksPanel.tsx": {
+   "path": "src/components/customer-success/ExpansionPlaybooksPanel.tsx",
+   "lines": 457,
+   "exports": [
+    "function ExpansionPlaybooksPanel"
+   ],
+   "html_constraints": [
+    {
+     "field": "pb-min-score",
+     "rules": "min, type=number, min"
+    },
+    {
+     "field": "pb-min-adoption",
+     "rules": "min, type=number, min"
+    }
    ]
   },
   "src/components/customer-success/HelpdeskConnectorPanel.tsx": {
@@ -251943,6 +253324,34 @@
    "lines": 64,
    "exports": [
     "function EngagementLeaderboard"
+   ]
+  },
+  "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx": {
+   "path": "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+   "lines": 69,
+   "is_test": true,
+   "tests": [
+    "mensagemDeErro",
+    "traduz bloqueio de RLS",
+    "cai no texto genérico sem mensagem",
+    "faixaAtual",
+    "aceita faixas conhecidas e cai em cold no resto",
+    "EngagementScoreTrendCard",
+    "pede para escolher um negócio antes de qualquer gráfico",
+    "mostra o título da tela",
+    "oferece os dois filtros de período"
+   ]
+  },
+  "src/components/engagement/EmailScore/EngagementScoreTrendCard.tsx": {
+   "path": "src/components/engagement/EmailScore/EngagementScoreTrendCard.tsx",
+   "lines": 177,
+   "exports": [
+    "function mensagemDeErro",
+    "function faixaAtual",
+    "function EngagementScoreTrendCard"
+   ],
+   "errors": [
+    ";\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from "
    ]
   },
   "src/components/engagement/EmailScore/engagementScoreHelpers.ts": {
@@ -255253,6 +256662,26 @@
     }
    ]
   },
+  "src/components/profile/EditarMeuPerfilDialog.test.tsx": {
+   "path": "src/components/profile/EditarMeuPerfilDialog.test.tsx",
+   "lines": 70,
+   "is_test": true,
+   "tests": [
+    "EditarMeuPerfilDialog",
+    "abre com os valores atuais já preenchidos",
+    "mantém Salvar desligado enquanto nada mudou",
+    "recusa nome curto e não deixa salvar",
+    "recusa link de foto que não é http(s)",
+    "salva o que mudou"
+   ]
+  },
+  "src/components/profile/EditarMeuPerfilDialog.tsx": {
+   "path": "src/components/profile/EditarMeuPerfilDialog.tsx",
+   "lines": 120,
+   "exports": [
+    "function EditarMeuPerfilDialog"
+   ]
+  },
   "src/components/profile/MyRaceCarMiniCard.tsx": {
    "path": "src/components/profile/MyRaceCarMiniCard.tsx",
    "lines": 92,
@@ -257976,9 +259405,27 @@
     }
    ]
   },
+  "src/components/revops/PipelineCoveragePanel.test.tsx": {
+   "path": "src/components/revops/PipelineCoveragePanel.test.tsx",
+   "lines": 104,
+   "is_test": true,
+   "tests": [
+    "PipelineCoveragePanel",
+    "mostra estado vazio com ação de recálculo para gestor",
+    "esconde o recálculo de quem não é admin nem gestor",
+    "renderiza totais, tabela e recomendações do último lote"
+   ]
+  },
+  "src/components/revops/PipelineCoveragePanel.tsx": {
+   "path": "src/components/revops/PipelineCoveragePanel.tsx",
+   "lines": 317,
+   "exports": [
+    "function PipelineCoveragePanel"
+   ]
+  },
   "src/components/revops/RevOpsHub.tsx": {
    "path": "src/components/revops/RevOpsHub.tsx",
-   "lines": 305,
+   "lines": 311,
    "exports": [
     "function RevOpsHub"
    ]
@@ -259642,6 +261089,32 @@
     {
      "field": "password",
      "rules": "type=password"
+    }
+   ]
+  },
+  "src/components/security/SecurityEventsPanel.test.tsx": {
+   "path": "src/components/security/SecurityEventsPanel.test.tsx",
+   "lines": 104,
+   "is_test": true,
+   "tests": [
+    "SecurityEventsPanel",
+    "avisa quando não há evento registrado",
+    "mostra o evento com severidade, pessoa, ip e contagem",
+    "filtra pela busca livre sem ir ao banco de novo",
+    "manda a severidade escolhida para o hook",
+    "mostra o erro de carregamento"
+   ]
+  },
+  "src/components/security/SecurityEventsPanel.tsx": {
+   "path": "src/components/security/SecurityEventsPanel.tsx",
+   "lines": 177,
+   "exports": [
+    "function SecurityEventsPanel"
+   ],
+   "params": [
+    {
+     "name": "TODAS",
+     "value": "'todas'"
     }
    ]
   },
@@ -262317,6 +263790,24 @@
    "exports": [
     "interface InsightsDaLateralProps",
     "function InsightsDaLateral"
+   ]
+  },
+  "src/components/winloss/LossCoachingPanel.test.tsx": {
+   "path": "src/components/winloss/LossCoachingPanel.test.tsx",
+   "lines": 74,
+   "is_test": true,
+   "tests": [
+    "LossCoachingPanel",
+    "mostra estado vazio quando não há perda analisada",
+    "esconde o botão de quem não é admin nem gestor",
+    "dispara a geração com a análise e o vendedor da venda"
+   ]
+  },
+  "src/components/winloss/LossCoachingPanel.tsx": {
+   "path": "src/components/winloss/LossCoachingPanel.tsx",
+   "lines": 153,
+   "exports": [
+    "function LossCoachingPanel"
    ]
   },
   "src/components/workflows/InspetorDeNo.tsx": {
@@ -266787,6 +268278,112 @@
     "useMoveDeal"
    ]
   },
+  "src/hooks/usePipelineCoverage.test.tsx": {
+   "path": "src/hooks/usePipelineCoverage.test.tsx",
+   "lines": 138,
+   "is_test": true,
+   "params": [
+    {
+     "name": "CALCULATED_AT",
+     "value": "'2026-12-05T12:00:00.000Z'"
+    }
+   ],
+   "rule_comments": [
+    "v1 aparece em dois estágios com quota 100000: não deve virar 200000."
+   ],
+   "tests": [
+    "usePipelineCoverage",
+    "soma a meta uma vez por vendedor e resolve o nome do dono",
+    "liga cada recomendação ao vendedor e estágio do snapshot"
+   ]
+  },
+  "src/hooks/usePipelineCoverage.ts": {
+   "path": "src/hooks/usePipelineCoverage.ts",
+   "lines": 231,
+   "exports": [
+    "type CoverageHealth",
+    "interface CoverageSnapshot",
+    "interface CoverageRecommendation",
+    "interface PipelineCoverageData",
+    "function usePipelineCoverage",
+    "function useRunPipelineCoverage",
+    "function useMarkCoverageRecommendation"
+   ],
+   "tables": [
+    {
+     "table": "pipeline_coverage_snapshots",
+     "op": "select"
+    },
+    {
+     "table": "pipeline_coverage_snapshots",
+     "op": "select"
+    },
+    {
+     "table": "salespeople_public",
+     "op": "select"
+    },
+    {
+     "table": "pipeline_coverage_recommendations",
+     "op": "select"
+    },
+    {
+     "table": "pipeline_coverage_recommendations",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "pipeline_coverage_snapshots": [
+     "calculated_at",
+     "coverage_ratio",
+     "deals_count",
+     "gap_to_target",
+     "health",
+     "id",
+     "owner_id",
+     "period_end",
+     "period_start",
+     "pipeline_amount",
+     "quota_amount",
+     "stage",
+     "target_ratio",
+     "weighted_pipeline"
+    ],
+    "salespeople_public": [
+     "id",
+     "name"
+    ],
+    "pipeline_coverage_recommendations": [
+     "acted_on",
+     "action",
+     "ai_generated",
+     "expected_impact_amount",
+     "id",
+     "priority",
+     "snapshot_id",
+     "title"
+    ]
+   },
+   "invokes": [
+    "analyze-pipeline-coverage"
+   ],
+   "enums": [
+    {
+     "name": "CoverageHealth",
+     "values": "critical | weak | healthy | strong"
+    }
+   ],
+   "hooks": [
+    "usePipelineCoverage",
+    "useRunPipelineCoverage",
+    "useMarkCoverageRecommendation"
+   ],
+   "side_effects": [
+    "invoke("
+   ],
+   "pagination": [
+    "1"
+   ]
+  },
   "src/hooks/usePipelineVelocity.ts": {
    "path": "src/hooks/usePipelineVelocity.ts",
    "lines": 152,
@@ -268596,18 +270193,39 @@
   },
   "src/hooks/useStagnantTasks.ts": {
    "path": "src/hooks/useStagnantTasks.ts",
-   "lines": 49,
+   "lines": 134,
    "exports": [
-    "function useCreateStagnantTasks"
+    "function useCreateStagnantTasks",
+    "interface StagnantDeal",
+    "interface StagnantAnalysis",
+    "function useStagnantDeals",
+    "function useMarkDealsReviewed"
    ],
+   "tables": [
+    {
+     "table": "sales",
+     "op": "select,update"
+    }
+   ],
+   "table_cols": {
+    "sales": [
+     "id"
+    ]
+   },
    "invokes": [
     "create-stagnant-tasks"
    ],
    "errors": [
-    "Erro ao criar tarefas"
+    "Erro ao criar tarefas",
+    "Erro ao marcar como revisado"
+   ],
+   "rule_comments": [
+    "* F2403 — lista de deals esquecidos (parado alem do limite) sem criar nada."
    ],
    "hooks": [
-    "useCreateStagnantTasks"
+    "useCreateStagnantTasks",
+    "useStagnantDeals",
+    "useMarkDealsReviewed"
    ],
    "side_effects": [
     "invoke("
@@ -270780,6 +272398,145 @@
     "useAnonymizeDataSubject"
    ]
   },
+  "src/hooks/admin/useDeletedRecords.test.tsx": {
+   "path": "src/hooks/admin/useDeletedRecords.test.tsx",
+   "lines": 151,
+   "is_test": true,
+   "tests": [
+    "useDeletedRecords",
+    "chama a RPC com a tabela e o limite e enriquece o rótulo quando a linha é visível",
+    "usa contact_name como rótulo em atividades",
+    "useRestoreDeletedRecord",
+    "manda p_user_id do usuário logado e avisa o sucesso",
+    "traduz o guard forbidden do banco"
+   ]
+  },
+  "src/hooks/admin/useDeletedRecords.ts": {
+   "path": "src/hooks/admin/useDeletedRecords.ts",
+   "lines": 173,
+   "exports": [
+    "const SOFT_DELETE_TABLES",
+    "type SoftDeleteTable",
+    "const TABLE_LABELS",
+    "interface DeletedRecord",
+    "function useDeletedRecords",
+    "function useRestoreDeletedRecord"
+   ],
+   "tables": [
+    {
+     "table": "activities",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "activities": [
+     "contact_name",
+     "deleted_at",
+     "id"
+    ]
+   },
+   "dyn_from": 1,
+   "rpc": [
+    "get_deleted_records",
+    "restore_deleted_record"
+   ],
+   "errors": [
+    "actor_mismatch"
+   ],
+   "enums": [
+    {
+     "name": "SOFT_DELETE_TABLES",
+     "values": "'clients', 'activities', 'products', 'suppliers', 'teams',"
+    }
+   ],
+   "hooks": [
+    "useDeletedRecords",
+    "useRestoreDeletedRecord"
+   ]
+  },
+  "src/hooks/admin/useExternalSellerMap.test.tsx": {
+   "path": "src/hooks/admin/useExternalSellerMap.test.tsx",
+   "lines": 139,
+   "is_test": true,
+   "tests": [
+    "useExternalSellerMap",
+    "resolve o nome do vendedor do CRM no de-para",
+    "useUnmappedInboundSellers",
+    "ignora quem já tem vínculo, agrupa por e-mail e conta orçamentos",
+    "useLinkExternalSeller",
+    "faz upsert na chave única com o e-mail em minúsculas"
+   ]
+  },
+  "src/hooks/admin/useExternalSellerMap.ts": {
+   "path": "src/hooks/admin/useExternalSellerMap.ts",
+   "lines": 170,
+   "exports": [
+    "interface SellerMapRow",
+    "interface UnmappedSeller",
+    "function useExternalSellerMap",
+    "function useUnmappedInboundSellers",
+    "function useLinkExternalSeller",
+    "function useUnlinkExternalSeller"
+   ],
+   "tables": [
+    {
+     "table": "external_seller_map",
+     "op": "select"
+    },
+    {
+     "table": "salespeople_public",
+     "op": "select"
+    },
+    {
+     "table": "quotes_inbound",
+     "op": "select"
+    },
+    {
+     "table": "external_seller_map",
+     "op": "select"
+    },
+    {
+     "table": "external_seller_map",
+     "op": "upsert"
+    },
+    {
+     "table": "external_seller_map",
+     "op": "delete"
+    }
+   ],
+   "table_cols": {
+    "external_seller_map": [
+     "external_email",
+     "external_id",
+     "external_name",
+     "external_source",
+     "id",
+     "salesperson_id",
+     "updated_at"
+    ],
+    "salespeople_public": [
+     "id",
+     "name"
+    ],
+    "quotes_inbound": [
+     "seller_email",
+     "source"
+    ]
+   },
+   "errors": [
+    "Erro ao remover vínculo: ${e.message}",
+    "Erro ao salvar vínculo: ${e.message}"
+   ],
+   "hooks": [
+    "useExternalSellerMap",
+    "useUnmappedInboundSellers",
+    "useLinkExternalSeller",
+    "useUnlinkExternalSeller"
+   ],
+   "pagination": [
+    "500"
+   ]
+  },
   "src/hooks/admin/useFilasTravadas.ts": {
    "path": "src/hooks/admin/useFilasTravadas.ts",
    "lines": 94,
@@ -270910,6 +272667,92 @@
    "side_effects": [
     "invoke("
    ]
+  },
+  "src/hooks/admin/useJsonbPiiScan.test.tsx": {
+   "path": "src/hooks/admin/useJsonbPiiScan.test.tsx",
+   "lines": 143,
+   "is_test": true,
+   "tests": [
+    "useJsonbPiiScan",
+    "manda a prévia com p_dry_run true e omite os campos vazios",
+    "manda p_dry_run false quando a aplicação é confirmada",
+    "traduz o forbidden da RPC em recado de permissão",
+    "exige pelo menos um identificador, ignorando espaços",
+    "normaliza o jsonb da RPC sem quebrar com campo faltando",
+    "ordena tabelas da mais afetada para a menos e erros por nome"
+   ],
+   "uses_service_role": true
+  },
+  "src/hooks/admin/useJsonbPiiScan.ts": {
+   "path": "src/hooks/admin/useJsonbPiiScan.ts",
+   "lines": 133,
+   "exports": [
+    "interface JsonbPiiScanInput",
+    "interface JsonbPiiScanResult",
+    "function mensagemDeErro",
+    "function temIdentificador",
+    "function porTabelaOrdenado",
+    "function errosOrdenados",
+    "function normalizarResultado",
+    "function useJsonbPiiScan"
+   ],
+   "rpc": [
+    "anonymize_jsonb_pii"
+   ],
+   "rule_comments": [
+    "`forbidden`. GRANT EXECUTE para `authenticated` (linha 298)."
+   ],
+   "hooks": [
+    "useJsonbPiiScan"
+   ],
+   "uses_service_role": true
+  },
+  "src/hooks/admin/usePlatformDiagnostics.test.tsx": {
+   "path": "src/hooks/admin/usePlatformDiagnostics.test.tsx",
+   "lines": 140,
+   "is_test": true,
+   "cron": [
+    "45 6 * * *"
+   ],
+   "tests": [
+    "usePlatformDiagnostics",
+    "lê os jobs agendados pela RPC fn_list_cron_jobs",
+    "devolve a primeira linha de fn_admin_wal_health, ou null quando vem vazio",
+    "converte schema_name e function_name, que vêm como ",
+    "passa o limite pedido para admin_top_queries",
+    "traduz o 42501 da RPC em recado de permissão",
+    "marca para revisão função executável por visitante ou sem search_path fixo"
+   ],
+   "uses_service_role": true
+  },
+  "src/hooks/admin/usePlatformDiagnostics.ts": {
+   "path": "src/hooks/admin/usePlatformDiagnostics.ts",
+   "lines": 134,
+   "exports": [
+    "interface CronJob",
+    "interface WalHealth",
+    "interface SecurityDefinerExposure",
+    "interface TopQuery",
+    "function mensagemDeErro",
+    "function exposicaoArriscada",
+    "function useCronJobs",
+    "function useWalHealth",
+    "function useSecurityDefinerExposure",
+    "function useTopQueries"
+   ],
+   "rpc": [
+    "admin_top_queries",
+    "fn_admin_security_definer_exposure",
+    "fn_admin_wal_health",
+    "fn_list_cron_jobs"
+   ],
+   "hooks": [
+    "useCronJobs",
+    "useWalHealth",
+    "useSecurityDefinerExposure",
+    "useTopQueries"
+   ],
+   "uses_service_role": true
   },
   "src/hooks/admin/usePlatformSLO.ts": {
    "path": "src/hooks/admin/usePlatformSLO.ts",
@@ -273975,6 +275818,56 @@
     "useConversationInsights"
    ]
   },
+  "src/hooks/conversation-intelligence/useConversationScoreboard.test.tsx": {
+   "path": "src/hooks/conversation-intelligence/useConversationScoreboard.test.tsx",
+   "lines": 99,
+   "is_test": true,
+   "tests": [
+    "useConversationScoreboard",
+    "calcula % positivo por analista e resolve o nome do vendedor",
+    "pondera as médias da equipe pelo volume de cada analista"
+   ]
+  },
+  "src/hooks/conversation-intelligence/useConversationScoreboard.ts": {
+   "path": "src/hooks/conversation-intelligence/useConversationScoreboard.ts",
+   "lines": 108,
+   "exports": [
+    "interface ConversationScoreRow",
+    "interface ConversationScoreboard",
+    "function useConversationScoreboard"
+   ],
+   "tables": [
+    {
+     "table": "conversation_insights_summary",
+     "op": "select"
+    },
+    {
+     "table": "salespeople",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "conversation_insights_summary": [
+     "avg_buying_signals",
+     "avg_objections",
+     "avg_risk_signals",
+     "last_analysis_at",
+     "mixed_count",
+     "negative_count",
+     "neutral_count",
+     "positive_count",
+     "total_analyses",
+     "user_id"
+    ],
+    "salespeople": [
+     "auth_user_id",
+     "name"
+    ]
+   },
+   "hooks": [
+    "useConversationScoreboard"
+   ]
+  },
   "src/hooks/conversational/useCallLibrarySearch.ts": {
    "path": "src/hooks/conversational/useCallLibrarySearch.ts",
    "lines": 33,
@@ -275087,6 +276980,108 @@
     "staleTime: 5 * 60 * 1000,"
    ]
   },
+  "src/hooks/customer-success/useExpansionPlaybooks.test.tsx": {
+   "path": "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+   "lines": 212,
+   "is_test": true,
+   "tests": [
+    "useExpansionPlaybooks",
+    "lê os playbooks cadastrados",
+    "useAccountTiers",
+    "devolve as faixas distintas das contas, ordenadas e sem vazio",
+    "useSavePlaybook",
+    "faz insert quando não há id",
+    "faz update filtrando pelo id quando está editando",
+    "traduz a recusa da RLS",
+    "useTogglePlaybook e useDeletePlaybook",
+    "ativa pelo id",
+    "exclui pelo id",
+    "descreverConfig e gatilhoInerte",
+    "descreve cada gatilho conhecido",
+    "marca como inerte o gatilho que o detector não avalia"
+   ]
+  },
+  "src/hooks/customer-success/useExpansionPlaybooks.ts": {
+   "path": "src/hooks/customer-success/useExpansionPlaybooks.ts",
+   "lines": 191,
+   "exports": [
+    "type ExpansionType",
+    "const EXPANSION_TYPES",
+    "const EXPANSION_TYPE_LABELS",
+    "const TRIGGER_TYPES",
+    "type TriggerType",
+    "const TRIGGER_LABELS",
+    "const TRIGGER_HINTS",
+    "interface ExpansionPlaybook",
+    "interface PlaybookInput",
+    "function gatilhoInerte",
+    "function descreverConfig",
+    "function useExpansionPlaybooks",
+    "function useAccountTiers",
+    "function useSavePlaybook",
+    "function useTogglePlaybook",
+    "function useDeletePlaybook"
+   ],
+   "tables": [
+    {
+     "table": "expansion_playbooks",
+     "op": "select"
+    },
+    {
+     "table": "accounts",
+     "op": "select"
+    },
+    {
+     "table": "expansion_playbooks",
+     "op": "update"
+    },
+    {
+     "table": "expansion_playbooks",
+     "op": "insert"
+    },
+    {
+     "table": "expansion_playbooks",
+     "op": "update"
+    },
+    {
+     "table": "expansion_playbooks",
+     "op": "delete"
+    }
+   ],
+   "table_cols": {
+    "expansion_playbooks": [
+     "created_at",
+     "description",
+     "expansion_type",
+     "id",
+     "is_active",
+     "name",
+     "recommended_action",
+     "trigger_config",
+     "trigger_type",
+     "updated_at"
+    ],
+    "accounts": [
+     "tier"
+    ]
+   },
+   "enums": [
+    {
+     "name": "TRIGGER_TYPES",
+     "values": "'tier', 'health_score', 'usage_threshold'"
+    }
+   ],
+   "hooks": [
+    "useExpansionPlaybooks",
+    "useAccountTiers",
+    "useSavePlaybook",
+    "useTogglePlaybook",
+    "useDeletePlaybook"
+   ],
+   "pagination": [
+    "1000"
+   ]
+  },
   "src/hooks/customer-success/useFilteredCS360Data.ts": {
    "path": "src/hooks/customer-success/useFilteredCS360Data.ts",
    "lines": 65,
@@ -275098,6 +277093,119 @@
    ],
    "temporal": [
     "start = startDate ? parseISO(startDate) : subDays(now, 30);"
+   ]
+  },
+  "src/hooks/customer-success/useOnboardingJourneys.test.tsx": {
+   "path": "src/hooks/customer-success/useOnboardingJourneys.test.tsx",
+   "lines": 207,
+   "is_test": true,
+   "tests": [
+    "useOnboardingJourneys",
+    "ordena etapas por order_index e calcula o progresso real",
+    "useStartOnboarding",
+    "cria a jornada com dono e o roteiro padrão de 6 etapas",
+    "useToggleOnboardingStep",
+    "fecha a jornada quando a última etapa é marcada",
+    "volta a jornada para não iniciada quando nenhuma etapa fica marcada"
+   ]
+  },
+  "src/hooks/customer-success/useOnboardingJourneys.ts": {
+   "path": "src/hooks/customer-success/useOnboardingJourneys.ts",
+   "lines": 235,
+   "exports": [
+    "type OnboardingJourneyStatus",
+    "const STEP_DONE",
+    "const STEP_PENDING",
+    "const DEFAULT_ONBOARDING_STEPS",
+    "interface OnboardingStep",
+    "interface OnboardingJourney",
+    "function useOnboardingJourneys",
+    "function useStartOnboarding",
+    "function useToggleOnboardingStep"
+   ],
+   "tables": [
+    {
+     "table": "onboarding_journeys",
+     "op": "select"
+    },
+    {
+     "table": "onboarding_journeys",
+     "op": "ref"
+    },
+    {
+     "table": "onboarding_steps",
+     "op": "ref"
+    },
+    {
+     "table": "onboarding_steps",
+     "op": "ref"
+    },
+    {
+     "table": "onboarding_steps",
+     "op": "select"
+    },
+    {
+     "table": "onboarding_journeys",
+     "op": "ref"
+    }
+   ],
+   "table_cols": {
+    "onboarding_journeys": [
+     "account_id",
+     "completed_at",
+     "created_at",
+     "current_step",
+     "id",
+     "started_at",
+     "status",
+     "template_key",
+     "total_steps"
+    ],
+    "onboarding_steps": [
+     "id",
+     "journey_id",
+     "status"
+    ]
+   },
+   "rpc": [
+    "get_current_salesperson_id"
+   ],
+   "errors": [
+    "Erro ao atualizar etapa: ${e.message}",
+    "Erro ao iniciar onboarding: ${e.message}"
+   ],
+   "enums": [
+    {
+     "name": "OnboardingJourneyStatus",
+     "values": "not_started | in_progress | completed | stalled"
+    }
+   ],
+   "params": [
+    {
+     "name": "STEP_DONE",
+     "value": "'completed'"
+    },
+    {
+     "name": "STEP_PENDING",
+     "value": "'pending'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "in_progress",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "completed",
+     "kind": "compara"
+    }
+   ],
+   "hooks": [
+    "useOnboardingJourneys",
+    "useStartOnboarding",
+    "useToggleOnboardingStep"
    ]
   },
   "src/hooks/dashboard/useBIDossierExport.ts": {
@@ -277007,23 +279115,38 @@
   },
   "src/hooks/engagement/useEmailEngagementScore.ts": {
    "path": "src/hooks/engagement/useEmailEngagementScore.ts",
-   "lines": 96,
+   "lines": 155,
    "exports": [
     "interface EngagementHistoryPoint",
     "interface EngagementLeaderboardEntry",
     "function useEmailEngagementScore",
     "function useEmailEngagementLeaderboard",
-    "function useRecomputeEngagementScores"
+    "function useRecomputeEngagementScores",
+    "type EngagementHistoryWindow",
+    "type EngagementTrendDirection",
+    "interface EngagementScoreTrend",
+    "function resumirTendencia",
+    "function useEmailEngagementScoreHistory"
    ],
    "tables": [
     {
      "table": "email_engagement_scores",
+     "op": "select"
+    },
+    {
+     "table": "email_engagement_score_history",
      "op": "select"
     }
    ],
    "table_cols": {
     "email_engagement_scores": [
      "sale_id"
+    ],
+    "email_engagement_score_history": [
+     "captured_at",
+     "sale_id",
+     "score",
+     "tier"
     ]
    },
    "rpc": [
@@ -277035,13 +279158,42 @@
    "errors": [
     "Falha ao recalcular: ${e.message}"
    ],
+   "enums": [
+    {
+     "name": "EngagementTrendDirection",
+     "values": "subiu | caiu | estavel"
+    }
+   ],
+   "rule_comments": [
+    "* Sinaliza se o engajamento do negócio subiu, caiu ou ficou estável na janela. */",
+    "* Histórico de pontuação de e-mail de UM negócio. O dado é gravado pelo trigger"
+   ],
    "hooks": [
     "useEmailEngagementScore",
     "useEmailEngagementLeaderboard",
-    "useRecomputeEngagementScores"
+    "useRecomputeEngagementScores",
+    "useEmailEngagementScoreHistory"
+   ],
+   "temporal": [
+    "const desde = new Date(Date.now() - janela * 24 * 60 * 60 * 1000).toISOString();"
    ],
    "side_effects": [
     "invoke("
+   ]
+  },
+  "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx": {
+   "path": "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
+   "lines": 109,
+   "is_test": true,
+   "tests": [
+    "resumirTendencia",
+    "devolve estável e nulos quando não há pontos",
+    "marca subiu quando o último score é maior que o primeiro",
+    "marca caiu quando o engajamento regride",
+    "useEmailEngagementScoreHistory",
+    "não consulta nada sem negócio escolhido",
+    "converte as linhas do banco em tendência ordenada",
+    "propaga erro do banco"
    ]
   },
   "src/hooks/engagement/useEngagementScore.ts": {
@@ -277901,6 +280053,56 @@
    ],
    "hooks": [
     "useGamifiedProfile"
+   ]
+  },
+  "src/hooks/gamification/useIncrementGoalProgress.test.tsx": {
+   "path": "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+   "lines": 84,
+   "is_test": true,
+   "tests": [
+    "avancoValido",
+    "aceita só inteiro de 1 a 100",
+    "mensagemDeErro",
+    "traduz a recusa da guarda da RPC",
+    "traduz o limite de incremento",
+    "cai no texto genérico sem mensagem",
+    "useIncrementGoalProgress",
+    "chama increment_goal_progress com o id e o avanço",
+    "avisa o vendedor quando a meta não é dele"
+   ]
+  },
+  "src/hooks/gamification/useIncrementGoalProgress.ts": {
+   "path": "src/hooks/gamification/useIncrementGoalProgress.ts",
+   "lines": 47,
+   "exports": [
+    "const AVANCO_MINIMO",
+    "const AVANCO_MAXIMO",
+    "function mensagemDeErro",
+    "function avancoValido",
+    "function useIncrementGoalProgress"
+   ],
+   "rpc": [
+    "increment_goal_progress"
+   ],
+   "params": [
+    {
+     "name": "AVANCO_MINIMO",
+     "value": "1"
+    },
+    {
+     "name": "AVANCO_MAXIMO",
+     "value": "100"
+    }
+   ],
+   "hooks": [
+    "useIncrementGoalProgress"
+   ],
+   "calc_fns": [
+    {
+     "name": "avancoValido",
+     "params": "valor: number",
+     "body": "return Number.isInteger(valor) && valor >= AVANCO_MINIMO && valor <= AVANCO_MAXIMO;"
+    }
    ]
   },
   "src/hooks/gamification/useLeagues.test.tsx": {
@@ -279038,6 +281240,47 @@
     "usePlaybooksByStage",
     "useDealPlaybookProgress",
     "usePlaybookAdherence"
+   ]
+  },
+  "src/hooks/profile/useUpdateOwnProfile.test.tsx": {
+   "path": "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+   "lines": 90,
+   "is_test": true,
+   "tests": [
+    "nomeValido",
+    "exige de 2 a 120 caracteres sem contar espaços nas pontas",
+    "urlDeAvatarValida",
+    "aceita vazio e http(s), recusa javascript: e texto solto",
+    "mensagemDeErro",
+    "explica o bloqueio de RLS em texto de negócio",
+    "cai no texto genérico sem mensagem",
+    "useUpdateOwnProfile",
+    "chama update_own_profile e não envia campo em branco",
+    "avisa o usuário quando a RPC recusa"
+   ]
+  },
+  "src/hooks/profile/useUpdateOwnProfile.ts": {
+   "path": "src/hooks/profile/useUpdateOwnProfile.ts",
+   "lines": 60,
+   "exports": [
+    "interface AtualizarPerfilInput",
+    "function mensagemDeErro",
+    "function urlDeAvatarValida",
+    "function nomeValido",
+    "function useUpdateOwnProfile"
+   ],
+   "rpc": [
+    "update_own_profile"
+   ],
+   "hooks": [
+    "useUpdateOwnProfile"
+   ],
+   "calc_fns": [
+    {
+     "name": "nomeValido",
+     "params": "valor: string",
+     "body": "const limpo = valor.trim(); return limpo.length >= 2 && limpo.length <= 120;"
+    }
    ]
   },
   "src/hooks/purchase-intelligence/usePurchaseIntelligence.ts": {
@@ -282481,6 +284724,67 @@
     "useMfaSmsStatus"
    ]
   },
+  "src/hooks/security/useSecurityEvents.test.tsx": {
+   "path": "src/hooks/security/useSecurityEvents.test.tsx",
+   "lines": 111,
+   "is_test": true,
+   "tests": [
+    "useSecurityEvents",
+    "resolve o nome de quem causou o evento e mantém Sistema quando não há usuário",
+    "aplica o filtro de severidade na consulta",
+    "contarPorSeveridade",
+    "conta por severidade e ignora valor fora do CHECK do banco"
+   ]
+  },
+  "src/hooks/security/useSecurityEvents.ts": {
+   "path": "src/hooks/security/useSecurityEvents.ts",
+   "lines": 104,
+   "exports": [
+    "const SEVERITIES",
+    "type Severity",
+    "const SEVERITY_LABELS",
+    "interface SecurityEvent",
+    "interface SecurityEventsFilters",
+    "function useSecurityEvents",
+    "function contarPorSeveridade"
+   ],
+   "tables": [
+    {
+     "table": "security_events",
+     "op": "select"
+    },
+    {
+     "table": "salespeople",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "security_events": [
+     "created_at",
+     "description",
+     "event_type",
+     "id",
+     "ip_address",
+     "metadata",
+     "severity",
+     "user_agent",
+     "user_id"
+    ],
+    "salespeople": [
+     "auth_user_id",
+     "name"
+    ]
+   },
+   "enums": [
+    {
+     "name": "SEVERITIES",
+     "values": "'critical', 'high', 'medium', 'low'"
+    }
+   ],
+   "hooks": [
+    "useSecurityEvents"
+   ]
+  },
   "src/hooks/semantic/useIndexEntity.ts": {
    "path": "src/hooks/semantic/useIndexEntity.ts",
    "lines": 19,
@@ -283618,6 +285922,84 @@
    ],
    "pagination": [
     "100"
+   ]
+  },
+  "src/hooks/win-loss/useLossCoaching.test.tsx": {
+   "path": "src/hooks/win-loss/useLossCoaching.test.tsx",
+   "lines": 152,
+   "is_test": true,
+   "tests": [
+    "useLostAnalyses",
+    "resolve vendedor da perda pelo sale_id",
+    "marca perda sem vendedor sem quebrar a lista",
+    "useGenerateLossCoaching",
+    "desembrulha o envelope de sucesso da edge function",
+    "propaga a mensagem do envelope de erro"
+   ],
+   "side_effects": [
+    "invoke("
+   ]
+  },
+  "src/hooks/win-loss/useLossCoaching.ts": {
+   "path": "src/hooks/win-loss/useLossCoaching.ts",
+   "lines": 176,
+   "exports": [
+    "interface LostAnalysis",
+    "function useLostAnalyses",
+    "interface LossCoachingResult",
+    "function useGenerateLossCoaching"
+   ],
+   "tables": [
+    {
+     "table": "win_loss_analyses",
+     "op": "select"
+    },
+    {
+     "table": "sales",
+     "op": "select"
+    },
+    {
+     "table": "salespeople_public",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "win_loss_analyses": [
+     "amount",
+     "analyzed_at",
+     "competitor",
+     "id",
+     "lost_stage",
+     "outcome",
+     "primary_reason",
+     "sale_id"
+    ],
+    "sales": [
+     "client_name",
+     "id",
+     "product_name",
+     "salesperson_id"
+    ],
+    "salespeople_public": [
+     "id",
+     "name"
+    ]
+   },
+   "invokes": [
+    "generate-loss-coaching"
+   ],
+   "errors": [
+    "A IA não retornou lições. Tente novamente.",
+    "Essa análise não é uma perda — nada a gerar.",
+    "Lições geradas, mas a sessão não foi salva: ${result.save_error}",
+    "Resposta inesperada da função de coaching"
+   ],
+   "hooks": [
+    "useLostAnalyses",
+    "useGenerateLossCoaching"
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/hooks/win-loss/useNextBestWinLossDeal.test.ts": {
@@ -287193,7 +289575,7 @@
   },
   "src/pages/AdminSolicitacoesTitular.tsx": {
    "path": "src/pages/AdminSolicitacoesTitular.tsx",
-   "lines": 505,
+   "lines": 508,
    "exports": [
     "default AdminSolicitacoesTitular"
    ],
@@ -287522,7 +289904,7 @@
   },
   "src/pages/AuditLogsPage.tsx": {
    "path": "src/pages/AuditLogsPage.tsx",
-   "lines": 302,
+   "lines": 307,
    "exports": [
     "default AuditLogsPage"
    ]
@@ -288160,7 +290542,7 @@
   },
   "src/pages/EmailEngagementScoring.tsx": {
    "path": "src/pages/EmailEngagementScoring.tsx",
-   "lines": 95,
+   "lines": 98,
    "exports": [
     "function EmailEngagementScoringPage"
    ]
@@ -288389,7 +290771,7 @@
   },
   "src/pages/GamifiedProfilePage.tsx": {
    "path": "src/pages/GamifiedProfilePage.tsx",
-   "lines": 219,
+   "lines": 224,
    "exports": [
     "function GamifiedProfilePage"
    ]
@@ -288910,39 +291292,29 @@
     "* Os tres textos da lateral eram literais no JSX: \"Responsavel por 45% das"
    ]
   },
+  "src/pages/OnboardingTracking.test.tsx": {
+   "path": "src/pages/OnboardingTracking.test.tsx",
+   "lines": 93,
+   "is_test": true,
+   "tests": [
+    "OnboardingTracking",
+    "mostra estado vazio quando não há jornada no banco",
+    "marca a etapa pela jornada real ao clicar no checkbox"
+   ]
+  },
   "src/pages/OnboardingTracking.tsx": {
    "path": "src/pages/OnboardingTracking.tsx",
-   "lines": 268,
+   "lines": 266,
    "exports": [
     "default OnboardingTracking"
    ],
    "errors": [
-    "Digite o nome do cliente"
+    "Escolha a conta do onboarding"
    ],
    "status_values": [
     {
      "field": "status",
      "value": "in_progress",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "in_progress",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "in_progress",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "in_progress",
      "kind": "compara"
     },
     {
@@ -288953,16 +291325,6 @@
     {
      "field": "status",
      "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "in_progress",
      "kind": "compara"
     }
    ]
@@ -289608,7 +291970,7 @@
   },
   "src/pages/SecurityDashboard.tsx": {
    "path": "src/pages/SecurityDashboard.tsx",
-   "lines": 297,
+   "lines": 302,
    "exports": [
     "default SecurityDashboard"
    ],
@@ -289827,7 +292189,7 @@
   },
   "src/pages/WinLossAnalysisPage.test.tsx": {
    "path": "src/pages/WinLossAnalysisPage.test.tsx",
-   "lines": 129,
+   "lines": 140,
    "is_test": true,
    "tests": [
     "WinLossAnalysisPage",
@@ -289838,7 +292200,7 @@
   },
   "src/pages/WinLossAnalysisPage.tsx": {
    "path": "src/pages/WinLossAnalysisPage.tsx",
-   "lines": 218,
+   "lines": 221,
    "exports": [
     "function WinLossAnalysisPage"
    ]
@@ -290391,7 +292753,7 @@
   },
   "src/pages/admin/AdminPlatformSLOPage.tsx": {
    "path": "src/pages/admin/AdminPlatformSLOPage.tsx",
-   "lines": 276,
+   "lines": 279,
    "exports": [
     "function AdminPlatformSLOPage"
    ],
@@ -290446,7 +292808,7 @@
   },
   "src/pages/admin/AdminQuoteSyncInboundPage.tsx": {
    "path": "src/pages/admin/AdminQuoteSyncInboundPage.tsx",
-   "lines": 337,
+   "lines": 343,
    "exports": [
     "function AdminQuoteSyncInboundPage"
    ],
@@ -302013,7 +304375,7 @@
   },
   "supabase/functions/generate-loss-coaching/index.ts": {
    "path": "supabase/functions/generate-loss-coaching/index.ts",
-   "lines": 133,
+   "lines": 169,
    "tables": [
     {
      "table": "win_loss_analyses",
@@ -302044,9 +304406,6 @@
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
-   "errors": [
-    "analysis_id required"
-   ],
    "status_values": [
     {
      "field": "role",
@@ -302061,6 +304420,11 @@
     {
      "field": "type",
      "value": "json_object",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "scheduled",
      "kind": "escreve"
     }
    ],
@@ -317964,10 +320328,87 @@
   }
  },
  "git": {
-  "sha": "d509ab05fd3e85887004db6a90b2a6e9a07a744c",
+  "sha": "240137c5b2428b8ccdd0ae894ea5e308499f7a01",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "240137c",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat: segundo lote de telas do agente claude - 13 recursos que estavam sem PR (#1078)",
+    "files": [
+     "package.json",
+     "src/components/admin/DeletedRecordsPanel.test.tsx",
+     "src/components/admin/DeletedRecordsPanel.tsx",
+     "src/components/admin/JsonbPiiScanPanel.test.tsx",
+     "src/components/admin/JsonbPiiScanPanel.tsx",
+     "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
+     "src/components/admin/PlatformDiagnosticsPanel.tsx",
+     "src/components/admin/SellerMapPanel.test.tsx",
+     "src/components/admin/SellerMapPanel.tsx",
+     "src/components/competitive/ProgressiveGoals.tsx",
+     "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
+     "src/components/competitive/RegistrarAvancoMetaDialog.tsx",
+     "src/components/conversational/ConversationScoreboardPanel.test.tsx",
+     "src/components/conversational/ConversationScoreboardPanel.tsx",
+     "src/components/conversational/ConversationalIntelligenceHub.test.tsx",
+     "src/components/conversational/ConversationalIntelligenceHub.tsx",
+     "src/components/customer-success/CS360Tabs.tsx",
+     "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
+     "src/components/customer-success/ExpansionPlaybooksPanel.tsx",
+     "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
+     "src/components/engagement/EmailScore/EngagementScoreTrendCard.tsx",
+     "src/components/profile/EditarMeuPerfilDialog.test.tsx",
+     "src/components/profile/EditarMeuPerfilDialog.tsx",
+     "src/components/revops/PipelineCoveragePanel.test.tsx",
+     "src/components/revops/PipelineCoveragePanel.tsx",
+     "src/components/revops/RevOpsHub.tsx",
+     "src/components/security/SecurityEventsPanel.test.tsx",
+     "src/components/security/SecurityEventsPanel.tsx",
+     "src/components/winloss/LossCoachingPanel.test.tsx",
+     "src/components/winloss/LossCoachingPanel.tsx",
+     "src/hooks/admin/useDeletedRecords.test.tsx",
+     "src/hooks/admin/useDeletedRecords.ts",
+     "src/hooks/admin/useExternalSellerMap.test.tsx",
+     "src/hooks/admin/useExternalSellerMap.ts",
+     "src/hooks/admin/useJsonbPiiScan.test.tsx",
+     "src/hooks/admin/useJsonbPiiScan.ts",
+     "src/hooks/admin/usePlatformDiagnostics.test.tsx",
+     "src/hooks/admin/usePlatformDiagnostics.ts",
+     "src/hooks/conversation-intelligence/useConversationScoreboard.test.tsx",
+     "src/hooks/conversation-intelligence/useConversationScoreboard.ts",
+     "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
+     "src/hooks/customer-success/useExpansionPlaybooks.ts",
+     "src/hooks/customer-success/useOnboardingJourneys.test.tsx",
+     "src/hooks/customer-success/useOnboardingJourneys.ts",
+     "src/hooks/engagement/useEmailEngagementScore.ts",
+     "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
+     "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
+     "src/hooks/gamification/useIncrementGoalProgress.ts",
+     "src/hooks/profile/useUpdateOwnProfile.test.tsx",
+     "src/hooks/profile/useUpdateOwnProfile.ts",
+     "src/hooks/security/useSecurityEvents.test.tsx",
+     "src/hooks/security/useSecurityEvents.ts",
+     "src/hooks/usePipelineCoverage.test.tsx",
+     "src/hooks/usePipelineCoverage.ts",
+     "src/hooks/useStagnantTasks.ts",
+     "src/hooks/win-loss/useLossCoaching.test.tsx",
+     "src/hooks/win-loss/useLossCoaching.ts",
+     "src/pages/AdminSolicitacoesTitular.tsx",
+     "src/pages/AuditLogsPage.tsx",
+     "src/pages/EmailEngagementScoring.tsx",
+     "src/pages/GamifiedProfilePage.tsx",
+     "src/pages/OnboardingTracking.test.tsx",
+     "src/pages/OnboardingTracking.tsx",
+     "src/pages/SecurityDashboard.tsx",
+     "src/pages/WinLossAnalysisPage.test.tsx",
+     "src/pages/WinLossAnalysisPage.tsx",
+     "src/pages/admin/AdminPlatformSLOPage.tsx",
+     "src/pages/admin/AdminQuoteSyncInboundPage.tsx",
+     "supabase/functions/generate-loss-coaching/index.ts"
+    ]
+   },
    {
     "sha": "d509ab0",
     "date": "2026-12-06",
@@ -318279,18 +320720,6 @@
      "src/hooks/useDealSLAs.test.ts",
      "src/hooks/useDealSLAs.ts"
     ]
-   },
-   {
-    "sha": "bcf68a0",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: card da arena usa XP real e deixa de sortear reacoes (#1045)",
-    "files": [
-     "src/components/arena/EnhancedActivityCard.test.tsx",
-     "src/components/arena/EnhancedActivityCard.tsx",
-     "src/components/arena/progressoDaArena.test.ts",
-     "src/components/arena/progressoDaArena.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -318311,6 +320740,10 @@
     3
    ],
    [
+    "package.json",
+    2
+   ],
+   [
     "src/pages/BIGestor.test.tsx",
     2
    ],
@@ -318319,59 +320752,55 @@
     2
    ],
    [
-    "scripts/service-role-baseline.json",
+    "src/components/admin/DeletedRecordsPanel.test.tsx",
     1
    ],
    [
-    "supabase/functions/conversational-intelligence/index.ts",
+    "src/components/admin/DeletedRecordsPanel.tsx",
     1
    ],
    [
-    ".release-please-manifest.json",
+    "src/components/admin/JsonbPiiScanPanel.test.tsx",
     1
    ],
    [
-    "CHANGELOG.md",
+    "src/components/admin/JsonbPiiScanPanel.tsx",
     1
    ],
    [
-    "package-lock.json",
+    "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
     1
    ],
    [
-    "package.json",
+    "src/components/admin/PlatformDiagnosticsPanel.tsx",
     1
    ],
    [
-    "src/components/race/RaceLeaderboardSidebar.tsx",
+    "src/components/admin/SellerMapPanel.test.tsx",
     1
    ],
    [
-    "src/hooks/race/rivalidades.test.ts",
+    "src/components/admin/SellerMapPanel.tsx",
     1
    ],
    [
-    "src/hooks/race/rivalidades.ts",
+    "src/components/competitive/ProgressiveGoals.tsx",
     1
    ],
    [
-    "src/hooks/race/useRaceRivalries.ts",
+    "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
     1
    ],
    [
-    "supabase/migrations/20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql",
+    "src/components/competitive/RegistrarAvancoMetaDialog.tsx",
     1
    ],
    [
-    "src/components/analytics/LTVBySegment.test.tsx",
+    "src/components/conversational/ConversationScoreboardPanel.test.tsx",
     1
    ],
    [
-    "src/components/analytics/LTVBySegment.tsx",
-    1
-   ],
-   [
-    "src/hooks/dashboard/useROIDashboard.ts",
+    "src/components/conversational/ConversationScoreboardPanel.tsx",
     1
    ]
   ]

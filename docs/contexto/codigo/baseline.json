@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d509ab05fd3e85887004db6a90b2a6e9a07a744c",
+  "commit": "240137c5b2428b8ccdd0ae894ea5e308499f7a01",
   "branch": "main",
-  "data_commit": "2026-12-06T17:41:26-03:00",
+  "data_commit": "2026-12-06T19:55:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "240137c",
+    "data": "2026-12-06",
+    "assunto": "feat: segundo lote de telas do agente claude - 13 recursos que estavam sem PR (#1078)"
+   },
    {
     "sha": "d509ab0",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "884bf5c",
     "data": "2026-12-06",
     "assunto": "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)"
-   },
-   {
-    "sha": "f95ff42",
-    "data": "2026-12-06",
-    "assunto": "fix: agenda separa falha de leitura de dia sem compromisso (#1050)"
    }
   ],
-  "arquivos_mudados_7d": 760,
+  "arquivos_mudados_7d": 825,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -144,12 +144,12 @@
     "mudancas": 99
    },
    {
-    "pasta": "src/components/conversational",
-    "mudancas": 83
+    "pasta": "src/components/admin",
+    "mudancas": 90
    },
    {
-    "pasta": "src/components/admin",
-    "mudancas": 82
+    "pasta": "src/components/conversational",
+    "mudancas": 87
    },
    {
     "pasta": "src/components/dashboard",
@@ -165,19 +165,19 @@
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 63
+    "mudancas": 65
    },
    {
     "pasta": "src/components/deal-intelligence",
     "mudancas": 54
    },
    {
-    "pasta": "src/hooks/race",
-    "mudancas": 51
+    "pasta": "src/components/competitive",
+    "mudancas": 52
    },
    {
-    "pasta": "src/components/competitive",
-    "mudancas": 49
+    "pasta": "src/hooks/race",
+    "mudancas": 51
    },
    {
     "pasta": "src/components/ui",
@@ -202,16 +202,16 @@
     "mudancas": 17
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 16
+   },
+   {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 16
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 15
-   },
-   {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -242,10 +242,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 6
-   },
-   {
     "arquivo": "deno.lock",
     "mudancas": 6
    },
@@ -256,6 +252,10 @@
    {
     "arquivo": "supabase/config.toml",
     "mudancas": 6
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 5
    },
    {
     "arquivo": "src/App.tsx",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4045,
-  "arquivos_codigo": 2874,
-  "linhas_codigo": 482841,
+  "arquivos_total": 4095,
+  "arquivos_codigo": 2924,
+  "linhas_codigo": 490578,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 171,
-  "modulos": 187,
-  "componentes": 1318,
-  "hooks": 506,
+  "modulos": 188,
+  "componentes": 1330,
+  "hooks": 518,
   "edge_functions": 179,
   "tabelas": 425,
   "migrations": 767,
   "cron_jobs": 61,
-  "testes": 419,
+  "testes": 445,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1330,
-   "linhas": 205828
+   "arquivos": 1354,
+   "linhas": 209713
   },
   "src/config": {
    "arquivos": 7,
@@ -619,8 +619,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 619,
-   "linhas": 73467
+   "arquivos": 644,
+   "linhas": 77148
   },
   "src/integrations": {
    "arquivos": 5,
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 213,
-   "linhas": 50143
+   "arquivos": 214,
+   "linhas": 50278
   },
   "src/routes": {
    "arquivos": 5,
@@ -660,7 +660,7 @@
   },
   "supabase/functions": {
    "arquivos": 385,
-   "linhas": 74859
+   "linhas": 74895
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -889,7 +889,6 @@
    "admin-conversion-trail",
    "ai-agent-orchestrator",
    "ai-copilot",
-   "analyze-pipeline-coverage",
    "auto-reassign-inactive",
    "challenge-expiration-alerts",
    "check-lead-sla",
@@ -897,7 +896,6 @@
    "customer-success-360",
    "customer-success-hub",
    "detect-stuck-deals",
-   "generate-loss-coaching",
    "get-client-ip",
    "lead-scoring",
    "new-device-alert",

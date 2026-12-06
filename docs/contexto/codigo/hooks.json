@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 506,
+ "total": 518,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -347,9 +347,10 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/pages/AccountBasedSelling.tsx"
+    "src/pages/AccountBasedSelling.tsx",
+    "src/pages/OnboardingTracking.tsx"
    ],
    "coberto_por_testes": 2
   },
@@ -788,6 +789,63 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/admin/useDeletedRecords.ts",
+   "hooks_exportados": [
+    "useDeletedRecords",
+    "useRestoreDeletedRecord"
+   ],
+   "linhas": 173,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "activities"
+   ],
+   "rpcs": [
+    "get_deleted_records",
+    "restore_deleted_record"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/DeletedRecordsPanel.tsx"
+   ],
+   "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/admin/useExternalSellerMap.ts",
+   "hooks_exportados": [
+    "useExternalSellerMap",
+    "useLinkExternalSeller",
+    "useUnlinkExternalSeller",
+    "useUnmappedInboundSellers"
+   ],
+   "linhas": 170,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "external_seller_map",
+    "quotes_inbound",
+    "salespeople_public"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/SellerMapPanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/admin/useFilasTravadas.ts",
    "hooks_exportados": [
     "useFilasTravadas"
@@ -848,6 +906,56 @@
     "src/components/admin/connections/SupabaseConnectionsTab.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useJsonbPiiScan.ts",
+   "hooks_exportados": [
+    "useJsonbPiiScan"
+   ],
+   "linhas": 133,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "anonymize_jsonb_pii"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/JsonbPiiScanPanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/usePlatformDiagnostics.ts",
+   "hooks_exportados": [
+    "useCronJobs",
+    "useSecurityDefinerExposure",
+    "useTopQueries",
+    "useWalHealth"
+   ],
+   "linhas": 134,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "admin_top_queries",
+    "fn_admin_security_definer_exposure",
+    "fn_admin_wal_health",
+    "fn_list_cron_jobs"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/PlatformDiagnosticsPanel.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/admin/usePlatformSLO.ts",
@@ -2437,6 +2545,29 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/conversation-intelligence/useConversationScoreboard.ts",
+   "hooks_exportados": [
+    "useConversationScoreboard"
+   ],
+   "linhas": 108,
+   "dominio": "hooks/conversation-intelligence",
+   "tabelas": [
+    "conversation_insights_summary",
+    "salespeople"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/conversational/ConversationScoreboardPanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/conversational/useCallLibrarySearch.ts",
    "hooks_exportados": [
     "useSearchCallLibrary"
@@ -3157,6 +3288,35 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/customer-success/useExpansionPlaybooks.ts",
+   "hooks_exportados": [
+    "useAccountTiers",
+    "useDeletePlaybook",
+    "useExpansionPlaybooks",
+    "useSavePlaybook",
+    "useTogglePlaybook"
+   ],
+   "linhas": 191,
+   "dominio": "hooks/customer-success",
+   "tabelas": [
+    "accounts",
+    "expansion_playbooks"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/customer-success/ExpansionPlaybooksPanel.tsx"
+   ],
+   "coberto_por_testes": 2
+  },
+  {
    "arquivo": "src/hooks/customer-success/useFilteredCS360Data.ts",
    "hooks_exportados": [
     "useFilteredCS360Data"
@@ -3175,6 +3335,35 @@
     "src/components/customer-success/CustomerSuccess360Hub.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/customer-success/useOnboardingJourneys.ts",
+   "hooks_exportados": [
+    "useOnboardingJourneys",
+    "useStartOnboarding",
+    "useToggleOnboardingStep"
+   ],
+   "linhas": 235,
+   "dominio": "hooks/customer-success",
+   "tabelas": [
+    "onboarding_journeys",
+    "onboarding_steps"
+   ],
+   "rpcs": [
+    "get_current_salesperson_id"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/OnboardingTracking.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/dashboard/useBIDossierExport.ts",
@@ -4183,11 +4372,13 @@
    "hooks_exportados": [
     "useEmailEngagementLeaderboard",
     "useEmailEngagementScore",
+    "useEmailEngagementScoreHistory",
     "useRecomputeEngagementScores"
    ],
-   "linhas": 96,
+   "linhas": 155,
    "dominio": "hooks/engagement",
    "tabelas": [
+    "email_engagement_score_history",
     "email_engagement_scores"
    ],
    "rpcs": [
@@ -4202,12 +4393,13 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/engagement/EmailScore/EngagementLeaderboard.tsx",
+    "src/components/engagement/EmailScore/EngagementScoreTrendCard.tsx",
     "src/pages/EmailEngagementScoring.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/engagement/useEngagementScore.ts",
@@ -4710,6 +4902,29 @@
     "src/pages/GamifiedProfilePage.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/gamification/useIncrementGoalProgress.ts",
+   "hooks_exportados": [
+    "useIncrementGoalProgress"
+   ],
+   "linhas": 47,
+   "dominio": "hooks/gamification",
+   "tabelas": [],
+   "rpcs": [
+    "increment_goal_progress"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/competitive/RegistrarAvancoMetaDialog.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/gamification/useLeagues.ts",
@@ -5310,6 +5525,29 @@
     "src/hooks/usePlaybooks.ts"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/profile/useUpdateOwnProfile.ts",
+   "hooks_exportados": [
+    "useUpdateOwnProfile"
+   ],
+   "linhas": 60,
+   "dominio": "hooks/profile",
+   "tabelas": [],
+   "rpcs": [
+    "update_own_profile"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/profile/EditarMeuPerfilDialog.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/purchase-intelligence/usePurchaseIntelligence.ts",
@@ -7200,8 +7438,9 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_arquivos": [
+    "src/components/admin/SellerMapPanel.tsx",
     "src/components/admin/task-console/SquadManager.tsx",
     "src/components/admin/task-console/TaskAssignmentDialog.tsx",
     "src/components/admin/task-console/XpAdjustmentPanel.tsx",
@@ -7527,6 +7766,29 @@
     "src/components/security/MFASetup.tsx"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/security/useSecurityEvents.ts",
+   "hooks_exportados": [
+    "useSecurityEvents"
+   ],
+   "linhas": 104,
+   "dominio": "hooks/security",
+   "tabelas": [
+    "salespeople",
+    "security_events"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/security/SecurityEventsPanel.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/semantic/useIndexEntity.ts",
@@ -10156,6 +10418,36 @@
    "coberto_por_testes": 3
   },
   {
+   "arquivo": "src/hooks/usePipelineCoverage.ts",
+   "hooks_exportados": [
+    "useMarkCoverageRecommendation",
+    "usePipelineCoverage",
+    "useRunPipelineCoverage"
+   ],
+   "linhas": 231,
+   "dominio": "hooks",
+   "tabelas": [
+    "pipeline_coverage_recommendations",
+    "pipeline_coverage_snapshots",
+    "salespeople_public"
+   ],
+   "rpcs": [],
+   "edges": [
+    "analyze-pipeline-coverage"
+   ],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/revops/PipelineCoveragePanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/usePipelineVelocity.ts",
    "hooks_exportados": [
     "usePipelineVelocity"
@@ -11183,17 +11475,22 @@
   {
    "arquivo": "src/hooks/useStagnantTasks.ts",
    "hooks_exportados": [
-    "useCreateStagnantTasks"
+    "useCreateStagnantTasks",
+    "useMarkDealsReviewed",
+    "useStagnantDeals"
    ],
-   "linhas": 49,
+   "linhas": 134,
    "dominio": "hooks",
-   "tabelas": [],
+   "tabelas": [
+    "sales"
+   ],
    "rpcs": [],
    "edges": [
     "create-stagnant-tasks"
    ],
    "hooks_internos": [
     "useMutation",
+    "useQuery",
     "useQueryClient",
     "useToast"
    ],
@@ -11570,7 +11867,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 42,
+   "usado_por": 44,
    "usado_por_arquivos": [
     "src/components/assistant/SalesAssistantChat.tsx",
     "src/components/auth/ProtectedRoute.tsx",
@@ -11585,6 +11882,7 @@
     "src/components/mobile/MobileDrawer.tsx",
     "src/components/molecules/UserRoleBadge.tsx",
     "src/components/organisms/AppSidebar.tsx",
+    "src/components/revops/PipelineCoveragePanel.tsx",
     "src/components/security/IPWhitelistManager.tsx",
     "src/components/settings/AccessDeniedLogs.tsx",
     "src/components/settings/BrowserPushSettings.tsx",
@@ -11597,11 +11895,10 @@
     "src/components/settings/SecurityAlertSettings.tsx",
     "src/components/tasks/CreateTaskDialog.tsx",
     "src/components/win-loss/WebhookDeadLetterPanel.tsx",
+    "src/components/winloss/LossCoachingPanel.tsx",
     "src/hooks/dashboard/useDashboardRedirect.ts",
     "src/hooks/sales/useSalesRealtime.ts",
-    "src/hooks/useSDRAlertNotifications.ts",
-    "src/hooks/useSecurityAlertNotifications.ts",
-    "src/pages/AccessDenied.tsx"
+    "src/hooks/useSDRAlertNotifications.ts"
    ],
    "coberto_por_testes": 1
   },
@@ -12192,6 +12489,34 @@
     "src/components/win-loss/InsightCreateTaskModal.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/win-loss/useLossCoaching.ts",
+   "hooks_exportados": [
+    "useGenerateLossCoaching",
+    "useLostAnalyses"
+   ],
+   "linhas": 176,
+   "dominio": "hooks/win-loss",
+   "tabelas": [
+    "sales",
+    "salespeople_public",
+    "win_loss_analyses"
+   ],
+   "rpcs": [],
+   "edges": [
+    "generate-loss-coaching"
+   ],
+   "hooks_internos": [
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/winloss/LossCoachingPanel.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/win-loss/useNextBestWinLossDeal.ts",

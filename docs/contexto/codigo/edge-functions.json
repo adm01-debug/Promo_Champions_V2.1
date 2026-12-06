@@ -633,10 +633,12 @@
     "sale-statuses.ts",
     "stage-probabilities.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/hooks/usePipelineCoverage.ts"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -3182,7 +3184,7 @@
    "nome": "generate-loss-coaching",
    "entrada": "supabase/functions/generate-loss-coaching/index.ts",
    "arquivos": 1,
-   "linhas": 133,
+   "linhas": 169,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3208,13 +3210,16 @@
     "auth-client.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
+    "http-envelope.ts",
     "rate-limit.ts",
     "request-id.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/hooks/win-loss/useLossCoaching.ts"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
