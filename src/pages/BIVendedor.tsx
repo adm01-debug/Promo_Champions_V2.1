@@ -6,6 +6,7 @@ import { VendedorDashboardLoadingSkeleton as BIVendedorLoadingSkeleton } from '@
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { CompactStatCard } from '@/components/dashboard/CompactStatCard';
 import { cn } from '@/lib/utils';
 import {
@@ -36,8 +37,36 @@ import { RunRateProjectionCard } from '@/components/vendedor/RunRateProjectionCa
 import { formatBRL } from '@/lib/money';
 const BIVendedor = () => {
   const { salesperson } = useAuth();
-  const { data, isLoading } = useBIVendedor();
+  const { data, isLoading, isError, refetch } = useBIVendedor();
   const currentMonth = format(new Date(), "MMMM 'de' yyyy", { locale: ptBR });
+
+  // Falha de leitura NAO pode virar painel zerado: o vendedor leria receita 0,
+  // comissao 0 e meta 0% como fato do mes.
+  if (isError) {
+    return (
+      <>
+        <Helmet>
+          <title>BI Vendedor | Promo Champions</title>
+        </Helmet>
+        <div className="min-h-screen bg-background flex items-center justify-center p-6">
+          <Card className="max-w-md w-full border-dashed border-destructive/40">
+            <CardContent className="p-8 text-center space-y-3">
+              <Activity className="h-10 w-10 mx-auto text-destructive/50" />
+              <h2 className="text-section-title text-destructive">
+                Não foi possível carregar o seu BI
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                A leitura falhou agora. Os números não são zero — não foram lidos.
+              </p>
+              <Button variant="outline" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

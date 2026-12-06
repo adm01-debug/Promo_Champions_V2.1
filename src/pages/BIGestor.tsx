@@ -5,6 +5,7 @@ import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
 import { AnalyticsLoadingSkeleton as BIGestorLoadingSkeleton } from '@/components/skeletons/PageLoadingSkeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -59,9 +60,37 @@ const STAGE_LABELS: Record<string, string> = {
 };
 
 const BIGestor = () => {
-  const { data, isLoading } = useBIGestor();
+  const { data, isLoading, isError, refetch } = useBIGestor();
   const navigate = useNavigate();
   const currentMonth = format(new Date(), "MMMM 'de' yyyy", { locale: ptBR });
+
+  // Falha de leitura NAO pode virar painel zerado: o gestor leria receita 0,
+  // pipeline 0 e meta 0% como fato do mes.
+  if (isError) {
+    return (
+      <>
+        <Helmet>
+          <title>BI Gestão | Promo Champions</title>
+        </Helmet>
+        <div className="min-h-screen bg-background flex items-center justify-center p-6">
+          <Card className="max-w-md w-full border-dashed border-destructive/40">
+            <CardContent className="p-8 text-center space-y-3">
+              <AlertTriangle className="h-10 w-10 mx-auto text-destructive/50" />
+              <h2 className="text-section-title text-destructive">
+                Não foi possível carregar o BI do time
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                A leitura falhou agora. Os números não são zero — não foram lidos.
+              </p>
+              <Button variant="outline" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
