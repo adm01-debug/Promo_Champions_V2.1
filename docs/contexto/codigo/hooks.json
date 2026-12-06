@@ -3437,7 +3437,7 @@
    "hooks_exportados": [
     "useROIDashboard"
    ],
-   "linhas": 186,
+   "linhas": 214,
    "dominio": "hooks/dashboard",
    "tabelas": [
     "activities",

@@ -11666,6 +11666,7 @@
   "src/pages/ROIDashboard.tsx": [
    "src/components/roi/ROIRankingList.tsx",
    "src/components/transitions/PageTransition.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",

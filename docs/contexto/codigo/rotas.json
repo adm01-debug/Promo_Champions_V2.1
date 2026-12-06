@@ -11015,6 +11015,7 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useCallback",
     "useContext",
     "useCountUp",
     "useEffect",
@@ -11045,7 +11046,7 @@
    "papeis": [
     "sdr"
    ],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 17
   },
   {
    "protegida": false,

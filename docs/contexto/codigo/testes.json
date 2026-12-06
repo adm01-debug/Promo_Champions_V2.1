@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 416,
+ "total": 417,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 330
+  "unit": 331
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 316
+   "arquivos": 317
   },
   {
    "padrao": "tests/",
@@ -2684,6 +2684,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/pages/ROIDashboard.test.tsx",
+   "tipo": "unit",
+   "linhas": 82,
+   "testa": [
+    "src/pages/ROIDashboard.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/pages/semFraseInventada.test.ts",
    "tipo": "unit",
    "linhas": 59,
@@ -3819,6 +3828,7 @@
   "src/pages/Orcamentos.tsx": 1,
   "src/pages/PowerDialer.tsx": 1,
   "src/pages/Produtos.tsx": 1,
+  "src/pages/ROIDashboard.tsx": 1,
   "src/pages/RaceSpectator.tsx": 1,
   "src/pages/RelatoriosExecutivos.tsx": 1,
   "src/pages/WinLossAnalysisPage.tsx": 1,
@@ -3946,7 +3956,6 @@
    "src/pages/PricingIntelligenceHub.tsx",
    "src/pages/PurchaseIntelligence.tsx",
    "src/pages/QuoteCadencesPage.tsx",
-   "src/pages/ROIDashboard.tsx",
    "src/pages/RaceArenaCareer.tsx",
    "src/pages/RaceArenaCloser.tsx",
    "src/pages/RaceArenaGarage.tsx",

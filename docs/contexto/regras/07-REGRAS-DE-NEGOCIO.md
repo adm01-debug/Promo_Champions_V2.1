@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4916ea3137` · branch `main` · 2026-12-06 15:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9a79259ed0` · branch `main` · 2026-12-06 15:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3076,6 +3076,7 @@ _nenhum item encontrado_
 | `const leadGoal = totalActivityGoal * 0.15;` | `src/hooks/bi/useBISDRTransformers.ts` |
 | `* R$ 4.793.044,40 quando o correto era 505 pedidos e R$ 2.666.269,84 (80% de` | `src/hooks/crm/client360Ganhas.ts` |
 | `confidence: Math.min(dates.length * 0.2, 0.95),` | `src/hooks/crm/useClientPredictions.ts` |
+| `// Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,` | `src/hooks/dashboard/useROIDashboard.ts` |
 | `drift: (Math.random() - 0.5) * 0.5,` | `src/hooks/gamification/useLevelUpCelebration.ts` |
 | `origin: { x: 0.3 + Math.random() * 0.4, y: 0.9 },` | `src/hooks/gamification/useLevelUpCelebration.ts` |
 | `origin: { x: 0.3 + i * 0.2, y: 0.5 },` | `src/hooks/gamification/useLevelUpCelebration.ts` |
@@ -3092,8 +3093,7 @@ _nenhum item encontrado_
 | `const score = Math.round(wr * 0.5 + ticketNorm * 0.25 + cycleNorm * 0.25);` | `src/hooks/win-loss/useWinLossSalespersonScore.ts` |
 | `* (default) ≈ 68% confidence; configurable via `confidenceZ` for other coverages.` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `* 1.00=68% · 1.28=80% · 1.645=90% · 1.96=95%` | `src/hooks/win-loss/useWinLossScenarios.ts` |
-| `* 90% → 1.645 · 95% → 1.960 · 99% → 2.576` | `src/hooks/win-loss/useWinLossScenarios.ts` |
-| … +89 linhas — lista completa em `context.json` | |
+| … +92 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -4420,7 +4420,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2710 testes em 366 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2713 testes em 367 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4724,7 +4724,7 @@ _nenhum item encontrado_
 | `src/lib/supabase/pagination-guard.test.ts` | 3 | guard-rail de paginação (fetchAllRows) · nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows · a lista de tabelas vigiadas não ficou vazia por acidente |
 | `src/pages/AdminPremiacoes.test.tsx` | 3 | AdminPremiacoes · falha de leitura nao vira  · lista realmente vazia continua mostrando o estado vazio |
 | `src/pages/AdminSupressaoEmails.test.tsx` | 3 | AdminSupressaoEmails \u2014 remover da supressao · pede confirmacao antes de liberar o e-mail para disparo · cancelar mantem o e-mail suprimido |
-| … +66 linhas — lista completa em `context.json` | | |
+| … +67 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5159,6 +5159,9 @@ _nenhum item encontrado_
 | Usa contagem exata (head) para não truncar no limite de linhas do PostgREST. | `src/hooks/cadences/useCadenceReport.ts` |
 | útil ali — o que não pode é entrar na conta do dinheiro. | `src/hooks/crm/client360Ganhas.ts` |
 | Próxima ação sugerida: regra estática baseada só nos dados reais do cliente | `src/hooks/crm/useClient360.ts` |
+| Venda apagada (soft delete) NAO pode entrar no ROI: sem o filtro | `src/hooks/dashboard/useROIDashboard.ts` |
+| somavam negocio que o time ja excluiu. Mesmo filtro da consulta de | `src/hooks/dashboard/useROIDashboard.ts` |
+| CAC R$ 0 e LTV R$ 0, numero que o dono usa para justificar comissao. | `src/hooks/dashboard/useROIDashboard.ts` |
 | * Dias entre criação e última atualização de um deal ganho (mínimo 1). */ | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
 | venda tem no maximo 4 linhas de historico (medido | `src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts` |
 | RLS filtra silenciosamente: 0 linhas = sem permissão ou fila inexistente. | `src/hooks/dialer/usePowerDialer.ts` |
@@ -5229,6 +5232,8 @@ _nenhum item encontrado_
 | Falha de leitura NAO pode virar area em branco: o hook | `src/pages/Notificacoes.tsx` |
 | biblioteca a um negocio — entao a tela passou a mostrar o que a propria | `src/pages/ObjectionsLibraryPage.tsx` |
 | Falha de leitura NAO pode cair no estado vazio: o vendedor | `src/pages/Produtos.tsx` |
+| Falha de leitura NAO pode virar ROI 0%, CAC R$ 0 e LTV R$ 0: as tres | `src/pages/ROIDashboard.tsx` |
+| leria o time como prejuizo e cortaria comissao com numero nao lido. | `src/pages/ROIDashboard.tsx` |
 | Venda apagada (soft delete) NAO pode entrar no relatorio do dono: | `src/pages/RelatoriosExecutivos.tsx` |
 | Falha de leitura NAO pode virar relatorio em branco: `metrics` | `src/pages/RelatoriosExecutivos.tsx` |
 | A fila e o produtor dos nove eventos de negocio (migration | `src/pages/WebhooksPage.tsx` |
@@ -5300,9 +5305,4 @@ _nenhum item encontrado_
 | * Regra: **todo array literal que contiver 'won' deve conter também | `supabase/functions/_shared/sale_status_won_lint_test.ts` |
 | 'unsafe-inline' apenas para style (as páginas usam <style>/style=). | `supabase/functions/_shared/security-headers.ts` |
 | * Objetivo: nunca estourar o limite por minuto do provedor nem monopolizar a | `supabase/functions/_shared/send-pacer.ts` |
-| * Máximo de mensagens enfileiradas por minuto. */ | `supabase/functions/_shared/send-pacer.ts` |
-| * Regra: bounce permanente (hard), reclamação de spam e descadastro no | `supabase/functions/_shared/unsubscribe.ts` |
-| * Shared validation utilities for Edge Functions | `supabase/functions/_shared/validation.ts` |
-| Uses Zod-like manual validation for Deno edge runtime. | `supabase/functions/_shared/validation.ts` |
-| * Collect validation errors, returning a 400 response if any | `supabase/functions/_shared/validation.ts` |
-| … +290 linhas — lista completa em `context.json` | |
+| … +295 linhas — lista completa em `context.json` | |

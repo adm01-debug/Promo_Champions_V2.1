@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4916ea3137458a879ad1a1ca971af11f7c64389a",
+  "commit": "9a79259ed02185b528f3b766682ca91c08ca6b31",
   "branch": "main",
-  "data_commit": "2026-12-06T12:36:38-03:00",
+  "data_commit": "2026-12-06T15:38:45Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9a79259",
+    "data": "2026-12-06",
+    "assunto": "fix: roi por vendedor nao mostra numero zerado nem venda apagada (#1071)"
+   },
    {
     "sha": "4916ea3",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "bcf68a0",
     "data": "2026-12-06",
     "assunto": "fix: card da arena usa XP real e deixa de sortear reacoes (#1045)"
-   },
-   {
-    "sha": "c454313",
-    "data": "2026-12-06",
-    "assunto": "fix: analise de performance do pedido usa dado do cliente (#1044)"
    }
   ],
-  "arquivos_mudados_7d": 750,
+  "arquivos_mudados_7d": 753,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4039,
-  "arquivos_codigo": 2869,
-  "linhas_codigo": 482392,
+  "arquivos_total": 4040,
+  "arquivos_codigo": 2870,
+  "linhas_codigo": 482536,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 766,
   "cron_jobs": 61,
-  "testes": 416,
+  "testes": 417,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -620,7 +620,7 @@
   },
   "src/hooks": {
    "arquivos": 616,
-   "linhas": 73254
+   "linhas": 73282
   },
   "src/integrations": {
    "arquivos": 5,
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 212,
-   "linhas": 50027
+   "arquivos": 213,
+   "linhas": 50143
   },
   "src/routes": {
    "arquivos": 5,

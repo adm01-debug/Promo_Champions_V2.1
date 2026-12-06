@@ -13162,7 +13162,7 @@
    "modulo": "hooks/dashboard",
    "arquivos": 11,
    "testes": 2,
-   "linhas": 1936,
+   "linhas": 1964,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17092,8 +17092,8 @@
   {
    "modulo": "pages",
    "arquivos": 165,
-   "testes": 29,
-   "linhas": 41727,
+   "testes": 30,
+   "linhas": 41761,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",

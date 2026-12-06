@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4916ea3137458a879ad1a1ca971af11f7c64389a",
+  "sha": "9a79259ed02185b528f3b766682ca91c08ca6b31",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 15:39 UTC",
-  "files_total": 4043,
-  "code_files": 3659,
-  "code_lines": 525831
+  "generated_at": "2026-12-06 15:42 UTC",
+  "files_total": 4044,
+  "code_files": 3660,
+  "code_lines": 525975
  },
  "version": "1.3.2",
- "facts_hash": "e17c6aa3818f656a",
+ "facts_hash": "249679652bcbf1b9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1493,
+   ".tsx": 1494,
    ".ts": 1291,
    ".sql": 790,
    ".mjs": 75,
@@ -97228,6 +97228,15 @@
    },
    {
     "path": "",
+    "file": "src/pages/ROIDashboard.test.tsx",
+    "component": "ROIDashboard.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 0
+   },
+   {
+    "path": "",
     "file": "src/pages/ROIDashboard.tsx",
     "component": "ROIDashboard",
     "tables_transitive": [
@@ -97237,7 +97246,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 15
+    "deps_count": 16
    },
    {
     "path": "",
@@ -110282,7 +110291,7 @@
   {
    "module": "src/hooks",
    "files": 616,
-   "lines": 73254,
+   "lines": 73282,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110932,8 +110941,8 @@
   },
   {
    "module": "src/pages",
-   "files": 212,
-   "lines": 50027,
+   "files": 213,
+   "lines": 50143,
    "tables": [
     "achievements",
     "activities",
@@ -127740,6 +127749,18 @@
     "text": "Próxima ação sugerida: regra estática baseada só nos dados reais do cliente"
    },
    {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "text": "Venda apagada (soft delete) NAO pode entrar no ROI: sem o filtro"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "text": "somavam negocio que o time ja excluiu. Mesmo filtro da consulta de"
+   },
+   {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "text": "CAC R$ 0 e LTV R$ 0, numero que o dono usa para justificar comissao."
+   },
+   {
     "file": "src/hooks/deal-intelligence/useDealAnalyticsVelocity.ts",
     "text": "* Dias entre criação e última atualização de um deal ganho (mínimo 1). */"
    },
@@ -128018,6 +128039,14 @@
    {
     "file": "src/pages/Produtos.tsx",
     "text": "Falha de leitura NAO pode cair no estado vazio: o vendedor"
+   },
+   {
+    "file": "src/pages/ROIDashboard.tsx",
+    "text": "Falha de leitura NAO pode virar ROI 0%, CAC R$ 0 e LTV R$ 0: as tres"
+   },
+   {
+    "file": "src/pages/ROIDashboard.tsx",
+    "text": "leria o time como prejuizo e cortaria comissao com numero nao lido."
    },
    {
     "file": "src/pages/RelatoriosExecutivos.tsx",
@@ -164025,6 +164054,10 @@
     "line": "confidence: Math.min(dates.length * 0.2, 0.95),"
    },
    {
+    "file": "src/hooks/dashboard/useROIDashboard.ts",
+    "line": "// Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,"
+   },
+   {
     "file": "src/hooks/gamification/useLevelUpCelebration.ts",
     "line": "drift: (Math.random() - 0.5) * 0.5,"
    },
@@ -164183,6 +164216,14 @@
    {
     "file": "src/pages/ObjectionsLibraryPage.tsx",
     "line": "* Os tres textos da lateral eram literais no JSX: \"Responsavel por 45% das"
+   },
+   {
+    "file": "src/pages/ROIDashboard.tsx",
+    "line": "// Falha de leitura NAO pode virar ROI 0%, CAC R$ 0 e LTV R$ 0: as tres"
+   },
+   {
+    "file": "src/pages/ROIDashboard.tsx",
+    "line": "A leitura falhou agora. O ROI não é 0%, o CAC não é R$ 0 e o LTV não é R$"
    },
    {
     "file": "src/pages/RaceArenaHub.tsx",
@@ -172189,6 +172230,18 @@
    {
     "file": "src/pages/Produtos.test.tsx",
     "name": "catalogo realmente vazio continua convidando a cadastrar"
+   },
+   {
+    "file": "src/pages/ROIDashboard.test.tsx",
+    "name": "ROIDashboard"
+   },
+   {
+    "file": "src/pages/ROIDashboard.test.tsx",
+    "name": "falha de leitura avisa em vez de mostrar ROI zerado"
+   },
+   {
+    "file": "src/pages/ROIDashboard.test.tsx",
+    "name": "sucesso mostra o painel de ROI"
    },
    {
     "file": "src/pages/RaceSpectator.test.tsx",
@@ -275289,7 +275342,7 @@
   },
   "src/hooks/dashboard/useROIDashboard.ts": {
    "path": "src/hooks/dashboard/useROIDashboard.ts",
-   "lines": 186,
+   "lines": 214,
    "exports": [
     "function useROIDashboard"
    ],
@@ -275319,6 +275372,7 @@
     "sales": [
      "amount",
      "created_at",
+     "deleted_at",
      "id",
      "salesperson_id",
      "status"
@@ -275338,8 +275392,16 @@
      "value": "3500"
     }
    ],
+   "rule_comments": [
+    "Venda apagada (soft delete) NAO pode entrar no ROI: sem o filtro",
+    "somavam negocio que o time ja excluiu. Mesmo filtro da consulta de",
+    "CAC R$ 0 e LTV R$ 0, numero que o dono usa para justificar comissao."
+   ],
    "hooks": [
     "useROIDashboard"
+   ],
+   "percents": [
+    "// Sem `isError` a tela lia summary zerado (linhas 168-177) como ROI 0%,"
    ]
   },
   "src/hooks/dashboard/__tests__/useDashboardKPIs.contract.test.ts": {
@@ -288746,11 +288808,32 @@
     "function QuoteCadencesPage"
    ]
   },
+  "src/pages/ROIDashboard.test.tsx": {
+   "path": "src/pages/ROIDashboard.test.tsx",
+   "lines": 82,
+   "is_test": true,
+   "rule_comments": [
+    "O painel de numeros nao pode aparecer junto com o aviso de falha."
+   ],
+   "tests": [
+    "ROIDashboard",
+    "falha de leitura avisa em vez de mostrar ROI zerado",
+    "sucesso mostra o painel de ROI"
+   ]
+  },
   "src/pages/ROIDashboard.tsx": {
    "path": "src/pages/ROIDashboard.tsx",
-   "lines": 395,
+   "lines": 429,
    "exports": [
     "default ROIDashboard"
+   ],
+   "rule_comments": [
+    "Falha de leitura NAO pode virar ROI 0%, CAC R$ 0 e LTV R$ 0: as tres",
+    "leria o time como prejuizo e cortaria comissao com numero nao lido."
+   ],
+   "percents": [
+    "// Falha de leitura NAO pode virar ROI 0%, CAC R$ 0 e LTV R$ 0: as tres",
+    "A leitura falhou agora. O ROI não é 0%, o CAC não é R$ 0 e o LTV não é R$"
    ]
   },
   "src/pages/RaceArenaCareer.tsx": {
@@ -317548,10 +317631,21 @@
   }
  },
  "git": {
-  "sha": "4916ea3137458a879ad1a1ca971af11f7c64389a",
+  "sha": "9a79259ed02185b528f3b766682ca91c08ca6b31",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "9a79259",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: roi por vendedor nao mostra numero zerado nem venda apagada (#1071)",
+    "files": [
+     "src/hooks/dashboard/useROIDashboard.ts",
+     "src/pages/ROIDashboard.test.tsx",
+     "src/pages/ROIDashboard.tsx"
+    ]
+   },
    {
     "sha": "4916ea3",
     "date": "2026-12-06",
@@ -317861,16 +317955,6 @@
      "src/pages/Estoque.test.tsx",
      "src/pages/Estoque.tsx"
     ]
-   },
-   {
-    "sha": "51e1389",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: tela de Orcamentos distingue falha de carga de lista vazia (#1039)",
-    "files": [
-     "src/pages/Orcamentos.test.tsx",
-     "src/pages/Orcamentos.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -317907,6 +317991,18 @@
     2
    ],
    [
+    "src/hooks/dashboard/useROIDashboard.ts",
+    1
+   ],
+   [
+    "src/pages/ROIDashboard.test.tsx",
+    1
+   ],
+   [
+    "src/pages/ROIDashboard.tsx",
+    1
+   ],
+   [
     "supabase/functions/scheduled-reports-runner/entidade.ts",
     1
    ],
@@ -317940,18 +318036,6 @@
    ],
    [
     "src/hooks/admin/useFilasTravadas.ts",
-    1
-   ],
-   [
-    "src/pages/AdminDashboard.tsx",
-    1
-   ],
-   [
-    "src/pages/NPSDashboard.test.tsx",
-    1
-   ],
-   [
-    "src/pages/NPSDashboard.tsx",
     1
    ]
   ]

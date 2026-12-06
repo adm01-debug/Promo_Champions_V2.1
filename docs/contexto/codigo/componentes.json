@@ -16115,7 +16115,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 567,
+   "usado_por": 568,
    "orfao": false
   },
   {
@@ -20648,7 +20648,7 @@
     "ROIDashboard"
    ],
    "export_default": "ROIDashboard",
-   "linhas": 395,
+   "linhas": 429,
    "dominio": "pages",
    "hooks_locais": [
     "useCountUp",
