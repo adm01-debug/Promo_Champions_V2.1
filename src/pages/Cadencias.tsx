@@ -35,6 +35,7 @@ import {
   Settings2,
   FileText,
   Sparkles,
+  AlertTriangle,
 } from 'lucide-react';
 import { CadenciasLoadingSkeleton } from '@/components/skeletons/PageLoadingSkeleton';
 import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
@@ -60,12 +61,12 @@ import { CadenceMetricsPanel } from '@/components/cadences/CadenceMetricsPanel';
 import { ProspectCadenceControls } from '@/components/cadences/ProspectCadenceControls';
 
 export default function Cadencias() {
-  const { data: cadences, isLoading } = useCadences();
-  const { data: cadenceStats } = useCadenceStats();
+  const { data: cadences, isLoading, isError, refetch } = useCadences();
+  const { data: cadenceStats, isError: isErrorStats } = useCadenceStats();
   const deleteCadence = useDeleteCadence();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
-  const { data: allProspects } = useProspectCadences();
+  const { data: allProspects, isError: isErrorProspects } = useProspectCadences();
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [cadenceToDelete, setCadenceToDelete] = useState<{
     id: string;
@@ -225,7 +226,7 @@ export default function Cadencias() {
                         </div>
                         <div>
                           <p className="text-metric">
-                            {cadenceStats?.prospectsInCadence ?? 0}
+                            {isErrorStats ? '—' : (cadenceStats?.prospectsInCadence ?? 0)}
                           </p>
                           <p className="text-xs text-muted-foreground">
                             Prospects em Cadência
@@ -240,7 +241,9 @@ export default function Cadencias() {
                         </div>
                         <div>
                           <p className="text-metric">
-                            {cadenceStats?.tasksCompletedToday ?? 0}
+                            {isErrorStats
+                              ? '—'
+                              : (cadenceStats?.tasksCompletedToday ?? 0)}
                           </p>
                           <p className="text-xs text-muted-foreground">
                             Tarefas Concluídas Hoje
@@ -255,7 +258,9 @@ export default function Cadencias() {
                         </div>
                         <div>
                           <p className="text-metric">
-                            {cadenceStats?.autoPausedLast7Days ?? 0}
+                            {isErrorStats
+                              ? '—'
+                              : (cadenceStats?.autoPausedLast7Days ?? 0)}
                           </p>
                           <p className="text-xs text-muted-foreground">
                             Auto-pausadas (7d)
@@ -318,7 +323,30 @@ export default function Cadencias() {
                           </div>
                         </CardHeader>
                         <CardContent>
-                          {filteredCadences.length === 0 ? (
+                          {/* Falha de leitura NAO pode virar 'Nenhuma cadencia
+                              encontrada': o hook lanca em erro
+                              (useCadenceQueries.ts:78) e o SDR criaria de novo
+                              uma cadencia que ja existe, reinscrevendo lead e
+                              disparando e-mail duplicado para o cliente. */}
+                          {isError ? (
+                            <div className="flex flex-col items-center justify-center py-12 text-center space-y-2">
+                              <AlertTriangle className="h-12 w-12 text-destructive/50" />
+                              <p className="text-sm font-medium text-destructive">
+                                Não foi possível carregar as cadências
+                              </p>
+                              <p className="text-xs text-muted-foreground max-w-sm">
+                                A leitura falhou agora. Isso não significa que não existe
+                                cadência — não crie de novo.
+                              </p>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => refetch()}
+                              >
+                                Tentar novamente
+                              </Button>
+                            </div>
+                          ) : filteredCadences.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                               <GitBranch className="h-12 w-12 mb-3 opacity-50" />
                               <p className="text-sm font-medium">
@@ -428,10 +456,22 @@ export default function Cadencias() {
                                 />
                               </div>
                             ))}
-                            {(!allProspects || allProspects.length === 0) && (
-                              <div className="p-8 text-center text-muted-foreground text-xs">
-                                Nenhum lead em cadência encontrado.
+                            {isErrorProspects ? (
+                              <div className="p-8 text-center text-xs space-y-1">
+                                <AlertTriangle className="h-6 w-6 mx-auto text-destructive/50" />
+                                <p className="font-medium text-destructive">
+                                  Não foi possível carregar os leads em cadência
+                                </p>
+                                <p className="text-muted-foreground">
+                                  A leitura falhou agora — não significa lista vazia.
+                                </p>
                               </div>
+                            ) : (
+                              (!allProspects || allProspects.length === 0) && (
+                                <div className="p-8 text-center text-muted-foreground text-xs">
+                                  Nenhum lead em cadência encontrado.
+                                </div>
+                              )
                             )}
                           </div>
                         </ScrollArea>
