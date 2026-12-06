@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (306)",
+   "co-localizado (*.test) (307)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: log de atividades separa falha de leitura de dia sem registro (#1053)",
    "fix(db): remove a funcao auxiliar actor_autenticado e destrava o Types Drift (#1000)",
    "fix: funil do BI passa a contar oportunidade em lead e prospecting (#1052)",
    "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)",
-   "fix: agenda separa falha de leitura de dia sem compromisso (#1050)",
-   "fix: telas de BI nao mostram zero quando a consulta falha (#1049)"
+   "fix: agenda separa falha de leitura de dia sem compromisso (#1050)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

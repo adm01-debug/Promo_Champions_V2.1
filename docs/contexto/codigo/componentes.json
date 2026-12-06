@@ -347,7 +347,7 @@
     "ActivityList"
    ],
    "export_default": null,
-   "linhas": 521,
+   "linhas": 539,
    "dominio": "components/activities",
    "hooks_locais": [
     "usePagination",

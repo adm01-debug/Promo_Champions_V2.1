@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e849cd1ab` · branch `main` · 2026-12-06 14:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7980c09800` · branch `main` · 2026-12-06 14:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4417,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2656 testes em 356 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2659 testes em 357 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4676,6 +4676,7 @@ _nenhum item encontrado_
 | `tests/e2e/v4-callbacks-admin.spec.ts` | 4 | Admin V4 Callbacks · rota /admin/v4-callbacks carrega sem crash · dispatcher notify-v4-quote-status responde 200 com secrets ativos · cron de alertas check-v4-callback-alerts responde 200 |
 | `scripts/graphify/catalog-adapter.test.mjs` | 3 | normaliza catálogo rico sem incluir linhas de negócio · recusa projeto, sessão e linhas não comprovados · reconciliação trata ausência como pendência, não como remoção |
 | `scripts/graphify/docs-index.test.mjs` | 3 | indexa links explícitos sem concluir implementação · recusa documentação alcançada por link simbólico · não classifica como local um link para symlink externo |
+| `src/components/activities/ActivityList.test.tsx` | 3 | ActivityList · falha de leitura nao aparece como log vazio · log realmente vazio continua mostrando  |
 | `src/components/admin/connections/ConnectionsOverviewTable.test.tsx` | 3 | ConnectionsOverviewTable (confirmação de remoção) · não remove a conexão antes da confirmação · remove a conexão ao confirmar |
 | `src/components/admin/task-console/SquadManager.test.tsx` | 3 | SquadManager - confirmacao de exclusao · nao exclui o squad antes da confirmacao no dialogo · cancelar mantem o squad |
 | `src/components/assistant/DealChatHistory.test.tsx` | 3 | DealChatHistory — apagar pergunta · pede confirmacao antes de apagar e so apaga no confirmar · cancelar mantem a pergunta no historico |
@@ -4720,8 +4721,7 @@ _nenhum item encontrado_
 | `src/pages/Orcamentos.test.tsx` | 3 | Orcamentos · mostra erro com nova tentativa, nao  · mantem  |
 | `src/pages/PowerDialer.test.tsx` | 3 | PowerDialer — permissão de editar/excluir fila · usuário não admin (ex.: gestor) só vê Editar/Excluir nas próprias filas · admin vê Editar/Excluir em todas as filas |
 | `src/pages/Produtos.test.tsx` | 3 | Produtos · falha de leitura nao aparece como catalogo vazio · catalogo realmente vazio continua convidando a cadastrar |
-| `src/services/callFeedbackService.test.ts` | 3 | callFeedbackService.submitCallFeedback · insere evento call_feedback em lead_detailed_logs · propaga erro do insert |
-| … +56 linhas — lista completa em `context.json` | | |
+| … +57 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5011,6 +5011,7 @@ _nenhum item encontrado_
 | shadcn/ui: primitivas geradas, sem lógica de negócio própria. | `vitest.config.ts` |
 | // Registro do Service Worker (produção apenas — um SW em dev cacheia chunks | `public/register-sw.js` |
 | Mesmas regras de validação do formulário de criação (ActivityLogForm). | `src/components/activities/ActivityEditDialog.tsx` |
+| Falha de leitura NAO pode virar 'Nenhuma atividade registrada': o | `src/components/activities/ActivityList.tsx` |
 | Regra real: gap entre líder e lanterna indica desempenho disperso | `src/components/activities/ArenaAITips.tsx` |
 | * Limite acima do qual o sistema deve alertar (rollbacks/min). */ | `src/components/admin/connections/DbRollbackRatePanel.tsx` |
 | de exibicao) fora de ABCAnalysis, que ja opera no limite do ratchet de | `src/components/analytics/ABCMatrixShift.tsx` |
@@ -5301,5 +5302,4 @@ _nenhum item encontrado_
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-copilot/index.ts` |
 | Contract validation | `supabase/functions/ai-copilot/index.ts` |
-| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-email-composer/index.ts` |
-| … +277 linhas — lista completa em `context.json` | |
+| … +278 linhas — lista completa em `context.json` | |
