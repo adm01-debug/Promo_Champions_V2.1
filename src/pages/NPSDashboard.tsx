@@ -5,7 +5,14 @@ import {
   useCreateNPSSurvey,
   useRespondNPSSurvey,
 } from '@/hooks/useNPSSurveys';
-import { MessageSquare, Send, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
+import {
+  MessageSquare,
+  Send,
+  ThumbsUp,
+  ThumbsDown,
+  Minus,
+  AlertTriangle,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -70,7 +77,7 @@ const ScoreSelector = ({
 );
 
 export default function NPSDashboard() {
-  const { data: surveys, isLoading } = useNPSSurveys();
+  const { data: surveys, isLoading, isError, refetch } = useNPSSurveys();
   const stats = useNPSStats();
   const createSurvey = useCreateNPSSurvey();
   const respondSurvey = useRespondNPSSurvey();
@@ -133,6 +140,24 @@ export default function NPSDashboard() {
               {[1, 2, 3, 4, 5].map(i => (
                 <Skeleton key={i} className="h-24 rounded-xl" />
               ))}
+            </div>
+          ) : isError ? (
+            /* Falha de leitura NAO pode sumir com os cartoes: o hook lanca em
+               erro (useNPSSurveys.ts:34), `stats` fica null (useNPSSurveys.ts:46)
+               e o painel inteiro desaparecia sem aviso — o dono leria como
+               "ninguem respondeu" e mandaria pesquisa de novo para o cliente. */
+            <div className="glass rounded-xl border border-dashed border-destructive/40 p-8 text-center space-y-3">
+              <AlertTriangle className="h-10 w-10 mx-auto text-destructive/50" />
+              <h3 className="font-display font-semibold text-destructive">
+                Não foi possível carregar o NPS
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                A leitura falhou agora. O NPS não é zero e não é que ninguém respondeu —
+                os dados não foram lidos.
+              </p>
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
             </div>
           ) : (
             stats && (
@@ -233,6 +258,11 @@ export default function NPSDashboard() {
             <div className="p-4 border-b border-border/30">
               <h3 className="font-display font-semibold text-sm">Pesquisas Recentes</h3>
             </div>
+            {isError && (
+              <div className="p-8 text-center text-sm text-muted-foreground">
+                A leitura falhou — a lista de pesquisas não pôde ser carregada.
+              </div>
+            )}
             <VirtualizedList
               items={surveys ?? []}
               height={500}

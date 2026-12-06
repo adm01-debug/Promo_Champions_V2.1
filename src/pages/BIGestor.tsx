@@ -5,6 +5,7 @@ import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
 import { AnalyticsLoadingSkeleton as BIGestorLoadingSkeleton } from '@/components/skeletons/PageLoadingSkeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -59,9 +60,37 @@ const STAGE_LABELS: Record<string, string> = {
 };
 
 const BIGestor = () => {
-  const { data, isLoading } = useBIGestor();
+  const { data, isLoading, isError, refetch } = useBIGestor();
   const navigate = useNavigate();
   const currentMonth = format(new Date(), "MMMM 'de' yyyy", { locale: ptBR });
+
+  // Falha de leitura NAO pode virar painel zerado: o gestor leria receita 0,
+  // pipeline 0 e meta 0% como fato do mes.
+  if (isError) {
+    return (
+      <>
+        <Helmet>
+          <title>BI Gestão | Promo Champions</title>
+        </Helmet>
+        <div className="min-h-screen bg-background flex items-center justify-center p-6">
+          <Card className="max-w-md w-full border-dashed border-destructive/40">
+            <CardContent className="p-8 text-center space-y-3">
+              <AlertTriangle className="h-10 w-10 mx-auto text-destructive/50" />
+              <h2 className="text-section-title text-destructive">
+                Não foi possível carregar o BI do time
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                A leitura falhou agora. Os números não são zero — não foram lidos.
+              </p>
+              <Button variant="outline" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -272,6 +301,44 @@ const BIGestor = () => {
                       <div className="h-[250px] flex items-center justify-center text-muted-foreground">
                         <div className="text-center">
                           <BarChart3 className="h-12 w-12 mx-auto mb-2 text-muted-foreground/50" />
+                          <p>Sem dados</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                <Card
+                  className="lg:col-span-2 glass-card animate-slide-up"
+                  style={{ animationDelay: '420ms' }}
+                >
+                  <CardHeader>
+                    <CardTitle className="text-section-title flex items-center gap-2">
+                      <div className="p-2 rounded-lg bg-linear-to-br from-primary to-primary-glow">
+                        <TrendingUp className="h-4 w-4 text-primary-foreground" />
+                      </div>
+                      Taxa de Conversão por Mês (6 meses)
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {data?.conversionByMonth && data.conversionByMonth.length > 0 ? (
+                      <div className="space-y-3">
+                        {data.conversionByMonth.map(mes => (
+                          <div key={mes.month} className="space-y-1">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="font-medium capitalize">{mes.month}</span>
+                              <span className="font-bold font-display">
+                                {mes.rate.toFixed(1)}%
+                              </span>
+                            </div>
+                            <Progress value={mes.rate} className="h-1.5" />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="h-[120px] flex items-center justify-center text-muted-foreground">
+                        <div className="text-center">
+                          <BarChart3 className="h-10 w-10 mx-auto mb-2 text-muted-foreground/50" />
                           <p>Sem dados</p>
                         </div>
                       </div>

@@ -1,6 +1,7 @@
 import { differenceInDays, parseISO, format, subDays } from 'date-fns';
 import type { SalespersonPerformanceData } from '@/types/bi';
 import { STAGE_PROBABILITY_FALLBACK } from '@/lib/stageProbabilities';
+import { isWonSaleStatus } from '@/constants';
 
 // Types used in helpers
 interface SaleRecord {
@@ -32,6 +33,18 @@ interface SalespersonRecord {
 }
 
 // --- GESTOR HELPERS ---
+
+/**
+ * Primeiro erro entre os resultados das consultas do BI.
+ *
+ * Antes o biService ignorava `.error` de cada consulta e caia em `|| []`:
+ * uma falha de RLS ou de rede virava time sem receita, pipeline zerado e
+ * meta 0% na tela do gestor. Mesmo tratamento de
+ * useWeeklyComparison.ts:22.
+ */
+export function primeiroErroDeConsulta(resultados: { error: unknown }[]): unknown | null {
+  return resultados.find(r => r.error)?.error ?? null;
+}
 
 export function buildSalespeoplePerformance(
   salespeople: SalespersonRecord[],
@@ -66,6 +79,36 @@ export function buildSalespeoplePerformance(
     .sort((a, b) => b.revenue - a.revenue);
 }
 
+/**
+ * Etapas do funil do BI, na ordem em que a tela mostra.
+ *
+ * Espelha SALE_STATUS_TO_STAGE (usePipeline.ts:88): `pending`, `lead` e
+ * `prospecting` sao a primeira etapa do board, logo contam juntos aqui. A
+ * chave segue 'pending' porque e ela que STAGE_LABELS rotula como 'Lead'.
+ *
+ * Antes cada compute listava ['pending','qualified','proposal','negotiation']
+ * na mao, então venda com status 'lead' ou 'prospecting' ficava fora do funil
+ * e do valor do pipeline — oportunidade nova nao aparecia para o gestor.
+ */
+export const ETAPAS_DO_FUNIL: { stage: string; statuses: string[] }[] = [
+  { stage: 'pending', statuses: ['pending', 'lead', 'prospecting'] },
+  { stage: 'qualified', statuses: ['qualified'] },
+  { stage: 'proposal', statuses: ['proposal'] },
+  { stage: 'negotiation', statuses: ['negotiation'] },
+];
+
+/** Contagem e valor por etapa do funil, somando os status de cada etapa. */
+export function contagemPorEtapa(pipelineDeals: SaleRecord[]) {
+  return ETAPAS_DO_FUNIL.map(({ stage, statuses }) => {
+    const daEtapa = pipelineDeals.filter(d => statuses.includes(String(d.status)));
+    return {
+      stage,
+      count: daEtapa.length,
+      value: daEtapa.reduce((sum, d) => sum + Number(d.amount), 0),
+    };
+  });
+}
+
 export function computePipelineHealth(pipelineDeals: SaleRecord[], now: Date) {
   const totalPipelineValue = pipelineDeals.reduce((sum, d) => sum + Number(d.amount), 0);
   const atRiskDeals = pipelineDeals.filter(
@@ -79,14 +122,7 @@ export function computePipelineHealth(pipelineDeals: SaleRecord[], now: Date) {
         ) / pipelineDeals.length
       : 0;
 
-  const stages = ['pending', 'qualified', 'proposal', 'negotiation'];
-  const dealsByStage = stages.map(stage => ({
-    stage,
-    count: pipelineDeals.filter(d => d.status === stage).length,
-    value: pipelineDeals
-      .filter(d => d.status === stage)
-      .reduce((sum, d) => sum + Number(d.amount), 0),
-  }));
+  const dealsByStage = contagemPorEtapa(pipelineDeals);
 
   return { totalPipelineValue, atRiskDeals, avgDaysInPipeline, dealsByStage };
 }
@@ -118,6 +154,29 @@ export function buildRevenueByMonth(sales: SaleRecord[]) {
     map[month] = (map[month] || 0) + Number(sale.amount);
   });
   return Object.entries(map).map(([month, value]) => ({ month, value }));
+}
+
+/**
+ * Taxa de conversao por mes: vendas ganhas / vendas do mes, em %.
+ *
+ * Antes o BI do gestor devolvia `rate: 0` fixo para todos os meses
+ * (biService.ts, conversionByMonth) — numero inventado no payload. O rotulo
+ * do mes e a ordem seguem buildRevenueByMonth, para as duas series casarem.
+ */
+export function buildConversionByMonth(sales: SaleRecord[]) {
+  const porMes: Record<string, { ganhas: number; total: number }> = {};
+  sales.forEach(sale => {
+    const month = format(parseISO(sale.created_at), 'MMM/yy');
+    porMes[month] ??= { ganhas: 0, total: 0 };
+    const mes = porMes[month];
+    if (!mes) return;
+    mes.total += 1;
+    if (isWonSaleStatus(sale.status)) mes.ganhas += 1;
+  });
+  return Object.entries(porMes).map(([month, { ganhas, total }]) => ({
+    month,
+    rate: total > 0 ? (ganhas / total) * 100 : 0,
+  }));
 }
 
 export function buildDealsBySource(completedSales: SaleRecord[]) {
@@ -241,13 +300,7 @@ export function computeStreak(
 
 export function computePipelineByStage(pipelineDeals: SaleRecord[], now: Date) {
   const pipelineValue = pipelineDeals.reduce((sum, s) => sum + Number(s.amount), 0);
-  const dealsByStage = ['pending', 'qualified', 'proposal', 'negotiation'].map(stage => ({
-    stage,
-    count: pipelineDeals.filter(d => d.status === stage).length,
-    value: pipelineDeals
-      .filter(d => d.status === stage)
-      .reduce((sum, d) => sum + Number(d.amount), 0),
-  }));
+  const dealsByStage = contagemPorEtapa(pipelineDeals);
   const avgDaysInPipeline =
     pipelineDeals.length > 0
       ? pipelineDeals.reduce(

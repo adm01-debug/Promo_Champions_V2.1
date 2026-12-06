@@ -76,10 +76,57 @@ function StockStatusBadge({
   );
 }
 
+/**
+ * Bloco de erro das listas de estoque.
+ *
+ * Antes a pagina so distinguia carregando x vazio: uma falha de leitura
+ * (RLS, rede, 500) caia no mesmo ramo do array vazio e a tela afirmava que
+ * nao havia estoque nem movimentacao.
+ */
+function BlocoDeErroDeEstoque({
+  titulo,
+  className,
+  onTentarNovamente,
+}: {
+  titulo: string;
+  className?: string;
+  onTentarNovamente: () => void;
+}) {
+  return (
+    <div className={cn('p-12 text-center flex flex-col items-center', className)}>
+      <AlertTriangle className="h-12 w-12 text-destructive/40 mb-3" />
+      <p className="text-xs font-bold text-destructive uppercase tracking-widest mb-2">
+        {titulo}
+      </p>
+      <p className="text-sm text-muted-foreground mb-4">
+        A leitura falhou agora. Isso não significa que o estoque está zerado.
+      </p>
+      <Button variant="outline" onClick={onTentarNovamente}>
+        Tentar novamente
+      </Button>
+    </div>
+  );
+}
+
 export default function Estoque() {
-  const { data: inventory = [], isLoading: loadingInv } = useInventoryLevels();
-  const { data: movements = [], isLoading: loadingMov } = useStockMovements();
-  const { data: forecast = [], isLoading: loadingForecast } = useStockForecast();
+  const {
+    data: inventory = [],
+    isLoading: loadingInv,
+    isError: erroInv,
+    refetch: recarregarInv,
+  } = useInventoryLevels();
+  const {
+    data: movements = [],
+    isLoading: loadingMov,
+    isError: erroMov,
+    refetch: recarregarMov,
+  } = useStockMovements();
+  const {
+    data: forecast = [],
+    isLoading: loadingForecast,
+    isError: erroForecast,
+    refetch: recarregarForecast,
+  } = useStockForecast();
   const addMovement = useAddStockMovement();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
@@ -390,6 +437,11 @@ export default function Estoque() {
                         </div>
                       ))}
                     </div>
+                  ) : erroInv ? (
+                    <BlocoDeErroDeEstoque
+                      titulo="Não foi possível carregar o estoque"
+                      onTentarNovamente={() => recarregarInv()}
+                    />
                   ) : inventory.length === 0 ? (
                     <div className="p-12 text-center flex flex-col items-center">
                       <Package className="h-12 w-12 text-muted-foreground/20 mb-3" />
@@ -546,6 +598,12 @@ export default function Estoque() {
                         <Skeleton className="h-4 w-24" />
                       </Card>
                     ))
+                  ) : erroForecast ? (
+                    <BlocoDeErroDeEstoque
+                      titulo="Não foi possível carregar as previsões"
+                      className="col-span-full bg-card/40 rounded-2xl border border-dashed border-destructive/40"
+                      onTentarNovamente={() => recarregarForecast()}
+                    />
                   ) : forecast.length === 0 ? (
                     <div className="col-span-full p-12 text-center bg-card/40 rounded-2xl border border-dashed border-border/50">
                       <Sparkles className="h-12 w-12 text-muted-foreground/20 mx-auto mb-3" />
@@ -696,6 +754,11 @@ export default function Estoque() {
                         </div>
                       ))}
                     </div>
+                  ) : erroMov ? (
+                    <BlocoDeErroDeEstoque
+                      titulo="Não foi possível carregar as movimentações"
+                      onTentarNovamente={() => recarregarMov()}
+                    />
                   ) : movements.length === 0 ? (
                     <div className="p-12 text-center flex flex-col items-center">
                       <History className="h-12 w-12 text-muted-foreground/20 mb-3" />

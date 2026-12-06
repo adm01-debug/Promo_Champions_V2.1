@@ -32,6 +32,12 @@ import {
   formatBRL,
   formatDatePt,
 } from '../purchase-intelligence/purchaseIntelligenceHelpers';
+import {
+  diasAteDecisaoDeCredito,
+  textoDaJanelaDeCredito,
+  textoDaVariacao,
+  variacaoContraMediaDosOutros,
+} from './desempenhoDoPedido';
 import { statusTone, statusLabel } from '../orders/orderHelpers';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
@@ -466,39 +472,56 @@ export function ClientPurchaseHistory({ clientId }: Props) {
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-                      Análise de Performance
-                    </h4>
-                    <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 space-y-4">
-                      <div className="flex items-start gap-3">
-                        <div className="p-1.5 rounded-lg bg-primary/20 text-primary">
-                          <TrendingUp className="h-3.5 w-3.5" />
-                        </div>
-                        <div>
-                          <div className="text-[10px] font-bold text-muted-foreground uppercase">
-                            Impacto no LTV
-                          </div>
-                          <div className="text-sm font-bold text-foreground">
-                            +12.4% no ticket médio
-                          </div>
+                  {(() => {
+                    // Indicadores calculados do dado do proprio cliente; bloco
+                    // ausente quando falta dado, em vez de numero de maquete.
+                    const variacao = variacaoContraMediaDosOutros(
+                      selectedOrder,
+                      orders ?? []
+                    );
+                    const diasDeCredito = diasAteDecisaoDeCredito(selectedOrder);
+                    if (variacao === null && diasDeCredito === null) return null;
+
+                    return (
+                      <div className="space-y-3">
+                        <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                          Análise de Performance
+                        </h4>
+                        <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 space-y-4">
+                          {variacao !== null && (
+                            <div className="flex items-start gap-3">
+                              <div className="p-1.5 rounded-lg bg-primary/20 text-primary">
+                                <TrendingUp className="h-3.5 w-3.5" />
+                              </div>
+                              <div>
+                                <div className="text-[10px] font-bold text-muted-foreground uppercase">
+                                  Valor do pedido
+                                </div>
+                                <div className="text-sm font-bold text-foreground">
+                                  {textoDaVariacao(variacao)}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          {diasDeCredito !== null && (
+                            <div className="flex items-start gap-3">
+                              <div className="p-1.5 rounded-lg bg-primary/20 text-primary">
+                                <Clock className="h-3.5 w-3.5" />
+                              </div>
+                              <div>
+                                <div className="text-[10px] font-bold text-muted-foreground uppercase">
+                                  Janela de crédito
+                                </div>
+                                <div className="text-sm font-bold text-foreground">
+                                  {textoDaJanelaDeCredito(diasDeCredito)}
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
-                      <div className="flex items-start gap-3">
-                        <div className="p-1.5 rounded-lg bg-primary/20 text-primary">
-                          <Clock className="h-3.5 w-3.5" />
-                        </div>
-                        <div>
-                          <div className="text-[10px] font-bold text-muted-foreground uppercase">
-                            Janela de Conversão
-                          </div>
-                          <div className="text-sm font-bold text-foreground">
-                            Fechamento em 4 dias (Fast-track)
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                    );
+                  })()}
                 </div>
               </div>
 

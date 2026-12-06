@@ -30,7 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Trophy, Plus, Pencil, Trash2, Sparkles } from 'lucide-react';
+import { Trophy, Plus, Pencil, Trash2, Sparkles, AlertTriangle } from 'lucide-react';
 import { useSalespeopleList } from '@/hooks/sales/useSalespeopleList';
 import {
   useCommissionBonuses,
@@ -84,7 +84,7 @@ const emptyForm: FormState = {
 };
 
 export default function AdminPremiacoes() {
-  const { data: bonuses = [], isLoading } = useCommissionBonuses();
+  const { data: bonuses = [], isLoading, isError, refetch } = useCommissionBonuses();
   const { data: salespeople = [] } = useSalespeopleList();
   const upsert = useUpsertCommissionBonus();
   const del = useDeleteCommissionBonus();
@@ -231,6 +231,25 @@ export default function AdminPremiacoes() {
                     className="text-center text-muted-foreground py-8"
                   >
                     Carregando…
+                  </TableCell>
+                </TableRow>
+              ) : isError ? (
+                /* Falha de leitura NAO pode virar 'Nenhuma premiacao cadastrada':
+                   o admin cadastraria de novo um bonus que ja existe e a
+                   premiacao seria paga em dobro. */
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-12">
+                    <AlertTriangle className="h-8 w-8 text-destructive/50 mx-auto mb-2" />
+                    <p className="text-sm font-medium text-destructive">
+                      Não foi possível carregar as premiações
+                    </p>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      A leitura falhou agora. Isso não significa que não existe premiação
+                      cadastrada — não cadastre de novo.
+                    </p>
+                    <Button variant="outline" size="sm" onClick={() => refetch()}>
+                      Tentar novamente
+                    </Button>
                   </TableCell>
                 </TableRow>
               ) : bonuses.length === 0 ? (

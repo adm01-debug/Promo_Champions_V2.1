@@ -9,13 +9,15 @@ import {
   Activity,
   MessageCircle,
   FileText,
+  AlertTriangle,
 } from 'lucide-react';
 import { Linkedin } from '@/components/icons/Linkedin';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 
 export function ActivityStats() {
-  const { data: stats } = useActivityStats();
+  const { data: stats, isError, refetch } = useActivityStats();
 
   const { salesperson: currentUser } = useAuth();
   const { data: goals } = useActivityGoals(currentUser?.id);
@@ -85,6 +87,27 @@ export function ActivityStats() {
       goal: null,
     },
   ];
+
+  // Falha de leitura NAO pode virar nove cartoes com zero: o SDR concluiria
+  // que nao registrou nada hoje e registraria tudo de novo.
+  if (isError) {
+    return (
+      <Card className="glass border-dashed border-destructive/40">
+        <CardContent className="p-6 text-center space-y-2">
+          <AlertTriangle className="h-8 w-8 mx-auto text-destructive/50" />
+          <p className="text-sm font-medium text-destructive">
+            Não foi possível carregar os números de hoje
+          </p>
+          <p className="text-xs text-muted-foreground">
+            A leitura falhou agora. Os contadores não são zero — não foram lidos.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            Tentar novamente
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-3">

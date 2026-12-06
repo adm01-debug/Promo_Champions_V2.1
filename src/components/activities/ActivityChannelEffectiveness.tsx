@@ -1,11 +1,32 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useActivityStats, ActivityType } from '@/hooks/activities/useActivities';
 import { activityIcons, activityLabels } from './activityConstants';
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, AlertTriangle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import { FalhaDeLeituraDoPainel } from './FalhaDeLeituraDoPainel';
 
 export function ActivityChannelEffectiveness() {
-  const { data: stats } = useActivityStats();
+  const { data: stats, isError, refetch } = useActivityStats();
+
+  // Antes a falha caia em `if (!stats) return null` e o painel simplesmente
+  // desaparecia da tela, sem dizer que a leitura falhou.
+  if (isError) {
+    return (
+      <FalhaDeLeituraDoPainel
+        titulo="Efetividade por Canal"
+        icone={<BarChart3 className="h-4 w-4 text-accent" />}
+      >
+        <AlertTriangle className="h-8 w-8 mx-auto text-destructive/50" />
+        <p className="text-xs font-medium text-destructive">
+          Não foi possível carregar a efetividade por canal
+        </p>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>
+          Tentar novamente
+        </Button>
+      </FalhaDeLeituraDoPainel>
+    );
+  }
 
   if (!stats) return null;
 
