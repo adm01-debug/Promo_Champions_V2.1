@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-06 20:53 UTC
+
+- **functions** removido (1): `public.actor_autenticado()`
+- **functions** alterado (2): `public.fn_admin_reset_circuit(_circuit_name text, _reason text)`, `public.transition_commission_status(p_commission_id uuid, p_new_status text, p_actor uuid, p_payment_notes text)`
+- **grants** removido (1): `public.race_rivalries_view:anon`
+- **grants** alterado (1): `public.race_rivalries_view:authenticated`
+- **migrations** adicionado (2): `20261210090000_20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar`, `20261210110000_20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava`
+- **views** alterado (1): `public.race_rivalries_view`
+
 ## 2026-12-06 11:43 UTC
 
 - **functions** alterado (7): `private.handle_territory_conquest()`, `private.sincronizar_territorio(p_territory_id uuid)`, `public.calculate_asset_efficiency(_asset_id uuid)`, `public.get_bulk_job_summary(_job_id uuid)`, `public.get_historical_benchmark(p_salesperson_id uuid, p_start_date timestamp with time zone, p_end_date timestamp with time zone)`, `public.mfa_sms_status()`, `public.update_own_sale(p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text)`

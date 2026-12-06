@@ -84500,41 +84500,6 @@
         "volatility": "volatile"
       },
       {
-        "args": "",
-        "callers": {
-          "code": [
-            {
-              "file": "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
-          "cron": [],
-          "db": [
-            "public.transition_commission_status"
-          ],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": null,
-        "definition": null,
-        "definition_sha": "8b1733540a22bb89",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "sql",
-        "leakproof": false,
-        "name": "actor_autenticado",
-        "owner": "postgres",
-        "returns": "uuid",
-        "schema": "public",
-        "security_definer": false,
-        "strict": false,
-        "volatility": "stable"
-      },
-      {
         "args": "p_salesperson_id uuid, p_xp integer",
         "callers": {
           "code": [],
@@ -88709,8 +88674,13 @@
       {
         "args": "_circuit_name text, _reason text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/components/admin/AdminSystemStatus.tsx",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -97444,12 +97414,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "approved_by/paid_by vem de auth.uid(), nunca do parametro p_actor (que fica na assinatura so por compatibilidade de chamada).",
+        "comment": "approved_by/paid_by vem de auth.uid(), nunca do parametro p_actor",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "62d14e0b0fe5b416",
+        "definition_sha": "28d42ed751cb850a",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -104888,14 +104858,8 @@
           "table": "race_rivalries_persistent"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "race_rivalries_view"
-        },
-        {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "privileges": "DELETE, INSERT, SELECT, UPDATE",
           "schema": "public",
           "table": "race_rivalries_view"
         },
@@ -137480,6 +137444,16 @@
         "name": "20261209050000_conquista_e_conversao_usam_deal_status",
         "statements": null,
         "version": "20261209050000"
+      },
+      {
+        "name": "20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar",
+        "statements": null,
+        "version": "20261210090000"
+      },
+      {
+        "name": "20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava",
+        "statements": null,
+        "version": "20261210110000"
       }
     ],
     "policies": [
@@ -161884,8 +161858,8 @@
         "security_invoker": false
       },
       {
-        "comment": "Pares de vendedores com >= 3 ultrapassagens entre si na mesma temporada (rivalidades).",
-        "definition": " WITH overtake_pairs AS (\n         SELECT race_events.season_id,\n            race_events.salesperson_id AS overtaker_id,\n            (race_events.metadata ->> 'overtaken_id'::text)::uuid AS overtaken_id,\n            race_events.created_at\n           FROM race_events\n          WHERE race_events.event_type = 'overtake'::text AND race_events.metadata ? 'overtaken_id'::text AND ((race_events.metadata ->> 'overtaken_id'::text)::uuid) IS NOT NULL\n        ), normalized AS (\n         SELECT overtake_pairs.season_id,\n            LEAST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_a,\n            GREATEST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_b,\n            overtake_pairs.created_at\n           FROM overtake_pairs\n          WHERE overtake_pairs.overtaker_id <> overtake_pairs.overtaken_id\n        )\n SELECT season_id,\n    rival_a,\n    rival_b,\n    count(*)::integer AS swap_count,\n    max(created_at) AS last_swap_at\n   FROM normalized\n  GROUP BY season_id, rival_a, rival_b\n HAVING count(*) >= 3;",
+        "comment": "Pares de vendedores com >= 3 ultrapassagens entre si na mesma temporada (rivalidades). Aceita metadata.overtaken_id e metadata.overtaken: process-race-event grava a segunda grafia.",
+        "definition": " WITH overtake_pairs AS (\n         SELECT race_events.season_id,\n            race_events.salesperson_id AS overtaker_id,\n            COALESCE(race_events.metadata ->> 'overtaken_id'::text, race_events.metadata ->> 'overtaken'::text)::uuid AS overtaken_id,\n            race_events.created_at\n           FROM race_events\n          WHERE race_events.event_type = 'overtake'::text AND (race_events.metadata ? 'overtaken_id'::text OR race_events.metadata ? 'overtaken'::text) AND COALESCE(race_events.metadata ->> 'overtaken_id'::text, race_events.metadata ->> 'overtaken'::text)::uuid IS NOT NULL\n        ), normalized AS (\n         SELECT overtake_pairs.season_id,\n            LEAST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_a,\n            GREATEST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_b,\n            overtake_pairs.created_at\n           FROM overtake_pairs\n          WHERE overtake_pairs.overtaker_id <> overtake_pairs.overtaken_id\n        )\n SELECT season_id,\n    rival_a,\n    rival_b,\n    count(*)::integer AS swap_count,\n    max(created_at) AS last_swap_at\n   FROM normalized\n  GROUP BY season_id, rival_a, rival_b\n HAVING count(*) >= 3;",
         "depends_on": [
           "public.race_events"
         ],

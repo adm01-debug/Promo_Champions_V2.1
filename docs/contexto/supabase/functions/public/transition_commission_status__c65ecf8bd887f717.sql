@@ -33,9 +33,9 @@ BEGIN
   UPDATE public.commissions
     SET status        = p_new_status,
         approved_at   = CASE WHEN p_new_status = 'approved' THEN now() ELSE approved_at END,
-        approved_by   = CASE WHEN p_new_status = 'approved' THEN COALESCE(public.actor_autenticado(), approved_by) ELSE approved_by END,
+        approved_by   = CASE WHEN p_new_status = 'approved' THEN COALESCE(auth.uid(), approved_by) ELSE approved_by END,
         paid_at       = CASE WHEN p_new_status = 'paid' THEN now() ELSE paid_at END,
-        paid_by       = CASE WHEN p_new_status = 'paid' THEN COALESCE(public.actor_autenticado(), paid_by) ELSE paid_by END,
+        paid_by       = CASE WHEN p_new_status = 'paid' THEN COALESCE(auth.uid(), paid_by) ELSE paid_by END,
         payment_notes = CASE WHEN p_new_status = 'paid' THEN COALESCE(p_payment_notes, payment_notes) ELSE payment_notes END,
         updated_at    = now()
     WHERE id = p_commission_id;

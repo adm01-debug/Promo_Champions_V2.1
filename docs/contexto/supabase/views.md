@@ -547,17 +547,17 @@ WITH season_metrics AS (
 | opções | security_invoker=true |
 | depende de | public.race_events |
 | populada | n/a |
-| comentário | Pares de vendedores com >= 3 ultrapassagens entre si na mesma temporada (rivalidades). |
+| comentário | Pares de vendedores com >= 3 ultrapassagens entre si na mesma temporada (rivalidades). Aceita metadata.overtaken_id e metadata.overtaken: process-race-event grava a segunda grafia. |
 
 
 ```sql
 WITH overtake_pairs AS (
          SELECT race_events.season_id,
             race_events.salesperson_id AS overtaker_id,
-            (race_events.metadata ->> 'overtaken_id'::text)::uuid AS overtaken_id,
+            COALESCE(race_events.metadata ->> 'overtaken_id'::text, race_events.metadata ->> 'overtaken'::text)::uuid AS overtaken_id,
             race_events.created_at
            FROM race_events
-          WHERE race_events.event_type = 'overtake'::text AND race_events.metadata ? 'overtaken_id'::text AND ((race_events.metadata ->> 'overtaken_id'::text)::uuid) IS NOT NULL
+          WHERE race_events.event_type = 'overtake'::text AND (race_events.metadata ? 'overtaken_id'::text OR race_events.metadata ? 'overtaken'::text) AND COALESCE(race_events.metadata ->> 'overtaken_id'::text, race_events.metadata ->> 'overtaken'::text)::uuid IS NOT NULL
         ), normalized AS (
          SELECT overtake_pairs.season_id,
             LEAST(overtake_pairs.overtaker_id, overtake_pairs.overtaken_id) AS rival_a,

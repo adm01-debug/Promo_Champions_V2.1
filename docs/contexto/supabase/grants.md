@@ -856,8 +856,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.race_rivalries_persistent | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.race_rivalries_persistent | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.race_rivalries_persistent | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.race_rivalries_view | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.race_rivalries_view | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.race_rivalries_view | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.race_rivalries_view | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.race_scoring_rules | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.race_scoring_rules | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
