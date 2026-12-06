@@ -128,10 +128,10 @@ describe('usePipelineCoverage', () => {
     const { result } = renderHook(() => usePipelineCoverage(), { wrapper });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    const rec = result.current.data!.recommendations[0];
+    const rec = result.current.data!.recommendations.find(r => r.id === 'r1');
 
-    expect(rec.owner_name).toBe('Ana Vendedora');
-    expect(rec.stage).toBe('proposal');
-    expect(rec.acted_on).toBe(false);
+    expect(rec?.owner_name).toBe('Ana Vendedora');
+    expect(rec?.stage).toBe('proposal');
+    expect(rec?.acted_on).toBe(false);
   });
 });
