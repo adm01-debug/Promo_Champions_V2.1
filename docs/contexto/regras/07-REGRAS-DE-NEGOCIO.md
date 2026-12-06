@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `50b6aae81c` · branch `main` · 2026-12-06 08:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f5bd642339` · branch `main` · 2026-12-06 08:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2899,7 +2899,7 @@ _nenhum item encontrado_
 | `transition={{ duration: 0.3, delay: i * 0.05 }}` | `src/components/deal-intelligence/health/HealthKpiCards.tsx` |
 | `* porque 40-50% de claro compoe sobre quase-preto. O modo claro nao` | `src/components/effects/CyberArenaBackground.tsx` |
 | `speedY: -(Math.random() * 0.5 + 0.2),` | `src/components/effects/CyberArenaBackground.tsx` |
-| `88%` | `src/components/enablement/SalesEnablementHub.tsx` |
+| `{/* Antes desta troca a aba inteira era ficticia: 88%, R$ 4.2M,` | `src/components/enablement/SalesEnablementHub.tsx` |
 | `transition={{ delay: index * 0.03 }}` | `src/components/follow-up/FollowUpLeadCard.tsx` |
 | `transition={{ delay: i * 0.05 }}` | `src/components/follow-up/FollowUpStatsGrid.tsx` |
 | `transition={{ delay: i * 0.1 }}` | `src/components/forecast/ForecastNarrativeCard.tsx` |
@@ -3203,6 +3203,7 @@ _nenhum item encontrado_
 | `REPLAY_DURATION_MS` | `4000` | `src/hooks/race/useRaceReplay.ts` |
 | `DEFAULT_MODE` | `'focus'` | `src/hooks/race/useRaceViewMode.ts` |
 | `DEFAULT_SAMPLE` | `1` | `src/hooks/reports/useMarkupMinSamplePreference.ts` |
+| `LIMITE_DE_MATERIAIS` | `20` | `src/hooks/sales/useAssetsEfficiency.ts` |
 | `DEFAULT_RESPONSE_MODE` | `'text'` | `src/hooks/sales/useSalespersonPreferences.ts` |
 | `STALE_MS` | `1000` | `src/hooks/scoring/useLeadScoreExplanation.ts` |
 | `ASYNC_REPLAY_CHUNK_SIZE` | `25` | `src/hooks/win-loss/useAsyncReplayQueue.ts` |
@@ -3618,6 +3619,7 @@ _nenhum item encontrado_
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/revenue/useRevenueHistory.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/revenue/useRevenueIntelligenceHub.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/revenue/useWinProbabilityCalibration.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/sales/useAssetsEfficiency.ts` |
 | `(nowWeekStart.getTime() - weekStart.getTime()) / (7 * 24 * 60 * 60 * 1000)` | `src/hooks/sales/useSalesChartData.ts` |
 | `gcTime: 10 * 60 * 1000,` | `src/hooks/sales/useSalesChartData.ts` |
 | `const prevMonthEnd = endOfMonth(subMonths(now, 1));` | `src/hooks/sales/useSalesInsights.ts` |
@@ -3688,8 +3690,7 @@ _nenhum item encontrado_
 | `const expiresAt = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();` | `supabase/functions/forecast-narrative/index.ts` |
 | `const HIT_TTL_MS = 90 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
 | `const MISS_TTL_MS = 14 * 24 * 60 * 60 * 1000;` | `supabase/functions/geocode-proxy/index.ts` |
-| `const daysInPipeline = Math.floor((Date.now() - new Date(firstEntry.entered_at).getTime()) / (1000 * 60 * 60 * 24));` | `supabase/functions/lead-scoring/index.ts` |
-| … +177 linhas — lista completa em `context.json` | |
+| … +178 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4409,7 +4410,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2458 testes em 331 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2472 testes em 333 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4487,6 +4488,7 @@ _nenhum item encontrado_
 | `src/hooks/auth/useMfaEnforcement.test.ts` | 10 | deveExigirCadastroDeFator — guard de 2FA obrigatorio · flag desligada nao exige nada, mesmo sem fator · enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar · com fator verificado nao redireciona … |
 | `src/hooks/conversational/useLiveIntelligenceFeed.test.ts` | 10 | montarFeed — feed de inteligencia a partir do banco · nao inventa nada: sem linha no banco, feed vazio · transforma objecao, dica de coaching e momento-chave em cartoes · aceita objecao como objeto {text} e descarta item vazio … |
 | `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |
+| `src/hooks/sales/useAssetsEfficiency.test.tsx` | 10 | resumir · ordena por receita e soma só o que veio do banco · devolve zeros quando nenhuma consulta respondeu · mensagemDeErro … |
 | `src/test/action-items-viram-tarefas.test.ts` | 10 | ${FN}: action item vira tarefa, não atividade · não usa mais os literais que estouravam 22P02 · insere em public.tasks com task_type/task_status válidos · mapeia a prioridade PT-BR da IA para task_priority … |
 | `scripts/check-rls-policies-diff.test.mjs` | 9 | sem mudanca nao reporta nada · policy nova e reportada · policy removida e reportada · USING alterado e reportado com o campo … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
@@ -4616,6 +4618,7 @@ _nenhum item encontrado_
 | `src/components/dialer/ClickToCallButton.test.tsx` | 4 | ClickToCallButton — portão de consentimento de gravação · não disca direto: abre o diálogo de consentimento primeiro · registra o consentimento e disca quando o vendedor confirma · telefone já consentido não pede consentimento de novo |
 | `src/components/effects/CyberArenaBackground.test.tsx` | 4 | CyberArenaBackground · não desenha nada no modo claro, mesmo com o eixo cyber ativo · desenha no modo escuro · não desenha quando o eixo é standard |
 | `src/components/email/aiEmailComposer.test.ts` | 4 | AIEmailComposer mapping logic · should map form values to API input correctly · should include contact_context for manual recipient type · should use fallback values for missing fields |
+| `src/components/enablement/AssetEfficiencyPanel.test.tsx` | 4 | AssetEfficiencyPanel · mostra estado vazio em vez de número inventado quando não há uso · mostra os números reais do material · mostra a mensagem de erro em vez de zeros |
 | `src/components/executive-briefing/BriefingNarrative.test.tsx` | 4 | BriefingNarrative · não cria elemento nem handler a partir de HTML no texto do briefing · não executa HTML cru nem em heading nem em item de lista · continua renderizando o markdown que o briefing realmente usa |
 | `src/components/purchase-intelligence/PurchasePredictionCard.test.tsx` | 4 | PurchasePredictionCard — ações da recomendação (etapa 104) · leva para a agenda ao clicar em Agendar · leva para os orçamentos ao clicar em Proposta · recarrega a análise quando a IA falha |
 | `src/components/sales/cadence/EliteCadenceAnalytics.test.tsx` | 4 | EliteCadenceAnalytics · mostra taxa de conclusão real e não exibe score, fluxo ou ação fictícios · mostra estado vazio quando não há tarefas no período · mostra erro quando a consulta falha |
@@ -4711,9 +4714,7 @@ _nenhum item encontrado_
 | `src/hooks/crm/useClientPortfolio.test.tsx` | 2 | useAssignClient · usa a RPC de atribuição manual, que é idempotente e registra auditoria no banco |
 | `src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx` | 2 | useDashboardKPIsPeriod · deve buscar KPIs corretamente |
 | `src/hooks/reports/useSalesReport.test.tsx` | 2 | useSalesReport · propaga o erro do fetch de salespeople em vez de ranking vazio |
-| `src/lib/supabase/all-in-calls.test.ts` | 2 | chunkedInClient guard-rail · no high-cardinality .in() call escapes chunkedInClient |
-| `src/pages/DealVelocityPage.test.tsx` | 2 | DealVelocityPage · mostra o comparativo real e não exibe o botão Exportar sem ação |
-| … +31 linhas — lista completa em `context.json` | | |
+| … +33 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

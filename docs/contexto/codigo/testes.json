@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 381,
+ "total": 383,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 295
+  "unit": 297
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 281
+   "arquivos": 283
   },
   {
    "padrao": "tests/",
@@ -566,6 +566,15 @@
    "linhas": 55,
    "testa": [
     "src/components/email/aiEmailHelpers.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/components/enablement/AssetEfficiencyPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [
+    "src/components/enablement/AssetEfficiencyPanel.tsx"
    ],
    "casos": 3
   },
@@ -1479,6 +1488,15 @@
     "src/config/role-permissions.json"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+   "tipo": "unit",
+   "linhas": 162,
+   "testa": [
+    "src/hooks/sales/useAssetsEfficiency.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/hooks/sales/useContactFrequencyRules.test.tsx",
@@ -3250,6 +3268,7 @@
   "src/components/dialer/ClickToCallButton.tsx": 1,
   "src/components/effects/CyberArenaBackground.tsx": 1,
   "src/components/email/aiEmailHelpers.ts": 1,
+  "src/components/enablement/AssetEfficiencyPanel.tsx": 1,
   "src/components/enablement/SalesEnablementHub.tsx": 1,
   "src/components/executive-briefing/BriefingNarrative.tsx": 1,
   "src/components/gamification/decidirCelebracao.ts": 1,
@@ -3362,6 +3381,7 @@
   "src/hooks/reports/salesReportHelpers.ts": 1,
   "src/hooks/reports/useMarkupMinSamplePreference.ts": 1,
   "src/hooks/reports/useSalesReport.ts": 1,
+  "src/hooks/sales/useAssetsEfficiency.ts": 1,
   "src/hooks/sales/useContactFrequencyRules.ts": 2,
   "src/hooks/sales/useSalesAssistant.ts": 1,
   "src/hooks/sales/useSalesBattles.ts": 1,

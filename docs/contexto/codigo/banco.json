@@ -50851,7 +50851,7 @@
   {
    "nome": "calculate_asset_efficiency",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "calculate_daily_challenge_streak",

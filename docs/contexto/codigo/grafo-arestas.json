@@ -3703,6 +3703,14 @@
   "src/components/email/aiEmailHelpers.ts": [
    "src/hooks/email/useComposeEmail.ts"
   ],
+  "src/components/enablement/AssetEfficiencyPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/sales/useAssetsEfficiency.ts",
+   "src/lib/money.ts",
+   "src/lib/utils.ts"
+  ],
   "src/components/enablement/PlaybookCard.tsx": [
    "src/components/enablement/PlaybookExecutionDialog.tsx",
    "src/components/ui/badge.tsx",
@@ -3723,6 +3731,7 @@
    "src/types/sales.ts"
   ],
   "src/components/enablement/SalesEnablementHub.tsx": [
+   "src/components/enablement/AssetEfficiencyPanel.tsx",
    "src/components/enablement/PlaybookCard.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -3736,8 +3745,7 @@
    "src/components/ui/tabs.tsx",
    "src/components/ui/textarea.tsx",
    "src/hooks/sales/useSalesEnablement.ts",
-   "src/hooks/useUserRoles.ts",
-   "src/lib/utils.ts"
+   "src/hooks/useUserRoles.ts"
   ],
   "src/components/engagement/Account/AccountCoverageBar.tsx": [
    "src/components/engagement/Account/accountHelpers.ts",
@@ -9170,6 +9178,9 @@
   "src/hooks/revenue/useWinProbabilityCalibration.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/supabase/realtime.ts"
+  ],
+  "src/hooks/sales/useAssetsEfficiency.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/sales/useContactFrequencyRules.ts": [
    "src/contexts/AuthContext.tsx",

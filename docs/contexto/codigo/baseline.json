@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "50b6aae81c518a5cf2557593f2c382498d3d1343",
+  "commit": "f5bd6423396c8336bce5fc0b6bb94b9af6e46713",
   "branch": "main",
-  "data_commit": "2026-12-06T08:40:02Z",
+  "data_commit": "2026-12-06T08:48:34Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f5bd642",
+    "data": "2026-12-06",
+    "assunto": "fix(ui): aba Performance do Sales Enablement usa dados reais (#1026)"
+   },
    {
     "sha": "50b6aae",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "8f93ddb",
     "data": "2026-12-05",
     "assunto": "chore(types): remove a interface Achievement, que nao tem consumidor (#977)"
-   },
-   {
-    "sha": "1b8de8b",
-    "data": "2026-12-05",
-    "assunto": "fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)"
    }
   ],
-  "arquivos_mudados_7d": 647,
+  "arquivos_mudados_7d": 652,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3987,
-  "arquivos_codigo": 2818,
-  "linhas_codigo": 477081,
+  "arquivos_total": 3991,
+  "arquivos_codigo": 2822,
+  "linhas_codigo": 477529,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 150,
   "modulos": 187,
-  "componentes": 1315,
-  "hooks": 503,
+  "componentes": 1316,
+  "hooks": 504,
   "edge_functions": 179,
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 381,
+  "testes": 383,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1299,
-   "linhas": 203089
+   "arquivos": 1301,
+   "linhas": 203271
   },
   "src/config": {
    "arquivos": 7,
@@ -619,8 +619,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 610,
-   "linhas": 72362
+   "arquivos": 612,
+   "linhas": 72628
   },
   "src/integrations": {
    "arquivos": 5,

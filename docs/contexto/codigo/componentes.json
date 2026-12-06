@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1315,
+ "total": 1316,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -7812,6 +7812,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/enablement/AssetEfficiencyPanel.tsx",
+   "exports": [
+    "AssetEfficiencyPanel"
+   ],
+   "export_default": null,
+   "linhas": 194,
+   "dominio": "components/enablement",
+   "hooks_locais": [
+    "useAssetsEfficiency"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/enablement/PlaybookCard.tsx",
    "exports": [
     "PlaybookCard"
@@ -7849,7 +7865,7 @@
     "SalesEnablementHub"
    ],
    "export_default": null,
-   "linhas": 661,
+   "linhas": 549,
    "dominio": "components/enablement",
    "hooks_locais": [
     "useArchiveAsset",
@@ -16033,7 +16049,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 565,
+   "usado_por": 566,
    "orfao": false
   },
   {
@@ -16099,7 +16115,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 726,
+   "usado_por": 727,
    "orfao": false
   },
   {
@@ -16486,7 +16502,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 328,
+   "usado_por": 329,
    "orfao": false
   },
   {

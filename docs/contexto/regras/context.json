@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "50b6aae81c518a5cf2557593f2c382498d3d1343",
+  "sha": "f5bd6423396c8336bce5fc0b6bb94b9af6e46713",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 08:40 UTC",
-  "files_total": 3991,
-  "code_files": 3607,
-  "code_lines": 520456
+  "generated_at": "2026-12-06 08:49 UTC",
+  "files_total": 3995,
+  "code_files": 3611,
+  "code_lines": 520904
  },
  "version": "1.3.2",
- "facts_hash": "d64190de9f5aed2c",
+ "facts_hash": "9cf9ae5096d9755f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,8 +435,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1470,
-   ".ts": 1263,
+   ".tsx": 1473,
+   ".ts": 1264,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -97409,7 +97409,7 @@
      "mark_all_notifications_read",
      "send_notification"
     ],
-    "deps_count": 33
+    "deps_count": 35
    },
    {
     "path": "",
@@ -105725,7 +105725,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1299,
+  "components_count": 1301,
   "hooks": [
    {
     "name": "useContacts",
@@ -107770,6 +107770,10 @@
    {
     "name": "useRunWinCalibration",
     "file": "src/hooks/revenue/useWinProbabilityCalibration.ts"
+   },
+   {
+    "name": "useAssetsEfficiency",
+    "file": "src/hooks/sales/useAssetsEfficiency.ts"
    },
    {
     "name": "useContactFrequencyRules",
@@ -109818,8 +109822,8 @@
   },
   {
    "module": "src/components",
-   "files": 1299,
-   "lines": 203088,
+   "files": 1301,
+   "lines": 203270,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110154,8 +110158,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 610,
-   "lines": 72362,
+   "files": 612,
+   "lines": 72628,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -119233,6 +119237,7 @@
     "src/hooks/abm/useAccounts.ts"
    ],
    "calculate_asset_efficiency": [
+    "src/hooks/sales/useAssetsEfficiency.ts",
     "src/hooks/sales/useSalesEnablement.ts"
    ],
    "calculate_daily_challenge_streak": [
@@ -144760,6 +144765,11 @@
     "value": "1"
    },
    {
+    "file": "src/hooks/sales/useAssetsEfficiency.ts",
+    "name": "LIMITE_DE_MATERIAIS",
+    "value": "20"
+   },
+   {
     "file": "src/hooks/sales/useSalespersonPreferences.ts",
     "name": "DEFAULT_RESPONSE_MODE",
     "value": "'text'"
@@ -161516,6 +161526,10 @@
     "line": "staleTime: 5 * 60 * 1000,"
    },
    {
+    "file": "src/hooks/sales/useAssetsEfficiency.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
     "file": "src/hooks/sales/useSalesChartData.ts",
     "line": "(nowWeekStart.getTime() - weekStart.getTime()) / (7 * 24 * 60 * 60 * 1000)"
    },
@@ -162963,7 +162977,7 @@
    },
    {
     "file": "src/components/enablement/SalesEnablementHub.tsx",
-    "line": "88%"
+    "line": "{/* Antes desta troca a aba inteira era ficticia: 88%, R$ 4.2M,"
    },
    {
     "file": "src/components/follow-up/FollowUpLeadCard.tsx",
@@ -165246,6 +165260,22 @@
    {
     "file": "src/components/email/aiEmailComposer.test.ts",
     "name": "should use fallback values for missing fields"
+   },
+   {
+    "file": "src/components/enablement/AssetEfficiencyPanel.test.tsx",
+    "name": "AssetEfficiencyPanel"
+   },
+   {
+    "file": "src/components/enablement/AssetEfficiencyPanel.test.tsx",
+    "name": "mostra estado vazio em vez de número inventado quando não há uso"
+   },
+   {
+    "file": "src/components/enablement/AssetEfficiencyPanel.test.tsx",
+    "name": "mostra os números reais do material"
+   },
+   {
+    "file": "src/components/enablement/AssetEfficiencyPanel.test.tsx",
+    "name": "mostra a mensagem de erro em vez de zeros"
    },
    {
     "file": "src/components/enablement/SalesEnablementHub.test.tsx",
@@ -168774,6 +168804,46 @@
    {
     "file": "src/hooks/reports/useSalesReport.test.tsx",
     "name": "propaga o erro do fetch de salespeople em vez de ranking vazio"
+   },
+   {
+    "file": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+    "name": "resumir"
+   },
+   {
+    "file": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+    "name": "ordena por receita e soma só o que veio do banco"
+   },
+   {
+    "file": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+    "name": "devolve zeros quando nenhuma consulta respondeu"
+   },
+   {
+    "file": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+    "name": "distingue falta de permissão de falha genérica"
+   },
+   {
+    "file": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+    "name": "useAssetsEfficiency"
+   },
+   {
+    "file": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+    "name": "converte o retorno da RPC em números reais por material"
+   },
+   {
+    "file": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+    "name": "trata material sem nenhum uso como zero, não como erro"
+   },
+   {
+    "file": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+    "name": "limita o número de chamadas de RPC"
+   },
+   {
+    "file": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+    "name": "expõe o erro da RPC"
    },
    {
     "file": "src/hooks/sales/useContactFrequencyRules.test.tsx",
@@ -249526,6 +249596,24 @@
     }
    ]
   },
+  "src/components/enablement/AssetEfficiencyPanel.test.tsx": {
+   "path": "src/components/enablement/AssetEfficiencyPanel.test.tsx",
+   "lines": 100,
+   "is_test": true,
+   "tests": [
+    "AssetEfficiencyPanel",
+    "mostra estado vazio em vez de número inventado quando não há uso",
+    "mostra os números reais do material",
+    "mostra a mensagem de erro em vez de zeros"
+   ]
+  },
+  "src/components/enablement/AssetEfficiencyPanel.tsx": {
+   "path": "src/components/enablement/AssetEfficiencyPanel.tsx",
+   "lines": 194,
+   "exports": [
+    "const AssetEfficiencyPanel"
+   ]
+  },
   "src/components/enablement/PlaybookCard.tsx": {
    "path": "src/components/enablement/PlaybookCard.tsx",
    "lines": 62,
@@ -249554,12 +249642,12 @@
   },
   "src/components/enablement/SalesEnablementHub.tsx": {
    "path": "src/components/enablement/SalesEnablementHub.tsx",
-   "lines": 661,
+   "lines": 549,
    "exports": [
     "const SalesEnablementHub"
    ],
    "percents": [
-    "88%"
+    "{/* Antes desta troca a aba inteira era ficticia: 88%, R$ 4.2M,"
    ]
   },
   "src/components/engagement/EngagementLeaderboardWidget.tsx": {
@@ -278868,6 +278956,51 @@
    ],
    "side_effects": [
     "invoke("
+   ]
+  },
+  "src/hooks/sales/useAssetsEfficiency.test.tsx": {
+   "path": "src/hooks/sales/useAssetsEfficiency.test.tsx",
+   "lines": 162,
+   "is_test": true,
+   "tests": [
+    "resumir",
+    "ordena por receita e soma só o que veio do banco",
+    "devolve zeros quando nenhuma consulta respondeu",
+    "mensagemDeErro",
+    "distingue falta de permissão de falha genérica",
+    "useAssetsEfficiency",
+    "converte o retorno da RPC em números reais por material",
+    "trata material sem nenhum uso como zero, não como erro",
+    "limita o número de chamadas de RPC",
+    "expõe o erro da RPC"
+   ]
+  },
+  "src/hooks/sales/useAssetsEfficiency.ts": {
+   "path": "src/hooks/sales/useAssetsEfficiency.ts",
+   "lines": 104,
+   "exports": [
+    "interface MaterialParaEficiencia",
+    "interface EficienciaDeMaterial",
+    "interface ResumoDeEficiencia",
+    "const LIMITE_DE_MATERIAIS",
+    "function mensagemDeErro",
+    "function resumir",
+    "function useAssetsEfficiency"
+   ],
+   "rpc": [
+    "calculate_asset_efficiency"
+   ],
+   "params": [
+    {
+     "name": "LIMITE_DE_MATERIAIS",
+     "value": "20"
+    }
+   ],
+   "hooks": [
+    "useAssetsEfficiency"
+   ],
+   "temporal": [
+    "staleTime: 5 * 60 * 1000,"
    ]
   },
   "src/hooks/sales/useContactFrequencyRules.test.tsx": {
@@ -315124,10 +315257,23 @@
   }
  },
  "git": {
-  "sha": "50b6aae81c518a5cf2557593f2c382498d3d1343",
+  "sha": "f5bd6423396c8336bce5fc0b6bb94b9af6e46713",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f5bd642",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(ui): aba Performance do Sales Enablement usa dados reais (#1026)",
+    "files": [
+     "src/components/enablement/AssetEfficiencyPanel.test.tsx",
+     "src/components/enablement/AssetEfficiencyPanel.tsx",
+     "src/components/enablement/SalesEnablementHub.tsx",
+     "src/hooks/sales/useAssetsEfficiency.test.tsx",
+     "src/hooks/sales/useAssetsEfficiency.ts"
+    ]
+   },
    {
     "sha": "50b6aae",
     "date": "2026-12-06",
@@ -315543,16 +315689,6 @@
      "supabase/functions/send-time-optimizer/index.ts",
      "supabase/migrations/20261208300000_agenda_crons_orfaos.sql"
     ]
-   },
-   {
-    "sha": "417ef69",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)",
-    "files": [
-     ".github/workflows/db-backup.yml",
-     "docs/DR_PLAN.md"
-    ]
    }
   ],
   "hot_files": [
@@ -315629,11 +315765,11 @@
     2
    ],
    [
-    "src/components/webhooks/DominiosLiberadosPanel.test.tsx",
+    "src/components/enablement/AssetEfficiencyPanel.test.tsx",
     1
    ],
    [
-    "src/components/webhooks/DominiosLiberadosPanel.tsx",
+    "src/components/enablement/AssetEfficiencyPanel.tsx",
     1
    ]
   ]

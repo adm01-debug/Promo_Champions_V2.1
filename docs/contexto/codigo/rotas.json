@@ -11056,6 +11056,7 @@
     "useArchiveAsset",
     "useArchiveNotification",
     "useAssetEfficiency",
+    "useAssetsEfficiency",
     "useAuth",
     "useCallback",
     "useCircuitBreaker",
@@ -11073,6 +11074,7 @@
     "useMutation",
     "useNotifications",
     "usePlaybooks",
+    "useQueries",
     "useQuery",
     "useQueryClient",
     "useRef",
@@ -11092,6 +11094,7 @@
     "useArchiveAsset",
     "useArchiveNotification",
     "useAssetEfficiency",
+    "useAssetsEfficiency",
     "useAuth",
     "useCircuitBreaker",
     "useCreateAsset",
@@ -11143,7 +11146,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 46
+   "arquivos_puxados": 48
   },
   {
    "protegida": true,

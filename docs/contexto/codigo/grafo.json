@@ -1,20 +1,20 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2458,
- "arestas": 10058,
+ "nos": 2460,
+ "arestas": 10065,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 726
+   "importado_por": 727
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 573
+   "importado_por": 574
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 565
+   "importado_por": 566
   },
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 328
+   "importado_por": 329
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/lib/money.ts",
-   "importado_por": 194
+   "importado_por": 195
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",

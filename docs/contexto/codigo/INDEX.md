@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `50b6aae81c518a5cf2557593f2c382498d3d1343` (2026-12-06T08:40:02Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f5bd6423396c8336bce5fc0b6bb94b9af6e46713` (2026-12-06T08:48:34Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2734), SQL (789), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
+- linguagens: TypeScript (2738), SQL (789), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3987 |
-| arquivos_codigo | 2818 |
-| linhas_codigo | 477081 |
+| arquivos_total | 3991 |
+| arquivos_codigo | 2822 |
+| linhas_codigo | 477529 |
 | rotas | 175 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 150 |
 | modulos | 187 |
-| componentes | 1315 |
-| hooks | 503 |
+| componentes | 1316 |
+| hooks | 504 |
 | edge_functions | 179 |
 | tabelas | 425 |
 | migrations | 765 |
 | cron_jobs | 61 |
-| testes | 381 |
+| testes | 383 |
 | workflows | 32 |
 | scripts | 80 |
 | docs_md | 254 |
 
 ## Onde ficam as coisas
 - telas: src/pages (169)
-- componentes: src/components (1131), src/pages (177), src/contexts (5)
-- hooks: src/hooks (491), src/contexts (6), src/components (4)
+- componentes: src/components (1132), src/pages (177), src/contexts (5)
+- hooks: src/hooks (492), src/contexts (6), src/components (4)
 - servicos_logica: src/lib (56), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (281), tests/ (59), outro (19)
+- testes: co-localizado (*.test) (283), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -142,13 +142,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/race | 0 | 0 | 41 | 49 | 3 | 16 |
 | hooks/reporting | 0 | 0 | 10 | 18 | 3 | 7 |
 | hooks/revenue | 0 | 0 | 5 | 18 | 4 | 9 |
-| hooks/sales | 0 | 0 | 17 | 37 | 3 | 27 |
+| hooks/sales | 0 | 0 | 18 | 38 | 3 | 27 |
 | hooks/sequences | 0 | 0 | 10 | 28 | 5 | 8 |
 | hooks/win-loss | 0 | 0 | 54 | 36 | 4 | 16 |
 | lib | 0 | 0 | 29 | 10 | 2 | 9 |
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
-| pages | 123 | 156 | 165 | 850 | 116 | 301 |
+| pages | 123 | 156 | 165 | 851 | 116 | 301 |
 | pages/admin | 3 | 15 | 15 | 85 | 9 | 49 |
 | services | 0 | 0 | 6 | 0 | 0 | 13 |
 
@@ -622,8 +622,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29116 nós · 81969 arestas · 1346 comunidades · grafo do commit `50b6aae8`
-- comunidades maiores: Card (699), schema.sql (574), Parcial (501) (495), lucide-react (408), @tanstack/react-query (403), Badge (387), Button (362), Input (349), Parcial (325) (323), vitest (303), getCorsHeaders (292), public (267)
+- 29136 nós · 82036 arestas · 1310 comunidades · grafo do commit `f5bd6423`
+- comunidades maiores: schema.sql (597), Card (559), Parcial (501) (495), lucide-react (468), vitest (449), Parcial (325) (323), @tanstack/react-query (311), SelectContent (293), Button (289), public (286), getCorsHeaders (270), date-fns (246)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -811,6 +811,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 ## Últimos commits
+- 2026-12-06 `f5bd642` fix(ui): aba Performance do Sales Enablement usa dados reais (#1026)
 - 2026-12-06 `50b6aae` feat(ui): tela dos domínios liberados para webhook de saída (#1025)
 - 2026-12-06 `6a38e46` feat(bi): comparativo com o período anterior nos relatórios (#1024)
 - 2026-12-06 `ef5a51e` feat(crm): vendedor corrige cliente e produto do negócio próprio (#1023)
@@ -825,7 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `9a851b2` chore(main): release 1.12.0 (#793)
 - 2026-12-05 `007abe1` docs: auditoria consolidada do que falta para concluir o sistema (05/12) (#981)
 - 2026-12-05 `b7d0d38` feat: resgata a pilha de 11 PRs do agente (MFA SMS, ai-gateway, secrets-health, Bitrix fora do cron, etapa 26) (#965)
-- 2026-12-05 `8996590` docs: reverificação das pendências catalogadas em 05/12 (#980)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
