@@ -24,7 +24,6 @@ import { BulkSelectionBar, SelectionToggleButton } from './BulkSelectionControls
 import { useBulkSelection } from '@/hooks/useBulkTransitionSales';
 import { useMotivoDePerda } from '@/hooks/useMotivoDePerda';
 import { BoardShortcut } from './BoardShortcut';
-import { Skeleton } from '@/components/ui/skeleton';
 import { RefreshCw, Zap, TrendingUp, Sparkles, Filter, Database } from 'lucide-react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
