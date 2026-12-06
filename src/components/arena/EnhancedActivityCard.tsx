@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Target, TrendingUp, Zap, Trophy, Flame } from 'lucide-react';
 import { ActivityGoalProgress } from '@/hooks/activities/useActivityGoals';
 import { cn } from '@/lib/utils';
+import { nivelDoVendedor, xpNoNivel, xpParaProximoNivel } from './progressoDaArena';
 
 interface EnhancedActivityCardProps {
   data: ActivityGoalProgress;
@@ -15,7 +16,9 @@ export const EnhancedActivityCard: React.FC<EnhancedActivityCardProps> = ({
   data,
   className,
 }) => {
-  const [reactions, setReactions] = useState(Math.floor(Math.random() * 12));
+  const nivel = nivelDoVendedor(data.progress.overall);
+  const xpAtual = xpNoNivel(data.progress.overall);
+  const xpRestante = xpParaProximoNivel(data.progress.overall);
   const isWinner = data.progress.overall >= 100;
   const isHighPerformer = data.progress.overall >= 80;
 
@@ -53,7 +56,7 @@ export const EnhancedActivityCard: React.FC<EnhancedActivityCardProps> = ({
               </Avatar>
               <div className="absolute -top-1 -left-1 bg-primary px-2 py-0.5 rounded-md text-[9px] font-black text-white shadow-glow-primary/50 border border-white/20 z-20 flex items-center gap-1 group-hover:scale-110 transition-transform">
                 <span className="opacity-70 text-[7px]">LVL</span>
-                {Math.floor(data.progress.overall / 10) + 1}
+                {nivel}
               </div>
               {isWinner && (
                 <div className="absolute -bottom-1 -right-1 bg-rank-gold rounded-full p-1.5 shadow-lg animate-bounce z-20">
@@ -85,16 +88,16 @@ export const EnhancedActivityCard: React.FC<EnhancedActivityCardProps> = ({
               <div className="flex flex-col gap-1.5 mt-3 group/xp">
                 <div className="flex justify-between items-center">
                   <span className="text-[8px] font-black text-primary uppercase tracking-[0.2em] animate-pulse">
-                    Nível {Math.floor(data.progress.overall / 10) + 1}
+                    Nível {nivel}
                   </span>
                   <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">
-                    {((data.progress.overall % 10) * 10).toFixed(0)}/100 XP
+                    {xpAtual.toFixed(0)}/100 XP
                   </span>
                 </div>
                 <div className="w-32 h-2 bg-black/40 rounded-full overflow-hidden border border-white/5 shadow-inner relative">
                   <div
                     className="h-full bg-linear-to-r from-primary/60 via-primary to-primary/60 animate-shimmer relative transition-all duration-1000"
-                    style={{ width: `${(data.progress.overall % 10) * 10}%` }}
+                    style={{ width: `${xpAtual}%` }}
                   >
                     <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
                   </div>
@@ -104,7 +107,7 @@ export const EnhancedActivityCard: React.FC<EnhancedActivityCardProps> = ({
                   <div className="absolute top-0 left-3/4 w-px h-full bg-white/10" />
                 </div>
                 <p className="text-[7px] font-bold text-muted-foreground/60 uppercase tracking-tighter opacity-0 group-hover/xp:opacity-100 transition-opacity">
-                  +125 XP para o Próximo Nível
+                  +{xpRestante.toFixed(0)} XP para o Próximo Nível
                 </p>
               </div>
             </div>
@@ -119,42 +122,10 @@ export const EnhancedActivityCard: React.FC<EnhancedActivityCardProps> = ({
             >
               {data.progress.overall.toFixed(0)}%
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">
-                Progresso Meta
-              </span>
-              {reactions > 0 && (
-                <Badge
-                  variant="secondary"
-                  className="h-4 px-1.5 text-[8px] bg-primary/10 text-primary border-none font-black animate-in fade-in zoom-in"
-                >
-                  <Zap className="h-2.5 w-2.5 mr-1" /> {reactions}
-                </Badge>
-              )}
-            </div>
+            <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">
+              Progresso Meta
+            </span>
           </div>
-        </div>
-
-        {/* Floating Reactions Bar - Step 9 */}
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-4 group-hover:translate-x-0 z-30">
-          <button
-            onClick={e => {
-              e.stopPropagation();
-              setReactions(r => r + 1);
-            }}
-            className="p-2 rounded-xl bg-primary/20 backdrop-blur-md border border-primary/30 hover:bg-primary/40 transition-colors shadow-lg"
-          >
-            <Flame className="h-4 w-4 text-primary animate-pulse" />
-          </button>
-          <button
-            onClick={e => {
-              e.stopPropagation();
-              setReactions(r => r + 1);
-            }}
-            className="p-2 rounded-xl bg-rank-gold/20 backdrop-blur-md border border-rank-gold/30 hover:bg-rank-gold/40 transition-colors shadow-lg"
-          >
-            <Zap className="h-4 w-4 text-rank-gold" />
-          </button>
         </div>
 
         {/* Dynamic Progress Bar */}
