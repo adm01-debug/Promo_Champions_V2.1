@@ -1,6 +1,7 @@
 import { differenceInDays, parseISO, format, subDays } from 'date-fns';
 import type { SalespersonPerformanceData } from '@/types/bi';
 import { STAGE_PROBABILITY_FALLBACK } from '@/lib/stageProbabilities';
+import { isWonSaleStatus } from '@/constants';
 
 // Types used in helpers
 interface SaleRecord {
@@ -153,6 +154,29 @@ export function buildRevenueByMonth(sales: SaleRecord[]) {
     map[month] = (map[month] || 0) + Number(sale.amount);
   });
   return Object.entries(map).map(([month, value]) => ({ month, value }));
+}
+
+/**
+ * Taxa de conversao por mes: vendas ganhas / vendas do mes, em %.
+ *
+ * Antes o BI do gestor devolvia `rate: 0` fixo para todos os meses
+ * (biService.ts, conversionByMonth) — numero inventado no payload. O rotulo
+ * do mes e a ordem seguem buildRevenueByMonth, para as duas series casarem.
+ */
+export function buildConversionByMonth(sales: SaleRecord[]) {
+  const porMes: Record<string, { ganhas: number; total: number }> = {};
+  sales.forEach(sale => {
+    const month = format(parseISO(sale.created_at), 'MMM/yy');
+    porMes[month] ??= { ganhas: 0, total: 0 };
+    const mes = porMes[month];
+    if (!mes) return;
+    mes.total += 1;
+    if (isWonSaleStatus(sale.status)) mes.ganhas += 1;
+  });
+  return Object.entries(porMes).map(([month, { ganhas, total }]) => ({
+    month,
+    rate: total > 0 ? (ganhas / total) * 100 : 0,
+  }));
 }
 
 export function buildDealsBySource(completedSales: SaleRecord[]) {

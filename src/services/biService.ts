@@ -39,14 +39,20 @@ export const biService = {
         .from('salespeople')
         .select('id, name, avatar_url, role, commission_rate')
         .eq('is_active', true),
+      // Venda apagada (soft delete) NAO pode contar no BI: sem o filtro
+      // `deleted_at is null` o faturamento, a meta e o pipeline do gestor
+      // continuavam somando negocios que o time ja excluiu. Mesmo filtro que
+      // as consultas de activities aqui e os hooks de bi/ (ex. useBISDR.ts:108).
       supabase
         .from('sales')
         .select('id, salesperson_id, amount, status, category, source, created_at')
+        .is('deleted_at', null)
         .gte('created_at', monthStart.toISOString())
         .lte('created_at', monthEnd.toISOString()),
       supabase
         .from('sales')
         .select('salesperson_id, amount, status')
+        .is('deleted_at', null)
         .in('status', [...WON_SALE_STATUSES])
         .gte('created_at', prevMonthStart.toISOString())
         .lte('created_at', prevMonthEnd.toISOString()),
@@ -57,16 +63,19 @@ export const biService = {
       supabase
         .from('sales')
         .select('id, salesperson_id, amount, status, created_at')
+        .is('deleted_at', null)
         .in('status', [...OPEN_SALE_STATUSES]),
       supabase
         .from('activities')
         .select('salesperson_id, activity_type')
         .is('deleted_at', null)
         .gte('created_at', monthStart.toISOString()),
+      // Sem filtro de status: a serie de receita usa so as ganhas (filtro
+      // abaixo), mas a taxa de conversao precisa do total do mes.
       supabase
         .from('sales')
         .select('amount, status, created_at')
-        .in('status', [...WON_SALE_STATUSES])
+        .is('deleted_at', null)
         .gte('created_at', subMonths(now, 6).toISOString()),
       fetchStageProbabilities(),
     ]);
@@ -89,6 +98,7 @@ export const biService = {
     const pipelineDeals = pipelineRes.data || [];
     const activities = activitiesRes.data || [];
     const last6MonthsSales = last6MonthsSalesRes.data || [];
+    const last6MonthsWonSales = last6MonthsSales.filter(s => isWonSaleStatus(s.status));
 
     const completedSales = currentSales.filter(s => isWonSaleStatus(s.status));
     const totalTeamRevenue = completedSales.reduce((sum, s) => sum + Number(s.amount), 0);
@@ -156,10 +166,8 @@ export const biService = {
       salespeoplePerformance,
       topPerformers,
       underperformers,
-      revenueByMonth: helpers.buildRevenueByMonth(last6MonthsSales),
-      conversionByMonth: helpers
-        .buildRevenueByMonth(last6MonthsSales)
-        .map(r => ({ month: r.month, rate: 0 })),
+      revenueByMonth: helpers.buildRevenueByMonth(last6MonthsWonSales),
+      conversionByMonth: helpers.buildConversionByMonth(last6MonthsSales),
       dealsBySource: helpers.buildDealsBySource(completedSales),
       abcClients: helpers.buildABCAnalysis(salespeoplePerformance),
       stagnantDeals: atRiskDeals,
@@ -200,6 +208,7 @@ export const biService = {
       supabase
         .from('sales')
         .select('id, amount, category, status, created_at')
+        .is('deleted_at', null)
         .eq('salesperson_id', salesperson.id)
         .in('status', [...WON_SALE_STATUSES])
         .gte('created_at', monthStart.toISOString())
@@ -207,6 +216,7 @@ export const biService = {
       supabase
         .from('sales')
         .select('amount')
+        .is('deleted_at', null)
         .eq('salesperson_id', salesperson.id)
         .in('status', [...WON_SALE_STATUSES])
         .gte('created_at', prevMonthStart.toISOString())
@@ -214,6 +224,7 @@ export const biService = {
       supabase
         .from('sales')
         .select('id, status, created_at')
+        .is('deleted_at', null)
         .eq('salesperson_id', salesperson.id)
         .gte('created_at', monthStart.toISOString())
         .lte('created_at', monthEnd.toISOString()),
@@ -245,6 +256,7 @@ export const biService = {
       supabase
         .from('sales')
         .select('id, amount, status, created_at')
+        .is('deleted_at', null)
         .eq('salesperson_id', salesperson.id)
         .in('status', [...OPEN_SALE_STATUSES]),
       supabase
@@ -257,6 +269,7 @@ export const biService = {
       supabase
         .from('sales')
         .select('salesperson_id, amount')
+        .is('deleted_at', null)
         .in('status', [...WON_SALE_STATUSES])
         .gte('created_at', monthStart.toISOString())
         .lte('created_at', monthEnd.toISOString()),
