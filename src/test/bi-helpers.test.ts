@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   buildSalespeoplePerformance,
   computePipelineHealth,
+  computePipelineByStage,
   computeForecast,
+  contagemPorEtapa,
   primeiroErroDeConsulta,
 } from '../utils/bi-helpers';
 import { buildSale, buildSalesperson } from './factories';
@@ -83,6 +85,48 @@ describe('BI Helpers', () => {
     expect(health.atRiskDeals).toBe(1);
     expect(health.avgDaysInPipeline).toBeGreaterThan(0);
     expect(health.dealsByStage.find(s => s.stage === 'qualified')?.count).toBe(1);
+  });
+
+  it('contagemPorEtapa conta lead e prospecting na primeira etapa', () => {
+    const pipeline = [
+      { id: 'a', amount: 100, status: 'lead', created_at: '2024-01-10T10:00:00Z' },
+      { id: 'b', amount: 200, status: 'prospecting', created_at: '2024-01-10T10:00:00Z' },
+      { id: 'c', amount: 300, status: 'pending', created_at: '2024-01-10T10:00:00Z' },
+      { id: 'd', amount: 400, status: 'proposal', created_at: '2024-01-10T10:00:00Z' },
+    ];
+
+    const etapas = contagemPorEtapa(pipeline);
+
+    // Falha se a primeira etapa voltar a olhar so 'pending': oportunidade com
+    // status 'lead' ou 'prospecting' desapareceria do funil do gestor.
+    expect(etapas.find(e => e.stage === 'pending')).toEqual({
+      stage: 'pending',
+      count: 3,
+      value: 600,
+    });
+    expect(etapas.find(e => e.stage === 'proposal')?.count).toBe(1);
+    expect(etapas.map(e => e.stage)).toEqual([
+      'pending',
+      'qualified',
+      'proposal',
+      'negotiation',
+    ]);
+  });
+
+  it('computePipelineHealth e computePipelineByStage usam as mesmas etapas', () => {
+    const now = new Date('2024-01-20T10:00:00Z');
+    const pipeline = [
+      { id: 'a', amount: 100, status: 'lead', created_at: '2024-01-18T10:00:00Z' },
+      { id: 'b', amount: 900, status: 'negotiation', created_at: '2024-01-18T10:00:00Z' },
+    ];
+
+    const health = computePipelineHealth(pipeline, now);
+    const porEtapa = computePipelineByStage(pipeline, now);
+
+    expect(health.dealsByStage).toEqual(porEtapa.dealsByStage);
+    expect(health.totalPipelineValue).toBe(1000);
+    expect(porEtapa.pipelineValue).toBe(1000);
+    expect(porEtapa.dealsByStage.find(e => e.stage === 'pending')?.value).toBe(100);
   });
 
   it('computeForecast should calculate forecast metrics', () => {

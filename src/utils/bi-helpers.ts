@@ -78,6 +78,36 @@ export function buildSalespeoplePerformance(
     .sort((a, b) => b.revenue - a.revenue);
 }
 
+/**
+ * Etapas do funil do BI, na ordem em que a tela mostra.
+ *
+ * Espelha SALE_STATUS_TO_STAGE (usePipeline.ts:88): `pending`, `lead` e
+ * `prospecting` sao a primeira etapa do board, logo contam juntos aqui. A
+ * chave segue 'pending' porque e ela que STAGE_LABELS rotula como 'Lead'.
+ *
+ * Antes cada compute listava ['pending','qualified','proposal','negotiation']
+ * na mao, então venda com status 'lead' ou 'prospecting' ficava fora do funil
+ * e do valor do pipeline — oportunidade nova nao aparecia para o gestor.
+ */
+export const ETAPAS_DO_FUNIL: { stage: string; statuses: string[] }[] = [
+  { stage: 'pending', statuses: ['pending', 'lead', 'prospecting'] },
+  { stage: 'qualified', statuses: ['qualified'] },
+  { stage: 'proposal', statuses: ['proposal'] },
+  { stage: 'negotiation', statuses: ['negotiation'] },
+];
+
+/** Contagem e valor por etapa do funil, somando os status de cada etapa. */
+export function contagemPorEtapa(pipelineDeals: SaleRecord[]) {
+  return ETAPAS_DO_FUNIL.map(({ stage, statuses }) => {
+    const daEtapa = pipelineDeals.filter(d => statuses.includes(String(d.status)));
+    return {
+      stage,
+      count: daEtapa.length,
+      value: daEtapa.reduce((sum, d) => sum + Number(d.amount), 0),
+    };
+  });
+}
+
 export function computePipelineHealth(pipelineDeals: SaleRecord[], now: Date) {
   const totalPipelineValue = pipelineDeals.reduce((sum, d) => sum + Number(d.amount), 0);
   const atRiskDeals = pipelineDeals.filter(
@@ -91,14 +121,7 @@ export function computePipelineHealth(pipelineDeals: SaleRecord[], now: Date) {
         ) / pipelineDeals.length
       : 0;
 
-  const stages = ['pending', 'qualified', 'proposal', 'negotiation'];
-  const dealsByStage = stages.map(stage => ({
-    stage,
-    count: pipelineDeals.filter(d => d.status === stage).length,
-    value: pipelineDeals
-      .filter(d => d.status === stage)
-      .reduce((sum, d) => sum + Number(d.amount), 0),
-  }));
+  const dealsByStage = contagemPorEtapa(pipelineDeals);
 
   return { totalPipelineValue, atRiskDeals, avgDaysInPipeline, dealsByStage };
 }
@@ -253,13 +276,7 @@ export function computeStreak(
 
 export function computePipelineByStage(pipelineDeals: SaleRecord[], now: Date) {
   const pipelineValue = pipelineDeals.reduce((sum, s) => sum + Number(s.amount), 0);
-  const dealsByStage = ['pending', 'qualified', 'proposal', 'negotiation'].map(stage => ({
-    stage,
-    count: pipelineDeals.filter(d => d.status === stage).length,
-    value: pipelineDeals
-      .filter(d => d.status === stage)
-      .reduce((sum, d) => sum + Number(d.amount), 0),
-  }));
+  const dealsByStage = contagemPorEtapa(pipelineDeals);
   const avgDaysInPipeline =
     pipelineDeals.length > 0
       ? pipelineDeals.reduce(
