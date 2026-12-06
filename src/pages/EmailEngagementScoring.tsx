@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EngagementLeaderboard } from '@/components/engagement/EmailScore/EngagementLeaderboard';
+import { EngagementScoreTrendCard } from '@/components/engagement/EmailScore/EngagementScoreTrendCard';
 import {
   useEmailEngagementLeaderboard,
   useRecomputeEngagementScores,
@@ -88,6 +89,8 @@ export default function EmailEngagementScoringPage() {
         </div>
 
         <EngagementLeaderboard limit={20} />
+
+        <EngagementScoreTrendCard />
       </div>
     </>
   );
