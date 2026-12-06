@@ -71,7 +71,12 @@ suite_aguarda_migration() {
 remote_suite_psql() {
   # Suites que rodam inteiras dentro de transação própria ou toleram -f direto.
   local file="$1"; shift
-  suite_aguarda_migration "$file" && return 0
+  # Nao usar `suite_aguarda_migration "$file" && return 0`: quando a suite e pulada
+  # a funcao retorna 0, o `&&` externo devolve 1 e quem chamou faz `|| rc=1`
+  # — o job ficava vermelho justamente nas suites marcadas `-- pre-migration:`.
+  if suite_aguarda_migration "$file"; then
+    return 0
+  fi
   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 "$@" -f "supabase/tests/$file"
 }
 
