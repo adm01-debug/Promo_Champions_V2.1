@@ -21,6 +21,7 @@ import {
   Legend,
   ReferenceLine,
 } from 'recharts';
+import { PlatformDiagnosticsPanel } from '@/components/admin/PlatformDiagnosticsPanel';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -270,6 +271,8 @@ export default function AdminPlatformSLOPage() {
           </p>
         </CardContent>
       </Card>
+
+      <PlatformDiagnosticsPanel />
     </div>
   );
 }

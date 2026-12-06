@@ -54,5 +54,6 @@ export const routePrefetchMap: Record<string, RoutePrefetcher> = {
   '/assinatura-digital': () => import('@/pages/AssinaturaDigital'),
   '/fornecedores': () => import('@/pages/Fornecedores'),
   '/tarefas': () => import('@/pages/Tarefas'),
+  '/deals-esquecidos': () => import('@/pages/DealsEsquecidos'),
   '/estoque': () => import('@/pages/Estoque'),
 };

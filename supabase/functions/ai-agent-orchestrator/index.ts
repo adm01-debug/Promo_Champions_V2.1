@@ -283,14 +283,15 @@ Deno.serve(
           return { executed: true };
         }
         if (name === 'update_lead_score' && targetType === 'lead' && targetId) {
-          // lead_scores e 1:1 com sales (lead_scores_sale_id_fkey); o historico
-          // em lead_score_history e gravado por trigger em lead_scores.
+          // lead_scores e 1:1 com sales (lead_scores_sale_id_fkey) e `factors` e
+          // NOT NULL: sem ele o upsert de uma venda que ainda nao tem score
+          // falha com 23502. `updated_at` tem default now() e trigger proprio.
           const { error: scoreError } = await admin.from('lead_scores').upsert(
             {
               sale_id: targetId,
               score: args.score,
+              factors: { origem: 'ai-agent-orchestrator', tool: name },
               calculated_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
             },
             { onConflict: 'sale_id' },
           );

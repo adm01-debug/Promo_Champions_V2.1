@@ -38,6 +38,7 @@
 | `OPENROUTER_API_KEY`                                                                                  | Chat IA via OpenRouter (~46 functions de chat)         | Supabase → Edge Functions → Secrets                       | Adm. do projeto    | Produção | Desconhecida        |
 | `LOVABLE_API_KEY`                                                                                    | Embeddings de IA no gateway Lovable (3 functions)      | Supabase → Edge Functions → Secrets                       | Adm. do projeto    | Produção | Desconhecida        |
 | `INTERCOM_ACCESS_TOKEN`, `ZENDESK_*`, `FRESHDESK_*`, `SLACK_WEBHOOK_URL`, `SLACK_DIGEST_WEBHOOK_URL` | Helpdesk e alertas                                      | Supabase → Edge Functions → Secrets                       | Resp. CS/ops       | Produção | Desconhecida        |
+| `ALLOWED_ORIGINS`                                                                                    | Allowlist de CORS das functions (SEC-07)                | Supabase → Edge Functions → Secrets                       | Adm. do projeto    | Produção | n/a (não é segredo) |
 
 ### 1.3 Segredos dentro do banco
 

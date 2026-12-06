@@ -48,6 +48,7 @@ export const Atividades = lazyWithPrefetch(() => import('@/pages/Atividades'));
 export const Cadencias = lazyWithPrefetch(() => import('@/pages/Cadencias'));
 export const QuoteCadencias = lazyWithPrefetch(() => import('@/pages/QuoteCadencesPage'));
 export const Tarefas = lazyWithPrefetch(() => import('@/pages/Tarefas'));
+export const DealsEsquecidos = lazyWithPrefetch(() => import('@/pages/DealsEsquecidos'));
 export const ICP = lazyWithPrefetch(() => import('@/pages/ICP'));
 export const FonteLeads = lazyWithPrefetch(() => import('@/pages/FonteLeads'));
 export const Playbooks = lazyWithPrefetch(() => import('@/pages/Playbooks'));
