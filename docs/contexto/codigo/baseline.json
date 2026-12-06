@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "358f1da28bafb9fcbbd6f0394e70b41ee4bbd68c",
+  "commit": "d509ab05fd3e85887004db6a90b2a6e9a07a744c",
   "branch": "main",
-  "data_commit": "2026-12-06T14:00:57-03:00",
+  "data_commit": "2026-12-06T17:41:26-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d509ab0",
+    "data": "2026-12-06",
+    "assunto": "fix(types): remove o bloco graphql_public, que nao existe mais no projeto (#992)"
+   },
    {
     "sha": "358f1da",
     "data": "2026-12-06",
@@ -126,11 +131,6 @@
     "sha": "f95ff42",
     "data": "2026-12-06",
     "assunto": "fix: agenda separa falha de leitura de dia sem compromisso (#1050)"
-   },
-   {
-    "sha": "96bd6a8",
-    "data": "2026-12-06",
-    "assunto": "fix: telas de BI nao mostram zero quando a consulta falha (#1049)"
    }
   ],
   "arquivos_mudados_7d": 760,
@@ -202,16 +202,16 @@
     "mudancas": 17
    },
    {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 16
+   },
+   {
     "arquivo": "package.json",
     "mudancas": 15
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 15
-   },
-   {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4045,
   "arquivos_codigo": 2874,
-  "linhas_codigo": 482869,
+  "linhas_codigo": 482841,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -624,7 +624,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27011
+   "linhas": 26983
   },
   "src/lib": {
    "arquivos": 86,
@@ -690,7 +690,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26618
+   "linhas": 26590
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -934,7 +934,36 @@
   "tabelas_usadas_sem_definicao": [
    "table"
   ],
-  "tabelas_com_drift_migration_vs_types": [],
+  "tabelas_com_drift_migration_vs_types": [
+   "_internal_secrets",
+   "app_config",
+   "audit_log",
+   "audit_logs",
+   "cadence_steps",
+   "cadences",
+   "client_interactions",
+   "client_portfolio",
+   "daily_challenges",
+   "feature_flags",
+   "forecast_accuracy",
+   "forecast_snapshots",
+   "integration_secret_refs",
+   "notification_preferences",
+   "notifications",
+   "pipeline_inspections",
+   "quota_attainment_predictions",
+   "quote_sync_logs",
+   "quotes",
+   "sales",
+   "sdr_alert_history",
+   "tasks",
+   "user_2fa",
+   "user_app_settings",
+   "user_roles",
+   "webhook_logs",
+   "webhooks",
+   "whatsapp_template_versions"
+  ],
   "rpcs_sem_definicao": [],
   "componentes_orfaos": [
    "src/components/admin/connections/Bitrix24Tab.tsx"

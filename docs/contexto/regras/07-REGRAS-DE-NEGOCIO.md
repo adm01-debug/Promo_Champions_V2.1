@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `358f1da28b` · branch `main` · 2026-12-06 17:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d509ab05fd` · branch `main` · 2026-12-06 22:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1130,7 +1130,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `sales` | `enrichment_status` | **livre (sem enum/CHECK)** | `pending` |
 | `sales` | `whatsapp_status` | **livre (sem enum/CHECK)** | `not_connected` |
 | `sales` | `stage` | **livre (sem enum/CHECK)** |  |
-| `sales` | `deal_status` | **livre (sem enum/CHECK)** |  |
+| `sales` | `deal_status` | `pending`, `qualified`, `proposal`, `negotiation`, `completed`, `lost` |  |
 | `deal_stage_history` | `stage` | **livre (sem enum/CHECK)** |  |
 | `tasks` | `status` | `pending`, `in_progress`, `completed`, `cancelled` | `pending` |
 | `playbooks` | `stage` | **livre (sem enum/CHECK)** |  |
@@ -1189,12 +1189,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `sales_enablement_assets` | `funnel_stage` | **livre (sem enum/CHECK)** |  |
 | `pipeline_inspection_snapshots` | `stage` | **livre (sem enum/CHECK)** |  |
 | `pipeline_inspection_snapshots` | `days_in_stage` | **livre (sem enum/CHECK)** | `0` |
-| `support_tickets` | `status` | **livre (sem enum/CHECK)** | `open` |
-| `renewals` | `status` | **livre (sem enum/CHECK)** | `upcoming` |
-| `onboarding_journeys` | `status` | **livre (sem enum/CHECK)** | `not_started` |
+| `support_tickets` | `status` | `open`, `pending`, `resolved`, `closed` | `open` |
+| `renewals` | `status` | `upcoming`, `at_risk`, `renewed`, `churned`, `lost` | `upcoming` |
+| `onboarding_journeys` | `status` | `not_started`, `in_progress`, `completed`, `stalled` | `not_started` |
 | `onboarding_journeys` | `current_step` | **livre (sem enum/CHECK)** | `0` |
 | `onboarding_steps` | `status` | **livre (sem enum/CHECK)** | `pending` |
-| `expansion_opportunities` | `status` | **livre (sem enum/CHECK)** | `identified` |
+| `expansion_opportunities` | `status` | `identified`, `qualified`, `proposed`, `won`, `lost` | `identified` |
 | `report_executions` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `scheduled_report_runs` | `status` | **livre (sem enum/CHECK)** | `running` |
 | `sequence_steps` | `step_order` | **livre (sem enum/CHECK)** |  |
@@ -1612,6 +1612,17 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | integration_source | `db`, `env`, `secret` | banco |
 | integration_health_status | `success`, `failure`, `degraded`, `pending` | banco |
 | integration_trigger | `manual`, `auto` | banco |
+| cadence_type | `prospecting`, `quote_followup` | banco |
+| cs_survey_type | `csat`, `ces` | banco |
+| deal_status | `pending`, `qualified`, `proposal`, `negotiation`, `completed`, `lost` | banco |
+| expansion_opp_status | `identified`, `qualified`, `proposed`, `won`, `lost` | banco |
+| expansion_type | `upsell`, `cross_sell`, `expansion` | banco |
+| forecast_category | `commit`, `best_case`, `pipeline`, `omitted`, `closed` | banco |
+| onboarding_status | `not_started`, `in_progress`, `completed`, `stalled` | banco |
+| qbr_frequency | `monthly`, `quarterly`, `biannual`, `annual` | banco |
+| renewal_status | `upcoming`, `at_risk`, `renewed`, `churned`, `lost` | banco |
+| support_ticket_priority | `low`, `normal`, `high`, `urgent` | banco |
+| support_ticket_status | `open`, `pending`, `resolved`, `closed` | banco |
 | Severidade | morta \| atrasada \| processando \| na_fila | `src/components/admin/filasTravadas.ts` |
 | CredentialsSource | all \| db \| env \| secret | `src/components/admin/connections/CredentialsSourceContext.ts` |
 | HealthStatusFilter | all \| healthy \| warning \| failing | `src/components/admin/connections/CredentialsSourceContext.ts` |

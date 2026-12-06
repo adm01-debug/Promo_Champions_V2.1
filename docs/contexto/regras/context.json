@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "358f1da28bafb9fcbbd6f0394e70b41ee4bbd68c",
+  "sha": "d509ab05fd3e85887004db6a90b2a6e9a07a744c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 17:34 UTC",
+  "generated_at": "2026-12-06 22:09 UTC",
   "files_total": 4049,
   "code_files": 3665,
   "code_lines": 526368
  },
  "version": "1.3.2",
- "facts_hash": "bd091b238c5ab947",
+ "facts_hash": "d435816d96520ac2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -53926,7 +53926,7 @@
      "pg_namespace"
     ]
    },
-   "graphql": {
+   "Args": {
     "args": "",
     "returns": "?",
     "lang": "",
@@ -53937,7 +53937,18 @@
     "raises": [],
     "tables": []
    },
-   "Args": {
+   "Returns": {
+    "args": "",
+    "returns": "?",
+    "lang": "",
+    "src": "src/integrations/supabase/types.ts",
+    "security_definer": false,
+    "search_path": false,
+    "body": "",
+    "raises": [],
+    "tables": []
+   },
+   "SetofOptions": {
     "args": "",
     "returns": "?",
     "lang": "",
@@ -54041,6 +54052,72 @@
    "integration_trigger": [
     "manual",
     "auto"
+   ],
+   "cadence_type": [
+    "prospecting",
+    "quote_followup"
+   ],
+   "cs_survey_type": [
+    "csat",
+    "ces"
+   ],
+   "deal_status": [
+    "pending",
+    "qualified",
+    "proposal",
+    "negotiation",
+    "completed",
+    "lost"
+   ],
+   "expansion_opp_status": [
+    "identified",
+    "qualified",
+    "proposed",
+    "won",
+    "lost"
+   ],
+   "expansion_type": [
+    "upsell",
+    "cross_sell",
+    "expansion"
+   ],
+   "forecast_category": [
+    "commit",
+    "best_case",
+    "pipeline",
+    "omitted",
+    "closed"
+   ],
+   "onboarding_status": [
+    "not_started",
+    "in_progress",
+    "completed",
+    "stalled"
+   ],
+   "qbr_frequency": [
+    "monthly",
+    "quarterly",
+    "biannual",
+    "annual"
+   ],
+   "renewal_status": [
+    "upcoming",
+    "at_risk",
+    "renewed",
+    "churned",
+    "lost"
+   ],
+   "support_ticket_priority": [
+    "low",
+    "normal",
+    "high",
+    "urgent"
+   ],
+   "support_ticket_status": [
+    "open",
+    "pending",
+    "resolved",
+    "closed"
    ]
   },
   "indexes": [
@@ -197676,7 +197753,7 @@
      "pg_namespace"
     ]
    },
-   "graphql": {
+   "Args": {
     "args": "",
     "returns": "?",
     "lang": "",
@@ -197687,7 +197764,18 @@
     "raises": [],
     "tables": []
    },
-   "Args": {
+   "Returns": {
+    "args": "",
+    "returns": "?",
+    "lang": "",
+    "src": "src/integrations/supabase/types.ts",
+    "security_definer": false,
+    "search_path": false,
+    "body": "",
+    "raises": [],
+    "tables": []
+   },
+   "SetofOptions": {
     "args": "",
     "returns": "?",
     "lang": "",
@@ -197791,6 +197879,72 @@
    "integration_trigger": [
     "manual",
     "auto"
+   ],
+   "cadence_type": [
+    "prospecting",
+    "quote_followup"
+   ],
+   "cs_survey_type": [
+    "csat",
+    "ces"
+   ],
+   "deal_status": [
+    "pending",
+    "qualified",
+    "proposal",
+    "negotiation",
+    "completed",
+    "lost"
+   ],
+   "expansion_opp_status": [
+    "identified",
+    "qualified",
+    "proposed",
+    "won",
+    "lost"
+   ],
+   "expansion_type": [
+    "upsell",
+    "cross_sell",
+    "expansion"
+   ],
+   "forecast_category": [
+    "commit",
+    "best_case",
+    "pipeline",
+    "omitted",
+    "closed"
+   ],
+   "onboarding_status": [
+    "not_started",
+    "in_progress",
+    "completed",
+    "stalled"
+   ],
+   "qbr_frequency": [
+    "monthly",
+    "quarterly",
+    "biannual",
+    "annual"
+   ],
+   "renewal_status": [
+    "upcoming",
+    "at_risk",
+    "renewed",
+    "churned",
+    "lost"
+   ],
+   "support_ticket_priority": [
+    "low",
+    "normal",
+    "high",
+    "urgent"
+   ],
+   "support_ticket_status": [
+    "open",
+    "pending",
+    "resolved",
+    "closed"
    ]
   },
   "db_raises": [
@@ -200329,8 +200483,15 @@
     {
      "table": "sales",
      "column": "deal_status",
-     "enum": "",
-     "allowed": [],
+     "enum": "deal_status",
+     "allowed": [
+      "pending",
+      "qualified",
+      "proposal",
+      "negotiation",
+      "completed",
+      "lost"
+     ],
      "default": "",
      "type": "deal_status GENERATED ALWAYS AS ( CASE WHEN (status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) THEN 'completed'::deal_status WHEN (status = ANY (ARRAY['lost'::text, 'cancelled'::te …"
     },
@@ -200806,24 +200967,40 @@
     {
      "table": "support_tickets",
      "column": "status",
-     "enum": "",
-     "allowed": [],
+     "enum": "support_ticket_status",
+     "allowed": [
+      "open",
+      "pending",
+      "resolved",
+      "closed"
+     ],
      "default": "open",
      "type": "support_ticket_status DEFAULT 'open'::support_ticket_status NOT NULL"
     },
     {
      "table": "renewals",
      "column": "status",
-     "enum": "",
-     "allowed": [],
+     "enum": "renewal_status",
+     "allowed": [
+      "upcoming",
+      "at_risk",
+      "renewed",
+      "churned",
+      "lost"
+     ],
      "default": "upcoming",
      "type": "renewal_status DEFAULT 'upcoming'::renewal_status NOT NULL"
     },
     {
      "table": "onboarding_journeys",
      "column": "status",
-     "enum": "",
-     "allowed": [],
+     "enum": "onboarding_status",
+     "allowed": [
+      "not_started",
+      "in_progress",
+      "completed",
+      "stalled"
+     ],
      "default": "not_started",
      "type": "onboarding_status DEFAULT 'not_started'::onboarding_status NOT NULL"
     },
@@ -200846,8 +201023,14 @@
     {
      "table": "expansion_opportunities",
      "column": "status",
-     "enum": "",
-     "allowed": [],
+     "enum": "expansion_opp_status",
+     "allowed": [
+      "identified",
+      "qualified",
+      "proposed",
+      "won",
+      "lost"
+     ],
      "default": "identified",
      "type": "expansion_opp_status DEFAULT 'identified'::expansion_opp_status NOT NULL"
     },
@@ -237935,16 +238118,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `upcoming` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/competitive/TournamentBrackets.tsx",
-     "compara:src/pages/CompetitiveSeasonsAdmin.tsx",
-     "compara:supabase/functions/customer-success-360/index.ts",
-     "escreve:src/components/competitive/TournamentBrackets.tsx"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `transcribing` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/conversational/TranscribeButton.tsx",
@@ -238236,29 +238409,6 @@
     "msg": "valor `analyzing` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/analyze-call/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `identified` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:supabase/functions/customer-success-360/index.ts",
-     "escreve:supabase/functions/expansion-detector/index.ts",
-     "filtra:supabase/functions/expansion-detector/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `proposed` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:supabase/functions/customer-success-360/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `churned` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:supabase/functions/customer-success-360/index.ts"
     ]
    },
    {
@@ -239422,7 +239572,6 @@
    "`sales.enrichment_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sales.whatsapp_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sales.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "`sales.deal_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`deal_stage_history.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`playbooks.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`activities.lead_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -239480,12 +239629,8 @@
    "`sales_enablement_assets.funnel_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`pipeline_inspection_snapshots.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`pipeline_inspection_snapshots.days_in_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "`support_tickets.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "`renewals.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "`onboarding_journeys.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`onboarding_journeys.current_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`onboarding_steps.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "`expansion_opportunities.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`report_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`scheduled_report_runs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sequence_steps.step_order` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -317819,10 +317964,19 @@
   }
  },
  "git": {
-  "sha": "358f1da28bafb9fcbbd6f0394e70b41ee4bbd68c",
+  "sha": "d509ab05fd3e85887004db6a90b2a6e9a07a744c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d509ab0",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(types): remove o bloco graphql_public, que nao existe mais no projeto (#992)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
    {
     "sha": "358f1da",
     "date": "2026-12-06",
@@ -318137,17 +318291,6 @@
      "src/components/arena/progressoDaArena.test.ts",
      "src/components/arena/progressoDaArena.ts"
     ]
-   },
-   {
-    "sha": "c454313",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: analise de performance do pedido usa dado do cliente (#1044)",
-    "files": [
-     "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
-     "src/components/purchase-intelligence/desempenhoDoPedido.test.ts",
-     "src/components/purchase-intelligence/desempenhoDoPedido.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -318156,16 +318299,16 @@
     4
    ],
    [
+    "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
     "src/test/bi-helpers.test.ts",
     3
    ],
    [
     "src/utils/bi-helpers.ts",
     3
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    2
    ],
    [
     "src/pages/BIGestor.test.tsx",

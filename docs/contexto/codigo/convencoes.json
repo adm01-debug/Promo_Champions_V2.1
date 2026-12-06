@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(types): remove o bloco graphql_public, que nao existe mais no projeto (#992)",
    "fix: gravação de ligação para de vazar entre vendedores (#1075)",
    "chore(main): release 1.13.0 (#985)",
    "fix(race): rivalidades voltam a aparecer na arena (#1073)",
-   "fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)",
-   "fix: roi por vendedor nao mostra numero zerado nem venda apagada (#1071)"
+   "fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
