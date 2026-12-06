@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f95ff42691227fc2ecc9ed52b407cc3e39288a4c",
+  "sha": "884bf5c6bee1d2d69fe8423962d205760feb125a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 14:05 UTC",
-  "files_total": 4025,
-  "code_files": 3641,
-  "code_lines": 523650
+  "generated_at": "2026-12-06 14:13 UTC",
+  "files_total": 4026,
+  "code_files": 3642,
+  "code_lines": 523740
  },
  "version": "1.3.2",
- "facts_hash": "5f4103686cf50eb8",
+ "facts_hash": "b7ae2ce4c018246c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1482,
+   ".tsx": 1483,
    ".ts": 1285,
    ".sql": 789,
    ".mjs": 75,
@@ -97148,6 +97148,18 @@
    },
    {
     "path": "",
+    "file": "src/pages/Produtos.test.tsx",
+    "component": "Produtos.test",
+    "tables_transitive": [
+     "products",
+     "teams"
+    ],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 5
+   },
+   {
+    "path": "",
     "file": "src/pages/QuoteCadencesPage.tsx",
     "component": "QuoteCadencesPage",
     "tables_transitive": [
@@ -110866,8 +110878,8 @@
   },
   {
    "module": "src/pages",
-   "files": 206,
-   "lines": 49238,
+   "files": 207,
+   "lines": 49328,
    "tables": [
     "achievements",
     "activities",
@@ -127851,6 +127863,10 @@
    {
     "file": "src/pages/ObjectionsLibraryPage.tsx",
     "text": "biblioteca a um negocio — entao a tela passou a mostrar o que a propria"
+   },
+   {
+    "file": "src/pages/Produtos.tsx",
+    "text": "Falha de leitura NAO pode cair no estado vazio: o vendedor"
    },
    {
     "file": "src/pages/WebhooksPage.tsx",
@@ -171759,6 +171775,18 @@
    {
     "file": "src/pages/PowerDialer.test.tsx",
     "name": "admin vê Editar/Excluir em todas as filas"
+   },
+   {
+    "file": "src/pages/Produtos.test.tsx",
+    "name": "Produtos"
+   },
+   {
+    "file": "src/pages/Produtos.test.tsx",
+    "name": "falha de leitura nao aparece como catalogo vazio"
+   },
+   {
+    "file": "src/pages/Produtos.test.tsx",
+    "name": "catalogo realmente vazio continua convidando a cadastrar"
    },
    {
     "file": "src/pages/RaceSpectator.test.tsx",
@@ -287964,11 +287992,27 @@
     "/pricing-intelligence"
    ]
   },
+  "src/pages/Produtos.test.tsx": {
+   "path": "src/pages/Produtos.test.tsx",
+   "lines": 66,
+   "is_test": true,
+   "rule_comments": [
+    "O convite a cadastrar produto nao pode aparecer: o vendedor duplicaria"
+   ],
+   "tests": [
+    "Produtos",
+    "falha de leitura nao aparece como catalogo vazio",
+    "catalogo realmente vazio continua convidando a cadastrar"
+   ]
+  },
   "src/pages/Produtos.tsx": {
    "path": "src/pages/Produtos.tsx",
-   "lines": 341,
+   "lines": 365,
    "exports": [
     "default Produtos"
+   ],
+   "rule_comments": [
+    "Falha de leitura NAO pode cair no estado vazio: o vendedor"
    ]
   },
   "src/pages/PurchaseIntelligence.tsx": {
@@ -316695,10 +316739,20 @@
   }
  },
  "git": {
-  "sha": "f95ff42691227fc2ecc9ed52b407cc3e39288a4c",
+  "sha": "884bf5c6bee1d2d69fe8423962d205760feb125a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "884bf5c",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)",
+    "files": [
+     "src/pages/Produtos.test.tsx",
+     "src/pages/Produtos.tsx"
+    ]
+   },
    {
     "sha": "f95ff42",
     "date": "2026-12-06",
@@ -317036,18 +317090,6 @@
      "src/hooks/voice/transcricaoNoServidor.test.ts",
      "src/hooks/voice/transcricaoNoServidor.ts"
     ]
-   },
-   {
-    "sha": "beb7a08",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(auth): aba de SMS do MFA mostra quando não há canal de envio (#1022)",
-    "files": [
-     "src/components/security/EnvioDeCodigoSms.tsx",
-     "src/components/security/MFASetup.tsx",
-     "src/hooks/security/useMfaSmsStatus.test.tsx",
-     "src/hooks/security/useMfaSmsStatus.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -317070,6 +317112,14 @@
    [
     "src/hooks/useWeeklyComparison.ts",
     2
+   ],
+   [
+    "src/pages/Produtos.test.tsx",
+    1
+   ],
+   [
+    "src/pages/Produtos.tsx",
+    1
    ],
    [
     "src/pages/Agenda.test.tsx",
@@ -317121,14 +317171,6 @@
    ],
    [
     "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
-    1
-   ],
-   [
-    "src/components/deal-intelligence/committee/saudeDoRelacionamento.ts",
-    1
-   ],
-   [
-    "src/components/arena/EnhancedActivityCard.test.tsx",
     1
    ]
   ]

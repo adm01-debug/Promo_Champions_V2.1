@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f95ff42691` · branch `main` · 2026-12-06 14:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `884bf5c6be` · branch `main` · 2026-12-06 14:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4417,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2651 testes em 355 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2654 testes em 356 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4719,9 +4719,9 @@ _nenhum item encontrado_
 | `src/pages/Estoque.test.tsx` | 3 | Estoque · mostra erro do estoque com nova tentativa, nao o estado vazio, quando a leitura falha · mantem o estado vazio quando a leitura deu certo e veio sem produto |
 | `src/pages/Orcamentos.test.tsx` | 3 | Orcamentos · mostra erro com nova tentativa, nao  · mantem  |
 | `src/pages/PowerDialer.test.tsx` | 3 | PowerDialer — permissão de editar/excluir fila · usuário não admin (ex.: gestor) só vê Editar/Excluir nas próprias filas · admin vê Editar/Excluir em todas as filas |
+| `src/pages/Produtos.test.tsx` | 3 | Produtos · falha de leitura nao aparece como catalogo vazio · catalogo realmente vazio continua convidando a cadastrar |
 | `src/services/callFeedbackService.test.ts` | 3 | callFeedbackService.submitCallFeedback · insere evento call_feedback em lead_detailed_logs · propaga erro do insert |
-| `src/test/activities-soft-delete-functions.test.ts` | 3 | funções SQL ignoram activities apagadas (soft delete) · %s: toda leitura de activities filtra deleted_at IS NULL · a correção não desfaz o status canônico nem o alias anti-ambiguidade |
-| … +55 linhas — lista completa em `context.json` | | |
+| … +56 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5216,6 +5216,7 @@ _nenhum item encontrado_
 | comissao 0 e meta 0% como fato do mes. | `src/pages/BIVendedor.tsx` |
 | Portfolio configura REGRA GLOBAL de rotacao de carteira | `src/pages/Configuracoes.tsx` |
 | biblioteca a um negocio — entao a tela passou a mostrar o que a propria | `src/pages/ObjectionsLibraryPage.tsx` |
+| Falha de leitura NAO pode cair no estado vazio: o vendedor | `src/pages/Produtos.tsx` |
 | A fila e o produtor dos nove eventos de negocio (migration | `src/pages/WebhooksPage.tsx` |
 | `kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que | `src/pages/WorkflowsPage.tsx` |
 | negócio, então não existe como saber a conversão de quem usa contra quem não | `src/pages/objecoesCriticas.ts` |
@@ -5301,5 +5302,4 @@ _nenhum item encontrado_
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-copilot/index.ts` |
 | Contract validation | `supabase/functions/ai-copilot/index.ts` |
 | Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/ai-email-composer/index.ts` |
-| Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos | `supabase/functions/analyze-call/index.ts` |
-| … +276 linhas — lista completa em `context.json` | |
+| … +277 linhas — lista completa em `context.json` | |

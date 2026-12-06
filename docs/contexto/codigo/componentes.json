@@ -20255,7 +20255,7 @@
     "Produtos"
    ],
    "export_default": "Produtos",
-   "linhas": 341,
+   "linhas": 365,
    "dominio": "pages",
    "hooks_locais": [
     "useDeleteProduct",

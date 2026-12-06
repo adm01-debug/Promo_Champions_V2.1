@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f95ff42691227fc2ecc9ed52b407cc3e39288a4c",
+  "commit": "884bf5c6bee1d2d69fe8423962d205760feb125a",
   "branch": "main",
-  "data_commit": "2026-12-06T13:59:01Z",
+  "data_commit": "2026-12-06T14:12:29Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "884bf5c",
+    "data": "2026-12-06",
+    "assunto": "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)"
+   },
    {
     "sha": "f95ff42",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "f5bd642",
     "data": "2026-12-06",
     "assunto": "fix(ui): aba Performance do Sales Enablement usa dados reais (#1026)"
-   },
-   {
-    "sha": "50b6aae",
-    "data": "2026-12-06",
-    "assunto": "feat(ui): tela dos domínios liberados para webhook de saída (#1025)"
    }
   ],
-  "arquivos_mudados_7d": 719,
+  "arquivos_mudados_7d": 721,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 23
+    "mudancas": 22
    },
    {
     "arquivo": "package.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4021,
-  "arquivos_codigo": 2852,
-  "linhas_codigo": 480275,
+  "arquivos_total": 4022,
+  "arquivos_codigo": 2853,
+  "linhas_codigo": 480365,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 405,
+  "testes": 406,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 206,
-   "linhas": 49238
+   "arquivos": 207,
+   "linhas": 49328
   },
   "src/routes": {
    "arquivos": 5,

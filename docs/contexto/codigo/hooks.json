@@ -10326,7 +10326,7 @@
     "src/pages/Produtos.tsx",
     "src/pages/TopProductsRanking.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useProgressiveGoals.ts",

@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (305)",
+   "co-localizado (*.test) (306)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)",
    "fix: agenda separa falha de leitura de dia sem compromisso (#1050)",
    "fix: telas de BI nao mostram zero quando a consulta falha (#1049)",
    "fix: historico de alertas SDR separa falha de leitura de periodo vazio (#1048)",
-   "fix: mapa do comite usa stakeholders reais no resumo (#1047)",
-   "fix: painel de SLA usa os prazos da tabela sla_policies (#1046)"
+   "fix: mapa do comite usa stakeholders reais no resumo (#1047)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
