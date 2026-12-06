@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 374,
+ "total": 375,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 288
+  "unit": 289
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 274
+   "arquivos": 275
   },
   {
    "padrao": "tests/",
@@ -1506,6 +1506,15 @@
     "src/hooks/salesRealtimeUtils.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/hooks/security/useMfaSmsStatus.test.tsx",
+   "tipo": "unit",
+   "linhas": 112,
+   "testa": [
+    "src/hooks/security/useMfaSmsStatus.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/hooks/suppliers/useSupplierMutations.test.tsx",
@@ -3303,6 +3312,7 @@
   "src/hooks/sales/useSalesEnablement.ts": 2,
   "src/hooks/sales/useSalespersonPreferences.ts": 1,
   "src/hooks/salesRealtimeUtils.ts": 1,
+  "src/hooks/security/useMfaSmsStatus.ts": 1,
   "src/hooks/suppliers/useSupplierMutations.ts": 1,
   "src/hooks/tasks/useTaskMutations.ts": 1,
   "src/hooks/useBackNavigation.ts": 1,

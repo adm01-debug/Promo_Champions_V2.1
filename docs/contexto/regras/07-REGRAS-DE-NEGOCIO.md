@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `709267b2ca` · branch `main` · 2026-12-06 06:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `beb7a08863` · branch `main` · 2026-12-06 08:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4243,6 +4243,7 @@ _nenhum item encontrado_
 | Endereço IP inválido | `src/components/security/BlockedIPsPanel.tsx` |
 | Informe o motivo do bloqueio | `src/components/security/BlockedIPsPanel.tsx` |
 |  className= | `src/components/security/BlockedRegionsPanel.tsx` |
+| ; import { Button } from  | `src/components/security/EnvioDeCodigoSms.tsx` |
 | Erro ao atualizar:  | `src/components/security/GeoBlockingManager.tsx` |
 | Erro ao remover país:  | `src/components/security/GeoBlockingManager.tsx` |
 | País não encontrado | `src/components/security/GeoBlockingManager.tsx` |
@@ -4292,8 +4293,7 @@ _nenhum item encontrado_
 | ID inválido — esperado um UUID. | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
 | Limite de ${BULK_REPLAY_HARD_CAP} itens por reenvio (selecionado: ${ids.length}). | `src/components/win-loss/WebhookDeadLetterPanel.tsx` |
 | Erro ao reenviar webhooks. | `src/components/win-loss/WebhookDeliveriesDrawer.tsx` |
-|              className= | `src/components/win-loss/WebhookHealthPanel.tsx` |
-| … +756 linhas — lista completa em `context.json` | |
+| … +757 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4401,7 +4401,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2395 testes em 324 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2404 testes em 325 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4488,6 +4488,7 @@ _nenhum item encontrado_
 | `src/hooks/useLoginRateLimiter.test.tsx` | 9 | useLoginRateLimiter · consome somente o resumo agregado e normaliza o e-mail · bloqueia enquanto lockout_until estiver no futuro · falha aberta quando o resumo não está disponível … |
 | `src/hooks/bi/useABCAnalysis.test.tsx` | 9 | useABCAnalysis · calcula a concentração dos maiores clientes a partir das vendas reais · não devolve insights, movimentações nem automações fictícias · concentração até o limiar documentado é informativa, não alerta … |
 | `src/hooks/bi/useClientVsIndustry.test.ts` | 9 | combinar — cliente x setor a partir da mesma RPC · cruza as metricas pelo nome e calcula o insight com a diferenca real · descarta metrica que existe num lado e nao no outro · descarta linha com valor nulo ou nao numerico em vez de virar NaN na tela … |
+| `src/hooks/security/useMfaSmsStatus.test.tsx` | 9 | interpretarStatus · lê o jsonb da RPC · assume desligado e sem canal quando o campo falta ou vem torto · nunca devolve segundos negativos e arredonda para cima … |
 | `src/components/analytics/ABCMatrixShift.test.ts` | 8 | buildAbcMatrixShifts · não gera nada quando falta uma das janelas · ignora cliente que não mudou de classe · ignora cliente ausente de uma das janelas (sem comparação possível) … |
 | `src/components/competitive/LeagueSystem.test.tsx` | 8 | LeagueSystem · não coloca vendedores sem inscrição na Liga Bronze · sem liga cadastrada não oferece botão de entrar e explica o motivo · inscreve o vendedor logado na liga de entrada ao clicar em Entrar na Liga … |
 | `src/components/purchase-intelligence/IntelligenceSettings.test.tsx` | 8 | IntelligenceSettings — diálogo que persiste parâmetros (etapa 107) · exibe os percentuais atuais em vez de texto fixo · salva o novo limiar de churn ao mover o slider · salva a frequência escolhida no seletor … |
@@ -4704,8 +4705,7 @@ _nenhum item encontrado_
 | `src/pages/RaceSpectator.test.tsx` | 2 | RaceSpectator — canais de tempo real liberados (etapa 138) · remove o canal ao desmontar a tela |
 | `src/test/botao-escrita-travado.test.ts` | 2 | botão de escrita travado · nenhum botão chama .mutate() sem disabled no clique |
 | `src/test/clicavel-teclado.test.ts` | 2 | acionável por teclado · nenhum elemento clicável fora de <button> fica sem acesso por teclado |
-| `src/test/icon-button-names.test.ts` | 2 | nome acessível em botão só de ícone · nenhum botão só-ícone com ação fica sem nome acessível |
-| … +24 linhas — lista completa em `context.json` | | |
+| … +25 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

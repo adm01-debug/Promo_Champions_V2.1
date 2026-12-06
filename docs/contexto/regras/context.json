@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "709267b2ca6f56c360a6e3c3674b7c0c07fb042c",
+  "sha": "beb7a088631db3b4e5bb18c03787dbaeda786e4d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 06:42 UTC",
-  "files_total": 3973,
-  "code_files": 3589,
-  "code_lines": 518676
+  "generated_at": "2026-12-06 08:12 UTC",
+  "files_total": 3976,
+  "code_files": 3592,
+  "code_lines": 518894
  },
  "version": "1.3.2",
- "facts_hash": "800fd4c35e4710e2",
+ "facts_hash": "2a57982b1810f7f4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,8 +435,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1459,
-   ".ts": 1256,
+   ".tsx": 1461,
+   ".ts": 1257,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -97450,6 +97450,7 @@
      "get_mfa_status",
      "is_ip_blocked",
      "is_ip_whitelisted",
+     "mfa_sms_status",
      "record_failed_login_attempt",
      "record_successful_login_attempt",
      "refresh_session",
@@ -97460,7 +97461,7 @@
      "verify_and_enable_sms",
      "verify_mfa_code"
     ],
-    "deps_count": 37
+    "deps_count": 39
    },
    {
     "path": "",
@@ -98102,6 +98103,7 @@
      "disable_totp",
      "generate_api_token",
      "get_mfa_status",
+     "mfa_sms_status",
      "regenerate_backup_codes",
      "set_mfa_preferred_method",
      "setup_sms_mfa",
@@ -98109,7 +98111,7 @@
      "verify_mfa_code",
      "verify_reauth_request"
     ],
-    "deps_count": 107
+    "deps_count": 109
    },
    {
     "path": "/conversational-intelligence",
@@ -105711,7 +105713,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1293,
+  "components_count": 1294,
   "hooks": [
    {
     "name": "useContacts",
@@ -107894,6 +107896,10 @@
     "file": "src/hooks/sdr/useProspectingFunnel.ts"
    },
    {
+    "name": "useMfaSmsStatus",
+    "file": "src/hooks/security/useMfaSmsStatus.ts"
+   },
+   {
     "name": "useIndexEntity",
     "file": "src/hooks/semantic/useIndexEntity.ts"
    },
@@ -109776,8 +109782,8 @@
   },
   {
    "module": "src/components",
-   "files": 1293,
-   "lines": 202462,
+   "files": 1294,
+   "lines": 202519,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110112,8 +110118,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 598,
-   "lines": 71238,
+   "files": 600,
+   "lines": 71399,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -119606,6 +119612,9 @@
    "merge_clients": [
     "src/services/clientService.ts"
    ],
+   "mfa_sms_status": [
+    "src/hooks/security/useMfaSmsStatus.ts"
+   ],
    "next_dialer_item": [
     "src/hooks/dialer/usePowerDialer.ts"
    ],
@@ -123200,6 +123209,10 @@
    {
     "file": "src/components/security/BlockedRegionsPanel.tsx",
     "msg": " className="
+   },
+   {
+    "file": "src/components/security/EnvioDeCodigoSms.tsx",
+    "msg": ";\nimport { Button } from "
    },
    {
     "file": "src/components/security/GeoBlockingManager.tsx",
@@ -168729,6 +168742,42 @@
    {
     "file": "src/hooks/sales/useSalespersonPreferences.test.tsx",
     "name": "mostra erro e não confirma quando o banco recusa"
+   },
+   {
+    "file": "src/hooks/security/useMfaSmsStatus.test.tsx",
+    "name": "interpretarStatus"
+   },
+   {
+    "file": "src/hooks/security/useMfaSmsStatus.test.tsx",
+    "name": "lê o jsonb da RPC"
+   },
+   {
+    "file": "src/hooks/security/useMfaSmsStatus.test.tsx",
+    "name": "assume desligado e sem canal quando o campo falta ou vem torto"
+   },
+   {
+    "file": "src/hooks/security/useMfaSmsStatus.test.tsx",
+    "name": "nunca devolve segundos negativos e arredonda para cima"
+   },
+   {
+    "file": "src/hooks/security/useMfaSmsStatus.test.tsx",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/hooks/security/useMfaSmsStatus.test.tsx",
+    "name": "traduz sessão expirada e cai no texto padrão"
+   },
+   {
+    "file": "src/hooks/security/useMfaSmsStatus.test.tsx",
+    "name": "useMfaSmsStatus"
+   },
+   {
+    "file": "src/hooks/security/useMfaSmsStatus.test.tsx",
+    "name": "chama a RPC sem argumentos e devolve o status interpretado"
+   },
+   {
+    "file": "src/hooks/security/useMfaSmsStatus.test.tsx",
+    "name": "propaga erro da RPC e não consulta quando desabilitado"
    },
    {
     "file": "src/hooks/suppliers/useSupplierMutations.test.tsx",
@@ -256660,6 +256709,16 @@
     " className="
    ]
   },
+  "src/components/security/EnvioDeCodigoSms.tsx": {
+   "path": "src/components/security/EnvioDeCodigoSms.tsx",
+   "lines": 60,
+   "exports": [
+    "function EnvioDeCodigoSms"
+   ],
+   "errors": [
+    ";\nimport { Button } from "
+   ]
+  },
   "src/components/security/GeoBlockingManager.tsx": {
    "path": "src/components/security/GeoBlockingManager.tsx",
    "lines": 431,
@@ -256777,7 +256836,7 @@
   },
   "src/components/security/MFASetup.tsx": {
    "path": "src/components/security/MFASetup.tsx",
-   "lines": 294,
+   "lines": 291,
    "exports": [
     "const MFASetup"
    ],
@@ -279373,6 +279432,38 @@
    ],
    "hooks": [
     "useProspectingFunnel"
+   ]
+  },
+  "src/hooks/security/useMfaSmsStatus.test.tsx": {
+   "path": "src/hooks/security/useMfaSmsStatus.test.tsx",
+   "lines": 112,
+   "is_test": true,
+   "tests": [
+    "interpretarStatus",
+    "lê o jsonb da RPC",
+    "assume desligado e sem canal quando o campo falta ou vem torto",
+    "nunca devolve segundos negativos e arredonda para cima",
+    "mensagemDeErro",
+    "traduz sessão expirada e cai no texto padrão",
+    "useMfaSmsStatus",
+    "chama a RPC sem argumentos e devolve o status interpretado",
+    "propaga erro da RPC e não consulta quando desabilitado"
+   ]
+  },
+  "src/hooks/security/useMfaSmsStatus.ts": {
+   "path": "src/hooks/security/useMfaSmsStatus.ts",
+   "lines": 49,
+   "exports": [
+    "interface StatusSmsMfa",
+    "function mensagemDeErro",
+    "function interpretarStatus",
+    "function useMfaSmsStatus"
+   ],
+   "rpc": [
+    "mfa_sms_status"
+   ],
+   "hooks": [
+    "useMfaSmsStatus"
    ]
   },
   "src/hooks/semantic/useIndexEntity.ts": {
@@ -314459,10 +314550,22 @@
   }
  },
  "git": {
-  "sha": "709267b2ca6f56c360a6e3c3674b7c0c07fb042c",
+  "sha": "beb7a088631db3b4e5bb18c03787dbaeda786e4d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "beb7a08",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(auth): aba de SMS do MFA mostra quando não há canal de envio (#1022)",
+    "files": [
+     "src/components/security/EnvioDeCodigoSms.tsx",
+     "src/components/security/MFASetup.tsx",
+     "src/hooks/security/useMfaSmsStatus.test.tsx",
+     "src/hooks/security/useMfaSmsStatus.ts"
+    ]
+   },
    {
     "sha": "709267b",
     "date": "2026-12-06",
@@ -314862,19 +314965,6 @@
     "files": [
      "src/integrations/supabase/types.ts"
     ]
-   },
-   {
-    "sha": "6c88fbf",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(services): helpdesk-sync para de jogar todo ticket na primeira conta (#877)",
-    "files": [
-     "src/components/customer-success/HelpdeskConnectorPanel.tsx",
-     "supabase/functions/helpdesk-sync/index.ts",
-     "supabase/functions/helpdesk-sync/vinculo.ts",
-     "supabase/functions/helpdesk-sync/vinculo_test.ts",
-     "supabase/migrations/20261202120000_support_tickets_unique_nao_parcial.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -314947,15 +315037,15 @@
     2
    ],
    [
-    ".github/workflows/auto-apply-migrations.yml",
+    "src/components/security/EnvioDeCodigoSms.tsx",
     1
    ],
    [
-    "scripts/db-audit/legacy-ledger-versions.txt",
+    "src/components/security/MFASetup.tsx",
     1
    ],
    [
-    "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
+    "src/hooks/security/useMfaSmsStatus.test.tsx",
     1
    ]
   ]

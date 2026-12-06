@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "709267b2ca6f56c360a6e3c3674b7c0c07fb042c",
+  "commit": "beb7a088631db3b4e5bb18c03787dbaeda786e4d",
   "branch": "main",
-  "data_commit": "2026-12-06T01:46:29-03:00",
+  "data_commit": "2026-12-06T08:03:56Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "beb7a08",
+    "data": "2026-12-06",
+    "assunto": "feat(auth): aba de SMS do MFA mostra quando não há canal de envio (#1022)"
+   },
    {
     "sha": "709267b",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "417ef69",
     "data": "2026-12-04",
     "assunto": "ci(backup): resgata o drill de restauracao diario do backup (ex-#863) (#972)"
-   },
-   {
-    "sha": "83ac509",
-    "data": "2026-12-04",
-    "assunto": "fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)"
    }
   ],
-  "arquivos_mudados_7d": 626,
+  "arquivos_mudados_7d": 630,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3969,
-  "arquivos_codigo": 2800,
-  "linhas_codigo": 475301,
+  "arquivos_total": 3972,
+  "arquivos_codigo": 2803,
+  "linhas_codigo": 475519,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 150,
-  "modulos": 183,
-  "componentes": 1310,
-  "hooks": 498,
+  "modulos": 184,
+  "componentes": 1311,
+  "hooks": 499,
   "edge_functions": 179,
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 374,
+  "testes": 375,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1293,
-   "linhas": 202463
+   "arquivos": 1294,
+   "linhas": 202520
   },
   "src/config": {
    "arquivos": 7,
@@ -619,8 +619,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 598,
-   "linhas": 71238
+   "arquivos": 600,
+   "linhas": 71399
   },
   "src/integrations": {
    "arquivos": 5,

@@ -4799,6 +4799,7 @@
     "useLocation",
     "useMFA",
     "useMemo",
+    "useMfaSmsStatus",
     "useMutation",
     "useNavigationType",
     "usePageTransitionConfig",
@@ -4846,6 +4847,7 @@
     "useI18n",
     "useIdleTimeout",
     "useMFA",
+    "useMfaSmsStatus",
     "usePortfolioSettings",
     "usePushNotifications",
     "useReauthentication",
@@ -4905,6 +4907,7 @@
     "disable_totp",
     "generate_api_token",
     "get_mfa_status",
+    "mfa_sms_status",
     "regenerate_backup_codes",
     "set_mfa_preferred_method",
     "setup_sms_mfa",
@@ -4933,7 +4936,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 110
   },
   {
    "protegida": false,
@@ -11158,6 +11161,7 @@
     "useLoginAttempts",
     "useMFA",
     "useMemo",
+    "useMfaSmsStatus",
     "useMutation",
     "useNavigate",
     "useNavigationType",
@@ -11184,6 +11188,7 @@
     "useLogLoginAttempt",
     "useLoginAttempts",
     "useMFA",
+    "useMfaSmsStatus",
     "useRateLimitLogs",
     "useRateLimitSettings",
     "useRateLimitStats",
@@ -11210,6 +11215,7 @@
     "get_mfa_status",
     "is_ip_blocked",
     "is_ip_whitelisted",
+    "mfa_sms_status",
     "record_failed_login_attempt",
     "record_successful_login_attempt",
     "refresh_session",
@@ -11228,7 +11234,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 39
+   "arquivos_puxados": 41
   },
   {
    "protegida": false,

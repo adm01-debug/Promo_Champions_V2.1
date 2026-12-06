@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1310,
+ "total": 1311,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -14380,6 +14380,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/security/EnvioDeCodigoSms.tsx",
+   "exports": [
+    "EnvioDeCodigoSms"
+   ],
+   "export_default": null,
+   "linhas": 60,
+   "dominio": "components/security",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/security/geo/GeoAccessLogs.tsx",
    "exports": [
     "GeoAccessLogs"
@@ -14481,10 +14495,11 @@
     "MFASetup"
    ],
    "export_default": null,
-   "linhas": 294,
+   "linhas": 291,
    "dominio": "components/security",
    "hooks_locais": [
-    "useMFA"
+    "useMFA",
+    "useMfaSmsStatus"
    ],
    "tabelas": [],
    "edges": [],
@@ -15923,7 +15938,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "orfao": false
   },
   {
@@ -16004,7 +16019,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 556,
+   "usado_por": 557,
    "orfao": false
   },
   {
@@ -16178,7 +16193,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 195,
+   "usado_por": 196,
    "orfao": false
   },
   {
@@ -16192,7 +16207,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 147,
+   "usado_por": 148,
    "orfao": false
   },
   {
