@@ -70,6 +70,10 @@ interface DealCardProps {
   stakeholders?: DealStakeholderSummary[];
   /** Telefone cadastrado do cliente (public.clients.phone). */
   clientPhone?: string | null;
+  /** Modo de seleção em massa: card selecionado. */
+  isSelected?: boolean;
+  /** Alterna a seleção do card (só existe quando o board está em modo seleção). */
+  onToggleSelect?: (dealId: string) => void;
 }
 
 const SENTIMENT_TEXT_COLOR: Record<DealStakeholderSummary['sentiment'], string> = {
@@ -90,6 +94,8 @@ export const DealCard = ({
   icpData,
   stakeholders,
   clientPhone,
+  isSelected = false,
+  onToggleSelect,
 }: DealCardProps) => {
   const navigate = useNavigate();
   const whatsappDigits = clientPhone?.replace(/\D/g, '') ?? '';
@@ -110,8 +116,6 @@ export const DealCard = ({
   const completedCount = progress?.length || 0;
   const totalCount = allPlaybookItems.length;
 
-  // Etapa 8: Bulk Operations Mode
-  const [isSelected] = useState(false);
   // Etapa 3: Inline Fast-Edit
   const [isEditing, setIsEditing] = useState(false);
   const [editedAmount, setEditedAmount] = useState(deal.amount.toString());
@@ -155,6 +159,27 @@ export const DealCard = ({
           isDragging && 'shadow-2xl rotate-2 scale-105'
         )}
       >
+        {onToggleSelect && (
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={isSelected}
+            aria-label={`Selecionar ${deal.client_name || 'venda'}`}
+            onPointerDown={e => e.stopPropagation()}
+            onClick={e => {
+              e.stopPropagation();
+              onToggleSelect(deal.id);
+            }}
+            className={cn(
+              'absolute top-2 right-2 z-30 h-5 w-5 rounded-md border-2 flex items-center justify-center transition-colors',
+              isSelected
+                ? 'bg-primary border-primary text-primary-foreground'
+                : 'bg-background/80 border-border hover:border-primary'
+            )}
+          >
+            {isSelected && <Check className="h-3 w-3" />}
+          </button>
+        )}
         {/* Etapa 2: Heatmap Overlay */}
         <div
           className={cn(

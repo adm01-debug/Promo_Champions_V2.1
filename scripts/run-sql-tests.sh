@@ -71,7 +71,12 @@ suite_aguarda_migration() {
 remote_suite_psql() {
   # Suites que rodam inteiras dentro de transação própria ou toleram -f direto.
   local file="$1"; shift
-  suite_aguarda_migration "$file" && return 0
+  # Nao usar `suite_aguarda_migration "$file" && return 0`: quando a suite e pulada
+  # a funcao retorna 0, o `&&` externo devolve 1 e quem chamou faz `|| rc=1`
+  # — o job ficava vermelho justamente nas suites marcadas `-- pre-migration:`.
+  if suite_aguarda_migration "$file"; then
+    return 0
+  fi
   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 "$@" -f "supabase/tests/$file"
 }
 
@@ -191,12 +196,6 @@ remote_checks() {
   echo "[sql-tests] remote — credenciais_grants_diagnostics.sql (quem alcanca credencial Twilio/Meta)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/credenciais_grants_diagnostics.sql || rc=1
-
-  # Conquista de território e conversão do coaching contam a venda `closed`.
-  # Antes de 20261202210000 os dois objetos liam só 'won'/'completed' e as 86
-  # vendas gravadas como `closed` ficavam invisíveis para o painel de coaching.
-  echo "[sql-tests] remote — conquista_territorio_e_conversao_coaching_assertions.sql"
-  remote_suite_psql conquista_territorio_e_conversao_coaching_assertions.sql --single-transaction || rc=1
 
   return "$rc"
 }

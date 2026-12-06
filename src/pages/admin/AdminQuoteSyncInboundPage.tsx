@@ -13,6 +13,7 @@ import { ptBR } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 
 import { formatBRL } from '@/lib/money';
+import { SellerMapPanel } from '@/components/admin/SellerMapPanel';
 type LogRow = {
   id: string;
   correlation_key: string | null;
@@ -147,6 +148,7 @@ function AdminQuoteSyncInboundContent() {
           <TabsList>
             <TabsTrigger value="events">Eventos recentes</TabsTrigger>
             <TabsTrigger value="mirror">Espelho PromoGifts</TabsTrigger>
+            <TabsTrigger value="sellers">Vínculos de vendedor</TabsTrigger>
           </TabsList>
 
           <TabsContent value="events">
@@ -225,6 +227,10 @@ function AdminQuoteSyncInboundContent() {
 
           <TabsContent value="mirror">
             <QuotesInboundTable />
+          </TabsContent>
+
+          <TabsContent value="sellers">
+            <SellerMapPanel />
           </TabsContent>
         </Tabs>
       </div>

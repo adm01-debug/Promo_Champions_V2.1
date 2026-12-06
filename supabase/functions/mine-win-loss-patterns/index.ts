@@ -8,17 +8,12 @@ import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { substituiSeTiverConteudo } from "./substituir.ts";
 
+import { aggregateDeDimensoes, rotuloUtil } from "./dimensoes.ts";
+import type { AnaliseComOrigem } from "./dimensoes.ts";
+import type { Analysis } from "./analise.ts";
+
 const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
 
-interface Analysis {
-  outcome: string;
-  primary_reason: string | null;
-  competitor: string | null;
-  lost_stage: string | null;
-  cycle_days: number | null;
-  amount: number | null;
-  segment: string | null;
-}
 
 function aggregate(rows: Analysis[]) {
   const winFactors = new Map<
@@ -40,7 +35,7 @@ function aggregate(rows: Analysis[]) {
   const segments = new Map<string, { wins: number; losses: number }>();
 
   for (const r of rows) {
-    const key = r.primary_reason ?? "Não informado";
+    const key = rotuloUtil(r.primary_reason) ?? "Não informado";
     const cycle = r.cycle_days ?? 0;
     const amt = r.amount ?? 0;
     const target = r.outcome === "won" ? winFactors : lossFactors;
@@ -305,17 +300,28 @@ Deno.serve(
       const { data: rows, error } = await admin
         .from("win_loss_analyses")
         .select(
-          "outcome,primary_reason,competitor,lost_stage,cycle_days,amount,segment",
+          "outcome,primary_reason,competitor,lost_stage,cycle_days,amount,segment," +
+            "sales:sale_id(category,source)",
         )
         .order("created_at", { ascending: false })
         .limit(5000);
       if (error) throw error;
 
-      const analyses = (rows as Analysis[] | null) ?? [];
-      const patterns = aggregate(analyses).map((p) => ({
-        ...p,
-        computed_at: new Date().toISOString(),
-      }));
+      type VendaOrigem = { category: string | null; source: string | null };
+      const brutas = (rows ?? []) as unknown as Array<
+        Analysis & { sales: VendaOrigem | VendaOrigem[] | null }
+      >;
+      const analyses: AnaliseComOrigem[] = brutas.map((r) => {
+        const s = Array.isArray(r.sales) ? r.sales[0] : r.sales;
+        return { ...r, category: s?.category ?? null, source: s?.source ?? null };
+      });
+
+      // Motivo classificado só entra se for rótulo útil; `icp_match` sai do
+      // cálculo antigo porque agora vem de categoria real (aggregateDeDimensoes).
+      const patterns = [
+        ...aggregate(analyses).filter((p) => p.pattern_type !== "icp_match"),
+        ...aggregateDeDimensoes(analyses),
+      ].map((p) => ({ ...p, computed_at: new Date().toISOString() }));
 
       // `substituiSeTiverConteudo` (./substituir.ts) só apaga quando há linha
       // nova para pôr no lugar, e propaga erro de escrita em vez de engolir.

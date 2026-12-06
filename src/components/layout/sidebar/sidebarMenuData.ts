@@ -61,6 +61,7 @@ import {
   Star,
   Gamepad2,
   CalendarCheck,
+  AlertTriangle,
 } from 'lucide-react';
 
 export interface MenuItem {
@@ -134,6 +135,7 @@ const sdrGroupedItems: MenuGroup[] = [
       { title: 'Kanban Clientes', url: '/kanban-clientes', icon: Columns },
       { title: 'Mapa Clientes', url: '/mapa-clientes', icon: MapPin },
       { title: 'Calendário', url: '/calendario', icon: Calendar },
+      { title: 'Deals Esquecidos', url: '/deals-esquecidos', icon: AlertTriangle },
       { title: 'Tarefas', url: '/tarefas', icon: Target },
     ],
   },
@@ -228,6 +230,7 @@ const closerGroupedItems: MenuGroup[] = [
       { title: 'Kanban Clientes', url: '/kanban-clientes', icon: Columns },
       { title: 'Mapa Clientes', url: '/mapa-clientes', icon: MapPin },
       { title: 'Calendário', url: '/calendario', icon: Calendar },
+      { title: 'Deals Esquecidos', url: '/deals-esquecidos', icon: AlertTriangle },
       { title: 'Tarefas', url: '/tarefas', icon: Target },
     ],
   },
