@@ -33,6 +33,18 @@ interface SalespersonRecord {
 
 // --- GESTOR HELPERS ---
 
+/**
+ * Primeiro erro entre os resultados das consultas do BI.
+ *
+ * Antes o biService ignorava `.error` de cada consulta e caia em `|| []`:
+ * uma falha de RLS ou de rede virava time sem receita, pipeline zerado e
+ * meta 0% na tela do gestor. Mesmo tratamento de
+ * useWeeklyComparison.ts:22.
+ */
+export function primeiroErroDeConsulta(resultados: { error: unknown }[]): unknown | null {
+  return resultados.find(r => r.error)?.error ?? null;
+}
+
 export function buildSalespeoplePerformance(
   salespeople: SalespersonRecord[],
   completedSales: SaleRecord[],

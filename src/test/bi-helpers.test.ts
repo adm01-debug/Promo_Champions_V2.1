@@ -3,6 +3,7 @@ import {
   buildSalespeoplePerformance,
   computePipelineHealth,
   computeForecast,
+  primeiroErroDeConsulta,
 } from '../utils/bi-helpers';
 import { buildSale, buildSalesperson } from './factories';
 
@@ -103,5 +104,20 @@ describe('BI Helpers', () => {
     expect(forecast.weightedForecast).toBe(1000 * 0.3 + 1000 * 0.8);
     expect(forecast.projectedRevenue).toBe(5000 + (5000 / 15) * 15);
     expect(forecast.confidenceLevel).toBeGreaterThan(0);
+  });
+});
+
+describe('primeiroErroDeConsulta', () => {
+  it('devolve null quando nenhuma consulta do BI falhou', () => {
+    expect(primeiroErroDeConsulta([{ error: null }, { error: null }])).toBeNull();
+  });
+
+  it('devolve o primeiro erro, para o BI nao exibir zeros como fato', () => {
+    const erro = { code: '42501', message: 'permission denied for table sales' };
+    expect(primeiroErroDeConsulta([{ error: null }, { error: erro }])).toBe(erro);
+  });
+
+  it('devolve null com a lista vazia', () => {
+    expect(primeiroErroDeConsulta([])).toBeNull();
   });
 });
