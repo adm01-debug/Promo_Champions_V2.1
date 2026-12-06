@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { WON_SALE_STATUSES } from '@/constants';
+import { OPEN_SALE_STATUSES } from '@/constants';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TrendingUp, Info, Radio, Zap } from 'lucide-react';
 import {
@@ -15,68 +15,69 @@ import { motion } from 'framer-motion';
 
 import { formatBRL } from '@/lib/money';
 import { fetchStageProbabilities } from '@/lib/stageProbabilities';
+import { confiancaPelaAcuracia, projecaoPonderada } from './salesForecast';
 
-const getConfidenceConfig = (confidence: number) => {
+const SEM_APURACAO = {
+  color: 'bg-muted',
+  textColor: 'text-muted-foreground',
+  label: 'SEM HISTÓRICO',
+  description:
+    'Nenhuma apuração de acurácia registrada ainda. O número aparece depois que compute-forecast-accuracy rodar sobre um snapshot fechado.',
+};
+
+const getConfidenceConfig = (confidence: number | null) => {
+  if (confidence === null) return SEM_APURACAO;
   if (confidence >= 80)
     return {
       color: 'bg-success',
       textColor: 'text-success',
-      label: 'OPTIMAL',
-      description: 'Consistently strong data streams detected.',
+      label: 'ALTA',
+      description: 'Erro médio das últimas apurações abaixo de 20 pontos.',
     };
   if (confidence >= 60)
     return {
       color: 'bg-warning',
       textColor: 'text-warning',
-      label: 'STABLE',
-      description: 'Indicator variance within acceptable limits.',
+      label: 'MÉDIA',
+      description: 'Erro médio das últimas apurações entre 20 e 40 pontos.',
     };
   return {
     color: 'bg-destructive',
     textColor: 'text-destructive',
-    label: 'LOW-SIG',
-    description: 'Insufficient telemetry for precise projection.',
+    label: 'BAIXA',
+    description: 'Erro médio das últimas apurações acima de 40 pontos.',
   };
 };
 
 export const SalesForecast = React.memo(() => {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['sales-forecast-weighted'],
     queryFn: async () => {
       const { data: openDeals, error } = await supabase
         .from('sales')
         .select('amount, status')
-        .not('status', 'in', '(completed,lost)');
+        .in('status', [...OPEN_SALE_STATUSES]);
       if (error) throw error;
 
-      const { data: closedDeals } = await supabase
-        .from('sales')
-        .select('amount')
-        .in('status', [...WON_SALE_STATUSES]);
+      const { data: apuracoes, error: erroAcuracia } = await supabase
+        .from('forecast_accuracy')
+        .select('mape')
+        .order('computed_at', { ascending: false })
+        .limit(3);
+      if (erroAcuracia) throw erroAcuracia;
 
       const stageProbabilities = await fetchStageProbabilities();
-      const weightedTotal = (openDeals || []).reduce((sum, d) => {
-        const w = stageProbabilities[d.status || 'pending'] ?? 0.1;
-        return sum + (d.amount || 0) * w;
-      }, 0);
-
-      const closedTotal = (closedDeals || []).reduce(
-        (sum, d) => sum + (d.amount || 0),
-        0
-      );
-      const totalDeals = (openDeals?.length || 0) + (closedDeals?.length || 0);
-      const confidence = Math.min(95, Math.max(30, 40 + totalDeals * 0.5));
 
       return {
-        forecast: Math.round(weightedTotal + closedTotal * 0.15),
-        confidence: Math.round(confidence),
+        forecast: Math.round(projecaoPonderada(openDeals || [], stageProbabilities)),
+        confidence: confiancaPelaAcuracia((apuracoes || []).map(a => a.mape)),
       };
     },
     staleTime: 120_000,
   });
 
   const config = useMemo(
-    () => getConfidenceConfig(data?.confidence ?? 50),
+    () => getConfidenceConfig(data?.confidence ?? null),
     [data?.confidence]
   );
 
@@ -93,8 +94,28 @@ export const SalesForecast = React.memo(() => {
     );
   }
 
-  const forecast = data?.forecast ?? 0;
-  const confidence = data?.confidence ?? 50;
+  if (error || !data) {
+    return (
+      <Card className="h-full bg-black/40 border-white/5 backdrop-blur-md">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-section-title text-xs font-mono uppercase tracking-[0.3em] flex items-center gap-2 text-primary">
+            <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
+              <TrendingUp className="h-3.5 w-3.5" />
+            </div>
+            Projeção de fechamento
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-xs text-destructive">
+            Não foi possível calcular a projeção do pipeline.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const forecast = data.forecast;
+  const confidence = data.confidence;
 
   return (
     <Card className="h-full relative overflow-hidden bg-black/40 border-white/5 backdrop-blur-md group">
@@ -108,7 +129,7 @@ export const SalesForecast = React.memo(() => {
           <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
             <TrendingUp className="h-3.5 w-3.5" />
           </div>
-          Closure Projection
+          Projeção de fechamento
         </CardTitle>
       </CardHeader>
 
@@ -125,7 +146,7 @@ export const SalesForecast = React.memo(() => {
           <div className="flex items-center justify-center gap-2 mt-2">
             <span className="h-1.5 w-1.5 rounded-full bg-primary/40" />
             <p className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-muted-foreground/60">
-              Weighted Telemetry Projection
+              Pipeline aberto ponderado pela probabilidade do estágio
             </p>
           </div>
         </div>
@@ -134,7 +155,7 @@ export const SalesForecast = React.memo(() => {
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground/80">
-                Neural Conf.
+                Confiança medida
               </span>
               <TooltipProvider delayDuration={200}>
                 <Tooltip>
@@ -146,7 +167,7 @@ export const SalesForecast = React.memo(() => {
                     className="bg-black/90 backdrop-blur-xl border border-white/10 max-w-[220px]"
                   >
                     <p className="text-[10px] font-mono font-black uppercase mb-1 text-primary">
-                      {config.label} ACCURACY
+                      CONFIANÇA {config.label}
                     </p>
                     <p className="text-[10px] font-mono text-muted-foreground">
                       {config.description}
@@ -161,14 +182,14 @@ export const SalesForecast = React.memo(() => {
                 config.textColor
               )}
             >
-              {confidence}%
+              {confidence === null ? '—' : `${confidence}%`}
             </span>
           </div>
 
           <div className="relative h-2 bg-black/50 rounded-full overflow-hidden border border-white/5 p-px">
             <motion.div
               initial={{ width: 0 }}
-              animate={{ width: `${confidence}%` }}
+              animate={{ width: `${confidence ?? 0}%` }}
               transition={{ duration: 1.8, ease: 'circOut' }}
               className={cn(
                 'h-full rounded-full transition-all duration-700 ease-out',
@@ -188,7 +209,7 @@ export const SalesForecast = React.memo(() => {
                 config.textColor
               )}
             >
-              STATUS: {config.label}
+              CONFIANÇA: {config.label}
             </p>
           </div>
         </div>
