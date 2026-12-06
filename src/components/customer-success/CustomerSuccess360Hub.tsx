@@ -164,6 +164,7 @@ export function CustomerSuccess360Hub() {
           cohortData={cohortData}
           ordersByStatus={ordersByStatus}
           onStatusClick={setOrderModalStatus}
+          whitespace={filteredData?.whitespace ?? EMPTY_WHITESPACE}
         />
       </Tabs>
 
