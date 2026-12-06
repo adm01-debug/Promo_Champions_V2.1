@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (283)",
+   "co-localizado (*.test) (284)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): pulso da Arena para de inventar horário e evento social (#1028)",
    "fix(ui): aba Performance do Sales Enablement usa dados reais (#1026)",
    "feat(ui): tela dos domínios liberados para webhook de saída (#1025)",
    "feat(bi): comparativo com o período anterior nos relatórios (#1024)",
-   "feat(crm): vendedor corrige cliente e produto do negócio próprio (#1023)",
-   "feat(ui): resumo de entrega por lote no histórico do Composer IA (#1021)"
+   "feat(crm): vendedor corrige cliente e produto do negócio próprio (#1023)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

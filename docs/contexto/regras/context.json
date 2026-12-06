@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f5bd6423396c8336bce5fc0b6bb94b9af6e46713",
+  "sha": "6fa0cbab802c0c8f761e466010b852200f7e6c1f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 08:49 UTC",
-  "files_total": 3995,
-  "code_files": 3611,
-  "code_lines": 520904
+  "generated_at": "2026-12-06 09:07 UTC",
+  "files_total": 3996,
+  "code_files": 3612,
+  "code_lines": 520967
  },
  "version": "1.3.2",
- "facts_hash": "9cf9ae5096d9755f",
+ "facts_hash": "383c3b7d25001eec",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -436,7 +436,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1473,
-   ".ts": 1264,
+   ".ts": 1265,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -105725,7 +105725,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1301,
+  "components_count": 1302,
   "hooks": [
    {
     "name": "useContacts",
@@ -109822,8 +109822,8 @@
   },
   {
    "module": "src/components",
-   "files": 1301,
-   "lines": 203270,
+   "files": 1302,
+   "lines": 203333,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109917,7 +109917,7 @@
     "ActivityStatsCharts.tsx: ActivityStatsCharts",
     "ActivityVersusDuel.tsx: ActivityVersusDuel",
     "ArenaAITips.tsx: ArenaAITips",
-    "ArenaPulseFeed.tsx: ArenaPulseFeed",
+    "ArenaPulseFeed.tsx: PulseEvent, derivarEventosDoPulso, ArenaPulseFeed",
     "DailyActivityRanking.tsx: DailyActivityRanking",
     "PredictiveVelocity.tsx: PredictiveVelocity",
     "SDRAlertSettings.tsx: SDRAlertSettings",
@@ -110011,6 +110011,7 @@
     "src/components/activities/ActivityStatsCharts.tsx",
     "src/components/activities/ActivityVersusDuel.tsx",
     "src/components/activities/ArenaAITips.tsx",
+    "src/components/activities/ArenaPulseFeed.test.ts",
     "src/components/activities/ArenaPulseFeed.tsx",
     "src/components/activities/DailyActivityRanking.tsx",
     "src/components/activities/PredictiveVelocity.tsx",
@@ -110065,8 +110066,7 @@
     "src/components/admin/connections/SmokeTestChecklist.tsx",
     "src/components/admin/connections/SupabaseConnectionsTab.tsx",
     "src/components/admin/connections/TopQueriesPanel.tsx",
-    "src/components/admin/connections/WebhooksTab.test.tsx",
-    "src/components/admin/connections/WebhooksTab.tsx"
+    "src/components/admin/connections/WebhooksTab.test.tsx"
    ]
   },
   {
@@ -145734,12 +145734,6 @@
    {
     "file": "src/components/activities/ArenaPulseFeed.tsx",
     "field": "type",
-    "value": "social",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/activities/ArenaPulseFeed.tsx",
-    "field": "type",
     "value": "victory",
     "kind": "compara"
    },
@@ -145747,12 +145741,6 @@
     "file": "src/components/activities/ArenaPulseFeed.tsx",
     "field": "type",
     "value": "victory",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/activities/ArenaPulseFeed.tsx",
-    "field": "type",
-    "value": "social",
     "kind": "compara"
    },
    {
@@ -164482,6 +164470,38 @@
     "name": "%s grava no vendedor logado, não no primeiro da lista"
    },
    {
+    "file": "src/components/activities/ArenaPulseFeed.test.ts",
+    "name": "derivarEventosDoPulso"
+   },
+   {
+    "file": "src/components/activities/ArenaPulseFeed.test.ts",
+    "name": "marca vitória quando o progresso fecha 100%"
+   },
+   {
+    "file": "src/components/activities/ArenaPulseFeed.test.ts",
+    "name": "marca marco em 80% e não marca vitória"
+   },
+   {
+    "file": "src/components/activities/ArenaPulseFeed.test.ts",
+    "name": "usa o número real de conexões na mensagem da sequência"
+   },
+   {
+    "file": "src/components/activities/ArenaPulseFeed.test.ts",
+    "name": "só sugere aquecer motores para quem tem meta definida"
+   },
+   {
+    "file": "src/components/activities/ArenaPulseFeed.test.ts",
+    "name": "não inventa horário nem evento social"
+   },
+   {
+    "file": "src/components/activities/ArenaPulseFeed.test.ts",
+    "name": "ordena vitória antes de marco e limita a oito destaques"
+   },
+   {
+    "file": "src/components/activities/ArenaPulseFeed.test.ts",
+    "name": "devolve lista vazia sem vendedores"
+   },
+   {
     "file": "src/components/admin/AdminQuickLinks.test.tsx",
     "name": "AdminQuickLinks — telas de alerta de webhook (etapa 110)"
    },
@@ -173942,10 +173962,6 @@
    {
     "file": "public/sw.js",
     "event": "SKIP_WAITING"
-   },
-   {
-    "file": "src/components/activities/ArenaPulseFeed.tsx",
-    "event": "social"
    },
    {
     "file": "src/components/activities/ArenaPulseFeed.tsx",
@@ -200149,10 +200165,6 @@
       "escreve:src/hooks/useMicroGoals.ts"
      ],
      "stealth": [
-      "compara:src/components/activities/ArenaPulseFeed.tsx",
-      "escreve:src/components/activities/ArenaPulseFeed.tsx"
-     ],
-     "social": [
       "compara:src/components/activities/ArenaPulseFeed.tsx",
       "escreve:src/components/activities/ArenaPulseFeed.tsx"
      ],
@@ -241428,10 +241440,27 @@
     "Regra real: gap entre líder e lanterna indica desempenho disperso"
    ]
   },
+  "src/components/activities/ArenaPulseFeed.test.ts": {
+   "path": "src/components/activities/ArenaPulseFeed.test.ts",
+   "lines": 97,
+   "is_test": true,
+   "tests": [
+    "derivarEventosDoPulso",
+    "marca vitória quando o progresso fecha 100%",
+    "marca marco em 80% e não marca vitória",
+    "usa o número real de conexões na mensagem da sequência",
+    "só sugere aquecer motores para quem tem meta definida",
+    "não inventa horário nem evento social",
+    "ordena vitória antes de marco e limita a oito destaques",
+    "devolve lista vazia sem vendedores"
+   ]
+  },
   "src/components/activities/ArenaPulseFeed.tsx": {
    "path": "src/components/activities/ArenaPulseFeed.tsx",
-   "lines": 266,
+   "lines": 232,
    "exports": [
+    "interface PulseEvent",
+    "function derivarEventosDoPulso",
     "const ArenaPulseFeed"
    ],
    "status_values": [
@@ -241462,22 +241491,12 @@
     },
     {
      "field": "type",
-     "value": "social",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
      "value": "victory",
      "kind": "compara"
     },
     {
      "field": "type",
      "value": "victory",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "social",
      "kind": "compara"
     },
     {
@@ -241487,7 +241506,6 @@
     }
    ],
    "webhook_events": [
-    "social",
     "stealth",
     "victory"
    ]
@@ -315257,10 +315275,20 @@
   }
  },
  "git": {
-  "sha": "f5bd6423396c8336bce5fc0b6bb94b9af6e46713",
+  "sha": "6fa0cbab802c0c8f761e466010b852200f7e6c1f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6fa0cba",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(ui): pulso da Arena para de inventar horário e evento social (#1028)",
+    "files": [
+     "src/components/activities/ArenaPulseFeed.test.ts",
+     "src/components/activities/ArenaPulseFeed.tsx"
+    ]
+   },
    {
     "sha": "f5bd642",
     "date": "2026-12-06",
@@ -315671,24 +315699,6 @@
     "files": [
      "package-lock.json"
     ]
-   },
-   {
-    "sha": "d9557db",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(db): resgata as 18 automacoes orfas da #940 (agendadas e dentro do baseline de lint) (#968)",
-    "files": [
-     "supabase/functions/calibrate-win-probability/index.ts",
-     "supabase/functions/email-engagement-scorer/index.ts",
-     "supabase/functions/engagement-score-recompute/index.ts",
-     "supabase/functions/expansion-detector/index.ts",
-     "supabase/functions/qbr-generator/index.ts",
-     "supabase/functions/qbr-scheduler/index.ts",
-     "supabase/functions/recompute-stage-baselines/index.ts",
-     "supabase/functions/renewal-automation/index.ts",
-     "supabase/functions/send-time-optimizer/index.ts",
-     "supabase/migrations/20261208300000_agenda_crons_orfaos.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -315725,10 +315735,6 @@
     2
    ],
    [
-    "supabase/migrations/20261208300000_agenda_crons_orfaos.sql",
-    2
-   ],
-   [
     "supabase/migrations/20261208460000_crons_customer_success.sql",
     2
    ],
@@ -315745,14 +315751,6 @@
     2
    ],
    [
-    "supabase/functions/calibrate-win-probability/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/qbr-generator/index.ts",
-    2
-   ],
-   [
     "supabase/functions/webhook-outbox-drain/index.ts",
     2
    ],
@@ -315765,11 +315763,23 @@
     2
    ],
    [
+    "src/components/activities/ArenaPulseFeed.test.ts",
+    1
+   ],
+   [
+    "src/components/activities/ArenaPulseFeed.tsx",
+    1
+   ],
+   [
     "src/components/enablement/AssetEfficiencyPanel.test.tsx",
     1
    ],
    [
     "src/components/enablement/AssetEfficiencyPanel.tsx",
+    1
+   ],
+   [
+    "src/components/enablement/SalesEnablementHub.tsx",
     1
    ]
   ]
