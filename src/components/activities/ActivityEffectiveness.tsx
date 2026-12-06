@@ -1,10 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useActivityStats } from '@/hooks/activities/useActivities';
-import { Target, Zap, TrendingUp, BarChart3 } from 'lucide-react';
+import { Target, Zap, TrendingUp, BarChart3, AlertTriangle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import { FalhaDeLeituraDoPainel } from './FalhaDeLeituraDoPainel';
 
 export function ActivityEffectiveness() {
-  const { data: stats } = useActivityStats();
+  const { data: stats, isError, refetch } = useActivityStats();
 
   // Calculation logic
   const total = stats?.total ?? 0;
@@ -59,6 +61,28 @@ export function ActivityEffectiveness() {
       progressColor: 'bg-red-500',
     },
   ];
+
+  // Falha de leitura NAO pode virar 0,0% em toda a coluna: o gestor avaliaria
+  // o SDR por taxa que nunca foi lida.
+  if (isError) {
+    return (
+      <FalhaDeLeituraDoPainel
+        titulo="Efetividade SDR"
+        icone={<BarChart3 className="h-4 w-4 text-primary" />}
+      >
+        <AlertTriangle className="h-8 w-8 mx-auto text-destructive/50" />
+        <p className="text-xs font-medium text-destructive">
+          Não foi possível carregar a efetividade
+        </p>
+        <p className="text-[10px] text-muted-foreground">
+          A leitura falhou agora. As taxas não são 0% — não foram lidas.
+        </p>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>
+          Tentar novamente
+        </Button>
+      </FalhaDeLeituraDoPainel>
+    );
+  }
 
   return (
     <Card className="glass border-border/40 dark:border-glow card-elevated transition-all duration-300">
