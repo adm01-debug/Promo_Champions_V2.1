@@ -22,6 +22,16 @@ import {
 } from './cs360HubUtils';
 import { CS360OrdersPanel } from './CS360OrdersPanel';
 import { useEstadoPedidosCs360 } from '@/hooks/customer-success/useEstadoPedidosCs360';
+import { CS360OrdersDialog } from './CS360OrdersDialog';
+import type { WhitespaceAnalysis } from '@/hooks/customer-success/useFilteredCS360Data';
+
+const EMPTY_WHITESPACE: WhitespaceAnalysis = {
+  categories: [],
+  matrix: [],
+  rows: [],
+  purchasedOrderCount: 0,
+  totalAccounts: 0,
+};
 
 const fadeIn = {
   initial: { opacity: 0, y: 10 },
@@ -164,6 +174,7 @@ export function CustomerSuccess360Hub() {
           cohortData={cohortData}
           ordersByStatus={ordersByStatus}
           onStatusClick={setOrderModalStatus}
+          whitespace={filteredData?.whitespace ?? EMPTY_WHITESPACE}
         />
       </Tabs>
 
