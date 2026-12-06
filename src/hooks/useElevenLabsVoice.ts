@@ -1,4 +1,9 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
+import {
+  formatoDeGravacaoSuportado,
+  mensagemDeErroStt,
+  transcreverNoServidor,
+} from '@/hooks/voice/transcricaoNoServidor';
 import { supabase } from '@/integrations/supabase/client';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/integrations/supabase/env';
 
@@ -70,6 +75,10 @@ export function useElevenLabsVoice(options: UseElevenLabsVoiceOptions = {}) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+
+  // Gravador usado quando o navegador nao tem SpeechRecognition (Firefox,
+  // Safari): o audio vai para a edge function `elevenlabs-stt`.
+  const gravadorRef = useRef<MediaRecorder | null>(null);
 
   // `isApiConfigured` saiu daqui: era `const isApiConfigured = true` sob o
   // comentario "we'll assume it is for now". A chave da ElevenLabs vive na
@@ -198,12 +207,46 @@ export function useElevenLabsVoice(options: UseElevenLabsVoiceOptions = {}) {
     onSpeakEnd?.();
   }, [onSpeakEnd]);
 
+  // Sem SpeechRecognition no navegador: grava e transcreve no servidor.
+  const iniciarGravacaoNoServidor = useCallback(async () => {
+    const formato = formatoDeGravacaoSuportado();
+    if (!formato || !navigator.mediaDevices?.getUserMedia) {
+      onError?.('Este navegador não consegue gravar áudio para o ditado');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const gravador = new MediaRecorder(stream, { mimeType: formato });
+      const pedacos: Blob[] = [];
+      gravador.ondataavailable = evento => {
+        if (evento.data.size > 0) pedacos.push(evento.data);
+      };
+      gravador.onstop = () => {
+        stream.getTracks().forEach(faixa => faixa.stop());
+        setIsListening(false);
+        setIsProcessingSTT(true);
+        transcreverNoServidor(new Blob(pedacos, { type: formato }))
+          .then(texto => setTranscript(texto))
+          .catch(erro => onError?.(mensagemDeErroStt(erro)))
+          .finally(() => setIsProcessingSTT(false));
+      };
+      gravadorRef.current = gravador;
+      setTranscript('');
+      setIsProcessingSTT(false);
+      setIsListening(true);
+      gravador.start();
+    } catch {
+      onError?.('Não foi possível acessar o microfone');
+      setIsListening(false);
+    }
+  }, [onError]);
+
   // Browser Speech Recognition
   const startListening = useCallback(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      onError?.('Reconhecimento de voz não suportado neste navegador');
+      void iniciarGravacaoNoServidor();
       return;
     }
 
@@ -254,11 +297,18 @@ export function useElevenLabsVoice(options: UseElevenLabsVoiceOptions = {}) {
 
     recognitionRef.current = recognition;
     recognition.start();
-  }, [onError]);
+  }, [onError, iniciarGravacaoNoServidor]);
 
   // Stop listening
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop();
+    const gravador = gravadorRef.current;
+    if (gravador && gravador.state !== 'inactive') {
+      // `onstop` desliga isListening e cuida da transcrição.
+      gravador.stop();
+      gravadorRef.current = null;
+      return;
+    }
     setIsListening(false);
     setIsProcessingSTT(false);
   }, []);
