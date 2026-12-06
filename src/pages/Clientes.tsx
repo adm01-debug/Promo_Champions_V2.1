@@ -76,7 +76,12 @@ const Clientes = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
-  const { data: clientsPage, isLoading } = useClientsPage({
+  const {
+    data: clientsPage,
+    isLoading,
+    isError,
+    refetch,
+  } = useClientsPage({
     search: debouncedSearchTerm,
     sortBy,
     page: currentPage,
@@ -392,6 +397,20 @@ const Clientes = () => {
                     onItemsPerPageChange={setItemsPerPage}
                     itemsPerPageOptions={[12, 24, 48]}
                   />
+                </div>
+              ) : isError ? (
+                <div className="glass rounded-xl p-12 text-center">
+                  <Users className="h-12 w-12 mx-auto mb-4 text-destructive/50" />
+                  <h3 className="text-section-title mb-2 text-destructive">
+                    Não foi possível carregar os clientes
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    A lista não pôde ser lida agora. Isso não significa que a base está
+                    vazia.
+                  </p>
+                  <Button variant="outline" onClick={() => refetch()}>
+                    Tentar novamente
+                  </Button>
                 </div>
               ) : (
                 <div className="glass rounded-xl p-12 text-center">
