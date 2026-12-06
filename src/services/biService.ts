@@ -71,6 +71,17 @@ export const biService = {
       fetchStageProbabilities(),
     ]);
 
+    const erroDoGestor = helpers.primeiroErroDeConsulta([
+      salespeopleRes,
+      currentSalesRes,
+      previousSalesRes,
+      goalsRes,
+      pipelineRes,
+      activitiesRes,
+      last6MonthsSalesRes,
+    ]);
+    if (erroDoGestor) throw erroDoGestor;
+
     const salespeople = salespeopleRes.data || [];
     const currentSales = currentSalesRes.data || [];
     const previousSales = previousSalesRes.data || [];
@@ -256,6 +267,22 @@ export const biService = {
         .eq('achievement_type', 'daily_goal')
         .order('achievement_date', { ascending: false }),
     ]);
+
+    const erroDoVendedor = helpers.primeiroErroDeConsulta([
+      currentSalesRes,
+      previousSalesRes,
+      allSalesRes,
+      goalRes,
+      activitiesRes,
+      activityGoalsRes,
+      achievementsRes,
+      allSalespeopleRes,
+      pipelineRes,
+      convRes,
+      rankingDataRes,
+      streakRes,
+    ]);
+    if (erroDoVendedor) throw erroDoVendedor;
 
     const currentSales = currentSalesRes.data || [];
     const previousSales = previousSalesRes.data || [];
