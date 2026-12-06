@@ -33,6 +33,7 @@ const reportFormats: { format: ReportFormat; label: string }[] = [
 ];
 import { toast } from 'sonner';
 import { ReportCharts } from '@/components/reports/ReportCharts';
+import { ComparativoPeriodoCard } from '@/components/analytics/ComparativoPeriodoCard';
 import { PageTransition } from '@/components/transitions/PageTransition';
 
 import { formatBRL } from '@/lib/money';
@@ -249,6 +250,8 @@ const Relatorios = () => {
                   </div>
                 ))}
               </div>
+
+              <ComparativoPeriodoCard inicio={dateRange.from} fim={dateRange.to} />
 
               {/* Charts */}
               <ReportCharts
