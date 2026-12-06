@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { chunkedIn } from '@/lib/supabase/chunkedIn';
 import { toast } from 'sonner';
 
 export type CoverageHealth = 'critical' | 'weak' | 'healthy' | 'strong';
@@ -83,12 +84,16 @@ export function usePipelineCoverage() {
       );
       const nameById = new Map<string, string>();
       if (ownerIds.length > 0) {
-        const { data: sellers, error: sellersError } = await supabase
-          .from('salespeople_public')
-          .select('id, name')
-          .in('id', ownerIds);
-        if (sellersError) throw sellersError;
-        (sellers ?? []).forEach(s => {
+        const sellers = await chunkedIn<{ id: string | null; name: string | null }>(
+          ownerIds,
+          (chunk) =>
+            supabase
+              .from('salespeople_public')
+              .select('id, name')
+              .in('id', chunk as string[]),
+          { label: 'usePipelineCoverage: vendedores' }
+        );
+        sellers.forEach(s => {
           if (s.id) nameById.set(s.id, s.name ?? 'Sem nome');
         });
       }
