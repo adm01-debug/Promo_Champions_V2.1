@@ -68,6 +68,13 @@ jobs:
         run: |
           set -euo pipefail
           n=0
+          # Ordem por versao e obrigatoria: as migrations sao cumulativas e
+          # uma delas pode recriar objeto que outra (mais nova) ja alterou.
+          # Medido em 2026-12-05: 8 runs disparados em paralelo, a 013000
+          # (que reinstalava a allowlist literal) terminou DEPOIS da 015000
+          # (que a moveu para tabela) e derrubou 5 jobs de cron. O concurrency
+          # do apply-migration serializa o que chega, mas nao reordena.
+          sorted_files="$(printf '%s\n' "${{ steps.files.outputs.files }}" | sort)"
           while IFS= read -r path; do
             [ -n "$path" ] || continue
             file="$(basename "$path")"
@@ -78,6 +85,29 @@ jobs:
             echo "disparando apply-migration para $file"
             gh workflow run apply-migration.yml --ref main \
               -f "migration_file=$file" -f dry_run=false
+
+            # Aguarda ESTE run terminar antes de disparar o seguinte. So o
+            # concurrency nao basta: ele enfileira na ordem de chegada e o
+            # job pai seguia para o proximo arquivo em milissegundos.
+            sleep 5
+            run_id=""
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+              run_id="$(gh run list --workflow apply-migration.yml --branch main \
+                --limit 1 --json databaseId --jq '.[0].databaseId' || true)"
+              [ -n "$run_id" ] && break
+              sleep 3
+            done
+            if [ -z "$run_id" ]; then
+              echo "::error::nao consegui descobrir o run de apply-migration para $file"
+              exit 1
+            fi
+            echo "aguardando run $run_id de $file"
+            if ! gh run watch "$run_id" --exit-status > /dev/null; then
+              conclusion="$(gh run view "$run_id" --json conclusion --jq '.conclusion' || true)"
+              echo "::error::$file nao foi aplicada (run $run_id: $conclusion) — abortando as seguintes"
+              gh run view "$run_id" >&2 || true
+              exit 1
+            fi
             n=$((n + 1))
-          done <<< "${{ steps.files.outputs.files }}"
-          echo "disparadas: $n migration(s)" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$sorted_files"
+          echo "aplicadas: $n migration(s)" >> "$GITHUB_STEP_SUMMARY"
