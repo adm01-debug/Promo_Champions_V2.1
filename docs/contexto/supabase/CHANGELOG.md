@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-06 11:43 UTC
+
+- **functions** alterado (7): `private.handle_territory_conquest()`, `private.sincronizar_territorio(p_territory_id uuid)`, `public.calculate_asset_efficiency(_asset_id uuid)`, `public.get_bulk_job_summary(_job_id uuid)`, `public.get_historical_benchmark(p_salesperson_id uuid, p_start_date timestamp with time zone, p_end_date timestamp with time zone)`, `public.mfa_sms_status()`, `public.update_own_sale(p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text)`
+- **migrations** adicionado (1): `20261209050000_20261209050000_conquista_e_conversao_usam_deal_status`
+- **triggers** alterado (1): `public.sales.tr_territory_conquest`
+
 ## 2026-12-05 20:24 UTC
 
 - **colunas** adicionado (3): `public.internal_edge_job_allowlist.created_at`, `public.internal_edge_job_allowlist.function_name`, `public.internal_edge_job_allowlist.note`

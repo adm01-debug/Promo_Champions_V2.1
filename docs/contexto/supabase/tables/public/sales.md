@@ -336,7 +336,7 @@
 | tr_sync_bets_sales | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.sync_performance_bets |
 | tr_sync_client_total_value | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | private.sync_client_total_value |
 | tr_sync_territory | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.sync_territory_ownership |
-| tr_territory_conquest | AFTER | INSERT OR UPDATE | ROW | enabled | private.handle_territory_conquest |
+| tr_territory_conquest | AFTER | INSERT | ROW | enabled | private.handle_territory_conquest |
 | tr_update_product_stock | AFTER | INSERT OR UPDATE | ROW | enabled | public.update_product_stock |
 | tr_victory_sale | AFTER | UPDATE | ROW | enabled | public.auto_victory_post |
 | trg_auto_assign_lead_on_sale | AFTER | INSERT | ROW | enabled | public.tg_auto_assign_lead_on_sale |

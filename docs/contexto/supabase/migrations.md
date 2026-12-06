@@ -768,3 +768,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261209020000 | [20261209020000_estoque_merge_e_comissao](migrations/20261209020000_20261209020000_estoque_merge_e_comissao.sql) | 0 |
 | 20261209030000 | [20261209030000_cron_nao_chama_rota_de_evento](migrations/20261209030000_20261209030000_cron_nao_chama_rota_de_evento.sql) | 0 |
 | 20261209040000 | [20261209040000_qbr_scheduler_um_job_so](migrations/20261209040000_20261209040000_qbr_scheduler_um_job_so.sql) | 0 |
+| 20261209050000 | [20261209050000_conquista_e_conversao_usam_deal_status](migrations/20261209050000_20261209050000_conquista_e_conversao_usam_deal_status.sql) | 0 |

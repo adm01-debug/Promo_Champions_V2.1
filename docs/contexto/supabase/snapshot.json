@@ -83483,11 +83483,11 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql",
+              "file": "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
               "hits": 2
             },
             {
-              "file": "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
+              "file": "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
               "hits": 2
             }
           ],
@@ -83504,7 +83504,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "c7aab636a723d769",
+        "definition_sha": "50f76322d4306c6d",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -83930,18 +83930,13 @@
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
               "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [
-            "private.handle_territory_conquest",
             "public.sync_territory_ownership"
           ],
           "triggers": [],
@@ -86061,6 +86056,10 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/sales/useAssetsEfficiency.ts",
+              "hits": 1
+            },
+            {
               "file": "src/hooks/sales/useSalesEnablement.ts",
               "hits": 2
             },
@@ -86069,7 +86068,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -90270,8 +90269,13 @@
       {
         "args": "_job_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/engagement/useBulkJobSummary.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -91024,8 +91028,13 @@
       {
         "args": "p_salesperson_id uuid, p_start_date timestamp with time zone, p_end_date timestamp with time zone",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/analytics/useHistoricalBenchmark.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -94222,8 +94231,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useMfaSmsStatus.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -98563,8 +98577,13 @@
       {
         "args": "p_sale_id uuid, p_client_name text, p_product_name text, p_category text, p_source text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/sales/useUpdateOwnSale.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -137456,6 +137475,11 @@
         "name": "20261209040000_qbr_scheduler_um_job_so",
         "statements": null,
         "version": "20261209040000"
+      },
+      {
+        "name": "20261209050000_conquista_e_conversao_usam_deal_status",
+        "statements": null,
+        "version": "20261209050000"
       }
     ],
     "policies": [
@@ -159827,8 +159851,8 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER tr_territory_conquest AFTER INSERT OR UPDATE OF status, amount, salesperson_id ON sales FOR EACH ROW EXECUTE FUNCTION private.handle_territory_conquest()",
-        "events": "INSERT OR UPDATE",
+        "definition": "CREATE TRIGGER tr_territory_conquest AFTER INSERT ON sales FOR EACH ROW WHEN (new.deal_status = 'completed'::deal_status) EXECUTE FUNCTION private.handle_territory_conquest()",
+        "events": "INSERT",
         "function": "private.handle_territory_conquest",
         "level": "ROW",
         "name": "tr_territory_conquest",
