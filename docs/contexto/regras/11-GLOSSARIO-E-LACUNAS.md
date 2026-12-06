@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b14e26c2aa` · branch `main` · 2026-12-06 12:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d458729b5f` · branch `main` · 2026-12-06 12:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -428,6 +428,9 @@
 | status | valor `Leads` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/sdr/useProspectingFunnel.ts`<br>`escreve:src/hooks/useSDRMetrics.ts` |
 | status | valor `Qualificados` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/bi/useBISDRTransformers.ts`<br>`escreve:src/hooks/sdr/useProspectingFunnel.ts`<br>`escreve:src/hooks/useSDRMetrics.ts` |
 | status | valor `string` para `stage` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/nlq-query/queryResolvers.ts`<br>`compara:supabase/functions/workflow-executor/passos.ts` |
+| status | valor `Entregues` para `etapa` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/emailEngagementFunnel.ts` |
+| status | valor `Abertos` para `etapa` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/emailEngagementFunnel.ts` |
+| status | valor `Clicados` para `etapa` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/emailEngagementFunnel.ts` |
 | status | valor `GO` para `step` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/RaceCountdown.tsx` |
 | status | valor `upload` para `step` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ImportExport.tsx` |
 | status | valor `mapping` para `step` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ImportExport.tsx` |

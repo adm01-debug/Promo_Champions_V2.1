@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (291)",
+   "co-localizado (*.test) (292)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: funil de e-mail usa taxas reais em vez de valores de maquete (#1037)",
    "fix(ui): funil do dashboard mostra so etapa aberta e na ordem do funil (#1036)",
    "fix(hooks): comparativo semanal mede receita pela data de fechamento (#1035)",
    "fix(ui): previsao de vendas usa pipeline aberto e acuracia medida (#1033)",
-   "fix(ui): duelo de atividades projeta atividades reais em vez de fator inventado (#1031)",
-   "fix(ui): remove selos de versao e nota 10/10 inventados (#1032)"
+   "fix(ui): duelo de atividades projeta atividades reais em vez de fator inventado (#1031)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

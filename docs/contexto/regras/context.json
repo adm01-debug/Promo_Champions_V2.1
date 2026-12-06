@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b14e26c2aa698e8dc650d5aab20d2d0f8c83e677",
+  "sha": "d458729b5f383285093f6d8694ff51d947827f2e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 12:44 UTC",
-  "files_total": 4007,
-  "code_files": 3623,
-  "code_lines": 521928
+  "generated_at": "2026-12-06 12:54 UTC",
+  "files_total": 4009,
+  "code_files": 3625,
+  "code_lines": 522041
  },
  "version": "1.3.2",
- "facts_hash": "62b581da93262059",
+ "facts_hash": "33d4dccd3d58bacd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -436,7 +436,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1474,
-   ".ts": 1275,
+   ".ts": 1277,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -96704,7 +96704,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 12
+    "deps_count": 14
    },
    {
     "path": "",
@@ -105725,7 +105725,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1312,
+  "components_count": 1314,
   "hooks": [
    {
     "name": "useContacts",
@@ -109822,8 +109822,8 @@
   },
   {
    "module": "src/components",
-   "files": 1312,
-   "lines": 204097,
+   "files": 1314,
+   "lines": 204216,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -109941,9 +109941,9 @@
     "DealVelocityChart.tsx: DealVelocityChart - visualizes deal pipeline velocity",
     "PerformanceComparison.tsx: PerformanceComparison - role-grouped performance benchmarks",
     "RouteTracker.tsx: RouteTracker — invisible component that tracks page navigation. Placed once in the app layout. Listens to route changes and delegates to the analytics lib.",
+    "emailEngagementFunnel.ts: Funil de engajamento de e-mail a partir das metricas reais. Antes a tela de Email Analytics mostrava 100% / 24.5% / 3.2% escritos no JSX (e uma barra de 13.1% que nem batia com o 3.2% exibido). Nenhum desses numeros lia dado. Aqui a derivacao fica em funcao pura e testada.",
     "SessionIdleGuard.tsx: Guard global do timeout de inatividade (docs/SECURITY.md: \"30-minute idle timeout\"). Fica montado em ProtectedRoute, ou seja, em toda rota que exige login — antes disso o relógio de sessão só existia dentro de SessionManager, que aparece apenas na tela de Segurança, então quem não abria essa tela nu …",
-    "Client360ViewHelpers.ts: Pure helpers for Client360View. Extracted to keep the main component below the 400-LoC limit.",
-    "temporada.ts: Percentual decorrido da temporada competitiva, de 0 a 100, calculado a partir das datas da propria temporada (`competitive_seasons.starts_at` / `ends_at`). Antes a barra de progresso animava sempre para 65%, fixo, sem nenhuma relacao com a temporada em curso."
+    "Client360ViewHelpers.ts: Pure helpers for Client360View. Extracted to keep the main component below the 400-LoC limit."
    ],
    "deps": [
     "@dnd-kit/core",
@@ -110808,7 +110808,7 @@
   {
    "module": "src/pages",
    "files": 200,
-   "lines": 48567,
+   "lines": 48561,
    "tables": [
     "achievements",
     "activities",
@@ -146146,6 +146146,24 @@
     "kind": "filtra"
    },
    {
+    "file": "src/components/analytics/emailEngagementFunnel.ts",
+    "field": "etapa",
+    "value": "Entregues",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.ts",
+    "field": "etapa",
+    "value": "Abertos",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.ts",
+    "field": "etapa",
+    "value": "Clicados",
+    "kind": "escreve"
+   },
+   {
     "file": "src/components/analytics/insightsDeDesempenho.ts",
     "field": "tipo",
     "value": "growth",
@@ -162630,6 +162648,14 @@
     "line": "transition={{ delay: index * 0.05 }}"
    },
    {
+    "file": "src/components/analytics/emailEngagementFunnel.ts",
+    "line": "* Antes a tela de Email Analytics mostrava 100% / 24.5% / 3.2% escritos no"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.ts",
+    "line": "* JSX (e uma barra de 13.1% que nem batia com o 3.2% exibido). Nenhum desses"
+   },
+   {
     "file": "src/components/analytics/insightsDeDesempenho.ts",
     "line": "* 12% e os 45% eram constantes no código — e \"projeção\" e \"MQL\" não existem em"
    },
@@ -164754,6 +164780,50 @@
    {
     "file": "src/components/analytics/WeeklyPerformanceComparison.test.tsx",
     "name": "cai na mensagem genérica no resto"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "etapasDeEngajamento"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "usa as taxas reais nas tres etapas, na ordem do funil"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "nao devolve os valores de maquete 100 / 24.5 / 3.2 quando o dado e outro"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "zera tudo quando nenhum e-mail foi enviado"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "percentualExibivel"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "limita acima de 100"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "limita abaixo de zero"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "trata valor invalido como zero"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "usa a mensagem do erro quando existe"
+   },
+   {
+    "file": "src/components/analytics/emailEngagementFunnel.test.ts",
+    "name": "cai no texto padrao quando nao ha mensagem"
    },
    {
     "file": "src/components/analytics/insightsDeDesempenho.test.ts",
@@ -202382,6 +202452,17 @@
       "compara:supabase/functions/workflow-executor/passos.ts"
      ]
     },
+    "etapa": {
+     "Entregues": [
+      "escreve:src/components/analytics/emailEngagementFunnel.ts"
+     ],
+     "Abertos": [
+      "escreve:src/components/analytics/emailEngagementFunnel.ts"
+     ],
+     "Clicados": [
+      "escreve:src/components/analytics/emailEngagementFunnel.ts"
+     ]
+    },
     "tipo": {
      "growth": [
       "escreve:src/components/analytics/insightsDeDesempenho.ts"
@@ -237395,6 +237476,27 @@
    },
    {
     "kind": "status",
+    "msg": "valor `Entregues` para `etapa` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:src/components/analytics/emailEngagementFunnel.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `Abertos` para `etapa` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:src/components/analytics/emailEngagementFunnel.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `Clicados` para `etapa` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:src/components/analytics/emailEngagementFunnel.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `GO` para `step` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/race/RaceCountdown.tsx"
@@ -243706,6 +243808,57 @@
    ],
    "navigates": [
     "/analytics/win-loss"
+   ]
+  },
+  "src/components/analytics/emailEngagementFunnel.test.ts": {
+   "path": "src/components/analytics/emailEngagementFunnel.test.ts",
+   "lines": 73,
+   "is_test": true,
+   "tests": [
+    "etapasDeEngajamento",
+    "usa as taxas reais nas tres etapas, na ordem do funil",
+    "nao devolve os valores de maquete 100 / 24.5 / 3.2 quando o dado e outro",
+    "zera tudo quando nenhum e-mail foi enviado",
+    "percentualExibivel",
+    "limita acima de 100",
+    "limita abaixo de zero",
+    "trata valor invalido como zero",
+    "mensagemDeErro",
+    "usa a mensagem do erro quando existe",
+    "cai no texto padrao quando nao ha mensagem"
+   ]
+  },
+  "src/components/analytics/emailEngagementFunnel.ts": {
+   "path": "src/components/analytics/emailEngagementFunnel.ts",
+   "lines": 46,
+   "exports": [
+    "interface MetricasDoFunilDeEmail",
+    "interface EtapaDeEngajamento",
+    "function percentualExibivel",
+    "function etapasDeEngajamento",
+    "function mensagemDeErro"
+   ],
+   "status_values": [
+    {
+     "field": "etapa",
+     "value": "Entregues",
+     "kind": "escreve"
+    },
+    {
+     "field": "etapa",
+     "value": "Abertos",
+     "kind": "escreve"
+    },
+    {
+     "field": "etapa",
+     "value": "Clicados",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "Funil de engajamento de e-mail a partir das metricas reais. Antes a tela de Email Analytics mostrava 100% / 24.5% / 3.2% escritos no JSX (e uma barra de 13.1% que nem batia com o 3.2% exibido). Nenhum desses numeros lia dado. Aqui a derivacao fica em funcao pura e testada.",
+   "percents": [
+    "* Antes a tela de Email Analytics mostrava 100% / 24.5% / 3.2% escritos no",
+    "* JSX (e uma barra de 13.1% que nem batia com o 3.2% exibido). Nenhum desses"
    ]
   },
   "src/components/analytics/insightsDeDesempenho.test.ts": {
@@ -286155,7 +286308,7 @@
   },
   "src/pages/EmailAnalyticsPage.tsx": {
    "path": "src/pages/EmailAnalyticsPage.tsx",
-   "lines": 117,
+   "lines": 111,
    "exports": [
     "function EmailAnalyticsPage"
    ]
@@ -315775,10 +315928,21 @@
   }
  },
  "git": {
-  "sha": "b14e26c2aa698e8dc650d5aab20d2d0f8c83e677",
+  "sha": "d458729b5f383285093f6d8694ff51d947827f2e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d458729",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: funil de e-mail usa taxas reais em vez de valores de maquete (#1037)",
+    "files": [
+     "src/components/analytics/emailEngagementFunnel.test.ts",
+     "src/components/analytics/emailEngagementFunnel.ts",
+     "src/pages/EmailAnalyticsPage.tsx"
+    ]
+   },
    {
     "sha": "b14e26c",
     "date": "2026-12-06",
@@ -316190,27 +316354,6 @@
     "files": [
      "supabase/migrations/20261208460000_crons_customer_success.sql"
     ]
-   },
-   {
-    "sha": "d5e21f8",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "feat(services): resgata os webhooks de saida com produtor real (fila webhook_outbox) da #884 (#967)",
-    "files": [
-     ".github/workflows/pr-checks.yml",
-     "src/components/webhooks/FilaDeEventos.tsx",
-     "src/hooks/useWebhookOutbox.test.ts",
-     "src/hooks/useWebhookOutbox.ts",
-     "src/integrations/supabase/types.ts",
-     "src/pages/WebhooksPage.tsx",
-     "supabase/config.toml",
-     "supabase/functions/dispatch-webhook/authz_test.ts",
-     "supabase/functions/dispatch-webhook/index.ts",
-     "supabase/functions/webhook-outbox-drain/contract.ts",
-     "supabase/functions/webhook-outbox-drain/contract_test.ts",
-     "supabase/functions/webhook-outbox-drain/index.ts",
-     "supabase/migrations/20261208530000_webhook_outbox_generico.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -316219,19 +316362,11 @@
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
     "src/hooks/useWeeklyComparison.test.ts",
     2
    ],
    [
     "src/hooks/useWeeklyComparison.ts",
-    2
-   ],
-   [
-    "src/pages/WebhooksPage.tsx",
     2
    ],
    [
@@ -316255,6 +316390,10 @@
     2
    ],
    [
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
     "supabase/migrations/20261208460000_crons_customer_success.sql",
     2
    ],
@@ -316263,16 +316402,16 @@
     2
    ],
    [
-    "supabase/config.toml",
-    2
+    "src/components/analytics/emailEngagementFunnel.test.ts",
+    1
    ],
    [
-    "supabase/functions/webhook-outbox-drain/index.ts",
-    2
+    "src/components/analytics/emailEngagementFunnel.ts",
+    1
    ],
    [
-    "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
-    2
+    "src/pages/EmailAnalyticsPage.tsx",
+    1
    ],
    [
     "src/components/dashboard/widgets/PipelineFunnelWidget.tsx",
@@ -316292,6 +316431,10 @@
    ],
    [
     "src/components/dashboard/salesForecast.test.ts",
+    1
+   ],
+   [
+    "src/components/dashboard/salesForecast.ts",
     1
    ]
   ]

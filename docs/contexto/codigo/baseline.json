@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b14e26c2aa698e8dc650d5aab20d2d0f8c83e677",
+  "commit": "d458729b5f383285093f6d8694ff51d947827f2e",
   "branch": "main",
-  "data_commit": "2026-12-06T12:43:56Z",
+  "data_commit": "2026-12-06T12:52:02Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d458729",
+    "data": "2026-12-06",
+    "assunto": "fix: funil de e-mail usa taxas reais em vez de valores de maquete (#1037)"
+   },
    {
     "sha": "b14e26c",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "b7d0d38",
     "data": "2026-12-05",
     "assunto": "feat: resgata a pilha de 11 PRs do agente (MFA SMS, ai-gateway, secrets-health, Bitrix fora do cron, etapa 26) (#965)"
-   },
-   {
-    "sha": "8996590",
-    "data": "2026-12-05",
-    "assunto": "docs: reverificação das pendências catalogadas em 05/12 (#980)"
    }
   ],
-  "arquivos_mudados_7d": 689,
+  "arquivos_mudados_7d": 692,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 72
+    "mudancas": 74
    },
    {
     "pasta": "src/components/win-loss",
@@ -172,15 +172,15 @@
     "mudancas": 51
    },
    {
-    "pasta": "src/hooks/race",
-    "mudancas": 50
-   },
-   {
     "pasta": "src/components/competitive",
     "mudancas": 49
    },
    {
     "pasta": "src/components/ui",
+    "mudancas": 48
+   },
+   {
+    "pasta": "src/hooks/race",
     "mudancas": 48
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4003,
-  "arquivos_codigo": 2834,
-  "linhas_codigo": 478553,
+  "arquivos_total": 4005,
+  "arquivos_codigo": 2836,
+  "linhas_codigo": 478666,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 391,
+  "testes": 392,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1312,
-   "linhas": 204098
+   "arquivos": 1314,
+   "linhas": 204217
   },
   "src/config": {
    "arquivos": 7,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 200,
-   "linhas": 48567
+   "linhas": 48561
   },
   "src/routes": {
    "arquivos": 5,

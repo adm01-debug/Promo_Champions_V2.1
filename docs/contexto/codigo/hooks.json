@@ -8986,9 +8986,10 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/components/analytics/EmailMetricsDashboard.tsx"
+    "src/components/analytics/EmailMetricsDashboard.tsx",
+    "src/pages/EmailAnalyticsPage.tsx"
    ],
    "coberto_por_testes": 0
   },

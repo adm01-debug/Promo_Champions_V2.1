@@ -16504,7 +16504,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 330,
+   "usado_por": 331,
    "orfao": false
   },
   {
@@ -19458,9 +19458,11 @@
     "EmailAnalyticsPage"
    ],
    "export_default": "EmailAnalyticsPage",
-   "linhas": 117,
+   "linhas": 111,
    "dominio": "pages",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useEmailMetrics"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,

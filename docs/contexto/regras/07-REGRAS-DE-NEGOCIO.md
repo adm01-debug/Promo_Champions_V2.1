@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b14e26c2aa` · branch `main` · 2026-12-06 12:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d458729b5f` · branch `main` · 2026-12-06 12:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1592,7 +1592,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
 | `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
 | `status` | `pendente` | compara | `src/components/admin/AdminSystemStatus.tsx` |
-| … +152 linhas — lista completa em `context.json` | | | |
+| … +155 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2812,6 +2812,8 @@ _nenhum item encontrado_
 | `Math.max(20, (daysPassed / totalDays) * 50 + Math.min(50, paceScore * 0.5))` | `src/components/analytics/RevenueForecast.tsx` |
 | `linearProjection * 0.6 + (currentRevenue + weightedPipeline) * 0.4;` | `src/components/analytics/RevenueForecast.tsx` |
 | `transition={{ delay: index * 0.05 }}` | `src/components/analytics/WeeklyPerformanceComparison.tsx` |
+| `* Antes a tela de Email Analytics mostrava 100% / 24.5% / 3.2% escritos no` | `src/components/analytics/emailEngagementFunnel.ts` |
+| `* JSX (e uma barra de 13.1% que nem batia com o 3.2% exibido). Nenhum desses` | `src/components/analytics/emailEngagementFunnel.ts` |
 | `* 12% e os 45% eram constantes no código — e "projeção" e "MQL" não existem em` | `src/components/analytics/insightsDeDesempenho.ts` |
 | `* Só o `formatBRL(totalRevenue)` da primeira frase vinha do banco. Os 15%, os` | `src/components/analytics/insightsDeDesempenho.ts` |
 | `* «A taxa de conversão de Leads -> MQL subiu para 45%.»` | `src/components/analytics/insightsDeDesempenho.ts` |
@@ -3085,9 +3087,7 @@ _nenhum item encontrado_
 | `* Default `1` (≈68% de cobertura). Presets úteis:` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `* INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50%` | `src/lib/analytics.ts` |
 | `* 20 – 40% → saudável (warning)` | `src/lib/markupHelpers.ts` |
-| `* < 20% → crítico (destructive)` | `src/lib/markupHelpers.ts` |
-| `* >= 40% → excelente (success)` | `src/lib/markupHelpers.ts` |
-| … +81 linhas — lista completa em `context.json` | |
+| … +83 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -4411,7 +4411,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2550 testes em 341 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2561 testes em 342 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4476,6 +4476,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/campaign-health.test.ts` | 12 | percent protege contra divisão por zero · campanha saudável não gera alertas · snapshot inválido não gera alertas · opt-out acima do limiar gera warning e crítico … |
 | `supabase/functions/receive-design-sync/mapping.test.ts` | 12 | isUuid aceita uuid v4 minusculo · isUuid rejeita string vazia, null e uuid truncado · schema aceita o payload completo que o Promo Design emite · toDesignRow traduz todos os campos do payload … |
 | `scripts/lib/seguranca-processo.test.mjs` | 11 | resolverExecutavel devolve caminho absoluto existente igual ao do shell · resolverExecutavel lanca para comando inexistente · estaDentro aceita a raiz e subpastas · estaDentro recusa  … |
+| `src/components/analytics/emailEngagementFunnel.test.ts` | 11 | etapasDeEngajamento · usa as taxas reais nas tres etapas, na ordem do funil · nao devolve os valores de maquete 100 / 24.5 / 3.2 quando o dado e outro · zera tudo quando nenhum e-mail foi enviado … |
 | `src/components/dashboard/widgets/pipelineFunnel.test.ts` | 11 | etapasDoFunil · devolve as etapas na ordem do funil, nao por volume · soma quantidade e valor por etapa · status nulo entra como pending em vez de virar etapa vazia … |
 | `src/hooks/useRunRateProjection.test.ts` | 11 | computeRunRateProjection · primeiro dia do mês: paceDaily = mtd, projeta para todos os dias do mês · meio do mês com bom ritmo: confidence media, projeção acima da meta · gap grande: dailyPaceRequired calculado corretamente … |
 | `src/hooks/sales/useContactFrequencyRules.test.tsx` | 11 | parseContactRules / serializeContactRules · retorna null quando não há regras salvas · lê o formato gravado por ContactRulesDialog e completa o que falta com o padrão · ignora valores inválidos no jsonb … |
@@ -4714,8 +4715,7 @@ _nenhum item encontrado_
 | `src/components/conversational/ConversationalIntelligenceHub.test.tsx` | 2 | ConversationalIntelligenceHub — KPIs · mostra os valores reais sem tendência inventada ao lado |
 | `src/components/playbooks/PlaybookItemRow.test.tsx` | 2 | PlaybookItemRow - confirmacao de exclusao · pede confirmacao antes de remover o item |
 | `src/components/pricing/RevenueLeakageCard.test.tsx` | 2 | RevenueLeakageCard · leva às vendas com markup crítico em vez de só exibir um toast |
-| `src/components/reports/EmailReportConfig.test.tsx` | 2 | EmailReportConfig — primeira configuração · insere com user_id do usuário logado (RLS exige user_id = auth.uid()) |
-| … +41 linhas — lista completa em `context.json` | | |
+| … +42 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

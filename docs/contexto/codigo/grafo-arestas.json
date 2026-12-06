@@ -11052,8 +11052,11 @@
   ],
   "src/pages/EmailAnalyticsPage.tsx": [
    "src/components/analytics/EmailMetricsDashboard.tsx",
+   "src/components/analytics/emailEngagementFunnel.ts",
    "src/components/transitions/PageTransition.tsx",
-   "src/components/ui/card.tsx"
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useEmailMetrics.ts"
   ],
   "src/pages/EmailEngagementScoring.tsx": [
    "src/components/engagement/EmailScore/EngagementLeaderboard.tsx",

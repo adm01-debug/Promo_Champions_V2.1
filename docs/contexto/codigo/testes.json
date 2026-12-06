@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 391,
+ "total": 392,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 305
+  "unit": 306
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 291
+   "arquivos": 292
   },
   {
    "padrao": "tests/",
@@ -366,6 +366,15 @@
     "src/components/analytics/ABCMatrixShift.tsx"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/components/analytics/emailEngagementFunnel.test.ts",
+   "tipo": "unit",
+   "linhas": 73,
+   "testa": [
+    "src/components/analytics/emailEngagementFunnel.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/components/analytics/insightsDeDesempenho.test.ts",
@@ -3320,6 +3329,7 @@
   "src/components/analytics/ChurnPredictionPanelConectado.tsx": 1,
   "src/components/analytics/CompetencyRadar.tsx": 1,
   "src/components/analytics/WeeklyPerformanceComparison.tsx": 1,
+  "src/components/analytics/emailEngagementFunnel.ts": 1,
   "src/components/analytics/insightsDeDesempenho.ts": 1,
   "src/components/analytics/useChurnPrediction.ts": 1,
   "src/components/assistant/DealChatHistory.tsx": 1,
