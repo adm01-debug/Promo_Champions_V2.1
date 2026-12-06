@@ -1851,7 +1851,7 @@
     "useProspectCadences",
     "useTodaysCadenceTasks"
    ],
-   "linhas": 267,
+   "linhas": 274,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_funnel_rules",
@@ -10040,7 +10040,7 @@
    "hooks_exportados": [
     "usePeriodTrend"
    ],
-   "linhas": 135,
+   "linhas": 141,
    "dominio": "hooks",
    "tabelas": [
     "sales"

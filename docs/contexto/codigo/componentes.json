@@ -6397,7 +6397,7 @@
     "PeriodTrendChart"
    ],
    "export_default": null,
-   "linhas": 417,
+   "linhas": 440,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "usePeriodTrend"
@@ -16099,7 +16099,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 565,
+   "usado_por": 566,
    "orfao": false
   },
   {
@@ -19039,7 +19039,7 @@
     "Cadencias"
    ],
    "export_default": "Cadencias",
-   "linhas": 525,
+   "linhas": 565,
    "dominio": "pages",
    "hooks_locais": [
     "useCadenceStats",
@@ -20059,7 +20059,7 @@
     "NPSDashboard"
    ],
    "export_default": "NPSDashboard",
-   "linhas": 340,
+   "linhas": 370,
    "dominio": "pages",
    "hooks_locais": [
     "useCountUp",

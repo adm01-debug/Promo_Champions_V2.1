@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (312)",
+   "co-localizado (*.test) (315)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: painel de nps avisa quando a leitura falha (#1070)",
+   "fix: cadencias separa falha de leitura de lista vazia (#1068)",
+   "fix: tendencia do periodo separa falha de leitura de periodo sem venda (#1067)",
    "fix: relatorio executivo nao mostra numero inventado (#1066)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1064)",
-   "fix: notificacoes separa falha de leitura de lista vazia (#1065)",
-   "fix: bi deixa de contar venda excluida como faturamento (#1060)",
-   "fix: falha de leitura nao vira premiacao vazia no admin (#1058)"
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1064)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

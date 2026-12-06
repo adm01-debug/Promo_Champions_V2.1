@@ -3004,6 +3004,7 @@
   ],
   "src/components/dashboard/PeriodTrendChart.tsx": [
    "src/components/dashboard/skeletons/SpeedometerSkeletons.tsx",
+   "src/components/ui/button.tsx",
    "src/hooks/dashboard/useDashboardKPIsPeriod.ts",
    "src/hooks/usePeriodTrend.ts",
    "src/lib/money.ts",

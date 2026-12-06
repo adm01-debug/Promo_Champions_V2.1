@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `14cec7cb26ce71da09c2b1fff3f02c8d0119c338` (2026-12-06T15:28:46Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bfc22d2eee05f6eaf451473336f89ee9a0793485` (2026-12-06T15:31:31Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2776), SQL (790), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
+- linguagens: TypeScript (2779), SQL (790), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4030 |
-| arquivos_codigo | 2860 |
-| linhas_codigo | 481241 |
+| arquivos_total | 4033 |
+| arquivos_codigo | 2863 |
+| linhas_codigo | 481591 |
 | rotas | 175 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 425 |
 | migrations | 766 |
 | cron_jobs | 61 |
-| testes | 412 |
+| testes | 415 |
 | workflows | 32 |
 | scripts | 80 |
 | docs_md | 254 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1133), src/pages (177), src/contexts (5)
 - hooks: src/hooks (492), src/contexts (6), src/components (4)
 - servicos_logica: src/lib (56), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (312), tests/ (59), outro (19)
+- testes: co-localizado (*.test) (315), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -622,24 +622,24 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29296 nós · 82441 arestas · 1327 comunidades · grafo do commit `14cec7cb`
-- comunidades maiores: Card (794), @tanstack/react-query (667), schema.sql (564), react (503), Parcial (501) (495), Input (393), vitest (370), Parcial (325) (323), lucide-react (314), Badge (308), getCorsHeaders (295), DialogContent (291)
+- 29306 nós · 82468 arestas · 1352 comunidades · grafo do commit `bfc22d2e`
+- comunidades maiores: Card (1002), Button (877), schema.sql (559), Parcial (501) (496), Badge (445), lucide-react (411), PageTransition (342), Parcial (325) (323), getCorsHeaders (309), @tanstack/react-query (288), public (284), public.clients (225)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (22)
+- docs/qa/05-PROGRESSO.md (21)
 - package-lock.json (16)
-- src/integrations/supabase/types.ts (16)
+- src/integrations/supabase/types.ts (15)
 - package.json (14)
 - src/routes/AppRoutes.tsx (10)
 - CHANGELOG.md (8)
 - scripts/run-sql-tests.sh (8)
 - src/components/layout/sidebar/sidebarMenuData.ts (8)
 - src/routes/routeAccess.ts (8)
-- AGENTS.md (7)
 - src/routes/lazyPages.ts (7)
 - .github/workflows/pr-checks.yml (6)
+- AGENTS.md (6)
 - deno.lock (6)
 - src/components/pipeline/PipelineBoard.tsx (6)
 - supabase/config.toml (6)
@@ -811,6 +811,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 ## Últimos commits
+- 2026-12-06 `bfc22d2` fix: painel de nps avisa quando a leitura falha (#1070)
+- 2026-12-06 `448df68` fix: cadencias separa falha de leitura de lista vazia (#1068)
+- 2026-12-06 `8004feb` fix: tendencia do periodo separa falha de leitura de periodo sem venda (#1067)
 - 2026-12-06 `14cec7c` fix: relatorio executivo nao mostra numero inventado (#1066)
 - 2026-12-06 `b0cc84e` chore(types): sincroniza types.ts com o banco oficial [auto] (#1064)
 - 2026-12-06 `5006eee` fix: notificacoes separa falha de leitura de lista vazia (#1065)
@@ -823,9 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `5e849cd` fix(db): remove a funcao auxiliar actor_autenticado e destrava o Types Drift (#1000)
 - 2026-12-06 `0e3657c` fix: funil do BI passa a contar oportunidade em lead e prospecting (#1052)
 - 2026-12-06 `884bf5c` fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)
-- 2026-12-06 `f95ff42` fix: agenda separa falha de leitura de dia sem compromisso (#1050)
-- 2026-12-06 `96bd6a8` fix: telas de BI nao mostram zero quando a consulta falha (#1049)
-- 2026-12-06 `c1ea178` fix: historico de alertas SDR separa falha de leitura de periodo vazio (#1048)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `14cec7cb26` · branch `main` · 2026-12-06 15:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bfc22d2eee` · branch `main` · 2026-12-06 15:35 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4417,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2681 testes em 362 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2692 testes em 365 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4617,6 +4617,7 @@ _nenhum item encontrado_
 | `src/lib/safeNavigation.test.ts` | 5 | isSafeInternalPath · aceita rota interna com query e hash · safeNavigationHref · preserva somente HTTP(S), hash e rotas internas seguras … |
 | `src/lib/revenueForecast/csvExport.test.ts` | 5 | buildRevenueForecastCsv · emite header + linhas de história e forecast · escapa períodos com vírgula · adiciona prefixo  … |
 | `src/pages/AdminComissoes.test.tsx` | 5 | AdminComissoes — filtro de busca · mantém na lista a comissão sem vendedor e sem cliente quando a busca está vazia · esconde a comissão sem vínculo quando o termo buscado não casa nada · filtra pelo nome do vendedor mantendo a busca existente … |
+| `src/pages/Cadencias.test.tsx` | 5 | Cadencias · falha de leitura nao vira  · sem cadencia de verdade mantem o estado vazio · falha nas estatisticas mostra tracinho em vez de zero … |
 | `src/pages/ImportExport.test.tsx` | 5 | ImportExport - formatos de exportacao · oferece CSV, XLSX e JSON · XLSX usa o exportador de planilha em vez de montar CSV · JSON baixa a base serializada sem passar pelo exportador de planilha … |
 | `src/pages/InactivityTriggers.test.tsx` | 5 | InactivityTriggers · não afirma  · mostra erro com nova tentativa real quando a consulta falha · notifica o vendedor via send_notification e só confirma após sucesso … |
 | `src/test/csv-export.test.ts` | 5 | CSV Export Utils · formatDateForExport should format correctly · formatPercentForExport should format correctly · formatCurrencyForExport should format correctly … |
@@ -4684,6 +4685,7 @@ _nenhum item encontrado_
 | `src/components/admin/connections/ConnectionsOverviewTable.test.tsx` | 3 | ConnectionsOverviewTable (confirmação de remoção) · não remove a conexão antes da confirmação · remove a conexão ao confirmar |
 | `src/components/admin/task-console/SquadManager.test.tsx` | 3 | SquadManager - confirmacao de exclusao · nao exclui o squad antes da confirmacao no dialogo · cancelar mantem o squad |
 | `src/components/assistant/DealChatHistory.test.tsx` | 3 | DealChatHistory — apagar pergunta · pede confirmacao antes de apagar e so apaga no confirmar · cancelar mantem a pergunta no historico |
+| `src/components/dashboard/PeriodTrendChart.test.tsx` | 3 | PeriodTrendChart · falha de leitura nao vira  · periodo realmente sem venda continua mostrando o estado vazio |
 | `src/components/deal-intelligence/NextBestActionPanel.test.tsx` | 3 | NextBestActionPanel · mostra estado vazio sem recomendação real (sem texto inventado) · exibe ações e raciocínio vindos de deal_health_scores |
 | `src/components/intelligence/PipelineStrategicReview.test.tsx` | 3 | PipelineStrategicReview · mostra estado vazio sem inspeção nem win rate (sem números inventados) · calcula indicadores a partir da inspeção e do win rate reais |
 | `src/components/pricing/MarginAlertsCard.test.tsx` | 3 | MarginAlertsCard · mostra estado vazio quando não há vendas com markup crítico · lista vendas reais com markup crítico e conta os incidentes |
@@ -4719,9 +4721,7 @@ _nenhum item encontrado_
 | `src/pages/AdminPremiacoes.test.tsx` | 3 | AdminPremiacoes · falha de leitura nao vira  · lista realmente vazia continua mostrando o estado vazio |
 | `src/pages/AdminSupressaoEmails.test.tsx` | 3 | AdminSupressaoEmails \u2014 remover da supressao · pede confirmacao antes de liberar o e-mail para disparo · cancelar mantem o e-mail suprimido |
 | `src/pages/Agenda.test.tsx` | 3 | Agenda · falha de leitura nao aparece como agenda vazia · agenda realmente vazia continua mostrando  |
-| `src/pages/BIVendedor.test.tsx` | 3 | BIVendedor · falha de leitura nao vira painel zerado · sem falha nao mostra o bloco de erro |
-| `src/pages/Clientes.test.tsx` | 3 | Clientes · mostra estado de erro com nova tentativa, nao  · mantem  |
-| … +62 linhas — lista completa em `context.json` | | |
+| … +65 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5033,6 +5033,7 @@ _nenhum item encontrado_
 | Era "Validar Health Score": não existe validação de health de conta | `src/components/customer-success/CustomerSuccessHub.tsx` |
 | envio de email estava parado. Sem permissao de leitura, nao ha o que exibir. | `src/components/dashboard/IntegrationStatusPanel.tsx` |
 | Enquanto o papel nao resolve, e para quem nao pode ler os logs, nao renderiza | `src/components/dashboard/IntegrationStatusPanel.tsx` |
+| Falha de leitura NAO pode virar "sem telemetria": a serie | `src/components/dashboard/PeriodTrendChart.tsx` |
 | (probabilidade 1) e cancelled, inflando a projeção com negócio já fechado. | `src/components/dashboard/salesForecast.ts` |
 | Generate 7-day mini heatmap data (must be before early returns) | `src/components/gamification/StreakWidget.tsx` |
 | * Quando a tela PODE celebrar — e quando não pode. | `src/components/gamification/decidirCelebracao.ts` |
@@ -5218,7 +5219,9 @@ _nenhum item encontrado_
 | Falha de leitura NAO pode virar painel zerado: o gestor leria receita 0, | `src/pages/BIGestor.tsx` |
 | Falha de leitura NAO pode virar painel zerado: o vendedor leria receita 0, | `src/pages/BIVendedor.tsx` |
 | comissao 0 e meta 0% como fato do mes. | `src/pages/BIVendedor.tsx` |
+| Falha de leitura NAO pode virar 'Nenhuma cadencia | `src/pages/Cadencias.tsx` |
 | Portfolio configura REGRA GLOBAL de rotacao de carteira | `src/pages/Configuracoes.tsx` |
+| Falha de leitura NAO pode sumir com os cartoes: o hook lanca em | `src/pages/NPSDashboard.tsx` |
 | Falha de leitura NAO pode virar area em branco: o hook | `src/pages/Notificacoes.tsx` |
 | biblioteca a um negocio — entao a tela passou a mostrar o que a propria | `src/pages/ObjectionsLibraryPage.tsx` |
 | Falha de leitura NAO pode cair no estado vazio: o vendedor | `src/pages/Produtos.tsx` |
@@ -5299,7 +5302,4 @@ _nenhum item encontrado_
 | Uses Zod-like manual validation for Deno edge runtime. | `supabase/functions/_shared/validation.ts` |
 | * Collect validation errors, returning a 400 response if any | `supabase/functions/_shared/validation.ts` |
 | * Testes do validador compartilhado de payloads (AUD-VALIDACAO). | `supabase/functions/_shared/validation_test.ts` |
-| * A validação precisa ocorrer sobre o corpo bruto, antes de qualquer parse ou | `supabase/functions/_shared/webhook-auth.ts` |
-| * Limite conhecido, hoje inofensivo: em bounce do Resend o contato sai do | `supabase/functions/_shared/webhook-integrity.ts` |
-| contrato de validação). Null é falha segura: o chamador registra em log e não | `supabase/functions/_shared/webhook-integrity.ts` |
-| … +285 linhas — lista completa em `context.json` | |
+| … +288 linhas — lista completa em `context.json` | |
