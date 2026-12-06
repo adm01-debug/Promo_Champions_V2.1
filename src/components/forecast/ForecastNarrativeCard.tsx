@@ -1,6 +1,5 @@
 import { FC } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { BrainCircuit, ShieldAlert, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -32,12 +31,6 @@ export const ForecastNarrativeCard: FC<Props> = ({ narrative, risks, opportuniti
               </div>
               Análise Preditiva Neural
             </CardTitle>
-            <Badge
-              variant="live"
-              className="h-5 px-2 bg-primary/10 text-primary border-primary/20 text-[8px] font-black uppercase tracking-tighter"
-            >
-              IA Vision v2.4
-            </Badge>
           </div>
         </CardHeader>
 

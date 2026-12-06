@@ -146,10 +146,7 @@ export default function SequencesPage() {
           <div>
             <h1 className="text-page-title md: flex items-center gap-2">
               <Workflow className="h-7 w-7 text-primary" />
-              Sequências{' '}
-              <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase">
-                10/10
-              </Badge>
+              Sequências
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
               Motor de engajamento avançado: A/B testing, IA personalizada e otimização de

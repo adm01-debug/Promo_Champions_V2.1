@@ -193,7 +193,7 @@ const ArenaCompetitiva = () => {
                   <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 backdrop-blur-md">
                     <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                     <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">
-                      Live Tournament Hub v2.0
+                      Arena ao vivo
                     </span>
                   </div>
                   <h1 className="text-6xl sm:text-8xl font-display font-black tracking-tighter gradient-text uppercase italic leading-[0.8]">
@@ -206,10 +206,6 @@ const ArenaCompetitiva = () => {
                       <span className="text-primary italic animate-pulse">
                         Active Mode
                       </span>
-                    </p>
-                    <div className="h-4 w-px bg-white/10" />
-                    <p className="text-[10px] text-muted-foreground/60 font-medium uppercase tracking-[0.2em]">
-                      Real-time Data Sync enabled
                     </p>
                   </div>
                 </div>

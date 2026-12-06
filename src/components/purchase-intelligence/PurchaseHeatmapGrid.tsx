@@ -477,9 +477,6 @@ export function PurchaseHeatmapGrid({ clientId, months = 24 }: Props) {
               {matrix.clients.length} Clientes
             </span>
           </div>
-          <div className="flex items-center gap-1">
-            Data Analytics Engine <span className="text-primary">v4.2</span>
-          </div>
         </div>
       </CardContent>
     </Card>
