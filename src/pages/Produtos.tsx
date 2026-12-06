@@ -1,5 +1,13 @@
 import { Helmet } from 'react-helmet-async';
-import { Package, Search, Star, Loader2, Pencil, Trash2 } from 'lucide-react';
+import {
+  Package,
+  Search,
+  Star,
+  Loader2,
+  Pencil,
+  Trash2,
+  AlertTriangle,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -50,7 +58,7 @@ const Produtos = () => {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
 
-  const { data: products = [], isLoading } = useProducts();
+  const { data: products = [], isLoading, isError, refetch } = useProducts();
   const deleteProduct = useDeleteProduct();
 
   // Fuse.js for fuzzy search
@@ -195,7 +203,23 @@ const Produtos = () => {
               </div>
 
               {/* Products Grid */}
-              {filteredAndSortedProducts.length > 0 ? (
+              {/* Falha de leitura NAO pode cair no estado vazio: o vendedor
+                  cadastraria de novo um produto que ja existe no catalogo. */}
+              {isError ? (
+                <div className="glass rounded-xl p-12 text-center space-y-3 border border-dashed border-destructive/40">
+                  <AlertTriangle className="h-12 w-12 mx-auto text-destructive/50" />
+                  <h3 className="text-section-title text-destructive">
+                    Não foi possível carregar o catálogo
+                  </h3>
+                  <p className="text-muted-foreground">
+                    A leitura falhou agora. Isso não significa que o catálogo está vazio —
+                    não cadastre os produtos de novo.
+                  </p>
+                  <Button variant="outline" onClick={() => refetch()}>
+                    Tentar novamente
+                  </Button>
+                </div>
+              ) : filteredAndSortedProducts.length > 0 ? (
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
                     {paginatedItems.map((product, index) => (
