@@ -2545,6 +2545,7 @@
    "arquivo": "src/utils/bi-helpers.ts",
    "camada": "utils",
    "exports": [
+    "ETAPAS_DO_FUNIL",
     "buildABCAnalysis",
     "buildDealsBySource",
     "buildRevenueByMonth",
@@ -2557,10 +2558,11 @@
     "computePipelineHealth",
     "computeRanking",
     "computeStreak",
+    "contagemPorEtapa",
     "primeiroErroDeConsulta"
    ],
    "export_default": null,
-   "linhas": 292,
+   "linhas": 309,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): remove a funcao auxiliar actor_autenticado e destrava o Types Drift (#1000)",
+   "fix: funil do BI passa a contar oportunidade em lead e prospecting (#1052)",
    "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)",
    "fix: agenda separa falha de leitura de dia sem compromisso (#1050)",
-   "fix: telas de BI nao mostram zero quando a consulta falha (#1049)",
-   "fix: historico de alertas SDR separa falha de leitura de periodo vazio (#1048)",
-   "fix: mapa do comite usa stakeholders reais no resumo (#1047)"
+   "fix: telas de BI nao mostram zero quando a consulta falha (#1049)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

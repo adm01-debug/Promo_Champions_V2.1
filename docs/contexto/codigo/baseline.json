@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "884bf5c6bee1d2d69fe8423962d205760feb125a",
+  "commit": "5e849cd1ab94a49deb04aa5f1b1d08140105b112",
   "branch": "main",
-  "data_commit": "2026-12-06T14:12:29Z",
+  "data_commit": "2026-12-06T11:13:55-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5e849cd",
+    "data": "2026-12-06",
+    "assunto": "fix(db): remove a funcao auxiliar actor_autenticado e destrava o Types Drift (#1000)"
+   },
+   {
+    "sha": "0e3657c",
+    "data": "2026-12-06",
+    "assunto": "fix: funil do BI passa a contar oportunidade em lead e prospecting (#1052)"
+   },
    {
     "sha": "884bf5c",
     "data": "2026-12-06",
@@ -121,19 +131,9 @@
     "sha": "b630f37",
     "data": "2026-12-06",
     "assunto": "fix(ui): barra da temporada usa as datas reais da temporada (#1027)"
-   },
-   {
-    "sha": "6fa0cba",
-    "data": "2026-12-06",
-    "assunto": "fix(ui): pulso da Arena para de inventar horário e evento social (#1028)"
-   },
-   {
-    "sha": "f5bd642",
-    "data": "2026-12-06",
-    "assunto": "fix(ui): aba Performance do Sales Enablement usa dados reais (#1026)"
    }
   ],
-  "arquivos_mudados_7d": 721,
+  "arquivos_mudados_7d": 722,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 22
+    "mudancas": 20
    },
    {
     "arquivo": "package.json",
-    "mudancas": 20
+    "mudancas": 18
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 12
+    "mudancas": 10
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -301,22 +301,22 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 276
-   },
-   {
-    "autor": "dependabot[bot]",
-    "commits": 12
+    "commits": 278
    },
    {
     "autor": "github-actions[bot]",
     "commits": 12
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 10
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4022,
+  "arquivos_total": 4023,
   "arquivos_codigo": 2853,
-  "linhas_codigo": 480365,
+  "linhas_codigo": 480426,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 504,
   "edge_functions": 179,
   "tabelas": 425,
-  "migrations": 765,
+  "migrations": 766,
   "cron_jobs": 61,
   "testes": 406,
   "workflows": 32,
@@ -648,7 +648,7 @@
   },
   "src/test": {
    "arquivos": 23,
-   "linhas": 2108
+   "linhas": 2152
   },
   "src/types": {
    "arquivos": 4,
@@ -656,7 +656,7 @@
   },
   "src/utils": {
    "arquivos": 6,
-   "linhas": 809
+   "linhas": 826
   },
   "supabase/functions": {
    "arquivos": 383,

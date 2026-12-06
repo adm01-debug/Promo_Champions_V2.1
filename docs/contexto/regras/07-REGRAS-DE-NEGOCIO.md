@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `884bf5c6be` · branch `main` · 2026-12-06 14:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e849cd1ab` · branch `main` · 2026-12-06 14:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1592,7 +1592,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
 | `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
 | `status` | `pendente` | compara | `src/components/admin/AdminSystemStatus.tsx` |
-| … +155 linhas — lista completa em `context.json` | | | |
+| … +156 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2608,7 +2608,7 @@ _nenhum item encontrado_
   ```
 - **computePipelineHealth(pipelineDeals: SaleRecord[], now: Date)** — `src/utils/bi-helpers.ts`
   ```
-  const totalPipelineValue = pipelineDeals.reduce((sum, d) => sum + Number(d.amount), 0); const atRiskDeals = pipelineDeals.filter( d => differenceInDays(now, parseISO(d.created_at)) > 14 ).length; const avgDaysInPipeline = pipelineDeals.length > 0 ? pipelineDeals.reduce( (sum, d) => sum + differenceInDays(now, parseISO(d.created_at)), 0 ) / pipelineDeals.length : 0; const stages = ['pending', 'qualified', 'proposal', 'negotiation']; const dealsByStage = stages.map(stage => ({ stage, count: pipeli …
+  const totalPipelineValue = pipelineDeals.reduce((sum, d) => sum + Number(d.amount), 0); const atRiskDeals = pipelineDeals.filter( d => differenceInDays(now, parseISO(d.created_at)) > 14 ).length; const avgDaysInPipeline = pipelineDeals.length > 0 ? pipelineDeals.reduce( (sum, d) => sum + differenceInDays(now, parseISO(d.created_at)), 0 ) / pipelineDeals.length : 0; const dealsByStage = contagemPorEtapa(pipelineDeals); return { totalPipelineValue, atRiskDeals, avgDaysInPipeline, dealsByStage };
   ```
 - **computeForecast(pipelineDeals: SaleRecord[], totalTeamRevenue: number, totalTeamGoal: number, daysRemaining: number, daysPassed: number,)** — `src/utils/bi-helpers.ts`
   ```
@@ -2628,7 +2628,7 @@ _nenhum item encontrado_
   ```
 - **computePipelineByStage(pipelineDeals: SaleRecord[], now: Date)** — `src/utils/bi-helpers.ts`
   ```
-  const pipelineValue = pipelineDeals.reduce((sum, s) => sum + Number(s.amount), 0); const dealsByStage = ['pending', 'qualified', 'proposal', 'negotiation'].map(stage => ({ stage, count: pipelineDeals.filter(d => d.status === stage).length, value: pipelineDeals .filter(d => d.status === stage) .reduce((sum, d) => sum + Number(d.amount), 0), })); const avgDaysInPipeline = pipelineDeals.length > 0 ? pipelineDeals.reduce( (sum, d) => sum + differenceInDays(now, parseISO(d.created_at)), 0 ) / pipelin …
+  const pipelineValue = pipelineDeals.reduce((sum, s) => sum + Number(s.amount), 0); const dealsByStage = contagemPorEtapa(pipelineDeals); const avgDaysInPipeline = pipelineDeals.length > 0 ? pipelineDeals.reduce( (sum, d) => sum + differenceInDays(now, parseISO(d.created_at)), 0 ) / pipelineDeals.length : 0; return { pipelineValue, dealsByStage, avgDaysInPipeline };
   ```
 - **formatCurrencyForExport(value: number)** — `src/utils/csvExport.ts`
   ```
@@ -4417,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2654 testes em 356 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2656 testes em 356 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4505,6 +4505,7 @@ _nenhum item encontrado_
 | `src/hooks/gamification/useLeagues.test.tsx` | 10 | useLeagues · falha (isError) quando league_members não pode ser lido, em vez de lista vazia · marca league_id e pontos de quem tem inscrição · useLeagueEnrollment … |
 | `src/hooks/sales/useAssetsEfficiency.test.tsx` | 10 | resumir · ordena por receita e soma só o que veio do banco · devolve zeros quando nenhuma consulta respondeu · mensagemDeErro … |
 | `src/test/action-items-viram-tarefas.test.ts` | 10 | ${FN}: action item vira tarefa, não atividade · não usa mais os literais que estouravam 22P02 · insere em public.tasks com task_type/task_status válidos · mapeia a prioridade PT-BR da IA para task_priority … |
+| `src/test/bi-helpers.test.ts` | 10 | BI Helpers · buildSalespeoplePerformance should calculate correct metrics · computePipelineHealth should calculate health metrics · contagemPorEtapa conta lead e prospecting na primeira etapa … |
 | `scripts/check-rls-policies-diff.test.mjs` | 9 | sem mudanca nao reporta nada · policy nova e reportada · policy removida e reportada · USING alterado e reportado com o campo … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
 | `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
@@ -4537,7 +4538,6 @@ _nenhum item encontrado_
 | `src/lib/winRate.test.ts` | 8 | winRate — fonte única da fórmula · calcula percentual entre deals decididos · retorna 0 quando não há deals decididos · retorna 100 quando só há vitórias … |
 | `src/pages/Index.test.tsx` | 8 | Dashboard Integration Tests · recalculates KPIs when period is changed · shows skeleton states while loading · handles data fetch failure and recovery … |
 | `src/pages/semFraseInventada.test.ts` | 8 | ClosingTimePage · nao afirma percentual fixo de gargalo · nao tem mais o array de benchmark de industria · usa o modulo medido … |
-| `src/test/bi-helpers.test.ts` | 8 | BI Helpers · buildSalespeoplePerformance should calculate correct metrics · computePipelineHealth should calculate health metrics · computeForecast should calculate forecast metrics … |
 | `src/components/competitive/temporada.test.ts` | 7 | progressoDaTemporada · devolve a fracao decorrida entre inicio e fim · devolve 0 antes do inicio da temporada · devolve 100 depois do fim da temporada … |
 | `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
 | `src/components/playbooks/PlaybookFormDialog.test.tsx` | 7 | PlaybookFormDialog — criação de playbook · salva o playbook com etapa e título e fecha o diálogo · só oferece as 4 etapas agrupadas pelo manager · sem título o Salvar fica desabilitado e nada é inserido … |

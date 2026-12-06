@@ -2696,11 +2696,11 @@
   {
    "arquivo": "src/test/bi-helpers.test.ts",
    "tipo": "unit",
-   "linhas": 124,
+   "linhas": 168,
    "testa": [
     "src/utils/bi-helpers.ts"
    ],
-   "casos": 6
+   "casos": 8
   },
   {
    "arquivo": "src/test/botao-escrita-travado.test.ts",

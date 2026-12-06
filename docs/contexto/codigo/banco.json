@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 765,
+ "migrations": 766,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -229,7 +229,6 @@
  ],
  "funcoes": [
   "_revoga_anon_em_ddl",
-  "actor_autenticado",
   "add_league_weekly_xp",
   "add_salesperson_xp",
   "admin_capture_rollback_snapshot",
