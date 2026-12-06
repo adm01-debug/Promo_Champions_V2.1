@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (285)",
+   "co-localizado (*.test) (286)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): heatmap de sazonalidade calcula o pico em vez de afirmar 3.4x (#1029)",
    "fix(ui): barra da temporada usa as datas reais da temporada (#1027)",
    "fix(ui): pulso da Arena para de inventar horário e evento social (#1028)",
    "fix(ui): aba Performance do Sales Enablement usa dados reais (#1026)",
-   "feat(ui): tela dos domínios liberados para webhook de saída (#1025)",
-   "feat(bi): comparativo com o período anterior nos relatórios (#1024)"
+   "feat(ui): tela dos domínios liberados para webhook de saída (#1025)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

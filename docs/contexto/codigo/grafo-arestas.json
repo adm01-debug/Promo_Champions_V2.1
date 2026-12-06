@@ -5318,7 +5318,6 @@
   ],
   "src/components/purchase-intelligence/SeasonalityHeatmap.tsx": [
    "src/components/purchase-intelligence/purchaseIntelligenceHelpers.ts",
-   "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tooltip.tsx",

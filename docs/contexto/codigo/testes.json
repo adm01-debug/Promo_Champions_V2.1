@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 385,
+ "total": 386,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 299
+  "unit": 300
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 285
+   "arquivos": 286
   },
   {
    "padrao": "tests/",
@@ -847,6 +847,15 @@
     "src/components/purchase-intelligence/resumoFinanceiro.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "src/components/purchase-intelligence/SeasonalityHeatmap.test.ts",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/components/purchase-intelligence/SeasonalityHeatmap.tsx"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/components/quotes/QuoteDetailDialog.test.tsx",
@@ -3318,6 +3327,7 @@
   "src/components/purchase-intelligence/IntelligenceSettings.tsx": 1,
   "src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx": 1,
   "src/components/purchase-intelligence/PurchasePredictionCard.tsx": 1,
+  "src/components/purchase-intelligence/SeasonalityHeatmap.tsx": 1,
   "src/components/purchase-intelligence/resumoFinanceiro.ts": 1,
   "src/components/quotes/QuoteDetailDialog.tsx": 1,
   "src/components/reporting/EmbedTokenManagerDialog.tsx": 1,
