@@ -5,13 +5,22 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart3 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { OPEN_SALE_STATUSES } from '@/constants';
+import { etapasDoFunil, mensagemDeErro } from './pipelineFunnel';
 
+// Só etapas abertas: won/completed/lost/cancelled não são etapa de funil e
+// agora ficam fora da consulta (OPEN_SALE_STATUSES, constants/index.ts:74).
 const STAGE_CONFIG: Record<string, { label: string; color: string; gradient: string }> = {
   lead: { label: 'Lead', color: 'bg-[#0EA5E9]', gradient: 'from-[#0EA5E9] to-[#38BDF8]' },
   pending: {
     label: 'Lead',
     color: 'bg-[#0EA5E9]',
     gradient: 'from-[#0EA5E9] to-[#38BDF8]',
+  },
+  prospecting: {
+    label: 'Prospecção',
+    color: 'bg-[#6366F1]',
+    gradient: 'from-[#6366F1] to-[#818CF8]',
   },
   qualified: {
     label: 'Qualificado',
@@ -28,45 +37,27 @@ const STAGE_CONFIG: Record<string, { label: string; color: string; gradient: str
     color: 'bg-[#D946EF]',
     gradient: 'from-[#D946EF] to-[#F472B6]',
   },
-  won: { label: 'Ganho', color: 'bg-[#10B981]', gradient: 'from-[#10B981] to-[#34D399]' },
-  completed: {
-    label: 'Fechado',
-    color: 'bg-[#10B981]',
-    gradient: 'from-[#10B981] to-[#34D399]',
-  },
-  lost: {
-    label: 'Perdido',
-    color: 'bg-[#EF4444]',
-    gradient: 'from-[#EF4444] to-[#F87171]',
-  },
 };
 
 export const PipelineFunnelWidget = React.memo(function PipelineFunnelWidget() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['pipeline-funnel-widget'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('sales')
         .select('status, amount')
-        .not('status', 'in', '(completed,lost)');
+        .is('deleted_at', null)
+        .in('status', [...OPEN_SALE_STATUSES]);
       if (error) throw error;
-
-      const stages: Record<string, { count: number; value: number }> = {};
-      (data || []).forEach(sale => {
-        const s = sale.status || 'pending';
-        if (!stages[s]) stages[s] = { count: 0, value: 0 };
-        stages[s].count++;
-        stages[s].value += Number(sale.amount) || 0;
-      });
-      return stages;
+      return etapasDoFunil(data || []);
     },
     staleTime: 60_000,
   });
 
   if (isLoading) return <Skeleton className="h-full w-full rounded-xl" />;
 
-  const entries = Object.entries(data || {}).sort((a, b) => b[1].count - a[1].count);
-  const maxCount = Math.max(...entries.map(([, v]) => v.count), 1);
+  const entries = data ?? [];
+  const maxCount = Math.max(...entries.map(e => e.count), 1);
 
   return (
     <Card className="h-full border-none shadow-sm bg-linear-to-br from-card to-card/50 overflow-hidden group">
@@ -79,7 +70,15 @@ export const PipelineFunnelWidget = React.memo(function PipelineFunnelWidget() {
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-5 pb-5 space-y-4">
-        {entries.length === 0 && (
+        {error && (
+          <div className="flex flex-col items-center justify-center py-8 space-y-2">
+            <BarChart3 className="h-8 w-8 text-destructive/40" />
+            <p className="text-xs text-destructive font-medium text-center">
+              {mensagemDeErro(error)}
+            </p>
+          </div>
+        )}
+        {!error && entries.length === 0 && (
           <div className="flex flex-col items-center justify-center py-8 space-y-2 opacity-50">
             <BarChart3 className="h-8 w-8 text-muted-foreground/30" />
             <p className="text-xs text-muted-foreground italic font-medium">
@@ -88,13 +87,13 @@ export const PipelineFunnelWidget = React.memo(function PipelineFunnelWidget() {
           </div>
         )}
         <div className="relative">
-          {entries.map(([stage, info], index) => {
+          {entries.map(({ etapa: stage, count }, index) => {
             const config = STAGE_CONFIG[stage] || {
               label: stage,
               color: 'bg-muted-foreground',
               gradient: 'from-muted-foreground to-muted',
             };
-            const pct = (info.count / maxCount) * 100;
+            const pct = (count / maxCount) * 100;
             return (
               <div
                 key={stage}
@@ -108,7 +107,7 @@ export const PipelineFunnelWidget = React.memo(function PipelineFunnelWidget() {
                     {config.label}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-bold text-primary">{info.count}</span>
+                    <span className="font-mono font-bold text-primary">{count}</span>
                     <span className="text-[10px] text-muted-foreground font-medium uppercase opacity-60">
                       Negócios
                     </span>
