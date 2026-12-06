@@ -46,6 +46,9 @@ vi.mock('./coaching/CoachingLeaderboardPanel', () => ({
   CoachingLeaderboardPanel: () => null,
 }));
 vi.mock('./LiveIntelligenceFeed', () => ({ LiveIntelligenceFeed: () => null }));
+vi.mock('./ConversationScoreboardPanel', () => ({
+  ConversationScoreboardPanel: () => null,
+}));
 vi.mock('./NeuralSoundwave', () => ({ NeuralSoundwave: () => null }));
 vi.mock('./NeuralSentimentTimeline', () => ({ NeuralSentimentTimeline: () => null }));
 

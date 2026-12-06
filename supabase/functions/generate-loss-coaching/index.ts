@@ -1,5 +1,6 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from '../_shared/request-id.ts';
+import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
@@ -9,7 +10,7 @@ import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 
 interface AnalysisRow { id: string; sale_id: string; outcome: string; primary_reason: string | null; competitor: string | null; lost_stage: string | null; segment: string | null; amount: number | null }
 
-Deno.serve(withRequestId("generate-loss-coaching", async (req, _ctx) => {
+Deno.serve(withRequestId("generate-loss-coaching", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -20,6 +21,7 @@ Deno.serve(withRequestId("generate-loss-coaching", async (req, _ctx) => {
   try {
     // Autorização: grava coaching_sessions de terceiros via service_role —
     // exige usuário autenticado com papel admin/manager.
+    let coachId: string;
     try {
       const caller = await getUserClient(req);
       const { data: allowed, error: roleError } = await caller.client.rpc(
@@ -28,28 +30,27 @@ Deno.serve(withRequestId("generate-loss-coaching", async (req, _ctx) => {
       );
       if (roleError) throw roleError;
       if (!allowed) {
-        return new Response(JSON.stringify({ error: "forbidden" }), {
-          status: 403,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        return errorEnvelope("FORBIDDEN", "Apenas admin ou gestor pode gerar lições de coaching.", {
+          requestId: ctx.requestId,
         });
       }
+      coachId = caller.userId;
     } catch (error) {
       if (error instanceof UnauthorizedError) {
-        return new Response(JSON.stringify({ error: "unauthorized" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return errorEnvelope("UNAUTHORIZED", "Autenticação obrigatória.", { requestId: ctx.requestId });
       }
-      console.error("generate-loss-coaching authorization failed:", error);
-      return new Response(JSON.stringify({ error: "authorization_unavailable" }), {
+      ctx.log("error", "authorization_failed", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return errorEnvelope("INTERNAL_ERROR", "Não foi possível validar a autorização.", {
+        requestId: ctx.requestId,
         status: 503,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const { analysis_id, salesperson_id } = await req.json();
     if (!analysis_id) {
-      return new Response(JSON.stringify({ error: "analysis_id required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return errorEnvelope("BAD_REQUEST", "analysis_id é obrigatório.", { requestId: ctx.requestId });
     }
 
     const supabase = createClient(
@@ -65,12 +66,16 @@ Deno.serve(withRequestId("generate-loss-coaching", async (req, _ctx) => {
 
     const a = analysis as AnalysisRow | null;
     if (!a || a.outcome !== "lost") {
-      return new Response(JSON.stringify({ skipped: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return jsonResponse(
+        { skipped: true, lessons: [], count: 0, saved: false },
+        { requestId: ctx.requestId },
+      );
     }
 
     const LOVABLE_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
     if (!LOVABLE_API_KEY) {
-      return new Response(JSON.stringify({ error: "LOVABLE_API_KEY missing" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      ctx.log("error", "missing_openrouter_key");
+      return errorEnvelope("INTERNAL_ERROR", "Chave da IA não configurada.", { requestId: ctx.requestId });
     }
 
     // Campos de win_loss_analyses são texto livre do usuário — delimitados
@@ -94,11 +99,17 @@ Gere EXATAMENTE 3 lições acionáveis e curtíssimas (máx 18 palavras cada), f
 
     if (!aiRes.ok) {
       const t = await aiRes.text();
-      console.error("AI gateway error:", aiRes.status, t);
-      return new Response(JSON.stringify({ error: "AI gateway error", status: aiRes.status }), {
-        status: aiRes.status === 429 || aiRes.status === 402 ? aiRes.status : 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      ctx.log("error", "ai_gateway_error", { status: aiRes.status, body: t.slice(0, 300) });
+      const code = aiRes.status === 429 ? "RATE_LIMITED" : "UPSTREAM_ERROR";
+      return errorEnvelope(
+        code,
+        aiRes.status === 402
+          ? "Créditos da IA esgotados."
+          : aiRes.status === 429
+            ? "Limite da IA atingido, tente em instantes."
+            : "A IA não respondeu.",
+        { requestId: ctx.requestId, status: aiRes.status === 402 ? 402 : undefined },
+      );
     }
 
     const json = await aiRes.json();
@@ -109,24 +120,49 @@ Gere EXATAMENTE 3 lições acionáveis e curtíssimas (máx 18 palavras cada), f
       lessons = Array.isArray(parsed.lessons) ? parsed.lessons.slice(0, 3) : [];
     } catch { /* ignore */ }
 
+    // Persistência em coaching_sessions: colunas obrigatórias são
+    // salesperson_id, coach_id e scheduled_at (migration
+    // 20260418133954_5b3abeb3-5848-4edc-9926-47d9f23308a5.sql).
+    let saved = false;
+    let sessionId: string | null = null;
+    let saveError: string | null = null;
     if (lessons.length && salesperson_id) {
-      await supabase.from("coaching_sessions").insert({
-        salesperson_id,
-        topic: "Lição de loss automática",
-        notes: lessons.map((l, i) => `${i + 1}. ${l}`).join("\n"),
-        sentiment: "constructive",
-        related_analysis_id: analysis_id,
-      }).then(() => null).catch(() => null);
+      const { data: inserted, error: insertError } = await supabase
+        .from("coaching_sessions")
+        .insert({
+          salesperson_id,
+          coach_id: coachId,
+          scheduled_at: new Date().toISOString(),
+          status: "scheduled",
+          focus_skills: ["recuperacao_de_perda"],
+          agenda: {
+            origem: "loss_coaching",
+            analysis_id,
+            sale_id: a.sale_id,
+            motivo: a.primary_reason,
+            concorrente: a.competitor,
+            estagio_perdido: a.lost_stage,
+          },
+          notes: lessons.map((l, i) => `${i + 1}. ${l}`).join("\n"),
+          action_items: lessons.map((l) => ({ text: l, done: false })),
+        })
+        .select("id")
+        .single();
+      if (insertError) {
+        saveError = insertError.message;
+        ctx.log("error", "coaching_session_insert_failed", { error: insertError.message });
+      } else {
+        saved = true;
+        sessionId = (inserted as { id: string } | null)?.id ?? null;
+      }
     }
 
-    return new Response(JSON.stringify({ lessons, count: lessons.length }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse(
+      { lessons, count: lessons.length, saved, session_id: sessionId, save_error: saveError },
+      { requestId: ctx.requestId },
+    );
   } catch (e) {
-    console.error("generate-loss-coaching error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "unknown" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    ctx.log("error", "unhandled_error", { error: e instanceof Error ? e.message : String(e) });
+    return errorEnvelope("INTERNAL_ERROR", "Falha ao gerar as lições.", { requestId: ctx.requestId });
   }
 }));

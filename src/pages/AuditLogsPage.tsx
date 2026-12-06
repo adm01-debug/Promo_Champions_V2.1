@@ -24,6 +24,7 @@ import { ScrollText, Download, Filter, User, Activity, Clock } from 'lucide-reac
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PageTransition } from '@/components/transitions/PageTransition';
+import { DeletedRecordsPanel } from '@/components/admin/DeletedRecordsPanel';
 import { cn } from '@/lib/utils';
 
 const containerVariants = {
@@ -291,6 +292,10 @@ const AuditLogsPage = () => {
                 </ScrollArea>
               </CardContent>
             </Card>
+          </motion.div>
+
+          <motion.div variants={itemVariants}>
+            <DeletedRecordsPanel />
           </motion.div>
         </motion.div>
       </PageTransition>

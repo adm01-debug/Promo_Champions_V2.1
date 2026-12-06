@@ -6,6 +6,7 @@ import { Sparkles } from 'lucide-react';
 import { CS360Trends, type EvolutionData } from './CS360Trends';
 import { CS360Cohorts, type CohortData, type OrdersByStatus } from './CS360Cohorts';
 import { HelpdeskConnectorPanel } from './HelpdeskConnectorPanel';
+import { ExpansionPlaybooksPanel } from './ExpansionPlaybooksPanel';
 import { SurveyTriggerDialog } from './SurveyTriggerDialog';
 import type {
   CS360AccountRow,
@@ -409,6 +410,10 @@ export function CS360Tabs({
             )}
           </CardContent>
         </Card>
+
+        <div className="mt-4">
+          <ExpansionPlaybooksPanel />
+        </div>
       </TabsContent>
 
       <TabsContent value="surveys" className="mt-4">

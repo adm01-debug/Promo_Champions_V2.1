@@ -30,6 +30,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { useRevOpsHub } from '@/hooks/useRevOpsHub';
+import { PipelineCoveragePanel } from './PipelineCoveragePanel';
 
 import { formatBRL } from '@/lib/money';
 const STAGE_LABELS: Record<string, string> = {
@@ -171,6 +172,7 @@ export function RevOpsHub() {
         <TabsList>
           <TabsTrigger value="performance">Performance</TabsTrigger>
           <TabsTrigger value="pipeline">Pipeline</TabsTrigger>
+          <TabsTrigger value="coverage">Cobertura</TabsTrigger>
           <TabsTrigger value="financial">Financeiro</TabsTrigger>
         </TabsList>
 
@@ -250,6 +252,10 @@ export function RevOpsHub() {
               })}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="coverage" className="space-y-4">
+          <PipelineCoveragePanel />
         </TabsContent>
 
         <TabsContent value="financial" className="space-y-4">
