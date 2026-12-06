@@ -1,16 +1,21 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { usaClientDoUsuario } from "../_shared/auth-client-canary.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
+
+// Nome da funcao, como o diretorio: a flag do canario SEC-08 deriva dele.
+const FUNCTION_NAME = "customer-success-360";
 
 Deno.serve(withRequestId("customer-success-360", async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  // Autorização: exige usuário autenticado com papel admin/manager (dashboard agrega dados de todas as contas).
+  let caller: Awaited<ReturnType<typeof getUserClient>>;
   try {
-    // Autorização: exige usuário autenticado com papel admin/manager (dashboard agrega dados de todas as contas).
     try {
-      const caller = await getUserClient(req);
+      caller = await getUserClient(req);
       const { data: allowed, error: roleError } = await caller.client.rpc(
         "is_admin_or_manager" as never,
         { _user_id: caller.userId } as never
@@ -39,9 +44,15 @@ Deno.serve(withRequestId("customer-success-360", async (req, _ctx) => {
     // Bypass de RLS deliberado e delimitado: o dashboard agrega dados de TODAS
     // as contas, e as policies liberam so o que e do proprio vendedor.
     // Chamada depois da autorizacao acima, nunca antes.
-    const supabase = getServiceClient(
-      "customer-success-360 agrega todas as contas para admin/manager; RLS por vendedor esconderia o resto",
-    );
+    //
+    // SEC-08 canario: com USE_USER_CLIENT_CUSTOMER_SUCCESS_360 ligada, este
+    // bypass vira client do usuario (RLS vale) sem deploy - o interruptor que o
+    // playbook SEC-08 pede. Ver _shared/auth-client.ts e auth-client-canary.ts.
+    const supabase = usaClientDoUsuario(FUNCTION_NAME, Deno.env.toObject())
+      ? caller.client
+      : getServiceClient(
+          "customer-success-360 agrega todas as contas para admin/manager; RLS por vendedor esconderia o resto",
+        );
 
     const [
       accountsRes,
