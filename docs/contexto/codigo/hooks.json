@@ -435,7 +435,7 @@
     "src/components/arena/EnhancedActivityCard.tsx",
     "src/pages/MetasAtividades.tsx"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/hooks/activities/useActivityQualityScore.ts",

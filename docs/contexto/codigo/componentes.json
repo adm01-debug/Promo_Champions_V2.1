@@ -2304,7 +2304,7 @@
     "EnhancedActivityCard"
    ],
    "export_default": null,
-   "linhas": 219,
+   "linhas": 190,
    "dominio": "components/arena",
    "hooks_locais": [],
    "tabelas": [],

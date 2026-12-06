@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c45431304d` · branch `main` · 2026-12-06 13:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bcf68a03ac` · branch `main` · 2026-12-06 13:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2823,6 +2823,7 @@ _nenhum item encontrado_
 | `* «A taxa de conversão de Leads -> MQL subiu para 45%.»` | `src/components/analytics/insightsDeDesempenho.ts` |
 | `* «O ciclo médio de fechamento aumentou 12% nos últimos 7 dias.»` | `src/components/analytics/insightsDeDesempenho.ts` |
 | `* «O faturamento total de R$ X está 15% acima da projeção.»` | `src/components/analytics/insightsDeDesempenho.ts` |
+| `/** Nivel do vendedor: uma faixa a cada 10% de progresso das metas. */` | `src/components/arena/progressoDaArena.ts` |
 | `} else if (daysInStage >= threshold * 0.7) {` | `src/components/assistant/dealRiskCalculator.ts` |
 | `transition={{ delay: 0.5 + i * 0.1 }}` | `src/components/auth/AuthBrandPanel.tsx` |
 | `transition={{ delay: 0.8 + i * 0.1, type: 'spring' }}` | `src/components/auth/AuthBrandPanel.tsx` |
@@ -3090,8 +3091,7 @@ _nenhum item encontrado_
 | `* Default `1` (≈68% de cobertura). Presets úteis:` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `* INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50%` | `src/lib/analytics.ts` |
 | `* 20 – 40% → saudável (warning)` | `src/lib/markupHelpers.ts` |
-| `* < 20% → crítico (destructive)` | `src/lib/markupHelpers.ts` |
-| … +82 linhas — lista completa em `context.json` | |
+| … +83 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -4415,7 +4415,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2600 testes em 348 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2614 testes em 350 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4493,6 +4493,7 @@ _nenhum item encontrado_
 | `tests/e2e/pages-navigation.spec.ts` | 11 | Auth Page · mostra título de login · não redireciona para /auth quando já autenticado (redireciona para /) · Protected Routes — redirect anonymous users to /auth … |
 | `scripts/graphify/extract-code-only.test.mjs` | 10 | publica somente snapshot validado com metadados de origem · aceita escopo de arquivo regular e registra uma única entrada · recusa link simbólico intermediário antes de criar saída externa · recusa link simbólico aninhado no escopo antes de chamar o extrator … |
 | `src/components/analytics/semNumeroInventado.test.tsx` | 10 | painel de churn sem massa inventada · estado vazio em vez de cliente de exemplo · sem prop nenhuma também não inventa cliente · mostra o cliente medido quando existe risco … |
+| `src/components/arena/progressoDaArena.test.ts` | 10 | nivelDoVendedor · comeca no nivel 1 sem progresso · sobe de nivel a cada 10% de progresso · trata progresso invalido como zero em vez de NaN … |
 | `src/components/customer-success/ChurnRiskDetailDialog.test.tsx` | 10 | ChurnRiskDetailDialog — fatores medidos, nao literais · mostra os fatores que a edge function calculou · nao mostra mais os tres fatores inventados · nao finge comparacao com benchmark de tier … |
 | `src/hooks/useWebhookOutbox.test.ts` | 10 | resumirFila · conta por status · fila vazia devolve zeros · proximoPasso … |
 | `src/hooks/auth/useMfaEnforcement.test.ts` | 10 | deveExigirCadastroDeFator — guard de 2FA obrigatorio · flag desligada nao exige nada, mesmo sem fator · enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar · com fator verificado nao redireciona … |
@@ -4630,6 +4631,7 @@ _nenhum item encontrado_
 | `src/components/activities/ActivityLogForm.test.tsx` | 4 | ActivityLogForm · envia o vendedor logado como salesperson_id sem abrir o combo Vendedor · preenche o vendedor logado quando o perfil carrega depois da montagem · %s grava no vendedor logado, não no primeiro da lista |
 | `src/components/admin/connections/WebhooksTab.test.tsx` | 4 | WebhooksTab (confirmação de remoção) · não remove o webhook antes da confirmação · remove o webhook ao confirmar · cancelar mantém o webhook |
 | `src/components/analytics/ABCAnalysis.test.tsx` | 4 | ABCAnalysis · mostra só o insight calculado, sem automações, movimentações nem ações falsas · usa rótulos factuais, sem prometer IA ou versão inexistente · sem vendas, não exibe a seção de insights |
+| `src/components/arena/EnhancedActivityCard.test.tsx` | 4 | EnhancedActivityCard · mostra nivel e XP derivados do progresso das metas · nao mostra o texto fixo de 125 XP da maquete · nao mostra selo de reacoes sorteado nem botao que nao grava nada |
 | `src/components/cadences/EnrollCadenceDialog.test.tsx` | 4 | EnrollCadenceDialog — responsável da inscrição · vendedor sem escolher responsável inscreve com o próprio salesperson_id · vendedor só vê a si mesmo na lista de responsáveis · admin/gestor continua vendo todos os vendedores |
 | `src/components/competitive/FeatureComparison.test.tsx` | 4 | FeatureComparison (Market Intel) · mostra estado vazio honesto quando não há concorrentes cadastrados · lista concorrentes reais com menções e battle card vinculado · mostra erro com ação de tentar novamente |
 | `src/components/conversational/BattleCardSuggestion.test.tsx` | 4 | BattleCardSuggestion · busca só battle card ativo (arquivado não é sugerido) · não renderiza nada quando o material não volta (arquivado ou inexistente) · mostra o material ativo sugerido |
@@ -4717,9 +4719,7 @@ _nenhum item encontrado_
 | `supabase/functions/receive-credit-decision/contract.test.ts` | 3 | assinatura HMAC confere com vetor conhecido · payload aprovado com limite e parcelas passa · decisao fora de aprovado/reprovado e pedido sem UUID sao rejeitados |
 | `supabase/functions/supply-dispatch/contract.test.ts` | 3 | assinatura HMAC confere com vetor conhecido · envelope preserva payload e usa id da fila como correlation_key · apenas 2xx conta como entregue |
 | `tests/e2e/quote-to-sale-error-payload-ui.spec.ts` | 3 | Payload de erro padronizado + toast UI (TOTAL_MISMATCH, FORBIDDEN) · TOTAL_MISMATCH: RPC devolve [TOTAL_MISMATCH] e UI mostra mensagem padronizada · FORBIDDEN: RPC devolve [FORBIDDEN] e UI mostra mensagem padronizada |
-| `tests/e2e/quote-to-sale-seq-no-advance.spec.ts` | 3 | Sequence: falha de conversão não avança sequence · TOTAL_MISMATCH: sequence estável e zero orders/sales · FORBIDDEN: sequence estável e zero orders/sales |
-| `tests/e2e/quote-to-sale-won-path.spec.ts` | 3 | Path novo (won): RPC cria ORC-* e avança sequence · won: 1 conversão gera ORC-* e sequence +1 · won x3 quotes independentes: sequence avança exatamente +3, números únicos |
-| … +48 linhas — lista completa em `context.json` | | |
+| … +50 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -1119,6 +1119,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/arena/EnhancedActivityCard.tsx": [
+   "src/components/arena/progressoDaArena.ts",
    "src/components/ui/avatar.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",

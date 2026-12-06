@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c45431304d2189bcb267c579c92eb53a555ff42e",
+  "commit": "bcf68a03acc5c4c321c16de15819614d664b3372",
   "branch": "main",
-  "data_commit": "2026-12-06T13:21:08Z",
+  "data_commit": "2026-12-06T13:29:47Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "bcf68a0",
+    "data": "2026-12-06",
+    "assunto": "fix: card da arena usa XP real e deixa de sortear reacoes (#1045)"
+   },
    {
     "sha": "c454313",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "beb7a08",
     "data": "2026-12-06",
     "assunto": "feat(auth): aba de SMS do MFA mostra quando não há canal de envio (#1022)"
-   },
-   {
-    "sha": "709267b",
-    "data": "2026-12-06",
-    "assunto": "fix(ci): auto-apply aplica migrations em ordem e falha quando uma falha (#986)"
    }
   ],
-  "arquivos_mudados_7d": 703,
+  "arquivos_mudados_7d": 707,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4012,
-  "arquivos_codigo": 2843,
-  "linhas_codigo": 479410,
+  "arquivos_total": 4015,
+  "arquivos_codigo": 2846,
+  "linhas_codigo": 479504,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 398,
+  "testes": 400,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1316,
-   "linhas": 204420
+   "arquivos": 1319,
+   "linhas": 204514
   },
   "src/config": {
    "arquivos": 7,
