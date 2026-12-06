@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fef9bc5b9942b0b220bafb360835a0b6adb61222",
+  "sha": "2bbbe8215535ea75bda5944013ee80ea19dbecac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-05 23:14 UTC",
+  "generated_at": "2026-12-06 04:14 UTC",
   "files_total": 3973,
   "code_files": 3589,
-  "code_lines": 518703
+  "code_lines": 518676
  },
  "version": "1.3.2",
- "facts_hash": "ff90c7b8611f65d9",
+ "facts_hash": "800fd4c35e4710e2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -69512,7 +69512,6 @@
    "supabase/migrations/20261208451000_event_trigger_revoga_anon.sql",
    "supabase/migrations/20261208460000_crons_customer_success.sql",
    "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
-   "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql",
    "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
    "supabase/migrations/20261209000000_agenda_crons_perdidos_das_branches.sql",
    "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
@@ -69524,6 +69523,7 @@
    "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
    "supabase/migrations/20261209030000_cron_nao_chama_rota_de_evento.sql",
    "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql",
+   "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
@@ -111538,7 +111538,7 @@
   {
    "module": "supabase/migrations",
    "files": 765,
-   "lines": 67119,
+   "lines": 67095,
    "tables": [
     "user_permissions_cache"
    ],
@@ -111638,7 +111638,7 @@
   {
    "module": "supabase/tests",
    "files": 21,
-   "lines": 2435,
+   "lines": 2432,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -312201,10 +312201,6 @@
    ],
    "uses_service_role": true
   },
-  "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql": {
-   "path": "supabase/migrations/20261208540000_conquista_e_conversao_usam_deal_status.sql",
-   "lines": 254
-  },
   "supabase/migrations/20261208541000_territorio_fonte_unica.sql": {
    "path": "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
    "lines": 285,
@@ -312259,6 +312255,10 @@
    "path": "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql",
    "lines": 28
   },
+  "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql": {
+   "path": "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
+   "lines": 230
+  },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
    "lines": 30,
@@ -312291,7 +312291,7 @@
   },
   "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql": {
    "path": "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
-   "lines": 320,
+   "lines": 317,
    "is_test": true,
    "temporal": [
     "VALUES ('Cliente Pos deal_status', 'Produto Pos', 2000.00, 'closed', 'subscription', v_salesperson_id, now() - interval '5 days');",
@@ -314459,10 +314459,22 @@
   }
  },
  "git": {
-  "sha": "fef9bc5b9942b0b220bafb360835a0b6adb61222",
+  "sha": "2bbbe8215535ea75bda5944013ee80ea19dbecac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "2bbbe82",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(db): conquista de territorio e conversao do coaching usam deal_status (#906/#908) (#997)",
+    "files": [
+     "scripts/db-audit/legacy-ledger-versions.txt",
+     "scripts/run-sql-tests.sh",
+     "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
+     "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql"
+    ]
+   },
    {
     "sha": "fef9bc5",
     "date": "2026-12-05",
@@ -314863,21 +314875,20 @@
     "files": [
      "supabase/migrations/20261202140000_mfa_totp_enxerga_pgcrypto.sql"
     ]
-   },
-   {
-    "sha": "7d676be",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(db): vendedor para de escrever o proprio saldo de giros e de forjar login (#888)",
-    "files": [
-     "supabase/migrations/20261202150000_fecha_escrita_de_giro_e_forja_de_login.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     4
+   ],
+   [
+    "scripts/run-sql-tests.sh",
+    3
+   ],
+   [
+    "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
+    2
    ],
    [
     "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
@@ -314912,10 +314923,6 @@
     2
    ],
    [
-    "scripts/run-sql-tests.sh",
-    2
-   ],
-   [
     "supabase/config.toml",
     2
    ],
@@ -314940,19 +314947,15 @@
     2
    ],
    [
+    "scripts/db-audit/legacy-ledger-versions.txt",
+    1
+   ],
+   [
+    "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
+    1
+   ],
+   [
     "src/test/setup.ts",
-    1
-   ],
-   [
-    "vitest.config.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261209020000_estoque_merge_e_comissao.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261209030000_cron_nao_chama_rota_de_evento.sql",
     1
    ]
   ]

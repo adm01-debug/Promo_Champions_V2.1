@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fef9bc5b9942b0b220bafb360835a0b6adb61222",
+  "commit": "2bbbe8215535ea75bda5944013ee80ea19dbecac",
   "branch": "main",
-  "data_commit": "2026-12-05T19:57:46-03:00",
+  "data_commit": "2026-12-06T00:57:01-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "2bbbe82",
+    "data": "2026-12-06",
+    "assunto": "fix(db): conquista de territorio e conversao do coaching usam deal_status (#906/#908) (#997)"
+   },
    {
     "sha": "fef9bc5",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "46f2b39",
     "data": "2026-12-04",
     "assunto": "fix(helpdesk): migration de unique de tickets usa versao livre e nao colide (#963)"
-   },
-   {
-    "sha": "c3eaec1",
-    "data": "2026-12-04",
-    "assunto": "docs(runbook): aponta as duas migrations reais da Race Arena (ex-#930) (#971)"
    }
   ],
-  "arquivos_mudados_7d": 624,
+  "arquivos_mudados_7d": 626,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -234,15 +234,15 @@
     "mudancas": 8
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 8
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 7
    },
    {

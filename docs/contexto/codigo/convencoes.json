@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): conquista de territorio e conversao do coaching usam deal_status (#906/#908) (#997)",
    "fix(config): espera de findBy* deixa de estourar em runner frio (#987)",
    "fix(cron): allowlist em tabela nao e sobrescrita por migration antiga + snapshot (#982)",
    "fix(db): estoque nao baixava, merge_clients e comissao forjavel (#984)",
-   "chore(main): release 1.12.0 (#793)",
-   "docs: auditoria consolidada do que falta para concluir o sistema (05/12) (#981)"
+   "chore(main): release 1.12.0 (#793)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

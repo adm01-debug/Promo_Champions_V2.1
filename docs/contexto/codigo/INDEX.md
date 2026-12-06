@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fef9bc5b9942b0b220bafb360835a0b6adb61222` (2026-12-05T19:57:46-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2bbbe8215535ea75bda5944013ee80ea19dbecac` (2026-12-06T00:57:01-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -622,8 +622,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29037 nós · 81671 arestas · 1295 comunidades · grafo do commit `fef9bc5b`
-- comunidades maiores: Card (719), react (647), Button (569), schema.sql (544), Parcial (501) (495), Skeleton (427), @tanstack/react-query (404), Índice (395), Parcial (325) (323), vitest (284), public (271), getCorsHeaders (245)
+- 29036 nós · 81670 arestas · 1293 comunidades · grafo do commit `2bbbe821`
+- comunidades maiores: schema.sql (573), Parcial (501) (495), Skeleton (381), react (364), cn (361), vitest (351), CardHeader (329), Parcial (325) (323), @tanstack/react-query (320), Input (296), DialogContent (291), Badge (275)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -637,9 +637,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/components/layout/sidebar/sidebarMenuData.ts (9)
 - src/routes/routeAccess.ts (9)
 - CHANGELOG.md (8)
+- scripts/run-sql-tests.sh (8)
 - src/routes/lazyPages.ts (8)
 - AGENTS.md (7)
-- scripts/run-sql-tests.sh (7)
 - supabase/config.toml (7)
 - .github/workflows/pr-checks.yml (6)
 - src/components/admin/AdminQuickLinks.tsx (6)
@@ -811,6 +811,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 ## Últimos commits
+- 2026-12-06 `2bbbe82` fix(db): conquista de territorio e conversao do coaching usam deal_status (#906/#908) (#997)
 - 2026-12-05 `fef9bc5` fix(config): espera de findBy* deixa de estourar em runner frio (#987)
 - 2026-12-05 `c312091` fix(cron): allowlist em tabela nao e sobrescrita por migration antiga + snapshot (#982)
 - 2026-12-05 `1f90a7a` fix(db): estoque nao baixava, merge_clients e comissao forjavel (#984)
@@ -825,7 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `d5e21f8` feat(services): resgata os webhooks de saida com produtor real (fila webhook_outbox) da #884 (#967)
 - 2026-12-05 `d2303d2` fix(obs): resgata o alerta de WAL que nunca disparava (ex-#919) (#969)
 - 2026-12-05 `d748c39` fix(sales): forecast deixa de zerar o score e gate novo barra tabela inexistente (#960)
-- 2026-12-05 `9ebb847` fix(bitrix24): so anuncia autorizado quando o par de tokens novo foi gravado (#978)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

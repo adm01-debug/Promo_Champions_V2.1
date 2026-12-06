@@ -1810,6 +1810,13 @@
    "funcao": "sync_territory_ownership"
   },
   {
+   "nome": "tr_territory_conquest",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "sales",
+   "funcao": "private"
+  },
+  {
    "nome": "tr_update_product_stock",
    "quando": "after",
    "evento": "insert or update",
@@ -37242,6 +37249,7 @@
     "tr_sync_battle_score_sales",
     "tr_sync_bets_sales",
     "tr_sync_territory",
+    "tr_territory_conquest",
     "tr_update_product_stock",
     "tr_victory_sale",
     "trg_auto_assign_lead_on_sale",
