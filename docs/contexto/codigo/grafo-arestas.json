@@ -3032,6 +3032,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/dashboard/SalesForecast.tsx": [
+   "src/components/dashboard/salesForecast.ts",
    "src/components/ui/card.tsx",
    "src/components/ui/tooltip.tsx",
    "src/constants/index.ts",
@@ -3145,6 +3146,9 @@
    "src/components/dashboard/FuturisticSpeedometerDashboard.tsx",
    "src/components/dashboard/PeriodTrendChart.tsx",
    "src/components/dashboard/TrendsChartsPanel.tsx"
+  ],
+  "src/components/dashboard/salesForecast.ts": [
+   "src/constants/index.ts"
   ],
   "src/components/dashboard/widgets/AISalesCoachWidget.tsx": [
    "src/components/ui/card.tsx",

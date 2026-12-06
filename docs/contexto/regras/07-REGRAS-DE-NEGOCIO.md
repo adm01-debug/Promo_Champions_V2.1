@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b9237f0e32` · branch `main` · 2026-12-06 09:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `641f132eb0` · branch `main` · 2026-12-06 10:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2885,8 +2885,6 @@ _nenhum item encontrado_
 | `transition={{ delay: index * 0.1 }}` | `src/components/dashboard/KPIGrid.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/dashboard/MiniLeaderboard.tsx` |
 | `transition={{ delay: idx * 0.1 }}` | `src/components/dashboard/RecentDeals.tsx` |
-| `const confidence = Math.min(95, Math.max(30, 40 + totalDeals * 0.5));` | `src/components/dashboard/SalesForecast.tsx` |
-| `forecast: Math.round(weightedTotal + closedTotal * 0.15),` | `src/components/dashboard/SalesForecast.tsx` |
 | `94% CONFIDENCE` | `src/components/dashboard/StatCard.tsx` |
 | `delay: 0.3 + index * 0.1,` | `src/components/dashboard/TopProducts.tsx` |
 | `delay: index * 0.5,` | `src/components/dashboard/TopProducts.tsx` |
@@ -3086,7 +3084,9 @@ _nenhum item encontrado_
 | `* Default `1` (≈68% de cobertura). Presets úteis:` | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | `* INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50%` | `src/lib/analytics.ts` |
 | `* 20 – 40% → saudável (warning)` | `src/lib/markupHelpers.ts` |
-| … +83 linhas — lista completa em `context.json` | |
+| `* < 20% → crítico (destructive)` | `src/lib/markupHelpers.ts` |
+| `* >= 40% → excelente (success)` | `src/lib/markupHelpers.ts` |
+| … +81 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -3717,6 +3717,7 @@ _nenhum item encontrado_
 | 20 | `src/components/dashboard/FuturisticSpeedometerDashboard.tsx` |
 | 30 | `src/components/dashboard/IntegrationStatusPanel.tsx` |
 | 5 | `src/components/dashboard/RecentDeals.tsx` |
+| 3 | `src/components/dashboard/SalesForecast.tsx` |
 | 5 | `src/components/dashboard/widgets/CalendarPreviewWidget.tsx` |
 | 6 | `src/components/dashboard/widgets/RecentActivitiesWidget.tsx` |
 | 5 | `src/components/dashboard/widgets/TopDealsWidget.tsx` |
@@ -3995,8 +3996,7 @@ _nenhum item encontrado_
 | 500 | `supabase/functions/ranking-api/index.ts` |
 | 50000 | `supabase/functions/recompute-stage-baselines/index.ts` |
 | 1000 | `supabase/functions/renewal-automation/index.ts` |
-| 500 | `supabase/functions/report-embed-public/index.ts` |
-| … +43 linhas — lista completa em `context.json` | |
+| … +44 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4410,7 +4410,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2514 testes em 339 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2526 testes em 340 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4464,6 +4464,7 @@ _nenhum item encontrado_
 | `src/lib/validators/brSchemas.test.ts` | 13 | brPhoneField · aceita campo vazio (opcional):  · brCpfOrCnpjField · aceita documento válido: %s … |
 | `supabase/functions/_shared/retry-policy.test.ts` | 13 | erros permanentes são reconhecidos · erros transitórios não são permanentes · já enviado é ignorado · sem erro é ignorado … |
 | `tests/e2e/pages-sales-commerce.spec.ts` | 13 | Orçamentos — CPQ Engine · carrega heading  · title da página correto · mostra filtros de status … |
+| `src/components/dashboard/salesForecast.test.ts` | 12 | projecaoPonderada · pondera cada negócio aberto pela probabilidade do estágio · ignora won, closed e cancelled, que a consulta antiga deixava passar · não soma 15% da receita ganha histórica … |
 | `src/components/sales/cadence/CadenceTemplateManager.test.tsx` | 12 | CadenceTemplateManager (message_templates) · mostra estado vazio sem template fictício · mostra erro com opção de tentar novamente · lista os templates reais do banco … |
 | `src/hooks/useUnsavedDialogGuard.test.ts` | 12 | useUnsavedDialogGuard · sem nada digitado, fecha direto e não pergunta · com dado digitado, clique fora NÃO fecha o diálogo · sem dado digitado, clique fora fecha normalmente (comportamento do Radix) … |
 | `src/hooks/useUserRoles.test.ts` | 12 | pickHighestRole · o papel desconhecido do caso vem antes de admin na ordenacao · escolhe admin entre admin e salesperson · ignora papel fora da lista conhecida que viria antes de admin no alfabeto … |
@@ -4713,8 +4714,7 @@ _nenhum item encontrado_
 | `src/components/pricing/RevenueLeakageCard.test.tsx` | 2 | RevenueLeakageCard · leva às vendas com markup crítico em vez de só exibir um toast |
 | `src/components/reports/EmailReportConfig.test.tsx` | 2 | EmailReportConfig — primeira configuração · insere com user_id do usuário logado (RLS exige user_id = auth.uid()) |
 | `src/components/sequences/SequenceStepCard.test.tsx` | 2 | SequenceStepCard — nome acessível dos botões de ícone · editar e excluir são encontráveis pelo nome, como um leitor de tela faria |
-| `src/hooks/useClientsNeedingContact.test.tsx` | 2 | useClientsNeedingContact · particiona a busca de contatos para carteiras grandes |
-| … +39 linhas — lista completa em `context.json` | | |
+| … +40 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5023,6 +5023,7 @@ _nenhum item encontrado_
 | Era "Validar Health Score": não existe validação de health de conta | `src/components/customer-success/CustomerSuccessHub.tsx` |
 | envio de email estava parado. Sem permissao de leitura, nao ha o que exibir. | `src/components/dashboard/IntegrationStatusPanel.tsx` |
 | Enquanto o papel nao resolve, e para quem nao pode ler os logs, nao renderiza | `src/components/dashboard/IntegrationStatusPanel.tsx` |
+| (probabilidade 1) e cancelled, inflando a projeção com negócio já fechado. | `src/components/dashboard/salesForecast.ts` |
 | Generate 7-day mini heatmap data (must be before early returns) | `src/components/gamification/StreakWidget.tsx` |
 | * Quando a tela PODE celebrar — e quando não pode. | `src/components/gamification/decidirCelebracao.ts` |
 | `payload.old` **somente a chave primária** — `total_xp` vem `undefined`. | `src/components/gamification/decidirCelebracao.ts` |
@@ -5294,5 +5295,4 @@ _nenhum item encontrado_
 | Phase 1: run all rule-match RPCs in parallel (was sequential per saleId) | `supabase/functions/auto-enroll-cadence/index.ts` |
 | Falha na consulta da regra NÃO é "nenhuma regra casou": antes as duas | `supabase/functions/auto-enroll-cadence/index.ts` |
 | esconde erro de banco atrás de um resultado de negócio. | `supabase/functions/auto-enroll-cadence/index.ts` |
-| Por que nenhuma venda foi inscrita? Sem isto, "nenhuma regra casou" e | `supabase/functions/auto-enroll-cadence/index.ts` |
-| … +264 linhas — lista completa em `context.json` | |
+| … +265 linhas — lista completa em `context.json` | |

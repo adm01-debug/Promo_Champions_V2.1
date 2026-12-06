@@ -22273,7 +22273,7 @@
     "snapshot_id->forecast_snapshots"
    ],
    "criada_em": "20260418123911_58f252ff-e7e8-4938-8e82-8b83bfdedb14.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "compute-forecast-accuracy"
    ],

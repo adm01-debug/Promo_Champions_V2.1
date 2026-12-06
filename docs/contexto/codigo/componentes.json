@@ -6465,10 +6465,11 @@
     "SalesForecast"
    ],
    "export_default": null,
-   "linhas": 208,
+   "linhas": 229,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [
+    "forecast_accuracy",
     "sales"
    ],
    "edges": [],

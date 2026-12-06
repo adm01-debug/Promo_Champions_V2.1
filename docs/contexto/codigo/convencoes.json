@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (289)",
+   "co-localizado (*.test) (290)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): previsao de vendas usa pipeline aberto e acuracia medida (#1033)",
    "fix(ui): duelo de atividades projeta atividades reais em vez de fator inventado (#1031)",
    "fix(ui): remove selos de versao e nota 10/10 inventados (#1032)",
    "fix(ui): comparativo semanal mostra carregando e erro em vez de numeros fixos (#1030)",
-   "fix(ui): heatmap de sazonalidade calcula o pico em vez de afirmar 3.4x (#1029)",
-   "fix(ui): barra da temporada usa as datas reais da temporada (#1027)"
+   "fix(ui): heatmap de sazonalidade calcula o pico em vez de afirmar 3.4x (#1029)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
