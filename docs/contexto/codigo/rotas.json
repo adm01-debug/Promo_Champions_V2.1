@@ -10157,6 +10157,7 @@
     "useContext",
     "useDailyMetrics",
     "useEffect",
+    "useHistoricalBenchmark",
     "useLocation",
     "useMemo",
     "useNavigationType",
@@ -10169,6 +10170,7 @@
     "useState"
    ],
    "hooks_locais": [
+    "useHistoricalBenchmark",
     "useReducedMotion",
     "useReportMetrics",
     "useSales"
@@ -10180,12 +10182,14 @@
     "products",
     "sales"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "get_historical_benchmark"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,

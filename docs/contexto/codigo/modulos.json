@@ -539,13 +539,13 @@
   },
   {
    "modulo": "components/analytics",
-   "arquivos": 53,
+   "arquivos": 54,
    "testes": 5,
-   "linhas": 10712,
+   "linhas": 10831,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 50,
+   "componentes": 51,
    "hooks_locais": [
     "useABCAnalysis",
     "useActivityTrend",
@@ -561,6 +561,7 @@
     "useDemandForecast",
     "useEmailMetrics",
     "useFunnelData",
+    "useHistoricalBenchmark",
     "useIdleTimeout",
     "useIncrementObjectionUsage",
     "useIndexEntity",
@@ -616,7 +617,8 @@
    ],
    "rpcs": [
     "compute_salesperson_retention_cohort",
-    "get_current_salesperson_id"
+    "get_current_salesperson_id",
+    "get_historical_benchmark"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -659,6 +661,7 @@
     "constants",
     "contexts",
     "hooks",
+    "hooks/analytics",
     "hooks/bi",
     "hooks/dashboard",
     "hooks/deal-intelligence",
@@ -4644,6 +4647,7 @@
     "useGamifiedProfile",
     "useGenerateBriefing",
     "useGoalsDashboard",
+    "useHistoricalBenchmark",
     "useHourlySuccessProbability",
     "useI18n",
     "useICPByClientName",
@@ -5095,6 +5099,7 @@
     "get_current_salesperson_id",
     "get_dashboard_kpis",
     "get_dialer_queue_stats",
+    "get_historical_benchmark",
     "get_industry_benchmark_stats",
     "get_industry_seasonality",
     "get_industry_top_products",
@@ -5650,6 +5655,7 @@
     "useGamifiedProfile",
     "useGenerateBriefing",
     "useGoalsDashboard",
+    "useHistoricalBenchmark",
     "useHourlySuccessProbability",
     "useI18n",
     "useICPByClientName",
@@ -6107,6 +6113,7 @@
     "get_current_salesperson_id",
     "get_dashboard_kpis",
     "get_dialer_queue_stats",
+    "get_historical_benchmark",
     "get_industry_benchmark_stats",
     "get_industry_seasonality",
     "get_industry_top_products",
@@ -9013,6 +9020,7 @@
     "useGamifiedProfile",
     "useGenerateBriefing",
     "useGoalsDashboard",
+    "useHistoricalBenchmark",
     "useHourlySuccessProbability",
     "useI18n",
     "useICPByClientName",
@@ -9477,6 +9485,7 @@
     "get_current_salesperson_id",
     "get_dashboard_kpis",
     "get_dialer_queue_stats",
+    "get_historical_benchmark",
     "get_industry_benchmark_stats",
     "get_industry_seasonality",
     "get_industry_top_products",
@@ -11989,6 +11998,52 @@
    "pacotes_externos": [
     "@tanstack/react-query",
     "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/analytics",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 73,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useHistoricalBenchmark"
+   ],
+   "hooks_definidos": [
+    "useHistoricalBenchmark"
+   ],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [
+    "get_historical_benchmark"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": [
+     "get_historical_benchmark"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/analytics"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query"
    ]
   },
   {
@@ -16158,6 +16213,7 @@
     "hooks/admin",
     "hooks/admin-tasks",
     "hooks/agents",
+    "hooks/analytics",
     "hooks/assistant",
     "hooks/auth",
     "hooks/automation",
@@ -16921,7 +16977,7 @@
    "modulo": "pages",
    "arquivos": 165,
    "testes": 17,
-   "linhas": 41334,
+   "linhas": 41337,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -17574,6 +17630,7 @@
     "useGlobalSeasonality",
     "useGlobalSendTimeStats",
     "useGoalsDashboard",
+    "useHistoricalBenchmark",
     "useHourlySuccessProbability",
     "useI18n",
     "useICPByClientName",
@@ -18518,6 +18575,7 @@
     "get_dialer_queue_stats",
     "get_engagement_leaderboard",
     "get_global_send_time_stats",
+    "get_historical_benchmark",
     "get_industry_benchmark_stats",
     "get_industry_seasonality",
     "get_industry_top_products",
@@ -19494,6 +19552,7 @@
     "useGlobalSeasonality",
     "useGlobalSendTimeStats",
     "useGoalsDashboard",
+    "useHistoricalBenchmark",
     "useHourlySuccessProbability",
     "useI18n",
     "useICPByClientName",
@@ -20501,6 +20560,7 @@
     "get_dialer_queue_stats",
     "get_engagement_leaderboard",
     "get_global_send_time_stats",
+    "get_historical_benchmark",
     "get_industry_benchmark_stats",
     "get_industry_seasonality",
     "get_industry_top_products",

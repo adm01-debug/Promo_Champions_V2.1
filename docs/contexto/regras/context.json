@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ef5a51e771e18d40ecd6ea532dce20d8d603ef12",
+  "sha": "6a38e46604630376977b3cd51f6c451beebf14bd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 08:16 UTC",
-  "files_total": 3984,
-  "code_files": 3600,
-  "code_lines": 519612
+  "generated_at": "2026-12-06 08:21 UTC",
+  "files_total": 3987,
+  "code_files": 3603,
+  "code_lines": 519920
  },
  "version": "1.3.2",
- "facts_hash": "7f729ceb1b545a47",
+ "facts_hash": "6d373f03ae474683",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,8 +435,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1465,
-   ".ts": 1261,
+   ".tsx": 1467,
+   ".ts": 1262,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -97311,8 +97311,10 @@
      "sales"
     ],
     "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 21
+    "rpc_transitive": [
+     "get_historical_benchmark"
+    ],
+    "deps_count": 23
    },
    {
     "path": "",
@@ -105719,7 +105721,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1296,
+  "components_count": 1297,
   "hooks": [
    {
     "name": "useContacts",
@@ -106044,6 +106046,10 @@
    {
     "name": "useStartAgentRun",
     "file": "src/hooks/agents/useStartAgentRun.ts"
+   },
+   {
+    "name": "useHistoricalBenchmark",
+    "file": "src/hooks/analytics/useHistoricalBenchmark.ts"
    },
    {
     "name": "useBriefingHistory",
@@ -109796,8 +109802,8 @@
   },
   {
    "module": "src/components",
-   "files": 1296,
-   "lines": 202702,
+   "files": 1297,
+   "lines": 202821,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110132,8 +110138,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 606,
-   "lines": 71916,
+   "files": 608,
+   "lines": 72102,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110780,7 +110786,7 @@
   {
    "module": "src/pages",
    "files": 200,
-   "lines": 48584,
+   "lines": 48587,
    "tables": [
     "achievements",
     "activities",
@@ -119449,6 +119455,9 @@
     "src/hooks/engagement/useSendTimeOptimization.ts",
     "supabase/functions/schedule-optimal-send/index.ts",
     "supabase/functions/send-time-optimizer/index.ts"
+   ],
+   "get_historical_benchmark": [
+    "src/hooks/analytics/useHistoricalBenchmark.ts"
    ],
    "get_industry_benchmark_stats": [
     "src/hooks/bi/useClientVsIndustry.ts",
@@ -167465,6 +167474,42 @@
    {
     "file": "src/hooks/admin/useQuoteToSaleInvariants.test.ts",
     "name": "valor negativo de gap nao vira problema (a view usa GREATEST com 0)"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "useHistoricalBenchmark"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "converte o jsonb da RPC em receita, negócios e variação"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "não consulta enquanto o período não estiver completo"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "propaga o erro de RLS para a mensagem de permissão"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "interpretarComparativo"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "devolve null quando a RPC não retorna objeto"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "zera campos ausentes em vez de produzir NaN"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "mensagemDeErro"
+   },
+   {
+    "file": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+    "name": "usa mensagem genérica para falhas que não são de permissão"
    },
    {
     "file": "src/hooks/assistant/usePersonalAssistantHelpers.test.ts",
@@ -242804,6 +242849,13 @@
     "* 0% → muted, 100% → primary."
    ]
   },
+  "src/components/analytics/ComparativoPeriodoCard.tsx": {
+   "path": "src/components/analytics/ComparativoPeriodoCard.tsx",
+   "lines": 119,
+   "exports": [
+    "const ComparativoPeriodoCard"
+   ]
+  },
   "src/components/analytics/CompetencyRadar.tsx": {
    "path": "src/components/analytics/CompetencyRadar.tsx",
    "lines": 241,
@@ -268887,6 +268939,38 @@
     "useStartAgentRun"
    ]
   },
+  "src/hooks/analytics/useHistoricalBenchmark.test.tsx": {
+   "path": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+   "lines": 113,
+   "is_test": true,
+   "tests": [
+    "useHistoricalBenchmark",
+    "converte o jsonb da RPC em receita, negócios e variação",
+    "não consulta enquanto o período não estiver completo",
+    "propaga o erro de RLS para a mensagem de permissão",
+    "interpretarComparativo",
+    "devolve null quando a RPC não retorna objeto",
+    "zera campos ausentes em vez de produzir NaN",
+    "mensagemDeErro",
+    "usa mensagem genérica para falhas que não são de permissão"
+   ]
+  },
+  "src/hooks/analytics/useHistoricalBenchmark.ts": {
+   "path": "src/hooks/analytics/useHistoricalBenchmark.ts",
+   "lines": 73,
+   "exports": [
+    "interface ComparativoDePeriodo",
+    "function mensagemDeErro",
+    "function interpretarComparativo",
+    "function useHistoricalBenchmark"
+   ],
+   "rpc": [
+    "get_historical_benchmark"
+   ],
+   "hooks": [
+    "useHistoricalBenchmark"
+   ]
+  },
   "src/hooks/assistant/useBriefingHistory.ts": {
    "path": "src/hooks/assistant/useBriefingHistory.ts",
    "lines": 39,
@@ -286336,7 +286420,7 @@
   },
   "src/pages/Relatorios.tsx": {
    "path": "src/pages/Relatorios.tsx",
-   "lines": 329,
+   "lines": 332,
    "exports": [
     "default Relatorios"
    ],
@@ -314854,10 +314938,22 @@
   }
  },
  "git": {
-  "sha": "ef5a51e771e18d40ecd6ea532dce20d8d603ef12",
+  "sha": "6a38e46604630376977b3cd51f6c451beebf14bd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6a38e46",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(bi): comparativo com o período anterior nos relatórios (#1024)",
+    "files": [
+     "src/components/analytics/ComparativoPeriodoCard.tsx",
+     "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+     "src/hooks/analytics/useHistoricalBenchmark.ts",
+     "src/pages/Relatorios.tsx"
+    ]
+   },
    {
     "sha": "ef5a51e",
     "date": "2026-12-06",
@@ -315267,15 +315363,6 @@
     "files": [
      "supabase/functions/_shared/cron-job-auth.ts"
     ]
-   },
-   {
-    "sha": "46f2b39",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(helpdesk): migration de unique de tickets usa versao livre e nao colide (#963)",
-    "files": [
-     "supabase/migrations/20261208160000_support_tickets_unique_nao_parcial.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -315348,15 +315435,15 @@
     2
    ],
    [
-    "src/components/sales/CorrigirNegocioDialog.tsx",
+    "src/components/analytics/ComparativoPeriodoCard.tsx",
     1
    ],
    [
-    "src/components/sales/SaleHUDCard.tsx",
+    "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
     1
    ],
    [
-    "src/hooks/sales/useUpdateOwnSale.test.tsx",
+    "src/hooks/analytics/useHistoricalBenchmark.ts",
     1
    ]
   ]

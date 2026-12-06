@@ -51184,6 +51184,11 @@
    "usada_em": 3
   },
   {
+   "nome": "get_historical_benchmark",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_industry_benchmark_stats",
    "definida": true,
    "usada_em": 2

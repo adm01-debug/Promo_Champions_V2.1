@@ -1,16 +1,16 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2454,
- "arestas": 10038,
+ "nos": 2456,
+ "arestas": 10046,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 724
+   "importado_por": 725
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 571
+   "importado_por": 572
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -22,11 +22,11 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 395
+   "importado_por": 396
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 326
+   "importado_por": 327
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/lib/money.ts",
-   "importado_por": 193
+   "importado_por": 194
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
@@ -291,7 +291,7 @@
   {
    "modulo": "integrations/supabase",
    "depende_de": 0,
-   "importado_por": 100
+   "importado_por": 101
   },
   {
    "modulo": "contexts",
@@ -334,12 +334,12 @@
    "importado_por": 20
   },
   {
-   "modulo": "components/admin",
-   "depende_de": 15,
+   "modulo": "components/analytics",
+   "depende_de": 16,
    "importado_por": 5
   },
   {
-   "modulo": "components/analytics",
+   "modulo": "components/admin",
    "depende_de": 15,
    "importado_por": 5
   },

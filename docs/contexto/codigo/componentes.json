@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1313,
+ "total": 1314,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -1838,6 +1838,22 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/analytics/ComparativoPeriodoCard.tsx",
+   "exports": [
+    "ComparativoPeriodoCard"
+   ],
+   "export_default": null,
+   "linhas": 119,
+   "dominio": "components/analytics",
+   "hooks_locais": [
+    "useHistoricalBenchmark"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -16083,7 +16099,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 724,
+   "usado_por": 725,
    "orfao": false
   },
   {
@@ -16470,7 +16486,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 326,
+   "usado_por": 327,
    "orfao": false
   },
   {
@@ -20444,7 +20460,7 @@
     "Relatorios"
    ],
    "export_default": "Relatorios",
-   "linhas": 329,
+   "linhas": 332,
    "dominio": "pages",
    "hooks_locais": [
     "useReportMetrics"

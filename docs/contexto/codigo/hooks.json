@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 501,
+ "total": 502,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -1041,6 +1041,28 @@
     "src/components/agents/AgentLauncherDialog.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/analytics/useHistoricalBenchmark.ts",
+   "hooks_exportados": [
+    "useHistoricalBenchmark"
+   ],
+   "linhas": 73,
+   "dominio": "hooks/analytics",
+   "tabelas": [],
+   "rpcs": [
+    "get_historical_benchmark"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/analytics/ComparativoPeriodoCard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/assistant/useBriefingHistory.ts",

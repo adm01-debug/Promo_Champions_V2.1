@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 378,
+ "total": 379,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 292
+  "unit": 293
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 278
+   "arquivos": 279
   },
   {
    "padrao": "tests/",
@@ -1095,6 +1095,15 @@
     "src/hooks/admin/useQuoteToSaleInvariants.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/hooks/analytics/useHistoricalBenchmark.test.tsx",
+   "tipo": "unit",
+   "linhas": 113,
+   "testa": [
+    "src/hooks/analytics/useHistoricalBenchmark.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/hooks/assistant/usePersonalAssistantHelpers.test.ts",
@@ -3285,6 +3294,7 @@
   "src/hooks/admin/rankingApiCatalog.ts": 1,
   "src/hooks/admin/useApprovalWorkflows.ts": 1,
   "src/hooks/admin/useQuoteToSaleInvariants.ts": 2,
+  "src/hooks/analytics/useHistoricalBenchmark.ts": 1,
   "src/hooks/assistant/usePersonalAssistantHelpers.ts": 1,
   "src/hooks/auth/useMfaEnforcement.ts": 1,
   "src/hooks/automation/useAutomationWorkflows.ts": 1,
