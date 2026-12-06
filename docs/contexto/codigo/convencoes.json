@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (296)",
+   "co-localizado (*.test) (297)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: proximo melhor negocio nao recomenda venda fechada nem cancelada (#1043)",
    "fix: painel de SLA conta so negocio aberto, sem ganho nem perdido (#1042)",
    "fix: tela de contas estrategicas separa falha de leitura de base vazia (#1041)",
    "fix: tela de Estoque distingue falha de leitura de estoque zerado (#1040)",
-   "fix: tela de Orcamentos distingue falha de carga de lista vazia (#1039)",
-   "fix: tela de Clientes distingue falha de consulta de base vazia (#1038)"
+   "fix: tela de Orcamentos distingue falha de carga de lista vazia (#1039)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

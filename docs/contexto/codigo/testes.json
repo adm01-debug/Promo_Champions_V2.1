@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 396,
+ "total": 397,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 310
+  "unit": 311
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 296
+   "arquivos": 297
   },
   {
    "padrao": "tests/",
@@ -2021,6 +2021,15 @@
    "casos": 9
   },
   {
+   "arquivo": "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+   "tipo": "unit",
+   "linhas": 58,
+   "testa": [
+    "src/hooks/win-loss/useNextBestWinLossDeal.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/hooks/win-loss/useSentimentTrend.test.tsx",
    "tipo": "unit",
    "linhas": 106,
@@ -3564,6 +3573,7 @@
   "src/hooks/useWeeklyComparison.ts": 1,
   "src/hooks/voice/transcricaoNoServidor.ts": 1,
   "src/hooks/webhooks/useWebhookAllowedDomains.ts": 1,
+  "src/hooks/win-loss/useNextBestWinLossDeal.ts": 1,
   "src/hooks/win-loss/useSentimentTrend.ts": 1,
   "src/hooks/win-loss/useWinLossAggregations.ts": 1,
   "src/hooks/win-loss/useWinLossData.ts": 1,
@@ -4160,7 +4170,6 @@
    "src/hooks/win-loss/useInsightExplanation.ts",
    "src/hooks/win-loss/useInsightsImpact.ts",
    "src/hooks/win-loss/useInsightTaskCreation.ts",
-   "src/hooks/win-loss/useNextBestWinLossDeal.ts",
    "src/hooks/win-loss/usePreviousPeriodKpis.ts",
    "src/hooks/win-loss/useReplayAudit.ts",
    "src/hooks/win-loss/useReplayInvocations.ts",

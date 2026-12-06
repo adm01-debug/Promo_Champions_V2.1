@@ -9972,6 +9972,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/win-loss/useNextBestWinLossDeal.ts": [
+   "src/constants/index.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/win-loss/usePreviousPeriodKpis.ts": [

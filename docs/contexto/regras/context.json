@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "018af19ce1320d189304c7bf609cf5d9223ca01c",
+  "sha": "ffb12d16c642ceb39a1c11d9f9d9361a05679eff",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 13:13 UTC",
-  "files_total": 4013,
-  "code_files": 3629,
-  "code_lines": 522506
+  "generated_at": "2026-12-06 13:19 UTC",
+  "files_total": 4014,
+  "code_files": 3630,
+  "code_lines": 522582
  },
  "version": "1.3.2",
- "facts_hash": "1a5db66966e1e64c",
+ "facts_hash": "083a39d1af98e0d4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -436,7 +436,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1477,
-   ".ts": 1278,
+   ".ts": 1279,
    ".sql": 789,
    ".mjs": 75,
    ".js": 6,
@@ -110186,8 +110186,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 614,
-   "lines": 72947,
+   "files": 615,
+   "lines": 73023,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -127641,6 +127641,10 @@
    {
     "file": "src/hooks/win-loss/replayValidationDiagnostics.ts",
     "text": "production no-console rule. In production it's a no-op aside from"
+   },
+   {
+    "file": "src/hooks/win-loss/useNextBestWinLossDeal.ts",
+    "text": "* Status elegiveis para a recomendacao: apenas negocio aberto."
    },
    {
     "file": "src/hooks/win-loss/useWebhookTimeline.ts",
@@ -161622,7 +161626,7 @@
    },
    {
     "file": "src/hooks/win-loss/useNextBestWinLossDeal.ts",
-    "line": "(Date.now() - new Date(row.updated_at).getTime()) / (1000 * 60 * 60 * 24)"
+    "line": "(agora.getTime() - new Date(row.updated_at).getTime()) / (1000 * 60 * 60 * 24)"
    },
    {
     "file": "src/hooks/win-loss/useWebhookAlertHistory.ts",
@@ -169639,6 +169643,34 @@
    {
     "file": "src/hooks/webhooks/useWebhookAllowedDomains.test.tsx",
     "name": "remove pelo id"
+   },
+   {
+    "file": "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+    "name": "STATUS_ELEGIVEIS_PARA_PROXIMO_MELHOR"
+   },
+   {
+    "file": "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+    "name": "nao recomenda negocio fechado nem cancelado"
+   },
+   {
+    "file": "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+    "name": "mantem as etapas abertas elegiveis"
+   },
+   {
+    "file": "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+    "name": "montarProximoMelhorNegocio"
+   },
+   {
+    "file": "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+    "name": "devolve null sem venda elegivel"
+   },
+   {
+    "file": "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+    "name": "conta os dias parados a partir do updated_at"
+   },
+   {
+    "file": "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+    "name": "usa zero dia e rotulo neutro quando faltam updated_at e categoria"
    },
    {
     "file": "src/hooks/win-loss/useSentimentTrend.test.tsx",
@@ -281997,10 +282029,28 @@
     "100"
    ]
   },
+  "src/hooks/win-loss/useNextBestWinLossDeal.test.ts": {
+   "path": "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+   "lines": 58,
+   "is_test": true,
+   "tests": [
+    "STATUS_ELEGIVEIS_PARA_PROXIMO_MELHOR",
+    "nao recomenda negocio fechado nem cancelado",
+    "mantem as etapas abertas elegiveis",
+    "montarProximoMelhorNegocio",
+    "devolve null sem venda elegivel",
+    "conta os dias parados a partir do updated_at",
+    "usa zero dia e rotulo neutro quando faltam updated_at e categoria"
+   ]
+  },
   "src/hooks/win-loss/useNextBestWinLossDeal.ts": {
    "path": "src/hooks/win-loss/useNextBestWinLossDeal.ts",
-   "lines": 67,
+   "lines": 85,
    "exports": [
+    "interface NextBestWLDeal",
+    "interface SaleRow",
+    "const STATUS_ELEGIVEIS_PARA_PROXIMO_MELHOR",
+    "function montarProximoMelhorNegocio",
     "function useNextBestWinLossDeal"
    ],
    "tables": [
@@ -282021,11 +282071,14 @@
      "updated_at"
     ]
    },
+   "rule_comments": [
+    "* Status elegiveis para a recomendacao: apenas negocio aberto."
+   ],
    "hooks": [
     "useNextBestWinLossDeal"
    ],
    "temporal": [
-    "(Date.now() - new Date(row.updated_at).getTime()) / (1000 * 60 * 60 * 24)"
+    "(agora.getTime() - new Date(row.updated_at).getTime()) / (1000 * 60 * 60 * 24)"
    ],
    "pagination": [
     "1"
@@ -316074,10 +316127,20 @@
   }
  },
  "git": {
-  "sha": "018af19ce1320d189304c7bf609cf5d9223ca01c",
+  "sha": "ffb12d16c642ceb39a1c11d9f9d9361a05679eff",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ffb12d1",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: proximo melhor negocio nao recomenda venda fechada nem cancelada (#1043)",
+    "files": [
+     "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+     "src/hooks/win-loss/useNextBestWinLossDeal.ts"
+    ]
+   },
    {
     "sha": "018af19",
     "date": "2026-12-06",
@@ -316425,82 +316488,6 @@
      "docs/auditoria/auditoria-consolidada-2026-12-05/quebrado-agora.md",
      "docs/auditoria/auditoria-consolidada-2026-12-05/refutados.csv"
     ]
-   },
-   {
-    "sha": "b7d0d38",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "feat: resgata a pilha de 11 PRs do agente (MFA SMS, ai-gateway, secrets-health, Bitrix fora do cron, etapa 26) (#965)",
-    "files": [
-     ".github/workflows/ci-failure-alert.yml",
-     "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
-     "docs/SECURITY.md",
-     "docs/estado/policies-snapshot.json",
-     "docs/execucao/PROFILING_SALES_2026-12-06.md",
-     "docs/execucao/STATUS_100_ETAPAS_2026-08-30.md",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/check-rls-policies-diff.mjs",
-     "scripts/check-rls-policies-diff.test.mjs",
-     "scripts/check-service-role-usage.mjs",
-     "scripts/run-sql-tests.sh",
-     "scripts/service-role-baseline.json",
-     "src/components/layout/sidebar/sidebarMenuData.ts",
-     "src/components/security/MFAVerification.tsx",
-     "src/hooks/useMFA.test.ts",
-     "src/hooks/useMFA.ts",
-     "src/pages/AdminSaudeSecrets.tsx",
-     "src/routes/AppRoutes.tsx",
-     "src/routes/lazyPages.ts",
-     "src/routes/routeAccess.ts",
-     "supabase/config.toml",
-     "supabase/functions/_shared/ai-gateway.ts",
-     "supabase/functions/_shared/ai-gateway_test.ts",
-     "supabase/functions/_shared/auth-client.ts",
-     "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
-     "supabase/functions/ai-agent-orchestrator/index.ts",
-     "supabase/functions/ai-copilot/index.ts",
-     "supabase/functions/analyze-call/index.ts",
-     "supabase/functions/analyze-conversation/index.ts",
-     "supabase/functions/analyze-pipeline-coverage/index.ts",
-     "supabase/functions/calculate-deal-health/index.ts",
-     "supabase/functions/calibrate-win-probability/index.ts",
-     "supabase/functions/coaching-session-prep/index.ts",
-     "supabase/functions/cron-failure-alerter/index.test.ts",
-     "supabase/functions/customer-success-360/index.ts",
-     "supabase/functions/customer-success-hub/index.ts",
-     "supabase/functions/detect-critical-moments/index.ts",
-     "supabase/functions/diarize-call-recording/index.ts",
-     "supabase/functions/email-composer-bulk/index.ts",
-     "supabase/functions/extract-committee-from-call/index.ts",
-     "supabase/functions/extract-deal-stakeholders/index.ts",
-     "supabase/functions/forecast-narrative/index.ts",
-     "supabase/functions/generate-coaching-actions/index.ts",
-     "supabase/functions/generate-revenue-forecast/index.ts",
-     "supabase/functions/mfa-sms-code/index.ts",
-     "supabase/functions/nlq-query/index.ts",
-     "supabase/functions/predictive-scoring-explain/index.ts",
-     "supabase/functions/purchase-intelligence-forecast/index.ts",
-     "supabase/functions/qbr-generator/index.ts",
-     "supabase/functions/sales-assistant-chat/index.ts",
-     "supabase/functions/secrets-health/index.ts",
-     "supabase/functions/summarize-call-recording/index.ts",
-     "supabase/functions/webhook-outbox-drain/index.ts",
-     "supabase/migrations/20261120000000_t15_multichannel_retry.sql",
-     "supabase/migrations/20261121000000_fix_search_path_similarity_e_pgvector.sql",
-     "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
-     "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
-     "supabase/migrations/20261209011000_profiling_sales_triggers_redundantes.sql",
-     "supabase/migrations/20261209012000_auto_enroll_sem_regra_vira_log.sql",
-     "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
-     "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
-     "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
-     "supabase/tests/auto_enroll_log_assertions.sql",
-     "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
-     "supabase/tests/internal_edge_job_allowlist_assertions.sql",
-     "supabase/tests/sales_trigger_profile_assertions.sql",
-     "tests/e2e/helpers/quote-to-sale-fixtures.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -316517,28 +316504,12 @@
     2
    ],
    [
-    "scripts/run-sql-tests.sh",
-    2
+    "src/hooks/win-loss/useNextBestWinLossDeal.test.ts",
+    1
    ],
    [
-    "supabase/migrations/20261209013000_bitrix24_sai_do_cron.sql",
-    2
-   ],
-   [
-    "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
-    2
-   ],
-   [
-    "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
-    2
-   ],
-   [
-    "docs/estado/policies-snapshot.json",
-    2
-   ],
-   [
-    "package.json",
-    2
+    "src/hooks/win-loss/useNextBestWinLossDeal.ts",
+    1
    ],
    [
     "src/hooks/useDealSLAs.test.ts",
@@ -316582,6 +316553,22 @@
    ],
    [
     "src/components/analytics/emailEngagementFunnel.ts",
+    1
+   ],
+   [
+    "src/pages/EmailAnalyticsPage.tsx",
+    1
+   ],
+   [
+    "src/components/dashboard/widgets/PipelineFunnelWidget.tsx",
+    1
+   ],
+   [
+    "src/components/dashboard/widgets/pipelineFunnel.test.ts",
+    1
+   ],
+   [
+    "src/components/dashboard/widgets/pipelineFunnel.ts",
     1
    ]
   ]

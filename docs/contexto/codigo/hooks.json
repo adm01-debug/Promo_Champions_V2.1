@@ -12155,7 +12155,7 @@
    "hooks_exportados": [
     "useNextBestWinLossDeal"
    ],
-   "linhas": 67,
+   "linhas": 85,
    "dominio": "hooks/win-loss",
    "tabelas": [
     "sales"
@@ -12170,7 +12170,7 @@
    "usado_por_arquivos": [
     "src/components/win-loss/NextBestWinLossCard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/win-loss/usePreviousPeriodKpis.ts",

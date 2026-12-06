@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "018af19ce1320d189304c7bf609cf5d9223ca01c",
+  "commit": "ffb12d16c642ceb39a1c11d9f9d9361a05679eff",
   "branch": "main",
-  "data_commit": "2026-12-06T13:12:26Z",
+  "data_commit": "2026-12-06T13:18:48Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ffb12d1",
+    "data": "2026-12-06",
+    "assunto": "fix: proximo melhor negocio nao recomenda venda fechada nem cancelada (#1043)"
+   },
    {
     "sha": "018af19",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "2bbbe82",
     "data": "2026-12-06",
     "assunto": "fix(db): conquista de territorio e conversao do coaching usam deal_status (#906/#908) (#997)"
-   },
-   {
-    "sha": "fef9bc5",
-    "data": "2026-12-05",
-    "assunto": "fix(config): espera de findBy* deixa de estourar em runner frio (#987)"
    }
   ],
-  "arquivos_mudados_7d": 699,
+  "arquivos_mudados_7d": 701,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 61
+    "mudancas": 63
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4009,
-  "arquivos_codigo": 2840,
-  "linhas_codigo": 479131,
+  "arquivos_total": 4010,
+  "arquivos_codigo": 2841,
+  "linhas_codigo": 479207,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 765,
   "cron_jobs": 61,
-  "testes": 396,
+  "testes": 397,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -619,8 +619,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 614,
-   "linhas": 72947
+   "arquivos": 615,
+   "linhas": 73023
   },
   "src/integrations": {
    "arquivos": 5,
