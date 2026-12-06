@@ -475,7 +475,7 @@
     "PredictiveVelocity"
    ],
    "export_default": null,
-   "linhas": 175,
+   "linhas": 172,
    "dominio": "components/activities",
    "hooks_locais": [],
    "tabelas": [],
@@ -7766,7 +7766,7 @@
     "EmailTrackingDashboard"
    ],
    "export_default": null,
-   "linhas": 364,
+   "linhas": 360,
    "dominio": "components/email",
    "hooks_locais": [
     "useEmailTracking",
@@ -8349,7 +8349,7 @@
     "ForecastNarrativeCard"
    ],
    "export_default": null,
-   "linhas": 133,
+   "linhas": 126,
    "dominio": "components/forecast",
    "hooks_locais": [],
    "tabelas": [],
@@ -9116,7 +9116,7 @@
     "ScenarioSimulator"
    ],
    "export_default": null,
-   "linhas": 335,
+   "linhas": 332,
    "dominio": "components/intelligence",
    "hooks_locais": [],
    "tabelas": [],
@@ -9304,7 +9304,7 @@
     "LeadNeuralDossier"
    ],
    "export_default": null,
-   "linhas": 345,
+   "linhas": 344,
    "dominio": "components/lead-scoring",
    "hooks_locais": [],
    "tabelas": [],
@@ -9332,7 +9332,7 @@
     "LeadScoreDistribution"
    ],
    "export_default": null,
-   "linhas": 143,
+   "linhas": 137,
    "dominio": "components/lead-scoring",
    "hooks_locais": [
     "useLeadScoringMetrics"
@@ -9382,7 +9382,7 @@
     "LeadScoringHeader"
    ],
    "export_default": null,
-   "linhas": 90,
+   "linhas": 86,
    "dominio": "components/lead-scoring",
    "hooks_locais": [],
    "tabelas": [],
@@ -11138,7 +11138,7 @@
     "PurchaseHeatmapGrid"
    ],
    "export_default": null,
-   "linhas": 488,
+   "linhas": 485,
    "dominio": "components/purchase-intelligence",
    "hooks_locais": [
     "usePurchaseHeatmap"
@@ -16050,7 +16050,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 565,
+   "usado_por": 563,
    "orfao": false
   },
   {
@@ -18722,7 +18722,7 @@
     "ArenaCompetitiva"
    ],
    "export_default": "ArenaCompetitiva",
-   "linhas": 390,
+   "linhas": 386,
    "dominio": "pages",
    "hooks_locais": [
     "useRankNotifications"
@@ -19076,7 +19076,7 @@
     "Clientes"
    ],
    "export_default": "Clientes",
-   "linhas": 462,
+   "linhas": 458,
    "dominio": "pages",
    "hooks_locais": [
     "useClientByName",
@@ -19924,7 +19924,7 @@
     "MetasAtividades"
    ],
    "export_default": "MetasAtividades",
-   "linhas": 653,
+   "linhas": 646,
    "dominio": "pages",
    "hooks_locais": [
     "useActivityGoalProgress",
@@ -20682,7 +20682,7 @@
     "SDRDashboard"
    ],
    "export_default": "SDRDashboard",
-   "linhas": 673,
+   "linhas": 666,
    "dominio": "pages",
    "hooks_locais": [
     "useDialerQueues",
@@ -20753,7 +20753,7 @@
     "SequencesPage"
    ],
    "export_default": "SequencesPage",
-   "linhas": 277,
+   "linhas": 274,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateSequence",
@@ -20920,7 +20920,7 @@
     "Vendas"
    ],
    "export_default": "Vendas",
-   "linhas": 271,
+   "linhas": 267,
    "dominio": "pages",
    "hooks_locais": [
     "useDebouncedValue",

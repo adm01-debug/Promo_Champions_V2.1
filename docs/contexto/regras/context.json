@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "89251fd8f4bea1ca8a64b762cb0ac381922926b2",
+  "sha": "c8457524c19336ac1fb130cf1d753af42afd74de",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 09:16 UTC",
+  "generated_at": "2026-12-06 09:34 UTC",
   "files_total": 4001,
   "code_files": 3617,
-  "code_lines": 521293
+  "code_lines": 521233
  },
  "version": "1.3.2",
- "facts_hash": "ab8be4aa2b4928da",
+ "facts_hash": "de17dfd905d2ff66",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -109823,7 +109823,7 @@
   {
    "module": "src/components",
    "files": 1306,
-   "lines": 203617,
+   "lines": 203586,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110807,7 +110807,7 @@
   {
    "module": "src/pages",
    "files": 200,
-   "lines": 48596,
+   "lines": 48567,
    "tables": [
     "achievements",
     "activities",
@@ -241638,7 +241638,7 @@
   },
   "src/components/activities/PredictiveVelocity.tsx": {
    "path": "src/components/activities/PredictiveVelocity.tsx",
-   "lines": 175,
+   "lines": 172,
    "exports": [
     "const PredictiveVelocity"
    ]
@@ -249696,7 +249696,7 @@
   },
   "src/components/email/EmailTrackingDashboard.tsx": {
    "path": "src/components/email/EmailTrackingDashboard.tsx",
-   "lines": 364,
+   "lines": 360,
    "exports": [
     "function EmailTrackingDashboard"
    ]
@@ -250238,7 +250238,7 @@
   },
   "src/components/forecast/ForecastNarrativeCard.tsx": {
    "path": "src/components/forecast/ForecastNarrativeCard.tsx",
-   "lines": 133,
+   "lines": 126,
    "exports": [
     "const ForecastNarrativeCard"
    ],
@@ -251058,7 +251058,7 @@
   },
   "src/components/intelligence/ScenarioSimulator.tsx": {
    "path": "src/components/intelligence/ScenarioSimulator.tsx",
-   "lines": 335,
+   "lines": 332,
    "exports": [
     "const ScenarioSimulator"
    ],
@@ -251238,7 +251238,7 @@
   },
   "src/components/lead-scoring/LeadNeuralDossier.tsx": {
    "path": "src/components/lead-scoring/LeadNeuralDossier.tsx",
-   "lines": 345,
+   "lines": 344,
    "exports": [
     "const LeadNeuralDossier"
    ],
@@ -251259,7 +251259,7 @@
   },
   "src/components/lead-scoring/LeadScoreDistribution.tsx": {
    "path": "src/components/lead-scoring/LeadScoreDistribution.tsx",
-   "lines": 143,
+   "lines": 137,
    "exports": [
     "function LeadScoreDistribution"
    ]
@@ -251300,7 +251300,7 @@
   },
   "src/components/lead-scoring/LeadScoringHeader.tsx": {
    "path": "src/components/lead-scoring/LeadScoringHeader.tsx",
-   "lines": 90,
+   "lines": 86,
    "exports": [
     "function LeadScoringHeader"
    ]
@@ -253518,7 +253518,7 @@
   },
   "src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx": {
    "path": "src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx",
-   "lines": 488,
+   "lines": 485,
    "exports": [
     "function PurchaseHeatmapGrid"
    ],
@@ -285174,7 +285174,7 @@
   },
   "src/pages/ArenaCompetitiva.tsx": {
    "path": "src/pages/ArenaCompetitiva.tsx",
-   "lines": 390,
+   "lines": 386,
    "exports": [
     "default ArenaCompetitiva"
    ],
@@ -285490,7 +285490,7 @@
   },
   "src/pages/Clientes.tsx": {
    "path": "src/pages/Clientes.tsx",
-   "lines": 462,
+   "lines": 458,
    "exports": [
     "default Clientes"
    ],
@@ -286351,7 +286351,7 @@
   },
   "src/pages/MetasAtividades.tsx": {
    "path": "src/pages/MetasAtividades.tsx",
-   "lines": 653,
+   "lines": 646,
    "exports": [
     "function MetasAtividades"
    ],
@@ -287139,7 +287139,7 @@
   },
   "src/pages/SDRDashboard.tsx": {
    "path": "src/pages/SDRDashboard.tsx",
-   "lines": 673,
+   "lines": 666,
    "exports": [
     "function SDRDashboard"
    ],
@@ -287233,7 +287233,7 @@
   },
   "src/pages/SequencesPage.tsx": {
    "path": "src/pages/SequencesPage.tsx",
-   "lines": 277,
+   "lines": 274,
    "exports": [
     "function SequencesPage"
    ]
@@ -287321,7 +287321,7 @@
   },
   "src/pages/Vendas.tsx": {
    "path": "src/pages/Vendas.tsx",
-   "lines": 271,
+   "lines": 267,
    "exports": [
     "default Vendas"
    ]
@@ -315473,10 +315473,39 @@
   }
  },
  "git": {
-  "sha": "89251fd8f4bea1ca8a64b762cb0ac381922926b2",
+  "sha": "c8457524c19336ac1fb130cf1d753af42afd74de",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "c845752",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(ui): remove selos de versao e nota 10/10 inventados (#1032)",
+    "files": [
+     "src/components/activities/ArenaAITips.tsx",
+     "src/components/activities/PredictiveVelocity.tsx",
+     "src/components/debug/WebhookSimulationPanel.tsx",
+     "src/components/email/EmailTrackingDashboard.tsx",
+     "src/components/forecast/ForecastNarrativeCard.tsx",
+     "src/components/forecast/RevenueForecastHub.tsx",
+     "src/components/intelligence/ScenarioSimulator.tsx",
+     "src/components/lead-scoring/LeadNeuralDossier.tsx",
+     "src/components/lead-scoring/LeadScoreDistribution.tsx",
+     "src/components/lead-scoring/LeadScoringHeader.tsx",
+     "src/components/performance/PerformanceMonitor.tsx",
+     "src/components/pricing/PricingHeader.tsx",
+     "src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx",
+     "src/pages/ArenaCompetitiva.tsx",
+     "src/pages/Clientes.tsx",
+     "src/pages/Docs.tsx",
+     "src/pages/Index.tsx",
+     "src/pages/MetasAtividades.tsx",
+     "src/pages/SDRDashboard.tsx",
+     "src/pages/SequencesPage.tsx",
+     "src/pages/Vendas.tsx"
+    ]
+   },
    {
     "sha": "89251fd",
     "date": "2026-12-06",
@@ -315882,23 +315911,6 @@
     "files": [
      "src/types/index.ts"
     ]
-   },
-   {
-    "sha": "1b8de8b",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "fix(services): resgata o link do PDF do orcamento (host validado + URL assinada) da #905 (#966)",
-    "files": [
-     "src/components/quotes/QuoteCard.tsx",
-     "src/components/quotes/QuoteDetailDialog.test.tsx",
-     "src/components/quotes/QuoteDetailDialog.tsx",
-     "supabase/functions/_shared/quote-pdf-url.ts",
-     "supabase/functions/_shared/quote-pdf-url_test.ts",
-     "supabase/functions/receive-quote-sync/index.ts",
-     "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
-     "supabase/functions/send-quote-to-client/index.ts",
-     "supabase/functions/send-quote-to-client/pdf_fallback_test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -315955,31 +315967,31 @@
     2
    ],
    [
-    "src/components/analytics/WeeklyPerformanceComparison.test.tsx",
+    "src/components/activities/ArenaAITips.tsx",
     1
    ],
    [
-    "src/components/analytics/WeeklyPerformanceComparison.tsx",
+    "src/components/activities/PredictiveVelocity.tsx",
     1
    ],
    [
-    "src/hooks/useWeeklyComparison.test.ts",
+    "src/components/debug/WebhookSimulationPanel.tsx",
     1
    ],
    [
-    "src/hooks/useWeeklyComparison.ts",
+    "src/components/email/EmailTrackingDashboard.tsx",
     1
    ],
    [
-    "src/components/purchase-intelligence/SeasonalityHeatmap.test.ts",
+    "src/components/forecast/ForecastNarrativeCard.tsx",
     1
    ],
    [
-    "src/components/purchase-intelligence/SeasonalityHeatmap.tsx",
+    "src/components/forecast/RevenueForecastHub.tsx",
     1
    ],
    [
-    "src/components/competitive/SeasonAndPowerUps.tsx",
+    "src/components/intelligence/ScenarioSimulator.tsx",
     1
    ]
   ]

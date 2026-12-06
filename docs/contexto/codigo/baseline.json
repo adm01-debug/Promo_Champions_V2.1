@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "89251fd8f4bea1ca8a64b762cb0ac381922926b2",
+  "commit": "c8457524c19336ac1fb130cf1d753af42afd74de",
   "branch": "main",
-  "data_commit": "2026-12-06T09:15:34Z",
+  "data_commit": "2026-12-06T09:32:00Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c845752",
+    "data": "2026-12-06",
+    "assunto": "fix(ui): remove selos de versao e nota 10/10 inventados (#1032)"
+   },
    {
     "sha": "89251fd",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "0f9639f",
     "data": "2026-12-05",
     "assunto": "feat(crons): agenda crons de Customer Success e aceita cron nas expansões (#973)"
-   },
-   {
-    "sha": "d5e21f8",
-    "data": "2026-12-05",
-    "assunto": "feat(services): resgata os webhooks de saida com produtor real (fila webhook_outbox) da #884 (#967)"
    }
   ],
-  "arquivos_mudados_7d": 663,
+  "arquivos_mudados_7d": 680,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -188,11 +188,11 @@
     "mudancas": 38
    },
    {
-    "pasta": "src/components/bi",
-    "mudancas": 33
+    "pasta": "src/components/purchase-intelligence",
+    "mudancas": 34
    },
    {
-    "pasta": "src/components/purchase-intelligence",
+    "pasta": "src/components/bi",
     "mudancas": 33
    }
   ],
@@ -270,6 +270,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/pages/Index.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": ".github/workflows/codeql.yml",
     "mudancas": 4
    },
@@ -292,10 +296,6 @@
    {
     "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
     "mudancas": 4
-   },
-   {
-    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 3997,
   "arquivos_codigo": 2828,
-  "linhas_codigo": 477918,
+  "linhas_codigo": 477858,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -604,7 +604,7 @@
   },
   "src/components": {
    "arquivos": 1306,
-   "linhas": 203618
+   "linhas": 203587
   },
   "src/config": {
    "arquivos": 7,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 200,
-   "linhas": 48596
+   "linhas": 48567
   },
   "src/routes": {
    "arquivos": 5,

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `89251fd8f4bea1ca8a64b762cb0ac381922926b2` (2026-12-06T09:15:34Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c8457524c19336ac1fb130cf1d753af42afd74de` (2026-12-06T09:32:00Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3997 |
 | arquivos_codigo | 2828 |
-| linhas_codigo | 477918 |
+| linhas_codigo | 477858 |
 | rotas | 175 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -622,8 +622,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29152 nós · 82075 arestas · 1322 comunidades · grafo do commit `89251fd8`
-- comunidades maiores: Card (629), schema.sql (573), lucide-react (507), Parcial (501) (495), Skeleton (492), Badge (428), vitest (412), @tanstack/react-query (393), getCorsHeaders (328), Parcial (325) (323), Input (297), public (277)
+- 29152 nós · 82069 arestas · 1317 comunidades · grafo do commit `c8457524`
+- comunidades maiores: schema.sql (582), Parcial (501) (495), Button (436), cn (420), vitest (412), Card (408), Badge (382), @tanstack/react-query (376), CardContent (344), react (328), Parcial (325) (323), Input (322)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), cn() (src/lib/utils.ts), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -811,6 +811,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.12.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.11.0...promo-champions-v2-v1.12.0) (2026-12-05)
 
 ## Últimos commits
+- 2026-12-06 `c845752` fix(ui): remove selos de versao e nota 10/10 inventados (#1032)
 - 2026-12-06 `89251fd` fix(ui): comparativo semanal mostra carregando e erro em vez de numeros fixos (#1030)
 - 2026-12-06 `65559be` fix(ui): heatmap de sazonalidade calcula o pico em vez de afirmar 3.4x (#1029)
 - 2026-12-06 `b630f37` fix(ui): barra da temporada usa as datas reais da temporada (#1027)
@@ -825,7 +826,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `709267b` fix(ci): auto-apply aplica migrations em ordem e falha quando uma falha (#986)
 - 2026-12-06 `2bbbe82` fix(db): conquista de territorio e conversao do coaching usam deal_status (#906/#908) (#997)
 - 2026-12-05 `fef9bc5` fix(config): espera de findBy* deixa de estourar em runner frio (#987)
-- 2026-12-05 `c312091` fix(cron): allowlist em tabela nao e sobrescrita por migration antiga + snapshot (#982)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
