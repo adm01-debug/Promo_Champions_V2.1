@@ -43,6 +43,28 @@ Funções que fazem operações SOMENTE em dados do próprio usuário e hoje byp
 - `revenue-intelligence`, `revenue-forecast`, `demand-forecast`
 - `elevenlabs-voice`, `elevenlabs-tts`, `elevenlabs-stt` (usam chave externa, não precisam de service_role)
 
+### Onda 1 — canário ligado nas funções (2026-12-09)
+
+Quatro funções já consultam `usaClientDoUsuario(FUNCTION_NAME, Deno.env.toObject())`
+e trocam o bypass por `caller.client` quando a flag está ligada. A autorização
+(`getUserClient` + `is_admin_or_manager`) continua acontecendo antes, então ligar
+a flag só aumenta a restrição:
+
+| Função                 | Flag                                   |
+| ---------------------- | -------------------------------------- |
+| `customer-success-hub` | `USE_USER_CLIENT_CUSTOMER_SUCCESS_HUB` |
+| `customer-success-360` | `USE_USER_CLIENT_CUSTOMER_SUCCESS_360` |
+| `auto-enroll-cadence`  | `USE_USER_CLIENT_AUTO_ENROLL_CADENCE`  |
+| `demand-forecast`      | `USE_USER_CLIENT_DEMAND_FORECAST`      |
+
+As demais da lista continuam no `getServiceClient`, agora com o motivo declarado
+(e é esse motivo que a próxima função precisa revisitar para saber se a flag é
+segura). `enrich-lead`, `analyze-call`, `deal-probability`,
+`generate-loss-coaching`, `process-cadence-tasks`, `sequence-record-reply`,
+`calculate-committee-coverage`, `revenue-intelligence` e as três
+`elevenlabs-*` já não usam `getServiceClient` — refatoração concluída. `analyze-conversation`, `coaching-impact-summary` e
+`sequence-enroll` não têm caminho de dados que precise de bypass.
+
 ### Migração — Playbook
 
 Para cada função da lista "Refatorar":
@@ -81,6 +103,6 @@ Para cada função da lista "Refatorar":
 | --------------------------------------------------------------------------- | ----------------------------------------- | ---------- |
 | Helper `_shared/auth-client.ts`                                             | ✅                                        | 2026-07-11 |
 | Documentação (este arquivo)                                                 | ✅                                        | 2026-07-11 |
-| Migração das 50 funções priorizadas                                         | ⏳ ondas 6a-6f                            | —          |
+| Migração das 50 funções priorizadas                                         | ⏳ onda 1 ligada em 4 funções             | 2026-12-09 |
 | Canário `USE_USER_CLIENT_${FN_NAME}`                                        | ✅ `auth-client-canary.ts`                | 2026-12-08 |
 | Rejeição CI se `SUPABASE_SERVICE_ROLE_KEY` for usado sem `getServiceClient` | ✅ `scripts/check-service-role-usage.mjs` | 2026-12-08 |

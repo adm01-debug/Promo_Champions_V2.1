@@ -40,6 +40,9 @@ interface PipelineColumnProps {
   clientPhones?: Record<string, string>;
   showFunnelLayer?: boolean; // Etapa 7
   conversionRate?: number; // Etapa 7
+  /** Ids selecionados no modo de transferência em massa. */
+  selectedIds?: Set<string>;
+  onToggleSelect?: (dealId: string) => void;
 }
 
 export const PipelineColumn = ({
@@ -53,6 +56,8 @@ export const PipelineColumn = ({
   clientPhones,
   showFunnelLayer,
   conversionRate,
+  selectedIds,
+  onToggleSelect,
 }: PipelineColumnProps) => {
   const { setNodeRef, isOver } = useDroppable({
     id: stage.id,
@@ -177,6 +182,8 @@ export const PipelineColumn = ({
                 }
                 stakeholders={stakeholdersBySale?.[deal.id]}
                 clientPhone={deal.client_id ? clientPhones?.[deal.client_id] : undefined}
+                isSelected={selectedIds?.has(deal.id) ?? false}
+                onToggleSelect={onToggleSelect}
               />
             ))
           )}

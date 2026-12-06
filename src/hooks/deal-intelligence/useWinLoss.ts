@@ -25,7 +25,14 @@ export interface WinLossAnalysis {
 
 interface WinLossPattern {
   id: string;
-  pattern_type: 'win_factor' | 'loss_factor' | 'stuck_stage' | 'competitor' | 'icp_match';
+  pattern_type:
+    | 'win_factor'
+    | 'loss_factor'
+    | 'stuck_stage'
+    | 'competitor'
+    | 'icp_match'
+    | 'canal_aquisicao'
+    | 'canal_x_segmento';
   label: string;
   outcome: string | null;
   frequency: number;
