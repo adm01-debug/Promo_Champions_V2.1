@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { supabase } from '@/integrations/supabase/client';
+import { chunkedIn } from '@/lib/supabase/chunkedIn';
 
 /**
  * Tabelas aceitas por `restore_deleted_record` / `get_deleted_records`.
@@ -64,15 +65,35 @@ export function useDeletedRecords(tableName: SoftDeleteTable, limit = 50) {
       if (rows.length === 0) return [];
 
       // `activities` nao tem coluna `name`: o rotulo humano ali e o contato.
+      // Essa tabela tem soft-delete: o filtro `deleted_at IS NULL` e obrigatorio
+      // pelo guard-rail, e o rotulo continua best-effort (a UI cai para o id).
       const ids = rows.map(r => r.id);
       const linhas =
         tableName === 'activities'
           ? (
-              await supabase.from('activities').select('id, contact_name').in('id', ids)
-            ).data?.map(r => ({ id: r.id, label: r.contact_name }))
-          : (await supabase.from(tableName).select('id, name').in('id', ids)).data?.map(
-              r => ({ id: r.id, label: r.name })
-            );
+              await chunkedIn<{ id: string; contact_name: string | null }>(
+                ids,
+                chunk =>
+                  supabase
+                    // paginacao-safe: ids vem da RPC get_deleted_records, limitada a 50 itens
+                    .from('activities')
+                    .select('id, contact_name')
+                    .is('deleted_at', null)
+                    .in('id', chunk as string[]),
+                { label: 'useDeletedRecords.activities' }
+              )
+            ).map(r => ({ id: r.id, label: r.contact_name }))
+          : (
+              await chunkedIn<{ id: string; name: string | null }>(
+                ids,
+                chunk =>
+                  supabase
+                    .from(tableName)
+                    .select('id, name')
+                    .in('id', chunk as string[]),
+                { label: `useDeletedRecords.${tableName}` }
+              )
+            ).map(r => ({ id: r.id, label: r.name }));
 
       const rotulos = new Map<string, string>();
       for (const linha of linhas ?? []) {

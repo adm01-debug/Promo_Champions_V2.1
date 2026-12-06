@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { chunkedIn } from '@/lib/supabase/chunkedIn';
 import { toast } from 'sonner';
 
 export interface LostAnalysis {
@@ -39,11 +40,20 @@ export function useLostAnalyses(limit = 30) {
       if (analyses.length === 0) return [];
 
       const saleIds = Array.from(new Set(analyses.map(r => r.sale_id).filter(Boolean)));
-      const { data: sales, error: salesError } = await supabase
-        .from('sales')
-        .select('id, client_name, product_name, salesperson_id')
-        .in('id', saleIds);
-      if (salesError) throw salesError;
+      const sales = await chunkedIn<{
+        id: string;
+        client_name: string | null;
+        product_name: string | null;
+        salesperson_id: string | null;
+      }>(
+        saleIds as string[],
+        chunk =>
+          supabase
+            .from('sales')
+            .select('id, client_name, product_name, salesperson_id')
+            .in('id', chunk as string[]),
+        { label: 'useLossCoaching.sales' }
+      );
 
       const saleById = new Map((sales ?? []).map(s => [s.id, s]));
       const ownerIds = Array.from(
@@ -54,12 +64,16 @@ export function useLostAnalyses(limit = 30) {
 
       const nameById = new Map<string, string>();
       if (ownerIds.length > 0) {
-        const { data: sellers, error: sellersError } = await supabase
-          .from('salespeople_public')
-          .select('id, name')
-          .in('id', ownerIds);
-        if (sellersError) throw sellersError;
-        (sellers ?? []).forEach(s => {
+        const sellers = await chunkedIn<{ id: string | null; name: string | null }>(
+          ownerIds,
+          chunk =>
+            supabase
+              .from('salespeople_public')
+              .select('id, name')
+              .in('id', chunk as string[]),
+          { label: 'useLossCoaching.salespeople' }
+        );
+        sellers.forEach(s => {
           if (s.id) nameById.set(s.id, s.name ?? 'Sem nome');
         });
       }

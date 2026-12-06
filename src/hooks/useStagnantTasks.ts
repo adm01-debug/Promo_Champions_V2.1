@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { chunkedIn } from '@/lib/supabase/chunkedIn';
 import { useToast } from '@/hooks/use-toast';
 
 interface StagnantTasksResult {
@@ -100,12 +101,18 @@ export function useMarkDealsReviewed() {
   return useMutation({
     mutationFn: async (dealIds: string[]) => {
       if (dealIds.length === 0) return 0;
-      const { error, count } = await supabase
-        .from('sales')
-        .update({ updated_at: new Date().toISOString() }, { count: 'exact' })
-        .in('id', dealIds);
-      if (error) throw error;
-      return count ?? dealIds.length;
+      const now = new Date().toISOString();
+      const touched = await chunkedIn<{ id: string }>(
+        dealIds,
+        chunk =>
+          supabase
+            .from('sales')
+            .update({ updated_at: now }, { count: 'exact' })
+            .in('id', chunk as string[])
+            .select('id'),
+        { label: 'useStagnantTasks: reativar vendas' }
+      );
+      return touched.length;
     },
     onSuccess: total => {
       queryClient.invalidateQueries({ queryKey: ['stagnant-deals'] });
