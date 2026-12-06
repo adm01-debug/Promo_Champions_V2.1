@@ -187,7 +187,7 @@ const ImportExport = () => {
         })
         .filter(r => r.name);
 
-      await clientService.importClients(
+      return await clientService.importClients(
         records.map(r => ({
           name: r.name || 'Sem nome',
           email: r.email || null,
@@ -195,15 +195,20 @@ const ImportExport = () => {
           company: r.company || null,
         }))
       );
-      return records.length;
     },
-    onSuccess: count => {
-      setImportedCount(count);
+    onSuccess: report => {
+      setImportedCount(report.published);
       setStep('complete');
       queryClient.invalidateQueries({ queryKey: ['clients'] });
-      toast.success(`${count} registros importados com sucesso!`);
+      if (report.failed > 0) {
+        toast.warning(
+          `${report.published} cadastrados no Singu, ${report.failed} falharam, ${report.skipped} ignorados`
+        );
+      } else {
+        toast.success(`${report.published} cadastrados no Singu com sucesso!`);
+      }
     },
-    onError: () => toast.error('Erro ao importar dados'),
+    onError: () => toast.error('Erro ao publicar cadastro no Singu'),
   });
 
   const handleExport = useCallback(
