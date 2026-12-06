@@ -4,11 +4,14 @@ import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const estadoDoBi: { isError: boolean } = { isError: true };
+const estadoDoBi: { isError: boolean; data: unknown } = {
+  isError: true,
+  data: undefined,
+};
 
 vi.mock('@/hooks/bi/useBIGestor', () => ({
   useBIGestor: () => ({
-    data: undefined,
+    data: estadoDoBi.data,
     isLoading: false,
     isError: estadoDoBi.isError,
     refetch: vi.fn(),
@@ -66,6 +69,7 @@ function renderPagina() {
 describe('BIGestor', () => {
   beforeEach(() => {
     estadoDoBi.isError = true;
+    estadoDoBi.data = undefined;
   });
 
   it('falha de leitura nao vira painel zerado', () => {
@@ -87,5 +91,30 @@ describe('BIGestor', () => {
     expect(
       screen.queryByText('Não foi possível carregar o BI do time')
     ).not.toBeInTheDocument();
+  });
+
+  it('mostra a taxa de conversao por mes que o servico devolve', () => {
+    estadoDoBi.isError = false;
+    estadoDoBi.data = {
+      dealsByStage: [],
+      salespeoplePerformance: [],
+      topPerformers: [],
+      underperformers: [],
+      revenueByMonth: [],
+      conversionByMonth: [
+        { month: 'Oct/26', rate: 50 },
+        { month: 'Nov/26', rate: 25 },
+      ],
+      dealsBySource: [],
+      abcClients: [],
+    };
+    renderPagina();
+
+    // A tela existe e mostra o numero real: antes o payload trazia rate 0
+    // fixo e nenhuma tela lia o campo.
+    expect(screen.getByText('Taxa de Conversão por Mês (6 meses)')).toBeInTheDocument();
+    expect(screen.getByText('Oct/26')).toBeInTheDocument();
+    expect(screen.getByText('50.0%')).toBeInTheDocument();
+    expect(screen.getByText('25.0%')).toBeInTheDocument();
   });
 });
