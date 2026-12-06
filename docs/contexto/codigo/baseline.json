@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5006eee60a1bc9be8fc8872ce241b0a68c0ef925",
+  "commit": "14cec7cb26ce71da09c2b1fff3f02c8d0119c338",
   "branch": "main",
-  "data_commit": "2026-12-06T15:09:05Z",
+  "data_commit": "2026-12-06T15:28:46Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "14cec7c",
+    "data": "2026-12-06",
+    "assunto": "fix: relatorio executivo nao mostra numero inventado (#1066)"
+   },
+   {
+    "sha": "b0cc84e",
+    "data": "2026-12-06",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1064)"
+   },
    {
     "sha": "5006eee",
     "data": "2026-12-06",
@@ -121,19 +131,9 @@
     "sha": "ade68c2",
     "data": "2026-12-06",
     "assunto": "fix: tela de Clientes distingue falha de consulta de base vazia (#1038)"
-   },
-   {
-    "sha": "d458729",
-    "data": "2026-12-06",
-    "assunto": "fix: funil de e-mail usa taxas reais em vez de valores de maquete (#1037)"
-   },
-   {
-    "sha": "b14e26c",
-    "data": "2026-12-06",
-    "assunto": "fix(ui): funil do dashboard mostra so etapa aberta e na ordem do funil (#1036)"
    }
   ],
-  "arquivos_mudados_7d": 734,
+  "arquivos_mudados_7d": 736,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 24
+    "mudancas": 22
    },
    {
     "arquivo": "package-lock.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 282
+    "commits": 281
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 13
+    "commits": 14
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4029,
-  "arquivos_codigo": 2859,
-  "linhas_codigo": 481106,
+  "arquivos_total": 4030,
+  "arquivos_codigo": 2860,
+  "linhas_codigo": 481241,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 425,
   "migrations": 766,
   "cron_jobs": 61,
-  "testes": 411,
+  "testes": 412,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -624,7 +624,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27012
+   "linhas": 27011
   },
   "src/lib": {
    "arquivos": 86,
@@ -635,8 +635,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 209,
-   "linhas": 49617
+   "arquivos": 210,
+   "linhas": 49753
   },
   "src/routes": {
    "arquivos": 5,
@@ -690,7 +690,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26619
+   "linhas": 26618
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -795,7 +795,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 9,
-  "arquivos_acima_500_linhas": 77
+  "arquivos_acima_500_linhas": 78
  },
  "todos": [
   {

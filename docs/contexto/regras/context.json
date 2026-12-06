@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5006eee60a1bc9be8fc8872ce241b0a68c0ef925",
+  "sha": "14cec7cb26ce71da09c2b1fff3f02c8d0119c338",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 15:19 UTC",
-  "files_total": 4033,
-  "code_files": 3649,
-  "code_lines": 524544
+  "generated_at": "2026-12-06 15:31 UTC",
+  "files_total": 4034,
+  "code_files": 3650,
+  "code_lines": 524680
  },
  "version": "1.3.2",
- "facts_hash": "8defb7e979348898",
+ "facts_hash": "b4d5e4c85d47f7e3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,7 +435,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1488,
+   ".tsx": 1489,
    ".ts": 1286,
    ".sql": 790,
    ".mjs": 75,
@@ -97404,12 +97404,21 @@
    },
    {
     "path": "",
+    "file": "src/pages/RelatoriosExecutivos.test.tsx",
+    "component": "RelatoriosExecutivos.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 0
+   },
+   {
+    "path": "",
     "file": "src/pages/RelatoriosExecutivos.tsx",
     "component": "RelatoriosExecutivos",
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 12
+    "deps_count": 13
    },
    {
     "path": "",
@@ -110894,8 +110903,8 @@
   },
   {
    "module": "src/pages",
-   "files": 209,
-   "lines": 49617,
+   "files": 210,
+   "lines": 49753,
    "tables": [
     "achievements",
     "activities",
@@ -127908,6 +127917,14 @@
    {
     "file": "src/pages/Produtos.tsx",
     "text": "Falha de leitura NAO pode cair no estado vazio: o vendedor"
+   },
+   {
+    "file": "src/pages/RelatoriosExecutivos.tsx",
+    "text": "Venda apagada (soft delete) NAO pode entrar no relatorio do dono:"
+   },
+   {
+    "file": "src/pages/RelatoriosExecutivos.tsx",
+    "text": "Falha de leitura NAO pode virar relatorio em branco: `metrics`"
    },
    {
     "file": "src/pages/WebhooksPage.tsx",
@@ -171924,6 +171941,22 @@
    {
     "file": "src/pages/RaceSpectator.test.tsx",
     "name": "remove o canal ao desmontar a tela"
+   },
+   {
+    "file": "src/pages/RelatoriosExecutivos.test.tsx",
+    "name": "RelatoriosExecutivos"
+   },
+   {
+    "file": "src/pages/RelatoriosExecutivos.test.tsx",
+    "name": "falha de leitura mostra aviso em vez de relatorio em branco"
+   },
+   {
+    "file": "src/pages/RelatoriosExecutivos.test.tsx",
+    "name": "leitura com sucesso mostra os kpis do periodo"
+   },
+   {
+    "file": "src/pages/RelatoriosExecutivos.test.tsx",
+    "name": "nao conta venda excluida: a consulta de sales filtra deleted_at"
    },
    {
     "file": "src/pages/WinLossAnalysisPage.test.tsx",
@@ -288477,9 +288510,20 @@
     "function RelatoriosEmail"
    ]
   },
+  "src/pages/RelatoriosExecutivos.test.tsx": {
+   "path": "src/pages/RelatoriosExecutivos.test.tsx",
+   "lines": 105,
+   "is_test": true,
+   "tests": [
+    "RelatoriosExecutivos",
+    "falha de leitura mostra aviso em vez de relatorio em branco",
+    "leitura com sucesso mostra os kpis do periodo",
+    "nao conta venda excluida: a consulta de sales filtra deleted_at"
+   ]
+  },
   "src/pages/RelatoriosExecutivos.tsx": {
    "path": "src/pages/RelatoriosExecutivos.tsx",
-   "lines": 479,
+   "lines": 510,
    "exports": [
     "default RelatoriosExecutivos"
    ],
@@ -288551,6 +288595,10 @@
      "value": "abandoned",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Venda apagada (soft delete) NAO pode entrar no relatorio do dono:",
+    "Falha de leitura NAO pode virar relatorio em branco: `metrics`"
    ],
    "temporal": [
     "staleTime: 5 * 60 * 1000,"
@@ -317021,10 +317069,29 @@
   }
  },
  "git": {
-  "sha": "5006eee60a1bc9be8fc8872ce241b0a68c0ef925",
+  "sha": "14cec7cb26ce71da09c2b1fff3f02c8d0119c338",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "14cec7c",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix: relatorio executivo nao mostra numero inventado (#1066)",
+    "files": [
+     "src/pages/RelatoriosExecutivos.test.tsx",
+     "src/pages/RelatoriosExecutivos.tsx"
+    ]
+   },
+   {
+    "sha": "b0cc84e",
+    "date": "2026-12-06",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1064)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
    {
     "sha": "5006eee",
     "date": "2026-12-06",
@@ -317323,47 +317390,6 @@
      "src/components/activities/duelo.test.ts",
      "src/components/activities/duelo.ts"
     ]
-   },
-   {
-    "sha": "c845752",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(ui): remove selos de versao e nota 10/10 inventados (#1032)",
-    "files": [
-     "src/components/activities/ArenaAITips.tsx",
-     "src/components/activities/PredictiveVelocity.tsx",
-     "src/components/debug/WebhookSimulationPanel.tsx",
-     "src/components/email/EmailTrackingDashboard.tsx",
-     "src/components/forecast/ForecastNarrativeCard.tsx",
-     "src/components/forecast/RevenueForecastHub.tsx",
-     "src/components/intelligence/ScenarioSimulator.tsx",
-     "src/components/lead-scoring/LeadNeuralDossier.tsx",
-     "src/components/lead-scoring/LeadScoreDistribution.tsx",
-     "src/components/lead-scoring/LeadScoringHeader.tsx",
-     "src/components/performance/PerformanceMonitor.tsx",
-     "src/components/pricing/PricingHeader.tsx",
-     "src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx",
-     "src/pages/ArenaCompetitiva.tsx",
-     "src/pages/Clientes.tsx",
-     "src/pages/Docs.tsx",
-     "src/pages/Index.tsx",
-     "src/pages/MetasAtividades.tsx",
-     "src/pages/SDRDashboard.tsx",
-     "src/pages/SequencesPage.tsx",
-     "src/pages/Vendas.tsx"
-    ]
-   },
-   {
-    "sha": "89251fd",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(ui): comparativo semanal mostra carregando e erro em vez de numeros fixos (#1030)",
-    "files": [
-     "src/components/analytics/WeeklyPerformanceComparison.test.tsx",
-     "src/components/analytics/WeeklyPerformanceComparison.tsx",
-     "src/hooks/useWeeklyComparison.test.ts",
-     "src/hooks/useWeeklyComparison.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -317378,6 +317404,10 @@
    [
     "src/utils/bi-helpers.ts",
     3
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
    ],
    [
     "src/pages/BIGestor.test.tsx",
@@ -317396,16 +317426,12 @@
     2
    ],
    [
-    "src/pages/Clientes.tsx",
-    2
+    "src/pages/RelatoriosExecutivos.test.tsx",
+    1
    ],
    [
-    "src/hooks/useWeeklyComparison.test.ts",
-    2
-   ],
-   [
-    "src/hooks/useWeeklyComparison.ts",
-    2
+    "src/pages/RelatoriosExecutivos.tsx",
+    1
    ],
    [
     "src/hooks/useNotificationPreferences.ts",
@@ -317432,10 +317458,6 @@
     1
    ],
    [
-    "src/integrations/supabase/types.ts",
-    1
-   ],
-   [
     "src/components/activities/ActivityChannelEffectiveness.tsx",
     1
    ],
@@ -317445,6 +317467,10 @@
    ],
    [
     "src/components/activities/ActivityStats.tsx",
+    1
+   ],
+   [
+    "src/components/activities/FalhaDeLeituraDoPainel.tsx",
     1
    ]
   ]

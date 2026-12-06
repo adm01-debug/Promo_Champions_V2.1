@@ -11797,6 +11797,7 @@
    "src/components/reports/ExecInsightsBanner.tsx",
    "src/components/reports/QBRStoryGenerator.tsx",
    "src/components/transitions/PageTransition.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",

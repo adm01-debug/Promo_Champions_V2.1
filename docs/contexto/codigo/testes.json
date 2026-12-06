@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 411,
+ "total": 412,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 325
+  "unit": 326
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 311
+   "arquivos": 312
   },
   {
    "padrao": "tests/",
@@ -2639,6 +2639,15 @@
    "casos": 1
   },
   {
+   "arquivo": "src/pages/RelatoriosExecutivos.test.tsx",
+   "tipo": "unit",
+   "linhas": 105,
+   "testa": [
+    "src/pages/RelatoriosExecutivos.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/pages/semFraseInventada.test.ts",
    "tipo": "unit",
    "linhas": 59,
@@ -3771,6 +3780,7 @@
   "src/pages/PowerDialer.tsx": 1,
   "src/pages/Produtos.tsx": 1,
   "src/pages/RaceSpectator.tsx": 1,
+  "src/pages/RelatoriosExecutivos.tsx": 1,
   "src/pages/WinLossAnalysisPage.tsx": 1,
   "src/pages/admin/AdminComercial.tsx": 1,
   "src/pages/admin/AdminCreditAnalysisPage.tsx": 1,
@@ -3909,7 +3919,6 @@
    "src/pages/RelatorioAtividades.tsx",
    "src/pages/Relatorios.tsx",
    "src/pages/RelatoriosEmail.tsx",
-   "src/pages/RelatoriosExecutivos.tsx",
    "src/pages/ResetPassword.tsx",
    "src/pages/RevOpsHub.tsx",
    "src/pages/RevenueForecast.tsx",

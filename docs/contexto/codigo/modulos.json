@@ -16224,7 +16224,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 26649,
+   "linhas": 26648,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17061,8 +17061,8 @@
   {
    "modulo": "pages",
    "arquivos": 165,
-   "testes": 26,
-   "linhas": 41624,
+   "testes": 27,
+   "linhas": 41655,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",

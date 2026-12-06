@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5006eee60a` · branch `main` · 2026-12-06 15:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `14cec7cb26` · branch `main` · 2026-12-06 15:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4417,7 +4417,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2677 testes em 361 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2681 testes em 362 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4665,6 +4665,7 @@ _nenhum item encontrado_
 | `src/lib/qbr/qbrSchedulerAgendaEvent.test.ts` | 4 | qbr-scheduler — linha de agenda_events · respeita os CHECKs de event_type, status e priority · mantém dono, horário e título reconhecível pelo dedup · a edge usa o builder, deduplica pelo mesmo tipo e não engole erro do insert |
 | `src/pages/BIGestor.test.tsx` | 4 | BIGestor · falha de leitura nao vira painel zerado · sem falha nao mostra o bloco de erro · mostra a taxa de conversao por mes que o servico devolve |
 | `src/pages/Notificacoes.test.tsx` | 4 | Notificacoes · falha nas configuracoes mostra aviso em vez de area em branco · falha na trilha de eventos nao vira  · sem configuracao e sem evento mantem os estados vazios |
+| `src/pages/RelatoriosExecutivos.test.tsx` | 4 | RelatoriosExecutivos · falha de leitura mostra aviso em vez de relatorio em branco · leitura com sucesso mostra os kpis do periodo · nao conta venda excluida: a consulta de sales filtra deleted_at |
 | `src/pages/WinLossAnalysisPage.test.tsx` | 4 | WinLossAnalysisPage · exporta todos os negocios carregados quando nao ha filtro · filtra por resultado, reflete na tela e exporta so o que sobrou · filtra por vendedor e limpa os filtros |
 | `src/pages/admin/AdminComercial.test.tsx` | 4 | AdminComercial — histórico de auditoria (etapa 102) · filtra o histórico pelo termo digitado · exporta apenas as linhas que passam pelo filtro · avisa quando o filtro não encontra nenhum registro |
 | `src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx` | 4 | Playground da ranking-api · não chama a API sem token · chama a function com o Bearer e exibe o JSON da resposta · mostra o motivo do erro HTTP devolvido pela API |
@@ -4720,8 +4721,7 @@ _nenhum item encontrado_
 | `src/pages/Agenda.test.tsx` | 3 | Agenda · falha de leitura nao aparece como agenda vazia · agenda realmente vazia continua mostrando  |
 | `src/pages/BIVendedor.test.tsx` | 3 | BIVendedor · falha de leitura nao vira painel zerado · sem falha nao mostra o bloco de erro |
 | `src/pages/Clientes.test.tsx` | 3 | Clientes · mostra estado de erro com nova tentativa, nao  · mantem  |
-| `src/pages/Estoque.test.tsx` | 3 | Estoque · mostra erro do estoque com nova tentativa, nao o estado vazio, quando a leitura falha · mantem o estado vazio quando a leitura deu certo e veio sem produto |
-| … +61 linhas — lista completa em `context.json` | | |
+| … +62 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5222,6 +5222,8 @@ _nenhum item encontrado_
 | Falha de leitura NAO pode virar area em branco: o hook | `src/pages/Notificacoes.tsx` |
 | biblioteca a um negocio — entao a tela passou a mostrar o que a propria | `src/pages/ObjectionsLibraryPage.tsx` |
 | Falha de leitura NAO pode cair no estado vazio: o vendedor | `src/pages/Produtos.tsx` |
+| Venda apagada (soft delete) NAO pode entrar no relatorio do dono: | `src/pages/RelatoriosExecutivos.tsx` |
+| Falha de leitura NAO pode virar relatorio em branco: `metrics` | `src/pages/RelatoriosExecutivos.tsx` |
 | A fila e o produtor dos nove eventos de negocio (migration | `src/pages/WebhooksPage.tsx` |
 | `kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que | `src/pages/WorkflowsPage.tsx` |
 | negócio, então não existe como saber a conversão de quem usa contra quem não | `src/pages/objecoesCriticas.ts` |
@@ -5300,6 +5302,4 @@ _nenhum item encontrado_
 | * A validação precisa ocorrer sobre o corpo bruto, antes de qualquer parse ou | `supabase/functions/_shared/webhook-auth.ts` |
 | * Limite conhecido, hoje inofensivo: em bounce do Resend o contato sai do | `supabase/functions/_shared/webhook-integrity.ts` |
 | contrato de validação). Null é falha segura: o chamador registra em log e não | `supabase/functions/_shared/webhook-integrity.ts` |
-| Com `to` presente a precedência não pode inverter: no contrato genérico | `supabase/functions/_shared/webhook-integrity_test.ts` |
-| * Score mínimo para um deal entrar na lista de at-risk (lente win-loss | `supabase/functions/_shared/winloss-contract.ts` |
-| … +283 linhas — lista completa em `context.json` | |
+| … +285 linhas — lista completa em `context.json` | |
