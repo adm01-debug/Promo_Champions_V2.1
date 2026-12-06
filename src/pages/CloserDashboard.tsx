@@ -23,15 +23,12 @@ import {
   Target,
   Handshake,
   FileText,
-  AlertTriangle,
 } from 'lucide-react';
 import { LazySection } from '@/components/atoms/LazySection';
 import { CloserHandoffs } from '@/components/closer/CloserHandoffs';
 
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-
 import { formatBRL } from '@/lib/money';
+import { CloserMetricsError } from './CloserMetricsError';
 export default function CloserDashboard() {
   const [period, setPeriod] = useState<PeriodFilter>('month');
   const { data: metrics, isLoading, isError, refetch } = useCloserMetrics(period);
@@ -57,21 +54,7 @@ export default function CloserDashboard() {
         <div className="min-h-screen bg-background">
           <div className="max-w-[1600px] mx-auto p-6 lg:p-8">
             <h1 className="text-page-title gradient-text mb-6">Dashboard Closer</h1>
-            <Card className="border-dashed border-destructive/40">
-              <CardContent className="p-12 text-center space-y-3">
-                <AlertTriangle className="h-12 w-12 mx-auto text-destructive/50" />
-                <h2 className="text-section-title text-destructive">
-                  Não foi possível carregar as métricas de fechamento
-                </h2>
-                <p className="text-muted-foreground">
-                  A leitura falhou agora. O faturamento não é R$ 0,00 e a conversão não é
-                  0% — os números não foram lidos.
-                </p>
-                <Button variant="outline" onClick={() => refetch()}>
-                  Tentar novamente
-                </Button>
-              </CardContent>
-            </Card>
+            <CloserMetricsError onRetry={() => refetch()} />
           </div>
         </div>
       </>

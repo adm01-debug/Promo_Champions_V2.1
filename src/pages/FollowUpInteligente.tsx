@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Send, MessageCircle, History, Zap, AlertTriangle } from 'lucide-react';
+import { Loader2, Send, MessageCircle, History, Zap } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -31,6 +31,7 @@ import { FollowUpStatsGrid } from '@/components/follow-up/FollowUpStatsGrid';
 import { FollowUpValueAtRisk } from '@/components/follow-up/FollowUpValueAtRisk';
 import { FollowUpLeadCard } from '@/components/follow-up/FollowUpLeadCard';
 import { FollowUpEmptyState } from '@/components/follow-up/FollowUpEmptyState';
+import { ColdLeadsError } from './ColdLeadsError';
 import { type ColdLead } from '@/components/follow-up/types';
 import { FollowUpLoadingSkeleton } from '@/components/skeletons/FollowUpLoadingSkeleton';
 import {
@@ -45,7 +46,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const FollowUpInteligente = memo(() => {
@@ -375,21 +375,7 @@ const FollowUpInteligente = memo(() => {
                 vendedor que nenhum lead esta esfriando quando o que houve foi
                 erro de consulta, e o lead continuaria esquecido. */}
             {isError ? (
-              <Card className="border-dashed border-destructive/40">
-                <CardContent className="p-12 text-center space-y-3">
-                  <AlertTriangle className="h-12 w-12 mx-auto text-destructive/50" />
-                  <h3 className="text-section-title text-destructive">
-                    Não foi possível carregar os leads esfriando
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    A leitura falhou agora. Isso não significa que está tudo em dia — pode
-                    haver lead esfriando sem follow-up.
-                  </p>
-                  <Button variant="outline" onClick={() => refetch()}>
-                    Tentar novamente
-                  </Button>
-                </CardContent>
-              </Card>
+              <ColdLeadsError onRetry={() => refetch()} />
             ) : (
               <>
                 <FollowUpStatsGrid leads={coldLeads} onFilterChange={setFilterTemp} />
