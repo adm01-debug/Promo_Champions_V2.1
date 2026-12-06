@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "2bbbe8215535ea75bda5944013ee80ea19dbecac",
+  "sha": "709267b2ca6f56c360a6e3c3674b7c0c07fb042c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 04:14 UTC",
+  "generated_at": "2026-12-06 06:42 UTC",
   "files_total": 3973,
   "code_files": 3589,
   "code_lines": 518676
@@ -314459,10 +314459,19 @@
   }
  },
  "git": {
-  "sha": "2bbbe8215535ea75bda5944013ee80ea19dbecac",
+  "sha": "709267b2ca6f56c360a6e3c3674b7c0c07fb042c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "709267b",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(ci): auto-apply aplica migrations em ordem e falha quando uma falha (#986)",
+    "files": [
+     ".github/workflows/auto-apply-migrations.yml"
+    ]
+   },
    {
     "sha": "2bbbe82",
     "date": "2026-12-06",
@@ -314866,15 +314875,6 @@
      "supabase/functions/helpdesk-sync/vinculo_test.ts",
      "supabase/migrations/20261202120000_support_tickets_unique_nao_parcial.sql"
     ]
-   },
-   {
-    "sha": "717733a",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(db): verificacao de TOTP volta a enxergar a pgcrypto (#885)",
-    "files": [
-     "supabase/migrations/20261202140000_mfa_totp_enxerga_pgcrypto.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -314947,15 +314947,15 @@
     2
    ],
    [
+    ".github/workflows/auto-apply-migrations.yml",
+    1
+   ],
+   [
     "scripts/db-audit/legacy-ledger-versions.txt",
     1
    ],
    [
     "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
-    1
-   ],
-   [
-    "src/test/setup.ts",
     1
    ]
   ]

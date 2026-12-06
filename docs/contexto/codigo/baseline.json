@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2bbbe8215535ea75bda5944013ee80ea19dbecac",
+  "commit": "709267b2ca6f56c360a6e3c3674b7c0c07fb042c",
   "branch": "main",
-  "data_commit": "2026-12-06T00:57:01-03:00",
+  "data_commit": "2026-12-06T01:46:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "709267b",
+    "data": "2026-12-06",
+    "assunto": "fix(ci): auto-apply aplica migrations em ordem e falha quando uma falha (#986)"
+   },
    {
     "sha": "2bbbe82",
     "data": "2026-12-06",
@@ -126,11 +131,6 @@
     "sha": "83ac509",
     "data": "2026-12-04",
     "assunto": "fix(edges): job de cron anonimo nao consulta o banco antes de negar auth (#964)"
-   },
-   {
-    "sha": "46f2b39",
-    "data": "2026-12-04",
-    "assunto": "fix(helpdesk): migration de unique de tickets usa versao livre e nao colide (#963)"
    }
   ],
   "arquivos_mudados_7d": 626,
