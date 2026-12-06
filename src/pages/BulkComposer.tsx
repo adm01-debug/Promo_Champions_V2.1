@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, Sparkles } from 'lucide-react';
+import { BarChart3, Plus, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BulkComposerWizard } from '@/components/engagement/BulkComposer/BulkComposerWizard';
+import { ResumoDoLote } from '@/components/engagement/BulkComposer/ResumoDoLote';
 import { useBulkJobs } from '@/hooks/engagement/useBulkComposer';
 import {
   STATUS_LABEL,
@@ -26,6 +27,7 @@ export default function BulkComposerPage() {
     !!initialJobId || initialLeads.length > 0
   );
   const [activeJobId, setActiveJobId] = useState<string | undefined>(initialJobId);
+  const [resumoAberto, setResumoAberto] = useState<string | null>(null);
   const { data: jobs, isLoading } = useBulkJobs();
 
   const openJob = (id: string) => {
@@ -91,22 +93,38 @@ export default function BulkComposerPage() {
               </div>
             )}
             {jobs?.map(job => (
-              <button
+              <div
                 key={job.id}
-                onClick={() => openJob(job.id)}
-                className="w-full text-left flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/10 transition-colors"
+                className="rounded-lg border bg-card transition-colors hover:bg-accent/10"
               >
-                <div className="space-y-1">
-                  <div className="text-sm font-medium">{truncate(job.prompt, 96)}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {new Date(job.created_at).toLocaleString()} · {job.target_count} alvos
-                    · {job.tone}
-                  </div>
+                <div className="flex items-center justify-between gap-2 p-3">
+                  <button
+                    onClick={() => openJob(job.id)}
+                    className="flex-1 space-y-1 text-left"
+                  >
+                    <div className="text-sm font-medium">{truncate(job.prompt, 96)}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {new Date(job.created_at).toLocaleString()} · {job.target_count}{' '}
+                      alvos · {job.tone}
+                    </div>
+                  </button>
+                  <Badge variant={STATUS_TONE[job.status] ?? 'outline'}>
+                    {STATUS_LABEL[job.status] ?? job.status}
+                  </Badge>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-expanded={resumoAberto === job.id}
+                    aria-label={`Resumo de entrega do lote ${truncate(job.prompt, 40)}`}
+                    onClick={() =>
+                      setResumoAberto(atual => (atual === job.id ? null : job.id))
+                    }
+                  >
+                    <BarChart3 className="h-4 w-4" /> Resumo
+                  </Button>
                 </div>
-                <Badge variant={STATUS_TONE[job.status] ?? 'outline'}>
-                  {STATUS_LABEL[job.status] ?? job.status}
-                </Badge>
-              </button>
+                {resumoAberto === job.id && <ResumoDoLote jobId={job.id} />}
+              </div>
             ))}
           </CardContent>
         </Card>
