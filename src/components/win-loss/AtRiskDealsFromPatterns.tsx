@@ -27,7 +27,8 @@ import {
 } from '@/components/ui/collapsible';
 import { useAtRiskFromPatterns } from '@/hooks/win-loss/useAtRiskFromPatterns';
 import { useAtRiskSettings } from '@/hooks/win-loss/useAtRiskSettings';
-import { DOMINANT_PATTERNS_LIST } from '@/lib/winloss';
+import { useWinLossPatterns } from '@/hooks/deal-intelligence/useWinLoss';
+import { DOMINANT_PATTERNS_LIST, type DominantPatternEntry } from '@/lib/winloss';
 import { inferReasonCode } from '@/lib/winloss/riskReasons';
 import { severityFromScore, type RiskSeverity } from '@/lib/winloss/severityFromScore';
 import { RiskDebugPanel } from './RiskDebugPanel';
@@ -59,6 +60,36 @@ export function AtRiskDealsFromPatterns() {
   const [showCatalog, setShowCatalog] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+
+  // Padrões calculados em produção (mine-win-loss-patterns). Quando a tabela
+  // está vazia — mineração nunca rodou — a lista fixa é só o fallback.
+  const { data: padroesReais = [], isLoading: carregandoPadroes } =
+    useWinLossPatterns();
+  const padroesCatalogo = useMemo<
+    Array<Pick<DominantPatternEntry, 'family' | 'theme' | 'label' | 'pattern'>>
+  >(() => {
+    if (padroesReais.length === 0) return DOMINANT_PATTERNS_LIST;
+    return padroesReais
+      .filter(p => p.frequency > 0)
+      .sort((a, b) => b.frequency - a.frequency)
+      .slice(0, 12)
+      .map(p => ({
+        family: p.id as DominantPatternEntry['family'],
+        theme: p.pattern_type,
+        label: p.label,
+        pattern: {
+          pattern_type: p.pattern_type,
+          label: p.label,
+          outcome: p.outcome,
+          frequency: p.frequency,
+          win_rate: p.win_rate,
+          avg_amount: p.avg_amount,
+          avg_cycle_days: p.avg_cycle_days,
+          confidence: (p.confidence ?? 0) / 100,
+        },
+      }));
+  }, [padroesReais]);
+  const padroesReaisAtivos = padroesReais.length > 0;
 
   const toggleCompare = useCallback((id: string) => {
     setCompareIds(prev => {
@@ -149,12 +180,12 @@ export function AtRiskDealsFromPatterns() {
     const set = new Set<string>();
     for (const d of filtered) {
       const haystack = (d.matched_pattern ?? '').toLowerCase();
-      for (const entry of DOMINANT_PATTERNS_LIST) {
+      for (const entry of padroesCatalogo) {
         if (haystack.includes(entry.label.toLowerCase())) set.add(entry.label);
       }
     }
     return set;
-  }, [filtered]);
+  }, [filtered, padroesCatalogo]);
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -416,7 +447,7 @@ export function AtRiskDealsFromPatterns() {
               >
                 <span className="flex items-center gap-1.5">
                   <Layers className="h-3 w-3" aria-hidden />
-                  Padrões dominantes considerados ({DOMINANT_PATTERNS_LIST.length})
+                  Padrões dominantes considerados ({padroesCatalogo.length})
                 </span>
                 <ChevronDown
                   className={`h-3 w-3 transition-transform ${showCatalog ? 'rotate-180' : ''}`}
@@ -426,7 +457,7 @@ export function AtRiskDealsFromPatterns() {
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-2">
               <ul className="grid gap-1.5" aria-label="Catálogo de padrões dominantes">
-                {DOMINANT_PATTERNS_LIST.map(entry => {
+                {padroesCatalogo.map(entry => {
                   const matched = matchedFamilyLabels.has(entry.label);
                   const p = entry.pattern;
                   return (
@@ -467,6 +498,17 @@ export function AtRiskDealsFromPatterns() {
                 Famílias destacadas correspondem ao padrão dominante de pelo menos um deal
                 acima.
               </p>
+              {carregandoPadroes ? (
+                <p className="mt-1 text-[10px] text-muted-foreground">
+                  Carregando padrões calculados…
+                </p>
+              ) : (
+                <p className="mt-1 text-[10px] text-muted-foreground">
+                  {padroesReaisAtivos
+                    ? 'Fonte: padrões minerados da base de vendas (win_loss_patterns).'
+                    : 'Nenhum padrão minerado ainda — exibindo catálogo de referência. A mineração roda diariamente às 05:40 UTC.'}
+                </p>
+              )}
             </CollapsibleContent>
           </Collapsible>
         </CardContent>
