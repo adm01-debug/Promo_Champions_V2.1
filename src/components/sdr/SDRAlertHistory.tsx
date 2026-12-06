@@ -65,13 +65,6 @@ export function SDRAlertHistory() {
     staleTime: 60000,
   });
 
-  // Update threshold when loaded
-  useState(() => {
-    if (preferences) {
-      setThresholdValue(String(preferences));
-    }
-  });
-
   const updateThresholdMutation = useMutation({
     mutationFn: async (newThreshold: number) => {
       const { error } = await supabase
@@ -104,7 +97,12 @@ export function SDRAlertHistory() {
     }
   };
 
-  const { data: history, isLoading } = useQuery({
+  const {
+    data: history,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['sdr-alert-history', periodFilter],
     queryFn: async () => {
       let query = supabase
@@ -290,7 +288,20 @@ export function SDRAlertHistory() {
         </div>
       </CardHeader>
       <CardContent>
-        {!history?.length ? (
+        {isError ? (
+          <div className="text-center py-8 space-y-3">
+            <AlertTriangle className="h-8 w-8 mx-auto text-destructive/50" />
+            <p className="text-sm text-destructive">
+              Não foi possível carregar o histórico de alertas
+            </p>
+            <p className="text-xs text-muted-foreground">
+              A leitura falhou agora. Isso não significa que nenhum alerta foi enviado.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        ) : !history?.length ? (
           <div className="text-center py-8 text-muted-foreground">
             <AlertTriangle className="h-8 w-8 mx-auto mb-2 opacity-50" />
             <p className="text-sm">Nenhum alerta no período selecionado</p>
