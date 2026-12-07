@@ -5065,6 +5065,9 @@
    "src/components/icons/Linkedin.tsx",
    "src/hooks/useDealTimeline.ts"
   ],
+  "src/components/pipeline/motivoDePerda.ts": [
+   "supabase/functions/_shared/motivos-de-perda.ts"
+  ],
   "src/components/playbooks/PlaybookAdherenceStats.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
@@ -5445,6 +5448,7 @@
   ],
   "src/components/quotes/QuoteCard.tsx": [
    "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
+   "src/components/quotes/RejeitarOrcamentoDialog.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -5465,6 +5469,17 @@
    "src/lib/money.ts",
    "src/lib/quotePdfExporter.ts",
    "src/lib/utils.ts"
+  ],
+  "src/components/quotes/RejeitarOrcamentoDialog.tsx": [
+   "src/components/pipeline/motivoDePerda.ts",
+   "src/components/quotes/rejeicaoDeOrcamento.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx"
+  ],
+  "src/components/quotes/rejeicaoDeOrcamento.ts": [
+   "src/components/pipeline/motivoDePerda.ts"
   ],
   "src/components/race/BroadcastOverlay.tsx": [
    "src/hooks/useReducedMotion.ts"
@@ -9890,6 +9905,7 @@
    "src/lib/log/logger.ts"
   ],
   "src/hooks/useQuotes.ts": [
+   "src/components/quotes/rejeicaoDeOrcamento.ts",
    "src/hooks/quoteErrorMessages.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/supabase/optimisticLock.ts",
@@ -10258,6 +10274,7 @@
    "src/lib/supabase/chunkedIn.ts"
   ],
   "src/hooks/win-loss/useWinLossData.ts": [
+   "src/components/pipeline/motivoDePerda.ts",
    "src/components/win-loss/winLossFiltersHelpers.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/supabase/chunkedIn.ts"
@@ -12601,6 +12618,9 @@
    "src/hooks/win-loss/useDeadLettersCounts.ts",
    "src/hooks/win-loss/useWebhookSubscriptions.ts"
   ],
+  "src/pages/objecoesCriticas.ts": [
+   "src/components/pipeline/motivoDePerda.ts"
+  ],
   "src/routes/AppRoutes.tsx": [
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/errors/ErrorBoundary.tsx",
@@ -13129,6 +13149,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/motivos-de-perda.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts"

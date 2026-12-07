@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "240137c5b2428b8ccdd0ae894ea5e308499f7a01",
+  "sha": "6a9b7141f4679c1ca73ae1040e84aa5cc2db21c9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-06 23:12 UTC",
-  "files_total": 4099,
-  "code_files": 3715,
-  "code_lines": 534105
+  "generated_at": "2026-12-07 01:03 UTC",
+  "files_total": 4103,
+  "code_files": 3719,
+  "code_lines": 534350
  },
  "version": "1.3.2",
- "facts_hash": "cafcff84e29ee00b",
+ "facts_hash": "b4047c583dd53bd8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -435,8 +435,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1533,
-   ".ts": 1306,
+   ".tsx": 1534,
+   ".ts": 1309,
    ".sql": 791,
    ".mjs": 75,
    ".js": 6,
@@ -97156,7 +97156,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 21
+    "deps_count": 23
    },
    {
     "path": "",
@@ -98576,7 +98576,7 @@
      "winloss-webhook-replay"
     ],
     "rpc_transitive": [],
-    "deps_count": 195
+    "deps_count": 197
    },
    {
     "path": "/desafios",
@@ -99128,7 +99128,7 @@
      "fn_convert_quote_to_sale",
      "get_auto_paused_count"
     ],
-    "deps_count": 43
+    "deps_count": 47
    },
    {
     "path": "/perfil-gamer",
@@ -99204,7 +99204,7 @@
      "get_current_salesperson_id",
      "transition_sale_status"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "/produtos",
@@ -99547,7 +99547,7 @@
      "winloss-webhook-replay"
     ],
     "rpc_transitive": [],
-    "deps_count": 173
+    "deps_count": 175
    }
   ],
   "edge_functions": [
@@ -106006,7 +106006,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1354,
+  "components_count": 1357,
   "hooks": [
    {
     "name": "useContacts",
@@ -110235,8 +110235,8 @@
   },
   {
    "module": "src/components",
-   "files": 1354,
-   "lines": 209712,
+   "files": 1357,
+   "lines": 209836,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110398,7 +110398,8 @@
     "src/styles",
     "src/test",
     "src/types",
-    "src/utils"
+    "src/utils",
+    "supabase/functions"
    ],
    "file_list": [
     "src/components/QueryErrorState.tsx",
@@ -110573,7 +110574,7 @@
   {
    "module": "src/hooks",
    "files": 644,
-   "lines": 77148,
+   "lines": 77165,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -111235,7 +111236,7 @@
   {
    "module": "src/pages",
    "files": 214,
-   "lines": 50278,
+   "lines": 50307,
    "tables": [
     "achievements",
     "activities",
@@ -111663,8 +111664,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 385,
-   "lines": 74895,
+   "files": 386,
+   "lines": 74970,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -111889,6 +111890,7 @@
     "http-envelope.ts: EnvelopeOptions, jsonResponse, ErrorCode, errorEnvelope",
     "internal-service-auth.ts: isExpectedServiceRoleAuthorization, isExpectedSharedSecret, isInternalServiceRequest",
     "metrics-exporter.ts: OperationalMetric, MetricsExportResult, exportOperationalMetrics",
+    "motivos-de-perda.ts: MOTIVOS_DE_PERDA, MotivoDePerda, MAPA_MOTIVOS_ANTIGOS, ehMotivoDePerda, motivoCanonico",
     "notification-categories.ts: NOTIFICATION_CATEGORIES, NotificationCategory, NOTIFICATION_PRIORITIES, NotificationPriority, notificationCategorySchema, notificationPrioritySchema",
     "oauth-state.ts: base64UrlEncode, base64UrlDecode, SignedOAuthState, createSignedOAuthState, verifySignedOAuthState",
     "pg-size.ts: parsePgSizePretty",
@@ -111908,8 +111910,7 @@
     "stage-probabilities.ts: StageProbabilityClient, STAGE_PROBABILITY_FALLBACK, getStageProbabilities",
     "test-utils.ts: createMockSupabaseClient, createMockRequest",
     "trace.ts: traceIdFromRequestId, newSpanId, traceparentFor",
-    "transactional-email-sender.ts: sendTransactionalEmail",
-    "unsubscribe.ts: OptOutFilterResult, normalizeEmail, makeUnsubscribeToken, safeEqual, verifyUnsubscribeToken, buildUnsubscribeUrl"
+    "transactional-email-sender.ts: sendTransactionalEmail"
    ],
    "docs": [
     "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar, defina o env OPENROUTER_BASE_URL (ex.: \"https://openrouter.ai/api/v1\"). Ambos usam o env OPENROUTER_API_KEY (sk-or-...).",
@@ -111967,6 +111968,7 @@
     "supabase/functions/_shared/internal-service-auth.ts",
     "supabase/functions/_shared/internal-service-auth_test.ts",
     "supabase/functions/_shared/metrics-exporter.ts",
+    "supabase/functions/_shared/motivos-de-perda.ts",
     "supabase/functions/_shared/notification-categories.ts",
     "supabase/functions/_shared/notification-categories_test.ts",
     "supabase/functions/_shared/notification-inserters_test.ts",
@@ -112010,8 +112012,7 @@
     "supabase/functions/_shared/webauthn-helpers.ts",
     "supabase/functions/_shared/webauthn-helpers_test.ts",
     "supabase/functions/_shared/webhook-auth.ts",
-    "supabase/functions/_shared/webhook-auth_test.ts",
-    "supabase/functions/_shared/webhook-auth_twilio_any_test.ts"
+    "supabase/functions/_shared/webhook-auth_test.ts"
    ]
   },
   {
@@ -122117,11 +122118,6 @@
     "values": "nao_aplicavel | aguardando_credito | aprovado | reprovado"
    },
    {
-    "file": "src/components/pipeline/motivoDePerda.ts",
-    "name": "MOTIVOS_DE_PERDA",
-    "values": "'Preço', 'Prazo de entrega', 'Concorrência', 'Sem orçamento', 'Sem resposta do cliente', 'Produto não atende', 'Decisão interna do cliente', 'Comprou de outro fornecedor', 'Outro',"
-   },
-   {
     "file": "src/components/race/RaceControlPanel.tsx",
     "name": "RaceFlag",
     "values": "green | yellow | red | checkered"
@@ -122875,6 +122871,11 @@
     "file": "supabase/functions/_shared/http-envelope.ts",
     "name": "ErrorCode",
     "values": "BAD_REQUEST | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | RATE_LIMITED | UPSTREAM_ERROR | INTERNAL_ERROR"
+   },
+   {
+    "file": "supabase/functions/_shared/motivos-de-perda.ts",
+    "name": "MOTIVOS_DE_PERDA",
+    "values": "\"Valor\", \"Prazo\", \"Atendimento\", \"Desistiu da compra\","
    },
    {
     "file": "supabase/functions/_shared/notification-categories.ts",
@@ -124584,6 +124585,10 @@
    {
     "file": "src/hooks/useQuotes.ts",
     "msg": "Erro ao excluir orçamento"
+   },
+   {
+    "file": "src/hooks/useQuotes.ts",
+    "msg": "Escolha o motivo da rejeição"
    },
    {
     "file": "src/hooks/useQuotes.ts",
@@ -127902,6 +127907,14 @@
     "text": "* Negócio que acabou de ir para \"Perdido\"; `null` fecha o diálogo. */"
    },
    {
+    "file": "src/components/pipeline/MotivoDePerdaDialog.tsx",
+    "text": "* O motivo é OBRIGATÓRIO (cartão RB-042, lista do dono: Valor, Prazo,"
+   },
+   {
+    "file": "src/components/pipeline/MotivoDePerdaDialog.tsx",
+    "text": "falha (sem permissão, rede): aí não dá para prender a pessoa numa tela que"
+   },
+   {
     "file": "src/components/pipeline/PipelineBoard.tsx",
     "text": "* Negócio que acabou de ir para \"Perdido\" e ainda não tem motivo."
    },
@@ -127926,6 +127939,18 @@
     "text": "validação, e a montagem da atualização. Puro, para ter teste próprio."
    },
    {
+    "file": "src/components/pipeline/motivoDePerda.ts",
+    "text": "* Vocabulário controlado, e não texto livre: a lista do dono (Valor, Prazo,"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.ts",
+    "text": "concorrente que levou o negócio e a observação continuam opcionais."
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.ts",
+    "text": "* Quem levou o negócio, quando se sabe. Opcional. */"
+   },
+   {
     "file": "src/components/playbooks/PlaybooksManager.tsx",
     "text": "TabsList escondida — usada apenas para a11y (linkagem tab↔panel) */}"
    },
@@ -127940,6 +127965,14 @@
    {
     "file": "src/components/pricing/DiscountOptimizer.tsx",
     "text": "Desconto que maximiza lucro esperado sob o modelo medido"
+   },
+   {
+    "file": "src/components/quotes/RejeitarOrcamentoDialog.tsx",
+    "text": "perda no `/pipeline` — Valor, Prazo, Atendimento, Desistiu da compra."
+   },
+   {
+    "file": "src/components/quotes/rejeicaoDeOrcamento.ts",
+    "text": "perda no `/pipeline` (Valor, Prazo, Atendimento, Desistiu da compra)."
    },
    {
     "file": "src/components/race/BroadcastOverlay.tsx",
@@ -128478,6 +128511,14 @@
     "text": "is required; the hook stays disabled until that is satisfied."
    },
    {
+    "file": "src/hooks/win-loss/useWinLossData.ts",
+    "text": "Perda analisada com a lista antiga (\"Preço\", \"Prazo de entrega\"…) entra no"
+   },
+   {
+    "file": "src/hooks/win-loss/useWinLossData.ts",
+    "text": "motivo do dono (Valor, Prazo, Atendimento, Desistiu da compra); o banco"
+   },
+   {
     "file": "src/hooks/win-loss/useWinLossScenarios.ts",
     "text": "- n < 3 → bandas colapsam (sem regressão); o caller deve tratar como"
    },
@@ -128670,6 +128711,14 @@
     "text": "negócio, então não existe como saber a conversão de quem usa contra quem não"
    },
    {
+    "file": "src/pages/objecoesCriticas.ts",
+    "text": "* Agrupa pela lista do dono (Valor, Prazo, Atendimento, Desistiu da compra):"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.ts",
+    "text": "perda gravada com a lista antiga (\"Preço\", \"Prazo de entrega\"…) é contada no"
+   },
+   {
     "file": "src/pages/winLossInsights.ts",
     "text": "Em produção isso aparecia como leitura do próprio negócio, ao lado de"
    },
@@ -128844,6 +128893,14 @@
    {
     "file": "supabase/functions/_shared/internal-service-auth.ts",
     "text": "service_role. Não substitui a autenticação de usuário: só deve ser usada"
+   },
+   {
+    "file": "supabase/functions/_shared/motivos-de-perda.ts",
+    "text": "Orçamentos\" do Closer; manual, cap. 08, item 7): Valor, Prazo, Atendimento e"
+   },
+   {
+    "file": "supabase/functions/_shared/motivos-de-perda.ts",
+    "text": "Desistiu da compra. Vale para os dois pontos onde se perde negócio no"
    },
    {
     "file": "supabase/functions/_shared/notification-categories.ts",
@@ -129036,6 +129093,10 @@
    {
     "file": "supabase/functions/analyze-win-loss/index.ts",
     "text": "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos"
+   },
+   {
+    "file": "supabase/functions/analyze-win-loss/index.ts",
+    "text": "Lista do dono (Valor, Prazo, Atendimento, Desistiu da compra); motivo"
    },
    {
     "file": "supabase/functions/auto-enroll-cadence/index.ts",
@@ -145291,6 +145352,11 @@
     "value": "5"
    },
    {
+    "file": "src/components/quotes/rejeicaoDeOrcamento.ts",
+    "name": "MOTIVO_OBRIGATORIO",
+    "value": "'MOTIVO_OBRIGATORIO'"
+   },
+   {
     "file": "src/components/race/DailyBriefingModal.tsx",
     "name": "SLIDE_DURATION",
     "value": "1400"
@@ -149571,6 +149637,12 @@
     "file": "src/components/quotes/QuoteDetailDialog.tsx",
     "field": "status",
     "value": "draft",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/quotes/rejeicaoDeOrcamento.ts",
+    "field": "status",
+    "value": "rejected",
     "kind": "compara"
    },
    {
@@ -160763,7 +160835,7 @@
     "file": "src/components/pipeline/motivoDePerda.ts",
     "name": "validarRegistroDePerda",
     "params": "r: RegistroDePerda",
-    "body": "const erros: Record<string, string> = {}; if (!MOTIVOS_DE_PERDA.includes(r.motivo as MotivoDePerda)) { erros.motivo = 'Escolha um motivo.'; } if (pedeDetalhe(r.motivo) && limpo(r.detalhe).length < 3) { erros.detalhe = 'Descreva o motivo em pelo menos 3 caracteres.'; } if (pedeConcorrente(r.motivo) && limpo(r.concorrente).length < 2) { erros.concorrente = 'Informe o concorrente que levou o negócio.'; } return { valido: Object.keys(erros).length === 0, erros };"
+    "body": "const erros: Record<string, string> = {}; if (!ehMotivoDePerda(r.motivo)) { erros.motivo = 'Escolha o motivo da perda.'; } return { valido: Object.keys(erros).length === 0, erros };"
    },
    {
     "file": "src/components/pricing/DiscountOptimizer.tsx",
@@ -160788,6 +160860,12 @@
     "name": "taxaDeRecompra",
     "params": "vendas: VendaDoResumo[]",
     "body": "const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };"
+   },
+   {
+    "file": "src/components/quotes/rejeicaoDeOrcamento.ts",
+    "name": "rejeicaoValida",
+    "params": "status: string, rejectionReason: string | null | undefined",
+    "body": "return status !== 'rejected' || ehMotivoDePerda((rejectionReason ?? '').trim());"
    },
    {
     "file": "src/components/race/RankBadge.tsx",
@@ -167301,15 +167379,35 @@
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
-    "name": "tem "
+    "name": "e exatamente a lista do dono, nesta ordem"
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
-    "name": "pede concorrente so nos dois motivos que citam concorrente"
+    "name": "todo motivo antigo aponta para um motivo da lista nova"
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
-    "name": "pede detalhe so em "
+    "name": "motivoCanonico (dados antigos no relatorio)"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "traduz a lista antiga para a nova"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "ignora caixa, acento e espacos"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "mantem o motivo novo como esta"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "nao apaga valor desconhecido: devolve o proprio texto"
+   },
+   {
+    "file": "src/components/pipeline/motivoDePerda.test.ts",
+    "name": "vazio nao vira categoria"
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
@@ -167317,19 +167415,15 @@
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
-    "name": "recusa motivo fora do vocabulario"
+    "name": "motivo e obrigatorio"
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
-    "name": "aceita motivo simples sem campo extra"
+    "name": "recusa motivo fora da lista do dono, inclusive os antigos"
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
-    "name": "exige concorrente quando o motivo e concorrencia"
-   },
-   {
-    "file": "src/components/pipeline/motivoDePerda.test.ts",
-    "name": "exige detalhe quando o motivo e Outro"
+    "name": "aceita cada motivo da lista sem campo extra"
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
@@ -167337,11 +167431,11 @@
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
-    "name": "loss_reason guarda o motivo do vocabulario, nao o texto livre"
+    "name": "loss_reason guarda o motivo da lista; texto livre vai para a nota"
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
-    "name": "grava o concorrente so quando o motivo pede"
+    "name": "grava o concorrente quando informado, com qualquer motivo"
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
@@ -167357,7 +167451,7 @@
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
-    "name": "junta detalhe, concorrente e observacao na mesma nota"
+    "name": "junta concorrente e observacao na mesma nota"
    },
    {
     "file": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
@@ -167806,6 +167900,26 @@
    {
     "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
     "name": "mostra erro e não abre nada quando a assinatura falha"
+   },
+   {
+    "file": "src/components/quotes/rejeicaoDeOrcamento.test.ts",
+    "name": "rejeicaoValida"
+   },
+   {
+    "file": "src/components/quotes/rejeicaoDeOrcamento.test.ts",
+    "name": "rejeitar sem motivo falha"
+   },
+   {
+    "file": "src/components/quotes/rejeicaoDeOrcamento.test.ts",
+    "name": "rejeitar com texto fora da lista do dono falha"
+   },
+   {
+    "file": "src/components/quotes/rejeicaoDeOrcamento.test.ts",
+    "name": "rejeitar com motivo da lista passa"
+   },
+   {
+    "file": "src/components/quotes/rejeicaoDeOrcamento.test.ts",
+    "name": "outros status nao pedem motivo"
    },
    {
     "file": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
@@ -169037,7 +169151,7 @@
    },
    {
     "file": "src/hooks/useRegistrarPerda.test.ts",
-    "name": "concorrencia sem concorrente nao chega ao banco"
+    "name": "motivo da lista antiga (sem par na lista do dono) nao chega ao banco"
    },
    {
     "file": "src/hooks/useRegistrarPerda.test.ts",
@@ -173686,6 +173800,10 @@
    {
     "file": "src/pages/objecoesCriticas.test.ts",
     "name": "ordena por frequencia e calcula a fatia"
+   },
+   {
+    "file": "src/pages/objecoesCriticas.test.ts",
+    "name": "conta o motivo antigo no motivo novo do dono, sem perder o texto desconhecido"
    },
    {
     "file": "src/pages/objecoesCriticas.test.ts",
@@ -204510,6 +204628,7 @@
       "filtra:supabase/functions/send-password-reset/index.ts"
      ],
      "rejected": [
+      "compara:src/components/quotes/rejeicaoDeOrcamento.ts",
       "compara:src/components/security/PasswordResetApproval.tsx",
       "compara:src/hooks/useQuotes.ts",
       "compara:src/pages/AdminSolicitacoesTitular.tsx",
@@ -255693,12 +255812,14 @@
   },
   "src/components/pipeline/MotivoDePerdaDialog.tsx": {
    "path": "src/components/pipeline/MotivoDePerdaDialog.tsx",
-   "lines": 186,
+   "lines": 171,
    "exports": [
     "const MotivoDePerdaDialog"
    ],
    "rule_comments": [
-    "* Negócio que acabou de ir para \"Perdido\"; `null` fecha o diálogo. */"
+    "* Negócio que acabou de ir para \"Perdido\"; `null` fecha o diálogo. */",
+    "* O motivo é OBRIGATÓRIO (cartão RB-042, lista do dono: Valor, Prazo,",
+    "falha (sem permissão, rede): aí não dá para prender a pessoa numa tela que"
    ]
   },
   "src/components/pipeline/PipelineBoard.test.tsx": {
@@ -256010,56 +256131,53 @@
   },
   "src/components/pipeline/motivoDePerda.test.ts": {
    "path": "src/components/pipeline/motivoDePerda.test.ts",
-   "lines": 114,
+   "lines": 129,
    "is_test": true,
    "tests": [
     "vocabulario",
-    "tem ",
-    "pede concorrente so nos dois motivos que citam concorrente",
-    "pede detalhe so em ",
+    "e exatamente a lista do dono, nesta ordem",
+    "todo motivo antigo aponta para um motivo da lista nova",
+    "motivoCanonico (dados antigos no relatorio)",
+    "traduz a lista antiga para a nova",
+    "ignora caixa, acento e espacos",
+    "mantem o motivo novo como esta",
+    "nao apaga valor desconhecido: devolve o proprio texto",
+    "vazio nao vira categoria",
     "validarRegistroDePerda",
-    "recusa motivo fora do vocabulario",
-    "aceita motivo simples sem campo extra",
-    "exige concorrente quando o motivo e concorrencia",
-    "exige detalhe quando o motivo e Outro",
+    "motivo e obrigatorio",
+    "recusa motivo fora da lista do dono, inclusive os antigos",
+    "aceita cada motivo da lista sem campo extra",
     "montarAtualizacao",
-    "loss_reason guarda o motivo do vocabulario, nao o texto livre",
-    "grava o concorrente so quando o motivo pede",
+    "loss_reason guarda o motivo da lista; texto livre vai para a nota",
+    "grava o concorrente quando informado, com qualquer motivo",
     "a nota montada sempre passa do limiar de 10 caracteres do analyze-win-loss",
     "acrescenta a nota sem apagar a anterior",
     "nota anterior vazia nao deixa quebra de linha sobrando",
-    "junta detalhe, concorrente e observacao na mesma nota"
+    "junta concorrente e observacao na mesma nota"
    ]
   },
   "src/components/pipeline/motivoDePerda.ts": {
    "path": "src/components/pipeline/motivoDePerda.ts",
-   "lines": 145,
+   "lines": 118,
    "exports": [
-    "const MOTIVOS_DE_PERDA",
-    "type MotivoDePerda",
-    "function pedeConcorrente",
-    "function pedeDetalhe",
     "interface RegistroDePerda",
     "interface Validacao",
     "function validarRegistroDePerda",
     "interface AtualizacaoDaPerda",
     "function montarAtualizacao"
    ],
-   "enums": [
-    {
-     "name": "MOTIVOS_DE_PERDA",
-     "values": "'Preço', 'Prazo de entrega', 'Concorrência', 'Sem orçamento', 'Sem resposta do cliente', 'Produto não atende', 'Decisão interna do cliente', 'Comprou de outro fornecedor', 'Outro',"
-    }
-   ],
    "rule_comments": [
     "* Este módulo é a regra de negócio do registro: vocabulário dos motivos,",
-    "validação, e a montagem da atualização. Puro, para ter teste próprio."
+    "validação, e a montagem da atualização. Puro, para ter teste próprio.",
+    "* Vocabulário controlado, e não texto livre: a lista do dono (Valor, Prazo,",
+    "concorrente que levou o negócio e a observação continuam opcionais.",
+    "* Quem levou o negócio, quando se sabe. Opcional. */"
    ],
    "calc_fns": [
     {
      "name": "validarRegistroDePerda",
      "params": "r: RegistroDePerda",
-     "body": "const erros: Record<string, string> = {}; if (!MOTIVOS_DE_PERDA.includes(r.motivo as MotivoDePerda)) { erros.motivo = 'Escolha um motivo.'; } if (pedeDetalhe(r.motivo) && limpo(r.detalhe).length < 3) { erros.detalhe = 'Descreva o motivo em pelo menos 3 caracteres.'; } if (pedeConcorrente(r.motivo) && limpo(r.concorrente).length < 2) { erros.concorrente = 'Informe o concorrente que levou o negócio.'; } return { valido: Object.keys(erros).length === 0, erros };"
+     "body": "const erros: Record<string, string> = {}; if (!ehMotivoDePerda(r.motivo)) { erros.motivo = 'Escolha o motivo da perda.'; } return { valido: Object.keys(erros).length === 0, erros };"
     }
    ]
   },
@@ -257081,7 +257199,7 @@
   },
   "src/components/quotes/QuoteCard.tsx": {
    "path": "src/components/quotes/QuoteCard.tsx",
-   "lines": 248,
+   "lines": 250,
    "exports": [
     "const QuoteCard"
    ],
@@ -257167,6 +257285,59 @@
      "field": "status",
      "value": "draft",
      "kind": "compara"
+    }
+   ]
+  },
+  "src/components/quotes/RejeitarOrcamentoDialog.tsx": {
+   "path": "src/components/quotes/RejeitarOrcamentoDialog.tsx",
+   "lines": 100,
+   "exports": [
+    "const RejeitarOrcamentoDialog"
+   ],
+   "rule_comments": [
+    "perda no `/pipeline` — Valor, Prazo, Atendimento, Desistiu da compra."
+   ]
+  },
+  "src/components/quotes/rejeicaoDeOrcamento.test.ts": {
+   "path": "src/components/quotes/rejeicaoDeOrcamento.test.ts",
+   "lines": 26,
+   "is_test": true,
+   "tests": [
+    "rejeicaoValida",
+    "rejeitar sem motivo falha",
+    "rejeitar com texto fora da lista do dono falha",
+    "rejeitar com motivo da lista passa",
+    "outros status nao pedem motivo"
+   ]
+  },
+  "src/components/quotes/rejeicaoDeOrcamento.ts": {
+   "path": "src/components/quotes/rejeicaoDeOrcamento.ts",
+   "lines": 23,
+   "exports": [
+    "const MOTIVO_OBRIGATORIO",
+    "function rejeicaoValida"
+   ],
+   "params": [
+    {
+     "name": "MOTIVO_OBRIGATORIO",
+     "value": "'MOTIVO_OBRIGATORIO'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "rejected",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "perda no `/pipeline` (Valor, Prazo, Atendimento, Desistiu da compra)."
+   ],
+   "calc_fns": [
+    {
+     "name": "rejeicaoValida",
+     "params": "status: string, rejectionReason: string | null | undefined",
+     "body": "return status !== 'rejected' || ehMotivoDePerda((rejectionReason ?? '').trim());"
     }
    ]
   },
@@ -268895,7 +269066,7 @@
   },
   "src/hooks/useQuotes.ts": {
    "path": "src/hooks/useQuotes.ts",
-   "lines": 450,
+   "lines": 459,
    "exports": [
     "interface Quote",
     "interface QuoteItem",
@@ -268965,6 +269136,7 @@
     "Erro ao atualizar status",
     "Erro ao criar orçamento",
     "Erro ao excluir orçamento",
+    "Escolha o motivo da rejeição",
     "Registro alterado por outro usuário — dados atualizados"
    ],
    "status_values": [
@@ -269270,7 +269442,7 @@
     "zero linha com error null vira SEM_PERMISSAO",
     "data null com error null tambem vira SEM_PERMISSAO",
     "motivo fora do vocabulario nao chega ao banco",
-    "concorrencia sem concorrente nao chega ao banco",
+    "motivo da lista antiga (sem par na lista do dono) nao chega ao banco",
     "erro do banco sobe como erro, nao como sucesso",
     "nota existente nao e sobrescrita"
    ]
@@ -286867,7 +287039,7 @@
   },
   "src/hooks/win-loss/useWinLossData.ts": {
    "path": "src/hooks/win-loss/useWinLossData.ts",
-   "lines": 94,
+   "lines": 102,
    "exports": [
     "interface WLAnalysisRow",
     "const useFilteredWinLossAnalyses",
@@ -286914,6 +287086,10 @@
      "name"
     ]
    },
+   "rule_comments": [
+    "Perda analisada com a lista antiga (\"Preço\", \"Prazo de entrega\"…) entra no",
+    "motivo do dono (Valor, Prazo, Atendimento, Desistiu da compra); o banco"
+   ],
    "hooks": [
     "useFilteredWinLossAnalyses",
     "useWinLossSegments",
@@ -292332,7 +292508,7 @@
   },
   "src/pages/objecoesCriticas.test.ts": {
    "path": "src/pages/objecoesCriticas.test.ts",
-   "lines": 136,
+   "lines": 159,
    "is_test": true,
    "params": [
     {
@@ -292348,6 +292524,7 @@
     "lista vazia sem perda no periodo",
     "ignora perda sem motivo registrado",
     "ordena por frequencia e calcula a fatia",
+    "conta o motivo antigo no motivo novo do dono, sem perder o texto desconhecido",
     "descarta perda fora da janela",
     "percentual nao depende de perda sem motivo",
     "concorrenteMaisCitado",
@@ -292363,7 +292540,7 @@
   },
   "src/pages/objecoesCriticas.ts": {
    "path": "src/pages/objecoesCriticas.ts",
-   "lines": 162,
+   "lines": 168,
    "exports": [
     "interface VendaPerdida",
     "interface MotivoDePerda",
@@ -292381,7 +292558,9 @@
     }
    ],
    "rule_comments": [
-    "negócio, então não existe como saber a conversão de quem usa contra quem não"
+    "negócio, então não existe como saber a conversão de quem usa contra quem não",
+    "* Agrupa pela lista do dono (Valor, Prazo, Atendimento, Desistiu da compra):",
+    "perda gravada com a lista antiga (\"Preço\", \"Prazo de entrega\"…) é contada no"
    ],
    "temporal": [
     "const DIA = 24 * 60 * 60 * 1000;"
@@ -295945,6 +296124,27 @@
    ],
    "doc": "METRICS — Export de métricas operacionais para observabilidade externa. Empurra contadores/gauges para um endpoint de ingestão compatível com Better Stack Metrics ou Grafana (qualquer sink HTTP que aceite JSON `{ metrics: [{ name, value, ts, tags }] }`). Configuração (opcional — no-op silencioso qua …"
   },
+  "supabase/functions/_shared/motivos-de-perda.ts": {
+   "path": "supabase/functions/_shared/motivos-de-perda.ts",
+   "lines": 72,
+   "exports": [
+    "const MOTIVOS_DE_PERDA",
+    "type MotivoDePerda",
+    "const MAPA_MOTIVOS_ANTIGOS",
+    "function ehMotivoDePerda",
+    "function motivoCanonico"
+   ],
+   "enums": [
+    {
+     "name": "MOTIVOS_DE_PERDA",
+     "values": "\"Valor\", \"Prazo\", \"Atendimento\", \"Desistiu da compra\","
+    }
+   ],
+   "rule_comments": [
+    "Orçamentos\" do Closer; manual, cap. 08, item 7): Valor, Prazo, Atendimento e",
+    "Desistiu da compra. Vale para os dois pontos onde se perde negócio no"
+   ]
+  },
   "supabase/functions/_shared/notification-categories.ts": {
    "path": "supabase/functions/_shared/notification-categories.ts",
    "lines": 106,
@@ -298634,7 +298834,7 @@
   },
   "supabase/functions/analyze-win-loss/index.ts": {
    "path": "supabase/functions/analyze-win-loss/index.ts",
-   "lines": 293,
+   "lines": 296,
    "tables": [
     {
      "table": "sales",
@@ -298730,7 +298930,8 @@
     }
    ],
    "rule_comments": [
-    "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos"
+    "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos",
+    "Lista do dono (Valor, Prazo, Atendimento, Desistiu da compra); motivo"
    ],
    "temporal": [
     "const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();"
@@ -320328,10 +320529,32 @@
   }
  },
  "git": {
-  "sha": "240137c5b2428b8ccdd0ae894ea5e308499f7a01",
+  "sha": "6a9b7141f4679c1ca73ae1040e84aa5cc2db21c9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6a9b714",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(crm): motivo de perda com a lista do dono e obrigatorio no pipeline e no Rejeitar (#1081)",
+    "files": [
+     "src/components/pipeline/MotivoDePerdaDialog.tsx",
+     "src/components/pipeline/motivoDePerda.test.ts",
+     "src/components/pipeline/motivoDePerda.ts",
+     "src/components/quotes/QuoteCard.tsx",
+     "src/components/quotes/RejeitarOrcamentoDialog.tsx",
+     "src/components/quotes/rejeicaoDeOrcamento.test.ts",
+     "src/components/quotes/rejeicaoDeOrcamento.ts",
+     "src/hooks/useQuotes.ts",
+     "src/hooks/useRegistrarPerda.test.ts",
+     "src/hooks/win-loss/useWinLossData.ts",
+     "src/pages/objecoesCriticas.test.ts",
+     "src/pages/objecoesCriticas.ts",
+     "supabase/functions/_shared/motivos-de-perda.ts",
+     "supabase/functions/analyze-win-loss/index.ts"
+    ]
+   },
    {
     "sha": "240137c",
     "date": "2026-12-06",
@@ -320710,16 +320933,6 @@
      "src/components/deal-intelligence/committee/saudeDoRelacionamento.test.ts",
      "src/components/deal-intelligence/committee/saudeDoRelacionamento.ts"
     ]
-   },
-   {
-    "sha": "a5e62e0",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: painel de SLA usa os prazos da tabela sla_policies (#1046)",
-    "files": [
-     "src/hooks/useDealSLAs.test.ts",
-     "src/hooks/useDealSLAs.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -320752,55 +320965,55 @@
     2
    ],
    [
-    "src/components/admin/DeletedRecordsPanel.test.tsx",
+    "src/components/pipeline/MotivoDePerdaDialog.tsx",
     1
    ],
    [
-    "src/components/admin/DeletedRecordsPanel.tsx",
+    "src/components/pipeline/motivoDePerda.test.ts",
     1
    ],
    [
-    "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "src/components/pipeline/motivoDePerda.ts",
     1
    ],
    [
-    "src/components/admin/JsonbPiiScanPanel.tsx",
+    "src/components/quotes/QuoteCard.tsx",
     1
    ],
    [
-    "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
+    "src/components/quotes/RejeitarOrcamentoDialog.tsx",
     1
    ],
    [
-    "src/components/admin/PlatformDiagnosticsPanel.tsx",
+    "src/components/quotes/rejeicaoDeOrcamento.test.ts",
     1
    ],
    [
-    "src/components/admin/SellerMapPanel.test.tsx",
+    "src/components/quotes/rejeicaoDeOrcamento.ts",
     1
    ],
    [
-    "src/components/admin/SellerMapPanel.tsx",
+    "src/hooks/useQuotes.ts",
     1
    ],
    [
-    "src/components/competitive/ProgressiveGoals.tsx",
+    "src/hooks/useRegistrarPerda.test.ts",
     1
    ],
    [
-    "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
+    "src/hooks/win-loss/useWinLossData.ts",
     1
    ],
    [
-    "src/components/competitive/RegistrarAvancoMetaDialog.tsx",
+    "src/pages/objecoesCriticas.test.ts",
     1
    ],
    [
-    "src/components/conversational/ConversationScoreboardPanel.test.tsx",
+    "src/pages/objecoesCriticas.ts",
     1
    ],
    [
-    "src/components/conversational/ConversationScoreboardPanel.tsx",
+    "supabase/functions/_shared/motivos-de-perda.ts",
     1
    ]
   ]

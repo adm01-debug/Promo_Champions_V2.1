@@ -69,6 +69,7 @@
   "supabase/functions/_shared/internal-service-auth.ts",
   "supabase/functions/_shared/internal-service-auth_test.ts",
   "supabase/functions/_shared/metrics-exporter.ts",
+  "supabase/functions/_shared/motivos-de-perda.ts",
   "supabase/functions/_shared/notification-categories.ts",
   "supabase/functions/_shared/notification-categories_test.ts",
   "supabase/functions/_shared/notification-inserters_test.ts",
@@ -802,7 +803,7 @@
    "nome": "analyze-win-loss",
    "entrada": "supabase/functions/analyze-win-loss/index.ts",
    "arquivos": 1,
-   "linhas": 293,
+   "linhas": 296,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -827,6 +828,7 @@
     "auth-client.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
+    "motivos-de-perda.ts",
     "rate-limit.ts",
     "request-id.ts",
     "sale-statuses.ts"

@@ -6322,7 +6322,7 @@
    "modulo": "components/pipeline",
    "arquivos": 20,
    "testes": 4,
-   "linhas": 4048,
+   "linhas": 4006,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6474,7 +6474,9 @@
     ]
    },
    "importado_por_outros_modulos": [
+    "components/quotes",
     "hooks",
+    "hooks/win-loss",
     "pages"
    ],
    "depende_de_modulos": [
@@ -7005,13 +7007,13 @@
   },
   {
    "modulo": "components/quotes",
-   "arquivos": 2,
-   "testes": 1,
-   "linhas": 578,
+   "arquivos": 4,
+   "testes": 2,
+   "linhas": 703,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 2,
+   "componentes": 3,
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
     "useCadenceStats",
@@ -7081,10 +7083,12 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "hooks",
     "pages"
    ],
    "depende_de_modulos": [
     "components/cadences",
+    "components/pipeline",
     "components/ui",
     "hooks",
     "integrations/supabase",
@@ -10705,7 +10709,7 @@
    "modulo": "hooks",
    "arquivos": 155,
    "testes": 41,
-   "linhas": 22068,
+   "linhas": 22077,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -11673,6 +11677,7 @@
    "depende_de_modulos": [
     "components/analytics",
     "components/pipeline",
+    "components/quotes",
     "components/ui",
     "config",
     "constants",
@@ -16301,7 +16306,7 @@
    "modulo": "hooks/win-loss",
    "arquivos": 55,
    "testes": 4,
-   "linhas": 5232,
+   "linhas": 5240,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -16479,6 +16484,7 @@
     "pages/admin"
    ],
    "depende_de_modulos": [
+    "components/pipeline",
     "components/win-loss",
     "constants",
     "hooks",
@@ -17379,7 +17385,7 @@
    "modulo": "pages",
    "arquivos": 165,
    "testes": 31,
-   "linhas": 41783,
+   "linhas": 41789,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",

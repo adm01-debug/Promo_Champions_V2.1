@@ -10761,7 +10761,7 @@
     "useQuotes",
     "useUpdateQuoteStatus"
    ],
-   "linhas": 450,
+   "linhas": 459,
    "dominio": "hooks",
    "tabelas": [
     "quotes",
@@ -13136,7 +13136,7 @@
     "useFilteredWinLossAnalyses",
     "useWinLossSegments"
    ],
-   "linhas": 94,
+   "linhas": 102,
    "dominio": "hooks/win-loss",
    "tabelas": [
     "sales",

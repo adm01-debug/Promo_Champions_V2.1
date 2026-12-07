@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1330,
+ "total": 1331,
  "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -10531,7 +10531,7 @@
     "MotivoDePerdaDialog"
    ],
    "export_default": null,
-   "linhas": 186,
+   "linhas": 171,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useRegistrarPerda"
@@ -11407,7 +11407,7 @@
     "QuoteCard"
    ],
    "export_default": null,
-   "linhas": 248,
+   "linhas": 250,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -11428,6 +11428,20 @@
    "hooks_locais": [
     "useConvertQuoteToSale"
    ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/quotes/RejeitarOrcamentoDialog.tsx",
+   "exports": [
+    "RejeitarOrcamentoDialog"
+   ],
+   "export_default": null,
+   "linhas": 100,
+   "dominio": "components/quotes",
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -16308,7 +16322,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 577,
+   "usado_por": 578,
    "orfao": false
   },
   {
@@ -16411,7 +16425,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 131,
+   "usado_por": 132,
    "orfao": false
   },
   {
@@ -16496,7 +16510,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 154,
+   "usado_por": 155,
    "orfao": false
   },
   {
@@ -16636,7 +16650,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 143,
+   "usado_por": 144,
    "orfao": false
   },
   {

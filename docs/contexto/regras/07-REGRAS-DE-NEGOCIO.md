@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `240137c5b2` · branch `main` · 2026-12-06 23:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6a9b7141f4` · branch `main` · 2026-12-07 01:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1678,7 +1678,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SUGGESTED_QUESTIONS | 'Quanto vendi em março?', 'Minha taxa de conversão essa semana', 'Top 5 clientes do trimestre', 'Quantas atividades fiz nos últimos 7 dias', 'Receita por categoria este mês', 'Pipeline aberto agora', | `src/components/nlq/nlqHelpers.ts` |
 | OrderStatus | pending \| confirmed \| preparing \| shipped \| delivered \| cancelled | `src/components/orders/orderHelpers.ts` |
 | CreditStatus | nao_aplicavel \| aguardando_credito \| aprovado \| reprovado | `src/components/orders/orderHelpers.ts` |
-| MOTIVOS_DE_PERDA | 'Preço', 'Prazo de entrega', 'Concorrência', 'Sem orçamento', 'Sem resposta do cliente', 'Produto não atende', 'Decisão interna do cliente', 'Comprou de outro fornecedor', 'Outro', | `src/components/pipeline/motivoDePerda.ts` |
 | RaceFlag | green \| yellow \| red \| checkered | `src/components/race/RaceControlPanel.tsx` |
 | LiveryPattern | solid \| stripes \| flames \| checkers \| dots \| pride-rainbow \| pride-rainbow-diagonal \| pride-trans \| pride-bi | `src/components/race/raceColors.ts` |
 | ScheduleFrequency | daily \| weekly \| monthly | `src/components/reporting/scheduledReportHelpers.ts` |
@@ -1830,6 +1829,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CircuitState | CLOSED \| OPEN \| HALF_OPEN | `supabase/functions/_shared/circuit-breaker.ts` |
 | FileSignature | wav \| mp3 \| ogg \| webm \| mp4 | `supabase/functions/_shared/file-signature.ts` |
 | ErrorCode | BAD_REQUEST \| UNAUTHORIZED \| FORBIDDEN \| NOT_FOUND \| CONFLICT \| RATE_LIMITED \| UPSTREAM_ERROR \| INTERNAL_ERROR | `supabase/functions/_shared/http-envelope.ts` |
+| MOTIVOS_DE_PERDA | "Valor", "Prazo", "Atendimento", "Desistiu da compra", | `supabase/functions/_shared/motivos-de-perda.ts` |
 | NOTIFICATION_CATEGORIES | "general", "sales", "goals", "gamification", "security", "system", "team", "ai", "approval", | `supabase/functions/_shared/notification-categories.ts` |
 | NOTIFICATION_PRIORITIES | "low", "medium", "high", "critical", | `supabase/functions/_shared/notification-categories.ts` |
 | SuppressReason | category \| quiet_hours | `supabase/functions/_shared/push-preferences.ts` |
@@ -2239,7 +2239,7 @@ _nenhum item encontrado_
   ```
 - **validarRegistroDePerda(r: RegistroDePerda)** — `src/components/pipeline/motivoDePerda.ts`
   ```
-  const erros: Record<string, string> = {}; if (!MOTIVOS_DE_PERDA.includes(r.motivo as MotivoDePerda)) { erros.motivo = 'Escolha um motivo.'; } if (pedeDetalhe(r.motivo) && limpo(r.detalhe).length < 3) { erros.detalhe = 'Descreva o motivo em pelo menos 3 caracteres.'; } if (pedeConcorrente(r.motivo) && limpo(r.concorrente).length < 2) { erros.concorrente = 'Informe o concorrente que levou o negócio.'; } return { valido: Object.keys(erros).length === 0, erros };
+  const erros: Record<string, string> = {}; if (!ehMotivoDePerda(r.motivo)) { erros.motivo = 'Escolha o motivo da perda.'; } return { valido: Object.keys(erros).length === 0, erros };
   ```
 - **DiscountOptimizer({ baseWinRate, discountElasticity, avgDealValue, avgMargin, }: Props)** — `src/components/pricing/DiscountOptimizer.tsx`
   ```
@@ -2256,6 +2256,10 @@ _nenhum item encontrado_
 - **taxaDeRecompra(vendas: VendaDoResumo[])** — `src/components/purchase-intelligence/resumoFinanceiro.ts`
   ```
   const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };
+  ```
+- **rejeicaoValida(status: string, rejectionReason: string | null | undefined)** — `src/components/quotes/rejeicaoDeOrcamento.ts`
+  ```
+  return status !== 'rejected' || ehMotivoDePerda((rejectionReason ?? '').trim());
   ```
 - **RankBadge({ rank, size = 'sm', className }: RankBadgeProps)** — `src/components/race/RankBadge.tsx`
   ```
@@ -3161,6 +3165,7 @@ _nenhum item encontrado_
 | `DEFAULT_RENDER_THRESHOLD` | `32` | `src/components/performance/PerformanceMonitor.tsx` |
 | `ALERTS_LIMIT` | `10` | `src/components/pricing/MarginAlertsCard.tsx` |
 | `PREVIEW` | `5` | `src/components/pricing/TopDiscountersCard.tsx` |
+| `MOTIVO_OBRIGATORIO` | `'MOTIVO_OBRIGATORIO'` | `src/components/quotes/rejeicaoDeOrcamento.ts` |
 | `SLIDE_DURATION` | `1400` | `src/components/race/DailyBriefingModal.tsx` |
 | `PROGRESS_TO_SECONDS` | `45` | `src/components/race/LeaderGapIndicator.tsx` |
 | `DURATION_MS` | `2800` | `src/components/race/LeaderTakeoverCelebration.tsx` |
@@ -4352,7 +4357,7 @@ _nenhum item encontrado_
 | Cole o ID do dead-letter para buscar. | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
 | Falha ao copiar | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
 | ID inválido — esperado um UUID. | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
-| … +768 linhas — lista completa em `context.json` | |
+| … +769 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4462,7 +4467,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2888 testes em 395 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2898 testes em 396 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4480,6 +4485,7 @@ _nenhum item encontrado_
 | `tests/e2e/pages-gamification.spec.ts` | 23 | Ranking Competitivo — Circuito de Vencedores · carrega heading · title da página correto · mostra tabs de ranking … |
 | `scripts/codemod-typography.test.mjs` | 22 | sem --write: só simula · h1 com tamanho+peso vira o token · classes de layout e cor são mantidas · variantes com prefixo (md:, hover:, !) ficam INTEIRAS — antes sobrava  … |
 | `src/lib/markupHelpers.test.ts` | 22 | markupHelpers · computeMarkupPct · calcula markup positivo · retorna 0 quando amount = custo … |
+| `src/components/pipeline/motivoDePerda.test.ts` | 20 | vocabulario · e exatamente a lista do dono, nesta ordem · todo motivo antigo aponta para um motivo da lista nova · motivoCanonico (dados antigos no relatorio) … |
 | `src/lib/gamification.test.ts` | 20 | getLevelFromXP · retorna nível 1 para XP 0 · retorna nível correto no limiar inferior · progressPercent aumenta dentro do nível … |
 | `tests/e2e/pages-critical-routes.spec.ts` | 20 | Dashboard SDR · carrega heading · title da página correto · Dashboard Closer … |
 | `scripts/db-audit/gen-migration-probes.test.mjs` | 19 | ALTER TABLE com vários ADD em uma linha carrega a tabela em todos · ALTER TABLE IF EXISTS não captura  · ALTER TABLE IF EXISTS com , ADD encadeado resolve a tabela certa · DROP CONSTRAINT + ADD CONSTRAINT na mesma statement resolve a tabela … |
@@ -4494,14 +4500,13 @@ _nenhum item encontrado_
 | `src/components/gamification/decidirCelebracao.test.ts` | 17 | decidirLevelUp · celebra quando o nivel realmente sobe · NAO celebra quando ganha XP sem trocar de nivel · NAO celebra quando falta o XP antigo — o caso do REPLICA IDENTITY default … |
 | `src/hooks/useWeeklyComparison.test.ts` | 17 | primeiroErroDeConsulta · devolve null quando nenhuma consulta falhou · devolve o primeiro erro encontrado · devolve null com a lista vazia … |
 | `src/lib/orderTracking/stages.test.ts` | 17 | stages catálogo · OPERATIONAL_STAGES tem 8 estágios com order 1-8 · FINANCIAL_STAGES tem 4 estágios · POST_SALE_STAGES tem 3 estágios … |
-| `src/components/pipeline/motivoDePerda.test.ts` | 16 | vocabulario · tem  · pede concorrente so nos dois motivos que citam concorrente · pede detalhe so em  … |
 | `src/components/reporting/funnelReportHelpers.test.ts` | 16 | funnelReportHelpers.computeStageDeltas · calcula delta absoluto, percentual, valor e conversão por estágio · trata previous ausente como zero (novo estágio ganha 100%) · retorna 0% quando previous é 0 e current também … |
 | `src/hooks/assistant/usePersonalAssistantHelpers.test.ts` | 16 | parseSSELine · extrai delta.content de linha data: · retorna string vazia para [DONE] · retorna string vazia para linha sem prefixo data: … |
+| `src/pages/objecoesCriticas.test.ts` | 16 | motivosDePerda · lista vazia sem perda no periodo · ignora perda sem motivo registrado · ordena por frequencia e calcula a fatia … |
 | `src/services/salesService.test.ts` | 16 | salesService.getSales · mapeia rows do Supabase para o formato do domínio · faz fallback para client_name/product_name quando joins vêm nulos · sanitiza o searchTerm (remove vírgulas/parênteses) e chama .or() … |
 | `supabase/functions/cron-failure-alerter/index.test.ts` | 16 | fn_cron_expected_interval → cada schedule mapeia para o intervalo correto · fn_cron_stalled_threshold → 5min job usa piso de 30min · fn_cron_stalled_threshold → 15min job usa 30min (2× intervalo) · fn_cron_stalled_threshold → 30min job usa 60min (2× intervalo) … |
 | `src/hooks/useDealSLAs.test.ts` | 15 | statusesDeSla · nao gera prazo para negocio ganho nem perdido · marca estourado quando passou do prazo da etapa · marca atencao entre o prazo de escalonamento e o limite … |
 | `src/lib/winloss/riskReasons.test.ts` | 15 | getReasonKindMeta · todos os códigos retornam meta com label + variant · STAGNATION_HIGH tem contribMax=50 e source=stagnation · COMPETITOR_PRESSURE tem source=competitor e variant=destructive … |
-| `src/pages/objecoesCriticas.test.ts` | 15 | motivosDePerda · lista vazia sem perda no periodo · ignora perda sem motivo registrado · ordena por frequencia e calcula a fatia … |
 | `src/pages/winLossInsights.test.ts` | 15 | percentual · arredonda para inteiro · não divide por zero nem devolve NaN · destaque de ganho … |
 | `src/test/quote-conversion-errors.test.ts` | 15 | parseConvertQuoteError · extrai código de  · devolve UNKNOWN para mensagens sem prefixo, vazias ou desconhecidas · tolera espaços em branco antes do prefixo … |
 | `src/components/clients/OrderDetailsDialog.test.tsx` | 14 | OrderDetailsDialog — exportar detalhes · exporta os campos que existem de verdade no pedido · nao promete comprovante: o rotulo diz o que o botao entrega · OrderDetailsDialog — historico de etapas … |
@@ -4664,6 +4669,7 @@ _nenhum item encontrado_
 | `src/components/pricing/PricingIntelligenceHub.test.tsx` | 5 | PricingIntelligenceHub: ligação com curva e simulador · com histórico medido, acende a curva de elasticidade e o simulador · margem média 0 (nenhum custo cadastrado) mantém o simulador no estado vazio · amostra abaixo do piso de 10 vendas ganhas mantém o simulador no estado vazio … |
 | `src/components/purchase-intelligence/DuplicateBlockAudit.test.tsx` | 5 | DuplicateBlockAudit — busca e erro da consulta (etapa 106) · filtra a lista pelo termo digitado · mostra erro da consulta em vez de lista vazia · filtra por status e exporta apenas as linhas filtradas … |
 | `src/components/quotes/QuoteDetailDialog.test.tsx` | 5 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
+| `src/components/quotes/rejeicaoDeOrcamento.test.ts` | 5 | rejeicaoValida · rejeitar sem motivo falha · rejeitar com texto fora da lista do dono falha · rejeitar com motivo da lista passa … |
 | `src/components/sales/SaleHUDCard.test.tsx` | 5 | SaleHUDCard · renders sale information correctly · shows AI insights when brain icon is clicked · applies correct color for high prediction scores … |
 | `src/components/sales/cadence/CadenceReportPanel.test.tsx` | 5 | CadenceReportPanel · busca o período semanal (7 dias) por padrão · sem dados mostra estado vazio honesto e nenhum valor fixo antigo · mostra métricas consolidadas e execução por canal vindas do banco … |
 | `src/components/security/BlockedRegionsPanel.test.tsx` | 5 | BlockedRegionsPanel · sem pais bloqueado, diz que o acesso e liberado · lista os paises bloqueados de verdade, com codigo e motivo · erro de leitura aparece sem derrubar o painel … |
@@ -4765,8 +4771,7 @@ _nenhum item encontrado_
 | `src/components/pricing/TopDiscountersCard.test.tsx` | 3 | TopDiscountersCard — ver ranking completo de erosao · abre o ranking inteiro e volta para o top 5 · nao mostra o botao quando a lista cabe no top 5 |
 | `src/components/purchase-intelligence/EmptyStateGuide.test.tsx` | 3 | EmptyStateGuide — guia de estado vazio com ações reais (etapa 105) · leva para a configuração ao clicar em Começar Configuração · leva para a documentação ao clicar em Ver Documentação |
 | `src/components/purchase-intelligence/PurchaseHeatmapGrid.test.tsx` | 3 | PurchaseHeatmapGrid — exportação do mapa de compras (etapa 104) · exporta em CSV as células visíveis, somando receita por cliente e mês · mostra estado vazio, sem exportação, quando não há compras no período |
-| `src/components/reporting/EmbedTokenManagerDialog.test.tsx` | 3 | EmbedTokenManagerDialog — revogar e excluir token · pede confirmacao antes de revogar o link publico · pede confirmacao antes de excluir o token e cancelar nao apaga |
-| … +95 linhas — lista completa em `context.json` | | |
+| … +96 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5099,16 +5104,23 @@ _nenhum item encontrado_
 | Preferência salva só vale se o papel atual tiver permissão para o modo. | `src/components/organisms/AppSidebar.tsx` |
 | Date + historico do negocio. A timeline so consulta o banco quando | `src/components/pipeline/DealCard.tsx` |
 | * Negócio que acabou de ir para "Perdido"; `null` fecha o diálogo. */ | `src/components/pipeline/MotivoDePerdaDialog.tsx` |
+| * O motivo é OBRIGATÓRIO (cartão RB-042, lista do dono: Valor, Prazo, | `src/components/pipeline/MotivoDePerdaDialog.tsx` |
+| falha (sem permissão, rede): aí não dá para prender a pessoa numa tela que | `src/components/pipeline/MotivoDePerdaDialog.tsx` |
 | * Negócio que acabou de ir para "Perdido" e ainda não tem motivo. | `src/components/pipeline/PipelineBoard.tsx` |
 | KeyboardSensor junto do PointerSensor: sem ele, mover negócio de etapa só | `src/components/pipeline/PipelineBoard.tsx` |
 | funciona com mouse — e mover negócio de etapa é a ação central do pipeline. | `src/components/pipeline/PipelineBoard.tsx` |
 | O negócio arrastado é o `dealId`; o `dealInStage` só indica a etapa | `src/components/pipeline/PipelineBoard.tsx` |
 | * Este módulo é a regra de negócio do registro: vocabulário dos motivos, | `src/components/pipeline/motivoDePerda.ts` |
 | validação, e a montagem da atualização. Puro, para ter teste próprio. | `src/components/pipeline/motivoDePerda.ts` |
+| * Vocabulário controlado, e não texto livre: a lista do dono (Valor, Prazo, | `src/components/pipeline/motivoDePerda.ts` |
+| concorrente que levou o negócio e a observação continuam opcionais. | `src/components/pipeline/motivoDePerda.ts` |
+| * Quem levou o negócio, quando se sabe. Opcional. */ | `src/components/pipeline/motivoDePerda.ts` |
 | TabsList escondida — usada apenas para a11y (linkagem tab↔panel) */} | `src/components/playbooks/PlaybooksManager.tsx` |
 | * Win-rate medido na faixa de ~0% de desconto (0-1). */ | `src/components/pricing/DiscountOptimizer.tsx` |
 | * Variação de win-rate por ponto percentual de desconto (slope medido). */ | `src/components/pricing/DiscountOptimizer.tsx` |
 | Desconto que maximiza lucro esperado sob o modelo medido | `src/components/pricing/DiscountOptimizer.tsx` |
+| perda no `/pipeline` — Valor, Prazo, Atendimento, Desistiu da compra. | `src/components/quotes/RejeitarOrcamentoDialog.tsx` |
+| perda no `/pipeline` (Valor, Prazo, Atendimento, Desistiu da compra). | `src/components/quotes/rejeicaoDeOrcamento.ts` |
 | Aparece somente se houver eventos. Posicionado no rodapé, acima do MiniMap. | `src/components/race/BroadcastOverlay.tsx` |
 | * Limite máximo (em fração) para exibir o badge — padrão 5%. */ | `src/components/race/LeaderGapIndicator.tsx` |
 | * Nome do piloto em pit (mostra apenas o primeiro). */ | `src/components/race/PitLane.tsx` |
@@ -5243,6 +5255,8 @@ _nenhum item encontrado_
 | production no-console rule. In production it's a no-op aside from | `src/hooks/win-loss/replayValidationDiagnostics.ts` |
 | * Status elegiveis para a recomendacao: apenas negocio aberto. | `src/hooks/win-loss/useNextBestWinLossDeal.ts` |
 | is required; the hook stays disabled until that is satisfied. | `src/hooks/win-loss/useWebhookTimeline.ts` |
+| Perda analisada com a lista antiga ("Preço", "Prazo de entrega"…) entra no | `src/hooks/win-loss/useWinLossData.ts` |
+| motivo do dono (Valor, Prazo, Atendimento, Desistiu da compra); o banco | `src/hooks/win-loss/useWinLossData.ts` |
 | - n < 3 → bandas colapsam (sem regressão); o caller deve tratar como | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | * Client-side validation for webhook replay IDs. | `src/hooks/win-loss/validateReplayIds.ts` |
 | * Falhas são engolidas — analytics jamais deve quebrar o app. | `src/lib/analytics.ts` |
@@ -5291,6 +5305,8 @@ _nenhum item encontrado_
 | A fila e o produtor dos nove eventos de negocio (migration | `src/pages/WebhooksPage.tsx` |
 | `kind` é o tipo de negócio do nó: `type` fica reservado ao @xyflow, que | `src/pages/WorkflowsPage.tsx` |
 | negócio, então não existe como saber a conversão de quem usa contra quem não | `src/pages/objecoesCriticas.ts` |
+| * Agrupa pela lista do dono (Valor, Prazo, Atendimento, Desistiu da compra): | `src/pages/objecoesCriticas.ts` |
+| perda gravada com a lista antiga ("Preço", "Prazo de entrega"…) é contada no | `src/pages/objecoesCriticas.ts` |
 | Em produção isso aparecia como leitura do próprio negócio, ao lado de | `src/pages/winLossInsights.ts` |
 | * `Math.floor` nos negócios recuperados: meio negócio não existe, e arredondar | `src/pages/winLossInsights.ts` |
 | Front-end validation mirroring DB CHECK constraints | `src/pages/admin/WebhookAlertSettingsPage.tsx` |
@@ -5335,18 +5351,7 @@ _nenhum item encontrado_
 | Regra: assinatura conhecida fora do conjunto OU assinatura desconhecida | `supabase/functions/_shared/file-signature.ts` |
 | missing required page | `supabase/functions/_shared/fuzz_test.ts` |
 | service_role. Não substitui a autenticação de usuário: só deve ser usada | `supabase/functions/_shared/internal-service-auth.ts` |
+| Orçamentos" do Closer; manual, cap. 08, item 7): Valor, Prazo, Atendimento e | `supabase/functions/_shared/motivos-de-perda.ts` |
+| Desistiu da compra. Vale para os dois pontos onde se perde negócio no | `supabase/functions/_shared/motivos-de-perda.ts` |
 | inteiro deve falhar (ex.: cron-failure-alerter — nada é melhor que dado ruim). | `supabase/functions/_shared/notification-categories.ts` |
-| * Split-based: separa válidas de inválidas. Use quando o job deve continuar | `supabase/functions/_shared/notification-categories.ts` |
-| Todo edge function que insere em `notifications` DEVE passar por | `supabase/functions/_shared/notification-inserters_test.ts` |
-| `NaN`, e `NaN > limite` é sempre `false` — o alerta nunca disparava. | `supabase/functions/_shared/pg-size.ts` |
-| `NaN > limite` é sempre false — era por isso que o alerta de replication slot | `supabase/functions/_shared/pg-size_test.ts` |
-| * Motivo pelo qual o push deve ser suprimido, ou `null` se pode ser enviado. | `supabase/functions/_shared/push-preferences.ts` |
-| Data local explicita: a regra usa hora local do servidor. | `supabase/functions/_shared/push-preferences_test.ts` |
-| * Validação de `quotes.pdf_url`. | `supabase/functions/_shared/quote-pdf-url.ts` |
-| * Tamanho máximo aceito, para não gravar texto arbitrário na coluna. */ | `supabase/functions/_shared/quote-pdf-url.ts` |
-| * `true` somente quando `valor` é uma URL de objeto do bucket `quote-pdfs` | `supabase/functions/_shared/quote-pdf-url.ts` |
-| _shared/rate-limit.ts | `supabase/functions/_shared/rate-limit.ts` |
-| limiter — the effective global limit is (instances × limit). For basic abuse | `supabase/functions/_shared/rate-limit.ts` |
-| como chave de bucket de rate limit. A verificação de identidade continua | `supabase/functions/_shared/rate-limit.ts` |
-| A presença de um Bearer não prova autenticação. A validação de JWT é | `supabase/functions/_shared/rate-limit.ts` |
-| … +305 linhas — lista completa em `context.json` | |
+| … +319 linhas — lista completa em `context.json` | |

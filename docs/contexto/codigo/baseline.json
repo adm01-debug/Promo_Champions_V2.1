@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "240137c5b2428b8ccdd0ae894ea5e308499f7a01",
+  "commit": "6a9b7141f4679c1ca73ae1040e84aa5cc2db21c9",
   "branch": "main",
-  "data_commit": "2026-12-06T19:55:20-03:00",
+  "data_commit": "2026-12-07T00:17:53Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6a9b714",
+    "data": "2026-12-07",
+    "assunto": "feat(crm): motivo de perda com a lista do dono e obrigatorio no pipeline e no Rejeitar (#1081)"
+   },
    {
     "sha": "240137c",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "0e3657c",
     "data": "2026-12-06",
     "assunto": "fix: funil do BI passa a contar oportunidade em lead e prospecting (#1052)"
-   },
-   {
-    "sha": "884bf5c",
-    "data": "2026-12-06",
-    "assunto": "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)"
    }
   ],
-  "arquivos_mudados_7d": 825,
+  "arquivos_mudados_7d": 831,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 99
+    "mudancas": 100
    },
    {
     "pasta": "src/components/admin",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 65
+    "mudancas": 66
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4095,
-  "arquivos_codigo": 2924,
-  "linhas_codigo": 490578,
+  "arquivos_total": 4099,
+  "arquivos_codigo": 2928,
+  "linhas_codigo": 490823,
   "rotas": 175,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 171,
   "modulos": 188,
-  "componentes": 1330,
+  "componentes": 1331,
   "hooks": 518,
   "edge_functions": 179,
   "tabelas": 425,
   "migrations": 767,
   "cron_jobs": 61,
-  "testes": 445,
+  "testes": 446,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1354,
-   "linhas": 209713
+   "arquivos": 1357,
+   "linhas": 209837
   },
   "src/config": {
    "arquivos": 7,
@@ -620,7 +620,7 @@
   },
   "src/hooks": {
    "arquivos": 644,
-   "linhas": 77148
+   "linhas": 77165
   },
   "src/integrations": {
    "arquivos": 5,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 214,
-   "linhas": 50278
+   "linhas": 50307
   },
   "src/routes": {
    "arquivos": 5,
@@ -659,8 +659,8 @@
    "linhas": 850
   },
   "supabase/functions": {
-   "arquivos": 385,
-   "linhas": 74895
+   "arquivos": 386,
+   "linhas": 74970
   },
   "tailwind.config.ts": {
    "arquivos": 1,
