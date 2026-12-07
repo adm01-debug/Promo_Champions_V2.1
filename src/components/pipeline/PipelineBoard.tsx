@@ -334,23 +334,6 @@ export const PipelineBoard = () => {
             <Button
               variant="outline"
               size="sm"
-              className={cn(
-                'h-11 px-5 rounded-xl border-border/40 bg-muted/20 text-[10px] font-black uppercase tracking-widest hover:border-primary/50 transition-all duration-300',
-                selectionMode && 'border-primary bg-primary/10 text-primary'
-              )}
-              onClick={() => {
-                if (selectionMode) clearSelection();
-                else setSelectionMode(true);
-              }}
-              aria-pressed={selectionMode}
-              title="Seleciona várias vendas para mover de etapa de uma vez"
-            >
-              <CheckSquare className="h-3.5 w-3.5 mr-2" />
-              {selectionMode ? 'Sair da seleção' : 'Selecionar'}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
               className="h-11 px-5 rounded-xl border-border/40 bg-muted/20 text-[10px] font-black uppercase tracking-widest hover:border-primary/50 transition-all duration-300"
               onClick={handleRefetch}
               disabled={isRefetching}
