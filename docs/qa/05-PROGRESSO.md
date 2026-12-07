@@ -22,7 +22,7 @@ Exemplo:
 ## Onda 1 — Segurança e risco de perda de dado
 
 - [ ] 001 — Fechar o cadastro público do Supabase Auth — onda 1 — Crítica · **APROV**
-- [ ] 002 — Medir se a cadeia de ataque do `update_stage` está explorável hoje — onda 1 — Crítica
+- [x] 002 — Medir se a cadeia de ataque do `update_stage` está explorável hoje — onda 1 — Crítica
 - [x] 003 — Escopar o `update_stage` do `execute-workflow` ao dono da venda — onda 1 — Crítica - PR #637 - update_stage escopado ao dono da venda via RLS
 - [ ] 004 — Exigir aprovador humano no environment `Production` — onda 1 — Crítica · **APROV**
 - [x] 005 — Autenticar `new-device-alert` — onda 1 — Crítica - PR #638 - new-device-alert exige JWT valido
@@ -353,3 +353,26 @@ Etapas que **só medem** e cujo resultado decide as seguintes. Registre a saída
 | 206   | classificação das 31 tabelas órfãs                                               |           |      |
 | 218   | consumo de IA antes/depois do fechamento dos endpoints                           |           |      |
 | 225   | linha de base de acessibilidade (`npm run a11y:report`)                          |           |      |
+
+## Nota de medição — etapa 002 (`update_stage`)
+
+**Executado em 07/12/2026** pelo banco de produção (Management API), exatamente a
+consulta do plano:
+
+```sql
+SELECT id, name, is_active FROM public.automation_workflows
+WHERE is_active AND actions::text ILIKE '%update_stage%';
+```
+
+**Resultado: `[]` — nenhuma linha.**
+
+Para descartar falso negativo, foram checadas as variantes `updatestage`,
+`update-stage` e `stage` (todas `0`) e os **7 workflows** existentes foram lidos
+por nome e pelo início das ações: 5 ativos (`log_activity`, `create_task`,
+`create_call_now_task`, `assign_owner`, `send_notification`) e 2 inativos.
+
+**Conclusão:** a cadeia de ataque do `update_stage` está **latente, não
+explorável hoje**. Nenhum workflow ativo dispara a ação, então a etapa 003 (que
+corrige o código) **segue na ordem normal** e não precisa ser tratada como
+incidente. Basta não esquecer de 003: no dia em que alguém criar um workflow com
+essa ação, a falha passa a valer.
