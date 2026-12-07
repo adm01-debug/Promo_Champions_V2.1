@@ -43,8 +43,8 @@ export const PipelineHealthScore = () => {
               </h3>
               <TooltipProvider>
                 <Tooltip>
-                  <TooltipTrigger>
-                    <Info className="h-3 w-3 opacity-50" />
+                  <TooltipTrigger aria-label="O que é a cobertura do pipeline">
+                    <Info className="h-3 w-3 opacity-50" aria-hidden="true" />
                   </TooltipTrigger>
                   <TooltipContent className="max-w-[200px] text-[10px] font-bold">
                     Pipeline ideal deve ser 3x a 4x o valor da meta. Seu atual é{' '}
@@ -72,7 +72,11 @@ export const PipelineHealthScore = () => {
             </span>
             <span>Target: 3.0x</span>
           </div>
-          <Progress value={coveragePercent} className="h-2 bg-current/10" />
+          <Progress
+            value={coveragePercent}
+            className="h-2 bg-current/10"
+            aria-label="Cobertura do funil frente à meta"
+          />
         </div>
 
         <div className="hidden md:flex flex-col items-end text-right">

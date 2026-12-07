@@ -229,6 +229,7 @@ export const PipelineBoard = () => {
                   max="100"
                   value={ticketSimulation}
                   onChange={e => setTicketSimulation(parseInt(e.target.value))}
+                  aria-label="Simular variação do ticket médio, em porcentagem"
                   className="w-32 h-1 bg-primary/20 rounded-lg appearance-none cursor-pointer accent-primary"
                 />
                 <span

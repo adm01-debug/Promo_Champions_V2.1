@@ -266,8 +266,8 @@ Exemplo:
 - [x] 222 — Devolver o teto de complexidade ao valor anterior — onda 8 — Média — PR #698 - medido `npm run lint:complexity` = 131 warnings (112 de complexidade e 19 de tamanho de arquivo) em 121 arquivos; o teto do `package.json` já era 131, ou seja igual ao medido e sem folga; devolver a 126 exigiria refatorar 5 funções em uso (nenhum ofensor é código morto — `BICloser`, `Index`, `BISDR`, `RaceArena` e `PredictiveIntelligenceDashboard` estão em rotas ativas), proibido pelo próprio plano, então o teto ficou e a dívida foi registrada no `docs/TECH_DEBT.md` com a data da medição
 - [ ] 223 — Tirar o `continue-on-error` do job de release — onda 8 — Baixa · **APROV**
 - [ ] 224 — Fazer o auto-merge do Dependabot respeitar os checks que importam — onda 8 — Média · **APROV**
-- [ ] 225 — Rodar a varredura de acessibilidade e registrar a linha de base — onda 8 — Média
-- [ ] 226 — Corrigir as violações de acessibilidade nos fluxos de dinheiro — onda 8 — Média
+- [x] 225 — Rodar a varredura de acessibilidade e registrar a linha de base — onda 8 — Média
+- [x] 226 — Corrigir as violações de acessibilidade nos fluxos de dinheiro — onda 8 — Média
 - [ ] 227 — Definir o piso de acessibilidade que o CI vai exigir — onda 8 — Baixa · **APROV**
 - [ ] 228 — Unificar as duas tabelas de nível do vendedor — onda 8 — Média · **APROV**
 - [x] 229 — Corrigir o alerta de inventário que marca funções vivas como sem deploy — onda 8 — Alta — PR #690 - causa real era a página cheia: `GET /functions` devolveu 100 (teto) para 171 pastas, e 171−100 era o "71 sem deploy"; `compararEdges` agora marca `publicadas_truncadas` e devolve `no_repo_sem_deploy: null`, e o relatório emite `edge_lista_truncada` em vez de `edge_sem_deploy`/`edge_limite_do_plano`; simular o código antigo com os dados reais reproduz os dois alertas do `banco.json`, o corrigido não; 18/18 no teste unitário e `not ok 10` com o código da main
