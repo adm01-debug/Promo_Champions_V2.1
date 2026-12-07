@@ -30,7 +30,7 @@ Exemplo:
 - [x] 007 — Autenticar `notify-critical-pattern` e escapar o HTML do e-mail — onda 1 — Alta - PR #640 - notify-critical-pattern autenticado e HTML escapado
 - [ ] 008 — Validar a condição da premiação no servidor — onda 1 — Crítica · **APROV**
 - [x] 009 — Trocar o fallback permissivo de `evaluateBonus` por recusa explícita — onda 1 — Crítica - PR #641 - evaluateBonus devolve achieved=false em condicao desconhecida
-- [ ] 010 — Desbloquear a criação de migrations (versões datadas no futuro) — onda 1 — Média · **APROV**
+- [x] 010 — Desbloquear a criação de migrations (versões datadas no futuro) — onda 1 — Média · **APROV**
 - [ ] 011 — Ligar o ranking mensal à avaliação de premiação — onda 1 — Alta · **APROV**
 - [x] 012 — Escopar `analyze-call` ao dono da gravação — onda 1 — Alta - PR #643 - analyze-call escopado ao dono da gravacao
 - [x] 013 — Escopar `sequence-record-reply` ao dono da cadência — onda 1 — Alta - PR #644 - escopado ao dono da cadencia (callerCtx corrigido no #670)
