@@ -6,6 +6,7 @@ import { ArrowLeft, Settings, Flag } from 'lucide-react';
 import { SeasonsManagerTable } from '@/components/race/admin/SeasonsManagerTable';
 import { SeasonRulesPanel } from '@/components/race/admin/SeasonRulesPanel';
 import { GarageAdminTable } from '@/components/race/admin/GarageAdminTable';
+import { EscuderiasAdmin } from '@/components/race/admin/EscuderiasAdmin';
 import { RaceAuditFeed } from '@/components/race/admin/RaceAuditFeed';
 import { OverlayTelemetryPanel } from '@/components/race/admin/OverlayTelemetryPanel';
 import { RaceBadgeShowcase } from '@/components/race';
@@ -60,6 +61,7 @@ export default function RaceArenaAdmin() {
             <TabsTrigger value="seasons">🏁 Temporadas</TabsTrigger>
             <TabsTrigger value="rules">🎯 Regras</TabsTrigger>
             <TabsTrigger value="garage">🚗 Garagem</TabsTrigger>
+            <TabsTrigger value="teams">🏎️ Escuderias</TabsTrigger>
             <TabsTrigger value="badges">🏆 Badges</TabsTrigger>
             <TabsTrigger value="telemetry">📊 Telemetria UI</TabsTrigger>
             <TabsTrigger value="audit">📜 Auditoria</TabsTrigger>
@@ -72,6 +74,9 @@ export default function RaceArenaAdmin() {
           </TabsContent>
           <TabsContent value="garage" className="mt-4">
             <GarageAdminTable />
+          </TabsContent>
+          <TabsContent value="teams" className="mt-4">
+            <EscuderiasAdmin />
           </TabsContent>
           <TabsContent value="badges" className="mt-4">
             <RaceBadgeShowcase />
