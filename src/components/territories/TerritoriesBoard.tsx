@@ -51,8 +51,8 @@ export function TerritoriesBoard() {
       {selectedId && history.length === 0 && (
         <Card>
           <CardContent className="py-6 text-center text-sm text-muted-foreground">
-            Sem histórico de conquista para este território: o histórico só
-            registra linha quando o território troca de dono.
+            Sem histórico de conquista para este território: o histórico só registra linha
+            quando o território troca de dono.
           </CardContent>
         </Card>
       )}
