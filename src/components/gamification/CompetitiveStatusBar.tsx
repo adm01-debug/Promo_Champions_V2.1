@@ -8,7 +8,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useNavigate } from 'react-router-dom';
 
 import { formatBRL } from '@/lib/money';
-import { propsClicavel } from '@/lib/a11y/clicavel';
 const RANK_ICONS: Record<number, React.ElementType> = {
   1: Crown,
   2: Swords,
@@ -22,10 +21,7 @@ export function CompetitiveStatusBar() {
 
   if (!salesperson) {
     return (
-      <div
-        className="glass rounded-xl p-4 border border-border/40 dark:border-glow cursor-pointer hover:border-primary/50 hover-lift transition-all card-elevated"
-        {...propsClicavel(() => navigate('/auth'))}
-      >
+      <div className="glass rounded-xl p-4 border border-border/40 dark:border-glow hover:border-primary/50 hover-lift transition-all card-elevated">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-linear-to-br from-muted to-muted/50 border border-border/30">
@@ -43,6 +39,7 @@ export function CompetitiveStatusBar() {
           <Button
             variant="outline"
             size="sm"
+            onClick={() => navigate('/auth')}
             className="border-primary/30 hover:border-primary/50 hover:bg-primary/10 transition-colors"
           >
             Entrar

@@ -52,7 +52,6 @@ export const OnboardingChecklist = forwardRef<HTMLDivElement>((_, ref) => {
                         ? 'bg-primary/15 text-primary ring-1 ring-primary/30'
                         : 'bg-muted/50 text-muted-foreground'
                   )}
-                  aria-label={step.title}
                 >
                   {step.completed ? (
                     <CheckCircle2 className="h-3.5 w-3.5" />
@@ -62,6 +61,10 @@ export const OnboardingChecklist = forwardRef<HTMLDivElement>((_, ref) => {
                     </span>
                   )}
                   <span className="hidden lg:inline">{step.title}</span>
+                  <span className="sr-only">
+                    {step.title}
+                    {step.completed ? ' (concluído)' : ''}
+                  </span>
                 </button>
                 {i < steps.length - 1 && (
                   <ChevronRight className="h-3 w-3 text-muted-foreground/40 shrink-0 hidden sm:block" />

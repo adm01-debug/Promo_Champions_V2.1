@@ -196,7 +196,10 @@ export const Breadcrumbs = memo(
                       {index > 0 && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <button className="h-4 w-4 flex items-center justify-center text-muted-foreground/20 hover:text-primary/40 transition-colors">
+                            <button
+                              className="h-4 w-4 flex items-center justify-center text-muted-foreground/20 hover:text-primary/40 transition-colors"
+                              aria-label={`Mudar para outra seção a partir de ${item.label}`}
+                            >
                               <ChevronRight
                                 className="h-3 w-3 shrink-0"
                                 aria-hidden="true"
@@ -242,6 +245,7 @@ export const Breadcrumbs = memo(
                                     variant="ghost"
                                     size="icon-sm"
                                     onClick={() => triggerHaptic('light')}
+                                    aria-label="Ações da página"
                                     className="h-7 w-7 opacity-40 hover:opacity-100 hover:bg-primary/10 transition-all duration-300 rounded-md"
                                   >
                                     <MoreHorizontal className="h-3.5 w-3.5" />
@@ -338,6 +342,7 @@ export const Breadcrumbs = memo(
                           <TooltipTrigger asChild>
                             <PreloadLink
                               to={item.href}
+                              aria-label={item.label}
                               className={cn(
                                 'hover:text-primary transition-all duration-300 flex items-center gap-1 px-2 py-0.5 rounded-lg hover:bg-primary/5 active:scale-95 group/item',
                                 isFirst && 'text-muted-foreground/60'

@@ -122,6 +122,7 @@ export function DailyMissionsPanel() {
                     </div>
                     <Progress
                       value={progress}
+                      aria-label={`Progresso da missão: ${mission.title}`}
                       className={cn(
                         'h-1.5',
                         mission.completed ? 'bg-success/20' : 'bg-primary/10'
