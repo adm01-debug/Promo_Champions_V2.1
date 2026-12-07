@@ -13268,6 +13268,46 @@ export type Database = {
           },
         ]
       }
+      prize_wheel_prizes: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          is_active: boolean
+          label: string
+          prize_type: string
+          prize_value: number
+          probability: number
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label: string
+          prize_type: string
+          prize_value: number
+          probability?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label?: string
+          prize_type?: string
+          prize_value?: number
+          probability?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       prize_wheel_spins: {
         Row: {
           id: string
