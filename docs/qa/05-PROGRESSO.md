@@ -52,7 +52,7 @@ Exemplo:
 - [ ] 029 — Criar o teste que impede o grant anônimo de voltar — onda 1 — Média · **APROV**
 - [ ] 030 — Fazer o relatório público recusar origem fora da lista — onda 1 — Alta · **APROV**
 - [ ] 031 — Tornar o limite do relatório público realmente efetivo — onda 1 — Média · **APROV**
-- [ ] 032 — Parar de mandar o token do relatório na URL — onda 1 — Média · **APROV**
+- [x] 032 — Token do relatório sai da URL — onda 1 — **PR #1133 (parte 1 de 2)**: `useEmbeddedReportPreview` deixou de mandar `?token=`; vai só no cabeçalho `X-Embed-Token`. A remoção do lado do servidor (`?? url.searchParams.get("token")`) é a parte 2 e só depois deste deploy, como o plano exige.
 - [ ] 033 — Tirar a chave de serviço do ambiente do job que roda código da PR — onda 1 — Alta · **APROV**
 - [ ] 034 — Decidir o destino da camada de e-mail: configurar ou desligar — onda 1 — Alta · **APROV**
 - [ ] 035 — Dar à política de segurança do site uma diretiva de script — onda 1 — Média · **APROV**
