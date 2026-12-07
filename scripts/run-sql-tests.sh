@@ -166,6 +166,12 @@ remote_checks() {
   echo "[sql-tests] remote — bitrix_fora_do_ecossistema_assertions.sql (nenhum cron chama Bitrix24)"
   remote_suite_psql bitrix_fora_do_ecossistema_assertions.sql --single-transaction || rc=1
 
+  # Etapa 236 (A-148): escopo por papel na cadeia de dinheiro. Assume o papel de
+  # verdade (SET LOCAL ROLE authenticated) e prova que um usuario sem papel nao
+  # le nem escreve comissao/premio de outro. Roda sempre -- nao depende de
+  # migration pendente, e e ela que pega a reabertura de uma policy.
+  echo "[sql-tests] remote — rls_cadeia_de_dinheiro_assertions.sql (escopo por papel da cadeia de dinheiro)"
+  remote_suite_psql rls_cadeia_de_dinheiro_assertions.sql --single-transaction || rc=1
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"
