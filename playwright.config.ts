@@ -58,9 +58,17 @@ export default defineConfig({
       },
     },
     {
+      // Cobre o e2e que nao tem projeto proprio. Os tres padroes abaixo sao
+      // donos dos seus specs (quote-to-sale, page-smoke e os dois moveis) e
+      // rodar de novo aqui so gastava tempo de CI sem cobrir nada novo -- era
+      // a duplicacao da etapa 150 (A-146).
       name: 'chromium-desktop',
       use: { ...devices['Desktop Chrome'] },
-      testIgnore: /quote-to-sale.*\.spec\.ts/,
+      testIgnore: [
+        /quote-to-sale.*\.spec\.ts/,
+        /pages-.*\.spec\.ts/,
+        /mobile-auth-smoke\.spec\.ts/,
+      ],
     },
     {
       // Page-level smoke tests — all pages must load with correct title/heading
