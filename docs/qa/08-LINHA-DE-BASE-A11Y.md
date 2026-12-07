@@ -103,3 +103,40 @@ Não é meta a zerar de imediato. A varredura cobre 10 rotas curadas de um app c
 de 90; 17 violações nessa amostra é um sistema em condição **razoável**, com um punhado
 de defeitos concentrados em poucos componentes reutilizáveis. O valor deste documento é
 permitir medir se a etapa 226 melhorou ou piorou o estado.
+---
+
+## Resultado após as correções (etapa 226)
+
+Re-medição com o mesmo comando e a mesma sessão de teste, em 08/12/2026:
+
+| Medição | Nós serious/critical | Telas afetadas |
+| --- | --- | --- |
+| Linha de base (antes) | 37 | 6 de 10 |
+| Após correções | **0** | 0 de 10 |
+
+O que foi corrigido, por componente reutilizável (a causa não era por tela):
+
+| Componente | Violação | Correção |
+| --- | --- | --- |
+| `Breadcrumbs.tsx` | `link-name` (5), `button-name` (5) — separador de 4px, seta `MoreHorizontal` e "Início" só com ícone | `aria-label` nos três gatilhos |
+| `ui/progress.tsx` | `aria-progressbar-name` (1) | `aria-label` padrão + `aria-valuenow` derivado de `value` |
+| `ui/progress.tsx` (consumidores) | `aria-progressbar-name` | rótulo específico em `DailyMissionsPanel`, `DealPlaybookModal`, `PipelineHealthScore`, `PredictiveRevenueForecast` |
+| `GoalProgress.tsx` | `aria-progressbar-name` — `ProgressRing` é `svg aria-hidden` | `div role="progressbar"` envolvendo o anel, com `aria-valuenow` |
+| `DashboardHeader.tsx` | `label-content-name-mismatch` (2) | nome acessível passou a conter o texto visível (`Central BI`, `Cyber Mode`/`Standard Mode`, `Export HUD`) |
+| `WinLossPageHeader.tsx` | `label-content-name-mismatch` (1) | `Digest — copiar resumo executivo` |
+| `OnboardingChecklist.tsx` | `label-content-name-mismatch` (4) | `aria-label` removido (redundante); `sr-only` cobre o título escondido em telas pequenas |
+| `CompetitiveStatusBar.tsx` | `nested-interactive` (1) | `role="button"` saiu do cartão; o `<Button>` interno navega |
+| `PipelineBoard.tsx` | `button-name` (2), `label` (1) | `aria-label` nos botões de ícone e no slider de simulação |
+| `PipelineHealthScore.tsx` | `button-name` (2) | `aria-label` no gatilho do tooltip `Info` |
+| `AtRiskDealsPanel.tsx` | `button-name` | `aria-label` no botão de recarga |
+
+Reproduzir a medição completa (com sessão injetada):
+
+```bash
+export LOVABLE_BROWSER_AUTH_STATUS=injected
+export LOVABLE_BROWSER_SUPABASE_STORAGE_KEY=sb-<ref>-auth-token
+export LOVABLE_BROWSER_SUPABASE_SESSION_JSON="<json da sessão>"
+export A11Y_BASE_URL=http://localhost:5173
+npm run preview &
+npx playwright test -c playwright.a11y.config.ts --reporter=line
+```
