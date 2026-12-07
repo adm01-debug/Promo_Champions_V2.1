@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 
 import { formatBRL } from '@/lib/money';
 import { SellerMapPanel } from '@/components/admin/SellerMapPanel';
+import { BloqueiosWebhookOrcamentos } from '@/components/admin/BloqueiosWebhookOrcamentos';
 type LogRow = {
   id: string;
   correlation_key: string | null;
@@ -149,6 +150,7 @@ function AdminQuoteSyncInboundContent() {
             <TabsTrigger value="events">Eventos recentes</TabsTrigger>
             <TabsTrigger value="mirror">Espelho PromoGifts</TabsTrigger>
             <TabsTrigger value="sellers">Vínculos de vendedor</TabsTrigger>
+            <TabsTrigger value="blocks">Bloqueios</TabsTrigger>
           </TabsList>
 
           <TabsContent value="events">
@@ -231,6 +233,10 @@ function AdminQuoteSyncInboundContent() {
 
           <TabsContent value="sellers">
             <SellerMapPanel />
+          </TabsContent>
+
+          <TabsContent value="blocks">
+            <BloqueiosWebhookOrcamentos />
           </TabsContent>
         </Tabs>
       </div>
