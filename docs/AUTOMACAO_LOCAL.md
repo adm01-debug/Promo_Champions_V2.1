@@ -47,7 +47,7 @@ Os registros `legacy` abaixo preservam ferramentas anteriores e seus chamadores;
 | `scripts/ai-context/cenarios.mjs`                     | `node scripts/ai-context/cenarios.mjs`                       | .github/workflows/contexto-testes.yml, .github/workflows/contexto.yml                       |
 | `scripts/ai-context/gerar.mjs`                        | `node scripts/ai-context/gerar.mjs`                          | package.json:scripts, .github/workflows/contexto-testes.yml, .github/workflows/contexto.yml |
 | `scripts/ai-context/gerar.unit.mjs`                   | `node --test scripts/ai-context/gerar.unit.mjs`              | package.json:scripts, .github/workflows/contexto-testes.yml, .github/workflows/contexto.yml |
-| `scripts/bundle-edge-functions.ts`                    | `node scripts/automation.mjs doctor --static`                | .github/workflows/deploy.yml, .github/workflows/edge-functions-bundle.yml                   |
+| `scripts/bundle-edge-functions.ts`                    | `node scripts/automation.mjs doctor --static`                | .github/workflows/deploy.yml, .github/workflows/edge-functions-guards.yml                   |
 | `scripts/check-bundle-budget.mjs`                     | `node scripts/check-bundle-budget.mjs`                       | package.json:scripts, .github/workflows/pr-checks.yml, .github/workflows/qa-exhaustive.yml  |
 | `scripts/check-coverage-ladder.mjs`                   | `node scripts/check-coverage-ladder.mjs`                     | package.json:scripts                                                                        |
 | `scripts/check-coverage-ratchet.mjs`                  | `node scripts/check-coverage-ratchet.mjs`                    | package.json:scripts                                                                        |
@@ -104,8 +104,8 @@ Os registros `legacy` abaixo preservam ferramentas anteriores e seus chamadores;
 | `scripts/inventario/gerar-rotas.mjs`                  | `node scripts/inventario/gerar-rotas.mjs`                    | .github/workflows/contexto-testes.yml, .github/workflows/inventario-estado-semanal.yml      |
 | `scripts/inventario/mudou-conteudo.mjs`               | `node scripts/inventario/mudou-conteudo.mjs`                 | .github/workflows/contexto-testes.yml, .github/workflows/inventario-estado-semanal.yml      |
 | `scripts/lib/requireSupabaseAdminEnv.ts`              | `node scripts/automation.mjs doctor --static`                | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar.        |
-| `scripts/lint-input-validation.ts`                    | `node scripts/automation.mjs doctor --static`                | .github/workflows/edge-functions-input-validation.yml                                       |
-| `scripts/lint-request-id.ts`                          | `node scripts/automation.mjs doctor --static`                | .github/workflows/edge-functions-request-id.yml                                             |
+| `scripts/lint-input-validation.ts`                    | `node scripts/automation.mjs doctor --static`                | .github/workflows/edge-functions-guards.yml                                       |
+| `scripts/lint-request-id.ts`                          | `node scripts/automation.mjs doctor --static`                | .github/workflows/edge-functions-guards.yml                                             |
 | `scripts/load/k6-smoke.js`                            | `node scripts/load/k6-smoke.js`                              | package.json:scripts, .github/workflows/pr-checks.yml                                       |
 | `scripts/pack-quote-to-sale-artifacts.ts`             | `node scripts/automation.mjs doctor --static`                | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar.        |
 | `scripts/prod-health-check.ts`                        | `node scripts/automation.mjs doctor --static`                | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar.        |
@@ -158,9 +158,9 @@ Workflows anteriores preservados: 25. Os gatilhos e condições de cada arquivo 
 - `.github/workflows/dependabot-automerge.yml`
 - `.github/workflows/dependabot-fix-lockfile.yml`
 - `.github/workflows/deploy.yml`
-- `.github/workflows/edge-functions-bundle.yml`
-- `.github/workflows/edge-functions-input-validation.yml`
-- `.github/workflows/edge-functions-request-id.yml`
+- `.github/workflows/edge-functions-guards.yml`
+- `.github/workflows/edge-functions-guards.yml`
+- `.github/workflows/edge-functions-guards.yml`
 - `.github/workflows/graphify.yml`
 - `.github/workflows/inventario-estado-semanal.yml`
 - `.github/workflows/main.yml`
