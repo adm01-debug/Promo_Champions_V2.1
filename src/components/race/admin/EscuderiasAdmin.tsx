@@ -61,6 +61,240 @@ const rotuloCarro = (c: RaceCarOption) =>
     c.seller_name ? ` — ${c.seller_name}` : ''
   }`;
 
+interface ConsultaLista {
+  isLoading: boolean;
+  isError: boolean;
+  data?: unknown[];
+}
+
+/** Carregando / erro / vazio da lista de escuderias. */
+function EstadosDaLista({
+  temporadas,
+  equipesQuery,
+  seasonId,
+  total,
+}: {
+  temporadas: ConsultaLista;
+  equipesQuery: ConsultaLista;
+  seasonId: string | undefined;
+  total: number;
+}) {
+  return (
+    <>
+      {(temporadas.isLoading || equipesQuery.isLoading) && (
+        <div className="space-y-2">
+          {[1, 2].map(i => (
+            <Skeleton key={i} className="h-12" />
+          ))}
+        </div>
+      )}
+
+      {(temporadas.isError || equipesQuery.isError) && (
+        <p className="text-sm text-destructive">
+          Não foi possível carregar as escuderias.
+        </p>
+      )}
+
+      {!temporadas.isLoading && !temporadas.isError && temporadas.data?.length === 0 && (
+        <p className="text-sm text-muted-foreground text-center py-6">
+          Nenhuma temporada cadastrada. Crie uma temporada na aba Temporadas primeiro.
+        </p>
+      )}
+
+      {seasonId && !equipesQuery.isLoading && !equipesQuery.isError && total === 0 && (
+        <p className="text-sm text-muted-foreground text-center py-6">
+          Nenhuma escuderia nesta temporada.
+        </p>
+      )}
+    </>
+  );
+}
+
+interface EscuderiaFormDialogProps {
+  aberto: boolean;
+  onAbertoChange: (aberto: boolean) => void;
+  editando: boolean;
+  valores: EscuderiaValores;
+  erros: ErrosEscuderia;
+  salvando: boolean;
+  onCampo: (k: keyof EscuderiaValores, v: string) => void;
+  onSalvar: () => void;
+}
+
+function EscuderiaFormDialog({
+  aberto,
+  onAbertoChange,
+  editando,
+  valores,
+  erros,
+  salvando,
+  onCampo,
+  onSalvar,
+}: EscuderiaFormDialogProps) {
+  return (
+    <Dialog open={aberto} onOpenChange={onAbertoChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editando ? 'Editar escuderia' : 'Nova escuderia'}</DialogTitle>
+          <DialogDescription>
+            A escuderia soma as vendas dos carros que fizerem parte dela na temporada.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <Label htmlFor="esc-nome">Nome</Label>
+            <Input
+              id="esc-nome"
+              value={valores.name}
+              maxLength={NOME_MAX}
+              onChange={e => onCampo('name', e.target.value)}
+            />
+            {erros.name && <p className="text-xs text-destructive">{erros.name}</p>}
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="esc-emoji">Emoji</Label>
+              <Input
+                id="esc-emoji"
+                value={valores.emoji}
+                maxLength={EMOJI_MAX}
+                onChange={e => onCampo('emoji', e.target.value)}
+              />
+              {erros.emoji && <p className="text-xs text-destructive">{erros.emoji}</p>}
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="esc-cor1">Cor principal</Label>
+              <Input
+                id="esc-cor1"
+                type="color"
+                value={valores.color_primary}
+                onChange={e => onCampo('color_primary', e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="esc-cor2">Cor secundária</Label>
+              <Input
+                id="esc-cor2"
+                type="color"
+                value={valores.color_secondary}
+                onChange={e => onCampo('color_secondary', e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => onAbertoChange(false)}
+            disabled={salvando}
+          >
+            Cancelar
+          </Button>
+          <Button onClick={onSalvar} disabled={salvando}>
+            {salvando ? 'Salvando...' : 'Salvar'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+interface EscuderiaCarrosDialogProps {
+  equipe: Equipe | null;
+  todosCarros: RaceCarOption[];
+  disponiveis: RaceCarOption[];
+  carroEscolhido: string | undefined;
+  onEscolher: (carId: string) => void;
+  onFechar: () => void;
+  onAdicionar: () => void;
+  onRemover: (carId: string) => void;
+  removendo: boolean;
+  adicionando: boolean;
+  erroGaragem: boolean;
+}
+
+function EscuderiaCarrosDialog({
+  equipe,
+  todosCarros,
+  disponiveis,
+  carroEscolhido,
+  onEscolher,
+  onFechar,
+  onAdicionar,
+  onRemover,
+  removendo,
+  adicionando,
+  erroGaragem,
+}: EscuderiaCarrosDialogProps) {
+  return (
+    <Dialog open={!!equipe} onOpenChange={o => !o && onFechar()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Carros da escuderia {equipe?.name}</DialogTitle>
+          <DialogDescription>
+            Um carro só pode estar em uma escuderia por temporada.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-2">
+          {equipe?.member_car_ids.length === 0 && (
+            <p className="text-sm text-muted-foreground">Nenhum carro nesta escuderia.</p>
+          )}
+          {equipe?.member_car_ids.map(carId => {
+            const c = todosCarros.find(x => x.id === carId);
+            return (
+              <div
+                key={carId}
+                className="flex items-center gap-2 p-2 rounded-lg bg-muted/30"
+              >
+                <span className="flex-1 text-sm truncate">
+                  {c ? rotuloCarro(c) : 'Carro removido da garagem'}
+                </span>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`Remover ${c ? rotuloCarro(c) : 'carro'}`}
+                  disabled={removendo}
+                  onClick={() => onRemover(carId)}
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Select value={carroEscolhido ?? ''} onValueChange={onEscolher}>
+            <SelectTrigger className="flex-1" aria-label="Carro">
+              <SelectValue
+                placeholder={
+                  disponiveis.length ? 'Escolha um carro' : 'Nenhum carro disponível'
+                }
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {disponiveis.map(c => (
+                <SelectItem key={c.id} value={c.id}>
+                  {rotuloCarro(c)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button onClick={onAdicionar} disabled={!carroEscolhido || adicionando}>
+            Adicionar
+          </Button>
+        </div>
+        {erroGaragem && (
+          <Badge variant="destructive">Não foi possível carregar a garagem</Badge>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** Cadastro de escuderias e dos carros de cada uma, por temporada (RLS: só admin escreve). */
 export function EscuderiasAdmin() {
   const temporadas = useRaceSeasonOptions();
@@ -208,36 +442,12 @@ export function EscuderiasAdmin() {
       </CardHeader>
 
       <CardContent className="space-y-2">
-        {(temporadas.isLoading || equipesQuery.isLoading) && (
-          <div className="space-y-2">
-            {[1, 2].map(i => (
-              <Skeleton key={i} className="h-12" />
-            ))}
-          </div>
-        )}
-
-        {(temporadas.isError || equipesQuery.isError) && (
-          <p className="text-sm text-destructive">
-            Não foi possível carregar as escuderias.
-          </p>
-        )}
-
-        {!temporadas.isLoading &&
-          !temporadas.isError &&
-          temporadas.data?.length === 0 && (
-            <p className="text-sm text-muted-foreground text-center py-6">
-              Nenhuma temporada cadastrada. Crie uma temporada na aba Temporadas primeiro.
-            </p>
-          )}
-
-        {seasonId &&
-          !equipesQuery.isLoading &&
-          !equipesQuery.isError &&
-          equipes.length === 0 && (
-            <p className="text-sm text-muted-foreground text-center py-6">
-              Nenhuma escuderia nesta temporada.
-            </p>
-          )}
+        <EstadosDaLista
+          temporadas={temporadas}
+          equipesQuery={equipesQuery}
+          seasonId={seasonId}
+          total={equipes.length}
+        />
 
         {equipes.map(e => (
           <div
@@ -284,149 +494,33 @@ export function EscuderiasAdmin() {
         ))}
       </CardContent>
 
-      <Dialog open={formAberto} onOpenChange={setFormAberto}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{editando ? 'Editar escuderia' : 'Nova escuderia'}</DialogTitle>
-            <DialogDescription>
-              A escuderia soma as vendas dos carros que fizerem parte dela na temporada.
-            </DialogDescription>
-          </DialogHeader>
+      <EscuderiaFormDialog
+        aberto={formAberto}
+        onAbertoChange={setFormAberto}
+        editando={!!editando}
+        valores={valores}
+        erros={erros}
+        salvando={salvando}
+        onCampo={campo}
+        onSalvar={salvar}
+      />
 
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <Label htmlFor="esc-nome">Nome</Label>
-              <Input
-                id="esc-nome"
-                value={valores.name}
-                maxLength={NOME_MAX}
-                onChange={e => campo('name', e.target.value)}
-              />
-              {erros.name && <p className="text-xs text-destructive">{erros.name}</p>}
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              <div className="space-y-1">
-                <Label htmlFor="esc-emoji">Emoji</Label>
-                <Input
-                  id="esc-emoji"
-                  value={valores.emoji}
-                  maxLength={EMOJI_MAX}
-                  onChange={e => campo('emoji', e.target.value)}
-                />
-                {erros.emoji && <p className="text-xs text-destructive">{erros.emoji}</p>}
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="esc-cor1">Cor principal</Label>
-                <Input
-                  id="esc-cor1"
-                  type="color"
-                  value={valores.color_primary}
-                  onChange={e => campo('color_primary', e.target.value)}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="esc-cor2">Cor secundária</Label>
-                <Input
-                  id="esc-cor2"
-                  type="color"
-                  value={valores.color_secondary}
-                  onChange={e => campo('color_secondary', e.target.value)}
-                />
-              </div>
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setFormAberto(false)}
-              disabled={salvando}
-            >
-              Cancelar
-            </Button>
-            <Button onClick={salvar} disabled={salvando}>
-              {salvando ? 'Salvando...' : 'Salvar'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={!!equipeDosMembros}
-        onOpenChange={o => {
-          if (!o) {
-            setMembrosDeId(null);
-            setCarroEscolhido(undefined);
-          }
+      <EscuderiaCarrosDialog
+        equipe={equipeDosMembros}
+        todosCarros={todosCarros}
+        disponiveis={disponiveis}
+        carroEscolhido={carroEscolhido}
+        onEscolher={setCarroEscolhido}
+        onFechar={() => {
+          setMembrosDeId(null);
+          setCarroEscolhido(undefined);
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Carros da escuderia {equipeDosMembros?.name}</DialogTitle>
-            <DialogDescription>
-              Um carro só pode estar em uma escuderia por temporada.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-2">
-            {equipeDosMembros?.member_car_ids.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                Nenhum carro nesta escuderia.
-              </p>
-            )}
-            {equipeDosMembros?.member_car_ids.map(carId => {
-              const c = todosCarros.find(x => x.id === carId);
-              return (
-                <div
-                  key={carId}
-                  className="flex items-center gap-2 p-2 rounded-lg bg-muted/30"
-                >
-                  <span className="flex-1 text-sm truncate">
-                    {c ? rotuloCarro(c) : 'Carro removido da garagem'}
-                  </span>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={`Remover ${c ? rotuloCarro(c) : 'carro'}`}
-                    disabled={remover.isPending}
-                    onClick={() => removerCarro(carId)}
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Select value={carroEscolhido ?? ''} onValueChange={setCarroEscolhido}>
-              <SelectTrigger className="flex-1" aria-label="Carro">
-                <SelectValue
-                  placeholder={
-                    disponiveis.length ? 'Escolha um carro' : 'Nenhum carro disponível'
-                  }
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {disponiveis.map(c => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {rotuloCarro(c)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button
-              onClick={adicionarCarro}
-              disabled={!carroEscolhido || adicionar.isPending}
-            >
-              Adicionar
-            </Button>
-          </div>
-          {carros.isError && (
-            <Badge variant="destructive">Não foi possível carregar a garagem</Badge>
-          )}
-        </DialogContent>
-      </Dialog>
+        onAdicionar={adicionarCarro}
+        onRemover={removerCarro}
+        removendo={remover.isPending}
+        adicionando={adicionar.isPending}
+        erroGaragem={carros.isError}
+      />
 
       <AlertDialog open={!!aApagar} onOpenChange={o => !o && setAApagar(null)}>
         <AlertDialogContent>
