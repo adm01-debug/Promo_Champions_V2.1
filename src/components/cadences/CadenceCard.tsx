@@ -21,6 +21,7 @@ import { Linkedin } from '@/components/icons/Linkedin';
 import { useState } from 'react';
 import { EditCadenceDialog } from './EditCadenceDialog';
 import { DeleteCadenceDialog } from './DeleteCadenceDialog';
+import { rotuloDoPrazo } from '@/lib/cadenciaHorasUteis';
 
 const actionIcons: Record<ActionType, typeof Phone> = {
   call: Phone,
@@ -183,7 +184,7 @@ function CadenceCardImpl({
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                   <Icon className="h-3 w-3" />
-                  <span className="font-medium">D{step.day_number}</span>
+                  <span className="font-medium">{rotuloDoPrazo(step, true)}</span>
                 </div>
               );
             })}
@@ -243,7 +244,7 @@ function CadenceCardImpl({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] font-semibold text-primary bg-primary/15 px-1.5 py-0.5 rounded shadow-sm border border-primary/20">
-                          Dia {step.day_number}
+                          {rotuloDoPrazo(step)}
                         </span>
                         <Badge
                           variant="outline"

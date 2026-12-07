@@ -28,6 +28,7 @@ import {
 import { Linkedin } from '@/components/icons/Linkedin';
 import { CadenceStep, ActionType } from '@/hooks/cadences/useCadenceQueries';
 import { MergeTagPicker } from './MergeTagPicker';
+import { rotuloDoPrazo } from '@/lib/cadenciaHorasUteis';
 
 const ACTION_TYPES: { value: ActionType; label: string; icon: typeof Phone }[] = [
   { value: 'email', label: 'E-mail', icon: Mail },
@@ -242,7 +243,7 @@ export const CadenceStepRow = React.memo(function CadenceStepRow({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-semibold text-primary bg-primary/15 px-1.5 py-0.5 rounded">
-              Dia {step.day_number}
+              {rotuloDoPrazo(step)}
             </span>
             <span className="text-xs font-medium truncate">{step.title}</span>
             {step.needs_approval && (

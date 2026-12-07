@@ -2416,8 +2416,11 @@ export type Database = {
           created_at: string
           day_number: number
           description: string | null
+          encerra_cadencia: boolean
           id: string
           needs_approval: boolean | null
+          offset_hours: number | null
+          prioridades: string[] | null
           singu_variables: Json | null
           step_order: number
           task_type: string | null
@@ -2431,8 +2434,11 @@ export type Database = {
           created_at?: string
           day_number?: number
           description?: string | null
+          encerra_cadencia?: boolean
           id?: string
           needs_approval?: boolean | null
+          offset_hours?: number | null
+          prioridades?: string[] | null
           singu_variables?: Json | null
           step_order?: number
           task_type?: string | null
@@ -2445,8 +2451,11 @@ export type Database = {
           created_at?: string
           day_number?: number
           description?: string | null
+          encerra_cadencia?: boolean
           id?: string
           needs_approval?: boolean | null
+          offset_hours?: number | null
+          prioridades?: string[] | null
           singu_variables?: Json | null
           step_order?: number
           task_type?: string | null
@@ -2473,6 +2482,7 @@ export type Database = {
           notes: string | null
           priority: string | null
           prospect_cadence_id: string
+          scheduled_at: string | null
           scheduled_date: string
           status: string
           task_type: string | null
@@ -2488,6 +2498,7 @@ export type Database = {
           notes?: string | null
           priority?: string | null
           prospect_cadence_id: string
+          scheduled_at?: string | null
           scheduled_date: string
           status?: string
           task_type?: string | null
@@ -2502,6 +2513,7 @@ export type Database = {
           notes?: string | null
           priority?: string | null
           prospect_cadence_id?: string
+          scheduled_at?: string | null
           scheduled_date?: string
           status?: string
           task_type?: string | null
@@ -13668,6 +13680,7 @@ export type Database = {
           next_action_date: string | null
           paused_at: string | null
           paused_reason: string | null
+          prioridade: string | null
           quote_id: string | null
           sale_id: string | null
           salesperson_id: string | null
@@ -13688,6 +13701,7 @@ export type Database = {
           next_action_date?: string | null
           paused_at?: string | null
           paused_reason?: string | null
+          prioridade?: string | null
           quote_id?: string | null
           sale_id?: string | null
           salesperson_id?: string | null
@@ -13707,6 +13721,7 @@ export type Database = {
           next_action_date?: string | null
           paused_at?: string | null
           paused_reason?: string | null
+          prioridade?: string | null
           quote_id?: string | null
           sale_id?: string | null
           salesperson_id?: string | null
@@ -14528,6 +14543,7 @@ export type Database = {
           last_synced_at: string | null
           notes: string | null
           pdf_url: string | null
+          prioridade: string | null
           quote_number: string | null
           rejected_at: string | null
           rejection_reason: string | null
@@ -14574,6 +14590,7 @@ export type Database = {
           last_synced_at?: string | null
           notes?: string | null
           pdf_url?: string | null
+          prioridade?: string | null
           quote_number?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
@@ -14619,6 +14636,7 @@ export type Database = {
           last_synced_at?: string | null
           notes?: string | null
           pdf_url?: string | null
+          prioridade?: string | null
           quote_number?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
@@ -24929,8 +24947,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      encerrar_cadencias_no_prazo: {
+        Args: { p_agora?: string }
+        Returns: number
+      }
       enroll_quote_in_cadence: {
-        Args: { _cadence_id: string; _quote_id: string }
+        Args: { _cadence_id: string; _prioridade?: string; _quote_id: string }
         Returns: string
       }
       finalize_race_season: { Args: { _season_id: string }; Returns: Json }

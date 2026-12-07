@@ -9,6 +9,14 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { PRIORIDADES_FOLLOW_UP, type PrioridadeFollowUp } from '@/lib/cadenciaHorasUteis';
 import { useCadences, useCadenceSteps } from '@/hooks/cadences/useCadenceQueries';
 import { useEnrollQuoteInCadence } from '@/hooks/cadences/useQuoteCadences';
 import { CadenceCard } from '@/components/cadences/CadenceCard';
@@ -24,6 +32,10 @@ interface Props {
 export function EnrollQuoteCadenceDialog({ quoteId, clientName, trigger }: Props) {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // RB-043: 'orcamento' = usa a prioridade gravada no orçamento (sem ela, Média).
+  const [prioridade, setPrioridade] = useState<PrioridadeFollowUp | 'orcamento'>(
+    'orcamento'
+  );
   const { data: cadences } = useCadences();
   const enroll = useEnrollQuoteInCadence();
 
@@ -35,9 +47,14 @@ export function EnrollQuoteCadenceDialog({ quoteId, clientName, trigger }: Props
 
   const handle = async () => {
     if (!selectedId) return;
-    await enroll.mutateAsync({ quote_id: quoteId, cadence_id: selectedId });
+    await enroll.mutateAsync({
+      quote_id: quoteId,
+      cadence_id: selectedId,
+      ...(prioridade === 'orcamento' ? {} : { prioridade }),
+    });
     setOpen(false);
     setSelectedId(null);
+    setPrioridade('orcamento');
   };
 
   return (
@@ -62,6 +79,33 @@ export function EnrollQuoteCadenceDialog({ quoteId, clientName, trigger }: Props
             <p className="text-sm">
               <span className="text-muted-foreground">Cliente:</span>{' '}
               <span className="font-display font-semibold">{clientName}</span>
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="prioridade-follow-up" className="text-label">
+              Prioridade do orçamento
+            </Label>
+            <Select
+              value={prioridade}
+              onValueChange={v => setPrioridade(v as PrioridadeFollowUp | 'orcamento')}
+            >
+              <SelectTrigger id="prioridade-follow-up">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="orcamento">
+                  A do orçamento (sem prioridade = Média)
+                </SelectItem>
+                {PRIORIDADES_FOLLOW_UP.map(p => (
+                  <SelectItem key={p.valor} value={p.valor}>
+                    {p.rotulo} — {p.descricao}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Aviso no 5º dia; no 7º dia a cadência para e fica a tarefa de avaliar a
+              perda.
             </p>
           </div>
           <div className="space-y-2">
