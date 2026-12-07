@@ -24648,6 +24648,13 @@ export type Database = {
         Args: { _owner_id?: string }
         Returns: number
       }
+      bulk_transition_sale_status: {
+        Args: { p_new_status: string; p_sale_ids: string[] }
+        Returns: {
+          p_updated: number
+          p_skipped: Json
+        }
+      }
       bulk_update_deal_stages: {
         Args: { p_deal_ids: string[]; p_new_stage: string }
         Returns: number

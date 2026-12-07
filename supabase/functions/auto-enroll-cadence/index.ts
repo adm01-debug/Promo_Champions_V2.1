@@ -7,6 +7,10 @@ import {
   getUserClient,
   UnauthorizedError,
 } from "../_shared/auth-client.ts";
+import { usaClientDoUsuario } from "../_shared/auth-client-canary.ts";
+
+// Nome da funcao, como o diretorio: a flag do canario SEC-08 deriva dele.
+const FUNCTION_NAME = "auto-enroll-cadence";
 
 
 
@@ -53,9 +57,14 @@ Deno.serve(withRequestId('auto-enroll-cadence', async (req, ctx) => {
     }
 
     // Bypass de RLS necessário: inscreve sales de todos os vendedores.
-    const supabase = getServiceClient(
-      "inscricao em massa em cadencias cobre sales de toda a equipe",
-    );
+    //
+    // SEC-08 canario: com USE_USER_CLIENT_AUTO_ENROLL_CADENCE ligada, o bypass
+    // vira client do usuario (RLS vale) sem deploy - ver auth-client-canary.ts.
+    const supabase = usaClientDoUsuario(FUNCTION_NAME, Deno.env.toObject())
+      ? caller.client
+      : getServiceClient(
+          "inscricao em massa em cadencias cobre sales de toda a equipe",
+        );
 
     let body: { sale_ids?: string[]; mode?: "single" | "batch" } = {};
     if (req.method === "POST") {
