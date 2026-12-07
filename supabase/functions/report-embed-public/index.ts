@@ -297,12 +297,14 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
       });
     }
 
-    // Update view counter (fire and forget)
+    // Contador de visualizações: o incremento acontece no banco (atômico),
+    // não aqui. Ler, somar e gravar no cliente perde acessos simultâneos.
+    // Continua sendo disparo sem espera: a resposta não pode atrasar por isso.
     admin
-      .from("report_embed_tokens")
-      .update({ view_count: (tokenRow.view_count ?? 0) + 1, last_viewed_at: new Date().toISOString() })
-      .eq("id", tokenRow.id)
-      .then(() => {});
+      .rpc("increment_embed_view", { p_token_id: tokenRow.id })
+      .then(({ error }) => {
+        if (error) ctx.log("warn", "embed_view_count_failed", { error: error.message });
+      });
 
     return new Response(
       JSON.stringify({
