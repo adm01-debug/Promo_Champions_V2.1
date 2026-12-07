@@ -4,11 +4,7 @@ import type { TerritoryOption } from '@/hooks/sales/useTerritoryOptions';
 export const SEM_TERRITORIO = '__sem_territorio__';
 
 function normalizar(valor: string): string {
-  return valor
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+  return valor.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
 // territories.name nasce de COALESCE(product_name, category, 'Outros'), logo o
