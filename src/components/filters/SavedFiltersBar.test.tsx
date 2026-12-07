@@ -46,7 +46,10 @@ describe('SavedFiltersBar — renomear', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Renomear' }));
 
     expect(updateMutate).toHaveBeenCalledTimes(1);
-    expect(updateMutate.mock.calls[0][0]).toEqual({ id: 'f1', name: 'Clientes Premium' });
+    expect(updateMutate.mock.calls[0]?.[0]).toEqual({
+      id: 'f1',
+      name: 'Clientes Premium',
+    });
     expect(onApplyFilter).not.toHaveBeenCalled();
   });
 
