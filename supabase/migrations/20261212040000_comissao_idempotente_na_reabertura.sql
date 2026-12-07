@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Corrige o A-02 da auditoria QA: reabrir e refechar uma venda travava a venda.
 --
 -- PROBLEMA (03-ACHADOS.md A-02, confirmado no código)
