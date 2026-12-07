@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
 
 const data = vi.hoisted(() => ({
   token: {
@@ -12,11 +13,12 @@ const data = vi.hoisted(() => ({
   },
   revoke: vi.fn(),
   remove: vi.fn(),
+  create: vi.fn(),
 }));
 
 vi.mock('@/hooks/reporting/useReportEmbedTokens', () => ({
   useReportEmbedTokens: () => ({ data: [data.token], isLoading: false }),
-  useCreateReportEmbedToken: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCreateReportEmbedToken: () => ({ mutateAsync: data.create, isPending: false }),
   useRevokeReportEmbedToken: () => ({ mutate: data.revoke, isPending: false }),
   useDeleteReportEmbedToken: () => ({ mutate: data.remove, isPending: false }),
 }));
@@ -35,6 +37,8 @@ describe('EmbedTokenManagerDialog — revogar e excluir token', () => {
   beforeEach(() => {
     data.revoke.mockReset();
     data.remove.mockReset();
+    data.create.mockReset();
+    vi.mocked(toast.error).mockReset();
   });
 
   it('pede confirmacao antes de revogar o link publico', async () => {
@@ -70,5 +74,39 @@ describe('EmbedTokenManagerDialog — revogar e excluir token', () => {
       { id: 'tk-1', report_id: 'report-1' },
       expect.anything()
     );
+  });
+});
+
+describe('EmbedTokenManagerDialog ? origem obrigatoria (etapa 030)', () => {
+  beforeEach(() => {
+    data.create.mockReset();
+    vi.mocked(toast.error).mockReset();
+  });
+
+  it('nao gera token sem origem: a edge devolve 403 para qualquer origem', () => {
+    renderDialog();
+
+    fireEvent.click(screen.getByRole('button', { name: /Gerar novo token/i }));
+
+    expect(data.create).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('gera token quando a origem e informada', async () => {
+    data.create.mockResolvedValue({});
+    renderDialog();
+
+    fireEvent.change(screen.getByPlaceholderText(/https:\/\/site\.com/i), {
+      target: { value: 'https://cliente.com' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Gerar novo token/i }));
+    });
+
+    expect(data.create).toHaveBeenCalledTimes(1);
+    expect(data.create.mock.calls[0][0]).toMatchObject({
+      report_id: 'report-1',
+      allowed_origins: ['https://cliente.com'],
+    });
   });
 });

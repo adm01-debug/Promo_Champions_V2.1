@@ -70,9 +70,23 @@ function checkRateLimit(token: string): boolean {
 }
 
 function pickCorsOrigin(reqOrigin: string | null, allowed: string[]): string {
-  if (!allowed || allowed.length === 0) return "*";
-  if (reqOrigin && allowed.includes(reqOrigin)) return reqOrigin;
-  return allowed[0];
+  if (reqOrigin && (allowed ?? []).includes(reqOrigin)) return reqOrigin;
+  return allowed && allowed.length > 0 ? allowed[0] : "null";
+}
+
+/**
+ * Etapa 030: CORS e instrucao para o navegador, nao autorizacao.
+ * `allowed_origins` passa a REJEITAR no servidor:
+ *  - lista com itens: o Origin da requisicao precisa estar nela;
+ *  - lista vazia/ausente: nenhuma origem permitida (token sem allowlist nao
+ *    serve dado). E o caso dos tokens antigos, que nao tinham restricao
+ *    nenhuma e por isso vazavam para qualquer `curl`.
+ * Requisicao sem `Origin` (servidor, script) nunca e chamada legitima deste
+ * endpoint: ele existe para iframe de navegador, que sempre manda o header.
+ */
+function originAllowed(reqOrigin: string | null, allowed: string[]): boolean {
+  if (!reqOrigin) return false;
+  return (allowed ?? []).includes(reqOrigin);
 }
 
 function buildSelect(columns: string[], targets: Set<string>): string {
@@ -183,6 +197,13 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
 
     const allowedOrigins = (tokenRow.allowed_origins ?? []) as string[];
     const corsOrigin = pickCorsOrigin(reqOrigin, allowedOrigins);
+
+    if (!originAllowed(reqOrigin, allowedOrigins)) {
+      return new Response(JSON.stringify({ error: "Origem n?o autorizada para este token" }), {
+        status: 403,
+        headers: { ...baseCors, "Access-Control-Allow-Origin": corsOrigin, "Content-Type": "application/json" },
+      });
+    }
 
     const report = tokenRow.custom_reports as {
       name: string;

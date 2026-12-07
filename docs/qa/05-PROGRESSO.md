@@ -50,7 +50,7 @@ Exemplo:
 - [ ] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV**
 - [ ] 028 — Reduzir o grant anônimo nas tabelas restantes, por lote — onda 1 — Média · **APROV**
 - [ ] 029 — Criar o teste que impede o grant anônimo de voltar — onda 1 — Média · **APROV**
-- [ ] 030 — Fazer o relatório público recusar origem fora da lista — onda 1 — Alta · **APROV**
+- [x] 030 — Relatório público recusa origem fora da lista — onda 1 — **PR #1131**: a edge `report-embed-public` passou a responder **403** quando o `Origin` não está em `allowed_origins` (lista vazia = nenhuma origem permitida). Antes o CORS era o único tratamento e `curl` lia os dados. Decisão confirmada no banco: **0 tokens** em `report_embed_tokens`, não havia link em circulação. UI passou a exigir ao menos uma origem e explica o 403. Testes: 6/6 casos da regra, 4/4 na UI.
 - [ ] 031 — Tornar o limite do relatório público realmente efetivo — onda 1 — Média · **APROV**
 - [ ] 032 — Parar de mandar o token do relatório na URL — onda 1 — Média · **APROV**
 - [ ] 033 — Tirar a chave de serviço do ambiente do job que roda código da PR — onda 1 — Alta · **APROV**
