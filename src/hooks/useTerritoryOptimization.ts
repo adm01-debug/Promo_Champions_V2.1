@@ -22,10 +22,8 @@ interface TerritoryKPIs {
 interface TerritoryAnalysis {
   id: string;
   territory_name: string;
-  territory_type: string;
   owner_id: string | null;
   owner_name: string | null;
-  is_contested: boolean;
   total_deals: number;
   total_revenue: number;
   recent_revenue: number;

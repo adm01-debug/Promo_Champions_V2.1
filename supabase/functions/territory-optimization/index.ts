@@ -5,14 +5,14 @@ import { isWonSaleStatus } from '../_shared/sale-statuses.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 
+// public.territories e a tabela canonica: alvo da FK de sales.territory_id e de
+// territory_history.territory_id. total_revenue e total_deals sao nullable nela.
 interface TerritoryRow {
   id: string;
-  territory_name: string;
-  territory_type: string;
+  name: string;
   current_owner_id: string | null;
-  total_revenue: number;
-  total_deals: number;
-  is_contested: boolean;
+  total_revenue: number | null;
+  total_deals: number | null;
 }
 
 interface SaleRow {
@@ -36,10 +36,8 @@ interface SalespersonLoad {
 interface TerritoryAnalysis {
   id: string;
   territory_name: string;
-  territory_type: string;
   owner_id: string | null;
   owner_name: string | null;
-  is_contested: boolean;
   total_deals: number;
   total_revenue: number;
   recent_revenue: number;
@@ -128,10 +126,8 @@ Deno.serve(
       const [{ data: territories, error: terrErr }, { data: people }, { data: sales }] =
         await Promise.all([
           supabase
-            .from('sales_territories')
-            .select(
-              'id,territory_name,territory_type,current_owner_id,total_revenue,total_deals,is_contested'
-            )
+            .from('territories')
+            .select('id,name,current_owner_id,total_revenue,total_deals')
             .limit(500),
           supabase.from('salespeople_public').select('id,name').limit(500),
           supabase
@@ -194,14 +190,12 @@ Deno.serve(
 
         return {
           id: t.id,
-          territory_name: t.territory_name,
-          territory_type: t.territory_type,
+          territory_name: t.name,
           owner_id: t.current_owner_id,
           owner_name: t.current_owner_id
             ? (peopleMap.get(t.current_owner_id) ?? null)
             : null,
-          is_contested: t.is_contested,
-          total_deals: t.total_deals,
+          total_deals: Number(t.total_deals) || 0,
           total_revenue: Number(t.total_revenue) || 0,
           recent_revenue: recentRevenue,
           recent_deals: recentDeals,
@@ -211,7 +205,7 @@ Deno.serve(
         };
       });
 
-      // Detect overloaded owners (> 3 territories OR > 2 with contested)
+      // Detect overloaded owners (>= 3 territorios)
       const ownerTerrCount = new Map<string, TerritoryAnalysis[]>();
       analyses.forEach(a => {
         if (!a.owner_id) return;
