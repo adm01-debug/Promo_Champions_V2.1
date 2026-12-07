@@ -60,7 +60,7 @@ Exemplo:
 - [ ] 037 — Atualizar a rede de segurança do schema e garantir que ela não envelheça — onda 1 — Alta · **APROV**
 - [x] 038 — Gate de CI exige sucesso, não ausência de falha — onda 1 — **PR #1128**: `ci-gate` agora aprova só `success` e `skipped`; `cancelled` e job sem resultado reprovam. Provado com 5 JSONs de `needs` simulando cada resultado. `actionlint` limpo.
 - [x] 039 — Gate de migrations e testes de SQL no portão obrigatório — onda 1 — **PR #1128**: `ci-gate` passou a depender de `migrations-gate`, `sql-tests`, `deno-tests` e `gen-types-drift`. `security-audit` e `edge-functions-lint` seguem informativos por decisão registrada. `e2e` fica de fora até a etapa 040.
-- [ ] 040 — Tornar os testes de ponta a ponta alcançáveis — onda 1 — Alta · **APROV**
+- [x] 040 — Testes de ponta a ponta alcançáveis — onda 1 — **PR #1129**: `detect-changes` deixou de calcular diff fora de PR (era o que devolvia `has_code=false` em `workflow_dispatch` e pulava tudo). Job `e2e-weekly` no `qa-exhaustive.yml` roda os 4 projetos (chromium-desktop, page-smoke, mobile-ios-safari, mobile-android-chrome) semanalmente, fora do caminho da PR. `quote-to-sale` não duplicado. NÃO VERIFICADO: primeira execução real do job.
 
 ## Onda 2 — Fluxos principais quebrados
 
