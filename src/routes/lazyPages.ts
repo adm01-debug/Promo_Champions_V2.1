@@ -141,6 +141,9 @@ export const AdminSupressaoEmails = lazyWithPrefetch(
 export const AdminSolicitacoesTitular = lazyWithPrefetch(
   () => import('@/pages/AdminSolicitacoesTitular')
 );
+export const AdminWebhookAllowedDomains = lazyWithPrefetch(
+  () => import('@/pages/AdminWebhookAllowedDomains')
+);
 export const MinhasPremiacoes = lazyWithPrefetch(
   () => import('@/pages/MinhasPremiacoes')
 );

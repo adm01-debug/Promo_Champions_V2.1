@@ -75,6 +75,7 @@ import {
   AdminHistoricoAlertasChurn,
   AdminSupressaoEmails,
   AdminSolicitacoesTitular,
+  AdminWebhookAllowedDomains,
   MinhasPremiacoes,
   ApprovalWorkflows,
   Webhooks,
@@ -516,6 +517,14 @@ export function AppRoutes() {
                           element={
                             <Manager>
                               <AdminSolicitacoesTitular />
+                            </Manager>
+                          }
+                        />
+                        <Route
+                          path="/admin/webhook-allowed-domains"
+                          element={
+                            <Manager>
+                              <AdminWebhookAllowedDomains />
                             </Manager>
                           }
                         />
