@@ -22,6 +22,12 @@ import { useSalespeople } from '@/hooks/sales/useSalespeople';
 import { useProducts } from '@/hooks/useProducts';
 import { useClients } from '@/hooks/crm/useClients';
 import { useProductRecommendations } from '@/hooks/useProductRecommendations';
+import { useTerritoryOptions } from '@/hooks/sales/useTerritoryOptions';
+import {
+  SEM_TERRITORIO,
+  sugerirTerritorio,
+  territorioParaGravar,
+} from './territorioDaVenda';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -54,6 +60,7 @@ const saleSchema = z.object({
   closer_id: z.string().optional(),
   is_first_sale: z.boolean(),
   source: z.string(),
+  territory_id: z.string().optional(),
 });
 
 type SaleFormData = z.infer<typeof saleSchema>;
@@ -64,6 +71,11 @@ export const CreateSaleDialog = () => {
   const { data: salespeople } = useSalespeople();
   const { data: products } = useProducts();
   const { data: clients } = useClients();
+  const {
+    data: territories,
+    isLoading: carregandoTerritorios,
+    isError: erroTerritorios,
+  } = useTerritoryOptions();
   const { celebrateActivation } = useCelebration();
 
   const form = useForm<SaleFormData>({
@@ -78,6 +90,7 @@ export const CreateSaleDialog = () => {
       closer_id: '',
       is_first_sale: true,
       source: 'other',
+      territory_id: SEM_TERRITORIO,
     },
   });
 
@@ -105,6 +118,7 @@ export const CreateSaleDialog = () => {
         closer_id: data.closer_id || undefined,
         is_first_sale: data.is_first_sale,
         source: data.source,
+        territory_id: territorioParaGravar(data.territory_id),
         status: 'pending',
         sku: products?.find(p => p.id === data.product_id || p.name === data.product_name)
           ?.sku,
@@ -127,6 +141,10 @@ export const CreateSaleDialog = () => {
     if (product) {
       form.setValue('product_name', product.name);
       form.setValue('amount', product.price.toString());
+      // territories.name vem de COALESCE(product_name, category): quando o
+      // produto casa com um territorio existente, ja vincula a venda.
+      const sugestao = sugerirTerritorio(territories ?? [], product.name);
+      if (sugestao) form.setValue('territory_id', sugestao);
     }
   };
 
@@ -299,6 +317,46 @@ export const CreateSaleDialog = () => {
                       className="bg-muted/50 border-border/50"
                     />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="territory_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Território</FormLabel>
+                  <FormControl>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        className="bg-muted/50 border-border/50"
+                        disabled={carregandoTerritorios || erroTerritorios}
+                      >
+                        <SelectValue
+                          placeholder={
+                            carregandoTerritorios
+                              ? 'Carregando territórios...'
+                              : erroTerritorios
+                                ? 'Não foi possível carregar os territórios'
+                                : 'Sem território'
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={SEM_TERRITORIO}>Sem território</SelectItem>
+                        {(territories ?? []).map(territorio => (
+                          <SelectItem key={territorio.id} value={territorio.id}>
+                            {territorio.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <p className="text-[10px] text-muted-foreground">
+                    Define quem conquista o território quando a venda for concluída.
+                  </p>
                   <FormMessage />
                 </FormItem>
               )}
