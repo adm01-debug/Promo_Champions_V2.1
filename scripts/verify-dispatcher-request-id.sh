@@ -19,7 +19,13 @@ DEFAULT_BASE_URL="https://saejqkojleeaxzrslzfg.supabase.co/functions/v1"
 BASE_URL="${1:-${DISPATCHER_BASE_URL:-$DEFAULT_BASE_URL}}"
 ENDPOINT="${BASE_URL%/}/winloss-webhook-dispatcher"
 
-ANON_KEY="${SUPABASE_ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhZWpxa29qbGVlYXh6cnNsemZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU1NTk1NjQsImV4cCI6MjA4MTEzNTU2NH0.zzzCBp7FIbEIqswv7cqpNLEm49BZ4qT5iZOkUn89y7w}"
+# Etapa 036: o JWT anon literal saiu do repositorio (o repo e publico).
+# Exporte SUPABASE_ANON_KEY (chave publicavel do projeto alvo) antes de rodar.
+ANON_KEY="${SUPABASE_ANON_KEY:-}"
+if [ -z "$ANON_KEY" ]; then
+  echo "missing SUPABASE_ANON_KEY (JWT anon do projeto alvo) - exporte antes de rodar" >&2
+  exit 2
+fi
 
 UUID_RE='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
 

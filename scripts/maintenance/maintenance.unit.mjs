@@ -765,12 +765,12 @@ test(
     f.config.gates.find(gate => gate.name === 'build').env = {
       VITE_SUPABASE_URL: 'https://maintenance.invalid',
       VITE_SUPABASE_PROJECT_ID: 'maintenance_test',
-      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_maintenance_test',
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'fixture-publishable-nao-e-chave',
     };
     await saveConfig(f);
     await writeFile(
       path.join(f.root, 'scripts/gate.mjs'),
-      `if(process.argv[2]==='build'&&(process.env.NODE_ENV!=='production'||process.env.VITE_SUPABASE_URL!=='https://maintenance.invalid'||process.env.VITE_SUPABASE_PROJECT_ID!=='maintenance_test'||process.env.VITE_SUPABASE_PUBLISHABLE_KEY!=='sb_publishable_maintenance_test'))process.exit(12);`
+      `if(process.argv[2]==='build'&&(process.env.NODE_ENV!=='production'||process.env.VITE_SUPABASE_URL!=='https://maintenance.invalid'||process.env.VITE_SUPABASE_PROJECT_ID!=='maintenance_test'||process.env.VITE_SUPABASE_PUBLISHABLE_KEY!=='fixture-publishable-nao-e-chave'))process.exit(12);`
     );
     await saveFixture(f);
     assert.equal((await main(f.args('check'))).report.status, 'checked');
