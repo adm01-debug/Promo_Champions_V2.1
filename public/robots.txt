@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Allow: /dashboard
-Allow: /auth
-Disallow: /admin/
-Disallow: /api/
-
-Sitemap: https://promo-champions-v2-1.vercel.app/sitemap.xml
