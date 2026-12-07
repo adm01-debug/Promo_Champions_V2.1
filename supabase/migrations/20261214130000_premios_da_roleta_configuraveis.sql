@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Premios da Roda da Sorte passam a ser configurados por admin na tela.
 --
 -- CAUSA (lida no codigo, nao suposta)
