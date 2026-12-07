@@ -28,16 +28,40 @@ import { LazySection } from '@/components/atoms/LazySection';
 import { CloserHandoffs } from '@/components/closer/CloserHandoffs';
 
 import { formatBRL } from '@/lib/money';
+import { CloserMetricsError } from './CloserMetricsError';
+
+const PERIOD_LABELS: Record<PeriodFilter, string> = {
+  week: 'Esta semana',
+  month: 'Este mês',
+  quarter: 'Este trimestre',
+};
+
 export default function CloserDashboard() {
   const [period, setPeriod] = useState<PeriodFilter>('month');
-  const { data: metrics, isLoading } = useCloserMetrics(period);
+  const { data: metrics, isLoading, isError, refetch } = useCloserMetrics(period);
 
-  const periodLabel =
-    period === 'week'
-      ? 'Esta semana'
-      : period === 'month'
-        ? 'Este mês'
-        : 'Este trimestre';
+  const periodLabel = PERIOD_LABELS[period];
+
+  // Falha de leitura NAO pode virar faturamento R$ 0,00 e conversao 0,0%:
+  // o hook lanca em erro (useCloserMetrics.ts:143) e a tela so lia `metrics?`
+  // com `?? 0`, entao o closer veria um dia zerado e cobraria o time por
+  // venda que esta fechada no banco.
+  if (isError) {
+    return (
+      <>
+        <Helmet>
+          <title>Dashboard Closer | Promo Champions</title>
+          <meta name="description" content="Painel de performance do Closer" />
+        </Helmet>
+        <div className="min-h-screen bg-background">
+          <div className="max-w-[1600px] mx-auto p-6 lg:p-8">
+            <h1 className="text-page-title gradient-text mb-6">Dashboard Closer</h1>
+            <CloserMetricsError onRetry={() => refetch()} />
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

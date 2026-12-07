@@ -31,7 +31,14 @@ import { FollowUpStatsGrid } from '@/components/follow-up/FollowUpStatsGrid';
 import { FollowUpValueAtRisk } from '@/components/follow-up/FollowUpValueAtRisk';
 import { FollowUpLeadCard } from '@/components/follow-up/FollowUpLeadCard';
 import { FollowUpEmptyState } from '@/components/follow-up/FollowUpEmptyState';
+import { ColdLeadsError } from './ColdLeadsError';
 import { type ColdLead } from '@/components/follow-up/types';
+import {
+  DEFAULT_WHATSAPP_TEMPLATE,
+  missingTemplateVariables,
+  renderTemplate,
+  templateVariables,
+} from '@/components/follow-up/whatsappTemplate';
 import { FollowUpLoadingSkeleton } from '@/components/skeletons/FollowUpLoadingSkeleton';
 import {
   Dialog,
@@ -65,7 +72,12 @@ const FollowUpInteligente = memo(() => {
 
   const { data: followUpSettings } = useFollowUpSettings();
   const { data: auditLogs = [] } = useFollowUpAuditLogs(selectedLeadForAudit?.id);
-  const { data: coldLeads = [], isLoading } = useFollowUpLeads(minDaysInactive);
+  const {
+    data: coldLeads = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useFollowUpLeads(minDaysInactive);
 
   const logAction = useMutation({
     mutationFn: async ({
@@ -241,26 +253,27 @@ const FollowUpInteligente = memo(() => {
   const [currentLeadForWA, setCurrentLeadForWA] = useState<ColdLead | null>(null);
   const [missingVariables, setMissingVariables] = useState<string[]>([]);
 
-  const validateTemplate = useCallback((template: string, lead: ColdLead) => {
-    const vars = template.match(/{{(.*?)}}/g) || [];
-    const missing = vars
-      .map(v => v.replace(/{{|}}/g, ''))
-      .filter(v => !lead[v as keyof ColdLead]);
-    return missing;
-  }, []);
+  const whatsAppPreview = useMemo(
+    () =>
+      currentLeadForWA
+        ? renderTemplate(
+            followUpSettings?.whatsapp_template || DEFAULT_WHATSAPP_TEMPLATE,
+            currentLeadForWA
+          )
+        : '',
+    [currentLeadForWA, followUpSettings?.whatsapp_template]
+  );
 
   const handleWhatsAppClick = useCallback(
     (lead: ColdLead) => {
-      const template =
-        followUpSettings?.whatsapp_template ||
-        'Olá {{client_name}}! Sou o seu consultor na PROMO CHAMPIONS. Notei que nossa negociação sobre o {{product_name}} está na etapa de {{status}} e faz uns dias que não nos falamos. Como posso te ajudar a avançar hoje?';
+      const template = followUpSettings?.whatsapp_template || DEFAULT_WHATSAPP_TEMPLATE;
 
-      const missing = validateTemplate(template, lead);
+      const missing = missingTemplateVariables(template, lead);
       setMissingVariables(missing);
       setCurrentLeadForWA(lead);
       setIsPreviewOpen(true);
     },
-    [followUpSettings, validateTemplate]
+    [followUpSettings]
   );
 
   const sendWhatsApp = useCallback(
@@ -270,15 +283,10 @@ const FollowUpInteligente = memo(() => {
         return;
       }
 
-      const template =
-        followUpSettings?.whatsapp_template ||
-        'Olá {{client_name}}! Sou o seu consultor na PROMO CHAMPIONS. Notei que nossa negociação sobre o {{product_name}} está na etapa de {{status}} e faz uns dias que não nos falamos. Como posso te ajudar a avançar hoje?';
-
+      const template = followUpSettings?.whatsapp_template || DEFAULT_WHATSAPP_TEMPLATE;
       let message = template;
-      const vars = template.match(/{{(.*?)}}/g) || [];
-      vars.forEach(v => {
-        const key = v.replace(/{{|}}/g, '');
-        message = message.replace(v, String(lead[key as keyof ColdLead] || ''));
+      templateVariables(template).forEach(v => {
+        message = message.replace(`{{${v}}}`, String(lead[v as keyof ColdLead] || ''));
       });
 
       logAction.mutate({
@@ -365,69 +373,78 @@ const FollowUpInteligente = memo(() => {
               isAdmin={isAdmin}
             />
 
-            <FollowUpStatsGrid leads={coldLeads} onFilterChange={setFilterTemp} />
+            {/* Falha de leitura NAO pode virar "Tudo em dia!": a tela diria ao
+                vendedor que nenhum lead esta esfriando quando o que houve foi
+                erro de consulta, e o lead continuaria esquecido. */}
+            {isError ? (
+              <ColdLeadsError onRetry={() => refetch()} />
+            ) : (
+              <>
+                <FollowUpStatsGrid leads={coldLeads} onFilterChange={setFilterTemp} />
 
-            <FollowUpValueAtRisk
-              leads={coldLeads}
-              onSelectCritical={handleSelectCritical}
-            />
-
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-section-title">
-                  Leads que precisam de atenção
-                  <span className="text-sm font-normal text-muted-foreground ml-2">
-                    ({filteredLeads.length} de {coldLeads.length})
-                  </span>
-                </h2>
-                <Select value={filterTemp} onValueChange={setFilterTemp}>
-                  <SelectTrigger className="w-44">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="hot">🔥 Quentes</SelectItem>
-                    <SelectItem value="warm">🌡️ Mornos</SelectItem>
-                    <SelectItem value="cold">❄️ Frios</SelectItem>
-                    <SelectItem value="frozen">🧊 Congelados</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {filteredLeads.length === 0 ? (
-                <FollowUpEmptyState
-                  isFiltered={filterTemp !== 'all' || searchQuery.trim().length > 0}
+                <FollowUpValueAtRisk
+                  leads={coldLeads}
+                  onSelectCritical={handleSelectCritical}
                 />
-              ) : (
-                <AnimatePresence mode="popLayout">
-                  {filteredLeads.map((lead, i) => (
-                    <FollowUpLeadCard
-                      key={lead.id}
-                      lead={lead}
-                      index={i}
-                      isSelected={selectedLeads.has(lead.id)}
-                      onToggle={toggleLead}
-                      onCreateTask={l => createFollowUpTask.mutate(l)}
-                      onWhatsAppClick={handleWhatsAppClick}
-                      isCreating={creatingLeadId === lead.id}
-                      onOpenAudit={l => {
-                        setSelectedLeadForAudit(l);
-                        setIsAuditModalOpen(true);
-                      }}
-                      onReactivate={l => {
-                        setReactivateLead(l);
-                        setIsReactivateModalOpen(true);
-                      }}
-                      onQuickAction={(lead, action) => {
-                        if (action === 'script') {
-                          handleWhatsAppClick(lead);
-                        }
-                      }}
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-section-title">
+                      Leads que precisam de atenção
+                      <span className="text-sm font-normal text-muted-foreground ml-2">
+                        ({filteredLeads.length} de {coldLeads.length})
+                      </span>
+                    </h2>
+                    <Select value={filterTemp} onValueChange={setFilterTemp}>
+                      <SelectTrigger className="w-44">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Todos</SelectItem>
+                        <SelectItem value="hot">🔥 Quentes</SelectItem>
+                        <SelectItem value="warm">🌡️ Mornos</SelectItem>
+                        <SelectItem value="cold">❄️ Frios</SelectItem>
+                        <SelectItem value="frozen">🧊 Congelados</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {filteredLeads.length === 0 ? (
+                    <FollowUpEmptyState
+                      isFiltered={filterTemp !== 'all' || searchQuery.trim().length > 0}
                     />
-                  ))}
-                </AnimatePresence>
-              )}
-            </div>
+                  ) : (
+                    <AnimatePresence mode="popLayout">
+                      {filteredLeads.map((lead, i) => (
+                        <FollowUpLeadCard
+                          key={lead.id}
+                          lead={lead}
+                          index={i}
+                          isSelected={selectedLeads.has(lead.id)}
+                          onToggle={toggleLead}
+                          onCreateTask={l => createFollowUpTask.mutate(l)}
+                          onWhatsAppClick={handleWhatsAppClick}
+                          isCreating={creatingLeadId === lead.id}
+                          onOpenAudit={l => {
+                            setSelectedLeadForAudit(l);
+                            setIsAuditModalOpen(true);
+                          }}
+                          onReactivate={l => {
+                            setReactivateLead(l);
+                            setIsReactivateModalOpen(true);
+                          }}
+                          onQuickAction={(lead, action) => {
+                            if (action === 'script') {
+                              handleWhatsAppClick(lead);
+                            }
+                          }}
+                        />
+                      ))}
+                    </AnimatePresence>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </PageTransition>
       </SkeletonTransition>
@@ -584,30 +601,7 @@ const FollowUpInteligente = memo(() => {
               <div className="flex justify-start">
                 <div className="bg-white dark:bg-zinc-800 p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] border border-border/50">
                   <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                    {currentLeadForWA &&
-                      (() => {
-                        const template =
-                          followUpSettings?.whatsapp_template ||
-                          'Olá {{client_name}}! Sou o seu consultor na PROMO CHAMPIONS. Notei que nossa negociação sobre o {{product_name}} está na etapa de {{status}}...';
-                        let msg = template;
-                        const vars = template.match(/{{(.*?)}}/g) || [];
-                        vars.forEach(v => {
-                          const key = v.replace(/{{|}}/g, '');
-
-                          /* eslint-disable no-restricted-syntax */
-                          msg = msg.replace(
-                            v,
-                            (
-                              currentLeadForWA as unknown as Record<
-                                string,
-                                string | undefined
-                              >
-                            )[key] || `[${key}?]`
-                          );
-                          /* eslint-enable no-restricted-syntax */
-                        });
-                        return msg;
-                      })()}
+                    {currentLeadForWA && whatsAppPreview}
                   </p>
                   <span className="text-[10px] text-muted-foreground mt-1 block text-right">
                     Agora
