@@ -124,7 +124,7 @@ jobs:
       # no runner e a imagem postgres (container) nao tem aws cli.
       - name: Configurar credenciais AWS (off-site)
         if: steps.gate.outputs.run == 'true' && env.AWS_BACKUP_ACCESS_KEY_ID != '' && env.AWS_BACKUP_SECRET_ACCESS_KEY != '' && env.AWS_BACKUP_REGION != '' && env.AWS_BACKUP_BUCKET != ''
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           aws-access-key-id: ${{ secrets.AWS_BACKUP_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_BACKUP_SECRET_ACCESS_KEY }}
