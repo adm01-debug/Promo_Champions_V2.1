@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-07 11:15 UTC
+
+- **functions** alterado (10): `public.admin_top_queries(_limit integer)`, `public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean)`, `public.fn_admin_security_definer_exposure()`, `public.fn_admin_wal_health()`, `public.fn_list_cron_jobs()`, `public.get_current_salesperson_id()`, `public.get_deleted_records(p_table_name text, p_limit integer)`, `public.increment_goal_progress(p_goal_id uuid, p_increment integer)`, `public.restore_deleted_record(p_table_name text, p_record_id uuid, p_user_id uuid)`, `public.update_own_profile(p_name text, p_avatar_url text)`
+
 ## 2026-12-06 20:53 UTC
 
 - **functions** removido (1): `public.actor_autenticado()`

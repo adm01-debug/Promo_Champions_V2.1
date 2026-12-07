@@ -84779,9 +84779,13 @@
             {
               "file": "src/components/admin/connections/TopQueriesPanel.tsx",
               "hits": 1
+            },
+            {
+              "file": "src/hooks/admin/usePlatformDiagnostics.ts",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -84879,8 +84883,13 @@
       {
         "args": "p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/admin/useJsonbPiiScan.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -88709,8 +88718,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/admin/usePlatformDiagnostics.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -88741,11 +88755,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/admin/usePlatformDiagnostics.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261208440000_wal_health_leitura_interna.sql",
               "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -89314,8 +89332,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/admin/usePlatformDiagnostics.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -90573,6 +90596,10 @@
               "hits": 1
             },
             {
+              "file": "src/hooks/customer-success/useOnboardingJourneys.ts",
+              "hits": 1
+            },
+            {
               "file": "src/hooks/playbooks/usePlaybookMutations.ts",
               "hits": 1
             },
@@ -90663,13 +90690,9 @@
             {
               "file": "supabase/migrations/20260317235601_72687ab3-882f-45c8-bace-35c0d9482a39.sql",
               "hits": 5
-            },
-            {
-              "file": "supabase/migrations/20260321200233_750551d2-a5fe-4de6-af50-37cf5b339982.sql",
-              "hits": 1
             }
           ],
-          "code_total_files": 86,
+          "code_total_files": 87,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -90822,11 +90845,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/admin/useDeletedRecords.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20251228000001_add_soft_delete.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -92385,8 +92412,13 @@
       {
         "args": "p_goal_id uuid, p_increment integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/gamification/useIncrementGoalProgress.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -95767,11 +95799,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/admin/useDeletedRecords.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20251228000001_add_soft_delete.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -98517,8 +98553,13 @@
       {
         "args": "p_name text, p_avatar_url text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/profile/useUpdateOwnProfile.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
