@@ -148,6 +148,34 @@ function runTier(label, files, { liveMode }) {
 
 const summary = { unit: null, live: null };
 
+// `deno.lock` está no formato 5 (Deno >= 2.5, e é 2.9.x no CI). Com um Deno
+// mais antigo toda suite falha com "Unsupported lockfile version" — falha que
+// parece regressão de teste, mas é do runtime. Avisa uma vez, antes de rodar.
+function checkDenoVersion() {
+  let raw = '';
+  try {
+    raw = execFileSync('deno', ['--version'], { encoding: 'utf8' });
+  } catch {
+    return null;
+  }
+  const match = raw.match(/deno\s+(\d+)\.(\d+)\.(\d+)/);
+  if (!match) return null;
+  const [, major, minor] = match.map(Number);
+  const lock = readFileSync(join(ROOT, 'deno.lock'), 'utf8');
+  const lockVersion = Number((lock.match(/"version":\s*"(\d+)"/) || [])[1] || 0);
+  if (lockVersion >= 5 && (major < 2 || (major === 2 && minor < 5))) {
+    console.error(
+      `[deno-suite] Deno ${major}.${minor}.${match[3]} não entende deno.lock v${lockVersion}. ` +
+        'Atualize para Deno 2.9.x (`deno upgrade`) — é a versão usada no CI. ' +
+        'Sem isso, TODAS as suites falham com "Unsupported lockfile version" e o resultado não mede o código.',
+    );
+    process.exit(1);
+  }
+  return `${major}.${minor}.${match[3]}`;
+}
+
+checkDenoVersion();
+
 if (mode === 'unit' || mode === 'all') {
   console.log(`[deno-suite] tier unit: ${unitFiles.length} suites`);
   summary.unit = runTier('unit', unitFiles, { liveMode: false });
