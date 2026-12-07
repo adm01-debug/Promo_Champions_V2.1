@@ -10,9 +10,13 @@ import { ptBR } from 'date-fns/locale';
 
 import { formatBRLCompact } from '@/lib/money';
 export function TerritoriesBoard() {
-  const { data: territories = [], isLoading } = useTerritories();
+  const { data: territories = [], isLoading, isError } = useTerritories();
   const [selectedId, setSelectedId] = useState<string | undefined>();
-  const { data: history = [] } = useTerritoryHistory(selectedId);
+  const {
+    data: history = [],
+    isLoading: historyLoading,
+    isError: historyError,
+  } = useTerritoryHistory(selectedId);
 
   if (isLoading) {
     return (
@@ -40,7 +44,13 @@ export function TerritoriesBoard() {
         ))}
       </div>
 
-      {territories.length === 0 && (
+      {isError && (
+        <div className="text-center py-12 text-sm text-destructive">
+          Não foi possível carregar os territórios. Tente novamente mais tarde.
+        </div>
+      )}
+
+      {!isError && territories.length === 0 && (
         <div className="text-center py-12 text-muted-foreground">
           <MapPin className="h-12 w-12 mx-auto mb-3 opacity-30" />
           <p>Nenhum território cadastrado.</p>
@@ -48,7 +58,15 @@ export function TerritoriesBoard() {
       )}
 
       {/* History Panel */}
-      {selectedId && history.length === 0 && (
+      {selectedId && historyError && (
+        <Card>
+          <CardContent className="py-6 text-center text-sm text-destructive">
+            Não foi possível carregar o histórico deste território.
+          </CardContent>
+        </Card>
+      )}
+
+      {selectedId && !historyLoading && !historyError && history.length === 0 && (
         <Card>
           <CardContent className="py-6 text-center text-sm text-muted-foreground">
             Sem histórico de conquista para este território: o histórico só registra linha
