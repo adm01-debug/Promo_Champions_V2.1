@@ -771,3 +771,6 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261209050000 | [20261209050000_conquista_e_conversao_usam_deal_status](migrations/20261209050000_20261209050000_conquista_e_conversao_usam_deal_status.sql) | 0 |
 | 20261210090000 | [20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar](migrations/20261210090000_20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar.sql) | 0 |
 | 20261210110000 | [20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava](migrations/20261210110000_20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql) | 0 |
+| 20261211120000 | [20261211120000_sales_outbox_para_finance](migrations/20261211120000_20261211120000_sales_outbox_para_finance.sql) | 0 |
+| 20261211130000 | [20261211130000_semear_internal_secrets_p0_r1](migrations/20261211130000_20261211130000_semear_internal_secrets_p0_r1.sql) | 0 |
+| 20261211140000 | [20261211140000_padroes_winloss_reais](migrations/20261211140000_20261211140000_padroes_winloss_reais.sql) | 0 |

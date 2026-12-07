@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6a9b7141f4679c1ca73ae1040e84aa5cc2db21c9",
+  "commit": "91f45d4f4b9fd13a03bf4590c17a8cfb0429bff6",
   "branch": "main",
-  "data_commit": "2026-12-07T00:17:53Z",
+  "data_commit": "2026-12-07T00:09:09-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "91f45d4",
+    "data": "2026-12-07",
+    "assunto": "feat(vendas): venda aprovada vai para o Promo Finance (#1079)"
+   },
+   {
+    "sha": "3b75ac2",
+    "data": "2026-12-07",
+    "assunto": "fix: follow-up e closer deixam de mentir quando a leitura falha + soft-delete no audit canonico (#1034 #1057 #1062) (#10"
+   },
+   {
+    "sha": "a98317b",
+    "data": "2026-12-07",
+    "assunto": "feat: resgata 12 telas e RPCs sem chamador do agente claude (carga validada) (#1020)"
+   },
    {
     "sha": "6a9b714",
     "data": "2026-12-07",
@@ -116,24 +131,9 @@
     "sha": "90ffbb6",
     "data": "2026-12-06",
     "assunto": "fix: paineis de atividade nao mostram zero quando a leitura falha (#1054)"
-   },
-   {
-    "sha": "7980c09",
-    "data": "2026-12-06",
-    "assunto": "fix: log de atividades separa falha de leitura de dia sem registro (#1053)"
-   },
-   {
-    "sha": "5e849cd",
-    "data": "2026-12-06",
-    "assunto": "fix(db): remove a funcao auxiliar actor_autenticado e destrava o Types Drift (#1000)"
-   },
-   {
-    "sha": "0e3657c",
-    "data": "2026-12-06",
-    "assunto": "fix: funil do BI passa a contar oportunidade em lead e prospecting (#1052)"
    }
   ],
-  "arquivos_mudados_7d": 831,
+  "arquivos_mudados_7d": 889,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -152,16 +152,16 @@
     "mudancas": 87
    },
    {
+    "pasta": "src/components/analytics",
+    "mudancas": 79
+   },
+   {
     "pasta": "src/components/dashboard",
     "mudancas": 78
    },
    {
-    "pasta": "src/components/analytics",
-    "mudancas": 76
-   },
-   {
     "pasta": "src/components/win-loss",
-    "mudancas": 67
+    "mudancas": 68
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -180,6 +180,10 @@
     "mudancas": 51
    },
    {
+    "pasta": "src/components/pipeline",
+    "mudancas": 48
+   },
+   {
     "pasta": "src/components/ui",
     "mudancas": 46
    },
@@ -190,13 +194,13 @@
    {
     "pasta": "src/components/revenue-intelligence",
     "mudancas": 38
-   },
-   {
-    "pasta": "src/components/purchase-intelligence",
-    "mudancas": 37
    }
   ],
   "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 18
+   },
    {
     "arquivo": "package-lock.json",
     "mudancas": 17
@@ -206,15 +210,15 @@
     "mudancas": 16
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 16
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 11
    },
    {
-    "arquivo": "src/routes/AppRoutes.tsx",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 10
    },
    {
@@ -222,11 +226,11 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 9
    },
    {
-    "arquivo": "scripts/run-sql-tests.sh",
+    "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 8
    },
    {
@@ -234,7 +238,7 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/routes/lazyPages.ts",
+    "arquivo": "supabase/config.toml",
     "mudancas": 7
    },
    {
@@ -247,10 +251,6 @@
    },
    {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/config.toml",
     "mudancas": 6
    },
    {
@@ -274,6 +274,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/functions/customer-success-hub/index.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": ".github/workflows/codeql.yml",
     "mudancas": 4
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": ".github/workflows/migrations-drift.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
     "mudancas": 4
    }
   ],
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4099,
-  "arquivos_codigo": 2928,
-  "linhas_codigo": 490823,
-  "rotas": 175,
+  "arquivos_total": 4141,
+  "arquivos_codigo": 2965,
+  "linhas_codigo": 493962,
+  "rotas": 176,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 171,
+  "itens_menu": 172,
   "modulos": 188,
-  "componentes": 1331,
-  "hooks": 518,
-  "edge_functions": 179,
-  "tabelas": 425,
-  "migrations": 767,
-  "cron_jobs": 61,
-  "testes": 446,
+  "componentes": 1343,
+  "hooks": 531,
+  "edge_functions": 180,
+  "tabelas": 426,
+  "migrations": 772,
+  "cron_jobs": 63,
+  "testes": 451,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1357,
-   "linhas": 209837
+   "arquivos": 1378,
+   "linhas": 211610
   },
   "src/config": {
    "arquivos": 7,
@@ -619,12 +619,12 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 644,
-   "linhas": 77165
+   "arquivos": 650,
+   "linhas": 77722
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 26983
+   "linhas": 27041
   },
   "src/lib": {
    "arquivos": 86,
@@ -635,12 +635,12 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 214,
-   "linhas": 50307
+   "arquivos": 219,
+   "linhas": 50572
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 1986
+   "linhas": 1990
   },
   "src/services": {
    "arquivos": 9,
@@ -659,8 +659,8 @@
    "linhas": 850
   },
   "supabase/functions": {
-   "arquivos": 386,
-   "linhas": 74970
+   "arquivos": 391,
+   "linhas": 75452
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -690,7 +690,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26590
+   "linhas": 26648
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -718,7 +718,7 @@
   },
   {
    "arquivo": "src/routes/AppRoutes.tsx",
-   "linhas": 1199
+   "linhas": 1201
   },
   {
    "arquivo": "scripts/graphify-local.mjs",
@@ -904,6 +904,7 @@
    "process-scheduled-sends",
    "recompute-stage-baselines",
    "run-retry-tests",
+   "sales-dispatch",
    "semantic-coverage",
    "semantic-index-entity",
    "semantic-reindex-batch",
@@ -919,6 +920,7 @@
   ],
   "edges_chamadas_sem_pasta": [
    "credito-solicitacao",
+   "receber-venda",
    "receive-os-sync"
   ],
   "tabelas_sem_rls": [
@@ -964,7 +966,8 @@
   ],
   "rpcs_sem_definicao": [],
   "componentes_orfaos": [
-   "src/components/admin/connections/Bitrix24Tab.tsx"
+   "src/components/admin/connections/Bitrix24Tab.tsx",
+   "src/components/customer-success/CS360Whitespace.tsx"
   ],
   "componentes_com_nome_duplicado": [
    "ActivityHeatmap",

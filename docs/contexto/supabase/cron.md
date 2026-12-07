@@ -72,3 +72,5 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 271 | expansion-detector-daily | `20 6 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('expansion-detector');` |
 | 272 | helpdesk-sync-daily | `35 6 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('helpdesk-sync');` |
 | 273 | renewal-automation-daily | `50 6 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('renewal-automation');` |
+| 275 | analyze-win-loss-daily | `40 4 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('analyze-win-loss');` |
+| 276 | mine-win-loss-patterns-daily | `40 5 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('mine-win-loss-patterns');` |

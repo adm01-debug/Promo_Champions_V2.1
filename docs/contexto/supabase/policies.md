@@ -744,6 +744,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.sales_goals | Admins can insert goals | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
 | public.sales_goals | Admins can update goals | UPDATE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.sales_goals | Users can read own goals or admins all | SELECT | PERMISSIVE | public | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
+| public.sales_outbox | sales_outbox_admin_read | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.sales_streaks | Admins can update sales_streaks | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.sales_streaks | Anyone can read streaks | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.sales_streaks | Insert own streak | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id = get_current_salesperson_id())` |

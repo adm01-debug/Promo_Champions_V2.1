@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1331,
- "orfaos": 1,
+ "total": 1343,
+ "orfaos": 2,
  "nomes_duplicados": {
   "ActivityHeatmap": [
    "src/components/activities/ActivityHeatmap.tsx",
@@ -2029,7 +2029,7 @@
     "DemandForecastDashboard"
    ],
    "export_default": null,
-   "linhas": 304,
+   "linhas": 314,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useDemandForecast"
@@ -2164,6 +2164,20 @@
    ],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/analytics/ManualForecastDialog.tsx",
+   "exports": [
+    "ManualForecastDialog"
+   ],
+   "export_default": null,
+   "linhas": 187,
+   "dominio": "components/analytics",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -5931,12 +5945,40 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/customer-success/CS360FiltersBar.tsx",
+   "exports": [
+    "CS360FiltersBar"
+   ],
+   "export_default": null,
+   "linhas": 109,
+   "dominio": "components/customer-success",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/customer-success/CS360OrdersDialog.tsx",
    "exports": [
     "CS360OrdersDialog"
    ],
    "export_default": null,
    "linhas": 216,
+   "dominio": "components/customer-success",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/customer-success/CS360OrdersPanel.tsx",
+   "exports": [
+    "CS360OrdersPanel"
+   ],
+   "export_default": null,
+   "linhas": 87,
    "dominio": "components/customer-success",
    "hooks_locais": [],
    "tabelas": [],
@@ -5988,17 +6030,34 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/customer-success/CS360Whitespace.tsx",
+   "exports": [
+    "CS360Whitespace"
+   ],
+   "export_default": null,
+   "linhas": 241,
+   "dominio": "components/customer-success",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
+  },
+  {
    "arquivo": "src/components/customer-success/CustomerSuccess360Hub.tsx",
    "exports": [
     "CustomerSuccess360Hub"
    ],
    "export_default": null,
-   "linhas": 429,
+   "linhas": 188,
    "dominio": "components/customer-success",
    "hooks_locais": [
     "useCustomerSuccess360",
+    "useEstadoPedidosCs360",
     "useFilteredCS360Data",
-    "useToast"
+    "useFiltroPeriodoCs360",
+    "useOrdenacaoPorPedido",
+    "usePersistirEstadoCs360"
    ],
    "tabelas": [],
    "edges": [],
@@ -10394,12 +10453,55 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/pipeline/BoardShortcut.tsx",
+   "exports": [
+    "BoardShortcut"
+   ],
+   "export_default": null,
+   "linhas": 40,
+   "dominio": "components/pipeline",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/pipeline/BulkSelectionControls.tsx",
+   "exports": [
+    "BulkSelectionBar",
+    "SelectionToggleButton"
+   ],
+   "export_default": null,
+   "linhas": 47,
+   "dominio": "components/pipeline",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/pipeline/BulkStageBar.tsx",
+   "exports": [
+    "BulkStageBar"
+   ],
+   "export_default": null,
+   "linhas": 89,
+   "dominio": "components/pipeline",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/pipeline/DealCard.tsx",
    "exports": [
     "DealCard"
    ],
    "export_default": null,
-   "linhas": 511,
+   "linhas": 536,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useDealPlaybookProgress",
@@ -10547,17 +10649,23 @@
     "PipelineBoard"
    ],
    "export_default": null,
-   "linhas": 688,
+   "linhas": 410,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
+    "useBoardDeals",
+    "useBoardForecast",
+    "useBoardInteractions",
+    "useBulkSelection",
     "useCalculateLeadScores",
     "useClientPhonesByIds",
     "useDealProbabilities",
     "useICPByClientName",
     "useLeadScores",
+    "useMotivoDePerda",
     "useMoveDeal",
     "useMoveDealMultiPipeline",
+    "useMoverDeal",
     "usePipelineDeals",
     "usePipelineDealsByPipeline",
     "usePipelineStages",
@@ -10577,7 +10685,7 @@
     "PipelineColumn"
    ],
    "export_default": null,
-   "linhas": 188,
+   "linhas": 195,
    "dominio": "components/pipeline",
    "hooks_locais": [],
    "tabelas": [],
@@ -10686,6 +10794,20 @@
    ],
    "export_default": null,
    "linhas": 86,
+   "dominio": "components/pipeline",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/pipeline/useBoardSkeleton.tsx",
+   "exports": [
+    "BoardSkeleton"
+   ],
+   "export_default": null,
+   "linhas": 30,
    "dominio": "components/pipeline",
    "hooks_locais": [],
    "tabelas": [],
@@ -15991,6 +16113,24 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/tasks/ForgottenDealsInbox.tsx",
+   "exports": [
+    "ForgottenDealsInbox"
+   ],
+   "export_default": null,
+   "linhas": 319,
+   "dominio": "components/tasks",
+   "hooks_locais": [
+    "useCreateStagnantTasks",
+    "useMarkDealsReviewed",
+    "useStagnantDeals"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/tasks/NextBestAction.tsx",
    "exports": [
     "NextBestAction"
@@ -16288,7 +16428,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 574,
+   "usado_por": 576,
    "orfao": false
   },
   {
@@ -16322,7 +16462,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 578,
+   "usado_por": 586,
    "orfao": false
   },
   {
@@ -16354,7 +16494,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 739,
+   "usado_por": 743,
    "orfao": false
   },
   {
@@ -16384,7 +16524,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 26,
+   "usado_por": 27,
    "orfao": false
   },
   {
@@ -16425,7 +16565,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 132,
+   "usado_por": 133,
    "orfao": false
   },
   {
@@ -16496,7 +16636,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 202,
+   "usado_por": 205,
    "orfao": false
   },
   {
@@ -16510,7 +16650,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 155,
+   "usado_por": 156,
    "orfao": false
   },
   {
@@ -16650,7 +16790,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 144,
+   "usado_por": 146,
    "orfao": false
   },
   {
@@ -16741,7 +16881,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 341,
+   "usado_por": 342,
    "orfao": false
   },
   {
@@ -16819,7 +16959,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 70,
+   "usado_por": 71,
    "orfao": false
   },
   {
@@ -16900,7 +17040,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 80,
+   "usado_por": 81,
    "orfao": false
   },
   {
@@ -17263,14 +17403,17 @@
   {
    "arquivo": "src/components/win-loss/AtRiskDealsFromPatterns.tsx",
    "exports": [
-    "AtRiskDealsFromPatterns"
+    "AtRiskDealsFromPatterns",
+    "AtRiskDealsList",
+    "AtRiskPatternsCatalog"
    ],
    "export_default": null,
-   "linhas": 483,
+   "linhas": 616,
    "dominio": "components/win-loss",
    "hooks_locais": [
     "useAtRiskFromPatterns",
-    "useAtRiskSettings"
+    "useAtRiskSettings",
+    "useWinLossPatterns"
    ],
    "tabelas": [],
    "edges": [],
@@ -19374,7 +19517,7 @@
     "CloserDashboard"
    ],
    "export_default": "CloserDashboard",
-   "linhas": 212,
+   "linhas": 236,
    "dominio": "pages",
    "hooks_locais": [
     "useCloserMetrics"
@@ -19382,6 +19525,20 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/CloserMetricsError.tsx",
+   "exports": [
+    "CloserMetricsError"
+   ],
+   "export_default": null,
+   "linhas": 28,
+   "dominio": "pages",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -19421,6 +19578,20 @@
    ],
    "export_default": "CohortReportPage",
    "linhas": 46,
+   "dominio": "pages",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/ColdLeadsError.tsx",
+   "exports": [
+    "ColdLeadsError"
+   ],
+   "export_default": null,
+   "linhas": 28,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -19521,7 +19692,7 @@
     "Configuracoes"
    ],
    "export_default": "Configuracoes",
-   "linhas": 408,
+   "linhas": 414,
    "dominio": "pages",
    "hooks_locais": [
     "useMFA",
@@ -19639,6 +19810,20 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/DealsEsquecidos.tsx",
+   "exports": [
+    "DealsEsquecidos"
+   ],
+   "export_default": "DealsEsquecidos",
+   "linhas": 22,
+   "dominio": "pages",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -19848,7 +20033,7 @@
     "FollowUpInteligente"
    ],
    "export_default": "FollowUpInteligente",
-   "linhas": 641,
+   "linhas": 635,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -21343,7 +21528,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1199,
+   "linhas": 1201,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

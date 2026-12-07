@@ -62,6 +62,7 @@
 | public.credit_outbox | credit_outbox_order_id_fkey | order_id | CASCADE |
 | public.order_items | order_items_order_id_fkey | order_id | CASCADE |
 | public.order_status_events | order_status_events_order_id_fkey | order_id | CASCADE |
+| public.sales_outbox | sales_outbox_order_id_fkey | order_id | CASCADE |
 | public.supply_outbox | supply_outbox_order_id_fkey | order_id | CASCADE |
 
 
@@ -132,6 +133,7 @@
 | trg_log_order_creation | AFTER | INSERT | ROW | enabled | private.log_order_creation |
 | trg_log_order_status_change | BEFORE | UPDATE | ROW | enabled | private.log_order_status_change |
 | trg_order_marca_primeira_venda | BEFORE | INSERT | ROW | enabled | public.tg_order_marca_primeira_venda |
+| trg_sales_outbox_from_order | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_sales_outbox_from_order |
 
 
 ## Grants

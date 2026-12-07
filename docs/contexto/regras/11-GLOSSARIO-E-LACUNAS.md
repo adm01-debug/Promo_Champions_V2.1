@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6a9b7141f4` · branch `main` · 2026-12-07 01:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `91f45d4f4b` · branch `main` · 2026-12-07 19:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `report_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `revenue_forecasts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
 | `role_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
-| … +379 linhas — lista completa em `context.json` | | | |
+| … +381 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -341,8 +341,8 @@
 | status | valor `overdue` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/bi/ChurnTaskCompletionCard.tsx` |
 | status | valor `draft` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/cadences/ABTestDialog.tsx`<br>`compara:src/components/quotes/QuoteCard.tsx`<br>`compara:src/components/quotes/QuoteDetailDialog.tsx`<br>`compara:src/hooks/useQuotes.ts` |
 | status | valor `transcribing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/conversational/TranscribeButton.tsx`<br>`escreve:src/hooks/conversational/useCallRecordings.ts`<br>`escreve:supabase/functions/transcribe-call-recording/index.ts` |
-| status | valor `Pendente` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/customer-success/CustomerSuccess360Hub.tsx` |
-| status | valor `Cancelado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/customer-success/CustomerSuccess360Hub.tsx` |
+| status | valor `Pendente` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/customer-success/cs360HubUtils.ts` |
+| status | valor `Cancelado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/customer-success/cs360HubUtils.ts` |
 | status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/lead-scoring/LeadScoringDashboard.tsx` |
 | status | valor `CHANNEL_ERROR` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/lead-scoring/LeadScoringDashboard.tsx` |
 | status | valor `breached` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/pipeline/SLADashboard.tsx`<br>`compara:src/hooks/useDealSLAs.ts` |
@@ -693,7 +693,7 @@
 - `status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 404/420 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
+- 404/421 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

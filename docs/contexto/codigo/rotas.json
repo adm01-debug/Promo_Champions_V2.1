@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 175,
+  "urls": 176,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 171,
-  "lazy": 238
+  "itens_menu": 172,
+  "lazy": 239
  },
  "urls": [
   {
@@ -5608,20 +5608,25 @@
     "useCallback",
     "useContext",
     "useCustomerSuccess360",
+    "useDateRangeValidation",
     "useDeletePlaybook",
     "useEffect",
+    "useEstadoPedidosCs360",
     "useExpansionPlaybooks",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useFilteredCS360Data",
+    "useFiltroPeriodoCs360",
     "useIdleTimeout",
     "useLocation",
     "useMemo",
     "useMfaEnforcement",
     "useMutation",
     "useNavigationType",
+    "useOrdenacaoPorPedido",
     "usePageTransitionConfig",
+    "usePersistirEstadoCs360",
     "useQuery",
     "useQueryClient",
     "useReducedMotion",
@@ -5637,14 +5642,19 @@
     "useAccountTiers",
     "useAuth",
     "useCustomerSuccess360",
+    "useDateRangeValidation",
     "useDeletePlaybook",
+    "useEstadoPedidosCs360",
     "useExpansionPlaybooks",
     "useFeatureFlag",
     "useFeatureFlags",
     "useFeatureGate",
     "useFilteredCS360Data",
+    "useFiltroPeriodoCs360",
     "useIdleTimeout",
     "useMfaEnforcement",
+    "useOrdenacaoPorPedido",
+    "usePersistirEstadoCs360",
     "useReducedMotion",
     "useSavePlaybook",
     "useSessionManagement",
@@ -5686,7 +5696,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 58
   },
   {
    "protegida": false,
@@ -5785,6 +5795,7 @@
     "useWinLossFilters",
     "useWinLossForecast",
     "useWinLossInsights",
+    "useWinLossPatterns",
     "useWinLossRealtime",
     "useWinLossSalespersonScore",
     "useWinLossSavedViews",
@@ -5862,6 +5873,7 @@
     "useWinLossFilters",
     "useWinLossForecast",
     "useWinLossInsights",
+    "useWinLossPatterns",
     "useWinLossRealtime",
     "useWinLossSalespersonScore",
     "useWinLossSavedViews",
@@ -5947,6 +5959,49 @@
     "toolbar"
    ],
    "arquivos_puxados": 206
+  },
+  {
+   "protegida": false,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/deals-esquecidos",
+   "componente": "DealsEsquecidos",
+   "arquivo": "src/pages/DealsEsquecidos.tsx",
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useCallback",
+    "useCreateStagnantTasks",
+    "useEffect",
+    "useMarkDealsReviewed",
+    "useMemo",
+    "useMutation",
+    "useQuery",
+    "useQueryClient",
+    "useStagnantDeals",
+    "useState",
+    "useToast"
+   ],
+   "hooks_locais": [
+    "useCreateStagnantTasks",
+    "useMarkDealsReviewed",
+    "useStagnantDeals",
+    "useToast"
+   ],
+   "tabelas": [
+    "sales"
+   ],
+   "rpcs": [],
+   "edges": [
+    "create-stagnant-tasks"
+   ],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 16
   },
   {
    "protegida": false,
@@ -6928,7 +6983,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 40
+   "arquivos_puxados": 42
   },
   {
    "protegida": false,
@@ -8887,6 +8942,13 @@
     "useAnalyzeAtRiskDeal",
     "useAtRiskDeals",
     "useAuth",
+    "useBoardDeals",
+    "useBoardDrag",
+    "useBoardForecast",
+    "useBoardInteractions",
+    "useBoardSensors",
+    "useBulkSelection",
+    "useBulkTransitionSales",
     "useCadenceStats",
     "useCadenceSteps",
     "useCadences",
@@ -8925,8 +8987,10 @@
     "useLeadScores",
     "useLocation",
     "useMemo",
+    "useMotivoDePerda",
     "useMoveDeal",
     "useMoveDealMultiPipeline",
+    "useMoverDeal",
     "useMutation",
     "useNavigate",
     "useNavigationType",
@@ -8977,6 +9041,13 @@
     "useAnalyzeAtRiskDeal",
     "useAtRiskDeals",
     "useAuth",
+    "useBoardDeals",
+    "useBoardDrag",
+    "useBoardForecast",
+    "useBoardInteractions",
+    "useBoardSensors",
+    "useBulkSelection",
+    "useBulkTransitionSales",
     "useCadenceStats",
     "useCadenceSteps",
     "useCadences",
@@ -9006,8 +9077,10 @@
     "useIndexEntity",
     "useLeadScoreExplanation",
     "useLeadScores",
+    "useMotivoDePerda",
     "useMoveDeal",
     "useMoveDealMultiPipeline",
+    "useMoverDeal",
     "usePauseCadence",
     "usePipelineDeals",
     "usePipelineDealsByPipeline",
@@ -9075,6 +9148,7 @@
     "user_roles"
    ],
    "rpcs": [
+    "bulk_transition_sale_status",
     "enroll_quote_in_cadence",
     "get_auto_paused_count",
     "get_current_salesperson_id",
@@ -9092,13 +9166,14 @@
     "admin",
     "alert",
     "button",
+    "checkbox",
     "closer",
     "hybrid",
     "manager",
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 114
+   "arquivos_puxados": 128
   },
   {
    "protegida": false,
@@ -9308,7 +9383,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -12349,6 +12424,7 @@
     "useWinLossFilters",
     "useWinLossForecast",
     "useWinLossInsights",
+    "useWinLossPatterns",
     "useWinLossRealtime",
     "useWinLossSalespersonScore",
     "useWinLossSavedViews",
@@ -12412,6 +12488,7 @@
     "useWinLossFilters",
     "useWinLossForecast",
     "useWinLossInsights",
+    "useWinLossPatterns",
     "useWinLossRealtime",
     "useWinLossSalespersonScore",
     "useWinLossSavedViews",
@@ -13367,6 +13444,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": "src/pages/CustomerSuccess360.tsx"
+  },
+  {
+   "rotulo": "Deals Esquecidos",
+   "destino": "/deals-esquecidos",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/DealsEsquecidos.tsx"
   },
   {
    "rotulo": "Deduplicação",
@@ -14528,6 +14614,7 @@
   "DealHealthHub": "src/components/deal-intelligence/health/DealHealthHub.tsx",
   "DealIntelligence": "src/pages/DealIntelligence.tsx",
   "DealVelocityPage": "src/pages/DealVelocityPage.tsx",
+  "DealsEsquecidos": "src/pages/DealsEsquecidos.tsx",
   "Deduplication": "src/pages/Deduplication.tsx",
   "DesafiosSemanais": "src/pages/DesafiosSemanais.tsx",
   "DiscountOptimizer": "src/components/pricing/DiscountOptimizer.tsx",

@@ -933,6 +933,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.sales_goals | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.sales_goals | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.sales_goals | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.sales_outbox | authenticated | SELECT |
+| public.sales_outbox | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.sales_streaks | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.sales_streaks | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.sales_streaks | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 179,
+ "total": 180,
  "verify_jwt_false": [
   "bitrix24-oauth",
   "campaign-health-alert",
@@ -328,7 +328,7 @@
    "nome": "ai-agent-orchestrator",
    "entrada": "supabase/functions/ai-agent-orchestrator/index.ts",
    "arquivos": 1,
-   "linhas": 591,
+   "linhas": 592,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -847,7 +847,7 @@
    "nome": "auto-enroll-cadence",
    "entrada": "supabase/functions/auto-enroll-cadence/index.ts",
    "arquivos": 1,
-   "linhas": 238,
+   "linhas": 247,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -869,6 +869,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth-client-canary.ts",
     "auth-client.ts",
     "business-date.ts",
     "chunked-in.ts",
@@ -1664,10 +1665,11 @@
    "nome": "create-stagnant-tasks",
    "entrada": "supabase/functions/create-stagnant-tasks/index.ts",
    "arquivos": 1,
-   "linhas": 171,
+   "linhas": 218,
    "verify_jwt": true,
    "metodos": [
-    "OPTIONS"
+    "OPTIONS",
+    "POST"
    ],
    "tabelas": [
     "notification_preferences",
@@ -1816,7 +1818,7 @@
    "nome": "customer-success-360",
    "entrada": "supabase/functions/customer-success-360/index.ts",
    "arquivos": 1,
-   "linhas": 240,
+   "linhas": 288,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1827,8 +1829,10 @@
     "csat_ces_surveys",
     "expansion_opportunities",
     "onboarding_journeys",
+    "order_items",
     "orders",
     "product_usage_summary",
+    "products",
     "qbr_schedule",
     "quotes",
     "renewals",
@@ -1843,6 +1847,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth-client-canary.ts",
     "auth-client.ts",
     "chunked-in.ts",
     "cors.ts",
@@ -1858,7 +1863,7 @@
    "nome": "customer-success-hub",
    "entrada": "supabase/functions/customer-success-hub/index.ts",
    "arquivos": 5,
-   "linhas": 435,
+   "linhas": 446,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1876,6 +1881,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth-client-canary.ts",
     "auth-client.ts",
     "chunked-in.ts",
     "cors.ts",
@@ -1969,7 +1975,7 @@
    "nome": "demand-forecast",
    "entrada": "supabase/functions/demand-forecast/index.ts",
    "arquivos": 1,
-   "linhas": 256,
+   "linhas": 264,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1988,6 +1994,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth-client-canary.ts",
     "auth-client.ts",
     "business-date.ts",
     "cors.ts",
@@ -3597,8 +3604,8 @@
   {
    "nome": "mine-win-loss-patterns",
    "entrada": "supabase/functions/mine-win-loss-patterns/index.ts",
-   "arquivos": 3,
-   "linhas": 488,
+   "arquivos": 6,
+   "linhas": 649,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5207,6 +5214,46 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "sales-dispatch",
+   "entrada": "supabase/functions/sales-dispatch/index.ts",
+   "arquivos": 2,
+   "linhas": 197,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "_internal_secrets",
+    "sales_outbox"
+   ],
+   "rpcs": [],
+   "env": [
+    "PROMO_FINANCE_VENDA_URL",
+    "PROMO_FINANCE_WEBHOOK_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [
+    "receber-venda"
+   ],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts",
+    "cron-request-auth.ts",
+    "fetch-with-timeout.ts",
+    "http-envelope.ts",
+    "request-id.ts",
+    "validation.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
    "testes": 0
   },
   {
@@ -7126,6 +7173,7 @@
  ],
  "chamadas_sem_pasta": [
   "credito-solicitacao",
+  "receber-venda",
   "receive-os-sync"
  ]
 }

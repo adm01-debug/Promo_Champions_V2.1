@@ -41372,6 +41372,149 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "'venda.aprovada'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "event",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "order_id",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "payload",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": "'pending'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "status",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "attempts",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "last_error",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "next_attempt_at",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "delivered_at",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 10,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 11,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Identificador único do resumo de sequência.",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -75655,6 +75798,77 @@
       },
       {
         "columns": [
+          "event",
+          "order_id"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (order_id, event)",
+        "name": "sales_outbox_order_event_key",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE",
+        "name": "sales_outbox_order_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "orders",
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "sales_outbox_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "status"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'processing'::text, 'delivered'::text, 'dead'::text]))",
+        "name": "sales_outbox_status_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "sales_outbox",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -80824,7 +81038,7 @@
           "pattern_type"
         ],
         "deferrable": false,
-        "definition": "CHECK (pattern_type = ANY (ARRAY['win_factor'::text, 'loss_factor'::text, 'stuck_stage'::text, 'competitor'::text, 'icp_match'::text]))",
+        "definition": "CHECK (pattern_type = ANY (ARRAY['win_factor'::text, 'loss_factor'::text, 'stuck_stage'::text, 'competitor'::text, 'icp_match'::text, 'canal_aquisicao'::text, 'canal_x_segmento'::text]))",
         "name": "win_loss_patterns_pattern_type_check",
         "on_delete": null,
         "on_update": null,
@@ -82309,6 +82523,24 @@
           "jobid": 273,
           "jobname": "renewal-automation-daily",
           "schedule": "50 6 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('analyze-win-loss');",
+          "database": "postgres",
+          "jobid": 275,
+          "jobname": "analyze-win-loss-daily",
+          "schedule": "40 4 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('mine-win-loss-patterns');",
+          "database": "postgres",
+          "jobid": 276,
+          "jobname": "mine-win-loss-patterns-daily",
+          "schedule": "40 5 * * *",
           "username": "postgres"
         }
       ]
@@ -85175,9 +85407,13 @@
             {
               "file": "supabase/migrations/20261117180000_auditoria_webhooks.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261211120000_soft_delete_usa_audit_canonico.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [
@@ -92771,7 +93007,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 200,
+          "code_total_files": 201,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -92962,7 +93198,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 200,
+          "code_total_files": 201,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -93801,9 +94037,13 @@
             {
               "file": "supabase/migrations/20261112140100_activities_remove_triggers_audit_legados.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261211120000_soft_delete_usa_audit_canonico.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [
@@ -97023,6 +97263,80 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261211120000_sales_outbox_para_finance.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.orders.trg_sales_outbox_from_order"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "8c86c7330c8324d2",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_sales_outbox_from_order",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261211120000_sales_outbox_para_finance.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales_outbox.trg_sales_outbox_updated_at"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "77a5fe814f9f1a2c",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_sales_outbox_touch_updated_at",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20261126090000_champions_supply_outbox.sql",
               "hits": 1
             }
@@ -97489,9 +97803,13 @@
             {
               "file": "src/hooks/usePipeline.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261211150000_bulk_transition_sale_status.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -98033,9 +98351,13 @@
             {
               "file": "supabase/migrations/20261209040000_qbr_scheduler_um_job_so.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261211140000_padroes_winloss_reais.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 24,
+          "code_total_files": 25,
           "cron": [
             "36:notify-v4-quote-status-every-5min",
             "37:check-v4-callback-alerts-every-5min",
@@ -98080,7 +98402,9 @@
             "270:webhook-outbox-drain-5min",
             "271:expansion-detector-daily",
             "272:helpdesk-sync-daily",
-            "273:renewal-automation-daily"
+            "273:renewal-automation-daily",
+            "275:analyze-win-loss-daily",
+            "276:mine-win-loss-patterns-daily"
           ],
           "db": [
             "public.admin_edge_cron_status"
@@ -105359,6 +105683,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "sales_goals"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "sales_outbox"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "sales_outbox"
         },
         {
           "grantee": "anon",
@@ -122532,6 +122868,49 @@
       },
       {
         "columns": [
+          "next_attempt_at"
+        ],
+        "definition": "CREATE INDEX idx_sales_outbox_due ON public.sales_outbox USING btree (next_attempt_at) WHERE (status = 'pending'::text)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_sales_outbox_due",
+        "predicate": "(status = 'pending'::text)",
+        "schema": "public",
+        "table": "sales_outbox"
+      },
+      {
+        "columns": [
+          "order_id",
+          "event"
+        ],
+        "definition": "CREATE UNIQUE INDEX sales_outbox_order_event_key ON public.sales_outbox USING btree (order_id, event)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "sales_outbox_order_event_key",
+        "predicate": null,
+        "schema": "public",
+        "table": "sales_outbox"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX sales_outbox_pkey ON public.sales_outbox USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "sales_outbox_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "sales_outbox"
+      },
+      {
+        "columns": [
           "id"
         ],
         "definition": "CREATE UNIQUE INDEX sales_streaks_pkey ON public.sales_streaks USING btree (id)",
@@ -131926,6 +132305,12 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.sales_outbox.sales_outbox_admin_read",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.sales_streaks.Admins can update sales_streaks",
         "severity": "BAIXA"
       },
@@ -137495,6 +137880,21 @@
         "name": "20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava",
         "statements": null,
         "version": "20261210110000"
+      },
+      {
+        "name": "20261211120000_sales_outbox_para_finance",
+        "statements": null,
+        "version": "20261211120000"
+      },
+      {
+        "name": "20261211130000_semear_internal_secrets_p0_r1",
+        "statements": null,
+        "version": "20261211130000"
+      },
+      {
+        "name": "20261211140000_padroes_winloss_reais",
+        "statements": null,
+        "version": "20261211140000"
       }
     ],
     "policies": [
@@ -146370,6 +146770,18 @@
         "with_check": null
       },
       {
+        "cmd": "SELECT",
+        "name": "sales_outbox_admin_read",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "sales_outbox",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": null
+      },
+      {
         "cmd": "UPDATE",
         "name": "Admins can update sales_streaks",
         "permissive": "PERMISSIVE",
@@ -155114,6 +155526,21 @@
         "schema": "public"
       },
       {
+        "comment": "Fila de entrega de vendas aprovadas do Promo Champions ao Promo Finance (edge sales-dispatch).",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "sales_outbox",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": "Sequencia de dias com venda por vendedor. REPLICA IDENTITY FULL desde 20261202160000: o overlay de marco de sequencia precisa do current_streak antigo para saber se o marco foi CRUZADO neste update, em vez de recelebrar marcos que a pessoa ja tinha passado.",
         "from_extension": false,
         "is_partition": false,
@@ -159030,6 +159457,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_sales_outbox_from_order AFTER INSERT OR UPDATE OF status, credit_status ON orders FOR EACH ROW EXECUTE FUNCTION tg_sales_outbox_from_order()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.tg_sales_outbox_from_order",
+        "level": "ROW",
+        "name": "trg_sales_outbox_from_order",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON outbound_messages FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
         "events": "UPDATE",
         "function": "public.handle_updated_at",
@@ -160127,6 +160565,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "sales_enablement_assets",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_sales_outbox_updated_at BEFORE UPDATE ON sales_outbox FOR EACH ROW EXECUTE FUNCTION tg_sales_outbox_touch_updated_at()",
+        "events": "UPDATE",
+        "function": "public.tg_sales_outbox_touch_updated_at",
+        "level": "ROW",
+        "name": "trg_sales_outbox_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales_outbox",
         "timing": "BEFORE"
       },
       {

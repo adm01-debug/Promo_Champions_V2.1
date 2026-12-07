@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2844)",
-   "SQL (791)",
+   "TypeScript (2881)",
+   "SQL (796)",
    "Markdown (254)",
    "JavaScript (81)",
    "JSON (35)",
@@ -1416,12 +1416,12 @@
   {
    "arquivo": "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
    "titulo": "SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY`",
-   "linhas": 87
+   "linhas": 109
   },
   {
    "arquivo": "docs/SECRETS_ROTATION.md",
    "titulo": "Rotação de Secrets — Inventário e Política",
-   "linhas": 134
+   "linhas": 135
   },
   {
    "arquivo": "docs/SECURITY.md",
@@ -1633,6 +1633,8 @@
    "PROMOGIFTS_WEBHOOK_SECRET",
    "PROMO_FINANCE_CREDITO_WEBHOOK_SECRET",
    "PROMO_FINANCE_CREDITO_WEBHOOK_URL",
+   "PROMO_FINANCE_VENDA_URL",
+   "PROMO_FINANCE_WEBHOOK_SECRET",
    "PROMO_SUPPLY_WEBHOOK_SECRET",
    "PROMO_SUPPLY_WEBHOOK_URL",
    "QUOTE_CONVERSION_WEBHOOK_URL",
@@ -2042,6 +2044,7 @@
    "PROMOGIFTS_WEBHOOK_SECRET",
    "PROMO_FINANCE_CREDITO_WEBHOOK_SECRET",
    "PROMO_FINANCE_CREDITO_WEBHOOK_URL",
+   "PROMO_FINANCE_WEBHOOK_SECRET",
    "PROMO_SUPPLY_WEBHOOK_SECRET",
    "PROMO_SUPPLY_WEBHOOK_URL",
    "QUOTE_CONVERSION_WEBHOOK_URL",
@@ -2247,6 +2250,10 @@
     "ocorrencias": 1
    },
    {
+    "papel": "checkbox",
+    "ocorrencias": 1
+   },
+   {
     "papel": "columnheader",
     "ocorrencias": 1
    },
@@ -2411,6 +2418,7 @@
    "/customer-success",
    "/customer-success-360",
    "/deal-intelligence",
+   "/deals-esquecidos",
    "/deduplicacao",
    "/desafios",
    "/desafios-diarios",

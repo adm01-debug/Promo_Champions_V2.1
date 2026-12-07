@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6a9b7141f4679c1ca73ae1040e84aa5cc2db21c9` (2026-12-07T00:17:53Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `91f45d4f4b9fd13a03bf4590c17a8cfb0429bff6` (2026-12-07T00:09:09-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2844), SQL (791), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
+- linguagens: TypeScript (2881), SQL (796), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4099 |
-| arquivos_codigo | 2928 |
-| linhas_codigo | 490823 |
-| rotas | 175 |
+| arquivos_total | 4141 |
+| arquivos_codigo | 2965 |
+| linhas_codigo | 493962 |
+| rotas | 176 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
-| itens_menu | 171 |
+| itens_menu | 172 |
 | modulos | 188 |
-| componentes | 1331 |
-| hooks | 518 |
-| edge_functions | 179 |
-| tabelas | 425 |
-| migrations | 767 |
-| cron_jobs | 61 |
-| testes | 446 |
+| componentes | 1343 |
+| hooks | 531 |
+| edge_functions | 180 |
+| tabelas | 426 |
+| migrations | 772 |
+| cron_jobs | 63 |
+| testes | 451 |
 | workflows | 32 |
 | scripts | 80 |
 | docs_md | 254 |
 
 ## Onde ficam as coisas
-- telas: src/pages (169)
-- componentes: src/components (1147), src/pages (177), src/contexts (5)
-- hooks: src/hooks (506), src/contexts (6), src/components (4)
+- telas: src/pages (170)
+- componentes: src/components (1156), src/pages (180), src/contexts (5)
+- hooks: src/hooks (511), src/components (12), src/contexts (6)
 - servicos_logica: src/lib (56), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (346), tests/ (59), outro (19)
+- testes: co-localizado (*.test) (351), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -73,7 +73,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/activities | 0 | 0 | 23 | 23 | 0 | 11 |
 | components/admin | 0 | 0 | 67 | 56 | 7 | 34 |
 | components/agents | 0 | 0 | 5 | 3 | 0 | 1 |
-| components/analytics | 0 | 0 | 55 | 36 | 2 | 22 |
+| components/analytics | 0 | 0 | 56 | 36 | 2 | 22 |
 | components/assistant | 0 | 0 | 13 | 14 | 4 | 13 |
 | components/atoms | 0 | 0 | 6 | 2 | 0 | 1 |
 | components/auth | 0 | 0 | 7 | 10 | 0 | 5 |
@@ -85,14 +85,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/competitive | 0 | 0 | 36 | 39 | 0 | 42 |
 | components/conversation-intelligence | 0 | 0 | 6 | 3 | 1 | 1 |
 | components/conversational | 0 | 0 | 61 | 53 | 15 | 25 |
-| components/customer-success | 0 | 0 | 13 | 17 | 8 | 6 |
+| components/customer-success | 0 | 0 | 17 | 22 | 8 | 6 |
 | components/dashboard | 0 | 0 | 59 | 111 | 9 | 77 |
 | components/deal-intelligence | 0 | 0 | 48 | 33 | 8 | 20 |
 | components/dialer | 0 | 0 | 8 | 15 | 2 | 8 |
 | components/email | 0 | 0 | 10 | 16 | 3 | 5 |
 | components/engagement | 0 | 0 | 20 | 28 | 6 | 14 |
 | components/executive-briefing | 0 | 0 | 6 | 7 | 1 | 3 |
-| components/follow-up | 0 | 0 | 6 | 1 | 0 | 1 |
+| components/follow-up | 0 | 0 | 7 | 1 | 0 | 1 |
 | components/forecast | 0 | 0 | 7 | 1 | 1 | 2 |
 | components/gamification | 0 | 0 | 25 | 30 | 1 | 14 |
 | components/goals | 0 | 0 | 6 | 3 | 0 | 3 |
@@ -101,9 +101,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/lead-routing | 0 | 0 | 7 | 7 | 0 | 4 |
 | components/lead-scoring | 0 | 0 | 13 | 5 | 1 | 8 |
 | components/multichannel | 0 | 0 | 11 | 17 | 3 | 5 |
-| components/navigation | 0 | 0 | 9 | 395 | 35 | 177 |
+| components/navigation | 0 | 0 | 9 | 404 | 35 | 177 |
 | components/nlq | 0 | 0 | 5 | 1 | 1 | 0 |
-| components/pipeline | 0 | 0 | 20 | 66 | 3 | 31 |
+| components/pipeline | 0 | 0 | 32 | 75 | 3 | 31 |
 | components/pipeline-pulse | 0 | 0 | 7 | 2 | 1 | 1 |
 | components/playbooks | 0 | 0 | 6 | 8 | 0 | 3 |
 | components/portfolio | 0 | 0 | 11 | 17 | 0 | 7 |
@@ -121,20 +121,20 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/settings | 0 | 0 | 26 | 30 | 5 | 25 |
 | components/shared | 0 | 0 | 8 | 4 | 0 | 2 |
 | components/skeletons | 0 | 0 | 5 | 1 | 0 | 0 |
-| components/tasks | 0 | 0 | 7 | 19 | 1 | 10 |
+| components/tasks | 0 | 0 | 8 | 22 | 2 | 10 |
 | components/ui | 0 | 0 | 45 | 5 | 0 | 0 |
 | components/vendedor | 0 | 0 | 6 | 8 | 0 | 8 |
 | components/vendedores | 0 | 0 | 13 | 4 | 0 | 2 |
-| components/win-loss | 0 | 0 | 62 | 49 | 5 | 22 |
+| components/win-loss | 0 | 0 | 62 | 50 | 5 | 22 |
 | contexts | 0 | 0 | 6 | 7 | 0 | 1 |
-| hooks | 0 | 0 | 155 | 221 | 26 | 117 |
+| hooks | 0 | 0 | 157 | 222 | 26 | 117 |
 | hooks/admin | 0 | 0 | 19 | 50 | 3 | 32 |
 | hooks/admin-tasks | 0 | 0 | 6 | 0 | 0 | 5 |
 | hooks/bi | 0 | 0 | 19 | 14 | 0 | 16 |
 | hooks/cadences | 0 | 0 | 19 | 52 | 0 | 9 |
 | hooks/conversational | 0 | 0 | 18 | 42 | 12 | 17 |
 | hooks/crm | 0 | 0 | 7 | 7 | 0 | 5 |
-| hooks/customer-success | 0 | 0 | 5 | 11 | 0 | 6 |
+| hooks/customer-success | 0 | 0 | 8 | 17 | 0 | 6 |
 | hooks/dashboard | 0 | 0 | 11 | 11 | 0 | 12 |
 | hooks/deal-intelligence | 0 | 0 | 10 | 2 | 9 | 17 |
 | hooks/email | 0 | 0 | 12 | 15 | 3 | 3 |
@@ -149,7 +149,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib | 0 | 0 | 29 | 10 | 2 | 9 |
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
-| pages | 134 | 156 | 165 | 876 | 118 | 313 |
+| pages | 135 | 157 | 168 | 890 | 118 | 313 |
 | pages/admin | 13 | 15 | 15 | 95 | 9 | 52 |
 | services | 0 | 0 | 6 | 0 | 0 | 13 |
 
@@ -234,6 +234,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/customer-success` [tela] → src/pages/CustomerSuccessHub.tsx
 - `/customer-success-360` [tela] → src/pages/CustomerSuccess360.tsx
 - `/deal-intelligence` [tela] → src/pages/DealIntelligence.tsx
+- `/deals-esquecidos` [tela] → src/pages/DealsEsquecidos.tsx
 - `/deduplicacao` [tela] → src/pages/Deduplication.tsx
 - `/desafios` [tela] → src/pages/DesafiosSemanais.tsx
 - `/desafios-diarios` [tela] → src/pages/HistoricoDesafiosDiarios.tsx
@@ -392,7 +393,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `credit-dispatch` (verify_jwt=false) — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front
 - `cron-failure-alerter` (verify_jwt=false) — tabelas: _internal_secrets, bitrix24_sync_logs, notifications, user_roles; chamada por 0 arquivo(s) do front
 - `csat-ces-trigger` — tabelas: accounts, csat_ces_surveys; chamada por 1 arquivo(s) do front
-- `customer-success-360` — tabelas: accounts, clients, csat_ces_surveys, expansion_opportunities, onboarding_journeys, orders, product_usage_summary, qbr_schedule, quotes, renewals, sales, support_tickets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `customer-success-360` — tabelas: accounts, clients, csat_ces_surveys, expansion_opportunities, onboarding_journeys, order_items, orders, product_usage_summary, products, qbr_schedule, quotes, renewals, sales, support_tickets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `customer-success-hub` — tabelas: account_activities, accounts, support_tickets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `deal-probability` — tabelas: deal_outcomes, deal_stage_history, sales; chamada por 1 arquivo(s) do front
 - `deal-risk-digest` (verify_jwt=false) — tabelas: _internal_secrets, deal_health_scores, notifications, salespeople; chamada por 0 arquivo(s) do front
@@ -480,6 +481,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `rotate-daily-challenges` — tabelas: daily_challenge_rotations, daily_challenges; chamada por 2 arquivo(s) do front
 - `run-retry-tests` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `sales-assistant-chat` — tabelas: activities, activity_goals, deal_outcomes, deal_stage_history, lead_scores, objections_library, sales, sales_goals, salespeople; chamada por 1 arquivo(s) do front
+- `sales-dispatch` — tabelas: _internal_secrets, sales_outbox; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `salesperson-coaching` — tabelas: deal_outcomes, salespeople; chamada por 1 arquivo(s) do front
 - `schedule-optimal-send` — tabelas: sales, scheduled_sends, send_time_profiles; chamada por 1 arquivo(s) do front
 - `scheduled-report-trigger` — tabelas: scheduled_reports; chamada por 1 arquivo(s) do front
@@ -530,6 +532,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `workflow-executor` — tabelas: sales, salespeople, workflow_executions, workflows; chamada por 1 arquivo(s) do front
 
 ## Cron jobs (pg_cron / vercel)
+- `analyze-win-loss-daily` 40 4 * * * (20261211140000_padroes_winloss_reais.sql)
 - `auto-task-queue-hourly` 0 * * * * (20260831163000_secure_churn_and_task_crons.sql)
 - `bitrix24-sync-hourly` 17 * * * * (20261013170000_bitrix24_sync_cron.sql)
 - `calculate-committee-coverage-daily` 30 5 * * * (20261208300000_agenda_crons_orfaos.sql)
@@ -561,6 +564,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `gc-call-recording-ingest-jobs` 15 3 * * * (20260712232346_aec818ed-0486-4b47-8528-f607bf2d2811.sql)
 - `generate-executive-briefing-daily` 0 7 * * * (20261208300000_agenda_crons_orfaos.sql)
 - `helpdesk-sync-daily` 35 6 * * * (20261209000000_agenda_crons_perdidos_das_branches.sql)
+- `mine-win-loss-patterns-daily` 40 5 * * * (20261211140000_padroes_winloss_reais.sql)
 - `notify-v4-quote-status-every-5min` 1-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `process-cadence-tasks-5min` 0-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `process-call-recording-ingest-1min` * * * * * (20260831170000_secure_operational_edge_crons.sql)
@@ -596,26 +600,26 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - SDKs: Sentry, Supabase, react-query, zod
 - hosts mais citados: openrouter.ai, x.test, api.resend.com, example.test, promo-champions-v2-1.vercel.app, usyxfpqlsspldubptrdl.supabase.co, api.elevenlabs.io, exemplo.test, promochampions.com.br, x.supabase.co, a.test, api.twilio.com, b.test, c.test, evil.example
 - webhooks recebidos: bitrix24-oauth, campaign-health-alert, check-v4-callback-alerts, credit-dispatch, cron-failure-alerter, deal-risk-digest, detect-client-churn-alerts, edge-retry-threshold-alert, email-bulk-retry, email-unsubscribe, generate-urgent-client-tasks, health, inbound-email-webhook, log-web-vitals, multichannel-status-webhook, notify-v4-quote-status, process-call-recording-ingest, ranking-api, receive-credit-decision, receive-design-sync, receive-quote-sync, receive-quote-webhook, report-embed-public, supply-dispatch, twilio-call-status, twilio-call-twiml, webhook-outbox-drain, whatsapp-inbound-webhook
-- env de integração (só nomes): BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, DESIGN_SYNC_WEBHOOK_SECRET, ELEVENLABS_API_KEY, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE, FINANCE_CREDITO_WEBHOOK_SECRET, FRESHDESK_API_KEY, INTERCOM_ACCESS_TOKEN, METRICS_INGEST_TOKEN, OPENROUTER_API_KEY, PROMOGIFTS_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_URL, PROMO_SUPPLY_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_URL, QUOTE_CONVERSION_WEBHOOK_URL, QUOTE_SYNC_API_KEY, QUOTE_SYNC_WEBHOOK_SECRET, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_DIGEST_WEBHOOK_URL, SLACK_WEBHOOK_URL, TEST_USER_ACCESS_TOKEN, TWILIO_ALLOWED_DIAL_PREFIXES, TWILIO_AUTH_TOKEN, TWILIO_CALL_STATUS_URL, TWILIO_TWIML_URL, UNSUBSCRIBE_SECRET, V4_CALLBACK_API_KEY, VITE_SENTRY_DSN, WHATSAPP_INBOUND_WEBHOOK_SECRET, ZENDESK_API_TOKEN
+- env de integração (só nomes): BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_STATE_SECRET, DESIGN_SYNC_WEBHOOK_SECRET, ELEVENLABS_API_KEY, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE, FINANCE_CREDITO_WEBHOOK_SECRET, FRESHDESK_API_KEY, INTERCOM_ACCESS_TOKEN, METRICS_INGEST_TOKEN, OPENROUTER_API_KEY, PROMOGIFTS_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_URL, PROMO_FINANCE_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_URL, QUOTE_CONVERSION_WEBHOOK_URL, QUOTE_SYNC_API_KEY, QUOTE_SYNC_WEBHOOK_SECRET, RESEND_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_DIGEST_WEBHOOK_URL, SLACK_WEBHOOK_URL, TEST_USER_ACCESS_TOKEN, TWILIO_ALLOWED_DIAL_PREFIXES, TWILIO_AUTH_TOKEN, TWILIO_CALL_STATUS_URL, TWILIO_TWIML_URL, UNSUBSCRIBE_SECRET, V4_CALLBACK_API_KEY, VITE_SENTRY_DSN, WHATSAPP_INBOUND_WEBHOOK_SECRET, ZENDESK_API_TOKEN
 
 ## Permissões / papéis
-- papéis no código: user (52), system (43), admin (25), sdr (24), closer (23), alert (20), hybrid (14), status (14), manager (10), region (10), authenticated (9), list (7), assistant (5), img (5), main (5), button (4), grid (3), group (3), salesperson (3), tablist (3), alertdialog (2), combobox (2), dialog (2), gridcell (2), listitem (2), presentation (2), radio (2), radiogroup (2), row (2), tab (2), tool (2), Roles (1), SDR (1), account_owner (1), agent (1), anon (1), champion (1), columnheader (1), dev (1), economic (1), link (1), listbox (1), navigation (1), rowheader (1), sales_rep (1), service_role (1), slider (1), string (1), sup (1), table (1), technical (1), toolbar (1), tooltip (1), vendedor (1)
+- papéis no código: user (52), system (43), admin (25), sdr (24), closer (23), alert (20), hybrid (14), status (14), manager (10), region (10), authenticated (9), list (7), assistant (5), img (5), main (5), button (4), grid (3), group (3), salesperson (3), tablist (3), alertdialog (2), combobox (2), dialog (2), gridcell (2), listitem (2), presentation (2), radio (2), radiogroup (2), row (2), tab (2), tool (2), Roles (1), SDR (1), account_owner (1), agent (1), anon (1), champion (1), checkbox (1), columnheader (1), dev (1), economic (1), link (1), listbox (1), navigation (1), rowheader (1), sales_rep (1), service_role (1), slider (1), string (1), sup (1), table (1), technical (1), toolbar (1), tooltip (1), vendedor (1)
 - enums de papel: salesperson_role: sdr|closer|hybrid; app_role: admin|manager|salesperson
 - guards: src/components/auth/ProtectedRoute.tsx, src/components/navigation/NavigationGuard.tsx · rotas protegidas: 40 · públicas: /*, /abm, /acesso-negado, /admin/regras-comissao, /agenda, /agentes, /analytics, /analytics/abc, /analytics/closing-time, /analytics/deal-velocity, /analytics/emails, /analytics/evolution, /analytics/objections, /analytics/win-loss, /aprovacoes, /arena, /assinatura-digital, /atividades, /automacao-inteligente, /automacoes, /benchmarking, /bi-closer, /bi-gestor, /bi-sdr, /bi-vendedor, /bitrix24}
-                        <Route path=, /busca, /busca-inteligente, /cadencias, /cadencias-orcamentos, /calendario, /clientes, /coaching-inteligente, /comissoes, /comparador-precos, /competencias, /configuracoes, /contas/:id, /conversational-intelligence, /conversational-intelligence/gravacoes, /conversational-intelligence/insights, /customer-success, /customer-success-360, /deal-intelligence, /deduplicacao, /desafios, /desafios-diarios, /email-tracking, /embed/report/:token, /engagement/abm, /engagement/abm/:accountId, /engagement/bulk-composer, /engagement/dialer, /engagement/email-scoring, /engagement/send-time, /estoque, /evolucao-precos, /ferramentas/bi, /follow-up, /follow-up/audit, /fonte-leads, /forecast, /fornecedores, /funil, /gamificacao/badges, /gatilhos-inatividade, /health-score, /icp, /importar-exportar, /inteligencia, /inteligencia-compras, /inteligencia-preditiva, /kanban-clientes, /lead-routing, /lead-scoring, /mapa-clientes, /metas, /metas-atividades, /metricas-categoria, /meu-assistente, /minhas-premiacoes, /momentos-criticos, /multichannel, /notificacoes, /nps, /onboarding-tracking, /orcamentos, /perfil-gamer, /perguntar, /pipeline, /playbooks, /portfolio, /previsao-demanda, /pricing-intelligence, /produtos, /race-arena, /race-arena/career, /race-arena/closer, /race-arena/garage, /race-arena/sdr, /race-arena/spectator/:seasonId, /ranking, /relatorio-atividades, /relatorios, /relatorios-agendados, /relatorios-custom, /relatorios-custom/:id, /relatorios-email, /relatorios-executivos, /relatorios/cohort, /relatorios/funil, /reset-password, /revenue-forecast, /revenue-forecast-v2, /revenue-intelligence, /revops, /roi, /sales-enablement, /sequences, /sla-tracking, /tarefas, /team-activity, /territorios, /territory-optimization, /times, /top-produtos, /vendedores, /victory-feed, /webhooks, /win-loss-intelligence, /workflow-builder, /workflows
+                        <Route path=, /busca, /busca-inteligente, /cadencias, /cadencias-orcamentos, /calendario, /clientes, /coaching-inteligente, /comissoes, /comparador-precos, /competencias, /configuracoes, /contas/:id, /conversational-intelligence, /conversational-intelligence/gravacoes, /conversational-intelligence/insights, /customer-success, /customer-success-360, /deal-intelligence, /deals-esquecidos, /deduplicacao, /desafios, /desafios-diarios, /email-tracking, /embed/report/:token, /engagement/abm, /engagement/abm/:accountId, /engagement/bulk-composer, /engagement/dialer, /engagement/email-scoring, /engagement/send-time, /estoque, /evolucao-precos, /ferramentas/bi, /follow-up, /follow-up/audit, /fonte-leads, /forecast, /fornecedores, /funil, /gamificacao/badges, /gatilhos-inatividade, /health-score, /icp, /importar-exportar, /inteligencia, /inteligencia-compras, /inteligencia-preditiva, /kanban-clientes, /lead-routing, /lead-scoring, /mapa-clientes, /metas, /metas-atividades, /metricas-categoria, /meu-assistente, /minhas-premiacoes, /momentos-criticos, /multichannel, /notificacoes, /nps, /onboarding-tracking, /orcamentos, /perfil-gamer, /perguntar, /pipeline, /playbooks, /portfolio, /previsao-demanda, /pricing-intelligence, /produtos, /race-arena, /race-arena/career, /race-arena/closer, /race-arena/garage, /race-arena/sdr, /race-arena/spectator/:seasonId, /ranking, /relatorio-atividades, /relatorios, /relatorios-agendados, /relatorios-custom, /relatorios-custom/:id, /relatorios-email, /relatorios-executivos, /relatorios/cohort, /relatorios/funil, /reset-password, /revenue-forecast, /revenue-forecast-v2, /revenue-intelligence, /revops, /roi, /sales-enablement, /sequences, /sla-tracking, /tarefas, /team-activity, /territorios, /territory-optimization, /times, /top-produtos, /vendedores, /victory-feed, /webhooks, /win-loss-intelligence, /workflow-builder, /workflows
 - feature flags: ENABLE_RLS, FEATURE_X, experimental_ui, nova-tela, novo-inbox, security.mfa_enforced
 
 ## Alertas (baseline.json → alertas)
 - rotas_sem_arquivo: 1 — ex.: /contas/:id
 - componentes_ambiguos: 0
 - menu_sem_destino: 24 — ex.: Análises -> /dashboard/analises, Assistente IA -> /assistente, Colete um power-up -> powerup
-- edges_orfas: 31 — ex.: activity-goal-alerts, admin-conversion-trail, ai-agent-orchestrator
-- edges_chamadas_sem_pasta: 2 — ex.: credito-solicitacao, receive-os-sync
+- edges_orfas: 32 — ex.: activity-goal-alerts, admin-conversion-trail, ai-agent-orchestrator
+- edges_chamadas_sem_pasta: 3 — ex.: credito-solicitacao, receber-venda, receive-os-sync
 - tabelas_sem_rls: 6 — ex.: ab_tests, experiment_assignments, experiment_variants
 - tabelas_usadas_sem_definicao: 1 — ex.: table
 - tabelas_com_drift_migration_vs_types: 28 — ex.: _internal_secrets, app_config, audit_log
 - rpcs_sem_definicao: 0
-- componentes_orfaos: 1 — ex.: src/components/admin/connections/Bitrix24Tab.tsx
+- componentes_orfaos: 2 — ex.: src/components/admin/connections/Bitrix24Tab.tsx, src/components/customer-success/CS360Whitespace.tsx
 - componentes_com_nome_duplicado: 19 — ex.: ActivityHeatmap, BIProductCard, BuyingCommitteeCard
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 7 — ex.: DEV, MODE, VITE_APP_URL
@@ -623,26 +627,26 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29660 nós · 83879 arestas · 1351 comunidades · grafo do commit `6a9b7141`
-- comunidades maiores: Card (897), react (802), Button (772), schema.sql (569), Parcial (501) (495), vitest (415), Índice (395), @tanstack/react-query (369), Badge (362), Parcial (325) (323), getCorsHeaders (309), public (278)
+- 29829 nós · 84430 arestas · 1400 comunidades · grafo do commit `91f45d4f`
+- comunidades maiores: Card (1016), Button (755), Badge (718), schema.sql (562), Parcial (501) (495), Índice (395), getCorsHeaders (342), Parcial (325) (323), @tanstack/react-query (323), public (280), react (258), public.sales (229)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), CardHeader (src/components/ui/card.tsx), cn() (src/lib/utils.ts), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
+- src/integrations/supabase/types.ts (18)
 - package-lock.json (17)
 - package.json (16)
-- src/integrations/supabase/types.ts (16)
-- docs/qa/05-PROGRESSO.md (11)
-- src/routes/AppRoutes.tsx (10)
+- src/routes/AppRoutes.tsx (11)
+- docs/qa/05-PROGRESSO.md (10)
+- src/components/layout/sidebar/sidebarMenuData.ts (10)
 - CHANGELOG.md (9)
-- src/components/layout/sidebar/sidebarMenuData.ts (9)
-- scripts/run-sql-tests.sh (8)
+- scripts/run-sql-tests.sh (9)
+- src/routes/lazyPages.ts (8)
 - src/routes/routeAccess.ts (8)
-- src/routes/lazyPages.ts (7)
+- supabase/config.toml (7)
 - .github/workflows/pr-checks.yml (6)
 - deno.lock (6)
 - src/components/pipeline/PipelineBoard.tsx (6)
-- supabase/config.toml (6)
 - AGENTS.md (5)
 
 ## Workflows
@@ -790,8 +794,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/ROLLBACK.md` — Procedimento de Rollback (31 linhas)
 - `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (369 linhas)
 - `docs/SCHEMA_CONVENTIONS.md` — SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1) (52 linhas)
-- `docs/SEC-08_SERVICE_ROLE_AUDIT.md` — SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY` (87 linhas)
-- `docs/SECRETS_ROTATION.md` — Rotação de Secrets — Inventário e Política (134 linhas)
+- `docs/SEC-08_SERVICE_ROLE_AUDIT.md` — SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY` (109 linhas)
+- `docs/SECRETS_ROTATION.md` — Rotação de Secrets — Inventário e Política (135 linhas)
 - `docs/SECURITY.md` — Security Guidelines (154 linhas)
 - `docs/SECURITY_HARDENING.md` — Hardening de Segurança — SECURITY DEFINER, RLS, Edge Functions & WAL (240 linhas)
 - `docs/SECURITY_HEADERS.md` — Headers de segurança — hosting e edge functions (48 linhas)
@@ -812,6 +816,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-07 `91f45d4` feat(vendas): venda aprovada vai para o Promo Finance (#1079)
+- 2026-12-07 `3b75ac2` fix: follow-up e closer deixam de mentir quando a leitura falha + soft-delete no audit canonico (#1034 #1057 #1062) (#10
+- 2026-12-07 `a98317b` feat: resgata 12 telas e RPCs sem chamador do agente claude (carga validada) (#1020)
 - 2026-12-07 `6a9b714` feat(crm): motivo de perda com a lista do dono e obrigatorio no pipeline e no Rejeitar (#1081)
 - 2026-12-06 `240137c` feat: segundo lote de telas do agente claude - 13 recursos que estavam sem PR (#1078)
 - 2026-12-06 `d509ab0` fix(types): remove o bloco graphql_public, que nao existe mais no projeto (#992)
@@ -824,9 +831,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `545c732` feat(menu): 21 telas prontas ganham entrada no menu lateral (#1059)
 - 2026-12-06 `8c6ef7f` feat(admin): painel mostra entregas travadas e religa integração bloqueada (#1069)
 - 2026-12-06 `bfc22d2` fix: painel de nps avisa quando a leitura falha (#1070)
-- 2026-12-06 `448df68` fix: cadencias separa falha de leitura de lista vazia (#1068)
-- 2026-12-06 `8004feb` fix: tendencia do periodo separa falha de leitura de periodo sem venda (#1067)
-- 2026-12-06 `14cec7c` fix: relatorio executivo nao mostra numero inventado (#1066)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -34,7 +34,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| win_loss_patterns_pattern_type_check | CHECK | `CHECK (pattern_type = ANY (ARRAY['win_factor'::text, 'loss_factor'::text, 'stuck_stage'::text, 'competitor'::text, 'icp_match'::text]))` |  |  | sim |
+| win_loss_patterns_pattern_type_check | CHECK | `CHECK (pattern_type = ANY (ARRAY['win_factor'::text, 'loss_factor'::text, 'stuck_stage'::text, 'competitor'::text, 'icp_match'::text, 'canal_aquisicao'::text, 'canal_x_segmento'::text]))` |  |  | sim |
 | win_loss_patterns_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 
 

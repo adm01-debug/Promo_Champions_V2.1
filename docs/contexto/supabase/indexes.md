@@ -1045,6 +1045,9 @@ Uso e tamanho em `stats.md`.
 | public.sales_goals | idx_sales_goals_sp_month | btree | salesperson_id, month | não | sim |  |
 | public.sales_goals | sales_goals_pkey | btree | id | sim | sim |  |
 | public.sales_goals | sales_goals_salesperson_id_month_key | btree | salesperson_id, month | sim | sim |  |
+| public.sales_outbox | idx_sales_outbox_due | btree | next_attempt_at | não | sim | `(status = 'pending'::text)` |
+| public.sales_outbox | sales_outbox_order_event_key | btree | order_id, event | sim | sim |  |
+| public.sales_outbox | sales_outbox_pkey | btree | id | sim | sim |  |
 | public.sales_streaks | sales_streaks_pkey | btree | id | sim | sim |  |
 | public.sales_streaks | sales_streaks_salesperson_id_key | btree | salesperson_id | sim | sim |  |
 | public.sales_territories | idx_sales_territories_current_owner_id | btree | current_owner_id | não | sim |  |

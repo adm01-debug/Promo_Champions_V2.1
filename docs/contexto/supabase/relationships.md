@@ -320,6 +320,7 @@
 | public.sales_battles | created_by | public.salespeople | id | SET NULL | NO ACTION |
 | public.sales_battles | winner_id | public.salespeople | id | SET NULL | NO ACTION |
 | public.sales_goals | salesperson_id | public.salespeople | id | RESTRICT | NO ACTION |
+| public.sales_outbox | order_id | public.orders | id | CASCADE | NO ACTION |
 | public.sales_streaks | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.sales_territories | current_owner_id | public.salespeople | id | SET NULL | NO ACTION |
 | public.salespeople | squad_id | public.squads | id | SET NULL | NO ACTION |

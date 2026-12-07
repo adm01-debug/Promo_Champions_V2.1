@@ -2,6 +2,22 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-07 19:48 UTC
+
+- **colunas** adicionado (11): `public.sales_outbox.attempts`, `public.sales_outbox.created_at`, `public.sales_outbox.delivered_at`, `public.sales_outbox.event`, `public.sales_outbox.id`, `public.sales_outbox.last_error`, `public.sales_outbox.next_attempt_at`, `public.sales_outbox.order_id`, `public.sales_outbox.payload`, `public.sales_outbox.status`, `public.sales_outbox.updated_at`
+- **constraints** adicionado (4): `public.sales_outbox.sales_outbox_order_event_key`, `public.sales_outbox.sales_outbox_order_id_fkey`, `public.sales_outbox.sales_outbox_pkey`, `public.sales_outbox.sales_outbox_status_check`
+- **constraints** alterado (1): `public.win_loss_patterns.win_loss_patterns_pattern_type_check`
+- **cron jobs** adicionado (2): `275:analyze-win-loss-daily`, `276:mine-win-loss-patterns-daily`
+- **functions** adicionado (2): `public.tg_sales_outbox_from_order()`, `public.tg_sales_outbox_touch_updated_at()`
+- **functions** alterado (6): `public.audit_log_row_change()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.log_soft_delete()`, `public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer)`, `public.trigger_internal_edge_job(p_function_name text)`
+- **grants** adicionado (2): `public.sales_outbox:authenticated`, `public.sales_outbox:service_role`
+- **indexes** adicionado (3): `public.idx_sales_outbox_due`, `public.sales_outbox_order_event_key`, `public.sales_outbox_pkey`
+- **lints** adicionado (1): `policy_auth_fn_not_wrapped:public.sales_outbox.sales_outbox_admin_read`
+- **migrations** adicionado (3): `20261211120000_20261211120000_sales_outbox_para_finance`, `20261211130000_20261211130000_semear_internal_secrets_p0_r1`, `20261211140000_20261211140000_padroes_winloss_reais`
+- **policies (RLS)** adicionado (1): `public.sales_outbox.sales_outbox_admin_read`
+- **tabelas** adicionado (1): `public.sales_outbox`
+- **triggers** adicionado (2): `public.orders.trg_sales_outbox_from_order`, `public.sales_outbox.trg_sales_outbox_updated_at`
+
 ## 2026-12-07 11:15 UTC
 
 - **functions** alterado (10): `public.admin_top_queries(_limit integer)`, `public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean)`, `public.fn_admin_security_definer_exposure()`, `public.fn_admin_wal_health()`, `public.fn_list_cron_jobs()`, `public.get_current_salesperson_id()`, `public.get_deleted_records(p_table_name text, p_limit integer)`, `public.increment_goal_progress(p_goal_id uuid, p_increment integer)`, `public.restore_deleted_record(p_table_name text, p_record_id uuid, p_user_id uuid)`, `public.update_own_profile(p_name text, p_avatar_url text)`
