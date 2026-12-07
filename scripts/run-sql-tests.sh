@@ -166,6 +166,13 @@ remote_checks() {
   echo "[sql-tests] remote — bitrix_fora_do_ecossistema_assertions.sql (nenhum cron chama Bitrix24)"
   remote_suite_psql bitrix_fora_do_ecossistema_assertions.sql --single-transaction || rc=1
 
+  # Etapa 235 (A-43, A-148): nenhuma das tabelas de desempenho/previsao/aprovacao
+  # pode ter policy permissiva USING(true) -- por OR, uma so reabre a tabela
+  # inteira. Declara `-- pre-migration:` e e pulada ate as etapas 018-022
+  # estarem em producao.
+  echo "[sql-tests] remote — rls_desempenho_por_papel_assertions.sql (RLS das tabelas de desempenho)"
+  remote_suite_psql rls_desempenho_por_papel_assertions.sql --single-transaction || rc=1
+
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"
