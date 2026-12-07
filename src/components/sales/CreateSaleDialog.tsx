@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -26,6 +26,7 @@ import { useTerritoryOptions } from '@/hooks/sales/useTerritoryOptions';
 import {
   SEM_TERRITORIO,
   sugerirTerritorio,
+  territorioAposTrocarProduto,
   territorioParaGravar,
 } from './territorioDaVenda';
 import { useForm } from 'react-hook-form';
@@ -78,6 +79,9 @@ export const CreateSaleDialog = () => {
   } = useTerritoryOptions();
   const { celebrateActivation } = useCelebration();
 
+  // Ultimo territorio sugerido pelo sistema (para nao pisar numa escolha manual).
+  const ultimaSugestaoRef = useRef<string | undefined>(undefined);
+
   const form = useForm<SaleFormData>({
     resolver: zodResolver(saleSchema),
     defaultValues: {
@@ -129,6 +133,7 @@ export const CreateSaleDialog = () => {
             celebrateActivation(data.client_name, parseFloat(data.amount));
           }
           form.reset();
+          ultimaSugestaoRef.current = undefined;
           setOpen(false);
         },
       }
@@ -144,7 +149,15 @@ export const CreateSaleDialog = () => {
       // territories.name vem de COALESCE(product_name, category): quando o
       // produto casa com um territorio existente, ja vincula a venda.
       const sugestao = sugerirTerritorio(territories ?? [], product.name);
-      if (sugestao) form.setValue('territory_id', sugestao);
+      form.setValue(
+        'territory_id',
+        territorioAposTrocarProduto(
+          form.getValues('territory_id'),
+          ultimaSugestaoRef.current,
+          sugestao
+        )
+      );
+      ultimaSugestaoRef.current = sugestao;
     }
   };
 
@@ -167,6 +180,7 @@ export const CreateSaleDialog = () => {
     setOpen(isOpen);
     if (!isOpen) {
       form.reset();
+      ultimaSugestaoRef.current = undefined;
     }
   };
 

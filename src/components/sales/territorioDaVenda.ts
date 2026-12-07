@@ -27,3 +27,20 @@ export function territorioParaGravar(valor?: string): string | undefined {
   if (!valor || valor === SEM_TERRITORIO) return undefined;
   return valor;
 }
+
+/**
+ * Valor do Select depois de trocar o produto. A sugestao so substitui o que o
+ * proprio sistema colocou (vazio ou a sugestao anterior); se o vendedor escolheu
+ * outro territorio na mao, a escolha dele fica. Sem sugestao nova, o territorio
+ * sugerido para o produto anterior sai (nao fica gravado no produto errado).
+ */
+export function territorioAposTrocarProduto(
+  atual: string | undefined,
+  sugestaoAnterior: string | undefined,
+  sugestaoNova: string | undefined
+): string {
+  const naoEscolhidoNaMao =
+    !atual || atual === SEM_TERRITORIO || atual === sugestaoAnterior;
+  if (!naoEscolhidoNaMao) return atual;
+  return sugestaoNova ?? SEM_TERRITORIO;
+}

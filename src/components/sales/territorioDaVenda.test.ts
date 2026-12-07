@@ -3,6 +3,7 @@ import {
   SEM_TERRITORIO,
   sugerirTerritorio,
   territorioParaGravar,
+  territorioAposTrocarProduto,
 } from './territorioDaVenda';
 
 const territorios = [
@@ -44,5 +45,37 @@ describe('territorioParaGravar', () => {
 
   it('manda o id quando ha vinculo', () => {
     expect(territorioParaGravar('t-caneca')).toBe('t-caneca');
+  });
+});
+
+describe('territorioAposTrocarProduto', () => {
+  it('aplica a sugestao quando nada foi escolhido', () => {
+    expect(territorioAposTrocarProduto(SEM_TERRITORIO, undefined, 't-caneca')).toBe(
+      't-caneca'
+    );
+    expect(territorioAposTrocarProduto(undefined, undefined, 't-caneca')).toBe(
+      't-caneca'
+    );
+  });
+
+  it('troca a sugestao antiga pela nova', () => {
+    expect(territorioAposTrocarProduto('t-caneca', 't-caneca', 't-caneta')).toBe(
+      't-caneta'
+    );
+  });
+
+  it('limpa o territorio sugerido quando o novo produto nao casa com nenhum', () => {
+    expect(territorioAposTrocarProduto('t-caneca', 't-caneca', undefined)).toBe(
+      SEM_TERRITORIO
+    );
+  });
+
+  it('respeita a escolha manual do vendedor', () => {
+    expect(territorioAposTrocarProduto('t-outros', 't-caneca', 't-caneta')).toBe(
+      't-outros'
+    );
+    expect(territorioAposTrocarProduto('t-outros', 't-caneca', undefined)).toBe(
+      't-outros'
+    );
   });
 });
