@@ -53,7 +53,7 @@ Exemplo:
 - [ ] 030 — Fazer o relatório público recusar origem fora da lista — onda 1 — Alta · **APROV**
 - [ ] 031 — Tornar o limite do relatório público realmente efetivo — onda 1 — Média · **APROV**
 - [ ] 032 — Parar de mandar o token do relatório na URL — onda 1 — Média · **APROV**
-- [ ] 033 — Tirar a chave de serviço do ambiente do job que roda código da PR — onda 1 — Alta · **APROV**
+- [x] 033 — Chave de serviço fora do ambiente do job que roda código da PR — onda 1 — **PR #1130**: `SUPABASE_SERVICE_ROLE_KEY` saiu do `env:` do job `deno-tests` e passou ao `env:` do step `live` apenas, com guard de origem (`head.repo.full_name == github.repository`). Verificado por parse do YAML: ausente no job, em `Sync deno.lock` e no tier `unit`; presente só no `live`. `actionlint` limpo.
 - [ ] 034 — Decidir o destino da camada de e-mail: configurar ou desligar — onda 1 — Alta · **APROV**
 - [ ] 035 — Dar à política de segurança do site uma diretiva de script — onda 1 — Média · **APROV**
 - [ ] 036 — Ampliar o detector de segredos e tratar as credenciais já versionadas — onda 1 — Média
