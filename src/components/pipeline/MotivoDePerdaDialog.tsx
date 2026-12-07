@@ -21,12 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useRegistrarPerda } from '@/hooks/useRegistrarPerda';
-import {
-  MOTIVOS_DE_PERDA,
-  pedeConcorrente,
-  pedeDetalhe,
-  validarRegistroDePerda,
-} from './motivoDePerda';
+import { MOTIVOS_DE_PERDA, validarRegistroDePerda } from './motivoDePerda';
 
 interface Props {
   /** Negócio que acabou de ir para "Perdido"; `null` fecha o diálogo. */
@@ -37,9 +32,11 @@ interface Props {
 /**
  * Pergunta por que a venda foi perdida, logo depois de ela ir para "Perdido".
  *
- * Aparece DEPOIS da transição, não antes: a venda já está perdida quando o
- * diálogo abre, então fechar sem responder não trava o trabalho de ninguém —
- * só deixa o motivo em branco, como era antes desta tela existir.
+ * O motivo é OBRIGATÓRIO (cartão RB-042, lista do dono: Valor, Prazo,
+ * Atendimento, Desistiu da compra): o diálogo não tem "registrar depois" e não
+ * fecha por Esc, clique fora ou X. A única saída sem motivo é quando a gravação
+ * falha (sem permissão, rede): aí não dá para prender a pessoa numa tela que
+ * não consegue salvar, e o erro fica na mensagem.
  *
  * É a única entrada de `sales.loss_reason` / `competitor_name` no sistema. Sem
  * ela, as 275 perdas em produção ficam sem motivo e todo o módulo de win/loss
@@ -48,25 +45,23 @@ interface Props {
 export const MotivoDePerdaDialog = ({ negocio, onFechar }: Props) => {
   const registrar = useRegistrarPerda();
   const [motivo, setMotivo] = useState('');
-  const [detalhe, setDetalhe] = useState('');
+  const [falhou, setFalhou] = useState(false);
   const [concorrente, setConcorrente] = useState('');
   const [observacao, setObservacao] = useState('');
 
   useEffect(() => {
     if (negocio) {
       setMotivo('');
-      setDetalhe('');
+      setFalhou(false);
       setConcorrente('');
       setObservacao('');
     }
   }, [negocio]);
 
-  const { valido, erros } = validarRegistroDePerda({
-    motivo,
-    detalhe,
-    concorrente,
-    observacao,
-  });
+  const { valido } = validarRegistroDePerda({ motivo, concorrente, observacao });
+  const bloquearSaida = (e: Event) => {
+    if (!falhou) e.preventDefault();
+  };
 
   const salvar = async () => {
     if (!negocio) return;
@@ -75,13 +70,13 @@ export const MotivoDePerdaDialog = ({ negocio, onFechar }: Props) => {
         dealId: negocio.id,
         notesAtuais: negocio.notes ?? null,
         motivo,
-        detalhe,
         concorrente,
         observacao,
       });
       toast.success('Motivo da perda registrado');
       onFechar();
     } catch (e) {
+      setFalhou(true);
       const msg = e instanceof Error ? e.message : String(e);
       toast.error(
         msg === 'SEM_PERMISSAO'
@@ -92,8 +87,12 @@ export const MotivoDePerdaDialog = ({ negocio, onFechar }: Props) => {
   };
 
   return (
-    <Dialog open={!!negocio} onOpenChange={aberto => !aberto && onFechar()}>
-      <DialogContent className="sm:max-w-lg">
+    <Dialog open={!!negocio} onOpenChange={aberto => !aberto && falhou && onFechar()}>
+      <DialogContent
+        className={falhou ? 'sm:max-w-lg' : 'sm:max-w-lg [&>button.absolute]:hidden'}
+        onEscapeKeyDown={bloquearSaida}
+        onInteractOutside={bloquearSaida}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <TrendingDown className="h-4 w-4 text-destructive" /> Por que perdemos?
@@ -102,14 +101,13 @@ export const MotivoDePerdaDialog = ({ negocio, onFechar }: Props) => {
             {negocio?.nome
               ? `"${negocio.nome}" foi para Perdido. `
               : 'O negócio foi para Perdido. '}
-            O motivo é o que alimenta a análise de ganhos e perdas — sem ele, a tela de
-            win/loss não tem o que mostrar.
+            Informe o motivo para concluir: ele alimenta o relatório de perdas por motivo.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1">
-            <Label htmlFor="motivo-da-perda">Motivo</Label>
+            <Label htmlFor="motivo-da-perda">Motivo (obrigatório)</Label>
             <Select value={motivo} onValueChange={setMotivo}>
               <SelectTrigger id="motivo-da-perda">
                 <SelectValue placeholder="Escolha o motivo" />
@@ -124,35 +122,20 @@ export const MotivoDePerdaDialog = ({ negocio, onFechar }: Props) => {
             </Select>
           </div>
 
-          {pedeConcorrente(motivo) && (
-            <div className="space-y-1">
-              <Label htmlFor="concorrente-da-perda">Quem levou o negócio</Label>
-              <Input
-                id="concorrente-da-perda"
-                value={concorrente}
-                onChange={e => setConcorrente(e.target.value)}
-                placeholder="Nome do concorrente"
-              />
-              {erros.concorrente && (
-                <p className="text-xs text-destructive">{erros.concorrente}</p>
-              )}
-            </div>
-          )}
-
-          {pedeDetalhe(motivo) && (
-            <div className="space-y-1">
-              <Label htmlFor="detalhe-da-perda">Qual foi o motivo</Label>
-              <Input
-                id="detalhe-da-perda"
-                value={detalhe}
-                onChange={e => setDetalhe(e.target.value)}
-                placeholder="Ex.: empresa encerrou as atividades"
-              />
-              {erros.detalhe && (
-                <p className="text-xs text-destructive">{erros.detalhe}</p>
-              )}
-            </div>
-          )}
+          <div className="space-y-1">
+            <Label
+              htmlFor="concorrente-da-perda"
+              className="text-xs text-muted-foreground"
+            >
+              Quem levou o negócio (opcional)
+            </Label>
+            <Input
+              id="concorrente-da-perda"
+              value={concorrente}
+              onChange={e => setConcorrente(e.target.value)}
+              placeholder="Nome do concorrente, se souber"
+            />
+          </div>
 
           <div className="space-y-1">
             <Label
@@ -172,9 +155,11 @@ export const MotivoDePerdaDialog = ({ negocio, onFechar }: Props) => {
         </div>
 
         <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="outline" onClick={onFechar} disabled={registrar.isPending}>
-            Registrar depois
-          </Button>
+          {falhou && (
+            <Button variant="outline" onClick={onFechar} disabled={registrar.isPending}>
+              Fechar sem registrar
+            </Button>
+          )}
           <Button onClick={salvar} disabled={!valido || registrar.isPending}>
             {registrar.isPending ? 'Registrando…' : 'Registrar motivo'}
           </Button>

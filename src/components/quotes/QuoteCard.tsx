@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Send, CheckCircle2, XCircle, Clock, Trash2, Link2, Eye } from 'lucide-react';
+import { Send, CheckCircle2, Clock, Trash2, Link2, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -24,12 +24,18 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { differenceInDays } from 'date-fns';
 import { EnrollQuoteCadenceDialog } from '@/components/cadences/quote/EnrollQuoteCadenceDialog';
+import { RejeitarOrcamentoDialog } from './RejeitarOrcamentoDialog';
 
 import { formatBRL } from '@/lib/money';
 interface QuoteCardProps {
   quote: Quote;
   onView: (quote: Quote) => void;
-  onUpdateStatus: (params: { id: string; status: string; version?: number }) => void;
+  onUpdateStatus: (params: {
+    id: string;
+    status: string;
+    version?: number;
+    rejection_reason?: string;
+  }) => void;
   onDelete: (id: string) => void;
 }
 
@@ -196,21 +202,17 @@ export const QuoteCard = React.memo(function QuoteCard({
                 <CheckCircle2 className="h-3 w-3" />
                 Aprovar
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="gap-1 text-xs text-destructive border-destructive/30"
-                onClick={() =>
+              <RejeitarOrcamentoDialog
+                titulo={quote.title}
+                onRejeitar={motivo =>
                   onUpdateStatus({
                     id: quote.id,
                     status: 'rejected',
                     version: quote.version,
+                    rejection_reason: motivo,
                   })
                 }
-              >
-                <XCircle className="h-3 w-3" />
-                Rejeitar
-              </Button>
+              />
             </>
           )}
           <AlertDialog>
