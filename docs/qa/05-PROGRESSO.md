@@ -58,8 +58,8 @@ Exemplo:
 - [ ] 035 — Dar à política de segurança do site uma diretiva de script — onda 1 — Média · **APROV**
 - [ ] 036 — Ampliar o detector de segredos e tratar as credenciais já versionadas — onda 1 — Média
 - [ ] 037 — Atualizar a rede de segurança do schema e garantir que ela não envelheça — onda 1 — Alta · **APROV**
-- [ ] 038 — Fazer o portão de CI exigir sucesso, não ausência de falha — onda 1 — Média · **APROV**
-- [ ] 039 — Incluir o gate de migrations e os testes de SQL no portão obrigatório — onda 1 — Alta · **APROV**
+- [x] 038 — Gate de CI exige sucesso, não ausência de falha — onda 1 — **PR #1128**: `ci-gate` agora aprova só `success` e `skipped`; `cancelled` e job sem resultado reprovam. Provado com 5 JSONs de `needs` simulando cada resultado. `actionlint` limpo.
+- [x] 039 — Gate de migrations e testes de SQL no portão obrigatório — onda 1 — **PR #1128**: `ci-gate` passou a depender de `migrations-gate`, `sql-tests`, `deno-tests` e `gen-types-drift`. `security-audit` e `edge-functions-lint` seguem informativos por decisão registrada. `e2e` fica de fora até a etapa 040.
 - [ ] 040 — Tornar os testes de ponta a ponta alcançáveis — onda 1 — Alta · **APROV**
 
 ## Onda 2 — Fluxos principais quebrados

@@ -741,18 +741,46 @@ jobs:
     # Os 3 jobs que eram required checks antes (security-audit e
     # edge-functions-lint são informativos — intencionalmente fora do gate)
     # + GA02: instrução de agente apagada não pode entrar na main por merge.
-    needs: [lint-and-typecheck, test, build, instrucoes-agentes]
+    # Cobertura do portao: o ruleset exige ESTE check, entao o que nao estiver
+    # aqui nao entra na main de forma bloqueante. migrations-gate, sql-tests,
+    # deno-tests e gen-types-drift estavam de fora e passavam verdes com
+    # migration invalida, SQL vermelho ou types.ts fora de sincronia (etapa 039).
+    # security-audit e edge-functions-lint seguem informativos de proposito:
+    # advisory novo nao pode travar merge, e deno lint e ruidoso (decisao do dono).
+    needs:
+      - lint-and-typecheck
+      - test
+      - build
+      - instrucoes-agentes
+      - migrations-gate
+      - sql-tests
+      - deno-tests
+      - gen-types-drift
     if: always()
     steps:
       - name: Check required jobs
         run: |
-          RESULTS='${{ toJSON(needs) }}'
-          FAILED=$(echo "$RESULTS" | grep -c '"result": "failure"' || true)
-          if [ "$FAILED" -gt 0 ]; then
-            echo "Um ou mais jobs obrigatórios falharam."
-            exit 1
-          fi
-          echo "Todos os checks passaram (ou PR é doc-only e os jobs foram pulados)."
+          # Etapa 038: aprovar por AUSENCIA de falha deixava passar `cancelled`.
+          # Agora so success e skipped aprovam; skipped e legitimo para PR doc-only,
+          # que e o caminho de detect-changes -> has-code=false.
+          echo '${{ toJSON(needs) }}' > "$RUNNER_TEMP/needs.json"
+          node -e '
+          const needs = require(process.env.RUNNER_TEMP + "/needs.json");
+          const ok = [];
+          const bad = [];
+          for (const [job, info] of Object.entries(needs)) {
+            const r = info && info.result ? info.result : "sem-resultado";
+            if (r === "success" || r === "skipped") ok.push(job + "=" + r);
+            else bad.push(job + "=" + r);
+          }
+          for (const line of ok) console.log("ok       " + line);
+          for (const line of bad) console.error("::error::job obrigatorio " + line);
+          if (bad.length > 0) {
+            console.error("Reprovado(s): " + bad.join(", ") + ". Nao ha resultado aprovado para estes jobs.");
+            process.exit(1);
+          }
+          console.log("Todos os jobs obrigatorios com resultado aprovado.");
+          '
 
   notify-failure:
     name: Notify on failure
