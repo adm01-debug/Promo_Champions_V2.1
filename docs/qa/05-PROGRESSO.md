@@ -192,7 +192,7 @@ Exemplo:
 - [ ] 157 — Substituir a lista de nomes proibidos de `portfolio_settings` — onda 5 — Baixa · **APROV**
 - [ ] 158 — Fazer o `health` informar a versão em produção — onda 5 — Baixa · **APROV**
 - [ ] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa
-- [ ] 160 — Alinhar a declaração de funções sem JWT com a realidade — onda 5 — Média · **APROV**
+- [x] 160 — Alinhar a declaração de funções sem JWT com a realidade — onda 5 — Média · **APROV**
 - [ ] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV**
 
 ## Onda 6 — Performance e escala
