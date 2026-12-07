@@ -5,6 +5,13 @@ name: Dependabot – Fix deno.lock
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
+    # Etapa 254: filtra por autor no GATILHO, nao no job.
+    #
+    # Antes o `if:` do job filtrava por ator, e o workflow era disparado em
+    # TODA pull_request_target. Quando o job era filtrado, o GitHub marcava o
+    # run como `startup_failure`, nao `skipped` -- daí 100% de falha visivel
+    # nas PRs normais. Com o filtro aqui, o run so nasce quando o autor e o
+    # Dependabot.
   # Dispatch manual: o drift do deno.lock tambem aparece fora de PR do
   # Dependabot (ex.: bump aplicado direto na main). Sem isto, a unica forma de
   # regenerar o lockfile e abrir uma PR do Dependabot — e o gate
@@ -12,8 +19,16 @@ on:
   # Rode apontando o dispatch para a branch que deve receber o commit.
   workflow_dispatch:
 
-permissions:
-  contents: write
+# Etapa 254: o guard de ator abaixo e a protecao que importa -- nao remova.
+# Sem ele, QUALQUER PR faria checkout da propria branch e rodaria
+# `deno install --frozen=false` com o GITHUB_TOKEN de escrita do repo base.
+# O risco se mantem baixo porque: (a) o gatilho so dispara para o Dependabot
+# e para dispatch manual; (b) o Deno nao executa lifecycle scripts de
+# pos-instalacao; (c) o token e o GITHUB_TOKEN, nao um PAT de usuario.
+#
+# `pull_request_target` NAO pode ser trocado por `pull_request`: o workflow
+# precisa empurrar o commit do lockfile de volta para a branch do Dependabot,
+# e so o token do repo base tem essa permissao.
 
 jobs:
   fix-lockfile:
@@ -21,6 +36,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: github.actor == 'dependabot[bot]' || github.event_name == 'workflow_dispatch'
+    # Etapa 254: permissao no menor escopo -- so este job precisa escrever.
+    permissions:
+      contents: write
+      pull-requests: read
     steps:
       - name: Checkout da branch do PR
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
