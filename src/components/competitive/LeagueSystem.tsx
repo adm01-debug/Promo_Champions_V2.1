@@ -8,6 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useUserRoles } from '@/hooks/useUserRoles';
+import { GerenciarLigas } from './GerenciarLigas';
 import {
   useLeagues,
   useLeagueEnrollment,
@@ -29,6 +31,7 @@ const LeagueSystemComponent: FC<LeagueSystemProps> = ({ className }) => {
   const members = data?.filter(m => m.league_id !== null);
   const enrollment = useLeagueEnrollment();
   const joinLeague = useJoinLeague();
+  const { isAdminOrManager } = useUserRoles();
   const salespersonId = enrollment.data?.salespersonId ?? null;
   const starterLeagueId = enrollment.data?.starterLeagueId ?? null;
   const isMember =
@@ -234,6 +237,8 @@ const LeagueSystemComponent: FC<LeagueSystemProps> = ({ className }) => {
           )}
         </CardContent>
       </Card>
+
+      {isAdminOrManager && <GerenciarLigas />}
     </div>
   );
 };

@@ -7,6 +7,7 @@ const mockUseLeagueEnrollment = vi.fn();
 const mockMutate = vi.fn();
 const mockToastError = vi.fn();
 const mockToastSuccess = vi.fn();
+const mockIsAdminOrManager = vi.fn(() => false);
 
 vi.mock('@/hooks/gamification/useLeagues', async importOriginal => {
   const actual = await importOriginal<typeof import('@/hooks/gamification/useLeagues')>();
@@ -15,8 +16,19 @@ vi.mock('@/hooks/gamification/useLeagues', async importOriginal => {
     useLeagues: () => mockUseLeagues(),
     useLeagueEnrollment: () => mockUseLeagueEnrollment(),
     useJoinLeague: () => ({ mutate: mockMutate, isPending: false }),
+    useLeagueCatalog: () => ({ data: [], isLoading: false, isError: false }),
   };
 });
+
+vi.mock('@/hooks/useUserRoles', () => ({
+  useUserRoles: () => ({ isAdminOrManager: mockIsAdminOrManager() }),
+}));
+
+vi.mock('@/hooks/gamification/useManageLeagues', () => ({
+  useCreateLeague: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateLeague: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeleteLeague: () => ({ mutate: vi.fn(), isPending: false }),
+}));
 
 vi.mock('sonner', () => ({
   toast: {
@@ -47,6 +59,8 @@ describe('LeagueSystem', () => {
     mockMutate.mockReset();
     mockToastError.mockReset();
     mockToastSuccess.mockReset();
+    mockIsAdminOrManager.mockReset();
+    mockIsAdminOrManager.mockReturnValue(false);
   });
 
   it('não coloca vendedores sem inscrição na Liga Bronze', () => {
@@ -141,5 +155,18 @@ describe('LeagueSystem', () => {
     mockUseLeagueEnrollment.mockReturnValue(inscricao('a', 'liga-1'));
     render(<LeagueSystem />);
     expect(screen.getByText(/Não foi possível carregar as ligas/)).toBeTruthy();
+  });
+
+  it('admin/gestor vê o painel Gerenciar ligas; vendedor comum não', () => {
+    mockUseLeagues.mockReturnValue({ data: [], isLoading: false, isError: false });
+    mockUseLeagueEnrollment.mockReturnValue(inscricao(null, null));
+
+    const { unmount } = render(<LeagueSystem />);
+    expect(screen.queryByText('Gerenciar ligas')).toBeNull();
+    unmount();
+
+    mockIsAdminOrManager.mockReturnValue(true);
+    render(<LeagueSystem />);
+    expect(screen.getByText('Gerenciar ligas')).toBeTruthy();
   });
 });

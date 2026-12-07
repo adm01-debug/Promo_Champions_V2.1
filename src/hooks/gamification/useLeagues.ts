@@ -69,6 +69,52 @@ export const LEAGUE_CONFIG: Record<
   },
 };
 
+/** Nível (leagues.tier) de cada faixa, o mesmo mapeamento que useLeagues lê da tabela. */
+export const LEAGUE_TIER_NUMBER: Record<LeagueTier, number> = {
+  bronze: 1,
+  silver: 2,
+  gold: 3,
+  diamond: 4,
+  legendary: 5,
+};
+
+export interface LeagueCatalogItem {
+  id: string;
+  name: string;
+  icon: string;
+  tier: number;
+  promotion_slots: number;
+  demotion_slots: number;
+  /** Vendedores inscritos: liga com gente não pode ser apagada (o banco recusa). */
+  member_count: number;
+}
+
+/** Ligas cadastradas, em ordem de nível, com a contagem de inscritos. */
+export function useLeagueCatalog() {
+  return useQuery({
+    queryKey: ['league-catalog'],
+    queryFn: async (): Promise<LeagueCatalogItem[]> => {
+      const { data, error } = await supabase
+        .from('leagues')
+        .select(
+          'id, name, icon, tier, promotion_slots, demotion_slots, league_members(count)'
+        )
+        .order('tier', { ascending: true });
+      if (error) throw error;
+      return (data ?? []).map(l => ({
+        id: l.id,
+        name: l.name,
+        icon: l.icon,
+        tier: l.tier,
+        promotion_slots: l.promotion_slots,
+        demotion_slots: l.demotion_slots,
+        member_count: l.league_members?.[0]?.count ?? 0,
+      }));
+    },
+    staleTime: 60000,
+  });
+}
+
 interface SalespersonRow {
   id: string;
   name: string;
