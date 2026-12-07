@@ -35,11 +35,31 @@ export function useAnalyzeSentiment() {
     },
     onSuccess: data => {
       qc.invalidateQueries({ queryKey: ['sentiment-timeline', data.recording_id] });
+      qc.invalidateQueries({ queryKey: ['call-sentiment-summary', data.recording_id] });
       toast.success(`Sentimento analisado (${data.segments_count} janelas) 📈`);
     },
     onError: e =>
       toast.error(
         `Falha na análise de sentimento: ${e instanceof Error ? e.message : 'erro'}`
       ),
+  });
+}
+
+/** Resumo agregado da gravação (view `call_sentiment_summary`, security_invoker). */
+export function useCallSentimentSummary(recordingId?: string | null) {
+  return useQuery({
+    queryKey: ['call-sentiment-summary', recordingId],
+    enabled: !!recordingId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('call_sentiment_summary')
+        .select(
+          'segments_count, avg_score, avg_score_client, avg_score_salesperson, positive_count, negative_count'
+        )
+        .eq('recording_id', recordingId!)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
   });
 }
