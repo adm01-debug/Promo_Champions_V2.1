@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { chunkedIn } from '@/lib/supabase/chunkedIn';
+import { motivoCanonico } from '@/components/pipeline/motivoDePerda';
 import {
   periodSinceISO,
   type WinLossFilterState,
@@ -38,7 +39,14 @@ export const useFilteredWinLossAnalyses = (filters: WinLossFilterState) =>
 
       const { data, error } = await q;
       if (error) throw error;
-      let rows = (data ?? []) as WLAnalysisRow[];
+      // Perda analisada com a lista antiga ("Preço", "Prazo de entrega"…) entra no
+      // motivo do dono (Valor, Prazo, Atendimento, Desistiu da compra); o banco
+      // não é regravado e texto fora das listas aparece como veio.
+      let rows = ((data ?? []) as WLAnalysisRow[]).map(r =>
+        r.outcome === 'lost'
+          ? { ...r, primary_reason: motivoCanonico(r.primary_reason) }
+          : r
+      );
 
       // Salesperson filter via sales join (small N — client filter to keep query simple)
       if (filters.salespersonIds.length && rows.length) {

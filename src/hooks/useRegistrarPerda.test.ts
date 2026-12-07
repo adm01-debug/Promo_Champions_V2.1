@@ -56,14 +56,14 @@ describe('useRegistrarPerda', () => {
     await act(async () => {
       await result.current.mutateAsync({
         dealId: 'venda-1',
-        motivo: 'Concorrência',
+        motivo: 'Valor',
         concorrente: 'Alfa',
       });
     });
 
     expect(mocks.from).toHaveBeenCalledWith('sales');
     const enviado = primeiroUpdate();
-    expect(enviado.loss_reason).toBe('Concorrência');
+    expect(enviado.loss_reason).toBe('Valor');
     expect(enviado.competitor_name).toBe('Alfa');
     expect(String(enviado.notes).length).toBeGreaterThanOrEqual(10);
     expect(mocks.eq).toHaveBeenCalledWith('id', 'venda-1');
@@ -76,7 +76,7 @@ describe('useRegistrarPerda', () => {
 
     await expect(
       act(async () => {
-        await result.current.mutateAsync({ dealId: 'venda-de-outro', motivo: 'Preço' });
+        await result.current.mutateAsync({ dealId: 'venda-de-outro', motivo: 'Valor' });
       })
     ).rejects.toThrow('SEM_PERMISSAO');
   });
@@ -87,7 +87,7 @@ describe('useRegistrarPerda', () => {
 
     await expect(
       act(async () => {
-        await result.current.mutateAsync({ dealId: 'venda-1', motivo: 'Preço' });
+        await result.current.mutateAsync({ dealId: 'venda-1', motivo: 'Valor' });
       })
     ).rejects.toThrow('SEM_PERMISSAO');
   });
@@ -103,7 +103,7 @@ describe('useRegistrarPerda', () => {
     expect(mocks.from).not.toHaveBeenCalled();
   });
 
-  it('concorrencia sem concorrente nao chega ao banco', async () => {
+  it('motivo da lista antiga (sem par na lista do dono) nao chega ao banco', async () => {
     const { result } = renderHook(() => useRegistrarPerda(), { wrapper });
 
     await expect(
@@ -120,7 +120,7 @@ describe('useRegistrarPerda', () => {
 
     await expect(
       act(async () => {
-        await result.current.mutateAsync({ dealId: 'venda-1', motivo: 'Preço' });
+        await result.current.mutateAsync({ dealId: 'venda-1', motivo: 'Valor' });
       })
     ).rejects.toMatchObject({ message: 'boom' });
   });
@@ -132,13 +132,13 @@ describe('useRegistrarPerda', () => {
     await act(async () => {
       await result.current.mutateAsync({
         dealId: 'venda-1',
-        motivo: 'Preço',
+        motivo: 'Valor',
         notesAtuais: 'Cliente pediu desconto em outubro.',
       });
     });
 
     const enviado = primeiroUpdate();
     expect(String(enviado.notes)).toContain('Cliente pediu desconto em outubro.');
-    expect(String(enviado.notes)).toContain('motivo: Preço');
+    expect(String(enviado.notes)).toContain('motivo: Valor');
   });
 });

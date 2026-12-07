@@ -5,6 +5,7 @@ import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { LOVABLE_AI_CHAT_COMPLETIONS_URL } from '../_shared/ai-gateway.ts';
+import { motivoCanonico } from '../_shared/motivos-de-perda.ts';
 import {
   isLostSaleStatus,
   LOST_SALE_STATUSES,
@@ -237,7 +238,9 @@ Deno.serve(
           ? (new Date(closedAt).getTime() - new Date(s.created_at).getTime()) / 86400000
           : null;
 
-        let primary = outcome === 'lost' ? (s.loss_reason ?? '') : '';
+        // Lista do dono (Valor, Prazo, Atendimento, Desistiu da compra); motivo
+        // gravado com a lista antiga é traduzido, texto desconhecido segue igual.
+        let primary = outcome === 'lost' ? (motivoCanonico(s.loss_reason) ?? '') : '';
         let secondary: string[] = [];
         let competitor = s.competitor_name ?? null;
 

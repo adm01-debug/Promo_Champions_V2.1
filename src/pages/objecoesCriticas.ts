@@ -23,6 +23,8 @@
  * Módulo puro, para ter teste próprio.
  */
 
+import { motivoCanonico } from '@/components/pipeline/motivoDePerda';
+
 export interface VendaPerdida {
   loss_reason: string | null;
   competitor_name: string | null;
@@ -60,6 +62,10 @@ function normalizar(v: string | null): string | null {
 /**
  * Motivos de perda do período, do mais frequente para o menos.
  *
+ * Agrupa pela lista do dono (Valor, Prazo, Atendimento, Desistiu da compra):
+ * perda gravada com a lista antiga ("Preço", "Prazo de entrega"…) é contada no
+ * motivo novo correspondente, sem regravar nada no banco (`motivoCanonico`).
+ *
  * Perda sem motivo registrado não entra: contá-la como "outros" daria peso a
  * uma categoria que não existe, e o percentual dos motivos reais ficaria
  * diluído por falta de preenchimento, não por comportamento do mercado.
@@ -72,7 +78,7 @@ export function motivosDePerda(
   const janela = perdidas.filter(v => naJanela(v.data, agora, dias));
   const porMotivo = new Map<string, number>();
   for (const v of janela) {
-    const m = normalizar(v.loss_reason);
+    const m = motivoCanonico(v.loss_reason);
     if (!m) continue;
     porMotivo.set(m, (porMotivo.get(m) ?? 0) + 1);
   }

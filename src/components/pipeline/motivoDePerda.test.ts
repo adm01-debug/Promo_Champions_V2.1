@@ -1,81 +1,96 @@
 import { describe, it, expect } from 'vitest';
 import {
+  MAPA_MOTIVOS_ANTIGOS,
   MOTIVOS_DE_PERDA,
   montarAtualizacao,
-  pedeConcorrente,
-  pedeDetalhe,
+  motivoCanonico,
   validarRegistroDePerda,
 } from './motivoDePerda';
 
 describe('vocabulario', () => {
-  it('tem "Outro" como ultima opcao', () => {
-    expect(MOTIVOS_DE_PERDA[MOTIVOS_DE_PERDA.length - 1]).toBe('Outro');
+  it('e exatamente a lista do dono, nesta ordem', () => {
+    expect([...MOTIVOS_DE_PERDA]).toEqual([
+      'Valor',
+      'Prazo',
+      'Atendimento',
+      'Desistiu da compra',
+    ]);
   });
 
-  it('pede concorrente so nos dois motivos que citam concorrente', () => {
-    expect(pedeConcorrente('Concorrência')).toBe(true);
-    expect(pedeConcorrente('Comprou de outro fornecedor')).toBe(true);
-    expect(pedeConcorrente('Preço')).toBe(false);
+  it('todo motivo antigo aponta para um motivo da lista nova', () => {
+    for (const novo of Object.values(MAPA_MOTIVOS_ANTIGOS)) {
+      expect(MOTIVOS_DE_PERDA).toContain(novo);
+    }
+  });
+});
+
+describe('motivoCanonico (dados antigos no relatorio)', () => {
+  it('traduz a lista antiga para a nova', () => {
+    expect(motivoCanonico('Preço')).toBe('Valor');
+    expect(motivoCanonico('Sem orçamento')).toBe('Valor');
+    expect(motivoCanonico('Concorrência')).toBe('Valor');
+    expect(motivoCanonico('Comprou de outro fornecedor')).toBe('Valor');
+    expect(motivoCanonico('Prazo de entrega')).toBe('Prazo');
+    expect(motivoCanonico('Sem resposta do cliente')).toBe('Desistiu da compra');
+    expect(motivoCanonico('Decisão interna do cliente')).toBe('Desistiu da compra');
+    expect(motivoCanonico('Produto não atende')).toBe('Desistiu da compra');
   });
 
-  it('pede detalhe so em "Outro"', () => {
-    expect(pedeDetalhe('Outro')).toBe(true);
-    expect(pedeDetalhe('Preço')).toBe(false);
+  it('ignora caixa, acento e espacos', () => {
+    expect(motivoCanonico('  preco ')).toBe('Valor');
+    expect(motivoCanonico('ATENDIMENTO')).toBe('Atendimento');
+  });
+
+  it('mantem o motivo novo como esta', () => {
+    for (const m of MOTIVOS_DE_PERDA) expect(motivoCanonico(m)).toBe(m);
+  });
+
+  it('nao apaga valor desconhecido: devolve o proprio texto', () => {
+    expect(motivoCanonico('Outro')).toBe('Outro');
+    expect(motivoCanonico(' cliente mudou de ramo ')).toBe('cliente mudou de ramo');
+  });
+
+  it('vazio nao vira categoria', () => {
+    expect(motivoCanonico(null)).toBeNull();
+    expect(motivoCanonico('   ')).toBeNull();
   });
 });
 
 describe('validarRegistroDePerda', () => {
-  it('recusa motivo fora do vocabulario', () => {
-    const v = validarRegistroDePerda({ motivo: 'caro demais' });
+  it('motivo e obrigatorio', () => {
+    const v = validarRegistroDePerda({ motivo: '' });
     expect(v.valido).toBe(false);
     expect(v.erros.motivo).toBeDefined();
   });
 
-  it('aceita motivo simples sem campo extra', () => {
-    expect(validarRegistroDePerda({ motivo: 'Preço' })).toEqual({
-      valido: true,
-      erros: {},
-    });
+  it('recusa motivo fora da lista do dono, inclusive os antigos', () => {
+    expect(validarRegistroDePerda({ motivo: 'caro demais' }).valido).toBe(false);
+    expect(validarRegistroDePerda({ motivo: 'Preço' }).valido).toBe(false);
+    expect(validarRegistroDePerda({ motivo: 'Outro' }).valido).toBe(false);
   });
 
-  it('exige concorrente quando o motivo e concorrencia', () => {
-    expect(
-      validarRegistroDePerda({ motivo: 'Concorrência' }).erros.concorrente
-    ).toBeDefined();
-    expect(
-      validarRegistroDePerda({ motivo: 'Concorrência', concorrente: ' X ' }).erros
-        .concorrente
-    ).toBeDefined();
-    expect(
-      validarRegistroDePerda({ motivo: 'Concorrência', concorrente: 'Alfa' }).valido
-    ).toBe(true);
-  });
-
-  it('exige detalhe quando o motivo e Outro', () => {
-    expect(validarRegistroDePerda({ motivo: 'Outro' }).erros.detalhe).toBeDefined();
-    expect(
-      validarRegistroDePerda({ motivo: 'Outro', detalhe: 'ab' }).erros.detalhe
-    ).toBeDefined();
-    expect(
-      validarRegistroDePerda({ motivo: 'Outro', detalhe: 'mudou de ramo' }).valido
-    ).toBe(true);
+  it('aceita cada motivo da lista sem campo extra', () => {
+    for (const motivo of MOTIVOS_DE_PERDA) {
+      expect(validarRegistroDePerda({ motivo })).toEqual({ valido: true, erros: {} });
+    }
   });
 });
 
 describe('montarAtualizacao', () => {
-  it('loss_reason guarda o motivo do vocabulario, nao o texto livre', () => {
-    const a = montarAtualizacao({ motivo: 'Outro', detalhe: 'empresa fechou' });
-    expect(a.loss_reason).toBe('Outro');
-    expect(a.notes).toContain('empresa fechou');
+  it('loss_reason guarda o motivo da lista; texto livre vai para a nota', () => {
+    const a = montarAtualizacao({
+      motivo: 'Atendimento',
+      observacao: 'demorou a responder',
+    });
+    expect(a.loss_reason).toBe('Atendimento');
+    expect(a.notes).toContain('demorou a responder');
   });
 
-  it('grava o concorrente so quando o motivo pede', () => {
+  it('grava o concorrente quando informado, com qualquer motivo', () => {
     expect(
-      montarAtualizacao({ motivo: 'Concorrência', concorrente: 'Alfa' }).competitor_name
+      montarAtualizacao({ motivo: 'Valor', concorrente: ' Alfa ' }).competitor_name
     ).toBe('Alfa');
-    expect(
-      montarAtualizacao({ motivo: 'Preço', concorrente: 'Alfa' }).competitor_name
-    ).toBeNull();
+    expect(montarAtualizacao({ motivo: 'Prazo' }).competitor_name).toBeNull();
   });
 
   it('a nota montada sempre passa do limiar de 10 caracteres do analyze-win-loss', () => {
@@ -87,22 +102,22 @@ describe('montarAtualizacao', () => {
 
   it('acrescenta a nota sem apagar a anterior', () => {
     const a = montarAtualizacao(
-      { motivo: 'Preço' },
+      { motivo: 'Valor' },
       'Cliente pediu desconto em outubro.'
     );
     expect(a.notes.startsWith('Cliente pediu desconto em outubro.')).toBe(true);
-    expect(a.notes).toContain('motivo: Preço');
+    expect(a.notes).toContain('motivo: Valor');
   });
 
   it('nota anterior vazia nao deixa quebra de linha sobrando', () => {
     expect(
-      montarAtualizacao({ motivo: 'Preço' }, '   ').notes.startsWith('Perda registrada')
+      montarAtualizacao({ motivo: 'Valor' }, '   ').notes.startsWith('Perda registrada')
     ).toBe(true);
   });
 
-  it('junta detalhe, concorrente e observacao na mesma nota', () => {
+  it('junta concorrente e observacao na mesma nota', () => {
     const a = montarAtualizacao({
-      motivo: 'Comprou de outro fornecedor',
+      motivo: 'Valor',
       concorrente: 'Beta',
       observacao: 'Fechou por indicação do sócio.',
     });
