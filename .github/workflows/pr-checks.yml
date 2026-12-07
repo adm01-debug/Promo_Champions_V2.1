@@ -190,6 +190,14 @@ jobs:
             node scripts/check-migrations.mjs
           fi
 
+      # Etapa 037: migrations nao replayam e nao ha PITR; supabase/schema.sql e
+      # a unica rede de seguranca. Migration sem schema.sql regenerado envelhece
+      # o arquivo em silencio. Vem dentro do Migrations Gate para nao somar
+      # mais um check obrigatorio ao ruleset.
+      - name: Schema SQL em dia (etapa 037)
+        if: github.event_name == 'pull_request'
+        run: node scripts/db/check-schema-sql-fresh.mjs --base "origin/${{ github.base_ref }}"
+
   # Job próprio, FORA dos required checks do ruleset: npm audit consulta o
   # advisory DB em tempo de execução — um advisory novo ficaria vermelho e,
   # como required, bloquearia todo merge (inclusive a PR do próprio fix).

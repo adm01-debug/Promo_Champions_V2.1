@@ -56,8 +56,8 @@ Exemplo:
 - [ ] 033 — Tirar a chave de serviço do ambiente do job que roda código da PR — onda 1 — Alta · **APROV**
 - [ ] 034 — Decidir o destino da camada de e-mail: configurar ou desligar — onda 1 — Alta · **APROV**
 - [ ] 035 — Dar à política de segurança do site uma diretiva de script — onda 1 — Média · **APROV**
-- [ ] 036 — Ampliar o detector de segredos e tratar as credenciais já versionadas — onda 1 — Média
-- [ ] 037 — Atualizar a rede de segurança do schema e garantir que ela não envelheça — onda 1 — Alta · **APROV**
+- [x] 036 ? Ampliar o detector de segredos e tratar as credenciais j? versionadas ? onda 1 ? M?dia ? **PR #1126**: qualquer JWT com role fora da allowlist reprova, `sb_publishable_*` so em env.ts, allowlist com motivo por entrada; literais reais sairam de `verify-dispatcher-request-id.sh` e `k6-smoke.js`. Provado nos dois sentidos (falha com JWT de teste, passa limpo); 49/49 testes de maintenance; tsc 0. Rotacionar as chaves antigas depende do dono.
+- [x] 037 ? Atualizar a rede de seguran?a do schema e garantir que ela n?o envelhe?a ? onda 1 ? Alta ? **PR #1127**: `supabase/schema.sql` regenerado do banco vivo (era 19 migrations atr?s): 416 tabelas, 419 funcoes, 1007 policies, 399 triggers, 35 views, 1 matview, 1444 indices, 111 enums. Provado aplicando num Postgres do Supabase do zero. Guarda `scripts/db/check-schema-sql-fresh.mjs` no Migrations Gate: migration sem schema.sql regenerado reprova. `npm run schema:regen` para regenerar. PITR/backup continua NAO VERIFICADO.
 - [ ] 038 — Fazer o portão de CI exigir sucesso, não ausência de falha — onda 1 — Média · **APROV**
 - [ ] 039 — Incluir o gate de migrations e os testes de SQL no portão obrigatório — onda 1 — Alta · **APROV**
 - [ ] 040 — Tornar os testes de ponta a ponta alcançáveis — onda 1 — Alta · **APROV**
