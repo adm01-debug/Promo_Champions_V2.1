@@ -7,6 +7,7 @@ import { useSavedFilters } from '@/hooks/useSavedFilters';
 import { Save, Star, Trash2, BookmarkPlus, Filter } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { RenomearFiltroSalvo } from './RenomearFiltroSalvo';
 
 interface SavedFiltersBarProps {
   entityType: string;
@@ -19,7 +20,7 @@ export function SavedFiltersBar({
   currentFilters,
   onApplyFilter,
 }: SavedFiltersBarProps) {
-  const { filters, saveFilter, deleteFilter } = useSavedFilters(entityType);
+  const { filters, saveFilter, updateFilter, deleteFilter } = useSavedFilters(entityType);
   const [newName, setNewName] = useState('');
   const [isDefault, setIsDefault] = useState(false);
   const [open, setOpen] = useState(false);
@@ -55,6 +56,13 @@ export function SavedFiltersBar({
           {filter.is_default && <Star className="h-3 w-3 fill-current" />}
           <Filter className="h-3 w-3" />
           {filter.name}
+          <RenomearFiltroSalvo
+            nomeAtual={filter.name}
+            salvando={updateFilter.isPending}
+            onRenomear={(name, aoConcluir) =>
+              updateFilter.mutate({ id: filter.id, name }, { onSuccess: aoConcluir })
+            }
+          />
           <button
             className="ml-1 hover:text-destructive transition-colors"
             onClick={e => {
