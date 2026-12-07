@@ -424,9 +424,7 @@ export const ConversationalIntelligenceHub = () => {
             </>
           )}
 
-          <div className="mt-12">
-            <ConversationScoreboardPanel />
-          </div>
+          <ConversationScoreboardPanel className="mt-12" />
 
           <div className="h-px bg-white/5 my-12" />
 
