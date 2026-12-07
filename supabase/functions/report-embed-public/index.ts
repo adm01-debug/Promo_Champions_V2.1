@@ -52,21 +52,25 @@ const DEFAULT_VISIBLE_FIELDS: Record<string, string[]> = {
   clients: ["id", "name", "company", "total_value", "created_at"],
 };
 
-interface RateLimitEntry { count: number; resetAt: number; }
-const rateLimit = new Map<string, RateLimitEntry>();
-const RATE_LIMIT_MAX = 60;
-const RATE_LIMIT_WINDOW_MS = 60_000;
-
-function checkRateLimit(token: string): boolean {
-  const now = Date.now();
-  const entry = rateLimit.get(token);
-  if (!entry || entry.resetAt < now) {
-    rateLimit.set(token, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+/**
+ * Etapa 031: o contador viveva em `new Map()`, memoria do isolate. Cada
+ * instancia tinha o seu e o estado sumia no arranque frio, entao o limite real
+ * era N x o configurado. Agora quem conta e a funcao `check_report_embed_rate`,
+ * que grava em tabela: vale para todas as instancias.
+ */
+async function checkRateLimit(
+  admin: ReturnType<typeof createClient>,
+  tokenId: string,
+): Promise<boolean> {
+  const { data, error } = await admin.rpc("check_report_embed_rate", { _token_id: tokenId });
+  if (error) {
+    // Falha do contador nao pode virar liberacao irrestrita nem derrubar um
+    // embed legitimo: registra e segue (o custo de um acesso a mais e menor
+    // que o de um relatorio fora do ar).
+    console.error("check_report_embed_rate falhou", error.message);
     return true;
   }
-  if (entry.count >= RATE_LIMIT_MAX) return false;
-  entry.count++;
-  return true;
+  return data === true;
 }
 
 function pickCorsOrigin(reqOrigin: string | null, allowed: string[]): string {
@@ -142,13 +146,6 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
       });
     }
 
-    if (!checkRateLimit(token)) {
-      return new Response(JSON.stringify({ error: "Rate limit excedido" }), {
-        status: 429,
-        headers: { ...baseCors, "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
-      });
-    }
-
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -183,6 +180,13 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
 
     const allowedOrigins = (tokenRow.allowed_origins ?? []) as string[];
     const corsOrigin = pickCorsOrigin(reqOrigin, allowedOrigins);
+
+    if (!(await checkRateLimit(admin, tokenRow.id as string))) {
+      return new Response(JSON.stringify({ error: "Rate limit excedido" }), {
+        status: 429,
+        headers: { ...baseCors, "Access-Control-Allow-Origin": corsOrigin, "Content-Type": "application/json" },
+      });
+    }
 
     const report = tokenRow.custom_reports as {
       name: string;

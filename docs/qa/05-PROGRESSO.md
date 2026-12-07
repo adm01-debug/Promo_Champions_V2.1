@@ -51,7 +51,7 @@ Exemplo:
 - [ ] 028 — Reduzir o grant anônimo nas tabelas restantes, por lote — onda 1 — Média · **APROV**
 - [x] 029 — Criar o teste que impede o grant anônimo de voltar — onda 1 — Média · **APROV**
 - [ ] 030 — Fazer o relatório público recusar origem fora da lista — onda 1 — Alta · **APROV**
-- [ ] 031 — Tornar o limite do relatório público realmente efetivo — onda 1 — Média · **APROV**
+- [x] 031 — Limite do relatório público vira persistente — onda 1 — **PR #1132**: saiu o `new Map()` (memória do isolate) e entrou a função `check_report_embed_rate`, que grava em `report_embed_rate` chaveada pelo id do token. Migration testada no banco real com ROLLBACK: sequência `PPPBBB` com limite 3 (o 4º já é barrado).
 - [ ] 032 — Parar de mandar o token do relatório na URL — onda 1 — Média · **APROV**
 - [ ] 033 — Tirar a chave de serviço do ambiente do job que roda código da PR — onda 1 — Alta · **APROV**
 - [ ] 034 — Decidir o destino da camada de e-mail: configurar ou desligar — onda 1 — Alta · **APROV**
