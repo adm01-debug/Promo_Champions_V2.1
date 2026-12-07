@@ -156,6 +156,11 @@ remote_checks() {
   echo "[sql-tests] remote — sales_trigger_profile_assertions.sql (triggers redundantes de sales removidos)"
   remote_suite_psql sales_trigger_profile_assertions.sql || rc=1
 
+  # Etapa 239: reabrir e refechar uma venda nao pode abortar a comissao.
+  # Respeita `-- pre-migration:` e pula com aviso ate a migration ser aplicada.
+  echo "[sql-tests] remote — comissao_reabertura_venda_assertions.sql (refechamento nao trava a venda)"
+  remote_suite_psql comissao_reabertura_venda_assertions.sql || rc=1
+
   # As duas abaixo cobram a migration da propria PR: em producao o job do Bitrix24
   # ainda esta agendado e o auto-enroll ainda nao grava a ausencia de regra. Vao
   # por remote_suite_psql para respeitar o marcador `-- pre-migration:` e pular
