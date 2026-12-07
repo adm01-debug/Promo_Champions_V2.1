@@ -150,6 +150,14 @@ jobs:
       - name: Pins de Actions resolvem a tag declarada
         run: node scripts/ci/check-workflow-pins-resolvem.mjs
 
+      # SEC-08: `SUPABASE_SERVICE_ROLE_KEY` cru (createClient direto) bypassa RLS
+      # sem justificativa escrita. O ratchet de scripts/service-role-baseline.json
+      # congela os 103 arquivos legados; funcao nova com a key falha aqui.
+      # Rodava so via `npm run check:service-role` manual — regra sem verificacao
+      # no gate nao impediu nenhum dos achados da auditoria QA (A-36).
+      - name: Service role usage ratchet (SEC-08)
+        run: npm run check:service-role
+
       # gen-migration-probes.test.mjs tem 17 casos verdes na main e nenhum
       # workflow o executava: o harness que rodaria isso (diag-probes-node-test.yml,
       # PR #376) nunca entrou na main, e db-probe.yml só roda o gerador, não o teste.
