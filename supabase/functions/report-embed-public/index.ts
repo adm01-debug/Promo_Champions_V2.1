@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { withRequestId } from "../_shared/request-id.ts";
 
 const baseCors: Record<string, string> = {
@@ -59,7 +59,7 @@ const DEFAULT_VISIBLE_FIELDS: Record<string, string[]> = {
  * que grava em tabela: vale para todas as instancias.
  */
 async function checkRateLimit(
-  admin: ReturnType<typeof createClient>,
+  admin: SupabaseClient,
   tokenId: string,
 ): Promise<boolean> {
   const { data, error } = await admin.rpc("check_report_embed_rate", { _token_id: tokenId });

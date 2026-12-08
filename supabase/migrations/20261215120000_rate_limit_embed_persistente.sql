@@ -23,6 +23,10 @@ CREATE INDEX IF NOT EXISTS idx_report_embed_rate_token_ts
 ALTER TABLE public.report_embed_rate ENABLE ROW LEVEL SECURITY;
 -- Sem policy: estado interno de contagem, acessivel so por service_role
 -- (que bypassa RLS). Nao e dado de usuario.
+-- Revogacao explicita: o schema public concede por default privilege neste
+-- projeto, e a tabela nao deve nem aparecer para anon/authenticated.
+REVOKE ALL ON TABLE public.report_embed_rate FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, DELETE ON TABLE public.report_embed_rate TO service_role;
 
 -- Consome uma vaga da janela e devolve true quando a requisicao e permitida.
 -- Limite e janela vem da propria linha do token, para poder calibrar por link.
