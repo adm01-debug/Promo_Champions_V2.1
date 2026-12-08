@@ -73,4 +73,7 @@ export interface CreateSaleInput {
   closer_id?: string;
   sku?: string;
   is_first_sale?: boolean;
+  // FK para public.territories: e por este vinculo que os gatilhos de conquista
+  // de territorio decidem o dono. Venda sem ele nao conquista nada.
+  territory_id?: string;
 }
