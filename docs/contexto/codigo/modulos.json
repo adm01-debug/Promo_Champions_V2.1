@@ -19459,7 +19459,7 @@
    "modulo": "pages/admin",
    "arquivos": 15,
    "testes": 3,
-   "linhas": 5102,
+   "linhas": 5107,
    "itens_menu": [
     "Admin Race Circuito 🏎️",
     "Análise de Crédito",
@@ -19497,6 +19497,7 @@
    "hooks_locais": [
     "useAsyncReplayQueue",
     "useAuth",
+    "useBitrix24",
     "useCalmMode",
     "useChampionsHistory",
     "useCountUp",
@@ -19593,6 +19594,8 @@
    ],
    "hooks_definidos": [],
    "edges": [
+    "bitrix24-oauth",
+    "bitrix24-sync",
     "dispatch-webhook",
     "edge-retry-threshold-alert",
     "external-db-bridge",
@@ -19607,6 +19610,7 @@
     "access_denied_logs",
     "active_sessions",
     "audit_logs",
+    "bitrix24_sync_logs",
     "call_recording_ingest_jobs",
     "commercial_approval_requests",
     "credit_outbox",

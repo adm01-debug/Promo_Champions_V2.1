@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b696624ce2f1361bfa3cc7107636d773a7ac7adb",
+  "sha": "fe5a551a0be16c5203a5e5b33918a8baf870f2d0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-08 11:50 UTC",
+  "generated_at": "2026-12-08 13:27 UTC",
   "files_total": 4161,
   "code_files": 3776,
-  "code_lines": 539592
+  "code_lines": 539597
  },
  "version": "1.3.2",
- "facts_hash": "ad5c7b2b9849a907",
+ "facts_hash": "e81440c466f1650e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -111882,7 +111882,7 @@
   {
    "module": "src/pages",
    "files": 219,
-   "lines": 50572,
+   "lines": 50577,
    "tables": [
     "achievements",
     "activities",
@@ -294854,7 +294854,7 @@
   },
   "src/pages/admin/AdminConexoesPage.tsx": {
    "path": "src/pages/admin/AdminConexoesPage.tsx",
-   "lines": 135,
+   "lines": 140,
    "exports": [
     "function AdminConexoesPage"
    ],
@@ -322829,10 +322829,19 @@
   }
  },
  "git": {
-  "sha": "b696624ce2f1361bfa3cc7107636d773a7ac7adb",
+  "sha": "fe5a551a0be16c5203a5e5b33918a8baf870f2d0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "fe5a551",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(admin): monta a aba Bitrix24 na tela de conexoes (#1148)",
+    "files": [
+     "src/pages/admin/AdminConexoesPage.tsx"
+    ]
+   },
    {
     "sha": "b696624",
     "date": "2026-12-08",
@@ -323297,17 +323306,6 @@
      "src/pages/Cadencias.test.tsx",
      "src/pages/Cadencias.tsx"
     ]
-   },
-   {
-    "sha": "8004feb",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: tendencia do periodo separa falha de leitura de periodo sem venda (#1067)",
-    "files": [
-     "src/components/dashboard/PeriodTrendChart.test.tsx",
-     "src/components/dashboard/PeriodTrendChart.tsx",
-     "src/hooks/usePeriodTrend.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -323348,6 +323346,10 @@
     2
    ],
    [
+    "src/pages/admin/AdminConexoesPage.tsx",
+    1
+   ],
+   [
     "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql",
     1
    ],
@@ -323385,10 +323387,6 @@
    ],
    [
     "src/lib/cadenciaHorasUteis.test.ts",
-    1
-   ],
-   [
-    "src/lib/cadenciaHorasUteis.ts",
     1
    ]
   ]

@@ -886,6 +886,7 @@
    "hooks": [
     "useAuth",
     "useAutotestSettings",
+    "useBitrix24",
     "useCallback",
     "useContext",
     "useCreateConnection",
@@ -927,6 +928,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useBitrix24",
     "useCreateConnection",
     "useCreateWebhook",
     "useCredentialsSource",
@@ -957,6 +959,7 @@
    "tabelas": [
     "access_denied_logs",
     "active_sessions",
+    "bitrix24_sync_logs",
     "call_recording_ingest_jobs",
     "edge_retry_events",
     "feature_flags",
@@ -984,6 +987,8 @@
     "validate_session"
    ],
    "edges": [
+    "bitrix24-oauth",
+    "bitrix24-sync",
     "dispatch-webhook",
     "edge-retry-threshold-alert",
     "external-db-bridge",
@@ -1005,7 +1010,7 @@
     "sdr",
     "status"
    ],
-   "arquivos_puxados": 75
+   "arquivos_puxados": 77
   },
   {
    "protegida": true,

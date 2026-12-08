@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b696624ce2f1361bfa3cc7107636d773a7ac7adb",
+  "commit": "fe5a551a0be16c5203a5e5b33918a8baf870f2d0",
   "branch": "main",
-  "data_commit": "2026-12-08T11:46:22Z",
+  "data_commit": "2026-12-08T10:05:10-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "fe5a551",
+    "data": "2026-12-08",
+    "assunto": "fix(admin): monta a aba Bitrix24 na tela de conexoes (#1148)"
+   },
    {
     "sha": "b696624",
     "data": "2026-12-08",
@@ -126,11 +131,6 @@
     "sha": "9a79259",
     "data": "2026-12-06",
     "assunto": "fix: roi por vendedor nao mostra numero zerado nem venda apagada (#1071)"
-   },
-   {
-    "sha": "4916ea3",
-    "data": "2026-12-06",
-    "assunto": "fix(edge): relatório agendado só consulta entidade da allowlist (#1061)"
    }
   ],
   "arquivos_mudados_7d": 887,
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4156,
   "arquivos_codigo": 2971,
-  "linhas_codigo": 494753,
+  "linhas_codigo": 494758,
   "rotas": 176,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 219,
-   "linhas": 50572
+   "linhas": 50577
   },
   "src/routes": {
    "arquivos": 5,
@@ -966,9 +966,7 @@
    "whatsapp_template_versions"
   ],
   "rpcs_sem_definicao": [],
-  "componentes_orfaos": [
-   "src/components/admin/connections/Bitrix24Tab.tsx"
-  ],
+  "componentes_orfaos": [],
   "componentes_com_nome_duplicado": [
    "ActivityHeatmap",
    "BIProductCard",

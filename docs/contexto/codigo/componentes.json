@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 1343,
- "orfaos": 1,
+ "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
    "src/components/activities/ActivityHeatmap.tsx",
@@ -711,8 +711,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/admin/connections/ConnectionsOverviewTable.tsx",
@@ -18583,7 +18583,7 @@
     "AdminConexoesPage"
    ],
    "export_default": "AdminConexoesPage",
-   "linhas": 135,
+   "linhas": 140,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],
