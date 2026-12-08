@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (2892)",
    "SQL (805)",
-   "Markdown (255)",
+   "Markdown (256)",
    "JavaScript (81)",
    "JSON (35)",
    "YAML (34)",
@@ -1531,15 +1531,15 @@
    "arquivos_md": 11
   },
   {
+   "pasta": "docs/qa",
+   "arquivos_md": 10
+  },
+  {
    "pasta": "docs/execucao",
    "arquivos_md": 9
   },
   {
    "pasta": "docs/graphify",
-   "arquivos_md": 9
-  },
-  {
-   "pasta": "docs/qa",
    "arquivos_md": 9
   },
   {

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c5eaa0a06cba368bd53483779257751aa6382bff",
+  "sha": "13de340c229155791602fd51c73a16f73181c23b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-08 21:47 UTC",
-  "files_total": 4167,
+  "generated_at": "2026-12-08 23:19 UTC",
+  "files_total": 4168,
   "code_files": 3781,
-  "code_lines": 540352
+  "code_lines": 540359
  },
  "version": "1.3.2",
- "facts_hash": "93e43acf7cf04b74",
+ "facts_hash": "e212b78a82fbeae7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -110889,7 +110889,7 @@
   {
    "module": "src/components",
    "files": 1379,
-   "lines": 211920,
+   "lines": 211927,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -246436,7 +246436,7 @@
   },
   "src/components/admin/AdminQuickLinks.tsx": {
    "path": "src/components/admin/AdminQuickLinks.tsx",
-   "lines": 180,
+   "lines": 187,
    "exports": [
     "function AdminQuickLinks"
    ]
@@ -323307,10 +323307,20 @@
   }
  },
  "git": {
-  "sha": "c5eaa0a06cba368bd53483779257751aa6382bff",
+  "sha": "13de340c229155791602fd51c73a16f73181c23b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "13de340",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(admin): da entrada no Acesso Rapido para as regras de comissao (#1162)",
+    "files": [
+     "docs/qa/06-ROTAS-FORA-DO-MENU.md",
+     "src/components/admin/AdminQuickLinks.tsx"
+    ]
+   },
    {
     "sha": "c5eaa0a",
     "date": "2026-12-08",
@@ -323792,17 +323802,6 @@
      "src/pages/ROIDashboard.test.tsx",
      "src/pages/ROIDashboard.tsx"
     ]
-   },
-   {
-    "sha": "4916ea3",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(edge): relatório agendado só consulta entidade da allowlist (#1061)",
-    "files": [
-     "supabase/functions/scheduled-reports-runner/entidade.ts",
-     "supabase/functions/scheduled-reports-runner/entidade_test.ts",
-     "supabase/functions/scheduled-reports-runner/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -323837,6 +323836,14 @@
    [
     "scripts/service-role-baseline.json",
     2
+   ],
+   [
+    "docs/qa/06-ROTAS-FORA-DO-MENU.md",
+    1
+   ],
+   [
+    "src/components/admin/AdminQuickLinks.tsx",
+    1
    ],
    [
     "docs/qa/08-LINHA-DE-BASE-A11Y.md",
@@ -323876,14 +323883,6 @@
    ],
    [
     "src/components/pipeline/AtRiskDealsPanel.tsx",
-    1
-   ],
-   [
-    "src/components/pipeline/DealPlaybookModal.tsx",
-    1
-   ],
-   [
-    "src/components/pipeline/PipelineHealthScore.tsx",
     1
    ]
   ]

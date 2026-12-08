@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c5eaa0a06cba368bd53483779257751aa6382bff",
+  "commit": "13de340c229155791602fd51c73a16f73181c23b",
   "branch": "main",
-  "data_commit": "2026-12-08T18:39:53-03:00",
+  "data_commit": "2026-12-08T19:53:30-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "13de340",
+    "data": "2026-12-08",
+    "assunto": "feat(admin): da entrada no Acesso Rapido para as regras de comissao (#1162)"
+   },
    {
     "sha": "c5eaa0a",
     "data": "2026-12-08",
@@ -126,18 +131,13 @@
     "sha": "d509ab0",
     "data": "2026-12-06",
     "assunto": "fix(types): remove o bloco graphql_public, que nao existe mais no projeto (#992)"
-   },
-   {
-    "sha": "358f1da",
-    "data": "2026-12-06",
-    "assunto": "fix: gravação de ligação para de vazar entre vendedores (#1075)"
    }
   ],
-  "arquivos_mudados_7d": 771,
+  "arquivos_mudados_7d": 741,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
-    "mudancas": 108
+    "mudancas": 107
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -149,11 +149,11 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 87
+    "mudancas": 88
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 82
+    "mudancas": 81
    },
    {
     "pasta": "src/components/analytics",
@@ -161,11 +161,11 @@
    },
    {
     "pasta": "src/components/win-loss",
-    "mudancas": 69
+    "mudancas": 68
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 66
+    "mudancas": 65
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 52
+    "mudancas": 51
    },
    {
     "pasta": "src/components/pipeline",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/hooks/race",
-    "mudancas": 50
+    "mudancas": 48
    },
    {
     "pasta": "src/components/ui",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -270,10 +270,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/components/dashboard/IntegrationStatusPanel.tsx",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/services/biService.ts",
     "mudancas": 5
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": ".github/workflows/migrations-drift.yml",
     "mudancas": 4
+   },
+   {
+    "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4162,
+  "arquivos_total": 4163,
   "arquivos_codigo": 2976,
-  "linhas_codigo": 495513,
+  "linhas_codigo": 495520,
   "rotas": 176,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -331,7 +331,7 @@
   "testes": 455,
   "workflows": 32,
   "scripts": 80,
-  "docs_md": 255
+  "docs_md": 256
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -604,7 +604,7 @@
   },
   "src/components": {
    "arquivos": 1379,
-   "linhas": 211921
+   "linhas": 211928
   },
   "src/config": {
    "arquivos": 7,

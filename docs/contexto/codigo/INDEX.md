@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c5eaa0a06cba368bd53483779257751aa6382bff` (2026-12-08T18:39:53-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `13de340c229155791602fd51c73a16f73181c23b` (2026-12-08T19:53:30-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2892), SQL (805), Markdown (255), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
+- linguagens: TypeScript (2892), SQL (805), Markdown (256), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4162 |
+| arquivos_total | 4163 |
 | arquivos_codigo | 2976 |
-| linhas_codigo | 495513 |
+| linhas_codigo | 495520 |
 | rotas | 176 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 455 |
 | workflows | 32 |
 | scripts | 80 |
-| docs_md | 255 |
+| docs_md | 256 |
 
 ## Onde ficam as coisas
 - telas: src/pages (170)
@@ -628,8 +628,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29944 nós · 84741 arestas · 1369 comunidades · grafo do commit `c5eaa0a0`
-- comunidades maiores: react (572), schema.sql (560), Parcial (501) (495), CardContent (484), vitest (423), Input (397), getCorsHeaders (346), Badge (327), @tanstack/react-query (324), Parcial (325) (323), button.tsx (320), react-helmet-async (284)
+- 29956 nós · 84754 arestas · 1386 comunidades · grafo do commit `13de340c`
+- comunidades maiores: Button (779), Card (776), react (551), schema.sql (551), Parcial (501) (495), Parcial (325) (323), Badge (284), public (277), @tanstack/react-query (277), getCorsHeaders (257), race/index.ts (237), ui/skeleton.tsx (231)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), CardHeader (src/components/ui/card.tsx), cn() (src/lib/utils.ts), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -637,7 +637,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/integrations/supabase/types.ts (19)
 - package-lock.json (17)
 - package.json (17)
-- docs/qa/05-PROGRESSO.md (12)
+- docs/qa/05-PROGRESSO.md (11)
 - scripts/run-sql-tests.sh (10)
 - src/routes/AppRoutes.tsx (10)
 - CHANGELOG.md (9)
@@ -814,10 +814,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/prod-readiness.md` — Prontidão para produção — Promo_Champions_V2.1 (1065 linhas)
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
-- subpastas de docs/: docs/auditoria (50), docs/estado (19), docs/runbooks (18), docs/agentes (12), docs/decisions (11), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/qa (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (50), docs/estado (19), docs/runbooks (18), docs/agentes (12), docs/decisions (11), docs/reports (11), docs/qa (10), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-08 `13de340` feat(admin): da entrada no Acesso Rapido para as regras de comissao (#1162)
 - 2026-12-08 `c5eaa0a` fix(a11y): devolve o valor ao progresso, resgata o ci:full e a acessibilidade presa na 1107 (#1156)
 - 2026-12-08 `441d222` feat(orders): liga as trilhas de acompanhamento do pedido que ficaram orfas (#1154)
 - 2026-12-08 `98482eb` feat(conversational): cria tarefa a partir do proximo passo da reuniao (#1155)
@@ -832,7 +833,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `6d6fb5f` fix(db): papel anonimo perde escrita e leitura no nucleo de negocio (etapa 025) (#1138)
 - 2026-12-08 `e0c8ac9` fix(embed): contador de visualizacao do relatorio publico passa a ser atomico (etapa 118) (#1136)
 - 2026-12-08 `753a1d3` fix: reabrir e refechar a venda nao pode travar a comissao (A-02 / etapa 239) (#1084)
-- 2026-12-08 `d78877e` fix(db): desbloqueia fila de migrations renomeando duplicata 20261211120000 para 20261211160000 (#1145)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
