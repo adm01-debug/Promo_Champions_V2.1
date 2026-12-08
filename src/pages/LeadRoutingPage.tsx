@@ -28,6 +28,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { RoutingRuleDialog } from '@/components/lead-routing/RoutingRuleDialog';
+import { RoutingPerformanceCard } from '@/components/lead-routing/RoutingPerformanceCard';
+import { CapacityDashboard } from '@/components/lead-routing/CapacityDashboard';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -149,10 +151,15 @@ const LeadRoutingPage = () => {
           </motion.div>
 
           <motion.div variants={itemVariants}>
+            <RoutingPerformanceCard />
+          </motion.div>
+
+          <motion.div variants={itemVariants}>
             <Tabs defaultValue="rules" className="space-y-4">
               <TabsList>
                 <TabsTrigger value="rules">Regras de Distribuição</TabsTrigger>
                 <TabsTrigger value="history">Histórico de Atribuições</TabsTrigger>
+                <TabsTrigger value="capacity">Capacidade do Time</TabsTrigger>
               </TabsList>
 
               <TabsContent value="rules" className="space-y-3">
@@ -275,6 +282,10 @@ const LeadRoutingPage = () => {
                     );
                   })
                 )}
+              </TabsContent>
+
+              <TabsContent value="capacity" className="space-y-3">
+                <CapacityDashboard />
               </TabsContent>
             </Tabs>
           </motion.div>
