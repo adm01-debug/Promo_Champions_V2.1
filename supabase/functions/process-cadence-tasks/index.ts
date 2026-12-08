@@ -6,6 +6,8 @@ import { isInternalServiceRequest } from "../_shared/internal-service-auth.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { isAuthorizedCronJob } from "../_shared/cron-job-auth.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
+import { lerConfigDp } from "../_shared/calendario-horas-uteis.ts";
+import { agendarLote, type LinhaSemAgenda, paraPassos } from "./agendamento.ts";
 
 interface CadenceStep {
   action_type: string;
@@ -91,6 +93,55 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   try {
+    // ── RB-043: antes de reivindicar, para as cadências que venceram (RN-05)
+    //    e agenda os passos em horas úteis. Falha aqui não derruba o envio.
+    let encerradas = 0;
+    const { data: puladas, error: encerrarErr } = await supabase.rpc(
+      "encerrar_cadencias_no_prazo",
+    );
+    if (encerrarErr) {
+      ctx.log("error", "encerrar_cadencias_falhou", { error: encerrarErr.message });
+    } else {
+      encerradas = Number(puladas ?? 0);
+    }
+
+    let agendadas = 0;
+    try {
+      const { data: semAgenda, error: semAgendaErr } = await supabase
+        .from("cadence_tasks")
+        .select(
+          "id, cadence_step:cadence_steps!inner(offset_hours), prospect_cadence:prospect_cadences!inner(started_at, status)",
+        )
+        .eq("status", "pending")
+        .is("scheduled_at", null)
+        .not("cadence_step.offset_hours", "is", null)
+        .eq("prospect_cadence.status", "active")
+        .limit(200);
+      if (semAgendaErr) throw semAgendaErr;
+      const passos = paraPassos((semAgenda ?? []) as unknown as LinhaSemAgenda[]);
+      if (passos.length > 0) {
+        const { agenda, fonte } = await agendarLote(passos, lerConfigDp((k) => Deno.env.get(k)));
+        const gravados = await Promise.all(agenda.map((item) =>
+          supabase.from("cadence_tasks")
+            .update({ scheduled_at: item.scheduled_at, scheduled_date: item.scheduled_date })
+            .eq("id", item.id)
+            .is("scheduled_at", null)
+            .select("id")
+        ));
+        for (const r of gravados) {
+          if (r.error) ctx.log("error", "agendar_passo_falhou", { error: r.error.message });
+          else agendadas += r.data?.length ?? 0;
+        }
+        ctx.log("info", "passos_agendados", { agendadas, fonte_calendario: fonte });
+      }
+    } catch (e) {
+      // DP configurado e fora do ar: espera a próxima rodada em vez de agendar
+      // ignorando feriado.
+      ctx.log("error", "agendar_horas_uteis_falhou", {
+        error: e instanceof Error ? e.message : String(e),
+      });
+    }
+
     const today = toBusinessDate();
 
     // ── Atomic claim: flip status → 'processing' in a single UPDATE, return
@@ -116,7 +167,7 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
 
     if (claimedIds.length === 0) {
       return new Response(
-        JSON.stringify({ ok: true, processed: 0, results: [] }),
+        JSON.stringify({ ok: true, processed: 0, results: [], agendadas, encerradas }),
         { headers: { ...responseCorsHeaders, "Content-Type": "application/json" }, status: 200 },
       );
     }
@@ -244,7 +295,7 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
     ]);
 
     return new Response(
-      JSON.stringify({ ok: true, processed: tasks.length, results }),
+      JSON.stringify({ ok: true, processed: tasks.length, results, agendadas, encerradas }),
       { headers: { ...responseCorsHeaders, "Content-Type": "application/json" }, status: 200 },
     );
   } catch (error) {

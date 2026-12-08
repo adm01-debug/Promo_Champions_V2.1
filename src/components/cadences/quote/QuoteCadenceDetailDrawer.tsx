@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCadenceTasksByEnrollment } from '@/hooks/cadences/useCadenceTasksByEnrollment';
+import { quandoVence } from '@/lib/cadenciaHorasUteis';
 import {
   useCompleteCadenceTask,
   useSkipCadenceTask,
@@ -71,8 +72,12 @@ export function QuoteCadenceDetailDrawer({ row, open, onOpenChange }: Props) {
       (tasks ?? [])
         .filter(t => t.status === 'completed' || t.status === 'skipped')
         .sort((a, b) => {
-          const da = new Date(a.completed_at ?? a.scheduled_date).getTime();
-          const db = new Date(b.completed_at ?? b.scheduled_date).getTime();
+          const da = new Date(
+            a.completed_at ?? a.scheduled_at ?? a.scheduled_date
+          ).getTime();
+          const db = new Date(
+            b.completed_at ?? b.scheduled_at ?? b.scheduled_date
+          ).getTime();
           return db - da;
         }),
     [tasks]
@@ -170,11 +175,7 @@ export function QuoteCadenceDetailDrawer({ row, open, onOpenChange }: Props) {
                                 )}
                                 <div className="flex items-center gap-2 mt-1.5 text-xs text-muted-foreground">
                                   <CalendarClock className="h-3 w-3" />
-                                  <span>
-                                    {format(parseISO(t.scheduled_date), 'dd MMM yyyy', {
-                                      locale: ptBR,
-                                    })}
-                                  </span>
+                                  <span>{quandoVence(t)}</span>
                                 </div>
                               </div>
                             </div>

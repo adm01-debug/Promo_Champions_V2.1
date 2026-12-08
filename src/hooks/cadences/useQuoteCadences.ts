@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { getLocalISODate } from '@/utils/dateHelpers';
+import type { PrioridadeFollowUp } from '@/lib/cadenciaHorasUteis';
 
 export interface QuoteCadenceRow {
   id: string;
@@ -109,10 +110,16 @@ export function useQuoteCadenceStats() {
 export function useEnrollQuoteInCadence() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { quote_id: string; cadence_id: string }) => {
+    mutationFn: async (input: {
+      quote_id: string;
+      cadence_id: string;
+      /** RB-043: escolhe os passos (Alta 4/24/48 h, Média 24/48 h, Baixa 48 h). */
+      prioridade?: PrioridadeFollowUp;
+    }) => {
       const { data, error } = await supabase.rpc('enroll_quote_in_cadence', {
         _quote_id: input.quote_id,
         _cadence_id: input.cadence_id,
+        ...(input.prioridade ? { _prioridade: input.prioridade } : {}),
       });
       if (error) throw error;
       return data as string;

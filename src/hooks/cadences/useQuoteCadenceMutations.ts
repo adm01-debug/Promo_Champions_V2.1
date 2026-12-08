@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { inicioDoExpediente } from '@/lib/cadenciaHorasUteis';
 
 function invalidateQuoteCadences(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: ['quote-cadences'] });
@@ -69,7 +70,13 @@ export function useRescheduleCadenceTask() {
     mutationFn: async ({ taskId, newDate }: { taskId: string; newDate: string }) => {
       const { error } = await supabase
         .from('cadence_tasks')
-        .update({ scheduled_date: newDate, status: 'pending' })
+        .update({
+          scheduled_date: newDate,
+          // RB-043: o dia escolhido vale a partir da abertura do expediente;
+          // sem isso o horário calculado antes (horas úteis) continuaria valendo.
+          scheduled_at: inicioDoExpediente(newDate),
+          status: 'pending',
+        })
         .eq('id', taskId);
       if (error) throw error;
     },

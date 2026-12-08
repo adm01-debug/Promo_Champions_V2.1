@@ -21,6 +21,12 @@ export interface CadenceStep {
   id: string;
   cadence_id: string;
   day_number: number;
+  /** RB-043: prazo em horas úteis desde a matrícula (null = passo em dia). */
+  offset_hours?: number | null;
+  /** RB-043: prioridades do orçamento em que o passo existe (null = todas). */
+  prioridades?: string[] | null;
+  /** RB-043/RN-05: ao vencer, para a cadência. */
+  encerra_cadencia?: boolean;
   action_type: ActionType;
   title: string;
   description: string | null;
