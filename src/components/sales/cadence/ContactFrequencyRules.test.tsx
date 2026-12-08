@@ -57,7 +57,9 @@ describe('ContactFrequencyRules', () => {
     expect(
       screen.getByText(/aplicadas automaticamente no envio das cadências/i)
     ).toBeInTheDocument();
-    expect(screen.queryByText(/ainda não são aplicadas automaticamente/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/ainda não são aplicadas automaticamente/i)
+    ).not.toBeInTheDocument();
   });
 
   it('marca os valores como padrão quando nada foi salvo', () => {
