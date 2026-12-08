@@ -31,6 +31,15 @@ export interface ClientsPage {
   total: number;
 }
 
+/** Relatório devolvido pela ponte `publish-client-to-singu`. */
+export interface ClientImportReport {
+  total: number;
+  published: number;
+  failed: number;
+  skipped: number;
+  failures: { name: string; ok: boolean; status: number; error?: string }[];
+}
+
 export const clientService = {
   async getClients(): Promise<Client[]> {
     const { data, error } = await supabase
@@ -125,6 +134,14 @@ export const clientService = {
     if (error) throw error;
   },
 
+  /**
+   * Publica clientes no Singu, que é a fonte da verdade de empresas e contatos
+   * do ecossistema. Antes isto fazia `insert` em `public.clients` e criava um
+   * cadastro paralelo que divergia do Singu.
+   *
+   * Sem os secrets do Singu a edge function responde 503 e nada é gravado —
+   * falha explícita, para não recriar a cópia local silenciosamente.
+   */
   async importClients(
     records: {
       name: string;
@@ -132,9 +149,27 @@ export const clientService = {
       phone: string | null;
       company: string | null;
     }[]
-  ) {
-    const { error } = await supabase.from('clients').insert(records);
+  ): Promise<ClientImportReport> {
+    if (records.length === 0) {
+      return { total: 0, published: 0, failed: 0, skipped: 0, failures: [] };
+    }
+
+    const { data, error } = await supabase.functions.invoke('publish-client-to-singu', {
+      body: { records },
+    });
     if (error) throw error;
+
+    const report = data as Partial<ClientImportReport> | null;
+    if (!report || typeof report.published !== 'number') {
+      throw new Error('Resposta inválida da ponte de cadastro (publish-client-to-singu)');
+    }
+    return {
+      total: report.total ?? records.length,
+      published: report.published,
+      failed: report.failed ?? 0,
+      skipped: report.skipped ?? 0,
+      failures: report.failures ?? [],
+    };
   },
 
   async getClientsForExport() {
