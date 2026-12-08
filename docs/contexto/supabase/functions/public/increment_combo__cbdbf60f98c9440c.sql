@@ -8,7 +8,8 @@ DECLARE
   v_caller_sp_id uuid;
 BEGIN
   v_caller_sp_id := get_current_salesperson_id();
-  IF v_caller_sp_id != p_salesperson_id AND NOT is_admin_or_manager(auth.uid()) THEN
+  IF NOT is_admin_or_manager(auth.uid())
+     AND (v_caller_sp_id IS NULL OR v_caller_sp_id <> p_salesperson_id) THEN
     RAISE EXCEPTION 'Not authorized';
   END IF;
 

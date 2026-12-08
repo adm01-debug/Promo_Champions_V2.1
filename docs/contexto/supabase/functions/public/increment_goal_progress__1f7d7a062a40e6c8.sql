@@ -10,8 +10,13 @@ DECLARE
 BEGIN
   v_caller_sp_id := get_current_salesperson_id();
   SELECT salesperson_id INTO v_goal_sp_id FROM public.progressive_goals WHERE id = p_goal_id;
-  
-  IF v_caller_sp_id != v_goal_sp_id AND NOT is_admin_or_manager(auth.uid()) THEN
+
+  IF NOT is_admin_or_manager(auth.uid())
+     AND (
+       v_caller_sp_id IS NULL
+       OR v_goal_sp_id IS NULL
+       OR v_caller_sp_id <> v_goal_sp_id
+     ) THEN
     RAISE EXCEPTION 'Not authorized';
   END IF;
 

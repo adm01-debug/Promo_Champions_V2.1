@@ -83241,9 +83241,13 @@
             {
               "file": "supabase/migrations/20261013130000_comissao_regras_e_split_sdr.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "private.handle_sale_commissions"
@@ -83650,7 +83654,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "dbc7d3d1040f49cb",
+        "definition_sha": "10c601d93e8f812b",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -83736,7 +83740,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "50f76322d4306c6d",
+        "definition_sha": "060c1d7e80a8bcd1",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -84164,11 +84168,16 @@
             {
               "file": "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
+            "private.handle_territory_conquest",
             "public.sync_territory_ownership"
           ],
           "triggers": [],
@@ -84746,7 +84755,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "cacf3f6d895735fd",
+        "definition_sha": "7e5faf7cd6c42b09",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -85044,36 +85053,6 @@
         "volatility": "volatile"
       },
       {
-        "args": "user_id uuid, start_date date, end_date date",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "fdae4d89d0b62640",
-        "execute_api_roles": "authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "aggregate_sales_stats",
-        "owner": "postgres",
-        "returns": "TABLE(total_deals integer, total_value numeric, won_deals integer, won_value numeric, win_rate numeric)",
-        "schema": "public",
-        "security_definer": false,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
         "args": "p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_request_id uuid",
         "callers": {
           "code": [
@@ -85287,36 +85266,6 @@
         "volatility": "volatile"
       },
       {
-        "args": "days_old integer",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "f5b2887b6e3ba716",
-        "execute_api_roles": "authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "archive_old_data",
-        "owner": "postgres",
-        "returns": "integer",
-        "schema": "public",
-        "security_definer": false,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
         "args": "_catalog_id uuid, _squad_id uuid, _due_date date, _recurrence text",
         "callers": {
           "code": [
@@ -85409,7 +85358,7 @@
               "hits": 2
             },
             {
-              "file": "supabase/migrations/20261211120000_soft_delete_usa_audit_canonico.sql",
+              "file": "supabase/migrations/20261211160000_soft_delete_usa_audit_canonico.sql",
               "hits": 4
             }
           ],
@@ -85422,8 +85371,11 @@
             "public.clients.audit_business_changes",
             "public.commissions.audit_business_changes",
             "public.orders.audit_business_changes",
+            "public.products.audit_business_changes",
             "public.quotes.audit_business_changes",
             "public.sales.audit_business_changes",
+            "public.suppliers.audit_business_changes",
+            "public.teams.audit_business_changes",
             "public.user_roles.audit_business_changes",
             "public.webhooks.audit_business_changes",
             "public.winloss_webhook_subscriptions.audit_business_changes"
@@ -86376,66 +86328,6 @@
         "volatility": "stable"
       },
       {
-        "args": "p_deal_id uuid",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "c1cc7f52ab34a4b8",
-        "execute_api_roles": "authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "calculate_deal_health_score",
-        "owner": "postgres",
-        "returns": "numeric",
-        "schema": "public",
-        "security_definer": false,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
-        "args": "deal_id uuid",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "cac62426cf4f5dc9",
-        "execute_api_roles": "authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "calculate_deal_probability",
-        "owner": "postgres",
-        "returns": "numeric",
-        "schema": "public",
-        "security_definer": false,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
         "args": "",
         "callers": {
           "code": [
@@ -86500,36 +86392,6 @@
         "name": "calculate_source_roi",
         "owner": "postgres",
         "returns": "TABLE(total_leads bigint, total_revenue numeric, roi_index numeric)",
-        "schema": "public",
-        "security_definer": false,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
-        "args": "p_team_id uuid, p_start_date timestamp without time zone, p_end_date timestamp without time zone",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "f82f87c0ef22e98e",
-        "execute_api_roles": "authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "calculate_team_performance",
-        "owner": "postgres",
-        "returns": "TABLE(user_id uuid, user_email text, deals_count integer, revenue numeric, win_rate numeric, avg_deal_size numeric)",
         "schema": "public",
         "security_definer": false,
         "strict": false,
@@ -87195,36 +87057,6 @@
         "returns": "jsonb",
         "schema": "public",
         "security_definer": true,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
-        "args": "",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=pg_catalog, public, extensions, auth, storage, cron, net, private, vault, pg_temp"
-        ],
-        "definition": null,
-        "definition_sha": "78421bee7a9f9549",
-        "execute_api_roles": "service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "cleanup_deleted_records",
-        "owner": "postgres",
-        "returns": "void",
-        "schema": "public",
-        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -88320,9 +88152,13 @@
             {
               "file": "supabase/migrations/20260420123930_76e7578c-8365-49dc-84a7-448a1307ab4f.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "private.auto_enroll_quote_cadence"
@@ -90229,36 +90065,6 @@
         "volatility": "volatile"
       },
       {
-        "args": "p_user_id uuid, p_periods integer",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "558870c9bff48e6d",
-        "execute_api_roles": "authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "generate_sales_forecast",
-        "owner": "postgres",
-        "returns": "TABLE(period_start date, period_end date, forecasted_revenue numeric, confidence_level text)",
-        "schema": "public",
-        "security_definer": false,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
         "args": "",
         "callers": {
           "code": [
@@ -90928,7 +90734,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 87,
+          "code_total_files": 89,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -90959,6 +90765,7 @@
             "public.update_call_recording_summary",
             "public.update_call_recording_transcript",
             "public.update_client_portfolio_status",
+            "public.update_lead_score",
             "public.update_own_sale",
             "public.user_owns_engagement_contact",
             "public.win_rate_breakdown"
@@ -92630,7 +92437,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "3810cba3256ddf62",
+        "definition_sha": "046095bd2a7178c7",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -92665,7 +92472,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "eab57e0031999c9e",
+        "definition_sha": "bc5ed6e8143251ac",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -92765,7 +92572,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8c0e0740a122e2d4",
+        "definition_sha": "8baf023f61dec07f",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -93007,7 +92814,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 201,
+          "code_total_files": 203,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -93046,6 +92853,7 @@
             "public.transition_sale_status",
             "public.update_call_recording_summary",
             "public.update_client_portfolio_status",
+            "public.update_lead_score",
             "public.user_owns_engagement_contact",
             "public.user_owns_sequence_step",
             "public.win_rate_breakdown"
@@ -93198,7 +93006,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 201,
+          "code_total_files": 203,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -93237,6 +93045,7 @@
             "public.transition_sale_status",
             "public.update_call_recording_summary",
             "public.update_client_portfolio_status",
+            "public.update_lead_score",
             "public.user_owns_engagement_contact",
             "public.user_owns_sequence_step",
             "public.win_rate_breakdown"
@@ -94019,57 +93828,6 @@
         "returns": "uuid",
         "schema": "public",
         "security_definer": true,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
-        "args": "",
-        "callers": {
-          "code": [
-            {
-              "file": "supabase/migrations/20251228000001_add_soft_delete.sql",
-              "hits": 6
-            },
-            {
-              "file": "supabase/migrations/20261001193100_audit_log_canonical.sql",
-              "hits": 1
-            },
-            {
-              "file": "supabase/migrations/20261112140100_activities_remove_triggers_audit_legados.sql",
-              "hits": 1
-            },
-            {
-              "file": "supabase/migrations/20261211120000_soft_delete_usa_audit_canonico.sql",
-              "hits": 4
-            }
-          ],
-          "code_total_files": 4,
-          "cron": [],
-          "db": [],
-          "triggers": [
-            "public.products.audit_soft_delete_products",
-            "public.suppliers.audit_soft_delete_suppliers",
-            "public.teams.audit_soft_delete_teams"
-          ],
-          "views": []
-        },
-        "comment": "superseded por public.audit_log_row_change() (20261001193100)",
-        "config": [
-          "search_path=pg_catalog, public, extensions, auth, storage, cron, net, private, vault, pg_temp"
-        ],
-        "definition": null,
-        "definition_sha": "6cbc0243cd733287",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
-        "is_trigger_fn": true,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "log_soft_delete",
-        "owner": "postgres",
-        "returns": "trigger",
-        "schema": "public",
-        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -95258,41 +95016,6 @@
         "returns": "numeric",
         "schema": "public",
         "security_definer": true,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
-        "args": "_days integer",
-        "callers": {
-          "code": [
-            {
-              "file": "supabase/migrations/20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "0708931819239d69",
-        "execute_api_roles": "authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "reconcile_forecast_accuracy",
-        "owner": "postgres",
-        "returns": "void",
-        "schema": "public",
-        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -98768,36 +98491,6 @@
         "volatility": "volatile"
       },
       {
-        "args": "client_id uuid",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "c2a50dc4d8127c22",
-        "execute_api_roles": "authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "update_client_score",
-        "owner": "postgres",
-        "returns": "void",
-        "schema": "public",
-        "security_definer": false,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
         "args": "",
         "callers": {
           "code": [
@@ -98859,7 +98552,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "4fb4870a88239abf",
+        "definition_sha": "ca10a0b9f9a7f616",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -98870,7 +98563,7 @@
         "owner": "postgres",
         "returns": "void",
         "schema": "public",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -137895,6 +137588,26 @@
         "name": "20261211140000_padroes_winloss_reais",
         "statements": null,
         "version": "20261211140000"
+      },
+      {
+        "name": "20261211160000_soft_delete_usa_audit_canonico",
+        "statements": null,
+        "version": "20261211160000"
+      },
+      {
+        "name": "20261212040000_comissao_idempotente_na_reabertura",
+        "statements": null,
+        "version": "20261212040000"
+      },
+      {
+        "name": "20261214110000_conquista_delega_e_para_de_contar_em_dobro",
+        "statements": null,
+        "version": "20261214110000"
+      },
+      {
+        "name": "20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao",
+        "statements": null,
+        "version": "20261214120000"
       }
     ],
     "policies": [
@@ -159633,11 +159346,11 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER audit_soft_delete_products AFTER UPDATE ON products FOR EACH ROW EXECUTE FUNCTION log_soft_delete()",
-        "events": "UPDATE",
-        "function": "public.log_soft_delete",
+        "definition": "CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON products FOR EACH ROW EXECUTE FUNCTION audit_log_row_change()",
+        "events": "DELETE OR UPDATE",
+        "function": "public.audit_log_row_change",
         "level": "ROW",
-        "name": "audit_soft_delete_products",
+        "name": "audit_business_changes",
         "schema": "public",
         "status": "enabled",
         "table": "products",
@@ -161118,11 +160831,11 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER audit_soft_delete_suppliers AFTER UPDATE ON suppliers FOR EACH ROW EXECUTE FUNCTION log_soft_delete()",
-        "events": "UPDATE",
-        "function": "public.log_soft_delete",
+        "definition": "CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON suppliers FOR EACH ROW EXECUTE FUNCTION audit_log_row_change()",
+        "events": "DELETE OR UPDATE",
+        "function": "public.audit_log_row_change",
         "level": "ROW",
-        "name": "audit_soft_delete_suppliers",
+        "name": "audit_business_changes",
         "schema": "public",
         "status": "enabled",
         "table": "suppliers",
@@ -161272,11 +160985,11 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER audit_soft_delete_teams AFTER UPDATE ON teams FOR EACH ROW EXECUTE FUNCTION log_soft_delete()",
-        "events": "UPDATE",
-        "function": "public.log_soft_delete",
+        "definition": "CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON teams FOR EACH ROW EXECUTE FUNCTION audit_log_row_change()",
+        "events": "DELETE OR UPDATE",
+        "function": "public.audit_log_row_change",
         "level": "ROW",
-        "name": "audit_soft_delete_teams",
+        "name": "audit_business_changes",
         "schema": "public",
         "status": "enabled",
         "table": "teams",

@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-08 16:24 UTC
+
+- **functions** removido (10): `public.aggregate_sales_stats(user_id uuid, start_date date, end_date date)`, `public.archive_old_data(days_old integer)`, `public.calculate_deal_health_score(p_deal_id uuid)`, `public.calculate_deal_probability(deal_id uuid)`, `public.calculate_team_performance(p_team_id uuid, p_start_date timestamp without time zone, p_end_date timestamp without time zone)`, `public.cleanup_deleted_records()`, `public.generate_sales_forecast(p_user_id uuid, p_periods integer)`, `public.log_soft_delete()`, `public.reconcile_forecast_accuracy(_days integer)`, `public.update_client_score(client_id uuid)`
+- **functions** alterado (14): `private.check_is_first_activation(p_client_id uuid, p_sale_id uuid)`, `private.handle_sale_commissions()`, `private.handle_territory_conquest()`, `private.sincronizar_territorio(p_territory_id uuid)`, `public.add_league_weekly_xp(p_salesperson_id uuid, p_xp integer)`, `public.audit_log_row_change()`, `public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid)`, `public.get_current_salesperson_id()`, `public.increment_combo(p_salesperson_id uuid)`, `public.increment_goal_progress(p_goal_id uuid, p_increment integer)`, `public.increment_sales_streak(p_salesperson_id uuid)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.update_lead_score(client_id uuid)`
+- **migrations** adicionado (4): `20261211160000_20261211160000_soft_delete_usa_audit_canonico`, `20261212040000_20261212040000_comissao_idempotente_na_reabertura`, `20261214110000_20261214110000_conquista_delega_e_para_de_contar_em_dobro`, `20261214120000_20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao`
+- **triggers** adicionado (3): `public.products.audit_business_changes`, `public.suppliers.audit_business_changes`, `public.teams.audit_business_changes`
+- **triggers** removido (3): `public.products.audit_soft_delete_products`, `public.suppliers.audit_soft_delete_suppliers`, `public.teams.audit_soft_delete_teams`
+
 ## 2026-12-07 19:48 UTC
 
 - **colunas** adicionado (11): `public.sales_outbox.attempts`, `public.sales_outbox.created_at`, `public.sales_outbox.delivered_at`, `public.sales_outbox.event`, `public.sales_outbox.id`, `public.sales_outbox.last_error`, `public.sales_outbox.next_attempt_at`, `public.sales_outbox.order_id`, `public.sales_outbox.payload`, `public.sales_outbox.status`, `public.sales_outbox.updated_at`

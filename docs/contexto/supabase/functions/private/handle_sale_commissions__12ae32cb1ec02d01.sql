@@ -35,7 +35,7 @@ BEGIN
             END IF;
         END IF;
 
-        -- Regra do closer: específica do vendedor > categoria > faixa > global.
+        -- Regra do closer: especifica do vendedor > categoria > faixa > global.
         -- Faixa: amount dentro de [min_amount, max_amount] quando definidos.
         SELECT id, percentage INTO v_rule_id, v_rule_percentage
         FROM public.commission_rules
@@ -58,9 +58,25 @@ BEGIN
             sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount, status, is_first_sale
         ) VALUES (
             NEW.id, v_target_closer_id, v_rule_id, NEW.amount, v_rule_percentage, v_closer_commission, 'pending', v_is_activation
-        );
+        )
+        ON CONFLICT (sale_id, salesperson_id) DO NOTHING;
 
-        -- Comissão do SDR na ativação: regra resolvida para o SDR, não a do closer.
+        -- Reabertura + refechamento: recalcula o que ainda nao foi pago nem cancelado.
+        UPDATE public.commissions
+           SET rule_id = v_rule_id,
+               base_amount = NEW.amount,
+               percentage = v_rule_percentage,
+               commission_amount = v_closer_commission,
+               is_first_sale = v_is_activation
+         WHERE sale_id = NEW.id
+           AND salesperson_id = v_target_closer_id
+           AND status IN ('pending', 'approved')
+           AND (base_amount IS DISTINCT FROM NEW.amount
+                OR percentage IS DISTINCT FROM v_rule_percentage
+                OR rule_id IS DISTINCT FROM v_rule_id
+                OR is_first_sale IS DISTINCT FROM v_is_activation);
+
+        -- Comissao do SDR na ativacao: regra resolvida para o SDR, nao a do closer.
         IF v_is_activation AND NEW.sdr_id IS NOT NULL AND NEW.sdr_id != v_target_closer_id THEN
             SELECT id, percentage INTO v_sdr_rule_id, v_sdr_rule_percentage
             FROM public.commission_rules
@@ -83,7 +99,20 @@ BEGIN
                 sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount, status, is_first_sale
             ) VALUES (
                 NEW.id, NEW.sdr_id, v_sdr_rule_id, NEW.amount, v_sdr_rule_percentage, v_sdr_commission, 'pending', TRUE
-            );
+            )
+            ON CONFLICT (sale_id, salesperson_id) DO NOTHING;
+
+            UPDATE public.commissions
+               SET rule_id = v_sdr_rule_id,
+                   base_amount = NEW.amount,
+                   percentage = v_sdr_rule_percentage,
+                   commission_amount = v_sdr_commission
+             WHERE sale_id = NEW.id
+               AND salesperson_id = NEW.sdr_id
+               AND status IN ('pending', 'approved')
+               AND (base_amount IS DISTINCT FROM NEW.amount
+                    OR percentage IS DISTINCT FROM v_sdr_rule_percentage
+                    OR rule_id IS DISTINCT FROM v_sdr_rule_id);
         END IF;
     END IF;
     RETURN NEW;

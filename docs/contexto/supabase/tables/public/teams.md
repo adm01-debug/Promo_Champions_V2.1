@@ -108,7 +108,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| audit_soft_delete_teams | AFTER | UPDATE | ROW | enabled | public.log_soft_delete |
+| audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | update_teams_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
