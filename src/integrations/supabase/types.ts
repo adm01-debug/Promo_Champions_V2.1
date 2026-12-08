@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       _internal_secrets: {
@@ -2416,11 +2441,8 @@ export type Database = {
           created_at: string
           day_number: number
           description: string | null
-          encerra_cadencia: boolean
           id: string
           needs_approval: boolean | null
-          offset_hours: number | null
-          prioridades: string[] | null
           singu_variables: Json | null
           step_order: number
           task_type: string | null
@@ -2434,11 +2456,8 @@ export type Database = {
           created_at?: string
           day_number?: number
           description?: string | null
-          encerra_cadencia?: boolean
           id?: string
           needs_approval?: boolean | null
-          offset_hours?: number | null
-          prioridades?: string[] | null
           singu_variables?: Json | null
           step_order?: number
           task_type?: string | null
@@ -2451,11 +2470,8 @@ export type Database = {
           created_at?: string
           day_number?: number
           description?: string | null
-          encerra_cadencia?: boolean
           id?: string
           needs_approval?: boolean | null
-          offset_hours?: number | null
-          prioridades?: string[] | null
           singu_variables?: Json | null
           step_order?: number
           task_type?: string | null
@@ -13680,7 +13696,6 @@ export type Database = {
           next_action_date: string | null
           paused_at: string | null
           paused_reason: string | null
-          prioridade: string | null
           quote_id: string | null
           sale_id: string | null
           salesperson_id: string | null
@@ -13701,7 +13716,6 @@ export type Database = {
           next_action_date?: string | null
           paused_at?: string | null
           paused_reason?: string | null
-          prioridade?: string | null
           quote_id?: string | null
           sale_id?: string | null
           salesperson_id?: string | null
@@ -13721,7 +13735,6 @@ export type Database = {
           next_action_date?: string | null
           paused_at?: string | null
           paused_reason?: string | null
-          prioridade?: string | null
           quote_id?: string | null
           sale_id?: string | null
           salesperson_id?: string | null
@@ -14543,7 +14556,6 @@ export type Database = {
           last_synced_at: string | null
           notes: string | null
           pdf_url: string | null
-          prioridade: string | null
           quote_number: string | null
           rejected_at: string | null
           rejection_reason: string | null
@@ -14590,7 +14602,6 @@ export type Database = {
           last_synced_at?: string | null
           notes?: string | null
           pdf_url?: string | null
-          prioridade?: string | null
           quote_number?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
@@ -14636,7 +14647,6 @@ export type Database = {
           last_synced_at?: string | null
           notes?: string | null
           pdf_url?: string | null
-          prioridade?: string | null
           quote_number?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
@@ -16964,6 +16974,57 @@ export type Database = {
           },
         ]
       }
+      sales_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          delivered_at: string | null
+          event: string
+          id: string
+          last_error: string | null
+          next_attempt_at: string
+          order_id: string
+          payload: NonNullable<Json>
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          event?: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          order_id: string
+          payload: NonNullable<Json>
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          event?: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          order_id?: string
+          payload?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_outbox_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales_streaks: {
         Row: {
           current_streak: number
@@ -17089,57 +17150,6 @@ export type Database = {
             columns: ["current_owner_id"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      sales_outbox: {
-        Row: {
-          attempts: number
-          created_at: string
-          delivered_at: string | null
-          event: string
-          id: string
-          last_error: string | null
-          next_attempt_at: string
-          order_id: string
-          payload: NonNullable<Json>
-          status: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          attempts?: number
-          created_at?: string
-          delivered_at?: string | null
-          event?: string
-          id?: string
-          last_error?: string | null
-          next_attempt_at?: string
-          order_id: string
-          payload: NonNullable<Json>
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          attempts?: number
-          created_at?: string
-          delivered_at?: string | null
-          event?: string
-          id?: string
-          last_error?: string | null
-          next_attempt_at?: string
-          order_id?: string
-          payload?: NonNullable<Json>
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "sales_outbox_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -24599,16 +24609,6 @@ export type Database = {
           total_exec_ms: number
         }[]
       }
-      aggregate_sales_stats: {
-        Args: { end_date: string; start_date: string; user_id: string }
-        Returns: {
-          total_deals: number
-          total_value: number
-          win_rate: number
-          won_deals: number
-          won_value: number
-        }[]
-      }
       anonymize_data_subject: {
         Args: {
           p_ip?: string
@@ -24652,7 +24652,6 @@ export type Database = {
       }
       approve_agent_run: { Args: { _run_id: string }; Returns: undefined }
       archive_old_activities: { Args: { p_days_old?: number }; Returns: number }
-      archive_old_data: { Args: { days_old: number }; Returns: number }
       assign_task_to_squad: {
         Args: {
           _catalog_id: string
@@ -24717,13 +24716,6 @@ export type Database = {
         Args: { _owner_id?: string }
         Returns: number
       }
-      bulk_transition_sale_status: {
-        Args: { p_new_status: string; p_sale_ids: string[] }
-        Returns: {
-          p_updated: number
-          p_skipped: Json
-        }
-      }
       bulk_update_deal_stages: {
         Args: { p_deal_ids: string[]; p_new_stage: string }
         Returns: number
@@ -24754,11 +24746,6 @@ export type Database = {
           positive_factors: Json
         }[]
       }
-      calculate_deal_health_score: {
-        Args: { p_deal_id: string }
-        Returns: number
-      }
-      calculate_deal_probability: { Args: { deal_id: string }; Returns: number }
       calculate_lead_distribution: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -24769,17 +24756,6 @@ export type Database = {
           roi_index: number
           total_leads: number
           total_revenue: number
-        }[]
-      }
-      calculate_team_performance: {
-        Args: { p_end_date: string; p_start_date: string; p_team_id: string }
-        Returns: {
-          avg_deal_size: number
-          deals_count: number
-          revenue: number
-          user_email: string
-          user_id: string
-          win_rate: number
         }[]
       }
       canonical_phone_key: { Args: { p_phone: string }; Returns: string }
@@ -24851,10 +24827,6 @@ export type Database = {
         Returns: Json
       }
       claim_winloss_outbox: { Args: { p_limit?: number }; Returns: Json }
-      cleanup_deleted_records: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       cleanup_expired_narrative_cache: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -25005,12 +24977,8 @@ export type Database = {
         }
         Returns: boolean
       }
-      encerrar_cadencias_no_prazo: {
-        Args: { p_agora?: string }
-        Returns: number
-      }
       enroll_quote_in_cadence: {
-        Args: { _cadence_id: string; _prioridade?: string; _quote_id: string }
+        Args: { _cadence_id: string; _quote_id: string }
         Returns: string
       }
       finalize_race_season: { Args: { _season_id: string }; Returns: Json }
@@ -25337,15 +25305,6 @@ export type Database = {
       generate_mfa_backup_codes: {
         Args: Record<PropertyKey, never>
         Returns: string[]
-      }
-      generate_sales_forecast: {
-        Args: { p_periods?: number; p_user_id?: string }
-        Returns: {
-          confidence_level: string
-          forecasted_revenue: number
-          period_end: string
-          period_start: string
-        }[]
       }
       gerar_codigo_sms_mfa: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ab_test_results: {
@@ -25943,10 +25902,6 @@ export type Database = {
         Args: { _contact_id: string; _contact_type: string }
         Returns: number
       }
-      reconcile_forecast_accuracy: {
-        Args: { _days?: number }
-        Returns: undefined
-      }
       record_email_opt_out: {
         Args: {
           _email: string
@@ -26284,7 +26239,6 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      update_client_score: { Args: { client_id: string }; Returns: undefined }
       update_lead_score: { Args: { client_id: string }; Returns: undefined }
       update_own_profile: {
         Args: { p_avatar_url?: string; p_name?: string }
@@ -26577,6 +26531,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       activity_outcome: [
