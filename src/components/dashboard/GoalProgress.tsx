@@ -83,12 +83,21 @@ export const GoalProgress = React.memo(function GoalProgress({
             <div className="relative mb-2">
               {/* Extra glow for progress ring */}
               <div className="absolute inset-0 blur-[80px] opacity-100 bg-primary/80 rounded-full animate-pulse transition-opacity duration-1000 scale-125" />
-              <ProgressRing
-                value={percentage}
-                size={120}
-                strokeWidth={10}
-                variant={variant}
-              />
+              {/* O anel e decorativo (svg aria-hidden); o nome acessivel vem daqui. */}
+              <div
+                role="progressbar"
+                aria-label="Progresso da meta"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(percentage)}
+              >
+                <ProgressRing
+                  value={percentage}
+                  size={120}
+                  strokeWidth={10}
+                  variant={variant}
+                />
+              </div>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span
                   className="text-3xl font-black font-display tracking-tighter text-foreground"

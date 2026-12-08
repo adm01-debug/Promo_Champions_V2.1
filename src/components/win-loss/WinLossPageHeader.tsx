@@ -57,7 +57,7 @@ export function WinLossPageHeader({
                   size="sm"
                   variant="outline"
                   onClick={onCopyDigest}
-                  aria-label="Copiar resumo executivo"
+                  aria-label="Digest — copiar resumo executivo"
                 >
                   <Clipboard className="h-3.5 w-3.5 mr-1.5" />
                   Digest

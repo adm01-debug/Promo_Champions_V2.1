@@ -109,6 +109,7 @@ export const PredictiveRevenueForecast = () => {
                 (forecast?.scenarios.realistic / forecast?.metrics.goal_for_horizon) * 100
               }
               className="h-1.5 bg-primary/10"
+              aria-label="Previsão realizada frente à meta do período"
             />
           </div>
         </div>

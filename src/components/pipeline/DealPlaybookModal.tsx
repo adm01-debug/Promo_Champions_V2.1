@@ -90,7 +90,11 @@ export const DealPlaybookModal = ({
             </span>
             <span className="text-xs font-bold text-primary">{progressPercentage}%</span>
           </div>
-          <Progress value={progressPercentage} className="h-2 bg-primary/10" />
+          <Progress
+            value={progressPercentage}
+            className="h-2 bg-primary/10"
+            aria-label="Progresso do playbook desta negociação"
+          />
         </div>
 
         <ScrollArea className="h-[450px] p-6">
