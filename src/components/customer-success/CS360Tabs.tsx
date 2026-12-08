@@ -7,6 +7,8 @@ import { CS360Trends, type EvolutionData } from './CS360Trends';
 import { CS360Cohorts, type CohortData, type OrdersByStatus } from './CS360Cohorts';
 import { HelpdeskConnectorPanel } from './HelpdeskConnectorPanel';
 import { ExpansionPlaybooksPanel } from './ExpansionPlaybooksPanel';
+import { CS360Whitespace } from './CS360Whitespace';
+import type { WhitespaceAnalysis } from '@/hooks/customer-success/useFilteredCS360Data';
 import { SurveyTriggerDialog } from './SurveyTriggerDialog';
 import type {
   CS360AccountRow,
@@ -50,6 +52,7 @@ interface CS360TabsProps {
   cohortData: CohortData[];
   ordersByStatus: OrdersByStatus[];
   onStatusClick: (status: string) => void;
+  whitespace: WhitespaceAnalysis | null | undefined;
 }
 
 export function CS360Tabs({
@@ -66,6 +69,7 @@ export function CS360Tabs({
   cohortData,
   ordersByStatus,
   onStatusClick,
+  whitespace,
 }: CS360TabsProps) {
   return (
     <>
@@ -410,6 +414,18 @@ export function CS360Tabs({
             )}
           </CardContent>
         </Card>
+
+        <div className="mt-4">
+          {whitespace ? (
+            <CS360Whitespace analysis={whitespace} />
+          ) : (
+            <Card className="glass border-border/50">
+              <CardContent className="py-8 text-center text-sm text-muted-foreground">
+                Sem pedidos no periodo para montar a matriz de cross-sell.
+              </CardContent>
+            </Card>
+          )}
+        </div>
 
         <div className="mt-4">
           <ExpansionPlaybooksPanel />
