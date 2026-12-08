@@ -6,22 +6,22 @@
    "src/pages (170)"
   ],
   "componentes": [
-   "src/components (1156)",
+   "src/components (1157)",
    "src/pages (180)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (511)",
+   "src/hooks (512)",
    "src/components (12)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (57)",
+   "src/lib (58)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (352)",
+   "co-localizado (*.test) (353)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1343)"
+  ".tsx (1344)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(orders): liga as trilhas de acompanhamento do pedido que ficaram orfas (#1154)",
+   "feat(conversational): cria tarefa a partir do proximo passo da reuniao (#1155)",
    "feat(lead-routing): liga exclusao de regras de roteamento que ficou orfa (#1149)",
    "fix(admin): monta a aba Bitrix24 na tela de conexoes (#1148)",
-   "fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)",
-   "fix(cs360): liga a matriz de whitespace que ficou orfa (resgate da #996) (#1147)",
-   "fix(territorios): conquista delega ao nucleo e para de contar o faturamento em dobro (#1093)"
+   "fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

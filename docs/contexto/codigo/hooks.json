@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 531,
+ "total": 532,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -88,7 +88,7 @@
    "hooks_exportados": [
     "useRecordingSummaryDrawer"
    ],
-   "linhas": 138,
+   "linhas": 141,
    "dominio": "components/conversational",
    "tabelas": [],
    "rpcs": [],
@@ -5506,7 +5506,7 @@
    "hooks_exportados": [
     "useOrder"
    ],
-   "linhas": 90,
+   "linhas": 93,
    "dominio": "hooks/orders",
    "tabelas": [
     "order_items",
@@ -5526,6 +5526,29 @@
     "src/hooks/orders/usePurchaseHistory.ts",
     "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "src/pages/OrderDetailPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/orders/useOrderNps.ts",
+   "hooks_exportados": [
+    "useOrderNps"
+   ],
+   "linhas": 52,
+   "dominio": "hooks/orders",
+   "tabelas": [
+    "nps_surveys",
+    "quotes"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/AcompanhamentoPedidoDetalhe.tsx"
    ],
    "coberto_por_testes": 0
   },

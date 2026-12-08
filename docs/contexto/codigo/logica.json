@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 79,
+ "total": 80,
  "por_camada": {
   "config": 4,
   "contexts": 1,
   "integrations": 4,
-  "lib": 57,
+  "lib": 58,
   "python": 3,
   "services": 6,
   "utils": 4
@@ -419,7 +419,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 586,
+   "usado_por": 587,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -1386,7 +1386,7 @@
     "getStage"
    ],
    "export_default": null,
-   "linhas": 241,
+   "linhas": 243,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1397,10 +1397,42 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/orders",
+    "lib/orderTracking"
+   ],
+   "coberto_por_testes": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/orderTracking/trackingState.ts",
+   "camada": "lib",
+   "exports": [
+    "TrackProgress",
+    "TrackingFact",
+    "TrackingInput",
+    "TrackingNps",
+    "deriveTrackingStages",
+    "trackProgress"
+   ],
+   "export_default": null,
+   "linhas": 153,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/orders",
+    "hooks/orders"
+   ],
    "coberto_por_testes": 1,
-   "orfao": true
+   "orfao": false
   },
   {
    "arquivo": "src/lib/pdfExporter.ts",
@@ -2002,7 +2034,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 397,
+   "usado_por": 398,
    "usado_por_modulos": [
     "components/accessibility",
     "components/activities",

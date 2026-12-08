@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5d378d7d4b` · branch `main` · 2026-12-08 14:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `441d222e5e` · branch `main` · 2026-12-08 15:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1519,7 +1519,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `breached` | compara | `src/components/pipeline/SLADashboard.tsx`<br>`src/hooks/useDealSLAs.ts` |
 | `status` | `busy` | compara | `supabase/functions/twilio-call-status/index.ts` |
 | `status` | `canceled` | compara | `supabase/functions/twilio-call-status/index.ts` |
-| `status` | `cancelled` | compara, escreve, filtra | `src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/customer-success/cs360HubUtils.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/components/vendedor/VendedorBottomRow.tsx`<br>… +17 |
+| `status` | `cancelled` | compara, escreve, filtra | `src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/customer-success/cs360HubUtils.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/components/vendedor/VendedorBottomRow.tsx`<br>… +18 |
 | `status` | `churned` | compara | `supabase/functions/customer-success-360/index.ts` |
 | `status` | `closed` | compara | `supabase/migrations/20260105000004_performance_indexes.sql` |
 | `status` | `closed_lost` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
@@ -1532,7 +1532,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `dead` | compara | `src/components/admin/filasTravadas.ts`<br>`src/components/webhooks/FilaDeEventos.tsx`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/useWebhookOutbox.ts`<br>`src/pages/admin/AdminCreditAnalysisPage.tsx` |
 | `status` | `dead_letter` | filtra | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
 | `status` | `dedupe_failed` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `delivered` | compara, escreve, filtra | `src/components/customer-success/cs360HubUtils.ts`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/admin/useFilasTravadas.ts`<br>… +5 |
+| `status` | `delivered` | compara, escreve, filtra | `src/components/customer-success/cs360HubUtils.ts`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/admin/useFilasTravadas.ts`<br>… +6 |
 | `status` | `dismissed` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/components/conversational/CriticalMomentsList.tsx`<br>`src/pages/MomentosCriticos.tsx` |
 | `status` | `done` | escreve | `src/hooks/dialer/usePowerDialer.ts` |
 | `status` | `draft` | compara, escreve | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx`<br>`src/hooks/cadences/useABTests.ts`<br>`src/hooks/useDigitalSignatures.ts`<br>… +2 |
@@ -1594,7 +1594,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `paused` | compara, escreve, filtra | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/sequences/sequenceHelpers.ts`<br>… +4 |
 | `status` | `pedido_nao_encontrado` | compara | `supabase/functions/receive-credit-decision/index.ts` |
 | `status` | `pendente` | compara | `src/components/admin/AdminSystemStatus.tsx` |
-| … +156 linhas — lista completa em `context.json` | | | |
+| … +161 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1814,7 +1814,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | WLGranularity | week \| month | `src/hooks/win-loss/useWinLossViewPrefs.ts` |
 | PrioridadeFollowUp | alta \| media \| baixa | `src/lib/cadenciaHorasUteis.ts` |
 | MarkupTier | excellent \| healthy \| critical \| unknown | `src/lib/markupHelpers.ts` |
-| StageState | done \| current \| pending \| blocked | `src/lib/orderTracking/stages.ts` |
+| StageState | done \| current \| pending \| blocked \| unmonitored | `src/lib/orderTracking/stages.ts` |
 | EASE_F1_BRAKE | 0.16, 1, 0.3, 1 | `src/lib/race/easings.ts` |
 | RiskSeverity | low \| medium \| high \| critical | `src/lib/winloss/atRiskFixtures.ts` |
 | LSEIntensity | light \| strong \| edge | `src/lib/winloss/atRiskFixtures.ts` |
@@ -3176,6 +3176,7 @@ _nenhum item encontrado_
 | `ROTATION_INTERVAL` | `15000` | `src/components/competitive/EnhancedTVMode.tsx` |
 | `XP_PER_LEVEL` | `500` | `src/components/competitive/GamifiedProfile.tsx` |
 | `MAX_BYTES` | `50` | `src/components/conversational/CallRecordingUploader.tsx` |
+| `TASK_TITLE_MAX` | `200` | `src/components/conversational/NextStepsTimeline.tsx` |
 | `ALL_SALESPEOPLE` | `'__all__'` | `src/components/dashboard/FuturisticSpeedometerDashboard.tsx` |
 | `WINDOW_DAYS` | `90` | `src/components/email/RecoveryRateCard.tsx` |
 | `MAX` | `25` | `src/components/lead-routing/CapacityDashboard.tsx` |
@@ -3459,8 +3460,7 @@ _nenhum item encontrado_
 | `HARD_CAP_MS` | `8000` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
 | `FAIL_EVERY` | `7` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
 | `RAND` | `0` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
-| `BATCH_SIZE` | `25` | `supabase/functions/winloss-webhook-drain/index.ts` |
-| … +9 linhas — lista completa em `context.json` | | |
+| … +10 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3885,6 +3885,7 @@ _nenhum item encontrado_
 | 10 | `src/hooks/gamification/usePrizeWheel.ts` |
 | 50 | `src/hooks/gamification/useSalespersonXP.ts` |
 | 1 | `src/hooks/intelligence/useClientIntelligenceAlerts.ts` |
+| 1 | `src/hooks/orders/useOrderNps.ts` |
 | 100 | `src/hooks/orders/useOrderTracking.ts` |
 | 1 | `src/hooks/pipeline-pulse/useQuickAction.ts` |
 | 10 | `src/hooks/race/useGhostCar.ts` |
@@ -4071,8 +4072,7 @@ _nenhum item encontrado_
 | 50 | `supabase/functions/process-scheduled-sends/authz_test.ts` |
 | 50 | `supabase/functions/process-scheduled-sends/index.ts` |
 | 10000 | `supabase/functions/qbr-generator/index.ts` |
-| 200 | `supabase/functions/qbr-scheduler/index.ts` |
-| … +49 linhas — lista completa em `context.json` | |
+| … +50 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4488,7 +4488,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2934 testes em 402 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2947 testes em 403 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4566,6 +4566,7 @@ _nenhum item encontrado_
 | `src/hooks/sales/useContactFrequencyRules.test.tsx` | 11 | parseContactRules / serializeContactRules · retorna null quando não há regras salvas · lê o formato gravado por ContactRulesDialog e completa o que falta com o padrão · ignora valores inválidos no jsonb … |
 | `src/lib/navigationGuard.test.tsx` | 11 | navigationGuard · requestNavigation executa direto sem sujeira · requestNavigation confirma antes de sair com sujeira · requestNavigation bloqueia quando o usuário cancela … |
 | `src/lib/auth/passwordErrorMessages.test.ts` | 11 | classifyPasswordError · returns unknown for null/undefined · detects HIBP leaked password via message · detects HIBP via weak_password code even when message is empty … |
+| `src/lib/orderTracking/trackingState.test.ts` | 11 | deriveTrackingStages · sem eventos, nenhum marco é dado como concluído nem como atual · marcos de produção e financeiro são externos, nunca inventados · usa a primeira data registrada do status para expedição e entrega … |
 | `src/lib/winloss/scenarioChartKey.test.ts` | 11 | buildScenarioChartKey · retorna scenario-empty quando data vazia · retorna scenario-empty quando fitN=0 mesmo com data · retorna scenario-insufficient com fitN < 3 … |
 | `src/pages/cicloDeVendas.test.ts` | 11 | mediaDoPipeline · devolve null sem estagio medido · ignora estagio com zero dia e arredonda a uma casa · comparativoDeEstagios … |
 | `src/services/comboService.test.ts` | 11 | comboService.getComboTier · retorna o maior tier cujo minActions foi atingido · não há gap entre tiers: todo count mapeia para algum tier · comboService.getComboTierIndex … |
@@ -4698,6 +4699,7 @@ _nenhum item encontrado_
 | `src/components/sales/cadence/CadenceReportPanel.test.tsx` | 5 | CadenceReportPanel · busca o período semanal (7 dias) por padrão · sem dados mostra estado vazio honesto e nenhum valor fixo antigo · mostra métricas consolidadas e execução por canal vindas do banco … |
 | `src/components/security/BlockedRegionsPanel.test.tsx` | 5 | BlockedRegionsPanel · sem pais bloqueado, diz que o acesso e liberado · lista os paises bloqueados de verdade, com codigo e motivo · erro de leitura aparece sem derrubar o painel … |
 | `src/components/security/KnownDevices.test.tsx` | 5 | KnownDevices · sai do estado de loading quando não há usuário autenticado · lista dispositivos quando o usuário está autenticado · não atualiza estado quando o componente desmonta durante o fetch … |
+| `src/components/tasks/CreateTaskDialog.test.tsx` | 5 | CreateTaskDialog — opções de responsável · vendedor só pode escolher a si mesmo (a policy recusa outro responsável) · admin/gestor continua vendo todos os vendedores · pré-preenche título e descrição quando vem de um próximo passo da reunião … |
 | `src/config/dominio-publico.test.ts` | 5 | domínio público do app · %s não referencia domínio legado da Lovable · APP_URL padrão é o domínio de produção · canonical, og:url, twitter:url e imagens do index.html usam o domínio de produção … |
 | `src/contexts/DashboardThemeContext.test.tsx` | 5 | DashboardThemeContext · usa cyber como padrão quando não há preferência salva · respeita a preferência salva ao montar · alterna, aplica a classe e grava a preferência para a próxima sessão … |
 | `src/hooks/useCriticalMoments.test.tsx` | 5 | useCriticalMoments · entrega o momento com gravação, vendedor e estado de leitura resolvidos · aplica o filtro de status na consulta em vez de filtrar no cliente · propaga erro de permissão em vez de devolver lista vazia … |
@@ -4790,9 +4792,7 @@ _nenhum item encontrado_
 | `src/components/dashboard/PeriodTrendChart.test.tsx` | 3 | PeriodTrendChart · falha de leitura nao vira  · periodo realmente sem venda continua mostrando o estado vazio |
 | `src/components/deal-intelligence/NextBestActionPanel.test.tsx` | 3 | NextBestActionPanel · mostra estado vazio sem recomendação real (sem texto inventado) · exibe ações e raciocínio vindos de deal_health_scores |
 | `src/components/intelligence/PipelineStrategicReview.test.tsx` | 3 | PipelineStrategicReview · mostra estado vazio sem inspeção nem win rate (sem números inventados) · calcula indicadores a partir da inspeção e do win rate reais |
-| `src/components/pricing/MarginAlertsCard.test.tsx` | 3 | MarginAlertsCard · mostra estado vazio quando não há vendas com markup crítico · lista vendas reais com markup crítico e conta os incidentes |
-| `src/components/pricing/PricingHealthBanner.test.tsx` | 3 | PricingHealthBanner — exportação da auditoria (etapa 103) · exporta resumo, faixas, vendedores e produtos em CSV · exporta apenas o resumo quando o hub não passa os detalhes |
-| … +102 linhas — lista completa em `context.json` | | |
+| … +103 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5301,6 +5301,8 @@ _nenhum item encontrado_
 | notificação, escolher negócio na tabela de cobertura. | `src/lib/a11y/clicavel.ts` |
 | * Limite de markup considerado crítico (espelha classifyMarkup). */ | `src/lib/bi/markupOverviewHelpers.ts` |
 | // Único ponto de saída para logs de aplicação (a regra eslint `no-console` | `src/lib/log/logger.ts` |
+| * Primeira data registrada de cada status — a mesma regra da linha do tempo. */ | `src/lib/orderTracking/trackingState.ts` |
+| * Quantos marcos da trilha estão concluídos, considerando apenas os monitorados. */ | `src/lib/orderTracking/trackingState.ts` |
 | * NÃO reintroduzir `as unknown as T` nas chamadas: a regra | `src/lib/supabase/parseRows.ts` |
 | Validação de dígito verificador de CPF e CNPJ (módulo 11), sem dependência externa. | `src/lib/validators/brDocuments.ts` |
 | * Inclusive lower bound on `risk_score`. Required when included. */ | `src/lib/winloss/atRiskFixtures.ts` |
@@ -5373,6 +5375,4 @@ _nenhum item encontrado_
 | // Contexto: PostgREST (via edge gateway) impõe um limite prático de ~8KB na URL. | `supabase/functions/_shared/chunked-in.ts` |
 | limite e o edge runtime derruba a conexão com | `supabase/functions/_shared/chunked-in.ts` |
 | // Chunk padrão de 100 UUIDs mantém a URL confortavelmente abaixo do limite | `supabase/functions/_shared/chunked-in.ts` |
-| * Se true, executa chunks em paralelo com Promise.all (sem limite). Padrão: false (sequencial, mais gentil com o DB). Preferir maxConcurrency com limite explícito. */ | `supabase/functions/_shared/chunked-in.ts` |
-| * Limite de chunks simultâneos (pool). Tem precedência sobre `parallel` quando > 0. */ | `supabase/functions/_shared/chunked-in.ts` |
-| … +339 linhas — lista completa em `context.json` | |
+| … +341 linhas — lista completa em `context.json` | |

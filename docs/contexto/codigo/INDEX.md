@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5d378d7d4b97fad704e133559b0ddda738dbfb31` (2026-12-08T11:16:35-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `441d222e5e23b5dc31912a31324a057f5d3afb2a` (2026-12-08T11:19:58-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2887), SQL (805), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
+- linguagens: TypeScript (2891), SQL (805), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4156 |
-| arquivos_codigo | 2971 |
-| linhas_codigo | 494830 |
+| arquivos_total | 4160 |
+| arquivos_codigo | 2975 |
+| linhas_codigo | 495335 |
 | rotas | 176 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 172 |
 | modulos | 188 |
-| componentes | 1343 |
-| hooks | 531 |
+| componentes | 1344 |
+| hooks | 532 |
 | edge_functions | 180 |
 | tabelas | 426 |
 | migrations | 779 |
 | cron_jobs | 63 |
-| testes | 454 |
+| testes | 455 |
 | workflows | 32 |
 | scripts | 80 |
 | docs_md | 254 |
 
 ## Onde ficam as coisas
 - telas: src/pages (170)
-- componentes: src/components (1156), src/pages (180), src/contexts (5)
-- hooks: src/hooks (511), src/components (12), src/contexts (6)
-- servicos_logica: src/lib (57), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (352), tests/ (59), outro (19)
+- componentes: src/components (1157), src/pages (180), src/contexts (5)
+- hooks: src/hooks (512), src/components (12), src/contexts (6)
+- servicos_logica: src/lib (58), src/services (6), src/config (4)
+- testes: co-localizado (*.test) (353), tests/ (59), outro (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -84,7 +84,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/coaching | 0 | 0 | 23 | 16 | 5 | 7 |
 | components/competitive | 0 | 0 | 36 | 39 | 0 | 42 |
 | components/conversation-intelligence | 0 | 0 | 6 | 3 | 1 | 1 |
-| components/conversational | 0 | 0 | 61 | 53 | 15 | 25 |
+| components/conversational | 0 | 0 | 61 | 60 | 15 | 29 |
 | components/customer-success | 0 | 0 | 17 | 22 | 8 | 6 |
 | components/dashboard | 0 | 0 | 59 | 111 | 9 | 77 |
 | components/deal-intelligence | 0 | 0 | 48 | 33 | 8 | 20 |
@@ -103,6 +103,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/multichannel | 0 | 0 | 11 | 17 | 3 | 5 |
 | components/navigation | 0 | 0 | 9 | 404 | 35 | 177 |
 | components/nlq | 0 | 0 | 5 | 1 | 1 | 0 |
+| components/orders | 0 | 0 | 5 | 1 | 0 | 3 |
 | components/pipeline | 0 | 0 | 32 | 75 | 3 | 31 |
 | components/pipeline-pulse | 0 | 0 | 7 | 2 | 1 | 1 |
 | components/playbooks | 0 | 0 | 6 | 8 | 0 | 3 |
@@ -149,7 +150,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib | 0 | 0 | 30 | 10 | 2 | 9 |
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
-| pages | 135 | 157 | 168 | 890 | 118 | 313 |
+| pages | 135 | 157 | 168 | 891 | 118 | 313 |
 | pages/admin | 13 | 15 | 15 | 96 | 11 | 53 |
 | services | 0 | 0 | 6 | 0 | 0 | 13 |
 
@@ -627,8 +628,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29901 nós · 84645 arestas · 1395 comunidades · grafo do commit `5d378d7d`
-- comunidades maiores: Card (1126), Button (751), schema.sql (588), Parcial (501) (495), Badge (435), Índice (395), @tanstack/react-query (374), getCorsHeaders (364), lucide-react (327), Parcial (325) (323), public (300), TabsTrigger (272)
+- 29925 nós · 84727 arestas · 1371 comunidades · grafo do commit `441d222e`
+- comunidades maiores: schema.sql (544), Button (504), Parcial (501) (495), CardContent (488), cn (403), PageTransition (327), Parcial (325) (323), Badge (315), getCorsHeaders (311), client.ts (301), public (283), public.sales (247)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), CardHeader (src/components/ui/card.tsx), cn() (src/lib/utils.ts), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -636,7 +637,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/integrations/supabase/types.ts (19)
 - package-lock.json (17)
 - package.json (16)
-- docs/qa/05-PROGRESSO.md (13)
+- docs/qa/05-PROGRESSO.md (12)
 - scripts/run-sql-tests.sh (10)
 - src/routes/AppRoutes.tsx (10)
 - CHANGELOG.md (9)
@@ -816,6 +817,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-08 `441d222` feat(orders): liga as trilhas de acompanhamento do pedido que ficaram orfas (#1154)
+- 2026-12-08 `98482eb` feat(conversational): cria tarefa a partir do proximo passo da reuniao (#1155)
 - 2026-12-08 `5d378d7` feat(lead-routing): liga exclusao de regras de roteamento que ficou orfa (#1149)
 - 2026-12-08 `fe5a551` fix(admin): monta a aba Bitrix24 na tela de conexoes (#1148)
 - 2026-12-08 `b696624` fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)
@@ -829,8 +832,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `753a1d3` fix: reabrir e refechar a venda nao pode travar a comissao (A-02 / etapa 239) (#1084)
 - 2026-12-08 `d78877e` fix(db): desbloqueia fila de migrations renomeando duplicata 20261211120000 para 20261211160000 (#1145)
 - 2026-12-07 `548d9e0` chore: inventario do estado real [auto] (#1144)
-- 2026-12-07 `f2d591b` chore(deps): bump aws-actions/configure-aws-credentials (#1122)
-- 2026-12-07 `330f3bb` chore(deps): bump astral-sh/setup-uv (#1121)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

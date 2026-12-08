@@ -2652,6 +2652,7 @@
   ],
   "src/components/conversational/NextStepsTimeline.tsx": [
    "src/components/conversational/meetingSummaryHelpers.ts",
+   "src/components/tasks/CreateTaskDialog.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx"
   ],
@@ -4857,6 +4858,12 @@
   "src/components/orders/OrderSummaryCard.tsx": [
    "src/components/orders/orderHelpers.ts",
    "src/components/ui/card.tsx"
+  ],
+  "src/components/orders/OrderTrackingBoard.tsx": [
+   "src/components/ui/card.tsx",
+   "src/lib/orderTracking/stages.ts",
+   "src/lib/orderTracking/trackingState.ts",
+   "src/lib/utils.ts"
   ],
   "src/components/orders/orderHelpers.ts": [
    "src/lib/money.ts"
@@ -9236,6 +9243,10 @@
    "src/components/orders/orderHelpers.ts",
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/orders/useOrderNps.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/orderTracking/trackingState.ts"
+  ],
   "src/hooks/orders/useOrderTracking.ts": [
    "src/components/orders/orderHelpers.ts",
    "src/integrations/supabase/client.ts"
@@ -10476,6 +10487,10 @@
   "src/lib/orderTracking/stages.ts": [
    "src/lib/money.ts"
   ],
+  "src/lib/orderTracking/trackingState.ts": [
+   "src/components/orders/orderHelpers.ts",
+   "src/lib/orderTracking/stages.ts"
+  ],
   "src/lib/quoteCadenceExport.ts": [
    "src/hooks/cadences/useQuoteCadences.ts"
   ],
@@ -10597,12 +10612,14 @@
    "src/components/orders/OrderItemsCard.tsx",
    "src/components/orders/OrderStatusTimeline.tsx",
    "src/components/orders/OrderSummaryCard.tsx",
+   "src/components/orders/OrderTrackingBoard.tsx",
    "src/components/orders/orderHelpers.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
-   "src/hooks/orders/useOrder.ts"
+   "src/hooks/orders/useOrder.ts",
+   "src/hooks/orders/useOrderNps.ts"
   ],
   "src/pages/AcompanhamentoPedidos.tsx": [
    "src/components/order-tracking/OrderTrackingCard.tsx",

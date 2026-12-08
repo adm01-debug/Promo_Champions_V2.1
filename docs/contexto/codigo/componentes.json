@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1343,
+ "total": 1344,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -5641,7 +5641,7 @@
     "NextStepsTimeline"
    ],
    "export_default": null,
-   "linhas": 60,
+   "linhas": 76,
    "dominio": "components/conversational",
    "hooks_locais": [],
    "tabelas": [],
@@ -5807,7 +5807,7 @@
     "RecordingSummaryDrawer"
    ],
    "export_default": null,
-   "linhas": 138,
+   "linhas": 141,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useCallRecordings",
@@ -10279,6 +10279,20 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/orders/OrderTrackingBoard.tsx",
+   "exports": [
+    "OrderTrackingBoard"
+   ],
+   "export_default": null,
+   "linhas": 132,
+   "dominio": "components/orders",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -16082,7 +16096,7 @@
     "CreateTaskDialog"
    ],
    "export_default": null,
-   "linhas": 386,
+   "linhas": 390,
    "dominio": "components/tasks",
    "hooks_locais": [
     "useAuth",
@@ -16094,7 +16108,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -16495,7 +16509,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 743,
+   "usado_por": 744,
    "orfao": false
   },
   {
@@ -18531,10 +18545,11 @@
     "AcompanhamentoPedidoDetalhe"
    ],
    "export_default": "AcompanhamentoPedidoDetalhe",
-   "linhas": 152,
+   "linhas": 163,
    "dominio": "pages",
    "hooks_locais": [
-    "useOrder"
+    "useOrder",
+    "useOrderNps"
    ],
    "tabelas": [],
    "edges": [],

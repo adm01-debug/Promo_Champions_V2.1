@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5d378d7d4b97fad704e133559b0ddda738dbfb31",
+  "commit": "441d222e5e23b5dc31912a31324a057f5d3afb2a",
   "branch": "main",
-  "data_commit": "2026-12-08T11:16:35-03:00",
+  "data_commit": "2026-12-08T11:19:58-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "441d222",
+    "data": "2026-12-08",
+    "assunto": "feat(orders): liga as trilhas de acompanhamento do pedido que ficaram orfas (#1154)"
+   },
+   {
+    "sha": "98482eb",
+    "data": "2026-12-08",
+    "assunto": "feat(conversational): cria tarefa a partir do proximo passo da reuniao (#1155)"
+   },
    {
     "sha": "5d378d7",
     "data": "2026-12-08",
@@ -121,19 +131,9 @@
     "sha": "d4aae7a",
     "data": "2026-12-06",
     "assunto": "chore(main): release 1.13.0 (#985)"
-   },
-   {
-    "sha": "e0ce927",
-    "data": "2026-12-06",
-    "assunto": "fix(race): rivalidades voltam a aparecer na arena (#1073)"
-   },
-   {
-    "sha": "871a9b8",
-    "data": "2026-12-06",
-    "assunto": "fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)"
    }
   ],
-  "arquivos_mudados_7d": 877,
+  "arquivos_mudados_7d": 858,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -144,11 +144,11 @@
     "mudancas": 102
    },
    {
-    "pasta": "src/components/admin",
-    "mudancas": 87
+    "pasta": "src/components/conversational",
+    "mudancas": 89
    },
    {
-    "pasta": "src/components/conversational",
+    "pasta": "src/components/admin",
     "mudancas": 87
    },
    {
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/hooks/race",
-    "mudancas": 51
+    "mudancas": 50
    },
    {
     "pasta": "src/components/pipeline",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4156,
-  "arquivos_codigo": 2971,
-  "linhas_codigo": 494830,
+  "arquivos_total": 4160,
+  "arquivos_codigo": 2975,
+  "linhas_codigo": 495335,
   "rotas": 176,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 172,
   "modulos": 188,
-  "componentes": 1343,
-  "hooks": 531,
+  "componentes": 1344,
+  "hooks": 532,
   "edge_functions": 180,
   "tabelas": 426,
   "migrations": 779,
   "cron_jobs": 63,
-  "testes": 454,
+  "testes": 455,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1378,
-   "linhas": 211712
+   "arquivos": 1379,
+   "linhas": 211888
   },
   "src/config": {
    "arquivos": 7,
@@ -619,16 +619,16 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 650,
-   "linhas": 77747
+   "arquivos": 651,
+   "linhas": 77802
   },
   "src/integrations": {
    "arquivos": 5,
    "linhas": 27063
   },
   "src/lib": {
-   "arquivos": 88,
-   "linhas": 9247
+   "arquivos": 90,
+   "linhas": 9510
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 219,
-   "linhas": 50611
+   "linhas": 50622
   },
   "src/routes": {
    "arquivos": 5,

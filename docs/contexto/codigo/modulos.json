@@ -2107,7 +2107,7 @@
    "modulo": "components/conversational",
    "arquivos": 61,
    "testes": 6,
-   "linhas": 6683,
+   "linhas": 6702,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2123,6 +2123,8 @@
     "useCallObjections",
     "useCallQuestions",
     "useCallRecordings",
+    "useCircuitBreaker",
+    "useClients",
     "useCoachingActions",
     "useCoachingLeaderboard",
     "useCoachingProgress",
@@ -2136,6 +2138,7 @@
     "useConversationalIntelligence",
     "useCreateActivitiesFromSummary",
     "useCreateRecordingWithAnalysis",
+    "useCreateTask",
     "useCriticalMoments",
     "useDebouncedValue",
     "useDeleteCompetitor",
@@ -2146,6 +2149,7 @@
     "useExtractCoaching",
     "useExtractCommitteeFromCall",
     "useIdleTimeout",
+    "useIndexEntity",
     "useLiveIntelligenceFeed",
     "useMyCriticalMomentsFeed",
     "useObjectionAnalysis",
@@ -2153,11 +2157,14 @@
     "useQuestionAnalysis",
     "useQuestionAnalysisFeed",
     "useRecordingSummaryDrawer",
+    "useRetryMutation",
+    "useSalesData",
     "useSalespeople",
     "useSalespeopleRanking",
     "useSearchCallLibrary",
     "useSentimentTimeline",
     "useSummarizeRecording",
+    "useSystemSoundSettings",
     "useToast",
     "useTranscribeRecording",
     "useUpdateCoachingAction",
@@ -2199,6 +2206,8 @@
     "call_recording_ingest_jobs",
     "call_recordings",
     "call_sentiment_timeline",
+    "circuit_breaker_events",
+    "clients",
     "coaching_actions",
     "committee_coverage_history",
     "competitor_mentions",
@@ -2210,14 +2219,17 @@
     "sales",
     "sales_enablement_assets",
     "sales_goals",
+    "sales_with_markup",
     "salespeople",
     "salesperson_coaching_aggregates",
+    "tasks",
     "user_roles"
    ],
    "rpcs": [
     "coaching_progress_by_salesperson",
     "create_activities_from_action_items",
     "get_current_salesperson_id",
+    "merge_clients",
     "search_call_library"
    ],
    "buckets": [],
@@ -2252,6 +2264,7 @@
    ],
    "depende_de_modulos": [
     "components/shared",
+    "components/tasks",
     "components/ui",
     "hooks",
     "hooks/conversation-intelligence",
@@ -5502,13 +5515,13 @@
   },
   {
    "modulo": "components/orders",
-   "arquivos": 4,
+   "arquivos": 5,
    "testes": 0,
-   "linhas": 273,
+   "linhas": 405,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
+   "componentes": 4,
    "hooks_locais": [
     "useOrder"
    ],
@@ -5538,13 +5551,15 @@
     "components/order-tracking",
     "components/purchase-intelligence",
     "hooks/orders",
+    "lib/orderTracking",
     "pages",
     "pages/admin"
    ],
    "depende_de_modulos": [
     "components/ui",
     "hooks/orders",
-    "lib"
+    "lib",
+    "lib/orderTracking"
    ],
    "pacotes_externos": [
     "framer-motion",
@@ -8836,7 +8851,7 @@
    "modulo": "components/tasks",
    "arquivos": 8,
    "testes": 1,
-   "linhas": 1876,
+   "linhas": 1880,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8912,6 +8927,7 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/conversational",
     "components/pipeline",
     "pages"
    ],
@@ -14693,30 +14709,34 @@
   },
   {
    "modulo": "hooks/orders",
-   "arquivos": 3,
+   "arquivos": 4,
    "testes": 1,
-   "linhas": 266,
+   "linhas": 321,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
    "hooks_locais": [
     "useOrder",
+    "useOrderNps",
     "useOrderTracking",
     "useOrderTrackingDetail",
     "usePurchaseHistory"
    ],
    "hooks_definidos": [
     "useOrder",
+    "useOrderNps",
     "useOrderTracking",
     "useOrderTrackingDetail",
     "usePurchaseHistory"
    ],
    "edges": [],
    "tabelas": [
+    "nps_surveys",
     "order_items",
     "order_status_events",
-    "orders"
+    "orders",
+    "quotes"
    ],
    "rpcs": [],
    "buckets": [],
@@ -14731,9 +14751,11 @@
    "diretos": {
     "edges": [],
     "tabelas": [
+     "nps_surveys",
      "order_items",
      "order_status_events",
-     "orders"
+     "orders",
+     "quotes"
     ],
     "rpcs": []
    },
@@ -14745,7 +14767,8 @@
    ],
    "depende_de_modulos": [
     "components/orders",
-    "integrations/supabase"
+    "integrations/supabase",
+    "lib/orderTracking"
    ],
    "pacotes_externos": [
     "@tanstack/react-query"
@@ -17123,9 +17146,9 @@
   },
   {
    "modulo": "lib/orderTracking",
-   "arquivos": 1,
-   "testes": 1,
-   "linhas": 241,
+   "arquivos": 2,
+   "testes": 2,
+   "linhas": 396,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17145,8 +17168,12 @@
     "tabelas": [],
     "rpcs": []
    },
-   "importado_por_outros_modulos": [],
+   "importado_por_outros_modulos": [
+    "components/orders",
+    "hooks/orders"
+   ],
    "depende_de_modulos": [
+    "components/orders",
     "lib"
    ],
    "pacotes_externos": [
@@ -17472,7 +17499,7 @@
    "modulo": "pages",
    "arquivos": 168,
    "testes": 33,
-   "linhas": 41925,
+   "linhas": 41936,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -18258,6 +18285,7 @@
     "useOptimizeSendTime",
     "useOrdenacaoPorPedido",
     "useOrder",
+    "useOrderNps",
     "useOrderTracking",
     "useOrderTrackingDetail",
     "useOutboundMessages",
@@ -20284,6 +20312,7 @@
     "useOptimizeSendTime",
     "useOrdenacaoPorPedido",
     "useOrder",
+    "useOrderNps",
     "useOrderTracking",
     "useOrderTrackingDetail",
     "useOutboundMessages",

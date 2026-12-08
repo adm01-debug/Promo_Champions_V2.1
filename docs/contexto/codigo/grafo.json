@@ -1,16 +1,16 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2540,
- "arestas": 10354,
+ "nos": 2543,
+ "arestas": 10365,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 743
+   "importado_por": 744
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 589
+   "importado_por": 590
   },
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 398
+   "importado_por": 399
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
@@ -188,7 +188,6 @@
   "docs/graphify/revisao-20260911/reproduzir.mjs",
   "public/register-sw.js",
   "public/sw.js",
-  "src/lib/orderTracking/stages.ts",
   "supabase/functions/access-denied-alerts/config_guard_test.ts",
   "supabase/functions/aggregate-coaching-scorecard/pontuacao_test.ts",
   "supabase/functions/auto-reassign-inactive/contract_test.ts",
