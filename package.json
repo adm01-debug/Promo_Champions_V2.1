@@ -58,6 +58,7 @@
     "contexto:ia": "node scripts/ai-context/gerar.mjs --out docs/contexto/codigo",
     "contexto:ia:test": "node --test scripts/ai-context/gerar.unit.mjs",
     "ci": "npm run lint && npm run typecheck && npm run security:secrets && npm run graphify:test && npm run test:coverage && npm run build && node scripts/check-bundle-budget.mjs",
+    "ci:full": "npm run ci && npm run test:deno && npm run test:sql",
     "debt:report": "node scripts/debt-report.mjs",
     "automation:doctor": "node scripts/automation.mjs doctor",
     "automation:test": "node scripts/automation.mjs test",

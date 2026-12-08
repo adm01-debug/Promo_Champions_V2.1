@@ -131,7 +131,11 @@ export const DashboardHeader = () => {
             variant="outline"
             size="sm"
             onClick={toggleTheme}
-            aria-label={theme === 'cyber' ? 'Ativar Modo Padrão' : 'Ativar Modo Cyber'}
+            aria-label={
+              theme === 'cyber'
+                ? 'Standard Mode — ativar Modo Padrão'
+                : 'Cyber Mode — ativar Modo Cyber'
+            }
             className={cn(
               'h-9 border-primary/30 text-primary hover:bg-primary/10 text-[10px] font-mono font-bold uppercase tracking-[0.2em]',
               theme === 'cyber'
@@ -150,7 +154,7 @@ export const DashboardHeader = () => {
           <Button
             variant="outline"
             size="sm"
-            aria-label="Ir para Central de Business Intelligence"
+            aria-label="Central BI — ir para Central de Business Intelligence"
             onClick={() => {
               if (salesperson?.role === 'sdr') navigate('/bi-sdr');
               else if (salesperson?.role === 'closer' || salesperson?.role === 'hybrid')
@@ -168,7 +172,9 @@ export const DashboardHeader = () => {
             onClick={handleExportPDF}
             disabled={exporting}
             aria-label={
-              exporting ? 'Gerando relatório...' : 'Exportar relatório mensal para PDF'
+              exporting
+                ? 'Compiling — gerando relatório, aguarde'
+                : 'Export HUD — exportar relatório mensal para PDF'
             }
             className="h-9 bg-primary text-primary-foreground shadow-[0_0_15px_rgba(14,165,233,0.3)] hover:shadow-[0_0_25px_rgba(14,165,233,0.5)] transition-all text-[10px] font-mono font-bold uppercase tracking-[0.2em]"
           >

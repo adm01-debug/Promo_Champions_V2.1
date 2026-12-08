@@ -99,6 +99,7 @@ export function AtRiskDealsPanel() {
             className="hover:bg-primary/10 hover:text-primary hover:scale-110 transition-all duration-200"
             onClick={() => refetch()}
             disabled={isRefetching}
+            aria-label="Recarregar lista de negócios em risco"
           >
             <RefreshCw className={`h-4 w-4 ${isRefetching ? 'animate-spin' : ''}`} />
           </Button>
