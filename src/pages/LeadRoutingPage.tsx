@@ -10,6 +10,7 @@ import {
   useRoutingRules,
   useLeadAssignments,
   useToggleRoutingRule,
+  useDeleteRoutingRule,
   type RoutingRule,
   type LeadAssignment,
 } from '@/hooks/useLeadRoutingEngine';
@@ -22,8 +23,10 @@ import {
   MapPin,
   Plus,
   Pencil,
+  Trash2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { RoutingRuleDialog } from '@/components/lead-routing/RoutingRuleDialog';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { formatDistanceToNow } from 'date-fns';
@@ -58,6 +61,8 @@ const LeadRoutingPage = () => {
   const podeEditar = isAdmin || isManager;
   const [dialogAberto, setDialogAberto] = useState(false);
   const [regraEmEdicao, setRegraEmEdicao] = useState<RoutingRule | null>(null);
+  const [regraParaExcluir, setRegraParaExcluir] = useState<RoutingRule | null>(null);
+  const excluir = useDeleteRoutingRule();
 
   const abrirNova = () => {
     setRegraEmEdicao(null);
@@ -181,6 +186,17 @@ const LeadRoutingPage = () => {
                                     <Pencil className="h-4 w-4" />
                                   </Button>
                                 )}
+                                {podeEditar && (
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8"
+                                    aria-label={`Excluir regra ${r.name}`}
+                                    onClick={() => setRegraParaExcluir(r)}
+                                  >
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                  </Button>
+                                )}
                                 <Switch
                                   checked={r.is_active}
                                   onCheckedChange={c =>
@@ -271,6 +287,24 @@ const LeadRoutingPage = () => {
             regra={regraEmEdicao}
           />
         )}
+
+        <DeleteConfirmDialog
+          open={!!regraParaExcluir}
+          onOpenChange={aberto => !aberto && setRegraParaExcluir(null)}
+          onConfirm={() => {
+            if (!regraParaExcluir) return;
+            excluir.mutate(regraParaExcluir.id, {
+              onSuccess: () => setRegraParaExcluir(null),
+            });
+          }}
+          title="Excluir esta regra de roteamento?"
+          description={
+            regraParaExcluir
+              ? `A regra "${regraParaExcluir.name}" deixa de distribuir novos leads. O hist?rico de atribui??es j? feitas ? mantido.`
+              : ''
+          }
+          isDeleting={excluir.isPending}
+        />
       </PageTransition>
     </>
   );

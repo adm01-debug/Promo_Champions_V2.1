@@ -2,14 +2,25 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Settings2, Filter } from 'lucide-react';
-import { useRoutingRules, useToggleRoutingRule } from '@/hooks/useLeadRoutingEngine';
+import { Settings2, Filter, Trash2 } from 'lucide-react';
+import {
+  useRoutingRules,
+  useToggleRoutingRule,
+  useDeleteRoutingRule,
+} from '@/hooks/useLeadRoutingEngine';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { formatStrategy, strategyTone } from './routingHelpers';
 
 import { formatBRL } from '@/lib/money';
 export function RoutingRulesPanel() {
   const { data: rules, isLoading } = useRoutingRules();
   const toggle = useToggleRoutingRule();
+  const excluir = useDeleteRoutingRule();
+  const [paraExcluir, setParaExcluir] = useState<{ id: string; name: string } | null>(
+    null
+  );
 
   return (
     <Card>
@@ -71,10 +82,37 @@ export function RoutingRulesPanel() {
                 onCheckedChange={v => toggle.mutate({ id: rule.id, is_active: v })}
                 disabled={toggle.isPending}
               />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 shrink-0"
+                aria-label={`Excluir regra ${rule.name}`}
+                onClick={() => setParaExcluir({ id: rule.id, name: rule.name })}
+              >
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
             </div>
           ))
         )}
       </CardContent>
+
+      <DeleteConfirmDialog
+        open={!!paraExcluir}
+        onOpenChange={aberto => !aberto && setParaExcluir(null)}
+        onConfirm={() => {
+          if (!paraExcluir) return;
+          excluir.mutate(paraExcluir.id, {
+            onSuccess: () => setParaExcluir(null),
+          });
+        }}
+        title="Excluir esta regra de roteamento?"
+        description={
+          paraExcluir
+            ? `A regra "${paraExcluir.name}" deixa de distribuir novos leads. O histórico de atribuições já feitas é mantido.`
+            : ''
+        }
+        isDeleting={excluir.isPending}
+      />
     </Card>
   );
 }
