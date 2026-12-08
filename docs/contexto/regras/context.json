@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d78877e73883396c8c76b3b1c105671df9d41250",
+  "sha": "753a1d3f093f63f903e40d11c09b874585c56e62",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-08 09:25 UTC",
-  "files_total": 4146,
-  "code_files": 3761,
-  "code_lines": 537808
+  "generated_at": "2026-12-08 09:30 UTC",
+  "files_total": 4148,
+  "code_files": 3763,
+  "code_lines": 537995
  },
  "version": "1.3.2",
- "facts_hash": "54ccea0ba698c7e2",
+ "facts_hash": "970452bad9f32733",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -437,7 +437,7 @@
   "languages": {
    ".tsx": 1550,
    ".ts": 1330,
-   ".sql": 796,
+   ".sql": 798,
    ".mjs": 75,
    ".js": 6,
    ".py": 5,
@@ -69780,12 +69780,14 @@
    "supabase/migrations/20261211140000_padroes_winloss_reais.sql",
    "supabase/migrations/20261211150000_bulk_transition_sale_status.sql",
    "supabase/migrations/20261211160000_soft_delete_usa_audit_canonico.sql",
+   "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/canonical_role_simulation.sql",
+   "supabase/tests/comissao_reabertura_venda_assertions.sql",
    "supabase/tests/commission_status_transitions_assertions.sql",
    "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -112394,8 +112396,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 772,
-   "lines": 67596,
+   "files": 773,
+   "lines": 67745,
    "tables": [
     "user_permissions_cache"
    ],
@@ -112494,8 +112496,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 21,
-   "lines": 2432,
+   "files": 22,
+   "lines": 2470,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -112506,6 +112508,7 @@
     "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
     "supabase/tests/canonical_post_migration_assertions.sql",
     "supabase/tests/canonical_role_simulation.sql",
+    "supabase/tests/comissao_reabertura_venda_assertions.sql",
     "supabase/tests/commission_status_transitions_assertions.sql",
     "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
     "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -161233,6 +161236,12 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
+    "field": "deal_status",
+    "value": "completed",
+    "kind": "compara"
+   },
+   {
     "file": "tests/a11y/routes.ts",
     "field": "lovable_browser_auth_status",
     "value": "injected",
@@ -206350,7 +206359,8 @@
       "compara:supabase/migrations/20260814190000_fix_broken_sales_triggers.sql",
       "compara:supabase/migrations/20261013130000_comissao_regras_e_split_sdr.sql",
       "compara:supabase/migrations/20261027120000_sales_status_canonizacao_rpcs.sql",
-      "compara:supabase/migrations/20261112190000_feed_batalha_post_unico.sql"
+      "compara:supabase/migrations/20261112190000_feed_batalha_post_unico.sql",
+      "compara:supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql"
      ],
      "won": [
       "escreve:supabase/migrations/20260814190000_fix_broken_sales_triggers.sql",
@@ -319732,6 +319742,17 @@
    "path": "supabase/migrations/20261211160000_soft_delete_usa_audit_canonico.sql",
    "lines": 61
   },
+  "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql": {
+   "path": "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
+   "lines": 149,
+   "status_values": [
+    {
+     "field": "deal_status",
+     "value": "completed",
+     "kind": "compara"
+    }
+   ]
+  },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
    "lines": 30,
@@ -319756,6 +319777,11 @@
    "temporal": [
     "WHERE created_at >= now() - interval '5 minutes';"
    ]
+  },
+  "supabase/tests/comissao_reabertura_venda_assertions.sql": {
+   "path": "supabase/tests/comissao_reabertura_venda_assertions.sql",
+   "lines": 38,
+   "is_test": true
   },
   "supabase/tests/commission_status_transitions_assertions.sql": {
    "path": "supabase/tests/commission_status_transitions_assertions.sql",
@@ -321932,10 +321958,21 @@
   }
  },
  "git": {
-  "sha": "d78877e73883396c8c76b3b1c105671df9d41250",
+  "sha": "753a1d3f093f63f903e40d11c09b874585c56e62",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "753a1d3",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix: reabrir e refechar a venda nao pode travar a comissao (A-02 / etapa 239) (#1084)",
+    "files": [
+     "scripts/run-sql-tests.sh",
+     "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
+     "supabase/tests/comissao_reabertura_venda_assertions.sql"
+    ]
+   },
    {
     "sha": "d78877e",
     "date": "2026-12-08",
@@ -322391,22 +322428,16 @@
      "src/components/activities/FalhaDeLeituraDoPainel.tsx",
      "src/components/activities/paineisDeAtividade.test.tsx"
     ]
-   },
-   {
-    "sha": "7980c09",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: log de atividades separa falha de leitura de dia sem registro (#1053)",
-    "files": [
-     "src/components/activities/ActivityList.test.tsx",
-     "src/components/activities/ActivityList.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     5
+   ],
+   [
+    "scripts/run-sql-tests.sh",
+    2
    ],
    [
     "scripts/service-role-baseline.json",
@@ -322423,6 +322454,14 @@
    [
     "src/services/biService.ts",
     2
+   ],
+   [
+    "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
+    1
+   ],
+   [
+    "supabase/tests/comissao_reabertura_venda_assertions.sql",
+    1
    ],
    [
     "supabase/migrations/20261211160000_soft_delete_usa_audit_canonico.sql",
@@ -322470,18 +322509,6 @@
    ],
    [
     "src/pages/CloserDashboard.test.tsx",
-    1
-   ],
-   [
-    "src/pages/CloserDashboard.tsx",
-    1
-   ],
-   [
-    "src/pages/CloserMetricsError.tsx",
-    1
-   ],
-   [
-    "src/pages/ColdLeadsError.tsx",
     1
    ]
   ]

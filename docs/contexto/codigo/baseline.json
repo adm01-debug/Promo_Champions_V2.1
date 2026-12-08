@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d78877e73883396c8c76b3b1c105671df9d41250",
+  "commit": "753a1d3f093f63f903e40d11c09b874585c56e62",
   "branch": "main",
-  "data_commit": "2026-12-08T06:24:59-03:00",
+  "data_commit": "2026-12-08T06:29:14-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "753a1d3",
+    "data": "2026-12-08",
+    "assunto": "fix: reabrir e refechar a venda nao pode travar a comissao (A-02 / etapa 239) (#1084)"
+   },
    {
     "sha": "d78877e",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "5006eee",
     "data": "2026-12-06",
     "assunto": "fix: notificacoes separa falha de leitura de lista vazia (#1065)"
-   },
-   {
-    "sha": "0bc37fc",
-    "data": "2026-12-06",
-    "assunto": "fix: bi deixa de contar venda excluida como faturamento (#1060)"
    }
   ],
-  "arquivos_mudados_7d": 893,
+  "arquivos_mudados_7d": 895,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 79
+    "mudancas": 78
    },
    {
     "pasta": "src/components/dashboard",
@@ -214,6 +214,10 @@
     "mudancas": 10
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 10
+   },
+   {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 10
    },
@@ -223,10 +227,6 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 9
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4141,
+  "arquivos_total": 4143,
   "arquivos_codigo": 2965,
   "linhas_codigo": 493962,
   "rotas": 176,
@@ -326,9 +326,9 @@
   "hooks": 531,
   "edge_functions": 180,
   "tabelas": 426,
-  "migrations": 772,
+  "migrations": 773,
   "cron_jobs": 63,
-  "testes": 451,
+  "testes": 452,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
