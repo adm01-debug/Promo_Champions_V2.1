@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `be1564ad78ced1bbf68fa071d9db72eb86a9b0d6` (2026-12-08T08:03:13-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b696624ce2f1361bfa3cc7107636d773a7ac7adb` (2026-12-08T11:46:22Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2887), SQL (804), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
+- linguagens: TypeScript (2887), SQL (805), Markdown (254), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4155 |
+| arquivos_total | 4156 |
 | arquivos_codigo | 2971 |
 | linhas_codigo | 494753 |
 | rotas | 176 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 531 |
 | edge_functions | 180 |
 | tabelas | 426 |
-| migrations | 778 |
+| migrations | 779 |
 | cron_jobs | 63 |
 | testes | 454 |
 | workflows | 32 |
@@ -627,8 +627,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29895 nós · 84614 arestas · 1350 comunidades · grafo do commit `be1564ad`
-- comunidades maiores: schema.sql (1257), Card (676), react (502), Parcial (501) (495), public (465), public.sales (442), Índice (395), Input (381), @tanstack/react-query (331), public.register_race_daily_checkin (326), Parcial (325) (325), Button (300)
+- 29901 nós · 84628 arestas · 1407 comunidades · grafo do commit `b696624c`
+- comunidades maiores: react (893), Card (862), Button (801), schema.sql (594), Parcial (501) (495), Badge (434), Índice (395), @tanstack/react-query (354), Parcial (325) (323), getCorsHeaders (302), public (266), public.sales (246)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), CardHeader (src/components/ui/card.tsx), cn() (src/lib/utils.ts), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -816,6 +816,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-08 `b696624` fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)
 - 2026-12-08 `be1564a` fix(cs360): liga a matriz de whitespace que ficou orfa (resgate da #996) (#1147)
 - 2026-12-08 `bb337f4` fix(territorios): conquista delega ao nucleo e para de contar o faturamento em dobro (#1093)
 - 2026-12-08 `321cb70` feat(crm): follow-up de orçamento em horas úteis 4/24/48 h pela prioridade, aviso no 5º dia e parada no 7º (RB-043) — lo
@@ -830,7 +831,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-07 `330f3bb` chore(deps): bump astral-sh/setup-uv (#1121)
 - 2026-12-07 `91f45d4` feat(vendas): venda aprovada vai para o Promo Finance (#1079)
 - 2026-12-07 `3b75ac2` fix: follow-up e closer deixam de mentir quando a leitura falha + soft-delete no audit canonico (#1034 #1057 #1062) (#10
-- 2026-12-07 `a98317b` feat: resgata 12 telas e RPCs sem chamador do agente claude (carga validada) (#1020)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

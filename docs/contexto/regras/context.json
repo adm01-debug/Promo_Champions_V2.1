@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "be1564ad78ced1bbf68fa071d9db72eb86a9b0d6",
+  "sha": "b696624ce2f1361bfa3cc7107636d773a7ac7adb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-08 11:16 UTC",
-  "files_total": 4160,
-  "code_files": 3775,
-  "code_lines": 539383
+  "generated_at": "2026-12-08 11:50 UTC",
+  "files_total": 4161,
+  "code_files": 3776,
+  "code_lines": 539592
  },
  "version": "1.3.2",
- "facts_hash": "244d23975031cd1e",
+ "facts_hash": "ad5c7b2b9849a907",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -437,7 +437,7 @@
   "languages": {
    ".tsx": 1550,
    ".ts": 1336,
-   ".sql": 804,
+   ".sql": 805,
    ".mjs": 75,
    ".js": 6,
    ".py": 5,
@@ -48245,22 +48245,6 @@
     "raises": [],
     "tables": []
    },
-   "calculate_deal_probability": {
-    "args": "deal_id uuid",
-    "returns": "numeric",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE stage_weight NUMERIC; age_days INTEGER; activity_count INTEGER; probability NUMERIC; BEGIN SELECT CASE stage WHEN 'prospecting' THEN 0.1 WHEN 'qualification' THEN 0.25 WHEN 'proposal' THEN 0.50 WHEN 'negotiation' THEN 0.75 WHEN 'closing' THEN 0.90 ELSE 0.05 END, EXTRACT(DAY FROM now() - created_at), (SELECT COUNT(*) FROM activities WHERE activities.deal_id = deals.id) INTO stage_weight, age_days, activity_count FROM deals WHERE id = deal_id; probability := stage_weight * (1 - (age_days::NUMERIC / 365)) * (1 + (activity_count::NUMERIC / 100)); RETURN GREATEST(0, LEAST(1, probability)); END;",
-    "raises": [],
-    "tables": [
-     "activities",
-     "deals",
-     "now",
-     "stage_weight"
-    ]
-   },
    "update_lead_score": {
     "args": "client_id uuid",
     "returns": "void",
@@ -48275,36 +48259,6 @@
      "clients",
      "deals",
      "score"
-    ]
-   },
-   "archive_old_data": {
-    "args": "days_old integer",
-    "returns": "integer",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE archived_count INT; BEGIN WITH archived AS ( UPDATE deals SET deleted_at = NOW() WHERE status = 'lost' AND updated_at < NOW() - (days_old || ' days')::INTERVAL AND deleted_at IS NULL RETURNING id ) SELECT COUNT(*) INTO archived_count FROM archived; RETURN archived_count; END;",
-    "raises": [],
-    "tables": [
-     "archived",
-     "archived_count",
-     "deals"
-    ]
-   },
-   "calculate_team_performance": {
-    "args": "p_team_id uuid, p_start_date timestamp without time zone, p_end_date timestamp without time zone",
-    "returns": "TABLE(user_id uuid, user_email text, deals_count integer, revenue numeric, win_rate numeric, avg_deal_size numeric)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "BEGIN RETURN QUERY SELECT u.id, u.email, COUNT(DISTINCT d.id)::INTEGER, COALESCE(SUM(d.value) FILTER (WHERE d.status = 'won'), 0)::DECIMAL, CASE WHEN COUNT(d.id) > 0 THEN (COUNT(d.id) FILTER (WHERE d.status = 'won')::DECIMAL / COUNT(d.id) * 100) ELSE 0 END::DECIMAL, COALESCE(AVG(d.value) FILTER (WHERE d.status = 'won'), 0)::DECIMAL FROM users u LEFT JOIN team_members tm ON tm.user_id = u.id LEFT JOIN deals d ON d.owner_id = u.id AND d.created_at BETWEEN p_start_date AND p_end_date WHERE tm.team_id = p_team_id GROUP BY u.id, u.email ORDER BY revenue DESC; END;",
-    "raises": [],
-    "tables": [
-     "deals",
-     "team_members",
-     "users"
     ]
    },
    "bulk_update_deal_stages": {
@@ -48333,37 +48287,6 @@
      "activities",
      "activities_archive",
      "archived"
-    ]
-   },
-   "calculate_deal_health_score": {
-    "args": "p_deal_id uuid",
-    "returns": "numeric",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_score DECIMAL := 0; v_age_days INTEGER; v_activity_count INTEGER; v_last_activity_days INTEGER; BEGIN SELECT EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400 INTO v_age_days FROM deals WHERE id = p_deal_id; SELECT COUNT(*) INTO v_activity_count FROM activities WHERE deal_id = p_deal_id; SELECT COALESCE(EXTRACT(EPOCH FROM (NOW() - MAX(created_at))) / 86400, 999) INTO v_last_activity_days FROM activities WHERE deal_id = p_deal_id; v_score := 100; IF v_age_days > 90 THEN v_score := v_score - 20; END IF; IF v_age_days > 180 THEN v_score := v_score - 20; END IF; IF v_last_activity_days > 14 THEN v_score := v_score - 20; END IF; IF v_last_activity_days > 30 THEN v_score := v_score - 20; …",
-    "raises": [],
-    "tables": [
-     "activities",
-     "deals",
-     "v_activity_count",
-     "v_age_days",
-     "v_last_activity_days"
-    ]
-   },
-   "generate_sales_forecast": {
-    "args": "p_user_id uuid DEFAULT NULL::uuid, p_periods integer DEFAULT 3",
-    "returns": "TABLE(period_start date, period_end date, forecasted_revenue numeric, confidence_level text)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_avg_monthly DECIMAL; v_growth_rate DECIMAL; BEGIN SELECT AVG(monthly_revenue), CASE WHEN COUNT(*) > 1 THEN (MAX(monthly_revenue) - MIN(monthly_revenue)) / NULLIF(MIN(monthly_revenue), 0) ELSE 0 END INTO v_avg_monthly, v_growth_rate FROM ( SELECT DATE_TRUNC('month', closed_at) as month, SUM(value) as monthly_revenue FROM deals WHERE status = 'won' AND (p_user_id IS NULL OR owner_id = p_user_id) AND closed_at >= NOW() - INTERVAL '6 months' GROUP BY DATE_TRUNC('month', closed_at) ) recent_months; FOR i IN 1..p_periods LOOP RETURN QUERY SELECT DATE_TRUNC('month', NOW() + (i || ' months')::INTERVAL)::DATE, (DATE_TRUNC('month', NOW() + (i || ' months')::INTERVAL) + INTERVAL '1 month - 1 …",
-    "raises": [],
-    "tables": [
-     "deals",
-     "v_avg_monthly"
     ]
    },
    "check_failed_attempts": {
@@ -48430,22 +48353,6 @@
     ],
     "tables": [
      "public"
-    ]
-   },
-   "cleanup_deleted_records": {
-    "args": "",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "BEGIN DELETE FROM deals WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM clients WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM activities WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM tasks WHERE deleted_at < NOW() - INTERVAL '90 days'; END;",
-    "raises": [],
-    "tables": [
-     "activities",
-     "clients",
-     "deals",
-     "tasks"
     ]
    },
    "update_2fa_updated_at": {
@@ -48518,34 +48425,6 @@
     "raises": [],
     "tables": [
      "audit_log"
-    ]
-   },
-   "update_client_score": {
-    "args": "client_id uuid",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE total_value NUMERIC; deal_count INTEGER; last_activity DATE; score NUMERIC; BEGIN SELECT COALESCE(SUM(value), 0), COUNT(*), MAX(created_at)::DATE INTO total_value, deal_count, last_activity FROM deals WHERE deals.client_id = update_client_score.client_id AND status IN ('won', 'open'); score := (total_value / 1000) + (deal_count * 10) + (CASE WHEN last_activity > now() - INTERVAL '30 days' THEN 20 ELSE 0 END); UPDATE clients SET health_score = LEAST(100, score) WHERE id = client_id; END;",
-    "raises": [],
-    "tables": [
-     "clients",
-     "deals",
-     "total_value"
-    ]
-   },
-   "aggregate_sales_stats": {
-    "args": "user_id uuid, start_date date, end_date date",
-    "returns": "TABLE(total_deals integer, total_value numeric, won_deals integer, won_value numeric, win_rate numeric)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "BEGIN RETURN QUERY SELECT COUNT(*)::INTEGER, COALESCE(SUM(value), 0), COUNT(*) FILTER (WHERE status = 'won')::INTEGER, COALESCE(SUM(value) FILTER (WHERE status = 'won'), 0), (COUNT(*) FILTER (WHERE status = 'won')::NUMERIC / NULLIF(COUNT(*), 0)) * 100 FROM deals WHERE assigned_to = user_id AND created_at::DATE BETWEEN start_date AND end_date; END;",
-    "raises": [],
-    "tables": [
-     "deals"
     ]
    },
    "cleanup_old_records": {
@@ -50597,21 +50476,6 @@
      "price_alerts",
      "price_protection_rules",
      "v_min_margin"
-    ]
-   },
-   "reconcile_forecast_accuracy": {
-    "args": "_days integer DEFAULT 30",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_target_date DATE := CURRENT_DATE - (_days || ' days')::interval; BEGIN UPDATE public.forecast_snapshots fs SET actual_realized_value = ( SELECT COALESCE(SUM(amount), 0) FROM public.sales WHERE status = 'completed' AND created_at BETWEEN fs.snapshot_date AND (fs.snapshot_date + (fs.horizon_days || ' days')::interval) ) WHERE fs.snapshot_date = v_target_date; INSERT INTO public.forecast_accuracy (period_start, period_end, forecasted_value, actual_value, deviation_pct) SELECT snapshot_date, (snapshot_date + (horizon_days || ' days')::interval), realistic_value, actual_realized_value, CASE WHEN realistic_value > 0 THEN ABS(actual_realized_value - realistic_value) / realistic_value * 10 …",
-    "raises": [],
-    "tables": [
-     "forecast_accuracy",
-     "forecast_snapshots",
-     "sales"
     ]
    },
    "calculate_asset_efficiency": {
@@ -54157,6 +54021,142 @@
      "puladas",
      "v_puladas",
      "vencidas"
+    ]
+   },
+   "aggregate_sales_stats": {
+    "args": "user_id uuid, start_date date, end_date date",
+    "returns": "TABLE(total_deals integer, total_value numeric, won_deals integer, won_value numeric, win_rate numeric)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN RETURN QUERY SELECT COUNT(*)::INTEGER, COALESCE(SUM(value), 0), COUNT(*) FILTER (WHERE status = 'won')::INTEGER, COALESCE(SUM(value) FILTER (WHERE status = 'won'), 0), (COUNT(*) FILTER (WHERE status = 'won')::NUMERIC / NULLIF(COUNT(*), 0)) * 100 FROM deals WHERE assigned_to = user_id AND created_at::DATE BETWEEN start_date AND end_date; END;",
+    "raises": [],
+    "tables": [
+     "deals"
+    ]
+   },
+   "archive_old_data": {
+    "args": "days_old integer",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE archived_count INT; BEGIN WITH archived AS ( UPDATE deals SET deleted_at = NOW() WHERE status = 'lost' AND updated_at < NOW() - (days_old || ' days')::INTERVAL AND deleted_at IS NULL RETURNING id ) SELECT COUNT(*) INTO archived_count FROM archived; RETURN archived_count; END;",
+    "raises": [],
+    "tables": [
+     "archived",
+     "archived_count",
+     "deals"
+    ]
+   },
+   "calculate_deal_health_score": {
+    "args": "p_deal_id uuid",
+    "returns": "numeric",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_score DECIMAL := 0; v_age_days INTEGER; v_activity_count INTEGER; v_last_activity_days INTEGER; BEGIN SELECT EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400 INTO v_age_days FROM deals WHERE id = p_deal_id; SELECT COUNT(*) INTO v_activity_count FROM activities WHERE deal_id = p_deal_id; SELECT COALESCE(EXTRACT(EPOCH FROM (NOW() - MAX(created_at))) / 86400, 999) INTO v_last_activity_days FROM activities WHERE deal_id = p_deal_id; v_score := 100; IF v_age_days > 90 THEN v_score := v_score - 20; END IF; IF v_age_days > 180 THEN v_score := v_score - 20; END IF; IF v_last_activity_days > 14 THEN v_score := v_score - 20; END IF; IF v_last_activity_days > 30 THEN v_score := v_score - 20; …",
+    "raises": [],
+    "tables": [
+     "activities",
+     "deals",
+     "v_activity_count",
+     "v_age_days",
+     "v_last_activity_days"
+    ]
+   },
+   "calculate_deal_probability": {
+    "args": "deal_id uuid",
+    "returns": "numeric",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE stage_weight NUMERIC; age_days INTEGER; activity_count INTEGER; probability NUMERIC; BEGIN SELECT CASE stage WHEN 'prospecting' THEN 0.1 WHEN 'qualification' THEN 0.25 WHEN 'proposal' THEN 0.50 WHEN 'negotiation' THEN 0.75 WHEN 'closing' THEN 0.90 ELSE 0.05 END, EXTRACT(DAY FROM now() - created_at), (SELECT COUNT(*) FROM activities WHERE activities.deal_id = deals.id) INTO stage_weight, age_days, activity_count FROM deals WHERE id = deal_id; probability := stage_weight * (1 - (age_days::NUMERIC / 365)) * (1 + (activity_count::NUMERIC / 100)); RETURN GREATEST(0, LEAST(1, probability)); END;",
+    "raises": [],
+    "tables": [
+     "activities",
+     "deals",
+     "now",
+     "stage_weight"
+    ]
+   },
+   "calculate_team_performance": {
+    "args": "p_team_id uuid, p_start_date timestamp without time zone, p_end_date timestamp without time zone",
+    "returns": "TABLE(user_id uuid, user_email text, deals_count integer, revenue numeric, win_rate numeric, avg_deal_size numeric)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN RETURN QUERY SELECT u.id, u.email, COUNT(DISTINCT d.id)::INTEGER, COALESCE(SUM(d.value) FILTER (WHERE d.status = 'won'), 0)::DECIMAL, CASE WHEN COUNT(d.id) > 0 THEN (COUNT(d.id) FILTER (WHERE d.status = 'won')::DECIMAL / COUNT(d.id) * 100) ELSE 0 END::DECIMAL, COALESCE(AVG(d.value) FILTER (WHERE d.status = 'won'), 0)::DECIMAL FROM users u LEFT JOIN team_members tm ON tm.user_id = u.id LEFT JOIN deals d ON d.owner_id = u.id AND d.created_at BETWEEN p_start_date AND p_end_date WHERE tm.team_id = p_team_id GROUP BY u.id, u.email ORDER BY revenue DESC; END;",
+    "raises": [],
+    "tables": [
+     "deals",
+     "team_members",
+     "users"
+    ]
+   },
+   "cleanup_deleted_records": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN DELETE FROM deals WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM clients WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM activities WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM tasks WHERE deleted_at < NOW() - INTERVAL '90 days'; END;",
+    "raises": [],
+    "tables": [
+     "activities",
+     "clients",
+     "deals",
+     "tasks"
+    ]
+   },
+   "generate_sales_forecast": {
+    "args": "p_user_id uuid DEFAULT NULL::uuid, p_periods integer DEFAULT 3",
+    "returns": "TABLE(period_start date, period_end date, forecasted_revenue numeric, confidence_level text)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_avg_monthly DECIMAL; v_growth_rate DECIMAL; BEGIN SELECT AVG(monthly_revenue), CASE WHEN COUNT(*) > 1 THEN (MAX(monthly_revenue) - MIN(monthly_revenue)) / NULLIF(MIN(monthly_revenue), 0) ELSE 0 END INTO v_avg_monthly, v_growth_rate FROM ( SELECT DATE_TRUNC('month', closed_at) as month, SUM(value) as monthly_revenue FROM deals WHERE status = 'won' AND (p_user_id IS NULL OR owner_id = p_user_id) AND closed_at >= NOW() - INTERVAL '6 months' GROUP BY DATE_TRUNC('month', closed_at) ) recent_months; FOR i IN 1..p_periods LOOP RETURN QUERY SELECT DATE_TRUNC('month', NOW() + (i || ' months')::INTERVAL)::DATE, (DATE_TRUNC('month', NOW() + (i || ' months')::INTERVAL) + INTERVAL '1 month - 1 …",
+    "raises": [],
+    "tables": [
+     "deals",
+     "v_avg_monthly"
+    ]
+   },
+   "reconcile_forecast_accuracy": {
+    "args": "_days integer DEFAULT 30",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_target_date DATE := CURRENT_DATE - (_days || ' days')::interval; BEGIN UPDATE public.forecast_snapshots fs SET actual_realized_value = ( SELECT COALESCE(SUM(amount), 0) FROM public.sales WHERE status = 'completed' AND created_at BETWEEN fs.snapshot_date AND (fs.snapshot_date + (fs.horizon_days || ' days')::interval) ) WHERE fs.snapshot_date = v_target_date; INSERT INTO public.forecast_accuracy (period_start, period_end, forecasted_value, actual_value, deviation_pct) SELECT snapshot_date, (snapshot_date + (horizon_days || ' days')::interval), realistic_value, actual_realized_value, CASE WHEN realistic_value > 0 THEN ABS(actual_realized_value - realistic_value) / realistic_value * 10 …",
+    "raises": [],
+    "tables": [
+     "forecast_accuracy",
+     "forecast_snapshots",
+     "sales"
+    ]
+   },
+   "update_client_score": {
+    "args": "client_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE total_value NUMERIC; deal_count INTEGER; last_activity DATE; score NUMERIC; BEGIN SELECT COALESCE(SUM(value), 0), COUNT(*), MAX(created_at)::DATE INTO total_value, deal_count, last_activity FROM deals WHERE deals.client_id = update_client_score.client_id AND status IN ('won', 'open'); score := (total_value / 1000) + (deal_count * 10) + (CASE WHEN last_activity > now() - INTERVAL '30 days' THEN 20 ELSE 0 END); UPDATE clients SET health_score = LEAST(100, score) WHERE id = client_id; END;",
+    "raises": [],
+    "tables": [
+     "clients",
+     "deals",
+     "total_value"
     ]
    },
    "check_rls": {
@@ -69867,6 +69867,7 @@
    "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql",
    "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
    "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql",
+   "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
@@ -112664,8 +112665,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 778,
-   "lines": 68283,
+   "files": 779,
+   "lines": 68492,
    "tables": [
     "user_permissions_cache"
    ],
@@ -194386,22 +194387,6 @@
     "raises": [],
     "tables": []
    },
-   "calculate_deal_probability": {
-    "args": "deal_id uuid",
-    "returns": "numeric",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE stage_weight NUMERIC; age_days INTEGER; activity_count INTEGER; probability NUMERIC; BEGIN SELECT CASE stage WHEN 'prospecting' THEN 0.1 WHEN 'qualification' THEN 0.25 WHEN 'proposal' THEN 0.50 WHEN 'negotiation' THEN 0.75 WHEN 'closing' THEN 0.90 ELSE 0.05 END, EXTRACT(DAY FROM now() - created_at), (SELECT COUNT(*) FROM activities WHERE activities.deal_id = deals.id) INTO stage_weight, age_days, activity_count FROM deals WHERE id = deal_id; probability := stage_weight * (1 - (age_days::NUMERIC / 365)) * (1 + (activity_count::NUMERIC / 100)); RETURN GREATEST(0, LEAST(1, probability)); END;",
-    "raises": [],
-    "tables": [
-     "activities",
-     "deals",
-     "now",
-     "stage_weight"
-    ]
-   },
    "update_lead_score": {
     "args": "client_id uuid",
     "returns": "void",
@@ -194416,36 +194401,6 @@
      "clients",
      "deals",
      "score"
-    ]
-   },
-   "archive_old_data": {
-    "args": "days_old integer",
-    "returns": "integer",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE archived_count INT; BEGIN WITH archived AS ( UPDATE deals SET deleted_at = NOW() WHERE status = 'lost' AND updated_at < NOW() - (days_old || ' days')::INTERVAL AND deleted_at IS NULL RETURNING id ) SELECT COUNT(*) INTO archived_count FROM archived; RETURN archived_count; END;",
-    "raises": [],
-    "tables": [
-     "archived",
-     "archived_count",
-     "deals"
-    ]
-   },
-   "calculate_team_performance": {
-    "args": "p_team_id uuid, p_start_date timestamp without time zone, p_end_date timestamp without time zone",
-    "returns": "TABLE(user_id uuid, user_email text, deals_count integer, revenue numeric, win_rate numeric, avg_deal_size numeric)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "BEGIN RETURN QUERY SELECT u.id, u.email, COUNT(DISTINCT d.id)::INTEGER, COALESCE(SUM(d.value) FILTER (WHERE d.status = 'won'), 0)::DECIMAL, CASE WHEN COUNT(d.id) > 0 THEN (COUNT(d.id) FILTER (WHERE d.status = 'won')::DECIMAL / COUNT(d.id) * 100) ELSE 0 END::DECIMAL, COALESCE(AVG(d.value) FILTER (WHERE d.status = 'won'), 0)::DECIMAL FROM users u LEFT JOIN team_members tm ON tm.user_id = u.id LEFT JOIN deals d ON d.owner_id = u.id AND d.created_at BETWEEN p_start_date AND p_end_date WHERE tm.team_id = p_team_id GROUP BY u.id, u.email ORDER BY revenue DESC; END;",
-    "raises": [],
-    "tables": [
-     "deals",
-     "team_members",
-     "users"
     ]
    },
    "bulk_update_deal_stages": {
@@ -194474,37 +194429,6 @@
      "activities",
      "activities_archive",
      "archived"
-    ]
-   },
-   "calculate_deal_health_score": {
-    "args": "p_deal_id uuid",
-    "returns": "numeric",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_score DECIMAL := 0; v_age_days INTEGER; v_activity_count INTEGER; v_last_activity_days INTEGER; BEGIN SELECT EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400 INTO v_age_days FROM deals WHERE id = p_deal_id; SELECT COUNT(*) INTO v_activity_count FROM activities WHERE deal_id = p_deal_id; SELECT COALESCE(EXTRACT(EPOCH FROM (NOW() - MAX(created_at))) / 86400, 999) INTO v_last_activity_days FROM activities WHERE deal_id = p_deal_id; v_score := 100; IF v_age_days > 90 THEN v_score := v_score - 20; END IF; IF v_age_days > 180 THEN v_score := v_score - 20; END IF; IF v_last_activity_days > 14 THEN v_score := v_score - 20; END IF; IF v_last_activity_days > 30 THEN v_score := v_score - 20; …",
-    "raises": [],
-    "tables": [
-     "activities",
-     "deals",
-     "v_activity_count",
-     "v_age_days",
-     "v_last_activity_days"
-    ]
-   },
-   "generate_sales_forecast": {
-    "args": "p_user_id uuid DEFAULT NULL::uuid, p_periods integer DEFAULT 3",
-    "returns": "TABLE(period_start date, period_end date, forecasted_revenue numeric, confidence_level text)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_avg_monthly DECIMAL; v_growth_rate DECIMAL; BEGIN SELECT AVG(monthly_revenue), CASE WHEN COUNT(*) > 1 THEN (MAX(monthly_revenue) - MIN(monthly_revenue)) / NULLIF(MIN(monthly_revenue), 0) ELSE 0 END INTO v_avg_monthly, v_growth_rate FROM ( SELECT DATE_TRUNC('month', closed_at) as month, SUM(value) as monthly_revenue FROM deals WHERE status = 'won' AND (p_user_id IS NULL OR owner_id = p_user_id) AND closed_at >= NOW() - INTERVAL '6 months' GROUP BY DATE_TRUNC('month', closed_at) ) recent_months; FOR i IN 1..p_periods LOOP RETURN QUERY SELECT DATE_TRUNC('month', NOW() + (i || ' months')::INTERVAL)::DATE, (DATE_TRUNC('month', NOW() + (i || ' months')::INTERVAL) + INTERVAL '1 month - 1 …",
-    "raises": [],
-    "tables": [
-     "deals",
-     "v_avg_monthly"
     ]
    },
    "check_failed_attempts": {
@@ -194571,22 +194495,6 @@
     ],
     "tables": [
      "public"
-    ]
-   },
-   "cleanup_deleted_records": {
-    "args": "",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "BEGIN DELETE FROM deals WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM clients WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM activities WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM tasks WHERE deleted_at < NOW() - INTERVAL '90 days'; END;",
-    "raises": [],
-    "tables": [
-     "activities",
-     "clients",
-     "deals",
-     "tasks"
     ]
    },
    "update_2fa_updated_at": {
@@ -194659,34 +194567,6 @@
     "raises": [],
     "tables": [
      "audit_log"
-    ]
-   },
-   "update_client_score": {
-    "args": "client_id uuid",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE total_value NUMERIC; deal_count INTEGER; last_activity DATE; score NUMERIC; BEGIN SELECT COALESCE(SUM(value), 0), COUNT(*), MAX(created_at)::DATE INTO total_value, deal_count, last_activity FROM deals WHERE deals.client_id = update_client_score.client_id AND status IN ('won', 'open'); score := (total_value / 1000) + (deal_count * 10) + (CASE WHEN last_activity > now() - INTERVAL '30 days' THEN 20 ELSE 0 END); UPDATE clients SET health_score = LEAST(100, score) WHERE id = client_id; END;",
-    "raises": [],
-    "tables": [
-     "clients",
-     "deals",
-     "total_value"
-    ]
-   },
-   "aggregate_sales_stats": {
-    "args": "user_id uuid, start_date date, end_date date",
-    "returns": "TABLE(total_deals integer, total_value numeric, won_deals integer, won_value numeric, win_rate numeric)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "BEGIN RETURN QUERY SELECT COUNT(*)::INTEGER, COALESCE(SUM(value), 0), COUNT(*) FILTER (WHERE status = 'won')::INTEGER, COALESCE(SUM(value) FILTER (WHERE status = 'won'), 0), (COUNT(*) FILTER (WHERE status = 'won')::NUMERIC / NULLIF(COUNT(*), 0)) * 100 FROM deals WHERE assigned_to = user_id AND created_at::DATE BETWEEN start_date AND end_date; END;",
-    "raises": [],
-    "tables": [
-     "deals"
     ]
    },
    "cleanup_old_records": {
@@ -196738,21 +196618,6 @@
      "price_alerts",
      "price_protection_rules",
      "v_min_margin"
-    ]
-   },
-   "reconcile_forecast_accuracy": {
-    "args": "_days integer DEFAULT 30",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_target_date DATE := CURRENT_DATE - (_days || ' days')::interval; BEGIN UPDATE public.forecast_snapshots fs SET actual_realized_value = ( SELECT COALESCE(SUM(amount), 0) FROM public.sales WHERE status = 'completed' AND created_at BETWEEN fs.snapshot_date AND (fs.snapshot_date + (fs.horizon_days || ' days')::interval) ) WHERE fs.snapshot_date = v_target_date; INSERT INTO public.forecast_accuracy (period_start, period_end, forecasted_value, actual_value, deviation_pct) SELECT snapshot_date, (snapshot_date + (horizon_days || ' days')::interval), realistic_value, actual_realized_value, CASE WHEN realistic_value > 0 THEN ABS(actual_realized_value - realistic_value) / realistic_value * 10 …",
-    "raises": [],
-    "tables": [
-     "forecast_accuracy",
-     "forecast_snapshots",
-     "sales"
     ]
    },
    "calculate_asset_efficiency": {
@@ -200298,6 +200163,142 @@
      "puladas",
      "v_puladas",
      "vencidas"
+    ]
+   },
+   "aggregate_sales_stats": {
+    "args": "user_id uuid, start_date date, end_date date",
+    "returns": "TABLE(total_deals integer, total_value numeric, won_deals integer, won_value numeric, win_rate numeric)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN RETURN QUERY SELECT COUNT(*)::INTEGER, COALESCE(SUM(value), 0), COUNT(*) FILTER (WHERE status = 'won')::INTEGER, COALESCE(SUM(value) FILTER (WHERE status = 'won'), 0), (COUNT(*) FILTER (WHERE status = 'won')::NUMERIC / NULLIF(COUNT(*), 0)) * 100 FROM deals WHERE assigned_to = user_id AND created_at::DATE BETWEEN start_date AND end_date; END;",
+    "raises": [],
+    "tables": [
+     "deals"
+    ]
+   },
+   "archive_old_data": {
+    "args": "days_old integer",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE archived_count INT; BEGIN WITH archived AS ( UPDATE deals SET deleted_at = NOW() WHERE status = 'lost' AND updated_at < NOW() - (days_old || ' days')::INTERVAL AND deleted_at IS NULL RETURNING id ) SELECT COUNT(*) INTO archived_count FROM archived; RETURN archived_count; END;",
+    "raises": [],
+    "tables": [
+     "archived",
+     "archived_count",
+     "deals"
+    ]
+   },
+   "calculate_deal_health_score": {
+    "args": "p_deal_id uuid",
+    "returns": "numeric",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_score DECIMAL := 0; v_age_days INTEGER; v_activity_count INTEGER; v_last_activity_days INTEGER; BEGIN SELECT EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400 INTO v_age_days FROM deals WHERE id = p_deal_id; SELECT COUNT(*) INTO v_activity_count FROM activities WHERE deal_id = p_deal_id; SELECT COALESCE(EXTRACT(EPOCH FROM (NOW() - MAX(created_at))) / 86400, 999) INTO v_last_activity_days FROM activities WHERE deal_id = p_deal_id; v_score := 100; IF v_age_days > 90 THEN v_score := v_score - 20; END IF; IF v_age_days > 180 THEN v_score := v_score - 20; END IF; IF v_last_activity_days > 14 THEN v_score := v_score - 20; END IF; IF v_last_activity_days > 30 THEN v_score := v_score - 20; …",
+    "raises": [],
+    "tables": [
+     "activities",
+     "deals",
+     "v_activity_count",
+     "v_age_days",
+     "v_last_activity_days"
+    ]
+   },
+   "calculate_deal_probability": {
+    "args": "deal_id uuid",
+    "returns": "numeric",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE stage_weight NUMERIC; age_days INTEGER; activity_count INTEGER; probability NUMERIC; BEGIN SELECT CASE stage WHEN 'prospecting' THEN 0.1 WHEN 'qualification' THEN 0.25 WHEN 'proposal' THEN 0.50 WHEN 'negotiation' THEN 0.75 WHEN 'closing' THEN 0.90 ELSE 0.05 END, EXTRACT(DAY FROM now() - created_at), (SELECT COUNT(*) FROM activities WHERE activities.deal_id = deals.id) INTO stage_weight, age_days, activity_count FROM deals WHERE id = deal_id; probability := stage_weight * (1 - (age_days::NUMERIC / 365)) * (1 + (activity_count::NUMERIC / 100)); RETURN GREATEST(0, LEAST(1, probability)); END;",
+    "raises": [],
+    "tables": [
+     "activities",
+     "deals",
+     "now",
+     "stage_weight"
+    ]
+   },
+   "calculate_team_performance": {
+    "args": "p_team_id uuid, p_start_date timestamp without time zone, p_end_date timestamp without time zone",
+    "returns": "TABLE(user_id uuid, user_email text, deals_count integer, revenue numeric, win_rate numeric, avg_deal_size numeric)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN RETURN QUERY SELECT u.id, u.email, COUNT(DISTINCT d.id)::INTEGER, COALESCE(SUM(d.value) FILTER (WHERE d.status = 'won'), 0)::DECIMAL, CASE WHEN COUNT(d.id) > 0 THEN (COUNT(d.id) FILTER (WHERE d.status = 'won')::DECIMAL / COUNT(d.id) * 100) ELSE 0 END::DECIMAL, COALESCE(AVG(d.value) FILTER (WHERE d.status = 'won'), 0)::DECIMAL FROM users u LEFT JOIN team_members tm ON tm.user_id = u.id LEFT JOIN deals d ON d.owner_id = u.id AND d.created_at BETWEEN p_start_date AND p_end_date WHERE tm.team_id = p_team_id GROUP BY u.id, u.email ORDER BY revenue DESC; END;",
+    "raises": [],
+    "tables": [
+     "deals",
+     "team_members",
+     "users"
+    ]
+   },
+   "cleanup_deleted_records": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN DELETE FROM deals WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM clients WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM activities WHERE deleted_at < NOW() - INTERVAL '90 days'; DELETE FROM tasks WHERE deleted_at < NOW() - INTERVAL '90 days'; END;",
+    "raises": [],
+    "tables": [
+     "activities",
+     "clients",
+     "deals",
+     "tasks"
+    ]
+   },
+   "generate_sales_forecast": {
+    "args": "p_user_id uuid DEFAULT NULL::uuid, p_periods integer DEFAULT 3",
+    "returns": "TABLE(period_start date, period_end date, forecasted_revenue numeric, confidence_level text)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_avg_monthly DECIMAL; v_growth_rate DECIMAL; BEGIN SELECT AVG(monthly_revenue), CASE WHEN COUNT(*) > 1 THEN (MAX(monthly_revenue) - MIN(monthly_revenue)) / NULLIF(MIN(monthly_revenue), 0) ELSE 0 END INTO v_avg_monthly, v_growth_rate FROM ( SELECT DATE_TRUNC('month', closed_at) as month, SUM(value) as monthly_revenue FROM deals WHERE status = 'won' AND (p_user_id IS NULL OR owner_id = p_user_id) AND closed_at >= NOW() - INTERVAL '6 months' GROUP BY DATE_TRUNC('month', closed_at) ) recent_months; FOR i IN 1..p_periods LOOP RETURN QUERY SELECT DATE_TRUNC('month', NOW() + (i || ' months')::INTERVAL)::DATE, (DATE_TRUNC('month', NOW() + (i || ' months')::INTERVAL) + INTERVAL '1 month - 1 …",
+    "raises": [],
+    "tables": [
+     "deals",
+     "v_avg_monthly"
+    ]
+   },
+   "reconcile_forecast_accuracy": {
+    "args": "_days integer DEFAULT 30",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_target_date DATE := CURRENT_DATE - (_days || ' days')::interval; BEGIN UPDATE public.forecast_snapshots fs SET actual_realized_value = ( SELECT COALESCE(SUM(amount), 0) FROM public.sales WHERE status = 'completed' AND created_at BETWEEN fs.snapshot_date AND (fs.snapshot_date + (fs.horizon_days || ' days')::interval) ) WHERE fs.snapshot_date = v_target_date; INSERT INTO public.forecast_accuracy (period_start, period_end, forecasted_value, actual_value, deviation_pct) SELECT snapshot_date, (snapshot_date + (horizon_days || ' days')::interval), realistic_value, actual_realized_value, CASE WHEN realistic_value > 0 THEN ABS(actual_realized_value - realistic_value) / realistic_value * 10 …",
+    "raises": [],
+    "tables": [
+     "forecast_accuracy",
+     "forecast_snapshots",
+     "sales"
+    ]
+   },
+   "update_client_score": {
+    "args": "client_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE total_value NUMERIC; deal_count INTEGER; last_activity DATE; score NUMERIC; BEGIN SELECT COALESCE(SUM(value), 0), COUNT(*), MAX(created_at)::DATE INTO total_value, deal_count, last_activity FROM deals WHERE deals.client_id = update_client_score.client_id AND status IN ('won', 'open'); score := (total_value / 1000) + (deal_count * 10) + (CASE WHEN last_activity > now() - INTERVAL '30 days' THEN 20 ELSE 0 END); UPDATE clients SET health_score = LEAST(100, score) WHERE id = client_id; END;",
+    "raises": [],
+    "tables": [
+     "clients",
+     "deals",
+     "total_value"
     ]
    },
    "check_rls": {
@@ -320613,6 +320614,10 @@
    "path": "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql",
    "lines": 67
   },
+  "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql": {
+   "path": "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql",
+   "lines": 209
+  },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
    "lines": 30,
@@ -322824,10 +322829,19 @@
   }
  },
  "git": {
-  "sha": "be1564ad78ced1bbf68fa071d9db72eb86a9b0d6",
+  "sha": "b696624ce2f1361bfa3cc7107636d773a7ac7adb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b696624",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)",
+    "files": [
+     "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql"
+    ]
+   },
    {
     "sha": "be1564a",
     "date": "2026-12-08",
@@ -323294,16 +323308,6 @@
      "src/components/dashboard/PeriodTrendChart.tsx",
      "src/hooks/usePeriodTrend.ts"
     ]
-   },
-   {
-    "sha": "14cec7c",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: relatorio executivo nao mostra numero inventado (#1066)",
-    "files": [
-     "src/pages/RelatoriosExecutivos.test.tsx",
-     "src/pages/RelatoriosExecutivos.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -323344,6 +323348,10 @@
     2
    ],
    [
+    "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql",
+    1
+   ],
+   [
     "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql",
     1
    ],
@@ -323381,10 +323389,6 @@
    ],
    [
     "src/lib/cadenciaHorasUteis.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/calendario-horas-uteis.ts",
     1
    ]
   ]

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)",
    "fix(cs360): liga a matriz de whitespace que ficou orfa (resgate da #996) (#1147)",
    "fix(territorios): conquista delega ao nucleo e para de contar o faturamento em dobro (#1093)",
    "feat(crm): follow-up de orçamento em horas úteis 4/24/48 h pela prioridade, aviso no 5º dia e parada no 7º (RB-043) — lote Champions onda 2 (#1083)",
-   "test(db): impede o grant anonimo de voltar nas tabelas ja fechadas (etapa 029) (#1141)",
-   "fix(db): segredos e configuracao sensivel fora do alcance de anon e authenticated (etapa 027) (#1140)"
+   "test(db): impede o grant anonimo de voltar nas tabelas ja fechadas (etapa 029) (#1141)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

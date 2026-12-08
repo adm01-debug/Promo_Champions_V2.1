@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "be1564ad78ced1bbf68fa071d9db72eb86a9b0d6",
+  "commit": "b696624ce2f1361bfa3cc7107636d773a7ac7adb",
   "branch": "main",
-  "data_commit": "2026-12-08T08:03:13-03:00",
+  "data_commit": "2026-12-08T11:46:22Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b696624",
+    "data": "2026-12-08",
+    "assunto": "fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)"
+   },
    {
     "sha": "be1564a",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "4916ea3",
     "data": "2026-12-06",
     "assunto": "fix(edge): relatório agendado só consulta entidade da allowlist (#1061)"
-   },
-   {
-    "sha": "545c732",
-    "data": "2026-12-06",
-    "assunto": "feat(menu): 21 telas prontas ganham entrada no menu lateral (#1059)"
    }
   ],
-  "arquivos_mudados_7d": 903,
+  "arquivos_mudados_7d": 887,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4155,
+  "arquivos_total": 4156,
   "arquivos_codigo": 2971,
   "linhas_codigo": 494753,
   "rotas": 176,
@@ -326,7 +326,7 @@
   "hooks": 531,
   "edge_functions": 180,
   "tabelas": 426,
-  "migrations": 778,
+  "migrations": 779,
   "cron_jobs": 63,
   "testes": 454,
   "workflows": 32,
