@@ -3,6 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getStageProbabilities } from "../_shared/stage-probabilities.ts";
 import { toBusinessMonthStart, toBusinessMonthEnd } from "../_shared/business-date.ts";
+import { getServiceClient } from "../_shared/auth-client.ts";
+import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 Deno.serve(withRequestId("snapshot-forecast", async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
@@ -10,19 +12,39 @@ Deno.serve(withRequestId("snapshot-forecast", async (req, _ctx) => {
 
   try {
     const authHeader = req.headers.get("Authorization") ?? "";
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
 
-    const token = authHeader.replace("Bearer ", "");
-    const { data: authData, error: authErr } = await supabase.auth.getUser(token);
-    if (authErr || !authData?.user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    // Job do pg_cron chega com apikey + X-Cron-Secret, sem JWT: exigir JWT fazia
+    // o agendamento responder 401 e o snapshot horario nunca rodar. Chamada
+    // humana continua exigindo JWT.
+    const serviceClient = getServiceClient(
+      "snapshot-forecast: ler o segredo do cron que autoriza o job interno do pg_cron",
+    );
+    const cronCall = await isAuthorizedCronRequest(req, async () => {
+      const { data } = await serviceClient
+        .from("_internal_secrets")
+        .select("value")
+        .eq("key", "coaching_cron_secret")
+        .maybeSingle();
+      return (data?.value as string) ?? null;
+    });
+
+    const supabase = cronCall
+      ? serviceClient
+      : createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_ANON_KEY")!,
+          { global: { headers: { Authorization: authHeader } } },
+        );
+
+    if (!cronCall) {
+      const token = authHeader.replace("Bearer ", "");
+      const { data: authData, error: authErr } = await supabase.auth.getUser(token);
+      if (authErr || !authData?.user) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     const body = await req.json().catch(() => ({}));
