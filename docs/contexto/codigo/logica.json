@@ -631,7 +631,7 @@
    "papeis": [
     "button"
    ],
-   "usado_por": 21,
+   "usado_por": 20,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -639,7 +639,6 @@
     "components/conversational",
     "components/customer-success",
     "components/deal-intelligence",
-    "components/gamification",
     "components/intelligence",
     "components/lead-scoring",
     "components/notifications",

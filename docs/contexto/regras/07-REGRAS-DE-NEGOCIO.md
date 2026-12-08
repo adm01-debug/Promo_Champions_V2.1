@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `441d222e5e` · branch `main` · 2026-12-08 15:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c5eaa0a06c` · branch `main` · 2026-12-08 21:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4981,6 +4981,7 @@ _nenhum item encontrado_
 | `notify_stagnant_deals` | `src/pages/Notificacoes.tsx` |
 | `notify` | `src/pages/RaceArenaHub.tsx` |
 | `notify` | `supabase/functions/_shared/canonical-hardening_contract_test.ts` |
+| `notify` | `supabase/functions/_shared/gate_de_autenticacao_contract_test.ts` |
 | `notify` | `supabase/functions/_shared/operational-cron-auth_contract_test.ts` |
 | `notify` | `supabase/functions/access-denied-alerts/index.ts` |
 | `resend.emails.send` | `supabase/functions/access-denied-alerts/index.ts` |

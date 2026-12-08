@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `441d222e5e` · branch `main` · 2026-12-08 15:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c5eaa0a06c` · branch `main` · 2026-12-08 21:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 382 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 383 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -359,6 +359,7 @@
 - `supabase/functions/_shared/cron-job-auth.ts`
 - `supabase/functions/_shared/cron-request-auth.ts`
 - `supabase/functions/_shared/edge-runtime-regressions_contract_test.ts`
+- `supabase/functions/_shared/gate_de_autenticacao_contract_test.ts`
 - `supabase/functions/_shared/internal-service-auth.ts`
 - `supabase/functions/_shared/privileged-churn-auth_contract_test.ts`
 - `supabase/functions/_shared/push-preferences.ts`
@@ -471,8 +472,7 @@
 - `supabase/functions/send-multichannel-message/index.ts`
 - `supabase/functions/send-password-reset/authz_test.ts`
 - `supabase/functions/send-password-reset/index.ts`
-- `supabase/functions/send-push-notification/index.ts`
-- … +232 (lista completa em `context.json`)
+- … +233 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

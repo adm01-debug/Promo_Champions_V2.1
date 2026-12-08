@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2891)",
+   "TypeScript (2892)",
    "SQL (805)",
-   "Markdown (254)",
+   "Markdown (255)",
    "JavaScript (81)",
    "JSON (35)",
    "YAML (34)",
@@ -66,6 +66,7 @@
    "check:service-role": "node scripts/check-service-role-usage.mjs",
    "check:service-role:update": "node scripts/check-service-role-usage.mjs --update",
    "ci": "npm run lint && npm run typecheck && npm run security:secrets && npm run graphify:test && npm run test:coverage && npm run build && node scripts/check-bundle-budget.mjs",
+   "ci:full": "npm run ci && npm run test:deno && npm run test:sql",
    "contexto:ia": "node scripts/ai-context/gerar.mjs --out docs/contexto/codigo",
    "contexto:ia:test": "node --test scripts/ai-context/gerar.unit.mjs",
    "coverage:baseline:update": "node scripts/update-coverage-baseline.mjs",
@@ -1539,7 +1540,7 @@
   },
   {
    "pasta": "docs/qa",
-   "arquivos_md": 8
+   "arquivos_md": 9
   },
   {
    "pasta": "docs/pendencias",
@@ -2279,6 +2280,10 @@
    },
    {
     "papel": "navigation",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "progressbar",
     "ocorrencias": 1
    },
    {

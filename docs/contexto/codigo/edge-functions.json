@@ -66,6 +66,7 @@
   "supabase/functions/_shared/file-signature.ts",
   "supabase/functions/_shared/file-signature_test.ts",
   "supabase/functions/_shared/fuzz_test.ts",
+  "supabase/functions/_shared/gate_de_autenticacao_contract_test.ts",
   "supabase/functions/_shared/html-escape.ts",
   "supabase/functions/_shared/http-envelope.ts",
   "supabase/functions/_shared/internal-service-auth.ts",

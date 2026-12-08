@@ -317,7 +317,7 @@
   {
    "arquivo": "scripts/deno-test-suite.mjs",
    "descricao": "* Executor da suíte Deno das edge functions.",
-   "linhas": 223,
+   "linhas": 251,
    "env": [
     "CI",
     "SUPABASE_SERVICE_ROLE_KEY",

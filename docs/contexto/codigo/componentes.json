@@ -6202,7 +6202,7 @@
     "DailyMissionsPanel"
    ],
    "export_default": null,
-   "linhas": 170,
+   "linhas": 171,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useAuth",
@@ -6233,7 +6233,7 @@
     "DashboardHeader"
    ],
    "export_default": null,
-   "linhas": 190,
+   "linhas": 196,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useAuth",
@@ -6350,7 +6350,7 @@
     "GoalProgress"
    ],
    "export_default": null,
-   "linhas": 156,
+   "linhas": 165,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [],
@@ -6630,7 +6630,7 @@
     "PredictiveRevenueForecast"
    ],
    "export_default": null,
-   "linhas": 205,
+   "linhas": 206,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [],
@@ -8734,7 +8734,7 @@
     "CompetitiveStatusBar"
    ],
    "export_default": null,
-   "linhas": 200,
+   "linhas": 197,
    "dominio": "components/gamification",
    "hooks_locais": [
     "useAuth",
@@ -10007,7 +10007,7 @@
     "Breadcrumbs"
    ],
    "export_default": null,
-   "linhas": 377,
+   "linhas": 382,
    "dominio": "components/navigation",
    "hooks_locais": [],
    "tabelas": [],
@@ -10215,7 +10215,7 @@
     "OnboardingChecklist"
    ],
    "export_default": null,
-   "linhas": 184,
+   "linhas": 187,
    "dominio": "components/onboarding",
    "hooks_locais": [
     "useOnboardingChecklist"
@@ -10456,7 +10456,7 @@
     "AtRiskDealsPanel"
    ],
    "export_default": null,
-   "linhas": 174,
+   "linhas": 175,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useAnalyzeAtRiskDeal",
@@ -10534,7 +10534,7 @@
     "DealPlaybookModal"
    ],
    "export_default": null,
-   "linhas": 237,
+   "linhas": 241,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useDealPlaybookProgress",
@@ -10714,7 +10714,7 @@
     "PipelineHealthScore"
    ],
    "export_default": null,
-   "linhas": 110,
+   "linhas": 114,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "usePipelineHealthScore"
@@ -16724,7 +16724,7 @@
     "Progress"
    ],
    "export_default": null,
-   "linhas": 29,
+   "linhas": 31,
    "dominio": "components/ui",
    "hooks_locais": [],
    "tabelas": [],

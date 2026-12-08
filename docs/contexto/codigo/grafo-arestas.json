@@ -4178,7 +4178,6 @@
    "src/components/ui/skeleton.tsx",
    "src/contexts/AuthContext.tsx",
    "src/hooks/useCompetitiveRanking.ts",
-   "src/lib/a11y/clicavel.ts",
    "src/lib/money.ts",
    "src/lib/utils.ts"
   ],
