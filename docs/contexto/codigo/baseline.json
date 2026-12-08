@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "91f45d4f4b9fd13a03bf4590c17a8cfb0429bff6",
+  "commit": "548d9e05ba1d3ffd4653cc3edd5bdf016a44aaf1",
   "branch": "main",
-  "data_commit": "2026-12-07T00:09:09-03:00",
+  "data_commit": "2026-12-07T20:38:16Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "548d9e0",
+    "data": "2026-12-07",
+    "assunto": "chore: inventario do estado real [auto] (#1144)"
+   },
+   {
+    "sha": "f2d591b",
+    "data": "2026-12-07",
+    "assunto": "chore(deps): bump aws-actions/configure-aws-credentials (#1122)"
+   },
+   {
+    "sha": "330f3bb",
+    "data": "2026-12-07",
+    "assunto": "chore(deps): bump astral-sh/setup-uv (#1121)"
+   },
    {
     "sha": "91f45d4",
     "data": "2026-12-07",
@@ -116,24 +131,9 @@
     "sha": "e9ab140",
     "data": "2026-12-06",
     "assunto": "fix: falha de leitura nao vira premiacao vazia no admin (#1058)"
-   },
-   {
-    "sha": "ec97b30",
-    "data": "2026-12-06",
-    "assunto": "feat: taxa de conversao por mes deixa de ser zero e ganha tela no BI (#1056)"
-   },
-   {
-    "sha": "d60a854",
-    "data": "2026-12-06",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1055)"
-   },
-   {
-    "sha": "90ffbb6",
-    "data": "2026-12-06",
-    "assunto": "fix: paineis de atividade nao mostram zero quando a leitura falha (#1054)"
    }
   ],
-  "arquivos_mudados_7d": 889,
+  "arquivos_mudados_7d": 892,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 90
+    "mudancas": 89
    },
    {
     "pasta": "src/components/conversational",
@@ -210,15 +210,15 @@
     "mudancas": 16
    },
    {
-    "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 11
-   },
-   {
     "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 10
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 10
    },
    {
@@ -231,11 +231,11 @@
    },
    {
     "arquivo": "src/routes/lazyPages.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/routes/routeAccess.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/config.toml",
@@ -254,15 +254,15 @@
     "mudancas": 6
    },
    {
+    "arquivo": ".github/workflows/db-backup.yml",
+    "mudancas": 5
+   },
+   {
     "arquivo": "AGENTS.md",
     "mudancas": 5
    },
    {
     "arquivo": "src/App.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/components/admin/AdminQuickLinks.tsx",
     "mudancas": 5
    },
    {
@@ -282,10 +282,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": ".github/workflows/db-backup.yml",
-    "mudancas": 4
-   },
-   {
     "arquivo": ".github/workflows/db-probe.yml",
     "mudancas": 4
    },
@@ -296,20 +292,24 @@
    {
     "arquivo": ".github/workflows/migrations-drift.yml",
     "mudancas": 4
+   },
+   {
+    "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 280
+    "commits": 277
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 15
+    "commits": 16
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 5
+    "commits": 7
    }
   ]
  },

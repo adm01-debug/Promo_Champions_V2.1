@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: inventario do estado real [auto] (#1144)",
+   "chore(deps): bump aws-actions/configure-aws-credentials (#1122)",
+   "chore(deps): bump astral-sh/setup-uv (#1121)",
    "feat(vendas): venda aprovada vai para o Promo Finance (#1079)",
-   "fix: follow-up e closer deixam de mentir quando a leitura falha + soft-delete no audit canonico (#1034 #1057 #1062) (#1076)",
-   "feat: resgata 12 telas e RPCs sem chamador do agente claude (carga validada) (#1020)",
-   "feat(crm): motivo de perda com a lista do dono e obrigatorio no pipeline e no Rejeitar (#1081)",
-   "feat: segundo lote de telas do agente claude - 13 recursos que estavam sem PR (#1078)"
+   "fix: follow-up e closer deixam de mentir quando a leitura falha + soft-delete no audit canonico (#1034 #1057 #1062) (#1076)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

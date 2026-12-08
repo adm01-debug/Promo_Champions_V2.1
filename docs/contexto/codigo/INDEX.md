@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `91f45d4f4b9fd13a03bf4590c17a8cfb0429bff6` (2026-12-07T00:09:09-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `548d9e05ba1d3ffd4653cc3edd5bdf016a44aaf1` (2026-12-07T20:38:16Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -627,7 +627,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29829 nós · 84430 arestas · 1400 comunidades · grafo do commit `91f45d4f`
+- 29829 nós · 84430 arestas · 1400 comunidades · grafo do commit `548d9e05`
 - comunidades maiores: Card (1016), Button (755), Badge (718), schema.sql (562), Parcial (501) (495), Índice (395), getCorsHeaders (342), Parcial (325) (323), @tanstack/react-query (323), public (280), react (258), public.sales (229)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), CardHeader (src/components/ui/card.tsx), cn() (src/lib/utils.ts), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -636,18 +636,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/integrations/supabase/types.ts (18)
 - package-lock.json (17)
 - package.json (16)
-- src/routes/AppRoutes.tsx (11)
 - docs/qa/05-PROGRESSO.md (10)
 - src/components/layout/sidebar/sidebarMenuData.ts (10)
+- src/routes/AppRoutes.tsx (10)
 - CHANGELOG.md (9)
 - scripts/run-sql-tests.sh (9)
-- src/routes/lazyPages.ts (8)
-- src/routes/routeAccess.ts (8)
+- src/routes/lazyPages.ts (7)
+- src/routes/routeAccess.ts (7)
 - supabase/config.toml (7)
 - .github/workflows/pr-checks.yml (6)
 - deno.lock (6)
 - src/components/pipeline/PipelineBoard.tsx (6)
-- AGENTS.md (5)
+- .github/workflows/db-backup.yml (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -816,6 +816,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-07 `548d9e0` chore: inventario do estado real [auto] (#1144)
+- 2026-12-07 `f2d591b` chore(deps): bump aws-actions/configure-aws-credentials (#1122)
+- 2026-12-07 `330f3bb` chore(deps): bump astral-sh/setup-uv (#1121)
 - 2026-12-07 `91f45d4` feat(vendas): venda aprovada vai para o Promo Finance (#1079)
 - 2026-12-07 `3b75ac2` fix: follow-up e closer deixam de mentir quando a leitura falha + soft-delete no audit canonico (#1034 #1057 #1062) (#10
 - 2026-12-07 `a98317b` feat: resgata 12 telas e RPCs sem chamador do agente claude (carga validada) (#1020)
@@ -828,9 +831,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `871a9b8` fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)
 - 2026-12-06 `9a79259` fix: roi por vendedor nao mostra numero zerado nem venda apagada (#1071)
 - 2026-12-06 `4916ea3` fix(edge): relatório agendado só consulta entidade da allowlist (#1061)
-- 2026-12-06 `545c732` feat(menu): 21 telas prontas ganham entrada no menu lateral (#1059)
-- 2026-12-06 `8c6ef7f` feat(admin): painel mostra entregas travadas e religa integração bloqueada (#1069)
-- 2026-12-06 `bfc22d2` fix: painel de nps avisa quando a leitura falha (#1070)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

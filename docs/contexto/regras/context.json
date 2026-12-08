@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "91f45d4f4b9fd13a03bf4590c17a8cfb0429bff6",
+  "sha": "548d9e05ba1d3ffd4653cc3edd5bdf016a44aaf1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-07 19:48 UTC",
+  "generated_at": "2026-12-08 03:28 UTC",
   "files_total": 4146,
   "code_files": 3761,
   "code_lines": 537808
@@ -321932,10 +321932,40 @@
   }
  },
  "git": {
-  "sha": "91f45d4f4b9fd13a03bf4590c17a8cfb0429bff6",
+  "sha": "548d9e05ba1d3ffd4653cc3edd5bdf016a44aaf1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "548d9e0",
+    "date": "2026-12-07",
+    "author": "github-actions[bot]",
+    "subject": "chore: inventario do estado real [auto] (#1144)",
+    "files": [
+     "inventario/estado/banco.json",
+     "inventario/estado/edges.json",
+     "inventario/estado/rotas.json"
+    ]
+   },
+   {
+    "sha": "f2d591b",
+    "date": "2026-12-07",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump aws-actions/configure-aws-credentials (#1122)",
+    "files": [
+     ".github/workflows/db-backup.yml"
+    ]
+   },
+   {
+    "sha": "330f3bb",
+    "date": "2026-12-07",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump astral-sh/setup-uv (#1121)",
+    "files": [
+     ".github/workflows/contexto.yml",
+     ".github/workflows/graphify.yml"
+    ]
+   },
    {
     "sha": "91f45d4",
     "date": "2026-12-07",
@@ -322371,47 +322401,12 @@
     "files": [
      "supabase/migrations/20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar.sql"
     ]
-   },
-   {
-    "sha": "0e3657c",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: funil do BI passa a contar oportunidade em lead e prospecting (#1052)",
-    "files": [
-     "src/services/biService.ts",
-     "src/test/bi-helpers.test.ts",
-     "src/utils/bi-helpers.ts"
-    ]
-   },
-   {
-    "sha": "884bf5c",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: catalogo de produtos separa falha de leitura de catalogo vazio (#1051)",
-    "files": [
-     "src/pages/Produtos.test.tsx",
-     "src/pages/Produtos.tsx"
-    ]
-   },
-   {
-    "sha": "f95ff42",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: agenda separa falha de leitura de dia sem compromisso (#1050)",
-    "files": [
-     "src/pages/Agenda.test.tsx",
-     "src/pages/Agenda.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     5
-   ],
-   [
-    "src/services/biService.ts",
-    3
    ],
    [
     "scripts/service-role-baseline.json",
@@ -322426,12 +322421,32 @@
     2
    ],
    [
-    "src/test/bi-helpers.test.ts",
+    "src/services/biService.ts",
     2
    ],
    [
-    "src/utils/bi-helpers.ts",
-    2
+    "inventario/estado/banco.json",
+    1
+   ],
+   [
+    "inventario/estado/edges.json",
+    1
+   ],
+   [
+    "inventario/estado/rotas.json",
+    1
+   ],
+   [
+    ".github/workflows/db-backup.yml",
+    1
+   ],
+   [
+    ".github/workflows/contexto.yml",
+    1
+   ],
+   [
+    ".github/workflows/graphify.yml",
+    1
    ],
    [
     "supabase/functions/sales-dispatch/contract.ts",
@@ -322467,22 +322482,6 @@
    ],
    [
     "src/pages/FollowUpInteligente.test.tsx",
-    1
-   ],
-   [
-    "src/pages/FollowUpInteligente.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261211120000_soft_delete_usa_audit_canonico.sql",
-    1
-   ],
-   [
-    ".env.example",
-    1
-   ],
-   [
-    ".github/dependabot.yml",
     1
    ]
   ]
