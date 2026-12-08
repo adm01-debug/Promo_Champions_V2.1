@@ -51,4 +51,25 @@ describe('CreateTaskDialog — opções de responsável', () => {
     expect(screen.getByText('Vendedor Logado')).toBeInTheDocument();
     expect(screen.getByText('Outro Vendedor')).toBeInTheDocument();
   });
+
+  it('pré-preenche título e descrição quando vem de um próximo passo da reunião', () => {
+    render(
+      <CreateTaskDialog
+        open
+        onOpenChange={() => {}}
+        defaultTitle="Enviar proposta revisada"
+        defaultDescription="Prazo sugerido: até sexta"
+      />
+    );
+
+    expect(screen.getByLabelText(/Título/)).toHaveValue('Enviar proposta revisada');
+    expect(screen.getByLabelText('Descrição')).toHaveValue('Prazo sugerido: até sexta');
+  });
+
+  it('sem pré-preenchimento os campos nascem vazios', () => {
+    render(<CreateTaskDialog open onOpenChange={() => {}} />);
+
+    expect(screen.getByLabelText(/Título/)).toHaveValue('');
+    expect(screen.getByLabelText('Descrição')).toHaveValue('');
+  });
 });
