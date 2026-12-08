@@ -2865,6 +2865,7 @@
   "src/components/customer-success/CS360Tabs.tsx": [
    "src/components/customer-success/CS360Cohorts.tsx",
    "src/components/customer-success/CS360Trends.tsx",
+   "src/components/customer-success/CS360Whitespace.tsx",
    "src/components/customer-success/ExpansionPlaybooksPanel.tsx",
    "src/components/customer-success/HelpdeskConnectorPanel.tsx",
    "src/components/customer-success/SurveyTriggerDialog.tsx",
@@ -2873,7 +2874,8 @@
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
    "src/components/ui/tabs.tsx",
-   "src/hooks/customer-success/useCustomerSuccess360.ts"
+   "src/hooks/customer-success/useCustomerSuccess360.ts",
+   "src/hooks/customer-success/useFilteredCS360Data.ts"
   ],
   "src/components/customer-success/CS360Trends.tsx": [
    "src/components/customer-success/cs360Helpers.ts",

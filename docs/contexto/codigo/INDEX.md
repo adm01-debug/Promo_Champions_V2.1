@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bb337f43290efa0641cc117c4ffc1f43f971fb30` (2026-12-08T06:29:49-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `be1564ad78ced1bbf68fa071d9db72eb86a9b0d6` (2026-12-08T08:03:13-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4155 |
 | arquivos_codigo | 2971 |
-| linhas_codigo | 494736 |
+| linhas_codigo | 494753 |
 | rotas | 176 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -619,7 +619,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tabelas_usadas_sem_definicao: 1 — ex.: table
 - tabelas_com_drift_migration_vs_types: 28 — ex.: _internal_secrets, app_config, audit_log
 - rpcs_sem_definicao: 0
-- componentes_orfaos: 2 — ex.: src/components/admin/connections/Bitrix24Tab.tsx, src/components/customer-success/CS360Whitespace.tsx
+- componentes_orfaos: 1 — ex.: src/components/admin/connections/Bitrix24Tab.tsx
 - componentes_com_nome_duplicado: 19 — ex.: ActivityHeatmap, BIProductCard, BuyingCommitteeCard
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 7 — ex.: DEV, MODE, VITE_APP_URL
@@ -627,8 +627,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29895 nós · 84608 arestas · 1369 comunidades · grafo do commit `bb337f43`
-- comunidades maiores: schema.sql (1284), CardContent (560), react (551), Parcial (501) (495), public (490), Input (398), Índice (395), Skeleton (378), @tanstack/react-query (366), Button (356), Badge (346), public.register_race_daily_checkin (336)
+- 29895 nós · 84614 arestas · 1350 comunidades · grafo do commit `be1564ad`
+- comunidades maiores: schema.sql (1257), Card (676), react (502), Parcial (501) (495), public (465), public.sales (442), Índice (395), Input (381), @tanstack/react-query (331), public.register_race_daily_checkin (326), Parcial (325) (325), Button (300)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), CardHeader (src/components/ui/card.tsx), cn() (src/lib/utils.ts), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -816,6 +816,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-08 `be1564a` fix(cs360): liga a matriz de whitespace que ficou orfa (resgate da #996) (#1147)
 - 2026-12-08 `bb337f4` fix(territorios): conquista delega ao nucleo e para de contar o faturamento em dobro (#1093)
 - 2026-12-08 `321cb70` feat(crm): follow-up de orçamento em horas úteis 4/24/48 h pela prioridade, aviso no 5º dia e parada no 7º (RB-043) — lo
 - 2026-12-08 `078407b` test(db): impede o grant anonimo de voltar nas tabelas ja fechadas (etapa 029) (#1141)
@@ -830,7 +831,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-07 `91f45d4` feat(vendas): venda aprovada vai para o Promo Finance (#1079)
 - 2026-12-07 `3b75ac2` fix: follow-up e closer deixam de mentir quando a leitura falha + soft-delete no audit canonico (#1034 #1057 #1062) (#10
 - 2026-12-07 `a98317b` feat: resgata 12 telas e RPCs sem chamador do agente claude (carga validada) (#1020)
-- 2026-12-07 `6a9b714` feat(crm): motivo de perda com a lista do dono e obrigatorio no pipeline e no Rejeitar (#1081)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

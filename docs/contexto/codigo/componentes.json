@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 1343,
- "orfaos": 2,
+ "orfaos": 1,
  "nomes_duplicados": {
   "ActivityHeatmap": [
    "src/components/activities/ActivityHeatmap.tsx",
@@ -6006,7 +6006,7 @@
     "CS360Tabs"
    ],
    "export_default": null,
-   "linhas": 514,
+   "linhas": 530,
    "dominio": "components/customer-success",
    "hooks_locais": [],
    "tabelas": [],
@@ -6040,8 +6040,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/customer-success/CustomerSuccess360Hub.tsx",
@@ -6049,7 +6049,7 @@
     "CustomerSuccess360Hub"
    ],
    "export_default": null,
-   "linhas": 188,
+   "linhas": 189,
    "dominio": "components/customer-success",
    "hooks_locais": [
     "useCustomerSuccess360",
