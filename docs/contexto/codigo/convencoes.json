@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): desbloqueia fila de migrations renomeando duplicata 20261211120000 para 20261211160000 (#1145)",
    "chore: inventario do estado real [auto] (#1144)",
    "chore(deps): bump aws-actions/configure-aws-credentials (#1122)",
    "chore(deps): bump astral-sh/setup-uv (#1121)",
-   "feat(vendas): venda aprovada vai para o Promo Finance (#1079)",
-   "fix: follow-up e closer deixam de mentir quando a leitura falha + soft-delete no audit canonico (#1034 #1057 #1062) (#1076)"
+   "feat(vendas): venda aprovada vai para o Promo Finance (#1079)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

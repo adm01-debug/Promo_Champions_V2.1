@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "548d9e05ba1d3ffd4653cc3edd5bdf016a44aaf1",
+  "commit": "d78877e73883396c8c76b3b1c105671df9d41250",
   "branch": "main",
-  "data_commit": "2026-12-07T20:38:16Z",
+  "data_commit": "2026-12-08T06:24:59-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d78877e",
+    "data": "2026-12-08",
+    "assunto": "fix(db): desbloqueia fila de migrations renomeando duplicata 20261211120000 para 20261211160000 (#1145)"
+   },
    {
     "sha": "548d9e0",
     "data": "2026-12-07",
@@ -126,14 +131,9 @@
     "sha": "0bc37fc",
     "data": "2026-12-06",
     "assunto": "fix: bi deixa de contar venda excluida como faturamento (#1060)"
-   },
-   {
-    "sha": "e9ab140",
-    "data": "2026-12-06",
-    "assunto": "fix: falha de leitura nao vira premiacao vazia no admin (#1058)"
    }
   ],
-  "arquivos_mudados_7d": 892,
+  "arquivos_mudados_7d": 893,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
