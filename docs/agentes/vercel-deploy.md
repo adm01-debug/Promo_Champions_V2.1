@@ -5,7 +5,7 @@ checklist: `docs/DEPLOYMENT.md` (revisado 2026-10-18) — este arquivo é só o 
 
 | O que | Valor |
 |---|---|
-| Projeto Vercel | `promo-champions-v2-1` (conta/team `juca1`) |
+| Projeto Vercel | `promo-champions-v2-1` (conta/team `tipromos-projects`) |
 | Domínio de produção | `https://promo-champions-v2-1.vercel.app` |
 | Domínio legado | `championgifts.lovable.app` ainda responde um bundle antigo — **não é** produção |
 | Preview URL pattern | `promo-champions-v2-1-git-<branch-slug>-juca1.vercel.app` |
@@ -18,17 +18,17 @@ checklist: `docs/DEPLOYMENT.md` (revisado 2026-10-18) — este arquivo é só o 
 ## Como confirmar que um merge virou deploy de verdade
 
 O MCP `Vercel` desta sessão **não lista nem lê este projeto** (`list_projects`/`get_project` voltam
-vazio/404 para `team_QyN41X0q8hrqhW80AwokbFLv`, mesmo listando o team `juca1` em `list_teams`) —
+vazio/404 para `team_RYtxTa2SnebW6ylLtaurvM2K`, mesmo listando o team `tipromos-projects` em `list_teams`) —
 token sem acesso a este projeto específico. Não dá para confirmar deploy por `mcp__Vercel__*` aqui.
 A confirmação real:
 
 1. Status check `Vercel` no commit/PR (`github_get_commit`, campo `status.contexts`, ou
    `statusCheckRollup` por GraphQL) — `state: SUCCESS` com `description: "Deployment has completed"`
-   e `targetUrl` apontando para `vercel.com/juca1/promo-champions-v2-1/<deployment>`.
+   e `targetUrl` apontando para `vercel.com/tipromos-projects/promo-champions-v2-1/<deployment>`.
 2. O bot `vercel[bot]` comenta na PR com a tabela Preview/Production e o status (`Building` →
    `Ready`/`Error`) — mesmo comentário é editado a cada atualização, não cria um novo.
 3. Sem acesso a nenhum dos dois, pedir ao dono para confirmar no painel
-   `vercel.com/juca1/promo-champions-v2-1`.
+   `vercel.com/tipromos-projects/promo-champions-v2-1`.
 
 ## Discrepância conhecida (não corrigida aqui)
 
