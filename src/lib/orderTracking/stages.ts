@@ -36,7 +36,9 @@ type PostSaleStage = 'pos_venda' | 'suporte' | 'nps';
 
 export type TrackingStageKey = OperationalStage | FinancialStage | PostSaleStage;
 
-export type StageState = 'done' | 'current' | 'pending' | 'blocked';
+// 'unmonitored': o estágio existe no ciclo, mas o marco é produzido por outro
+// sistema do ecossistema (Supply, Design, Finance) e não chega ao Champion.
+export type StageState = 'done' | 'current' | 'pending' | 'blocked' | 'unmonitored';
 
 interface StageDef {
   key: TrackingStageKey;

@@ -12,6 +12,9 @@ export interface OrderRow {
   total: number;
   cancellation_reason: string | null;
   notes: string | null;
+  // Vínculos usados pelo rastreio em trilhas (venda de origem e cotação).
+  quote_id?: string | null;
+  metadata?: Record<string, unknown> | null;
   // Análise de crédito da 1ª venda — opcionais até o types-sync regenerar types.ts.
   credit_status?: CreditStatus | null;
   credit_limit_approved?: number | null;

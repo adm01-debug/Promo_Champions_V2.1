@@ -7,9 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BackButton } from '@/components/navigation/BackButton';
 import { OrderStatusTimeline } from '@/components/orders/OrderStatusTimeline';
+import { OrderTrackingBoard } from '@/components/orders/OrderTrackingBoard';
 import { OrderItemsCard } from '@/components/orders/OrderItemsCard';
 import { OrderSummaryCard } from '@/components/orders/OrderSummaryCard';
 import { useOrder } from '@/hooks/orders/useOrder';
+import { useOrderNps } from '@/hooks/orders/useOrderNps';
 import {
   formatDateTime,
   statusLabel,
@@ -20,6 +22,7 @@ export default function AcompanhamentoPedidoDetalhe() {
   const { id } = useParams<{ id: string }>();
   const { data, isLoading, isError } = useOrder(id);
   const order = data?.order;
+  const nps = useOrderNps(order?.metadata, order?.quote_id ?? null);
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-6 space-y-6">
@@ -94,18 +97,26 @@ export default function AcompanhamentoPedidoDetalhe() {
           </header>
 
           <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-            <Card>
-              <CardHeader>
-                <CardTitle>Status do pedido</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <OrderStatusTimeline
-                  currentStatus={order.status}
-                  events={data.events}
-                  cancellationReason={order.cancellation_reason}
-                />
-              </CardContent>
-            </Card>
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Status do pedido</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <OrderStatusTimeline
+                    currentStatus={order.status}
+                    events={data.events}
+                    cancellationReason={order.cancellation_reason}
+                  />
+                </CardContent>
+              </Card>
+
+              <OrderTrackingBoard
+                status={order.status}
+                events={data.events}
+                nps={nps.data ?? null}
+              />
+            </div>
 
             <div className="space-y-6">
               <OrderItemsCard items={data.items} />
