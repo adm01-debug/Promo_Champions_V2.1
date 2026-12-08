@@ -25,6 +25,7 @@ import {
   Palette,
   ShieldCheck,
   MailX,
+  Percent,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useDeadLettersCounts } from '@/hooks/win-loss/useDeadLettersCounts';
@@ -37,6 +38,12 @@ const QUICK_LINKS = [
     color: 'text-emerald-500',
   },
   { to: '/admin/comissoes', icon: Wallet, label: 'Comissões', color: 'text-primary' },
+  {
+    to: '/admin/regras-comissao',
+    icon: Percent,
+    label: 'Regras de Comissão',
+    color: 'text-primary',
+  },
   { to: '/admin/telemetria', icon: Activity, label: 'Telemetria', color: 'text-chart-1' },
   { to: '/admin/conexoes', icon: Plug, label: 'Conexões', color: 'text-chart-2' },
   { to: '/admin/v4-callbacks', icon: Plug, label: 'Callbacks V4', color: 'text-warning' },
