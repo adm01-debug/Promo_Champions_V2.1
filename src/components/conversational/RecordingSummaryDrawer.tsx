@@ -94,7 +94,10 @@ export const RecordingSummaryDrawer = ({ recordingId, onClose }: Props) => {
               decisions={(rec.decisions as Decision[]) ?? []}
               objections={(rec.objections_summary as Objection[]) ?? []}
             />
-            <NextStepsTimeline steps={(rec.next_steps as NextStep[]) ?? []} />
+            <NextStepsTimeline
+              steps={(rec.next_steps as NextStep[]) ?? []}
+              saleId={rec.sale_id}
+            />
             <IntentTracker recordingId={rec.id} intents={derivedIntents} />
             <SentimentTimelineChart
               recordingId={rec.id}

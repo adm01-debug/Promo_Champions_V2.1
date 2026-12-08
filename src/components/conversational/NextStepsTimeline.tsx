@@ -1,13 +1,19 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight, Calendar, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CreateTaskDialog } from '@/components/tasks/CreateTaskDialog';
 import type { NextStep } from './meetingSummaryHelpers';
 
 interface Props {
   steps: NextStep[];
+  saleId?: string | null;
 }
 
-export const NextStepsTimeline = ({ steps }: Props) => {
+const TASK_TITLE_MAX = 200;
+const tituloTarefa = (texto: string) =>
+  texto.length <= TASK_TITLE_MAX ? texto : `${texto.slice(0, TASK_TITLE_MAX - 1)}…`;
+
+export const NextStepsTimeline = ({ steps, saleId }: Props) => {
   if (!steps?.length) return null;
   return (
     <Card className="glass overflow-hidden border-l-4 border-l-primary/40">
@@ -42,13 +48,23 @@ export const NextStepsTimeline = ({ steps }: Props) => {
                     </div>
                   )}
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-8 rounded-full shrink-0 bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
-                >
-                  <Plus className="size-4" />
-                </Button>
+                <CreateTaskDialog
+                  defaultTitle={tituloTarefa(s.text)}
+                  defaultDescription={
+                    s.deadline_hint ? `Prazo sugerido: ${s.deadline_hint}` : undefined
+                  }
+                  defaultSaleId={saleId ?? undefined}
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-8 rounded-full shrink-0 bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity focus-visible:opacity-100"
+                      aria-label={`Criar tarefa a partir do próximo passo: ${s.text}`}
+                    >
+                      <Plus className="size-4" />
+                    </Button>
+                  }
+                />
               </div>
             </div>
           ))}

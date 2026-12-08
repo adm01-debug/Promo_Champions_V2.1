@@ -69,6 +69,8 @@ type TaskFormData = z.infer<typeof taskSchema>;
 interface CreateTaskDialogProps {
   defaultSaleId?: string;
   defaultClientId?: string;
+  defaultTitle?: string;
+  defaultDescription?: string;
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -77,6 +79,8 @@ interface CreateTaskDialogProps {
 export function CreateTaskDialog({
   defaultSaleId,
   defaultClientId,
+  defaultTitle,
+  defaultDescription,
   trigger,
   open: controlledOpen,
   onOpenChange,
@@ -100,8 +104,8 @@ export function CreateTaskDialog({
   const form = useForm<TaskFormData>({
     resolver: zodResolver(taskSchema),
     defaultValues: {
-      title: '',
-      description: '',
+      title: defaultTitle || '',
+      description: defaultDescription || '',
       salesperson_id: '',
       client_id: defaultClientId || '',
       sale_id: defaultSaleId || '',
@@ -138,8 +142,8 @@ export function CreateTaskDialog({
     setOpen(isOpen);
     if (isOpen) {
       form.reset({
-        title: '',
-        description: '',
+        title: defaultTitle || '',
+        description: defaultDescription || '',
         salesperson_id: '',
         client_id: defaultClientId || '',
         sale_id: defaultSaleId || '',
