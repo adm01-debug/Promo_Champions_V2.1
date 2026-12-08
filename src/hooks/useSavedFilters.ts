@@ -99,9 +99,15 @@ export function useSavedFilters(entityType: string) {
         payload.filters = updates.filters as unknown as NonNullable<Json>;
       if (updates.is_default !== undefined) payload.is_default = updates.is_default;
 
-      const { error } = await supabase.from('saved_filters').update(payload).eq('id', id);
+      const { data, error } = await supabase
+        .from('saved_filters')
+        .update(payload)
+        .eq('id', id)
+        .select('id');
 
       if (error) throw error;
+      // RLS que nega o UPDATE devolve 0 linhas sem erro: não pode virar "atualizado".
+      if (!data?.length) throw new Error('Filtro não encontrado ou sem permissão');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-filters', entityType] });
