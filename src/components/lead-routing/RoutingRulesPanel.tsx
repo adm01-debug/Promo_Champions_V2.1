@@ -18,7 +18,9 @@ export function RoutingRulesPanel() {
   const { data: rules, isLoading } = useRoutingRules();
   const toggle = useToggleRoutingRule();
   const excluir = useDeleteRoutingRule();
-  const [paraExcluir, setParaExcluir] = useState<{ id: string; name: string } | null>(null);
+  const [paraExcluir, setParaExcluir] = useState<{ id: string; name: string } | null>(
+    null
+  );
 
   return (
     <Card>
