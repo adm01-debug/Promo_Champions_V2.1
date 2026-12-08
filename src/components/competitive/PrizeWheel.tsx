@@ -5,11 +5,19 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { usePrizeWheel, PRIZE_SLICES } from '@/hooks/gamification/usePrizeWheel';
+import {
+  usePrizeWheel,
+  usePrizeWheelPrizes,
+  type PrizeSlice,
+} from '@/hooks/gamification/usePrizeWheel';
+import { useUserRoles } from '@/hooks/useUserRoles';
+import { GerenciarPremios } from './GerenciarPremios';
 import { toast } from 'sonner';
 
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+
+const SEM_PREMIOS: PrizeSlice[] = [];
 
 interface PrizeWheelProps {
   salespersonId?: string;
@@ -18,12 +26,20 @@ interface PrizeWheelProps {
 
 const PrizeWheelComponent: FC<PrizeWheelProps> = ({ salespersonId, className }) => {
   const { availableSpins, history, spin } = usePrizeWheel(salespersonId);
+  const {
+    data: prizesData,
+    isLoading: loadingPrizes,
+    isError: prizesError,
+  } = usePrizeWheelPrizes();
+  const prizes = prizesData ?? SEM_PREMIOS;
+  const { isAdmin } = useUserRoles();
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [wonPrize, setWonPrize] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const sliceAngle = 360 / PRIZE_SLICES.length;
+  const hasPrizes = prizes.length > 0;
+  const sliceAngle = hasPrizes ? 360 / prizes.length : 360;
 
   // Draw wheel
   useEffect(() => {
@@ -37,8 +53,9 @@ const PrizeWheelComponent: FC<PrizeWheelProps> = ({ salespersonId, className }) 
     const radius = center - 4;
 
     ctx.clearRect(0, 0, size, size);
+    if (!hasPrizes) return;
 
-    PRIZE_SLICES.forEach((slice, i) => {
+    prizes.forEach((slice, i) => {
       const startAngle = (i * sliceAngle - 90) * (Math.PI / 180);
       const endAngle = ((i + 1) * sliceAngle - 90) * (Math.PI / 180);
 
@@ -71,10 +88,10 @@ const PrizeWheelComponent: FC<PrizeWheelProps> = ({ salespersonId, className }) 
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2;
     ctx.stroke();
-  }, [sliceAngle]);
+  }, [prizes, hasPrizes, sliceAngle]);
 
   const handleSpin = async () => {
-    if (isSpinning || availableSpins <= 0 || !salespersonId) return;
+    if (isSpinning || availableSpins <= 0 || !salespersonId || !hasPrizes) return;
 
     setIsSpinning(true);
     setWonPrize(null);
@@ -98,9 +115,11 @@ const PrizeWheelComponent: FC<PrizeWheelProps> = ({ salespersonId, className }) 
           });
         });
       }, 3500);
-    } catch {
+    } catch (err) {
       setIsSpinning(false);
-      toast.error('Erro ao girar a roda');
+      toast.error('Erro ao girar a roda', {
+        description: err instanceof Error ? err.message : undefined,
+      });
     }
   };
 
@@ -118,6 +137,7 @@ const PrizeWheelComponent: FC<PrizeWheelProps> = ({ salespersonId, className }) 
               {availableSpins} giro{availableSpins !== 1 ? 's' : ''} disponíve
               {availableSpins !== 1 ? 'is' : 'l'}
             </Badge>
+            {isAdmin && <GerenciarPremios />}
           </CardTitle>
         </CardHeader>
 
@@ -161,7 +181,7 @@ const PrizeWheelComponent: FC<PrizeWheelProps> = ({ salespersonId, className }) 
 
             <Button
               onClick={handleSpin}
-              disabled={isSpinning || availableSpins <= 0 || !salespersonId}
+              disabled={isSpinning || availableSpins <= 0 || !salespersonId || !hasPrizes}
               size="lg"
               className="gap-2 bg-linear-to-r from-primary to-primary-glow hover:from-primary/90 hover:to-primary-glow/90 text-primary-foreground shadow-lg"
             >
@@ -176,6 +196,19 @@ const PrizeWheelComponent: FC<PrizeWheelProps> = ({ salespersonId, className }) 
             {!salespersonId && (
               <p className="text-xs text-muted-foreground">
                 Faça login para girar a roda
+              </p>
+            )}
+
+            {prizesError && (
+              <p className="text-xs text-destructive">
+                Não foi possível carregar os prêmios da roda.
+              </p>
+            )}
+
+            {!loadingPrizes && !prizesError && !hasPrizes && (
+              <p className="text-xs text-muted-foreground">
+                A roda ainda não tem prêmios configurados.
+                {isAdmin ? ' Use "Configurar prêmios" para cadastrar.' : ''}
               </p>
             )}
           </div>
