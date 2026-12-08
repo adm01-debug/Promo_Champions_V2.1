@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fe5a551a0be16c5203a5e5b33918a8baf870f2d0",
+  "commit": "5d378d7d4b97fad704e133559b0ddda738dbfb31",
   "branch": "main",
-  "data_commit": "2026-12-08T10:05:10-03:00",
+  "data_commit": "2026-12-08T11:16:35-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5d378d7",
+    "data": "2026-12-08",
+    "assunto": "feat(lead-routing): liga exclusao de regras de roteamento que ficou orfa (#1149)"
+   },
    {
     "sha": "fe5a551",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "871a9b8",
     "data": "2026-12-06",
     "assunto": "fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)"
-   },
-   {
-    "sha": "9a79259",
-    "data": "2026-12-06",
-    "assunto": "fix: roi por vendedor nao mostra numero zerado nem venda apagada (#1071)"
    }
   ],
-  "arquivos_mudados_7d": 887,
+  "arquivos_mudados_7d": 877,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4156,
   "arquivos_codigo": 2971,
-  "linhas_codigo": 494758,
+  "linhas_codigo": 494830,
   "rotas": 176,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -604,7 +604,7 @@
   },
   "src/components": {
    "arquivos": 1378,
-   "linhas": 211674
+   "linhas": 211712
   },
   "src/config": {
    "arquivos": 7,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 219,
-   "linhas": 50577
+   "linhas": 50611
   },
   "src/routes": {
    "arquivos": 5,

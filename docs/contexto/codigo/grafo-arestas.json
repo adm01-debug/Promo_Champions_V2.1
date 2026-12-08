@@ -4482,7 +4482,9 @@
   ],
   "src/components/lead-routing/RoutingRulesPanel.tsx": [
    "src/components/lead-routing/routingHelpers.ts",
+   "src/components/shared/DeleteConfirmDialog.tsx",
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/switch.tsx",
@@ -11654,6 +11656,7 @@
   ],
   "src/pages/LeadRoutingPage.tsx": [
    "src/components/lead-routing/RoutingRuleDialog.tsx",
+   "src/components/shared/DeleteConfirmDialog.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",

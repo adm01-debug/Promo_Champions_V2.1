@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fe5a551a0be16c5203a5e5b33918a8baf870f2d0` (2026-12-08T10:05:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5d378d7d4b97fad704e133559b0ddda738dbfb31` (2026-12-08T11:16:35-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4156 |
 | arquivos_codigo | 2971 |
-| linhas_codigo | 494758 |
+| linhas_codigo | 494830 |
 | rotas | 176 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -627,8 +627,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 29901 nós · 84631 arestas · 1385 comunidades · grafo do commit `fe5a551a`
-- comunidades maiores: Button (799), Badge (641), CardContent (621), schema.sql (589), lucide-react (556), Parcial (501) (495), Índice (395), @tanstack/react-query (383), Card (328), Parcial (325) (323), getCorsHeaders (285), public (267)
+- 29901 nós · 84645 arestas · 1395 comunidades · grafo do commit `5d378d7d`
+- comunidades maiores: Card (1126), Button (751), schema.sql (588), Parcial (501) (495), Badge (435), Índice (395), @tanstack/react-query (374), getCorsHeaders (364), lucide-react (327), Parcial (325) (323), public (300), TabsTrigger (272)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), CardHeader (src/components/ui/card.tsx), cn() (src/lib/utils.ts), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -816,6 +816,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-08 `5d378d7` feat(lead-routing): liga exclusao de regras de roteamento que ficou orfa (#1149)
 - 2026-12-08 `fe5a551` fix(admin): monta a aba Bitrix24 na tela de conexoes (#1148)
 - 2026-12-08 `b696624` fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)
 - 2026-12-08 `be1564a` fix(cs360): liga a matriz de whitespace que ficou orfa (resgate da #996) (#1147)
@@ -830,7 +831,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-07 `548d9e0` chore: inventario do estado real [auto] (#1144)
 - 2026-12-07 `f2d591b` chore(deps): bump aws-actions/configure-aws-credentials (#1122)
 - 2026-12-07 `330f3bb` chore(deps): bump astral-sh/setup-uv (#1121)
-- 2026-12-07 `91f45d4` feat(vendas): venda aprovada vai para o Promo Finance (#1079)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

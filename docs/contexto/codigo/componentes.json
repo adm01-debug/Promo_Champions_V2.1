@@ -9504,9 +9504,10 @@
     "RoutingRulesPanel"
    ],
    "export_default": null,
-   "linhas": 81,
+   "linhas": 119,
    "dominio": "components/lead-routing",
    "hooks_locais": [
+    "useDeleteRoutingRule",
     "useRoutingRules",
     "useToggleRoutingRule"
    ],
@@ -15836,7 +15837,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 29,
+   "usado_por": 31,
    "orfao": false
   },
   {
@@ -16462,7 +16463,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 586,
+   "usado_por": 587,
    "orfao": false
   },
   {
@@ -20303,9 +20304,10 @@
     "LeadRoutingPage"
    ],
    "export_default": "LeadRoutingPage",
-   "linhas": 280,
+   "linhas": 314,
    "dominio": "pages",
    "hooks_locais": [
+    "useDeleteRoutingRule",
     "useLeadAssignments",
     "useRoutingRules",
     "useToggleRoutingRule",
