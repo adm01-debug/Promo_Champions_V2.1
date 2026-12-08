@@ -47,7 +47,7 @@ Exemplo:
 - [ ] 024 — Amarrar a inserção em `intent_audit_logs` ao autor — onda 1 — Média · **APROV**
 - [x] 025 — Revogar o DML do papel anônimo nas tabelas de venda, cliente e dinheiro — onda 1 — Alta · **APROV**
 - [ ] 026 — Revogar o DML anônimo nas tabelas de orçamento, pedido e itens — onda 1 — Alta · **APROV**
-- [ ] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV**
+- [x] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV**
 - [ ] 028 — Reduzir o grant anônimo nas tabelas restantes, por lote — onda 1 — Média · **APROV**
 - [ ] 029 — Criar o teste que impede o grant anônimo de voltar — onda 1 — Média · **APROV**
 - [ ] 030 — Fazer o relatório público recusar origem fora da lista — onda 1 — Alta · **APROV**
