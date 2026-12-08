@@ -9,6 +9,7 @@ import { SupabaseConnectionsTab } from '@/components/admin/connections/SupabaseC
 import { N8nTab } from '@/components/admin/connections/N8nTab';
 import { McpTab } from '@/components/admin/connections/McpTab';
 import { WebhooksTab } from '@/components/admin/connections/WebhooksTab';
+import { Bitrix24Tab } from '@/components/admin/connections/Bitrix24Tab';
 import { IntegrationsHealthCard } from '@/components/admin/connections/IntegrationsHealthCard';
 import { ConnectionsOverviewTable } from '@/components/admin/connections/ConnectionsOverviewTable';
 import { IntegrationHealthCardsGrid } from '@/components/admin/connections/IntegrationHealthCardsGrid';
@@ -104,6 +105,7 @@ function AdminConexoesContent() {
             <TabsTrigger value="n8n">n8n</TabsTrigger>
             <TabsTrigger value="mcp">MCP (Claude)</TabsTrigger>
             <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
+            <TabsTrigger value="bitrix24">Bitrix24</TabsTrigger>
           </TabsList>
           <TabsContent value="database">
             <SupabaseConnectionsTab />
@@ -116,6 +118,9 @@ function AdminConexoesContent() {
           </TabsContent>
           <TabsContent value="webhooks">
             <WebhooksTab />
+          </TabsContent>
+          <TabsContent value="bitrix24">
+            <Bitrix24Tab />
           </TabsContent>
         </Tabs>
       </div>
