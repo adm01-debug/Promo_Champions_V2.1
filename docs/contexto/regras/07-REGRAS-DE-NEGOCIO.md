@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `753a1d3f09` · branch `main` · 2026-12-08 09:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bb337f4329` · branch `main` · 2026-12-08 09:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -464,6 +464,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cadence_steps` | `needs_approval` | default false |
 | `cadence_steps` | `singu_variables` | default '[]'::jsonb |
 | `cadence_steps` | `task_type` | default 'manual'::text |
+| `cadence_steps` | `encerra_cadencia` | obrigatório |
 | `prospect_cadences` | `id` | default gen_random_uuid() |
 | `prospect_cadences` | `cadence_id` | obrigatório |
 | `prospect_cadences` | `status` | default 'active'::text |
@@ -616,8 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `chat_conversations` | `created_at` | default now() |
 | `chat_conversations` | `updated_at` | default now() |
 | `chat_messages` | `id` | default gen_random_uuid() |
-| `chat_messages` | `conversation_id` | obrigatório |
-| … +2721 linhas — lista completa em `context.json` | | |
+| … +2722 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1812,6 +1812,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | TimelineSource | delivery \| dead_letter \| alert | `src/hooks/win-loss/useWebhookTimeline.ts` |
 | BandMode | see \| pi95 | `src/hooks/win-loss/useWinLossScenarios.ts` |
 | WLGranularity | week \| month | `src/hooks/win-loss/useWinLossViewPrefs.ts` |
+| PrioridadeFollowUp | alta \| media \| baixa | `src/lib/cadenciaHorasUteis.ts` |
 | MarkupTier | excellent \| healthy \| critical \| unknown | `src/lib/markupHelpers.ts` |
 | StageState | done \| current \| pending \| blocked | `src/lib/orderTracking/stages.ts` |
 | EASE_F1_BRAKE | 0.16, 1, 0.3, 1 | `src/lib/race/easings.ts` |
@@ -2814,6 +2815,10 @@ _nenhum item encontrado_
   ```
   const apiKey = Deno.env.get('OPENROUTER_API_KEY'); const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`; if (!apiKey) return fallback; try { const prompt = `Score do deal: ${score}/100. Baseline da carteira: ${baseline.toFixed(0)}. Top drivers: ${topDrivers.map(d => `${d.label} ( …
   ```
+- **calcularAgenda(passos: PassoSemAgenda[], calendario: Calendario)** — `supabase/functions/process-cadence-tasks/agendamento.ts`
+  ```
+  const agenda: Agenda[] = []; for (const passo of passos) { const inicio = new Date(passo.inicio); if (!Number.isFinite(inicio.getTime()) || !(passo.offsetHoras > 0)) continue; const prazo = somarHorasUteis(inicio, passo.offsetHoras, calendario); agenda.push({ id: passo.id, scheduled_at: prazo.toISOString(), scheduled_date: toBusinessDate(prazo) }); } return agenda;
+  ```
 - **scoreFor(rules: ScoringRule[] | null, m: ScoreMetrics)** — `supabase/functions/process-race-event/index.ts`
   ```
   
@@ -3312,6 +3317,14 @@ _nenhum item encontrado_
 | `AI_EMBEDDING_DIMENSIONS` | `768` | `supabase/functions/_shared/ai-gateway.ts` |
 | `RECIPIENT_TTL_MS` | `5` | `supabase/functions/_shared/alert-escalation.ts` |
 | `BUSINESS_TZ` | `"America/Sao_Paulo"` | `supabase/functions/_shared/business-date.ts` |
+| `INICIO_MS` | `8` | `supabase/functions/_shared/calendario-horas-uteis.ts` |
+| `FIM_MS` | `18` | `supabase/functions/_shared/calendario-horas-uteis.ts` |
+| `DIA_MS` | `86` | `supabase/functions/_shared/calendario-horas-uteis.ts` |
+| `MAX_HORAS` | `20` | `supabase/functions/_shared/calendario-horas-uteis.ts` |
+| `MAX_DIAS_VARRIDOS` | `3` | `supabase/functions/_shared/calendario-horas-uteis.ts` |
+| `MAX_DIAS_JANELA` | `1` | `supabase/functions/_shared/calendario-horas-uteis.ts` |
+| `SEGREDO` | `"s"` | `supabase/functions/_shared/calendario-horas-uteis_test.ts` |
+| `EMPRESA` | `"6f1c2a7e-1d2b-4c3d-9e8f-0a1b2c3d4e5f"` | `supabase/functions/_shared/calendario-horas-uteis_test.ts` |
 | `CANONICAL_FILE` | `"_shared/cors.ts"` | `supabase/functions/_shared/cors_lint_test.ts` |
 | `MS_PER_DAY` | `1000` | `supabase/functions/_shared/deal-probability-calc.ts` |
 | `DAY_MS` | `1000` | `supabase/functions/_shared/deal-probability-calc_test.ts` |
@@ -3379,6 +3392,7 @@ _nenhum item encontrado_
 | `BATCH_SIZE` | `20` | `supabase/functions/notify-v4-quote-status/index.ts` |
 | `MODEL` | `"google/gemini-2.5-flash"` | `supabase/functions/personal-assistant-stream/index.ts` |
 | `BUCKETS` | `8` | `supabase/functions/pricing-intelligence/index.ts` |
+| `MATRICULA` | `"2026-12-07T13:00:00.000Z"` | `supabase/functions/process-cadence-tasks/agendamento_test.ts` |
 | `BATCH_SIZE` | `20` | `supabase/functions/process-call-recording-ingest/index.ts` |
 | `QBR_EVENT_TYPE` | `"meeting"` | `supabase/functions/qbr-scheduler/agenda-event.ts` |
 | `QBR_EVENT_STATUS` | `"pending"` | `supabase/functions/qbr-scheduler/agenda-event.ts` |
@@ -3446,15 +3460,7 @@ _nenhum item encontrado_
 | `FAIL_EVERY` | `7` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
 | `RAND` | `0` | `supabase/functions/winloss-webhook-dispatcher/retry_test.ts` |
 | `BATCH_SIZE` | `25` | `supabase/functions/winloss-webhook-drain/index.ts` |
-| `DISPATCH_TIMEOUT_MS` | `20` | `supabase/functions/winloss-webhook-drain/index.ts` |
-| `UUID_A` | `"11111111-1111-4111-8111-111111111111"` | `supabase/functions/winloss-webhook-replay/schema_test.ts` |
-| `UUID_B` | `"22222222-2222-4222-8222-222222222222"` | `supabase/functions/winloss-webhook-replay/schema_test.ts` |
-| `UUID_C` | `"33333333-3333-4333-8333-333333333333"` | `supabase/functions/winloss-webhook-replay/schema_test.ts` |
-| `MAX_BATCH_TOTAL` | `500` | `supabase/functions/winloss-webhook-replay-batch/schema.ts` |
-| `MAX_CHUNK_SIZE` | `50` | `supabase/functions/winloss-webhook-replay-batch/schema.ts` |
-| `DEFAULT_CHUNK_SIZE` | `25` | `supabase/functions/winloss-webhook-replay-batch/schema.ts` |
-| `VENDEDOR` | `'11111111-1111-1111-1111-111111111111'` | `supabase/functions/workflow-executor/passos_test.ts` |
-| `VENDA` | `'22222222-2222-2222-2222-222222222222'` | `supabase/functions/workflow-executor/passos_test.ts` |
+| … +9 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4059,14 +4065,14 @@ _nenhum item encontrado_
 | 5000 | `supabase/functions/predictive-scoring-explain/index.ts` |
 | 500 | `supabase/functions/pricing-intelligence/index.ts` |
 | 5000 | `supabase/functions/pricing-intelligence/index.ts` |
+| 200 | `supabase/functions/process-cadence-tasks/index.ts` |
 | 1 | `supabase/functions/process-race-event/index.ts` |
 | 3 | `supabase/functions/process-race-event/index.ts` |
 | 50 | `supabase/functions/process-scheduled-sends/authz_test.ts` |
 | 50 | `supabase/functions/process-scheduled-sends/index.ts` |
 | 10000 | `supabase/functions/qbr-generator/index.ts` |
 | 200 | `supabase/functions/qbr-scheduler/index.ts` |
-| 100 | `supabase/functions/ranking-api/index.ts` |
-| … +48 linhas — lista completa em `context.json` | |
+| … +49 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4372,7 +4378,7 @@ _nenhum item encontrado_
 | Cole o ID do dead-letter para buscar. | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
 | Falha ao copiar | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
 | ID inválido — esperado um UUID. | `src/components/win-loss/ReplayStatusByIdPanel.tsx` |
-| … +773 linhas — lista completa em `context.json` | |
+| … +780 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4482,7 +4488,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 
-## K. Testes como especificação (2922 testes em 401 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2934 testes em 402 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4547,6 +4553,7 @@ _nenhum item encontrado_
 | `src/hooks/useUnsavedDialogGuard.test.ts` | 12 | useUnsavedDialogGuard · sem nada digitado, fecha direto e não pergunta · com dado digitado, clique fora NÃO fecha o diálogo · sem dado digitado, clique fora fecha normalmente (comportamento do Radix) … |
 | `src/hooks/useUserRoles.test.ts` | 12 | pickHighestRole · o papel desconhecido do caso vem antes de admin na ordenacao · escolhe admin entre admin e salesperson · ignora papel fora da lista conhecida que viria antes de admin no alfabeto … |
 | `src/hooks/voice/transcricaoNoServidor.test.ts` | 12 | base64DeBytes · codifica os bytes como base64 · formatoDeGravacaoSuportado · devolve o primeiro formato que o navegador aceita … |
+| `src/lib/cadenciaHorasUteis.test.ts` | 12 | rotuloDoPrazo · mostra horas úteis quando o passo tem prazo em horas · mantém  · prioridadeOuPadrao … |
 | `src/lib/bi/markupOverviewHelpers.test.ts` | 12 | aggregateMarkupOverview · lista vazia → resumo zerado e sem vendedores · agrupa média por vendedor e ordena desc · conta vendas críticas abaixo do limiar … |
 | `src/lib/log/pii.test.ts` | 12 | maskEmail · preserva primeira e última letra do local + domínio · retorna vazio para entrada nula e *** para formato inválido · maskPhone … |
 | `src/test/bi-helpers.test.ts` | 12 | BI Helpers · buildSalespeoplePerformance should calculate correct metrics · computePipelineHealth should calculate health metrics · buildConversionByMonth devolve a taxa real, nao zero … |
@@ -4785,8 +4792,7 @@ _nenhum item encontrado_
 | `src/components/intelligence/PipelineStrategicReview.test.tsx` | 3 | PipelineStrategicReview · mostra estado vazio sem inspeção nem win rate (sem números inventados) · calcula indicadores a partir da inspeção e do win rate reais |
 | `src/components/pricing/MarginAlertsCard.test.tsx` | 3 | MarginAlertsCard · mostra estado vazio quando não há vendas com markup crítico · lista vendas reais com markup crítico e conta os incidentes |
 | `src/components/pricing/PricingHealthBanner.test.tsx` | 3 | PricingHealthBanner — exportação da auditoria (etapa 103) · exporta resumo, faixas, vendedores e produtos em CSV · exporta apenas o resumo quando o hub não passa os detalhes |
-| `src/components/pricing/ProductRecommenderCard.test.tsx` | 3 | ProductRecommenderCard — exportar sugestoes de tabela de preco · exporta a lista INTEIRA, nao apenas as 5 linhas visiveis na tabela · nao oferece exportacao quando nao existe recomendacao |
-| … +101 linhas — lista completa em `context.json` | | |
+| … +102 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5239,6 +5245,7 @@ _nenhum item encontrado_
 | * Minimo de empresas no ramo para a media setorial dizer algo. */ | `src/hooks/bi/useClientVsIndustry.ts` |
 | Fonte: view `sales_with_markup` (mascara custos absolutos conforme permissão). | `src/hooks/bi/useMarkupOverview.ts` |
 | Janela de N dias corridos incluindo hoje (data local), mesma regra do | `src/hooks/cadences/useCadenceChannelStats.ts` |
+| * RB-043: prazo em horas úteis desde a matrícula (null = passo em dia). */ | `src/hooks/cadences/useCadenceQueries.ts` |
 | tarefas com vencimento entre (hoje - dias + 1) e hoje, e quantas foram concluídas. | `src/hooks/cadences/useCadenceReport.ts` |
 | Usa contagem exata (head) para não truncar no limite de linhas do PostgREST. | `src/hooks/cadences/useCadenceReport.ts` |
 | útil ali — o que não pode é entrar na conta do dinheiro. | `src/hooks/crm/client360Ganhas.ts` |
@@ -5284,6 +5291,8 @@ _nenhum item encontrado_
 | * Client-side validation for webhook replay IDs. | `src/hooks/win-loss/validateReplayIds.ts` |
 | * Falhas são engolidas — analytics jamais deve quebrar o app. | `src/lib/analytics.ts` |
 | NÃO grava mais no DB na entrada; apenas registra estado em memória. | `src/lib/analytics.ts` |
+| O prazo em horas é calculado no servidor (edge process-cadence-tasks, pelo | `src/lib/cadenciaHorasUteis.ts` |
+| * Sem prioridade vale Média (mesma regra do BizProc 4852). */ | `src/lib/cadenciaHorasUteis.ts` |
 | * Datas de negócio (America/Sao_Paulo) para o frontend. | `src/lib/date.ts` |
 | * Re-exporta o contrato compartilhado `supabase/functions/_shared/business-date.ts` | `src/lib/date.ts` |
 | agregações e campos de negócio. | `src/lib/date.ts` |
@@ -5357,16 +5366,13 @@ _nenhum item encontrado_
 | * Instante (Date) da virada do mês corrente no fuso de negócio — | `supabase/functions/_shared/business-date.ts` |
 | * Último dia do mês de negócio ("YYYY-MM-DD"). */ | `supabase/functions/_shared/business-date.ts` |
 | * "YYYY-MM-DDTHH" — bucket de hora no fuso de negócio (agregações por hora). */ | `supabase/functions/_shared/business-date.ts` |
+| do DP (mesmo expediente, prazo que cai no fim do expediente fica nele), para | `supabase/functions/_shared/calendario-horas-uteis.ts` |
+| * Dias sem expediente, "AAAA-MM-DD" no fuso de negócio. */ | `supabase/functions/_shared/calendario-horas-uteis.ts` |
+| * Prazo = início + `horas` úteis. Mesmo algoritmo de | `supabase/functions/_shared/calendario-horas-uteis.ts` |
 | * Mínimo de envios para a taxa ser estatisticamente relevante. */ | `supabase/functions/_shared/campaign-health.ts` |
 | // Contexto: PostgREST (via edge gateway) impõe um limite prático de ~8KB na URL. | `supabase/functions/_shared/chunked-in.ts` |
 | limite e o edge runtime derruba a conexão com | `supabase/functions/_shared/chunked-in.ts` |
 | // Chunk padrão de 100 UUIDs mantém a URL confortavelmente abaixo do limite | `supabase/functions/_shared/chunked-in.ts` |
 | * Se true, executa chunks em paralelo com Promise.all (sem limite). Padrão: false (sequencial, mais gentil com o DB). Preferir maxConcurrency com limite explícito. */ | `supabase/functions/_shared/chunked-in.ts` |
 | * Limite de chunks simultâneos (pool). Tem precedência sobre `parallel` quando > 0. */ | `supabase/functions/_shared/chunked-in.ts` |
-| * Rule: dentro de `supabase/functions/**`, chamadas `.in('coluna', arrayDinamico)` | `supabase/functions/_shared/chunked_in_lint_test.ts` |
-| Testes in-process e runtimes sem permissão de ambiente mantêm o | `supabase/functions/_shared/cors.ts` |
-| * Rule: `corsHeaders` MUST be declared exactly once across the entire | `supabase/functions/_shared/cors_lint_test.ts` |
-| 1. The canonical declaration must exist. | `supabase/functions/_shared/cors_lint_test.ts` |
-| * Heurística (somente sinais já persistidos): | `supabase/functions/_shared/deal-probability-calc.ts` |
-| 2 entradas não acionam o fator (regra exige > 2 registros) | `supabase/functions/_shared/deal-probability-calc_test.ts` |
-| … +331 linhas — lista completa em `context.json` | |
+| … +339 linhas — lista completa em `context.json` | |

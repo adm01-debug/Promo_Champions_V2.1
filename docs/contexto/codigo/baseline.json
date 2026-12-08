@@ -2,11 +2,41 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "753a1d3f093f63f903e40d11c09b874585c56e62",
+  "commit": "bb337f43290efa0641cc117c4ffc1f43f971fb30",
   "branch": "main",
-  "data_commit": "2026-12-08T06:29:14-03:00",
+  "data_commit": "2026-12-08T06:29:49-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "bb337f4",
+    "data": "2026-12-08",
+    "assunto": "fix(territorios): conquista delega ao nucleo e para de contar o faturamento em dobro (#1093)"
+   },
+   {
+    "sha": "321cb70",
+    "data": "2026-12-08",
+    "assunto": "feat(crm): follow-up de orçamento em horas úteis 4/24/48 h pela prioridade, aviso no 5º dia e parada no 7º (RB-043) — lo"
+   },
+   {
+    "sha": "078407b",
+    "data": "2026-12-08",
+    "assunto": "test(db): impede o grant anonimo de voltar nas tabelas ja fechadas (etapa 029) (#1141)"
+   },
+   {
+    "sha": "13da272",
+    "data": "2026-12-08",
+    "assunto": "fix(db): segredos e configuracao sensivel fora do alcance de anon e authenticated (etapa 027) (#1140)"
+   },
+   {
+    "sha": "6d6fb5f",
+    "data": "2026-12-08",
+    "assunto": "fix(db): papel anonimo perde escrita e leitura no nucleo de negocio (etapa 025) (#1138)"
+   },
+   {
+    "sha": "e0c8ac9",
+    "data": "2026-12-08",
+    "assunto": "fix(embed): contador de visualizacao do relatorio publico passa a ser atomico (etapa 118) (#1136)"
+   },
    {
     "sha": "753a1d3",
     "data": "2026-12-08",
@@ -101,39 +131,9 @@
     "sha": "8c6ef7f",
     "data": "2026-12-06",
     "assunto": "feat(admin): painel mostra entregas travadas e religa integração bloqueada (#1069)"
-   },
-   {
-    "sha": "bfc22d2",
-    "data": "2026-12-06",
-    "assunto": "fix: painel de nps avisa quando a leitura falha (#1070)"
-   },
-   {
-    "sha": "448df68",
-    "data": "2026-12-06",
-    "assunto": "fix: cadencias separa falha de leitura de lista vazia (#1068)"
-   },
-   {
-    "sha": "8004feb",
-    "data": "2026-12-06",
-    "assunto": "fix: tendencia do periodo separa falha de leitura de periodo sem venda (#1067)"
-   },
-   {
-    "sha": "14cec7c",
-    "data": "2026-12-06",
-    "assunto": "fix: relatorio executivo nao mostra numero inventado (#1066)"
-   },
-   {
-    "sha": "b0cc84e",
-    "data": "2026-12-06",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1064)"
-   },
-   {
-    "sha": "5006eee",
-    "data": "2026-12-06",
-    "assunto": "fix: notificacoes separa falha de leitura de lista vazia (#1065)"
    }
   ],
-  "arquivos_mudados_7d": 895,
+  "arquivos_mudados_7d": 917,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,11 +141,11 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 100
+    "mudancas": 102
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 89
+    "mudancas": 87
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "package-lock.json",
@@ -211,14 +211,10 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 10
+    "mudancas": 14
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 10
    },
    {
@@ -227,6 +223,10 @@
    },
    {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 9
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4143,
-  "arquivos_codigo": 2965,
-  "linhas_codigo": 493962,
+  "arquivos_total": 4155,
+  "arquivos_codigo": 2971,
+  "linhas_codigo": 494736,
   "rotas": 176,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 531,
   "edge_functions": 180,
   "tabelas": 426,
-  "migrations": 773,
+  "migrations": 778,
   "cron_jobs": 63,
-  "testes": 452,
+  "testes": 454,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 254
@@ -604,7 +604,7 @@
   },
   "src/components": {
    "arquivos": 1378,
-   "linhas": 211610
+   "linhas": 211657
   },
   "src/config": {
    "arquivos": 7,
@@ -620,15 +620,15 @@
   },
   "src/hooks": {
    "arquivos": 650,
-   "linhas": 77722
+   "linhas": 77747
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27041
+   "linhas": 27063
   },
   "src/lib": {
-   "arquivos": 86,
-   "linhas": 9099
+   "arquivos": 88,
+   "linhas": 9247
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -659,8 +659,8 @@
    "linhas": 850
   },
   "supabase/functions": {
-   "arquivos": 391,
-   "linhas": 75452
+   "arquivos": 395,
+   "linhas": 75984
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -690,7 +690,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26648
+   "linhas": 26670
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -919,6 +919,7 @@
    "winloss-webhook-timeline"
   ],
   "edges_chamadas_sem_pasta": [
+   "calendario-api",
    "credito-solicitacao",
    "receber-venda",
    "receive-os-sync"

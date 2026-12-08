@@ -3300,7 +3300,7 @@
     "CadenceCard"
    ],
    "export_default": null,
-   "linhas": 288,
+   "linhas": 289,
    "dominio": "components/cadences",
    "hooks_locais": [],
    "tabelas": [],
@@ -3331,7 +3331,7 @@
     "CadenceStepRow"
    ],
    "export_default": null,
-   "linhas": 288,
+   "linhas": 289,
    "dominio": "components/cadences",
    "hooks_locais": [],
    "tabelas": [],
@@ -3488,7 +3488,7 @@
     "EnrollQuoteCadenceDialog"
    ],
    "export_default": null,
-   "linhas": 124,
+   "linhas": 168,
    "dominio": "components/cadences",
    "hooks_locais": [
     "useCadenceSteps",
@@ -3575,7 +3575,7 @@
     "QuoteCadenceDetailDrawer"
    ],
    "export_default": null,
-   "linhas": 345,
+   "linhas": 346,
    "dominio": "components/cadences",
    "hooks_locais": [
     "useCadenceTasksByEnrollment",
@@ -16790,7 +16790,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 146,
+   "usado_por": 147,
    "orfao": false
   },
   {

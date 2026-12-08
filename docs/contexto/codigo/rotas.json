@@ -202,7 +202,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 93
+   "arquivos_puxados": 94
   },
   {
    "protegida": false,
@@ -4232,7 +4232,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 83
+   "arquivos_puxados": 84
   },
   {
    "protegida": false,
@@ -4362,7 +4362,7 @@
     "region",
     "status"
    ],
-   "arquivos_puxados": 80
+   "arquivos_puxados": 81
   },
   {
    "protegida": false,
@@ -8827,7 +8827,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 59
+   "arquivos_puxados": 60
   },
   {
    "protegida": false,
@@ -9173,7 +9173,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 128
+   "arquivos_puxados": 129
   },
   {
    "protegida": false,

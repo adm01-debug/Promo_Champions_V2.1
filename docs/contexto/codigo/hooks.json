@@ -2139,7 +2139,7 @@
     "useProspectCadences",
     "useTodaysCadenceTasks"
    ],
-   "linhas": 274,
+   "linhas": 280,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_funnel_rules",
@@ -2222,7 +2222,7 @@
    "hooks_exportados": [
     "useCadenceTasksByEnrollment"
    ],
-   "linhas": 44,
+   "linhas": 49,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_tasks"
@@ -2367,7 +2367,7 @@
     "useRescheduleCadenceTask",
     "useResumeQuoteCadence"
    ],
-   "linhas": 83,
+   "linhas": 90,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_tasks",
@@ -2415,7 +2415,7 @@
     "useQuoteCadenceStats",
     "useQuoteCadences"
    ],
-   "linhas": 136,
+   "linhas": 143,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_tasks",

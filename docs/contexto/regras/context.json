@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "753a1d3f093f63f903e40d11c09b874585c56e62",
+  "sha": "bb337f43290efa0641cc117c4ffc1f43f971fb30",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-08 09:30 UTC",
-  "files_total": 4148,
-  "code_files": 3763,
-  "code_lines": 537995
+  "generated_at": "2026-12-08 09:31 UTC",
+  "files_total": 4160,
+  "code_files": 3775,
+  "code_lines": 539366
  },
  "version": "1.3.2",
- "facts_hash": "970452bad9f32733",
+ "facts_hash": "fd75abac43473f55",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -436,8 +436,8 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1550,
-   ".ts": 1330,
-   ".sql": 798,
+   ".ts": 1336,
+   ".sql": 804,
    ".mjs": 75,
    ".js": 6,
    ".py": 5,
@@ -2197,6 +2197,27 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "encerra_cadencia",
+      "type": "boolean not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "offset_hours",
+      "type": "number | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "prioridades",
+      "type": "string[] | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -2324,6 +2345,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "prioridade",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -2409,6 +2437,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "scheduled_at",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      },
      {
       "name": "updated_at",
@@ -8088,6 +8123,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "prioridade",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -50169,26 +50211,6 @@
      "v_status"
     ]
    },
-   "enroll_quote_in_cadence": {
-    "args": "_quote_id uuid, _cadence_id uuid",
-    "returns": "uuid",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_enrollment_id uuid; v_salesperson_id uuid; v_first_day int; v_first_date date; BEGIN SELECT sp.id INTO v_salesperson_id FROM public.quotes q LEFT JOIN public.salespeople sp ON sp.auth_user_id = q.created_by WHERE q.id = _quote_id; SELECT COALESCE(MIN(day_number), 1) INTO v_first_day FROM public.cadence_steps WHERE cadence_id = _cadence_id; v_first_date := CURRENT_DATE + (v_first_day - 1); INSERT INTO public.prospect_cadences ( quote_id, cadence_id, salesperson_id, enrollment_source, next_action_date ) VALUES ( _quote_id, _cadence_id, v_salesperson_id, 'manual', v_first_date ) RETURNING id INTO v_enrollment_id; INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, …",
-    "raises": [],
-    "tables": [
-     "cadence_steps",
-     "cadence_tasks",
-     "prospect_cadences",
-     "quotes",
-     "salespeople",
-     "v_enrollment_id",
-     "v_first_day",
-     "v_salesperson_id"
-    ]
-   },
    "auto_enroll_quote_cadence": {
     "args": "",
     "returns": "trigger",
@@ -54085,6 +54107,57 @@
      "p_new_status obrigatorio"
     ],
     "tables": []
+   },
+   "increment_embed_view": {
+    "args": "p_token_id uuid",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "update public.report_embed_tokens set view_count = coalesce(view_count, 0) + 1, last_viewed_at = now() where id = p_token_id;",
+    "raises": [],
+    "tables": [
+     "report_embed_tokens"
+    ]
+   },
+   "enroll_quote_in_cadence": {
+    "args": "_quote_id uuid, _cadence_id uuid",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_enrollment_id uuid; v_salesperson_id uuid; v_first_day int; v_first_date date; BEGIN SELECT sp.id INTO v_salesperson_id FROM public.quotes q LEFT JOIN public.salespeople sp ON sp.auth_user_id = q.created_by WHERE q.id = _quote_id; SELECT COALESCE(MIN(day_number), 1) INTO v_first_day FROM public.cadence_steps WHERE cadence_id = _cadence_id; v_first_date := CURRENT_DATE + (v_first_day - 1); INSERT INTO public.prospect_cadences ( quote_id, cadence_id, salesperson_id, enrollment_source, next_action_date ) VALUES ( _quote_id, _cadence_id, v_salesperson_id, 'manual', v_first_date ) RETURNING id INTO v_enrollment_id; INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, …",
+    "raises": [],
+    "tables": [
+     "cadence_steps",
+     "cadence_tasks",
+     "prospect_cadences",
+     "quotes",
+     "salespeople",
+     "v_enrollment_id",
+     "v_first_day",
+     "v_salesperson_id"
+    ]
+   },
+   "encerrar_cadencias_no_prazo": {
+    "args": "p_agora timestamptz DEFAULT now(",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_puladas integer; BEGIN WITH vencidas AS ( SELECT ct.prospect_cadence_id, ct.id AS tarefa_final FROM public.cadence_tasks ct JOIN public.cadence_steps cs ON cs.id = ct.cadence_step_id JOIN public.prospect_cadences pc ON pc.id = ct.prospect_cadence_id WHERE cs.encerra_cadencia AND pc.status = 'active' AND ct.status = 'pending' AND COALESCE( ct.scheduled_at <= p_agora, ct.scheduled_date <= (p_agora AT TIME ZONE 'America/Sao_Paulo')::date ) ), puladas AS ( UPDATE public.cadence_tasks t SET status = 'skipped', notes = concat_ws(' ', t.notes, '[cadência encerrada: validade de 7 dias da proposta (RN-05)]'), updated_at = now() FROM vencidas v WHERE t.prospect_cadence_id = v.prospect_cadenc …",
+    "raises": [],
+    "tables": [
+     "cadence_steps",
+     "cadence_tasks",
+     "prospect_cadences",
+     "puladas",
+     "v_puladas",
+     "vencidas"
+    ]
    },
    "check_rls": {
     "args": "tbl_name text",
@@ -61391,6 +61464,14 @@
     "unique": false,
     "where": "WHERE status = 'pending'",
     "src": "supabase/migrations/20261211120000_sales_outbox_para_finance.sql"
+   },
+   {
+    "name": "idx_cadence_tasks_pendentes_sem_agenda",
+    "table": "cadence_tasks",
+    "columns": "prospect_cadence_id",
+    "unique": false,
+    "where": "WHERE status = 'pending' AND scheduled_at IS NULL",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
    },
    {
     "name": "account_plans_account_id_key",
@@ -69781,6 +69862,11 @@
    "supabase/migrations/20261211150000_bulk_transition_sale_status.sql",
    "supabase/migrations/20261211160000_soft_delete_usa_audit_canonico.sql",
    "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
+   "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql",
+   "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql",
+   "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql",
+   "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
+   "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
@@ -69794,6 +69880,7 @@
    "supabase/tests/cron_jobs_diagnostics.sql",
    "supabase/tests/dados_de_teste_diagnostics.sql",
    "supabase/tests/db01_default_acl_assertions.sql",
+   "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
    "supabase/tests/internal_edge_job_allowlist_assertions.sql",
    "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "supabase/tests/quote-to-sale-stress.sql",
@@ -76224,6 +76311,182 @@
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261211150000_bulk_transition_sale_status.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "increment_embed_view",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "increment_embed_view",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "increment_embed_view",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "increment_embed_view",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sales",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "clients",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "client_portfolio",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "commissions",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "commission_bonus_awards",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "salespeople",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sales_goals",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "user_roles",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_internal_secrets",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_internal_secrets",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "daily_challenge_rotations",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "daily_challenge_rotations",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "enroll_quote_in_cadence",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "enroll_quote_in_cadence",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "claim_pending_cadence_tasks",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "claim_pending_cadence_tasks",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "encerrar_cadencias_no_prazo",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "encerrar_cadencias_no_prazo",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
    },
    {
     "kind": "grant",
@@ -96376,6 +96639,11 @@
    "table:webhook_outbox": "Fila dos nove eventos de negocio dos webhooks genericos de saida, a entregar por dispatch-webhook. ",
    "table:internal_edge_job_allowlist": "SSOT dos nomes aceitos por public.trigger_internal_edge_job(text). Incluir ",
    "table:sales_outbox": "Fila de entrega de vendas aprovadas do Promo Champions ao Promo Finance (edge sales-dispatch).",
+   "column:cadence_steps.offset_hours": "RB-043: prazo do passo em horas úteis desde a matrícula (calendário do DP V3; padrão seg–sex 08–18 America/Sao_Paulo). NULL = passo em dia (day_number).",
+   "column:cadence_steps.prioridades": "RB-043: prioridades do orçamento em que o passo existe (alta, media, baixa). NULL = todas.",
+   "column:cadence_steps.encerra_cadencia": "RB-043/RN-05: ao vencer, as demais tarefas pendentes viram skipped (a cadência para); este passo fica para o vendedor.",
+   "column:cadence_tasks.scheduled_at": "RB-043: instante do passo em horas úteis, gravado pela edge process-cadence-tasks. NULL em passo em horas = aguardando agenda.",
+   "column:quotes.prioridade": "RB-043/RB-035: prioridade do pedido de orçamento (alta, media, baixa). NULL = media.",
    "column:activities.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:client_portfolio.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:products.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
@@ -97593,7 +97861,7 @@
      "get_auto_paused_count",
      "process_lead_intent_event"
     ],
-    "deps_count": 79
+    "deps_count": 80
    },
    {
     "path": "",
@@ -98493,7 +98761,7 @@
      "get_cadence_metrics",
      "process_lead_intent_event"
     ],
-    "deps_count": 82
+    "deps_count": 83
    },
    {
     "path": "/calendario",
@@ -99406,7 +99674,7 @@
      "fn_convert_quote_to_sale",
      "get_auto_paused_count"
     ],
-    "deps_count": 47
+    "deps_count": 48
    },
    {
     "path": "/perfil-gamer",
@@ -99483,7 +99751,7 @@
      "get_current_salesperson_id",
      "transition_sale_status"
     ],
-    "deps_count": 96
+    "deps_count": 97
    },
    {
     "path": "/produtos",
@@ -99746,7 +100014,7 @@
      "merge_clients",
      "update_own_sale"
     ],
-    "deps_count": 86
+    "deps_count": 87
    },
    {
     "path": "/vendedor/:id",
@@ -110613,7 +110881,7 @@
   {
    "module": "src/components",
    "files": 1378,
-   "lines": 211609,
+   "lines": 211656,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110951,7 +111219,7 @@
   {
    "module": "src/hooks",
    "files": 650,
-   "lines": 77722,
+   "lines": 77747,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -111441,8 +111709,8 @@
   },
   {
    "module": "src/lib",
-   "files": 86,
-   "lines": 9099,
+   "files": 88,
+   "lines": 9247,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -111454,6 +111722,7 @@
    ],
    "exports": [
     "analytics.ts: setAnalyticsSalesperson, trackPageEnter, trackInteraction",
+    "cadenciaHorasUteis.ts: PrioridadeFollowUp, PRIORIDADES_FOLLOW_UP, prioridadeOuPadrao, rotuloDoPrazo, quandoVence, inicioDoExpediente",
     "csv.ts: buildCsv, downloadCsv",
     "csvExporter.ts: exportToCSV",
     "dashboardSections.ts: DASHBOARD_SECTION_MAP, VALID_DASHBOARD_SECTIONS",
@@ -111491,8 +111760,7 @@
     "stages.ts: TrackingStageKey, StageState, OPERATIONAL_STAGES, FINANCIAL_STAGES, POST_SALE_STAGES, TRACKS",
     "easings.ts: EASE_F1_BRAKE",
     "salesReportPdf.ts: generateSalesReportPdf",
-    "csvExport.ts: buildRevenueForecastCsv",
-    "forecastEngine.ts: HistoricalPoint, ForecastResult, computeRevenueForecast, incrementPeriod, applyWhatIf"
+    "csvExport.ts: buildRevenueForecastCsv"
    ],
    "docs": [
     "analytics.ts: Product Analytics — lightweight client-side tracker. Estratégia otimizada: mantém a sessão de página em memória e grava UMA única linha no flush (saída/troca de rota). Isso substitui o antigo par INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50% das chamadas ao Postgres e eli …",
@@ -111529,6 +111797,8 @@
    ],
    "file_list": [
     "src/lib/analytics.ts",
+    "src/lib/cadenciaHorasUteis.test.ts",
+    "src/lib/cadenciaHorasUteis.ts",
     "src/lib/csv.ts",
     "src/lib/csvExporter.ts",
     "src/lib/dashboardSections.ts",
@@ -111605,9 +111875,7 @@
     "src/lib/winloss/index.ts",
     "src/lib/winloss/riskReasons.test.ts",
     "src/lib/winloss/riskReasons.ts",
-    "src/lib/winloss/riskSeverity.test.ts",
-    "src/lib/winloss/riskSeverity.ts",
-    "src/lib/winloss/scenarioChartKey.test.ts"
+    "src/lib/winloss/riskSeverity.test.ts"
    ]
   },
   {
@@ -112041,8 +112309,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 391,
-   "lines": 75452,
+   "files": 395,
+   "lines": 75984,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -112255,6 +112523,7 @@
     "auth-client-canary.ts: nomeDaFlag, canarioLigado, usaClientDoUsuario",
     "auth-client.ts: AuthenticatedContext, UnauthorizedError, getUserClient, getServiceClient, getServiceRoleKey, requireAdmin",
     "business-date.ts: BUSINESS_TZ, toBusinessDate, usecaseDate, toBusinessMonth, toBusinessMonthStart, businessMonthStartInstant",
+    "calendario-horas-uteis.ts: EXPEDIENTE, MAX_DIAS_JANELA, Calendario, CALENDARIO_PADRAO, ehDiaUtil, somarHorasUteis",
     "campaign-health.ts: CampaignAlertType, CampaignAlertSeverity, CampaignSnapshot, CampaignAlertThresholds, DEFAULT_THRESHOLDS, CampaignAlert",
     "chunked-in.ts: PostgrestLike, ChunkedInOptions, chunkedIn",
     "circuit-breaker.ts: CircuitState, EdgeCircuitConfig, CircuitBreakerOpenError, withEdgeCircuitBreaker, getEdgeCircuitState, resetEdgeCircuit",
@@ -112288,8 +112557,7 @@
     "send-pacer.ts: ThrottleConfig, DEFAULT_THROTTLE, parsePositiveInt, resolveThrottle, computeDelayMs, Sleep",
     "stage-probabilities.ts: StageProbabilityClient, STAGE_PROBABILITY_FALLBACK, getStageProbabilities",
     "test-utils.ts: createMockSupabaseClient, createMockRequest",
-    "trace.ts: traceIdFromRequestId, newSpanId, traceparentFor",
-    "transactional-email-sender.ts: sendTransactionalEmail"
+    "trace.ts: traceIdFromRequestId, newSpanId, traceparentFor"
    ],
    "docs": [
     "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar, defina o env OPENROUTER_BASE_URL (ex.: \"https://openrouter.ai/api/v1\"). Ambos usam o env OPENROUTER_API_KEY (sk-or-...).",
@@ -112320,6 +112588,8 @@
     "supabase/functions/_shared/auth-client-canary_test.ts",
     "supabase/functions/_shared/auth-client.ts",
     "supabase/functions/_shared/business-date.ts",
+    "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "supabase/functions/_shared/calendario-horas-uteis_test.ts",
     "supabase/functions/_shared/campaign-health.test.ts",
     "supabase/functions/_shared/campaign-health.ts",
     "supabase/functions/_shared/canonical-hardening_contract_test.ts",
@@ -112389,15 +112659,13 @@
     "supabase/functions/_shared/validation.ts",
     "supabase/functions/_shared/validation_test.ts",
     "supabase/functions/_shared/webauthn-helpers.ts",
-    "supabase/functions/_shared/webauthn-helpers_test.ts",
-    "supabase/functions/_shared/webhook-auth.ts",
-    "supabase/functions/_shared/webhook-auth_test.ts"
+    "supabase/functions/_shared/webauthn-helpers_test.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 773,
-   "lines": 67745,
+   "files": 778,
+   "lines": 68283,
    "tables": [
     "user_permissions_cache"
    ],
@@ -112496,8 +112764,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 22,
-   "lines": 2470,
+   "files": 23,
+   "lines": 2551,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -112515,6 +112783,7 @@
     "supabase/tests/cron_jobs_diagnostics.sql",
     "supabase/tests/dados_de_teste_diagnostics.sql",
     "supabase/tests/db01_default_acl_assertions.sql",
+    "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
     "supabase/tests/internal_edge_job_allowlist_assertions.sql",
     "supabase/tests/jsonb_pii_varredura_assertions.sql",
     "supabase/tests/quote-to-sale-stress.sql",
@@ -115601,8 +115870,7 @@
      "src/hooks/reporting/useReportEmbedTokens.ts"
     ],
     "update": [
-     "src/hooks/reporting/useReportEmbedTokens.ts",
-     "supabase/functions/report-embed-public/index.ts"
+     "src/hooks/reporting/useReportEmbedTokens.ts"
     ],
     "delete": [
      "src/hooks/reporting/useReportEmbedTokens.ts"
@@ -117456,6 +117724,7 @@
     "id",
     "notes",
     "prospect_cadence_id",
+    "scheduled_at",
     "scheduled_date",
     "status"
    ],
@@ -120381,6 +120650,9 @@
    "disable_totp": [
     "src/hooks/useMFA.ts"
    ],
+   "encerrar_cadencias_no_prazo": [
+    "supabase/functions/process-cadence-tasks/index.ts"
+   ],
    "enroll_quote_in_cadence": [
     "src/hooks/cadences/useQuoteCadences.ts"
    ],
@@ -120625,6 +120897,9 @@
     "supabase/functions/dialer-queue-builder/index.ts",
     "supabase/functions/send-password-reset/index.ts",
     "tests/e2e/quote-to-sale-validations.spec.ts"
+   ],
+   "increment_embed_view": [
+    "supabase/functions/report-embed-public/index.ts"
    ],
    "increment_goal_progress": [
     "src/hooks/gamification/useIncrementGoalProgress.ts"
@@ -123204,6 +123479,11 @@
     "file": "src/hooks/win-loss/useWinLossViewPrefs.ts",
     "name": "WLGranularity",
     "values": "week | month"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.ts",
+    "name": "PrioridadeFollowUp",
+    "values": "alta | media | baixa"
    },
    {
     "file": "src/lib/markupHelpers.ts",
@@ -126520,6 +126800,34 @@
     "msg": "role_check_failed:${error.message}"
    },
    {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "msg": "calendario_dp_expediente_diferente"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "msg": "calendario_dp_http_${resposta.status}"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "msg": "calendario_dp_resposta_invalida"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "msg": "horas fora da faixa 0..${MAX_HORAS} (${horas})"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "msg": "início inválido"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "msg": "janela inválida"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "msg": "prazo passa de 10 anos"
+   },
+   {
     "file": "supabase/functions/_shared/canonical-hardening_contract_test.ts",
     "msg": ",\n  ];\n  for (const endpoint of endpoints) {\n    assertMatch(sql, new RegExp("
    },
@@ -128836,6 +129144,10 @@
     "text": "Janela de N dias corridos incluindo hoje (data local), mesma regra do"
    },
    {
+    "file": "src/hooks/cadences/useCadenceQueries.ts",
+    "text": "* RB-043: prazo em horas úteis desde a matrícula (null = passo em dia). */"
+   },
+   {
     "file": "src/hooks/cadences/useCadenceReport.ts",
     "text": "tarefas com vencimento entre (hoje - dias + 1) e hoje, e quantas foram concluídas."
    },
@@ -129014,6 +129326,14 @@
    {
     "file": "src/lib/analytics.ts",
     "text": "NÃO grava mais no DB na entrada; apenas registra estado em memória."
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.ts",
+    "text": "O prazo em horas é calculado no servidor (edge process-cadence-tasks, pelo"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.ts",
+    "text": "* Sem prioridade vale Média (mesma regra do BizProc 4852). */"
    },
    {
     "file": "src/lib/date.ts",
@@ -129306,6 +129626,18 @@
    {
     "file": "supabase/functions/_shared/business-date.ts",
     "text": "* \"YYYY-MM-DDTHH\" — bucket de hora no fuso de negócio (agregações por hora). */"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "text": "do DP (mesmo expediente, prazo que cai no fim do expediente fica nele), para"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "text": "* Dias sem expediente, \"AAAA-MM-DD\" no fuso de negócio. */"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "text": "* Prazo = início + `horas` úteis. Mesmo algoritmo de"
    },
    {
     "file": "supabase/functions/_shared/campaign-health.ts",
@@ -130140,6 +130472,10 @@
     "text": "Win-rate por faixa de desconto → slope linear (elasticidade medida)."
    },
    {
+    "file": "supabase/functions/process-cadence-tasks/agendamento.ts",
+    "text": "* Prazo de cada passo. Passo com dado inválido fica de fora (sem agenda). */"
+   },
+   {
     "file": "supabase/functions/process-call-recording-ingest/index.ts",
     "text": "Validação mínima defensiva — dados vêm de cliente autenticado, mas nunca confiar."
    },
@@ -130218,6 +130554,10 @@
    {
     "file": "supabase/functions/report-embed-public/index.ts",
     "text": "apenas por compatibilidade com embeds já distribuídos."
+   },
+   {
+    "file": "supabase/functions/report-embed-public/index.ts",
+    "text": "Continua sendo disparo sem espera: a resposta não pode atrasar por isso."
    },
    {
     "file": "supabase/functions/revenue-forecast-ai/index.ts",
@@ -131415,6 +131755,11 @@
     "table": "cadence_steps",
     "column": "task_type",
     "rule": "default 'manual'::text"
+   },
+   {
+    "table": "cadence_steps",
+    "column": "encerra_cadencia",
+    "rule": "obrigatório"
    },
    {
     "table": "prospect_cadences",
@@ -146574,6 +146919,46 @@
     "value": "\"America/Sao_Paulo\""
    },
    {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "name": "INICIO_MS",
+    "value": "8"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "name": "FIM_MS",
+    "value": "18"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "name": "DIA_MS",
+    "value": "86"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "name": "MAX_HORAS",
+    "value": "20"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "name": "MAX_DIAS_VARRIDOS",
+    "value": "3"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
+    "name": "MAX_DIAS_JANELA",
+    "value": "1"
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis_test.ts",
+    "name": "SEGREDO",
+    "value": "\"s\""
+   },
+   {
+    "file": "supabase/functions/_shared/calendario-horas-uteis_test.ts",
+    "name": "EMPRESA",
+    "value": "\"6f1c2a7e-1d2b-4c3d-9e8f-0a1b2c3d4e5f\""
+   },
+   {
     "file": "supabase/functions/_shared/cors_lint_test.ts",
     "name": "CANONICAL_FILE",
     "value": "\"_shared/cors.ts\""
@@ -146907,6 +147292,11 @@
     "file": "supabase/functions/pricing-intelligence/index.ts",
     "name": "BUCKETS",
     "value": "8"
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/agendamento_test.ts",
+    "name": "MATRICULA",
+    "value": "\"2026-12-07T13:00:00.000Z\""
    },
    {
     "file": "supabase/functions/process-call-recording-ingest/index.ts",
@@ -158842,6 +159232,12 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/functions/process-cadence-tasks/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "filtra"
+   },
+   {
     "file": "supabase/functions/process-call-recording-ingest/index.ts",
     "field": "status",
     "value": "fulfilled",
@@ -162262,6 +162658,12 @@
     "name": "generateNarrative",
     "params": "score: number, baseline: number, topDrivers: Driver[], recommendations: Recommendation[]",
     "body": "const apiKey = Deno.env.get('OPENROUTER_API_KEY'); const fallback = `Score ${score} (${score >= baseline ? '+' : ''}${(score - baseline).toFixed(0)} pts vs média da carteira de ${baseline.toFixed(0)}). Principal alavanca: ${topDrivers[0]?.label ?? 'n/d'}. Próximo passo: ${recommendations[0]?.action ?? 'manter cadência'}.`; if (!apiKey) return fallback; try { const prompt = `Score do deal: ${score}/100. Baseline da carteira: ${baseline.toFixed(0)}. Top drivers: ${topDrivers.map(d => `${d.label} ( …"
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/agendamento.ts",
+    "name": "calcularAgenda",
+    "params": "passos: PassoSemAgenda[], calendario: Calendario",
+    "body": "const agenda: Agenda[] = []; for (const passo of passos) { const inicio = new Date(passo.inicio); if (!Number.isFinite(inicio.getTime()) || !(passo.offsetHoras > 0)) continue; const prazo = somarHorasUteis(inicio, passo.offsetHoras, calendario); agenda.push({ id: passo.id, scheduled_at: prazo.toISOString(), scheduled_date: toBusinessDate(prazo) }); } return agenda;"
    },
    {
     "file": "supabase/functions/process-race-event/index.ts",
@@ -172558,6 +172960,54 @@
    {
     "file": "src/integrations/supabase/contracts.test.ts",
     "name": "detecta embed sem FK (regressao real de intent_audit_logs)"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "rotuloDoPrazo"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "mostra horas úteis quando o passo tem prazo em horas"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "mantém "
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "prioridadeOuPadrao"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "sem prioridade (ou inválida) vale Média"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "as três prioridades seguem a régua 4/24/48 h do dono"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "quandoVence"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "passo em horas já agendado mostra dia e hora"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "passo em horas ainda sem instante avisa que está calculando"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "passo em dia mostra só a data"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "inicioDoExpediente"
+   },
+   {
+    "file": "src/lib/cadenciaHorasUteis.test.ts",
+    "name": "reagendar para um dia grava 08:00 de São Paulo"
    },
    {
     "file": "src/lib/draftMigration.test.ts",
@@ -195902,26 +196352,6 @@
      "v_status"
     ]
    },
-   "enroll_quote_in_cadence": {
-    "args": "_quote_id uuid, _cadence_id uuid",
-    "returns": "uuid",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_enrollment_id uuid; v_salesperson_id uuid; v_first_day int; v_first_date date; BEGIN SELECT sp.id INTO v_salesperson_id FROM public.quotes q LEFT JOIN public.salespeople sp ON sp.auth_user_id = q.created_by WHERE q.id = _quote_id; SELECT COALESCE(MIN(day_number), 1) INTO v_first_day FROM public.cadence_steps WHERE cadence_id = _cadence_id; v_first_date := CURRENT_DATE + (v_first_day - 1); INSERT INTO public.prospect_cadences ( quote_id, cadence_id, salesperson_id, enrollment_source, next_action_date ) VALUES ( _quote_id, _cadence_id, v_salesperson_id, 'manual', v_first_date ) RETURNING id INTO v_enrollment_id; INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, …",
-    "raises": [],
-    "tables": [
-     "cadence_steps",
-     "cadence_tasks",
-     "prospect_cadences",
-     "quotes",
-     "salespeople",
-     "v_enrollment_id",
-     "v_first_day",
-     "v_salesperson_id"
-    ]
-   },
    "auto_enroll_quote_cadence": {
     "args": "",
     "returns": "trigger",
@@ -199819,6 +200249,57 @@
     ],
     "tables": []
    },
+   "increment_embed_view": {
+    "args": "p_token_id uuid",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "update public.report_embed_tokens set view_count = coalesce(view_count, 0) + 1, last_viewed_at = now() where id = p_token_id;",
+    "raises": [],
+    "tables": [
+     "report_embed_tokens"
+    ]
+   },
+   "enroll_quote_in_cadence": {
+    "args": "_quote_id uuid, _cadence_id uuid",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_enrollment_id uuid; v_salesperson_id uuid; v_first_day int; v_first_date date; BEGIN SELECT sp.id INTO v_salesperson_id FROM public.quotes q LEFT JOIN public.salespeople sp ON sp.auth_user_id = q.created_by WHERE q.id = _quote_id; SELECT COALESCE(MIN(day_number), 1) INTO v_first_day FROM public.cadence_steps WHERE cadence_id = _cadence_id; v_first_date := CURRENT_DATE + (v_first_day - 1); INSERT INTO public.prospect_cadences ( quote_id, cadence_id, salesperson_id, enrollment_source, next_action_date ) VALUES ( _quote_id, _cadence_id, v_salesperson_id, 'manual', v_first_date ) RETURNING id INTO v_enrollment_id; INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, …",
+    "raises": [],
+    "tables": [
+     "cadence_steps",
+     "cadence_tasks",
+     "prospect_cadences",
+     "quotes",
+     "salespeople",
+     "v_enrollment_id",
+     "v_first_day",
+     "v_salesperson_id"
+    ]
+   },
+   "encerrar_cadencias_no_prazo": {
+    "args": "p_agora timestamptz DEFAULT now(",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_puladas integer; BEGIN WITH vencidas AS ( SELECT ct.prospect_cadence_id, ct.id AS tarefa_final FROM public.cadence_tasks ct JOIN public.cadence_steps cs ON cs.id = ct.cadence_step_id JOIN public.prospect_cadences pc ON pc.id = ct.prospect_cadence_id WHERE cs.encerra_cadencia AND pc.status = 'active' AND ct.status = 'pending' AND COALESCE( ct.scheduled_at <= p_agora, ct.scheduled_date <= (p_agora AT TIME ZONE 'America/Sao_Paulo')::date ) ), puladas AS ( UPDATE public.cadence_tasks t SET status = 'skipped', notes = concat_ws(' ', t.notes, '[cadência encerrada: validade de 7 dias da proposta (RN-05)]'), updated_at = now() FROM vencidas v WHERE t.prospect_cadence_id = v.prospect_cadenc …",
+    "raises": [],
+    "tables": [
+     "cadence_steps",
+     "cadence_tasks",
+     "prospect_cadences",
+     "puladas",
+     "v_puladas",
+     "vencidas"
+    ]
+   },
    "check_rls": {
     "args": "tbl_name text",
     "returns": "boolean",
@@ -202322,6 +202803,10 @@
    {
     "file": "supabase/functions/pricing-intelligence/index.ts",
     "limit": "5000"
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/index.ts",
+    "limit": "200"
    },
    {
     "file": "supabase/functions/process-race-event/index.ts",
@@ -204893,6 +205378,7 @@
       "filtra:supabase/functions/dialer-queue-builder/index.ts",
       "filtra:supabase/functions/extract-coaching-actions/index.ts",
       "filtra:supabase/functions/personal-assistant-stream/index.ts",
+      "filtra:supabase/functions/process-cadence-tasks/index.ts",
       "filtra:supabase/functions/sales-dispatch/index.ts",
       "filtra:supabase/functions/snapshot-forecast/index.ts"
      ],
@@ -212626,9 +213112,14 @@
    "supabase/migrations/20261208541000_territorio_fonte_unica.sql",
    "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
    "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
+   "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql",
+   "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql",
+   "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql",
+   "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
+   "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "supabase/tests/revoga_anon_em_ddl_assertions.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
@@ -212720,6 +213211,7 @@
    "detect_stalled_cron_jobs",
    "disable_sms",
    "disable_totp",
+   "encerrar_cadencias_no_prazo",
    "enforce_telemetry_retention",
    "enqueue_v4_callback",
    "enqueue_webhook_event",
@@ -212811,6 +213303,7 @@
    "has_role",
    "increment_asset_view_count",
    "increment_combo",
+   "increment_embed_view",
    "increment_goal_progress",
    "increment_race_car_overtakes",
    "increment_race_car_wins",
@@ -218987,6 +219480,182 @@
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261211150000_bulk_transition_sale_status.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "increment_embed_view",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "increment_embed_view",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "increment_embed_view",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "increment_embed_view",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sales",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "clients",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "client_portfolio",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "commissions",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "commission_bonus_awards",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "salespeople",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sales_goals",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "user_roles",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_internal_secrets",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_internal_secrets",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "daily_challenge_rotations",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "daily_challenge_rotations",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "enroll_quote_in_cadence",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "enroll_quote_in_cadence",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "claim_pending_cadence_tasks",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "claim_pending_cadence_tasks",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "encerrar_cadencias_no_prazo",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "encerrar_cadencias_no_prazo",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
    },
    {
     "kind": "grant",
@@ -248768,7 +249437,7 @@
   },
   "src/components/cadences/CadenceCard.tsx": {
    "path": "src/components/cadences/CadenceCard.tsx",
-   "lines": 288,
+   "lines": 289,
    "exports": [
     "const CadenceCard"
    ]
@@ -248782,7 +249451,7 @@
   },
   "src/components/cadences/CadenceStepRow.tsx": {
    "path": "src/components/cadences/CadenceStepRow.tsx",
-   "lines": 288,
+   "lines": 289,
    "exports": [
     "const CadenceStepRow"
    ],
@@ -249088,7 +249757,7 @@
   },
   "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx": {
    "path": "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
-   "lines": 124,
+   "lines": 168,
    "exports": [
     "function EnrollQuoteCadenceDialog"
    ],
@@ -249153,7 +249822,7 @@
   },
   "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx": {
    "path": "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
-   "lines": 345,
+   "lines": 346,
    "exports": [
     "function QuoteCadenceDetailDrawer"
    ],
@@ -276096,7 +276765,7 @@
   },
   "src/hooks/cadences/useCadenceQueries.ts": {
    "path": "src/hooks/cadences/useCadenceQueries.ts",
-   "lines": 274,
+   "lines": 280,
    "exports": [
     "type ActionType",
     "type CadenceStatus",
@@ -276210,6 +276879,9 @@
      "value": "completed",
      "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "* RB-043: prazo em horas úteis desde a matrícula (null = passo em dia). */"
    ],
    "hooks": [
     "useCadences",
@@ -276337,7 +277009,7 @@
   },
   "src/hooks/cadences/useCadenceTasksByEnrollment.ts": {
    "path": "src/hooks/cadences/useCadenceTasksByEnrollment.ts",
-   "lines": 44,
+   "lines": 49,
    "exports": [
     "function useCadenceTasksByEnrollment"
    ],
@@ -276354,6 +277026,7 @@
      "id",
      "notes",
      "prospect_cadence_id",
+     "scheduled_at",
      "scheduled_date",
      "status"
     ]
@@ -276597,7 +277270,7 @@
   },
   "src/hooks/cadences/useQuoteCadenceMutations.ts": {
    "path": "src/hooks/cadences/useQuoteCadenceMutations.ts",
-   "lines": 83,
+   "lines": 90,
    "exports": [
     "function usePauseQuoteCadence",
     "function useResumeQuoteCadence",
@@ -276694,7 +277367,7 @@
   },
   "src/hooks/cadences/useQuoteCadences.ts": {
    "path": "src/hooks/cadences/useQuoteCadences.ts",
-   "lines": 136,
+   "lines": 143,
    "exports": [
     "interface QuoteCadenceRow",
     "function useQuoteCadences",
@@ -288669,6 +289342,47 @@
     "* INSERT (na entrada) + UPDATE (no flush) por 1 INSERT final, cortando ~50%"
    ]
   },
+  "src/lib/cadenciaHorasUteis.test.ts": {
+   "path": "src/lib/cadenciaHorasUteis.test.ts",
+   "lines": 72,
+   "is_test": true,
+   "tests": [
+    "rotuloDoPrazo",
+    "mostra horas úteis quando o passo tem prazo em horas",
+    "mantém ",
+    "prioridadeOuPadrao",
+    "sem prioridade (ou inválida) vale Média",
+    "as três prioridades seguem a régua 4/24/48 h do dono",
+    "quandoVence",
+    "passo em horas já agendado mostra dia e hora",
+    "passo em horas ainda sem instante avisa que está calculando",
+    "passo em dia mostra só a data",
+    "inicioDoExpediente",
+    "reagendar para um dia grava 08:00 de São Paulo"
+   ]
+  },
+  "src/lib/cadenciaHorasUteis.ts": {
+   "path": "src/lib/cadenciaHorasUteis.ts",
+   "lines": 76,
+   "exports": [
+    "type PrioridadeFollowUp",
+    "const PRIORIDADES_FOLLOW_UP",
+    "function prioridadeOuPadrao",
+    "function rotuloDoPrazo",
+    "function quandoVence",
+    "function inicioDoExpediente"
+   ],
+   "enums": [
+    {
+     "name": "PrioridadeFollowUp",
+     "values": "alta | media | baixa"
+    }
+   ],
+   "rule_comments": [
+    "O prazo em horas é calculado no servidor (edge process-cadence-tasks, pelo",
+    "* Sem prioridade vale Média (mesma regra do BizProc 4852). */"
+   ]
+  },
   "src/lib/csv.ts": {
    "path": "src/lib/csv.ts",
    "lines": 43,
@@ -296901,6 +297615,76 @@
     "* \"YYYY-MM-DDTHH\" — bucket de hora no fuso de negócio (agregações por hora). */"
    ],
    "doc": "Datas de negócio no fuso canônico da operação (America/Sao_Paulo). Substitui o antipadrão `new Date().toISOString().split('T')[0]` (ou `.slice(0, 10)`), que devolve o dia em UTC e erra a data em qualquer horário noturno no Brasil (21h–03h). Usar SEMPRE que a data alimentar filtros, agregações, chave …"
+  },
+  "supabase/functions/_shared/calendario-horas-uteis.ts": {
+   "path": "supabase/functions/_shared/calendario-horas-uteis.ts",
+   "lines": 221,
+   "exports": [
+    "const EXPEDIENTE",
+    "const MAX_DIAS_JANELA",
+    "interface Calendario",
+    "const CALENDARIO_PADRAO",
+    "function ehDiaUtil",
+    "function somarHorasUteis",
+    "interface ConfigCalendarioDp",
+    "function lerConfigDp",
+    "function assinarPedidoDp",
+    "function carregarCalendario"
+   ],
+   "errors": [
+    "calendario_dp_expediente_diferente",
+    "calendario_dp_http_${resposta.status}",
+    "calendario_dp_resposta_invalida",
+    "horas fora da faixa 0..${MAX_HORAS} (${horas})",
+    "início inválido",
+    "janela inválida",
+    "prazo passa de 10 anos"
+   ],
+   "params": [
+    {
+     "name": "INICIO_MS",
+     "value": "8"
+    },
+    {
+     "name": "FIM_MS",
+     "value": "18"
+    },
+    {
+     "name": "DIA_MS",
+     "value": "86"
+    },
+    {
+     "name": "MAX_HORAS",
+     "value": "20"
+    },
+    {
+     "name": "MAX_DIAS_VARRIDOS",
+     "value": "3"
+    },
+    {
+     "name": "MAX_DIAS_JANELA",
+     "value": "1"
+    }
+   ],
+   "rule_comments": [
+    "do DP (mesmo expediente, prazo que cai no fim do expediente fica nele), para",
+    "* Dias sem expediente, \"AAAA-MM-DD\" no fuso de negócio. */",
+    "* Prazo = início + `horas` úteis. Mesmo algoritmo de"
+   ]
+  },
+  "supabase/functions/_shared/calendario-horas-uteis_test.ts": {
+   "path": "supabase/functions/_shared/calendario-horas-uteis_test.ts",
+   "lines": 122,
+   "params": [
+    {
+     "name": "SEGREDO",
+     "value": "\"s\""
+    },
+    {
+     "name": "EMPRESA",
+     "value": "\"6f1c2a7e-1d2b-4c3d-9e8f-0a1b2c3d4e5f\""
+    }
+   ]
   },
   "supabase/functions/_shared/campaign-health.test.ts": {
    "path": "supabase/functions/_shared/campaign-health.test.ts",
@@ -308653,10 +309437,52 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/process-cadence-tasks/agendamento.ts": {
+   "path": "supabase/functions/process-cadence-tasks/agendamento.ts",
+   "lines": 84,
+   "exports": [
+    "interface PassoSemAgenda",
+    "interface Agenda",
+    "function janelaDoLote",
+    "function calcularAgenda",
+    "interface LinhaSemAgenda",
+    "function paraPassos",
+    "function agendarLote"
+   ],
+   "rule_comments": [
+    "* Prazo de cada passo. Passo com dado inválido fica de fora (sem agenda). */"
+   ],
+   "doc": "Agenda os passos de cadência em horas úteis (RB-043). A matrícula (SQL) cria o passo com `offset_hours` e `scheduled_at` NULL; a cada rodada o processador lê esses passos, carrega o calendário (DP V3 ou o padrão seg–sex 08–18) e grava o instante. Sem instante, o claim não pega o passo — nada sai ant …",
+   "calc_fns": [
+    {
+     "name": "calcularAgenda",
+     "params": "passos: PassoSemAgenda[], calendario: Calendario",
+     "body": "const agenda: Agenda[] = []; for (const passo of passos) { const inicio = new Date(passo.inicio); if (!Number.isFinite(inicio.getTime()) || !(passo.offsetHoras > 0)) continue; const prazo = somarHorasUteis(inicio, passo.offsetHoras, calendario); agenda.push({ id: passo.id, scheduled_at: prazo.toISOString(), scheduled_date: toBusinessDate(prazo) }); } return agenda;"
+    }
+   ]
+  },
+  "supabase/functions/process-cadence-tasks/agendamento_test.ts": {
+   "path": "supabase/functions/process-cadence-tasks/agendamento_test.ts",
+   "lines": 52,
+   "params": [
+    {
+     "name": "MATRICULA",
+     "value": "\"2026-12-07T13:00:00.000Z\""
+    }
+   ]
+  },
   "supabase/functions/process-cadence-tasks/index.ts": {
    "path": "supabase/functions/process-cadence-tasks/index.ts",
-   "lines": 259,
+   "lines": 310,
    "tables": [
+    {
+     "table": "cadence_tasks",
+     "op": "select"
+    },
+    {
+     "table": "cadence_tasks",
+     "op": "select,update"
+    },
     {
      "table": "cadence_tasks",
      "op": "ref"
@@ -308672,11 +309498,14 @@
    ],
    "table_cols": {
     "cadence_tasks": [
-     "id"
+     "id",
+     "scheduled_at",
+     "status"
     ]
    },
    "rpc": [
     "claim_pending_cadence_tasks",
+    "encerrar_cadencias_no_prazo",
     "is_admin_or_manager"
    ],
    "invokes": [
@@ -308772,10 +309601,18 @@
      "field": "status",
      "value": "completed",
      "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "filtra"
     }
    ],
    "side_effects": [
     "invoke("
+   ],
+   "pagination": [
+    "200"
    ],
    "uses_service_role": true
   },
@@ -310428,7 +311265,7 @@
   },
   "supabase/functions/report-embed-public/index.ts": {
    "path": "supabase/functions/report-embed-public/index.ts",
-   "lines": 328,
+   "lines": 330,
    "tables": [
     {
      "table": "report_embed_tokens",
@@ -310437,20 +311274,18 @@
     {
      "table": "report_embed_tokens",
      "op": "select"
-    },
-    {
-     "table": "report_embed_tokens",
-     "op": "update"
     }
    ],
    "table_cols": {
     "report_embed_tokens": [
      "allowed_origins",
-     "id",
      "token"
     ]
    },
    "dyn_from": 1,
+   "rpc": [
+    "increment_embed_view"
+   ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -310466,7 +311301,8 @@
     }
    ],
    "rule_comments": [
-    "apenas por compatibilidade com embeds já distribuídos."
+    "apenas por compatibilidade com embeds já distribuídos.",
+    "Continua sendo disparo sem espera: a resposta não pode atrasar por isso."
    ],
    "pagination": [
     "500"
@@ -319753,6 +320589,30 @@
     }
    ]
   },
+  "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql": {
+   "path": "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql",
+   "lines": 30,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql": {
+   "path": "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql",
+   "lines": 25,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql": {
+   "path": "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql",
+   "lines": 15,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql": {
+   "path": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
+   "lines": 401,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql": {
+   "path": "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql",
+   "lines": 67
+  },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
    "lines": 30,
@@ -319821,6 +320681,12 @@
    "path": "supabase/tests/db01_default_acl_assertions.sql",
    "lines": 87,
    "is_test": true
+  },
+  "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql": {
+   "path": "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
+   "lines": 81,
+   "is_test": true,
+   "uses_service_role": true
   },
   "supabase/tests/internal_edge_job_allowlist_assertions.sql": {
    "path": "supabase/tests/internal_edge_job_allowlist_assertions.sql",
@@ -321958,10 +322824,85 @@
   }
  },
  "git": {
-  "sha": "753a1d3f093f63f903e40d11c09b874585c56e62",
+  "sha": "bb337f43290efa0641cc117c4ffc1f43f971fb30",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "bb337f4",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(territorios): conquista delega ao nucleo e para de contar o faturamento em dobro (#1093)",
+    "files": [
+     "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql"
+    ]
+   },
+   {
+    "sha": "321cb70",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(crm): follow-up de orçamento em horas úteis 4/24/48 h pela prioridade, aviso no 5º dia e parada no 7º (RB-043) — lote Champions onda 2 (#1083)",
+    "files": [
+     "src/components/cadences/CadenceCard.tsx",
+     "src/components/cadences/CadenceStepRow.tsx",
+     "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
+     "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
+     "src/hooks/cadences/useCadenceQueries.ts",
+     "src/hooks/cadences/useCadenceTasksByEnrollment.ts",
+     "src/hooks/cadences/useQuoteCadenceMutations.ts",
+     "src/hooks/cadences/useQuoteCadences.ts",
+     "src/integrations/supabase/types.ts",
+     "src/lib/cadenciaHorasUteis.test.ts",
+     "src/lib/cadenciaHorasUteis.ts",
+     "supabase/functions/_shared/calendario-horas-uteis.ts",
+     "supabase/functions/_shared/calendario-horas-uteis_test.ts",
+     "supabase/functions/process-cadence-tasks/agendamento.ts",
+     "supabase/functions/process-cadence-tasks/agendamento_test.ts",
+     "supabase/functions/process-cadence-tasks/index.ts",
+     "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+    ]
+   },
+   {
+    "sha": "078407b",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "test(db): impede o grant anonimo de voltar nas tabelas ja fechadas (etapa 029) (#1141)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql"
+    ]
+   },
+   {
+    "sha": "13da272",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(db): segredos e configuracao sensivel fora do alcance de anon e authenticated (etapa 027) (#1140)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql"
+    ]
+   },
+   {
+    "sha": "6d6fb5f",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(db): papel anonimo perde escrita e leitura no nucleo de negocio (etapa 025) (#1138)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
+    ]
+   },
+   {
+    "sha": "e0c8ac9",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(embed): contador de visualizacao do relatorio publico passa a ser atomico (etapa 118) (#1136)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/report-embed-public/index.ts",
+     "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql"
+    ]
+   },
    {
     "sha": "753a1d3",
     "date": "2026-12-08",
@@ -322362,78 +323303,20 @@
     "files": [
      "src/integrations/supabase/types.ts"
     ]
-   },
-   {
-    "sha": "5006eee",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: notificacoes separa falha de leitura de lista vazia (#1065)",
-    "files": [
-     "src/hooks/useNotificationPreferences.ts",
-     "src/pages/Notificacoes.test.tsx",
-     "src/pages/Notificacoes.tsx"
-    ]
-   },
-   {
-    "sha": "0bc37fc",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: bi deixa de contar venda excluida como faturamento (#1060)",
-    "files": [
-     "src/services/biService.ts",
-     "src/test/bi-ignora-venda-excluida.test.ts"
-    ]
-   },
-   {
-    "sha": "e9ab140",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: falha de leitura nao vira premiacao vazia no admin (#1058)",
-    "files": [
-     "src/pages/AdminPremiacoes.test.tsx",
-     "src/pages/AdminPremiacoes.tsx"
-    ]
-   },
-   {
-    "sha": "ec97b30",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat: taxa de conversao por mes deixa de ser zero e ganha tela no BI (#1056)",
-    "files": [
-     "src/pages/BIGestor.test.tsx",
-     "src/pages/BIGestor.tsx",
-     "src/services/biService.ts",
-     "src/test/bi-helpers.test.ts",
-     "src/utils/bi-helpers.ts"
-    ]
-   },
-   {
-    "sha": "d60a854",
-    "date": "2026-12-06",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1055)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
-   },
-   {
-    "sha": "90ffbb6",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: paineis de atividade nao mostram zero quando a leitura falha (#1054)",
-    "files": [
-     "src/components/activities/ActivityChannelEffectiveness.tsx",
-     "src/components/activities/ActivityEffectiveness.tsx",
-     "src/components/activities/ActivityStats.tsx",
-     "src/components/activities/FalhaDeLeituraDoPainel.tsx",
-     "src/components/activities/paineisDeAtividade.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     5
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    4
+   ],
+   [
+    "src/hooks/cadences/useCadenceQueries.ts",
+    2
    ],
    [
     "scripts/run-sql-tests.sh",
@@ -322452,63 +323335,55 @@
     2
    ],
    [
-    "src/services/biService.ts",
-    2
-   ],
-   [
-    "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
+    "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql",
     1
    ],
    [
-    "supabase/tests/comissao_reabertura_venda_assertions.sql",
+    "src/components/cadences/CadenceCard.tsx",
     1
    ],
    [
-    "supabase/migrations/20261211160000_soft_delete_usa_audit_canonico.sql",
+    "src/components/cadences/CadenceStepRow.tsx",
     1
    ],
    [
-    "inventario/estado/banco.json",
+    "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
     1
    ],
    [
-    "inventario/estado/edges.json",
+    "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
     1
    ],
    [
-    "inventario/estado/rotas.json",
+    "src/hooks/cadences/useCadenceTasksByEnrollment.ts",
     1
    ],
    [
-    ".github/workflows/db-backup.yml",
+    "src/hooks/cadences/useQuoteCadenceMutations.ts",
     1
    ],
    [
-    ".github/workflows/contexto.yml",
+    "src/hooks/cadences/useQuoteCadences.ts",
     1
    ],
    [
-    ".github/workflows/graphify.yml",
+    "src/lib/cadenciaHorasUteis.test.ts",
     1
    ],
    [
-    "supabase/functions/sales-dispatch/contract.ts",
+    "src/lib/cadenciaHorasUteis.ts",
     1
    ],
    [
-    "supabase/functions/sales-dispatch/index.ts",
+    "supabase/functions/_shared/calendario-horas-uteis.ts",
     1
    ],
    [
-    "supabase/migrations/20261211120000_sales_outbox_para_finance.sql",
+    "supabase/functions/_shared/calendario-horas-uteis_test.ts",
     1
    ],
    [
-    "src/components/follow-up/whatsappTemplate.ts",
-    1
-   ],
-   [
-    "src/pages/CloserDashboard.test.tsx",
+    "supabase/functions/process-cadence-tasks/agendamento.ts",
     1
    ]
   ]

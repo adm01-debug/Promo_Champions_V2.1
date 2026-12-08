@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 773,
+ "migrations": 778,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -338,6 +338,7 @@
   "detect_stalled_cron_jobs",
   "disable_sms",
   "disable_totp",
+  "encerrar_cadencias_no_prazo",
   "enforce_status_transition",
   "enforce_telemetry_retention",
   "enqueue_v4_callback",
@@ -452,6 +453,7 @@
   "has_role",
   "increment_asset_view_count",
   "increment_combo",
+  "increment_embed_view",
   "increment_goal_progress",
   "increment_race_car_overtakes",
   "increment_race_car_wins",
@@ -8595,6 +8597,13 @@
      "default": null,
      "ref": null
     },
+    "encerra_cadencia": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
     "id": {
      "tipo": "uuid",
      "nn": false,
@@ -8607,6 +8616,20 @@
      "nn": false,
      "pk": false,
      "default": "false",
+     "ref": null
+    },
+    "offset_hours": {
+     "tipo": "numeric(7,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "prioridades": {
+     "tipo": "text[]",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "singu_variables": {
@@ -8703,8 +8726,11 @@
     "created_at": "string",
     "day_number": "number",
     "description": "string | null",
+    "encerra_cadencia": "boolean",
     "id": "string",
     "needs_approval": "boolean | null",
+    "offset_hours": "number | null",
+    "prioridades": "string[] | null",
     "singu_variables": "Json | null",
     "step_order": "number",
     "task_type": "string | null",
@@ -8785,6 +8811,13 @@
      "default": null,
      "ref": "prospect_cadences"
     },
+    "scheduled_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "scheduled_date": {
      "tipo": "date",
      "nn": true,
@@ -8848,6 +8881,11 @@
      "unico": false
     },
     {
+     "nome": "idx_cadence_tasks_pendentes_sem_agenda",
+     "colunas": "prospect_cadence_id",
+     "unico": false
+    },
+    {
      "nome": "idx_cadence_tasks_status",
      "colunas": "status",
      "unico": false
@@ -8872,6 +8910,7 @@
     "notes": "string | null",
     "priority": "string | null",
     "prospect_cadence_id": "string",
+    "scheduled_at": "string | null",
     "scheduled_date": "string",
     "status": "string",
     "task_type": "string | null",
@@ -35667,6 +35706,13 @@
      "default": null,
      "ref": null
     },
+    "prioridade": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "quote_id": {
      "tipo": "uuid",
      "nn": false,
@@ -35785,6 +35831,7 @@
     "next_action_date": "string | null",
     "paused_at": "string | null",
     "paused_reason": "string | null",
+    "prioridade": "string | null",
     "quote_id": "string | null",
     "sale_id": "string | null",
     "salesperson_id": "string | null",
@@ -37781,6 +37828,13 @@
      "default": null,
      "ref": null
     },
+    "prioridade": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "quote_number": {
      "tipo": "text",
      "nn": false,
@@ -38011,6 +38065,7 @@
     "last_synced_at": "string | null",
     "notes": "string | null",
     "pdf_url": "string | null",
+    "prioridade": "string | null",
     "quote_number": "string | null",
     "rejected_at": "string | null",
     "rejection_reason": "string | null",
@@ -57865,6 +57920,11 @@
    "usada_em": 1
   },
   {
+   "nome": "encerrar_cadencias_no_prazo",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "enroll_quote_in_cadence",
    "definida": true,
    "usada_em": 1
@@ -58168,6 +58228,11 @@
    "nome": "has_role",
    "definida": true,
    "usada_em": 4
+  },
+  {
+   "nome": "increment_embed_view",
+   "definida": true,
+   "usada_em": 1
   },
   {
    "nome": "increment_goal_progress",

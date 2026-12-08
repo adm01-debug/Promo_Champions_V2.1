@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2881)",
-   "SQL (798)",
+   "TypeScript (2887)",
+   "SQL (804)",
    "Markdown (254)",
    "JavaScript (81)",
    "JSON (35)",
@@ -1900,6 +1900,10 @@
    },
    {
     "host": "champions.promobrindes.com.br",
+    "arquivos": 1
+   },
+   {
+    "host": "dp.exemplo",
     "arquivos": 1
    },
    {

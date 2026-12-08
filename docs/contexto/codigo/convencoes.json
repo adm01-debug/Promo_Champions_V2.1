@@ -16,12 +16,12 @@
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (56)",
+   "src/lib (57)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (351)",
+   "co-localizado (*.test) (352)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix: reabrir e refechar a venda nao pode travar a comissao (A-02 / etapa 239) (#1084)",
-   "fix(db): desbloqueia fila de migrations renomeando duplicata 20261211120000 para 20261211160000 (#1145)",
-   "chore: inventario do estado real [auto] (#1144)",
-   "chore(deps): bump aws-actions/configure-aws-credentials (#1122)",
-   "chore(deps): bump astral-sh/setup-uv (#1121)"
+   "fix(territorios): conquista delega ao nucleo e para de contar o faturamento em dobro (#1093)",
+   "feat(crm): follow-up de orçamento em horas úteis 4/24/48 h pela prioridade, aviso no 5º dia e parada no 7º (RB-043) — lote Champions onda 2 (#1083)",
+   "test(db): impede o grant anonimo de voltar nas tabelas ja fechadas (etapa 029) (#1141)",
+   "fix(db): segredos e configuracao sensivel fora do alcance de anon e authenticated (etapa 027) (#1140)",
+   "fix(db): papel anonimo perde escrita e leitura no nucleo de negocio (etapa 025) (#1138)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

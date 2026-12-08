@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 78,
+ "total": 79,
  "por_camada": {
   "config": 4,
   "contexts": 1,
   "integrations": 4,
-  "lib": 56,
+  "lib": 57,
   "python": 3,
   "services": 6,
   "utils": 4
@@ -575,7 +575,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 26648,
+   "linhas": 26670,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -781,6 +781,37 @@
     "components/bi",
     "components/pricing",
     "hooks/bi"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/cadenciaHorasUteis.ts",
+   "camada": "lib",
+   "exports": [
+    "PRIORIDADES_FOLLOW_UP",
+    "PrioridadeFollowUp",
+    "inicioDoExpediente",
+    "prioridadeOuPadrao",
+    "quandoVence",
+    "rotuloDoPrazo"
+   ],
+   "export_default": null,
+   "linhas": 76,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [
+    "date-fns"
+   ],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 6,
+   "usado_por_modulos": [
+    "components/cadences",
+    "hooks/cadences"
    ],
    "coberto_por_testes": 1,
    "orfao": false

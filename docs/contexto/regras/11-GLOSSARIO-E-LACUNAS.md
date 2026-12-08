@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `753a1d3f09` · branch `main` · 2026-12-08 09:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bb337f4329` · branch `main` · 2026-12-08 09:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -50,8 +50,8 @@
 | `cadence_enrollment_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `cadence_funnel_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `cadence_outcome_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `cadence_steps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `cadence_tasks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `cadence_steps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `cadence_tasks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `cadences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `call_coaching_scorecards` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `call_conversation_metrics` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
@@ -266,7 +266,7 @@
 | `product_usage_summary` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `products` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
 | `progressive_goals` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
-| `prospect_cadences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `prospect_cadences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
 | `push_subscriptions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `qbr_reports` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `qbr_schedule` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
@@ -279,7 +279,7 @@
 | `quote_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `quote_sync_inbound_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `quote_sync_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `quotes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 43 colunas | migration |
+| `quotes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 44 colunas | migration |
 | `quotes_inbound` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `race_badges` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `race_cars` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
@@ -307,7 +307,7 @@
 | `report_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `revenue_forecasts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
 | `role_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
-| … +381 linhas — lista completa em `context.json` | | | |
+| … +382 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 

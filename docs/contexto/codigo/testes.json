@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 452,
+ "total": 454,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 365
+  "unit": 366
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 351
+   "arquivos": 352
   },
   {
    "padrao": "tests/",
@@ -2454,6 +2454,15 @@
    "casos": 10
   },
   {
+   "arquivo": "src/lib/cadenciaHorasUteis.test.ts",
+   "tipo": "unit",
+   "linhas": 72,
+   "testa": [
+    "src/lib/cadenciaHorasUteis.ts"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "src/lib/draftMigration.test.ts",
    "tipo": "unit",
    "linhas": 84,
@@ -3824,6 +3833,7 @@
   "supabase/tests/cron_jobs_diagnostics.sql",
   "supabase/tests/dados_de_teste_diagnostics.sql",
   "supabase/tests/db01_default_acl_assertions.sql",
+  "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
   "supabase/tests/internal_edge_job_allowlist_assertions.sql",
   "supabase/tests/jsonb_pii_varredura_assertions.sql",
   "supabase/tests/quote-to-sale-stress.sql",
@@ -4126,6 +4136,7 @@
   "src/lib/a11y/clicavel.ts": 1,
   "src/lib/auth/passwordErrorMessages.ts": 1,
   "src/lib/bi/markupOverviewHelpers.ts": 1,
+  "src/lib/cadenciaHorasUteis.ts": 1,
   "src/lib/draftMigration.ts": 1,
   "src/lib/gamification.ts": 2,
   "src/lib/log/pii.ts": 1,
