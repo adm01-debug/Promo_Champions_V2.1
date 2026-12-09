@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 793,
+ "migrations": 789,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -30944,7 +30944,7 @@
     }
    ],
    "fks": [],
-   "criada_em": "20261214130000_premios_da_roleta_configuraveis.sql",
+   "criada_em": "20261215000100_premios_da_roleta_configuraveis.sql",
    "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [

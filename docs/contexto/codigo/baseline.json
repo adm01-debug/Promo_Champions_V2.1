@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ac54226d667b8f32162c599fac5610d22554c5dd",
+  "commit": "f28693a863ff0b0e3e6f3fed94f97a2a2c8173f4",
   "branch": "main",
-  "data_commit": "2026-12-09T00:51:39Z",
+  "data_commit": "2026-12-09T10:45:37Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f28693a",
+    "data": "2026-12-09",
+    "assunto": "fix: destrava os dois gates que estavam vermelhos na propria main (#1164)"
+   },
    {
     "sha": "ac54226",
     "data": "2026-12-09",
@@ -126,14 +131,9 @@
     "sha": "48465b7",
     "data": "2026-12-08",
     "assunto": "fix(territorios): limpa residuo de teste em public.territories (#1091)"
-   },
-   {
-    "sha": "22e453f",
-    "data": "2026-12-08",
-    "assunto": "fix(territorios): venda vinda de orcamento nasce com territory_id (#1092)"
    }
   ],
-  "arquivos_mudados_7d": 772,
+  "arquivos_mudados_7d": 747,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -164,11 +164,11 @@
     "mudancas": 67
    },
    {
-    "pasta": "src/hooks/win-loss",
-    "mudancas": 64
+    "pasta": "src/components/competitive",
+    "mudancas": 63
    },
    {
-    "pasta": "src/components/competitive",
+    "pasta": "src/hooks/win-loss",
     "mudancas": 63
    },
    {
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -254,6 +254,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "deno.lock",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/App.tsx",
     "mudancas": 5
    },
@@ -292,10 +296,6 @@
    {
     "arquivo": ".github/workflows/types-sync.yml",
     "mudancas": 4
-   },
-   {
-    "arquivo": "AGENTS.md",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4223,
-  "arquivos_codigo": 3019,
-  "linhas_codigo": 501250,
+  "arquivos_total": 4220,
+  "arquivos_codigo": 3020,
+  "linhas_codigo": 501337,
   "rotas": 176,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 536,
   "edge_functions": 182,
   "tabelas": 427,
-  "migrations": 793,
+  "migrations": 789,
   "cron_jobs": 64,
-  "testes": 474,
+  "testes": 475,
   "workflows": 32,
   "scripts": 82,
   "docs_md": 257
@@ -635,8 +635,8 @@
    "linhas": 27131
   },
   "src/lib": {
-   "arquivos": 90,
-   "linhas": 9510
+   "arquivos": 91,
+   "linhas": 9597
   },
   "src/main.tsx": {
    "arquivos": 1,

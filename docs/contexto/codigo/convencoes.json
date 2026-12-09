@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (371)",
+   "co-localizado (*.test) (372)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: destrava os dois gates que estavam vermelhos na propria main (#1164)",
    "feat(cadences): aplica as regras de frequencia no envio (#1159)",
    "feat(sync): espelha catalogo do Gifts V4 e cadastro de cliente no Singu (#1161)",
    "fix(db): remove funcoes quebradas e fecha a guarda nula da gamificacao (#1011 #1012 #1016) (#1074)",
-   "feat(db): resgata as migrations que nunca chegaram a main (#1157)",
-   "fix(db): finaliza as automacoes que nunca chegaram ao cron (#1151)"
+   "feat(db): resgata as migrations que nunca chegaram a main (#1157)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

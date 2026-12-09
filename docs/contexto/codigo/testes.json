@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 474,
+ "total": 475,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 385
+  "unit": 386
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 371
+   "arquivos": 372
   },
   {
    "padrao": "tests/",
@@ -2623,6 +2623,13 @@
     "src/lib/draftMigration.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/lib/excelExporter.zipslip.test.ts",
+   "tipo": "unit",
+   "linhas": 87,
+   "testa": [],
+   "casos": 2
   },
   {
    "arquivo": "src/lib/gamification.test.ts",
