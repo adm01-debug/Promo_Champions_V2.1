@@ -49,6 +49,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| public.ab_tests | ab_tests_cadence_ab_test_id_fkey | cadence_ab_test_id | SET NULL |
 | public.cadence_ab_assignments | cadence_ab_assignments_ab_test_id_fkey | ab_test_id | CASCADE |
 
 

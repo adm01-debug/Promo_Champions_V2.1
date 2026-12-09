@@ -6,6 +6,8 @@ Uso e tamanho em `stats.md`.
 |---|---|---|---|---|---|---|
 | public._internal_secrets | _internal_secrets_pkey | btree | key | sim | sim |  |
 | public.ab_tests | ab_tests_pkey | btree | id | sim | sim |  |
+| public.ab_tests | idx_ab_tests_cadence_ab_test | btree | cadence_ab_test_id | não | sim | `(cadence_ab_test_id IS NOT NULL)` |
+| public.ab_tests | idx_ab_tests_experiment | btree | experiment_id | não | sim | `(experiment_id IS NOT NULL)` |
 | public.access_denied_logs | access_denied_logs_pkey | btree | id | sim | sim |  |
 | public.access_denied_logs | idx_access_denied_created_at | btree | created_at | não | sim |  |
 | public.access_denied_logs | idx_access_denied_logs_user_id | btree | user_id | não | sim |  |
@@ -158,6 +160,7 @@ Uso e tamanho em `stats.md`.
 | public.cadence_tasks | cadence_tasks_pkey | btree | id | sim | sim |  |
 | public.cadence_tasks | idx_cadence_tasks_cadence_step_id | btree | cadence_step_id | não | sim |  |
 | public.cadence_tasks | idx_cadence_tasks_completed_at | btree | completed_at | não | sim |  |
+| public.cadence_tasks | idx_cadence_tasks_pendentes_sem_agenda | btree | prospect_cadence_id | não | sim | `((status = 'pending'::text) AND (scheduled_at IS NULL))` |
 | public.cadence_tasks | idx_cadence_tasks_prospect_cadence_id | btree | prospect_cadence_id | não | sim |  |
 | public.cadence_tasks | idx_cadence_tasks_status | btree | status | não | sim |  |
 | public.cadence_tasks | idx_cadence_tasks_status_date | btree | status, scheduled_date | não | sim |  |
@@ -675,6 +678,7 @@ Uso e tamanho em `stats.md`.
 | public.league_members | league_members_pkey | btree | id | sim | sim |  |
 | public.league_members | league_members_salesperson_id_key | btree | salesperson_id | sim | sim |  |
 | public.leagues | leagues_pkey | btree | id | sim | sim |  |
+| public.leagues | leagues_tier_key | btree | tier | sim | sim |  |
 | public.login_alerts | idx_login_alerts_user | btree | user_id, created_at | não | sim |  |
 | public.login_alerts | login_alerts_pkey | btree | id | sim | sim |  |
 | public.login_attempts | idx_login_attempts_created | btree | created_at | não | sim |  |

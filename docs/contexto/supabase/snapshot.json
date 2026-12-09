@@ -71,6 +71,136 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "title",
+        "nullable": true,
+        "position": 3,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "hypothesis",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "primary_metric",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "experiment_id",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "cadence_ab_test_id",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "decision",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "learnings",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "decided_at",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "decided_by",
+        "nullable": true,
+        "position": 11,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 12,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Identificador único do evento de acesso negado.",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -6155,6 +6285,45 @@
         "type": "text"
       },
       {
+        "comment": "RB-043: prazo do passo em horas úteis desde a matrícula (calendário do DP V3; padrão seg–sex 08–18 America/Sao_Paulo). NULL = passo em dia (day_number).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "offset_hours",
+        "nullable": true,
+        "position": 13,
+        "schema": "public",
+        "table": "cadence_steps",
+        "type": "numeric(7,2)"
+      },
+      {
+        "comment": "RB-043: prioridades do orçamento em que o passo existe (alta, media, baixa). NULL = todas.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "prioridades",
+        "nullable": true,
+        "position": 14,
+        "schema": "public",
+        "table": "cadence_steps",
+        "type": "text[]"
+      },
+      {
+        "comment": "RB-043/RN-05: ao vencer, as demais tarefas pendentes viram skipped (a cadência para); este passo fica para o vendedor.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "encerra_cadencia",
+        "nullable": false,
+        "position": 15,
+        "schema": "public",
+        "table": "cadence_steps",
+        "type": "boolean"
+      },
+      {
         "comment": "Identificador único da tarefa de cadência.",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -6306,6 +6475,19 @@
         "name": "updated_at",
         "nullable": false,
         "position": 12,
+        "schema": "public",
+        "table": "cadence_tasks",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "RB-043: instante do passo em horas úteis, gravado pela edge process-cadence-tasks. NULL em passo em horas = aguardando agenda.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "scheduled_at",
+        "nullable": true,
+        "position": 13,
         "schema": "public",
         "table": "cadence_tasks",
         "type": "timestamp with time zone"
@@ -7216,6 +7398,19 @@
         "name": "created_at",
         "nullable": true,
         "position": 6,
+        "schema": "public",
+        "table": "call_intelligence_triggers",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 7,
         "schema": "public",
         "table": "call_intelligence_triggers",
         "type": "timestamp with time zone"
@@ -11017,6 +11212,19 @@
         "type": "text"
       },
       {
+        "comment": "Score de lead do cliente (10 pts por venda + 5 por atividade + 20 se houve contato nos últimos 7 dias). Calculado por public.update_lead_score.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "lead_score",
+        "nullable": true,
+        "position": 24,
+        "schema": "public",
+        "table": "clients",
+        "type": "integer"
+      },
+      {
         "comment": null,
         "default": null,
         "generated": null,
@@ -11909,6 +12117,19 @@
         "name": "created_at",
         "nullable": true,
         "position": 6,
+        "schema": "public",
+        "table": "coaching_scorecard_config",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 7,
         "schema": "public",
         "table": "coaching_scorecard_config",
         "type": "timestamp with time zone"
@@ -32844,6 +33065,19 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "price_protection_rules",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Coluna id da tabela public.pricing_rules. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -32943,6 +33177,19 @@
         "name": "created_at",
         "nullable": true,
         "position": 8,
+        "schema": "public",
+        "table": "pricing_rules",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 9,
         "schema": "public",
         "table": "pricing_rules",
         "type": "timestamp with time zone"
@@ -34126,6 +34373,19 @@
         "name": "funnel_stage",
         "nullable": true,
         "position": 17,
+        "schema": "public",
+        "table": "prospect_cadences",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "prioridade",
+        "nullable": true,
+        "position": 18,
         "schema": "public",
         "table": "prospect_cadences",
         "type": "text"
@@ -36469,6 +36729,19 @@
         "schema": "public",
         "table": "quotes",
         "type": "integer"
+      },
+      {
+        "comment": "RB-043/RB-035: prioridade do pedido de orçamento (alta, media, baixa). NULL = media.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "prioridade",
+        "nullable": true,
+        "position": 44,
+        "schema": "public",
+        "table": "quotes",
+        "type": "text"
       },
       {
         "comment": "Coluna id da tabela public.quotes_inbound. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
@@ -59527,6 +59800,99 @@
       },
       {
         "columns": [
+          "cadence_ab_test_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (cadence_ab_test_id) REFERENCES cadence_ab_tests(id) ON DELETE SET NULL",
+        "name": "ab_tests_cadence_ab_test_id_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "cadence_ab_tests",
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "decided_by"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "ab_tests_decided_by_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "decision",
+          "learnings",
+          "decided_at"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (decision IS NULL OR length(btrim(COALESCE(learnings, ''::text))) >= 10 AND decided_at IS NOT NULL) NOT VALID",
+        "name": "ab_tests_decisao_completa_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "CHECK",
+        "validated": false
+      },
+      {
+        "columns": [
+          "decision"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (decision IS NULL OR (decision = ANY (ARRAY['adotar'::text, 'descartar'::text, 'repetir'::text]))) NOT VALID",
+        "name": "ab_tests_decision_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "CHECK",
+        "validated": false
+      },
+      {
+        "columns": [
+          "experiment_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (experiment_id) REFERENCES experiments(id) ON DELETE SET NULL",
+        "name": "ab_tests_experiment_id_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "experiments",
+        "schema": "public",
+        "table": "ab_tests",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -61963,6 +62329,23 @@
       },
       {
         "columns": [
+          "offset_hours"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (offset_hours IS NULL OR offset_hours > 0::numeric AND offset_hours <= 2000::numeric)",
+        "name": "cadence_steps_offset_hours_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "cadence_steps",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -61976,6 +62359,23 @@
         "schema": "public",
         "table": "cadence_steps",
         "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "prioridades"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (prioridades IS NULL OR prioridades <@ ARRAY['alta'::text, 'media'::text, 'baixa'::text])",
+        "name": "cadence_steps_prioridades_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "cadence_steps",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -64150,6 +64550,23 @@
         "table": "coaching_scorecard_config",
         "type": "PRIMARY KEY",
         "validated": true
+      },
+      {
+        "columns": [
+          "weight"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (weight IS NULL OR weight >= 0 AND weight <= 100) NOT VALID",
+        "name": "coaching_scorecard_config_weight_range",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "coaching_scorecard_config",
+        "type": "CHECK",
+        "validated": false
       },
       {
         "columns": [
@@ -70388,6 +70805,40 @@
       },
       {
         "columns": [
+          "tier"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (tier)",
+        "name": "leagues_tier_key",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "leagues",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
+          "tier"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (tier >= 1 AND tier <= 5)",
+        "name": "leagues_tier_range",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "leagues",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "alert_type"
         ],
         "deferrable": false,
@@ -72428,6 +72879,23 @@
       },
       {
         "columns": [
+          "min_margin_pct"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (min_margin_pct IS NULL OR min_margin_pct >= 0::numeric AND min_margin_pct < 100::numeric) NOT VALID",
+        "name": "price_protection_rules_margem_0_100_chk",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "price_protection_rules",
+        "type": "CHECK",
+        "validated": false
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -72461,6 +72929,40 @@
         "table": "price_protection_rules",
         "type": "FOREIGN KEY",
         "validated": true
+      },
+      {
+        "columns": [
+          "discount_percentage"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (discount_percentage IS NULL OR discount_percentage >= 0::numeric AND discount_percentage <= 100::numeric) NOT VALID",
+        "name": "pricing_rules_desconto_0_100_chk",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "pricing_rules",
+        "type": "CHECK",
+        "validated": false
+      },
+      {
+        "columns": [
+          "min_quantity"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (min_quantity IS NULL OR min_quantity > 0) NOT VALID",
+        "name": "pricing_rules_min_quantity_positiva_chk",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "pricing_rules",
+        "type": "CHECK",
+        "validated": false
       },
       {
         "columns": [
@@ -72636,6 +73138,23 @@
         "table": "prize_wheel_spins",
         "type": "FOREIGN KEY",
         "validated": true
+      },
+      {
+        "columns": [
+          "change_amount"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (change_amount <> 0) NOT VALID",
+        "name": "product_stock_log_change_amount_nao_zero_chk",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "product_stock_log",
+        "type": "CHECK",
+        "validated": false
       },
       {
         "columns": [
@@ -72992,6 +73511,23 @@
         "schema": "public",
         "table": "prospect_cadences",
         "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "prioridade"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (prioridade IS NULL OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text])))",
+        "name": "prospect_cadences_prioridade_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "prospect_cadences",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -73741,6 +74277,23 @@
         "schema": "public",
         "table": "quotes",
         "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "prioridade"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (prioridade IS NULL OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text])))",
+        "name": "quotes_prioridade_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "quotes",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -82775,6 +83328,24 @@
           "jobname": "mine-win-loss-patterns-daily",
           "schedule": "40 5 * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.capture_salesperson_telemetry();",
+          "database": "postgres",
+          "jobid": 283,
+          "jobname": "capture-salesperson-telemetry-daily",
+          "schedule": "50 2 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.refresh_cadence_advanced_stats();",
+          "database": "postgres",
+          "jobid": 284,
+          "jobname": "refresh-cadence-advanced-stats-daily",
+          "schedule": "55 2 * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -82893,8 +83464,17 @@
       {
         "args": "_ab_test_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/cadences/abVariante.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261215143417_g4_preco_estoque_experimentos_cadencia.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -83024,7 +83604,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "9540dc5dab61089d",
+        "definition_sha": "6151128bc38cbb96",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -83326,15 +83906,11 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "public.check_battle_achievements",
@@ -83440,8 +84016,17 @@
       {
         "args": "p_sale_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/deal-workspace/useDealRiskSignals.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -83589,8 +84174,17 @@
       {
         "args": "_cohort_id uuid, _periods integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/reports/useCohortAnalyses.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -83619,8 +84213,17 @@
       {
         "args": "_account_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/customer-success/useCustomerHealthV2.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -84001,15 +84604,11 @@
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
-              "hits": 2
-            },
-            {
               "file": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql",
               "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.spin_prize_wheel"
@@ -84416,10 +85015,21 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/gamification/apostasHelpers.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261216051502_liquidacao_de_apostas_admin.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.admin_settle_performance_bets"
+          ],
           "triggers": [],
           "views": []
         },
@@ -84428,7 +85038,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "b8d04363f375f683",
+        "definition_sha": "842e6d00d34436be",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -84496,9 +85106,13 @@
             {
               "file": "supabase/migrations/20260619145322_df537bec-72b5-4e50-8778-17637a1e009d.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261216051503_checkin_diario_da_arena_com_recompensa.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.register_race_daily_checkin"
@@ -84900,9 +85514,13 @@
             {
               "file": "supabase/migrations/20261112140200_activities_soft_delete_apostas_placar.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261216051502_liquidacao_de_apostas_admin.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.trigger_update_performance_bets"
@@ -85301,6 +85919,45 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/gamification/useAdminApostas.ts",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261216051502_liquidacao_de_apostas_admin.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "9eb591e4faa620ae",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "admin_settle_performance_bets",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "_limit integer",
         "callers": {
           "code": [
@@ -85525,8 +86182,13 @@
       {
         "args": "p_days_old integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/admin/useSaudeOperacional.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -85551,6 +86213,45 @@
         "security_definer": false,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "_ab_test_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/cadences/abVariante.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261215143417_g4_preco_estoque_experimentos_cadencia.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, private"
+        ],
+        "definition": null,
+        "definition_sha": "7c267facc3133482",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "assign_cadence_variant",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "_catalog_id uuid, _squad_id uuid, _due_date date, _recurrence text",
@@ -86398,10 +87099,50 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_sale_ids uuid[], p_new_status text, OUT p_updated integer, OUT p_skipped jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/pipeline/moverEmMassaComContingencia.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Move varias vendas de etapa pelo caminho canonico (transition_sale_status). Retorna quantas foram atualizadas e a lista das que ficaram de fora com o motivo.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "793051baea0d5381",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "bulk_transition_sale_status",
+        "owner": "postgres",
+        "returns": "record",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_deal_ids uuid[], p_new_stage text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/pipeline/moverEmMassaComContingencia.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -86620,6 +87361,45 @@
         "volatility": "stable"
       },
       {
+        "args": "p_sale_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/deal-workspace/useDealRiskSignals.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Wrapper público de private.calculate_deal_risk_score: valida que o chamador é dono/closer da venda ou admin/manager e devolve {score, level, signals, positive_indicators, updated_at}.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "530d34c8d955cdce",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "calculate_deal_risk_score",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -86743,10 +87523,52 @@
         "volatility": "immutable"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "283:capture-salesperson-telemetry-daily"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Captura a telemetria diária (ligações, e-mails, reuniões, WhatsApp das últimas 24h) por vendedor. Idempotente no dia.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "8def287a88d332d5",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "capture_salesperson_telemetry",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_user_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useLegacy2FA.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -86816,8 +87638,13 @@
       {
         "args": "p_email text, p_minutes integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useAdminSeguranca.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -86928,8 +87755,13 @@
       {
         "args": "p_identifier text, p_action text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useAdminSeguranca.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -87162,7 +87994,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "0a1a436f34d7f941",
+        "definition_sha": "a7000433b632d782",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -87422,8 +88254,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/admin/useSaudeOperacional.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -87586,6 +88423,84 @@
         "name": "compute_challenge_progress_value",
         "owner": "postgres",
         "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "_cohort_id uuid, _periods integer",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/reports/useCohortAnalyses.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Wrapper público de private.compute_cohort_retention (retenção por cohort de aquisição; o acesso à análise é checado na função private).",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "f69c6c8f8828c1de",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "compute_cohort_retention",
+        "owner": "postgres",
+        "returns": "TABLE(cohort_period text, period_offset integer, customers integer, retention_pct numeric)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "_account_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/customer-success/useCustomerHealthV2.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Wrapper público de private.compute_customer_health_v2: valida acesso à conta (admin/manager ou dono) e devolve o health score v2 com os fatores.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "aa53a7e3b623ef4a",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "compute_customer_health_v2",
+        "owner": "postgres",
+        "returns": "TABLE(account_id uuid, health_score integer, ticket_factor integer, nps_factor integer, csat_factor integer, usage_factor integer, renewal_factor integer, recommended_action text)",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -87816,8 +88731,13 @@
       {
         "args": "check_email text, check_ip text, window_minutes integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useAdminSeguranca.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -87846,8 +88766,13 @@
       {
         "args": "check_email text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useAdminSeguranca.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -88278,6 +89203,45 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_agora timestamp with time zone",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/process-cadence-tasks/index.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "2c26ce371172a05f",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "encerrar_cadencias_no_prazo",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -88434,7 +89398,7 @@
         "volatility": "volatile"
       },
       {
-        "args": "_quote_id uuid, _cadence_id uuid",
+        "args": "_quote_id uuid, _cadence_id uuid, _prioridade text",
         "callers": {
           "code": [
             {
@@ -88463,7 +89427,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "712b38ead5dcdfd6",
+        "definition_sha": "3226e87c865048c8",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -88733,8 +89697,13 @@
       {
         "args": "_days integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/admin/useSaudeOperacional.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -89700,9 +90669,13 @@
             {
               "file": "src/hooks/admin/usePlatformDiagnostics.ts",
               "hits": 1
+            },
+            {
+              "file": "src/hooks/admin/useSaudeOperacional.ts",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -90268,7 +91241,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "464e9b8639f60f0d",
+        "definition_sha": "e6d913fda48fa122",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -90286,8 +91259,13 @@
       {
         "args": "p_user_agent text, p_ip_address text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useMinhaAtividadeSeguranca.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -91026,7 +92004,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 92,
+          "code_total_files": 94,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -91036,19 +92014,23 @@
             "public.approve_agent_run",
             "public.auto_add_client_to_portfolio",
             "public.award_sale_xp",
+            "public.calculate_deal_risk_score",
             "public.claim_daily_challenge_reward",
             "public.claim_streak_achievements",
             "public.claim_weekly_challenge_reward",
             "public.complete_agent_run",
+            "public.compute_customer_health_v2",
             "public.compute_forecast_rollup",
             "public.create_activities_from_action_items",
             "public.create_agent_run",
+            "public.enroll_quote_in_cadence",
             "public.get_client_purchase_heatmap",
             "public.get_purchase_intelligence_summary",
             "public.increment_combo",
             "public.increment_goal_progress",
             "public.increment_sales_streak",
             "public.match_semantic",
+            "public.register_race_daily_checkin",
             "public.route_unassigned_client_portfolio",
             "public.spin_prize_wheel",
             "public.sync_challenge_progress",
@@ -91256,8 +92238,13 @@
       {
         "args": "_token uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -91793,8 +92780,13 @@
       {
         "args": "p_stage text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/pipeline/useStageProbabilityRpc.ts",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -92404,8 +93396,13 @@
       {
         "args": "check_email text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useAdminSeguranca.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -92610,13 +93607,14 @@
               "hits": 10
             }
           ],
-          "code_total_files": 170,
+          "code_total_files": 171,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
             "public.admin_get_cron_job_stats",
             "public.admin_get_rollback_rate_series",
             "public.admin_reset_query_stats",
+            "public.admin_settle_performance_bets",
             "public.admin_top_queries",
             "public.append_agent_step",
             "public.approve_agent_run",
@@ -92748,6 +93746,41 @@
         "name": "increment_combo",
         "owner": "postgres",
         "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_token_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/report-embed-public/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Incrementa o contador de visualizações do link público de forma atômica. Chamada pela edge report-embed-public com service role.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "5f26d60e42d050a6",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "increment_embed_view",
+        "owner": "postgres",
+        "returns": "void",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -92944,10 +93977,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "2ed7ead8b3fed1d9",
+        "definition_sha": "c8a7f84b603dfaec",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -93124,7 +94157,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 206,
+          "code_total_files": 209,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -93137,12 +94170,16 @@
             "public.anonymize_jsonb_pii",
             "public.auto_assign_lead",
             "public.award_sale_xp",
+            "public.calculate_deal_risk_score",
+            "public.capture_salesperson_telemetry",
             "public.check_2fa_failed_attempts",
+            "public.compute_customer_health_v2",
             "public.compute_forecast_rollup",
             "public.compute_pipeline_inspection",
             "public.create_activities_from_action_items",
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
+            "public.enroll_quote_in_cadence",
             "public.get_deleted_records",
             "public.get_semantic_coverage",
             "public.increment_combo",
@@ -93150,6 +94187,7 @@
             "public.increment_sales_streak",
             "public.mark_entity_for_reindex",
             "public.match_semantic",
+            "public.refresh_cadence_advanced_stats",
             "public.register_voice_recording_consent",
             "public.restore_deleted_record",
             "public.restore_record",
@@ -93316,7 +94354,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 206,
+          "code_total_files": 209,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -93329,12 +94367,16 @@
             "public.anonymize_jsonb_pii",
             "public.auto_assign_lead",
             "public.award_sale_xp",
+            "public.calculate_deal_risk_score",
+            "public.capture_salesperson_telemetry",
             "public.check_2fa_failed_attempts",
+            "public.compute_customer_health_v2",
             "public.compute_forecast_rollup",
             "public.compute_pipeline_inspection",
             "public.create_activities_from_action_items",
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
+            "public.enroll_quote_in_cadence",
             "public.get_deleted_records",
             "public.get_semantic_coverage",
             "public.increment_combo",
@@ -93342,6 +94384,7 @@
             "public.increment_sales_streak",
             "public.mark_entity_for_reindex",
             "public.match_semantic",
+            "public.refresh_cadence_advanced_stats",
             "public.register_voice_recording_consent",
             "public.restore_deleted_record",
             "public.restore_record",
@@ -93449,8 +94492,13 @@
       {
         "args": "check_country_code text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useAdminSeguranca.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -93590,8 +94638,13 @@
       {
         "args": "p_user_id uuid, p_fingerprint text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useMinhaAtividadeSeguranca.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -93620,8 +94673,13 @@
       {
         "args": "check_user_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useAdminSeguranca.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -94114,8 +95172,13 @@
       {
         "args": "p_event_type text, p_severity text, p_description text, p_metadata jsonb",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/security/useAdminSeguranca.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -94310,8 +95373,13 @@
       {
         "args": "_entity_type text, _entity_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/semantic/useMarkEntityForReindex.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -95698,6 +96766,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "284:refresh-cadence-advanced-stats-daily"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Recalcula click_rate e bookings_count por cadência e regrava o snapshot do dia.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "70c1a0c13cfc2e6e",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "refresh_cadence_advanced_stats",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20261125100000_cron_job_run_details_sem_seq_scan.sql",
               "hits": 1
             }
@@ -95865,7 +96970,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "abb4adeba5cce004",
+        "definition_sha": "99fef382b99d0eb3",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -96109,8 +97214,13 @@
       {
         "args": "table_name text, record_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/admin/useSaudeOperacional.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -96768,15 +97878,11 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -97019,6 +98125,43 @@
         "returns": "trigger",
         "schema": "public",
         "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261215143417_g4_preco_estoque_experimentos_cadencia.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.product_stock_log.trg_product_stock_log_sync_stock"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "cdec53ae6d277d28",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "sync_product_stock_from_log",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -97852,7 +98995,9 @@
           ],
           "code_total_files": 5,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.bulk_transition_sale_status"
+          ],
           "triggers": [],
           "views": []
         },
@@ -98870,8 +100015,13 @@
       {
         "args": "client_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/crm/useRecalculateLeadScore.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -98882,7 +100032,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "ca10a0b9f9a7f616",
+        "definition_sha": "fb67d30d7719554b",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -99174,10 +100324,11 @@
               "hits": 3
             }
           ],
-          "code_total_files": 92,
+          "code_total_files": 94,
           "cron": [],
           "db": [],
           "triggers": [
+            "public.ab_tests.trg_ab_tests_updated_at",
             "public.account_contacts.trg_account_contacts_updated_at",
             "public.account_plans.update_account_plans_updated_at",
             "public.accounts.trg_accounts_updated_at",
@@ -99197,6 +100348,7 @@
             "public.cadence_tasks.update_cadence_tasks_updated_at",
             "public.cadences.update_cadences_updated_at",
             "public.call_critical_moments.trg_ccm_updated_at",
+            "public.call_intelligence_triggers.update_call_intelligence_triggers_updated_at",
             "public.call_recording_ingest_jobs.call_recording_ingest_jobs_updated_at",
             "public.call_recordings.update_call_recordings_updated_at",
             "public.campaign_health_alerts.trg_campaign_health_alerts_updated",
@@ -99207,6 +100359,7 @@
             "public.client_renewals.update_client_renewals_updated_at",
             "public.clients.update_clients_updated_at",
             "public.coaching_actions.trg_coaching_actions_updated_at",
+            "public.coaching_scorecard_config.update_coaching_scorecard_config_updated_at",
             "public.coaching_sessions.update_coaching_sessions_updated_at",
             "public.cohort_analyses.update_cohort_analyses_updated_at",
             "public.commercial_approval_requests.update_commercial_approvals_updated_at",
@@ -99255,6 +100408,8 @@
             "public.personal_assistant_nudges.trg_pa_nudges_updated_at",
             "public.playbooks.update_playbooks_updated_at",
             "public.portfolio_settings.update_portfolio_settings_updated_at",
+            "public.price_protection_rules.trg_price_protection_rules_updated_at",
+            "public.pricing_rules.trg_pricing_rules_updated_at",
             "public.prize_wheel_prizes.update_prize_wheel_prizes_updated_at",
             "public.products.update_products_updated_at",
             "public.prospect_cadences.update_prospect_cadences_updated_at",
@@ -99344,7 +100499,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "589a974602297448",
+        "definition_sha": "e525bab799d56f71",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -100153,18 +101308,6 @@
       ],
       "tables": [
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "_internal_secrets"
-        },
-        {
-          "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "_internal_secrets"
-        },
-        {
           "grantee": "service_role",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
@@ -101473,12 +102616,6 @@
           "table": "client_interactions"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "client_portfolio"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -101525,12 +102662,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "client_renewals"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "clients"
         },
         {
           "grantee": "authenticated",
@@ -101731,12 +102862,6 @@
           "table": "commercial_approval_requests"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "commission_bonus_awards"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -101783,12 +102908,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "commission_rules"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "commissions"
         },
         {
           "grantee": "authenticated",
@@ -102103,10 +103222,22 @@
           "table": "cron_failure_alerts"
         },
         {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "cron_job_last_run"
+        },
+        {
           "grantee": "service_role",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "cron_job_last_run"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "cron_job_last_run_cursor"
         },
         {
           "grantee": "service_role",
@@ -102185,18 +103316,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "daily_challenge_progress"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "daily_challenge_rotations"
-        },
-        {
-          "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "daily_challenge_rotations"
         },
         {
           "grantee": "service_role",
@@ -103579,6 +104698,12 @@
           "table": "intent_audit_logs"
         },
         {
+          "grantee": "authenticated",
+          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "schema": "public",
+          "table": "internal_edge_job_allowlist"
+        },
+        {
           "grantee": "service_role",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
@@ -104519,6 +105644,12 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "pipelines"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "plan_rollback_ddl"
         },
         {
           "grantee": "service_role",
@@ -105595,12 +106726,6 @@
           "table": "sale_notifications_audit"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "sales"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -105647,12 +106772,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "sales_enablement_assets"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "sales_goals"
         },
         {
           "grantee": "authenticated",
@@ -105731,12 +106850,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "sales_with_markup"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "salespeople"
         },
         {
           "grantee": "authenticated",
@@ -106957,12 +108070,6 @@
           "table": "user_mfa_settings"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "user_roles"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -107369,6 +108476,12 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "webhook_deliveries"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "webhook_dispatch_rate"
         },
         {
           "grantee": "service_role",
@@ -108088,6 +109201,34 @@
         "method": "btree",
         "name": "ab_tests_pkey",
         "predicate": null,
+        "schema": "public",
+        "table": "ab_tests"
+      },
+      {
+        "columns": [
+          "cadence_ab_test_id"
+        ],
+        "definition": "CREATE INDEX idx_ab_tests_cadence_ab_test ON public.ab_tests USING btree (cadence_ab_test_id) WHERE (cadence_ab_test_id IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_ab_tests_cadence_ab_test",
+        "predicate": "(cadence_ab_test_id IS NOT NULL)",
+        "schema": "public",
+        "table": "ab_tests"
+      },
+      {
+        "columns": [
+          "experiment_id"
+        ],
+        "definition": "CREATE INDEX idx_ab_tests_experiment ON public.ab_tests USING btree (experiment_id) WHERE (experiment_id IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_ab_tests_experiment",
+        "predicate": "(experiment_id IS NOT NULL)",
         "schema": "public",
         "table": "ab_tests"
       },
@@ -110238,6 +111379,20 @@
         "method": "btree",
         "name": "idx_cadence_tasks_completed_at",
         "predicate": null,
+        "schema": "public",
+        "table": "cadence_tasks"
+      },
+      {
+        "columns": [
+          "prospect_cadence_id"
+        ],
+        "definition": "CREATE INDEX idx_cadence_tasks_pendentes_sem_agenda ON public.cadence_tasks USING btree (prospect_cadence_id) WHERE ((status = 'pending'::text) AND (scheduled_at IS NULL))",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_cadence_tasks_pendentes_sem_agenda",
+        "predicate": "((status = 'pending'::text) AND (scheduled_at IS NULL))",
         "schema": "public",
         "table": "cadence_tasks"
       },
@@ -117570,6 +118725,20 @@
         "is_valid": true,
         "method": "btree",
         "name": "leagues_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "leagues"
+      },
+      {
+        "columns": [
+          "tier"
+        ],
+        "definition": "CREATE UNIQUE INDEX leagues_tier_key ON public.leagues USING btree (tier)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "leagues_tier_key",
         "predicate": null,
         "schema": "public",
         "table": "leagues"
@@ -128667,22 +129836,10 @@
         "severity": "ALTA"
       },
       {
-        "code": "rls_no_policies",
-        "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
-        "object": "public.cron_job_last_run",
-        "severity": "MÉDIA"
-      },
-      {
-        "code": "rls_no_policies",
-        "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
-        "object": "public.cron_job_last_run_cursor",
-        "severity": "MÉDIA"
-      },
-      {
-        "code": "rls_no_policies",
-        "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
-        "object": "public.webhook_dispatch_rate",
-        "severity": "MÉDIA"
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['decided_by']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.ab_tests.ab_tests_decided_by_fkey",
+        "severity": "BAIXA"
       },
       {
         "code": "policy_auth_fn_not_wrapped",
@@ -128880,6 +130037,12 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.ai_sales_insights.Users can view insights for their sales",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.ai_sales_insights.ai_sales_insights_owner_select",
         "severity": "BAIXA"
       },
       {
@@ -129239,6 +130402,12 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.call_intelligence_triggers.call_intelligence_triggers_admin_write",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.call_logs.Delete own call logs",
         "severity": "BAIXA"
       },
@@ -129581,6 +130750,12 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.coaching_scorecard_config.coaching_scorecard_config_admin_write",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.coaching_sessions.Admins and managers manage all coaching sessions",
         "severity": "BAIXA"
       },
@@ -129888,6 +131063,18 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.cron_failure_alerts.Admins can view cron failure alerts",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.cron_job_last_run.cron_job_last_run_admin_select",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.cron_job_last_run_cursor.cron_job_last_run_cursor_admin_select",
         "severity": "BAIXA"
       },
       {
@@ -130475,6 +131662,12 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.experiment_assignments.experiment_assignments_self_insert",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.experiment_variants.Admins and managers can manage experiment_variants",
         "severity": "BAIXA"
       },
@@ -130956,6 +132149,24 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.league_members.Users can insert own league_members",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.leagues.Admin ou gestor apaga liga vazia",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.leagues.Admin ou gestor cadastra liga",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.leagues.Admin ou gestor edita liga",
         "severity": "BAIXA"
       },
       {
@@ -131477,6 +132688,12 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.plan_rollback_ddl.plan_rollback_ddl_admin_select",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.playbook_items.Admins and managers can delete playbook_items",
         "severity": "BAIXA"
       },
@@ -131597,7 +132814,43 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.price_protection_rules.price_protection_rules_admin_delete",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.price_protection_rules.price_protection_rules_admin_insert",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.price_protection_rules.price_protection_rules_admin_update",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.pricing_rules.Pricing rules are viewable by authenticated users",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.pricing_rules.pricing_rules_admin_delete",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.pricing_rules.pricing_rules_admin_insert",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.pricing_rules.pricing_rules_admin_update",
         "severity": "BAIXA"
       },
       {
@@ -131616,6 +132869,12 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.product_stock_log.Allow authenticated users to read stock logs",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.product_stock_log.product_stock_log_admin_insert",
         "severity": "BAIXA"
       },
       {
@@ -132168,6 +133427,12 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.report_embed_tokens.Owners can create embed tokens",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.report_executions.report_owner_insert",
         "severity": "BAIXA"
       },
       {
@@ -133332,6 +134597,12 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.webhook_deliveries.Admins and managers can view deliveries",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.webhook_dispatch_rate.webhook_dispatch_rate_admin_select",
         "severity": "BAIXA"
       },
       {
@@ -137920,6 +139191,11 @@
         "version": "20261211140000"
       },
       {
+        "name": "20261211150000_bulk_transition_sale_status",
+        "statements": null,
+        "version": "20261211150000"
+      },
+      {
         "name": "20261211160000_soft_delete_usa_audit_canonico",
         "statements": null,
         "version": "20261211160000"
@@ -137930,9 +139206,29 @@
         "version": "20261212040000"
       },
       {
+        "name": "20261212110000_contador_visualizacao_embed_atomico",
+        "statements": null,
+        "version": "20261212110000"
+      },
+      {
+        "name": "20261212120000_revoke_anon_nucleo_de_negocio",
+        "statements": null,
+        "version": "20261212120000"
+      },
+      {
         "name": "20261212130000_revoke_anon_orcamento_pedido",
         "statements": null,
         "version": "20261212130000"
+      },
+      {
+        "name": "20261212140000_revoke_anon_segredos_configuracao",
+        "statements": null,
+        "version": "20261212140000"
+      },
+      {
+        "name": "20261213090000_cadencia_follow_up_em_horas_uteis",
+        "statements": null,
+        "version": "20261213090000"
       },
       {
         "name": "20261214090000_limpa_territorios_de_residuo_de_teste",
@@ -137953,6 +139249,61 @@
         "name": "20261214130000_premios_da_roleta_configuraveis",
         "statements": null,
         "version": "20261214130000"
+      },
+      {
+        "name": "20261215000000_ligas_admin_pode_cadastrar",
+        "statements": null,
+        "version": "20261215000000"
+      },
+      {
+        "name": "20261215143417_g4_preco_estoque_experimentos_cadencia",
+        "statements": null,
+        "version": "20261215143417"
+      },
+      {
+        "name": "20261216030000_g3_pipeline_vendas_rpcs_e_politicas",
+        "statements": null,
+        "version": "20261216030000"
+      },
+      {
+        "name": "20261216051501_coaching_config_escrita_admin",
+        "statements": null,
+        "version": "20261216051501"
+      },
+      {
+        "name": "20261216051502_liquidacao_de_apostas_admin",
+        "statements": null,
+        "version": "20261216051502"
+      },
+      {
+        "name": "20261216051503_checkin_diario_da_arena_com_recompensa",
+        "statements": null,
+        "version": "20261216051503"
+      },
+      {
+        "name": "20261216051504_report_executions_registro_manual",
+        "statements": null,
+        "version": "20261216051504"
+      },
+      {
+        "name": "20261216093817_saude_operacional_leitura_admin",
+        "statements": null,
+        "version": "20261216093817"
+      },
+      {
+        "name": "20261216100000_produtores_telemetria_e_stats_de_cadencia",
+        "statements": null,
+        "version": "20261216100000"
+      },
+      {
+        "name": "20261216110000_ab_tests_registro_de_decisoes",
+        "statements": null,
+        "version": "20261216110000"
+      },
+      {
+        "name": "20261216120000_endurece_funcoes_totp_legadas",
+        "statements": null,
+        "version": "20261216120000"
       }
     ],
     "policies": [
@@ -138498,6 +139849,18 @@
         "with_check": null
       },
       {
+        "cmd": "SELECT",
+        "name": "ai_sales_insights_owner_select",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "ai_sales_insights",
+        "using": "(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = ai_sales_insights.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
+        "with_check": null
+      },
+      {
         "cmd": "ALL",
         "name": "Admins can manage API tokens",
         "permissive": "PERMISSIVE",
@@ -138870,6 +140233,18 @@
         "with_check": null
       },
       {
+        "cmd": "ALL",
+        "name": "buying_committee_owner_all",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "buying_committee",
+        "using": "(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = buying_committee.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))",
+        "with_check": "(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = buying_committee.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))"
+      },
+      {
         "cmd": "DELETE",
         "name": "bcm_delete",
         "permissive": "PERMISSIVE",
@@ -138952,6 +140327,18 @@
         "table": "cadence_ab_assignments",
         "using": "true",
         "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "cadence_ab_assignments_owner_insert",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "cadence_ab_assignments",
+        "using": null,
+        "with_check": "(EXISTS ( SELECT 1\n   FROM (prospect_cadences pc\n     JOIN cadence_ab_tests t ON ((t.id = cadence_ab_assignments.ab_test_id)))\n  WHERE ((pc.id = cadence_ab_assignments.prospect_cadence_id) AND (pc.salesperson_id = get_current_salesperson_id()) AND (t.status = 'running'::text) AND (((cadence_ab_assignments.variant = 'a'::text) AND (pc.cadence_id = t.variant_a_id)) OR ((cadence_ab_assignments.variant = 'b'::text) AND (pc.cadence_id = t.variant_b_id))))))"
       },
       {
         "cmd": "ALL",
@@ -139372,6 +140759,18 @@
         "table": "call_intelligence_triggers",
         "using": "(auth.role() = 'authenticated'::text)",
         "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "name": "call_intelligence_triggers_admin_write",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "call_intelligence_triggers",
+        "using": "has_role(auth.uid(), 'admin'::app_role)",
+        "with_check": "has_role(auth.uid(), 'admin'::app_role)"
       },
       {
         "cmd": "DELETE",
@@ -140287,6 +141686,18 @@
       },
       {
         "cmd": "ALL",
+        "name": "coaching_scorecard_config_admin_write",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "coaching_scorecard_config",
+        "using": "has_role(auth.uid(), 'admin'::app_role)",
+        "with_check": "has_role(auth.uid(), 'admin'::app_role)"
+      },
+      {
+        "cmd": "ALL",
         "name": "Admins and managers manage all coaching sessions",
         "permissive": "PERMISSIVE",
         "roles": [
@@ -140978,6 +142389,30 @@
         ],
         "schema": "public",
         "table": "cron_failure_alerts",
+        "using": "has_role(auth.uid(), 'admin'::app_role)",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "cron_job_last_run_admin_select",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "cron_job_last_run",
+        "using": "has_role(auth.uid(), 'admin'::app_role)",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "cron_job_last_run_cursor_admin_select",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "cron_job_last_run_cursor",
         "using": "has_role(auth.uid(), 'admin'::app_role)",
         "with_check": null
       },
@@ -142363,6 +143798,18 @@
         "with_check": null
       },
       {
+        "cmd": "INSERT",
+        "name": "experiment_assignments_self_insert",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "experiment_assignments",
+        "using": null,
+        "with_check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1\n   FROM (experiments e\n     JOIN experiment_variants v ON ((v.experiment_id = e.id)))\n  WHERE ((e.id = experiment_assignments.experiment_id) AND (v.id = experiment_assignments.variant_id) AND COALESCE(e.is_active, false)))))"
+      },
+      {
         "cmd": "ALL",
         "name": "Admins and managers can manage experiment_variants",
         "permissive": "PERMISSIVE",
@@ -143588,6 +145035,42 @@
         "with_check": "(salesperson_id = ( SELECT salespeople.id\n   FROM salespeople\n  WHERE (salespeople.auth_user_id = auth.uid())\n LIMIT 1))"
       },
       {
+        "cmd": "DELETE",
+        "name": "Admin ou gestor apaga liga vazia",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "leagues",
+        "using": "(is_admin_or_manager(auth.uid()) AND (NOT (EXISTS ( SELECT 1\n   FROM league_members m\n  WHERE (m.league_id = leagues.id)))))",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Admin ou gestor cadastra liga",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "leagues",
+        "using": null,
+        "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Admin ou gestor edita liga",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "leagues",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
         "cmd": "SELECT",
         "name": "Anyone can read leagues",
         "permissive": "PERMISSIVE",
@@ -143778,6 +145261,18 @@
         "table": "mql_qualifications",
         "using": "((auth.uid() = qualified_by) OR is_admin_or_manager(auth.uid()))",
         "with_check": "((auth.uid() = qualified_by) OR is_admin_or_manager(auth.uid()))"
+      },
+      {
+        "cmd": "ALL",
+        "name": "mql_qualifications_owner_all",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "mql_qualifications",
+        "using": "((qualified_by = get_current_salesperson_id()) OR (EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = mql_qualifications.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))",
+        "with_check": "((qualified_by = get_current_salesperson_id()) AND ((sale_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = mql_qualifications.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))))"
       },
       {
         "cmd": "DELETE",
@@ -144693,6 +146188,18 @@
       },
       {
         "cmd": "SELECT",
+        "name": "pipeline_inspections_owner_select",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "pipeline_inspections",
+        "using": "(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = pipeline_inspections.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
         "name": "Authenticated users can view pipeline stages",
         "permissive": "PERMISSIVE",
         "roles": [
@@ -144810,6 +146317,18 @@
         "table": "plan_rollback_ddl",
         "using": "true",
         "with_check": "true"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "plan_rollback_ddl_admin_select",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "plan_rollback_ddl",
+        "using": "has_role(auth.uid(), 'admin'::app_role)",
+        "with_check": null
       },
       {
         "cmd": "DELETE",
@@ -145088,6 +146607,42 @@
         "with_check": null
       },
       {
+        "cmd": "DELETE",
+        "name": "price_protection_rules_admin_delete",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "price_protection_rules",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "price_protection_rules_admin_insert",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "price_protection_rules",
+        "using": null,
+        "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "price_protection_rules_admin_update",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "price_protection_rules",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
         "cmd": "SELECT",
         "name": "Pricing rules are viewable by authenticated users",
         "permissive": "PERMISSIVE",
@@ -145098,6 +146653,42 @@
         "table": "pricing_rules",
         "using": "(auth.role() = 'authenticated'::text)",
         "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "name": "pricing_rules_admin_delete",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "pricing_rules",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "pricing_rules_admin_insert",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "pricing_rules",
+        "using": null,
+        "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "pricing_rules_admin_update",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "pricing_rules",
+        "using": "is_admin_or_manager(auth.uid())",
+        "with_check": "is_admin_or_manager(auth.uid())"
       },
       {
         "cmd": "ALL",
@@ -145160,6 +146751,18 @@
         "with_check": null
       },
       {
+        "cmd": "INSERT",
+        "name": "product_stock_log_admin_insert",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "product_stock_log",
+        "using": null,
+        "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
         "cmd": "SELECT",
         "name": "Product usage scoped visibility",
         "permissive": "PERMISSIVE",
@@ -145182,6 +146785,18 @@
         "table": "product_usage_events",
         "using": null,
         "with_check": "is_admin_or_manager(auth.uid())"
+      },
+      {
+        "cmd": "INSERT",
+        "name": "cs_pue_insert_owner",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "product_usage_events",
+        "using": null,
+        "with_check": "(EXISTS ( SELECT 1\n   FROM accounts a\n  WHERE ((a.id = product_usage_events.account_id) AND (a.owner_id = get_current_salesperson_id()))))"
       },
       {
         "cmd": "SELECT",
@@ -146514,6 +148129,18 @@
         "table": "report_embed_tokens",
         "using": null,
         "with_check": "(created_by = auth.uid())"
+      },
+      {
+        "cmd": "INSERT",
+        "name": "report_owner_insert",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "report_executions",
+        "using": null,
+        "with_check": "(EXISTS ( SELECT 1\n   FROM custom_reports r\n  WHERE ((r.id = report_executions.report_id) AND ((r.owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())))))"
       },
       {
         "cmd": "SELECT",
@@ -149396,6 +151023,18 @@
         "with_check": null
       },
       {
+        "cmd": "SELECT",
+        "name": "webhook_dispatch_rate_admin_select",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "webhook_dispatch_rate",
+        "using": "has_role(auth.uid(), 'admin'::app_role)",
+        "with_check": null
+      },
+      {
         "cmd": "ALL",
         "name": "Admins and managers can manage webhook_events",
         "permissive": "PERMISSIVE",
@@ -151108,7 +152747,7 @@
         "schema": "public"
       },
       {
-        "comment": "Tabela public.ab_tests. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT uuid_generate_v4(), created_at timestamp with time zone NULLABLE DEFAULT now().",
+        "comment": "Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -157376,6 +159015,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_ab_tests_updated_at BEFORE UPDATE ON ab_tests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_ab_tests_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "ab_tests",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON account_contacts FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
         "events": "UPDATE",
         "function": "public.handle_updated_at",
@@ -157992,6 +159642,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER update_call_intelligence_triggers_updated_at BEFORE UPDATE ON call_intelligence_triggers FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "update_call_intelligence_triggers_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "call_intelligence_triggers",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON call_metric_benchmarks FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
         "events": "UPDATE",
         "function": "public.handle_updated_at",
@@ -158297,6 +159958,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "coaching_actions",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER update_coaching_scorecard_config_updated_at BEFORE UPDATE ON coaching_scorecard_config FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "update_coaching_scorecard_config_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "coaching_scorecard_config",
         "timing": "BEFORE"
       },
       {
@@ -159730,6 +161402,28 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_price_protection_rules_updated_at BEFORE UPDATE ON price_protection_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_price_protection_rules_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "price_protection_rules",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_pricing_rules_updated_at BEFORE UPDATE ON pricing_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_pricing_rules_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "pricing_rules",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER update_prize_wheel_prizes_updated_at BEFORE UPDATE ON prize_wheel_prizes FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -159739,6 +161433,17 @@
         "status": "enabled",
         "table": "prize_wheel_prizes",
         "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_product_stock_log_sync_stock AFTER INSERT ON product_stock_log FOR EACH ROW EXECUTE FUNCTION sync_product_stock_from_log()",
+        "events": "INSERT",
+        "function": "public.sync_product_stock_from_log",
+        "level": "ROW",
+        "name": "trg_product_stock_log_sync_stock",
+        "schema": "public",
+        "status": "enabled",
+        "table": "product_stock_log",
+        "timing": "AFTER"
       },
       {
         "definition": "CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON products FOR EACH ROW EXECUTE FUNCTION audit_log_row_change()",

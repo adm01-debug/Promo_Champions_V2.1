@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -64,6 +64,16 @@
 | roles | authenticated |
 | USING | `((auth.uid() = qualified_by) OR is_admin_or_manager(auth.uid()))` |
 | WITH CHECK | `((auth.uid() = qualified_by) OR is_admin_or_manager(auth.uid()))` |
+
+### `mql_qualifications_owner_all`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `((qualified_by = get_current_salesperson_id()) OR (EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = mql_qualifications.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |
+| WITH CHECK | `((qualified_by = get_current_salesperson_id()) AND ((sale_id IS NULL) OR (EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = mql_qualifications.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))))` |
 
 
 ## Triggers

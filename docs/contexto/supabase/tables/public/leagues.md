@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -35,6 +35,8 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | leagues_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| leagues_tier_key | UNIQUE | `UNIQUE (tier)` |  |  | sim |
+| leagues_tier_range | CHECK | `CHECK (tier >= 1 AND tier <= 5)` |  |  | sim |
 
 
 ## Referenciada por (FKs de outras tabelas)
@@ -50,9 +52,40 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | leagues_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX leagues_pkey ON public.leagues USING btree (id)` |
+| leagues_tier_key | btree | tier | sim | sim |  | `CREATE UNIQUE INDEX leagues_tier_key ON public.leagues USING btree (tier)` |
 
 
 ## Policies (RLS)
+
+### `Admin ou gestor apaga liga vazia`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_admin_or_manager(auth.uid()) AND (NOT (EXISTS ( SELECT 1    FROM league_members m   WHERE (m.league_id = leagues.id)))))` |
+| WITH CHECK |  |
+
+### `Admin ou gestor cadastra liga`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
+### `Admin ou gestor edita liga`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
 
 ### `Anyone can read leagues`
 

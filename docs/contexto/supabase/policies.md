@@ -50,6 +50,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.ai_narrative_cache | Authenticated users can read cache | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.ai_narrative_cache | Service role manages cache | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.ai_sales_insights | Users can view insights for their sales | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM sales   WHERE ((sales.id = ai_sales_insights.sale_id) AND (sales.salesperson_id = auth.uid()))))` |  |
+| public.ai_sales_insights | ai_sales_insights_owner_select | SELECT | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = ai_sales_insights.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |  |
 | public.api_tokens | Admins can manage API tokens | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.api_tokens | Users can see own tokens | SELECT | PERMISSIVE | authenticated | `((created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
 | public.app_config | admin manager write app_config | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
@@ -81,6 +82,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.blocked_ips | Admins can manage blocked_ips | ALL | PERMISSIVE | public | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.buying_committee | Users can manage committee for their sales | ALL | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM sales   WHERE ((sales.id = buying_committee.sale_id) AND ((sales.salesperson_id = auth.uid()) OR (auth.uid() IN ( SELECT user_roles.user_id            FROM user_roles           WHERE (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role]))))))))` |  |
 | public.buying_committee | Users can view committee for their sales | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM sales   WHERE ((sales.id = buying_committee.sale_id) AND ((sales.salesperson_id = auth.uid()) OR (auth.uid() IN ( SELECT user_roles.user_id            FROM user_roles           WHERE (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role]))))))))` |  |
+| public.buying_committee | buying_committee_owner_all | ALL | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = buying_committee.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))` | `(EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = buying_committee.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))` |
 | public.buying_committee_members | bcm_delete | DELETE | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |  |
 | public.buying_committee_members | bcm_insert | INSERT | PERMISSIVE | public |  | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |
 | public.buying_committee_members | bcm_select | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = buying_committee_members.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |  |
@@ -88,6 +90,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.buying_signals | Admins e Managers podem ver sinais de compra | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role])))))` |  |
 | public.cadence_ab_assignments | Admins/managers manage ab assignments | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.cadence_ab_assignments | Authenticated can view ab assignments | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.cadence_ab_assignments | cadence_ab_assignments_owner_insert | INSERT | PERMISSIVE | authenticated |  | `(EXISTS ( SELECT 1    FROM (prospect_cadences pc      JOIN cadence_ab_tests t ON ((t.id = cadence_ab_assignments.ab_test_id)))   WHERE ((pc.id = cadence_ab_assignments.prospect_cadence_id) AND (pc.salesperson_id = get_current_salesperson_id()) AND (t.status = 'running'::text) AND (((cadence_ab_assignments.variant = 'a'::text) AND (pc.cadence_id = t.variant_a_id)) OR ((cadence_ab_assignments.variant = 'b'::text) AND (pc.cadence_id = t.variant_b_id))))))` |
 | public.cadence_ab_tests | Admins/managers manage ab tests | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.cadence_ab_tests | Authenticated can view ab tests | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.cadence_advanced_stats | Leitura pública autenticada para stats | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
@@ -123,6 +126,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.call_insights | System inserts insights | INSERT | PERMISSIVE | public |  | `(EXISTS ( SELECT 1    FROM call_recordings r   WHERE ((r.id = call_insights.recording_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |
 | public.call_insights | View insights via recording access | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM call_recordings r   WHERE ((r.id = call_insights.recording_id) AND ((r.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |  |
 | public.call_intelligence_triggers | Allow read for all authenticated users | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
+| public.call_intelligence_triggers | call_intelligence_triggers_admin_write | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.call_logs | Delete own call logs | DELETE | PERMISSIVE | public | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
 | public.call_logs | Insert own call logs | INSERT | PERMISSIVE | public |  | `(owner_id = auth.uid())` |
 | public.call_logs | Update own call logs | UPDATE | PERMISSIVE | public | `((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
@@ -199,6 +203,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.coaching_opportunities | coaching_opp_read_authenticated | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.coaching_opportunities | coaching_opp_write_admin_manager | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | public.coaching_scorecard_config | Allow read for all authenticated users | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
+| public.coaching_scorecard_config | coaching_scorecard_config_admin_write | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.coaching_sessions | Admins and managers manage all coaching sessions | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | public.coaching_sessions | Coaches manage their own sessions | ALL | PERMISSIVE | authenticated | `(coach_id = auth.uid())` | `(coach_id = auth.uid())` |
 | public.coaching_sessions | Salespeople view their own sessions | SELECT | PERMISSIVE | authenticated | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |  |
@@ -257,6 +262,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.critical_moment_notifications | cmn_recipient_read | SELECT | PERMISSIVE | public | `((recipient_user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))` |  |
 | public.critical_moment_notifications | cmn_recipient_update | UPDATE | PERMISSIVE | public | `(recipient_user_id = auth.uid())` |  |
 | public.cron_failure_alerts | Admins can view cron failure alerts | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| public.cron_job_last_run | cron_job_last_run_admin_select | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
+| public.cron_job_last_run_cursor | cron_job_last_run_cursor_admin_select | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.cs_tickets | CS tickets scoped visibility | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (assigned_to = get_current_salesperson_id()) OR (client_id IN ( SELECT client_portfolio.client_id    FROM client_portfolio   WHERE (client_portfolio.salesperson_id = get_current_salesperson_id()))))` |  |
 | public.csat_ces_surveys | cs_sv_modify | ALL | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.csat_ces_surveys | cs_sv_select | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM accounts a   WHERE ((a.id = csat_ces_surveys.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
@@ -372,6 +379,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.expansion_playbooks | cs_ep_modify | ALL | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.experiment_assignments | Admins and managers can manage experiment_assignments | ALL | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.experiment_assignments | Users can read their own experiment assignments | SELECT | PERMISSIVE | public | `((auth.uid() = user_id) OR is_admin_or_manager(auth.uid()))` |  |
+| public.experiment_assignments | experiment_assignments_self_insert | INSERT | PERMISSIVE | authenticated |  | `((auth.uid() = user_id) AND (EXISTS ( SELECT 1    FROM (experiments e      JOIN experiment_variants v ON ((v.experiment_id = e.id)))   WHERE ((e.id = experiment_assignments.experiment_id) AND (v.id = experiment_assignments.variant_id) AND COALESCE(e.is_active, false)))))` |
 | public.experiment_variants | Admins and managers can manage experiment_variants | ALL | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.experiment_variants | Authenticated users can read experiment_variants | SELECT | PERMISSIVE | public | `(auth.uid() IS NOT NULL)` |  |
 | public.experiments | Admins and managers can manage experiments | ALL | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
@@ -474,6 +482,9 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.league_members | Admins can update league_members | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.league_members | Anyone can read league_members | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.league_members | Users can insert own league_members | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id = ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())  LIMIT 1))` |
+| public.leagues | Admin ou gestor apaga liga vazia | DELETE | PERMISSIVE | authenticated | `(is_admin_or_manager(auth.uid()) AND (NOT (EXISTS ( SELECT 1    FROM league_members m   WHERE (m.league_id = leagues.id)))))` |  |
+| public.leagues | Admin ou gestor cadastra liga | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
+| public.leagues | Admin ou gestor edita liga | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.leagues | Anyone can read leagues | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.login_alerts | Users can update own alerts | UPDATE | PERMISSIVE | public | `(auth.uid() = user_id)` |  |
 | public.login_alerts | Users can view own alerts | SELECT | PERMISSIVE | public | `(auth.uid() = user_id)` |  |
@@ -490,6 +501,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.mood_entries | Users can read own mood entries | SELECT | PERMISSIVE | authenticated | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |  |
 | public.mood_entries | Users can update own mood entries | UPDATE | PERMISSIVE | authenticated | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |  |
 | public.mql_qualifications | Users can manage own qualifications | ALL | PERMISSIVE | authenticated | `((auth.uid() = qualified_by) OR is_admin_or_manager(auth.uid()))` | `((auth.uid() = qualified_by) OR is_admin_or_manager(auth.uid()))` |
+| public.mql_qualifications | mql_qualifications_owner_all | ALL | PERMISSIVE | authenticated | `((qualified_by = get_current_salesperson_id()) OR (EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = mql_qualifications.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` | `((qualified_by = get_current_salesperson_id()) AND ((sale_id IS NULL) OR (EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = mql_qualifications.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))))` |
 | public.notification_preferences | Users can delete own notification preferences | DELETE | PERMISSIVE | authenticated | `(user_id = auth.uid())` |  |
 | public.notification_preferences | Users can insert own notification preferences | INSERT | PERMISSIVE | authenticated |  | `(user_id = auth.uid())` |
 | public.notification_preferences | Users can update own notification preferences | UPDATE | PERMISSIVE | authenticated | `(user_id = auth.uid())` |  |
@@ -566,6 +578,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.pipeline_inspection_snapshots | pis_select | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = pipeline_inspection_snapshots.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))` |  |
 | public.pipeline_inspections | Managers can create inspections | INSERT | PERMISSIVE | public |  | `(EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role])))))` |
 | public.pipeline_inspections | Users can view inspections for their sales | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM sales   WHERE ((sales.id = pipeline_inspections.sale_id) AND ((sales.salesperson_id = auth.uid()) OR (auth.uid() IN ( SELECT user_roles.user_id            FROM user_roles           WHERE (user_roles.role = ANY (ARRAY['admin'::app_role, 'manager'::app_role]))))))))` |  |
+| public.pipeline_inspections | pipeline_inspections_owner_select | SELECT | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = pipeline_inspections.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))` |  |
 | public.pipeline_stages | Authenticated users can view pipeline stages | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.pipeline_stages | Only admins can manage pipeline stages | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.pipeline_stages | pipeline_stages_delete_admin_manager | DELETE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
@@ -576,6 +589,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.pipelines | pipelines_insert_admin_manager | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
 | public.pipelines | pipelines_update_admin_manager | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.plan_rollback_ddl | Internal admin only - service_role bypasses RLS | ALL | PERMISSIVE | service_role | `true` | `true` |
+| public.plan_rollback_ddl | plan_rollback_ddl_admin_select | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.playbook_items | Admins and managers can delete playbook_items | DELETE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.playbook_items | Admins and managers can insert playbook_items | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
 | public.playbook_items | Admins and managers can update playbook_items | UPDATE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
@@ -599,14 +613,22 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.price_history | Admin and managers can insert price_history | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
 | public.price_history | Admin/manager can view price_history | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.price_protection_rules | Allow read for all authenticated users | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
+| public.price_protection_rules | price_protection_rules_admin_delete | DELETE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
+| public.price_protection_rules | price_protection_rules_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
+| public.price_protection_rules | price_protection_rules_admin_update | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.pricing_rules | Pricing rules are viewable by authenticated users | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
+| public.pricing_rules | pricing_rules_admin_delete | DELETE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
+| public.pricing_rules | pricing_rules_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
+| public.pricing_rules | pricing_rules_admin_update | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.prize_wheel_prizes | Admin gerencia premios da roleta | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.prize_wheel_prizes | Autenticado le premios da roleta | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.prize_wheel_spins | Insert own spins | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id = get_current_salesperson_id())` |
 | public.prize_wheel_spins | Own or admin can view spins | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.product_stock_log | Allow authenticated users to read stock logs | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
+| public.product_stock_log | product_stock_log_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
 | public.product_usage | Product usage scoped visibility | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (client_id IN ( SELECT client_portfolio.client_id    FROM client_portfolio   WHERE (client_portfolio.salesperson_id = get_current_salesperson_id()))))` |  |
 | public.product_usage_events | cs_pue_insert | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
+| public.product_usage_events | cs_pue_insert_owner | INSERT | PERMISSIVE | authenticated |  | `(EXISTS ( SELECT 1    FROM accounts a   WHERE ((a.id = product_usage_events.account_id) AND (a.owner_id = get_current_salesperson_id()))))` |
 | public.product_usage_events | cs_pue_select | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM accounts a   WHERE ((a.id = product_usage_events.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
 | public.product_usage_summary | cs_pus_modify | ALL | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.product_usage_summary | cs_pus_select | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1    FROM accounts a   WHERE ((a.id = product_usage_summary.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
@@ -718,6 +740,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.report_embed_tokens | Owners and managers can update embed tokens | UPDATE | PERMISSIVE | public | `((created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
 | public.report_embed_tokens | Owners and managers can view embed tokens | SELECT | PERMISSIVE | public | `((created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
 | public.report_embed_tokens | Owners can create embed tokens | INSERT | PERMISSIVE | public |  | `(created_by = auth.uid())` |
+| public.report_executions | report_owner_insert | INSERT | PERMISSIVE | authenticated |  | `(EXISTS ( SELECT 1    FROM custom_reports r   WHERE ((r.id = report_executions.report_id) AND ((r.owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())))))` |
 | public.report_executions | report_owner_view | SELECT | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM custom_reports r   WHERE ((r.id = report_executions.report_id) AND ((r.owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())))))` |  |
 | public.report_schedules | creator_full_access | ALL | PERMISSIVE | authenticated | `((created_by = auth.uid()) OR is_admin_or_manager(auth.uid()))` | `((created_by = auth.uid()) OR is_admin_or_manager(auth.uid()))` |
 | public.revenue_forecasts | Managers and admins view all forecasts | SELECT | PERMISSIVE | public | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (owner_id = get_current_salesperson_id()))` |  |
@@ -958,6 +981,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.webauthn_credentials | Users can view own webauthn credentials | SELECT | PERMISSIVE | public | `(auth.uid() = user_id)` |  |
 | public.webhook_allowed_domains | Admins manage webhook_allowed_domains | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.webhook_deliveries | Admins and managers can view deliveries | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
+| public.webhook_dispatch_rate | webhook_dispatch_rate_admin_select | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.webhook_events | Admins and managers can manage webhook_events | ALL | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.webhook_inbound_dedupe | Admins can read inbound dedupe | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.webhook_inbound_dedupe | Deny writes to non-service | ALL | RESTRICTIVE | anon, authenticated | `false` | `false` |

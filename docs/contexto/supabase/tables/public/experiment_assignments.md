@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -64,6 +64,16 @@
 | roles | public |
 | USING | `((auth.uid() = user_id) OR is_admin_or_manager(auth.uid()))` |
 | WITH CHECK |  |
+
+### `experiment_assignments_self_insert`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((auth.uid() = user_id) AND (EXISTS ( SELECT 1    FROM (experiments e      JOIN experiment_variants v ON ((v.experiment_id = e.id)))   WHERE ((e.id = experiment_assignments.experiment_id) AND (v.id = experiment_assignments.variant_id) AND COALESCE(e.is_active, false)))))` |
 
 
 ## Triggers

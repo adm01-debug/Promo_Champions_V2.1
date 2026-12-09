@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -55,6 +55,16 @@
 | roles | public |
 | USING |  |
 | WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
+### `cs_pue_insert_owner`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `(EXISTS ( SELECT 1    FROM accounts a   WHERE ((a.id = product_usage_events.account_id) AND (a.owner_id = get_current_salesperson_id()))))` |
 
 ### `cs_pue_select`
 

@@ -35,6 +35,7 @@
 | 15 | `paused_at` | `timestamp with time zone` | sim |  |  | Data e hora em que a cadência foi pausada. |
 | 16 | `quote_id` | `uuid` | sim |  |  | Orçamento associado à inscrição, quando aplicável. |
 | 17 | `funnel_stage` | `text` | sim | `'new'::text` |  | Estágio de funil associado à inscrição; os valores aceitos são definidos pela constraint da coluna. |
+| 18 | `prioridade` | `text` | sim |  |  |  |
 
 
 ## Constraints
@@ -45,6 +46,7 @@
 | prospect_cadences_enrolled_via_rule_id_fkey | FOREIGN KEY | `FOREIGN KEY (enrolled_via_rule_id) REFERENCES cadence_enrollment_rules(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | prospect_cadences_funnel_stage_check | CHECK | `CHECK (funnel_stage = ANY (ARRAY['new'::text, 'high_interest'::text, 'waiting_approval'::text, 'scheduled'::text]))` |  |  | sim |
 | prospect_cadences_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| prospect_cadences_prioridade_check | CHECK | `CHECK (prioridade IS NULL OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text])))` |  |  | sim |
 | prospect_cadences_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | prospect_cadences_sale_id_cadence_id_key | UNIQUE | `UNIQUE (sale_id, cadence_id)` |  |  | sim |
 | prospect_cadences_sale_id_fkey | FOREIGN KEY | `FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |

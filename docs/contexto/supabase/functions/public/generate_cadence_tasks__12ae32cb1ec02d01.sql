@@ -7,10 +7,16 @@ AS $function$
 DECLARE
     step_record RECORD;
 BEGIN
+    -- Orçamento: enroll_quote_in_cadence já gera as tarefas (filtradas pela
+    -- prioridade). Gerar aqui também duplicava cada passo (RB-043).
+    IF NEW.quote_id IS NOT NULL THEN
+        RETURN NEW;
+    END IF;
+
     -- For each step in the assigned cadence, create a task
-    FOR step_record IN 
-        SELECT id, day_number, title, description, template_content, task_type 
-        FROM public.cadence_steps 
+    FOR step_record IN
+        SELECT id, day_number, title, description, template_content, task_type
+        FROM public.cadence_steps
         WHERE cadence_id = NEW.cadence_id
     LOOP
         INSERT INTO public.cadence_tasks (

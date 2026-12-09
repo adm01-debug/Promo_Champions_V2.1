@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -24,6 +24,7 @@
 | 4 | `target_asset_id` | `uuid` | sim |  |  | Coluna target_asset_id da tabela public.call_intelligence_triggers. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.sales_enablement_assets(id). |
 | 5 | `is_active` | `boolean` | sim | `true` |  | Coluna is_active da tabela public.call_intelligence_triggers. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: true. |
 | 6 | `created_at` | `timestamp with time zone` | sim | `now()` |  | Coluna created_at da tabela public.call_intelligence_triggers. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. Valor padrão: now(). |
+| 7 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
 
 
 ## Constraints
@@ -54,10 +55,22 @@
 | USING | `(auth.role() = 'authenticated'::text)` |
 | WITH CHECK |  |
 
+### `call_intelligence_triggers_admin_write`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `has_role(auth.uid(), 'admin'::app_role)` |
+| WITH CHECK | `has_role(auth.uid(), 'admin'::app_role)` |
+
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| update_call_intelligence_triggers_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 
 ## Grants

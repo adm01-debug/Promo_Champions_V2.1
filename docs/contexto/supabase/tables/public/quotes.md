@@ -62,6 +62,7 @@
 | 41 | `deleted_by` | `uuid` | sim |  |  | Coluna deleted_by da tabela public.quotes. Tipo PostgreSQL: uuid. Aceita NULL. |
 | 42 | `delete_reason` | `text` | sim |  |  | Motivo informado para marcar o orçamento como excluído. |
 | 43 | `version` | `integer` | não | `1` |  | Número da versão do registro usado para controle de concorrência otimista. |
+| 44 | `prioridade` | `text` | sim |  |  | RB-043/RB-035: prioridade do pedido de orçamento (alta, media, baixa). NULL = media. |
 
 
 ## Constraints
@@ -71,6 +72,7 @@
 | quotes_client_id_fkey | FOREIGN KEY | `FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| quotes_prioridade_check | CHECK | `CHECK (prioridade IS NULL OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text])))` |  |  | sim |
 | quotes_sale_id_fkey | FOREIGN KEY | `FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_subtotal_non_negative | CHECK | `CHECK (subtotal IS NULL OR subtotal >= 0::numeric)` |  |  | sim |
 | quotes_total_value_non_negative | CHECK | `CHECK (total_value IS NULL OR total_value >= 0::numeric) NOT VALID` |  |  | não |

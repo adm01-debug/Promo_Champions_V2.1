@@ -30,6 +30,9 @@
 | 10 | `needs_approval` | `boolean` | sim | `false` |  | Indica se a ação da etapa requer aprovação. |
 | 11 | `singu_variables` | `jsonb` | sim | `'[]'::jsonb` |  | Variáveis associadas à etapa em formato JSON. |
 | 12 | `task_type` | `text` | sim | `'manual'::text` |  | Tipo de tarefa criado ou usado para esta etapa. |
+| 13 | `offset_hours` | `numeric(7,2)` | sim |  |  | RB-043: prazo do passo em horas úteis desde a matrícula (calendário do DP V3; padrão seg–sex 08–18 America/Sao_Paulo). NULL = passo em dia (day_number). |
+| 14 | `prioridades` | `text[]` | sim |  |  | RB-043: prioridades do orçamento em que o passo existe (alta, media, baixa). NULL = todas. |
+| 15 | `encerra_cadencia` | `boolean` | não | `false` |  | RB-043/RN-05: ao vencer, as demais tarefas pendentes viram skipped (a cadência para); este passo fica para o vendedor. |
 
 
 ## Constraints
@@ -38,7 +41,9 @@
 |---|---|---|---|---|---|
 | cadence_steps_action_type_check | CHECK | `CHECK (action_type = ANY (ARRAY['email'::text, 'call'::text, 'linkedin'::text, 'whatsapp'::text, 'meeting'::text, 'other'::text]))` |  |  | sim |
 | cadence_steps_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadence_id) REFERENCES cadences(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
+| cadence_steps_offset_hours_check | CHECK | `CHECK (offset_hours IS NULL OR offset_hours > 0::numeric AND offset_hours <= 2000::numeric)` |  |  | sim |
 | cadence_steps_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| cadence_steps_prioridades_check | CHECK | `CHECK (prioridades IS NULL OR prioridades <@ ARRAY['alta'::text, 'media'::text, 'baixa'::text])` |  |  | sim |
 
 
 ## Referenciada por (FKs de outras tabelas)

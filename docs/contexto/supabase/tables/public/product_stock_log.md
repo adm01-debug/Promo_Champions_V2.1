@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -29,6 +29,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| product_stock_log_change_amount_nao_zero_chk | CHECK | `CHECK (change_amount <> 0) NOT VALID` |  |  | não |
 | product_stock_log_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | product_stock_log_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 
@@ -53,10 +54,22 @@
 | USING | `(auth.role() = 'authenticated'::text)` |
 | WITH CHECK |  |
 
+### `product_stock_log_admin_insert`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_product_stock_log_sync_stock | AFTER | INSERT | ROW | enabled | public.sync_product_stock_from_log |
 
 
 ## Grants

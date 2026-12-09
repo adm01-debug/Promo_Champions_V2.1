@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -24,6 +24,7 @@
 | 4 | `description` | `text` | sim |  |  | Coluna description da tabela public.coaching_scorecard_config. Tipo PostgreSQL: text. Aceita NULL. |
 | 5 | `is_active` | `boolean` | sim | `true` |  | Coluna is_active da tabela public.coaching_scorecard_config. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: true. |
 | 6 | `created_at` | `timestamp with time zone` | sim | `now()` |  | Coluna created_at da tabela public.coaching_scorecard_config. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. Valor padrão: now(). |
+| 7 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
 
 
 ## Constraints
@@ -31,6 +32,7 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | coaching_scorecard_config_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| coaching_scorecard_config_weight_range | CHECK | `CHECK (weight IS NULL OR weight >= 0 AND weight <= 100) NOT VALID` |  |  | não |
 
 
 ## Índices
@@ -52,10 +54,22 @@
 | USING | `(auth.role() = 'authenticated'::text)` |
 | WITH CHECK |  |
 
+### `coaching_scorecard_config_admin_write`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `has_role(auth.uid(), 'admin'::app_role)` |
+| WITH CHECK | `has_role(auth.uid(), 'admin'::app_role)` |
+
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| update_coaching_scorecard_config_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 
 ## Grants

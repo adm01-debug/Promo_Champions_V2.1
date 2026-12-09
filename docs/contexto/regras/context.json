@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "7879c8522c2ab192c4afb933a709f02734c2d85d",
+  "sha": "1e2b7d5875c3f735a1c7a378aaec37c4680db2df",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-09 14:27 UTC",
+  "generated_at": "2026-12-09 15:36 UTC",
   "files_total": 4446,
   "code_files": 4056,
   "code_lines": 575677
@@ -338741,10 +338741,19 @@
   }
  },
  "git": {
-  "sha": "7879c8522c2ab192c4afb933a709f02734c2d85d",
+  "sha": "1e2b7d5875c3f735a1c7a378aaec37c4680db2df",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "1e2b7d5",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "chore: atualiza o snapshot de policies com as 21 da entrega das órfãs (destrava o SQL Suites) (#1172)",
+    "files": [
+     "docs/estado/policies-snapshot.json"
+    ]
+   },
    {
     "sha": "7879c85",
     "date": "2026-12-09",
@@ -339342,23 +339351,6 @@
     "files": [
      "supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql"
     ]
-   },
-   {
-    "sha": "521fa0b",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat: admin/gestor cadastra, edita e apaga ligas na tela (#1098)",
-    "files": [
-     "src/components/competitive/GerenciarLigas.test.tsx",
-     "src/components/competitive/GerenciarLigas.tsx",
-     "src/components/competitive/LeagueSystem.test.tsx",
-     "src/components/competitive/LeagueSystem.tsx",
-     "src/components/competitive/ligaForm.test.ts",
-     "src/components/competitive/ligaForm.ts",
-     "src/hooks/gamification/useLeagues.ts",
-     "src/hooks/gamification/useManageLeagues.ts",
-     "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -339371,15 +339363,15 @@
     3
    ],
    [
+    "docs/estado/policies-snapshot.json",
+    2
+   ],
+   [
     ".github/workflows/pr-checks.yml",
     2
    ],
    [
     "src/pages/GamifiedProfilePage.tsx",
-    2
-   ],
-   [
-    "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql",
     2
    ],
    [

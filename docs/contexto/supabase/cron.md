@@ -74,3 +74,5 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 273 | renewal-automation-daily | `50 6 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('renewal-automation');` |
 | 275 | analyze-win-loss-daily | `40 4 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('analyze-win-loss');` |
 | 276 | mine-win-loss-patterns-daily | `40 5 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('mine-win-loss-patterns');` |
+| 283 | capture-salesperson-telemetry-daily | `50 2 * * *` | sim | postgres | postgres | `SELECT public.capture_salesperson_telemetry();` |
+| 284 | refresh-cadence-advanced-stats-daily | `55 2 * * *` | sim | postgres | postgres | `SELECT public.refresh_cadence_advanced_stats();` |

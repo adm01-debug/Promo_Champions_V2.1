@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -25,12 +25,14 @@
 | 5 | `auto_apply` | `boolean` | sim | `false` |  | Coluna auto_apply da tabela public.price_protection_rules. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: false. |
 | 6 | `is_active` | `boolean` | sim | `true` |  | Coluna is_active da tabela public.price_protection_rules. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: true. |
 | 7 | `created_at` | `timestamp with time zone` | sim | `now()` |  | Coluna created_at da tabela public.price_protection_rules. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. Valor padrão: now(). |
+| 8 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
 
 
 ## Constraints
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| price_protection_rules_margem_0_100_chk | CHECK | `CHECK (min_margin_pct IS NULL OR min_margin_pct >= 0::numeric AND min_margin_pct < 100::numeric) NOT VALID` |  |  | não |
 | price_protection_rules_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | price_protection_rules_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 
@@ -55,10 +57,42 @@
 | USING | `(auth.role() = 'authenticated'::text)` |
 | WITH CHECK |  |
 
+### `price_protection_rules_admin_delete`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK |  |
+
+### `price_protection_rules_admin_insert`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
+### `price_protection_rules_admin_update`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_price_protection_rules_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 
 ## Grants

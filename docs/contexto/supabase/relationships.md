@@ -3,6 +3,9 @@
 
 | de | colunas | para | colunas | on delete | on update |
 |---|---|---|---|---|---|
+| public.ab_tests | cadence_ab_test_id | public.cadence_ab_tests | id | SET NULL | NO ACTION |
+| public.ab_tests | decided_by | auth.users | id | SET NULL | NO ACTION |
+| public.ab_tests | experiment_id | public.experiments | id | SET NULL | NO ACTION |
 | public.account_activities | account_id | public.accounts | id | CASCADE | NO ACTION |
 | public.account_activities | contact_id | public.account_contacts | id | SET NULL | NO ACTION |
 | public.account_activities | salesperson_id | public.salespeople | id | SET NULL | NO ACTION |

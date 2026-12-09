@@ -38,6 +38,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| public.ab_tests | ab_tests_experiment_id_fkey | experiment_id | SET NULL |
 | public.experiment_assignments | experiment_assignments_experiment_id_fkey | experiment_id | CASCADE |
 | public.experiment_variants | experiment_variants_experiment_id_fkey | experiment_id | CASCADE |
 

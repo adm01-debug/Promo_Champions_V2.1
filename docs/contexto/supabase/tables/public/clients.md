@@ -42,6 +42,7 @@
 | 21 | `activated_at` | `timestamp with time zone` | sim |  |  | Data e hora da ativação do cliente. |
 | 22 | `ramo_atividade` | `text` | sim |  |  | Ramo de atividade informado para o cliente. |
 | 23 | `cnpj` | `text` | sim |  |  |  |
+| 24 | `lead_score` | `integer` | sim |  |  | Score de lead do cliente (10 pts por venda + 5 por atividade + 20 se houve contato nos últimos 7 dias). Calculado por public.update_lead_score. |
 
 
 ## Constraints
@@ -189,6 +190,5 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

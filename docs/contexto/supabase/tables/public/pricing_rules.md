@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -26,12 +26,15 @@
 | 6 | `discount_percentage` | `numeric(5,2)` | sim |  |  | Coluna discount_percentage da tabela public.pricing_rules. Tipo PostgreSQL: numeric(5,2). Aceita NULL. |
 | 7 | `active` | `boolean` | sim | `true` |  | Coluna active da tabela public.pricing_rules. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: true. |
 | 8 | `created_at` | `timestamp with time zone` | sim | `now()` |  | Coluna created_at da tabela public.pricing_rules. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. Valor padrão: now(). |
+| 9 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
 
 
 ## Constraints
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| pricing_rules_desconto_0_100_chk | CHECK | `CHECK (discount_percentage IS NULL OR discount_percentage >= 0::numeric AND discount_percentage <= 100::numeric) NOT VALID` |  |  | não |
+| pricing_rules_min_quantity_positiva_chk | CHECK | `CHECK (min_quantity IS NULL OR min_quantity > 0) NOT VALID` |  |  | não |
 | pricing_rules_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | pricing_rules_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 
@@ -56,10 +59,42 @@
 | USING | `(auth.role() = 'authenticated'::text)` |
 | WITH CHECK |  |
 
+### `pricing_rules_admin_delete`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK |  |
+
+### `pricing_rules_admin_insert`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
+### `pricing_rules_admin_update`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_pricing_rules_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 
 ## Grants
