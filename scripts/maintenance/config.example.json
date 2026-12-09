@@ -20,7 +20,7 @@
       "env": {
         "VITE_SUPABASE_URL": "https://maintenance.invalid",
         "VITE_SUPABASE_PROJECT_ID": "maintenance_test",
-        "VITE_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_maintenance_test"
+        "VITE_SUPABASE_PUBLISHABLE_KEY": "fixture-publishable-nao-e-chave"
       }
     }
   ],

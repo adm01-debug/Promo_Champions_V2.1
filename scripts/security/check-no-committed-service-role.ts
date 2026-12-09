@@ -16,6 +16,9 @@ const repositoryRoot = resolve(scriptsRoot, "..");
 const execFileAsync = promisify(execFile);
 const legacyJwtPattern = /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g;
 const secretKeyLiteralPattern = /(['"`])sb_secret_[A-Za-z0-9_-]{16,}\1/g;
+// sb_publishable_* e publica (vai no bundle), mas nao deve se espalhar:
+// so env.ts pode carregar o literal, com comentario explicando.
+const publishableKeyLiteralPattern = /(['"`])sb_publishable_[A-Za-z0-9_-]{16,}\1/g;
 const operationalSecretAssignmentPattern =
   /\b(?:const|let|var)\s+[A-Za-z0-9_]*(?:ACCESS_KEY|SECRET|TOKEN|PASSWORD|PRIVATE_KEY)[A-Za-z0-9_]*\s*=\s*(['"`])(?:[0-9a-f]{32,}|[A-Za-z0-9_+/=-]{40,})\1/gi;
 
@@ -35,16 +38,60 @@ function lineAt(content: string, index: number): number {
   return content.slice(0, index).split("\n").length;
 }
 
-function isLegacyServiceRoleJwt(token: string): boolean {
+/** Devolve o `role` do payload de um JWT, ou null se nao for JWT decodificavel. */
+function jwtRole(token: string): string | null {
   try {
     const payload = JSON.parse(Buffer.from(token.split(".")[1]!, "base64url").toString("utf8")) as {
       role?: unknown;
     };
 
-    return payload.role === "service_role";
+    return typeof payload.role === "string" ? payload.role : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+/**
+ * Allowlist por caminho. Etapa 036: o repositorio e publico e o modelo de PR
+ * promete "nenhum secret/credencial no codigo-fonte", mas a chave `anon` e
+ * publica por desenho - ela vai no bundle do browser de qualquer forma e quem
+ * protege os dados e a RLS. Entao a chave anon NAO pode bloquear o gate; o que
+ * pode bloquear e `service_role`, `sb_secret_*` e segredo operacional.
+ *
+ * Cada entrada aqui precisa de um motivo escrito. O que estiver fora da lista
+ * e um JWT de qualquer role passa a ser reportado.
+ */
+const ALLOWLIST: Array<{ path: string | RegExp; kind: string; reason: string }> = [
+  {
+    path: "src/integrations/supabase/env.ts",
+    kind: "publishable",
+    reason: "chave publishable de producao, publica por desenho (vai no bundle)",
+  },
+  {
+    path: "scripts/verify-dispatcher-request-id.sh",
+    kind: "anon",
+    reason:
+      "JWT anon de projeto que nao e o oficial; aceita SUPABASE_ANON_KEY na env. Tratar na etapa 036 (rotacionar)",
+  },
+  {
+    path: /^supabase\/migrations\/\d+_.+\.sql$/,
+    kind: "anon",
+    reason:
+      "migration ja aplicada nao pode ser reescrita (etapa 010); JWT anon literal historico. Tratar na etapa 036",
+  },
+];
+
+/** Roles liberados para um caminho da allowlist, ou set vazio. */
+function allowlistedKinds(relativeFile: string): Set<string> {
+  const kinds = new Set<string>();
+  for (const entry of ALLOWLIST) {
+    const casa =
+      typeof entry.path === "string"
+        ? relativeFile === entry.path
+        : entry.path.test(relativeFile);
+    if (casa) kinds.add(entry.kind);
+  }
+  return kinds;
 }
 
 async function findCommittedServiceRoleKeys(): Promise<Finding[]> {
@@ -62,11 +109,28 @@ async function findCommittedServiceRoleKeys(): Promise<Finding[]> {
     }
     const relativeFile = relative(repositoryRoot, file);
 
+    const allowedKinds = allowlistedKinds(relativeFile);
+
     for (const match of content.matchAll(legacyJwtPattern)) {
-      if (isLegacyServiceRoleJwt(match[0])) {
+      const role = jwtRole(match[0]);
+      if (role === null) continue;
+      // a chave anon e publica; so o service_role quebra o gate, salvo allowlist
+      if (role !== "service_role" && allowedKinds.has(role)) continue;
+      findings.push({
+        file: relativeFile,
+        kind:
+          role === "service_role"
+            ? "JWT de service_role literal"
+            : `JWT literal com role=${role}`,
+        line: lineAt(content, match.index ?? 0),
+      });
+    }
+
+    if (relativeFile !== "src/integrations/supabase/env.ts") {
+      for (const match of content.matchAll(publishableKeyLiteralPattern)) {
         findings.push({
           file: relativeFile,
-          kind: "JWT de service_role literal",
+          kind: "chave publishable Supabase literal fora de env.ts",
           line: lineAt(content, match.index ?? 0),
         });
       }

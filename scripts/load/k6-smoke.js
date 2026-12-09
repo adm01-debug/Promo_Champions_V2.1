@@ -21,8 +21,12 @@ const BASE_URL =
 const ORIGIN = __ENV.K6_ORIGIN || 'https://champions.promobrindes.com.br';
 // KEY pública (publishable) — sem ela o /auth/v1/health responde 401.
 // Mesma chave exposta em src/integrations/supabase/env.ts.
-const ANON_KEY =
-  __ENV.K6_ANON_KEY || 'sb_publishable_5lvZYipoPfIqXcAbNQhI9A_mwlA7Nx-';
+// Etapa 036: a chave publishable literal saiu do repositorio (o repo e
+// publico e a chave nao deve se espalhar). Exporte K6_ANON_KEY antes de rodar.
+const ANON_KEY = __ENV.K6_ANON_KEY || '';
+if (!ANON_KEY) {
+  throw new Error('missing K6_ANON_KEY (chave publishable do projeto alvo)');
+}
 
 const EDGE_FUNCTIONS = [
   'log-web-vitals',
