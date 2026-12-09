@@ -875,6 +875,7 @@
    ],
    "npm_scripts": [
     "build",
+    "check:service-role",
     "ci",
     "coverage:ladder",
     "coverage:ratchet",

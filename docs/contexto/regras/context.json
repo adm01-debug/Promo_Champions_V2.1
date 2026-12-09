@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "abc98dc9bf6c28ed5dd098bf5e933b7796abd8bf",
+  "sha": "f12c6c542f93543bb032644cb0df81edaab0572f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-09 11:28 UTC",
+  "generated_at": "2026-12-09 13:30 UTC",
   "files_total": 4446,
   "code_files": 4056,
   "code_lines": 575666
@@ -338736,10 +338736,20 @@
   }
  },
  "git": {
-  "sha": "abc98dc9bf6c28ed5dd098bf5e933b7796abd8bf",
+  "sha": "f12c6c542f93543bb032644cb0df81edaab0572f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f12c6c5",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "ci: tira a service_role do env do job deno-tests e liga o ratchet service_role ao gate (#1166)",
+    "files": [
+     ".github/workflows/pr-checks.yml",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "abc98dc",
     "date": "2026-12-09",
@@ -339348,35 +339358,20 @@
      "src/hooks/race/useManageRaceTeams.ts",
      "src/pages/admin/RaceArenaAdmin.tsx"
     ]
-   },
-   {
-    "sha": "00c7840",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat: admin configura os prêmios da Roda da Sorte na tela (#1101)",
-    "files": [
-     "src/components/competitive/GerenciarPremios.test.tsx",
-     "src/components/competitive/GerenciarPremios.tsx",
-     "src/components/competitive/PrizeWheel.test.tsx",
-     "src/components/competitive/PrizeWheel.tsx",
-     "src/components/competitive/premioForm.test.ts",
-     "src/components/competitive/premioForm.ts",
-     "src/hooks/gamification/useManagePrizeWheel.ts",
-     "src/hooks/gamification/usePrizeWheel.test.ts",
-     "src/hooks/gamification/usePrizeWheel.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    6
+    7
    ],
    [
     "package.json",
     3
+   ],
+   [
+    ".github/workflows/pr-checks.yml",
+    2
    ],
    [
     "src/pages/GamifiedProfilePage.tsx",
@@ -339384,10 +339379,6 @@
    ],
    [
     "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql",
-    2
-   ],
-   [
-    "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
     2
    ],
    [
@@ -339400,10 +339391,6 @@
    ],
    [
     ".github/workflows/qa-exhaustive.yml",
-    2
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     2
    ],
    [
@@ -339448,6 +339435,10 @@
    ],
    [
     "src/components/admin/saude-operacional/MigracoesTab.tsx",
+    1
+   ],
+   [
+    "src/components/admin/saude-operacional/ReplayTab.tsx",
     1
    ]
   ]

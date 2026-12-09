@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "ci: tira a service_role do env do job deno-tests e liga o ratchet service_role ao gate (#1166)",
    "feat: dá uso real às tabelas e funções órfãs (UI, hooks e regras) em vez de descartá-las (#1165)",
    "fix: destrava os dois gates que estavam vermelhos na propria main (#1164)",
    "feat(cadences): aplica as regras de frequencia no envio (#1159)",
-   "feat(sync): espelha catalogo do Gifts V4 e cadastro de cliente no Singu (#1161)",
-   "fix(db): remove funcoes quebradas e fecha a guarda nula da gamificacao (#1011 #1012 #1016) (#1074)"
+   "feat(sync): espelha catalogo do Gifts V4 e cadastro de cliente no Singu (#1161)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
