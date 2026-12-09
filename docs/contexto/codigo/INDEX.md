@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `48465b70ba9418e27bac9e8686471814d8ba898e` (2026-12-08T20:02:01-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `efe8814830f047dce0505c4da99b53d6001ef8f2` (2026-12-09T00:49:56Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (2920), SQL (809), Markdown (256), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
+- linguagens: TypeScript (2920), SQL (810), Markdown (257), JavaScript (81), JSON (35), YAML (34), Shell (7), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4195 |
+| arquivos_total | 4197 |
 | arquivos_codigo | 3004 |
 | linhas_codigo | 499544 |
 | rotas | 176 |
@@ -48,10 +48,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 427 |
 | migrations | 783 |
 | cron_jobs | 63 |
-| testes | 468 |
+| testes | 469 |
 | workflows | 32 |
 | scripts | 80 |
-| docs_md | 256 |
+| docs_md | 257 |
 
 ## Onde ficam as coisas
 - telas: src/pages (170)
@@ -62,7 +62,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
-- docs: docs (48), (raiz) (11), .github (2)
+- docs: docs (48), (raiz) (12), .github (2)
 - nomenclatura: {"componentes":"PascalCase (97%)","hooks":"use + PascalCase","servicos":"camelCase (96%)","edge_functions":"kebab-case (99%)","tabelas":"snake_case (92%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
@@ -628,27 +628,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 30153 nós · 85426 arestas · 1346 comunidades · grafo do commit `48465b70`
-- comunidades maiores: schema.sql (572), Parcial (501) (495), CardContent (477), cn (390), DialogContent (373), Button (360), getCorsHeaders (351), Card (323), Parcial (325) (323), Badge (323), card.tsx (285), sonner (283)
+- 30161 nós · 85432 arestas · 1380 comunidades · grafo do commit `efe88148`
+- comunidades maiores: Button (783), Card (752), react (699), schema.sql (609), Parcial (501) (495), vitest (452), Índice (395), Badge (395), Parcial (325) (323), client.ts (311), PageTransition (292), getCorsHeaders (290)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Badge (src/components/ui/badge.tsx), Button (src/components/ui/button.tsx), CardHeader (src/components/ui/card.tsx), cn() (src/lib/utils.ts), CardTitle (src/components/ui/card.tsx), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - src/integrations/supabase/types.ts (20)
-- package-lock.json (17)
-- package.json (17)
-- scripts/run-sql-tests.sh (10)
+- package-lock.json (14)
+- package.json (14)
+- scripts/run-sql-tests.sh (11)
+- docs/qa/05-PROGRESSO.md (10)
 - src/routes/AppRoutes.tsx (10)
-- CHANGELOG.md (9)
 - src/components/layout/sidebar/sidebarMenuData.ts (9)
-- docs/qa/05-PROGRESSO.md (8)
+- CHANGELOG.md (8)
 - src/routes/lazyPages.ts (7)
 - src/routes/routeAccess.ts (7)
 - supabase/config.toml (7)
 - .github/workflows/pr-checks.yml (6)
-- deno.lock (6)
 - .github/workflows/db-backup.yml (5)
 - AGENTS.md (5)
+- src/App.tsx (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -795,7 +795,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/RLS_MATRIX.md` — Matriz RLS — tabela × papel (35 linhas)
 - `docs/ROLLBACK.md` — Procedimento de Rollback (31 linhas)
 - `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (369 linhas)
-- `docs/SCHEMA_CONVENTIONS.md` — SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1) (52 linhas)
+- `docs/SCHEMA_CONVENTIONS.md` — SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1) (82 linhas)
 - `docs/SEC-08_SERVICE_ROLE_AUDIT.md` — SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY` (109 linhas)
 - `docs/SECRETS_ROTATION.md` — Rotação de Secrets — Inventário e Política (135 linhas)
 - `docs/SECURITY.md` — Security Guidelines (154 linhas)
@@ -814,10 +814,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/prod-readiness.md` — Prontidão para produção — Promo_Champions_V2.1 (1065 linhas)
 - `docs/soft-delete.md` — Soft delete — política por tabela (58 linhas)
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
+- `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (467 linhas)
 - subpastas de docs/: docs/auditoria (50), docs/estado (19), docs/runbooks (18), docs/agentes (12), docs/decisions (11), docs/reports (11), docs/qa (10), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/planos (1), docs/postmortems (1), docs/testes (1)
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-09 `efe8814` test: prova que as tabelas de desempenho estao fechadas por papel (etapa 235) (#1095)
+- 2026-12-09 `6a92747` docs: instrucoes dos agentes apontam para a equipe Vercel nova (#1160)
+- 2026-12-09 `eaa7a70` docs(schema): explica por que migration nova e rejeitada e documenta a fila parada (etapa 010) (#1135)
+- 2026-12-09 `5690dce` docs(qa): registra a medicao da cadeia update_stage (etapa 002) (#1137)
 - 2026-12-08 `48465b7` fix(territorios): limpa residuo de teste em public.territories (#1091)
 - 2026-12-08 `22e453f` fix(territorios): venda vinda de orcamento nasce com territory_id (#1092)
 - 2026-12-08 `521fa0b` feat: admin/gestor cadastra, edita e apaga ligas na tela (#1098)
@@ -829,10 +834,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `13de340` feat(admin): da entrada no Acesso Rapido para as regras de comissao (#1162)
 - 2026-12-08 `c5eaa0a` fix(a11y): devolve o valor ao progresso, resgata o ci:full e a acessibilidade presa na 1107 (#1156)
 - 2026-12-08 `441d222` feat(orders): liga as trilhas de acompanhamento do pedido que ficaram orfas (#1154)
-- 2026-12-08 `98482eb` feat(conversational): cria tarefa a partir do proximo passo da reuniao (#1155)
-- 2026-12-08 `5d378d7` feat(lead-routing): liga exclusao de regras de roteamento que ficou orfa (#1149)
-- 2026-12-08 `fe5a551` fix(admin): monta a aba Bitrix24 na tela de conexoes (#1148)
-- 2026-12-08 `b696624` fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

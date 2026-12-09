@@ -4,8 +4,8 @@
  "stack": {
   "linguagens": [
    "TypeScript (2920)",
-   "SQL (809)",
-   "Markdown (256)",
+   "SQL (810)",
+   "Markdown (257)",
    "JavaScript (81)",
    "JSON (35)",
    "YAML (34)",
@@ -1412,7 +1412,7 @@
   {
    "arquivo": "docs/SCHEMA_CONVENTIONS.md",
    "titulo": "SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1)",
-   "linhas": 52
+   "linhas": 82
   },
   {
    "arquivo": "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
@@ -1503,6 +1503,11 @@
    "arquivo": "docs/style-guide.md",
    "titulo": "🎨 Style Guide — Promo Champions v2",
    "linhas": 36
+  },
+  {
+   "arquivo": "sql-coverage-matrix.md",
+   "titulo": "Matriz de cobertura — suites SQL × tabelas public",
+   "linhas": 467
   }
  ],
  "docs_em_subpastas": [

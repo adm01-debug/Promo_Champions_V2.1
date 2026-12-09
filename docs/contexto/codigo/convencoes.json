@@ -34,7 +34,7 @@
   ],
   "docs": [
    "docs (48)",
-   "(raiz) (11)",
+   "(raiz) (12)",
    ".github (2)"
   ]
  },
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(territorios): limpa residuo de teste em public.territories (#1091)",
-   "fix(territorios): venda vinda de orcamento nasce com territory_id (#1092)",
-   "feat: admin/gestor cadastra, edita e apaga ligas na tela (#1098)",
-   "feat: admin cria escuderias e gerencia os carros de cada uma (#1099)",
-   "feat: admin configura os prêmios da Roda da Sorte na tela (#1101)"
+   "test: prova que as tabelas de desempenho estao fechadas por papel (etapa 235) (#1095)",
+   "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#1160)",
+   "docs(schema): explica por que migration nova e rejeitada e documenta a fila parada (etapa 010) (#1135)",
+   "docs(qa): registra a medicao da cadeia update_stage (etapa 002) (#1137)",
+   "fix(territorios): limpa residuo de teste em public.territories (#1091)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "48465b70ba9418e27bac9e8686471814d8ba898e",
+  "sha": "efe8814830f047dce0505c4da99b53d6001ef8f2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-09 00:15 UTC",
-  "files_total": 4200,
-  "code_files": 3813,
-  "code_lines": 545048
+  "generated_at": "2026-12-09 01:25 UTC",
+  "files_total": 4202,
+  "code_files": 3814,
+  "code_lines": 545160
  },
  "version": "1.3.2",
- "facts_hash": "0cfd3bca9e930069",
+ "facts_hash": "922a4b90fade62b8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -438,7 +438,7 @@
   "languages": {
    ".tsx": 1562,
    ".ts": 1357,
-   ".sql": 809,
+   ".sql": 810,
    ".mjs": 75,
    ".js": 6,
    ".py": 5,
@@ -70053,6 +70053,7 @@
    "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "supabase/tests/revoga_anon_em_ddl_assertions.sql",
+   "supabase/tests/rls_desempenho_por_papel_assertions.sql",
    "supabase/tests/rls_test_suite.sql",
    "supabase/tests/role_helpers_matrix_assertions.sql",
    "supabase/tests/sales_trigger_profile_assertions.sql",
@@ -113050,8 +113051,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 23,
-   "lines": 2551,
+   "files": 24,
+   "lines": 2663,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -113076,6 +113077,7 @@
     "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
     "supabase/tests/retry_dispatcher_assertions.sql",
     "supabase/tests/revoga_anon_em_ddl_assertions.sql",
+    "supabase/tests/rls_desempenho_por_papel_assertions.sql",
     "supabase/tests/rls_test_suite.sql",
     "supabase/tests/role_helpers_matrix_assertions.sql",
     "supabase/tests/sales_trigger_profile_assertions.sql",
@@ -323215,6 +323217,11 @@
    "is_test": true,
    "uses_service_role": true
   },
+  "supabase/tests/rls_desempenho_por_papel_assertions.sql": {
+   "path": "supabase/tests/rls_desempenho_por_papel_assertions.sql",
+   "lines": 112,
+   "is_test": true
+  },
   "supabase/tests/rls_test_suite.sql": {
    "path": "supabase/tests/rls_test_suite.sql",
    "lines": 50,
@@ -325312,10 +325319,49 @@
   }
  },
  "git": {
-  "sha": "48465b70ba9418e27bac9e8686471814d8ba898e",
+  "sha": "efe8814830f047dce0505c4da99b53d6001ef8f2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "efe8814",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "test: prova que as tabelas de desempenho estao fechadas por papel (etapa 235) (#1095)",
+    "files": [
+     "scripts/run-sql-tests.sh",
+     "sql-coverage-matrix.md",
+     "supabase/tests/rls_desempenho_por_papel_assertions.sql"
+    ]
+   },
+   {
+    "sha": "6a92747",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#1160)",
+    "files": [
+     "docs/agentes/vercel-deploy.md"
+    ]
+   },
+   {
+    "sha": "eaa7a70",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "docs(schema): explica por que migration nova e rejeitada e documenta a fila parada (etapa 010) (#1135)",
+    "files": [
+     "docs/SCHEMA_CONVENTIONS.md",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "5690dce",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "docs(qa): registra a medicao da cadeia update_stage (etapa 002) (#1137)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "48465b7",
     "date": "2026-12-08",
@@ -325639,140 +325685,36 @@
     "files": [
      ".github/workflows/db-backup.yml"
     ]
-   },
-   {
-    "sha": "330f3bb",
-    "date": "2026-12-07",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump astral-sh/setup-uv (#1121)",
-    "files": [
-     ".github/workflows/contexto.yml",
-     ".github/workflows/graphify.yml"
-    ]
-   },
-   {
-    "sha": "91f45d4",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "feat(vendas): venda aprovada vai para o Promo Finance (#1079)",
-    "files": [
-     "scripts/service-role-baseline.json",
-     "src/integrations/supabase/types.ts",
-     "supabase/functions/sales-dispatch/contract.ts",
-     "supabase/functions/sales-dispatch/index.ts",
-     "supabase/migrations/20261211120000_sales_outbox_para_finance.sql"
-    ]
-   },
-   {
-    "sha": "3b75ac2",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "fix: follow-up e closer deixam de mentir quando a leitura falha + soft-delete no audit canonico (#1034 #1057 #1062) (#1076)",
-    "files": [
-     "src/components/follow-up/whatsappTemplate.ts",
-     "src/pages/CloserDashboard.test.tsx",
-     "src/pages/CloserDashboard.tsx",
-     "src/pages/CloserMetricsError.tsx",
-     "src/pages/ColdLeadsError.tsx",
-     "src/pages/FollowUpInteligente.test.tsx",
-     "src/pages/FollowUpInteligente.tsx",
-     "supabase/migrations/20261211120000_soft_delete_usa_audit_canonico.sql"
-    ]
-   },
-   {
-    "sha": "a98317b",
-    "date": "2026-12-07",
-    "author": "adm01-debug",
-    "subject": "feat: resgata 12 telas e RPCs sem chamador do agente claude (carga validada) (#1020)",
-    "files": [
-     ".env.example",
-     ".github/dependabot.yml",
-     ".github/workflows/apply-migration.yml",
-     ".impeccable/hook.cache.json",
-     "docs/SEC-08_SERVICE_ROLE_AUDIT.md",
-     "docs/SECRETS_ROTATION.md",
-     "scripts/run-sql-tests.sh",
-     "src/components/analytics/DemandForecastDashboard.tsx",
-     "src/components/analytics/ManualForecastDialog.test.tsx",
-     "src/components/analytics/ManualForecastDialog.tsx",
-     "src/components/customer-success/CS360FiltersBar.tsx",
-     "src/components/customer-success/CS360OrdersPanel.tsx",
-     "src/components/customer-success/CS360Whitespace.tsx",
-     "src/components/customer-success/CustomerSuccess360Hub.tsx",
-     "src/components/customer-success/cs360HubUtils.ts",
-     "src/components/layout/sidebar/sidebarMenuData.ts",
-     "src/components/pipeline/BoardShortcut.tsx",
-     "src/components/pipeline/BulkSelectionControls.tsx",
-     "src/components/pipeline/BulkStageBar.test.tsx",
-     "src/components/pipeline/BulkStageBar.tsx",
-     "src/components/pipeline/DealCard.tsx",
-     "src/components/pipeline/PipelineBoard.test.tsx",
-     "src/components/pipeline/PipelineBoard.tsx",
-     "src/components/pipeline/PipelineColumn.tsx",
-     "src/components/pipeline/celebracao.ts",
-     "src/components/pipeline/forecast.ts",
-     "src/components/pipeline/useBoardDeals.ts",
-     "src/components/pipeline/useBoardDrag.ts",
-     "src/components/pipeline/useBoardForecast.ts",
-     "src/components/pipeline/useBoardInteractions.ts",
-     "src/components/pipeline/useBoardSensors.ts",
-     "src/components/pipeline/useBoardSkeleton.tsx",
-     "src/components/pipeline/useMoverDeal.ts",
-     "src/components/tasks/ForgottenDealsInbox.tsx",
-     "src/components/win-loss/AtRiskDealsFromPatterns.tsx",
-     "src/hooks/customer-success/useCustomerSuccess360.ts",
-     "src/hooks/customer-success/useEstadoPedidosCs360.ts",
-     "src/hooks/customer-success/useFilteredCS360Data.test.ts",
-     "src/hooks/customer-success/useFilteredCS360Data.ts",
-     "src/hooks/customer-success/useFiltroPeriodoCs360.ts",
-     "src/hooks/customer-success/useOrdenacaoPorPedido.ts",
-     "src/hooks/deal-intelligence/useWinLoss.ts",
-     "src/hooks/useBulkTransitionSales.ts",
-     "src/hooks/useDemandForecast.ts",
-     "src/hooks/useMotivoDePerda.ts",
-     "src/integrations/supabase/types.ts",
-     "src/pages/Configuracoes.tsx",
-     "src/pages/DealsEsquecidos.tsx",
-     "src/routes/AppRoutes.tsx",
-     "src/routes/lazyPages.ts",
-     "src/routes/pagePrefetchMap.ts",
-     "supabase/config.toml",
-     "supabase/functions/ai-agent-orchestrator/index.ts",
-     "supabase/functions/auto-enroll-cadence/index.ts",
-     "supabase/functions/create-stagnant-tasks/index.ts",
-     "supabase/functions/customer-success-360/index.ts",
-     "supabase/functions/customer-success-hub/index.ts",
-     "supabase/functions/demand-forecast/index.ts",
-     "supabase/functions/mine-win-loss-patterns/analise.ts",
-     "supabase/functions/mine-win-loss-patterns/dimensoes.ts",
-     "supabase/functions/mine-win-loss-patterns/dimensoes_test.ts",
-     "supabase/functions/mine-win-loss-patterns/index.ts",
-     "supabase/migrations/20261211130000_semear_internal_secrets_p0_r1.sql",
-     "supabase/migrations/20261211140000_padroes_winloss_reais.sql",
-     "supabase/migrations/20261211150000_bulk_transition_sale_status.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    5
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    4
-   ],
-   [
-    ".impeccable/hook.cache.json",
-    2
-   ],
-   [
-    "src/components/customer-success/CustomerSuccess360Hub.tsx",
-    2
+    7
    ],
    [
     "scripts/run-sql-tests.sh",
     2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
+    "sql-coverage-matrix.md",
+    1
+   ],
+   [
+    "supabase/tests/rls_desempenho_por_papel_assertions.sql",
+    1
+   ],
+   [
+    "docs/agentes/vercel-deploy.md",
+    1
+   ],
+   [
+    "docs/SCHEMA_CONVENTIONS.md",
+    1
    ],
    [
     "supabase/migrations/20261214090000_limpa_territorios_de_residuo_de_teste.sql",
@@ -325824,14 +325766,6 @@
    ],
    [
     "src/components/race/admin/EscuderiasAdmin.tsx",
-    1
-   ],
-   [
-    "src/components/race/admin/escuderias.test.ts",
-    1
-   ],
-   [
-    "src/components/race/admin/escuderias.ts",
     1
    ]
   ]

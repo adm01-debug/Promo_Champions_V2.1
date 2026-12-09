@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "48465b70ba9418e27bac9e8686471814d8ba898e",
+  "commit": "efe8814830f047dce0505c4da99b53d6001ef8f2",
   "branch": "main",
-  "data_commit": "2026-12-08T20:02:01-03:00",
+  "data_commit": "2026-12-09T00:49:56Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "efe8814",
+    "data": "2026-12-09",
+    "assunto": "test: prova que as tabelas de desempenho estao fechadas por papel (etapa 235) (#1095)"
+   },
+   {
+    "sha": "6a92747",
+    "data": "2026-12-09",
+    "assunto": "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#1160)"
+   },
+   {
+    "sha": "eaa7a70",
+    "data": "2026-12-09",
+    "assunto": "docs(schema): explica por que migration nova e rejeitada e documenta a fila parada (etapa 010) (#1135)"
+   },
+   {
+    "sha": "5690dce",
+    "data": "2026-12-09",
+    "assunto": "docs(qa): registra a medicao da cadeia update_stage (etapa 002) (#1137)"
+   },
    {
     "sha": "48465b7",
     "data": "2026-12-08",
@@ -111,29 +131,9 @@
     "sha": "6d6fb5f",
     "data": "2026-12-08",
     "assunto": "fix(db): papel anonimo perde escrita e leitura no nucleo de negocio (etapa 025) (#1138)"
-   },
-   {
-    "sha": "e0c8ac9",
-    "data": "2026-12-08",
-    "assunto": "fix(embed): contador de visualizacao do relatorio publico passa a ser atomico (etapa 118) (#1136)"
-   },
-   {
-    "sha": "753a1d3",
-    "data": "2026-12-08",
-    "assunto": "fix: reabrir e refechar a venda nao pode travar a comissao (A-02 / etapa 239) (#1084)"
-   },
-   {
-    "sha": "d78877e",
-    "data": "2026-12-08",
-    "assunto": "fix(db): desbloqueia fila de migrations renomeando duplicata 20261211120000 para 20261211160000 (#1145)"
-   },
-   {
-    "sha": "548d9e0",
-    "data": "2026-12-07",
-    "assunto": "chore: inventario do estado real [auto] (#1144)"
    }
   ],
-  "arquivos_mudados_7d": 764,
+  "arquivos_mudados_7d": 735,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -203,14 +203,18 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 17
+    "mudancas": 14
    },
    {
     "arquivo": "package.json",
-    "mudancas": 17
+    "mudancas": 14
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 10
    },
    {
@@ -218,15 +222,11 @@
     "mudancas": 10
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 9
-   },
-   {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 9
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "CHANGELOG.md",
     "mudancas": 8
    },
    {
@@ -243,10 +243,6 @@
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "deno.lock",
     "mudancas": 6
    },
    {
@@ -290,6 +286,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "deno.lock",
+    "mudancas": 4
+   },
+   {
     "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
     "mudancas": 4
    },
@@ -301,20 +301,20 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 277
+    "commits": 279
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 16
+    "commits": 15
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 7
+    "commits": 6
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4195,
+  "arquivos_total": 4197,
   "arquivos_codigo": 3004,
   "linhas_codigo": 499544,
   "rotas": 176,
@@ -328,10 +328,10 @@
   "tabelas": 427,
   "migrations": 783,
   "cron_jobs": 63,
-  "testes": 468,
+  "testes": 469,
   "workflows": 32,
   "scripts": 80,
-  "docs_md": 256
+  "docs_md": 257
  },
  "por_pasta": {
   "commitlint.config.js": {
