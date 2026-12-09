@@ -5,7 +5,7 @@
  *  - Criação com 2+ variantes e pesos; o experimento nasce inativo.
  *  - Atribuição determinística por usuário (src/lib/experiments/atribuicao.ts), consumida pelo hook
  *    useVarianteDoExperimento; aqui há um simulador e o relatório de distribuição real × esperada.
- *  - ab_tests (legado, só id/created_at) aparece em modo leitura, no rodapé.
+ *  - ab_tests vira o registro de decisões dos testes (hipótese, aprendizado, decisão), no rodapé.
  *
  * Escrita só admin/gestor (RLS "Admins and managers can manage experiments").
  */
@@ -47,9 +47,9 @@ import {
   useDistribuicaoDoExperimento,
   useExcluirExperimento,
   useExperimentos,
-  useTestesLegados,
   type ExperimentoRow,
 } from '@/hooks/experiments/useExperiments';
+import { RegistroDeDecisoesCard } from '@/components/experiments/RegistroDeDecisoesCard';
 import { escolherVariante } from '@/lib/experiments/atribuicao';
 
 interface VarianteForm {
@@ -297,7 +297,6 @@ export default function AdminExperimentosPage() {
   const experimentos = useExperimentos();
   const alternar = useAlternarExperimento();
   const excluir = useExcluirExperimento();
-  const legados = useTestesLegados();
   const [novoAberto, setNovoAberto] = useState(false);
   const [selecionadoId, setSelecionadoId] = useState<string>('');
 
@@ -420,38 +419,9 @@ export default function AdminExperimentosPage() {
         </>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Testes legados (ab_tests)</CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm space-y-2">
-          <p className="text-xs text-muted-foreground">
-            Tabela antiga que guarda só identificador e data, sem nome, variantes ou
-            resultado. Fica em leitura; testes A/B de cadência vivem em cadence_ab_tests e
-            os novos, aqui acima.
-          </p>
-          {legados.isLoading ? (
-            <Skeleton className="h-8 w-full" />
-          ) : legados.isError ? (
-            <p role="alert" className="text-destructive">
-              Não foi possível carregar os testes legados.
-            </p>
-          ) : (legados.data ?? []).length === 0 ? (
-            <p className="text-muted-foreground">Nenhum registro legado.</p>
-          ) : (
-            <ul className="space-y-1">
-              {(legados.data ?? []).map(t => (
-                <li key={t.id} className="font-mono text-xs">
-                  {t.id} ·{' '}
-                  {t.created_at
-                    ? new Date(t.created_at).toLocaleDateString('pt-BR')
-                    : '—'}
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+      <RegistroDeDecisoesCard
+        experimentos={lista.map(e => ({ id: e.id, name: e.name }))}
+      />
 
       <NovoExperimentoDialog open={novoAberto} onClose={() => setNovoAberto(false)} />
     </div>

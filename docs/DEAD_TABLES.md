@@ -171,10 +171,10 @@ Uso deliberadamente parcial (não é falha de entrega; precisa de decisão):
   puro (`random()` não criptográfico) e o fluxo já tem substitutas seguras em uso (`set_mfa_preferred_method`,
   `disable_sms`, `disable_totp`, MFA nativo do Supabase Auth). Candidatas a aposentar; decisão do dono.
 - `fn_test_mark_cron_failure` (só teste), `cleanup_old_audit_logs` (só `service_role`), `webhook_events` (deny-all por contrato): fora da UI por regra de acesso.
-- `ab_tests` (só `id` e `created_at`): listada em leitura em `/admin/experimentos`; não tem função real. Descartável por decisão do dono.
+- `ab_tests` (só `id` e `created_at`): virou o registro de decisões de testes (hipótese, aprendizado, decisão adotar/descartar/repetir) em `/admin/experimentos`; migration `20261216110000`.
 - `cadence_advanced_stats` e `salesperson_performance_telemetry` agora têm produtor (`refresh_cadence_advanced_stats()` e
   `capture_salesperson_telemetry()`, cron diário + botão para gestor; migration `20261216100000`).
 - `password_history`: a regra "não reutilizar senha" depende de decisão (`docs/SENHA_HISTORICO_DECISAO.md`).
 
 Migrations desta entrega aguardam aprovação do dono (DDL em produção): `20261215143417`, `20261216030000`,
-`20261216051501..04`, `20261216093817`, `20261216100000`.
+`20261216051501..04`, `20261216093817`, `20261216100000`, `20261216110000`.

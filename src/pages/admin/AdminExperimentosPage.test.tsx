@@ -22,6 +22,10 @@ vi.mock('@/integrations/supabase/client', () => {
       eq: chain,
       order: chain,
       limit: chain,
+      update: (payload: unknown) => {
+        db.writes.push({ table, op: 'update', payload });
+        return q;
+      },
       insert: (payload: unknown) => {
         db.writes.push({ table, op: 'insert', payload });
         const res = {
@@ -87,7 +91,7 @@ describe('AdminExperimentosPage', () => {
   it('estado vazio', async () => {
     renderPage();
     expect(await screen.findByText(/Nenhum experimento criado/)).toBeTruthy();
-    expect(await screen.findByText('Nenhum registro legado.')).toBeTruthy();
+    expect(await screen.findByText('Nenhum teste registrado ainda.')).toBeTruthy();
   });
 
   it('estado de erro com nova tentativa', async () => {
@@ -116,10 +120,34 @@ describe('AdminExperimentosPage', () => {
     expect(within(linha).getByText('-20 pp')).toBeTruthy();
   });
 
-  it('mostra registros legados de ab_tests', async () => {
-    db.tables.ab_tests = [{ id: 'ab-legado-1', created_at: '2026-01-05T00:00:00Z' }];
+  it('mostra o registro de decisões de ab_tests e registra uma decisão', async () => {
+    const user = userEvent.setup();
+    db.tables.ab_tests = [
+      {
+        id: 'ab-1',
+        title: 'CTA do e-mail',
+        hypothesis: 'CTA direto aumenta cliques',
+        primary_metric: 'click_rate',
+        decision: null,
+        learnings: null,
+      },
+      {
+        id: 'ab-2',
+        title: 'Assunto curto',
+        hypothesis: 'Assunto curto abre mais',
+        decision: 'adotar',
+        learnings: 'Abertura subiu 8 pontos',
+      },
+    ];
     renderPage();
-    expect(await screen.findByText(/ab-legado-1/)).toBeTruthy();
+    expect(await screen.findByText('CTA do e-mail')).toBeTruthy();
+    expect(screen.getByText('Em aberto')).toBeTruthy();
+    expect(screen.getByText(/Abertura subiu 8 pontos/)).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'Descartar a mudança' }));
+    await user.type(screen.getByLabelText('Aprendizado'), 'Sem diferença estatística');
+    await user.click(screen.getByRole('button', { name: 'Registrar decisão' }));
+    await waitFor(() => expect(db.writes.some(w => w.op === 'update')).toBe(true));
   });
 
   it('cria experimento inativo e depois as variantes com pesos', async () => {

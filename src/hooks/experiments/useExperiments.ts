@@ -68,15 +68,13 @@ export function useCriarExperimento() {
         .select('id')
         .single();
       if (error) throw error;
-      const { error: varError } = await supabase
-        .from('experiment_variants')
-        .insert(
-          input.variants.map(v => ({
-            experiment_id: exp.id,
-            name: v.name,
-            weight: v.weight,
-          }))
-        );
+      const { error: varError } = await supabase.from('experiment_variants').insert(
+        input.variants.map(v => ({
+          experiment_id: exp.id,
+          name: v.name,
+          weight: v.weight,
+        }))
+      );
       if (varError) {
         await supabase.from('experiments').delete().eq('id', exp.id);
         throw varError;
@@ -151,22 +149,6 @@ export function useDistribuicaoDoExperimento(experimento: ExperimentoRow | undef
         paraVariantes((experimento as ExperimentoRow).experiment_variants),
         (data ?? []).map(a => ({ variantId: a.variant_id }))
       );
-    },
-  });
-}
-
-/** Cabeçalhos legados de public.ab_tests (só id e created_at). Somente leitura. */
-export function useTestesLegados() {
-  return useQuery({
-    queryKey: ['ab-tests-legado'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('ab_tests')
-        .select('id, created_at')
-        .order('created_at', { ascending: false })
-        .limit(50);
-      if (error) throw error;
-      return data ?? [];
     },
   });
 }
