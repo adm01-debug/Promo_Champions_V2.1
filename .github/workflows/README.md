@@ -17,13 +17,13 @@ PRs que tocam a função ou suas migrations.
 
 Gatilhos: `pull_request` (paths), `push:main` (paths), `schedule` (06:00 UTC diário), `workflow_dispatch`
 
-### `edge-functions-bundle.yml` — Bundle de Edge Functions
-Valida que todas as ~170 edge functions fazem bundle sem erros de importação.
-
-Gatilhos: `pull_request` e `push:main` (paths: supabase/functions/**)
-
-### `edge-functions-request-id.yml` — Lint de X-Request-Id
-Garante que toda edge function usa `withRequestId` e faz fuzz de propagação.
+### `edge-functions-guards.yml` — Guard rails de Edge Functions
+Um run com 3 jobs em paralelo (substitui os antigos `edge-functions-bundle`,
+`edge-functions-input-validation` e `edge-functions-request-id`, que enfileiravam 3 runs
+por push): `Bundle every edge function & report failing imports` (todas as edge functions
+fazem bundle sem erro de importação), `Bloqueia edge function que grava sem validar payload`
+e `withRequestId adoption lint + propagation fuzz` (X-Request-Id). Os nomes dos jobs
+são os mesmos dos checks antigos.
 
 Gatilhos: `pull_request` e `push:main` (paths: supabase/functions/**)
 

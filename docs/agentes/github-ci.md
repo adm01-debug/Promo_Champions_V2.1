@@ -43,11 +43,11 @@ Sintoma de `strict: true`: merge recusado com "N of N required status checks are
 CI verde — a PR ficou `BEHIND` da `main` (`mergeStateStatus`). Solução: atualizar a branch com a
 `main` (merge ou rebase), não mexer no `strict`.
 
-## Workflows (25 arquivos em `.github/workflows/`)
+## Workflows (30 arquivos em `.github/workflows/`)
 
 `a11y-sweep` · `apply-migration` · `ci-failure-alert` · `codeql` · `contexto` · `contexto-testes` ·
 `cron-monitoring` · `db-backup` · `db-probe` · `dependabot-automerge` · `dependabot-fix-lockfile` ·
-`deploy` · `edge-functions-bundle` · `edge-functions-input-validation` · `edge-functions-request-id` ·
+`deploy` · `edge-functions-guards` ·
 `graphify` · `inventario-estado-semanal` · `main` · `migrations-drift` · `pr-checks` ·
 `pr-review-sla` · `qa-exhaustive` · `quote-to-sale-e2e` · `release-please` · `types-sync`.
 

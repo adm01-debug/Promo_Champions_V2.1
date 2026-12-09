@@ -218,7 +218,7 @@ report.items.push({
   atual: fns !== null ? `${fns} funções` : 'diretório ausente',
   teto: 'typecheck zero erros por função tocada',
   origem: 'supabase/functions/',
-  notas: 'ci: edge-functions-bundle.yml roda deno check via scripts/bundle-edge-functions.ts.',
+  notas: 'ci: edge-functions-guards.yml (job bundle) roda deno check via scripts/bundle-edge-functions.ts.',
 });
 
 report.items.push({

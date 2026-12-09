@@ -222,7 +222,7 @@ Two checks gate every PR that touches `supabase/functions/**`:
 1. **CORS lint** (`_shared/cors_lint_test.ts`) — fails if `corsHeaders` is
       declared outside `_shared/cors.ts` e verifica os endpoints de navegador
       selecionados contra regressão para CORS estático.
-2. **Bundle check** (`.github/workflows/edge-functions-bundle.yml` →
+2. **Bundle check** (`.github/workflows/edge-functions-guards.yml`, job `bundle` →
    `scripts/bundle-edge-functions.ts`) — runs `deno check` on every
    function, extracts the failing import URL when resolution breaks, and
    groups failures by URL to spot systemic outages (e.g. "30× one CDN URL"
