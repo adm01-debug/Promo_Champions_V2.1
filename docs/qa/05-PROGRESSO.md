@@ -38,7 +38,7 @@ Exemplo:
 - [x] 015 — Escopar `csat-ces-trigger` à conta do chamador — onda 1 — Média - PR #646 - csat-ces-trigger salva ctx e verifica ownership da account
 - [x] 016 — Restringir `rotate-daily-challenges` ao cron e ao administrador — onda 1 — Média - PR #647 - rotacao manual de desafios diarios exige admin
 - [x] 017 — Restringir o recálculo em massa de `lead-scoring` — onda 1 — Média - PR #648 - recalculo em massa do lead-scoring exige admin
-- [ ] 018 — Remover a policy permissiva de `nps_surveys` e de `commercial_approval_requests` — onda 1 — Crítica · **APROV**
+- [A] 018 — Remover a policy permissiva de `nps_surveys` e de `commercial_approval_requests` — onda 1 — Crítica · **APROV** — PR #1187 — migration `20261217120000` dropa as 2 policies `USING (true)`; verificado em Postgres local (não produção): vendedor A antes via 1 linha de terceiro em cada tabela, depois 0; admin continua vendo tudo
 - [ ] 019 — Fechar a leitura irrestrita de `entity_versions` — onda 1 — Crítica · **APROV**
 - [ ] 020 — Fechar previsão e saúde de negócio para o time todo — onda 1 — Alta · **APROV**
 - [ ] 021 — Fechar atingimento de meta individual — onda 1 — Alta · **APROV**
@@ -113,8 +113,8 @@ Exemplo:
 - [ ] 084 — Dar chave estrangeira à trilha de conversão de orçamento — onda 3 — Baixa · **APROV**
 - [ ] 085 — Remover os índices exatamente duplicados — onda 3 — Média · **APROV**
 - [ ] 086 — Remover os gatilhos duplicados de `updated_at` — onda 3 — Média · **APROV**
-- [x] 087 — Medir se a deduplicação de webhook está realmente gravando — onda 3 — Média - PR #659 - deduplicacao de webhook no receive-quote-webhook
-- [x] 088 — Religar a deduplicação no caminho de entrada de cotações — onda 3 — Alta - PR #659 - webhook repetido nao processa duas vezes
+- [x] 087 — Medir se a dedupl3icação de webhook está realmente gravando — onda 3 — Média - PR #659 - deduplicacao de webhook no receive-quote-webhook
+- [x] 088 — Religar a dedup5licação no caminho de entrada de cotações — onda 3 — Alta - PR #659 - webhook repetido nao processa duas vezes
 - [ ] 089 — Fazer o cron perceber falha da função que ele chama — onda 3 — Alta · **APROV**
 - [ ] 090 — Calibrar a espera do despachante de cron para não travar os trabalhadores — onda 3 — Média · **APROV**
 - [x] 091 — Alertar quando a sincronização do Bitrix24 falhar — onda 3 — Média - PR #660 - alerta apos 3 falhas consecutivas do Bitrix24
@@ -125,7 +125,7 @@ Exemplo:
 - [x] 096 — Proteger o teste de conexão de integração contra destino interno — onda 3 — Média - PR #656 - test-integration-connection bloqueia URLs internas
 - [x] 097 — Respeitar o limite de requisições dos terceiros fora do caminho de IA — onda 3 — Média - PR #657 - Retry-After respeitado em 429 no Bitrix24 e V4
 - [x] 098 — Validar o formato da resposta do sistema de atendimento — onda 3 — Média — PR #658 - requireArray em Zendesk/Intercom/Freshdesk com erro explicito e log de corte
-- [ ] 099 — Unificar a retenção da deduplicação de webhook — onda 3 — Baixa · **APROV**
+- [ ] 099 — Unificar a retenção da dedupli cação de webhook — onda 3 — Baixa · **APROV**
 - [ ] 100 — Fazer a comissão recusar venda sem regra, em vez de pagar 5% — onda 3 — Alta · **APROV**
 
 ## Onda 4 — Funcionalidades incompletas
@@ -316,7 +316,7 @@ próxima etapa independente.
 
 | Data | Etapa | O que o plano dizia | O que você encontrou |
 | ---- | ----- | ------------------- | -------------------- |
-|      |       |                     |                      |
+|      |       |                     |                       |
 
 ## Verificações de fechamento de onda
 
@@ -343,7 +343,7 @@ _não executada_
 Etapas que **só medem** e cujo resultado decide as seguintes. Registre a saída aqui.
 
 | Etapa | O que medir                                                                      | Resultado | Data |
-| ----- | -------------------------------------------------------------------------------- | --------- | ---- |
+| ----- | --------------------------------------------------------------------------------- | --------- | ---- |
 | 002   | `automation_workflows` ativos com ação `update_stage` (decide a urgência de 003) |           |      |
 | 087   | `quote_sync_inbound_log` × `webhook_inbound_dedupe` (decide se 088 existe)       |           |      |
 | 153   | corpo de `fn_cleanup_stale_logs` (decide o caminho de A-21/A-150)                |           |      |
