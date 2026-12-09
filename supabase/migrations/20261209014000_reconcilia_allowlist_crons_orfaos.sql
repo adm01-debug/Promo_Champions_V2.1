@@ -30,6 +30,23 @@
 -- Mesmo padrao idempotente da 20261208300000: parte da definicao vigente,
 -- ancora em 'semantic-reindex-batch' e so insere o que falta. Se alguma
 -- migration futura tirar a ancora, aborta em vez de recriar a funcao errada.
+--
+-- OBSOLETA — 20261209015000_allowlist_de_cron_vira_tabela (aplicada em
+-- 09/12/2026) moveu a lista para linhas de public.internal_edge_job_allowlist.
+-- A versao vigente de trigger_internal_edge_job nao tem mais lista literal nem
+-- a ancora 'semantic-reindex-batch' (medido em producao: a funcao consulta
+-- `EXISTS (SELECT 1 FROM public.internal_edge_job_allowlist ...)`), logo este
+-- bloco abortava com 'trigger_internal_edge_job_sem_ancora_para_allowlist'.
+-- Por isso esta versao nunca foi registrada em schema_migrations, enquanto a
+-- 20261209015000 esta. Os 17 nomes ja vivem na tabela: conferido em
+-- 09/12/2026, a tabela tem 47 linhas e os 17 estao presentes — os jobs
+-- (supply-dispatch-1min, credit-dispatch-1min, webhook-outbox-drain-5min,
+-- winloss-webhook-drain-5min) rodam sem falha em cron.job_run_details
+-- (398.769 execucoes, 0 failed).
+--
+-- Mantido como reconciliacao da tabela quando ela existe, para que a versao
+-- possa ser registrada sem quebrar; o caminho por definicao de funcao fica
+-- para o caso de a tabela nao ter sido criada.
 DO $allow$
 DECLARE
   v_def text;
@@ -57,6 +74,15 @@ DECLARE
   ];
   v_add text := '';
 BEGIN
+  IF to_regclass('public.internal_edge_job_allowlist') IS NOT NULL THEN
+    FOREACH v_nome IN ARRAY v_novos LOOP
+      INSERT INTO public.internal_edge_job_allowlist (function_name, note)
+      VALUES (v_nome, 'reconciliado por 20261209014000')
+      ON CONFLICT (function_name) DO NOTHING;
+    END LOOP;
+    RETURN;
+  END IF;
+
   v_def := pg_get_functiondef('public.trigger_internal_edge_job(text)'::regprocedure);
 
   IF position(v_anchor in v_def) = 0 THEN
