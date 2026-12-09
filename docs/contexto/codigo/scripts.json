@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 80,
+ "total": 82,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -73,6 +73,19 @@
    ],
    "npm_scripts": [],
    "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-a11y-ratchet.mjs",
+   "descricao": "* Etapa 227 do plano QA (achado A-09) - ratchet de acessibilidade.",
+   "linhas": 122,
+   "env": [],
+   "npm_scripts": [
+    "a11y:ratchet"
+   ],
+   "workflows": [
+    "a11y-sweep.yml"
+   ],
    "orfao": false
   },
   {
@@ -606,7 +619,7 @@
   {
    "arquivo": "scripts/load/k6-smoke.js",
    "descricao": "* Smoke de carga k6 — substitui a fachada antiga (tests/load/load-test.ts",
-   "linhas": 77,
+   "linhas": 81,
    "env": [],
    "npm_scripts": [
     "test:load"
@@ -728,7 +741,7 @@
   {
    "arquivo": "scripts/security/check-no-committed-service-role.ts",
    "descricao": null,
-   "linhas": 107,
+   "linhas": 171,
    "env": [],
    "npm_scripts": [
     "security:secrets"
@@ -847,6 +860,17 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/update-a11y-baseline.mjs",
+   "descricao": "* Etapa 227 - regrava a11y-baseline.json a partir de a11y-report.json.",
+   "linhas": 58,
+   "env": [],
+   "npm_scripts": [
+    "a11y:baseline:update"
+   ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/update-coverage-baseline.mjs",
    "descricao": "* Etapa 32 do plano de 50 etapas.",
    "linhas": 100,
@@ -871,7 +895,7 @@
   {
    "arquivo": "scripts/verify-dispatcher-request-id.sh",
    "descricao": "Verifies that the winloss-webhook-dispatcher returns a matching requestId in both the X-Request-Id response header and the JSON body.",
-   "linhas": 93,
+   "linhas": 99,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

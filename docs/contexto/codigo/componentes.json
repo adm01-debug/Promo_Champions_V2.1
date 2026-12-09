@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1349,
+ "total": 1350,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -5422,7 +5422,7 @@
     "ConversationalIntelligenceHub"
    ],
    "export_default": null,
-   "linhas": 625,
+   "linhas": 623,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useConversationalIntelligence",
@@ -5878,12 +5878,28 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/conversational/ResumoSentimentoLigacao.tsx",
+   "exports": [
+    "ResumoSentimentoLigacao"
+   ],
+   "export_default": null,
+   "linhas": 68,
+   "dominio": "components/conversational",
+   "hooks_locais": [
+    "useCallSentimentSummary"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/conversational/SentimentTimelineChart.tsx",
    "exports": [
     "SentimentTimelineChart"
    ],
    "export_default": null,
-   "linhas": 277,
+   "linhas": 279,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useAnalyzeSentiment",
@@ -14276,7 +14292,7 @@
     "ContactFrequencyRules"
    ],
    "export_default": null,
-   "linhas": 226,
+   "linhas": 227,
    "dominio": "components/sales",
    "hooks_locais": [
     "useContactFrequencyRules"
@@ -16412,7 +16428,7 @@
     "TerritoriesBoard"
    ],
    "export_default": null,
-   "linhas": 182,
+   "linhas": 187,
    "dominio": "components/territories",
    "hooks_locais": [
     "useTerritories",
@@ -16429,7 +16445,7 @@
     "TerritoryOptimizationHub"
    ],
    "export_default": null,
-   "linhas": 387,
+   "linhas": 379,
    "dominio": "components/territory-optimization",
    "hooks_locais": [
     "useTerritoryOptimization"
@@ -16538,7 +16554,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 580,
+   "usado_por": 579,
    "orfao": false
   },
   {
@@ -20244,7 +20260,7 @@
     "GamifiedProfilePage"
    ],
    "export_default": "GamifiedProfilePage",
-   "linhas": 224,
+   "linhas": 228,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -20317,7 +20333,7 @@
     "ImportExport"
    ],
    "export_default": "ImportExport",
-   "linhas": 512,
+   "linhas": 517,
    "dominio": "pages",
    "hooks_locais": [
     "useLogAuditEvent"

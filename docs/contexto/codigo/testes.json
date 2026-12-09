@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 469,
+ "total": 474,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 380
+  "unit": 385
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 366
+   "arquivos": 371
   },
   {
    "padrao": "tests/",
@@ -733,6 +733,24 @@
    "casos": 6
   },
   {
+   "arquivo": "src/components/conversational/resumoSentimento.test.ts",
+   "tipo": "unit",
+   "linhas": 37,
+   "testa": [
+    "src/components/conversational/resumoSentimento.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/components/conversational/ResumoSentimentoLigacao.test.tsx",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/components/conversational/ResumoSentimentoLigacao.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/components/customer-success/ChurnRiskDetailDialog.test.tsx",
    "tipo": "unit",
    "linhas": 126,
@@ -1278,7 +1296,7 @@
   {
    "arquivo": "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
    "tipo": "unit",
-   "linhas": 129,
+   "linhas": 131,
    "testa": [
     "src/components/sales/cadence/ContactFrequencyRules.tsx",
     "src/hooks/sales/useContactFrequencyRules.ts",
@@ -1398,6 +1416,15 @@
     "src/components/tasks/CreateTaskDialog.tsx"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/territories/TerritoriesBoard.test.tsx",
+   "tipo": "unit",
+   "linhas": 85,
+   "testa": [
+    "src/components/territories/TerritoriesBoard.tsx"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/vendedor/EligibleBonusesCard.test.tsx",
@@ -2425,6 +2452,15 @@
     "src/hooks/useSyncedSetting.ts"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/hooks/useTerritories.test.ts",
+   "tipo": "unit",
+   "linhas": 36,
+   "testa": [
+    "src/hooks/useTerritories.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/hooks/useTheme.test.tsx",
@@ -3511,6 +3547,15 @@
    "casos": 5
   },
   {
+   "arquivo": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+   "tipo": "unit",
+   "linhas": 104,
+   "testa": [
+    "supabase/functions/receive-quote-webhook/status-mapping.ts"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "supabase/functions/supply-dispatch/contract.test.ts",
    "tipo": "contrato",
    "linhas": 30,
@@ -4050,8 +4095,10 @@
   "src/components/conversational/ConversationScoreboardPanel.tsx": 1,
   "src/components/conversational/ConversationalIntelligenceHub.tsx": 1,
   "src/components/conversational/LiveIntelligenceFeed.tsx": 1,
+  "src/components/conversational/ResumoSentimentoLigacao.tsx": 1,
   "src/components/conversational/coaching/coachingHelpers.ts": 1,
   "src/components/conversational/intentHelpers.ts": 1,
+  "src/components/conversational/resumoSentimento.ts": 1,
   "src/components/customer-success/ChurnRiskDetailDialog.tsx": 1,
   "src/components/customer-success/CustomerSuccessHub.tsx": 1,
   "src/components/customer-success/ExpansionPlaybooksPanel.tsx": 1,
@@ -4125,6 +4172,7 @@
   "src/components/sequences/sendTimeHelpers.ts": 1,
   "src/components/settings/FeatureFlagsAdmin.tsx": 1,
   "src/components/tasks/CreateTaskDialog.tsx": 1,
+  "src/components/territories/TerritoriesBoard.tsx": 1,
   "src/components/ui/tooltip.tsx": 1,
   "src/components/vendedor/EligibleBonusesCard.tsx": 1,
   "src/components/vendedores/GoalEditDialog.tsx": 1,
@@ -4258,6 +4306,7 @@
   "src/hooks/useSLATracking.ts": 1,
   "src/hooks/useScrollRestoration.ts": 1,
   "src/hooks/useSyncedSetting.ts": 1,
+  "src/hooks/useTerritories.ts": 1,
   "src/hooks/useTheme.ts": 1,
   "src/hooks/useUnsavedDialogGuard.ts": 1,
   "src/hooks/useUserRoles.ts": 1,
@@ -4363,6 +4412,7 @@
   "supabase/functions/qbr-scheduler/agenda-event.ts": 1,
   "supabase/functions/receive-credit-decision/contract.ts": 1,
   "supabase/functions/receive-design-sync/mapping.ts": 1,
+  "supabase/functions/receive-quote-webhook/status-mapping.ts": 1,
   "supabase/functions/supply-dispatch/contract.ts": 1,
   "supabase/functions/winloss-webhook-drain/contract.ts": 1,
   "supabase/functions/workflow-executor/passos.ts": 1
@@ -4858,7 +4908,6 @@
    "src/hooks/useTeamAchievementStats.ts",
    "src/hooks/useTeamActivityFeed.ts",
    "src/hooks/useTeams.ts",
-   "src/hooks/useTerritories.ts",
    "src/hooks/useTerritoryOptimization.ts",
    "src/hooks/useTrendsData.ts",
    "src/hooks/useUnreadNotificationsCount.ts",
@@ -5025,13 +5074,14 @@
    "process-call-recording-ingest",
    "process-race-event",
    "process-scheduled-sends",
+   "publish-client-to-singu",
    "purchase-intelligence-forecast",
    "push-subscribe",
    "qbr-generator",
    "qbr-scheduler",
    "race-commentary",
    "ranking-api",
-   "receive-quote-webhook",
+   "receive-catalog-sync",
    "recompute-stage-baselines",
    "renewal-automation",
    "report-builder-execute",

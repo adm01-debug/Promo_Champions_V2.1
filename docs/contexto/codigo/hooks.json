@@ -3126,11 +3126,13 @@
    "arquivo": "src/hooks/conversational/useSentimentTimeline.ts",
    "hooks_exportados": [
     "useAnalyzeSentiment",
+    "useCallSentimentSummary",
     "useSentimentTimeline"
    ],
-   "linhas": 46,
+   "linhas": 66,
    "dominio": "hooks/conversational",
    "tabelas": [
+    "call_sentiment_summary",
     "call_sentiment_timeline"
    ],
    "rpcs": [],
@@ -3143,8 +3145,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/components/conversational/ResumoSentimentoLigacao.tsx",
     "src/components/conversational/SentimentTimelineChart.tsx"
    ],
    "coberto_por_testes": 0
@@ -3177,7 +3180,7 @@
    "hooks_exportados": [
     "useTranscribeRecording"
    ],
-   "linhas": 117,
+   "linhas": 118,
    "dominio": "hooks/conversational",
    "tabelas": [],
    "rpcs": [],
@@ -7002,7 +7005,7 @@
    "hooks_exportados": [
     "useEmbeddedReportPreview"
    ],
-   "linhas": 31,
+   "linhas": 30,
    "dominio": "hooks/reporting",
    "tabelas": [],
    "rpcs": [],
@@ -12124,10 +12127,10 @@
     "useTerritories",
     "useTerritoryHistory"
    ],
-   "linhas": 72,
+   "linhas": 95,
    "dominio": "hooks",
    "tabelas": [
-    "sales_territories",
+    "territories",
     "territory_history"
    ],
    "rpcs": [],
@@ -12140,14 +12143,14 @@
    "usado_por_arquivos": [
     "src/components/territories/TerritoriesBoard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useTerritoryOptimization.ts",
    "hooks_exportados": [
     "useTerritoryOptimization"
    ],
-   "linhas": 77,
+   "linhas": 75,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

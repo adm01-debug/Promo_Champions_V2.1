@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `efe8814830` · branch `main` · 2026-12-09 01:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ac54226d66` · branch `main` · 2026-12-09 02:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `report_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `report_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `revenue_forecasts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| … +387 linhas — lista completa em `context.json` | | | |
+| … +378 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -340,6 +340,7 @@
 | status | valor `closed_lost` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/assistant/DealPreviewCard.tsx`<br>`compara:src/components/assistant/dealRiskCalculator.ts` |
 | status | valor `overdue` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/bi/ChurnTaskCompletionCard.tsx` |
 | status | valor `draft` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/cadences/ABTestDialog.tsx`<br>`compara:src/components/quotes/QuoteCard.tsx`<br>`compara:src/components/quotes/QuoteDetailDialog.tsx`<br>`compara:src/hooks/useQuotes.ts` |
+| status | valor `upcoming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/competitive/TournamentBrackets.tsx`<br>`compara:src/pages/CompetitiveSeasonsAdmin.tsx`<br>`compara:supabase/functions/customer-success-360/index.ts`<br>`escreve:src/components/competitive/TournamentBrackets.tsx` |
 | status | valor `transcribing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/conversational/TranscribeButton.tsx`<br>`escreve:src/hooks/conversational/useCallRecordings.ts`<br>`escreve:supabase/functions/transcribe-call-recording/index.ts` |
 | status | valor `Pendente` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/customer-success/cs360HubUtils.ts` |
 | status | valor `Cancelado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/customer-success/cs360HubUtils.ts` |
@@ -379,6 +380,9 @@
 | status | valor `executing` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/ai-agent-orchestrator/index.ts` |
 | status | valor `pending_approval` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/ai-agent-orchestrator/index.ts`<br>`filtra:supabase/functions/ai-agent-orchestrator/index.ts` |
 | status | valor `analyzing` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/analyze-call/index.ts` |
+| status | valor `identified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/customer-success-360/index.ts`<br>`escreve:supabase/functions/expansion-detector/index.ts`<br>`filtra:supabase/functions/expansion-detector/index.ts` |
+| status | valor `proposed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/customer-success-360/index.ts` |
+| status | valor `churned` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/customer-success-360/index.ts` |
 | status | valor `bad` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/customer-success-hub/fator-suporte.ts`<br>`escreve:supabase/functions/customer-success-hub/fator-suporte_test.ts` |
 | status | valor `unknown_xyz` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/detect-winloss-at-risk/breakdown_invariants_test.ts` |
 | status | valor `totally_unknown` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/detect-winloss-at-risk/breakdown_invariants_test.ts` |
@@ -390,9 +394,9 @@
 | status | valor `falha_envio` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/mfa-sms-code/index.ts` |
 | status | valor `Fechado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/pricing-intelligence/index.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/process-call-recording-ingest/index.ts`<br>`compara:supabase/functions/send-push-notification/index.ts` |
+| status | valor `processed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/receive-catalog-sync/index.ts`<br>`escreve:supabase/functions/receive-design-sync/index.ts`<br>`escreve:supabase/functions/receive-quote-sync/index.ts` |
 | status | valor `duplicate_ignored` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/receive-credit-decision/index.ts`<br>`escreve:supabase/functions/receive-design-sync/index.ts`<br>`escreve:supabase/functions/receive-quote-sync/index.ts`<br>`escreve:supabase/functions/receive-quote-webhook/index.ts` |
 | status | valor `pedido_nao_encontrado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/receive-credit-decision/index.ts` |
-| status | valor `processed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/receive-design-sync/index.ts`<br>`escreve:supabase/functions/receive-quote-sync/index.ts` |
 | status | valor `server_misconfigured` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/receive-quote-sync/index.ts` |
 | status | valor `invalid_signature` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/receive-quote-sync/index.ts` |
 | status | valor `invalid_json` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/receive-quote-sync/index.ts` |
@@ -555,6 +559,7 @@
 - `sales.enrichment_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `sales.whatsapp_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `sales.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `sales.deal_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `deal_stage_history.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `playbooks.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `activities.lead_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -612,8 +617,12 @@
 - `sales_enablement_assets.funnel_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `pipeline_inspection_snapshots.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `pipeline_inspection_snapshots.days_in_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `support_tickets.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `renewals.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `onboarding_journeys.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `onboarding_journeys.current_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `onboarding_steps.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `expansion_opportunities.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `report_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `scheduled_report_runs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `sequence_steps.step_order` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "efe8814830f047dce0505c4da99b53d6001ef8f2",
+  "sha": "ac54226d667b8f32162c599fac5610d22554c5dd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-09 01:25 UTC",
-  "files_total": 4202,
-  "code_files": 3814,
-  "code_lines": 545160
+  "generated_at": "2026-12-09 02:04 UTC",
+  "files_total": 4228,
+  "code_files": 3839,
+  "code_lines": 548017
  },
  "version": "1.3.2",
- "facts_hash": "922a4b90fade62b8",
+ "facts_hash": "5d7115246413f8c8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -115,7 +115,7 @@
    "test:e2e": "playwright test",
    "test:e2e:ui": "playwright test --ui",
    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 133",
+   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 131",
    "lint:fix": "eslint . --fix",
    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
    "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json}\"",
@@ -131,6 +131,8 @@
    "deps:graph": "depcruise --config .dependency-cruiser.cjs --output-type dot src supabase/functions/_shared | dot -Tsvg -o dependency-graph.svg",
    "a11y:sweep": "playwright test -c playwright.a11y.config.ts",
    "a11y:report": "A11Y_REPORT_ONLY=1 playwright test -c playwright.a11y.config.ts",
+   "a11y:ratchet": "node scripts/check-a11y-ratchet.mjs",
+   "a11y:baseline:update": "node scripts/update-a11y-baseline.mjs",
    "test:deno": "node scripts/deno-test-suite.mjs",
    "test:sql": "scripts/run-sql-tests.sh",
    "test:load": "k6 run scripts/load/k6-smoke.js",
@@ -436,10 +438,10 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1562,
-   ".ts": 1357,
-   ".sql": 810,
-   ".mjs": 75,
+   ".tsx": 1565,
+   ".ts": 1367,
+   ".sql": 820,
+   ".mjs": 77,
    ".js": 6,
    ".py": 5,
    ".cjs": 1
@@ -465,6 +467,7 @@
     "receive-quote-sync",
     "receive-design-sync",
     "receive-quote-webhook",
+    "receive-catalog-sync",
     "report-embed-public",
     "email-unsubscribe",
     "inbound-email-webhook",
@@ -32841,76 +32844,76 @@
       "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+      "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
      },
      {
       "name": "label",
       "type": "text NOT NULL CHECK (char_length(btrim(label)) BETWEEN 1 AND 40)",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+      "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
      },
      {
       "name": "prize_type",
       "type": "text NOT NULL CHECK (prize_type IN ('xp', 'power_up', 'badge'))",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+      "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
      },
      {
       "name": "prize_value",
       "type": "integer NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+      "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
      },
      {
       "name": "color",
       "type": "text NOT NULL DEFAULT '#3B82F6' CHECK (color ~ '^#[0-9a-fA-F]{6}$')",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+      "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
      },
      {
       "name": "probability",
       "type": "integer NOT NULL DEFAULT 10 CHECK (probability BETWEEN 0 AND 100)",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+      "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
      },
      {
       "name": "is_active",
       "type": "boolean NOT NULL DEFAULT true",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+      "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
      },
      {
       "name": "sort_order",
       "type": "integer NOT NULL DEFAULT 0",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+      "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
      },
      {
       "name": "created_at",
       "type": "timestamptz NOT NULL DEFAULT now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+      "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
      },
      {
       "name": "updated_at",
       "type": "timestamptz NOT NULL DEFAULT now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+      "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
      }
     ],
     "constraints": [
      "CONSTRAINT prize_wheel_prizes_value_range CHECK ( (prize_type = 'xp' AND prize_value BETWEEN 1 AND 5000) OR (prize_type = 'power_up' AND prize_value BETWEEN 2 AND 5) OR (prize_type = 'badge' AND prize_value = 1) )"
     ],
-    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -34025,7 +34028,7 @@
     "mode": "permissive",
     "using": "",
     "check": "public.is_admin_or_manager(auth.uid())",
-    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+    "src": "supabase/migrations/20261215000000_ligas_admin_pode_cadastrar.sql"
    },
    {
     "name": "Admin ou gestor edita liga",
@@ -34035,7 +34038,7 @@
     "mode": "permissive",
     "using": "public.is_admin_or_manager(auth.uid())",
     "check": "public.is_admin_or_manager(auth.uid())",
-    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+    "src": "supabase/migrations/20261215000000_ligas_admin_pode_cadastrar.sql"
    },
    {
     "name": "Admin ou gestor apaga liga vazia",
@@ -34045,7 +34048,7 @@
     "mode": "permissive",
     "using": "public.is_admin_or_manager(auth.uid()) AND NOT EXISTS ( SELECT 1 FROM public.league_members m WHERE m.league_id = leagues.id )",
     "check": "",
-    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+    "src": "supabase/migrations/20261215000000_ligas_admin_pode_cadastrar.sql"
    },
    {
     "name": "Autenticado le premios da roleta",
@@ -34055,7 +34058,7 @@
     "mode": "permissive",
     "using": "true",
     "check": "",
-    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
    },
    {
     "name": "Admin gerencia premios da roleta",
@@ -34065,7 +34068,7 @@
     "mode": "permissive",
     "using": "public.has_role(auth.uid(), 'admin'::public.app_role)",
     "check": "public.has_role(auth.uid(), 'admin'::public.app_role)",
-    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
    },
    {
     "name": "Deny all access to _internal_secrets",
@@ -44489,7 +44492,7 @@
     "function": "update_updated_at_column",
     "condition": "",
     "each": "row",
-    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
    },
    {
     "name": "set_updated_at",
@@ -48384,22 +48387,6 @@
     "body": "BEGIN REFRESH MATERIALIZED VIEW CONCURRENTLY mv_sales_performance; REFRESH MATERIALIZED VIEW CONCURRENTLY mv_monthly_revenue; REFRESH MATERIALIZED VIEW CONCURRENTLY mv_product_performance; REFRESH MATERIALIZED VIEW CONCURRENTLY mv_client_ltv; REFRESH MATERIALIZED VIEW CONCURRENTLY mv_pipeline_health; END;",
     "raises": [],
     "tables": []
-   },
-   "update_lead_score": {
-    "args": "client_id uuid",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE score INT; BEGIN SELECT (COALESCE(deal_count, 0) * 10) + (COALESCE(activity_count, 0) * 5) + (CASE WHEN last_contact > NOW() - INTERVAL '7 days' THEN 20 ELSE 0 END) INTO score FROM ( SELECT c.id, COUNT(DISTINCT d.id) as deal_count, COUNT(DISTINCT a.id) as activity_count, MAX(a.created_at) as last_contact FROM clients c LEFT JOIN deals d ON c.id = d.client_id LEFT JOIN activities a ON c.id = a.client_id WHERE c.id = client_id GROUP BY c.id ) stats; UPDATE clients SET lead_score = score WHERE id = client_id; END;",
-    "raises": [],
-    "tables": [
-     "activities",
-     "clients",
-     "deals",
-     "score"
-    ]
    },
    "bulk_update_deal_stages": {
     "args": "p_deal_ids uuid[], p_new_stage text",
@@ -53467,10 +53454,10 @@
     "args": "p_function_name text",
     "returns": "integer",
     "lang": "sql",
-    "src": "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
+    "src": "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 WHEN 'winloss-webhook-drain' THEN 60000 WHEN 'webhook-outbox-drain' THEN 60000 ELSE 5000 END;",
+    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 WHEN 'sales-dispatch' THEN 60000 WHEN 'winloss-webhook-drain' THEN 60000 WHEN 'webhook-outbox-drain' THEN 60000 ELSE 5000 END;",
     "raises": [],
     "tables": []
    },
@@ -54163,11 +54150,27 @@
      "vencidas"
     ]
    },
+   "update_lead_score": {
+    "args": "client_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE score INT; BEGIN SELECT (COALESCE(deal_count, 0) * 10) + (COALESCE(activity_count, 0) * 5) + (CASE WHEN last_contact > NOW() - INTERVAL '7 days' THEN 20 ELSE 0 END) INTO score FROM ( SELECT c.id, COUNT(DISTINCT d.id) as deal_count, COUNT(DISTINCT a.id) as activity_count, MAX(a.created_at) as last_contact FROM clients c LEFT JOIN deals d ON c.id = d.client_id LEFT JOIN activities a ON c.id = a.client_id WHERE c.id = client_id GROUP BY c.id ) stats; UPDATE clients SET lead_score = score WHERE id = client_id; END;",
+    "raises": [],
+    "tables": [
+     "activities",
+     "clients",
+     "deals",
+     "score"
+    ]
+   },
    "indice_do_premio_da_roleta": {
     "args": "p_label text, p_type text, p_value integer",
     "returns": "integer",
     "lang": "sql",
-    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql",
     "security_definer": false,
     "search_path": true,
     "body": "SELECT x.idx FROM ( SELECT p.label, p.prize_type, p.prize_value, (row_number() OVER (ORDER BY p.sort_order, p.created_at, p.id) - 1)::integer AS idx FROM public.prize_wheel_prizes p WHERE p.is_active ) x WHERE x.label = p_label AND x.prize_type = p_type AND x.prize_value = p_value ORDER BY x.idx LIMIT 1;",
@@ -54327,29 +54330,18 @@
      "pg_namespace"
     ]
    },
+   "graphql": {
+    "args": "",
+    "returns": "?",
+    "lang": "",
+    "src": "src/integrations/supabase/types.ts",
+    "security_definer": false,
+    "search_path": false,
+    "body": "",
+    "raises": [],
+    "tables": []
+   },
    "Args": {
-    "args": "",
-    "returns": "?",
-    "lang": "",
-    "src": "src/integrations/supabase/types.ts",
-    "security_definer": false,
-    "search_path": false,
-    "body": "",
-    "raises": [],
-    "tables": []
-   },
-   "Returns": {
-    "args": "",
-    "returns": "?",
-    "lang": "",
-    "src": "src/integrations/supabase/types.ts",
-    "security_definer": false,
-    "search_path": false,
-    "body": "",
-    "raises": [],
-    "tables": []
-   },
-   "SetofOptions": {
     "args": "",
     "returns": "?",
     "lang": "",
@@ -54453,72 +54445,6 @@
    "integration_trigger": [
     "manual",
     "auto"
-   ],
-   "cadence_type": [
-    "prospecting",
-    "quote_followup"
-   ],
-   "cs_survey_type": [
-    "csat",
-    "ces"
-   ],
-   "deal_status": [
-    "pending",
-    "qualified",
-    "proposal",
-    "negotiation",
-    "completed",
-    "lost"
-   ],
-   "expansion_opp_status": [
-    "identified",
-    "qualified",
-    "proposed",
-    "won",
-    "lost"
-   ],
-   "expansion_type": [
-    "upsell",
-    "cross_sell",
-    "expansion"
-   ],
-   "forecast_category": [
-    "commit",
-    "best_case",
-    "pipeline",
-    "omitted",
-    "closed"
-   ],
-   "onboarding_status": [
-    "not_started",
-    "in_progress",
-    "completed",
-    "stalled"
-   ],
-   "qbr_frequency": [
-    "monthly",
-    "quarterly",
-    "biannual",
-    "annual"
-   ],
-   "renewal_status": [
-    "upcoming",
-    "at_risk",
-    "renewed",
-    "churned",
-    "lost"
-   ],
-   "support_ticket_priority": [
-    "low",
-    "normal",
-    "high",
-    "urgent"
-   ],
-   "support_ticket_status": [
-    "open",
-    "pending",
-    "resolved",
-    "closed"
    ]
   },
   "indexes": [
@@ -61633,6 +61559,14 @@
     "unique": false,
     "where": "WHERE is_active",
     "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "name": "idx_prize_wheel_prizes_ativos",
+    "table": "prize_wheel_prizes",
+    "columns": "sort_order, created_at, id",
+    "unique": false,
+    "where": "WHERE is_active",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
    },
    {
     "name": "account_plans_account_id_key",
@@ -69089,6 +69023,12 @@
     "schedule": "7-59/5 * * * *",
     "body": "SELECT public.trigger_internal_edge_job(",
     "src": "supabase/migrations/20261208530000_webhook_outbox_generico.sql"
+   },
+   {
+    "job": "sales-dispatch-1min",
+    "schedule": "* * * * *",
+    "body": "SELECT public.trigger_internal_edge_job(",
+    "src": "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql"
    }
   ],
   "views": {
@@ -70017,6 +69957,9 @@
    "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
    "supabase/migrations/20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar.sql",
    "supabase/migrations/20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql",
+   "supabase/migrations/20261211090000_remove_reconcile_forecast_accuracy_quebrada.sql",
+   "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql",
+   "supabase/migrations/20261211110000_guard_nulo_nas_rpcs_de_gamificacao.sql",
    "supabase/migrations/20261211120000_sales_outbox_para_finance.sql",
    "supabase/migrations/20261211130000_semear_internal_secrets_p0_r1.sql",
    "supabase/migrations/20261211140000_padroes_winloss_reais.sql",
@@ -70025,6 +69968,7 @@
    "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
    "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql",
    "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql",
+   "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql",
    "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql",
    "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
    "supabase/migrations/20261214090000_limpa_territorios_de_residuo_de_teste.sql",
@@ -70032,7 +69976,13 @@
    "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql",
    "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql",
    "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql",
+   "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql",
    "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
+   "supabase/migrations/20261214150000_agenda_crons_automatizacoes_perdidas.sql",
+   "supabase/migrations/20261215000000_ligas_admin_pode_cadastrar.sql",
+   "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql",
+   "supabase/migrations/20261215000200_limpa_territorios_de_residuo_de_teste.sql",
+   "supabase/migrations/20261215000300_venda_de_orcamento_nasce_com_territorio.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
@@ -76579,6 +76529,78 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "quotes",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_items",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quotes_inbound",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_sync_inbound_log",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_conversion_audit",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "orders",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "order_items",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "order_status_events",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "report_embed_tokens",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "_internal_secrets",
     "objkind": "table",
     "roles": "anon",
@@ -76659,6 +76681,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "prize_wheel_prizes",
     "objkind": "table",
     "roles": "PUBLIC, anon",
@@ -76695,6 +76733,46 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prize_wheel_prizes",
+    "objkind": "table",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "prize_wheel_prizes",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.indice_do_premio_da_roleta",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "spin_prize_wheel",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "spin_prize_wheel",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
    },
    {
     "kind": "grant",
@@ -97556,7 +97634,9 @@
     "tables_transitive": [
      "clients"
     ],
-    "invokes_transitive": [],
+    "invokes_transitive": [
+     "publish-client-to-singu"
+    ],
     "rpc_transitive": [
      "merge_clients"
     ],
@@ -97729,6 +97809,7 @@
      "teams"
     ],
     "invokes_transitive": [
+     "publish-client-to-singu",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -97753,7 +97834,9 @@
      "audit_logs",
      "clients"
     ],
-    "invokes_transitive": [],
+    "invokes_transitive": [
+     "publish-client-to-singu"
+    ],
     "rpc_transitive": [
      "log_audit_event",
      "merge_clients"
@@ -97862,6 +97945,7 @@
      "xp_history"
     ],
     "invokes_transitive": [
+     "publish-client-to-singu",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -98699,6 +98783,7 @@
     ],
     "invokes_transitive": [
      "process-race-event",
+     "publish-client-to-singu",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -98816,6 +98901,7 @@
      "teams"
     ],
     "invokes_transitive": [
+     "publish-client-to-singu",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -99008,6 +99094,7 @@
     "invokes_transitive": [
      "ai-email-composer",
      "behavioral-analysis",
+     "publish-client-to-singu",
      "semantic-index-entity",
      "send-transactional-email"
     ],
@@ -99168,6 +99255,7 @@
      "call_question_analysis",
      "call_questions",
      "call_recordings",
+     "call_sentiment_summary",
      "call_sentiment_timeline",
      "coaching_actions",
      "committee_coverage_history",
@@ -99204,7 +99292,7 @@
      "get_current_salesperson_id",
      "search_call_library"
     ],
-    "deps_count": 103
+    "deps_count": 104
    },
    {
     "path": "/corrida/espectador/:seasonId, /race-arena/spectator/:seasonId",
@@ -99640,6 +99728,7 @@
     ],
     "invokes_transitive": [
      "process-race-event",
+     "publish-client-to-singu",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -99701,6 +99790,7 @@
      "xp_history"
     ],
     "invokes_transitive": [
+     "publish-client-to-singu",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -100111,6 +100201,7 @@
     "invokes_transitive": [
      "dialer-queue-builder",
      "enrich-lead",
+     "publish-client-to-singu",
      "semantic-index-entity",
      "twilio-click-to-call"
     ],
@@ -100145,6 +100236,7 @@
      "create-stagnant-tasks",
      "next-best-action",
      "process-race-event",
+     "publish-client-to-singu",
      "semantic-index-entity"
     ],
     "rpc_transitive": [
@@ -100167,12 +100259,12 @@
     "file": "src/pages/Territorios.tsx",
     "component": "Territorios",
     "tables_transitive": [
-     "sales_territories",
+     "territories",
      "territory_history"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 12
    },
    {
     "path": "/top-produtos",
@@ -100215,6 +100307,7 @@
     "invokes_transitive": [
      "ai-email-composer",
      "process-race-event",
+     "publish-client-to-singu",
      "semantic-index-entity",
      "send-multichannel-message",
      "send-transactional-email"
@@ -103127,7 +103220,8 @@
     "tables": [
      "_internal_secrets",
      "cadence_tasks",
-     "sales"
+     "sales",
+     "salesperson_preferences"
     ],
     "env": [
      "SUPABASE_SERVICE_ROLE_KEY",
@@ -103230,6 +103324,28 @@
     ],
     "side_effects": [
      "invoke("
+    ],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
+    "name": "publish-client-to-singu",
+    "file": "supabase/functions/publish-client-to-singu/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [],
+    "env": [
+     "SINGU_API_KEY",
+     "SINGU_API_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "Ponte de cadastro de cliente: Champions -> Singu (fonte da verdade). O Singu (pgxfvjmuubtbowutlide) e o cadastro oficial de empresas e contatos do ecossistema; o ERP Promo Gifts e a fonte dos produtos. O Champions guarda apenas o que e dele (deals, forecast, CS, gamificacao). Ate aqui o `clientServi …",
+    "errors": [],
+    "side_effects": [
+     "notify"
     ],
     "webhook_events": [],
     "idempotency": false
@@ -103392,6 +103508,27 @@
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
+   },
+   {
+    "name": "receive-catalog-sync",
+    "file": "supabase/functions/receive-catalog-sync/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "PÚBLICA (verify_jwt=false em config.toml)",
+    "tables": [
+     "products"
+    ],
+    "env": [
+     "CATALOG_SYNC_WEBHOOK_SECRET"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "receive-catalog-sync — espelho do catalogo do Promo Gifts V4 no Champions. Fonte da verdade dos produtos e das tecnicas de personalizacao e o ERP Promo Gifts V4 (doufsxqlfjyuvxuezpln). O Champions so replica, exatamente como o Singu ja faz em `sync-product-catalog`: sem isso a tela de produtos e a r …",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": true
    },
    {
     "name": "receive-credit-decision",
@@ -104400,8 +104537,9 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "JWT do usuário",
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "_internal_secrets",
      "forecast_snapshots",
      "sales",
      "stage_probabilities"
@@ -104522,8 +104660,8 @@
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "sales",
-     "sales_territories",
-     "salespeople_public"
+     "salespeople_public",
+     "territories"
     ],
     "env": [
      "SUPABASE_SERVICE_ROLE_KEY",
@@ -106807,7 +106945,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1402,
+  "components_count": 1407,
   "hooks": [
    {
     "name": "useContacts",
@@ -107783,6 +107921,10 @@
    },
    {
     "name": "useAnalyzeSentiment",
+    "file": "src/hooks/conversational/useSentimentTimeline.ts"
+   },
+   {
+    "name": "useCallSentimentSummary",
     "file": "src/hooks/conversational/useSentimentTimeline.ts"
    },
    {
@@ -110838,7 +110980,7 @@
   {
    "module": "(raiz)",
    "files": 9,
-   "lines": 1275,
+   "lines": 1283,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -110918,8 +111060,8 @@
   },
   {
    "module": "scripts",
-   "files": 100,
-   "lines": 24767,
+   "files": 102,
+   "lines": 25015,
    "tables": [
     "a",
     "achievements",
@@ -110998,11 +111140,11 @@
    ],
    "docs": [
     "automation.mjs: !/usr/bin/env node",
+    "check-a11y-ratchet.mjs: !/usr/bin/env node",
     "check-bundle-budget.mjs: !/usr/bin/env node",
     "check-coverage-ladder.mjs: !/usr/bin/env node",
     "check-coverage-ratchet.mjs: !/usr/bin/env node",
-    "check-data-layer.mjs: !/usr/bin/env node",
-    "check-deno-types.mjs: !/usr/bin/env node"
+    "check-data-layer.mjs: !/usr/bin/env node"
    ],
    "deps": [
     "#",
@@ -111048,6 +111190,7 @@
     "scripts/automation.mjs",
     "scripts/automation.unit.mjs",
     "scripts/bundle-edge-functions.ts",
+    "scripts/check-a11y-ratchet.mjs",
     "scripts/check-bundle-budget.mjs",
     "scripts/check-coverage-ladder.mjs",
     "scripts/check-coverage-ratchet.mjs",
@@ -111086,6 +111229,7 @@
     "scripts/smoke-target-backend.ts",
     "scripts/smokeTargetHelpers.ts",
     "scripts/sql-coverage-matrix.mjs",
+    "scripts/update-a11y-baseline.mjs",
     "scripts/update-coverage-baseline.mjs",
     "scripts/update-typecheck-baseline.mjs",
     "scripts/verify-quote-to-sale-invariants.ts",
@@ -111122,9 +111266,7 @@
     "scripts/graphify/multigraph.mjs",
     "scripts/graphify/multigraph.test.mjs",
     "scripts/graphify/reconcile-catalog.mjs",
-    "scripts/graphify/static-contracts.mjs",
-    "scripts/graphify/static-contracts.test.mjs",
-    "scripts/graphify/verify-output.mjs"
+    "scripts/graphify/static-contracts.mjs"
    ]
   },
   {
@@ -111164,8 +111306,8 @@
   },
   {
    "module": "src/components",
-   "files": 1402,
-   "lines": 215358,
+   "files": 1407,
+   "lines": 215656,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -111503,8 +111645,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 656,
-   "lines": 78341,
+   "files": 657,
+   "lines": 78418,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -111548,6 +111690,7 @@
     "call_questions",
     "call_recording_ingest_jobs",
     "call_recordings",
+    "call_sentiment_summary",
     "call_sentiment_timeline",
     "category_metrics",
     "challenge_progress",
@@ -111711,7 +111854,6 @@
     "sales_enablement_assets",
     "sales_goals",
     "sales_streaks",
-    "sales_territories",
     "sales_with_markup",
     "salespeople",
     "salespeople_public",
@@ -112168,7 +112310,7 @@
   {
    "module": "src/pages",
    "files": 219,
-   "lines": 50633,
+   "lines": 50642,
    "tables": [
     "achievements",
     "activities",
@@ -112403,7 +112545,7 @@
   {
    "module": "src/services",
    "files": 9,
-   "lines": 1370,
+   "lines": 1405,
    "tables": [
     "achievements",
     "activities",
@@ -112421,7 +112563,7 @@
    "exports": [
     "biService.ts: biService",
     "callFeedbackService.ts: callFeedbackService",
-    "clientService.ts: ClientSortKey, ClientsPageQuery, ClientsPage, clientService",
+    "clientService.ts: ClientSortKey, ClientsPageQuery, ClientsPage, ClientImportReport, clientService",
     "comboService.ts: COMBO_TIERS, comboService",
     "knownDeviceService.ts: knownDeviceService",
     "salesService.ts: SalesSortKey, SalesPageQuery, SalesListFilters, salesService"
@@ -112596,8 +112738,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 396,
-   "lines": 76101,
+   "files": 403,
+   "lines": 77104,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -112743,11 +112885,11 @@
     "sales",
     "sales_goals",
     "sales_outbox",
-    "sales_territories",
     "salespeople",
     "salespeople_public",
     "salesperson_coaching_aggregates",
     "salesperson_custom_field_values",
+    "salesperson_preferences",
     "scheduled_report_runs",
     "scheduled_reports",
     "scheduled_sends",
@@ -112776,6 +112918,7 @@
     "team_custom_fields",
     "team_members",
     "teams",
+    "territories",
     "twilio_call_sessions",
     "user_app_settings",
     "user_roles",
@@ -112951,8 +113094,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 783,
-   "lines": 69197,
+   "files": 793,
+   "lines": 70376,
    "tables": [
     "user_permissions_cache"
    ],
@@ -113235,6 +113378,7 @@
      "supabase/functions/semantic-reindex-batch/index.ts",
      "supabase/functions/send-alert-notifications/index.ts",
      "supabase/functions/send-time-optimizer/index.ts",
+     "supabase/functions/snapshot-forecast/index.ts",
      "supabase/functions/supply-dispatch/index.ts",
      "supabase/functions/wal-health-alert/index.ts",
      "supabase/functions/webhook-outbox-drain/index.ts",
@@ -113938,6 +114082,11 @@
     ],
     "upsert": [
      "supabase/functions/process-call-recording-ingest/index.ts"
+    ]
+   },
+   "call_sentiment_summary": {
+    "select": [
+     "src/hooks/conversational/useSentimentTimeline.ts"
     ]
    },
    "call_sentiment_timeline": {
@@ -115756,6 +115905,9 @@
     ],
     "update": [
      "src/hooks/useProducts.ts"
+    ],
+    "upsert": [
+     "supabase/functions/receive-catalog-sync/index.ts"
     ]
    },
    "progressive_goals": {
@@ -116568,12 +116720,6 @@
      "src/hooks/useEligibleBonuses.ts"
     ]
    },
-   "sales_territories": {
-    "select": [
-     "src/hooks/useTerritories.ts",
-     "supabase/functions/territory-optimization/index.ts"
-    ]
-   },
    "sales_with_markup": {
     "select": [
      "src/hooks/bi/useCriticalMarkupSales.ts",
@@ -116777,7 +116923,8 @@
     "select": [
      "src/components/cadences/ContactRulesDialog.tsx",
      "src/hooks/sales/useContactFrequencyRules.ts",
-     "src/hooks/sales/useSalespersonPreferences.ts"
+     "src/hooks/sales/useSalespersonPreferences.ts",
+     "supabase/functions/process-cadence-tasks/index.ts"
     ],
     "upsert": [
      "src/components/cadences/ContactRulesDialog.tsx",
@@ -117345,7 +117492,9 @@
    },
    "territories": {
     "select": [
-     "src/hooks/sales/useTerritoryOptions.ts"
+     "src/hooks/sales/useTerritoryOptions.ts",
+     "src/hooks/useTerritories.ts",
+     "supabase/functions/territory-optimization/index.ts"
     ]
    },
    "territory_history": {
@@ -118158,6 +118307,15 @@
     "talk_ratio_seller",
     "title",
     "transcript"
+   ],
+   "call_sentiment_summary": [
+    "avg_score",
+    "avg_score_client",
+    "avg_score_salesperson",
+    "negative_count",
+    "positive_count",
+    "recording_id",
+    "segments_count"
    ],
    "call_sentiment_timeline": [
     "end_sec",
@@ -119363,15 +119521,6 @@
     "longest_streak",
     "salesperson_id"
    ],
-   "sales_territories": [
-    "current_owner_id",
-    "id",
-    "is_contested",
-    "territory_name",
-    "territory_type",
-    "total_deals",
-    "total_revenue"
-   ],
    "sales_with_markup": [
     "amount",
     "client_name",
@@ -119705,8 +119854,12 @@
     "name"
    ],
    "territories": [
+    "conquered_at",
+    "current_owner_id",
     "id",
-    "name"
+    "name",
+    "total_deals",
+    "total_revenue"
    ],
    "territory_history": [
     "territory_id"
@@ -120048,6 +120201,9 @@
    ],
    "CAMPAIGN_ALERT_LOOKBACK_DAYS": [
     "supabase/functions/campaign-health-alert/index.ts"
+   ],
+   "CATALOG_SYNC_WEBHOOK_SECRET": [
+    "supabase/functions/receive-catalog-sync/index.ts"
    ],
    "CI": [
     "playwright.a11y.config.ts",
@@ -120404,6 +120560,12 @@
    ],
    "SENTRY_PROJECT": [
     "vite.config.ts"
+   ],
+   "SINGU_API_KEY": [
+    "supabase/functions/publish-client-to-singu/index.ts"
+   ],
+   "SINGU_API_URL": [
+    "supabase/functions/publish-client-to-singu/index.ts"
    ],
    "SLACK_ALERT_WEBHOOK_URL": [
     "supabase/functions/_shared/alert-escalation.ts"
@@ -121853,6 +122015,9 @@
    "process-race-event": [
     "src/hooks/race/useRaceTrigger.ts"
    ],
+   "publish-client-to-singu": [
+    "src/services/clientService.ts"
+   ],
    "purchase-intelligence-forecast": [
     "src/hooks/purchase-intelligence/usePurchaseIntelligence.ts"
    ],
@@ -122221,6 +122386,7 @@
    "race_user_preferences",
    "report_executions",
    "report_schedules",
+   "sales_territories",
    "salesperson_performance_telemetry",
    "sdr_performance_settings",
    "session_activity",
@@ -123071,6 +123237,11 @@
     "file": "src/components/conversational/meetingSummaryHelpers.ts",
     "name": "Sentiment",
     "values": "positive | neutral | negative | mixed"
+   },
+   {
+    "file": "src/components/conversational/resumoSentimento.ts",
+    "name": "TomDoSentimento",
+    "values": "positivo | neutro | negativo | sem_dados"
    },
    {
     "file": "src/components/conversational/coaching/coachingHelpers.ts",
@@ -124118,6 +124289,11 @@
     "values": "briefing | chat | proactive_nudge"
    },
    {
+    "file": "supabase/functions/process-cadence-tasks/frequencia.ts",
+    "name": "MotivoDeBloqueio",
+    "values": "quiet_hours | limite_do_dia | intervalo_minimo"
+   },
+   {
     "file": "supabase/functions/ranking-api/time.ts",
     "name": "PapelNoTime",
     "values": "sdr | closer | hybrid"
@@ -124516,6 +124692,10 @@
    {
     "file": "scripts/lib/seguranca-processo.mjs",
     "msg": "comando nao encontrado no PATH: "
+   },
+   {
+    "file": "scripts/load/k6-smoke.js",
+    "msg": "missing K6_ANON_KEY (chave publishable do projeto alvo)"
    },
    {
     "file": "scripts/maintenance/lib.mjs",
@@ -127099,11 +127279,15 @@
    },
    {
     "file": "src/pages/ImportExport.tsx",
+    "msg": "${report.published} cadastrados no Singu, ${report.failed} falharam, ${report.skipped} ignorados"
+   },
+   {
+    "file": "src/pages/ImportExport.tsx",
     "msg": "Arquivo vazio ou inválido"
    },
    {
     "file": "src/pages/ImportExport.tsx",
-    "msg": "Erro ao importar dados"
+    "msg": "Erro ao publicar cadastro no Singu"
    },
    {
     "file": "src/pages/ImportExport.tsx",
@@ -127200,6 +127384,10 @@
    {
     "file": "src/pages/admin/WebhookTimelinePage.tsx",
     "msg": ";\nimport {\n  useWebhookTimeline,\n  type TimelineItem,\n  type TimelineSource,\n} from "
+   },
+   {
+    "file": "src/services/clientService.ts",
+    "msg": "Resposta inválida da ponte de cadastro (publish-client-to-singu)"
    },
    {
     "file": "supabase/functions/_shared/ai-gateway.ts",
@@ -128498,6 +128686,10 @@
     "msg": ",\n      "
    },
    {
+    "file": "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql",
+    "msg": " THEN 60000\n    WHEN "
+   },
+   {
     "file": "tests/migrations/canonical_hardening_contract_test.ts",
     "msg": ",\n  ];\n  for (const endpoint of endpoints) {\n    assertMatch(sql, new RegExp("
    },
@@ -128925,6 +129117,10 @@
    },
    {
     "file": "supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/migrations/20261215000300_venda_de_orcamento_nasce_com_territorio.sql",
     "value": "admin"
    }
   ],
@@ -130970,6 +131166,30 @@
     "text": "* Prazo de cada passo. Passo com dado inválido fica de fora (sem agenda). */"
    },
    {
+    "file": "supabase/functions/process-cadence-tasks/frequencia.ts",
+    "text": "intervalo mínimo e nada disso valia. Este módulo concentra a decisão pura —"
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/frequencia.ts",
+    "text": "* Intervalo mínimo, em minutos, entre dois envios ao mesmo contato. */"
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/frequencia.ts",
+    "text": "Tetos em zero significam \"sem limite\" — não bloqueiam, senão o vendedor"
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/index.ts",
+    "text": "leu: janela silenciosa, teto diário e intervalo mínimo não valiam nada."
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/index.ts",
+    "text": "Qualquer falha aqui libera o envio (fail-open) — a cadência não pode parar"
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/index.ts",
+    "text": "Sete dias cobrem o teto diário (hoje) e o intervalo mínimo entre envios"
+   },
+   {
     "file": "supabase/functions/process-call-recording-ingest/index.ts",
     "text": "Validação mínima defensiva — dados vêm de cliente autenticado, mas nunca confiar."
    },
@@ -130980,6 +131200,10 @@
    {
     "file": "supabase/functions/process-race-event/index.ts",
     "text": "vendas antigas não pode farmar boosts sem nova sequência."
+   },
+   {
+    "file": "supabase/functions/publish-client-to-singu/index.ts",
+    "text": "apenas o que e dele (deals, forecast, CS, gamificacao). Ate aqui o"
    },
    {
     "file": "supabase/functions/purchase-intelligence-forecast/index.ts",
@@ -131004,6 +131228,10 @@
    {
     "file": "supabase/functions/race-commentary/index.ts",
     "text": "Segunda camada: limite por usuário (IP é spoofável e compartilhado em NAT)."
+   },
+   {
+    "file": "supabase/functions/receive-catalog-sync/index.ts",
+    "text": "`scripts/lint-input-validation.ts` exige esta checagem explicita."
    },
    {
     "file": "supabase/functions/receive-design-sync/mapping.ts",
@@ -131032,6 +131260,18 @@
    {
     "file": "supabase/functions/receive-quote-webhook/index.ts",
     "text": "── Upload de PDF com limite ──────────────────────────────"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.ts",
+    "text": "* Regra que vale a pena entender antes de mexer: **status desconhecido não tem"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.ts",
+    "text": "erro de validação. Se ele caísse num padrão permissivo, o efeito seria"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.ts",
+    "text": "para algo que o banco conta como ganho — receita, comissão e ranking inflados"
    },
    {
     "file": "supabase/functions/recompute-stage-baselines/index.ts",
@@ -146808,6 +147048,11 @@
     "value": "200"
    },
    {
+    "file": "src/components/conversational/resumoSentimento.ts",
+    "name": "LIMIAR_TOM",
+    "value": "0.15"
+   },
+   {
     "file": "src/components/dashboard/FuturisticSpeedometerDashboard.tsx",
     "name": "ALL_SALESPEOPLE",
     "value": "'__all__'"
@@ -147923,6 +148168,21 @@
     "value": "20"
    },
    {
+    "file": "supabase/functions/publish-client-to-singu/index.ts",
+    "name": "SINGU_TIMEOUT_MS",
+    "value": "15"
+   },
+   {
+    "file": "supabase/functions/publish-client-to-singu/index.ts",
+    "name": "MAX_RECORDS",
+    "value": "2"
+   },
+   {
+    "file": "supabase/functions/publish-client-to-singu/index.ts",
+    "name": "CONCURRENCY",
+    "value": "5"
+   },
+   {
     "file": "supabase/functions/qbr-scheduler/agenda-event.ts",
     "name": "QBR_EVENT_TYPE",
     "value": "\"meeting\""
@@ -147941,6 +148201,16 @@
     "file": "supabase/functions/ranking-api/time_test.ts",
     "name": "SDR",
     "value": "'sdr-1'"
+   },
+   {
+    "file": "supabase/functions/receive-catalog-sync/index.ts",
+    "name": "MAX_BODY_BYTES",
+    "value": "1024"
+   },
+   {
+    "file": "supabase/functions/receive-catalog-sync/index.ts",
+    "name": "MAX_PRODUCTS",
+    "value": "2"
    },
    {
     "file": "supabase/functions/receive-credit-decision/contract.ts",
@@ -159901,6 +160171,18 @@
    {
     "file": "supabase/functions/process-cadence-tasks/index.ts",
     "field": "status",
+    "value": "skipped",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/index.ts",
+    "field": "status",
+    "value": "skipped",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/index.ts",
+    "field": "status",
     "value": "completed",
     "kind": "escreve"
    },
@@ -159962,6 +160244,12 @@
     "file": "supabase/functions/process-cadence-tasks/index.ts",
     "field": "status",
     "value": "pending",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/process-cadence-tasks/index.ts",
+    "field": "status",
+    "value": "completed",
     "kind": "filtra"
    },
    {
@@ -160211,6 +160499,12 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/receive-catalog-sync/index.ts",
+    "field": "status",
+    "value": "processed",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/receive-credit-decision/index.ts",
     "field": "status",
     "value": "duplicate_ignored",
@@ -160454,6 +160748,12 @@
     "file": "supabase/functions/receive-quote-webhook/index.ts",
     "field": "status",
     "value": "processing",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/index.ts",
+    "field": "status",
+    "value": "failed",
     "kind": "escreve"
    },
    {
@@ -165391,6 +165691,10 @@
    {
     "file": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
     "line": "now() + interval '1 hour', 'prize_wheel'"
+   },
+   {
+    "file": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql",
+    "line": "now() + interval '1 hour', 'prize_wheel'"
    }
   ],
   "percents": [
@@ -168717,6 +169021,26 @@
     "name": "passa o recordingId para o hook e troca o rotulo do escopo"
    },
    {
+    "file": "src/components/conversational/ResumoSentimentoLigacao.test.tsx",
+    "name": "ResumoSentimentoLigacao"
+   },
+   {
+    "file": "src/components/conversational/ResumoSentimentoLigacao.test.tsx",
+    "name": "não renderiza nada sem janelas analisadas"
+   },
+   {
+    "file": "src/components/conversational/ResumoSentimentoLigacao.test.tsx",
+    "name": "mostra médias geral/cliente/vendedor e o percentual de janelas"
+   },
+   {
+    "file": "src/components/conversational/ResumoSentimentoLigacao.test.tsx",
+    "name": "mostra traço quando um lado da conversa não tem score"
+   },
+   {
+    "file": "src/components/conversational/ResumoSentimentoLigacao.test.tsx",
+    "name": "avisa quando a consulta falha"
+   },
+   {
     "file": "src/components/conversational/intentHelpers.test.ts",
     "name": "derivarIntents — intents a partir do banco, sem instante inventado"
    },
@@ -168787,6 +169111,34 @@
    {
     "file": "src/components/conversational/intentHelpers.test.ts",
     "name": "mencao com battle card mas sem instante nao vence a que tem instante"
+   },
+   {
+    "file": "src/components/conversational/resumoSentimento.test.ts",
+    "name": "tomDoScore"
+   },
+   {
+    "file": "src/components/conversational/resumoSentimento.test.ts",
+    "name": "classifica pelos limiares"
+   },
+   {
+    "file": "src/components/conversational/resumoSentimento.test.ts",
+    "name": "sem valor é sem_dados"
+   },
+   {
+    "file": "src/components/conversational/resumoSentimento.test.ts",
+    "name": "formatarScore"
+   },
+   {
+    "file": "src/components/conversational/resumoSentimento.test.ts",
+    "name": "põe sinal nos positivos e traço quando não há valor"
+   },
+   {
+    "file": "src/components/conversational/resumoSentimento.test.ts",
+    "name": "percentualDeJanelas"
+   },
+   {
+    "file": "src/components/conversational/resumoSentimento.test.ts",
+    "name": "arredonda e protege divisão por zero"
    },
    {
     "file": "src/components/conversational/coaching/coachingHelpers.test.ts",
@@ -170402,7 +170754,7 @@
    },
    {
     "file": "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
-    "name": "avisa que as regras ainda não são aplicadas automaticamente"
+    "name": "avisa que as regras são aplicadas automaticamente no envio"
    },
    {
     "file": "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
@@ -170615,6 +170967,30 @@
    {
     "file": "src/components/tasks/CreateTaskDialog.test.tsx",
     "name": "sem pré-preenchimento os campos nascem vazios"
+   },
+   {
+    "file": "src/components/territories/TerritoriesBoard.test.tsx",
+    "name": "TerritoriesBoard"
+   },
+   {
+    "file": "src/components/territories/TerritoriesBoard.test.tsx",
+    "name": "mostra erro de carga em vez de "
+   },
+   {
+    "file": "src/components/territories/TerritoriesBoard.test.tsx",
+    "name": "mostra "
+   },
+   {
+    "file": "src/components/territories/TerritoriesBoard.test.tsx",
+    "name": "não afirma "
+   },
+   {
+    "file": "src/components/territories/TerritoriesBoard.test.tsx",
+    "name": "mostra erro do histórico em vez de "
+   },
+   {
+    "file": "src/components/territories/TerritoriesBoard.test.tsx",
+    "name": "mostra "
    },
    {
     "file": "src/components/vendedor/EligibleBonusesCard.test.tsx",
@@ -171587,6 +171963,26 @@
    {
     "file": "src/hooks/useSyncedSetting.test.tsx",
     "name": "reset limpa o cache local e apaga a preferencia no servidor"
+   },
+   {
+    "file": "src/hooks/useTerritories.test.ts",
+    "name": "mapearTerritorio"
+   },
+   {
+    "file": "src/hooks/useTerritories.test.ts",
+    "name": "expoe territories.name como territory_name da tela"
+   },
+   {
+    "file": "src/hooks/useTerritories.test.ts",
+    "name": "zera metrica nula em vez de renderizar null no cartao"
+   },
+   {
+    "file": "src/hooks/useTerritories.test.ts",
+    "name": "territorio sem dono vira owner null e nao undefined"
+   },
+   {
+    "file": "src/hooks/useTerritories.test.ts",
+    "name": "preserva o id da tabela canonica, que e o que o historico filtra"
    },
    {
     "file": "src/hooks/useTheme.test.tsx",
@@ -177537,6 +177933,46 @@
     "name": "V4 sem correlation_key retorna 400"
    },
    {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+    "name": "mapeia cada status externo conhecido para o interno esperado"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+    "name": "expirada nao vira ganho — o caso que custa receita e comissao"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+    "name": "aceita variacao de caixa e espaco em volta, como o parceiro manda"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+    "name": "status desconhecido devolve null, nao um valor padrao"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+    "name": "status desconhecido nao escorrega para draft nem para lead"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+    "name": "string vazia e status so de espaco tambem sao recusados"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+    "name": "nenhum status externo desconhecido produz status de ganho"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+    "name": "todo status interno tem status de pipeline"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+    "name": "a lista publicada bate com o mapa"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+    "name": "PIPELINE_STATUS_MAP cobre exatamente os status internos conhecidos"
+   },
+   {
     "file": "supabase/functions/supply-dispatch/contract.test.ts",
     "name": "assinatura HMAC confere com vetor conhecido"
    },
@@ -179965,6 +180401,10 @@
     "call": "notify"
    },
    {
+    "file": "src/services/clientService.ts",
+    "call": "invoke("
+   },
+   {
     "file": "supabase/functions/_shared/canonical-hardening_contract_test.ts",
     "call": "notify"
    },
@@ -180095,6 +180535,10 @@
    {
     "file": "supabase/functions/process-scheduled-sends/index.ts",
     "call": "invoke("
+   },
+   {
+    "file": "supabase/functions/publish-client-to-singu/index.ts",
+    "call": "notify"
    },
    {
     "file": "supabase/functions/sdr-consecutive-alerts/index.ts",
@@ -181388,7 +181832,7 @@
     "mode": "permissive",
     "using": "",
     "check": "public.is_admin_or_manager(auth.uid())",
-    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+    "src": "supabase/migrations/20261215000000_ligas_admin_pode_cadastrar.sql"
    },
    {
     "name": "Admin ou gestor edita liga",
@@ -181398,7 +181842,7 @@
     "mode": "permissive",
     "using": "public.is_admin_or_manager(auth.uid())",
     "check": "public.is_admin_or_manager(auth.uid())",
-    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+    "src": "supabase/migrations/20261215000000_ligas_admin_pode_cadastrar.sql"
    },
    {
     "name": "Admin ou gestor apaga liga vazia",
@@ -181408,7 +181852,7 @@
     "mode": "permissive",
     "using": "public.is_admin_or_manager(auth.uid()) AND NOT EXISTS ( SELECT 1 FROM public.league_members m WHERE m.league_id = leagues.id )",
     "check": "",
-    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+    "src": "supabase/migrations/20261215000000_ligas_admin_pode_cadastrar.sql"
    },
    {
     "name": "Autenticado le premios da roleta",
@@ -181418,7 +181862,7 @@
     "mode": "permissive",
     "using": "true",
     "check": "",
-    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
    },
    {
     "name": "Admin gerencia premios da roleta",
@@ -181428,7 +181872,7 @@
     "mode": "permissive",
     "using": "public.has_role(auth.uid(), 'admin'::public.app_role)",
     "check": "public.has_role(auth.uid(), 'admin'::public.app_role)",
-    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
    },
    {
     "name": "Deny all access to _internal_secrets",
@@ -191852,7 +192296,7 @@
     "function": "update_updated_at_column",
     "condition": "",
     "each": "row",
-    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
    },
    {
     "name": "set_updated_at",
@@ -195747,22 +196191,6 @@
     "body": "BEGIN REFRESH MATERIALIZED VIEW CONCURRENTLY mv_sales_performance; REFRESH MATERIALIZED VIEW CONCURRENTLY mv_monthly_revenue; REFRESH MATERIALIZED VIEW CONCURRENTLY mv_product_performance; REFRESH MATERIALIZED VIEW CONCURRENTLY mv_client_ltv; REFRESH MATERIALIZED VIEW CONCURRENTLY mv_pipeline_health; END;",
     "raises": [],
     "tables": []
-   },
-   "update_lead_score": {
-    "args": "client_id uuid",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE score INT; BEGIN SELECT (COALESCE(deal_count, 0) * 10) + (COALESCE(activity_count, 0) * 5) + (CASE WHEN last_contact > NOW() - INTERVAL '7 days' THEN 20 ELSE 0 END) INTO score FROM ( SELECT c.id, COUNT(DISTINCT d.id) as deal_count, COUNT(DISTINCT a.id) as activity_count, MAX(a.created_at) as last_contact FROM clients c LEFT JOIN deals d ON c.id = d.client_id LEFT JOIN activities a ON c.id = a.client_id WHERE c.id = client_id GROUP BY c.id ) stats; UPDATE clients SET lead_score = score WHERE id = client_id; END;",
-    "raises": [],
-    "tables": [
-     "activities",
-     "clients",
-     "deals",
-     "score"
-    ]
    },
    "bulk_update_deal_stages": {
     "args": "p_deal_ids uuid[], p_new_stage text",
@@ -200830,10 +201258,10 @@
     "args": "p_function_name text",
     "returns": "integer",
     "lang": "sql",
-    "src": "supabase/migrations/20261208530000_webhook_outbox_generico.sql",
+    "src": "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 WHEN 'winloss-webhook-drain' THEN 60000 WHEN 'webhook-outbox-drain' THEN 60000 ELSE 5000 END;",
+    "body": "SELECT CASE p_function_name WHEN 'semantic-reindex-batch' THEN 120000 WHEN 'process-call-recording-ingest' THEN 60000 WHEN 'cron-failure-alerter' THEN 60000 WHEN 'wal-health-alert' THEN 60000 WHEN 'send-alert-notifications' THEN 60000 WHEN 'access-denied-alerts' THEN 60000 WHEN 'supply-dispatch' THEN 60000 WHEN 'credit-dispatch' THEN 60000 WHEN 'sales-dispatch' THEN 60000 WHEN 'winloss-webhook-drain' THEN 60000 WHEN 'webhook-outbox-drain' THEN 60000 ELSE 5000 END;",
     "raises": [],
     "tables": []
    },
@@ -201526,11 +201954,27 @@
      "vencidas"
     ]
    },
+   "update_lead_score": {
+    "args": "client_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE score INT; BEGIN SELECT (COALESCE(deal_count, 0) * 10) + (COALESCE(activity_count, 0) * 5) + (CASE WHEN last_contact > NOW() - INTERVAL '7 days' THEN 20 ELSE 0 END) INTO score FROM ( SELECT c.id, COUNT(DISTINCT d.id) as deal_count, COUNT(DISTINCT a.id) as activity_count, MAX(a.created_at) as last_contact FROM clients c LEFT JOIN deals d ON c.id = d.client_id LEFT JOIN activities a ON c.id = a.client_id WHERE c.id = client_id GROUP BY c.id ) stats; UPDATE clients SET lead_score = score WHERE id = client_id; END;",
+    "raises": [],
+    "tables": [
+     "activities",
+     "clients",
+     "deals",
+     "score"
+    ]
+   },
    "indice_do_premio_da_roleta": {
     "args": "p_label text, p_type text, p_value integer",
     "returns": "integer",
     "lang": "sql",
-    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql",
     "security_definer": false,
     "search_path": true,
     "body": "SELECT x.idx FROM ( SELECT p.label, p.prize_type, p.prize_value, (row_number() OVER (ORDER BY p.sort_order, p.created_at, p.id) - 1)::integer AS idx FROM public.prize_wheel_prizes p WHERE p.is_active ) x WHERE x.label = p_label AND x.prize_type = p_type AND x.prize_value = p_value ORDER BY x.idx LIMIT 1;",
@@ -201690,29 +202134,18 @@
      "pg_namespace"
     ]
    },
+   "graphql": {
+    "args": "",
+    "returns": "?",
+    "lang": "",
+    "src": "src/integrations/supabase/types.ts",
+    "security_definer": false,
+    "search_path": false,
+    "body": "",
+    "raises": [],
+    "tables": []
+   },
    "Args": {
-    "args": "",
-    "returns": "?",
-    "lang": "",
-    "src": "src/integrations/supabase/types.ts",
-    "security_definer": false,
-    "search_path": false,
-    "body": "",
-    "raises": [],
-    "tables": []
-   },
-   "Returns": {
-    "args": "",
-    "returns": "?",
-    "lang": "",
-    "src": "src/integrations/supabase/types.ts",
-    "security_definer": false,
-    "search_path": false,
-    "body": "",
-    "raises": [],
-    "tables": []
-   },
-   "SetofOptions": {
     "args": "",
     "returns": "?",
     "lang": "",
@@ -201816,72 +202249,6 @@
    "integration_trigger": [
     "manual",
     "auto"
-   ],
-   "cadence_type": [
-    "prospecting",
-    "quote_followup"
-   ],
-   "cs_survey_type": [
-    "csat",
-    "ces"
-   ],
-   "deal_status": [
-    "pending",
-    "qualified",
-    "proposal",
-    "negotiation",
-    "completed",
-    "lost"
-   ],
-   "expansion_opp_status": [
-    "identified",
-    "qualified",
-    "proposed",
-    "won",
-    "lost"
-   ],
-   "expansion_type": [
-    "upsell",
-    "cross_sell",
-    "expansion"
-   ],
-   "forecast_category": [
-    "commit",
-    "best_case",
-    "pipeline",
-    "omitted",
-    "closed"
-   ],
-   "onboarding_status": [
-    "not_started",
-    "in_progress",
-    "completed",
-    "stalled"
-   ],
-   "qbr_frequency": [
-    "monthly",
-    "quarterly",
-    "biannual",
-    "annual"
-   ],
-   "renewal_status": [
-    "upcoming",
-    "at_risk",
-    "renewed",
-    "churned",
-    "lost"
-   ],
-   "support_ticket_priority": [
-    "low",
-    "normal",
-    "high",
-    "urgent"
-   ],
-   "support_ticket_status": [
-    "open",
-    "pending",
-    "resolved",
-    "closed"
    ]
   },
   "db_raises": [
@@ -204192,6 +204559,10 @@
     "limit": "200"
    },
    {
+    "file": "supabase/functions/process-cadence-tasks/index.ts",
+    "limit": "5000"
+   },
+   {
     "file": "supabase/functions/process-race-event/index.ts",
     "limit": "1"
    },
@@ -204449,15 +204820,8 @@
     {
      "table": "sales",
      "column": "deal_status",
-     "enum": "deal_status",
-     "allowed": [
-      "pending",
-      "qualified",
-      "proposal",
-      "negotiation",
-      "completed",
-      "lost"
-     ],
+     "enum": "",
+     "allowed": [],
      "default": "",
      "type": "deal_status GENERATED ALWAYS AS ( CASE WHEN (status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) THEN 'completed'::deal_status WHEN (status = ANY (ARRAY['lost'::text, 'cancelled'::te …"
     },
@@ -204933,40 +205297,24 @@
     {
      "table": "support_tickets",
      "column": "status",
-     "enum": "support_ticket_status",
-     "allowed": [
-      "open",
-      "pending",
-      "resolved",
-      "closed"
-     ],
+     "enum": "",
+     "allowed": [],
      "default": "open",
      "type": "support_ticket_status DEFAULT 'open'::support_ticket_status NOT NULL"
     },
     {
      "table": "renewals",
      "column": "status",
-     "enum": "renewal_status",
-     "allowed": [
-      "upcoming",
-      "at_risk",
-      "renewed",
-      "churned",
-      "lost"
-     ],
+     "enum": "",
+     "allowed": [],
      "default": "upcoming",
      "type": "renewal_status DEFAULT 'upcoming'::renewal_status NOT NULL"
     },
     {
      "table": "onboarding_journeys",
      "column": "status",
-     "enum": "onboarding_status",
-     "allowed": [
-      "not_started",
-      "in_progress",
-      "completed",
-      "stalled"
-     ],
+     "enum": "",
+     "allowed": [],
      "default": "not_started",
      "type": "onboarding_status DEFAULT 'not_started'::onboarding_status NOT NULL"
     },
@@ -204989,14 +205337,8 @@
     {
      "table": "expansion_opportunities",
      "column": "status",
-     "enum": "expansion_opp_status",
-     "allowed": [
-      "identified",
-      "qualified",
-      "proposed",
-      "won",
-      "lost"
-     ],
+     "enum": "",
+     "allowed": [],
      "default": "identified",
      "type": "expansion_opp_status DEFAULT 'identified'::expansion_opp_status NOT NULL"
     },
@@ -206951,7 +207293,8 @@
       "filtra:supabase/functions/create-stagnant-tasks/index.ts",
       "filtra:supabase/functions/next-best-action/index.ts",
       "filtra:supabase/functions/nlq-query/queryResolvers.ts",
-      "filtra:supabase/functions/personal-assistant-stream/index.ts"
+      "filtra:supabase/functions/personal-assistant-stream/index.ts",
+      "filtra:supabase/functions/process-cadence-tasks/index.ts"
      ],
      "closed_won": [
       "compara:src/components/assistant/DealPreviewCard.tsx",
@@ -207540,6 +207883,11 @@
       "compara:supabase/functions/process-call-recording-ingest/index.ts",
       "compara:supabase/functions/send-push-notification/index.ts"
      ],
+     "processed": [
+      "escreve:supabase/functions/receive-catalog-sync/index.ts",
+      "escreve:supabase/functions/receive-design-sync/index.ts",
+      "escreve:supabase/functions/receive-quote-sync/index.ts"
+     ],
      "duplicate_ignored": [
       "escreve:supabase/functions/receive-credit-decision/index.ts",
       "escreve:supabase/functions/receive-design-sync/index.ts",
@@ -207548,10 +207896,6 @@
      ],
      "pedido_nao_encontrado": [
       "compara:supabase/functions/receive-credit-decision/index.ts"
-     ],
-     "processed": [
-      "escreve:supabase/functions/receive-design-sync/index.ts",
-      "escreve:supabase/functions/receive-quote-sync/index.ts"
      ],
      "server_misconfigured": [
       "escreve:supabase/functions/receive-quote-sync/index.ts"
@@ -214548,8 +214892,10 @@
    "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
    "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql",
    "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql",
+   "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql",
    "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql",
    "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
+   "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -214909,6 +215255,7 @@
    "receive-quote-sync",
    "receive-design-sync",
    "receive-quote-webhook",
+   "receive-catalog-sync",
    "report-embed-public",
    "email-unsubscribe",
    "inbound-email-webhook",
@@ -221014,6 +221361,78 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "quotes",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_items",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quotes_inbound",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_sync_inbound_log",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "quote_conversion_audit",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "orders",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "order_items",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "order_status_events",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "report_embed_tokens",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "_internal_secrets",
     "objkind": "table",
     "roles": "anon",
@@ -221094,6 +221513,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "internal_edge_job_timeout_ms",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "prize_wheel_prizes",
     "objkind": "table",
     "roles": "PUBLIC, anon",
@@ -221130,6 +221565,46 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prize_wheel_prizes",
+    "objkind": "table",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "prize_wheel_prizes",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.indice_do_premio_da_roleta",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "spin_prize_wheel",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "spin_prize_wheel",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql"
    },
    {
     "kind": "grant",
@@ -242442,6 +242917,16 @@
    },
    {
     "kind": "status",
+    "msg": "valor `upcoming` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/competitive/TournamentBrackets.tsx",
+     "compara:src/pages/CompetitiveSeasonsAdmin.tsx",
+     "compara:supabase/functions/customer-success-360/index.ts",
+     "escreve:src/components/competitive/TournamentBrackets.tsx"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `transcribing` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/conversational/TranscribeButton.tsx",
@@ -242737,6 +243222,29 @@
    },
    {
     "kind": "status",
+    "msg": "valor `identified` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:supabase/functions/customer-success-360/index.ts",
+     "escreve:supabase/functions/expansion-detector/index.ts",
+     "filtra:supabase/functions/expansion-detector/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `proposed` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:supabase/functions/customer-success-360/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `churned` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:supabase/functions/customer-success-360/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `bad` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/customer-success-hub/fator-suporte.ts",
@@ -242816,6 +243324,15 @@
    },
    {
     "kind": "status",
+    "msg": "valor `processed` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:supabase/functions/receive-catalog-sync/index.ts",
+     "escreve:supabase/functions/receive-design-sync/index.ts",
+     "escreve:supabase/functions/receive-quote-sync/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `duplicate_ignored` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/receive-credit-decision/index.ts",
@@ -242829,14 +243346,6 @@
     "msg": "valor `pedido_nao_encontrado` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:supabase/functions/receive-credit-decision/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `processed` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:supabase/functions/receive-design-sync/index.ts",
-     "escreve:supabase/functions/receive-quote-sync/index.ts"
     ]
    },
    {
@@ -243903,6 +244412,7 @@
    "`sales.enrichment_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sales.whatsapp_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sales.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`sales.deal_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`deal_stage_history.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`playbooks.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`activities.lead_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -243960,8 +244470,12 @@
    "`sales_enablement_assets.funnel_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`pipeline_inspection_snapshots.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`pipeline_inspection_snapshots.days_in_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`support_tickets.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`renewals.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`onboarding_journeys.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`onboarding_journeys.current_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`onboarding_steps.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`expansion_opportunities.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`report_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`scheduled_report_runs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sequence_steps.step_order` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -244080,7 +244594,7 @@
   },
   "playwright.config.ts": {
    "path": "playwright.config.ts",
-   "lines": 91,
+   "lines": 99,
    "exports": [
     "default defineConfig"
    ],
@@ -244252,6 +244766,14 @@
     "* Distinguish module-resolution failures (the thing CI must block on) from",
     "Anything else (network down, deno panic, permission error) → treat as"
    ]
+  },
+  "scripts/check-a11y-ratchet.mjs": {
+   "path": "scripts/check-a11y-ratchet.mjs",
+   "lines": 122,
+   "rule_comments": [
+    ".json no relatorio. Rotas autenticadas ficam de fora quando a sessao nao e injetada; o piso nao pode ser avaliado.'"
+   ],
+   "doc": "!/usr/bin/env node"
   },
   "scripts/check-bundle-budget.mjs": {
    "path": "scripts/check-bundle-budget.mjs",
@@ -245218,6 +245740,11 @@
    "rule_comments": [
     "# Suíte × tabela (apenas tabelas cobertas)');"
    ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/update-a11y-baseline.mjs": {
+   "path": "scripts/update-a11y-baseline.mjs",
+   "lines": 58,
    "doc": "!/usr/bin/env node"
   },
   "scripts/update-coverage-baseline.mjs": {
@@ -246703,10 +247230,16 @@
   },
   "scripts/load/k6-smoke.js": {
    "path": "scripts/load/k6-smoke.js",
-   "lines": 77,
+   "lines": 81,
    "exports": [
     "const options",
     "default function"
+   ],
+   "errors": [
+    "missing K6_ANON_KEY (chave publishable do projeto alvo)"
+   ],
+   "rule_comments": [
+    "publico e a chave nao deve se espalhar). Exporte K6_ANON_KEY antes de rodar."
    ]
   },
   "scripts/maintenance/lib.mjs": {
@@ -246942,9 +247475,15 @@
   },
   "scripts/security/check-no-committed-service-role.ts": {
    "path": "scripts/security/check-no-committed-service-role.ts",
-   "lines": 107,
+   "lines": 171,
    "role_checks": [
-    "service_role"
+    "null",
+    "service_role",
+    "string"
+   ],
+   "rule_comments": [
+    "sb_publishable_* e publica (vai no bundle), mas nao deve se espalhar:",
+    "protege os dados e a RLS. Entao a chave anon NAO pode bloquear o gate; o que"
    ],
    "uses_service_role": true
   },
@@ -253624,7 +254163,7 @@
   },
   "src/components/conversational/ConversationalIntelligenceHub.tsx": {
    "path": "src/components/conversational/ConversationalIntelligenceHub.tsx",
-   "lines": 625,
+   "lines": 623,
    "exports": [
     "const ConversationalIntelligenceHub"
    ],
@@ -253847,9 +254386,28 @@
     "useRecordingSummaryDrawer"
    ]
   },
+  "src/components/conversational/ResumoSentimentoLigacao.test.tsx": {
+   "path": "src/components/conversational/ResumoSentimentoLigacao.test.tsx",
+   "lines": 64,
+   "is_test": true,
+   "tests": [
+    "ResumoSentimentoLigacao",
+    "não renderiza nada sem janelas analisadas",
+    "mostra médias geral/cliente/vendedor e o percentual de janelas",
+    "mostra traço quando um lado da conversa não tem score",
+    "avisa quando a consulta falha"
+   ]
+  },
+  "src/components/conversational/ResumoSentimentoLigacao.tsx": {
+   "path": "src/components/conversational/ResumoSentimentoLigacao.tsx",
+   "lines": 68,
+   "exports": [
+    "const ResumoSentimentoLigacao"
+   ]
+  },
   "src/components/conversational/SentimentTimelineChart.tsx": {
    "path": "src/components/conversational/SentimentTimelineChart.tsx",
-   "lines": 277,
+   "lines": 279,
    "exports": [
     "const SentimentTimelineChart"
    ]
@@ -254046,6 +254604,44 @@
     {
      "name": "Sentiment",
      "values": "positive | neutral | negative | mixed"
+    }
+   ]
+  },
+  "src/components/conversational/resumoSentimento.test.ts": {
+   "path": "src/components/conversational/resumoSentimento.test.ts",
+   "lines": 37,
+   "is_test": true,
+   "tests": [
+    "tomDoScore",
+    "classifica pelos limiares",
+    "sem valor é sem_dados",
+    "formatarScore",
+    "põe sinal nos positivos e traço quando não há valor",
+    "percentualDeJanelas",
+    "arredonda e protege divisão por zero"
+   ]
+  },
+  "src/components/conversational/resumoSentimento.ts": {
+   "path": "src/components/conversational/resumoSentimento.ts",
+   "lines": 44,
+   "exports": [
+    "interface ResumoSentimentoRow",
+    "type TomDoSentimento",
+    "function tomDoScore",
+    "const ROTULO_DO_TOM",
+    "function formatarScore",
+    "function percentualDeJanelas"
+   ],
+   "enums": [
+    {
+     "name": "TomDoSentimento",
+     "values": "positivo | neutro | negativo | sem_dados"
+    }
+   ],
+   "params": [
+    {
+     "name": "LIMIAR_TOM",
+     "value": "0.15"
     }
    ]
   },
@@ -263848,11 +264444,11 @@
   },
   "src/components/sales/cadence/ContactFrequencyRules.test.tsx": {
    "path": "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
-   "lines": 129,
+   "lines": 131,
    "is_test": true,
    "tests": [
     "ContactFrequencyRules",
-    "avisa que as regras ainda não são aplicadas automaticamente",
+    "avisa que as regras são aplicadas automaticamente no envio",
     "marca os valores como padrão quando nada foi salvo",
     "mostra as regras salvas no banco",
     "salva de verdade e só então confirma",
@@ -263863,7 +264459,7 @@
   },
   "src/components/sales/cadence/ContactFrequencyRules.tsx": {
    "path": "src/components/sales/cadence/ContactFrequencyRules.tsx",
-   "lines": 226,
+   "lines": 227,
    "exports": [
     "function ContactFrequencyRules"
    ],
@@ -266342,16 +266938,29 @@
    ],
    "doc": "MainLayout - primary layout wrapper (performance-optimized)"
   },
+  "src/components/territories/TerritoriesBoard.test.tsx": {
+   "path": "src/components/territories/TerritoriesBoard.test.tsx",
+   "lines": 85,
+   "is_test": true,
+   "tests": [
+    "TerritoriesBoard",
+    "mostra erro de carga em vez de ",
+    "mostra ",
+    "não afirma ",
+    "mostra erro do histórico em vez de ",
+    "mostra "
+   ]
+  },
   "src/components/territories/TerritoriesBoard.tsx": {
    "path": "src/components/territories/TerritoriesBoard.tsx",
-   "lines": 182,
+   "lines": 187,
    "exports": [
     "function TerritoriesBoard"
    ]
   },
   "src/components/territory-optimization/TerritoryOptimizationHub.tsx": {
    "path": "src/components/territory-optimization/TerritoryOptimizationHub.tsx",
-   "lines": 387,
+   "lines": 379,
    "exports": [
     "function TerritoryOptimizationHub"
    ],
@@ -274609,17 +275218,31 @@
     "useDeleteTeam"
    ]
   },
+  "src/hooks/useTerritories.test.ts": {
+   "path": "src/hooks/useTerritories.test.ts",
+   "lines": 36,
+   "is_test": true,
+   "tests": [
+    "mapearTerritorio",
+    "expoe territories.name como territory_name da tela",
+    "zera metrica nula em vez de renderizar null no cartao",
+    "territorio sem dono vira owner null e nao undefined",
+    "preserva o id da tabela canonica, que e o que o historico filtra"
+   ]
+  },
   "src/hooks/useTerritories.ts": {
    "path": "src/hooks/useTerritories.ts",
-   "lines": 72,
+   "lines": 95,
    "exports": [
     "interface Territory",
+    "interface TerritoryRow",
+    "function mapearTerritorio",
     "function useTerritories",
     "function useTerritoryHistory"
    ],
    "tables": [
     {
-     "table": "sales_territories",
+     "table": "territories",
      "op": "select"
     },
     {
@@ -274628,6 +275251,14 @@
     }
    ],
    "table_cols": {
+    "territories": [
+     "conquered_at",
+     "current_owner_id",
+     "id",
+     "name",
+     "total_deals",
+     "total_revenue"
+    ],
     "territory_history": [
      "territory_id"
     ]
@@ -274639,7 +275270,7 @@
   },
   "src/hooks/useTerritoryOptimization.ts": {
    "path": "src/hooks/useTerritoryOptimization.ts",
-   "lines": 77,
+   "lines": 75,
    "exports": [
     "type TerritoryHealth",
     "type TerritoryStatus",
@@ -280587,20 +281218,34 @@
   },
   "src/hooks/conversational/useSentimentTimeline.ts": {
    "path": "src/hooks/conversational/useSentimentTimeline.ts",
-   "lines": 46,
+   "lines": 66,
    "exports": [
     "function useSentimentTimeline",
-    "function useAnalyzeSentiment"
+    "function useAnalyzeSentiment",
+    "function useCallSentimentSummary"
    ],
    "tables": [
     {
      "table": "call_sentiment_timeline",
+     "op": "select"
+    },
+    {
+     "table": "call_sentiment_summary",
      "op": "select"
     }
    ],
    "table_cols": {
     "call_sentiment_timeline": [
      "recording_id"
+    ],
+    "call_sentiment_summary": [
+     "avg_score",
+     "avg_score_client",
+     "avg_score_salesperson",
+     "negative_count",
+     "positive_count",
+     "recording_id",
+     "segments_count"
     ]
    },
    "invokes": [
@@ -280611,7 +281256,8 @@
    ],
    "hooks": [
     "useSentimentTimeline",
-    "useAnalyzeSentiment"
+    "useAnalyzeSentiment",
+    "useCallSentimentSummary"
    ],
    "side_effects": [
     "invoke("
@@ -280638,7 +281284,7 @@
   },
   "src/hooks/conversational/useTranscribeRecording.ts": {
    "path": "src/hooks/conversational/useTranscribeRecording.ts",
-   "lines": 117,
+   "lines": 118,
    "exports": [
     "function useTranscribeRecording"
    ],
@@ -287239,7 +287885,7 @@
   },
   "src/hooks/reporting/useEmbeddedReportPreview.ts": {
    "path": "src/hooks/reporting/useEmbeddedReportPreview.ts",
-   "lines": 31,
+   "lines": 30,
    "exports": [
     "function useEmbeddedReportPreview"
    ],
@@ -295359,7 +296005,7 @@
   },
   "src/pages/GamifiedProfilePage.tsx": {
    "path": "src/pages/GamifiedProfilePage.tsx",
-   "lines": 224,
+   "lines": 228,
    "exports": [
     "function GamifiedProfilePage"
    ]
@@ -295440,13 +296086,14 @@
   },
   "src/pages/ImportExport.tsx": {
    "path": "src/pages/ImportExport.tsx",
-   "lines": 512,
+   "lines": 517,
    "exports": [
     "default ImportExport"
    ],
    "errors": [
+    "${report.published} cadastrados no Singu, ${report.failed} falharam, ${report.skipped} ignorados",
     "Arquivo vazio ou inválido",
-    "Erro ao importar dados",
+    "Erro ao publicar cadastro no Singu",
     "Nenhum dado para exportar",
     "Não foi possível ler a planilha",
     "Planilha vazia ou inválida"
@@ -298957,11 +299604,12 @@
   },
   "src/services/clientService.ts": {
    "path": "src/services/clientService.ts",
-   "lines": 166,
+   "lines": 201,
    "exports": [
     "type ClientSortKey",
     "interface ClientsPageQuery",
     "interface ClientsPage",
+    "interface ClientImportReport",
     "const clientService"
    ],
    "tables": [
@@ -298991,10 +299639,6 @@
     },
     {
      "table": "clients",
-     "op": "insert"
-    },
-    {
-     "table": "clients",
      "op": "select"
     }
    ],
@@ -299012,11 +299656,20 @@
    "rpc": [
     "merge_clients"
    ],
+   "invokes": [
+    "publish-client-to-singu"
+   ],
+   "errors": [
+    "Resposta inválida da ponte de cadastro (publish-client-to-singu)"
+   ],
    "enums": [
     {
      "name": "ClientSortKey",
      "values": "name_asc | name_desc | value_desc | value_asc | date_desc | date_asc"
     }
+   ],
+   "side_effects": [
+    "invoke("
    ],
    "pagination": [
     "10",
@@ -311935,9 +312588,42 @@
     }
    ]
   },
+  "supabase/functions/process-cadence-tasks/frequencia.ts": {
+   "path": "supabase/functions/process-cadence-tasks/frequencia.ts",
+   "lines": 142,
+   "exports": [
+    "interface RegrasDeContato",
+    "const REGRAS_PADRAO",
+    "type MotivoDeBloqueio",
+    "function minutosDoDia",
+    "function horaLocalEmSaoPaulo",
+    "function inicioDoDiaLocal",
+    "function dentroDaJanelaSilenciosa",
+    "function lerRegras",
+    "interface ContextoDeEnvio",
+    "function motivoParaNaoEnviar",
+    "function explicarBloqueio"
+   ],
+   "enums": [
+    {
+     "name": "MotivoDeBloqueio",
+     "values": "quiet_hours | limite_do_dia | intervalo_minimo"
+    }
+   ],
+   "rule_comments": [
+    "intervalo mínimo e nada disso valia. Este módulo concentra a decisão pura —",
+    "* Intervalo mínimo, em minutos, entre dois envios ao mesmo contato. */",
+    "Tetos em zero significam \"sem limite\" — não bloqueiam, senão o vendedor"
+   ],
+   "doc": "Regras de frequência de contato do vendedor (`salesperson_preferences.contact_rules`). A tela Cadências > Regras de Frequência salva o campo desde sempre, mas o motor de envio nunca leu: o vendedor configurava janela silenciosa, teto diário e intervalo mínimo e nada disso valia. Este módulo concentr …"
+  },
+  "supabase/functions/process-cadence-tasks/frequencia_test.ts": {
+   "path": "supabase/functions/process-cadence-tasks/frequencia_test.ts",
+   "lines": 115
+  },
   "supabase/functions/process-cadence-tasks/index.ts": {
    "path": "supabase/functions/process-cadence-tasks/index.ts",
-   "lines": 310,
+   "lines": 414,
    "tables": [
     {
      "table": "cadence_tasks",
@@ -311946,6 +312632,14 @@
     {
      "table": "cadence_tasks",
      "op": "select,update"
+    },
+    {
+     "table": "cadence_tasks",
+     "op": "ref"
+    },
+    {
+     "table": "salesperson_preferences",
+     "op": "select"
     },
     {
      "table": "cadence_tasks",
@@ -311965,6 +312659,10 @@
      "id",
      "scheduled_at",
      "status"
+    ],
+    "salesperson_preferences": [
+     "contact_rules",
+     "salesperson_id"
     ]
    },
    "rpc": [
@@ -312004,6 +312702,16 @@
     {
      "field": "status",
      "value": "error",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "skipped",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "skipped",
      "kind": "escreve"
     },
     {
@@ -312070,13 +312778,24 @@
      "field": "status",
      "value": "pending",
      "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "completed",
+     "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "leu: janela silenciosa, teto diário e intervalo mínimo não valiam nada.",
+    "Qualquer falha aqui libera o envio (fail-open) — a cadência não pode parar",
+    "Sete dias cobrem o teto diário (hoje) e o intervalo mínimo entre envios"
    ],
    "side_effects": [
     "invoke("
    ],
    "pagination": [
-    "200"
+    "200",
+    "5000"
    ],
    "uses_service_role": true
   },
@@ -312441,6 +313160,35 @@
     "50"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/publish-client-to-singu/index.ts": {
+   "path": "supabase/functions/publish-client-to-singu/index.ts",
+   "lines": 195,
+   "env": [
+    "SINGU_API_KEY",
+    "SINGU_API_URL"
+   ],
+   "params": [
+    {
+     "name": "SINGU_TIMEOUT_MS",
+     "value": "15"
+    },
+    {
+     "name": "MAX_RECORDS",
+     "value": "2"
+    },
+    {
+     "name": "CONCURRENCY",
+     "value": "5"
+    }
+   ],
+   "rule_comments": [
+    "apenas o que e dele (deals, forecast, CS, gamificacao). Ate aqui o"
+   ],
+   "doc": "Ponte de cadastro de cliente: Champions -> Singu (fonte da verdade). O Singu (pgxfvjmuubtbowutlide) e o cadastro oficial de empresas e contatos do ecossistema; o ERP Promo Gifts e a fonte dos produtos. O Champions guarda apenas o que e dele (deals, forecast, CS, gamificacao). Ate aqui o `clientServi …",
+   "side_effects": [
+    "notify"
+   ]
   },
   "supabase/functions/purchase-intelligence-forecast/index.ts": {
    "path": "supabase/functions/purchase-intelligence-forecast/index.ts",
@@ -312980,6 +313728,48 @@
     }
    ]
   },
+  "supabase/functions/receive-catalog-sync/index.ts": {
+   "path": "supabase/functions/receive-catalog-sync/index.ts",
+   "lines": 212,
+   "exports": [
+    "interface UpsertRow",
+    "function toRow"
+   ],
+   "tables": [
+    {
+     "table": "products",
+     "op": "upsert"
+    }
+   ],
+   "env": [
+    "CATALOG_SYNC_WEBHOOK_SECRET"
+   ],
+   "params": [
+    {
+     "name": "MAX_BODY_BYTES",
+     "value": "1024"
+    },
+    {
+     "name": "MAX_PRODUCTS",
+     "value": "2"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "processed",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "`scripts/lint-input-validation.ts` exige esta checagem explicita."
+   ],
+   "doc": "receive-catalog-sync — espelho do catalogo do Promo Gifts V4 no Champions. Fonte da verdade dos produtos e das tecnicas de personalizacao e o ERP Promo Gifts V4 (doufsxqlfjyuvxuezpln). O Champions so replica, exatamente como o Singu ja faz em `sync-product-catalog`: sem isso a tela de produtos e a r …"
+  },
+  "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts": {
+   "path": "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts",
+   "lines": 54
+  },
   "supabase/functions/receive-credit-decision/contract.test.ts": {
    "path": "supabase/functions/receive-credit-decision/contract.test.ts",
    "lines": 40,
@@ -313468,7 +314258,7 @@
   },
   "supabase/functions/receive-quote-webhook/index.ts": {
    "path": "supabase/functions/receive-quote-webhook/index.ts",
-   "lines": 370,
+   "lines": 372,
    "tables": [
     {
      "table": "webhook_inbound_dedupe",
@@ -313477,6 +314267,10 @@
     {
      "table": "quote_sync_logs",
      "op": "insert,select"
+    },
+    {
+     "table": "quote_sync_logs",
+     "op": "update"
     },
     {
      "table": "salespeople",
@@ -313553,6 +314347,11 @@
     },
     {
      "field": "status",
+     "value": "failed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
      "value": "success",
      "kind": "escreve"
     },
@@ -313567,6 +314366,40 @@
     "── Upload de PDF com limite ──────────────────────────────"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/receive-quote-webhook/status-mapping.test.ts": {
+   "path": "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+   "lines": 104,
+   "is_test": true,
+   "tests": [
+    "mapeia cada status externo conhecido para o interno esperado",
+    "expirada nao vira ganho — o caso que custa receita e comissao",
+    "aceita variacao de caixa e espaco em volta, como o parceiro manda",
+    "status desconhecido devolve null, nao um valor padrao",
+    "status desconhecido nao escorrega para draft nem para lead",
+    "string vazia e status so de espaco tambem sao recusados",
+    "nenhum status externo desconhecido produz status de ganho",
+    "todo status interno tem status de pipeline",
+    "a lista publicada bate com o mapa",
+    "PIPELINE_STATUS_MAP cobre exatamente os status internos conhecidos"
+   ]
+  },
+  "supabase/functions/receive-quote-webhook/status-mapping.ts": {
+   "path": "supabase/functions/receive-quote-webhook/status-mapping.ts",
+   "lines": 59,
+   "exports": [
+    "const QUOTE_STATUS_MAP",
+    "type InternalQuoteStatus",
+    "const PIPELINE_STATUS_MAP",
+    "const QUOTE_STATUS_VALIDOS",
+    "function mapQuoteStatus",
+    "function mapToPipelineStatus"
+   ],
+   "rule_comments": [
+    "* Regra que vale a pena entender antes de mexer: **status desconhecido não tem",
+    "erro de validação. Se ele caísse num padrão permissivo, o efeito seria",
+    "para algo que o banco conta como ganho — receita, comissão e ranking inflados"
+   ]
   },
   "supabase/functions/recompute-stage-baselines/index.ts": {
    "path": "supabase/functions/recompute-stage-baselines/index.ts",
@@ -316204,8 +317037,12 @@
   },
   "supabase/functions/snapshot-forecast/index.ts": {
    "path": "supabase/functions/snapshot-forecast/index.ts",
-   "lines": 111,
+   "lines": 133,
    "tables": [
+    {
+     "table": "_internal_secrets",
+     "op": "select"
+    },
     {
      "table": "sales",
      "op": "select"
@@ -316216,6 +317053,10 @@
     }
    ],
    "table_cols": {
+    "_internal_secrets": [
+     "key",
+     "value"
+    ],
     "sales": [
      "amount",
      "id",
@@ -316619,10 +317460,10 @@
   },
   "supabase/functions/territory-optimization/index.ts": {
    "path": "supabase/functions/territory-optimization/index.ts",
-   "lines": 381,
+   "lines": 375,
    "tables": [
     {
-     "table": "sales_territories",
+     "table": "territories",
      "op": "select"
     },
     {
@@ -316635,12 +317476,10 @@
     }
    ],
    "table_cols": {
-    "sales_territories": [
+    "territories": [
      "current_owner_id",
      "id",
-     "is_contested",
-     "territory_name",
-     "territory_type",
+     "name",
      "total_deals",
      "total_revenue"
     ],
@@ -323022,6 +323861,18 @@
    "path": "supabase/migrations/20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql",
    "lines": 60
   },
+  "supabase/migrations/20261211090000_remove_reconcile_forecast_accuracy_quebrada.sql": {
+   "path": "supabase/migrations/20261211090000_remove_reconcile_forecast_accuracy_quebrada.sql",
+   "lines": 52
+  },
+  "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql": {
+   "path": "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql",
+   "lines": 90
+  },
+  "supabase/migrations/20261211110000_guard_nulo_nas_rpcs_de_gamificacao.sql": {
+   "path": "supabase/migrations/20261211110000_guard_nulo_nas_rpcs_de_gamificacao.sql",
+   "lines": 173
+  },
   "supabase/migrations/20261211120000_sales_outbox_para_finance.sql": {
    "path": "supabase/migrations/20261211120000_sales_outbox_para_finance.sql",
    "lines": 157
@@ -323063,6 +323914,11 @@
    "lines": 25,
    "uses_service_role": true
   },
+  "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql": {
+   "path": "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql",
+   "lines": 18,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql": {
    "path": "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql",
    "lines": 15,
@@ -323096,11 +323952,45 @@
    "path": "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql",
    "lines": 209
   },
+  "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql": {
+   "path": "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql",
+   "lines": 79,
+   "errors": [
+    " THEN 60000\n    WHEN "
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql": {
    "path": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
    "lines": 313,
    "temporal": [
     "now() + interval '1 hour', 'prize_wheel'"
+   ]
+  },
+  "supabase/migrations/20261214150000_agenda_crons_automatizacoes_perdidas.sql": {
+   "path": "supabase/migrations/20261214150000_agenda_crons_automatizacoes_perdidas.sql",
+   "lines": 62
+  },
+  "supabase/migrations/20261215000000_ligas_admin_pode_cadastrar.sql": {
+   "path": "supabase/migrations/20261215000000_ligas_admin_pode_cadastrar.sql",
+   "lines": 87
+  },
+  "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql": {
+   "path": "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql",
+   "lines": 313,
+   "temporal": [
+    "now() + interval '1 hour', 'prize_wheel'"
+   ]
+  },
+  "supabase/migrations/20261215000200_limpa_territorios_de_residuo_de_teste.sql": {
+   "path": "supabase/migrations/20261215000200_limpa_territorios_de_residuo_de_teste.sql",
+   "lines": 104
+  },
+  "supabase/migrations/20261215000300_venda_de_orcamento_nasce_com_territorio.sql": {
+   "path": "supabase/migrations/20261215000300_venda_de_orcamento_nasce_com_territorio.sql",
+   "lines": 201,
+   "role_checks": [
+    "admin"
    ]
   },
   "supabase/tests/auto_enroll_log_assertions.sql": {
@@ -325319,10 +326209,240 @@
   }
  },
  "git": {
-  "sha": "efe8814830f047dce0505c4da99b53d6001ef8f2",
+  "sha": "ac54226d667b8f32162c599fac5610d22554c5dd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ac54226",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(cadences): aplica as regras de frequencia no envio (#1159)",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
+     "src/components/sales/cadence/ContactFrequencyRules.tsx",
+     "supabase/functions/process-cadence-tasks/frequencia.ts",
+     "supabase/functions/process-cadence-tasks/frequencia_test.ts",
+     "supabase/functions/process-cadence-tasks/index.ts"
+    ]
+   },
+   {
+    "sha": "8265494",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(sync): espelha catalogo do Gifts V4 e cadastro de cliente no Singu (#1161)",
+    "files": [
+     ".github/workflows/qa-exhaustive.yml",
+     "docs/SECRETS_ROTATION.md",
+     "src/pages/ImportExport.tsx",
+     "src/services/clientService.ts",
+     "supabase/config.toml",
+     "supabase/functions/publish-client-to-singu/index.ts",
+     "supabase/functions/receive-catalog-sync/index.ts",
+     "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts"
+    ]
+   },
+   {
+    "sha": "3d59037",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(db): remove funcoes quebradas e fecha a guarda nula da gamificacao (#1011 #1012 #1016) (#1074)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20261211090000_remove_reconcile_forecast_accuracy_quebrada.sql",
+     "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql",
+     "supabase/migrations/20261211110000_guard_nulo_nas_rpcs_de_gamificacao.sql"
+    ]
+   },
+   {
+    "sha": "e57c3a2",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(db): resgata as migrations que nunca chegaram a main (#1157)",
+    "files": [
+     "supabase/migrations/20261215000000_ligas_admin_pode_cadastrar.sql",
+     "supabase/migrations/20261215000100_premios_da_roleta_configuraveis.sql",
+     "supabase/migrations/20261215000200_limpa_territorios_de_residuo_de_teste.sql",
+     "supabase/migrations/20261215000300_venda_de_orcamento_nasce_com_territorio.sql"
+    ]
+   },
+   {
+    "sha": "1e3cee4",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(db): finaliza as automacoes que nunca chegaram ao cron (#1151)",
+    "files": [
+     "supabase/functions/snapshot-forecast/index.ts",
+     "supabase/migrations/20261214150000_agenda_crons_automatizacoes_perdidas.sql"
+    ]
+   },
+   {
+    "sha": "bfe7f31",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(db): agenda o cron que drena a fila de vendas para o Finance (#1150)",
+    "files": [
+     "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql"
+    ]
+   },
+   {
+    "sha": "e928db1",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(db): papel anonimo perde acesso a cadeia de orcamento e pedido (etapa 026) (#1139)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
+    ]
+   },
+   {
+    "sha": "3665b2c",
+    "date": "2026-12-09",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump actions/setup-node (#1120)",
+    "files": [
+     ".github/workflows/a11y-sweep.yml",
+     ".github/workflows/automation-local.yml",
+     ".github/workflows/contexto-testes.yml",
+     ".github/workflows/contexto.yml",
+     ".github/workflows/deploy.yml",
+     ".github/workflows/graphify.yml",
+     ".github/workflows/inventario-estado-semanal.yml",
+     ".github/workflows/main.yml",
+     ".github/workflows/pr-checks.yml",
+     ".github/workflows/qa-exhaustive.yml",
+     ".github/workflows/quote-to-sale-e2e.yml",
+     ".github/workflows/types-sync.yml"
+    ]
+   },
+   {
+    "sha": "5b13e33",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(ci): workflow do dependabot deixa de falhar em toda PR (etapa 254) (#1134)",
+    "files": [
+     ".github/workflows/dependabot-fix-lockfile.yml",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "cd7fe65",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(security): CSP em modo report-only e cabecalhos que faltavam (etapa 035) (#1124)",
+    "files": [
+     "vercel.json"
+    ]
+   },
+   {
+    "sha": "76c8f79",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(a11y): piso de acessibilidade no CI que so pode descer (etapa 227) (#1123)",
+    "files": [
+     ".github/workflows/a11y-sweep.yml",
+     "a11y-baseline.json",
+     "package.json",
+     "scripts/check-a11y-ratchet.mjs",
+     "scripts/update-a11y-baseline.mjs"
+    ]
+   },
+   {
+    "sha": "1572dae",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(security): token do relatorio deixa de ir na URL (etapa 032, parte 1) (#1133)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/reporting/useEmbeddedReportPreview.ts"
+    ]
+   },
+   {
+    "sha": "c5a7964",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat: resumo de sentimento da ligação na curva de sentimento (#1102)",
+    "files": [
+     "src/components/conversational/ResumoSentimentoLigacao.test.tsx",
+     "src/components/conversational/ResumoSentimentoLigacao.tsx",
+     "src/components/conversational/SentimentTimelineChart.tsx",
+     "src/components/conversational/resumoSentimento.test.ts",
+     "src/components/conversational/resumoSentimento.ts",
+     "src/hooks/conversational/useSentimentTimeline.ts",
+     "src/hooks/conversational/useTranscribeRecording.ts"
+    ]
+   },
+   {
+    "sha": "88c5f7d",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix: status de cotacao desconhecido e recusado em vez de virar rascunho (#1088)",
+    "files": [
+     "supabase/functions/receive-quote-webhook/index.ts",
+     "supabase/functions/receive-quote-webhook/status-mapping.test.ts",
+     "supabase/functions/receive-quote-webhook/status-mapping.ts"
+    ]
+   },
+   {
+    "sha": "2489ed4",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(territorios): hub de otimizacao le a tabela canonica public.territories (#1085)",
+    "files": [
+     "src/components/territory-optimization/TerritoryOptimizationHub.tsx",
+     "src/hooks/useTerritoryOptimization.ts",
+     "supabase/functions/territory-optimization/index.ts"
+    ]
+   },
+   {
+    "sha": "248429a",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(territorios): mapa le a tabela canonica public.territories (#1082)",
+    "files": [
+     "src/components/territories/TerritoriesBoard.test.tsx",
+     "src/components/territories/TerritoriesBoard.tsx",
+     "src/hooks/useTerritories.test.ts",
+     "src/hooks/useTerritories.ts"
+    ]
+   },
+   {
+    "sha": "72c88b9",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(security): detector de segredos cobre JWT anon, publishable espalhada e allowlist (etapa 036) (#1126)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/load/k6-smoke.js",
+     "scripts/maintenance/config.example.json",
+     "scripts/maintenance/maintenance.unit.mjs",
+     "scripts/security/check-no-committed-service-role.ts",
+     "scripts/verify-dispatcher-request-id.sh"
+    ]
+   },
+   {
+    "sha": "b2c0bf8",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "chore: teto de complexidade volta de 133 para 131 (#1094)",
+    "files": [
+     "docs/TECH_DEBT.md",
+     "package.json",
+     "src/components/conversational/ConversationScoreboardPanel.tsx",
+     "src/components/conversational/ConversationalIntelligenceHub.tsx",
+     "src/pages/GamifiedProfilePage.tsx"
+    ]
+   },
+   {
+    "sha": "05eb3cb",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "chore: cada spec e2e roda em um projeto so (QA-150) (#1097)",
+    "files": [
+     "playwright.config.ts"
+    ]
+   },
    {
     "sha": "efe8814",
     "date": "2026-12-08",
@@ -325456,244 +326576,15 @@
      "src/components/admin/bloqueiosWebhook.ts",
      "src/pages/admin/AdminQuoteSyncInboundPage.tsx"
     ]
-   },
-   {
-    "sha": "72e79e5",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(vendas): venda nasce com territorio vinculado (#1089)",
-    "files": [
-     "src/components/sales/CreateSaleDialog.tsx",
-     "src/components/sales/territorioDaVenda.test.ts",
-     "src/components/sales/territorioDaVenda.ts",
-     "src/hooks/sales/useTerritoryOptions.ts",
-     "src/types/sales.ts"
-    ]
-   },
-   {
-    "sha": "13de340",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(admin): da entrada no Acesso Rapido para as regras de comissao (#1162)",
-    "files": [
-     "docs/qa/06-ROTAS-FORA-DO-MENU.md",
-     "src/components/admin/AdminQuickLinks.tsx"
-    ]
-   },
-   {
-    "sha": "c5eaa0a",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): devolve o valor ao progresso, resgata o ci:full e a acessibilidade presa na 1107 (#1156)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "docs/qa/08-LINHA-DE-BASE-A11Y.md",
-     "package.json",
-     "scripts/deno-test-suite.mjs",
-     "src/components/dashboard/DailyMissionsPanel.tsx",
-     "src/components/dashboard/DashboardHeader.tsx",
-     "src/components/dashboard/GoalProgress.tsx",
-     "src/components/dashboard/PredictiveRevenueForecast.tsx",
-     "src/components/gamification/CompetitiveStatusBar.tsx",
-     "src/components/navigation/Breadcrumbs.tsx",
-     "src/components/onboarding/OnboardingChecklist.tsx",
-     "src/components/pipeline/AtRiskDealsPanel.tsx",
-     "src/components/pipeline/DealPlaybookModal.tsx",
-     "src/components/pipeline/PipelineHealthScore.tsx",
-     "src/components/ui/progress.tsx",
-     "src/components/win-loss/WinLossPageHeader.tsx",
-     "supabase/functions/_shared/gate_de_autenticacao_contract_test.ts"
-    ]
-   },
-   {
-    "sha": "441d222",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(orders): liga as trilhas de acompanhamento do pedido que ficaram orfas (#1154)",
-    "files": [
-     "src/components/orders/OrderTrackingBoard.tsx",
-     "src/hooks/orders/useOrder.ts",
-     "src/hooks/orders/useOrderNps.ts",
-     "src/lib/orderTracking/stages.ts",
-     "src/lib/orderTracking/trackingState.test.ts",
-     "src/lib/orderTracking/trackingState.ts",
-     "src/pages/AcompanhamentoPedidoDetalhe.tsx"
-    ]
-   },
-   {
-    "sha": "98482eb",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(conversational): cria tarefa a partir do proximo passo da reuniao (#1155)",
-    "files": [
-     ".impeccable/hook.cache.json",
-     "src/components/conversational/NextStepsTimeline.tsx",
-     "src/components/conversational/RecordingSummaryDrawer.tsx",
-     "src/components/tasks/CreateTaskDialog.test.tsx",
-     "src/components/tasks/CreateTaskDialog.tsx"
-    ]
-   },
-   {
-    "sha": "5d378d7",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(lead-routing): liga exclusao de regras de roteamento que ficou orfa (#1149)",
-    "files": [
-     "src/components/lead-routing/RoutingRulesPanel.tsx",
-     "src/pages/LeadRoutingPage.tsx"
-    ]
-   },
-   {
-    "sha": "fe5a551",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(admin): monta a aba Bitrix24 na tela de conexoes (#1148)",
-    "files": [
-     "src/pages/admin/AdminConexoesPage.tsx"
-    ]
-   },
-   {
-    "sha": "b696624",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)",
-    "files": [
-     "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql"
-    ]
-   },
-   {
-    "sha": "be1564a",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(cs360): liga a matriz de whitespace que ficou orfa (resgate da #996) (#1147)",
-    "files": [
-     "src/components/customer-success/CS360Tabs.tsx",
-     "src/components/customer-success/CustomerSuccess360Hub.tsx"
-    ]
-   },
-   {
-    "sha": "bb337f4",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(territorios): conquista delega ao nucleo e para de contar o faturamento em dobro (#1093)",
-    "files": [
-     "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql"
-    ]
-   },
-   {
-    "sha": "321cb70",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(crm): follow-up de orçamento em horas úteis 4/24/48 h pela prioridade, aviso no 5º dia e parada no 7º (RB-043) — lote Champions onda 2 (#1083)",
-    "files": [
-     "src/components/cadences/CadenceCard.tsx",
-     "src/components/cadences/CadenceStepRow.tsx",
-     "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
-     "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
-     "src/hooks/cadences/useCadenceQueries.ts",
-     "src/hooks/cadences/useCadenceTasksByEnrollment.ts",
-     "src/hooks/cadences/useQuoteCadenceMutations.ts",
-     "src/hooks/cadences/useQuoteCadences.ts",
-     "src/integrations/supabase/types.ts",
-     "src/lib/cadenciaHorasUteis.test.ts",
-     "src/lib/cadenciaHorasUteis.ts",
-     "supabase/functions/_shared/calendario-horas-uteis.ts",
-     "supabase/functions/_shared/calendario-horas-uteis_test.ts",
-     "supabase/functions/process-cadence-tasks/agendamento.ts",
-     "supabase/functions/process-cadence-tasks/agendamento_test.ts",
-     "supabase/functions/process-cadence-tasks/index.ts",
-     "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
-    ]
-   },
-   {
-    "sha": "078407b",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "test(db): impede o grant anonimo de voltar nas tabelas ja fechadas (etapa 029) (#1141)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql"
-    ]
-   },
-   {
-    "sha": "13da272",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(db): segredos e configuracao sensivel fora do alcance de anon e authenticated (etapa 027) (#1140)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql"
-    ]
-   },
-   {
-    "sha": "6d6fb5f",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(db): papel anonimo perde escrita e leitura no nucleo de negocio (etapa 025) (#1138)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql"
-    ]
-   },
-   {
-    "sha": "e0c8ac9",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(embed): contador de visualizacao do relatorio publico passa a ser atomico (etapa 118) (#1136)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/report-embed-public/index.ts",
-     "supabase/migrations/20261212110000_contador_visualizacao_embed_atomico.sql"
-    ]
-   },
-   {
-    "sha": "753a1d3",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix: reabrir e refechar a venda nao pode travar a comissao (A-02 / etapa 239) (#1084)",
-    "files": [
-     "scripts/run-sql-tests.sh",
-     "supabase/migrations/20261212040000_comissao_idempotente_na_reabertura.sql",
-     "supabase/tests/comissao_reabertura_venda_assertions.sql"
-    ]
-   },
-   {
-    "sha": "d78877e",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(db): desbloqueia fila de migrations renomeando duplicata 20261211120000 para 20261211160000 (#1145)",
-    "files": [
-     "supabase/migrations/20261211160000_soft_delete_usa_audit_canonico.sql"
-    ]
-   },
-   {
-    "sha": "548d9e0",
-    "date": "2026-12-07",
-    "author": "github-actions[bot]",
-    "subject": "chore: inventario do estado real [auto] (#1144)",
-    "files": [
-     "inventario/estado/banco.json",
-     "inventario/estado/edges.json",
-     "inventario/estado/rotas.json"
-    ]
-   },
-   {
-    "sha": "f2d591b",
-    "date": "2026-12-07",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump aws-actions/configure-aws-credentials (#1122)",
-    "files": [
-     ".github/workflows/db-backup.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    7
+    6
    ],
    [
-    "scripts/run-sql-tests.sh",
+    ".github/workflows/qa-exhaustive.yml",
     2
    ],
    [
@@ -325701,71 +326592,71 @@
     2
    ],
    [
-    "sql-coverage-matrix.md",
+    ".github/workflows/a11y-sweep.yml",
+    2
+   ],
+   [
+    "package.json",
+    2
+   ],
+   [
+    ".impeccable/hook.cache.json",
     1
    ],
    [
-    "supabase/tests/rls_desempenho_por_papel_assertions.sql",
+    "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
     1
    ],
    [
-    "docs/agentes/vercel-deploy.md",
+    "src/components/sales/cadence/ContactFrequencyRules.tsx",
     1
    ],
    [
-    "docs/SCHEMA_CONVENTIONS.md",
+    "supabase/functions/process-cadence-tasks/frequencia.ts",
     1
    ],
    [
-    "supabase/migrations/20261214090000_limpa_territorios_de_residuo_de_teste.sql",
+    "supabase/functions/process-cadence-tasks/frequencia_test.ts",
     1
    ],
    [
-    "supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql",
+    "supabase/functions/process-cadence-tasks/index.ts",
     1
    ],
    [
-    "src/components/competitive/GerenciarLigas.test.tsx",
+    "docs/SECRETS_ROTATION.md",
     1
    ],
    [
-    "src/components/competitive/GerenciarLigas.tsx",
+    "src/pages/ImportExport.tsx",
     1
    ],
    [
-    "src/components/competitive/LeagueSystem.test.tsx",
+    "src/services/clientService.ts",
     1
    ],
    [
-    "src/components/competitive/LeagueSystem.tsx",
+    "supabase/config.toml",
     1
    ],
    [
-    "src/components/competitive/ligaForm.test.ts",
+    "supabase/functions/publish-client-to-singu/index.ts",
     1
    ],
    [
-    "src/components/competitive/ligaForm.ts",
+    "supabase/functions/receive-catalog-sync/index.ts",
     1
    ],
    [
-    "src/hooks/gamification/useLeagues.ts",
+    "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts",
     1
    ],
    [
-    "src/hooks/gamification/useManageLeagues.ts",
+    "supabase/migrations/20261211090000_remove_reconcile_forecast_accuracy_quebrada.sql",
     1
    ],
    [
-    "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql",
-    1
-   ],
-   [
-    "src/components/race/admin/EscuderiasAdmin.test.tsx",
-    1
-   ],
-   [
-    "src/components/race/admin/EscuderiasAdmin.tsx",
+    "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql",
     1
    ]
   ]

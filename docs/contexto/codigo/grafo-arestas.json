@@ -2717,9 +2717,15 @@
    "src/hooks/conversational/useCriticalMoments.ts",
    "src/hooks/deal-intelligence/useCommitteeCoverage.ts"
   ],
+  "src/components/conversational/ResumoSentimentoLigacao.tsx": [
+   "src/components/conversational/resumoSentimento.ts",
+   "src/hooks/conversational/useSentimentTimeline.ts",
+   "src/lib/utils.ts"
+  ],
   "src/components/conversational/SentimentTimelineChart.tsx": [
    "src/components/conversational/BattleCardSuggestion.tsx",
    "src/components/conversational/IntentTracker.tsx",
+   "src/components/conversational/ResumoSentimentoLigacao.tsx",
    "src/components/conversational/criticalMomentsHelpers.ts",
    "src/components/conversational/intentHelpers.ts",
    "src/components/conversational/sentimentHelpers.ts",
@@ -7792,7 +7798,6 @@
   ],
   "src/components/territories/TerritoriesBoard.tsx": [
    "src/components/ui/avatar.tsx",
-   "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/skeleton.tsx",
@@ -14169,6 +14174,9 @@
    "supabase/functions/_shared/calendario-horas-uteis.ts",
    "supabase/functions/process-cadence-tasks/agendamento.ts"
   ],
+  "supabase/functions/process-cadence-tasks/frequencia_test.ts": [
+   "supabase/functions/process-cadence-tasks/frequencia.ts"
+  ],
   "supabase/functions/process-cadence-tasks/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
@@ -14178,7 +14186,8 @@
    "supabase/functions/_shared/cron-job-auth.ts",
    "supabase/functions/_shared/internal-service-auth.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/process-cadence-tasks/agendamento.ts"
+   "supabase/functions/process-cadence-tasks/agendamento.ts",
+   "supabase/functions/process-cadence-tasks/frequencia.ts"
   ],
   "supabase/functions/process-call-recording-ingest/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -14198,6 +14207,12 @@
    "supabase/functions/_shared/cron-job-auth.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/retry-policy.ts"
+  ],
+  "supabase/functions/publish-client-to-singu/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/purchase-intelligence-forecast/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
@@ -14249,6 +14264,16 @@
   "supabase/functions/ranking-api/time_test.ts": [
    "supabase/functions/ranking-api/time.ts"
   ],
+  "supabase/functions/receive-catalog-sync/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/request-body.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/validation.ts"
+  ],
+  "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts": [
+   "supabase/functions/receive-catalog-sync/index.ts"
+  ],
   "supabase/functions/receive-credit-decision/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/http-envelope.ts",
@@ -14280,7 +14305,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/file-signature.ts",
    "supabase/functions/_shared/request-id.ts",
-   "supabase/functions/_shared/webhook-validator.ts"
+   "supabase/functions/_shared/webhook-validator.ts",
+   "supabase/functions/receive-quote-webhook/status-mapping.ts"
   ],
   "supabase/functions/recompute-stage-baselines/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
@@ -14565,8 +14591,10 @@
    "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/snapshot-forecast/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/stage-probabilities.ts"
   ],

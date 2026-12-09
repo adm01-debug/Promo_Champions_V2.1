@@ -2,11 +2,106 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "efe8814830f047dce0505c4da99b53d6001ef8f2",
+  "commit": "ac54226d667b8f32162c599fac5610d22554c5dd",
   "branch": "main",
-  "data_commit": "2026-12-09T00:49:56Z",
+  "data_commit": "2026-12-09T00:51:39Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ac54226",
+    "data": "2026-12-09",
+    "assunto": "feat(cadences): aplica as regras de frequencia no envio (#1159)"
+   },
+   {
+    "sha": "8265494",
+    "data": "2026-12-09",
+    "assunto": "feat(sync): espelha catalogo do Gifts V4 e cadastro de cliente no Singu (#1161)"
+   },
+   {
+    "sha": "3d59037",
+    "data": "2026-12-09",
+    "assunto": "fix(db): remove funcoes quebradas e fecha a guarda nula da gamificacao (#1011 #1012 #1016) (#1074)"
+   },
+   {
+    "sha": "e57c3a2",
+    "data": "2026-12-09",
+    "assunto": "feat(db): resgata as migrations que nunca chegaram a main (#1157)"
+   },
+   {
+    "sha": "1e3cee4",
+    "data": "2026-12-09",
+    "assunto": "fix(db): finaliza as automacoes que nunca chegaram ao cron (#1151)"
+   },
+   {
+    "sha": "bfe7f31",
+    "data": "2026-12-09",
+    "assunto": "fix(db): agenda o cron que drena a fila de vendas para o Finance (#1150)"
+   },
+   {
+    "sha": "e928db1",
+    "data": "2026-12-09",
+    "assunto": "fix(db): papel anonimo perde acesso a cadeia de orcamento e pedido (etapa 026) (#1139)"
+   },
+   {
+    "sha": "3665b2c",
+    "data": "2026-12-09",
+    "assunto": "chore(deps): bump actions/setup-node (#1120)"
+   },
+   {
+    "sha": "5b13e33",
+    "data": "2026-12-09",
+    "assunto": "fix(ci): workflow do dependabot deixa de falhar em toda PR (etapa 254) (#1134)"
+   },
+   {
+    "sha": "cd7fe65",
+    "data": "2026-12-09",
+    "assunto": "feat(security): CSP em modo report-only e cabecalhos que faltavam (etapa 035) (#1124)"
+   },
+   {
+    "sha": "76c8f79",
+    "data": "2026-12-09",
+    "assunto": "feat(a11y): piso de acessibilidade no CI que so pode descer (etapa 227) (#1123)"
+   },
+   {
+    "sha": "1572dae",
+    "data": "2026-12-09",
+    "assunto": "fix(security): token do relatorio deixa de ir na URL (etapa 032, parte 1) (#1133)"
+   },
+   {
+    "sha": "c5a7964",
+    "data": "2026-12-09",
+    "assunto": "feat: resumo de sentimento da ligação na curva de sentimento (#1102)"
+   },
+   {
+    "sha": "88c5f7d",
+    "data": "2026-12-09",
+    "assunto": "fix: status de cotacao desconhecido e recusado em vez de virar rascunho (#1088)"
+   },
+   {
+    "sha": "2489ed4",
+    "data": "2026-12-09",
+    "assunto": "fix(territorios): hub de otimizacao le a tabela canonica public.territories (#1085)"
+   },
+   {
+    "sha": "248429a",
+    "data": "2026-12-09",
+    "assunto": "fix(territorios): mapa le a tabela canonica public.territories (#1082)"
+   },
+   {
+    "sha": "72c88b9",
+    "data": "2026-12-09",
+    "assunto": "feat(security): detector de segredos cobre JWT anon, publishable espalhada e allowlist (etapa 036) (#1126)"
+   },
+   {
+    "sha": "b2c0bf8",
+    "data": "2026-12-09",
+    "assunto": "chore: teto de complexidade volta de 133 para 131 (#1094)"
+   },
+   {
+    "sha": "05eb3cb",
+    "data": "2026-12-09",
+    "assunto": "chore: cada spec e2e roda em um projeto so (QA-150) (#1097)"
+   },
    {
     "sha": "efe8814",
     "data": "2026-12-09",
@@ -36,104 +131,9 @@
     "sha": "22e453f",
     "data": "2026-12-08",
     "assunto": "fix(territorios): venda vinda de orcamento nasce com territory_id (#1092)"
-   },
-   {
-    "sha": "521fa0b",
-    "data": "2026-12-08",
-    "assunto": "feat: admin/gestor cadastra, edita e apaga ligas na tela (#1098)"
-   },
-   {
-    "sha": "7f385d5",
-    "data": "2026-12-08",
-    "assunto": "feat: admin cria escuderias e gerencia os carros de cada uma (#1099)"
-   },
-   {
-    "sha": "00c7840",
-    "data": "2026-12-08",
-    "assunto": "feat: admin configura os prêmios da Roda da Sorte na tela (#1101)"
-   },
-   {
-    "sha": "0aa0316",
-    "data": "2026-12-08",
-    "assunto": "feat: renomear filtro salvo direto no chip (#1103)"
-   },
-   {
-    "sha": "aa3908e",
-    "data": "2026-12-08",
-    "assunto": "feat: aba Bloqueios no Sync V4 Inbound (rate_limit_logs do webhook de orçamentos) (#1104)"
-   },
-   {
-    "sha": "72e79e5",
-    "data": "2026-12-08",
-    "assunto": "feat(vendas): venda nasce com territorio vinculado (#1089)"
-   },
-   {
-    "sha": "13de340",
-    "data": "2026-12-08",
-    "assunto": "feat(admin): da entrada no Acesso Rapido para as regras de comissao (#1162)"
-   },
-   {
-    "sha": "c5eaa0a",
-    "data": "2026-12-08",
-    "assunto": "fix(a11y): devolve o valor ao progresso, resgata o ci:full e a acessibilidade presa na 1107 (#1156)"
-   },
-   {
-    "sha": "441d222",
-    "data": "2026-12-08",
-    "assunto": "feat(orders): liga as trilhas de acompanhamento do pedido que ficaram orfas (#1154)"
-   },
-   {
-    "sha": "98482eb",
-    "data": "2026-12-08",
-    "assunto": "feat(conversational): cria tarefa a partir do proximo passo da reuniao (#1155)"
-   },
-   {
-    "sha": "5d378d7",
-    "data": "2026-12-08",
-    "assunto": "feat(lead-routing): liga exclusao de regras de roteamento que ficou orfa (#1149)"
-   },
-   {
-    "sha": "fe5a551",
-    "data": "2026-12-08",
-    "assunto": "fix(admin): monta a aba Bitrix24 na tela de conexoes (#1148)"
-   },
-   {
-    "sha": "b696624",
-    "data": "2026-12-08",
-    "assunto": "fix(db): resgata funcoes mortas e guarda de gamificacao das PRs #1011/#1012/#1016 (#1146)"
-   },
-   {
-    "sha": "be1564a",
-    "data": "2026-12-08",
-    "assunto": "fix(cs360): liga a matriz de whitespace que ficou orfa (resgate da #996) (#1147)"
-   },
-   {
-    "sha": "bb337f4",
-    "data": "2026-12-08",
-    "assunto": "fix(territorios): conquista delega ao nucleo e para de contar o faturamento em dobro (#1093)"
-   },
-   {
-    "sha": "321cb70",
-    "data": "2026-12-08",
-    "assunto": "feat(crm): follow-up de orçamento em horas úteis 4/24/48 h pela prioridade, aviso no 5º dia e parada no 7º (RB-043) — lo"
-   },
-   {
-    "sha": "078407b",
-    "data": "2026-12-08",
-    "assunto": "test(db): impede o grant anonimo de voltar nas tabelas ja fechadas (etapa 029) (#1141)"
-   },
-   {
-    "sha": "13da272",
-    "data": "2026-12-08",
-    "assunto": "fix(db): segredos e configuracao sensivel fora do alcance de anon e authenticated (etapa 027) (#1140)"
-   },
-   {
-    "sha": "6d6fb5f",
-    "data": "2026-12-08",
-    "assunto": "fix(db): papel anonimo perde escrita e leitura no nucleo de negocio (etapa 025) (#1138)"
    }
   ],
-  "arquivos_mudados_7d": 735,
+  "arquivos_mudados_7d": 772,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 89
+    "mudancas": 96
    },
    {
     "pasta": "src/components/admin",
@@ -202,35 +202,27 @@
     "mudancas": 20
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 14
    },
    {
     "arquivo": "package.json",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
-    "arquivo": "scripts/run-sql-tests.sh",
+    "arquivo": "package-lock.json",
     "mudancas": 11
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 10
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 9
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/routes/lazyPages.ts",
+    "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 7
    },
    {
@@ -242,7 +234,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": ".github/workflows/pr-checks.yml",
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 6
    },
    {
@@ -250,7 +246,11 @@
     "mudancas": 5
    },
    {
-    "arquivo": "AGENTS.md",
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "CHANGELOG.md",
     "mudancas": 5
    },
    {
@@ -270,15 +270,15 @@
     "mudancas": 5
    },
    {
+    "arquivo": ".github/workflows/a11y-sweep.yml",
+    "mudancas": 4
+   },
+   {
     "arquivo": ".github/workflows/codeql.yml",
     "mudancas": 4
    },
    {
-    "arquivo": ".github/workflows/db-probe.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/deploy.yml",
+    "arquivo": ".github/workflows/graphify.yml",
     "mudancas": 4
    },
    {
@@ -286,51 +286,51 @@
     "mudancas": 4
    },
    {
-    "arquivo": "deno.lock",
+    "arquivo": ".github/workflows/qa-exhaustive.yml",
     "mudancas": 4
    },
    {
-    "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
+    "arquivo": ".github/workflows/types-sync.yml",
     "mudancas": 4
    },
    {
-    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
+    "arquivo": "AGENTS.md",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 279
+    "commits": 282
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 15
+    "commits": 11
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 6
+    "commits": 7
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4197,
-  "arquivos_codigo": 3004,
-  "linhas_codigo": 499544,
+  "arquivos_total": 4223,
+  "arquivos_codigo": 3019,
+  "linhas_codigo": 501250,
   "rotas": 176,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 172,
   "modulos": 188,
-  "componentes": 1349,
+  "componentes": 1350,
   "hooks": 536,
-  "edge_functions": 180,
+  "edge_functions": 182,
   "tabelas": 427,
-  "migrations": 783,
-  "cron_jobs": 63,
-  "testes": 469,
+  "migrations": 793,
+  "cron_jobs": 64,
+  "testes": 474,
   "workflows": 32,
-  "scripts": 80,
+  "scripts": 82,
   "docs_md": 257
  },
  "por_pasta": {
@@ -352,7 +352,7 @@
   },
   "playwright.config.ts": {
    "arquivos": 1,
-   "linhas": 91
+   "linhas": 99
   },
   "postcss.config.js": {
    "arquivos": 1,
@@ -381,6 +381,10 @@
   "scripts/bundle-edge-functions.ts": {
    "arquivos": 1,
    "linhas": 238
+  },
+  "scripts/check-a11y-ratchet.mjs": {
+   "arquivos": 1,
+   "linhas": 122
   },
   "scripts/check-bundle-budget.mjs": {
    "arquivos": 1,
@@ -516,7 +520,7 @@
   },
   "scripts/load": {
    "arquivos": 1,
-   "linhas": 77
+   "linhas": 81
   },
   "scripts/maintenance": {
    "arquivos": 4,
@@ -540,7 +544,7 @@
   },
   "scripts/security": {
    "arquivos": 1,
-   "linhas": 107
+   "linhas": 171
   },
   "scripts/seed-august-sales.ts": {
    "arquivos": 1,
@@ -586,6 +590,10 @@
    "arquivos": 1,
    "linhas": 84
   },
+  "scripts/update-a11y-baseline.mjs": {
+   "arquivos": 1,
+   "linhas": 58
+  },
   "scripts/update-coverage-baseline.mjs": {
    "arquivos": 1,
    "linhas": 100
@@ -603,8 +611,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1402,
-   "linhas": 215359
+   "arquivos": 1407,
+   "linhas": 215657
   },
   "src/config": {
    "arquivos": 7,
@@ -619,12 +627,12 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 656,
-   "linhas": 78341
+   "arquivos": 657,
+   "linhas": 78418
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27103
+   "linhas": 27131
   },
   "src/lib": {
    "arquivos": 90,
@@ -636,7 +644,7 @@
   },
   "src/pages": {
    "arquivos": 219,
-   "linhas": 50633
+   "linhas": 50642
   },
   "src/routes": {
    "arquivos": 5,
@@ -644,7 +652,7 @@
   },
   "src/services": {
    "arquivos": 9,
-   "linhas": 1370
+   "linhas": 1405
   },
   "src/test": {
    "arquivos": 24,
@@ -659,8 +667,8 @@
    "linhas": 850
   },
   "supabase/functions": {
-   "arquivos": 396,
-   "linhas": 76101
+   "arquivos": 403,
+   "linhas": 77104
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -690,7 +698,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26710
+   "linhas": 26738
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -791,7 +799,7 @@
  ],
  "qualidade": {
   "any": 7,
-  "console_log": 174,
+  "console_log": 183,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 9,
@@ -935,36 +943,7 @@
   "tabelas_usadas_sem_definicao": [
    "table"
   ],
-  "tabelas_com_drift_migration_vs_types": [
-   "_internal_secrets",
-   "app_config",
-   "audit_log",
-   "audit_logs",
-   "cadence_steps",
-   "cadences",
-   "client_interactions",
-   "client_portfolio",
-   "daily_challenges",
-   "feature_flags",
-   "forecast_accuracy",
-   "forecast_snapshots",
-   "integration_secret_refs",
-   "notification_preferences",
-   "notifications",
-   "pipeline_inspections",
-   "quota_attainment_predictions",
-   "quote_sync_logs",
-   "quotes",
-   "sales",
-   "sdr_alert_history",
-   "tasks",
-   "user_2fa",
-   "user_app_settings",
-   "user_roles",
-   "webhook_logs",
-   "webhooks",
-   "whatsapp_template_versions"
-  ],
+  "tabelas_com_drift_migration_vs_types": [],
   "rpcs_sem_definicao": [],
   "componentes_orfaos": [],
   "componentes_com_nome_duplicado": [

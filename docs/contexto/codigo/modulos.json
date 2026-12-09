@@ -162,7 +162,9 @@
     "useXPHistory"
    ],
    "hooks_definidos": [],
-   "edges": [],
+   "edges": [
+    "publish-client-to-singu"
+   ],
    "tabelas": [
     "activities",
     "activity_audit_logs",
@@ -1461,7 +1463,8 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "behavioral-analysis"
+    "behavioral-analysis",
+    "publish-client-to-singu"
    ],
    "tabelas": [
     "activities",
@@ -2118,13 +2121,13 @@
   },
   {
    "modulo": "components/conversational",
-   "arquivos": 61,
-   "testes": 6,
-   "linhas": 6702,
+   "arquivos": 63,
+   "testes": 8,
+   "linhas": 6814,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 51,
+   "componentes": 52,
    "hooks_locais": [
     "useAggregateCoachingScorecard",
     "useAnalyzeConversationMetrics",
@@ -2136,6 +2139,7 @@
     "useCallObjections",
     "useCallQuestions",
     "useCallRecordings",
+    "useCallSentimentSummary",
     "useCircuitBreaker",
     "useClients",
     "useCoachingActions",
@@ -2204,6 +2208,7 @@
     "diarize-call-recording",
     "extract-coaching-actions",
     "extract-committee-from-call",
+    "publish-client-to-singu",
     "summarize-call-recording",
     "transcribe-call-recording"
    ],
@@ -2218,6 +2223,7 @@
     "call_questions",
     "call_recording_ingest_jobs",
     "call_recordings",
+    "call_sentiment_summary",
     "call_sentiment_timeline",
     "circuit_breaker_events",
     "clients",
@@ -2547,6 +2553,7 @@
     "next-best-action",
     "nlq-query",
     "personal-assistant-stream",
+    "publish-client-to-singu",
     "report-builder-execute",
     "revenue-forecast-ai",
     "rotate-daily-challenges"
@@ -5007,6 +5014,7 @@
     "notify-quote-conversion",
     "notify-ranking-position",
     "predictive-scoring-explain",
+    "publish-client-to-singu",
     "push-subscribe",
     "revenue-forecast-ai",
     "rotate-daily-challenges",
@@ -6057,6 +6065,7 @@
     "notify-quote-conversion",
     "notify-ranking-position",
     "predictive-scoring-explain",
+    "publish-client-to-singu",
     "push-subscribe",
     "revenue-forecast-ai",
     "rotate-daily-challenges",
@@ -6511,7 +6520,8 @@
    "edges": [
     "deal-probability",
     "detect-at-risk-deals",
-    "predictive-scoring-explain"
+    "predictive-scoring-explain",
+    "publish-client-to-singu"
    ],
    "tabelas": [
     "activities",
@@ -7871,7 +7881,7 @@
    "modulo": "components/sales",
    "arquivos": 18,
    "testes": 7,
-   "linhas": 4427,
+   "linhas": 4428,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7937,6 +7947,7 @@
    "hooks_definidos": [],
    "edges": [
     "ai-email-composer",
+    "publish-client-to-singu",
     "send-multichannel-message",
     "send-transactional-email"
    ],
@@ -8132,6 +8143,7 @@
    "hooks_definidos": [],
    "edges": [
     "enrich-lead",
+    "publish-client-to-singu",
     "sdr-consecutive-alerts"
    ],
    "tabelas": [
@@ -8941,7 +8953,8 @@
    "hooks_definidos": [],
    "edges": [
     "create-stagnant-tasks",
-    "next-best-action"
+    "next-best-action",
+    "publish-client-to-singu"
    ],
    "tabelas": [
     "activities",
@@ -9534,6 +9547,7 @@
     "notify-ranking-position",
     "personal-assistant-stream",
     "predictive-scoring-explain",
+    "publish-client-to-singu",
     "push-subscribe",
     "revenue-forecast-ai",
     "rotate-daily-challenges",
@@ -9866,8 +9880,8 @@
   {
    "modulo": "components/territories",
    "arquivos": 1,
-   "testes": 0,
-   "linhas": 182,
+   "testes": 1,
+   "linhas": 187,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -9879,7 +9893,7 @@
    "hooks_definidos": [],
    "edges": [],
    "tabelas": [
-    "sales_territories",
+    "territories",
     "territory_history"
    ],
    "rpcs": [],
@@ -9914,7 +9928,7 @@
    "modulo": "components/territory-optimization",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 387,
+   "linhas": 379,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -10862,8 +10876,8 @@
   {
    "modulo": "hooks",
    "arquivos": 157,
-   "testes": 41,
-   "linhas": 22278,
+   "testes": 42,
+   "linhas": 22299,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -11495,7 +11509,6 @@
     "sales",
     "sales_goals",
     "sales_streaks",
-    "sales_territories",
     "salespeople",
     "salespeople_public",
     "salesperson_xp",
@@ -11512,6 +11525,7 @@
     "tasks",
     "team_closers",
     "teams",
+    "territories",
     "territory_history",
     "user_app_settings",
     "user_mfa_settings",
@@ -11684,7 +11698,6 @@
      "sales",
      "sales_goals",
      "sales_streaks",
-     "sales_territories",
      "salespeople",
      "salespeople_public",
      "salesperson_xp",
@@ -11697,6 +11710,7 @@
      "tasks",
      "team_closers",
      "teams",
+     "territories",
      "territory_history",
      "user_app_settings",
      "user_mfa_settings",
@@ -13155,7 +13169,7 @@
    "modulo": "hooks/conversational",
    "arquivos": 18,
    "testes": 2,
-   "linhas": 1758,
+   "linhas": 1779,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -13170,6 +13184,7 @@
     "useCallObjections",
     "useCallQuestions",
     "useCallRecordings",
+    "useCallSentimentSummary",
     "useCoachingActions",
     "useCoachingLeaderboard",
     "useCoachingProgress",
@@ -13242,6 +13257,7 @@
     "useQuestionAnalysis",
     "useQuestionAnalysisFeed",
     "useAnalyzeSentiment",
+    "useCallSentimentSummary",
     "useSentimentTimeline",
     "useSummarizeRecording",
     "useTranscribeRecording",
@@ -13272,6 +13288,7 @@
     "call_questions",
     "call_recording_ingest_jobs",
     "call_recordings",
+    "call_sentiment_summary",
     "call_sentiment_timeline",
     "coaching_actions",
     "competitor_mentions",
@@ -13321,6 +13338,7 @@
      "call_questions",
      "call_recording_ingest_jobs",
      "call_recordings",
+     "call_sentiment_summary",
      "call_sentiment_timeline",
      "coaching_actions",
      "competitor_mentions",
@@ -13390,7 +13408,9 @@
     "useUpdateClient",
     "useDeduplicationScan"
    ],
-   "edges": [],
+   "edges": [
+    "publish-client-to-singu"
+   ],
    "tabelas": [
     "activities",
     "client_portfolio",
@@ -15368,7 +15388,7 @@
    "modulo": "hooks/reporting",
    "arquivos": 10,
    "testes": 0,
-   "linhas": 924,
+   "linhas": 923,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -16763,7 +16783,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 26740,
+   "linhas": 26768,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17608,7 +17628,7 @@
    "modulo": "pages",
    "arquivos": 168,
    "testes": 33,
-   "linhas": 41936,
+   "linhas": 41945,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -18018,6 +18038,7 @@
     "useCallObjections",
     "useCallQuestions",
     "useCallRecordings",
+    "useCallSentimentSummary",
     "useCallSession",
     "useCalmMode",
     "useCampaignDeliveryStats",
@@ -18890,6 +18911,7 @@
     "predictive-scoring-explain",
     "pricing-intelligence",
     "process-cadence-tasks",
+    "publish-client-to-singu",
     "purchase-intelligence-forecast",
     "push-subscribe",
     "qbr-generator",
@@ -18979,6 +19001,7 @@
     "call_questions",
     "call_recording_ingest_jobs",
     "call_recordings",
+    "call_sentiment_summary",
     "call_sentiment_timeline",
     "campaign_health_alerts",
     "category_metrics",
@@ -19162,7 +19185,6 @@
     "sales_enablement_assets",
     "sales_goals",
     "sales_streaks",
-    "sales_territories",
     "sales_with_markup",
     "salespeople",
     "salespeople_public",
@@ -20051,6 +20073,7 @@
     "useCallObjections",
     "useCallQuestions",
     "useCallRecordings",
+    "useCallSentimentSummary",
     "useCallSession",
     "useCalmMode",
     "useCampaignDeliveryStats",
@@ -20973,6 +20996,7 @@
     "predictive-scoring-explain",
     "pricing-intelligence",
     "process-cadence-tasks",
+    "publish-client-to-singu",
     "purchase-intelligence-forecast",
     "push-subscribe",
     "qbr-generator",
@@ -21064,6 +21088,7 @@
     "call_questions",
     "call_recording_ingest_jobs",
     "call_recordings",
+    "call_sentiment_summary",
     "call_sentiment_timeline",
     "campaign_health_alerts",
     "category_metrics",
@@ -21260,7 +21285,6 @@
     "sales_enablement_assets",
     "sales_goals",
     "sales_streaks",
-    "sales_territories",
     "sales_with_markup",
     "salespeople",
     "salespeople_public",
@@ -21560,14 +21584,16 @@
    "modulo": "services",
    "arquivos": 6,
    "testes": 3,
-   "linhas": 968,
+   "linhas": 1003,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
    "hooks_locais": [],
    "hooks_definidos": [],
-   "edges": [],
+   "edges": [
+    "publish-client-to-singu"
+   ],
    "tabelas": [
     "achievements",
     "activities",
@@ -21599,7 +21625,9 @@
     "admin"
    ],
    "diretos": {
-    "edges": [],
+    "edges": [
+     "publish-client-to-singu"
+    ],
     "tabelas": [
      "achievements",
      "activities",

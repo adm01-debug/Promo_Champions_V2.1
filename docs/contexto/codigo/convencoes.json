@@ -6,7 +6,7 @@
    "src/pages (170)"
   ],
   "componentes": [
-   "src/components (1162)",
+   "src/components (1163)",
    "src/pages (180)",
    "src/contexts (5)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (366)",
+   "co-localizado (*.test) (371)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1349)"
+  ".tsx (1350)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "test: prova que as tabelas de desempenho estao fechadas por papel (etapa 235) (#1095)",
-   "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#1160)",
-   "docs(schema): explica por que migration nova e rejeitada e documenta a fila parada (etapa 010) (#1135)",
-   "docs(qa): registra a medicao da cadeia update_stage (etapa 002) (#1137)",
-   "fix(territorios): limpa residuo de teste em public.territories (#1091)"
+   "feat(cadences): aplica as regras de frequencia no envio (#1159)",
+   "feat(sync): espelha catalogo do Gifts V4 e cadastro de cliente no Singu (#1161)",
+   "fix(db): remove funcoes quebradas e fecha a guarda nula da gamificacao (#1011 #1012 #1016) (#1074)",
+   "feat(db): resgata as migrations que nunca chegaram a main (#1157)",
+   "fix(db): finaliza as automacoes que nunca chegaram ao cron (#1151)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2920)",
-   "SQL (810)",
+   "TypeScript (2933)",
+   "SQL (820)",
    "Markdown (257)",
-   "JavaScript (81)",
-   "JSON (35)",
+   "JavaScript (83)",
+   "JSON (36)",
    "YAML (34)",
    "Shell (7)",
    "Python (5)"
@@ -45,6 +45,8 @@
   "nome": "promo-champions-v2",
   "versao": "1.13.0",
   "scripts": {
+   "a11y:baseline:update": "node scripts/update-a11y-baseline.mjs",
+   "a11y:ratchet": "node scripts/check-a11y-ratchet.mjs",
    "a11y:report": "A11Y_REPORT_ONLY=1 playwright test -c playwright.a11y.config.ts",
    "a11y:sweep": "playwright test -c playwright.a11y.config.ts",
    "automation:check": "node scripts/automation.mjs check --ref HEAD",
@@ -89,7 +91,7 @@
    "graphify:test": "node --test scripts/graphify/*.test.mjs",
    "graphify:verify": "node scripts/graphify/verify-output.mjs",
    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 133",
+   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 131",
    "lint:fix": "eslint . --fix",
    "maintenance:check": "sh scripts/maintenance/run.sh check --root . --ref origin/main",
    "maintenance:doctor": "sh scripts/maintenance/run.sh doctor --root .",
@@ -194,8 +196,11 @@
    "permissoes": [
     "contents: read"
    ],
-   "scripts_usados": [],
+   "scripts_usados": [
+    "scripts/check-a11y-ratchet.mjs"
+   ],
    "npm_scripts": [
+    "a11y:baseline:update",
     "build",
     "ci"
    ],
@@ -546,9 +551,7 @@
    "jobs": [
     "fix-lockfile"
    ],
-   "permissoes": [
-    "contents: write"
-   ],
+   "permissoes": [],
    "scripts_usados": [],
    "npm_scripts": [],
    "secrets": [
@@ -1422,7 +1425,7 @@
   {
    "arquivo": "docs/SECRETS_ROTATION.md",
    "titulo": "Rotação de Secrets — Inventário e Política",
-   "linhas": 135
+   "linhas": 137
   },
   {
    "arquivo": "docs/SECURITY.md",
@@ -1452,7 +1455,7 @@
   {
    "arquivo": "docs/TECH_DEBT.md",
    "titulo": "Quadro de débito técnico — Promo Champions V2.1",
-   "linhas": 52
+   "linhas": 65
   },
   {
    "arquivo": "docs/TELEMETRY_MODULE_DOCS.md",
@@ -1613,6 +1616,7 @@
    "BULK_EMAIL_FROM",
    "CAMPAIGN_ALERT_COOLDOWN_HOURS",
    "CAMPAIGN_ALERT_LOOKBACK_DAYS",
+   "CATALOG_SYNC_WEBHOOK_SECRET",
    "DESIGN_SYNC_WEBHOOK_SECRET",
    "EDGE_BASE_URL",
    "EDGE_RETRY_ALERT_WINDOW_HOURS",
@@ -1647,6 +1651,8 @@
    "QUOTE_SYNC_API_KEY",
    "QUOTE_SYNC_WEBHOOK_SECRET",
    "RESEND_API_KEY",
+   "SINGU_API_KEY",
+   "SINGU_API_URL",
    "SLACK_ALERT_WEBHOOK_URL",
    "SLACK_DIGEST_WEBHOOK_URL",
    "SLACK_WEBHOOK_URL",
@@ -2041,6 +2047,7 @@
    "BITRIX24_CLIENT_ID",
    "BITRIX24_CLIENT_SECRET",
    "BITRIX24_STATE_SECRET",
+   "CATALOG_SYNC_WEBHOOK_SECRET",
    "DESIGN_SYNC_WEBHOOK_SECRET",
    "ELEVENLABS_API_KEY",
    "EVOLUTION_API_KEY",
@@ -2061,6 +2068,7 @@
    "QUOTE_SYNC_API_KEY",
    "QUOTE_SYNC_WEBHOOK_SECRET",
    "RESEND_API_KEY",
+   "SINGU_API_KEY",
    "SLACK_ALERT_WEBHOOK_URL",
    "SLACK_DIGEST_WEBHOOK_URL",
    "SLACK_WEBHOOK_URL",
@@ -2094,6 +2102,7 @@
    "notify-v4-quote-status",
    "process-call-recording-ingest",
    "ranking-api",
+   "receive-catalog-sync",
    "receive-credit-decision",
    "receive-design-sync",
    "receive-quote-sync",
@@ -2228,6 +2237,10 @@
     "ocorrencias": 2
    },
    {
+    "papel": "string",
+    "ocorrencias": 2
+   },
+   {
     "papel": "tab",
     "ocorrencias": 2
    },
@@ -2305,10 +2318,6 @@
    },
    {
     "papel": "slider",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "string",
     "ocorrencias": 1
    },
    {

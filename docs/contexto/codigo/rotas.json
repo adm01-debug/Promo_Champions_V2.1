@@ -190,6 +190,7 @@
    ],
    "edges": [
     "ai-email-composer",
+    "publish-client-to-singu",
     "send-multichannel-message",
     "send-transactional-email"
    ],
@@ -2442,7 +2443,9 @@
     "get_current_salesperson_id",
     "merge_clients"
    ],
-   "edges": [],
+   "edges": [
+    "publish-client-to-singu"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -3376,7 +3379,9 @@
    "rpcs": [
     "merge_clients"
    ],
-   "edges": [],
+   "edges": [
+    "publish-client-to-singu"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -4558,6 +4563,7 @@
    "edges": [
     "ai-email-composer",
     "behavioral-analysis",
+    "publish-client-to-singu",
     "send-transactional-email"
    ],
    "canais_realtime": [],
@@ -5115,6 +5121,7 @@
     "useCallObjections",
     "useCallQuestions",
     "useCallRecordings",
+    "useCallSentimentSummary",
     "useCallback",
     "useCircuitBreaker",
     "useClients",
@@ -5186,6 +5193,7 @@
     "useCallObjections",
     "useCallQuestions",
     "useCallRecordings",
+    "useCallSentimentSummary",
     "useCircuitBreaker",
     "useClients",
     "useCoachingActions",
@@ -5243,6 +5251,7 @@
     "call_question_analysis",
     "call_questions",
     "call_recordings",
+    "call_sentiment_summary",
     "call_sentiment_timeline",
     "circuit_breaker_events",
     "clients",
@@ -5282,6 +5291,7 @@
     "detect-critical-moments",
     "extract-coaching-actions",
     "extract-committee-from-call",
+    "publish-client-to-singu",
     "summarize-call-recording"
    ],
    "canais_realtime": [],
@@ -5296,7 +5306,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 135
+   "arquivos_puxados": 137
   },
   {
    "protegida": false,
@@ -5395,6 +5405,7 @@
     "useCallObjections",
     "useCallQuestions",
     "useCallRecordings",
+    "useCallSentimentSummary",
     "useCallback",
     "useCircuitBreaker",
     "useClients",
@@ -5466,6 +5477,7 @@
     "useCallObjections",
     "useCallQuestions",
     "useCallRecordings",
+    "useCallSentimentSummary",
     "useCircuitBreaker",
     "useClients",
     "useCoachingActions",
@@ -5523,6 +5535,7 @@
     "call_question_analysis",
     "call_questions",
     "call_recordings",
+    "call_sentiment_summary",
     "call_sentiment_timeline",
     "circuit_breaker_events",
     "clients",
@@ -5562,6 +5575,7 @@
     "detect-critical-moments",
     "extract-coaching-actions",
     "extract-committee-from-call",
+    "publish-client-to-singu",
     "summarize-call-recording"
    ],
    "canais_realtime": [],
@@ -5576,7 +5590,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 135
+   "arquivos_puxados": 137
   },
   {
    "protegida": false,
@@ -6135,7 +6149,9 @@
    "rpcs": [
     "merge_clients"
    ],
-   "edges": [],
+   "edges": [
+    "publish-client-to-singu"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -7520,7 +7536,9 @@
    "rpcs": [
     "merge_clients"
    ],
-   "edges": [],
+   "edges": [
+    "publish-client-to-singu"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -7572,7 +7590,9 @@
     "log_audit_event",
     "merge_clients"
    ],
-   "edges": [],
+   "edges": [
+    "publish-client-to-singu"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -7848,7 +7868,9 @@
     "merge_clients",
     "update_client_portfolio_status"
    ],
-   "edges": [],
+   "edges": [
+    "publish-client-to-singu"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -8198,7 +8220,9 @@
    "rpcs": [
     "merge_clients"
    ],
-   "edges": [],
+   "edges": [
+    "publish-client-to-singu"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
@@ -9251,7 +9275,8 @@
    "edges": [
     "deal-probability",
     "detect-at-risk-deals",
-    "predictive-scoring-explain"
+    "predictive-scoring-explain",
+    "publish-client-to-singu"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -11889,7 +11914,8 @@
    ],
    "edges": [
     "create-stagnant-tasks",
-    "next-best-action"
+    "next-best-action",
+    "publish-client-to-singu"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -11974,7 +12000,7 @@
     "useTerritoryHistory"
    ],
    "tabelas": [
-    "sales_territories",
+    "territories",
     "territory_history"
    ],
    "rpcs": [],
@@ -11982,7 +12008,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 13
   },
   {
    "protegida": false,

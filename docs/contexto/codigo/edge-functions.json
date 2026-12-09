@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 180,
+ "total": 182,
  "verify_jwt_false": [
   "bitrix24-oauth",
   "campaign-health-alert",
@@ -22,6 +22,7 @@
   "notify-v4-quote-status",
   "process-call-recording-ingest",
   "ranking-api",
+  "receive-catalog-sync",
   "receive-credit-decision",
   "receive-design-sync",
   "receive-quote-sync",
@@ -4301,15 +4302,16 @@
   {
    "nome": "process-cadence-tasks",
    "entrada": "supabase/functions/process-cadence-tasks/index.ts",
-   "arquivos": 3,
-   "linhas": 446,
+   "arquivos": 5,
+   "linhas": 807,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [
-    "cadence_tasks"
+    "cadence_tasks",
+    "salesperson_preferences"
    ],
    "rpcs": [
     "claim_pending_cadence_tasks",
@@ -4461,6 +4463,39 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
+   "testes": 0
+  },
+  {
+   "nome": "publish-client-to-singu",
+   "entrada": "supabase/functions/publish-client-to-singu/index.ts",
+   "arquivos": 1,
+   "linhas": 195,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "SINGU_API_KEY",
+    "SINGU_API_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "cors.ts",
+    "fetch-with-timeout.ts",
+    "request-id.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/services/clientService.ts"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -4694,6 +4729,39 @@
    "testes": 0
   },
   {
+   "nome": "receive-catalog-sync",
+   "entrada": "supabase/functions/receive-catalog-sync/index.ts",
+   "arquivos": 2,
+   "linhas": 266,
+   "verify_jwt": false,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "products"
+   ],
+   "rpcs": [],
+   "env": [
+    "CATALOG_SYNC_WEBHOOK_SECRET"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "cors.ts",
+    "request-body.ts",
+    "request-id.ts",
+    "validation.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
    "nome": "receive-credit-decision",
    "entrada": "supabase/functions/receive-credit-decision/index.ts",
    "arquivos": 2,
@@ -4811,8 +4879,8 @@
   {
    "nome": "receive-quote-webhook",
    "entrada": "supabase/functions/receive-quote-webhook/index.ts",
-   "arquivos": 1,
-   "linhas": 370,
+   "arquivos": 2,
+   "linhas": 431,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -4845,7 +4913,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "recompute-stage-baselines",
@@ -6218,12 +6286,13 @@
    "nome": "snapshot-forecast",
    "entrada": "supabase/functions/snapshot-forecast/index.ts",
    "arquivos": 1,
-   "linhas": 111,
+   "linhas": 133,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "_internal_secrets",
     "forecast_snapshots",
     "sales"
    ],
@@ -6236,8 +6305,10 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth-client.ts",
     "business-date.ts",
     "cors.ts",
+    "cron-request-auth.ts",
     "request-id.ts",
     "stage-probabilities.ts"
    ],
@@ -6405,15 +6476,15 @@
    "nome": "territory-optimization",
    "entrada": "supabase/functions/territory-optimization/index.ts",
    "arquivos": 1,
-   "linhas": 381,
+   "linhas": 375,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "sales",
-    "sales_territories",
-    "salespeople_public"
+    "salespeople_public",
+    "territories"
    ],
    "rpcs": [
     "is_admin_or_manager"
