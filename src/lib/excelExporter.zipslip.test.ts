@@ -36,13 +36,13 @@ function compararSemver(a: readonly number[], b: readonly number[]): number {
 describe('exceljs / unzipper — Zip Slip (advisory high)', () => {
   it('resolve unzipper fora do range vulneravel (<=0.12.3)', () => {
     const { version } = require_('unzipper/package.json') as { version: string };
-    const partes = version.split('.').map((n) => Number.parseInt(n, 10));
+    const partes = version.split('.').map(n => Number.parseInt(n, 10));
 
-    expect(partes.every((n) => Number.isInteger(n))).toBe(true);
+    expect(partes.every(n => Number.isInteger(n))).toBe(true);
     expect(
       compararSemver(partes, PRIMEIRA_VERSAO_CORRIGIDA),
       `unzipper resolvido em ${version}, que e vulneravel a Zip Slip. ` +
-        'Restaure "overrides": { "unzipper": "^0.12.5" } no package.json.',
+        'Restaure "overrides": { "unzipper": "^0.12.5" } no package.json.'
     ).toBeGreaterThanOrEqual(0);
   });
 
@@ -56,7 +56,11 @@ describe('exceljs / unzipper — Zip Slip (advisory high)', () => {
     ];
     // Acentuacao cobre a decodificacao UTF-8 das sharedStrings, que e onde um
     // unzipper incompativel costuma falhar silenciosamente.
-    ws.addRow({ c: 'Acentuação ção ã é', v: 1234.56, d: new Date('2026-12-09T00:00:00Z') });
+    ws.addRow({
+      c: 'Acentuação ção ã é',
+      v: 1234.56,
+      d: new Date('2026-12-09T00:00:00Z'),
+    });
     ws.addRow({ c: 'Cliente 2', v: -98.7, d: new Date('2026-01-31T00:00:00Z') });
     ws.getCell('B2').numFmt = '#,##0.00';
 
