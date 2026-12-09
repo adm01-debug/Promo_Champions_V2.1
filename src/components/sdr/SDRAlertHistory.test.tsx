@@ -12,6 +12,8 @@ vi.mock('@/integrations/supabase/client', () => {
   const mesmo = () => chain;
   Object.assign(chain, {
     select: mesmo,
+    eq: mesmo,
+    maybeSingle: () => Promise.resolve({ data: null, error: null }),
     order: mesmo,
     limit: mesmo,
     gte: mesmo,
@@ -22,7 +24,12 @@ vi.mock('@/integrations/supabase/client', () => {
     then: (resolve: (valor: unknown) => unknown) =>
       Promise.resolve(resultadoDoHistorico).then(resolve),
   });
-  return { supabase: { from: () => chain } };
+  return {
+    supabase: {
+      from: () => chain,
+      auth: { getUser: () => Promise.resolve({ data: { user: { id: 'u1' } } }) },
+    },
+  };
 });
 
 const { SDRAlertHistory } = await import('./SDRAlertHistory');

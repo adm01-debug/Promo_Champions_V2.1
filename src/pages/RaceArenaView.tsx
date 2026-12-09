@@ -49,6 +49,8 @@ import { useTrackConditions } from '@/hooks/race/useTrackConditions';
 import { useGhostCar } from '@/hooks/race/useGhostCar';
 import { useRaceCommentary } from '@/hooks/race/useRaceCommentary';
 import { useDailyRaceCheckin } from '@/hooks/race/useDailyRaceCheckin';
+import { PositionEvolutionCard } from '@/components/race/PositionEvolutionCard';
+import { useRacePreferencesSync } from '@/hooks/race/useRacePreferencesSync';
 import { useRaceViewMode } from '@/hooks/race/useRaceViewMode';
 import { useRaceViewTelemetry } from '@/hooks/race/useRaceViewTelemetry';
 import { format, differenceInSeconds } from 'date-fns';
@@ -100,6 +102,7 @@ export default function RaceArenaView({ roleType }: Props) {
     myCar?.salesperson_id
   );
   const viewMode = useRaceViewMode();
+  useRacePreferencesSync();
   useRaceViewTelemetry(`/race-arena/${roleType}`, !isInitialLoading);
 
   const secondsToEnd = useMemo(() => {
@@ -326,6 +329,14 @@ export default function RaceArenaView({ roleType }: Props) {
                 {viewMode.showScoreBreakdown && (
                   <RaceHighlightsTimeline events={events} cars={leaderboard} />
                 )}
+                {viewMode.showFullTelemetry && (
+                  <PositionEvolutionCard
+                    seasonId={season.id}
+                    salespersonId={myCar?.salesperson_id}
+                    placar={leaderboard}
+                    isAdmin={isAdmin}
+                  />
+                )}
               </div>
               <div
                 className={`col-span-12 ${viewMode.isImmersive ? 'lg:col-span-10' : 'lg:col-span-9'} order-1 lg:order-2`}
@@ -389,6 +400,7 @@ export default function RaceArenaView({ roleType }: Props) {
           open={dailyCheckin.open}
           onOpenChange={dailyCheckin.setOpen}
           data={dailyCheckin.data}
+          seasonId={season?.id}
         />
         {season && (
           <RaceOnboardingChecklist

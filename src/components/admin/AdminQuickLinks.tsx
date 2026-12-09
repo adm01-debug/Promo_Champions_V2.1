@@ -103,6 +103,18 @@ const QUICK_LINKS = [
     color: 'text-emerald-500',
   },
   {
+    to: '/admin/saude-operacional',
+    icon: Activity,
+    label: 'Saúde operacional',
+    color: 'text-emerald-500',
+  },
+  {
+    to: '/admin/seguranca',
+    icon: ShieldCheck,
+    label: 'Segurança e acessos',
+    color: 'text-chart-1',
+  },
+  {
     to: '/admin/quote-conversions',
     icon: Repeat,
     label: 'Conversões Quote→Sale',

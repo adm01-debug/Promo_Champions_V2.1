@@ -350,6 +350,27 @@ export const AdminDesignInboundPage = lazyWithPrefetch(
 export const AdminQuoteConversionsPage = lazyWithPrefetch(
   () => import('@/pages/admin/AdminQuoteConversionsPage')
 );
+export const AdminSaudeOperacionalPage = lazyWithPrefetch(
+  () => import('@/pages/admin/AdminSaudeOperacionalPage')
+);
+export const AdminRegrasDePrecoPage = lazyWithPrefetch(
+  () => import('@/pages/admin/AdminRegrasDePrecoPage')
+);
+export const AdminExperimentosPage = lazyWithPrefetch(
+  () => import('@/pages/admin/AdminExperimentosPage')
+);
+export const AdminCoachingConfigPage = lazyWithPrefetch(
+  () => import('@/pages/admin/AdminCoachingConfigPage')
+);
+export const AdminApostasPage = lazyWithPrefetch(
+  () => import('@/pages/admin/AdminApostasPage')
+);
+export const EmbeddedReportByTokenPage = lazyWithPrefetch(
+  () => import('@/pages/EmbeddedReportByTokenPage')
+);
+export const AdminSegurancaPage = lazyWithPrefetch(
+  () => import('@/pages/admin/AdminSegurancaPage')
+);
 export const AdminPlatformSLOPage = lazyWithPrefetch(
   () => import('@/pages/admin/AdminPlatformSLOPage')
 );

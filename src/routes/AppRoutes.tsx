@@ -177,6 +177,13 @@ import {
   AdminQuoteSyncInboundPage,
   AdminDesignInboundPage,
   AdminQuoteConversionsPage,
+  AdminSaudeOperacionalPage,
+  AdminSegurancaPage,
+  AdminCoachingConfigPage,
+  AdminApostasPage,
+  EmbeddedReportByTokenPage,
+  AdminRegrasDePrecoPage,
+  AdminExperimentosPage,
   AdminPlatformSLOPage,
   AdminWebVitalsPage,
   AdminRankingApiPlaygroundPage,
@@ -682,6 +689,10 @@ export function AppRoutes() {
                         />
                         <Route path="/relatorios-custom" element={<CustomReports />} />
                         <Route
+                          path="/relatorios-custom/link/:token"
+                          element={<EmbeddedReportByTokenPage />}
+                        />
+                        <Route
                           path="/relatorios-custom/:id"
                           element={<CustomReports />}
                         />
@@ -1027,6 +1038,54 @@ export function AppRoutes() {
                           element={
                             <Admin>
                               <AdminQuoteConversionsPage />
+                            </Admin>
+                          }
+                        />
+                        <Route
+                          path="/admin/saude-operacional"
+                          element={
+                            <Admin>
+                              <AdminSaudeOperacionalPage />
+                            </Admin>
+                          }
+                        />
+                        <Route
+                          path="/admin/regras-de-preco"
+                          element={
+                            <Manager>
+                              <AdminRegrasDePrecoPage />
+                            </Manager>
+                          }
+                        />
+                        <Route
+                          path="/admin/experimentos"
+                          element={
+                            <Manager>
+                              <AdminExperimentosPage />
+                            </Manager>
+                          }
+                        />
+                        <Route
+                          path="/admin/coaching-config"
+                          element={
+                            <Admin>
+                              <AdminCoachingConfigPage />
+                            </Admin>
+                          }
+                        />
+                        <Route
+                          path="/admin/apostas"
+                          element={
+                            <Admin>
+                              <AdminApostasPage />
+                            </Admin>
+                          }
+                        />
+                        <Route
+                          path="/admin/seguranca"
+                          element={
+                            <Admin>
+                              <AdminSegurancaPage />
                             </Admin>
                           }
                         />

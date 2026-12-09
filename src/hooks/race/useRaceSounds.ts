@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { emitirPreferenciaDaArena } from './racePreferences';
 
 const STORAGE_KEY = 'race_sound_muted';
 
@@ -25,6 +26,15 @@ export function useRaceSounds() {
   });
   const ctxRef = useRef<AudioContext | null>(null);
 
+  // Preferência vinda do banco (useRacePreferencesSync) chega como evento `storage`.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY) setMuted(e.newValue === '1');
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   const ensureCtx = useCallback(() => {
     if (typeof window === 'undefined') return null;
     if (!ctxRef.current) {
@@ -45,6 +55,7 @@ export function useRaceSounds() {
       const next = !m;
       try {
         localStorage.setItem(STORAGE_KEY, next ? '1' : '0');
+        emitirPreferenciaDaArena({ audio_muted: next });
       } catch {
         /* noop */
       }

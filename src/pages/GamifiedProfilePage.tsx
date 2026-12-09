@@ -6,6 +6,7 @@ import {
   useGamifiedProfile,
 } from '@/hooks/gamification/useGamifiedProfile';
 import { BadgesGallery } from '@/components/competitive/BadgesGallery';
+import { LeagueHistoryCard } from '@/components/gamification/LeagueHistoryCard';
 import { EditarMeuPerfilDialog } from '@/components/profile/EditarMeuPerfilDialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -90,6 +91,8 @@ export default function GamifiedProfilePage() {
                   ))}
                 </CardContent>
               </Card>
+
+              <LeagueHistoryCard />
 
               <Card className="glass border-border/40 bg-linear-to-br from-coins/10 to-transparent">
                 <CardHeader>
