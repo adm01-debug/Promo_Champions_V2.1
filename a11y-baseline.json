@@ -1,0 +1,8 @@
+{
+  "_comment": "Piso de acessibilidade (etapa 227). Numero de violacoes serious/critical por rota, medido pelo a11y-sweep. So pode descer: ao corrigir, rode `npm run a11y:baseline:update`.",
+  "medidasEm": "2026-12-07",
+  "routes": {
+    "auth-login": 0,
+    "not-found": 0
+  }
+}

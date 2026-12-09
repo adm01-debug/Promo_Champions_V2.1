@@ -41,6 +41,8 @@
     "deps:graph": "depcruise --config .dependency-cruiser.cjs --output-type dot src supabase/functions/_shared | dot -Tsvg -o dependency-graph.svg",
     "a11y:sweep": "playwright test -c playwright.a11y.config.ts",
     "a11y:report": "A11Y_REPORT_ONLY=1 playwright test -c playwright.a11y.config.ts",
+    "a11y:ratchet": "node scripts/check-a11y-ratchet.mjs",
+    "a11y:baseline:update": "node scripts/update-a11y-baseline.mjs",
     "test:deno": "node scripts/deno-test-suite.mjs",
     "test:sql": "scripts/run-sql-tests.sh",
     "test:load": "k6 run scripts/load/k6-smoke.js",
