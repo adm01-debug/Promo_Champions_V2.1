@@ -192,7 +192,7 @@ Exemplo:
 - [ ] 157 — Substituir a lista de nomes proibidos de `portfolio_settings` — onda 5 — Baixa · **APROV**
 - [ ] 158 — Fazer o `health` informar a versão em produção — onda 5 — Baixa · **APROV**
 - [ ] 159 — Registrar a divergência de `call_tracking` ou remover a migration do ledger — onda 5 — Baixa
-- [ ] 160 — Alinhar a declaração de funções sem JWT com a realidade — onda 5 — Média · **APROV**
+- [ ] 160 — Alinhar a declaração de funções sem JWT com a realidade — onda 5 — Média · **APROV** — parcial: a medição de 07/12 (7 abertas, 21 fechadas de 28) está em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`; o `config.toml` segue sem alinhar (decisão do dono) e `receive-catalog-sync` (#1161) não foi medida
 - [ ] 161 — Criar a verificação que impede a superfície pública de divergir de novo — onda 5 — Média · **APROV**
 
 ## Onda 6 — Performance e escala
@@ -273,11 +273,11 @@ Exemplo:
 - [x] 229 — Corrigir o alerta de inventário que marca funções vivas como sem deploy — onda 8 — Alta — PR #690 - causa real era a página cheia: `GET /functions` devolveu 100 (teto) para 171 pastas, e 171−100 era o "71 sem deploy"; `compararEdges` agora marca `publicadas_truncadas` e devolve `no_repo_sem_deploy: null`, e o relatório emite `edge_lista_truncada` em vez de `edge_sem_deploy`/`edge_limite_do_plano`; simular o código antigo com os dados reais reproduz os dois alertas do `banco.json`, o corrigido não; 18/18 no teste unitário e `not ok 10` com o código da main
 - [x] 230 — Alinhar a premissa de limite de edge functions na documentação de agentes — onda 8 — Média — PR #699 - medido no repo: 173 diretórios em `supabase/functions/`, 172 com `index.ts` (só `_shared/` não tem); o `AGENTS.md` §7 declarava 171 e "plano limita a 100 deployadas", que nunca foi verificado (Management API responde 401) — a frase passou a declarar o medido, o critério de contagem e o não verificado, e a linha seguinte foi alinhada para 172
 - [ ] 231 — Corrigir a matriz de RLS da documentação — onda 8 — Alta
-- [ ] 232 — Criar o procedimento que mantém a matriz de RLS verdadeira — onda 8 — Média
+- [x] 232 — Criar o procedimento que mantém a matriz de RLS verdadeira — onda 8 — Média — `node scripts/gerar-rls-matriz.mjs` gera a seção efetiva de `docs/RLS_MATRIX.md` a partir do snapshot `contexto` (1026 policies, 417 objetos) e `--check` sai 0; não está ligado ao CI (snapshot muda a cada ~10 min)
 - [ ] 233 — Atualizar a documentação da API com a realidade dos endpoints — onda 8 — Média
 - [ ] 234 — Registrar no runbook o que fazer quando um alerta de cron disparar — onda 8 — Média
 - [ ] 235 — Criar o teste de RLS por papel para as tabelas de desempenho — onda 8 — Alta
-- [ ] 236 — Criar o teste de RLS por papel para a cadeia de dinheiro — onda 8 — Alta
+- [x] 236 — Criar o teste de RLS por papel para a cadeia de dinheiro — onda 8 — Alta — `supabase/tests/rls_cadeia_de_dinheiro_assertions.sql` (19 asserções, BEGIN/ROLLBACK) registrada em `scripts/run-sql-tests.sh`; conferida contra as policies do snapshot `contexto` e provada num Postgres local com réplica das policies (verde no estado correto; vermelha ao injetar `USING (true)`, INSERT aberto ou RLS desligada); execução contra produção fica a cargo do job de SQL da PR
 - [ ] 237 — Criar o teste do fluxo de aprovação com quórum — onda 8 — Média
 - [ ] 238 — Criar o teste do mapeamento de status de cotação externa — onda 8 — Alta
 - [ ] 239 — Criar o teste do ciclo de reabertura de venda — onda 8 — Alta

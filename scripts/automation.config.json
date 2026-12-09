@@ -1700,6 +1700,21 @@
         "manual"
       ],
       "reason": "Ferramenta manual que regrava o piso de acessibilidade, irma do check-a11y-ratchet.mjs e da mesma PR #1092. Referencia literal: package.json:scripts (a11y:baseline:update). Nunca roda em CI nem em gancho: regravar o piso e decisao de pessoa."
+    },
+    {
+      "id": "legacy-gerar-rls-matriz",
+      "kind": "legacy",
+      "files": [
+        "scripts/gerar-rls-matriz.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/gerar-rls-matriz.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gera a secao efetiva de docs/RLS_MATRIX.md a partir do snapshot de policies da branch contexto (QA-232, achado A-43). Referencias literais: docs/RLS_MATRIX.md, docs/qa. Uso manual (--check falha se a matriz estiver defasada). O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [
