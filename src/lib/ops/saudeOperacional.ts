@@ -137,7 +137,7 @@ export function resumirFalhasCron(
 
     const ultima = lista.reduce(
       (maisRecente, a) => (a.start_time > maisRecente ? a.start_time : maisRecente),
-      lista[0].start_time
+      lista[0]?.start_time ?? ''
     );
     resumos.push({
       jobid,
@@ -232,6 +232,7 @@ export function calcularSerieTransacoes(
   for (let i = 1; i < ordenados.length; i++) {
     const ant = ordenados[i - 1];
     const atual = ordenados[i];
+    if (!ant || !atual) continue;
     const intervaloSeg =
       (new Date(atual.captured_at).getTime() - new Date(ant.captured_at).getTime()) /
       1000;

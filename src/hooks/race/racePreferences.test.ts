@@ -61,6 +61,8 @@ describe('racePreferences', () => {
     window.addEventListener(EVENTO_DE_PREFERENCIA, ouvinte);
     emitirPreferenciaDaArena({ calm_mode: true });
     window.removeEventListener(EVENTO_DE_PREFERENCIA, ouvinte);
-    expect((ouvinte.mock.calls[0][0] as CustomEvent).detail).toEqual({ calm_mode: true });
+    expect((ouvinte.mock.calls[0]![0] as CustomEvent).detail).toEqual({
+      calm_mode: true,
+    });
   });
 });

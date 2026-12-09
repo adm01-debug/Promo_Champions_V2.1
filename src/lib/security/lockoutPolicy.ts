@@ -124,7 +124,7 @@ export function agruparFalhasPorEmail(
     linhas.push({
       email,
       ...avaliarTentativas(falhas.length, politica),
-      ultimaFalha: falhas[falhas.length - 1].created_at,
+      ultimaFalha: falhas[falhas.length - 1]?.created_at ?? null,
       ips: ips.size,
     });
   }

@@ -39,7 +39,7 @@ describe('planejarMovimentoEmMassa', () => {
     );
     expect(plano.permitidas).toEqual(['a']);
     expect(plano.bloqueadas.map(b => b.sale_id)).toEqual(['b', 'c']);
-    expect(plano.bloqueadas[0].motivo).toContain('lead → negotiation');
+    expect(plano.bloqueadas[0]!.motivo).toContain('lead → negotiation');
   });
 });
 

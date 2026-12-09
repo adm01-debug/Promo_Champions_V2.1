@@ -114,6 +114,9 @@ describe('PositionEvolutionCard', () => {
       await screen.findByRole('button', { name: /Capturar snapshot/ })
     );
     await waitFor(() => expect(estado.upsert).toHaveBeenCalled());
-    expect(estado.upsert.mock.calls[0][0][0]).toMatchObject({ season_id: 's1', rank: 1 });
+    expect(estado.upsert.mock.calls[0]![0][0]).toMatchObject({
+      season_id: 's1',
+      rank: 1,
+    });
   });
 });

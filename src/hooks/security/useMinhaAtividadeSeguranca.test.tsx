@@ -70,7 +70,7 @@ describe('useMinhasSessoes', () => {
       wrapper: envoltorio(),
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.[0].ip_address).toBe('10.0.0.5');
+    expect(result.current.data?.[0]?.ip_address).toBe('10.0.0.5');
   });
 
   it('não consulta sem usuário', () => {
@@ -113,8 +113,8 @@ describe('useMeusAcessosADados / useMinhasTentativasMfa', () => {
     const m = renderHook(() => useMinhasTentativasMfa('u1'), { wrapper: envoltorio() });
     await waitFor(() => expect(a.result.current.isSuccess).toBe(true));
     await waitFor(() => expect(m.result.current.isSuccess).toBe(true));
-    expect(a.result.current.data?.[0].table_name).toBe('clients');
-    expect(m.result.current.data?.[0].method).toBe('totp');
+    expect(a.result.current.data?.[0]?.table_name).toBe('clients');
+    expect(m.result.current.data?.[0]?.method).toBe('totp');
   });
 });
 

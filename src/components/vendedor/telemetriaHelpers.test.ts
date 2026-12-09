@@ -28,7 +28,7 @@ describe('agruparSeries', () => {
     expect(lig.ultimo).toBe(10);
     expect(lig.variacao).toBe(6);
     expect(series.find(s => s.tipo === 'emails')!.variacao).toBeNull();
-    expect(series[0].tipo).toBe('ligacoes');
+    expect(series[0]!.tipo).toBe('ligacoes');
   });
   it('descarta pontos sem valor ou sem data e nomeia o tipo ausente', () => {
     const series = agruparSeries([
@@ -47,7 +47,7 @@ describe('agruparSeries', () => {
       { id: '3', metric_type: 'x', metric_value: 1, captured_at: null },
     ]);
     expect(series).toHaveLength(1);
-    expect(series[0].tipo).toBe('sem_tipo');
+    expect(series[0]!.tipo).toBe('sem_tipo');
   });
   it('formata o rótulo', () => {
     expect(rotuloDaMetrica('tempo_resposta_min')).toBe('Tempo resposta min');

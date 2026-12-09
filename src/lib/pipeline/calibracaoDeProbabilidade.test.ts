@@ -102,7 +102,7 @@ describe('calcularCalibracao', () => {
       confidence: 'medium',
       flag: 'overconfident',
     });
-    expect(deals[0].calibrated_probability).toBeCloseTo(36.67, 1);
+    expect(deals[0]!.calibrated_probability).toBeCloseTo(36.67, 1);
   });
 
   it('segmento sem histórico cai no geral; etapa sem probabilidade é ignorada', () => {
@@ -115,7 +115,7 @@ describe('calcularCalibracao', () => {
       probs
     );
     expect(deals.map(d => d.sale_id)).toEqual(['d1']);
-    expect(deals[0].segment).toBe('all');
+    expect(deals[0]!.segment).toBe('all');
   });
 
   it('sem histórico mantém a declarada e confiança baixa', () => {

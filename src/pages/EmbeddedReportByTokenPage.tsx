@@ -45,7 +45,7 @@ export default function EmbeddedReportByTokenPage() {
           ok: true,
           name: valido.report_name ?? 'Relatório',
           viz_type: execucao.data.viz_type ?? 'table',
-          columns: rows.length > 0 ? Object.keys(rows[0]) : [],
+          columns: rows.length > 0 ? Object.keys(rows[0] ?? {}) : [],
           rows,
           generated_at: new Date().toISOString(),
         }

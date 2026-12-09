@@ -77,7 +77,7 @@ export const fakeSupabase = {
   from: (tabela: string) => construir(`from:${tabela}`),
   rpc: (nome: string, args?: unknown) => {
     const builder = construir(`rpc:${nome}`);
-    chamadas[chamadas.length - 1].operacoes.push({ metodo: 'rpc', args: [args] });
+    chamadas[chamadas.length - 1]?.operacoes.push({ metodo: 'rpc', args: [args] });
     return builder;
   },
   functions: {

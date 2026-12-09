@@ -43,7 +43,7 @@ export function rotuloDoMes(month: string): string {
   if (!m) return month;
   const indice = Number(m[2]) - 1;
   if (indice < 0 || indice > 11) return month;
-  return `${MESES[indice]}/${m[1].slice(2)}`;
+  return `${MESES[indice]}/${m[1]?.slice(2) ?? ''}`;
 }
 
 export function montarSerieMensal(

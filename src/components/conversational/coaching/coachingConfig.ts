@@ -66,11 +66,11 @@ export function normalizarPesos(linhas: LinhaDePeso[]): LinhaDePeso[] {
     .sort((a, b) => b.resto - a.resto || a.i - b.i);
   for (const { i } of ordem) {
     if (faltam <= 0) break;
-    pisos[i] += 1;
+    pisos[i] = (pisos[i] ?? 0) + 1;
     faltam -= 1;
   }
   let k = 0;
-  return linhas.map(l => (l.ativo ? { ...l, peso: pisos[k++] } : { ...l, peso: 0 }));
+  return linhas.map(l => (l.ativo ? { ...l, peso: pisos[k++] ?? 0 } : { ...l, peso: 0 }));
 }
 
 export function rotuloDaDimensao(nome: string): string {

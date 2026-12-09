@@ -41,25 +41,25 @@ describe('resumirFalhasCron', () => {
   });
 
   it('3 falhas do mesmo job em 24h = crítico', () => {
-    const [r] = resumirFalhasCron([alerta(1, 1), alerta(1, 5), alerta(1, 23)], AGORA);
+    const r = resumirFalhasCron([alerta(1, 1), alerta(1, 5), alerta(1, 23)], AGORA)[0]!;
     expect(r.severidade).toBe('critico');
     expect(r.falhasJanela).toBe(3);
   });
 
   it('2 falhas em 24h = atenção; a 3ª fora da janela não conta', () => {
-    const [r] = resumirFalhasCron([alerta(1, 1), alerta(1, 5), alerta(1, 30)], AGORA);
+    const r = resumirFalhasCron([alerta(1, 1), alerta(1, 5), alerta(1, 30)], AGORA)[0]!;
     expect(r.severidade).toBe('atencao');
     expect(r.falhasJanela).toBe(2);
     expect(r.falhasTotal).toBe(3);
   });
 
   it('só falha antiga = ok (histórico)', () => {
-    const [r] = resumirFalhasCron([alerta(1, 48)], AGORA);
+    const r = resumirFalhasCron([alerta(1, 48)], AGORA)[0]!;
     expect(r.severidade).toBe('ok');
   });
 
   it('alerta sem admin notificado sobe para atenção', () => {
-    const [r] = resumirFalhasCron([alerta(1, 2, 0)], AGORA);
+    const r = resumirFalhasCron([alerta(1, 2, 0)], AGORA)[0]!;
     expect(r.semDestinatario).toBe(true);
     expect(r.severidade).toBe('atencao');
   });
@@ -73,10 +73,10 @@ describe('resumirFalhasCron', () => {
   });
 
   it('usa jobid como nome quando o alerta não traz jobname', () => {
-    const [r] = resumirFalhasCron(
+    const r = resumirFalhasCron(
       [{ jobid: 9, jobname: null, start_time: horasAtras(1), notified_admin_count: 1 }],
       AGORA
-    );
+    )[0]!;
     expect(r.jobname).toBe('job 9');
   });
 });
@@ -99,7 +99,7 @@ describe('calcularSerieTransacoes', () => {
   });
 
   it('calcula taxas por minuto e % de rollback entre snapshots', () => {
-    const [p] = calcularSerieTransacoes([snap(0, 1000, 10), snap(5, 1900, 110)]);
+    const p = calcularSerieTransacoes([snap(0, 1000, 10), snap(5, 1900, 110)])[0]!;
     expect(p.commitsPorMin).toBe(180);
     expect(p.rollbacksPorMin).toBe(20);
     expect(p.rollbackPct).toBe(10);
@@ -113,18 +113,18 @@ describe('calcularSerieTransacoes', () => {
       snap(5, 1500, 15),
     ]);
     expect(serie).toHaveLength(2);
-    expect(serie[0].captured_at < serie[1].captured_at).toBe(true);
+    expect(serie[0]!.captured_at < serie[1]!.captured_at).toBe(true);
   });
 
   it('contador que diminui = restart, taxa zerada e sem alarme', () => {
-    const [p] = calcularSerieTransacoes([snap(0, 5000, 500), snap(5, 100, 5)]);
+    const p = calcularSerieTransacoes([snap(0, 5000, 500), snap(5, 100, 5)])[0]!;
     expect(p.contadorReiniciado).toBe(true);
     expect(p.rollbackPct).toBe(0);
     expect(p.severidade).toBe('ok');
   });
 
   it('deadlocks novos pesam mesmo com poucas transações', () => {
-    const [p] = calcularSerieTransacoes([snap(0, 100, 0, 0), snap(5, 110, 0, 3)]);
+    const p = calcularSerieTransacoes([snap(0, 100, 0, 0), snap(5, 110, 0, 3)])[0]!;
     expect(p.deadlocksNovos).toBe(3);
     expect(p.severidade).toBe('critico');
   });
@@ -220,10 +220,10 @@ describe('webhooks', () => {
       [{ id: 's1', url: 'https://a.test', rate_limit_per_minute: 10 }],
       AGORA
     );
-    expect(r[0].subscription_id).toBe('s1');
-    expect(r[0].picoPorMin).toBe(9);
-    expect(r[0].usoPct).toBe(90);
-    expect(r[0].severidade).toBe('atencao');
+    expect(r[0]!.subscription_id).toBe('s1');
+    expect(r[0]!.picoPorMin).toBe(9);
+    expect(r[0]!.usoPct).toBe(90);
+    expect(r[0]!.severidade).toBe('atencao');
     const s2 = r.find(x => x.subscription_id === 's2');
     expect(s2?.limitePorMin).toBeNull();
     expect(s2?.severidade).toBe('ok');

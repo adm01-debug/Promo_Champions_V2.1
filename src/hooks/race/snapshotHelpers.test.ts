@@ -65,6 +65,6 @@ describe('linhasDoSnapshot', () => {
       snapshot_date: '2026-12-09',
       score: 12,
     });
-    expect(linhas[1].score).toBeNull();
+    expect(linhas[1]!.score).toBeNull();
   });
 });

@@ -98,7 +98,7 @@ describe('avaliarDescontoDoOrcamento', () => {
     expect(r.subtotal).toBe(2000);
     expect(r.descontoEscalonadoTotal).toBe(100);
     expect(r.total).toBe(1900);
-    expect(r.linhas[0].descontoEscalonadoPct).toBe(5);
+    expect(r.linhas[0]!.descontoEscalonadoPct).toBe(5);
     expect(r.alertas).toHaveLength(0);
   });
 
@@ -112,8 +112,8 @@ describe('avaliarDescontoDoOrcamento', () => {
       regrasProtecao: [],
       descontoManual: 400,
     });
-    expect(r.linhas[0].descontoManual).toBe(100);
-    expect(r.linhas[1].descontoManual).toBe(300);
+    expect(r.linhas[0]!.descontoManual).toBe(100);
+    expect(r.linhas[1]!.descontoManual).toBe(300);
     expect(r.total).toBe(3600);
   });
 
@@ -144,7 +144,7 @@ describe('avaliarDescontoDoOrcamento', () => {
     // piso = 6 / 0,6 = 10 por unidade → 2000 total; a linha já está no limite? custo 6 → piso 10 = preço → teto 0
     expect(r.descontoManualAplicado).toBe(0);
     expect(r.descontoCortado).toBe(true);
-    expect(r.alertas[0].corrigidoAutomaticamente).toBe(true);
+    expect(r.alertas[0]!.corrigidoAutomaticamente).toBe(true);
   });
 
   it('auto_apply deixa passar o desconto que cabe na margem', () => {
@@ -157,7 +157,7 @@ describe('avaliarDescontoDoOrcamento', () => {
     // piso = 6 / 0,8 = 7,5 → teto = 2000 - 1500 = 500
     expect(r.descontoManualAplicado).toBe(300);
     expect(r.descontoCortado).toBe(false);
-    expect(r.linhas[0].margemPct).toBe(29.41);
+    expect(r.linhas[0]!.margemPct).toBe(29.41);
     expect(r.alertas).toHaveLength(0);
   });
 

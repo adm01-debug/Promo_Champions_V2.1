@@ -77,8 +77,8 @@ describe('agruparFalhasPorEmail', () => {
       ['b@x.com', 3],
       ['a@x.com', 2],
     ]);
-    expect(linhas[1].ips).toBe(2);
-    expect(linhas[0].ultimaFalha).toBe(minAtras(3));
+    expect(linhas[1]!.ips).toBe(2);
+    expect(linhas[0]!.ultimaFalha).toBe(minAtras(3));
   });
 
   it('zera a contagem anterior a um login bem-sucedido', () => {
@@ -93,7 +93,7 @@ describe('agruparFalhasPorEmail', () => {
       AGORA
     );
     expect(linhas).toHaveLength(1);
-    expect(linhas[0].falhas).toBe(1);
+    expect(linhas[0]!.falhas).toBe(1);
   });
 
   it('omite e-mails sem falha e ignora datas inválidas ou futuras', () => {
@@ -118,6 +118,6 @@ describe('agruparFalhasPorEmail', () => {
       created_at: minAtras(i + 1),
     }));
     const [linha] = agruparFalhasPorEmail(tentativas, POLITICA_LOGIN_PADRAO, AGORA);
-    expect(linha.nivel).toBe('bloqueado');
+    expect(linha?.nivel).toBe('bloqueado');
   });
 });

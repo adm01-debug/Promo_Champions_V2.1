@@ -229,9 +229,9 @@ describe('useVisitantesIdentificados', () => {
       wrapper: envoltorio(),
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.[0].ipMascarado).toBe('203.0.x.x');
+    expect(result.current.data?.[0]?.ipMascarado).toBe('203.0.x.x');
     expect(JSON.stringify(result.current.data)).not.toContain('203.0.113.45');
-    expect(result.current.data?.[0].temConsentimento).toBe(false);
+    expect(result.current.data?.[0]?.temConsentimento).toBe(false);
   });
 });
 

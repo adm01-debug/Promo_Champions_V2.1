@@ -73,9 +73,10 @@ export function VersoesTab() {
 
   // Padrão: compara a versão mais recente com a anterior.
   useEffect(() => {
-    if (lista.length >= 2) {
-      setVersaoB(String(lista[0].version_number));
-      setVersaoA(String(lista[1].version_number));
+    const [maisRecente, anterior] = lista;
+    if (maisRecente && anterior) {
+      setVersaoB(String(maisRecente.version_number));
+      setVersaoA(String(anterior.version_number));
     } else {
       setVersaoA('');
       setVersaoB('');

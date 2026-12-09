@@ -530,7 +530,7 @@ describe('AdminSaudeOperacionalPage', () => {
       expect(executar.disabled).toBe(true);
 
       await userEvent.click(
-        screen.getAllByRole('button', { name: /Calcular prévia/ })[0]
+        screen.getAllByRole('button', { name: /Calcular prévia/ })[0]!
       );
       expect(await screen.findByText(/Prévia para 90 dias/)).toBeTruthy();
       await waitFor(() => expect(executar.disabled).toBe(false));
@@ -558,7 +558,7 @@ describe('AdminSaudeOperacionalPage', () => {
       await userEvent.clear(campo);
       await userEvent.type(campo, '5');
       await userEvent.click(
-        screen.getAllByRole('button', { name: /Calcular prévia/ })[0]
+        screen.getAllByRole('button', { name: /Calcular prévia/ })[0]!
       );
       expect(toast.error).toHaveBeenCalledWith('O mínimo permitido é 30 dias.');
     });
@@ -572,10 +572,10 @@ describe('AdminSaudeOperacionalPage', () => {
       renderPage();
       await abrirAba('Manutenção');
       await userEvent.click(
-        screen.getAllByRole('button', { name: /Calcular prévia/ })[1]
+        screen.getAllByRole('button', { name: /Calcular prévia/ })[1]!
       );
       expect(await screen.findByText(/Prévia: /)).toBeTruthy();
-      const executar = screen.getAllByRole('button', { name: 'Executar limpeza' })[1];
+      const executar = screen.getAllByRole('button', { name: 'Executar limpeza' })[1]!;
       await waitFor(() => expect((executar as HTMLButtonElement).disabled).toBe(false));
       await userEvent.click(executar);
       await userEvent.click(
@@ -593,7 +593,7 @@ describe('AdminSaudeOperacionalPage', () => {
       renderPage();
       await abrirAba('Manutenção');
       await userEvent.click(
-        screen.getAllByRole('button', { name: /Calcular prévia/ })[2]
+        screen.getAllByRole('button', { name: /Calcular prévia/ })[2]!
       );
       expect(await screen.findByText(/3/, { selector: 'strong' })).toBeTruthy();
       const arquivar = screen.getByRole('button', { name: 'Arquivar' });
@@ -618,7 +618,7 @@ describe('AdminSaudeOperacionalPage', () => {
       renderPage();
       await abrirAba('Manutenção');
       await userEvent.click(
-        screen.getAllByRole('button', { name: /Calcular prévia/ })[2]
+        screen.getAllByRole('button', { name: /Calcular prévia/ })[2]!
       );
       const arquivar = screen.getByRole('button', { name: 'Arquivar' });
       await waitFor(() => expect((arquivar as HTMLButtonElement).disabled).toBe(false));

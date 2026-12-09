@@ -30,10 +30,12 @@ export function evolucaoDePosicao(
     .filter(s => s.salesperson_id === salespersonId)
     .sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date))
     .map(s => ({ data: s.snapshot_date, rank: s.rank, progress: Number(s.progress) }));
-  if (pontos.length === 0) return { pontos, variacao: null, melhor: null };
+  const primeiro = pontos[0];
+  const ultimo = pontos[pontos.length - 1];
+  if (!primeiro || !ultimo) return { pontos, variacao: null, melhor: null };
   return {
     pontos,
-    variacao: pontos.length > 1 ? pontos[0].rank - pontos[pontos.length - 1].rank : null,
+    variacao: pontos.length > 1 ? primeiro.rank - ultimo.rank : null,
     melhor: Math.min(...pontos.map(p => p.rank)),
   };
 }

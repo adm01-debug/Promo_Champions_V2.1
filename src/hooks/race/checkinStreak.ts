@@ -23,7 +23,7 @@ export const MARCOS_DO_CHECKIN: readonly MarcoDoCheckin[] = [
 const DIA_EM_MS = 24 * 60 * 60 * 1000;
 
 function paraDia(iso: string): number {
-  const [a, m, d] = iso.split('-').map(Number);
+  const [a = NaN, m = NaN, d = NaN] = iso.split('-').map(Number);
   return Date.UTC(a, m - 1, d);
 }
 

@@ -64,7 +64,7 @@ export function escolherVariante(
     acumulado += pesoValido(v);
     if (posicao < acumulado) return v;
   }
-  return faixas[faixas.length - 1];
+  return faixas[faixas.length - 1] ?? null;
 }
 
 export interface LinhaDistribuicao {

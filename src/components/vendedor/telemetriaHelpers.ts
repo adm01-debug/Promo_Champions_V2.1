@@ -26,10 +26,10 @@ export function agruparSeries(pontos: PontoDeTelemetria[]): SerieDeTelemetria[] 
   return [...porTipo.entries()]
     .map(([tipo, lista]) => {
       const pontosOrdenados = lista.sort((a, b) => a.data.localeCompare(b.data));
-      const ultimo = pontosOrdenados[pontosOrdenados.length - 1].valor;
+      const ultimo = pontosOrdenados[pontosOrdenados.length - 1]?.valor ?? 0;
       const anterior =
         pontosOrdenados.length > 1
-          ? pontosOrdenados[pontosOrdenados.length - 2].valor
+          ? (pontosOrdenados[pontosOrdenados.length - 2]?.valor ?? null)
           : null;
       return {
         tipo,

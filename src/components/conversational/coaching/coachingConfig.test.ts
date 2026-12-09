@@ -51,7 +51,7 @@ describe('normalizarPesos', () => {
       linha('sentiment', 9, false),
     ]);
     expect(r.filter(l => l.ativo).reduce((a, l) => a + l.peso, 0)).toBe(100);
-    expect(r[3].peso).toBe(0);
+    expect(r[3]!.peso).toBe(0);
     expect(
       r
         .map(l => l.peso)
@@ -139,8 +139,8 @@ describe('gatilhos', () => {
       g('2', 'desconto', 'a1'),
     ]);
     expect(r).toHaveLength(1);
-    expect(r[0].gatilho.id).toBe('2');
-    expect(r[0].ocorrencias).toBe(3);
+    expect(r[0]!.gatilho.id).toBe('2');
+    expect(r[0]!.ocorrencias).toBe(3);
   });
   it('texto vazio não aciona nada', () => {
     expect(acharGatilhos('   ', [g('1', 'preco', 'a1')])).toEqual([]);

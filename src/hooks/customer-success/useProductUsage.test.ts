@@ -59,14 +59,14 @@ describe('agruparAdocaoPorConta', () => {
       },
     ]);
     expect(r.map(c => c.accountId)).toEqual(['a1', 'a2']);
-    expect(r[0].totalEventos).toBe(3);
-    expect(r[0].features[0]).toEqual({
+    expect(r[0]!.totalEventos).toBe(3);
+    expect(r[0]!.features[0]).toEqual({
       featureKey: 'relatorios',
       eventos: 2,
       usuarios: 1,
       ultimoEm: '2026-12-03T10:00:00Z',
     });
-    expect(r[1].features[0].usuarios).toBe(0);
+    expect(r[1]!.features[0]!.usuarios).toBe(0);
   });
 
   it('sem eventos devolve lista vazia', () => {

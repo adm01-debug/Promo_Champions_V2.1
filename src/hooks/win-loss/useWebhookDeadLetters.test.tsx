@@ -50,7 +50,7 @@ describe('useWebhookDeadLetters.replay', () => {
     act(() => result.current.replay(gerarIds(3)));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
     expect(invoke).toHaveBeenCalledTimes(1);
-    expect(invoke.mock.calls[0][0]).toBe('winloss-webhook-replay');
+    expect(invoke.mock.calls[0]![0]).toBe('winloss-webhook-replay');
   });
 
   it('acima de 50 ids delega ao replay em lote no servidor e soma sucessos e falhas', async () => {
@@ -89,9 +89,9 @@ describe('useWebhookDeadLetters.replay', () => {
     act(() => result.current.replay(ids));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
     expect(invoke).toHaveBeenCalledTimes(1);
-    expect(invoke.mock.calls[0][0]).toBe('winloss-webhook-replay-batch');
-    expect(invoke.mock.calls[0][1]).toEqual({ body: { dead_letter_ids: ids } });
-    expect(toast.success.mock.calls[0][0]).toBe(
+    expect(invoke.mock.calls[0]![0]).toBe('winloss-webhook-replay-batch');
+    expect(invoke.mock.calls[0]![1]).toEqual({ body: { dead_letter_ids: ids } });
+    expect(toast.success.mock.calls[0]![0]).toBe(
       'Reprocessamento concluído: 50 sucesso · 10 falhas'
     );
   });

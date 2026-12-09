@@ -68,7 +68,7 @@ describe('montarMatrizDeRetencao', () => {
       tamanho: 10,
       retencao: [100, null, 40],
     });
-    expect(cohorts[1].retencao).toEqual([100, 75, null]);
+    expect(cohorts[1]!.retencao).toEqual([100, 75, null]);
   });
 
   it('lista vazia gera matriz vazia', () => {

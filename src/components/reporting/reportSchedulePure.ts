@@ -153,7 +153,7 @@ export function resumoDaAgenda(r: RegraDeAgenda): string {
   const hora = r.time_of_day.slice(0, 5);
   if (r.frequency === 'daily') return `Todo dia às ${hora}`;
   if (r.frequency === 'weekly')
-    return `Toda ${DIAS_DA_SEMANA[r.day_of_week ?? 1].toLowerCase()} às ${hora}`;
+    return `Toda ${(DIAS_DA_SEMANA[r.day_of_week ?? 1] ?? '').toLowerCase()} às ${hora}`;
   return `Todo dia ${r.day_of_month ?? 1} às ${hora}`;
 }
 

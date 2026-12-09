@@ -119,8 +119,8 @@ describe('useDesativarLegacy2FA', () => {
       await result.current.mutateAsync();
     });
     expect(mocks.updates[0]).toEqual({ table: 'user_2fa', valores: { enabled: false } });
-    expect(mocks.updates[1].table).toBe('user_2fa_backup_codes');
-    expect(mocks.updates[1].valores).toMatchObject({ used: true });
+    expect(mocks.updates[1]!.table).toBe('user_2fa_backup_codes');
+    expect(mocks.updates[1]!.valores).toMatchObject({ used: true });
     expect(mocks.toast.success).toHaveBeenCalled();
   });
 

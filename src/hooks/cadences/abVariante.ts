@@ -29,6 +29,7 @@ export async function resolverRoteamentoAb(
       .limit(1);
     if (error || !testes || testes.length === 0) return null;
     const teste = testes[0];
+    if (!teste) return null;
 
     // assign_cadence_variant ainda não consta em types.ts (gerado); chamada tipada à mão.
     /* eslint-disable no-restricted-syntax */

@@ -221,24 +221,24 @@ export function avaliarDescontoDoOrcamento(entrada: {
 
   const parteBruta = base.map((_, i) =>
     totalLiquido > 0
-      ? arredondar((manualLimitado * liquidoAposEscalonamento[i]) / totalLiquido)
+      ? arredondar((manualLimitado * (liquidoAposEscalonamento[i] ?? 0)) / totalLiquido)
       : 0
   );
   const manualPorLinha = base.map((b, i) =>
     b.tetoLinha === null
-      ? parteBruta[i]
+      ? (parteBruta[i] ?? 0)
       : Math.min(
-          parteBruta[i],
+          parteBruta[i] ?? 0,
           Math.max(0, arredondar(b.tetoLinha - b.descontoEscalonado))
         )
   );
 
   const alertas: AlertaMargem[] = [];
   const resultadoLinhas: AvaliacaoLinha[] = base.map((b, i) => {
-    const descontoManual = manualPorLinha[i];
+    const descontoManual = manualPorLinha[i] ?? 0;
     const descontoTotal = arredondar(b.descontoEscalonado + descontoManual);
     const total = arredondar(b.subtotal - descontoTotal);
-    const custo = linhas[i].custoUnitario;
+    const custo = linhas[i]?.custoUnitario;
     const temCusto = custo != null && Number.isFinite(custo);
     const margemPct =
       temCusto && total > 0 ? calcularMargemPct(total, custo * b.quantidade) : null;
@@ -246,7 +246,7 @@ export function avaliarDescontoDoOrcamento(entrada: {
     if (b.protecao) {
       const cortou =
         b.protecao.autoAplicar &&
-        (b.escalonamentoCortado || descontoManual < parteBruta[i] - 0.005);
+        (b.escalonamentoCortado || descontoManual < (parteBruta[i] ?? 0) - 0.005);
       if (!temCusto) {
         alertas.push({
           indiceLinha: i,

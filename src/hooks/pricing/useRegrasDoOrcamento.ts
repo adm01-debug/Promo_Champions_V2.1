@@ -75,6 +75,8 @@ export async function buscarProdutoPorNomeOuSku(
     achados = porNome.data ?? [];
   }
   if (achados.length !== 1) return null;
-  const custo = achados[0].default_cost;
-  return { id: achados[0].id, custoUnitario: custo == null ? null : Number(custo) };
+  const achado = achados[0];
+  if (!achado) return null;
+  const custo = achado.default_cost;
+  return { id: achado.id, custoUnitario: custo == null ? null : Number(custo) };
 }

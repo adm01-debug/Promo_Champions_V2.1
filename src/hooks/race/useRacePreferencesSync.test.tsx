@@ -72,8 +72,8 @@ describe('useRacePreferencesSync', () => {
     window.localStorage.setItem(CHAVES_LOCAIS.calm_mode, '1');
     act(() => emitirPreferenciaDaArena({ calm_mode: true }));
     await waitFor(() => expect(db.upsert).toHaveBeenCalled());
-    expect(db.upsert.mock.calls[0][0]).toMatchObject({ user_id: 'u1', calm_mode: true });
-    expect(db.upsert.mock.calls[0][1]).toEqual({ onConflict: 'user_id' });
+    expect(db.upsert.mock.calls[0]![0]).toMatchObject({ user_id: 'u1', calm_mode: true });
+    expect(db.upsert.mock.calls[0]![1]).toEqual({ onConflict: 'user_id' });
   });
 
   it('erro de leitura marca isError e mantém o cache local', async () => {
