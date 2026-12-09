@@ -4,8 +4,8 @@ Medido ao vivo contra `usyxfpqlsspldubptrdl.supabase.co`, sem header de
 autorização, em 07/12/2026. Uma função **aberta no gateway** responde sem JWT;
 uma **fechada** responde `401 UNAUTHORIZED_NO_AUTH_HEADER`.
 
-`supabase/config.toml` declara `verify_jwt = false` para **28** funções. O estado
-real não bate com a declaração:
+`supabase/config.toml` declarava `verify_jwt = false` para **28** funções na data
+da medição. O estado real não bate com a declaração:
 
 | situação                                                    | quantidade |
 | ----------------------------------------------------------- | ---------- |
@@ -16,6 +16,12 @@ Ou seja: **a declaração mentirosa é na direção segura** — 21 funções qu
 repositório diz abertas têm o JWT exigido pelo gateway. Ninguém está exposto
 por causa delas. O problema é o inverso: quem lê o `config.toml` para decidir
 o que é público não consegue, porque a lista não descreve a realidade.
+
+> **Atualização de 09/12/2026 (reconferência no repositório, sem nova medição
+> ao vivo):** o `config.toml` da `main` hoje declara **29** funções com
+> `verify_jwt = false`. A 29ª, `receive-catalog-sync`, entrou depois pela #1161
+> e **não foi medida** — repita a medição (seção final) antes de classificá-la.
+> As contagens de 7 e 21 abaixo são as de 07/12 e não foram refeitas.
 
 ## Funções realmente abertas no gateway
 
@@ -28,6 +34,11 @@ o que é público não consegue, porque a lista não descreve a realidade.
 | `twilio-call-status`    | 400              | callback do Twilio (`X-Twilio-Signature` valida) |
 | `receive-quote-webhook` | 500              | webhook de parceiro; assinatura HMAC no corpo    |
 | `bitrix24-oauth`        | 500              | callback OAuth; o estado vem do provedor         |
+
+`bitrix24-oauth`: o Bitrix24 saiu do ecossistema na UI (#931: menu, aba de
+conexões e rota), mas a função e o bloco `[functions.bitrix24-oauth]` seguem no
+repositório (`supabase/config.toml`). Se a integração não volta, remover a
+função fecha uma superfície pública sem dono; a decisão é do dono.
 
 As cinco que respondem 400/500 falham na validação de payload ou de assinatura
 **depois** de passar pelo gateway — é o comportamento esperado para endpoint
