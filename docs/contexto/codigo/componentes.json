@@ -13977,7 +13977,7 @@
     "EmbedTokenManagerDialog"
    ],
    "export_default": null,
-   "linhas": 254,
+   "linhas": 269,
    "dominio": "components/reporting",
    "hooks_locais": [
     "useCreateReportEmbedToken",

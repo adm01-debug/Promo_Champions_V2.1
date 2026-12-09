@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 799,
+ "migrations": 800,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -295,6 +295,7 @@
   "check_price_threats",
   "check_quote_expirations",
   "check_rate_limit",
+  "check_report_embed_rate",
   "check_sla_violations",
   "check_webhook_rate_limit",
   "claim_credit_outbox",
@@ -36434,6 +36435,49 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "report_embed_rate": {
+   "colunas": {
+    "hit_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "token_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "report_embed_tokens"
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [
+    {
+     "nome": "idx_report_embed_rate_token_ts",
+     "colunas": "token_id, hit_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "token_id->report_embed_tokens"
+   ],
+   "criada_em": "20261217090000_rate_limit_embed_persistente.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "report_embed_tokens": {
    "colunas": {
     "allowed_origins": {
@@ -36476,6 +36520,20 @@
      "nn": false,
      "pk": false,
      "default": null,
+     "ref": null
+    },
+    "rate_limit_per_minute": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "60",
+     "ref": null
+    },
+    "rate_limit_window_seconds": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "60",
      "ref": null
     },
     "report_id": {
@@ -51531,6 +51589,11 @@
   },
   {
    "nome": "check_rate_limit",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "check_report_embed_rate",
    "definida": true,
    "usada_em": 1
   },

@@ -15106,6 +15106,7 @@
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/report-embed-public/index.ts": [
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/revenue-forecast-ai/index.ts": [

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f2bd84a573` · branch `main` · 2026-12-09 17:59 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0a6fbd5f6e` · branch `main` · 2026-12-09 20:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `chat_conversations` | `created_at` | default now() |
 | `chat_conversations` | `updated_at` | default now() |
 | `chat_messages` | `id` | default gen_random_uuid() |
-| … +2733 linhas — lista completa em `context.json` | | |
+| … +2736 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -3679,8 +3679,8 @@ _nenhum item encontrado_
 | `MAX_WEBHOOK_BODY_BYTES` | `240` | `supabase/functions/receive-quote-sync/security_test.ts` |
 | `MAX_PDF_BYTES` | `10` | `supabase/functions/receive-quote-webhook/index.ts` |
 | `MS_POR_DIA` | `86` | `supabase/functions/recompute-stage-baselines/janela.ts` |
-| `RATE_LIMIT_MAX` | `60` | `supabase/functions/report-embed-public/index.ts` |
-| … +60 linhas — lista completa em `context.json` | | |
+| `MAX_ATTEMPTS` | `3` | `supabase/functions/run-retry-tests/retry.ts` |
+| … +58 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4537,6 +4537,7 @@ _nenhum item encontrado_
 | Falha ao enviar | `src/components/ranking/SendRankingNotificationsButton.tsx` |
 |              className= | `src/components/reporting/CohortAnalysesPanel.tsx` |
 |          className= | `src/components/reporting/CohortAnalysesPanel.tsx` |
+| Informe pelo menos uma origem permitida — o token não entrega dados sem ela | `src/components/reporting/EmbedTokenManagerDialog.tsx` |
 | Nome obrigatório | `src/components/reporting/ReportBuilder.tsx` |
 | Selecione ao menos uma coluna | `src/components/reporting/ReportBuilder.tsx` |
 | Escolha o relatório. | `src/components/reporting/ReportLinksPanel.tsx` |
@@ -4597,8 +4598,7 @@ _nenhum item encontrado_
 |  className= | `src/components/security/Legacy2FACard.tsx` |
 | ; import { Skeleton } from  | `src/components/security/MFASetup.tsx` |
 | Código deve ter 6 dígitos | `src/components/security/MFASetup.tsx` |
-| Número de telefone inválido | `src/components/security/MFASetup.tsx` |
-| … +866 linhas — lista completa em `context.json` | |
+| … +867 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4712,7 +4712,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 
-## K. Testes como especificação (3764 testes em 506 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3775 testes em 507 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4838,6 +4838,7 @@ _nenhum item encontrado_
 | `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
 | `src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx` | 9 | mensagemDeErro · traduz bloqueio de RLS · cai no texto genérico sem mensagem · faixaAtual … |
 | `src/components/pipeline/PipelineBoard.test.tsx` | 9 | PipelineBoard — vendas ganhas na semana · mostra a contagem real de vendas ganhas nos últimos 7 dias · não exibe o indicador fixo de Pipeline Health (92.4%) · usa singular quando há uma única venda ganha … |
+| `src/components/reporting/EmbedTokenManagerDialog.test.tsx` | 9 | EmbedTokenManagerDialog — revogar e excluir token · pede confirmacao antes de revogar o link publico · pede confirmacao antes de excluir o token e cancelar nao apaga · EmbedTokenManagerDialog — origem obrigatória (etapa 030) … |
 | `src/components/sequences/sendTimeHelpers.test.ts` | 9 | formatWindow · formata dia da semana e hora com dois digitos · usa interrogacao para dia fora da faixa · normalizeScore … |
 | `src/config/deployEnv.test.ts` | 9 | projectRefFromUrl · extrai o ref de uma URL de projeto Supabase · devolve null para o que não é projeto Supabase · isNonProductionBuildOnProductionDb … |
 | `src/hooks/useBackNavigation.test.ts` | 9 | resolveBackFallback · sobe um nível quando o último segmento é uuid (página de detalhe) · sobe um nível quando o último segmento é numérico · usa o override quando o prefixo não é rota de listagem … |
@@ -5011,12 +5012,11 @@ _nenhum item encontrado_
 | `src/hooks/race/racePreferences.test.ts` | 5 | racePreferences · modo de visão inválido cai no padrão focus · lê o cache local com os mesmos defaults dos hooks · aplica o banco no cache e devolve só o que mudou … |
 | `src/hooks/race/snapshotHelpers.test.ts` | 5 | evolucaoDePosicao · filtra o vendedor, ordena por data e calcula ganho de posições · sem dados devolve vazio, e com um dia só não há variação · linhasDoSnapshot … |
 | `src/hooks/race/useRacePreferencesSync.test.tsx` | 5 | useRacePreferencesSync · aplica a linha do banco no cache local · sem linha no banco não escreve nada até o usuário mudar algo · grava no banco quando a arena emite uma mudança … |
+| `src/hooks/reporting/useEmbeddedReportPreview.test.tsx` | 5 | useEmbeddedReportPreview — erros da edge report-embed-public · mostra a mensagem do envelope quando a origem não é autorizada (403) · mostra a mensagem do envelope quando o limite é excedido (429) · continua aceitando erro em texto (formato antigo) … |
 | `src/hooks/security/useSecurityEvents.test.tsx` | 5 | useSecurityEvents · resolve o nome de quem causou o evento e mantém Sistema quando não há usuário · aplica o filtro de severidade na consulta · contarPorSeveridade … |
 | `src/hooks/suppliers/useSupplierMutations.test.tsx` | 5 | useSupplierMutations — produtos do fornecedor · atualiza preço, qtd. mínima e preferido e invalida a lista · exclui o vínculo e invalida a lista · mostra erro quando a exclusão não afeta nenhuma linha (RLS) … |
 | `src/hooks/tasks/useTaskMutations.test.tsx` | 5 | useCreateTask — dono da tarefa (policy de INSERT de tasks) · sem responsável escolhido, grava a tarefa com o vendedor logado · responsável vazio ( · respeita o responsável escolhido sem consultar o vendedor logado … |
-| `src/hooks/win-loss/replayBatch.test.ts` | 5 | idsDoChunk · fatia na mesma ordem e deduplica como o servidor · achatarRespostaBatch · junta os resultados por item de todos os lotes … |
-| `src/lib/safeNavigation.test.ts` | 5 | isSafeInternalPath · aceita rota interna com query e hash · safeNavigationHref · preserva somente HTTP(S), hash e rotas internas seguras … |
-| … +206 linhas — lista completa em `context.json` | | |
+| … +207 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5603,4 +5603,4 @@ _nenhum item encontrado_
 | * Substring(s) that must appear in `result.suggested_action` (case-insensitive). | `src/lib/winloss/atRiskFixtures.ts` |
 | - `string`: substring must appear. | `src/lib/winloss/atRiskFixtures.ts` |
 | - `string[]`: OR semantics — at least one substring must appear. | `src/lib/winloss/atRiskFixtures.ts` |
-| … +424 linhas — lista completa em `context.json` | |
+| … +427 linhas — lista completa em `context.json` | |

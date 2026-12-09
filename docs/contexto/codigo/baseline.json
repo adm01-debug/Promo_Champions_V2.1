@@ -2,11 +2,46 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f2bd84a573002b46238bcf221afc7a7a7e8ec526",
+  "commit": "0a6fbd5f6e1e6ecd1443f207acdaf0a77b9501dc",
   "branch": "main",
-  "data_commit": "2026-12-09T17:02:21Z",
+  "data_commit": "2026-12-09T16:30:18-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "0a6fbd5",
+    "data": "2026-12-09",
+    "assunto": "chore(deps-dev): bump dependency-cruiser from 18.7.2 to 18.9.0 (#1119)"
+   },
+   {
+    "sha": "29da585",
+    "data": "2026-12-09",
+    "assunto": "fix(db): allowlist de cron reconcilia a tabela, nao a ancora morta (#1178)"
+   },
+   {
+    "sha": "7eba520",
+    "data": "2026-12-09",
+    "assunto": "fix(db): nao apaga update_lead_score, funcao viva chamada pela UI e pelo agente (#1174)"
+   },
+   {
+    "sha": "e9cb6df",
+    "data": "2026-12-09",
+    "assunto": "fix: relatório público recusa origem fora da lista e limita acessos de forma persistente (etapas 030 + 031, contém DDL) "
+   },
+   {
+    "sha": "1be4492",
+    "data": "2026-12-09",
+    "assunto": "ci: gate exige sucesso, e2e alcançável e guard rails de edge consolidados (portado de #1125, #1128, #1129) (#1167)"
+   },
+   {
+    "sha": "b090373",
+    "data": "2026-12-09",
+    "assunto": "chore(deps-dev): bump eslint-plugin-react-refresh from 0.5.7 to 0.5.8 (#1115)"
+   },
+   {
+    "sha": "67444b7",
+    "data": "2026-12-09",
+    "assunto": "test: suíte SQL de RLS da cadeia de dinheiro, matriz de RLS gerada e doc de superfície pública (#1170)"
+   },
    {
     "sha": "f2bd84a",
     "data": "2026-12-09",
@@ -96,52 +131,17 @@
     "sha": "cd7fe65",
     "data": "2026-12-09",
     "assunto": "feat(security): CSP em modo report-only e cabecalhos que faltavam (etapa 035) (#1124)"
-   },
-   {
-    "sha": "76c8f79",
-    "data": "2026-12-09",
-    "assunto": "feat(a11y): piso de acessibilidade no CI que so pode descer (etapa 227) (#1123)"
-   },
-   {
-    "sha": "1572dae",
-    "data": "2026-12-09",
-    "assunto": "fix(security): token do relatorio deixa de ir na URL (etapa 032, parte 1) (#1133)"
-   },
-   {
-    "sha": "c5a7964",
-    "data": "2026-12-09",
-    "assunto": "feat: resumo de sentimento da ligação na curva de sentimento (#1102)"
-   },
-   {
-    "sha": "88c5f7d",
-    "data": "2026-12-09",
-    "assunto": "fix: status de cotacao desconhecido e recusado em vez de virar rascunho (#1088)"
-   },
-   {
-    "sha": "2489ed4",
-    "data": "2026-12-09",
-    "assunto": "fix(territorios): hub de otimizacao le a tabela canonica public.territories (#1085)"
-   },
-   {
-    "sha": "248429a",
-    "data": "2026-12-09",
-    "assunto": "fix(territorios): mapa le a tabela canonica public.territories (#1082)"
-   },
-   {
-    "sha": "72c88b9",
-    "data": "2026-12-09",
-    "assunto": "feat(security): detector de segredos cobre JWT anon, publishable espalhada e allowlist (etapa 036) (#1126)"
    }
   ],
-  "arquivos_mudados_7d": 971,
+  "arquivos_mudados_7d": 985,
   "pastas_mais_mudadas_30d": [
-   {
-    "pasta": "src/components/admin",
-    "mudancas": 114
-   },
    {
     "pasta": "src/components/race",
     "mudancas": 114
+   },
+   {
+    "pasta": "src/components/admin",
+    "mudancas": 113
    },
    {
     "pasta": "src/components/conversational",
@@ -199,46 +199,42 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 14
+    "mudancas": 17
    },
    {
     "arquivo": "package.json",
-    "mudancas": 14
+    "mudancas": 16
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 12
+    "mudancas": 14
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
-    "arquivo": "src/routes/routeAccess.ts",
-    "mudancas": 8
+    "arquivo": "src/routes/AppRoutes.tsx",
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/routes/lazyPages.ts",
-    "mudancas": 7
+    "mudancas": 6
    },
    {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/routes/routeAccess.ts",
     "mudancas": 6
    },
    {
@@ -254,6 +250,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": ".github/workflows/qa-exhaustive.yml",
+    "mudancas": 5
+   },
+   {
     "arquivo": "CHANGELOG.md",
     "mudancas": 5
    },
@@ -266,15 +266,19 @@
     "mudancas": 5
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/App.tsx",
     "mudancas": 5
    },
    {
-    "arquivo": "src/components/admin/AdminQuickLinks.tsx",
+    "arquivo": "src/pages/Configuracoes.tsx",
     "mudancas": 5
    },
    {
-    "arquivo": "src/pages/Configuracoes.tsx",
+    "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 5
    },
    {
@@ -292,31 +296,27 @@
    {
     "arquivo": ".github/workflows/codeql.yml",
     "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/graphify.yml",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 282
+    "commits": 281
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 11
+    "commits": 10
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 7
+    "commits": 9
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 4441,
-  "arquivos_codigo": 3230,
-  "linhas_codigo": 528429,
+  "arquivos_total": 4444,
+  "arquivos_codigo": 3232,
+  "linhas_codigo": 528829,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -325,13 +325,13 @@
   "componentes": 1407,
   "hooks": 572,
   "edge_functions": 182,
-  "tabelas": 427,
-  "migrations": 799,
+  "tabelas": 428,
+  "migrations": 800,
   "cron_jobs": 66,
-  "testes": 562,
-  "workflows": 32,
-  "scripts": 82,
-  "docs_md": 258
+  "testes": 564,
+  "workflows": 30,
+  "scripts": 83,
+  "docs_md": 259
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -490,6 +490,10 @@
    "arquivos": 1,
    "linhas": 85
   },
+  "scripts/gerar-rls-matriz.mjs": {
+   "arquivos": 1,
+   "linhas": 199
+  },
   "scripts/graphify": {
    "arquivos": 15,
    "linhas": 1813
@@ -612,7 +616,7 @@
   },
   "src/components": {
    "arquivos": 1497,
-   "linhas": 228082
+   "linhas": 228170
   },
   "src/config": {
    "arquivos": 7,
@@ -627,8 +631,8 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 723,
-   "linhas": 85142
+   "arquivos": 724,
+   "linhas": 85241
   },
   "src/integrations": {
    "arquivos": 5,
@@ -668,7 +672,7 @@
   },
   "supabase/functions": {
    "arquivos": 403,
-   "linhas": 77104
+   "linhas": 77118
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -799,7 +803,7 @@
  ],
  "qualidade": {
   "any": 7,
-  "console_log": 183,
+  "console_log": 185,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 9,

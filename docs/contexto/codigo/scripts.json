@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 82,
+ "total": 83,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -368,6 +368,7 @@
    "npm_scripts": [],
    "workflows": [
     "pr-checks.yml",
+    "qa-exhaustive.yml",
     "quote-to-sale-e2e.yml"
    ],
    "orfao": false
@@ -409,6 +410,15 @@
    "arquivo": "scripts/generate-role-permissions-seed.mjs",
    "descricao": "generate-role-permissions-seed.mjs Gera de forma determinística a migration que espelha a fonte única de",
    "linhas": 85,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/gerar-rls-matriz.mjs",
+   "descricao": "* QA-232 (achado A-43) — gera a secao efetiva de docs/RLS_MATRIX.md a partir",
+   "linhas": 199,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -721,7 +731,7 @@
   {
    "arquivo": "scripts/run-sql-tests.sh",
    "descricao": "Executor das suites SQL de RLS/contrato (supabase/tests/). Modos:",
-   "linhas": 227,
+   "linhas": 234,
    "env": [],
    "npm_scripts": [
     "test:sql"

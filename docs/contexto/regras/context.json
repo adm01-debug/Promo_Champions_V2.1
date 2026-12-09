@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f2bd84a573002b46238bcf221afc7a7a7e8ec526",
+  "sha": "0a6fbd5f6e1e6ecd1443f207acdaf0a77b9501dc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-09 17:59 UTC",
-  "files_total": 4446,
-  "code_files": 4056,
-  "code_lines": 575679
+  "generated_at": "2026-12-09 20:28 UTC",
+  "files_total": 4449,
+  "code_files": 4060,
+  "code_lines": 576425
  },
  "version": "1.3.2",
- "facts_hash": "cc4f161ea432bb23",
+ "facts_hash": "108c330b06ef7c21",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -300,24 +300,8 @@
     ]
    },
    {
-    "file": ".github/workflows/edge-functions-bundle.yml",
-    "name": "Edge Functions Bundle Check",
-    "triggers": [
-     "pull_request",
-     "push"
-    ]
-   },
-   {
-    "file": ".github/workflows/edge-functions-input-validation.yml",
-    "name": "Edge Functions Input Validation Lint",
-    "triggers": [
-     "pull_request",
-     "push"
-    ]
-   },
-   {
-    "file": ".github/workflows/edge-functions-request-id.yml",
-    "name": "Edge Functions X-Request-Id Lint",
+    "file": ".github/workflows/edge-functions-guards.yml",
+    "name": "Edge Functions Guards",
     "triggers": [
      "pull_request",
      "push"
@@ -438,10 +422,10 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1674,
+   ".tsx": 1675,
    ".ts": 1469,
-   ".sql": 826,
-   ".mjs": 77,
+   ".sql": 828,
+   ".mjs": 78,
    ".js": 6,
    ".py": 5,
    ".cjs": 1
@@ -32917,6 +32901,35 @@
     "comment": "",
     "origin": "migration"
    },
+   "report_embed_rate": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
+     },
+     {
+      "name": "token_id",
+      "type": "uuid NOT NULL REFERENCES public.report_embed_tokens(id) ON DELETE CASCADE",
+      "fk": "report_embed_tokens.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
+     },
+     {
+      "name": "hit_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "pii_probe_leads": {
     "columns": [
      {
@@ -48652,6 +48665,22 @@
     "raises": [],
     "tables": []
    },
+   "update_lead_score": {
+    "args": "client_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE score INT; BEGIN SELECT (COALESCE(deal_count, 0) * 10) + (COALESCE(activity_count, 0) * 5) + (CASE WHEN last_contact > NOW() - INTERVAL '7 days' THEN 20 ELSE 0 END) INTO score FROM ( SELECT c.id, COUNT(DISTINCT d.id) as deal_count, COUNT(DISTINCT a.id) as activity_count, MAX(a.created_at) as last_contact FROM clients c LEFT JOIN deals d ON c.id = d.client_id LEFT JOIN activities a ON c.id = a.client_id WHERE c.id = client_id GROUP BY c.id ) stats; UPDATE clients SET lead_score = score WHERE id = client_id; END;",
+    "raises": [],
+    "tables": [
+     "activities",
+     "clients",
+     "deals",
+     "score"
+    ]
+   },
    "bulk_update_deal_stages": {
     "args": "p_deal_ids uuid[], p_new_stage text",
     "returns": "integer",
@@ -54414,22 +54443,6 @@
      "vencidas"
     ]
    },
-   "update_lead_score": {
-    "args": "client_id uuid",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE score INT; BEGIN SELECT (COALESCE(deal_count, 0) * 10) + (COALESCE(activity_count, 0) * 5) + (CASE WHEN last_contact > NOW() - INTERVAL '7 days' THEN 20 ELSE 0 END) INTO score FROM ( SELECT c.id, COUNT(DISTINCT d.id) as deal_count, COUNT(DISTINCT a.id) as activity_count, MAX(a.created_at) as last_contact FROM clients c LEFT JOIN deals d ON c.id = d.client_id LEFT JOIN activities a ON c.id = a.client_id WHERE c.id = client_id GROUP BY c.id ) stats; UPDATE clients SET lead_score = score WHERE id = client_id; END;",
-    "raises": [],
-    "tables": [
-     "activities",
-     "clients",
-     "deals",
-     "score"
-    ]
-   },
    "indice_do_premio_da_roleta": {
     "args": "p_label text, p_type text, p_value integer",
     "returns": "integer",
@@ -54517,6 +54530,22 @@
      "inscritos",
      "prospect_cadences",
      "v_linhas"
+    ]
+   },
+   "check_report_embed_rate": {
+    "args": "_token_id uuid",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_limit integer; v_window integer; v_usado integer; BEGIN SELECT t.rate_limit_per_minute, t.rate_limit_window_seconds INTO v_limit, v_window FROM public.report_embed_tokens t WHERE t.id = _token_id FOR UPDATE; IF NOT FOUND THEN RETURN false; END IF; DELETE FROM public.report_embed_rate r WHERE r.token_id = _token_id AND r.hit_at < now() - make_interval(secs => v_window * 10); SELECT count(*) INTO v_usado FROM public.report_embed_rate r WHERE r.token_id = _token_id AND r.hit_at > now() - make_interval(secs => v_window); IF v_usado >= v_limit THEN RETURN false; END IF; INSERT INTO public.report_embed_rate (token_id) VALUES (_token_id); RETURN true; END;",
+    "raises": [],
+    "tables": [
+     "report_embed_rate",
+     "report_embed_tokens",
+     "v_limit",
+     "v_usado"
     ]
    },
    "aggregate_sales_stats": {
@@ -54654,6 +54683,28 @@
      "deals",
      "total_value"
     ]
+   },
+   "assumir": {
+    "args": "p_user uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN PERFORM set_config('role', 'authenticated', true); PERFORM set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated', 'aud', 'authenticated')::text, true); END;",
+    "raises": [],
+    "tables": []
+   },
+   "voltar": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN PERFORM set_config('request.jwt.claims', ''::text, true); PERFORM set_config('role', 'postgres', true); END;",
+    "raises": [],
+    "tables": []
    },
    "check_rls": {
     "args": "tbl_name text",
@@ -61915,6 +61966,14 @@
     "unique": false,
     "where": "WHERE cadence_ab_test_id IS NOT NULL",
     "src": "supabase/migrations/20261216110000_ab_tests_registro_de_decisoes.sql"
+   },
+   {
+    "name": "idx_report_embed_rate_token_ts",
+    "table": "report_embed_rate",
+    "columns": "token_id, hit_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
    },
    {
     "name": "account_plans_account_id_key",
@@ -70349,6 +70408,7 @@
    "supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql",
    "supabase/migrations/20261216110000_ab_tests_registro_de_decisoes.sql",
    "supabase/migrations/20261216120000_endurece_funcoes_totp_legadas.sql",
+   "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
@@ -70369,6 +70429,7 @@
    "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "supabase/tests/revoga_anon_em_ddl_assertions.sql",
+   "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
    "supabase/tests/rls_desempenho_por_papel_assertions.sql",
    "supabase/tests/rls_test_suite.sql",
    "supabase/tests/role_helpers_matrix_assertions.sql",
@@ -70796,6 +70857,7 @@
    "sales_outbox": "enabled",
    "prize_wheel_prizes": "enabled",
    "experiment_assignments": "enabled",
+   "report_embed_rate": "enabled",
    "ab_tests": "enabled",
    "experiment_variants": "enabled",
    "experiments": "enabled",
@@ -77267,6 +77329,38 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "report_embed_rate",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, delete",
+    "object": "report_embed_rate",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "check_report_embed_rate",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "check_report_embed_rate",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
    },
    {
     "kind": "grant",
@@ -112227,8 +112321,8 @@
   },
   {
    "module": "scripts",
-   "files": 102,
-   "lines": 25015,
+   "files": 103,
+   "lines": 25214,
    "tables": [
     "a",
     "achievements",
@@ -112380,6 +112474,7 @@
     "scripts/gen-api-catalog.mjs",
     "scripts/gen-data-dict.mjs",
     "scripts/generate-role-permissions-seed.mjs",
+    "scripts/gerar-rls-matriz.mjs",
     "scripts/graphify-local.mjs",
     "scripts/graphify-local.unit.mjs",
     "scripts/lint-input-validation.ts",
@@ -112432,8 +112527,7 @@
     "scripts/graphify/impact-report.mjs",
     "scripts/graphify/multigraph.mjs",
     "scripts/graphify/multigraph.test.mjs",
-    "scripts/graphify/reconcile-catalog.mjs",
-    "scripts/graphify/static-contracts.mjs"
+    "scripts/graphify/reconcile-catalog.mjs"
    ]
   },
   {
@@ -112474,7 +112568,7 @@
   {
    "module": "src/components",
    "files": 1497,
-   "lines": 228081,
+   "lines": 228169,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -112813,8 +112907,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 723,
-   "lines": 85142,
+   "files": 724,
+   "lines": 85241,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -113970,7 +114064,7 @@
   {
    "module": "supabase/functions",
    "files": 403,
-   "lines": 77104,
+   "lines": 77118,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -114325,8 +114419,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 799,
-   "lines": 70859,
+   "files": 800,
+   "lines": 71001,
    "tables": [
     "user_permissions_cache"
    ],
@@ -114425,8 +114519,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 24,
-   "lines": 2663,
+   "files": 25,
+   "lines": 2867,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -114451,6 +114545,7 @@
     "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
     "supabase/tests/retry_dispatcher_assertions.sql",
     "supabase/tests/revoga_anon_em_ddl_assertions.sql",
+    "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
     "supabase/tests/rls_desempenho_por_papel_assertions.sql",
     "supabase/tests/rls_test_suite.sql",
     "supabase/tests/role_helpers_matrix_assertions.sql",
@@ -123157,6 +123252,9 @@
    "check_rate_limit": [
     "src/hooks/security/useAdminSeguranca.ts"
    ],
+   "check_report_embed_rate": [
+    "supabase/functions/report-embed-public/index.ts"
+   ],
    "check_sla_violations": [
     "src/hooks/useSLATracking.ts"
    ],
@@ -124433,6 +124531,9 @@
    ],
    "sales": [
     "winloss_webhook_outbox"
+   ],
+   "report_embed_tokens": [
+    "report_embed_rate"
    ]
   },
   "tables_only_in_code": [
@@ -124484,6 +124585,7 @@
    "person_intelligence",
    "pii_probe_events",
    "pii_probe_leads",
+   "report_embed_rate",
    "sales_territories",
    "slow_query_alerts",
    "sms_verification_codes",
@@ -127630,6 +127732,10 @@
    {
     "file": "src/components/reporting/CohortAnalysesPanel.tsx",
     "msg": "\n        className="
+   },
+   {
+    "file": "src/components/reporting/EmbedTokenManagerDialog.tsx",
+    "msg": "Informe pelo menos uma origem permitida — o token não entrega dados sem ela"
    },
    {
     "file": "src/components/reporting/ReportBuilder.tsx",
@@ -134201,7 +134307,19 @@
    },
    {
     "file": "supabase/functions/report-embed-public/index.ts",
+    "text": "instancia tinha o seu e o estado sumia no arranque frio, entao o limite real"
+   },
+   {
+    "file": "supabase/functions/report-embed-public/index.ts",
+    "text": "Falha do contador nao pode virar liberacao irrestrita nem derrubar um"
+   },
+   {
+    "file": "supabase/functions/report-embed-public/index.ts",
     "text": "apenas por compatibilidade com embeds já distribuídos."
+   },
+   {
+    "file": "supabase/functions/report-embed-public/index.ts",
+    "text": "Origem antes do limite: requisicao recusada nao gasta vaga nem escreve"
    },
    {
     "file": "supabase/functions/report-embed-public/index.ts",
@@ -149825,6 +149943,21 @@
     "rule": "CONSTRAINT prize_wheel_prizes_value_range CHECK ( (prize_type = 'xp' AND prize_value BETWEEN 1 AND 5000) OR (prize_type = 'power_up' AND prize_value BETWEEN 2 AND 5) OR (prize_type = 'badge' AND prize_value = 1) )"
    },
    {
+    "table": "report_embed_rate",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "report_embed_rate",
+    "column": "token_id",
+    "rule": "obrigatório; FK → report_embed_tokens.id ON DELETE CASCADE"
+   },
+   {
+    "table": "report_embed_rate",
+    "column": "hit_at",
+    "rule": "default now()"
+   },
+   {
     "table": "pii_probe_leads",
     "column": "id",
     "rule": "PK; default gen_random_uuid()"
@@ -151330,16 +151463,6 @@
     "file": "supabase/functions/recompute-stage-baselines/janela.ts",
     "name": "MS_POR_DIA",
     "value": "86"
-   },
-   {
-    "file": "supabase/functions/report-embed-public/index.ts",
-    "name": "RATE_LIMIT_MAX",
-    "value": "60"
-   },
-   {
-    "file": "supabase/functions/report-embed-public/index.ts",
-    "name": "RATE_LIMIT_WINDOW_MS",
-    "value": "60"
    },
    {
     "file": "supabase/functions/run-retry-tests/retry.ts",
@@ -174766,6 +174889,30 @@
     "name": "pede confirmacao antes de excluir o token e cancelar nao apaga"
    },
    {
+    "file": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
+    "name": "EmbedTokenManagerDialog — origem obrigatória (etapa 030)"
+   },
+   {
+    "file": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
+    "name": "não gera token sem origem: a edge devolve 403 para qualquer origem"
+   },
+   {
+    "file": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
+    "name": "não gera token quando o campo só tem vírgulas e espaços"
+   },
+   {
+    "file": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
+    "name": "gera token com a origem informada e inclui o domínio do próprio app"
+   },
+   {
+    "file": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
+    "name": "não duplica o domínio do app quando o usuário já o informou"
+   },
+   {
+    "file": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
+    "name": "explica na tela que a origem é obrigatória"
+   },
+   {
     "file": "src/components/reporting/ReportLinksPanel.test.tsx",
     "name": "ReportLinksPanel"
    },
@@ -178732,6 +178879,26 @@
    {
     "file": "src/hooks/race/useRacePreferencesSync.test.tsx",
     "name": "erro de leitura marca isError e mantém o cache local"
+   },
+   {
+    "file": "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
+    "name": "useEmbeddedReportPreview — erros da edge report-embed-public"
+   },
+   {
+    "file": "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
+    "name": "mostra a mensagem do envelope quando a origem não é autorizada (403)"
+   },
+   {
+    "file": "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
+    "name": "mostra a mensagem do envelope quando o limite é excedido (429)"
+   },
+   {
+    "file": "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
+    "name": "continua aceitando erro em texto (formato antigo)"
+   },
+   {
+    "file": "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
+    "name": "manda o token só no cabeçalho X-Embed-Token"
    },
    {
     "file": "src/hooks/reports/salesReportHelpers.test.ts",
@@ -202741,6 +202908,22 @@
     "raises": [],
     "tables": []
    },
+   "update_lead_score": {
+    "args": "client_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE score INT; BEGIN SELECT (COALESCE(deal_count, 0) * 10) + (COALESCE(activity_count, 0) * 5) + (CASE WHEN last_contact > NOW() - INTERVAL '7 days' THEN 20 ELSE 0 END) INTO score FROM ( SELECT c.id, COUNT(DISTINCT d.id) as deal_count, COUNT(DISTINCT a.id) as activity_count, MAX(a.created_at) as last_contact FROM clients c LEFT JOIN deals d ON c.id = d.client_id LEFT JOIN activities a ON c.id = a.client_id WHERE c.id = client_id GROUP BY c.id ) stats; UPDATE clients SET lead_score = score WHERE id = client_id; END;",
+    "raises": [],
+    "tables": [
+     "activities",
+     "clients",
+     "deals",
+     "score"
+    ]
+   },
    "bulk_update_deal_stages": {
     "args": "p_deal_ids uuid[], p_new_stage text",
     "returns": "integer",
@@ -208503,22 +208686,6 @@
      "vencidas"
     ]
    },
-   "update_lead_score": {
-    "args": "client_id uuid",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE score INT; BEGIN SELECT (COALESCE(deal_count, 0) * 10) + (COALESCE(activity_count, 0) * 5) + (CASE WHEN last_contact > NOW() - INTERVAL '7 days' THEN 20 ELSE 0 END) INTO score FROM ( SELECT c.id, COUNT(DISTINCT d.id) as deal_count, COUNT(DISTINCT a.id) as activity_count, MAX(a.created_at) as last_contact FROM clients c LEFT JOIN deals d ON c.id = d.client_id LEFT JOIN activities a ON c.id = a.client_id WHERE c.id = client_id GROUP BY c.id ) stats; UPDATE clients SET lead_score = score WHERE id = client_id; END;",
-    "raises": [],
-    "tables": [
-     "activities",
-     "clients",
-     "deals",
-     "score"
-    ]
-   },
    "indice_do_premio_da_roleta": {
     "args": "p_label text, p_type text, p_value integer",
     "returns": "integer",
@@ -208606,6 +208773,22 @@
      "inscritos",
      "prospect_cadences",
      "v_linhas"
+    ]
+   },
+   "check_report_embed_rate": {
+    "args": "_token_id uuid",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_limit integer; v_window integer; v_usado integer; BEGIN SELECT t.rate_limit_per_minute, t.rate_limit_window_seconds INTO v_limit, v_window FROM public.report_embed_tokens t WHERE t.id = _token_id FOR UPDATE; IF NOT FOUND THEN RETURN false; END IF; DELETE FROM public.report_embed_rate r WHERE r.token_id = _token_id AND r.hit_at < now() - make_interval(secs => v_window * 10); SELECT count(*) INTO v_usado FROM public.report_embed_rate r WHERE r.token_id = _token_id AND r.hit_at > now() - make_interval(secs => v_window); IF v_usado >= v_limit THEN RETURN false; END IF; INSERT INTO public.report_embed_rate (token_id) VALUES (_token_id); RETURN true; END;",
+    "raises": [],
+    "tables": [
+     "report_embed_rate",
+     "report_embed_tokens",
+     "v_limit",
+     "v_usado"
     ]
    },
    "aggregate_sales_stats": {
@@ -208743,6 +208926,28 @@
      "deals",
      "total_value"
     ]
+   },
+   "assumir": {
+    "args": "p_user uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN PERFORM set_config('role', 'authenticated', true); PERFORM set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated', 'aud', 'authenticated')::text, true); END;",
+    "raises": [],
+    "tables": []
+   },
+   "voltar": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN PERFORM set_config('request.jwt.claims', ''::text, true); PERFORM set_config('role', 'postgres', true); END;",
+    "raises": [],
+    "tables": []
    },
    "check_rls": {
     "args": "tbl_name text",
@@ -219678,6 +219883,13 @@
      "PUBLIC: is_admin_or_manager(auth.uid())"
     ]
    },
+   "report_embed_rate": {
+    "rls": "enabled",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "report_embed_tokens": {
     "rls": "enabled",
     "SELECT": [
@@ -221781,12 +221993,14 @@
    "supabase/migrations/20261216051502_liquidacao_de_apostas_admin.sql",
    "supabase/migrations/20261216093817_saude_operacional_leitura_admin.sql",
    "supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql",
+   "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
    "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
    "supabase/tests/retry_dispatcher_assertions.sql",
    "supabase/tests/revoga_anon_em_ddl_assertions.sql",
+   "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
    "tests/migrations/canonical_hardening_contract_test.ts"
   ],
@@ -221843,6 +222057,7 @@
    "check_is_first_sale",
    "check_quote_expirations",
    "check_rate_limit",
+   "check_report_embed_rate",
    "check_sla_violations",
    "check_webhook_rate_limit",
    "claim_daily_challenge_reward",
@@ -228621,6 +228836,38 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "report_embed_rate",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, delete",
+    "object": "report_embed_rate",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "check_report_embed_rate",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "check_report_embed_rate",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
    },
    {
     "kind": "grant",
@@ -249416,6 +249663,7 @@
     "created_at",
     "updated_at"
    ],
+   "report_embed_rate": [],
    "pii_probe_leads": [],
    "pii_probe_events": []
   },
@@ -251614,7 +251862,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "404/422 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
+   "405/423 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -252120,6 +252368,24 @@
      "body": "const roles = config.roles ?? {}; const lines = [SQL_HEADER, '']; const permSet = new Set(); for (const role of Object.keys(roles).sort()) { for (const perm of roles[role]) { if (perm !== '*') permSet.add(perm); } } const perms = [...permSet].sort(); lines.push('-- Permissões declaradas pelo frontend (vocabulário resource:action)'); for (const perm of perms) { const [resource, action] = perm.split(':'); lines.push( `INSERT INTO public.permissions (name, description, resource, action)\\n` + `VALUE …"
     }
    ]
+  },
+  "scripts/gerar-rls-matriz.mjs": {
+   "path": "scripts/gerar-rls-matriz.mjs",
+   "lines": 199,
+   "params": [
+    {
+     "name": "MARCA_INICIO",
+     "value": "'<!-- gerado:inicio — não edite à mão -->'"
+    },
+    {
+     "name": "MARCA_FIM",
+     "value": "'<!-- gerado:fim -->'"
+    }
+   ],
+   "rule_comments": [
+    "de intencao depende de decisao de negocio, nao de parsing."
+   ],
+   "doc": "!/usr/bin/env node"
   },
   "scripts/graphify-local.mjs": {
    "path": "scripts/graphify-local.mjs",
@@ -271306,19 +271572,34 @@
   },
   "src/components/reporting/EmbedTokenManagerDialog.test.tsx": {
    "path": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
-   "lines": 75,
+   "lines": 148,
    "is_test": true,
+   "params": [
+    {
+     "name": "PLACEHOLDER_ORIGENS",
+     "value": "'https://site.com, https://outro.com'"
+    }
+   ],
    "tests": [
     "EmbedTokenManagerDialog — revogar e excluir token",
     "pede confirmacao antes de revogar o link publico",
-    "pede confirmacao antes de excluir o token e cancelar nao apaga"
+    "pede confirmacao antes de excluir o token e cancelar nao apaga",
+    "EmbedTokenManagerDialog — origem obrigatória (etapa 030)",
+    "não gera token sem origem: a edge devolve 403 para qualquer origem",
+    "não gera token quando o campo só tem vírgulas e espaços",
+    "gera token com a origem informada e inclui o domínio do próprio app",
+    "não duplica o domínio do app quando o usuário já o informou",
+    "explica na tela que a origem é obrigatória"
    ]
   },
   "src/components/reporting/EmbedTokenManagerDialog.tsx": {
    "path": "src/components/reporting/EmbedTokenManagerDialog.tsx",
-   "lines": 254,
+   "lines": 269,
    "exports": [
     "function EmbedTokenManagerDialog"
+   ],
+   "errors": [
+    "Informe pelo menos uma origem permitida — o token não entrega dados sem ela"
    ]
   },
   "src/components/reporting/EmbeddedReportView.tsx": {
@@ -297980,9 +298261,21 @@
     "staleTime: 5 * 60 * 1000,"
    ]
   },
+  "src/hooks/reporting/useEmbeddedReportPreview.test.tsx": {
+   "path": "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
+   "lines": 95,
+   "is_test": true,
+   "tests": [
+    "useEmbeddedReportPreview — erros da edge report-embed-public",
+    "mostra a mensagem do envelope quando a origem não é autorizada (403)",
+    "mostra a mensagem do envelope quando o limite é excedido (429)",
+    "continua aceitando erro em texto (formato antigo)",
+    "manda o token só no cabeçalho X-Embed-Token"
+   ]
+  },
   "src/hooks/reporting/useEmbeddedReportPreview.ts": {
    "path": "src/hooks/reporting/useEmbeddedReportPreview.ts",
-   "lines": 30,
+   "lines": 34,
    "exports": [
     "function useEmbeddedReportPreview"
    ],
@@ -327065,7 +327358,7 @@
   },
   "supabase/functions/report-embed-public/index.ts": {
    "path": "supabase/functions/report-embed-public/index.ts",
-   "lines": 330,
+   "lines": 344,
    "tables": [
     {
      "table": "report_embed_tokens",
@@ -327084,24 +327377,18 @@
    },
    "dyn_from": 1,
    "rpc": [
+    "check_report_embed_rate",
     "increment_embed_view"
    ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
-   "params": [
-    {
-     "name": "RATE_LIMIT_MAX",
-     "value": "60"
-    },
-    {
-     "name": "RATE_LIMIT_WINDOW_MS",
-     "value": "60"
-    }
-   ],
    "rule_comments": [
+    "instancia tinha o seu e o estado sumia no arranque frio, entao o limite real",
+    "Falha do contador nao pode virar liberacao irrestrita nem derrubar um",
     "apenas por compatibilidade com embeds já distribuídos.",
+    "Origem antes do limite: requisicao recusada nao gasta vaga nem escreve",
     "Continua sendo disparo sem espera: a resposta não pode atrasar por isso."
    ],
    "pagination": [
@@ -336330,7 +336617,7 @@
   },
   "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql": {
    "path": "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
-   "lines": 78
+   "lines": 104
   },
   "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql": {
    "path": "supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql",
@@ -336370,7 +336657,7 @@
   },
   "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql": {
    "path": "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql",
-   "lines": 90
+   "lines": 95
   },
   "supabase/migrations/20261211110000_guard_nulo_nas_rpcs_de_gamificacao.sql": {
    "path": "supabase/migrations/20261211110000_guard_nulo_nas_rpcs_de_gamificacao.sql",
@@ -336525,6 +336812,11 @@
    "path": "supabase/migrations/20261216120000_endurece_funcoes_totp_legadas.sql",
    "lines": 107
   },
+  "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql": {
+   "path": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
+   "lines": 111,
+   "uses_service_role": true
+  },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
    "lines": 30,
@@ -336636,6 +336928,12 @@
   "supabase/tests/revoga_anon_em_ddl_assertions.sql": {
    "path": "supabase/tests/revoga_anon_em_ddl_assertions.sql",
    "lines": 50,
+   "is_test": true,
+   "uses_service_role": true
+  },
+  "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql": {
+   "path": "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
+   "lines": 204,
    "is_test": true,
    "uses_service_role": true
   },
@@ -338741,10 +339039,100 @@
   }
  },
  "git": {
-  "sha": "f2bd84a573002b46238bcf221afc7a7a7e8ec526",
+  "sha": "0a6fbd5f6e1e6ecd1443f207acdaf0a77b9501dc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "0a6fbd5",
+    "date": "2026-12-09",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev): bump dependency-cruiser from 18.7.2 to 18.9.0 (#1119)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "29da585",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "fix(db): allowlist de cron reconcilia a tabela, nao a ancora morta (#1178)",
+    "files": [
+     "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql"
+    ]
+   },
+   {
+    "sha": "7eba520",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "fix(db): nao apaga update_lead_score, funcao viva chamada pela UI e pelo agente (#1174)",
+    "files": [
+     "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql"
+    ]
+   },
+   {
+    "sha": "e9cb6df",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "fix: relatório público recusa origem fora da lista e limita acessos de forma persistente (etapas 030 + 031, contém DDL) (#1168)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
+     "src/components/reporting/EmbedTokenManagerDialog.tsx",
+     "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
+     "src/hooks/reporting/useEmbeddedReportPreview.ts",
+     "supabase/functions/report-embed-public/index.ts",
+     "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
+    ]
+   },
+   {
+    "sha": "1be4492",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "ci: gate exige sucesso, e2e alcançável e guard rails de edge consolidados (portado de #1125, #1128, #1129) (#1167)",
+    "files": [
+     ".github/workflows/README.md",
+     ".github/workflows/edge-functions-bundle.yml",
+     ".github/workflows/edge-functions-guards.yml",
+     ".github/workflows/edge-functions-input-validation.yml",
+     ".github/workflows/edge-functions-request-id.yml",
+     ".github/workflows/pr-checks.yml",
+     ".github/workflows/qa-exhaustive.yml",
+     "docs/AUTOMACAO_LOCAL.md",
+     "docs/agentes/github-ci.md",
+     "docs/estado/12_INFRA_CI_TESTES.md",
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/automation.config.json",
+     "scripts/debt-report.mjs",
+     "supabase/functions/README.md"
+    ]
+   },
+   {
+    "sha": "b090373",
+    "date": "2026-12-09",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev): bump eslint-plugin-react-refresh from 0.5.7 to 0.5.8 (#1115)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "67444b7",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "test: suíte SQL de RLS da cadeia de dinheiro, matriz de RLS gerada e doc de superfície pública (#1170)",
+    "files": [
+     "docs/RLS_MATRIX.md",
+     "docs/qa/05-PROGRESSO.md",
+     "docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md",
+     "scripts/automation.config.json",
+     "scripts/gerar-rls-matriz.mjs",
+     "scripts/run-sql-tests.sh",
+     "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql"
+    ]
+   },
    {
     "sha": "f2bd84a",
     "date": "2026-12-09",
@@ -339273,109 +339661,47 @@
      "src/hooks/useTerritoryOptimization.ts",
      "supabase/functions/territory-optimization/index.ts"
     ]
-   },
-   {
-    "sha": "248429a",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(territorios): mapa le a tabela canonica public.territories (#1082)",
-    "files": [
-     "src/components/territories/TerritoriesBoard.test.tsx",
-     "src/components/territories/TerritoriesBoard.tsx",
-     "src/hooks/useTerritories.test.ts",
-     "src/hooks/useTerritories.ts"
-    ]
-   },
-   {
-    "sha": "72c88b9",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(security): detector de segredos cobre JWT anon, publishable espalhada e allowlist (etapa 036) (#1126)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "scripts/load/k6-smoke.js",
-     "scripts/maintenance/config.example.json",
-     "scripts/maintenance/maintenance.unit.mjs",
-     "scripts/security/check-no-committed-service-role.ts",
-     "scripts/verify-dispatcher-request-id.sh"
-    ]
-   },
-   {
-    "sha": "b2c0bf8",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "chore: teto de complexidade volta de 133 para 131 (#1094)",
-    "files": [
-     "docs/TECH_DEBT.md",
-     "package.json",
-     "src/components/conversational/ConversationScoreboardPanel.tsx",
-     "src/components/conversational/ConversationalIntelligenceHub.tsx",
-     "src/pages/GamifiedProfilePage.tsx"
-    ]
-   },
-   {
-    "sha": "05eb3cb",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "chore: cada spec e2e roda em um projeto so (QA-150) (#1097)",
-    "files": [
-     "playwright.config.ts"
-    ]
-   },
-   {
-    "sha": "efe8814",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "test: prova que as tabelas de desempenho estao fechadas por papel (etapa 235) (#1095)",
-    "files": [
-     "scripts/run-sql-tests.sh",
-     "sql-coverage-matrix.md",
-     "supabase/tests/rls_desempenho_por_papel_assertions.sql"
-    ]
-   },
-   {
-    "sha": "6a92747",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "docs: instrucoes dos agentes apontam para a equipe Vercel nova (#1160)",
-    "files": [
-     "docs/agentes/vercel-deploy.md"
-    ]
-   },
-   {
-    "sha": "eaa7a70",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "docs(schema): explica por que migration nova e rejeitada e documenta a fila parada (etapa 010) (#1135)",
-    "files": [
-     "docs/SCHEMA_CONVENTIONS.md",
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    7
+    8
+   ],
+   [
+    "package.json",
+    4
+   ],
+   [
+    "package-lock.json",
+    3
+   ],
+   [
+    ".github/workflows/pr-checks.yml",
+    3
+   ],
+   [
+    ".github/workflows/qa-exhaustive.yml",
+    3
+   ],
+   [
+    "scripts/automation.config.json",
+    3
    ],
    [
     "docs/estado/policies-snapshot.json",
     3
    ],
    [
-    "package.json",
-    3
+    "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql",
+    2
+   ],
+   [
+    "src/hooks/reporting/useEmbeddedReportPreview.ts",
+    2
    ],
    [
     "src/hooks/pricing/useRegrasDoOrcamento.test.tsx",
-    2
-   ],
-   [
-    ".github/workflows/pr-checks.yml",
-    2
-   ],
-   [
-    "src/pages/GamifiedProfilePage.tsx",
     2
    ],
    [
@@ -339387,51 +339713,35 @@
     2
    ],
    [
-    ".github/workflows/qa-exhaustive.yml",
-    2
-   ],
-   [
     ".github/workflows/a11y-sweep.yml",
     2
    ],
    [
-    "src/components/pipeline/PipelineBoard.test.tsx",
+    "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
     1
    ],
    [
-    "src/components/pipeline/PipelineBoard.tsx",
+    "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
     1
    ],
    [
-    "docs/DEAD_TABLES.md",
+    "src/components/reporting/EmbedTokenManagerDialog.tsx",
     1
    ],
    [
-    "docs/REPORTING_BI_COMPLETE.md",
+    "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
     1
    ],
    [
-    "docs/SENHA_HISTORICO_DECISAO.md",
+    "supabase/functions/report-embed-public/index.ts",
     1
    ],
    [
-    "src/components/admin/AdminQuickLinks.tsx",
+    "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
     1
    ],
    [
-    "src/components/admin/QuoteConversionFailuresCard.test.tsx",
-    1
-   ],
-   [
-    "src/components/admin/QuoteConversionFailuresCard.tsx",
-    1
-   ],
-   [
-    "src/components/admin/saude-operacional/AllowlistTab.tsx",
-    1
-   ],
-   [
-    "src/components/admin/saude-operacional/CronTab.tsx",
+    ".github/workflows/README.md",
     1
    ]
   ]

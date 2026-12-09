@@ -5028,7 +5028,7 @@
    "nome": "report-embed-public",
    "entrada": "supabase/functions/report-embed-public/index.ts",
    "arquivos": 1,
-   "linhas": 330,
+   "linhas": 344,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -5037,6 +5037,7 @@
     "report_embed_tokens"
    ],
    "rpcs": [
+    "check_report_embed_rate",
     "increment_embed_view"
    ],
    "env": [
@@ -5047,6 +5048,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "http-envelope.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [

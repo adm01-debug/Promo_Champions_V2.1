@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (456)",
+   "co-localizado (*.test) (457)",
    "tests/ (59)",
    "outro (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "test: updated_at no teste de regras de preço (destrava o typecheck do types-sync) (#1173)",
-   "chore: acrescenta ao snapshot as 3 policies de leagues (destrava o SQL Suites) (#1176)",
-   "docs: registra as etapas 218 e 227 do progresso de QA (#1175)",
-   "chore: atualiza o snapshot de policies com as 21 da entrega das órfãs (destrava o SQL Suites) (#1172)",
-   "fix: nome acessível no slider de simulação do ticket médio (#1169)"
+   "chore(deps-dev): bump dependency-cruiser from 18.7.2 to 18.9.0 (#1119)",
+   "fix(db): allowlist de cron reconcilia a tabela, nao a ancora morta (#1178)",
+   "fix(db): nao apaga update_lead_score, funcao viva chamada pela UI e pelo agente (#1174)",
+   "fix: relatório público recusa origem fora da lista e limita acessos de forma persistente (etapas 030 + 031, contém DDL) (#1168)",
+   "ci: gate exige sucesso, e2e alcançável e guard rails de edge consolidados (portado de #1125, #1128, #1129) (#1167)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

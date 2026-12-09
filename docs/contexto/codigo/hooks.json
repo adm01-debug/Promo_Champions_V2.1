@@ -7707,7 +7707,7 @@
    "hooks_exportados": [
     "useEmbeddedReportPreview"
    ],
-   "linhas": 30,
+   "linhas": 34,
    "dominio": "hooks/reporting",
    "tabelas": [],
    "rpcs": [],
@@ -7722,7 +7722,7 @@
    "usado_por_arquivos": [
     "src/pages/EmbedReportPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/reporting/useFunnelComparison.ts",

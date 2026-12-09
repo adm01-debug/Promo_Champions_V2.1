@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3144)",
-   "SQL (826)",
-   "Markdown (258)",
-   "JavaScript (83)",
+   "TypeScript (3145)",
+   "SQL (828)",
+   "Markdown (259)",
+   "JavaScript (84)",
    "JSON (36)",
-   "YAML (34)",
+   "YAML (32)",
    "Shell (7)",
    "Python (5)"
   ],
@@ -624,8 +624,8 @@
    ]
   },
   {
-   "arquivo": ".github/workflows/edge-functions-bundle.yml",
-   "nome": "Edge Functions Bundle Check",
+   "arquivo": ".github/workflows/edge-functions-guards.yml",
+   "nome": "Edge Functions Guards",
    "gatilhos": [
     "pull_request",
     "push"
@@ -635,11 +635,12 @@
     "main"
    ],
    "jobs": [
-    "bundle"
+    "bundle",
+    "input-validation",
+    "request-id"
    ],
    "permissoes": [
-    "contents: read",
-    "actions: write"
+    "contents: read"
    ],
    "scripts_usados": [],
    "npm_scripts": [],
@@ -648,56 +649,6 @@
     "actions/cache",
     "actions/checkout",
     "actions/upload-artifact",
-    "denoland/setup-deno"
-   ]
-  },
-  {
-   "arquivo": ".github/workflows/edge-functions-input-validation.yml",
-   "nome": "Edge Functions Input Validation Lint",
-   "gatilhos": [
-    "pull_request",
-    "push"
-   ],
-   "crons": [],
-   "branches": [
-    "main"
-   ],
-   "jobs": [
-    "lint"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [],
-   "npm_scripts": [],
-   "secrets": [],
-   "actions": [
-    "actions/checkout",
-    "denoland/setup-deno"
-   ]
-  },
-  {
-   "arquivo": ".github/workflows/edge-functions-request-id.yml",
-   "nome": "Edge Functions X-Request-Id Lint",
-   "gatilhos": [
-    "pull_request",
-    "push"
-   ],
-   "crons": [],
-   "branches": [
-    "main"
-   ],
-   "jobs": [
-    "lint"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [],
-   "npm_scripts": [],
-   "secrets": [],
-   "actions": [
-    "actions/checkout",
     "denoland/setup-deno"
    ]
   },
@@ -1034,13 +985,15 @@
    "branches": [],
    "jobs": [
     "qa-exhaustive",
-    "notify-failure"
+    "notify-failure",
+    "e2e-weekly"
    ],
    "permissoes": [
     "contents: read"
    ],
    "scripts_usados": [
-    "scripts/check-bundle-budget.mjs"
+    "scripts/check-bundle-budget.mjs",
+    "scripts/e2e-precheck.mjs"
    ],
    "npm_scripts": [
     "build",
@@ -1051,7 +1004,11 @@
     "lint:complexity"
    ],
    "secrets": [
-    "SLACK_CI_WEBHOOK_URL"
+    "E2E_TEST_EMAIL",
+    "E2E_TEST_PASSWORD",
+    "SLACK_CI_WEBHOOK_URL",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
    ],
    "actions": [
     "actions/checkout",
@@ -1401,7 +1358,7 @@
   {
    "arquivo": "docs/RLS_MATRIX.md",
    "titulo": "Matriz RLS — tabela × papel",
-   "linhas": 35
+   "linhas": 588
   },
   {
    "arquivo": "docs/ROLLBACK.md",
@@ -1541,12 +1498,12 @@
    "arquivos_md": 11
   },
   {
-   "pasta": "docs/reports",
+   "pasta": "docs/qa",
    "arquivos_md": 11
   },
   {
-   "pasta": "docs/qa",
-   "arquivos_md": 10
+   "pasta": "docs/reports",
+   "arquivos_md": 11
   },
   {
    "pasta": "docs/execucao",
@@ -1845,6 +1802,10 @@
     "arquivos": 2
    },
    {
+    "host": "outro.com",
+    "arquivos": 2
+   },
+   {
     "host": "test.supabase.co",
     "arquivos": 2
    },
@@ -1937,6 +1898,10 @@
     "arquivos": 1
    },
    {
+    "host": "cliente.com",
+    "arquivos": 1
+   },
+   {
     "host": "dp.exemplo",
     "arquivos": 1
    },
@@ -2002,10 +1967,6 @@
    },
    {
     "host": "nominatim.openstreetmap.org",
-    "arquivos": 1
-   },
-   {
-    "host": "outro.com",
     "arquivos": 1
    },
    {
