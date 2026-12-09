@@ -8,6 +8,7 @@ DECLARE
   v_salesperson_id uuid;
   v_spins_count integer;
   v_roll integer;
+  v_total integer;
   v_prize_type text;
   v_prize_value integer;
   v_prize_label text;
@@ -38,6 +39,9 @@ BEGIN
      AND request_id = p_request_id;
 
   IF FOUND THEN
+    v_prize_index := private.indice_do_premio_da_roleta(
+      v_existing.prize_label, v_existing.prize_type, v_existing.prize_value
+    );
     RETURN QUERY
     SELECT
       v_existing.id,
@@ -46,16 +50,7 @@ BEGIN
       v_existing.prize_label,
       v_existing.trigger_type,
       v_existing.spun_at,
-      CASE v_existing.prize_label
-        WHEN '+50 XP' THEN 0
-        WHEN '+100 XP' THEN 1
-        WHEN '+200 XP' THEN 2
-        WHEN '2x XP 1h' THEN 3
-        WHEN 'Badge 🔥' THEN 4
-        WHEN '+500 XP' THEN 5
-        WHEN '+25 XP' THEN 6
-        ELSE NULL
-      END;
+      v_prize_index;
     RETURN;
   END IF;
 
@@ -83,6 +78,9 @@ BEGIN
      AND request_id = p_request_id;
 
   IF FOUND THEN
+    v_prize_index := private.indice_do_premio_da_roleta(
+      v_existing.prize_label, v_existing.prize_type, v_existing.prize_value
+    );
     RETURN QUERY
     SELECT
       v_existing.id,
@@ -91,16 +89,7 @@ BEGIN
       v_existing.prize_label,
       v_existing.trigger_type,
       v_existing.spun_at,
-      CASE v_existing.prize_label
-        WHEN '+50 XP' THEN 0
-        WHEN '+100 XP' THEN 1
-        WHEN '+200 XP' THEN 2
-        WHEN '2x XP 1h' THEN 3
-        WHEN 'Badge 🔥' THEN 4
-        WHEN '+500 XP' THEN 5
-        WHEN '+25 XP' THEN 6
-        ELSE NULL
-      END;
+      v_prize_index;
     RETURN;
   END IF;
 
@@ -109,23 +98,33 @@ BEGIN
       USING ERRCODE = 'P0001';
   END IF;
 
-  v_roll := floor(random() * 100)::integer;
-  CASE
-    WHEN v_roll < 25 THEN
-      v_prize_type := 'xp'; v_prize_value := 50; v_prize_label := '+50 XP'; v_prize_index := 0;
-    WHEN v_roll < 45 THEN
-      v_prize_type := 'xp'; v_prize_value := 100; v_prize_label := '+100 XP'; v_prize_index := 1;
-    WHEN v_roll < 55 THEN
-      v_prize_type := 'xp'; v_prize_value := 200; v_prize_label := '+200 XP'; v_prize_index := 2;
-    WHEN v_roll < 70 THEN
-      v_prize_type := 'power_up'; v_prize_value := 2; v_prize_label := '2x XP 1h'; v_prize_index := 3;
-    WHEN v_roll < 80 THEN
-      v_prize_type := 'badge'; v_prize_value := 1; v_prize_label := 'Badge 🔥'; v_prize_index := 4;
-    WHEN v_roll < 85 THEN
-      v_prize_type := 'xp'; v_prize_value := 500; v_prize_label := '+500 XP'; v_prize_index := 5;
-    ELSE
-      v_prize_type := 'xp'; v_prize_value := 25; v_prize_label := '+25 XP'; v_prize_index := 6;
-  END CASE;
+  -- Sorteio ponderado pelos premios ATIVOS configurados em
+  -- public.prize_wheel_prizes (antes: faixas fixas de 0..99 no codigo).
+  SELECT COALESCE(sum(probability), 0)
+    INTO v_total
+    FROM public.prize_wheel_prizes
+   WHERE is_active;
+
+  IF v_total <= 0 THEN
+    RAISE EXCEPTION 'Roleta sem premios ativos'
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  v_roll := floor(random() * v_total)::integer;
+
+  SELECT x.prize_type, x.prize_value, x.label, x.idx
+    INTO v_prize_type, v_prize_value, v_prize_label, v_prize_index
+    FROM (
+      SELECT p.prize_type, p.prize_value, p.label,
+             (row_number() OVER w - 1)::integer AS idx,
+             sum(p.probability) OVER (w ROWS UNBOUNDED PRECEDING) AS acumulado
+        FROM public.prize_wheel_prizes p
+       WHERE p.is_active
+      WINDOW w AS (ORDER BY p.sort_order, p.created_at, p.id)
+    ) x
+   WHERE v_roll < x.acumulado
+   ORDER BY x.idx
+   LIMIT 1;
 
   UPDATE public.available_spins
      SET spins_count = spins_count - 1,

@@ -600,6 +600,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.price_history | Admin/manager can view price_history | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.price_protection_rules | Allow read for all authenticated users | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
 | public.pricing_rules | Pricing rules are viewable by authenticated users | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |
+| public.prize_wheel_prizes | Admin gerencia premios da roleta | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
+| public.prize_wheel_prizes | Autenticado le premios da roleta | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.prize_wheel_spins | Insert own spins | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id = get_current_salesperson_id())` |
 | public.prize_wheel_spins | Own or admin can view spins | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.product_stock_log | Allow authenticated users to read stock logs | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |

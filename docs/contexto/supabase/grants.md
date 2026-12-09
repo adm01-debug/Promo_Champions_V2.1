@@ -682,13 +682,10 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.onboarding_steps | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.onboarding_steps | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.onboarding_steps | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.order_items | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.order_items | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.order_items | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.order_status_events | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.order_status_events | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.order_status_events | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.orders | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.orders | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.orders | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.outbound_messages | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -763,6 +760,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.pricing_rules | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.pricing_rules | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.pricing_rules | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.prize_wheel_prizes | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.prize_wheel_prizes | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.prize_wheel_spins | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.prize_wheel_spins | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.prize_wheel_spins | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -811,22 +810,17 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.quota_attainment_predictions | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quota_attainment_predictions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quota_attainment_predictions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.quote_conversion_audit | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quote_conversion_audit | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quote_conversion_audit | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.quote_items | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quote_items | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quote_items | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.quote_sync_inbound_log | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quote_sync_inbound_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quote_sync_inbound_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.quote_sync_logs | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quote_sync_logs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quote_sync_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.quotes | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quotes | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.quotes | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.quotes_inbound | anon | DELETE, REFERENCES, SELECT, TRIGGER |
 | public.quotes_inbound | authenticated | DELETE, REFERENCES, SELECT, TRIGGER |
 | public.quotes_inbound | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.race_badges | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -900,7 +894,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.renewals | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.renewals | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.renewals | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.report_embed_tokens | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.report_embed_tokens | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.report_embed_tokens | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.report_executions | anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |

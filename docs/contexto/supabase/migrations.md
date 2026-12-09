@@ -771,10 +771,14 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261209050000 | [20261209050000_conquista_e_conversao_usam_deal_status](migrations/20261209050000_20261209050000_conquista_e_conversao_usam_deal_status.sql) | 0 |
 | 20261210090000 | [20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar](migrations/20261210090000_20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar.sql) | 0 |
 | 20261210110000 | [20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava](migrations/20261210110000_20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql) | 0 |
+| 20261211090000 | [20261211090000_remove_reconcile_forecast_accuracy_quebrada](migrations/20261211090000_20261211090000_remove_reconcile_forecast_accuracy_quebrada.sql) | 0 |
 | 20261211120000 | [20261211120000_sales_outbox_para_finance](migrations/20261211120000_20261211120000_sales_outbox_para_finance.sql) | 0 |
 | 20261211130000 | [20261211130000_semear_internal_secrets_p0_r1](migrations/20261211130000_20261211130000_semear_internal_secrets_p0_r1.sql) | 0 |
 | 20261211140000 | [20261211140000_padroes_winloss_reais](migrations/20261211140000_20261211140000_padroes_winloss_reais.sql) | 0 |
 | 20261211160000 | [20261211160000_soft_delete_usa_audit_canonico](migrations/20261211160000_20261211160000_soft_delete_usa_audit_canonico.sql) | 0 |
 | 20261212040000 | [20261212040000_comissao_idempotente_na_reabertura](migrations/20261212040000_20261212040000_comissao_idempotente_na_reabertura.sql) | 0 |
+| 20261212130000 | [20261212130000_revoke_anon_orcamento_pedido](migrations/20261212130000_20261212130000_revoke_anon_orcamento_pedido.sql) | 0 |
+| 20261214090000 | [20261214090000_limpa_territorios_de_residuo_de_teste](migrations/20261214090000_20261214090000_limpa_territorios_de_residuo_de_teste.sql) | 0 |
 | 20261214110000 | [20261214110000_conquista_delega_e_para_de_contar_em_dobro](migrations/20261214110000_20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql) | 0 |
 | 20261214120000 | [20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao](migrations/20261214120000_20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql) | 0 |
+| 20261214130000 | [20261214130000_premios_da_roleta_configuraveis](migrations/20261214130000_20261214130000_premios_da_roleta_configuraveis.sql) | 0 |

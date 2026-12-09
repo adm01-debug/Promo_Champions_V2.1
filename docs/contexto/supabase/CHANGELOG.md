@@ -2,6 +2,21 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-09 02:31 UTC
+
+- **colunas** adicionado (10): `public.prize_wheel_prizes.color`, `public.prize_wheel_prizes.created_at`, `public.prize_wheel_prizes.id`, `public.prize_wheel_prizes.is_active`, `public.prize_wheel_prizes.label`, `public.prize_wheel_prizes.prize_type`, `public.prize_wheel_prizes.prize_value`, `public.prize_wheel_prizes.probability`, `public.prize_wheel_prizes.sort_order`, `public.prize_wheel_prizes.updated_at`
+- **constraints** adicionado (6): `public.prize_wheel_prizes.prize_wheel_prizes_color_check`, `public.prize_wheel_prizes.prize_wheel_prizes_label_check`, `public.prize_wheel_prizes.prize_wheel_prizes_pkey`, `public.prize_wheel_prizes.prize_wheel_prizes_prize_type_check`, `public.prize_wheel_prizes.prize_wheel_prizes_probability_check`, `public.prize_wheel_prizes.prize_wheel_prizes_value_range`
+- **functions** adicionado (1): `private.indice_do_premio_da_roleta(p_label text, p_type text, p_value integer)`
+- **functions** alterado (15): `private.award_achievement_if_not_exists(p_salesperson_id uuid, p_type text)`, `public.add_league_weekly_xp(p_salesperson_id uuid, p_xp integer)`, `public.calculate_deal_health(_sale_id uuid)`, `public.get_current_salesperson_id()`, `public.get_dashboard_kpis(start_date date, end_date date)`, `public.has_role(_user_id uuid, _role app_role)`, `public.increment_combo(p_salesperson_id uuid)`, `public.increment_goal_progress(p_goal_id uuid, p_increment integer)`, `public.increment_sales_streak(p_salesperson_id uuid)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.spin_prize_wheel(p_request_id uuid)`, `public.trigger_internal_edge_job(p_function_name text)`, `public.update_client_total_value()`, `public.update_updated_at_column()`
+- **grants** adicionado (2): `public.prize_wheel_prizes:authenticated`, `public.prize_wheel_prizes:service_role`
+- **grants** removido (9): `public.order_items:anon`, `public.order_status_events:anon`, `public.orders:anon`, `public.quote_conversion_audit:anon`, `public.quote_items:anon`, `public.quote_sync_inbound_log:anon`, `public.quotes:anon`, `public.quotes_inbound:anon`, `public.report_embed_tokens:anon`
+- **indexes** adicionado (2): `public.idx_prize_wheel_prizes_ativos`, `public.prize_wheel_prizes_pkey`
+- **lints** adicionado (1): `policy_auth_fn_not_wrapped:public.prize_wheel_prizes.Admin gerencia premios da roleta`
+- **migrations** adicionado (4): `20261211090000_20261211090000_remove_reconcile_forecast_accuracy_quebrada`, `20261212130000_20261212130000_revoke_anon_orcamento_pedido`, `20261214090000_20261214090000_limpa_territorios_de_residuo_de_teste`, `20261214130000_20261214130000_premios_da_roleta_configuraveis`
+- **policies (RLS)** adicionado (2): `public.prize_wheel_prizes.Admin gerencia premios da roleta`, `public.prize_wheel_prizes.Autenticado le premios da roleta`
+- **tabelas** adicionado (1): `public.prize_wheel_prizes`
+- **triggers** adicionado (1): `public.prize_wheel_prizes.update_prize_wheel_prizes_updated_at`
+
 ## 2026-12-08 16:24 UTC
 
 - **functions** removido (10): `public.aggregate_sales_stats(user_id uuid, start_date date, end_date date)`, `public.archive_old_data(days_old integer)`, `public.calculate_deal_health_score(p_deal_id uuid)`, `public.calculate_deal_probability(deal_id uuid)`, `public.calculate_team_performance(p_team_id uuid, p_start_date timestamp without time zone, p_end_date timestamp without time zone)`, `public.cleanup_deleted_records()`, `public.generate_sales_forecast(p_user_id uuid, p_periods integer)`, `public.log_soft_delete()`, `public.reconcile_forecast_accuracy(_days integer)`, `public.update_client_score(client_id uuid)`

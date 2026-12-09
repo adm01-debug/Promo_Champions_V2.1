@@ -807,6 +807,8 @@ Uso e tamanho em `stats.md`.
 | public.price_protection_rules | price_protection_rules_pkey | btree | id | sim | sim |  |
 | public.pricing_rules | idx_pricing_rules_product_id | btree | product_id | não | sim |  |
 | public.pricing_rules | pricing_rules_pkey | btree | id | sim | sim |  |
+| public.prize_wheel_prizes | idx_prize_wheel_prizes_ativos | btree | sort_order, created_at, id | não | sim | `is_active` |
+| public.prize_wheel_prizes | prize_wheel_prizes_pkey | btree | id | sim | sim |  |
 | public.prize_wheel_spins | idx_prize_wheel_spins_salesperson_id | btree | salesperson_id | não | sim |  |
 | public.prize_wheel_spins | prize_wheel_spins_pkey | btree | id | sim | sim |  |
 | public.prize_wheel_spins | prize_wheel_spins_salesperson_request_id_key | btree | salesperson_id, request_id | sim | sim | `(request_id IS NOT NULL)` |
