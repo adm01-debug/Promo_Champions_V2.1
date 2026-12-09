@@ -1,5 +1,5 @@
 -- ============================================================================
--- Remove as nove funções que consultam public.deals — tabela que não existe
+-- Remove as oito funções que consultam public.deals — tabela que não existe
 -- neste banco. Achado: varredura de funções x relações reais, 2026-12-06.
 --
 -- CAUSA
@@ -16,7 +16,7 @@
 -- registrou que calculate_deal_health_score, calculate_deal_probability e
 -- update_lead_score "referenciam objetos que não existem no banco ... falham
 -- em qualquer chamada e não têm chamador no código". Esta migration conclui a
--- limpeza para as nove.
+-- limpeza para oito delas.
 --
 -- SEM CHAMADOR
 -- Nenhuma delas é chamada por src/, por supabase/functions/, por cron.job, por
@@ -38,10 +38,17 @@
 --                                  suppliers/teams com soft_delete_record,
 --                                  get_deleted_records e restore_deleted_record
 --                                  (20260831130000)
---   calculate_team_performance,
---   update_lead_score            → sem equivalente; escreviam em coluna/tabela
---                                  inexistente, então nunca produziram número
+--   calculate_team_performance   → sem equivalente; escrevia em coluna/tabela
+--                                  inexistente, então nunca produziu número
 --                                  algum para ninguém.
+--
+-- FORA DO ESCOPO: update_lead_score
+-- Update_lead_score NÃO é removida aqui. Ela ganhou chamador no código
+-- (src/hooks/crm/useRecalculateLeadScore.ts, card de lead score e a tool do
+-- ai-agent-orchestrator) e foi reescrita para usar sales/activities/clients em
+-- 20261214120000 e 20261216030000. Como esta migration ainda não estava
+-- aplicada no projeto real, um DROP aqui rodaria DEPOIS das duas reescritas e
+-- apagaria a função viva. Fica preservada; a limpeza vale só para as oito.
 --
 -- RISCO
 -- Nenhuma mudança de tabela, coluna, policy, índice ou dado.
@@ -58,7 +65,6 @@ DROP FUNCTION IF EXISTS public.calculate_team_performance(uuid, timestamp withou
 DROP FUNCTION IF EXISTS public.cleanup_deleted_records();
 DROP FUNCTION IF EXISTS public.generate_sales_forecast(uuid, integer);
 DROP FUNCTION IF EXISTS public.update_client_score(uuid);
-DROP FUNCTION IF EXISTS public.update_lead_score(uuid);
 
 -- Guarda: se alguma sobreviver (assinatura diferente da esperada), a migration
 -- falha em vez de passar em silêncio deixando função quebrada no schema.
@@ -79,8 +85,7 @@ BEGIN
        'calculate_team_performance',
        'cleanup_deleted_records',
        'generate_sales_forecast',
-       'update_client_score',
-       'update_lead_score'
+       'update_client_score'
      );
 
   IF v_restantes IS NOT NULL THEN
