@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f12c6c542f93543bb032644cb0df81edaab0572f` (2026-12-09T12:45:29Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7879c8522c2ab192c4afb933a709f02734c2d85d` (2026-12-09T13:22:20Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4441 |
 | arquivos_codigo | 3230 |
-| linhas_codigo | 528416 |
+| linhas_codigo | 528427 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -649,15 +649,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31390 nós · 90603 arestas · 1434 comunidades · grafo do commit `f12c6c54`
+- 31390 nós · 90603 arestas · 1434 comunidades · grafo do commit `7879c852`
 - comunidades maiores: react (619), schema.sql (575), Parcial (501) (495), Badge (430), CardHeader (397), Índice (395), CardContent (375), Skeleton (374), @tanstack/react-query (342), Label (341), Parcial (325) (324), Button (308)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - src/integrations/supabase/types.ts (20)
-- docs/qa/05-PROGRESSO.md (14)
 - package.json (14)
+- docs/qa/05-PROGRESSO.md (13)
 - package-lock.json (12)
 - scripts/run-sql-tests.sh (10)
 - src/routes/AppRoutes.tsx (10)
@@ -666,10 +666,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/components/layout/sidebar/sidebarMenuData.ts (7)
 - src/routes/lazyPages.ts (7)
 - supabase/config.toml (7)
+- src/components/pipeline/PipelineBoard.tsx (6)
 - .github/workflows/db-backup.yml (5)
 - .github/workflows/deploy.yml (5)
 - CHANGELOG.md (5)
-- deno.lock (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -843,6 +843,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-09 `7879c85` fix: nome acessível no slider de simulação do ticket médio (#1169)
 - 2026-12-09 `f12c6c5` ci: tira a service_role do env do job deno-tests e liga o ratchet service_role ao gate (#1166)
 - 2026-12-09 `abc98dc` feat: dá uso real às tabelas e funções órfãs (UI, hooks e regras) em vez de descartá-las (#1165)
 - 2026-12-09 `f28693a` fix: destrava os dois gates que estavam vermelhos na propria main (#1164)
@@ -857,7 +858,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `5b13e33` fix(ci): workflow do dependabot deixa de falhar em toda PR (etapa 254) (#1134)
 - 2026-12-09 `cd7fe65` feat(security): CSP em modo report-only e cabecalhos que faltavam (etapa 035) (#1124)
 - 2026-12-09 `76c8f79` feat(a11y): piso de acessibilidade no CI que so pode descer (etapa 227) (#1123)
-- 2026-12-09 `1572dae` fix(security): token do relatorio deixa de ir na URL (etapa 032, parte 1) (#1133)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

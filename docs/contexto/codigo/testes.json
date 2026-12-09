@@ -1210,12 +1210,12 @@
   {
    "arquivo": "src/components/pipeline/PipelineBoard.test.tsx",
    "tipo": "unit",
-   "linhas": 170,
+   "linhas": 180,
    "testa": [
     "src/components/pipeline/PipelineBoard.tsx",
     "src/hooks/usePipeline.ts"
    ],
-   "casos": 6
+   "casos": 7
   },
   {
    "arquivo": "src/components/playbooks/PlaybookFormDialog.test.tsx",

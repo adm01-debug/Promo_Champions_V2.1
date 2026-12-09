@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f12c6c542f93543bb032644cb0df81edaab0572f",
+  "sha": "7879c8522c2ab192c4afb933a709f02734c2d85d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-09 13:30 UTC",
+  "generated_at": "2026-12-09 14:27 UTC",
   "files_total": 4446,
   "code_files": 4056,
-  "code_lines": 575666
+  "code_lines": 575677
  },
  "version": "1.3.2",
- "facts_hash": "edfa9628505a1a91",
+ "facts_hash": "1447da0ac25b307a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -112474,7 +112474,7 @@
   {
    "module": "src/components",
    "files": 1497,
-   "lines": 228070,
+   "lines": 228081,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -174008,6 +174008,10 @@
    {
     "file": "src/components/pipeline/PipelineBoard.test.tsx",
     "name": "leva o usuário à aba de campos personalizados em Configurações"
+   },
+   {
+    "file": "src/components/pipeline/PipelineBoard.test.tsx",
+    "name": "expõe o simulador de ticket médio com nome acessível"
    },
    {
     "file": "src/components/pipeline/PipelineBoard.test.tsx",
@@ -267943,7 +267947,7 @@
   },
   "src/components/pipeline/PipelineBoard.test.tsx": {
    "path": "src/components/pipeline/PipelineBoard.test.tsx",
-   "lines": 170,
+   "lines": 180,
    "is_test": true,
    "routes": [
     {
@@ -267961,12 +267965,13 @@
     "não inventa número enquanto carrega ou quando a consulta falha",
     "PipelineBoard — atalhos do cabeçalho",
     "leva o usuário à aba de campos personalizados em Configurações",
+    "expõe o simulador de ticket médio com nome acessível",
     "leva o usuário ao painel de regras de automação"
    ]
   },
   "src/components/pipeline/PipelineBoard.tsx": {
    "path": "src/components/pipeline/PipelineBoard.tsx",
-   "lines": 410,
+   "lines": 411,
    "exports": [
     "const PipelineBoard"
    ]
@@ -338736,10 +338741,20 @@
   }
  },
  "git": {
-  "sha": "f12c6c542f93543bb032644cb0df81edaab0572f",
+  "sha": "7879c8522c2ab192c4afb933a709f02734c2d85d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "7879c85",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "fix: nome acessível no slider de simulação do ticket médio (#1169)",
+    "files": [
+     "src/components/pipeline/PipelineBoard.test.tsx",
+     "src/components/pipeline/PipelineBoard.tsx"
+    ]
+   },
    {
     "sha": "f12c6c5",
     "date": "2026-12-09",
@@ -339344,20 +339359,6 @@
      "src/hooks/gamification/useManageLeagues.ts",
      "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
     ]
-   },
-   {
-    "sha": "7f385d5",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat: admin cria escuderias e gerencia os carros de cada uma (#1099)",
-    "files": [
-     "src/components/race/admin/EscuderiasAdmin.test.tsx",
-     "src/components/race/admin/EscuderiasAdmin.tsx",
-     "src/components/race/admin/escuderias.test.ts",
-     "src/components/race/admin/escuderias.ts",
-     "src/hooks/race/useManageRaceTeams.ts",
-     "src/pages/admin/RaceArenaAdmin.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -339398,6 +339399,14 @@
     2
    ],
    [
+    "src/components/pipeline/PipelineBoard.test.tsx",
+    1
+   ],
+   [
+    "src/components/pipeline/PipelineBoard.tsx",
+    1
+   ],
+   [
     "docs/DEAD_TABLES.md",
     1
    ],
@@ -339431,14 +339440,6 @@
    ],
    [
     "src/components/admin/saude-operacional/ManutencaoTab.tsx",
-    1
-   ],
-   [
-    "src/components/admin/saude-operacional/MigracoesTab.tsx",
-    1
-   ],
-   [
-    "src/components/admin/saude-operacional/ReplayTab.tsx",
     1
    ]
   ]

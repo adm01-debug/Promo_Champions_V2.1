@@ -11388,7 +11388,7 @@
     "PipelineBoard"
    ],
    "export_default": null,
-   "linhas": 410,
+   "linhas": 411,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
