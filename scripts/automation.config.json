@@ -1670,6 +1670,36 @@
         "manual"
       ],
       "reason": "Gate de seguranca/CI adicionado na etapa 26 e na fase 3 do SEC-08; rodado pelo workflow. Referencias literais: package.json:scripts, .github/workflows/security.yml, docs/SEC-08_SERVICE_ROLE_AUDIT.md. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-597fb3d94738c446",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-a11y-ratchet.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-a11y-ratchet.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate de acessibilidade (piso que so pode descer) adicionado em 08/12/2026 pela PR #1092 e rodado pelo workflow. Referencias literais: package.json:scripts (a11y:ratchet), .github/workflows/a11y-sweep.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-6d341f21cf658261",
+      "kind": "legacy",
+      "files": [
+        "scripts/update-a11y-baseline.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/update-a11y-baseline.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Ferramenta manual que regrava o piso de acessibilidade, irma do check-a11y-ratchet.mjs e da mesma PR #1092. Referencia literal: package.json:scripts (a11y:baseline:update). Nunca roda em CI nem em gancho: regravar o piso e decisao de pessoa."
     }
   ],
   "ci": [
