@@ -29844,8 +29844,11 @@ CREATE POLICY "Admins/managers manage quota actions" ON public.quota_attainment_
   WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 
 DROP POLICY IF EXISTS "Authenticated can view quota actions" ON public.quota_attainment_actions;
-CREATE POLICY "Authenticated can view quota actions" ON public.quota_attainment_actions AS PERMISSIVE FOR SELECT TO authenticated
-  USING (true);
+DROP POLICY IF EXISTS "Dono ou gestor veem acoes de atingimento de meta" ON public.quota_attainment_actions;
+CREATE POLICY "Dono ou gestor veem acoes de atingimento de meta" ON public.quota_attainment_actions AS PERMISSIVE FOR SELECT TO authenticated
+  USING ((is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1
+   FROM quota_attainment_forecasts qaf
+  WHERE ((qaf.id = quota_attainment_actions.forecast_id) AND (qaf.salesperson_id = get_current_salesperson_id()))))));
 
 -- ---- public.quota_attainment_alerts ----
 
@@ -29855,8 +29858,9 @@ CREATE POLICY "Admin/manager write alerts" ON public.quota_attainment_alerts AS 
   WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 
 DROP POLICY IF EXISTS "Authenticated read alerts" ON public.quota_attainment_alerts;
-CREATE POLICY "Authenticated read alerts" ON public.quota_attainment_alerts AS PERMISSIVE FOR SELECT TO authenticated
-  USING (true);
+DROP POLICY IF EXISTS "Dono ou gestor veem alertas de atingimento de meta" ON public.quota_attainment_alerts;
+CREATE POLICY "Dono ou gestor veem alertas de atingimento de meta" ON public.quota_attainment_alerts AS PERMISSIVE FOR SELECT TO authenticated
+  USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 
 -- ---- public.quota_attainment_forecasts ----
 
@@ -29866,8 +29870,9 @@ CREATE POLICY "Admins/managers manage quota forecasts" ON public.quota_attainmen
   WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 
 DROP POLICY IF EXISTS "Authenticated can view quota forecasts" ON public.quota_attainment_forecasts;
-CREATE POLICY "Authenticated can view quota forecasts" ON public.quota_attainment_forecasts AS PERMISSIVE FOR SELECT TO authenticated
-  USING (true);
+DROP POLICY IF EXISTS "Dono ou gestor veem forecasts de atingimento de meta" ON public.quota_attainment_forecasts;
+CREATE POLICY "Dono ou gestor veem forecasts de atingimento de meta" ON public.quota_attainment_forecasts AS PERMISSIVE FOR SELECT TO authenticated
+  USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 
 -- ---- public.quota_attainment_predictions ----
 
@@ -29877,12 +29882,10 @@ CREATE POLICY "Admin/manager write predictions" ON public.quota_attainment_predi
   WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 
 DROP POLICY IF EXISTS "Allow read for all authenticated users" ON public.quota_attainment_predictions;
-CREATE POLICY "Allow read for all authenticated users" ON public.quota_attainment_predictions AS PERMISSIVE FOR SELECT TO PUBLIC
-  USING ((auth.role() = 'authenticated'::text));
-
 DROP POLICY IF EXISTS "Authenticated read predictions" ON public.quota_attainment_predictions;
-CREATE POLICY "Authenticated read predictions" ON public.quota_attainment_predictions AS PERMISSIVE FOR SELECT TO authenticated
-  USING (true);
+DROP POLICY IF EXISTS "Dono ou gestor veem predicoes de atingimento de meta" ON public.quota_attainment_predictions;
+CREATE POLICY "Dono ou gestor veem predicoes de atingimento de meta" ON public.quota_attainment_predictions AS PERMISSIVE FOR SELECT TO authenticated
+  USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 
 -- ---- public.quote_conversion_audit ----
 
