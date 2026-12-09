@@ -225,6 +225,7 @@ export const PipelineBoard = () => {
               <div className="flex items-center gap-3">
                 <input
                   type="range"
+                  aria-label="Simular variação do ticket médio, em porcentagem"
                   min="-50"
                   max="100"
                   value={ticketSimulation}
