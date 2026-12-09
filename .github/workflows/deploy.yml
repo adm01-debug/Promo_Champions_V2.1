@@ -10,6 +10,18 @@ name: Deploy Pipeline
 # "Required reviewers" configurado em Settings → Environments, todo deploy
 # fica pendente até um aprovador humano liberar (approval gate real do GitHub).
 #
+# Status real deste gate (confira: GET /repos/adm01-debug/Promo_Champions_V2.1
+# /environments/production) — HOJE NÃO há "Required reviewers" nem
+# "Deployment branches" configurados (protection_rules=[],
+# deployment_branch_policy=null): workflow_dispatch ou push de tag v* dispara
+# o job `deploy` sem nenhum aprovador humano. Os secrets SUPABASE_ACCESS_TOKEN
+# e SUPABASE_DB_PASSWORD também não estão configurados neste environment, então
+# hoje o deploy das functions e o `db push` apenas avisam e saem (sem efeito) —
+# mas assim que esses secrets forem adicionados sem a regra de aprovador, o
+# deploy em produção passa a rodar de fato, sem gate humano. Pendência do dono:
+# Settings → Environments → production → Required reviewers + Deployment
+# branches (main, v*).
+#
 # O que este pipeline FAZ de fato (sem secrets):
 #   1. Revalida o que vai para produção: typecheck, lint, testes, build.
 #   2. Revalida as edge functions (deno check em todas, mesmo gate do CI).
