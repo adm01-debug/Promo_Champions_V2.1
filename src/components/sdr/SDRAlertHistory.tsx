@@ -187,6 +187,7 @@ export function SDRAlertHistory() {
                   variant="ghost"
                   aria-label="Salvar limite de rejeição"
                   className="h-6 w-6"
+                  disabled={sdrPrefs.salvar.isPending}
                   onClick={() => {
                     const limite = limiteDeRejeicaoValido(rejectionThreshold);
                     if (limite === null) {

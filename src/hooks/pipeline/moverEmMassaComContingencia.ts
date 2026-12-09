@@ -37,6 +37,7 @@ export async function moverEmMassaComContingencia(
   if (!rpcInexistente(error)) throw error;
 
   const [vendas, transicoes] = await Promise.all([
+    // chunked-in-safe: saleIds vem da seleção em massa do funil (dezenas de cards, não milhares)
     supabase.from('sales').select('id, status').in('id', saleIds),
     supabase
       .from('status_transitions')

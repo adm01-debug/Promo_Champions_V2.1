@@ -148,3 +148,28 @@ Total: **31 tabelas**, 901.120 bytes, **55 policies**, **15 gatilhos** de manute
 
 Limite declarado: `.from(variavel)` não é resolvido e um job externo (n8n, Bitrix) pode escrever numa
 tabela vazia no repo — por isso a seção C exige 30 dias de observação antes de qualquer drop.
+
+## E. Destino das órfãs após a decisão do dono (2026-12-09): nada é descartado, tudo ganha uso
+
+Decisão do dono: tabelas e funções órfãs **não** são apagadas; cada uma recebe UI, hook e regra. Reinventário
+(51 tabelas e 29 funções de banco sem referência em `src/`, `supabase/functions/`, `tests/`, `scripts/`;
+fonte: snapshot do banco real na branch `contexto`). Após a entrega, só `quote_conversion_audit` (lida via a
+view `v_quote_conversion_history`) e `initialize_totp`/`update_user_mfa_settings` (ver abaixo) seguem sem chamada direta.
+
+| Área                       | Tabelas / funções                                                                                                                                                                                                                                                                                                                                                                                       | Onde passou a ser usada                                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operações                  | `cron_failure_alerts`, `cron_job_last_run(_cursor)`, `db_rollback_snapshots`, `dead_letter_replay_audit`, `migration_log`, `internal_edge_job_allowlist`, `webhook_inbound_log`, `webhook_logs`, `webhook_dispatch_rate`, `plan_rollback_ddl`, `entity_versions`; `cleanup_old_records`, `fn_admin_cleanup_stale_logs`, `restore_record`, `archive_old_activities`; edge `winloss-webhook-replay-batch` | `/admin/saude-operacional`; replay em lote no painel de dead-letters                                                                              |
+| Segurança                  | `session_activity`, `data_access_log`, `mfa_verification_attempts`, `password_history`, `user_2fa(_backup_codes)`, `website_visitor_logs`; funções de tentativas, país, dispositivo, MFA, `log_security_event`, `check_rate_limit`                                                                                                                                                                      | `/admin/seguranca`; "Minha atividade" e card do 2FA antigo em Configurações                                                                       |
+| Pipeline                   | `buying_committee`, `deal_risk_signals`, `mql_qualifications`, `pipeline_inspections`, `ai_sales_insights`, calibrações de vitória, `cohort_analyses`, `monthly_sales_summary`; `calculate_deal_risk_score`, `get_stage_probability`, `bulk_update_deal_stages`, `update_lead_score`, `compute_cohort_retention`, `compute_customer_health_v2`, `mark_entity_for_reindex`                               | aba "Workspace do deal" em `/deal-intelligence`, funil, Win/Loss, coortes, CS 360, relatório de vendas, Client 360                                |
+| Preço e experimentos       | `pricing_rules`, `price_protection_rules`, `product_stock_log`, `product_usage_events`, `experiments*`, `ab_tests`, `cadence_ab_assignments`, `cadence_advanced_stats`; `assign_cadence_variant`                                                                                                                                                                                                        | `/admin/regras-de-preco` (aplicada no orçamento), `/admin/experimentos`, histórico de estoque, A/B na inscrição de cadência, aba Adoção do CS 360 |
+| Coaching, Race, relatórios | `coaching_scorecard_config`, `call_metric_benchmarks`, `call_intelligence_triggers`, `sdr_performance_settings`, `salesperson_performance_telemetry`, `race_*`, `league_history`, `report_schedules`, `report_executions`, `embedded_report_tokens`; `settle_performance_bets`, `get_embedded_report_by_token`                                                                                          | `/admin/coaching-config`, `/admin/apostas`, Race Arena, perfil gamificado, `/relatorios-custom`                                                   |
+
+Uso deliberadamente parcial (não é falha de entrega; precisa de decisão):
+
+- `initialize_totp`, `update_user_mfa_settings`: **sem ligação na UI** — gravam segredo TOTP em texto puro; o app usa o MFA nativo. Candidatas a aposentar.
+- `fn_test_mark_cron_failure` (só teste), `cleanup_old_audit_logs` (só `service_role`), `webhook_events` (deny-all por contrato): fora da UI por regra de acesso.
+- `ab_tests` (só `id` e `created_at`): listada em leitura em `/admin/experimentos`; não tem função real.
+- `cadence_advanced_stats`, `salesperson_performance_telemetry`: a UI lê, mas nenhum job escreve nelas ainda.
+- `password_history`: a regra "não reutilizar senha" depende de decisão (`docs/SENHA_HISTORICO_DECISAO.md`).
+
+Migrations desta entrega aguardam aprovação do dono (DDL em produção): `20261215143417`, `20261216030000`, `20261216051501..04`, `20261216093817`.
