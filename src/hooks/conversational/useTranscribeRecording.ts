@@ -57,6 +57,7 @@ export function useTranscribeRecording() {
           .then(res => {
             if (res && !res.error) {
               qc.invalidateQueries({ queryKey: ['sentiment-timeline', recId] });
+              qc.invalidateQueries({ queryKey: ['call-sentiment-summary', recId] });
             }
             return supabase.functions.invoke('detect-critical-moments', {
               body: { recording_id: recId },

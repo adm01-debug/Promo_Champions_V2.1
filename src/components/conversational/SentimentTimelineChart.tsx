@@ -28,6 +28,7 @@ import { BattleCardSuggestion } from './BattleCardSuggestion';
 import { escolherBattleCard } from './intentHelpers';
 import { useCompetitorMentions } from '@/hooks/conversational/useCompetitorMentions';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ResumoSentimentoLigacao } from './ResumoSentimentoLigacao';
 
 interface Props {
   recordingId: string;
@@ -218,6 +219,7 @@ export const SentimentTimelineChart = ({
             </AreaChart>
           </ResponsiveContainer>
         )}
+        {!!timeline?.length && <ResumoSentimentoLigacao recordingId={recordingId} />}
         <AnimatePresence>
           {selectedShift && (
             <motion.div
