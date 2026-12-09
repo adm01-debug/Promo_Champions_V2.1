@@ -58,6 +58,7 @@ export const managerOnlyRoutes: readonly string[] = [
   '/admin/alertas-churn/historico',
   '/admin/supressao-emails',
   '/admin/solicitacoes-titular',
+  '/admin/webhook-allowed-domains',
   '/webhooks',
   '/sla-tracking',
   '/lead-routing',
