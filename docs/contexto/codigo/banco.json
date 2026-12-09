@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 789,
+ "migrations": 799,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -236,6 +236,7 @@
   "admin_get_cron_job_stats",
   "admin_get_rollback_rate_series",
   "admin_reset_query_stats",
+  "admin_settle_performance_bets",
   "admin_top_queries",
   "anonymize_data_subject",
   "anonymize_jsonb_pii",
@@ -284,6 +285,7 @@
   "calculate_lead_distribution",
   "calculate_source_roi",
   "canonical_phone_key",
+  "capture_salesperson_telemetry",
   "check_2fa_failed_attempts",
   "check_battle_achievements",
   "check_failed_attempts",
@@ -519,6 +521,7 @@
   "record_price_history",
   "record_sale_stage_transition",
   "record_successful_login_attempt",
+  "refresh_cadence_advanced_stats",
   "refresh_competitive_ranking",
   "refresh_cron_job_last_run",
   "refresh_materialized_views",
@@ -558,6 +561,7 @@
   "sync_challenge_progress",
   "sync_combo_on_activity",
   "sync_performance_bets",
+  "sync_product_stock_from_log",
   "sync_quote_from_webhook",
   "sync_quote_to_sale_status",
   "sync_territory_ownership",
@@ -634,6 +638,13 @@
   "win_rate_breakdown"
  ],
  "triggers": [
+  {
+   "nome": "trg_ab_tests_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "ab_tests",
+   "funcao": "update_updated_at_column"
+  },
   {
    "nome": "trg_account_contacts_updated_at",
    "quando": "before",
@@ -880,6 +891,13 @@
    "funcao": "notify_critical_moment_created"
   },
   {
+   "nome": "update_call_intelligence_triggers_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "call_intelligence_triggers",
+   "funcao": "update_updated_at_column"
+  },
+  {
    "nome": "call_recording_ingest_jobs_updated_at",
    "quando": "before",
    "evento": "update",
@@ -1003,6 +1021,13 @@
    "quando": "before",
    "evento": "update",
    "tabela": "coaching_actions",
+   "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "update_coaching_scorecard_config_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "coaching_scorecard_config",
    "funcao": "update_updated_at_column"
   },
   {
@@ -1524,11 +1549,32 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_price_protection_rules_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "price_protection_rules",
+   "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_pricing_rules_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "pricing_rules",
+   "funcao": "update_updated_at_column"
+  },
+  {
    "nome": "update_prize_wheel_prizes_updated_at",
    "quando": "before",
    "evento": "update",
    "tabela": "prize_wheel_prizes",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_product_stock_log_sync_stock",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "product_stock_log",
+   "funcao": "sync_product_stock_from_log"
   },
   {
    "nome": "audit_business_changes",
@@ -2388,6 +2434,11 @@
    "migration": "20261125110000_espalha_schedules_cron_evita_startup_timeout.sql"
   },
   {
+   "nome": "capture-salesperson-telemetry-daily",
+   "agenda": "50 2 * * *",
+   "migration": "20261216100000_produtores_telemetria_e_stats_de_cadencia.sql"
+  },
+  {
    "nome": "challenge-progress-sync",
    "agenda": "15 3 * * *",
    "migration": "20261019153000_lgpd_gamificacao_r2.sql"
@@ -2571,6 +2622,11 @@
    "nome": "recompute-stage-baselines-weekly",
    "agenda": "20 4 * * 1",
    "migration": "20261208300000_agenda_crons_orfaos.sql"
+  },
+  {
+   "nome": "refresh-cadence-advanced-stats-daily",
+   "agenda": "55 2 * * *",
+   "migration": "20261216100000_produtores_telemetria_e_stats_de_cadencia.sql"
   },
   {
    "nome": "renewal-automation-daily",
@@ -2797,11 +2853,53 @@
   },
   "ab_tests": {
    "colunas": {
+    "cadence_ab_test_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "cadence_ab_tests"
+    },
     "created_at": {
      "tipo": "timestamp with time zone",
      "nn": false,
      "pk": false,
      "default": "now()",
+     "ref": null
+    },
+    "decided_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "decided_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "decision": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "experiment_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "experiments"
+    },
+    "hypothesis": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "id": {
@@ -2810,18 +2908,63 @@
      "pk": true,
      "default": "uuid_generate_v4()",
      "ref": null
+    },
+    "learnings": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "primary_metric": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "title": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
     }
    },
    "rls": false,
    "policies": [],
-   "indices": [],
-   "fks": [],
+   "indices": [
+    {
+     "nome": "idx_ab_tests_cadence_ab_test",
+     "colunas": "cadence_ab_test_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_ab_tests_experiment",
+     "colunas": "experiment_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "cadence_ab_test_id->cadence_ab_tests",
+    "decided_by->auth",
+    "experiment_id->experiments"
+   ],
    "criada_em": "20260105000006_new_ab_tests.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_ab_tests_updated_at"
+   ],
    "sem_rls": true,
-   "nao_usada": true
+   "nao_usada": false
   },
   "access_denied_logs": {
    "colunas": {
@@ -4244,7 +4387,7 @@
     "salesperson_id->salespeople"
    ],
    "criada_em": "20251213120556_4ed9cc11-041f-4ef1-aa05-5dbada662b8a.sql",
-   "usada_no_front": 37,
+   "usada_no_front": 38,
    "usada_em_edges": [
     "activity-goal-alerts",
     "ai-agent-orchestrator",
@@ -5080,6 +5223,12 @@
    "rls": true,
    "policies": [
     {
+     "nome": "ai_sales_insights_owner_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users can view insights for their sales",
      "comando": "select",
      "para": "public",
@@ -5091,11 +5240,11 @@
     "sale_id->sales"
    ],
    "criada_em": "20260515113801_7da2c363-ac4a-44a6-99ae-5da8daa78f95.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "api_tokens": {
    "colunas": {
@@ -6844,6 +6993,12 @@
    "rls": true,
    "policies": [
     {
+     "nome": "buying_committee_owner_all",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users can manage committee for their sales",
      "comando": "all",
      "para": "public",
@@ -6861,11 +7016,11 @@
     "sale_id->sales"
    ],
    "criada_em": "20260513194107_bb8ad733-bca3-4702-82b3-f9eeffc3cd1a.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "buying_committee_members": {
    "colunas": {
@@ -7137,6 +7292,12 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "cadence_ab_assignments_owner_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [
@@ -7151,11 +7312,11 @@
     "prospect_cadence_id->prospect_cadences"
    ],
    "criada_em": "20260416195006_fefd2801-b414-41e2-842c-1914a9fdb276.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "cadence_ab_tests": {
    "colunas": {
@@ -7279,7 +7440,7 @@
     "variant_b_id->cadences"
    ],
    "criada_em": "20260416195006_fefd2801-b414-41e2-842c-1914a9fdb276.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_ab_tests_updated_at"
@@ -7339,11 +7500,11 @@
     "cadence_id->cadences"
    ],
    "criada_em": "20260508134301_7ab33b60-c0d0-45ec-bb02-1821ac71c3aa.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "cadence_alert_templates": {
    "colunas": {
@@ -8914,6 +9075,13 @@
      "pk": false,
      "default": null,
      "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
     }
    },
    "rls": true,
@@ -8923,6 +9091,12 @@
      "comando": "select",
      "para": "public",
      "tipo": "permissive"
+    },
+    {
+     "nome": "call_intelligence_triggers_admin_write",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [],
@@ -8930,11 +9104,13 @@
     "target_asset_id->sales_enablement_assets"
    ],
    "criada_em": "20260511191805_e49c3187-79d7-47b1-8a93-24c9c11ca33b.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "update_call_intelligence_triggers_updated_at"
+   ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "call_logs": {
    "colunas": {
@@ -9150,11 +9326,11 @@
    "indices": [],
    "fks": [],
    "criada_em": "20260418113523_148a16ea-d7a6-46cf-9ffc-ef8c5560b462.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "call_objection_analysis": {
    "colunas": {
@@ -10410,7 +10586,7 @@
     "recording_id->call_recordings"
    ],
    "criada_em": "20260416195445_1055a333-92bf-4deb-93aa-d42127aa91fa.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "analyze-call"
    ],
@@ -11966,6 +12142,13 @@
      "default": null,
      "ref": null
     },
+    "lead_score": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "lead_source": {
      "tipo": "text",
      "nn": false,
@@ -12219,7 +12402,7 @@
     "user_id->auth"
    ],
    "criada_em": "20251214012659_3118d383-73c6-4815-a245-4105e62cb87b.sql",
-   "usada_no_front": 28,
+   "usada_no_front": 29,
    "usada_em_edges": [
     "ai-email-composer",
     "bitrix24-sync",
@@ -12575,6 +12758,13 @@
      "default": "true",
      "ref": null
     },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
     "weight": {
      "tipo": "integer",
      "nn": false,
@@ -12590,16 +12780,24 @@
      "comando": "select",
      "para": "public",
      "tipo": "permissive"
+    },
+    {
+     "nome": "coaching_scorecard_config_admin_write",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [],
    "fks": [],
    "criada_em": "20260511191805_e49c3187-79d7-47b1-8a93-24c9c11ca33b.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "update_coaching_scorecard_config_updated_at"
+   ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "coaching_sessions": {
    "colunas": {
@@ -12921,13 +13119,13 @@
    ],
    "fks": [],
    "criada_em": "20260416234424_66fbe1df-5677-4a6c-bea6-daf700e06009.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "update_cohort_analyses_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "collectible_badges": {
    "colunas": {
@@ -15381,11 +15579,11 @@
    ],
    "fks": [],
    "criada_em": "20260712214818_6474e22f-a332-4b40-928d-0e4b1c15ea6d.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "cron_job_last_run": {
    "colunas": {
@@ -15412,15 +15610,22 @@
     }
    },
    "rls": true,
-   "policies": [],
+   "policies": [
+    {
+     "nome": "cron_job_last_run_admin_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
    "indices": [],
    "fks": [],
    "criada_em": "20261125100000_cron_job_run_details_sem_seq_scan.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "cron_job_last_run_cursor": {
    "colunas": {
@@ -15447,15 +15652,22 @@
     }
    },
    "rls": true,
-   "policies": [],
+   "policies": [
+    {
+     "nome": "cron_job_last_run_cursor_admin_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
    "indices": [],
    "fks": [],
    "criada_em": "20261125100000_cron_job_run_details_sem_seq_scan.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "cs_tickets": {
    "colunas": {
@@ -16406,11 +16618,11 @@
     "user_id->auth"
    ],
    "criada_em": "20260104183000_security_enhancements.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "data_retention_policies": {
    "colunas": {
@@ -16714,11 +16926,11 @@
    ],
    "fks": [],
    "criada_em": "20260712215611_39d586d5-863d-4617-903b-cbfcc9f544a7.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "dead_letter_replay_audit": {
    "colunas": {
@@ -16783,11 +16995,11 @@
    ],
    "fks": [],
    "criada_em": "20260712232718_6cfc1884-5c14-4d44-b3b3-ba91edde064a.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "deal_chat_history": {
    "colunas": {
@@ -17583,11 +17795,11 @@
     "sale_id->sales"
    ],
    "criada_em": "20260416195725_4d7ca4a9-1812-4b95-83ca-d216d7fc129c.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "deal_stage_history": {
    "colunas": {
@@ -17671,7 +17883,7 @@
     "sale_id->sales"
    ],
    "criada_em": "20251212212817_64502cca-2836-4466-b62d-f7cafbb0801b.sql",
-   "usada_no_front": 10,
+   "usada_no_front": 11,
    "usada_em_edges": [
     "analyze-stage-conversion",
     "deal-probability",
@@ -20456,11 +20668,11 @@
     "report_id->custom_reports"
    ],
    "criada_em": "20260416234424_66fbe1df-5677-4a6c-bea6-daf700e06009.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "engagement_score_history": {
    "colunas": {
@@ -20755,11 +20967,11 @@
     "changed_by->auth"
    ],
    "criada_em": "20241231000001_entity_versions.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "error_logs": {
    "colunas": {
@@ -21278,8 +21490,15 @@
      "ref": "experiment_variants"
     }
    },
-   "rls": false,
-   "policies": [],
+   "rls": true,
+   "policies": [
+    {
+     "nome": "experiment_assignments_self_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
    "indices": [
     {
      "nome": "idx_experiment_assignments_experiment_id_fk",
@@ -21298,11 +21517,11 @@
     "variant_id->experiment_variants"
    ],
    "criada_em": "20260104182000_additional_tables.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
-   "nao_usada": true
+   "sem_rls": false,
+   "nao_usada": false
   },
   "experiment_variants": {
    "colunas": {
@@ -21355,11 +21574,11 @@
     "experiment_id->experiments"
    ],
    "criada_em": "20260104182000_additional_tables.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": true,
-   "nao_usada": true
+   "nao_usada": false
   },
   "experiments": {
    "colunas": {
@@ -21418,11 +21637,11 @@
    "indices": [],
    "fks": [],
    "criada_em": "20260104182000_additional_tables.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": true,
-   "nao_usada": true
+   "nao_usada": false
   },
   "external_seller_map": {
    "colunas": {
@@ -23023,7 +23242,7 @@
     "blocked_by->auth"
    ],
    "criada_em": "20261117070000_reconcilia_objetos_orfaos_producao.sql",
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -24139,11 +24358,11 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261209015000_allowlist_de_cron_vira_tabela.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "inventory_levels": {
    "colunas": {
@@ -25616,11 +25835,11 @@
     "salesperson_id->salespeople"
    ],
    "criada_em": "20260512143013_d0ee44c6-25d4-42a1-8f86-4492bda7491c.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "league_members": {
    "colunas": {
@@ -26069,7 +26288,7 @@
    ],
    "fks": [],
    "criada_em": "20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -26390,11 +26609,11 @@
     "user_id->auth"
    ],
    "criada_em": "20251231120846_562120aa-f001-412e-8054-805485a4cfb6.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "migration_log": {
    "colunas": {
@@ -26439,11 +26658,11 @@
    "indices": [],
    "fks": [],
    "criada_em": "20251228000003_move_extensions_to_schema.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": true,
-   "nao_usada": true
+   "nao_usada": false
   },
   "monthly_sales_summary": {
    "colunas": {
@@ -26502,11 +26721,11 @@
    "indices": [],
    "fks": [],
    "criada_em": "20260512175631_b0636deb-fb97-49da-b54e-82c70bafd65f.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "mood_entries": {
    "colunas": {
@@ -26697,6 +26916,12 @@
    "rls": true,
    "policies": [
     {
+     "nome": "mql_qualifications_owner_all",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users can manage own qualifications",
      "comando": "all",
      "para": "authenticated",
@@ -26709,13 +26934,13 @@
     "sale_id->sales"
    ],
    "criada_em": "20260511141928_1b5f75d8-ab43-4b45-bed6-e81c3d0a4169.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "update_mql_qualifications_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "mv_competitive_ranking": {
    "colunas": {},
@@ -28572,11 +28797,11 @@
     "user_id->auth"
    ],
    "criada_em": "20260104183000_security_enhancements.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "password_reset_requests": {
    "colunas": {
@@ -28852,7 +29077,7 @@
     "salesperson_id->salespeople"
    ],
    "criada_em": "20260317215431_2cc79944-6a99-47c8-b348-bae816d9eda7.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_performance_bets_updated_at"
@@ -29808,6 +30033,12 @@
    "rls": true,
    "policies": [
     {
+     "nome": "pipeline_inspections_owner_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users can view inspections for their sales",
      "comando": "select",
      "para": "public",
@@ -29820,11 +30051,11 @@
     "sale_id->sales"
    ],
    "criada_em": "20260513194107_bb8ad733-bca3-4702-82b3-f9eeffc3cd1a.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "pipeline_stages": {
    "colunas": {
@@ -30108,16 +30339,22 @@
      "comando": "all",
      "para": "service_role",
      "tipo": "permissive"
+    },
+    {
+     "nome": "plan_rollback_ddl_admin_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [],
    "fks": [],
    "criada_em": "20261117070000_reconcilia_objetos_orfaos_producao.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "playbook_items": {
    "colunas": {
@@ -30747,6 +30984,13 @@
      "pk": false,
      "default": "'match'",
      "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
     }
    },
    "rls": true,
@@ -30756,6 +31000,24 @@
      "comando": "select",
      "para": "public",
      "tipo": "permissive"
+    },
+    {
+     "nome": "price_protection_rules_admin_delete",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "price_protection_rules_admin_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "price_protection_rules_admin_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [],
@@ -30763,11 +31025,13 @@
     "product_id->products"
    ],
    "criada_em": "20260511191456_bc24abbd-21b4-41a9-8be9-59725c8bd8c1.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 2,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_price_protection_rules_updated_at"
+   ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "pricing_rules": {
    "colunas": {
@@ -30826,6 +31090,13 @@
      "pk": false,
      "default": null,
      "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
     }
    },
    "rls": true,
@@ -30835,6 +31106,24 @@
      "comando": "select",
      "para": "public",
      "tipo": "permissive"
+    },
+    {
+     "nome": "pricing_rules_admin_delete",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "pricing_rules_admin_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "pricing_rules_admin_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [],
@@ -30842,11 +31131,13 @@
     "product_id->products"
    ],
    "criada_em": "20260513180157_7b569e65-7319-4292-af0f-834390a6d501.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 2,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_pricing_rules_updated_at"
+   ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "prize_wheel_prizes": {
    "colunas": {
@@ -31083,6 +31374,12 @@
      "comando": "select",
      "para": "public",
      "tipo": "permissive"
+    },
+    {
+     "nome": "product_stock_log_admin_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [],
@@ -31090,11 +31387,13 @@
     "product_id->products"
    ],
    "criada_em": "20260509153607_6ed3db5a-aaaf-4fe4-b1af-94fc3fd7846d.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_product_stock_log_sync_stock"
+   ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "product_usage": {
    "colunas": {
@@ -31229,6 +31528,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "cs_pue_insert_owner",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "cs_pue_select",
      "comando": "select",
      "para": "public",
@@ -31251,11 +31556,11 @@
     "account_id->accounts"
    ],
    "criada_em": "20260416232618_f6dcab79-5212-4086-b46f-7ff5f3532a80.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "product_usage_summary": {
    "colunas": {
@@ -31559,7 +31864,7 @@
     "deleted_by->auth"
    ],
    "criada_em": "20251214012659_3118d383-73c6-4815-a245-4105e62cb87b.sql",
-   "usada_no_front": 4,
+   "usada_no_front": 6,
    "usada_em_edges": [
     "customer-success-360",
     "demand-forecast",
@@ -33113,11 +33418,11 @@
    ],
    "fks": [],
    "criada_em": "20260711151406_fd14194a-1b24-422f-bd8a-c274b1fe60e6.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "quote_items": {
    "colunas": {
@@ -34379,11 +34684,11 @@
     "season_id->race_seasons"
    ],
    "criada_em": "20260418182126_59dea17a-40da-48e8-9327-fe84ef6d6194.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "race_events": {
    "colunas": {
@@ -35352,11 +35657,11 @@
     "user_id->auth"
    ],
    "criada_em": "20260418182126_59dea17a-40da-48e8-9327-fe84ef6d6194.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "race_user_preferences": {
    "colunas": {
@@ -35453,13 +35758,13 @@
    ],
    "fks": [],
    "criada_em": "20260419022222_1e3af362-5ee7-465a-b3a4-247f2c0611f1.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_race_user_preferences_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "rank_change_notifications": {
    "colunas": {
@@ -35862,7 +36167,7 @@
    "indices": [],
    "fks": [],
    "criada_em": "20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_rate_limit_settings_updated_at"
@@ -36329,6 +36634,12 @@
    "rls": true,
    "policies": [
     {
+     "nome": "report_owner_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "report_owner_view",
      "comando": "select",
      "para": "authenticated",
@@ -36352,11 +36663,11 @@
     "schedule_id->report_schedules"
    ],
    "criada_em": "20260416234424_66fbe1df-5677-4a6c-bea6-daf700e06009.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "report_schedules": {
    "colunas": {
@@ -36484,13 +36795,13 @@
     "report_id->custom_reports"
    ],
    "criada_em": "20260416234424_66fbe1df-5677-4a6c-bea6-daf700e06009.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "update_report_schedules_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "revenue_forecasts": {
    "colunas": {
@@ -37377,7 +37688,7 @@
     "territory_id->territories"
    ],
    "criada_em": "20251212200226_932d9de6-0394-4b03-afef-1f3489abf03e.sql",
-   "usada_no_front": 116,
+   "usada_no_front": 120,
    "usada_em_edges": [
     "ai-copilot",
     "ai-email-composer",
@@ -37717,7 +38028,7 @@
    ],
    "fks": [],
    "criada_em": "20260416215425_1ba06426-5891-47eb-bac8-3f8aea6119f4.sql",
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [],
    "triggers": [
     "on_asset_ai_activation",
@@ -38288,7 +38599,7 @@
     "squad_id->squads"
    ],
    "criada_em": "20251212201120_b81a2517-fcbe-47dd-abb5-ef80c7baf4ab.sql",
-   "usada_no_front": 73,
+   "usada_no_front": 74,
    "usada_em_edges": [
     "access-denied-alerts",
     "activity-goal-alerts",
@@ -38860,11 +39171,11 @@
    "indices": [],
    "fks": [],
    "criada_em": "20260511192130_c4275dc5-b910-48d1-b4ac-77964f83aaee.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "salesperson_preferences": {
    "colunas": {
@@ -39950,11 +40261,11 @@
     "user_id->auth"
    ],
    "criada_em": "20260511141834_310eb6b0-f9b9-4a42-bac2-39a65a44f0e4.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "security_alert_history": {
    "colunas": {
@@ -41279,11 +41590,11 @@
     "user_id->auth"
    ],
    "criada_em": "20260104183000_security_enhancements.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "skill_assessments": {
    "colunas": {
@@ -42850,11 +43161,11 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261001213000_status_transitions_state_machine.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "stock_movements": {
    "colunas": {
@@ -42946,7 +43257,7 @@
     "product_id->products"
    ],
    "criada_em": "20251220181346_ade3d719-7ebf-4afa-9fa7-5a1a1578797b.sql",
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -45704,13 +46015,13 @@
     "user_id->auth"
    ],
    "criada_em": "20260104143929_2fa_system.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "user_2fa_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "user_2fa_backup_codes": {
    "colunas": {
@@ -45788,11 +46099,11 @@
     "user_id->auth"
    ],
    "criada_em": "20260104200000_2fa_complete.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "user_2fa_log": {
    "colunas": {
@@ -47368,7 +47679,14 @@
     }
    },
    "rls": true,
-   "policies": [],
+   "policies": [
+    {
+     "nome": "webhook_dispatch_rate_admin_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
    "indices": [
     {
      "nome": "idx_webhook_dispatch_rate_sub_ts",
@@ -47380,13 +47698,13 @@
     "subscription_id->winloss_webhook_subscriptions"
    ],
    "criada_em": "20261117050000_webhook_ssrf_e_rate_limit.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "set_updated_at_webhook_dispatch_rate"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "webhook_events": {
    "colunas": {
@@ -47713,11 +48031,11 @@
    ],
    "fks": [],
    "criada_em": "20260706215158_5ff9ab03-a44a-40de-a023-912020d1cb3e.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "webhook_logs": {
    "colunas": {
@@ -47823,11 +48141,11 @@
     "webhook_id->webhooks"
    ],
    "criada_em": "20260104143931_webhooks_system.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "webhook_outbox": {
    "colunas": {
@@ -48243,13 +48561,13 @@
     "consent_record_id->consent_records"
    ],
    "criada_em": "20260513164208_76631815-da68-40a2-a7f0-fa104eb5901f.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_website_visitor_log_consent"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "weekly_challenges": {
    "colunas": {
@@ -48754,11 +49072,11 @@
    ],
    "fks": [],
    "criada_em": "20260418125205_353e42ff-a04d-4094-aff2-5aae8049e83c.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "win_loss_analyses": {
    "colunas": {
@@ -49457,11 +49775,11 @@
     "sale_id->sales"
    ],
    "criada_em": "20260418125205_353e42ff-a04d-4094-aff2-5aae8049e83c.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "winloss_alert_settings": {
    "colunas": {
@@ -50527,7 +50845,7 @@
    ],
    "fks": [],
    "criada_em": "20260421101729_9e60825c-1009-48b4-93e3-79030c85f9cd.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "winloss-webhook-dispatcher",
     "winloss-webhook-health-monitor"
@@ -51097,6 +51415,11 @@
    "usada_em": 1
   },
   {
+   "nome": "admin_settle_performance_bets",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "admin_top_queries",
    "definida": true,
    "usada_em": 2
@@ -51123,6 +51446,11 @@
   },
   {
    "nome": "approve_agent_run",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "archive_old_activities",
    "definida": true,
    "usada_em": 1
   },
@@ -51167,6 +51495,11 @@
    "usada_em": 1
   },
   {
+   "nome": "bulk_update_deal_stages",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "calculate_account_score",
    "definida": true,
    "usada_em": 1
@@ -51178,6 +51511,26 @@
   },
   {
    "nome": "calculate_daily_challenge_streak",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "calculate_deal_risk_score",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "check_2fa_failed_attempts",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "check_failed_attempts",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "check_rate_limit",
    "definida": true,
    "usada_em": 1
   },
@@ -51237,6 +51590,11 @@
    "usada_em": 1
   },
   {
+   "nome": "cleanup_old_records",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "coaching_progress_by_salesperson",
    "definida": true,
    "usada_em": 1
@@ -51248,6 +51606,16 @@
   },
   {
    "nome": "complete_call_recording_ingest_job",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "compute_cohort_retention",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "compute_customer_health_v2",
    "definida": true,
    "usada_em": 1
   },
@@ -51268,6 +51636,16 @@
   },
   {
    "nome": "compute_salesperson_retention_cohort",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "count_failed_login_attempts",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "count_reset_requests_24h",
    "definida": true,
    "usada_em": 1
   },
@@ -51343,6 +51721,11 @@
   },
   {
    "nome": "finish_winloss_outbox",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_admin_cleanup_stale_logs",
    "definida": true,
    "usada_em": 1
   },
@@ -51424,7 +51807,7 @@
   {
    "nome": "fn_list_cron_jobs",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "fn_record_conversion_attempt",
@@ -51438,6 +51821,11 @@
   },
   {
    "nome": "generate_api_token",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "generate_device_fingerprint",
    "definida": true,
    "usada_em": 1
   },
@@ -51527,6 +51915,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_embedded_report_by_token",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_engagement_leaderboard",
    "definida": true,
    "usada_em": 1
@@ -51592,6 +51985,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_stage_probability",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_top_accounts",
    "definida": true,
    "usada_em": 1
@@ -51603,6 +52001,11 @@
   },
   {
    "nome": "grant_task_xp",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "has_pending_reset_request",
    "definida": true,
    "usada_em": 1
   },
@@ -51647,12 +52050,27 @@
    "usada_em": 70
   },
   {
+   "nome": "is_country_blocked",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "is_ip_blocked",
    "definida": true,
    "usada_em": 1
   },
   {
    "nome": "is_ip_whitelisted",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "is_known_device",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "is_mfa_enabled",
    "definida": true,
    "usada_em": 1
   },
@@ -51672,12 +52090,22 @@
    "usada_em": 1
   },
   {
+   "nome": "log_security_event",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "manual_xp_adjustment",
    "definida": true,
    "usada_em": 1
   },
   {
    "nome": "mark_all_notifications_read",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "mark_entity_for_reindex",
    "definida": true,
    "usada_em": 1
   },
@@ -51792,6 +52220,11 @@
    "usada_em": 1
   },
   {
+   "nome": "restore_record",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "revoke_voice_recording_consent",
    "definida": true,
    "usada_em": 1
@@ -51895,6 +52328,11 @@
    "nome": "update_client_portfolio_status",
    "definida": true,
    "usada_em": 2
+  },
+  {
+   "nome": "update_lead_score",
+   "definida": true,
+   "usada_em": 1
   },
   {
    "nome": "update_own_profile",

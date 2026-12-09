@@ -5016,7 +5016,8 @@
     "request-id.ts"
    ],
    "chamada_pelo_front": [
-    "src/hooks/reporting/useReportExecution.ts"
+    "src/hooks/reporting/useReportExecution.ts",
+    "src/hooks/reporting/useReportSchedules.ts"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -7170,10 +7171,12 @@
     "cors.ts",
     "request-id.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/hooks/win-loss/useWebhookDeadLetters.ts"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {

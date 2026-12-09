@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f28693a863` · branch `main` · 2026-12-09 11:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `abc98dc9bf` · branch `main` · 2026-12-09 11:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -8,7 +8,7 @@
 | Termo | Significado / valores | Tamanho | Origem |
 |---|---|---|---|
 | `_internal_secrets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
-| `ab_tests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
+| `ab_tests` | Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests. | 2 colunas | migration |
 | `access_denied_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `account_activities` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `account_contacts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
@@ -307,7 +307,7 @@
 | `report_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `report_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `revenue_forecasts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| … +378 linhas — lista completa em `context.json` | | | |
+| … +417 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -332,7 +332,6 @@
 | Tipo | Problema | Onde |
 |---|---|---|
 | status | valor `erro` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/AdminSystemStatus.tsx` |
-| status | valor `pendente` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/AdminSystemStatus.tsx` |
 | status | valor `inativo` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/AdminSystemStatus.tsx` |
 | status | valor `fail` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/SmokeTestChecklist.tsx`<br>`compara:src/components/admin/connections/smokeTestHelpers.ts`<br>`escreve:src/components/admin/connections/SmokeTestChecklist.tsx` |
 | status | valor `online` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/arena/ArenaStatusBadge.tsx` |
@@ -352,7 +351,6 @@
 | status | valor `no-data` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/GhostCar.tsx`<br>`compara:src/components/race/GhostStatusBadge.tsx`<br>`escreve:src/hooks/race/useGhostCar.ts` |
 | status | valor `behind` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/GhostStatusBadge.tsx` |
 | status | valor `finished` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/admin/SeasonsManagerTable.tsx`<br>`compara:src/hooks/race/useMyCareer.ts`<br>`escreve:supabase/functions/process-race-event/index.ts`<br>`escreve:supabase/functions/start-race-season/index.ts` |
-| status | valor `unqualified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/sdr/MQLQualificationForm.tsx` |
 | status | valor `expired` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/security/PasswordResetApproval.tsx`<br>`escreve:supabase/functions/check-quote-expiration/index.ts`<br>`escreve:supabase/functions/send-password-reset/index.ts` |
 | status | valor `exited` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/sequences/sequenceHelpers.ts` |
 | status | valor `signed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/AssinaturaDigital.tsx`<br>`escreve:src/hooks/useDigitalSignatures.ts` |
@@ -363,7 +361,6 @@
 | status | valor `replied` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMultichannel.ts` |
 | status | valor `responded` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNPSSurveys.ts`<br>`compara:src/pages/NPSDashboard.tsx`<br>`escreve:src/hooks/useNPSSurveys.ts` |
 | status | valor `Proposta` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNextBestAction.ts` |
-| status | valor `ativo` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/useProducts.ts` |
 | status | valor `ready` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ConversationalIntelligence.tsx`<br>`compara:supabase/functions/aggregate-coaching-scorecard/index.ts`<br>`escreve:src/hooks/conversational/useUploadCallRecording.ts`<br>`escreve:supabase/functions/analyze-call/index.ts` |
 | status | valor `snoozed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/dialer/usePowerDialer.ts` |
 | status | valor `queued` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/multichannel/useOutboundMessages.ts` |
@@ -416,10 +413,14 @@
 | status | valor `missing_signature` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/receive-quote-sync/index.ts` |
 | status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/receive-quote-sync/index.ts` |
 | status | valor `passed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/run-retry-tests/index.ts`<br>`escreve:supabase/functions/run-retry-tests/index.ts` |
-| status | valor `ignored` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/run-retry-tests/index.ts`<br>`escreve:supabase/functions/run-retry-tests/index.ts` |
 | status | valor `transcribed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/transcribe-call-recording/index.ts` |
 | status | valor `no-answer` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/twilio-call-status/index.ts` |
 | status | valor `initiated` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/twilio-click-to-call/index.ts` |
+| status | valor `todas` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/saude-operacional/WebhooksTab.tsx` |
+| status | valor `falhas` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/saude-operacional/WebhooksTab.tsx` |
+| status | valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
+| status | valor `na_media` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
+| status | valor `acima` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx`<br>`compara:src/pages/cicloDeVendas.ts`<br>`escreve:src/pages/cicloDeVendas.ts` |
 | status | valor `Qualificação` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/ClosingTimeChart.tsx` |
 | status | valor `Proposta` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/ClosingTimeChart.tsx`<br>`escreve:src/hooks/bi/useBISDRTransformers.ts`<br>`escreve:src/hooks/sdr/useProspectingFunnel.ts`<br>`escreve:src/hooks/useCloserMetrics.ts` |
 | status | valor `Negociação` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/ClosingTimeChart.tsx`<br>`escreve:src/hooks/sdr/useProspectingFunnel.ts`<br>`escreve:src/hooks/useCloserMetrics.ts`<br>`escreve:src/hooks/useSDRMetrics.ts` |
@@ -446,9 +447,6 @@
 | status | valor `go` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/StartLights.tsx` |
 | status | valor `high_interest` para `to_stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/sales/cadence/CadenceFunnelConfig.tsx` |
 | status | valor `converted` para `new_status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/useQuotes.ts` |
-| status | valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
-| status | valor `na_media` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
-| status | valor `acima` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx`<br>`compara:src/pages/cicloDeVendas.ts`<br>`escreve:src/pages/cicloDeVendas.ts` |
 | status | valor `unresolved` para `resolution_status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/analyze-objection-handling/index.ts` |
 | status | valor `injected` para `lovable_browser_auth_status` usado no código não existe em nenhum enum do banco/TS | `compara:tests/a11y/routes.ts` |
 | coluna | coluna `deal_name` usada no código não existe no schema de `sales` |  |
@@ -463,6 +461,7 @@
 | coluna | coluna `xp` usada no código não existe no schema de `salespeople` |  |
 | coluna | coluna `company_name` usada no código não existe no schema de `clients` |  |
 | coluna | coluna `industry` usada no código não existe no schema de `clients` |  |
+| coluna | coluna `lead_score` usada no código não existe no schema de `clients` |  |
 | coluna | coluna `notes` usada no código não existe no schema de `clients` |  |
 | coluna | coluna `segment` usada no código não existe no schema de `clients` |  |
 | coluna | coluna `season_id` usada no código não existe no schema de `race_cars` |  |
@@ -533,9 +532,16 @@
 | dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `scripts/ci/inventario-rotas.unit.mjs` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `scripts/inventario/gerar-banco.mjs` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `scripts/regras_negocio/generate.py` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/components/gamification/LeagueHistoryCard.test.tsx` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/components/race/CheckinStreakStrip.test.tsx` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/components/race/PositionEvolutionCard.test.tsx` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/components/reporting/ReportLinksPanel.test.tsx` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/components/reporting/ReportSchedulesPanel.test.tsx` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/components/vendedor/TelemetriaDoVendedorCard.test.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useMultichannel.test.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useVictoryFeed.test.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/admin/useDeletedRecords.ts` |
+| dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/admin/useSaudeOperacional.ts` |
 | dinâmico | 3 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/win-loss/useInsightComments.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/export-winloss-pdf/index.ts` |
@@ -702,7 +708,7 @@
 - `status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 405/422 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
+- 404/422 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

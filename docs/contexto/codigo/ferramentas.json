@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (2934)",
-   "SQL (816)",
-   "Markdown (257)",
+   "TypeScript (3144)",
+   "SQL (826)",
+   "Markdown (258)",
    "JavaScript (83)",
    "JSON (36)",
    "YAML (34)",
@@ -1300,7 +1300,7 @@
   {
    "arquivo": "docs/DEAD_TABLES.md",
    "titulo": "DEAD TABLES — Tabelas sem referência no código",
-   "linhas": 151
+   "linhas": 182
   },
   {
    "arquivo": "docs/DEAL_RISK_CRITERIA.md",
@@ -1390,7 +1390,7 @@
   {
    "arquivo": "docs/REPORTING_BI_COMPLETE.md",
    "titulo": "Reporting & BI — estado em 2026-10-18",
-   "linhas": 71
+   "linhas": 79
   },
   {
    "arquivo": "docs/RLS_AUDIT_QUERIES.md",
@@ -1441,6 +1441,11 @@
    "arquivo": "docs/SECURITY_HEADERS.md",
    "titulo": "Headers de segurança — hosting e edge functions",
    "linhas": 48
+  },
+  {
+   "arquivo": "docs/SENHA_HISTORICO_DECISAO.md",
+   "titulo": "Decisão — regra \"não reutilizar senha\" (`password_history`)",
+   "linhas": 39
   },
   {
    "arquivo": "docs/SIZING.md",
@@ -1775,11 +1780,11 @@
   ],
   "hosts_externos": [
    {
-    "host": "openrouter.ai",
-    "arquivos": 8
+    "host": "x.test",
+    "arquivos": 10
    },
    {
-    "host": "x.test",
+    "host": "openrouter.ai",
     "arquivos": 8
    },
    {
@@ -1799,6 +1804,10 @@
     "arquivos": 5
    },
    {
+    "host": "a.test",
+    "arquivos": 3
+   },
+   {
     "host": "api.elevenlabs.io",
     "arquivos": 3
    },
@@ -1813,10 +1822,6 @@
    {
     "host": "x.supabase.co",
     "arquivos": 3
-   },
-   {
-    "host": "a.test",
-    "arquivos": 2
    },
    {
     "host": "api.twilio.com",
@@ -1883,6 +1888,10 @@
     "arquivos": 1
    },
    {
+    "host": "app.a.com",
+    "arquivos": 1
+   },
+   {
     "host": "app.example",
     "arquivos": 1
    },
@@ -1891,11 +1900,23 @@
     "arquivos": 1
    },
    {
+    "host": "app.exemplo.com",
+    "arquivos": 1
+   },
+   {
     "host": "app.promobrindes.com.br",
     "arquivos": 1
    },
    {
+    "host": "app.test",
+    "arquivos": 1
+   },
+   {
     "host": "assinada.example",
+    "arquivos": 1
+   },
+   {
+    "host": "b.com",
     "arquivos": 1
    },
    {
@@ -2027,6 +2048,10 @@
     "arquivos": 1
    },
    {
+    "host": "sub.test",
+    "arquivos": 1
+   },
+   {
     "host": "test.invalid",
     "arquivos": 1
    },
@@ -2036,6 +2061,10 @@
    },
    {
     "host": "www.transparenttextures.com",
+    "arquivos": 1
+   },
+   {
+    "host": "x.com",
     "arquivos": 1
    },
    {
@@ -2129,8 +2158,12 @@
     "ocorrencias": 43
    },
    {
+    "papel": "alert",
+    "ocorrencias": 42
+   },
+   {
     "papel": "admin",
-    "ocorrencias": 25
+    "ocorrencias": 26
    },
    {
     "papel": "sdr",
@@ -2141,15 +2174,11 @@
     "ocorrencias": 23
    },
    {
-    "papel": "alert",
-    "ocorrencias": 20
+    "papel": "status",
+    "ocorrencias": 17
    },
    {
     "papel": "hybrid",
-    "ocorrencias": 14
-   },
-   {
-    "papel": "status",
     "ocorrencias": 14
    },
    {
@@ -2169,11 +2198,11 @@
     "ocorrencias": 7
    },
    {
-    "papel": "assistant",
-    "ocorrencias": 5
+    "papel": "img",
+    "ocorrencias": 6
    },
    {
-    "papel": "img",
+    "papel": "assistant",
     "ocorrencias": 5
    },
    {
@@ -2185,11 +2214,19 @@
     "ocorrencias": 4
    },
    {
+    "papel": "group",
+    "ocorrencias": 4
+   },
+   {
+    "papel": "decision_maker",
+    "ocorrencias": 3
+   },
+   {
     "papel": "grid",
     "ocorrencias": 3
    },
    {
-    "papel": "group",
+    "papel": "influencer",
     "ocorrencias": 3
    },
    {
@@ -2202,6 +2239,14 @@
    },
    {
     "papel": "alertdialog",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "blocker",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "champion",
     "ocorrencias": 2
    },
    {
@@ -2269,10 +2314,6 @@
     "ocorrencias": 1
    },
    {
-    "papel": "champion",
-    "ocorrencias": 1
-   },
-   {
     "papel": "checkbox",
     "ocorrencias": 1
    },
@@ -2289,6 +2330,10 @@
     "ocorrencias": 1
    },
    {
+    "papel": "economic_buyer",
+    "ocorrencias": 1
+   },
+   {
     "papel": "link",
     "ocorrencias": 1
    },
@@ -2302,6 +2347,10 @@
    },
    {
     "papel": "progressbar",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "rei",
     "ocorrencias": 1
    },
    {
@@ -2368,7 +2417,9 @@
    "admin_get_cron_job_stats",
    "admin_get_rollback_rate_series",
    "admin_reset_query_stats",
+   "admin_settle_performance_bets",
    "admin_top_queries",
+   "fn_admin_cleanup_stale_logs",
    "fn_admin_conversion_trail",
    "fn_admin_cron_alert_breakdown",
    "fn_admin_cron_alert_metrics",
@@ -2382,11 +2433,15 @@
    "fn_admin_wal_health",
    "fn_admin_web_vitals_p75",
    "get_user_permissions",
+   "has_pending_reset_request",
    "has_phone_consent",
    "has_role",
    "is_admin_or_manager",
+   "is_country_blocked",
    "is_ip_blocked",
    "is_ip_whitelisted",
+   "is_known_device",
+   "is_mfa_enabled",
    "is_recipient_opted_out",
    "is_webhook_host_allowed",
    "verify_reauth_request"
@@ -2395,7 +2450,7 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/navigation/NavigationGuard.tsx"
   ],
-  "rotas_protegidas": 40,
+  "rotas_protegidas": 46,
   "rotas_publicas": [
    "/*",
    "/abm",
@@ -2505,6 +2560,7 @@
    "/relatorios-agendados",
    "/relatorios-custom",
    "/relatorios-custom/:id",
+   "/relatorios-custom/link/:token",
    "/relatorios-email",
    "/relatorios-executivos",
    "/relatorios/cohort",
@@ -2534,7 +2590,6 @@
   "menu_com_papeis": [],
   "tabelas_sem_rls": [
    "ab_tests",
-   "experiment_assignments",
    "experiment_variants",
    "experiments",
    "migration_log",

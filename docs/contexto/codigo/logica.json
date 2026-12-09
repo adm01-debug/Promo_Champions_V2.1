@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 80,
+ "total": 98,
  "por_camada": {
   "config": 4,
   "contexts": 1,
   "integrations": 4,
-  "lib": 58,
+  "lib": 76,
   "python": 3,
   "services": 6,
   "utils": 4
@@ -419,7 +419,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 592,
+   "usado_por": 630,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -480,11 +480,13 @@
     "hooks/customer-success",
     "hooks/dashboard",
     "hooks/deal-intelligence",
+    "hooks/deal-workspace",
     "hooks/designs-inbound",
     "hooks/dialer",
     "hooks/email",
     "hooks/engagement",
     "hooks/executive-briefing",
+    "hooks/experiments",
     "hooks/follow-up",
     "hooks/forecast",
     "hooks/gamification",
@@ -496,6 +498,9 @@
     "hooks/pipeline",
     "hooks/pipeline-pulse",
     "hooks/playbooks",
+    "hooks/pricing",
+    "hooks/products",
+    "hooks/produtores",
     "hooks/profile",
     "hooks/purchase-intelligence",
     "hooks/race",
@@ -584,7 +589,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 28,
+   "usado_por": 29,
    "usado_por_modulos": [
     "components/cadences",
     "components/customer-success",
@@ -597,6 +602,7 @@
     "hooks/cadences",
     "hooks/coaching",
     "hooks/customer-success",
+    "hooks/deal-workspace",
     "hooks/gamification",
     "hooks/reporting",
     "hooks/sales",
@@ -859,11 +865,44 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
+    "hooks/reporting",
     "pages"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/customerSuccess/saudeDoClienteV2.ts",
+   "camada": "lib",
+   "exports": [
+    "FaixaDeSaude",
+    "FatorDeSaude",
+    "PESO_DOS_FATORES",
+    "ROTULO_DA_FAIXA",
+    "ROTULO_DO_FATOR",
+    "SaudeV2",
+    "faixaDeSaude",
+    "fatoresDaSaude",
+    "lerSaudeV2"
+   ],
+   "export_default": null,
+   "linhas": 91,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/customer-success",
+    "hooks/customer-success"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1037,11 +1076,71 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
+    "hooks/reporting",
     "pages"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/experiments/atribuicao.ts",
+   "camada": "lib",
+   "exports": [
+    "LinhaDistribuicao",
+    "RelatorioDistribuicao",
+    "VarianteExperimento",
+    "escolherVariante",
+    "hashEstavel",
+    "resumirDistribuicao"
+   ],
+   "export_default": null,
+   "linhas": 127,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "hooks/experiments",
+    "pages/admin"
+   ],
+   "coberto_por_testes": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/experiments/registroDeDecisao.ts",
+   "camada": "lib",
+   "exports": [
+    "DECISOES",
+    "Decisao",
+    "MIN_APRENDIZADO",
+    "ROTULO_DA_DECISAO",
+    "situacaoDoTeste",
+    "validarDecisao",
+    "validarNovoTeste"
+   ],
+   "export_default": null,
+   "linhas": 37,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/experiments",
+    "hooks/experiments"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1228,6 +1327,34 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/mensagemDeErro.ts",
+   "camada": "lib",
+   "exports": [
+    "mensagemDeErro"
+   ],
+   "export_default": null,
+   "linhas": 15,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 8,
+   "usado_por_modulos": [
+    "components/clients",
+    "components/customer-success",
+    "components/deal-workspace",
+    "components/reporting",
+    "components/reports",
+    "components/winloss"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/mergeTags.ts",
    "camada": "lib",
    "exports": [
@@ -1270,7 +1397,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 196,
+   "usado_por": 201,
    "usado_por_modulos": [
     "components/admin",
     "components/analytics",
@@ -1285,6 +1412,7 @@
     "components/customer-success",
     "components/dashboard",
     "components/deal-intelligence",
+    "components/deal-workspace",
     "components/dialer",
     "components/enablement",
     "components/financeiro",
@@ -1366,6 +1494,73 @@
     "hooks"
    ],
    "coberto_por_testes": 3,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/ops/saudeOperacional.ts",
+   "camada": "lib",
+   "exports": [
+    "AlertaCron",
+    "DisparoRate",
+    "LIMIARES",
+    "LimiteAssinatura",
+    "LinhaEntrada",
+    "LinhaSaida",
+    "MudancaCampo",
+    "OUTCOMES_ENTRADA",
+    "OUTCOMES_REPLAY",
+    "OutcomeEntrada",
+    "PontoTransacoes",
+    "REGRAS_CLEANUP_OLD_RECORDS",
+    "ROTULO_OUTCOME",
+    "ROTULO_OUTCOME_REPLAY",
+    "ROTULO_SEVERIDADE",
+    "ResumoFalhaCron",
+    "ResumoTaxaFalha",
+    "ResumoTransacoes",
+    "Severidade",
+    "SituacaoMigracao",
+    "SnapshotTransacoes",
+    "TABELAS_RESTAURAVEIS",
+    "TABELAS_STALE_LOGS",
+    "TabelaRestauravel",
+    "TabelaStaleLog",
+    "UsoRateLimit",
+    "calcularSerieTransacoes",
+    "calcularUsoRateLimit",
+    "classificarMigracao",
+    "classificarTransacoes",
+    "classificarUltimaExecucao",
+    "dataCorte",
+    "diffVersoes",
+    "ehUuid",
+    "entidadeRestauravel",
+    "entregaSaidaFalhou",
+    "piorSeveridade",
+    "resumirEntrada",
+    "resumirFalhasCron",
+    "resumirReplay",
+    "resumirSaida",
+    "resumirTransacoes",
+    "validarDias",
+    "validarNomeFuncaoEdge"
+   ],
+   "export_default": null,
+   "linhas": 648,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 10,
+   "usado_por_modulos": [
+    "components/admin",
+    "hooks/admin"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1452,12 +1647,308 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "components/clients",
+    "hooks/reporting",
     "pages"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/pipeline/calibracaoDeProbabilidade.ts",
+   "camada": "lib",
+   "exports": [
+    "AMOSTRA_PARA_CONFIANCA_TOTAL",
+    "CalibracaoDoDeal",
+    "Confianca",
+    "FaixaCalibrada",
+    "FlagDeCalibracao",
+    "LARGURA_DA_FAIXA",
+    "LIMIAR_DE_DESALINHAMENTO",
+    "ROTULO_DA_CONFIANCA",
+    "ROTULO_DA_FLAG",
+    "ResultadoDaCalibracao",
+    "ResumoDasFlags",
+    "SEGMENTO_GERAL",
+    "VendaAberta",
+    "VendaFechada",
+    "calcularCalibracao",
+    "calibrar",
+    "classificarConfianca",
+    "classificarFlag",
+    "faixaDaProbabilidade",
+    "resumirFlags"
+   ],
+   "export_default": null,
+   "linhas": 227,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/winloss",
+    "hooks/revenue"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/pipeline/comiteDeCompra.ts",
+   "camada": "lib",
+   "exports": [
+    "CoberturaDoComite",
+    "EntradaDeMembro",
+    "INFLUENCIA_MAX",
+    "INFLUENCIA_MIN",
+    "MEMBRO_VAZIO",
+    "MembroDoComite",
+    "PAPEIS_DO_COMITE",
+    "PapelDoComite",
+    "ROTULO_DA_COBERTURA",
+    "ROTULO_DO_PAPEL",
+    "ROTULO_DO_SENTIMENTO",
+    "ResumoDoComite",
+    "SENTIMENTOS",
+    "SentimentoDoMembro",
+    "paraEntrada",
+    "paraPayload",
+    "resumirComite",
+    "validarMembro"
+   ],
+   "export_default": null,
+   "linhas": 177,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [
+    "blocker",
+    "decision_maker",
+    "economic_buyer",
+    "influencer"
+   ],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/deal-workspace",
+    "hooks/deal-workspace"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/pipeline/insightsDeIA.ts",
+   "camada": "lib",
+   "exports": [
+    "InsightLegivel",
+    "confiancaEmPorcentagem",
+    "lerInsight",
+    "rotuloDoTipoDeInsight"
+   ],
+   "export_default": null,
+   "linhas": 72,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/deal-workspace"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/pipeline/inspecaoDePipeline.ts",
+   "camada": "lib",
+   "exports": [
+    "CATEGORIAS_DE_FORECAST",
+    "CategoriaDeForecast",
+    "EntradaDeInspecao",
+    "Inspecao",
+    "ROTULO_DA_CATEGORIA",
+    "SinalAbertoResumo",
+    "VariacaoEntreInspecoes",
+    "VendaParaInspecao",
+    "contarSinaisDaInspecao",
+    "montarInspecao",
+    "passosDeTexto",
+    "validarInspecao",
+    "variacaoDaInspecao"
+   ],
+   "export_default": null,
+   "linhas": 127,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/deal-workspace",
+    "hooks/deal-workspace"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/pipeline/moverEmMassa.ts",
+   "camada": "lib",
+   "exports": [
+    "PlanoDeMovimento",
+    "TransicaoDeStatus",
+    "VendaBloqueada",
+    "VendaParaMover",
+    "formatarProbabilidadeDaEtapa",
+    "planejarMovimentoEmMassa",
+    "rpcInexistente",
+    "transicaoValida"
+   ],
+   "export_default": null,
+   "linhas": 90,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/pipeline",
+    "hooks/pipeline"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/pipeline/qualificacaoMql.ts",
+   "camada": "lib",
+   "exports": [
+    "EntradaDeQualificacao",
+    "PontuacaoBant",
+    "QUALIFICACAO_VAZIA",
+    "Qualificacao",
+    "ROTULO_DO_STATUS",
+    "STATUS_DA_QUALIFICACAO",
+    "StatusDaQualificacao",
+    "listaParaTexto",
+    "paraEntrada",
+    "paraPayload",
+    "pontuarBant",
+    "sugerirStatus",
+    "textoParaLista",
+    "validarQualificacao"
+   ],
+   "export_default": null,
+   "linhas": 179,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/deal-workspace",
+    "hooks/deal-workspace"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/pipeline/riscoDoDeal.ts",
+   "camada": "lib",
+   "exports": [
+    "NivelDeRisco",
+    "NovoSinal",
+    "ROTULO_DA_SEVERIDADE",
+    "ROTULO_DO_NIVEL",
+    "ROTULO_DO_TIPO",
+    "ResultadoDoRisco",
+    "SEVERIDADES",
+    "Severidade",
+    "SinalCalculado",
+    "SinalDeRisco",
+    "TIPOS_DE_SINAL",
+    "TipoDeSinal",
+    "lerResultadoDoRisco",
+    "ordenarSinais",
+    "severidadePorImpacto",
+    "sinaisParaPersistir",
+    "tipoDoSinalCalculado"
+   ],
+   "export_default": null,
+   "linhas": 176,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/deal-workspace",
+    "hooks/deal-workspace"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/pricing/regrasDePreco.ts",
+   "camada": "lib",
+   "exports": [
+    "AlertaMargem",
+    "AvaliacaoLinha",
+    "AvaliacaoOrcamento",
+    "LinhaOrcamento",
+    "RegraEscalonamento",
+    "RegraProtecaoMargem",
+    "SeveridadeAlerta",
+    "TIPO_REGRA_ESCALONAMENTO",
+    "avaliarDescontoDoOrcamento",
+    "calcularMargemPct",
+    "escolherEscalonamento",
+    "escolherProtecao",
+    "precoPisoPorMargem"
+   ],
+   "export_default": null,
+   "linhas": 310,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 3,
+   "usado_por_modulos": [
+    "hooks/pricing",
+    "pages"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1557,6 +2048,46 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/reports/coortesDeRetencao.ts",
+   "camada": "lib",
+   "exports": [
+    "AnaliseDeCohort",
+    "CAMPO_DA_METRICA",
+    "CAMPO_DO_COHORT",
+    "EntradaDeAnalise",
+    "LinhaDeRetencao",
+    "LinhaDoCohort",
+    "PERIODOS_MAX",
+    "PERIODOS_MIN",
+    "PERIODOS_PADRAO",
+    "ROTULO_DO_PERIODO",
+    "TIPOS_DE_PERIODO",
+    "TipoDePeriodo",
+    "corDaRetencao",
+    "montarMatrizDeRetencao",
+    "payloadDaAnalise",
+    "periodosDaAnalise",
+    "validarAnalise"
+   ],
+   "export_default": null,
+   "linhas": 134,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/reporting",
+    "hooks/reports"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/reports/salesReportPdf.ts",
    "camada": "lib",
    "exports": [
@@ -1583,6 +2114,35 @@
     "pages"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/reports/serieMensalDeVendas.ts",
+   "camada": "lib",
+   "exports": [
+    "PontoMensal",
+    "ResumoMensal",
+    "TotaisDaSerie",
+    "montarSerieMensal",
+    "rotuloDoMes",
+    "totalizarSerie"
+   ],
+   "export_default": null,
+   "linhas": 89,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/reports",
+    "hooks/reports"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1691,6 +2251,100 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/security/lockoutPolicy.ts",
+   "camada": "lib",
+   "exports": [
+    "AvaliacaoTentativas",
+    "LinhaFalhasPorEmail",
+    "NivelRisco",
+    "POLITICA_LOGIN_PADRAO",
+    "PoliticaBloqueio",
+    "TentativaLogin",
+    "agruparFalhasPorEmail",
+    "avaliarTentativas",
+    "validarPolitica"
+   ],
+   "export_default": null,
+   "linhas": 134,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 4,
+   "usado_por_modulos": [
+    "components/admin",
+    "hooks",
+    "hooks/security"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/security/securityEvent.ts",
+   "camada": "lib",
+   "exports": [
+    "EventoManual",
+    "EventoManualNormalizado",
+    "LIMITE_DESCRICAO_EVENTO",
+    "LIMITE_TIPO_EVENTO",
+    "ROTULO_SEVERIDADE",
+    "ResultadoValidacaoEvento",
+    "SEVERIDADES_EVENTO",
+    "SeveridadeEvento",
+    "normalizarCodigoPais",
+    "normalizarEmail",
+    "validarEventoManual"
+   ],
+   "export_default": null,
+   "linhas": 71,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 4,
+   "usado_por_modulos": [
+    "components/admin",
+    "hooks/security"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/security/visitorPrivacy.ts",
+   "camada": "lib",
+   "exports": [
+    "SituacaoRetencao",
+    "mascararIp",
+    "rotuloBaseLegal",
+    "situacaoRetencao"
+   ],
+   "export_default": null,
+   "linhas": 65,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/admin",
+    "hooks/security"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/stageProbabilities.ts",
    "camada": "lib",
    "exports": [
@@ -1709,13 +2363,14 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 10,
+   "usado_por": 11,
    "usado_por_modulos": [
     "components/analytics",
     "components/dashboard",
     "components/follow-up",
     "hooks",
     "hooks/bi",
+    "hooks/revenue",
     "lib/workflows",
     "services",
     "utils"
@@ -1806,7 +2461,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 15,
+   "usado_por": 16,
    "usado_por_modulos": [
     "components/analytics",
     "components/dashboard",
@@ -1818,6 +2473,7 @@
     "hooks/gamification",
     "hooks/notifications",
     "hooks/race",
+    "hooks/revenue",
     "hooks/sales",
     "pages",
     "services"
@@ -1944,7 +2600,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 24,
+   "usado_por": 25,
    "usado_por_modulos": [
     "components/admin",
     "hooks",
@@ -1956,6 +2612,7 @@
     "hooks/crm",
     "hooks/customer-success",
     "hooks/playbooks",
+    "hooks/pricing",
     "hooks/reporting",
     "hooks/tasks",
     "hooks/webhooks",
@@ -2033,7 +2690,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 399,
+   "usado_por": 400,
    "usado_por_modulos": [
     "components/accessibility",
     "components/activities",
@@ -2571,7 +3228,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
     "components/security"
    ],
@@ -2713,7 +3370,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 40,
+   "usado_por": 42,
    "usado_por_modulos": [
     "components/ai",
     "components/analytics",
@@ -2739,7 +3396,7 @@
     "pages",
     "pages/admin"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {

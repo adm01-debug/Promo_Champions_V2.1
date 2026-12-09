@@ -3,27 +3,27 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (170)"
+   "src/pages (177)"
   ],
   "componentes": [
-   "src/components (1163)",
-   "src/pages (180)",
+   "src/components (1213)",
+   "src/pages (187)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (516)",
+   "src/hooks (552)",
    "src/components (12)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (58)",
+   "src/lib (76)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (372)",
+   "co-localizado (*.test) (456)",
    "tests/ (59)",
-   "outro (19)"
+   "outro (22)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -33,7 +33,7 @@
    "scripts/ci (4)"
   ],
   "docs": [
-   "docs (48)",
+   "docs (49)",
    "(raiz) (12)",
    ".github (2)"
   ]
@@ -41,13 +41,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (97%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (96%)",
+  "servicos": "camelCase (97%)",
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (92%)"
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1350)"
+  ".tsx (1407)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: dá uso real às tabelas e funções órfãs (UI, hooks e regras) em vez de descartá-las (#1165)",
    "fix: destrava os dois gates que estavam vermelhos na propria main (#1164)",
    "feat(cadences): aplica as regras de frequencia no envio (#1159)",
    "feat(sync): espelha catalogo do Gifts V4 e cadastro de cliente no Singu (#1161)",
-   "fix(db): remove funcoes quebradas e fecha a guarda nula da gamificacao (#1011 #1012 #1016) (#1074)",
-   "feat(db): resgata as migrations que nunca chegaram a main (#1157)"
+   "fix(db): remove funcoes quebradas e fecha a guarda nula da gamificacao (#1011 #1012 #1016) (#1074)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
