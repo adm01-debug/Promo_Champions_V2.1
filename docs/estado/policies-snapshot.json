@@ -1,6 +1,86 @@
 [
   {
     "schema": "public",
+    "tabela": "ai_sales_insights",
+    "nome": "ai_sales_insights_owner_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = ai_sales_insights.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "buying_committee",
+    "nome": "buying_committee_owner_all",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))",
+    "with_check": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = buying_committee.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))"
+  },
+  {
+    "schema": "public",
+    "tabela": "cadence_ab_assignments",
+    "nome": "cadence_ab_assignments_owner_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "(EXISTS ( SELECT 1 FROM (prospect_cadences pc JOIN cadence_ab_tests t ON ((t.id = cadence_ab_assignments.ab_test_id))) WHERE ((pc.id = cadence_ab_assignments.prospect_cadence_id) AND (pc.salesperson_id = get_current_salesperson_id()) AND (t.status = 'running'::text) AND (((cadence_ab_assignments.variant = 'a'::text) AND (pc.cadence_id = t.variant_a_id)) OR ((cadence_ab_assignments.variant = 'b'::text) AND (pc.cadence_id = t.variant_b_id))))))"
+  },
+  {
+    "schema": "public",
+    "tabela": "call_intelligence_triggers",
+    "nome": "call_intelligence_triggers_admin_write",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": "has_role(auth.uid(), 'admin'::app_role)"
+  },
+  {
+    "schema": "public",
+    "tabela": "coaching_scorecard_config",
+    "nome": "coaching_scorecard_config_admin_write",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": "has_role(auth.uid(), 'admin'::app_role)"
+  },
+  {
+    "schema": "public",
+    "tabela": "cron_job_last_run",
+    "nome": "cron_job_last_run_admin_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "cron_job_last_run_cursor",
+    "nome": "cron_job_last_run_cursor_admin_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "experiment_assignments",
+    "nome": "experiment_assignments_self_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1 FROM (experiments e JOIN experiment_variants v ON ((v.experiment_id = e.id))) WHERE ((e.id = experiment_assignments.experiment_id) AND (v.id = experiment_assignments.variant_id) AND COALESCE(e.is_active, false)))))"
+  },
+  {
+    "schema": "public",
     "tabela": "internal_edge_job_allowlist",
     "nome": "internal_edge_job_allowlist_admin_all",
     "permissiva": "PERMISSIVE",
@@ -4871,6 +4951,16 @@
   },
   {
     "schema": "public",
+    "tabela": "mql_qualifications",
+    "nome": "mql_qualifications_owner_all",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "((qualified_by = get_current_salesperson_id()) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = mql_qualifications.sale_id) AND (s.salesperson_id = get_current_salesperson_id())))))",
+    "with_check": "((qualified_by = get_current_salesperson_id()) AND ((sale_id IS NULL) OR (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = mql_qualifications.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))))"
+  },
+  {
+    "schema": "public",
     "tabela": "notification_preferences",
     "nome": "Users can delete own notification preferences",
     "permissiva": "PERMISSIVE",
@@ -5591,6 +5681,16 @@
   },
   {
     "schema": "public",
+    "tabela": "pipeline_inspections",
+    "nome": "pipeline_inspections_owner_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = pipeline_inspections.sale_id) AND (s.salesperson_id = get_current_salesperson_id()))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
     "tabela": "pipeline_inspection_snapshots",
     "nome": "pis_insert_admin",
     "permissiva": "PERMISSIVE",
@@ -5728,6 +5828,16 @@
     "roles": "service_role",
     "using": "true",
     "with_check": "true"
+  },
+  {
+    "schema": "public",
+    "tabela": "plan_rollback_ddl",
+    "nome": "plan_rollback_ddl_admin_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": ""
   },
   {
     "schema": "public",
@@ -5961,6 +6071,36 @@
   },
   {
     "schema": "public",
+    "tabela": "price_protection_rules",
+    "nome": "price_protection_rules_admin_delete",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "price_protection_rules",
+    "nome": "price_protection_rules_admin_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "price_protection_rules",
+    "nome": "price_protection_rules_admin_update",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
     "tabela": "pricing_rules",
     "nome": "Pricing rules are viewable by authenticated users",
     "permissiva": "PERMISSIVE",
@@ -5968,6 +6108,36 @@
     "roles": "public",
     "using": "(auth.role() = 'authenticated'::text)",
     "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "pricing_rules",
+    "nome": "pricing_rules_admin_delete",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "pricing_rules",
+    "nome": "pricing_rules_admin_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "pricing_rules",
+    "nome": "pricing_rules_admin_update",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": "is_admin_or_manager(auth.uid())"
   },
   {
     "schema": "public",
@@ -6021,6 +6191,16 @@
   },
   {
     "schema": "public",
+    "tabela": "product_stock_log",
+    "nome": "product_stock_log_admin_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
     "tabela": "product_usage",
     "nome": "Product usage scoped visibility",
     "permissiva": "PERMISSIVE",
@@ -6038,6 +6218,16 @@
     "roles": "public",
     "using": "",
     "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "product_usage_events",
+    "nome": "cs_pue_insert_owner",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "(EXISTS ( SELECT 1 FROM accounts a WHERE ((a.id = product_usage_events.account_id) AND (a.owner_id = get_current_salesperson_id()))))"
   },
   {
     "schema": "public",
@@ -7148,6 +7338,16 @@
     "roles": "public",
     "using": "",
     "with_check": "(created_by = auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "report_executions",
+    "nome": "report_owner_insert",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "(EXISTS ( SELECT 1 FROM custom_reports r WHERE ((r.id = report_executions.report_id) AND ((r.owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())))))"
   },
   {
     "schema": "public",
@@ -9448,6 +9648,16 @@
     "roles": "authenticated",
     "using": "",
     "with_check": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))"
+  },
+  {
+    "schema": "public",
+    "tabela": "webhook_dispatch_rate",
+    "nome": "webhook_dispatch_rate_admin_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": ""
   },
   {
     "schema": "public",
