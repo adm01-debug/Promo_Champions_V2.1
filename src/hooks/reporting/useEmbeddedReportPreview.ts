@@ -9,12 +9,11 @@ export function useEmbeddedReportPreview(token: string | undefined) {
     queryKey: ['embedded-report', token],
     queryFn: async (): Promise<EmbeddedReportPayload> => {
       if (!token) throw new Error('Token ausente');
-      // Transição: header (preferido — URLs vazam em logs/Referer) E query
-      // (compat com a function ainda não redeployada; sem a query, a function
-      // antiga rejeitaria o preflight do header novo e derrubaria todos os
-      // embeds na janela front-antes-da-function). Remover a query quando o
-      // deploy das functions estiver confirmado.
-      const res = await fetch(`${FN_URL}?token=${encodeURIComponent(token)}`, {
+      // Etapa 032: o token vai so no cabecalho. A query string era compat de
+      // uma migracao que terminou (as functions estao deployadas) e vazava o
+      // token em logs, historico e Referer. A edge ainda aceita `?token=` por
+      // um deploy, para nao quebrar link antigo; some na PR seguinte.
+      const res = await fetch(FN_URL, {
         headers: { 'X-Embed-Token': token },
       });
       const json = await res.json();
