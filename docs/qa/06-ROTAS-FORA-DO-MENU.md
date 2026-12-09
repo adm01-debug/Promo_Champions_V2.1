@@ -45,6 +45,15 @@ O usuário chega nelas clicando. Dar item de menu seria poluir o menu com tela d
 | `/vendedor/:id` | ranking e feed de vitórias |
 | `/relatorios-custom/:id` | `CustomReportWidget.tsx:80` |
 | `/contas/:id` | rota de compatibilidade, só redireciona |
+| Rota                          | Chega por                               |
+| ----------------------------- | --------------------------------------- |
+| `/acompanhamento-pedidos/:id` | lista de acompanhamento                 |
+| `/engagement/abm/:accountId`  | lista de contas ABM                     |
+| `/meus-pedidos/:id`           | `/meus-pedidos`                         |
+| `/vendas/:id`                 | lista de vendas                         |
+| `/vendedor/:id`               | ranking e feed de vitórias              |
+| `/relatorios-custom/:id`      | `CustomReportWidget.tsx:80`             |
+| `/contas/:id`                 | rota de compatibilidade, só redireciona |
 
 ### B. Telas de detalhe de um painel — **nada a fazer**
 
@@ -66,6 +75,21 @@ vejo o detalhe", não "o detalhe vira item de menu".
 | `/relatorios-custom` | `CustomReportWidget.tsx:37` ("Abrir builder") |
 | `/revenue-intelligence` | `CommandPalette.tsx:192` e `IntelligenceCockpit.tsx:292` |
 | `/docs` | `EmptyStateGuide.tsx:84` |
+| Rota                                     | Painel-pai que linka                                     |
+| ---------------------------------------- | -------------------------------------------------------- |
+| `/admin/alertas-churn/historico`         | `AdminAlertasChurn.tsx:206`                              |
+| `/analytics/abc`                         | `ABCAnalysis.tsx:107`                                    |
+| `/analytics/closing-time`                | `ClosingTimeChart.tsx:112`                               |
+| `/analytics/deal-velocity`               | `DealVelocityChart.tsx:125`                              |
+| `/analytics/evolution`                   | `EvolutionChart.tsx:72`                                  |
+| `/analytics/objections`                  | `ObjectionsLibrary.tsx:229`                              |
+| `/follow-up/audit`                       | `FollowUpHeader.tsx:50`                                  |
+| `/conversational-intelligence/gravacoes` | `ConversationalIntelligenceHub.tsx:125`                  |
+| `/race-arena/garage`                     | `RaceArenaHeader.tsx:131`                                |
+| `/race-arena/tv`                         | menu próprio                                             |
+| `/relatorios-custom`                     | `CustomReportWidget.tsx:37` ("Abrir builder")            |
+| `/revenue-intelligence`                  | `CommandPalette.tsx:192` e `IntelligenceCockpit.tsx:292` |
+| `/docs`                                  | `EmptyStateGuide.tsx:84`                                 |
 
 ### C. Variantes de tela que dependem do papel de quem entra — **nada a fazer**
 
@@ -91,6 +115,21 @@ vendedor um link para a pista que não é a dele.
 
 | Rota | Componente | Acesso | Decisão |
 |---|---|---|---|
+| Rota                              | Por quê                                                                                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/` e `/dashboard`                | redirecionam para a seção inicial do usuário                                                                                                                        |
+| `/auth`, `/reset-password`        | fora da área logada                                                                                                                                                 |
+| `/acesso-negado`                  | tela de recusa                                                                                                                                                      |
+| `*` (`NotFound`)                  | fallback                                                                                                                                                            |
+| `/embed/report/:token`            | relatório enviado a terceiro por link; público de propósito                                                                                                         |
+| `/race-arena/spectator/:seasonId` | plateia por link                                                                                                                                                    |
+| `/meus-pedidos`                   | entrada por link de e-mail/pedido                                                                                                                                   |
+| `/bitrix24`                       | **fora do ecossistema**: decisão do dono, o Bitrix24 não faz parte dos sistemas. A rota só sobrevive por compatibilidade com links antigos; não deve ganhar entrada |
+
+### E. A única órfã de verdade — **dar entrada no Acesso Rápido**
+
+| Rota                     | Componente                         | Acesso         | Decisão          |
+| ------------------------ | ---------------------------------- | -------------- | ---------------- |
 | `/admin/regras-comissao` | `CommissionRules.tsx` (391 linhas) | admin / gestor | **Dar entrada.** |
 
 `CommissionRules` é a tela de **regras** de comissão — percentual por categoria, vendedor e faixa de
@@ -111,6 +150,10 @@ Tratamento seguido nesta entrega: entrada em `AdminQuickLinks.tsx`, ao lado de "
 |---|---|---|
 | `/admin/webhook-allowed-domains` | não existia; allowlist de webhook vazia e sem tela (A-119) | PR #1086 |
 | `/admin/webhook-timeline`, `/admin/webhook-alert-*`, `/admin/platform-slo`, `/admin/quote-conversions`, `/admin/design-inbound`, `/admin/web-vitals`, `/admin/conexoes`, `/admin/v4-callbacks`, `/admin/analise-credito`, `/admin/comercial`, `/admin/webhooks-dead-letters` | já no Acesso Rápido (o inventário não lê esse arquivo) | — |
+| Rota                                                                                                                                                                                                                                                                         | O que era                                                  | Resolvido em |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------ |
+| `/admin/webhook-allowed-domains`                                                                                                                                                                                                                                             | não existia; allowlist de webhook vazia e sem tela (A-119) | PR #1086     |
+| `/admin/webhook-timeline`, `/admin/webhook-alert-*`, `/admin/platform-slo`, `/admin/quote-conversions`, `/admin/design-inbound`, `/admin/web-vitals`, `/admin/conexoes`, `/admin/v4-callbacks`, `/admin/analise-credito`, `/admin/comercial`, `/admin/webhooks-dead-letters` | já no Acesso Rápido (o inventário não lê esse arquivo)     | —            |
 
 ## Conclusão
 
