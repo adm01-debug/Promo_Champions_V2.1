@@ -12,6 +12,9 @@ const Progress = React.forwardRef<
   <ProgressPrimitive.Root
     ref={ref}
     aria-label="Progresso"
+    aria-valuemin={0}
+    aria-valuemax={100}
+    aria-valuenow={Math.round(value || 0)}
     className={cn(
       'relative h-4 w-full overflow-hidden rounded-full bg-secondary',
       className

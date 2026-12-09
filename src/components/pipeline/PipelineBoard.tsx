@@ -229,6 +229,7 @@ export const PipelineBoard = () => {
                   max="100"
                   value={ticketSimulation}
                   onChange={e => setTicketSimulation(parseInt(e.target.value))}
+                  aria-label="Simular variação do ticket médio, em porcentagem"
                   className="w-32 h-1 bg-primary/20 rounded-lg appearance-none cursor-pointer accent-primary"
                 />
                 <span
@@ -272,6 +273,36 @@ export const PipelineBoard = () => {
               color="hover:text-indigo-500"
               to="/admin"
             />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 hover:text-primary"
+                  aria-label="Campos Personalizados"
+                >
+                  <Database className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="text-[10px] font-bold">
+                Campos Personalizados (Etapa 7)
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 hover:text-indigo-500"
+                  aria-label="Regras de Automação"
+                >
+                  <Filter className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="text-[10px] font-bold">
+                Regras de Automação (Etapa 2/8)
+              </TooltipContent>
+            </Tooltip>
           </div>
 
           <div className="h-6 w-px bg-border/20 mx-2" />
