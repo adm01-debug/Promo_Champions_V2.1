@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0a6fbd5f6e1e6ecd1443f207acdaf0a77b9501dc",
+  "commit": "ad08e1047ad0aad410a832a006a04ae2d3d0839f",
   "branch": "main",
-  "data_commit": "2026-12-09T16:30:18-03:00",
+  "data_commit": "2026-12-09T17:12:09-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ad08e10",
+    "data": "2026-12-09",
+    "assunto": "chore(deps-dev): bump the testing group across 1 directory with 2 updates (#1110)"
+   },
+   {
+    "sha": "294aec6",
+    "data": "2026-12-09",
+    "assunto": "chore(deps): bump recharts from 3.10.1 to 3.11.3 (#1118)"
+   },
+   {
+    "sha": "66b1c5c",
+    "data": "2026-12-09",
+    "assunto": "docs: instrucoes dos agentes apontam para a equipe Vercel promo-brindes-2027 (#1177)"
+   },
    {
     "sha": "0a6fbd5",
     "data": "2026-12-09",
@@ -116,21 +131,6 @@
     "sha": "e928db1",
     "data": "2026-12-09",
     "assunto": "fix(db): papel anonimo perde acesso a cadeia de orcamento e pedido (etapa 026) (#1139)"
-   },
-   {
-    "sha": "3665b2c",
-    "data": "2026-12-09",
-    "assunto": "chore(deps): bump actions/setup-node (#1120)"
-   },
-   {
-    "sha": "5b13e33",
-    "data": "2026-12-09",
-    "assunto": "fix(ci): workflow do dependabot deixa de falhar em toda PR (etapa 254) (#1134)"
-   },
-   {
-    "sha": "cd7fe65",
-    "data": "2026-12-09",
-    "assunto": "feat(security): CSP em modo report-only e cabecalhos que faltavam (etapa 035) (#1124)"
    }
   ],
   "arquivos_mudados_7d": 985,
@@ -202,16 +202,16 @@
     "mudancas": 19
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 18
+   },
+   {
     "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 17
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 16
-   },
-   {
     "arquivo": "package-lock.json",
-    "mudancas": 14
+    "mudancas": 16
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -222,19 +222,11 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
     "mudancas": 6
    },
    {
-    "arquivo": "src/routes/routeAccess.ts",
+    "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 6
    },
    {
@@ -274,11 +266,15 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/pages/Configuracoes.tsx",
     "mudancas": 5
    },
    {
-    "arquivo": "src/routes/lazyPages.ts",
+    "arquivo": "src/routes/routeAccess.ts",
     "mudancas": 5
    },
    {
@@ -296,20 +292,24 @@
    {
     "arquivo": ".github/workflows/codeql.yml",
     "mudancas": 4
+   },
+   {
+    "arquivo": ".github/workflows/graphify.yml",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 281
+    "commits": 279
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 11
    },
    {
     "autor": "github-actions[bot]",
     "commits": 10
-   },
-   {
-    "autor": "dependabot[bot]",
-    "commits": 9
    }
   ]
  },

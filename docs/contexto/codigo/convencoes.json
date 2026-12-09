@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps-dev): bump the testing group across 1 directory with 2 updates (#1110)",
+   "chore(deps): bump recharts from 3.10.1 to 3.11.3 (#1118)",
+   "docs: instrucoes dos agentes apontam para a equipe Vercel promo-brindes-2027 (#1177)",
    "chore(deps-dev): bump dependency-cruiser from 18.7.2 to 18.9.0 (#1119)",
-   "fix(db): allowlist de cron reconcilia a tabela, nao a ancora morta (#1178)",
-   "fix(db): nao apaga update_lead_score, funcao viva chamada pela UI e pelo agente (#1174)",
-   "fix: relatório público recusa origem fora da lista e limita acessos de forma persistente (etapas 030 + 031, contém DDL) (#1168)",
-   "ci: gate exige sucesso, e2e alcançável e guard rails de edge consolidados (portado de #1125, #1128, #1129) (#1167)"
+   "fix(db): allowlist de cron reconcilia a tabela, nao a ancora morta (#1178)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

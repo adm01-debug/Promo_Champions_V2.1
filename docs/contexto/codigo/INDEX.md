@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0a6fbd5f6e1e6ecd1443f207acdaf0a77b9501dc` (2026-12-09T16:30:18-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ad08e1047ad0aad410a832a006a04ae2d3d0839f` (2026-12-09T17:12:09-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -649,27 +649,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31401 nós · 90657 arestas · 1439 comunidades · grafo do commit `0a6fbd5f`
+- 31401 nós · 90657 arestas · 1439 comunidades · grafo do commit `ad08e104`
 - comunidades maiores: schema.sql (592), Parcial (501) (496), react (466), Skeleton (463), Card (398), @tanstack/react-query (324), Parcial (325) (323), Button (321), getCorsHeaders (310), Badge (297), CardHeader (290), public (281)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - src/integrations/supabase/types.ts (19)
+- package.json (18)
 - docs/qa/05-PROGRESSO.md (17)
-- package.json (16)
-- package-lock.json (14)
+- package-lock.json (16)
 - scripts/run-sql-tests.sh (11)
 - .github/workflows/pr-checks.yml (9)
-- src/routes/AppRoutes.tsx (7)
-- src/components/layout/sidebar/sidebarMenuData.ts (6)
 - src/components/pipeline/PipelineBoard.tsx (6)
-- src/routes/routeAccess.ts (6)
+- src/routes/AppRoutes.tsx (6)
 - supabase/config.toml (6)
 - .github/workflows/db-backup.yml (5)
 - .github/workflows/deploy.yml (5)
 - .github/workflows/qa-exhaustive.yml (5)
 - CHANGELOG.md (5)
+- deno.lock (5)
+- docs/estado/policies-snapshot.json (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -841,6 +841,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-09 `ad08e10` chore(deps-dev): bump the testing group across 1 directory with 2 updates (#1110)
+- 2026-12-09 `294aec6` chore(deps): bump recharts from 3.10.1 to 3.11.3 (#1118)
+- 2026-12-09 `66b1c5c` docs: instrucoes dos agentes apontam para a equipe Vercel promo-brindes-2027 (#1177)
 - 2026-12-09 `0a6fbd5` chore(deps-dev): bump dependency-cruiser from 18.7.2 to 18.9.0 (#1119)
 - 2026-12-09 `29da585` fix(db): allowlist de cron reconcilia a tabela, nao a ancora morta (#1178)
 - 2026-12-09 `7eba520` fix(db): nao apaga update_lead_score, funcao viva chamada pela UI e pelo agente (#1174)
@@ -853,9 +856,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `10c28a7` docs: registra as etapas 218 e 227 do progresso de QA (#1175)
 - 2026-12-09 `1e2b7d5` chore: atualiza o snapshot de policies com as 21 da entrega das órfãs (destrava o SQL Suites) (#1172)
 - 2026-12-09 `7879c85` fix: nome acessível no slider de simulação do ticket médio (#1169)
-- 2026-12-09 `f12c6c5` ci: tira a service_role do env do job deno-tests e liga o ratchet service_role ao gate (#1166)
-- 2026-12-09 `abc98dc` feat: dá uso real às tabelas e funções órfãs (UI, hooks e regras) em vez de descartá-las (#1165)
-- 2026-12-09 `f28693a` fix: destrava os dois gates que estavam vermelhos na propria main (#1164)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
