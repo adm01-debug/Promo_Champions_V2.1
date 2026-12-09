@@ -8,7 +8,7 @@
  * Entrega por linha: sucesso marca `delivered`, falha devolve para a fila com
  * backoff (5 tentativas antes de dead-letter) sem bloquear os demais itens.
  */
-import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
+import { getServiceClient } from '../_shared/auth-client.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { errorEnvelope, jsonResponse } from '../_shared/http-envelope.ts';
@@ -35,10 +35,8 @@ Deno.serve(
       });
     }
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    );
+    // Job de cron sem usuario: precisa ler e atualizar a fila sales_outbox por cima da RLS.
+    const supabase = getServiceClient('sales-dispatch: drena sales_outbox para o Financeiro');
 
     let requestedLimit = BATCH_SIZE;
     const requestBody = await req.text();
