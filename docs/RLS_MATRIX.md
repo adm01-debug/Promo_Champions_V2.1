@@ -21,15 +21,19 @@ A matriz tem duas metades, e a separação é proposital:
 
 Antes desta separação a matriz era 100% manual e divergiu do banco sem que nada
 acusasse (achado A-43). A seção gerada termina com a **comparação entre as duas
-metades**: tabelas declaradas restritas que têm `SELECT` livre para
-`authenticated`/`public`.
+metades**: lista **toda** tabela com `SELECT` livre (`USING true`) para
+`authenticated`/`public`, não só as da tabela de risco. Muitas são leitura
+legítima de configuração; o que importa é cruzar com a tabela de risco acima e
+tratar como achado qualquer tabela sensível que apareça na lista.
 
 Com `SUPABASE_DB_URL` disponível, regenere o snapshot antes:
 `gh workflow run contexto.yml`. Sem ele, o script lê
 `origin/contexto:docs/contexto/supabase/policies.md`.
 
 `node scripts/gerar-rls-matriz.mjs --check` falha quando a seção gerada está
-defasada — é o modo que um workflow pode chamar.
+defasada. O snapshot `contexto` é republicado a cada ~10 min, então o `--check`
+só é estável contra um snapshot fixo; por isso ele **não** está ligado ao CI
+(ligar exigiria decisão do dono e mexer em workflow).
 
 ## Tabelas de maior risco e dono da linha
 
@@ -57,7 +61,7 @@ defasada — é o modo que um workflow pode chamar.
 
 <!-- gerado:inicio — não edite à mão -->
 
-Policies efetivas: **1023** em **415** objetos (fonte: snapshot `contexto`).
+Policies efetivas: **1026** em **417** objetos (fonte: snapshot `contexto`).
 
 - `public._internal_secrets` — 1 (ALL 1)
 - `public.ab_tests` — 1 (ALL 1)
@@ -305,6 +309,7 @@ Policies efetivas: **1023** em **415** objetos (fonte: snapshot `contexto`).
 - `public.price_history` — 2 (SELECT 1 · INSERT 1)
 - `public.price_protection_rules` — 1 (SELECT 1)
 - `public.pricing_rules` — 1 (SELECT 1)
+- `public.prize_wheel_prizes` — 2 (SELECT 1 · ALL 1)
 - `public.prize_wheel_spins` — 2 (SELECT 1 · INSERT 1)
 - `public.product_stock_log` — 1 (SELECT 1)
 - `public.product_usage` — 1 (SELECT 1)
@@ -358,6 +363,7 @@ Policies efetivas: **1023** em **415** objetos (fonte: snapshot `contexto`).
 - `public.sales_battles` — 2 (SELECT 1 · ALL 1)
 - `public.sales_enablement_assets` — 2 (SELECT 1 · ALL 1)
 - `public.sales_goals` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
+- `public.sales_outbox` — 1 (SELECT 1)
 - `public.sales_streaks` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
 - `public.sales_territories` — 3 (SELECT 1 · INSERT 1 · UPDATE 1)
 - `public.salespeople` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)
@@ -530,6 +536,7 @@ Policies efetivas: **1023** em **415** objetos (fonte: snapshot `contexto`).
 - `public.pipelines` — SELECT livre para `authenticated` (_Authenticated users can view pipelines_)
 - `public.playbook_items` — SELECT livre para `authenticated` (_Authenticated users can read playbook_items_)
 - `public.playbooks` — SELECT livre para `authenticated` (_Authenticated users can read playbooks_)
+- `public.prize_wheel_prizes` — SELECT livre para `authenticated` (_Autenticado le premios da roleta_)
 - `public.products` — SELECT livre para `authenticated` (_Authenticated users can read products_)
 - `public.quota_attainment_actions` — SELECT livre para `authenticated` (_Authenticated can view quota actions_)
 - `public.quota_attainment_alerts` — SELECT livre para `authenticated` (_Authenticated read alerts_)
