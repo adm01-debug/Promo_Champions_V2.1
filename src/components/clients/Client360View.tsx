@@ -11,6 +11,7 @@ import { LtvChart } from './LtvChart';
 import { InsightBanner } from './InsightBanner';
 import { ClientChurnJustificationCard } from './ClientChurnJustificationCard';
 import { Client360Header } from './Client360Header';
+import { ClientLeadScoreCard } from './ClientLeadScoreCard';
 import { Client360AffinityCard } from './Client360AffinityCard';
 import { Client360HealthNbaSection } from './Client360HealthNbaSection';
 import { Client360OrdersCard } from './Client360OrdersCard';
@@ -66,6 +67,8 @@ export function Client360View({ clientName }: Client360ViewProps) {
         clientName={clientName}
         isVip={data.ltv > data.segmentAverageLtv * 1.5}
       />
+
+      <ClientLeadScoreCard clientName={clientName} />
 
       {/* Smart Insight Banner */}
       <InsightBanner data={data} />

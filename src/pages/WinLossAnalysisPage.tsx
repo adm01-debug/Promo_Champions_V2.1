@@ -15,6 +15,7 @@ import { WIN_LOSS_OUTCOME } from '@/constants';
 import { destaqueDeGanho, projecaoDeMelhoria, vulnerabilidade } from './winLossInsights';
 import { InsightsDaLateral } from '@/components/winloss/InsightsDaLateral';
 import { LossCoachingPanel } from '@/components/winloss/LossCoachingPanel';
+import { CalibracaoPorEtapaPanel } from '@/components/winloss/CalibracaoPorEtapaPanel';
 
 const OUTCOME_OPTIONS = [
   { value: 'all' as const, label: 'Todos' },
@@ -212,6 +213,7 @@ export default function WinLossAnalysisPage() {
             </div>
 
             <LossCoachingPanel />
+            <CalibracaoPorEtapaPanel />
           </div>
         </div>
       </PageTransition>

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Zap, UserCheck, Send, Phone, Star, PlusCircle } from 'lucide-react';
+import { Zap, UserCheck, Send, Phone, Star, PlusCircle, Briefcase } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { CreateTaskDialog } from '@/components/tasks/CreateTaskDialog';
 import { Button } from '@/components/ui/button';
 import {
@@ -271,6 +272,17 @@ export const QuickActionsMenu = React.memo(({ deal }: QuickActionsMenuProps) => 
           );
         })}
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild className="flex items-start gap-2 py-2 cursor-pointer">
+          <Link to={`/deal-intelligence?tab=workspace&sale=${deal.id}`}>
+            <Briefcase className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
+            <div>
+              <p className="text-xs font-medium">Abrir workspace do deal</p>
+              <p className="text-[10px] text-muted-foreground">
+                Comitê, qualificação, inspeções, riscos e insights
+              </p>
+            </div>
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={e => {
             e.preventDefault();

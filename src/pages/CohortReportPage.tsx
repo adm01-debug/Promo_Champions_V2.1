@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Grid3x3 } from 'lucide-react';
 import { CohortHeatmap } from '@/components/reporting/CohortHeatmap';
+import { CohortAnalysesPanel } from '@/components/reporting/CohortAnalysesPanel';
 
 const PageTransition = ({ children }: { children: React.ReactNode }) => (
   <motion.div
@@ -38,6 +39,7 @@ export default function CohortReportPage() {
             </div>
           </div>
           <CohortHeatmap defaultPeriods={12} defaultMetric="orders" />
+          <CohortAnalysesPanel />
         </div>
       </PageTransition>
     </>
