@@ -28353,8 +28353,9 @@ CREATE POLICY "Admins e Managers podem ver inteligência de empresas" ON public.
 -- ---- public.entity_versions ----
 
 DROP POLICY IF EXISTS "Authenticated users can view versions" ON public.entity_versions;
-CREATE POLICY "Authenticated users can view versions" ON public.entity_versions AS PERMISSIVE FOR SELECT TO authenticated
-  USING (true);
+DROP POLICY IF EXISTS "Admin ou gestor podem ver versoes de entidade" ON public.entity_versions;
+CREATE POLICY "Admin ou gestor podem ver versoes de entidade" ON public.entity_versions AS PERMISSIVE FOR SELECT TO authenticated
+  USING (is_admin_or_manager(auth.uid()));
 
 DROP POLICY IF EXISTS "Users can insert versions" ON public.entity_versions;
 CREATE POLICY "Users can insert versions" ON public.entity_versions AS PERMISSIVE FOR INSERT TO PUBLIC
