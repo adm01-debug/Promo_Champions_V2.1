@@ -185,3 +185,77 @@ jobs:
           curl -sS -X POST -H 'Content-Type: application/json' \
             -d "{\"text\":\"🔴 CI falhou: $GH_REPO — $GH_WORKFLOW ($GH_EVENT) — $GH_SERVER/$GH_REPO/actions/runs/$GH_RUN_ID\"}" \
             "$SLACK_CI_WEBHOOK_URL"
+
+  # Etapa 040: o job `e2e` do pr-checks so rodava em workflow_dispatch, evento em
+  # que detect-changes nao tinha base de diff e devolvia has_code=false — o job
+  # nunca executou. Aqui ele tem casa propria: semanal, fora do caminho de toda
+  # PR (26 specs com login real custariam caro e seriam instaveis como gate) e
+  # com os mesmos segredos do ambiente pr-preview.
+  # Projetos: chromium-desktop, page-smoke, mobile-ios-safari e
+  # mobile-android-chrome. quote-to-sale ja roda em PR por quote-to-sale-e2e.yml
+  # e nao e duplicado aqui.
+  e2e-weekly:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: pr-preview
+    env:
+      HUSKY: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+
+      - name: Install deps
+        run: npm ci
+
+      # Mesmo precheck do job e2e do pr-checks: segredo ausente pula a suite,
+      # segredo presente mas invalido reprova (skip silencioso esconderia quebra).
+      - name: Verificar validade das credenciais Supabase
+        id: precheck
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
+        run: |
+          set +e
+          node scripts/e2e-precheck.mjs
+          CODE=$?
+          set -e
+          if [ "$CODE" -eq 0 ]; then
+            echo "valid=true" >> "$GITHUB_OUTPUT"
+          elif [ "$CODE" -eq 3 ]; then
+            echo "valid=skip" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Credenciais E2E invalidas - corrija os segredos do ambiente pr-preview."
+            exit 1
+          fi
+
+      - name: Install Playwright browsers
+        if: steps.precheck.outputs.valid == 'true'
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Playwright - chromium-desktop, page-smoke e mobile
+        if: steps.precheck.outputs.valid == 'true'
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_PROJECT_ID: ${{ steps.precheck.outputs.project_ref || 'usyxfpqlsspldubptrdl' }}
+          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
+        run: npx playwright test --project=chromium-desktop --project=page-smoke --project=mobile-ios-safari --project=mobile-android-chrome
+
+      - name: Upload Playwright report
+        if: always() && steps.precheck.outputs.valid == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-weekly
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

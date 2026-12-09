@@ -1,0 +1,156 @@
+name: Edge Functions Guards
+
+# Consolida os tres "guard rails" das edge functions que viviam em workflows
+# separados (bundle, input-validation, request-id). Cada PR que tocava
+# `supabase/functions/**` enfileirava 3 runs, e cada run repetia o mesmo
+# setup do Deno e o mesmo lockfile drift check. Com dezenas de PRs abertas
+# isso inflava a fila de runners hospedados e fazia um check simples esperar
+# mais de uma hora. Agora e um run, com os tres jobs em paralelo.
+#
+# Os nomes dos jobs foram mantidos IGUAIS aos dos checks anteriores, para
+# branch protection e historico continuarem reconhecendo o que passou.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+      - 'scripts/bundle-edge-functions.ts'
+      - 'scripts/lint-input-validation.ts'
+      - 'scripts/input-validation-lint-allowlist.txt'
+      - 'scripts/lint-request-id.ts'
+      - 'scripts/request-id-lint-allowlist.txt'
+      - '.github/workflows/edge-functions-guards.yml'
+      - 'deno.lock'
+      - 'deno.json'
+      - 'package.json'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+      - 'scripts/bundle-edge-functions.ts'
+      - 'scripts/lint-input-validation.ts'
+      - 'scripts/input-validation-lint-allowlist.txt'
+      - 'scripts/lint-request-id.ts'
+      - 'scripts/request-id-lint-allowlist.txt'
+      - '.github/workflows/edge-functions-guards.yml'
+      - 'deno.lock'
+      - 'deno.json'
+      - 'package.json'
+
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge-guards-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  bundle:
+    name: Bundle every edge function & report failing imports
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.x
+
+      # Cache the Deno module download directory so repeat runs are fast and
+      # network blips don't masquerade as bundle failures.
+      - name: Cache Deno dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/deno
+          key: deno-${{ runner.os }}-${{ hashFiles('deno.lock') }}
+          restore-keys: |
+            deno-${{ runner.os }}-
+
+      - name: Lockfile drift check
+        run: |
+          deno install --frozen=false
+          if ! git diff --exit-code deno.lock; then
+            echo "::error::deno.lock desatualizado - rode 'deno install --frozen=false' localmente e commite o lockfile"
+            exit 1
+          fi
+
+      - name: Bundle every edge function
+        id: bundle
+        run: |
+          set -o pipefail
+          deno run --frozen --allow-read --allow-run --allow-env --allow-net \
+            scripts/bundle-edge-functions.ts | tee bundle-report.txt
+        # The script exits 1 when any function fails to bundle; let the step
+        # propagate that exit code so the job (and PR check) goes red.
+
+      - name: Upload bundle report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edge-functions-bundle-report
+          path: bundle-report.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Resumo no step summary
+        if: failure()
+        run: |
+          {
+            echo "## Edge Functions Bundle - falhou"
+            echo ""
+            echo '```'
+            tail -n 80 bundle-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  input-validation:
+    name: Bloqueia edge function que grava sem validar payload
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.x
+
+      - name: Lockfile drift check
+        run: |
+          deno install --frozen=false
+          if ! git diff --exit-code deno.lock; then
+            echo "::error::deno.lock desatualizado - rode 'deno install --frozen=false' localmente e commite o lockfile"
+            exit 1
+          fi
+
+      - name: Lint - block DB writes without input validation
+        run: deno run --frozen --allow-read scripts/lint-input-validation.ts
+
+  request-id:
+    name: withRequestId adoption lint + propagation fuzz
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.x
+
+      - name: Lockfile drift check
+        run: |
+          deno install --frozen=false
+          if ! git diff --exit-code deno.lock; then
+            echo "::error::deno.lock desatualizado - rode 'deno install --frozen=false' localmente e commite o lockfile"
+            exit 1
+          fi
+
+      - name: Lint - block Deno.serve without withRequestId
+        run: deno run --frozen --allow-read scripts/lint-request-id.ts
+
+      - name: Fuzz - hundreds of X-Request-Id propagation scenarios
+        run: deno test --frozen --node-modules-dir=none --allow-read supabase/functions/_shared/request-id-fuzz_test.ts

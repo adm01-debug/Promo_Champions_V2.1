@@ -51,8 +51,8 @@
 | `lint.yml` ("CI") | `push` **sem filtro de branch** + `pull_request → main` (`lint.yml:4-6`) | tsc, lint, `vitest run`, `npm audit`, build + `du` | ✅ Sim (todo step falha o job) | ✅ IMPLEMENTADO_TOTAL |
 | `pr-checks.yml` | `pull_request → main` (`:4-5`) | 6 jobs: lint+typecheck → test / e2e / build → lighthouse / bundle-size | ✅ Sim, **mas o job `e2e` é vácuo** (§4.2) | 🟨 PARCIAL |
 | `enterprise-quality.yml` | `push → main` + `pull_request → main` (`:4-7`) | lint, typecheck, test, **test:coverage**, build, `npm audit`; job 2 = Playwright completo | ✅ Coverage gate real (§9); **e2e vácuo** (§4.2) | 🟨 PARCIAL |
-| `edge-functions-bundle.yml` | push/PR **filtrado** por `supabase/functions/**` (`:4-15`) | `deno run scripts/bundle-edge-functions.ts` | ✅ Sim (exit code propagado, `:50-51`) | ✅ IMPLEMENTADO_TOTAL |
-| `edge-functions-request-id.yml` | push/PR filtrado por `supabase/functions/**` (`:3-17`) | `scripts/lint-request-id.ts` + `deno test _shared/request-id-fuzz_test.ts` | ✅ Sim | ✅ IMPLEMENTADO_TOTAL |
+| `edge-functions-guards.yml` | push/PR **filtrado** por `supabase/functions/**` (`:4-15`) | `deno run scripts/bundle-edge-functions.ts` | ✅ Sim (exit code propagado, `:50-51`) | ✅ IMPLEMENTADO_TOTAL |
+| `edge-functions-guards.yml` | push/PR filtrado por `supabase/functions/**` (`:3-17`) | `scripts/lint-request-id.ts` + `deno test _shared/request-id-fuzz_test.ts` | ✅ Sim | ✅ IMPLEMENTADO_TOTAL |
 | `cron-monitoring.yml` | PR/push filtrado + **cron diário 06:00 UTC** + dispatch (`:3-18`) | `deno test cron-failure-alerter/index.test.ts` | 🟨 **Auto-desarma sem secrets** (`:38-47`) | 🟨 PARCIAL |
 | `quote-to-sale-e2e.yml` | `pull_request` com `paths:` estreitíssimo + `workflow_dispatch` (`:3-13`) | vitest (2 arquivos) → invariantes → Playwright quote-to-sale | 🟨 **Auto-desarma sem `E2E_TEST_EMAIL`** (`:55-58`, `:80-86`) | 🟨 PARCIAL |
 | `qa-exhaustive.yml` | **apenas** `schedule` semanal (seg 03:00 UTC) + `workflow_dispatch` (`:8-12`) | tsgo, lint, depcruise, vitest full, 3 blocos Deno, bundle budget, Lighthouse, a11y sweep | ❌ **Nunca roda em PR** — não protege merge | 🟨 PARCIAL |
@@ -288,8 +288,8 @@ Todos os workflows setam `HUSKY: 0` (`lint.yml:12`, `pr-checks.yml:13,40,64,99,1
 
 | Script | Chamador | Classificação |
 |---|---|---|
-| `bundle-edge-functions.ts` | `edge-functions-bundle.yml:48` | ✅ IMPLEMENTADO_TOTAL |
-| `lint-request-id.ts` | `edge-functions-request-id.yml:37` | ✅ IMPLEMENTADO_TOTAL |
+| `bundle-edge-functions.ts` | `edge-functions-guards.yml:48` | ✅ IMPLEMENTADO_TOTAL |
+| `lint-request-id.ts` | `edge-functions-guards.yml:37` | ✅ IMPLEMENTADO_TOTAL |
 | `request-id-lint-allowlist.txt` | consumido por `lint-request-id.ts` | ✅ |
 | `check-bundle-budget.mjs` | `qa-exhaustive.yml:82` | 🟨 PARCIAL — só no cron semanal; budgets em `:19-41` |
 | `verify-quote-to-sale-invariants.ts` | `quote-to-sale-e2e.yml:59` | 🟨 PARCIAL — auto-pula sem secret (`:55-58`) |
@@ -399,8 +399,8 @@ Observações adicionais:
 | Workflow `pr-checks.yml` (exceto job `e2e`) | ✅ IMPLEMENTADO_TOTAL |
 | Job `e2e` de `pr-checks.yml` / `enterprise-quality.yml` | ⬛ MORTO_OU_ABANDONADO *(verde por skip)* |
 | Workflow `enterprise-quality.yml` (job quality-gate) | ✅ IMPLEMENTADO_TOTAL |
-| Workflow `edge-functions-bundle.yml` | ✅ IMPLEMENTADO_TOTAL |
-| Workflow `edge-functions-request-id.yml` | ✅ IMPLEMENTADO_TOTAL |
+| Workflow `edge-functions-guards.yml` | ✅ IMPLEMENTADO_TOTAL |
+| Workflow `edge-functions-guards.yml` | ✅ IMPLEMENTADO_TOTAL |
 | Workflow `codeql.yml` | ✅ IMPLEMENTADO_TOTAL |
 | Workflow `cron-monitoring.yml` | 🟨 PARCIAL |
 | Workflow `quote-to-sale-e2e.yml` | 🟨 PARCIAL |

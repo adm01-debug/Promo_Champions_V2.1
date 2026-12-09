@@ -58,9 +58,9 @@ Exemplo:
 - [ ] 035 — Dar à política de segurança do site uma diretiva de script — onda 1 — Média · **APROV**
 - [x] 036 ? Ampliar o detector de segredos e tratar as credenciais j? versionadas ? onda 1 ? M?dia ? **PR #1126**: qualquer JWT com role fora da allowlist reprova, `sb_publishable_*` so em env.ts, allowlist com motivo por entrada; literais reais sairam de `verify-dispatcher-request-id.sh` e `k6-smoke.js`. Provado nos dois sentidos (falha com JWT de teste, passa limpo); 49/49 testes de maintenance; tsc 0. Rotacionar as chaves antigas depende do dono.
 - [ ] 037 — Atualizar a rede de segurança do schema e garantir que ela não envelheça — onda 1 — Alta · **APROV**
-- [ ] 038 — Fazer o portão de CI exigir sucesso, não ausência de falha — onda 1 — Média · **APROV**
-- [ ] 039 — Incluir o gate de migrations e os testes de SQL no portão obrigatório — onda 1 — Alta · **APROV**
-- [ ] 040 — Tornar os testes de ponta a ponta alcançáveis — onda 1 — Alta · **APROV**
+- [x] 038 — Gate de CI exige sucesso, não ausência de falha — onda 1 — **PR #1128**: `ci-gate` agora aprova só `success` e `skipped`; `cancelled` e job sem resultado reprovam. Provado com 5 JSONs de `needs` simulando cada resultado. `actionlint` limpo.
+- [ ] 039 — Gate de migrations e testes de SQL no portão obrigatório — onda 1 — PARCIAL (portado das PRs #1128/#1129): `ci-gate` passou a depender de `detect-changes`, `migrations-gate` e `deno-tests`. FALTA incluir `sql-tests` (vermelho na main: `check-rls-policies-diff` acusa policies novas sem snapshot atualizado) e `gen-types-drift` (vermelho em PR: `types.ts` diverge do banco oficial; skipped em push:main). Entram no `needs` quando ficarem verdes. `security-audit` e `edge-functions-lint` seguem informativos por decisão registrada. `e2e` fica de fora até a etapa 040.
+- [x] 040 — Testes de ponta a ponta alcançáveis — onda 1 — **PR #1129**: `detect-changes` deixou de calcular diff fora de PR (era o que devolvia `has_code=false` em `workflow_dispatch` e pulava tudo). Job `e2e-weekly` no `qa-exhaustive.yml` roda os 4 projetos (chromium-desktop, page-smoke, mobile-ios-safari, mobile-android-chrome) semanalmente, fora do caminho da PR. `quote-to-sale` não duplicado. NÃO VERIFICADO: primeira execução real do job.
 
 ## Onda 2 — Fluxos principais quebrados
 
