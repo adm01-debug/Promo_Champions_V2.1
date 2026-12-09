@@ -3,6 +3,11 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateWebhookPayload, WebhookContracts, createValidationErrorResponse } from "../_shared/webhook-validator.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { detectFileSignature } from "../_shared/file-signature.ts";
+import {
+  mapQuoteStatus,
+  mapToPipelineStatus,
+  QUOTE_STATUS_VALIDOS,
+} from "./status-mapping.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -43,31 +48,7 @@ interface IncomingQuote {
 }
 
 // ── Status mapping ──────────────────────────────────────────────────
-function mapQuoteStatus(externalStatus: string): string {
-  const mapping: Record<string, string> = {
-    draft: "draft",
-    sent: "sent",
-    pending: "sent",
-    approved: "approved",
-    accepted: "approved",
-    rejected: "rejected",
-    declined: "rejected",
-    expired: "expired",
-    cancelled: "rejected",
-  };
-  return mapping[externalStatus.toLowerCase()] || "draft";
-}
-
-function mapToPipelineStatus(quoteStatus: string): string {
-  const mapping: Record<string, string> = {
-    draft: "lead",
-    sent: "proposal",
-    approved: "won",
-    rejected: "lost",
-    expired: "closed",
-  };
-  return mapping[quoteStatus] || "lead";
-}
+// O mapa vive em status-mapping.ts para ser testável sem subir o Deno.serve.
 
 // ── Helper: constant-time-ish string compare ──────────────────────
 function safeEqual(a: string, b: string): boolean {
@@ -190,6 +171,27 @@ Deno.serve(withRequestId("receive-quote-webhook", async (req, _ctx) => {
 
     try {
       const mappedStatus = mapQuoteStatus(quote.status);
+      // Status desconhecido é recusado, não adivinhado: um valor novo do
+      // parceiro cairia num padrão permissivo e viraria venda ganha sem erro.
+      if (mappedStatus === null) {
+        const aviso =
+          `status de cotação desconhecido: "${quote.status}". ` +
+          `Aceitos: ${QUOTE_STATUS_VALIDOS.join(", ")}`;
+        if (logId) {
+          await supabase
+            .from("quote_sync_logs")
+            .update({ status: "failed", error_message: aviso })
+            .eq("id", logId);
+        }
+        return new Response(
+          JSON.stringify({
+            error: "unsupported_quote_status",
+            message: aviso,
+            accepted_statuses: QUOTE_STATUS_VALIDOS,
+          }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
       const pipelineStatus = mapToPipelineStatus(mappedStatus);
       const now = new Date().toISOString();
 
