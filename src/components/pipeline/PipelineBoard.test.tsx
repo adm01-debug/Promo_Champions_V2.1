@@ -157,6 +157,16 @@ describe('PipelineBoard — atalhos do cabeçalho', () => {
     );
   });
 
+  it('expõe o simulador de ticket médio com nome acessível', () => {
+    renderBoard();
+
+    const slider = screen.getByRole('slider', {
+      name: 'Simular variação do ticket médio, em porcentagem',
+    });
+    expect(slider).toHaveAttribute('min', '-50');
+    expect(slider).toHaveAttribute('max', '100');
+  });
+
   it('leva o usuário ao painel de regras de automação', async () => {
     renderBoard();
 

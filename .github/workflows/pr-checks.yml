@@ -150,6 +150,14 @@ jobs:
       - name: Pins de Actions resolvem a tag declarada
         run: node scripts/ci/check-workflow-pins-resolvem.mjs
 
+      # SEC-08: `SUPABASE_SERVICE_ROLE_KEY` cru (createClient direto) bypassa RLS
+      # sem justificativa escrita. O ratchet de scripts/service-role-baseline.json
+      # congela os arquivos legados (104 na main); função nova com a key falha aqui.
+      # Rodava só via `npm run check:service-role` manual — regra sem verificação
+      # no gate não impediu nenhum dos achados da auditoria QA (A-36).
+      - name: Service role usage ratchet (SEC-08)
+        run: npm run check:service-role
+
       # gen-migration-probes.test.mjs tem 17 casos verdes na main e nenhum
       # workflow o executava: o harness que rodaria isso (diag-probes-node-test.yml,
       # PR #376) nunca entrou na main, e db-probe.yml só roda o gerador, não o teste.
@@ -340,11 +348,13 @@ jobs:
     needs: detect-changes
     # Forks não recebem secrets — o tier live pularia sempre; unit segue útil.
     if: needs.detect-changes.outputs.has-code == 'true'
+    # Etapa 033: a service role ficou FORA do env do job. Declarada aqui, ela
+    # entrava no ambiente de `deno install` e do tier `unit`, que são código da
+    # PR. Agora só o step `live` a recebe.
     env:
       HUSKY: 0
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -367,7 +377,12 @@ jobs:
       - name: Deno unit suite (self-contained)
         run: node scripts/deno-test-suite.mjs --mode unit --verbose
 
+      # Guard de origem explícito: em PR de fork o segredo não existe, e este
+      # step é o único que o consome.
       - name: Deno live suite (secrets-dependent, nunca bloqueia por credencial)
+        if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name != 'pull_request'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/deno-test-suite.mjs --mode live --verbose
 
   # Executor das suites SQL (supabase/tests/): o que dá para checar sem banco
