@@ -2391,7 +2391,7 @@
   {
    "arquivo": "src/hooks/pricing/useRegrasDoOrcamento.test.tsx",
    "tipo": "unit",
-   "linhas": 187,
+   "linhas": 189,
    "testa": [
     "src/hooks/pricing/useRegrasDePreco.ts",
     "src/hooks/pricing/useRegrasDoOrcamento.ts"

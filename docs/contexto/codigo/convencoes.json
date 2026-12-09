@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test: updated_at no teste de regras de preço (destrava o typecheck do types-sync) (#1173)",
+   "chore: acrescenta ao snapshot as 3 policies de leagues (destrava o SQL Suites) (#1176)",
+   "docs: registra as etapas 218 e 227 do progresso de QA (#1175)",
    "chore: atualiza o snapshot de policies com as 21 da entrega das órfãs (destrava o SQL Suites) (#1172)",
-   "fix: nome acessível no slider de simulação do ticket médio (#1169)",
-   "ci: tira a service_role do env do job deno-tests e liga o ratchet service_role ao gate (#1166)",
-   "feat: dá uso real às tabelas e funções órfãs (UI, hooks e regras) em vez de descartá-las (#1165)",
-   "fix: destrava os dois gates que estavam vermelhos na propria main (#1164)"
+   "fix: nome acessível no slider de simulação do ticket médio (#1169)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
