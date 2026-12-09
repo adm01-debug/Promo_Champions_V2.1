@@ -5,6 +5,8 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 - Tabelas `public.*` criadas em migrations: **424**
 - Tocadas por ao menos uma suite: **86**
 - Sem nenhuma referência nas suites: **338**
+- Tocadas por ao menos uma suite: **70**
+- Sem nenhuma referência nas suites: **354**
 
 ## Cobertura por suite
 
@@ -71,6 +73,8 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 - `cadence_steps`
 - `cadence_tasks`
 - `cadences`
+- `call_coaching_scorecards`
+- `call_conversation_metrics`
 - `call_critical_moments`
 - `call_intelligence_triggers`
 - `call_metric_benchmarks`
@@ -130,6 +134,13 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 - `deal_outcomes`
 - `deal_risk_signals`
 - `deal_stage_history`
+- `deal_health_history`
+- `deal_health_scores`
+- `deal_outcomes`
+- `deal_probability_scores`
+- `deal_risk_signals`
+- `deal_stage_history`
+- `deal_stage_transitions`
 - `deal_stakeholders`
 - `deal_velocity_alerts`
 - `deal_velocity_predictions`
@@ -150,6 +161,7 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 - `email_tracking_events`
 - `engagement_score_history`
 - `enriched_company_intelligence`
+- `entity_versions`
 - `error_logs`
 - `executive_briefings`
 - `expansion_opportunities`
@@ -168,6 +180,11 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 - `follow_up_territory_rules`
 - `forecast_deal_contributions`
 - `forecast_narrative_dead_letters`
+- `forecast_accuracy`
+- `forecast_confidence_scores`
+- `forecast_deal_contributions`
+- `forecast_narrative_dead_letters`
+- `forecast_snapshots`
 - `geo_access_logs`
 - `geo_blocked_regions`
 - `geocode_cache`
@@ -206,6 +223,7 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 - `mood_entries`
 - `mql_qualifications`
 - `notification_preferences`
+- `nps_surveys`
 - `objection_library`
 - `objections_library`
 - `onboarding_journeys`
@@ -245,6 +263,10 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 - `qbr_reports`
 - `qbr_schedule`
 - `query_telemetry`
+- `quota_attainment_actions`
+- `quota_attainment_alerts`
+- `quota_attainment_forecasts`
+- `quota_attainment_predictions`
 - `quote_conversion_audit`
 - `quote_sync_inbound_log`
 - `quote_sync_logs`
@@ -278,6 +300,7 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 - `sales_streaks`
 - `sales_territories`
 - `salesperson_badges`
+- `salesperson_coaching_aggregates`
 - `salesperson_commission_configs`
 - `salesperson_custom_field_values`
 - `salesperson_leagues`
@@ -301,6 +324,7 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 - `sequence_steps`
 - `sequences`
 - `session_activity`
+- `skill_assessments`
 - `skill_development_tracks`
 - `sla_policies`
 - `sla_violations`
@@ -404,6 +428,9 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 | `coaching_opportunities` | rls_desempenho_por_papel_assertions<br>rls_test_suite |
 | `coaching_sessions` | conquista_territorio_e_conversao_coaching_assertions<br>rls_test_suite |
 | `commercial_approval_requests` | rls_desempenho_por_papel_assertions<br>rls_test_suite |
+| `coaching_opportunities` | rls_test_suite |
+| `coaching_sessions` | conquista_territorio_e_conversao_coaching_assertions<br>rls_test_suite |
+| `commercial_approval_requests` | rls_test_suite |
 | `commission_rules` | rls_test_suite |
 | `commissions` | commission_status_transitions_assertions<br>rls_test_suite |
 | `contact_engagement_score` | rls_test_suite |
@@ -421,6 +448,10 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 | `forecast_accuracy` | rls_desempenho_por_papel_assertions |
 | `forecast_confidence_scores` | rls_desempenho_por_papel_assertions |
 | `forecast_snapshots` | rls_desempenho_por_papel_assertions |
+| `edge_call_failures` | quote_to_sale_audit_failure_assertions |
+| `edge_retry_events` | retry_dispatcher_assertions<br>supply_outbox_diagnostics |
+| `embedded_report_tokens` | credenciais_grants_diagnostics |
+| `for` | canonical_role_simulation |
 | `integration_connections` | credenciais_grants_diagnostics |
 | `integration_secret_refs` | credenciais_grants_diagnostics |
 | `internal_edge_job_allowlist` | bitrix_fora_do_ecossistema_assertions<br>internal_edge_job_allowlist_assertions |
@@ -451,6 +482,9 @@ Gerado por `scripts/sql-coverage-matrix.mjs` em 2026-12-07.
 | `sdr_alert_history` | rls_test_suite |
 | `sdr_performance_settings` | rls_test_suite |
 | `skill_assessments` | rls_desempenho_por_papel_assertions |
+| `salesperson_xp` | canonical_post_migration_assertions<br>dados_de_teste_diagnostics |
+| `sdr_alert_history` | rls_test_suite |
+| `sdr_performance_settings` | rls_test_suite |
 | `status_transitions` | commission_status_transitions_assertions |
 | `suppliers` | canonical_post_migration_assertions |
 | `supply_outbox` | supply_outbox_diagnostics<br>supply_outbox_estado |
