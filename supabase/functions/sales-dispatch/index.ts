@@ -21,8 +21,6 @@ import {
 } from '../_shared/validation.ts';
 import { buildEnvelope, isDelivered, signatureFor, type SalesOutboxRow } from './contract.ts';
 
-const DEFAULT_FINANCE_URL =
-  'https://<FINANCE_REF>.supabase.co/functions/v1/receber-venda';
 const BATCH_SIZE = 25;
 const MAX_ATTEMPTS = 5;
 
@@ -80,7 +78,19 @@ Deno.serve(
         details: { hint: 'PROMO_FINANCE_WEBHOOK_SECRET ausente' },
       });
     }
-    const financeUrl = Deno.env.get('PROMO_FINANCE_VENDA_URL') ?? DEFAULT_FINANCE_URL;
+    // Sem URL padrao: o host do Financeiro nao e' conhecido aqui e o receptor se chama
+    // `receber-venda-aprovada`. Um padrao com host de mentira so fazia a fila falhar
+    // por rede, longe da causa. Falhar alto e' melhor que enviar para lugar nenhum.
+    const financeUrl = Deno.env.get('PROMO_FINANCE_VENDA_URL');
+    if (!financeUrl || financeUrl.includes('<')) {
+      return errorEnvelope('INTERNAL_ERROR', 'finance_url_not_configured', {
+        status: 500,
+        requestId: ctx.requestId,
+        details: {
+          hint: 'PROMO_FINANCE_VENDA_URL ausente; deve apontar para .../functions/v1/receber-venda-aprovada',
+        },
+      });
+    }
 
     const { data: rows, error } = await supabase
       .from('sales_outbox')
