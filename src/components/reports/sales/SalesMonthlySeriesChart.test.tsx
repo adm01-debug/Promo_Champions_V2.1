@@ -37,7 +37,9 @@ describe('SalesMonthlySeriesChart', () => {
     });
     renderComQuery(<SalesMonthlySeriesChart />);
 
-    expect(await screen.findByText(/4 ganhos · 2 perdidos · 66.7% de ganho/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/4 ganhos · 2 perdidos · 66.7% de ganho/)
+    ).toBeInTheDocument();
     expect(screen.getByText(/R\$\s?3\.000/)).toBeInTheDocument();
   });
 

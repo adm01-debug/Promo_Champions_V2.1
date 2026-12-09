@@ -17,7 +17,9 @@ import { QuoteConversionFailuresCard } from './QuoteConversionFailuresCard';
 
 const renderCard = () =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <QuoteConversionFailuresCard />
     </QueryClientProvider>
   );

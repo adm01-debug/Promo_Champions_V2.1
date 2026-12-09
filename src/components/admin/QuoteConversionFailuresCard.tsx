@@ -44,7 +44,8 @@ export function QuoteConversionFailuresCard({ limite = 10 }: { limite?: number }
           <Skeleton className="h-24" />
         ) : isError ? (
           <p className="text-sm text-destructive">
-            Erro ao carregar as falhas: {(error as { message?: string } | null)?.message ?? 'desconhecido'}
+            Erro ao carregar as falhas:{' '}
+            {(error as { message?: string } | null)?.message ?? 'desconhecido'}
           </p>
         ) : !data || data.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma falha registrada.</p>
@@ -59,7 +60,9 @@ export function QuoteConversionFailuresCard({ limite = 10 }: { limite?: number }
                   {f.latency_ms != null ? ` · ${Math.round(f.latency_ms)} ms` : ''}
                 </span>
               </div>
-              {f.error_message && <p className="text-muted-foreground">{f.error_message}</p>}
+              {f.error_message && (
+                <p className="text-muted-foreground">{f.error_message}</p>
+              )}
             </div>
           ))
         )}

@@ -10,7 +10,9 @@ vi.mock('@/integrations/supabase/client', async () => {
 });
 const papel = { isAdminOrManager: true };
 vi.mock('@/hooks/useUserRoles', () => ({ useUserRoles: () => papel }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
 
 import { ReindexEntityButton } from './ReindexEntityButton';
 
@@ -28,11 +30,15 @@ describe('ReindexEntityButton', () => {
     await userEvent.click(screen.getByRole('button', { name: /reindexar busca/i }));
 
     await waitFor(() => {
-      expect(operacao(chamadasDe('rpc:mark_entity_for_reindex')[0], 'rpc')?.args[0]).toEqual({
+      expect(
+        operacao(chamadasDe('rpc:mark_entity_for_reindex')[0], 'rpc')?.args[0]
+      ).toEqual({
         _entity_type: 'deal',
         _entity_id: 's1',
       });
-      expect(operacao(chamadasDe('fn:semantic-index-entity')[0], 'invoke')?.args[0]).toEqual({
+      expect(
+        operacao(chamadasDe('fn:semantic-index-entity')[0], 'invoke')?.args[0]
+      ).toEqual({
         body: { entity_type: 'deal', entity_id: 's1' },
       });
     });
@@ -65,7 +71,9 @@ describe('ReindexEntityButton', () => {
 
   it('não aparece para quem não é admin/gestor', () => {
     papel.isAdminOrManager = false;
-    const { container } = renderComQuery(<ReindexEntityButton tipo="deal" entityId="s1" />);
+    const { container } = renderComQuery(
+      <ReindexEntityButton tipo="deal" entityId="s1" />
+    );
     expect(container).toBeEmptyDOMElement();
   });
 });

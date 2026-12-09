@@ -11,7 +11,9 @@ vi.mock('@/integrations/supabase/client', async () => {
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'u1' }, salesperson: { id: 'sp1' } }),
 }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
 
 import { CohortAnalysesPanel } from './CohortAnalysesPanel';
 
@@ -57,8 +59,18 @@ describe('CohortAnalysesPanel', () => {
     responder('from:cohort_analyses', { data: [analise] });
     responder('rpc:compute_cohort_retention', {
       data: [
-        { cohort_period: '2026-10-01', period_offset: 0, customers: 10, retention_pct: 100 },
-        { cohort_period: '2026-10-01', period_offset: 1, customers: 4, retention_pct: 40 },
+        {
+          cohort_period: '2026-10-01',
+          period_offset: 0,
+          customers: 10,
+          retention_pct: 100,
+        },
+        {
+          cohort_period: '2026-10-01',
+          period_offset: 1,
+          customers: 4,
+          retention_pct: 40,
+        },
       ],
     });
     renderComQuery(<CohortAnalysesPanel />);

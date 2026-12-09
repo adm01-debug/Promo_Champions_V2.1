@@ -24,7 +24,10 @@ describe('moverEmMassaComContingencia', () => {
 
     const r = await moverEmMassaComContingencia(['a', 'b', 'c'], 'proposal');
 
-    expect(r).toEqual({ p_updated: 2, p_skipped: [{ sale_id: 'c', motivo: 'not_authorized' }] });
+    expect(r).toEqual({
+      p_updated: 2,
+      p_skipped: [{ sale_id: 'c', motivo: 'not_authorized' }],
+    });
     expect(chamadasDe('rpc:bulk_update_deal_stages')).toHaveLength(0);
   });
 
@@ -54,7 +57,9 @@ describe('moverEmMassaComContingencia', () => {
 
     const r = await moverEmMassaComContingencia(['a', 'b'], 'proposal');
 
-    expect(operacao(chamadasDe('rpc:bulk_update_deal_stages')[0], 'rpc')?.args[0]).toEqual({
+    expect(
+      operacao(chamadasDe('rpc:bulk_update_deal_stages')[0], 'rpc')?.args[0]
+    ).toEqual({
       p_deal_ids: ['a'],
       p_new_stage: 'proposal',
     });
@@ -79,7 +84,9 @@ describe('moverEmMassaComContingencia', () => {
   });
 
   it('erro na leitura de status_transitions interrompe a contingência', async () => {
-    responder('rpc:bulk_transition_sale_status', { error: { code: 'PGRST202', message: 'x' } });
+    responder('rpc:bulk_transition_sale_status', {
+      error: { code: 'PGRST202', message: 'x' },
+    });
     responder('from:sales', { data: [{ id: 'a', status: 'lead' }] });
     responder('from:status_transitions', { error: { message: 'rls' } });
 

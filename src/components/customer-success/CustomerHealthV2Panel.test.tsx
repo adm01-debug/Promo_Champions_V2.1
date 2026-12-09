@@ -68,6 +68,8 @@ describe('CustomerHealthV2Panel', () => {
 
     await escolher('Beta');
 
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('not_authorized'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('not_authorized')
+    );
   });
 });

@@ -82,9 +82,12 @@ export function useWebhookDeadLetters(status: DeadLetterStatus = 'pending') {
       // (winloss-webhook-replay-batch): não dispara dezenas de chamadas em
       // paralelo contra o destino e devolve o relatório agregado por lote.
       if (ids.length > CHUNK) {
-        const { data, error } = await supabase.functions.invoke('winloss-webhook-replay-batch', {
-          body: { dead_letter_ids: ids },
-        });
+        const { data, error } = await supabase.functions.invoke(
+          'winloss-webhook-replay-batch',
+          {
+            body: { dead_letter_ids: ids },
+          }
+        );
         if (error) throw error;
         return achatarRespostaBatch(data as ReplayBatchResponse, ids);
       }

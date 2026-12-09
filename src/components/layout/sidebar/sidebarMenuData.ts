@@ -448,7 +448,11 @@ export const adminOnlyItems: MenuItem[] = [
   { title: 'Saúde operacional', url: '/admin/saude-operacional', icon: Activity },
   { title: 'Regras de preço', url: '/admin/regras-de-preco', icon: Percent },
   { title: 'Experimentos', url: '/admin/experimentos', icon: FlaskConical },
-  { title: 'Configuração de Coaching', url: '/admin/coaching-config', icon: SlidersHorizontal },
+  {
+    title: 'Configuração de Coaching',
+    url: '/admin/coaching-config',
+    icon: SlidersHorizontal,
+  },
   { title: 'Apostas de Performance', url: '/admin/apostas', icon: Dices },
   { title: 'Segurança e acessos', url: '/admin/seguranca', icon: ShieldAlert },
   { title: 'Conversões de Orçamento', url: '/admin/quote-conversions', icon: FileText },

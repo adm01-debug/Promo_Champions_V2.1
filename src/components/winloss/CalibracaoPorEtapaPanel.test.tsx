@@ -13,7 +13,9 @@ vi.mock('@/hooks/useUserRoles', () => ({ useUserRoles: () => papel }));
 vi.mock('@/lib/stageProbabilities', () => ({
   fetchStageProbabilities: () => Promise.resolve({ proposal: 0.5, won: 1, lost: 0 }),
 }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
 
 import { CalibracaoPorEtapaPanel } from './CalibracaoPorEtapaPanel';
 
@@ -76,7 +78,9 @@ describe('CalibracaoPorEtapaPanel', () => {
     responder('from:win_probability_deal_calibrations', { data: [] });
     renderComQuery(<CalibracaoPorEtapaPanel />);
 
-    expect(await screen.findByText(/Um admin ou gestor precisa gerá-la/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Um admin ou gestor precisa gerá-la/)
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /recalcular/i })).toBeNull();
   });
 
@@ -106,7 +110,9 @@ describe('CalibracaoPorEtapaPanel', () => {
     });
     renderComQuery(<CalibracaoPorEtapaPanel />);
 
-    await userEvent.click(await screen.findByRole('button', { name: /recalcular calibração/i }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: /recalcular calibração/i })
+    );
 
     await waitFor(() => {
       const faixas = chamadasDe('from:win_calibration_buckets')
@@ -126,7 +132,11 @@ describe('CalibracaoPorEtapaPanel', () => {
         .map(c => operacao(c, 'upsert'))
         .find(Boolean);
       expect(deals?.args[0]).toEqual([
-        expect.objectContaining({ sale_id: 'a1', declared_probability: 50, flag: 'aligned' }),
+        expect.objectContaining({
+          sale_id: 'a1',
+          declared_probability: 50,
+          flag: 'aligned',
+        }),
       ]);
     });
   });

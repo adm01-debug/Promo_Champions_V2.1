@@ -32,7 +32,9 @@ export const useCapturarTelemetria = () =>
     rpc: 'capture_salesperson_telemetry',
     chaveDeCache: 'salesperson-telemetry',
     sucesso: n =>
-      n > 0 ? `Telemetria capturada (${n} leituras novas).` : 'A telemetria de hoje já estava capturada.',
+      n > 0
+        ? `Telemetria capturada (${n} leituras novas).`
+        : 'A telemetria de hoje já estava capturada.',
   });
 
 export const useAtualizarStatsDeCadencia = () =>

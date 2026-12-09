@@ -9,7 +9,9 @@ vi.mock('@/integrations/supabase/client', async () => {
   const { fakeSupabase } = await import('@/test/g3SupabaseFake');
   return { supabase: fakeSupabase };
 });
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
 
 import { BulkSelectionBar } from './BulkSelectionControls';
 
@@ -22,7 +24,13 @@ if (!Element.prototype.hasPointerCapture) {
 
 const stages: PipelineStageConfig[] = [
   { id: 'proposal', label: 'Proposta', color: 'bg-amber-500', probability: 50, order: 1 },
-  { id: 'negotiation', label: 'Negociação', color: 'bg-blue-500', probability: 75, order: 2 },
+  {
+    id: 'negotiation',
+    label: 'Negociação',
+    color: 'bg-blue-500',
+    probability: 75,
+    order: 2,
+  },
 ];
 
 const bulk = {

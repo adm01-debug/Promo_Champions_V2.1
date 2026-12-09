@@ -10,7 +10,9 @@ vi.mock('@/integrations/supabase/client', async () => {
 });
 const papel = { isAdminOrManager: true };
 vi.mock('@/hooks/useUserRoles', () => ({ useUserRoles: () => papel }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
 
 import { ClientLeadScoreCard } from './ClientLeadScoreCard';
 
@@ -53,7 +55,9 @@ describe('ClientLeadScoreCard', () => {
     responder('rpc:update_lead_score', { error: { message: 'Not authorized' } });
     renderComQuery(<ClientLeadScoreCard clientName="Acme" />);
 
-    await userEvent.click(await screen.findByRole('button', { name: /recalcular score/i }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: /recalcular score/i })
+    );
 
     const { toast } = await import('sonner');
     await waitFor(() =>

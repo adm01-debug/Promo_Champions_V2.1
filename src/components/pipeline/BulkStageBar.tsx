@@ -78,7 +78,10 @@ export function BulkStageBar({
         </Select>
 
         {targetStage && probabilidade && (
-          <span className="text-xs text-muted-foreground" data-testid="probabilidade-da-etapa">
+          <span
+            className="text-xs text-muted-foreground"
+            data-testid="probabilidade-da-etapa"
+          >
             Probabilidade da etapa: <strong>{probabilidade}</strong>
           </span>
         )}
