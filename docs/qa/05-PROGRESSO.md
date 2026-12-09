@@ -42,7 +42,7 @@ Exemplo:
 - [ ] 019 — Fechar a leitura irrestrita de `entity_versions` — onda 1 — Crítica · **APROV**
 - [ ] 020 — Fechar previsão e saúde de negócio para o time todo — onda 1 — Alta · **APROV**
 - [ ] 021 — Fechar atingimento de meta individual — onda 1 — Alta · **APROV**
-- [ ] 022 — Fechar avaliação de desempenho individual (coaching) — onda 1 — Alta · **APROV**
+- [A] 022 — Fechar avaliação de desempenho individual (coaching) — onda 1 — Alta · **APROV** — PR #1191 (aberta, aguardando aprovação humana para merge — DDL em produção e decisão sobre gestor ver só o próprio time): 5 policies de SELECT trocadas por dono-ou-gestor; verificado localmente (vendedor A vê 0 linhas de outro vendedor nas 5 tabelas, gestor preserva o total) — sem acesso MCP ao Supabase de produção nesta sessão
 - [ ] 023 — Varrer as 110 policies permissivas restantes e decidir caso a caso — onda 1 — Alta
 - [ ] 024 — Amarrar a inserção em `intent_audit_logs` ao autor — onda 1 — Média · **APROV**
 - [ ] 025 — Revogar o DML do papel anônimo nas tabelas de venda, cliente e dinheiro — onda 1 — Alta · **APROV**
