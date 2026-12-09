@@ -295,7 +295,7 @@ Exemplo:
 - [x] 251 — Tornar explícita a ordem de precedência de papéis — onda 8 — Baixa — PR #684 - `pickHighestRole` com precedência explícita (admin > manager > salesperson) substitui `.order('role').limit(1)`; 10 testes novos provam que a escolha não depende do alfabeto e que sem o fix 6 falham
 - [ ] 252 — Decidir sobre o bucket público de fotos de perfil — onda 8 — Baixa · **APROV**
 - [ ] 253 — Fazer o guard-rail de `service_role` ser verificado — onda 8 — Baixa · **APROV**
-- [ ] 254 — Reduzir o risco do workflow com `pull_request_target` — onda 8 — Baixa · **APROV**
+- [x] 254 — Workflow com `pull_request_target` deixa de falhar em toda PR — onda 8 — **PR #1134**: causa raiz provada por API — o run nascia em toda `pull_request_target` (`actor: adm01-debug`) e o `if:` de ator marcava `startup_failure`, não `skipped`. Filtro movido para o gatilho (`branches`/autor) e `permissions: contents: write` movido do workflow para o job. Guard de ator documentado no arquivo.
 - [x] 255 — Garantir a remoção dos mapas de código-fonte do pacote publicado — onda 8 — Baixa — PR #685 - plugin `remove-sourcemaps-after-upload` (`closeBundle`, `enforce:'post'`) apaga `dist/assets/*.map` com ou sem `SENTRY_AUTH_TOKEN`; build real provou 466 mapas antes e 0 depois, com o entry JS intacto
 
 ---
