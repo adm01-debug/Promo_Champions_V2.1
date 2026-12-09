@@ -33,6 +33,9 @@ function renderDialog() {
   );
 }
 
+// Texto exato do placeholder do campo (EmbedTokenManagerDialog.tsx); evita regex de URL sem ancora.
+const PLACEHOLDER_ORIGENS = 'https://site.com, https://outro.com';
+
 describe('EmbedTokenManagerDialog — revogar e excluir token', () => {
   beforeEach(() => {
     data.revoke.mockReset();
@@ -94,7 +97,7 @@ describe('EmbedTokenManagerDialog — origem obrigatória (etapa 030)', () => {
   it('não gera token quando o campo só tem vírgulas e espaços', () => {
     renderDialog();
 
-    fireEvent.change(screen.getByPlaceholderText(/https:\/\/site\.com/i), {
+    fireEvent.change(screen.getByPlaceholderText(PLACEHOLDER_ORIGENS), {
       target: { value: ' , ,' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Gerar novo token/i }));
@@ -107,7 +110,7 @@ describe('EmbedTokenManagerDialog — origem obrigatória (etapa 030)', () => {
     data.create.mockResolvedValue({});
     renderDialog();
 
-    fireEvent.change(screen.getByPlaceholderText(/https:\/\/site\.com/i), {
+    fireEvent.change(screen.getByPlaceholderText(PLACEHOLDER_ORIGENS), {
       target: { value: 'https://cliente.com' },
     });
     await act(async () => {
@@ -125,7 +128,7 @@ describe('EmbedTokenManagerDialog — origem obrigatória (etapa 030)', () => {
     data.create.mockResolvedValue({});
     renderDialog();
 
-    fireEvent.change(screen.getByPlaceholderText(/https:\/\/site\.com/i), {
+    fireEvent.change(screen.getByPlaceholderText(PLACEHOLDER_ORIGENS), {
       target: { value: window.location.origin },
     });
     await act(async () => {
