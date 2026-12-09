@@ -6,12 +6,12 @@
    "src/pages (170)"
   ],
   "componentes": [
-   "src/components (1157)",
+   "src/components (1162)",
    "src/pages (180)",
    "src/contexts (5)"
   ],
   "hooks": [
-   "src/hooks (512)",
+   "src/hooks (516)",
    "src/components (12)",
    "src/contexts (6)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (353)",
+   "co-localizado (*.test) (366)",
    "tests/ (59)",
    "outro (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 8,
  "extensao_componentes": [
-  ".tsx (1344)"
+  ".tsx (1349)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(admin): da entrada no Acesso Rapido para as regras de comissao (#1162)",
-   "fix(a11y): devolve o valor ao progresso, resgata o ci:full e a acessibilidade presa na 1107 (#1156)",
-   "feat(orders): liga as trilhas de acompanhamento do pedido que ficaram orfas (#1154)",
-   "feat(conversational): cria tarefa a partir do proximo passo da reuniao (#1155)",
-   "feat(lead-routing): liga exclusao de regras de roteamento que ficou orfa (#1149)"
+   "fix(territorios): limpa residuo de teste em public.territories (#1091)",
+   "fix(territorios): venda vinda de orcamento nasce com territory_id (#1092)",
+   "feat: admin/gestor cadastra, edita e apaga ligas na tela (#1098)",
+   "feat: admin cria escuderias e gerencia os carros de cada uma (#1099)",
+   "feat: admin configura os prêmios da Roda da Sorte na tela (#1101)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

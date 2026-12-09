@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 779,
+ "migrations": 783,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -1521,6 +1521,13 @@
    "quando": "before",
    "evento": "update",
    "tabela": "portfolio_settings",
+   "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "update_prize_wheel_prizes_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "prize_wheel_prizes",
    "funcao": "update_updated_at_column"
   },
   {
@@ -29043,6 +29050,24 @@
    "rls": true,
    "policies": [
     {
+     "nome": "Admin ou gestor apaga liga vazia",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Admin ou gestor cadastra liga",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Admin ou gestor edita liga",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Anyone can read leagues",
      "comando": "select",
      "para": "authenticated",
@@ -29068,7 +29093,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -34776,6 +34801,127 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "prize_wheel_prizes": {
+   "colunas": {
+    "color": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'#3B82F6'",
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "is_active": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "label": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "prize_type": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "prize_value": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "probability": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "10",
+     "ref": null
+    },
+    "sort_order": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Admin gerencia premios da roleta",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Autenticado le premios da roleta",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_prize_wheel_prizes_ativos",
+     "colunas": "sort_order, created_at, id",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261214130000_premios_da_roleta_configuraveis.sql",
+   "colunas_types": {
+    "color": "string",
+    "created_at": "string",
+    "id": "string",
+    "is_active": "boolean",
+    "label": "string",
+    "prize_type": "string",
+    "prize_value": "number",
+    "probability": "number",
+    "sort_order": "number",
+    "updated_at": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 2,
+   "usada_em_edges": [],
+   "triggers": [
+    "update_prize_wheel_prizes_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
   "prize_wheel_spins": {
    "colunas": {
     "id": {
@@ -38542,7 +38688,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "process-race-event",
     "start-race-season"
@@ -39421,7 +39567,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 8,
+   "usada_no_front": 9,
    "usada_em_edges": [
     "process-race-event",
     "start-race-season"
@@ -39510,7 +39656,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -39615,7 +39761,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_race_teams_updated_at"
@@ -40273,7 +40419,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -43114,7 +43260,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 72,
+   "usada_no_front": 73,
    "usada_em_edges": [
     "access-denied-alerts",
     "activity-goal-alerts",
@@ -50708,11 +50854,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "territory_history": {
    "colunas": {

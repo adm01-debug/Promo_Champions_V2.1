@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 532,
+ "total": 536,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -5152,10 +5152,11 @@
    "arquivo": "src/hooks/gamification/useLeagues.ts",
    "hooks_exportados": [
     "useJoinLeague",
+    "useLeagueCatalog",
     "useLeagueEnrollment",
     "useLeagues"
    ],
-   "linhas": 213,
+   "linhas": 259,
    "dominio": "hooks/gamification",
    "tabelas": [
     "league_members",
@@ -5171,8 +5172,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/competitive/GerenciarLigas.tsx",
     "src/components/competitive/LeagueSystem.tsx",
     "src/components/gamification/LeagueCard.tsx"
    ],
@@ -5203,14 +5205,70 @@
    "coberto_por_testes": 0
   },
   {
-   "arquivo": "src/hooks/gamification/usePrizeWheel.ts",
+   "arquivo": "src/hooks/gamification/useManageLeagues.ts",
    "hooks_exportados": [
-    "usePrizeWheel"
+    "useCreateLeague",
+    "useDeleteLeague",
+    "useUpdateLeague"
+   ],
+   "linhas": 71,
+   "dominio": "hooks/gamification",
+   "tabelas": [
+    "leagues"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useInvalidarLigas",
+    "useMutation",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/competitive/GerenciarLigas.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/gamification/useManagePrizeWheel.ts",
+   "hooks_exportados": [
+    "useCreatePrize",
+    "useDeletePrize",
+    "usePrizeWheelCatalog",
+    "useUpdatePrize"
    ],
    "linhas": 105,
    "dominio": "hooks/gamification",
    "tabelas": [
+    "prize_wheel_prizes"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useInvalidarPremios",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/competitive/GerenciarPremios.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/gamification/usePrizeWheel.ts",
+   "hooks_exportados": [
+    "usePrizeWheel",
+    "usePrizeWheelPrizes"
+   ],
+   "linhas": 153,
+   "dominio": "hooks/gamification",
+   "tabelas": [
     "available_spins",
+    "prize_wheel_prizes",
     "prize_wheel_spins"
    ],
    "rpcs": [
@@ -5227,7 +5285,7 @@
    "usado_por_arquivos": [
     "src/components/competitive/PrizeWheel.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/gamification/useSalespersonXP.ts",
@@ -5964,6 +6022,41 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/race/useManageRaceTeams.ts",
+   "hooks_exportados": [
+    "useAddRaceTeamMember",
+    "useCreateRaceTeam",
+    "useDeleteRaceTeam",
+    "useRaceCarOptions",
+    "useRaceSeasonOptions",
+    "useRemoveRaceTeamMember",
+    "useUpdateRaceTeam"
+   ],
+   "linhas": 162,
+   "dominio": "hooks/race",
+   "tabelas": [
+    "race_cars",
+    "race_seasons",
+    "race_team_members",
+    "race_teams",
+    "salespeople"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useInvalidarEscuderias",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/race/admin/EscuderiasAdmin.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/race/useMonthlyChampion.ts",
    "hooks_exportados": [
     "useMonthlyChampion"
@@ -6641,9 +6734,10 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/components/race/TeamLeaderboard.tsx"
+    "src/components/race/TeamLeaderboard.tsx",
+    "src/components/race/admin/EscuderiasAdmin.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -7847,6 +7941,29 @@
     "src/components/competitive/CompetitiveTVDashboard.tsx",
     "src/components/competitive/StreakIndicator.tsx",
     "src/components/competitive/StreakTracker.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/sales/useTerritoryOptions.ts",
+   "hooks_exportados": [
+    "useTerritoryOptions"
+   ],
+   "linhas": 29,
+   "dominio": "hooks/sales",
+   "tabelas": [
+    "territories"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/sales/CreateSaleDialog.tsx",
+    "src/components/sales/territorioDaVenda.ts"
    ],
    "coberto_por_testes": 0
   },
@@ -11370,7 +11487,7 @@
    "hooks_exportados": [
     "useSavedFilters"
    ],
-   "linhas": 135,
+   "linhas": 141,
    "dominio": "hooks",
    "tabelas": [
     "saved_filters"
@@ -12168,13 +12285,15 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 44,
+   "usado_por": 46,
    "usado_por_arquivos": [
     "src/components/assistant/SalesAssistantChat.tsx",
     "src/components/auth/ProtectedRoute.tsx",
     "src/components/cadences/EnrollCadenceDialog.tsx",
     "src/components/command/CommandPalette.tsx",
     "src/components/competitive/BattleArena.tsx",
+    "src/components/competitive/LeagueSystem.tsx",
+    "src/components/competitive/PrizeWheel.tsx",
     "src/components/conversational/CoachingActionsList.tsx",
     "src/components/dashboard/DevKpiDebugPanel.tsx",
     "src/components/dashboard/IntegrationStatusPanel.tsx",
@@ -12197,9 +12316,7 @@
     "src/components/tasks/CreateTaskDialog.tsx",
     "src/components/win-loss/WebhookDeadLetterPanel.tsx",
     "src/components/winloss/LossCoachingPanel.tsx",
-    "src/hooks/dashboard/useDashboardRedirect.ts",
-    "src/hooks/sales/useSalesRealtime.ts",
-    "src/hooks/useSDRAlertNotifications.ts"
+    "src/hooks/dashboard/useDashboardRedirect.ts"
    ],
    "coberto_por_testes": 1
   },

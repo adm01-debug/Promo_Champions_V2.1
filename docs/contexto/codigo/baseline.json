@@ -2,11 +2,51 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "13de340c229155791602fd51c73a16f73181c23b",
+  "commit": "48465b70ba9418e27bac9e8686471814d8ba898e",
   "branch": "main",
-  "data_commit": "2026-12-08T19:53:30-03:00",
+  "data_commit": "2026-12-08T20:02:01-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "48465b7",
+    "data": "2026-12-08",
+    "assunto": "fix(territorios): limpa residuo de teste em public.territories (#1091)"
+   },
+   {
+    "sha": "22e453f",
+    "data": "2026-12-08",
+    "assunto": "fix(territorios): venda vinda de orcamento nasce com territory_id (#1092)"
+   },
+   {
+    "sha": "521fa0b",
+    "data": "2026-12-08",
+    "assunto": "feat: admin/gestor cadastra, edita e apaga ligas na tela (#1098)"
+   },
+   {
+    "sha": "7f385d5",
+    "data": "2026-12-08",
+    "assunto": "feat: admin cria escuderias e gerencia os carros de cada uma (#1099)"
+   },
+   {
+    "sha": "00c7840",
+    "data": "2026-12-08",
+    "assunto": "feat: admin configura os prêmios da Roda da Sorte na tela (#1101)"
+   },
+   {
+    "sha": "0aa0316",
+    "data": "2026-12-08",
+    "assunto": "feat: renomear filtro salvo direto no chip (#1103)"
+   },
+   {
+    "sha": "aa3908e",
+    "data": "2026-12-08",
+    "assunto": "feat: aba Bloqueios no Sync V4 Inbound (rate_limit_logs do webhook de orçamentos) (#1104)"
+   },
+   {
+    "sha": "72e79e5",
+    "data": "2026-12-08",
+    "assunto": "feat(vendas): venda nasce com territorio vinculado (#1089)"
+   },
    {
     "sha": "13de340",
     "data": "2026-12-08",
@@ -91,49 +131,9 @@
     "sha": "548d9e0",
     "data": "2026-12-07",
     "assunto": "chore: inventario do estado real [auto] (#1144)"
-   },
-   {
-    "sha": "f2d591b",
-    "data": "2026-12-07",
-    "assunto": "chore(deps): bump aws-actions/configure-aws-credentials (#1122)"
-   },
-   {
-    "sha": "330f3bb",
-    "data": "2026-12-07",
-    "assunto": "chore(deps): bump astral-sh/setup-uv (#1121)"
-   },
-   {
-    "sha": "91f45d4",
-    "data": "2026-12-07",
-    "assunto": "feat(vendas): venda aprovada vai para o Promo Finance (#1079)"
-   },
-   {
-    "sha": "3b75ac2",
-    "data": "2026-12-07",
-    "assunto": "fix: follow-up e closer deixam de mentir quando a leitura falha + soft-delete no audit canonico (#1034 #1057 #1062) (#10"
-   },
-   {
-    "sha": "a98317b",
-    "data": "2026-12-07",
-    "assunto": "feat: resgata 12 telas e RPCs sem chamador do agente claude (carga validada) (#1020)"
-   },
-   {
-    "sha": "6a9b714",
-    "data": "2026-12-07",
-    "assunto": "feat(crm): motivo de perda com a lista do dono e obrigatorio no pipeline e no Rejeitar (#1081)"
-   },
-   {
-    "sha": "240137c",
-    "data": "2026-12-06",
-    "assunto": "feat: segundo lote de telas do agente claude - 13 recursos que estavam sem PR (#1078)"
-   },
-   {
-    "sha": "d509ab0",
-    "data": "2026-12-06",
-    "assunto": "fix(types): remove o bloco graphql_public, que nao existe mais no projeto (#992)"
    }
   ],
-  "arquivos_mudados_7d": 741,
+  "arquivos_mudados_7d": 764,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -153,31 +153,31 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 81
-   },
-   {
-    "pasta": "src/components/analytics",
     "mudancas": 78
    },
    {
+    "pasta": "src/components/analytics",
+    "mudancas": 76
+   },
+   {
     "pasta": "src/components/win-loss",
-    "mudancas": 68
+    "mudancas": 67
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 65
-   },
-   {
-    "pasta": "src/components/deal-intelligence",
-    "mudancas": 54
+    "mudancas": 64
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 51
+    "mudancas": 63
+   },
+   {
+    "pasta": "src/components/deal-intelligence",
+    "mudancas": 53
    },
    {
     "pasta": "src/components/pipeline",
-    "mudancas": 51
+    "mudancas": 50
    },
    {
     "pasta": "src/hooks/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": "package-lock.json",
@@ -208,10 +208,6 @@
    {
     "arquivo": "package.json",
     "mudancas": 17
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 11
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -228,6 +224,10 @@
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 9
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 8
    },
    {
     "arquivo": "src/routes/lazyPages.ts",
@@ -250,10 +250,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/pipeline/PipelineBoard.tsx",
-    "mudancas": 6
-   },
-   {
     "arquivo": ".github/workflows/db-backup.yml",
     "mudancas": 5
    },
@@ -266,7 +262,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/components/customer-success/CustomerSuccess360Hub.tsx",
+    "arquivo": "src/components/pipeline/PipelineBoard.tsx",
     "mudancas": 5
    },
    {
@@ -296,6 +292,10 @@
    {
     "arquivo": "docs/DECISOES_PENDENTES_DO_DONO.md",
     "mudancas": 4
+   },
+   {
+    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4163,
-  "arquivos_codigo": 2976,
-  "linhas_codigo": 495520,
+  "arquivos_total": 4195,
+  "arquivos_codigo": 3004,
+  "linhas_codigo": 499544,
   "rotas": 176,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 172,
   "modulos": 188,
-  "componentes": 1344,
-  "hooks": 532,
+  "componentes": 1349,
+  "hooks": 536,
   "edge_functions": 180,
-  "tabelas": 426,
-  "migrations": 779,
+  "tabelas": 427,
+  "migrations": 783,
   "cron_jobs": 63,
-  "testes": 455,
+  "testes": 468,
   "workflows": 32,
   "scripts": 80,
   "docs_md": 256
@@ -603,8 +603,8 @@
    "linhas": 167
   },
   "src/components": {
-   "arquivos": 1379,
-   "linhas": 211928
+   "arquivos": 1402,
+   "linhas": 215359
   },
   "src/config": {
    "arquivos": 7,
@@ -619,12 +619,12 @@
    "linhas": 781
   },
   "src/hooks": {
-   "arquivos": 651,
-   "linhas": 77802
+   "arquivos": 656,
+   "linhas": 78341
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27063
+   "linhas": 27103
   },
   "src/lib": {
    "arquivos": 90,
@@ -636,7 +636,7 @@
   },
   "src/pages": {
    "arquivos": 219,
-   "linhas": 50622
+   "linhas": 50633
   },
   "src/routes": {
    "arquivos": 5,
@@ -652,7 +652,7 @@
   },
   "src/types": {
    "arquivos": 4,
-   "linhas": 401
+   "linhas": 404
   },
   "src/utils": {
    "arquivos": 6,
@@ -690,7 +690,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26670
+   "linhas": 26710
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -795,7 +795,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 9,
-  "arquivos_acima_500_linhas": 78
+  "arquivos_acima_500_linhas": 79
  },
  "todos": [
   {

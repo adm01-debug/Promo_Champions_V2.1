@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1344,
+ "total": 1349,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -632,6 +632,22 @@
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/BloqueiosWebhookOrcamentos.tsx",
+   "exports": [
+    "BloqueiosWebhookOrcamentos"
+   ],
+   "export_default": null,
+   "linhas": 91,
+   "dominio": "components/admin",
+   "hooks_locais": [],
+   "tabelas": [
+    "rate_limit_logs"
+   ],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -4723,6 +4739,44 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/competitive/GerenciarLigas.tsx",
+   "exports": [
+    "GerenciarLigas"
+   ],
+   "export_default": null,
+   "linhas": 312,
+   "dominio": "components/competitive",
+   "hooks_locais": [
+    "useCreateLeague",
+    "useDeleteLeague",
+    "useLeagueCatalog",
+    "useUpdateLeague"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/competitive/GerenciarPremios.tsx",
+   "exports": [
+    "GerenciarPremios"
+   ],
+   "export_default": null,
+   "linhas": 387,
+   "dominio": "components/competitive",
+   "hooks_locais": [
+    "useCreatePrize",
+    "useDeletePrize",
+    "usePrizeWheelCatalog",
+    "useUpdatePrize"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/competitive/HeadToHead.tsx",
    "exports": [
     "HeadToHead"
@@ -4758,12 +4812,13 @@
     "LeagueSystem"
    ],
    "export_default": null,
-   "linhas": 242,
+   "linhas": 247,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useJoinLeague",
     "useLeagueEnrollment",
-    "useLeagues"
+    "useLeagues",
+    "useUserRoles"
    ],
    "tabelas": [],
    "edges": [],
@@ -4826,10 +4881,12 @@
     "PrizeWheel"
    ],
    "export_default": null,
-   "linhas": 214,
+   "linhas": 247,
    "dominio": "components/competitive",
    "hooks_locais": [
-    "usePrizeWheel"
+    "usePrizeWheel",
+    "usePrizeWheelPrizes",
+    "useUserRoles"
    ],
    "tabelas": [],
    "edges": [],
@@ -8442,12 +8499,26 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/filters/RenomearFiltroSalvo.tsx",
+   "exports": [
+    "RenomearFiltroSalvo"
+   ],
+   "export_default": null,
+   "linhas": 69,
+   "dominio": "components/filters",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/filters/SavedFiltersBar.tsx",
    "exports": [
     "SavedFiltersBar"
    ],
    "export_default": null,
-   "linhas": 117,
+   "linhas": 125,
    "dominio": "components/filters",
    "hooks_locais": [
     "useSavedFilters"
@@ -11585,6 +11656,29 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/race/admin/EscuderiasAdmin.tsx",
+   "exports": [
+    "EscuderiasAdmin"
+   ],
+   "export_default": null,
+   "linhas": 544,
+   "dominio": "components/race",
+   "hooks_locais": [
+    "useAddRaceTeamMember",
+    "useCreateRaceTeam",
+    "useDeleteRaceTeam",
+    "useRaceCarOptions",
+    "useRaceSeasonOptions",
+    "useRaceTeams",
+    "useRemoveRaceTeamMember",
+    "useUpdateRaceTeam"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/race/admin/GarageAdminTable.tsx",
    "exports": [
     "GarageAdminTable"
@@ -14263,7 +14357,7 @@
     "CreateSaleDialog"
    ],
    "export_default": null,
-   "linhas": 428,
+   "linhas": 500,
    "dominio": "components/sales",
    "hooks_locais": [
     "useCelebration",
@@ -14272,7 +14366,8 @@
     "useFormGuard",
     "useProductRecommendations",
     "useProducts",
-    "useSalespeople"
+    "useSalespeople",
+    "useTerritoryOptions"
    ],
    "tabelas": [],
    "edges": [],
@@ -16380,7 +16475,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 30,
+   "usado_por": 33,
    "orfao": false
   },
   {
@@ -16443,7 +16538,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 576,
+   "usado_por": 580,
    "orfao": false
   },
   {
@@ -16477,7 +16572,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 587,
+   "usado_por": 591,
    "orfao": false
   },
   {
@@ -16509,7 +16604,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 744,
+   "usado_por": 747,
    "orfao": false
   },
   {
@@ -16580,7 +16675,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 133,
+   "usado_por": 136,
    "orfao": false
   },
   {
@@ -16651,7 +16746,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 205,
+   "usado_por": 209,
    "orfao": false
   },
   {
@@ -16665,7 +16760,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 156,
+   "usado_por": 159,
    "orfao": false
   },
   {
@@ -16715,7 +16810,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 26,
+   "usado_por": 27,
    "orfao": false
   },
   {
@@ -16805,7 +16900,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 147,
+   "usado_por": 150,
    "orfao": false
   },
   {
@@ -16896,7 +16991,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 342,
+   "usado_por": 343,
    "orfao": false
   },
   {
@@ -16924,7 +17019,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 68,
+   "usado_por": 69,
    "orfao": false
   },
   {
@@ -18678,7 +18773,7 @@
     "AdminQuoteSyncInboundPage"
    ],
    "export_default": "AdminQuoteSyncInboundPage",
-   "linhas": 343,
+   "linhas": 349,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -18747,7 +18842,7 @@
     "RaceArenaAdmin"
    ],
    "export_default": "RaceArenaAdmin",
-   "linhas": 90,
+   "linhas": 95,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useRaceViewTelemetry"

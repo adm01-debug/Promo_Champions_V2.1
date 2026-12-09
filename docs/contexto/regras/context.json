@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "13de340c229155791602fd51c73a16f73181c23b",
+  "sha": "48465b70ba9418e27bac9e8686471814d8ba898e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-08 23:19 UTC",
-  "files_total": 4168,
-  "code_files": 3781,
-  "code_lines": 540359
+  "generated_at": "2026-12-09 00:15 UTC",
+  "files_total": 4200,
+  "code_files": 3813,
+  "code_lines": 545048
  },
  "version": "1.3.2",
- "facts_hash": "e212b78a82fbeae7",
+ "facts_hash": "0cfd3bca9e930069",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -436,9 +436,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1551,
-   ".ts": 1340,
-   ".sql": 805,
+   ".tsx": 1562,
+   ".ts": 1357,
+   ".sql": 809,
    ".mjs": 75,
    ".js": 6,
    ".py": 5,
@@ -32834,6 +32834,86 @@
     "comment": "Fila de entrega de vendas aprovadas do Promo Champions ao Promo Finance (edge sales-dispatch).",
     "origin": "migration"
    },
+   "prize_wheel_prizes": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+     },
+     {
+      "name": "label",
+      "type": "text NOT NULL CHECK (char_length(btrim(label)) BETWEEN 1 AND 40)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+     },
+     {
+      "name": "prize_type",
+      "type": "text NOT NULL CHECK (prize_type IN ('xp', 'power_up', 'badge'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+     },
+     {
+      "name": "prize_value",
+      "type": "integer NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+     },
+     {
+      "name": "color",
+      "type": "text NOT NULL DEFAULT '#3B82F6' CHECK (color ~ '^#[0-9a-fA-F]{6}$')",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+     },
+     {
+      "name": "probability",
+      "type": "integer NOT NULL DEFAULT 10 CHECK (probability BETWEEN 0 AND 100)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+     },
+     {
+      "name": "is_active",
+      "type": "boolean NOT NULL DEFAULT true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+     },
+     {
+      "name": "sort_order",
+      "type": "integer NOT NULL DEFAULT 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+     }
+    ],
+    "constraints": [
+     "CONSTRAINT prize_wheel_prizes_value_range CHECK ( (prize_type = 'xp' AND prize_value BETWEEN 1 AND 5000) OR (prize_type = 'power_up' AND prize_value BETWEEN 2 AND 5) OR (prize_type = 'badge' AND prize_value = 1) )"
+    ],
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "pii_probe_leads": {
     "columns": [
      {
@@ -33936,6 +34016,56 @@
     "using": "public.is_admin_or_manager(auth.uid())",
     "check": "",
     "src": "supabase/migrations/20261211120000_sales_outbox_para_finance.sql"
+   },
+   {
+    "name": "Admin ou gestor cadastra liga",
+    "table": "leagues",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.is_admin_or_manager(auth.uid())",
+    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+   },
+   {
+    "name": "Admin ou gestor edita liga",
+    "table": "leagues",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid())",
+    "check": "public.is_admin_or_manager(auth.uid())",
+    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+   },
+   {
+    "name": "Admin ou gestor apaga liga vazia",
+    "table": "leagues",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid()) AND NOT EXISTS ( SELECT 1 FROM public.league_members m WHERE m.league_id = leagues.id )",
+    "check": "",
+    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+   },
+   {
+    "name": "Autenticado le premios da roleta",
+    "table": "prize_wheel_prizes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "name": "Admin gerencia premios da roleta",
+    "table": "prize_wheel_prizes",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin'::public.app_role)",
+    "check": "public.has_role(auth.uid(), 'admin'::public.app_role)",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
    },
    {
     "name": "Deny all access to _internal_secrets",
@@ -44353,6 +44483,15 @@
     "src": "supabase/migrations/20261211160000_soft_delete_usa_audit_canonico.sql"
    },
    {
+    "name": "update_prize_wheel_prizes_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "prize_wheel_prizes",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "account_contacts",
@@ -54024,6 +54163,19 @@
      "vencidas"
     ]
    },
+   "indice_do_premio_da_roleta": {
+    "args": "p_label text, p_type text, p_value integer",
+    "returns": "integer",
+    "lang": "sql",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT x.idx FROM ( SELECT p.label, p.prize_type, p.prize_value, (row_number() OVER (ORDER BY p.sort_order, p.created_at, p.id) - 1)::integer AS idx FROM public.prize_wheel_prizes p WHERE p.is_active ) x WHERE x.label = p_label AND x.prize_type = p_type AND x.prize_value = p_value ORDER BY x.idx LIMIT 1;",
+    "raises": [],
+    "tables": [
+     "prize_wheel_prizes"
+    ]
+   },
    "aggregate_sales_stats": {
     "args": "user_id uuid, start_date date, end_date date",
     "returns": "TABLE(total_deals integer, total_value numeric, won_deals integer, won_value numeric, win_rate numeric)",
@@ -61473,6 +61625,14 @@
     "unique": false,
     "where": "WHERE status = 'pending' AND scheduled_at IS NULL",
     "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "name": "idx_prize_wheel_prizes_ativos",
+    "table": "prize_wheel_prizes",
+    "columns": "sort_order, created_at, id",
+    "unique": false,
+    "where": "WHERE is_active",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
    },
    {
     "name": "account_plans_account_id_key",
@@ -69867,8 +70027,12 @@
    "supabase/migrations/20261212120000_revoke_anon_nucleo_de_negocio.sql",
    "supabase/migrations/20261212140000_revoke_anon_segredos_configuracao.sql",
    "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql",
+   "supabase/migrations/20261214090000_limpa_territorios_de_residuo_de_teste.sql",
+   "supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql",
    "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql",
+   "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql",
    "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql",
+   "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
@@ -70313,6 +70477,7 @@
    "webhook_outbox": "enabled",
    "internal_edge_job_allowlist": "enabled",
    "sales_outbox": "enabled",
+   "prize_wheel_prizes": "enabled",
    "ab_tests": "enabled",
    "experiment_assignments": "enabled",
    "experiment_variants": "enabled",
@@ -76489,6 +76654,46 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prize_wheel_prizes",
+    "objkind": "table",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "prize_wheel_prizes",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.indice_do_premio_da_roleta",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "spin_prize_wheel",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "spin_prize_wheel",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
    },
    {
     "kind": "grant",
@@ -97863,7 +98068,7 @@
      "get_auto_paused_count",
      "process_lead_intent_event"
     ],
-    "deps_count": 80
+    "deps_count": 82
    },
    {
     "path": "",
@@ -98538,6 +98743,7 @@
      "league_members",
      "leagues",
      "performance_bets",
+     "prize_wheel_prizes",
      "prize_wheel_spins",
      "progressive_goals",
      "race_badges",
@@ -98569,7 +98775,7 @@
      "spin_prize_wheel",
      "sync_challenge_progress"
     ],
-    "deps_count": 100
+    "deps_count": 107
    },
    {
     "path": "/assistente",
@@ -100001,6 +100207,7 @@
      "salespeople",
      "saved_filters",
      "teams",
+     "territories",
      "user_roles",
      "whatsapp_conversations"
     ],
@@ -100018,7 +100225,7 @@
      "merge_clients",
      "update_own_sale"
     ],
-    "deps_count": 87
+    "deps_count": 91
    },
    {
     "path": "/vendedor/:id",
@@ -106599,7 +106806,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1379,
+  "components_count": 1402,
   "hooks": [
    {
     "name": "useContacts",
@@ -108222,6 +108429,10 @@
     "file": "src/hooks/gamification/useIncrementGoalProgress.ts"
    },
    {
+    "name": "useLeagueCatalog",
+    "file": "src/hooks/gamification/useLeagues.ts"
+   },
+   {
     "name": "useLeagues",
     "file": "src/hooks/gamification/useLeagues.ts"
    },
@@ -108236,6 +108447,38 @@
    {
     "name": "useLevelUpCelebration",
     "file": "src/hooks/gamification/useLevelUpCelebration.ts"
+   },
+   {
+    "name": "useCreateLeague",
+    "file": "src/hooks/gamification/useManageLeagues.ts"
+   },
+   {
+    "name": "useUpdateLeague",
+    "file": "src/hooks/gamification/useManageLeagues.ts"
+   },
+   {
+    "name": "useDeleteLeague",
+    "file": "src/hooks/gamification/useManageLeagues.ts"
+   },
+   {
+    "name": "usePrizeWheelCatalog",
+    "file": "src/hooks/gamification/useManagePrizeWheel.ts"
+   },
+   {
+    "name": "useCreatePrize",
+    "file": "src/hooks/gamification/useManagePrizeWheel.ts"
+   },
+   {
+    "name": "useUpdatePrize",
+    "file": "src/hooks/gamification/useManagePrizeWheel.ts"
+   },
+   {
+    "name": "useDeletePrize",
+    "file": "src/hooks/gamification/useManagePrizeWheel.ts"
+   },
+   {
+    "name": "usePrizeWheelPrizes",
+    "file": "src/hooks/gamification/usePrizeWheel.ts"
    },
    {
     "name": "usePrizeWheel",
@@ -108448,6 +108691,34 @@
    {
     "name": "useLeaderTakeoverDetector",
     "file": "src/hooks/race/useLeaderTakeoverDetector.ts"
+   },
+   {
+    "name": "useRaceSeasonOptions",
+    "file": "src/hooks/race/useManageRaceTeams.ts"
+   },
+   {
+    "name": "useRaceCarOptions",
+    "file": "src/hooks/race/useManageRaceTeams.ts"
+   },
+   {
+    "name": "useCreateRaceTeam",
+    "file": "src/hooks/race/useManageRaceTeams.ts"
+   },
+   {
+    "name": "useUpdateRaceTeam",
+    "file": "src/hooks/race/useManageRaceTeams.ts"
+   },
+   {
+    "name": "useDeleteRaceTeam",
+    "file": "src/hooks/race/useManageRaceTeams.ts"
+   },
+   {
+    "name": "useAddRaceTeamMember",
+    "file": "src/hooks/race/useManageRaceTeams.ts"
+   },
+   {
+    "name": "useRemoveRaceTeamMember",
+    "file": "src/hooks/race/useManageRaceTeams.ts"
    },
    {
     "name": "useMonthlyChampion",
@@ -108920,6 +109191,10 @@
    {
     "name": "useSalespersonPreferences",
     "file": "src/hooks/sales/useSalespersonPreferences.ts"
+   },
+   {
+    "name": "useTerritoryOptions",
+    "file": "src/hooks/sales/useTerritoryOptions.ts"
    },
    {
     "name": "useUpdateOwnSale",
@@ -110888,8 +111163,8 @@
   },
   {
    "module": "src/components",
-   "files": 1379,
-   "lines": 211927,
+   "files": 1402,
+   "lines": 215358,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -110934,6 +111209,7 @@
     "race_events",
     "race_overlay_telemetry",
     "race_seasons",
+    "rate_limit_logs",
     "role_permissions",
     "sales",
     "sales_enablement_assets",
@@ -111000,8 +111276,8 @@
     "AutomationRulesPanel.tsx: AutomationRulesPanel",
     "AwardActions.tsx: AwardRowActions, AwardDestructiveDialogs",
     "BackendAutomationMonitor.tsx: BackendAutomationMonitor",
-    "DeletedRecordsPanel.tsx: DeletedRecordsPanel",
-    "ExternalDBSettings.tsx: ExternalDBSettings"
+    "BloqueiosWebhookOrcamentos.tsx: BloqueiosWebhookOrcamentos",
+    "DeletedRecordsPanel.tsx: DeletedRecordsPanel"
    ],
    "docs": [
     "JsonbPiiScanPanel.tsx: JsonbPiiScanPanel — varredura de PII em campos livres (JSONB) para o fluxo LGPD do titular. Consome a RPC `anonymize_jsonb_pii`, que existia no banco sem nenhuma tela. Fluxo obrigatório: prévia (p_dry_run=true) → confirmação → aplicar (p_dry_run=false). O botão de aplicar só aparece depois de uma pr …",
@@ -111100,6 +111376,8 @@
     "src/components/admin/AutomationRulesPanel.tsx",
     "src/components/admin/AwardActions.tsx",
     "src/components/admin/BackendAutomationMonitor.tsx",
+    "src/components/admin/BloqueiosWebhookOrcamentos.test.tsx",
+    "src/components/admin/BloqueiosWebhookOrcamentos.tsx",
     "src/components/admin/DeletedRecordsPanel.test.tsx",
     "src/components/admin/DeletedRecordsPanel.tsx",
     "src/components/admin/ExternalDBSettings.tsx",
@@ -111116,6 +111394,8 @@
     "src/components/admin/SellerMapPanel.test.tsx",
     "src/components/admin/SellerMapPanel.tsx",
     "src/components/admin/SemanticReindexPanel.tsx",
+    "src/components/admin/bloqueiosWebhook.test.ts",
+    "src/components/admin/bloqueiosWebhook.ts",
     "src/components/admin/filasTravadas.test.ts",
     "src/components/admin/filasTravadas.ts",
     "src/components/admin/churn/ChurnHistoryChart.tsx",
@@ -111130,11 +111410,7 @@
     "src/components/admin/connections/CredentialsSourceFilterContext.tsx",
     "src/components/admin/connections/CronAlertBreakdownChart.tsx",
     "src/components/admin/connections/CronAlertMetricsPanel.tsx",
-    "src/components/admin/connections/CronJobsPanel.tsx",
-    "src/components/admin/connections/DbRollbackRatePanel.tsx",
-    "src/components/admin/connections/DeadLetterIngestPanel.tsx",
-    "src/components/admin/connections/EdgeRetryEventsPanel.tsx",
-    "src/components/admin/connections/EdgeRetryThresholdCard.tsx"
+    "src/components/admin/connections/CronJobsPanel.tsx"
    ]
   },
   {
@@ -111226,8 +111502,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 651,
-   "lines": 77802,
+   "files": 656,
+   "lines": 78341,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -111395,6 +111671,7 @@
     "portfolio_settings",
     "price_alerts",
     "price_history",
+    "prize_wheel_prizes",
     "prize_wheel_spins",
     "products",
     "progressive_goals",
@@ -111479,6 +111756,7 @@
     "team_closers",
     "team_custom_fields",
     "teams",
+    "territories",
     "territory_history",
     "twilio_call_sessions",
     "user_app_settings",
@@ -111889,7 +112167,7 @@
   {
    "module": "src/pages",
    "files": 219,
-   "lines": 50622,
+   "lines": 50633,
    "tables": [
     "achievements",
     "activities",
@@ -112241,7 +112519,7 @@
   {
    "module": "src/types",
    "files": 4,
-   "lines": 401,
+   "lines": 404,
    "tables": [],
    "exports": [
     "bi.ts: SalespersonPerformanceData, BIGestorData, BIVendedorData",
@@ -112672,8 +112950,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 779,
-   "lines": 68492,
+   "files": 783,
+   "lines": 69197,
    "tables": [
     "user_permissions_cache"
    ],
@@ -115015,7 +115293,17 @@
    },
    "leagues": {
     "select": [
-     "src/hooks/gamification/useLeagues.ts"
+     "src/hooks/gamification/useLeagues.ts",
+     "src/hooks/gamification/useManageLeagues.ts"
+    ],
+    "insert": [
+     "src/hooks/gamification/useManageLeagues.ts"
+    ],
+    "update": [
+     "src/hooks/gamification/useManageLeagues.ts"
+    ],
+    "delete": [
+     "src/hooks/gamification/useManageLeagues.ts"
     ]
    },
    "literal": {
@@ -115420,6 +115708,21 @@
      "src/hooks/usePriceHistory.ts"
     ]
    },
+   "prize_wheel_prizes": {
+    "select": [
+     "src/hooks/gamification/useManagePrizeWheel.ts",
+     "src/hooks/gamification/usePrizeWheel.ts"
+    ],
+    "insert": [
+     "src/hooks/gamification/useManagePrizeWheel.ts"
+    ],
+    "update": [
+     "src/hooks/gamification/useManagePrizeWheel.ts"
+    ],
+    "delete": [
+     "src/hooks/gamification/useManagePrizeWheel.ts"
+    ]
+   },
    "prize_wheel_spins": {
     "select": [
      "src/hooks/gamification/usePrizeWheel.ts"
@@ -115687,6 +115990,7 @@
      "scripts/seed-race-cars.ts",
      "src/components/profile/MyRaceCarMiniCard.tsx",
      "src/components/race/admin/GarageAdminTable.tsx",
+     "src/hooks/race/useManageRaceTeams.ts",
      "src/hooks/race/useMyRaceCar.ts",
      "supabase/functions/process-race-event/index.ts",
      "supabase/functions/start-race-season/index.ts"
@@ -115782,6 +116086,7 @@
      "src/components/race/admin/SeasonsManagerTable.tsx",
      "src/hooks/race/useChampionsHistory.ts",
      "src/hooks/race/useGhostCar.ts",
+     "src/hooks/race/useManageRaceTeams.ts",
      "src/hooks/race/useMonthlyChampion.ts",
      "src/hooks/race/useMyCareer.ts",
      "src/hooks/race/useRaceSeason.ts",
@@ -115809,13 +116114,30 @@
     ]
    },
    "race_team_members": {
+    "insert": [
+     "src/hooks/race/useManageRaceTeams.ts"
+    ],
+    "delete": [
+     "src/hooks/race/useManageRaceTeams.ts"
+    ],
     "select": [
+     "src/hooks/race/useManageRaceTeams.ts",
      "src/hooks/race/useRaceTeams.ts"
     ]
    },
    "race_teams": {
+    "insert": [
+     "src/hooks/race/useManageRaceTeams.ts"
+    ],
     "select": [
+     "src/hooks/race/useManageRaceTeams.ts",
      "src/hooks/race/useRaceTeams.ts"
+    ],
+    "update": [
+     "src/hooks/race/useManageRaceTeams.ts"
+    ],
+    "delete": [
+     "src/hooks/race/useManageRaceTeams.ts"
     ]
    },
    "race_unlocks": {
@@ -115844,6 +116166,7 @@
    },
    "rate_limit_logs": {
     "select": [
+     "src/components/admin/BloqueiosWebhookOrcamentos.tsx",
      "src/hooks/useRateLimit.ts",
      "src/hooks/useSecurityMonitoring.ts"
     ]
@@ -116301,6 +116624,7 @@
      "src/hooks/gamification/useGamifiedProfile.ts",
      "src/hooks/gamification/useLeagues.ts",
      "src/hooks/notifications/useAlerts.ts",
+     "src/hooks/race/useManageRaceTeams.ts",
      "src/hooks/race/useMyRaceCar.ts",
      "src/hooks/race/useRaceViewTelemetry.ts",
      "src/hooks/sales/useSalesRealtime.ts",
@@ -117015,6 +117339,11 @@
     "update": [
      "src/hooks/useTeams.ts",
      "src/lib/supabase/typed-payloads.ts"
+    ]
+   },
+   "territories": {
+    "select": [
+     "src/hooks/sales/useTerritoryOptions.ts"
     ]
    },
    "territory_history": {
@@ -118472,7 +118801,12 @@
     "updated_at"
    ],
    "leagues": [
-    "id"
+    "demotion_slots",
+    "icon",
+    "id",
+    "name",
+    "promotion_slots",
+    "tier"
    ],
    "login_alerts": [
     "acknowledged",
@@ -118656,6 +118990,16 @@
    "price_alerts": [
     "id",
     "is_read"
+   ],
+   "prize_wheel_prizes": [
+    "color",
+    "id",
+    "is_active",
+    "label",
+    "prize_type",
+    "prize_value",
+    "probability",
+    "sort_order"
    ],
    "prize_wheel_spins": [
     "salesperson_id"
@@ -118860,6 +119204,7 @@
    ],
    "race_team_members": [
     "car_id",
+    "id",
     "team_id"
    ],
    "race_teams": [
@@ -118885,7 +119230,10 @@
    "rate_limit_logs": [
     "action",
     "blocked",
-    "created_at"
+    "created_at",
+    "id",
+    "identifier",
+    "request_count"
    ],
    "rate_limit_settings": [
     "id"
@@ -119351,6 +119699,10 @@
     "team_id"
    ],
    "teams": [
+    "id",
+    "name"
+   ],
+   "territories": [
     "id",
     "name"
    ],
@@ -121873,7 +122225,6 @@
    "slow_query_alerts",
    "sms_verification_codes",
    "status_transitions",
-   "territories",
    "user_2fa",
    "user_2fa_backup_codes",
    "user_2fa_log",
@@ -122111,7 +122462,7 @@
     "file": "src/components/sales/CreateSaleDialog.tsx",
     "name": "saleSchema",
     "kind": "object",
-    "body": "{ client_id: z.string().optional(), client_name: z.string().trim().min(1, 'Nome do cliente é obrigatório'), product_id: z.string().optional(), product_name: z.string().trim().min(1, 'Produto é obrigatório'), amount: z .string() .min(1, 'Valor é obrigatório') .refine(val => { const num = parseFloat(val); return !isNaN(num) && num > 0; }, 'Valor deve ser maior que zero'), sdr_id: z.string().optional(), closer_id: z.string().optional(), is_first_sale: z.boolean(), source: z.string(), }",
+    "body": "{ client_id: z.string().optional(), client_name: z.string().trim().min(1, 'Nome do cliente é obrigatório'), product_id: z.string().optional(), product_name: z.string().trim().min(1, 'Produto é obrigatório'), amount: z .string() .min(1, 'Valor é obrigatório') .refine(val => { const num = parseFloat(val); return !isNaN(num) && num > 0; }, 'Valor deve ser maior que zero'), sdr_id: z.string().optional(), closer_id: z.string().optional(), is_first_sale: z.boolean(), source: z.string(), territory_id: z.string().optional(), }",
     "refines": [
      "Valor deve ser maior que zero"
     ],
@@ -122368,6 +122719,26 @@
     "rules": "type=number, min=15, max=240, step=15"
    },
    {
+    "file": "src/components/competitive/GerenciarLigas.tsx",
+    "field": "liga-nome",
+    "rules": "max"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.tsx",
+    "field": "liga-icone",
+    "rules": "max"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.tsx",
+    "field": "premio-nome",
+    "rules": "max"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.tsx",
+    "field": "premio-valor",
+    "rules": "disabled=lim.min === lim.max"
+   },
+   {
     "file": "src/components/competitive/RegistrarAvancoMetaDialog.tsx",
     "field": "avanco-meta",
     "rules": "type=number, min=AVANCO_MINIMO, max=AVANCO_MAXIMO"
@@ -122445,6 +122816,16 @@
    {
     "file": "src/components/race/CarCustomizer.tsx",
     "field": "car-nick",
+    "rules": "max"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.tsx",
+    "field": "esc-nome",
+    "rules": "max"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.tsx",
+    "field": "esc-emoji",
     "rules": "max"
    },
    {
@@ -122628,6 +123009,21 @@
     "file": "src/components/competitive/ArenaCategoryHub.tsx",
     "name": "ArenaCategoryId",
     "values": "all | ranking | competitions | profile | broadcast | tools"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.ts",
+    "name": "CampoLiga",
+    "values": "name | icon | tier | promotion_slots | demotion_slots"
+   },
+   {
+    "file": "src/components/competitive/premioForm.ts",
+    "name": "TipoPremio",
+    "values": "xp | power_up | badge"
+   },
+   {
+    "file": "src/components/competitive/premioForm.ts",
+    "name": "CampoPremio",
+    "values": "label | prize_value | color | probability | is_active"
    },
    {
     "file": "src/components/conversation-intelligence/conversationHelpers.ts",
@@ -122853,6 +123249,11 @@
     "file": "src/components/race/raceColors.ts",
     "name": "LiveryPattern",
     "values": "solid | stripes | flames | checkers | dots | pride-rainbow | pride-rainbow-diagonal | pride-trans | pride-bi"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.ts",
+    "name": "CampoEscuderia",
+    "values": "name | emoji | color_primary | color_secondary"
    },
    {
     "file": "src/components/reporting/scheduledReportHelpers.ts",
@@ -124367,6 +124768,22 @@
     "msg": "Usuário não identificado"
    },
    {
+    "file": "src/components/competitive/GerenciarLigas.tsx",
+    "msg": "Não foi possível apagar a liga"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.tsx",
+    "msg": "Não foi possível salvar a liga"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.tsx",
+    "msg": "Não foi possível apagar o prêmio"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.tsx",
+    "msg": "Não foi possível salvar o prêmio"
+   },
+   {
     "file": "src/components/competitive/LeagueSystem.tsx",
     "msg": "Não foi possível entrar na liga"
    },
@@ -124569,6 +124986,22 @@
    {
     "file": "src/components/race/SeasonRecapCard.tsx",
     "msg": "Cópia para clipboard não suportada neste navegador."
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.tsx",
+    "msg": "Não foi possível adicionar o carro"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.tsx",
+    "msg": "Não foi possível apagar a escuderia"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.tsx",
+    "msg": "Não foi possível remover o carro"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.tsx",
+    "msg": "Não foi possível salvar a escuderia"
    },
    {
     "file": "src/components/race/admin/SeasonRulesPanel.tsx",
@@ -125408,6 +125841,10 @@
    },
    {
     "file": "src/hooks/useSavedFilters.ts",
+    "msg": "Filtro não encontrado ou sem permissão"
+   },
+   {
+    "file": "src/hooks/useSavedFilters.ts",
     "msg": "Não autenticado"
    },
    {
@@ -126187,8 +126624,12 @@
     "msg": "Você já participa de uma liga."
    },
    {
+    "file": "src/hooks/gamification/useManageLeagues.ts",
+    "msg": "Não foi possível apagar: a liga tem vendedores inscritos ou você não tem permissão."
+   },
+   {
     "file": "src/hooks/gamification/usePrizeWheel.ts",
-    "msg": "A roleta retornou um prêmio inválido"
+    "msg": "A roleta foi atualizada durante o giro. Veja o resultado no histórico."
    },
    {
     "file": "src/hooks/gamification/usePrizeWheel.ts",
@@ -128479,6 +128920,10 @@
    {
     "file": "supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql",
     "value": "admin"
+   },
+   {
+    "file": "supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql",
+    "value": "admin"
    }
   ],
   "comments": [
@@ -128537,6 +128982,10 @@
    {
     "file": "src/components/admin/AdminFilasTravadas.tsx",
     "text": "* Painel das entregas que o sistema deve ao mundo de fora."
+   },
+   {
+    "file": "src/components/admin/BloqueiosWebhookOrcamentos.tsx",
+    "text": "Lê `rate_limit_logs` (RLS: só admin/gestor), que é onde `_shared/rate-limit.ts`"
    },
    {
     "file": "src/components/admin/PlatformDiagnosticsPanel.tsx",
@@ -128645,6 +129094,10 @@
    {
     "file": "src/components/dashboard/salesForecast.ts",
     "text": "(probabilidade 1) e cancelled, inflando a projeção com negócio já fechado."
+   },
+   {
+    "file": "src/components/filters/nomeDoFiltro.ts",
+    "text": "passa do limite ou não mudou nada (nesses casos não há o que salvar)."
    },
    {
     "file": "src/components/gamification/StreakWidget.tsx",
@@ -128793,6 +129246,10 @@
    {
     "file": "src/components/race/raceTrackHelpers.ts",
     "text": "---------- Parser mínimo + amostragem De Casteljau ----------"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.ts",
+    "text": "NÃO impede um carro de estar em duas equipes da mesma temporada: essa regra é"
    },
    {
     "file": "src/components/race/track/TrackAsphalt.tsx",
@@ -129083,6 +129540,10 @@
     "text": "retorno de `.select('id')`: sem isso, salvar sem permissão aparecia como"
    },
    {
+    "file": "src/hooks/useSavedFilters.ts",
+    "text": "RLS que nega o UPDATE devolve 0 linhas sem erro: não pode virar \"atualizado\"."
+   },
+   {
     "file": "src/hooks/useSessionManagement.ts",
     "text": "Atualizar atividade da sessão — throttle: no máximo 1x a cada 10s"
    },
@@ -129241,6 +129702,10 @@
    {
     "file": "src/hooks/forecast/useScenarioBaseline.ts",
     "text": "* Ganhas / (ganhas + perdidas) em %, ou null sem negócio fechado. */"
+   },
+   {
+    "file": "src/hooks/gamification/useLeagues.ts",
+    "text": "* Vendedores inscritos: liga com gente não pode ser apagada (o banco recusa). */"
    },
    {
     "file": "src/hooks/gamification/useWeeklyChallenges.ts",
@@ -146149,6 +146614,61 @@
     "rule": "constraint sales_outbox_order_event_key UNIQUE (order_id, event)"
    },
    {
+    "table": "prize_wheel_prizes",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "prize_wheel_prizes",
+    "column": "label",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "prize_wheel_prizes",
+    "column": "prize_type",
+    "rule": "obrigatório; CHECK prize_type IN ('xp', 'power_up', 'badge')"
+   },
+   {
+    "table": "prize_wheel_prizes",
+    "column": "prize_value",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "prize_wheel_prizes",
+    "column": "color",
+    "rule": "default '#3B82F6'; CHECK color ~ '^#[0-9a-fA-F]{6}$'"
+   },
+   {
+    "table": "prize_wheel_prizes",
+    "column": "probability",
+    "rule": "default 10; CHECK probability BETWEEN 0 AND 100"
+   },
+   {
+    "table": "prize_wheel_prizes",
+    "column": "is_active",
+    "rule": "default true"
+   },
+   {
+    "table": "prize_wheel_prizes",
+    "column": "sort_order",
+    "rule": "default 0"
+   },
+   {
+    "table": "prize_wheel_prizes",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "prize_wheel_prizes",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "prize_wheel_prizes",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT prize_wheel_prizes_value_range CHECK ( (prize_type = 'xp' AND prize_value BETWEEN 1 AND 5000) OR (prize_type = 'power_up' AND prize_value BETWEEN 2 AND 5) OR (prize_type = 'badge' AND prize_value = 1) )"
+   },
+   {
     "table": "pii_probe_leads",
     "column": "id",
     "rule": "PK; default gen_random_uuid()"
@@ -146164,6 +146684,16 @@
     "file": "src/components/activities/ActivityHeatmap.tsx",
     "name": "HEATMAP_DAYS",
     "value": "35"
+   },
+   {
+    "file": "src/components/admin/BloqueiosWebhookOrcamentos.tsx",
+    "name": "JANELA_HORAS",
+    "value": "24"
+   },
+   {
+    "file": "src/components/admin/bloqueiosWebhook.ts",
+    "name": "ACAO_DO_WEBHOOK_DE_ORCAMENTOS",
+    "value": "'receive-quote-sync'"
    },
    {
     "file": "src/components/admin/connections/DbRollbackRatePanel.tsx",
@@ -146236,6 +146766,36 @@
     "value": "500"
    },
    {
+    "file": "src/components/competitive/ligaForm.ts",
+    "name": "TIER_MIN",
+    "value": "1"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.ts",
+    "name": "TIER_MAX",
+    "value": "5"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.ts",
+    "name": "VAGAS_MAX",
+    "value": "20"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.ts",
+    "name": "NOME_MAX",
+    "value": "40"
+   },
+   {
+    "file": "src/components/competitive/premioForm.ts",
+    "name": "NOME_MAX",
+    "value": "40"
+   },
+   {
+    "file": "src/components/competitive/premioForm.ts",
+    "name": "PESO_MAX",
+    "value": "100"
+   },
+   {
     "file": "src/components/conversational/CallRecordingUploader.tsx",
     "name": "MAX_BYTES",
     "value": "50"
@@ -146254,6 +146814,11 @@
     "file": "src/components/email/RecoveryRateCard.tsx",
     "name": "WINDOW_DAYS",
     "value": "90"
+   },
+   {
+    "file": "src/components/filters/nomeDoFiltro.ts",
+    "name": "NOME_DO_FILTRO_MAX",
+    "value": "60"
    },
    {
     "file": "src/components/lead-routing/CapacityDashboard.tsx",
@@ -146316,6 +146881,16 @@
     "value": "40"
    },
    {
+    "file": "src/components/race/admin/escuderias.ts",
+    "name": "NOME_MAX",
+    "value": "40"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.ts",
+    "name": "EMOJI_MAX",
+    "value": "8"
+   },
+   {
     "file": "src/components/race/track/TrackAsphalt.tsx",
     "name": "TRACK_WIDTH",
     "value": "72"
@@ -146369,6 +146944,11 @@
     "file": "src/components/race/track/TrackTireMarks.tsx",
     "name": "FADE_MS",
     "value": "1500"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.ts",
+    "name": "SEM_TERRITORIO",
+    "value": "'__sem_territorio__'"
    },
    {
     "file": "src/components/sales/cadence/EliteCadenceAnalytics.tsx",
@@ -146659,6 +147239,11 @@
     "file": "src/hooks/gamification/useIncrementGoalProgress.ts",
     "name": "AVANCO_MAXIMO",
     "value": "100"
+   },
+   {
+    "file": "src/hooks/gamification/useManageLeagues.ts",
+    "name": "COR_PADRAO",
+    "value": "'#6366f1'"
    },
    {
     "file": "src/hooks/nlq/useNLQ.ts",
@@ -148914,6 +149499,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/competitive/premioForm.ts",
+    "field": "tipo",
+    "value": "xp",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/competitive/premioForm.ts",
+    "field": "tipo",
+    "value": "power_up",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/conversational/CoachingActionsList.tsx",
     "field": "status",
     "value": "accepted",
@@ -150915,6 +151512,12 @@
     "file": "src/components/race/raceTrackHelpers.ts",
     "field": "type",
     "value": "finale",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.tsx",
+    "field": "status",
+    "value": "active",
     "kind": "compara"
    },
    {
@@ -153634,48 +154237,6 @@
     "field": "status",
     "value": "completed",
     "kind": "filtra"
-   },
-   {
-    "file": "src/hooks/gamification/usePrizeWheel.ts",
-    "field": "type",
-    "value": "xp",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/hooks/gamification/usePrizeWheel.ts",
-    "field": "type",
-    "value": "xp",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/hooks/gamification/usePrizeWheel.ts",
-    "field": "type",
-    "value": "xp",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/hooks/gamification/usePrizeWheel.ts",
-    "field": "type",
-    "value": "power_up",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/hooks/gamification/usePrizeWheel.ts",
-    "field": "type",
-    "value": "badge",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/hooks/gamification/usePrizeWheel.ts",
-    "field": "type",
-    "value": "xp",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/hooks/gamification/usePrizeWheel.ts",
-    "field": "type",
-    "value": "xp",
-    "kind": "escreve"
    },
    {
     "file": "src/hooks/multichannel/useOutboundMessages.ts",
@@ -161912,6 +162473,24 @@
     "body": "if (!priceHistory || priceHistory.length === 0) return null; return ( <Card className=\"glass border-border/40\"> <CardHeader> <CardTitle className=\"text-section-title flex items-center gap-2\"> <History className=\"h-5 w-5\" /> Histórico Recente de Preços </CardTitle> <CardDescription>Últimas alterações de preço dos fornecedores</CardDescription> </CardHeader> <CardContent> <Table> <TableHeader> <TableRow> <TableHead>Produto</TableHead> <TableHead>Fornecedor</TableHead> <TableHead className=\"text-ri …"
    },
    {
+    "file": "src/components/competitive/ligaForm.ts",
+    "name": "validarLiga",
+    "params": "valores: LigaFormValores, existentes: readonly LigaExistente[], editandoId: string | null",
+    "body": "const erros: ErrosLiga = {}; const name = valores.name.trim(); if (!name) { erros.name = 'Informe o nome da liga'; } else if (name.length > NOME_MAX) { erros.name = `Use no máximo ${NOME_MAX} caracteres`; } else if ( existentes.some( l => l.id !== editandoId && l.name.trim().toLowerCase() === name.toLowerCase() ) ) { erros.name = 'Já existe uma liga com esse nome'; } const icon = valores.icon.trim(); if (!icon) { erros.icon = 'Informe um ícone (um emoji)'; } else if (Array.from(icon).length > IC …"
+   },
+   {
+    "file": "src/components/competitive/premioForm.ts",
+    "name": "valorPadraoDoTipo",
+    "params": "tipo: TipoPremio",
+    "body": "return String(tipo === 'xp' ? 50 : tipo === 'power_up' ? 2 : 1);"
+   },
+   {
+    "file": "src/components/competitive/premioForm.ts",
+    "name": "validarPremio",
+    "params": "v: PremioFormValores, existentes: readonly PremioExistente[], editandoId: string | null",
+    "body": "const erros: ErrosPremio = {}; const label = v.label.trim(); if (!label) erros.label = 'Informe o nome do prêmio'; else if (label.length > NOME_MAX) erros.label = `Use no máximo ${NOME_MAX} caracteres`; else if ( existentes.some( p => p.id !== editandoId && p.label.trim().toLowerCase() === label.toLowerCase() ) ) { erros.label = 'Já existe um prêmio com esse nome'; } const lim = LIMITES[v.prize_type]; const valor = lerInteiro(v.prize_value); if (valor === null || valor < lim.min || valor > lim.m …"
+   },
+   {
     "file": "src/components/conversational/coaching/ScorecardDimensionsBar.tsx",
     "name": "ScorecardDimensionsBar",
     "params": "{ talk, questions, objections, sentiment, moments, }: Props",
@@ -162036,6 +162615,12 @@
     "name": "applyPreset",
     "params": "preset: 'volume' | 'qualidade' | 'equilibrado'",
     "body": "const p = PRESETS[roleType][preset]; setRules( ROLE_METRICS[roleType].map(mc => ({ metric_code: mc, weight: p[mc]?.weight ?? 1, points_per_unit: p[mc]?.points_per_unit ?? 1, label: METRIC_LABELS[mc].label, })) );"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.ts",
+    "name": "validarEscuderia",
+    "params": "valores: EscuderiaValores, existentes: readonly { id: string; name: string }[], editandoId: string | null",
+    "body": "const erros: ErrosEscuderia = {}; const name = valores.name.trim(); if (!name) { erros.name = 'Informe o nome da escuderia'; } else if (name.length > NOME_MAX) { erros.name = `Use no máximo ${NOME_MAX} caracteres`; } else if ( existentes.some( t => t.id !== editandoId && t.name.trim().toLowerCase() === name.toLowerCase() ) ) { erros.name = 'Já existe uma escuderia com esse nome nesta temporada'; } const emoji = valores.emoji.trim(); if (Array.from(emoji).length > EMOJI_MAX) { erros.emoji = `Use …"
    },
    {
     "file": "src/components/ranking/RankingPositionBanner.tsx",
@@ -163834,6 +164419,10 @@
     "line": "(endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)"
    },
    {
+    "file": "src/hooks/sales/useTerritoryOptions.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
     "file": "src/hooks/scoring/useLeadScoreExplanation.ts",
     "line": "const STALE_MS = 1000 * 60 * 60 * 6; // 6h"
    },
@@ -164796,6 +165385,10 @@
    {
     "file": "supabase/migrations/20261209010000_mfa_sms_entrega_real.sql",
     "line": "VALUES (auth.uid(), v_phone, v_code, now() + interval '10 minutes');"
+   },
+   {
+    "file": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
+    "line": "now() + interval '1 hour', 'prize_wheel'"
    }
   ],
   "percents": [
@@ -166934,6 +167527,22 @@
     "name": "leva à supressão de e-mails"
    },
    {
+    "file": "src/components/admin/BloqueiosWebhookOrcamentos.test.tsx",
+    "name": "BloqueiosWebhookOrcamentos"
+   },
+   {
+    "file": "src/components/admin/BloqueiosWebhookOrcamentos.test.tsx",
+    "name": "mostra estado vazio e filtra pela ação e por bloqueado"
+   },
+   {
+    "file": "src/components/admin/BloqueiosWebhookOrcamentos.test.tsx",
+    "name": "agrupa por IP com a contagem"
+   },
+   {
+    "file": "src/components/admin/BloqueiosWebhookOrcamentos.test.tsx",
+    "name": "avisa quando a consulta falha"
+   },
+   {
     "file": "src/components/admin/DeletedRecordsPanel.test.tsx",
     "name": "DeletedRecordsPanel"
    },
@@ -167052,6 +167661,26 @@
    {
     "file": "src/components/admin/SellerMapPanel.test.tsx",
     "name": "mostra o erro de carregamento"
+   },
+   {
+    "file": "src/components/admin/bloqueiosWebhook.test.ts",
+    "name": "agruparPorIp"
+   },
+   {
+    "file": "src/components/admin/bloqueiosWebhook.test.ts",
+    "name": "conta por IP, ordena pelo mais barulhento e guarda o último horário"
+   },
+   {
+    "file": "src/components/admin/bloqueiosWebhook.test.ts",
+    "name": "desempata pelo mais recente e aceita lista vazia"
+   },
+   {
+    "file": "src/components/admin/bloqueiosWebhook.test.ts",
+    "name": "rotuloDoIp"
+   },
+   {
+    "file": "src/components/admin/bloqueiosWebhook.test.ts",
+    "name": "troca unknown por texto legível"
    },
    {
     "file": "src/components/admin/filasTravadas.test.ts",
@@ -167678,6 +168307,86 @@
     "name": "mostra erro com ação de tentar novamente"
    },
    {
+    "file": "src/components/competitive/GerenciarLigas.test.tsx",
+    "name": "GerenciarLigas"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.test.tsx",
+    "name": "sem ligas mostra o estado vazio e permite cadastrar"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.test.tsx",
+    "name": "mostra erro de carregamento"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.test.tsx",
+    "name": "cadastra uma liga com os dados do formulário"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.test.tsx",
+    "name": "não salva formulário inválido e mostra o erro do campo"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.test.tsx",
+    "name": "mostra toast com a causa quando o banco recusa"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.test.tsx",
+    "name": "edita a liga existente mantendo o nível dela"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.test.tsx",
+    "name": "liga com vendedores inscritos não pode ser apagada"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.test.tsx",
+    "name": "apaga liga vazia só depois de confirmar"
+   },
+   {
+    "file": "src/components/competitive/GerenciarLigas.test.tsx",
+    "name": "com os cinco níveis ocupados não oferece nova liga"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.test.tsx",
+    "name": "GerenciarPremios"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.test.tsx",
+    "name": "lista os prêmios com a chance real de cada ativo e marca os inativos"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.test.tsx",
+    "name": "sem prêmios avisa que a roda não gira"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.test.tsx",
+    "name": "mostra erro de carregamento"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.test.tsx",
+    "name": "cadastra prêmio novo na próxima posição da roda"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.test.tsx",
+    "name": "recusa XP acima do limite e nome repetido sem chamar o banco"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.test.tsx",
+    "name": "mostra a causa quando o banco recusa"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.test.tsx",
+    "name": "edita um prêmio mantendo o próprio nome"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.test.tsx",
+    "name": "não deixa a roda sem prêmio sorteável (peso 0 no único ativo)"
+   },
+   {
+    "file": "src/components/competitive/GerenciarPremios.test.tsx",
+    "name": "o último prêmio ativo não pode ser apagado; os demais, só depois de confirmar"
+   },
+   {
     "file": "src/components/competitive/ImprovementPlan.test.tsx",
     "name": "ImprovementPlan — rodape do roadmap"
    },
@@ -167718,6 +168427,34 @@
     "name": "mostra erro quando a consulta falha"
    },
    {
+    "file": "src/components/competitive/LeagueSystem.test.tsx",
+    "name": "admin/gestor vê o painel Gerenciar ligas; vendedor comum não"
+   },
+   {
+    "file": "src/components/competitive/PrizeWheel.test.tsx",
+    "name": "PrizeWheel"
+   },
+   {
+    "file": "src/components/competitive/PrizeWheel.test.tsx",
+    "name": "com prêmios configurados libera o giro ao vendedor com saldo"
+   },
+   {
+    "file": "src/components/competitive/PrizeWheel.test.tsx",
+    "name": "sem prêmios configurados bloqueia o giro e explica"
+   },
+   {
+    "file": "src/components/competitive/PrizeWheel.test.tsx",
+    "name": "enquanto carrega os prêmios não deixa girar nem acusa erro"
+   },
+   {
+    "file": "src/components/competitive/PrizeWheel.test.tsx",
+    "name": "mostra erro quando os prêmios não carregam"
+   },
+   {
+    "file": "src/components/competitive/PrizeWheel.test.tsx",
+    "name": "só o admin vê Configurar prêmios"
+   },
+   {
     "file": "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
     "name": "RegistrarAvancoMetaDialog"
    },
@@ -167736,6 +168473,150 @@
    {
     "file": "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
     "name": "registra o avanço informado"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "tiersLivres"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "lista os níveis sem liga"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "ao editar, o nível da própria liga continua livre"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "sem ligas, todos os cinco níveis estão livres"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "validarLiga"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "aceita liga válida e normaliza o payload"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "exige nome"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "recusa nome repetido sem diferenciar maiúsculas, exceto da própria liga"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "recusa nível já ocupado e nível não escolhido"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "recusa nível fora de 1 a 5"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "recusa vagas inválidas: "
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "aceita zero vagas"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "exige ícone"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "formularioDaLiga"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "converte os números para texto"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "mensagemDeErroDaLiga"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "traduz os códigos do banco"
+   },
+   {
+    "file": "src/components/competitive/ligaForm.test.ts",
+    "name": "repassa a mensagem de erro desconhecido e tem fallback"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "validarPremio"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "aceita e normaliza"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "exige nome e recusa repetido, exceto o próprio"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "recusa valor fora do limite: %s = "
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "aceita os extremos: %s = "
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "badge diz que o valor é sempre 1"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "valida cor e peso"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "roda sorteável"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "rodaGiravel exige um ativo com peso > 0"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "deixariaRodaSemPremio avisa antes de salvar/apagar o último sorteável"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "chance real"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "é peso / soma dos ativos"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "normaliza quando a soma não é 100"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "inativo ou soma zero não tem chance"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "utilitários"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "formularioDoPremio converte e protege tipo desconhecido"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "valorPadraoDoTipo respeita os limites"
+   },
+   {
+    "file": "src/components/competitive/premioForm.test.ts",
+    "name": "mensagemDeErroDoPremio traduz"
    },
    {
     "file": "src/components/competitive/temporada.test.ts",
@@ -168356,6 +169237,30 @@
    {
     "file": "src/components/executive-briefing/BriefingNarrative.test.tsx",
     "name": "continua renderizando o markdown que o briefing realmente usa"
+   },
+   {
+    "file": "src/components/filters/SavedFiltersBar.test.tsx",
+    "name": "SavedFiltersBar — renomear"
+   },
+   {
+    "file": "src/components/filters/SavedFiltersBar.test.tsx",
+    "name": "renomeia o filtro pelo botão do lápis sem aplicar o filtro"
+   },
+   {
+    "file": "src/components/filters/SavedFiltersBar.test.tsx",
+    "name": "clicar no nome continua aplicando o filtro"
+   },
+   {
+    "file": "src/components/filters/nomeDoFiltro.test.ts",
+    "name": "novoNomeDoFiltro"
+   },
+   {
+    "file": "src/components/filters/nomeDoFiltro.test.ts",
+    "name": "apara espaços e devolve o novo nome"
+   },
+   {
+    "file": "src/components/filters/nomeDoFiltro.test.ts",
+    "name": "recusa vazio, igual ao atual e acima do limite"
    },
    {
     "file": "src/components/gamification/decidirCelebracao.test.ts",
@@ -169138,6 +170043,102 @@
     "name": "outros status nao pedem motivo"
    },
    {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "EscuderiasAdmin"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "seleciona a temporada ativa e lista as escuderias dela"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "sem escuderias mostra o estado vazio"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "sem temporada cadastrada orienta e não deixa criar"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "cria escuderia na temporada selecionada"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "não salva sem nome nem com nome repetido"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "mostra a causa quando o banco recusa"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "edita mantendo o próprio nome"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "só apaga depois de confirmar"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "lista os carros da escuderia e remove um"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "Adicionar fica desabilitado até escolher um carro"
+   },
+   {
+    "file": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    "name": "com todos os carros já em equipes avisa que não há carro disponível"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "validarEscuderia"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "aceita e normaliza o nome"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "exige nome"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "recusa nome repetido na temporada, exceto o da própria equipe"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "recusa nome longo demais"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "recusa cor inválida "
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "aceita emoji vazio (coluna é opcional) e recusa emoji longo"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "carrosDisponiveis"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "tira os carros que já estão em alguma equipe da temporada"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "sem equipes, todos estão disponíveis"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "mensagemDeErroDaEscuderia"
+   },
+   {
+    "file": "src/components/race/admin/escuderias.test.ts",
+    "name": "traduz códigos do banco e tem fallback"
+   },
+   {
     "file": "src/components/reporting/EmbedTokenManagerDialog.test.tsx",
     "name": "EmbedTokenManagerDialog — revogar e excluir token"
    },
@@ -169256,6 +170257,62 @@
    {
     "file": "src/components/sales/SaleHUDCard.test.tsx",
     "name": "handles missing AI prediction data gracefully"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "sugerirTerritorio"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "casa pelo nome do produto"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "ignora acento, caixa e espaco em volta"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "cai para a categoria quando o produto nao casa"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "nao inventa territorio quando nada casa"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "nao quebra com lista vazia nem com campos vazios"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "territorioParaGravar"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "manda undefined quando o usuario nao vinculou territorio"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "manda o id quando ha vinculo"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "territorioAposTrocarProduto"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "aplica a sugestao quando nada foi escolhido"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "troca a sugestao antiga pela nova"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "limpa o territorio sugerido quando o novo produto nao casa com nenhum"
+   },
+   {
+    "file": "src/components/sales/territorioDaVenda.test.ts",
+    "name": "respeita a escolha manual do vendedor"
    },
    {
     "file": "src/components/sales/cadence/ApprovalQueue.test.tsx",
@@ -172172,6 +173229,30 @@
    {
     "file": "src/hooks/gamification/useLeagues.test.tsx",
     "name": "traduz violação de unicidade em mensagem legível"
+   },
+   {
+    "file": "src/hooks/gamification/usePrizeWheel.test.ts",
+    "name": "acharPremioSorteado"
+   },
+   {
+    "file": "src/hooks/gamification/usePrizeWheel.test.ts",
+    "name": "usa o índice do servidor quando ele confere com o prêmio"
+   },
+   {
+    "file": "src/hooks/gamification/usePrizeWheel.test.ts",
+    "name": "se a roda mudou, acha o prêmio por rótulo, tipo e valor"
+   },
+   {
+    "file": "src/hooks/gamification/usePrizeWheel.test.ts",
+    "name": "índice nulo (prêmio já fora da roda do servidor) cai na busca por conteúdo"
+   },
+   {
+    "file": "src/hooks/gamification/usePrizeWheel.test.ts",
+    "name": "devolve null quando o prêmio não está na roda carregada"
+   },
+   {
+    "file": "src/hooks/gamification/usePrizeWheel.test.ts",
+    "name": "não aceita índice com prêmio diferente do que o servidor anunciou"
    },
    {
     "file": "src/hooks/gamification/useStreakRanking.test.tsx",
@@ -180296,6 +181377,56 @@
     "using": "public.is_admin_or_manager(auth.uid())",
     "check": "",
     "src": "supabase/migrations/20261211120000_sales_outbox_para_finance.sql"
+   },
+   {
+    "name": "Admin ou gestor cadastra liga",
+    "table": "leagues",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.is_admin_or_manager(auth.uid())",
+    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+   },
+   {
+    "name": "Admin ou gestor edita liga",
+    "table": "leagues",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid())",
+    "check": "public.is_admin_or_manager(auth.uid())",
+    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+   },
+   {
+    "name": "Admin ou gestor apaga liga vazia",
+    "table": "leagues",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_manager(auth.uid()) AND NOT EXISTS ( SELECT 1 FROM public.league_members m WHERE m.league_id = leagues.id )",
+    "check": "",
+    "src": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+   },
+   {
+    "name": "Autenticado le premios da roleta",
+    "table": "prize_wheel_prizes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "name": "Admin gerencia premios da roleta",
+    "table": "prize_wheel_prizes",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin'::public.app_role)",
+    "check": "public.has_role(auth.uid(), 'admin'::public.app_role)",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
    },
    {
     "name": "Deny all access to _internal_secrets",
@@ -190713,6 +191844,15 @@
     "src": "supabase/migrations/20261211160000_soft_delete_usa_audit_canonico.sql"
    },
    {
+    "name": "update_prize_wheel_prizes_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "prize_wheel_prizes",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
     "name": "set_updated_at",
     "when": "BEFORE UPDATE",
     "table": "account_contacts",
@@ -200384,6 +201524,19 @@
      "vencidas"
     ]
    },
+   "indice_do_premio_da_roleta": {
+    "args": "p_label text, p_type text, p_value integer",
+    "returns": "integer",
+    "lang": "sql",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT x.idx FROM ( SELECT p.label, p.prize_type, p.prize_value, (row_number() OVER (ORDER BY p.sort_order, p.created_at, p.id) - 1)::integer AS idx FROM public.prize_wheel_prizes p WHERE p.is_active ) x WHERE x.label = p_label AND x.prize_type = p_type AND x.prize_value = p_value ORDER BY x.idx LIMIT 1;",
+    "raises": [],
+    "tables": [
+     "prize_wheel_prizes"
+    ]
+   },
    "aggregate_sales_stats": {
     "args": "user_id uuid, start_date date, end_date date",
     "returns": "TABLE(total_deals integer, total_value numeric, won_deals integer, won_value numeric, win_rate numeric)",
@@ -201852,6 +203005,10 @@
    }
   },
   "pagination": [
+   {
+    "file": "src/components/admin/BloqueiosWebhookOrcamentos.tsx",
+    "limit": "500"
+   },
    {
     "file": "src/components/admin/QuoteSyncLogsPanel.tsx",
     "limit": "50"
@@ -204787,8 +205944,7 @@
       "escreve:src/components/gamification/CelebrationOverlayProvider.tsx"
      ],
      "xp": [
-      "escreve:src/components/gamification/XPToast.tsx",
-      "escreve:src/hooks/gamification/usePrizeWheel.ts"
+      "escreve:src/components/gamification/XPToast.tsx"
      ],
      "level_up": [
       "compara:src/components/gamification/XPToast.tsx"
@@ -204996,12 +206152,6 @@
      ],
      "streak_30": [
       "escreve:src/hooks/gamification/useDailyStreakAchievements.ts"
-     ],
-     "power_up": [
-      "escreve:src/hooks/gamification/usePrizeWheel.ts"
-     ],
-     "badge": [
-      "escreve:src/hooks/gamification/usePrizeWheel.ts"
      ],
      "stagnant_deal": [
       "escreve:src/hooks/notifications/useAlerts.ts",
@@ -205659,6 +206809,7 @@
       "compara:src/components/portfolio/PortfolioCloserGrid.tsx",
       "compara:src/components/portfolio/PortfolioTable.tsx",
       "compara:src/components/portfolio/PortfolioTableRow.tsx",
+      "compara:src/components/race/admin/EscuderiasAdmin.tsx",
       "compara:src/components/race/admin/SeasonRulesPanel.tsx",
       "compara:src/components/race/admin/SeasonsManagerTable.tsx",
       "compara:src/components/sdr/SDRSequenceOrchestrator.tsx",
@@ -206596,6 +207747,12 @@
      ],
      "neutral": [
       "escreve:src/components/analytics/insightsDeDesempenho.ts"
+     ],
+     "xp": [
+      "compara:src/components/competitive/premioForm.ts"
+     ],
+     "power_up": [
+      "compara:src/components/competitive/premioForm.ts"
      ],
      "trigger": [
       "compara:src/components/workflows/InspetorDeNo.tsx",
@@ -210049,9 +211206,15 @@
     "SELECT": [
      "authenticated: true"
     ],
-    "INSERT": [],
-    "UPDATE": [],
-    "DELETE": []
+    "INSERT": [
+     "authenticated: public.is_admin_or_manager(auth.uid())"
+    ],
+    "UPDATE": [
+     "authenticated: public.is_admin_or_manager(auth.uid())"
+    ],
+    "DELETE": [
+     "authenticated: public.is_admin_or_manager(auth.uid()) AND NOT EXISTS ( SELECT 1 FROM public.league_members m WHERE m.league_id = leagues.id "
+    ]
    },
    "login_alerts": {
     "rls": "enabled",
@@ -210687,6 +211850,22 @@
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
+   },
+   "prize_wheel_prizes": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: true",
+     "authenticated: public.has_role(auth.uid(), 'admin'::public.app_role)"
+    ],
+    "INSERT": [
+     "authenticated: public.has_role(auth.uid(), 'admin'::public.app_role)"
+    ],
+    "UPDATE": [
+     "authenticated: public.has_role(auth.uid(), 'admin'::public.app_role)"
+    ],
+    "DELETE": [
+     "authenticated: public.has_role(auth.uid(), 'admin'::public.app_role)"
+    ]
    },
    "prize_wheel_spins": {
     "rls": "enabled",
@@ -219909,6 +221088,46 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261213090000_cadencia_follow_up_em_horas_uteis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prize_wheel_prizes",
+    "objkind": "table",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "prize_wheel_prizes",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.indice_do_premio_da_roleta",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "spin_prize_wheel",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "spin_prize_wheel",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
    },
    {
     "kind": "grant",
@@ -239375,6 +240594,10 @@
    [
     "geo_blocked_regions",
     "is_active"
+   ],
+   [
+    "prize_wheel_prizes",
+    "is_active"
    ]
   ],
   "audit": {
@@ -240689,6 +241912,10 @@
     "created_at"
    ],
    "sales_outbox": [
+    "created_at",
+    "updated_at"
+   ],
+   "prize_wheel_prizes": [
     "created_at",
     "updated_at"
    ],
@@ -242812,7 +244039,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "404/421 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
+   "405/422 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -246553,6 +247780,52 @@
     "invoke("
    ]
   },
+  "src/components/admin/BloqueiosWebhookOrcamentos.test.tsx": {
+   "path": "src/components/admin/BloqueiosWebhookOrcamentos.test.tsx",
+   "lines": 85,
+   "is_test": true,
+   "tests": [
+    "BloqueiosWebhookOrcamentos",
+    "mostra estado vazio e filtra pela ação e por bloqueado",
+    "agrupa por IP com a contagem",
+    "avisa quando a consulta falha"
+   ]
+  },
+  "src/components/admin/BloqueiosWebhookOrcamentos.tsx": {
+   "path": "src/components/admin/BloqueiosWebhookOrcamentos.tsx",
+   "lines": 91,
+   "exports": [
+    "function BloqueiosWebhookOrcamentos"
+   ],
+   "tables": [
+    {
+     "table": "rate_limit_logs",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "rate_limit_logs": [
+     "action",
+     "blocked",
+     "created_at",
+     "id",
+     "identifier",
+     "request_count"
+    ]
+   },
+   "params": [
+    {
+     "name": "JANELA_HORAS",
+     "value": "24"
+    }
+   ],
+   "rule_comments": [
+    "Lê `rate_limit_logs` (RLS: só admin/gestor), que é onde `_shared/rate-limit.ts`"
+   ],
+   "pagination": [
+    "500"
+   ]
+  },
   "src/components/admin/DeletedRecordsPanel.test.tsx": {
    "path": "src/components/admin/DeletedRecordsPanel.test.tsx",
    "lines": 112,
@@ -246763,6 +248036,35 @@
    "lines": 176,
    "exports": [
     "function SemanticReindexPanel"
+   ]
+  },
+  "src/components/admin/bloqueiosWebhook.test.ts": {
+   "path": "src/components/admin/bloqueiosWebhook.test.ts",
+   "lines": 49,
+   "is_test": true,
+   "tests": [
+    "agruparPorIp",
+    "conta por IP, ordena pelo mais barulhento e guarda o último horário",
+    "desempata pelo mais recente e aceita lista vazia",
+    "rotuloDoIp",
+    "troca unknown por texto legível"
+   ]
+  },
+  "src/components/admin/bloqueiosWebhook.ts": {
+   "path": "src/components/admin/bloqueiosWebhook.ts",
+   "lines": 47,
+   "exports": [
+    "const ACAO_DO_WEBHOOK_DE_ORCAMENTOS",
+    "interface BloqueioRow",
+    "interface BloqueioPorIp",
+    "function agruparPorIp",
+    "function rotuloDoIp"
+   ],
+   "params": [
+    {
+     "name": "ACAO_DO_WEBHOOK_DE_ORCAMENTOS",
+     "value": "'receive-quote-sync'"
+    }
    ]
   },
   "src/components/admin/filasTravadas.test.ts": {
@@ -251332,6 +252634,82 @@
     "transition={{ delay: i * 0.05 }}"
    ]
   },
+  "src/components/competitive/GerenciarLigas.test.tsx": {
+   "path": "src/components/competitive/GerenciarLigas.test.tsx",
+   "lines": 158,
+   "is_test": true,
+   "tests": [
+    "GerenciarLigas",
+    "sem ligas mostra o estado vazio e permite cadastrar",
+    "mostra erro de carregamento",
+    "cadastra uma liga com os dados do formulário",
+    "não salva formulário inválido e mostra o erro do campo",
+    "mostra toast com a causa quando o banco recusa",
+    "edita a liga existente mantendo o nível dela",
+    "liga com vendedores inscritos não pode ser apagada",
+    "apaga liga vazia só depois de confirmar",
+    "com os cinco níveis ocupados não oferece nova liga"
+   ]
+  },
+  "src/components/competitive/GerenciarLigas.tsx": {
+   "path": "src/components/competitive/GerenciarLigas.tsx",
+   "lines": 312,
+   "exports": [
+    "const GerenciarLigas"
+   ],
+   "errors": [
+    "Não foi possível apagar a liga",
+    "Não foi possível salvar a liga"
+   ],
+   "html_constraints": [
+    {
+     "field": "liga-nome",
+     "rules": "max"
+    },
+    {
+     "field": "liga-icone",
+     "rules": "max"
+    }
+   ]
+  },
+  "src/components/competitive/GerenciarPremios.test.tsx": {
+   "path": "src/components/competitive/GerenciarPremios.test.tsx",
+   "lines": 199,
+   "is_test": true,
+   "tests": [
+    "GerenciarPremios",
+    "lista os prêmios com a chance real de cada ativo e marca os inativos",
+    "sem prêmios avisa que a roda não gira",
+    "mostra erro de carregamento",
+    "cadastra prêmio novo na próxima posição da roda",
+    "recusa XP acima do limite e nome repetido sem chamar o banco",
+    "mostra a causa quando o banco recusa",
+    "edita um prêmio mantendo o próprio nome",
+    "não deixa a roda sem prêmio sorteável (peso 0 no único ativo)",
+    "o último prêmio ativo não pode ser apagado; os demais, só depois de confirmar"
+   ]
+  },
+  "src/components/competitive/GerenciarPremios.tsx": {
+   "path": "src/components/competitive/GerenciarPremios.tsx",
+   "lines": 387,
+   "exports": [
+    "const GerenciarPremios"
+   ],
+   "errors": [
+    "Não foi possível apagar o prêmio",
+    "Não foi possível salvar o prêmio"
+   ],
+   "html_constraints": [
+    {
+     "field": "premio-nome",
+     "rules": "max"
+    },
+    {
+     "field": "premio-valor",
+     "rules": "disabled=lim.min === lim.max"
+    }
+   ]
+  },
   "src/components/competitive/HeadToHead.tsx": {
    "path": "src/components/competitive/HeadToHead.tsx",
    "lines": 200,
@@ -251427,7 +252805,7 @@
   },
   "src/components/competitive/LeagueSystem.test.tsx": {
    "path": "src/components/competitive/LeagueSystem.test.tsx",
-   "lines": 146,
+   "lines": 173,
    "is_test": true,
    "tests": [
     "LeagueSystem",
@@ -251437,12 +252815,13 @@
     "mostra toast de erro quando a inscrição falha",
     "lista apenas quem tem inscrição real e não oferece entrar a quem já participa",
     "usuário que não é vendedor não vê o botão de entrar",
-    "mostra erro quando a consulta falha"
+    "mostra erro quando a consulta falha",
+    "admin/gestor vê o painel Gerenciar ligas; vendedor comum não"
    ]
   },
   "src/components/competitive/LeagueSystem.tsx": {
    "path": "src/components/competitive/LeagueSystem.tsx",
-   "lines": 242,
+   "lines": 247,
    "exports": [
     "const LeagueSystem"
    ],
@@ -251533,9 +252912,22 @@
     "const PostVictoryForm"
    ]
   },
+  "src/components/competitive/PrizeWheel.test.tsx": {
+   "path": "src/components/competitive/PrizeWheel.test.tsx",
+   "lines": 92,
+   "is_test": true,
+   "tests": [
+    "PrizeWheel",
+    "com prêmios configurados libera o giro ao vendedor com saldo",
+    "sem prêmios configurados bloqueia o giro e explica",
+    "enquanto carrega os prêmios não deixa girar nem acusa erro",
+    "mostra erro quando os prêmios não carregam",
+    "só o admin vê Configurar prêmios"
+   ]
+  },
   "src/components/competitive/PrizeWheel.tsx": {
    "path": "src/components/competitive/PrizeWheel.tsx",
-   "lines": 214,
+   "lines": 247,
    "exports": [
     "const PrizeWheel"
    ],
@@ -251791,6 +253183,188 @@
   "src/components/competitive/index.ts": {
    "path": "src/components/competitive/index.ts",
    "lines": 27
+  },
+  "src/components/competitive/ligaForm.test.ts": {
+   "path": "src/components/competitive/ligaForm.test.ts",
+   "lines": 131,
+   "is_test": true,
+   "calc_fns": [
+    {
+     "name": "valido",
+     "params": "over: Partial<LigaFormValores> = {}",
+     "body": "...formularioVazio(), name: 'Ouro', tier: 3, ...over,"
+    }
+   ],
+   "tests": [
+    "tiersLivres",
+    "lista os níveis sem liga",
+    "ao editar, o nível da própria liga continua livre",
+    "sem ligas, todos os cinco níveis estão livres",
+    "validarLiga",
+    "aceita liga válida e normaliza o payload",
+    "exige nome",
+    "recusa nome repetido sem diferenciar maiúsculas, exceto da própria liga",
+    "recusa nível já ocupado e nível não escolhido",
+    "recusa nível fora de 1 a 5",
+    "recusa vagas inválidas: ",
+    "aceita zero vagas",
+    "exige ícone",
+    "formularioDaLiga",
+    "converte os números para texto",
+    "mensagemDeErroDaLiga",
+    "traduz os códigos do banco",
+    "repassa a mensagem de erro desconhecido e tem fallback"
+   ]
+  },
+  "src/components/competitive/ligaForm.ts": {
+   "path": "src/components/competitive/ligaForm.ts",
+   "lines": 151,
+   "exports": [
+    "const TIER_MIN",
+    "const TIER_MAX",
+    "const VAGAS_MAX",
+    "const NOME_MAX",
+    "const ICONE_MAX",
+    "interface LigaExistente",
+    "interface LigaFormValores",
+    "interface LigaPayload",
+    "type CampoLiga",
+    "type ErrosLiga",
+    "type ResultadoValidacao",
+    "function formularioVazio",
+    "function formularioDaLiga",
+    "function tiersLivres",
+    "function validarLiga",
+    "function mensagemDeErroDaLiga"
+   ],
+   "enums": [
+    {
+     "name": "CampoLiga",
+     "values": "name | icon | tier | promotion_slots | demotion_slots"
+    }
+   ],
+   "params": [
+    {
+     "name": "TIER_MIN",
+     "value": "1"
+    },
+    {
+     "name": "TIER_MAX",
+     "value": "5"
+    },
+    {
+     "name": "VAGAS_MAX",
+     "value": "20"
+    },
+    {
+     "name": "NOME_MAX",
+     "value": "40"
+    }
+   ],
+   "doc": "Regras do cadastro de liga (public.leagues). Lógica pura, sem React nem Supabase. Os limites espelham o banco: a rotina semanal de promoção (20260512143013_d0ee44c6-25d4-42a1-8f86-4492bda7491c.sql:65-84) acha a próxima liga por `tier + 1` e fixa `tier < 5`, e a migration 20261214120000 impõe UNIQUE( …",
+   "calc_fns": [
+    {
+     "name": "validarLiga",
+     "params": "valores: LigaFormValores, existentes: readonly LigaExistente[], editandoId: string | null",
+     "body": "const erros: ErrosLiga = {}; const name = valores.name.trim(); if (!name) { erros.name = 'Informe o nome da liga'; } else if (name.length > NOME_MAX) { erros.name = `Use no máximo ${NOME_MAX} caracteres`; } else if ( existentes.some( l => l.id !== editandoId && l.name.trim().toLowerCase() === name.toLowerCase() ) ) { erros.name = 'Já existe uma liga com esse nome'; } const icon = valores.icon.trim(); if (!icon) { erros.icon = 'Informe um ícone (um emoji)'; } else if (Array.from(icon).length > IC …"
+    }
+   ]
+  },
+  "src/components/competitive/premioForm.test.ts": {
+   "path": "src/components/competitive/premioForm.test.ts",
+   "lines": 189,
+   "is_test": true,
+   "tests": [
+    "validarPremio",
+    "aceita e normaliza",
+    "exige nome e recusa repetido, exceto o próprio",
+    "recusa valor fora do limite: %s = ",
+    "aceita os extremos: %s = ",
+    "badge diz que o valor é sempre 1",
+    "valida cor e peso",
+    "roda sorteável",
+    "rodaGiravel exige um ativo com peso > 0",
+    "deixariaRodaSemPremio avisa antes de salvar/apagar o último sorteável",
+    "chance real",
+    "é peso / soma dos ativos",
+    "normaliza quando a soma não é 100",
+    "inativo ou soma zero não tem chance",
+    "utilitários",
+    "formularioDoPremio converte e protege tipo desconhecido",
+    "valorPadraoDoTipo respeita os limites",
+    "mensagemDeErroDoPremio traduz"
+   ]
+  },
+  "src/components/competitive/premioForm.ts": {
+   "path": "src/components/competitive/premioForm.ts",
+   "lines": 185,
+   "exports": [
+    "type TipoPremio",
+    "const TIPOS_PREMIO",
+    "const LIMITES",
+    "const NOME_MAX",
+    "const PESO_MAX",
+    "interface PremioExistente",
+    "interface PremioFormValores",
+    "interface PremioPayload",
+    "type CampoPremio",
+    "type ErrosPremio",
+    "type ResultadoValidacao",
+    "function premioVazio",
+    "function formularioDoPremio",
+    "function valorPadraoDoTipo",
+    "function validarPremio",
+    "function rodaGiravel",
+    "function deixariaRodaSemPremio",
+    "function chanceReal",
+    "function somaDosPesosAtivos",
+    "function mensagemDeErroDoPremio"
+   ],
+   "enums": [
+    {
+     "name": "TipoPremio",
+     "values": "xp | power_up | badge"
+    },
+    {
+     "name": "CampoPremio",
+     "values": "label | prize_value | color | probability | is_active"
+    }
+   ],
+   "params": [
+    {
+     "name": "NOME_MAX",
+     "value": "40"
+    },
+    {
+     "name": "PESO_MAX",
+     "value": "100"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "tipo",
+     "value": "xp",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "power_up",
+     "kind": "compara"
+    }
+   ],
+   "doc": "Regras do cadastro de prêmios da roleta (public.prize_wheel_prizes). Lógica pura, sem React nem Supabase. Os limites espelham os CHECK do banco (migration 20261214130000_premios_da_roleta_configuraveis.sql).",
+   "calc_fns": [
+    {
+     "name": "valorPadraoDoTipo",
+     "params": "tipo: TipoPremio",
+     "body": "return String(tipo === 'xp' ? 50 : tipo === 'power_up' ? 2 : 1);"
+    },
+    {
+     "name": "validarPremio",
+     "params": "v: PremioFormValores, existentes: readonly PremioExistente[], editandoId: string | null",
+     "body": "const erros: ErrosPremio = {}; const label = v.label.trim(); if (!label) erros.label = 'Informe o nome do prêmio'; else if (label.length > NOME_MAX) erros.label = `Use no máximo ${NOME_MAX} caracteres`; else if ( existentes.some( p => p.id !== editandoId && p.label.trim().toLowerCase() === label.toLowerCase() ) ) { erros.label = 'Já existe um prêmio com esse nome'; } const lim = LIMITES[v.prize_type]; const valor = lerInteiro(v.prize_value); if (valor === null || valor < lim.min || valor > lim.m …"
+    }
+   ]
   },
   "src/components/competitive/temporada.test.ts": {
    "path": "src/components/competitive/temporada.test.ts",
@@ -255466,11 +257040,55 @@
     }
    ]
   },
+  "src/components/filters/RenomearFiltroSalvo.tsx": {
+   "path": "src/components/filters/RenomearFiltroSalvo.tsx",
+   "lines": 69,
+   "exports": [
+    "function RenomearFiltroSalvo"
+   ]
+  },
+  "src/components/filters/SavedFiltersBar.test.tsx": {
+   "path": "src/components/filters/SavedFiltersBar.test.tsx",
+   "lines": 68,
+   "is_test": true,
+   "tests": [
+    "SavedFiltersBar — renomear",
+    "renomeia o filtro pelo botão do lápis sem aplicar o filtro",
+    "clicar no nome continua aplicando o filtro"
+   ]
+  },
   "src/components/filters/SavedFiltersBar.tsx": {
    "path": "src/components/filters/SavedFiltersBar.tsx",
-   "lines": 117,
+   "lines": 125,
    "exports": [
     "function SavedFiltersBar"
+   ]
+  },
+  "src/components/filters/nomeDoFiltro.test.ts": {
+   "path": "src/components/filters/nomeDoFiltro.test.ts",
+   "lines": 15,
+   "is_test": true,
+   "tests": [
+    "novoNomeDoFiltro",
+    "apara espaços e devolve o novo nome",
+    "recusa vazio, igual ao atual e acima do limite"
+   ]
+  },
+  "src/components/filters/nomeDoFiltro.ts": {
+   "path": "src/components/filters/nomeDoFiltro.ts",
+   "lines": 12,
+   "exports": [
+    "const NOME_DO_FILTRO_MAX",
+    "function novoNomeDoFiltro"
+   ],
+   "params": [
+    {
+     "name": "NOME_DO_FILTRO_MAX",
+     "value": "60"
+    }
+   ],
+   "rule_comments": [
+    "passa do limite ou não mudou nada (nesses casos não há o que salvar)."
    ]
   },
   "src/components/financeiro/CommissionCalculator.tsx": {
@@ -260495,6 +262113,55 @@
     "// para reduzir visualmente a pista em ~25% e dar espaço a paddock/pit lane externos."
    ]
   },
+  "src/components/race/admin/EscuderiasAdmin.test.tsx": {
+   "path": "src/components/race/admin/EscuderiasAdmin.test.tsx",
+   "lines": 204,
+   "is_test": true,
+   "tests": [
+    "EscuderiasAdmin",
+    "seleciona a temporada ativa e lista as escuderias dela",
+    "sem escuderias mostra o estado vazio",
+    "sem temporada cadastrada orienta e não deixa criar",
+    "cria escuderia na temporada selecionada",
+    "não salva sem nome nem com nome repetido",
+    "mostra a causa quando o banco recusa",
+    "edita mantendo o próprio nome",
+    "só apaga depois de confirmar",
+    "lista os carros da escuderia e remove um",
+    "Adicionar fica desabilitado até escolher um carro",
+    "com todos os carros já em equipes avisa que não há carro disponível"
+   ]
+  },
+  "src/components/race/admin/EscuderiasAdmin.tsx": {
+   "path": "src/components/race/admin/EscuderiasAdmin.tsx",
+   "lines": 544,
+   "exports": [
+    "function EscuderiasAdmin"
+   ],
+   "errors": [
+    "Não foi possível adicionar o carro",
+    "Não foi possível apagar a escuderia",
+    "Não foi possível remover o carro",
+    "Não foi possível salvar a escuderia"
+   ],
+   "html_constraints": [
+    {
+     "field": "esc-nome",
+     "rules": "max"
+    },
+    {
+     "field": "esc-emoji",
+     "rules": "max"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "active",
+     "kind": "compara"
+    }
+   ]
+  },
   "src/components/race/admin/GarageAdminTable.tsx": {
    "path": "src/components/race/admin/GarageAdminTable.tsx",
    "lines": 106,
@@ -260664,6 +262331,75 @@
      "field": "status",
      "value": "active",
      "kind": "compara"
+    }
+   ]
+  },
+  "src/components/race/admin/escuderias.test.ts": {
+   "path": "src/components/race/admin/escuderias.test.ts",
+   "lines": 79,
+   "is_test": true,
+   "calc_fns": [
+    {
+     "name": "valida",
+     "params": "over: Partial<EscuderiaValores> = {}",
+     "body": "...escuderiaVazia(), name: 'Ferrari', ...over,"
+    }
+   ],
+   "tests": [
+    "validarEscuderia",
+    "aceita e normaliza o nome",
+    "exige nome",
+    "recusa nome repetido na temporada, exceto o da própria equipe",
+    "recusa nome longo demais",
+    "recusa cor inválida ",
+    "aceita emoji vazio (coluna é opcional) e recusa emoji longo",
+    "carrosDisponiveis",
+    "tira os carros que já estão em alguma equipe da temporada",
+    "sem equipes, todos estão disponíveis",
+    "mensagemDeErroDaEscuderia",
+    "traduz códigos do banco e tem fallback"
+   ]
+  },
+  "src/components/race/admin/escuderias.ts": {
+   "path": "src/components/race/admin/escuderias.ts",
+   "lines": 90,
+   "exports": [
+    "const NOME_MAX",
+    "const EMOJI_MAX",
+    "interface EscuderiaValores",
+    "type CampoEscuderia",
+    "type ErrosEscuderia",
+    "type ResultadoValidacao",
+    "function escuderiaVazia",
+    "function validarEscuderia",
+    "function carrosDisponiveis",
+    "function mensagemDeErroDaEscuderia"
+   ],
+   "enums": [
+    {
+     "name": "CampoEscuderia",
+     "values": "name | emoji | color_primary | color_secondary"
+    }
+   ],
+   "params": [
+    {
+     "name": "NOME_MAX",
+     "value": "40"
+    },
+    {
+     "name": "EMOJI_MAX",
+     "value": "8"
+    }
+   ],
+   "rule_comments": [
+    "NÃO impede um carro de estar em duas equipes da mesma temporada: essa regra é"
+   ],
+   "doc": "Regras do cadastro de escuderias (public.race_teams / race_team_members). Lógica pura, sem React nem Supabase. O banco só garante UNIQUE(season_id, name) nas equipes e UNIQUE(team_id, car_id) nos membros. O índice idx_race_team_members_car_per_season é (car_id, team_id) e NÃO impede um carro de esta …",
+   "calc_fns": [
+    {
+     "name": "validarEscuderia",
+     "params": "valores: EscuderiaValores, existentes: readonly { id: string; name: string }[], editandoId: string | null",
+     "body": "const erros: ErrosEscuderia = {}; const name = valores.name.trim(); if (!name) { erros.name = 'Informe o nome da escuderia'; } else if (name.length > NOME_MAX) { erros.name = `Use no máximo ${NOME_MAX} caracteres`; } else if ( existentes.some( t => t.id !== editandoId && t.name.trim().toLowerCase() === name.toLowerCase() ) ) { erros.name = 'Já existe uma escuderia com esse nome nesta temporada'; } const emoji = valores.emoji.trim(); if (Array.from(emoji).length > EMOJI_MAX) { erros.emoji = `Use …"
     }
    ]
   },
@@ -261735,7 +263471,7 @@
   },
   "src/components/sales/CreateSaleDialog.tsx": {
    "path": "src/components/sales/CreateSaleDialog.tsx",
-   "lines": 428,
+   "lines": 500,
    "exports": [
     "const CreateSaleDialog"
    ],
@@ -261743,7 +263479,7 @@
     {
      "name": "saleSchema",
      "kind": "object",
-     "body": "{ client_id: z.string().optional(), client_name: z.string().trim().min(1, 'Nome do cliente é obrigatório'), product_id: z.string().optional(), product_name: z.string().trim().min(1, 'Produto é obrigatório'), amount: z .string() .min(1, 'Valor é obrigatório') .refine(val => { const num = parseFloat(val); return !isNaN(num) && num > 0; }, 'Valor deve ser maior que zero'), sdr_id: z.string().optional(), closer_id: z.string().optional(), is_first_sale: z.boolean(), source: z.string(), }",
+     "body": "{ client_id: z.string().optional(), client_name: z.string().trim().min(1, 'Nome do cliente é obrigatório'), product_id: z.string().optional(), product_name: z.string().trim().min(1, 'Produto é obrigatório'), amount: z .string() .min(1, 'Valor é obrigatório') .refine(val => { const num = parseFloat(val); return !isNaN(num) && num > 0; }, 'Valor deve ser maior que zero'), sdr_id: z.string().optional(), closer_id: z.string().optional(), is_first_sale: z.boolean(), source: z.string(), territory_id: z.string().optional(), }",
      "refines": [
       "Valor deve ser maior que zero"
      ],
@@ -261807,6 +263543,43 @@
    "lines": 67,
    "exports": [
     "function WhatsAppDialog"
+   ]
+  },
+  "src/components/sales/territorioDaVenda.test.ts": {
+   "path": "src/components/sales/territorioDaVenda.test.ts",
+   "lines": 82,
+   "is_test": true,
+   "tests": [
+    "sugerirTerritorio",
+    "casa pelo nome do produto",
+    "ignora acento, caixa e espaco em volta",
+    "cai para a categoria quando o produto nao casa",
+    "nao inventa territorio quando nada casa",
+    "nao quebra com lista vazia nem com campos vazios",
+    "territorioParaGravar",
+    "manda undefined quando o usuario nao vinculou territorio",
+    "manda o id quando ha vinculo",
+    "territorioAposTrocarProduto",
+    "aplica a sugestao quando nada foi escolhido",
+    "troca a sugestao antiga pela nova",
+    "limpa o territorio sugerido quando o novo produto nao casa com nenhum",
+    "respeita a escolha manual do vendedor"
+   ]
+  },
+  "src/components/sales/territorioDaVenda.ts": {
+   "path": "src/components/sales/territorioDaVenda.ts",
+   "lines": 47,
+   "exports": [
+    "const SEM_TERRITORIO",
+    "function sugerirTerritorio",
+    "function territorioParaGravar",
+    "function territorioAposTrocarProduto"
+   ],
+   "params": [
+    {
+     "name": "SEM_TERRITORIO",
+     "value": "'__sem_territorio__'"
+    }
    ]
   },
   "src/components/sales/cadence/ApprovalQueue.test.tsx": {
@@ -272109,7 +273882,7 @@
   },
   "src/hooks/useSavedFilters.ts": {
    "path": "src/hooks/useSavedFilters.ts",
-   "lines": 135,
+   "lines": 141,
    "exports": [
     "function useSavedFilters"
    ],
@@ -272124,7 +273897,7 @@
     },
     {
      "table": "saved_filters",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "saved_filters",
@@ -272142,7 +273915,11 @@
     "Erro ao atualizar filtro",
     "Erro ao excluir filtro",
     "Erro ao salvar filtro",
+    "Filtro não encontrado ou sem permissão",
     "Não autenticado"
+   ],
+   "rule_comments": [
+    "RLS que nega o UPDATE devolve 0 linhas sem erro: não pode virar \"atualizado\"."
    ],
    "hooks": [
     "useSavedFilters"
@@ -282478,15 +284255,22 @@
   },
   "src/hooks/gamification/useLeagues.ts": {
    "path": "src/hooks/gamification/useLeagues.ts",
-   "lines": 213,
+   "lines": 259,
    "exports": [
     "type LeagueTier",
     "const LEAGUE_CONFIG",
+    "const LEAGUE_TIER_NUMBER",
+    "interface LeagueCatalogItem",
+    "function useLeagueCatalog",
     "function useLeagues",
     "function useLeagueEnrollment",
     "function useJoinLeague"
    ],
    "tables": [
+    {
+     "table": "leagues",
+     "op": "select"
+    },
     {
      "table": "salespeople",
      "op": "select"
@@ -282509,15 +284293,20 @@
     }
    ],
    "table_cols": {
+    "leagues": [
+     "demotion_slots",
+     "icon",
+     "id",
+     "name",
+     "promotion_slots",
+     "tier"
+    ],
     "salespeople": [
      "auth_user_id",
      "avatar_url",
      "id",
      "is_active",
      "name"
-    ],
-    "leagues": [
-     "id"
     ]
    },
    "errors": [
@@ -282529,7 +284318,11 @@
      "values": "bronze | silver | gold | diamond | legendary"
     }
    ],
+   "rule_comments": [
+    "* Vendedores inscritos: liga com gente não pode ser apagada (o banco recusa). */"
+   ],
    "hooks": [
+    "useLeagueCatalog",
     "useLeagues",
     "useLeagueEnrollment",
     "useJoinLeague"
@@ -282559,14 +284352,122 @@
     "sendPush"
    ]
   },
-  "src/hooks/gamification/usePrizeWheel.ts": {
-   "path": "src/hooks/gamification/usePrizeWheel.ts",
+  "src/hooks/gamification/useManageLeagues.ts": {
+   "path": "src/hooks/gamification/useManageLeagues.ts",
+   "lines": 71,
+   "exports": [
+    "function useCreateLeague",
+    "function useUpdateLeague",
+    "function useDeleteLeague"
+   ],
+   "tables": [
+    {
+     "table": "leagues",
+     "op": "insert"
+    },
+    {
+     "table": "leagues",
+     "op": "select,update"
+    },
+    {
+     "table": "leagues",
+     "op": "delete,select"
+    }
+   ],
+   "table_cols": {
+    "leagues": [
+     "id"
+    ]
+   },
+   "errors": [
+    "Não foi possível apagar: a liga tem vendedores inscritos ou você não tem permissão."
+   ],
+   "params": [
+    {
+     "name": "COR_PADRAO",
+     "value": "'#6366f1'"
+    }
+   ],
+   "hooks": [
+    "useCreateLeague",
+    "useUpdateLeague",
+    "useDeleteLeague"
+   ]
+  },
+  "src/hooks/gamification/useManagePrizeWheel.ts": {
+   "path": "src/hooks/gamification/useManagePrizeWheel.ts",
    "lines": 105,
    "exports": [
-    "const PRIZE_SLICES",
+    "interface PrizeCatalogItem",
+    "function usePrizeWheelCatalog",
+    "function useCreatePrize",
+    "function useUpdatePrize",
+    "function useDeletePrize"
+   ],
+   "tables": [
+    {
+     "table": "prize_wheel_prizes",
+     "op": "select"
+    },
+    {
+     "table": "prize_wheel_prizes",
+     "op": "insert"
+    },
+    {
+     "table": "prize_wheel_prizes",
+     "op": "select,update"
+    },
+    {
+     "table": "prize_wheel_prizes",
+     "op": "delete,select"
+    }
+   ],
+   "table_cols": {
+    "prize_wheel_prizes": [
+     "color",
+     "id",
+     "is_active",
+     "label",
+     "prize_type",
+     "prize_value",
+     "probability",
+     "sort_order"
+    ]
+   },
+   "hooks": [
+    "usePrizeWheelCatalog",
+    "useCreatePrize",
+    "useUpdatePrize",
+    "useDeletePrize"
+   ]
+  },
+  "src/hooks/gamification/usePrizeWheel.test.ts": {
+   "path": "src/hooks/gamification/usePrizeWheel.test.ts",
+   "lines": 72,
+   "is_test": true,
+   "tests": [
+    "acharPremioSorteado",
+    "usa o índice do servidor quando ele confere com o prêmio",
+    "se a roda mudou, acha o prêmio por rótulo, tipo e valor",
+    "índice nulo (prêmio já fora da roda do servidor) cai na busca por conteúdo",
+    "devolve null quando o prêmio não está na roda carregada",
+    "não aceita índice com prêmio diferente do que o servidor anunciou"
+   ]
+  },
+  "src/hooks/gamification/usePrizeWheel.ts": {
+   "path": "src/hooks/gamification/usePrizeWheel.ts",
+   "lines": 153,
+   "exports": [
+    "interface PrizeSlice",
+    "function usePrizeWheelPrizes",
+    "function acharPremioSorteado",
     "function usePrizeWheel"
    ],
    "tables": [
+    {
+     "table": "prize_wheel_prizes",
+     "op": "select"
+    },
     {
      "table": "available_spins",
      "op": "select"
@@ -282577,6 +284478,15 @@
     }
    ],
    "table_cols": {
+    "prize_wheel_prizes": [
+     "color",
+     "id",
+     "is_active",
+     "label",
+     "prize_type",
+     "prize_value",
+     "probability"
+    ],
     "available_spins": [
      "salesperson_id",
      "spins_count"
@@ -282589,48 +284499,12 @@
     "spin_prize_wheel"
    ],
    "errors": [
-    "A roleta retornou um prêmio inválido",
+    "A roleta foi atualizada durante o giro. Veja o resultado no histórico.",
     "No salesperson",
     "No spins available"
    ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "xp",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "xp",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "xp",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "power_up",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "badge",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "xp",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "xp",
-     "kind": "escreve"
-    }
-   ],
    "hooks": [
+    "usePrizeWheelPrizes",
     "usePrizeWheel"
    ],
    "pagination": [
@@ -283926,6 +285800,89 @@
    ],
    "hooks": [
     "useLeaderTakeoverDetector"
+   ]
+  },
+  "src/hooks/race/useManageRaceTeams.ts": {
+   "path": "src/hooks/race/useManageRaceTeams.ts",
+   "lines": 162,
+   "exports": [
+    "interface RaceSeasonOption",
+    "interface RaceCarOption",
+    "function useRaceSeasonOptions",
+    "function useRaceCarOptions",
+    "function useCreateRaceTeam",
+    "function useUpdateRaceTeam",
+    "function useDeleteRaceTeam",
+    "function useAddRaceTeamMember",
+    "function useRemoveRaceTeamMember"
+   ],
+   "tables": [
+    {
+     "table": "race_seasons",
+     "op": "select"
+    },
+    {
+     "table": "race_cars",
+     "op": "select"
+    },
+    {
+     "table": "salespeople",
+     "op": "select"
+    },
+    {
+     "table": "race_teams",
+     "op": "insert"
+    },
+    {
+     "table": "race_teams",
+     "op": "select,update"
+    },
+    {
+     "table": "race_teams",
+     "op": "delete,select"
+    },
+    {
+     "table": "race_team_members",
+     "op": "insert"
+    },
+    {
+     "table": "race_team_members",
+     "op": "delete,select"
+    }
+   ],
+   "table_cols": {
+    "race_seasons": [
+     "id",
+     "name",
+     "status"
+    ],
+    "race_cars": [
+     "car_number",
+     "id",
+     "nickname",
+     "salesperson_id"
+    ],
+    "salespeople": [
+     "id",
+     "name"
+    ],
+    "race_teams": [
+     "id"
+    ],
+    "race_team_members": [
+     "car_id",
+     "id",
+     "team_id"
+    ]
+   },
+   "hooks": [
+    "useRaceSeasonOptions",
+    "useRaceCarOptions",
+    "useCreateRaceTeam",
+    "useUpdateRaceTeam",
+    "useDeleteRaceTeam",
+    "useAddRaceTeamMember",
+    "useRemoveRaceTeamMember"
    ]
   },
   "src/hooks/race/useMonthlyChampion.ts": {
@@ -286889,6 +288846,32 @@
    ],
    "hooks": [
     "useSalespersonPreferences"
+   ]
+  },
+  "src/hooks/sales/useTerritoryOptions.ts": {
+   "path": "src/hooks/sales/useTerritoryOptions.ts",
+   "lines": 29,
+   "exports": [
+    "interface TerritoryOption",
+    "function useTerritoryOptions"
+   ],
+   "tables": [
+    {
+     "table": "territories",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "territories": [
+     "id",
+     "name"
+    ]
+   },
+   "hooks": [
+    "useTerritoryOptions"
+   ],
+   "temporal": [
+    "staleTime: 5 * 60 * 1000,"
    ]
   },
   "src/hooks/sales/useUpdateOwnSale.test.tsx": {
@@ -295414,7 +297397,7 @@
   },
   "src/pages/admin/AdminQuoteSyncInboundPage.tsx": {
    "path": "src/pages/admin/AdminQuoteSyncInboundPage.tsx",
-   "lines": 343,
+   "lines": 349,
    "exports": [
     "function AdminQuoteSyncInboundPage"
    ],
@@ -295485,7 +297468,7 @@
   },
   "src/pages/admin/RaceArenaAdmin.tsx": {
    "path": "src/pages/admin/RaceArenaAdmin.tsx",
-   "lines": 90,
+   "lines": 95,
    "exports": [
     "function RaceArenaAdmin"
    ]
@@ -297673,7 +299656,7 @@
   },
   "src/types/sales.ts": {
    "path": "src/types/sales.ts",
-   "lines": 77,
+   "lines": 80,
    "exports": [
     "type TemplateType",
     "interface CadenceTemplate",
@@ -321088,13 +323071,35 @@
    "lines": 401,
    "uses_service_role": true
   },
+  "supabase/migrations/20261214090000_limpa_territorios_de_residuo_de_teste.sql": {
+   "path": "supabase/migrations/20261214090000_limpa_territorios_de_residuo_de_teste.sql",
+   "lines": 104
+  },
+  "supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql": {
+   "path": "supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql",
+   "lines": 201,
+   "role_checks": [
+    "admin"
+   ]
+  },
   "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql": {
    "path": "supabase/migrations/20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql",
    "lines": 67
   },
+  "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql": {
+   "path": "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql",
+   "lines": 87
+  },
   "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql": {
    "path": "supabase/migrations/20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql",
    "lines": 209
+  },
+  "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql": {
+   "path": "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
+   "lines": 313,
+   "temporal": [
+    "now() + interval '1 hour', 'prize_wheel'"
+   ]
   },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
@@ -323307,10 +325312,118 @@
   }
  },
  "git": {
-  "sha": "13de340c229155791602fd51c73a16f73181c23b",
+  "sha": "48465b70ba9418e27bac9e8686471814d8ba898e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "48465b7",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(territorios): limpa residuo de teste em public.territories (#1091)",
+    "files": [
+     "supabase/migrations/20261214090000_limpa_territorios_de_residuo_de_teste.sql"
+    ]
+   },
+   {
+    "sha": "22e453f",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(territorios): venda vinda de orcamento nasce com territory_id (#1092)",
+    "files": [
+     "supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql"
+    ]
+   },
+   {
+    "sha": "521fa0b",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat: admin/gestor cadastra, edita e apaga ligas na tela (#1098)",
+    "files": [
+     "src/components/competitive/GerenciarLigas.test.tsx",
+     "src/components/competitive/GerenciarLigas.tsx",
+     "src/components/competitive/LeagueSystem.test.tsx",
+     "src/components/competitive/LeagueSystem.tsx",
+     "src/components/competitive/ligaForm.test.ts",
+     "src/components/competitive/ligaForm.ts",
+     "src/hooks/gamification/useLeagues.ts",
+     "src/hooks/gamification/useManageLeagues.ts",
+     "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql"
+    ]
+   },
+   {
+    "sha": "7f385d5",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat: admin cria escuderias e gerencia os carros de cada uma (#1099)",
+    "files": [
+     "src/components/race/admin/EscuderiasAdmin.test.tsx",
+     "src/components/race/admin/EscuderiasAdmin.tsx",
+     "src/components/race/admin/escuderias.test.ts",
+     "src/components/race/admin/escuderias.ts",
+     "src/hooks/race/useManageRaceTeams.ts",
+     "src/pages/admin/RaceArenaAdmin.tsx"
+    ]
+   },
+   {
+    "sha": "00c7840",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat: admin configura os prêmios da Roda da Sorte na tela (#1101)",
+    "files": [
+     "src/components/competitive/GerenciarPremios.test.tsx",
+     "src/components/competitive/GerenciarPremios.tsx",
+     "src/components/competitive/PrizeWheel.test.tsx",
+     "src/components/competitive/PrizeWheel.tsx",
+     "src/components/competitive/premioForm.test.ts",
+     "src/components/competitive/premioForm.ts",
+     "src/hooks/gamification/useManagePrizeWheel.ts",
+     "src/hooks/gamification/usePrizeWheel.test.ts",
+     "src/hooks/gamification/usePrizeWheel.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql"
+    ]
+   },
+   {
+    "sha": "0aa0316",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat: renomear filtro salvo direto no chip (#1103)",
+    "files": [
+     "src/components/filters/RenomearFiltroSalvo.tsx",
+     "src/components/filters/SavedFiltersBar.test.tsx",
+     "src/components/filters/SavedFiltersBar.tsx",
+     "src/components/filters/nomeDoFiltro.test.ts",
+     "src/components/filters/nomeDoFiltro.ts",
+     "src/hooks/useSavedFilters.ts"
+    ]
+   },
+   {
+    "sha": "aa3908e",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat: aba Bloqueios no Sync V4 Inbound (rate_limit_logs do webhook de orçamentos) (#1104)",
+    "files": [
+     "src/components/admin/BloqueiosWebhookOrcamentos.test.tsx",
+     "src/components/admin/BloqueiosWebhookOrcamentos.tsx",
+     "src/components/admin/bloqueiosWebhook.test.ts",
+     "src/components/admin/bloqueiosWebhook.ts",
+     "src/pages/admin/AdminQuoteSyncInboundPage.tsx"
+    ]
+   },
+   {
+    "sha": "72e79e5",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(vendas): venda nasce com territorio vinculado (#1089)",
+    "files": [
+     "src/components/sales/CreateSaleDialog.tsx",
+     "src/components/sales/territorioDaVenda.test.ts",
+     "src/components/sales/territorioDaVenda.ts",
+     "src/hooks/sales/useTerritoryOptions.ts",
+     "src/types/sales.ts"
+    ]
+   },
    {
     "sha": "13de340",
     "date": "2026-12-08",
@@ -323638,170 +325751,6 @@
      "supabase/migrations/20261211140000_padroes_winloss_reais.sql",
      "supabase/migrations/20261211150000_bulk_transition_sale_status.sql"
     ]
-   },
-   {
-    "sha": "6a9b714",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(crm): motivo de perda com a lista do dono e obrigatorio no pipeline e no Rejeitar (#1081)",
-    "files": [
-     "src/components/pipeline/MotivoDePerdaDialog.tsx",
-     "src/components/pipeline/motivoDePerda.test.ts",
-     "src/components/pipeline/motivoDePerda.ts",
-     "src/components/quotes/QuoteCard.tsx",
-     "src/components/quotes/RejeitarOrcamentoDialog.tsx",
-     "src/components/quotes/rejeicaoDeOrcamento.test.ts",
-     "src/components/quotes/rejeicaoDeOrcamento.ts",
-     "src/hooks/useQuotes.ts",
-     "src/hooks/useRegistrarPerda.test.ts",
-     "src/hooks/win-loss/useWinLossData.ts",
-     "src/pages/objecoesCriticas.test.ts",
-     "src/pages/objecoesCriticas.ts",
-     "supabase/functions/_shared/motivos-de-perda.ts",
-     "supabase/functions/analyze-win-loss/index.ts"
-    ]
-   },
-   {
-    "sha": "240137c",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat: segundo lote de telas do agente claude - 13 recursos que estavam sem PR (#1078)",
-    "files": [
-     "package.json",
-     "src/components/admin/DeletedRecordsPanel.test.tsx",
-     "src/components/admin/DeletedRecordsPanel.tsx",
-     "src/components/admin/JsonbPiiScanPanel.test.tsx",
-     "src/components/admin/JsonbPiiScanPanel.tsx",
-     "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
-     "src/components/admin/PlatformDiagnosticsPanel.tsx",
-     "src/components/admin/SellerMapPanel.test.tsx",
-     "src/components/admin/SellerMapPanel.tsx",
-     "src/components/competitive/ProgressiveGoals.tsx",
-     "src/components/competitive/RegistrarAvancoMetaDialog.test.tsx",
-     "src/components/competitive/RegistrarAvancoMetaDialog.tsx",
-     "src/components/conversational/ConversationScoreboardPanel.test.tsx",
-     "src/components/conversational/ConversationScoreboardPanel.tsx",
-     "src/components/conversational/ConversationalIntelligenceHub.test.tsx",
-     "src/components/conversational/ConversationalIntelligenceHub.tsx",
-     "src/components/customer-success/CS360Tabs.tsx",
-     "src/components/customer-success/ExpansionPlaybooksPanel.test.tsx",
-     "src/components/customer-success/ExpansionPlaybooksPanel.tsx",
-     "src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx",
-     "src/components/engagement/EmailScore/EngagementScoreTrendCard.tsx",
-     "src/components/profile/EditarMeuPerfilDialog.test.tsx",
-     "src/components/profile/EditarMeuPerfilDialog.tsx",
-     "src/components/revops/PipelineCoveragePanel.test.tsx",
-     "src/components/revops/PipelineCoveragePanel.tsx",
-     "src/components/revops/RevOpsHub.tsx",
-     "src/components/security/SecurityEventsPanel.test.tsx",
-     "src/components/security/SecurityEventsPanel.tsx",
-     "src/components/winloss/LossCoachingPanel.test.tsx",
-     "src/components/winloss/LossCoachingPanel.tsx",
-     "src/hooks/admin/useDeletedRecords.test.tsx",
-     "src/hooks/admin/useDeletedRecords.ts",
-     "src/hooks/admin/useExternalSellerMap.test.tsx",
-     "src/hooks/admin/useExternalSellerMap.ts",
-     "src/hooks/admin/useJsonbPiiScan.test.tsx",
-     "src/hooks/admin/useJsonbPiiScan.ts",
-     "src/hooks/admin/usePlatformDiagnostics.test.tsx",
-     "src/hooks/admin/usePlatformDiagnostics.ts",
-     "src/hooks/conversation-intelligence/useConversationScoreboard.test.tsx",
-     "src/hooks/conversation-intelligence/useConversationScoreboard.ts",
-     "src/hooks/customer-success/useExpansionPlaybooks.test.tsx",
-     "src/hooks/customer-success/useExpansionPlaybooks.ts",
-     "src/hooks/customer-success/useOnboardingJourneys.test.tsx",
-     "src/hooks/customer-success/useOnboardingJourneys.ts",
-     "src/hooks/engagement/useEmailEngagementScore.ts",
-     "src/hooks/engagement/useEmailEngagementScoreHistory.test.tsx",
-     "src/hooks/gamification/useIncrementGoalProgress.test.tsx",
-     "src/hooks/gamification/useIncrementGoalProgress.ts",
-     "src/hooks/profile/useUpdateOwnProfile.test.tsx",
-     "src/hooks/profile/useUpdateOwnProfile.ts",
-     "src/hooks/security/useSecurityEvents.test.tsx",
-     "src/hooks/security/useSecurityEvents.ts",
-     "src/hooks/usePipelineCoverage.test.tsx",
-     "src/hooks/usePipelineCoverage.ts",
-     "src/hooks/useStagnantTasks.ts",
-     "src/hooks/win-loss/useLossCoaching.test.tsx",
-     "src/hooks/win-loss/useLossCoaching.ts",
-     "src/pages/AdminSolicitacoesTitular.tsx",
-     "src/pages/AuditLogsPage.tsx",
-     "src/pages/EmailEngagementScoring.tsx",
-     "src/pages/GamifiedProfilePage.tsx",
-     "src/pages/OnboardingTracking.test.tsx",
-     "src/pages/OnboardingTracking.tsx",
-     "src/pages/SecurityDashboard.tsx",
-     "src/pages/WinLossAnalysisPage.test.tsx",
-     "src/pages/WinLossAnalysisPage.tsx",
-     "src/pages/admin/AdminPlatformSLOPage.tsx",
-     "src/pages/admin/AdminQuoteSyncInboundPage.tsx",
-     "supabase/functions/generate-loss-coaching/index.ts"
-    ]
-   },
-   {
-    "sha": "d509ab0",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(types): remove o bloco graphql_public, que nao existe mais no projeto (#992)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
-   },
-   {
-    "sha": "358f1da",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: gravação de ligação para de vazar entre vendedores (#1075)",
-    "files": [
-     "scripts/service-role-baseline.json",
-     "supabase/functions/conversational-intelligence/index.ts"
-    ]
-   },
-   {
-    "sha": "d4aae7a",
-    "date": "2026-12-06",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.13.0 (#985)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "e0ce927",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(race): rivalidades voltam a aparecer na arena (#1073)",
-    "files": [
-     "src/components/race/RaceLeaderboardSidebar.tsx",
-     "src/hooks/race/rivalidades.test.ts",
-     "src/hooks/race/rivalidades.ts",
-     "src/hooks/race/useRaceRivalries.ts",
-     "supabase/migrations/20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql"
-    ]
-   },
-   {
-    "sha": "871a9b8",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: ltv por segmento ignora venda apagada e avisa falha de leitura (#1072)",
-    "files": [
-     "src/components/analytics/LTVBySegment.test.tsx",
-     "src/components/analytics/LTVBySegment.tsx"
-    ]
-   },
-   {
-    "sha": "9a79259",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix: roi por vendedor nao mostra numero zerado nem venda apagada (#1071)",
-    "files": [
-     "src/hooks/dashboard/useROIDashboard.ts",
-     "src/pages/ROIDashboard.test.tsx",
-     "src/pages/ROIDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -323814,15 +325763,7 @@
     4
    ],
    [
-    "package.json",
-    3
-   ],
-   [
     ".impeccable/hook.cache.json",
-    2
-   ],
-   [
-    "src/components/customer-success/CS360Tabs.tsx",
     2
    ],
    [
@@ -323834,55 +325775,63 @@
     2
    ],
    [
-    "scripts/service-role-baseline.json",
-    2
-   ],
-   [
-    "docs/qa/06-ROTAS-FORA-DO-MENU.md",
+    "supabase/migrations/20261214090000_limpa_territorios_de_residuo_de_teste.sql",
     1
    ],
    [
-    "src/components/admin/AdminQuickLinks.tsx",
+    "supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql",
     1
    ],
    [
-    "docs/qa/08-LINHA-DE-BASE-A11Y.md",
+    "src/components/competitive/GerenciarLigas.test.tsx",
     1
    ],
    [
-    "scripts/deno-test-suite.mjs",
+    "src/components/competitive/GerenciarLigas.tsx",
     1
    ],
    [
-    "src/components/dashboard/DailyMissionsPanel.tsx",
+    "src/components/competitive/LeagueSystem.test.tsx",
     1
    ],
    [
-    "src/components/dashboard/DashboardHeader.tsx",
+    "src/components/competitive/LeagueSystem.tsx",
     1
    ],
    [
-    "src/components/dashboard/GoalProgress.tsx",
+    "src/components/competitive/ligaForm.test.ts",
     1
    ],
    [
-    "src/components/dashboard/PredictiveRevenueForecast.tsx",
+    "src/components/competitive/ligaForm.ts",
     1
    ],
    [
-    "src/components/gamification/CompetitiveStatusBar.tsx",
+    "src/hooks/gamification/useLeagues.ts",
     1
    ],
    [
-    "src/components/navigation/Breadcrumbs.tsx",
+    "src/hooks/gamification/useManageLeagues.ts",
     1
    ],
    [
-    "src/components/onboarding/OnboardingChecklist.tsx",
+    "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql",
     1
    ],
    [
-    "src/components/pipeline/AtRiskDealsPanel.tsx",
+    "src/components/race/admin/EscuderiasAdmin.test.tsx",
+    1
+   ],
+   [
+    "src/components/race/admin/EscuderiasAdmin.tsx",
+    1
+   ],
+   [
+    "src/components/race/admin/escuderias.test.ts",
+    1
+   ],
+   [
+    "src/components/race/admin/escuderias.ts",
     1
    ]
   ]
