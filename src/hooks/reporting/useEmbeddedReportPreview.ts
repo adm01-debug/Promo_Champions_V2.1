@@ -18,7 +18,11 @@ export function useEmbeddedReportPreview(token: string | undefined) {
       });
       const json = await res.json();
       if (!res.ok || !json?.ok) {
-        throw new Error(json?.error ?? 'Falha ao carregar relatório');
+        // A edge responde erro no envelope `{ ok:false, error:{ code, message } }`;
+        // aceita também `error` como texto (formato antigo).
+        const detalhe = json?.error;
+        const mensagem = typeof detalhe === 'string' ? detalhe : detalhe?.message;
+        throw new Error(mensagem ?? 'Falha ao carregar relatório');
       }
       return json as EmbeddedReportPayload;
     },

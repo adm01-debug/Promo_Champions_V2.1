@@ -59,10 +59,20 @@ export function EmbedTokenManagerDialog({ open, onOpenChange, reportId }: Props)
       .split(',')
       .map(s => s.trim())
       .filter(Boolean);
+    if (origins.length === 0) {
+      toast.error(
+        'Informe pelo menos uma origem permitida — o token não entrega dados sem ela'
+      );
+      return;
+    }
+    // A página /embed/report/:token busca os dados a partir do domínio do próprio
+    // app, e é esse o Origin que a edge confere. Sem ele na lista, todo embed
+    // gerado aqui receberia 403.
+    const appOrigin = window.location.origin;
     await create.mutateAsync({
       report_id: reportId,
       expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
-      allowed_origins: origins,
+      allowed_origins: origins.includes(appOrigin) ? origins : [...origins, appOrigin],
     });
     setExpiresAt('');
     setOriginsInput('');
@@ -98,13 +108,18 @@ export function EmbedTokenManagerDialog({ open, onOpenChange, reportId }: Props)
               />
             </div>
             <div>
-              <Label className="text-xs">Origens permitidas (CSV)</Label>
+              <Label className="text-xs">Origens permitidas (CSV) *</Label>
               <Input
                 placeholder="https://site.com, https://outro.com"
                 value={originsInput}
                 onChange={e => setOriginsInput(e.target.value)}
                 className="h-9 mt-1"
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                Obrigatório. Sem origem cadastrada o token não entrega dados (HTTP 403).
+                Use o domínio completo, com <code>https://</code>. O domínio deste app é
+                incluído automaticamente.
+              </p>
             </div>
           </div>
           <Button

@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
 
 const data = vi.hoisted(() => ({
   token: {
@@ -12,11 +13,12 @@ const data = vi.hoisted(() => ({
   },
   revoke: vi.fn(),
   remove: vi.fn(),
+  create: vi.fn(),
 }));
 
 vi.mock('@/hooks/reporting/useReportEmbedTokens', () => ({
   useReportEmbedTokens: () => ({ data: [data.token], isLoading: false }),
-  useCreateReportEmbedToken: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCreateReportEmbedToken: () => ({ mutateAsync: data.create, isPending: false }),
   useRevokeReportEmbedToken: () => ({ mutate: data.revoke, isPending: false }),
   useDeleteReportEmbedToken: () => ({ mutate: data.remove, isPending: false }),
 }));
@@ -70,5 +72,73 @@ describe('EmbedTokenManagerDialog — revogar e excluir token', () => {
       { id: 'tk-1', report_id: 'report-1' },
       expect.anything()
     );
+  });
+});
+
+describe('EmbedTokenManagerDialog — origem obrigatória (etapa 030)', () => {
+  beforeEach(() => {
+    data.create.mockReset();
+    vi.mocked(toast.error).mockReset();
+  });
+
+  it('não gera token sem origem: a edge devolve 403 para qualquer origem', () => {
+    renderDialog();
+
+    fireEvent.click(screen.getByRole('button', { name: /Gerar novo token/i }));
+
+    expect(data.create).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(toast.error).mock.calls[0]?.[0]).toMatch(/pelo menos uma origem/i);
+  });
+
+  it('não gera token quando o campo só tem vírgulas e espaços', () => {
+    renderDialog();
+
+    fireEvent.change(screen.getByPlaceholderText(/https:\/\/site\.com/i), {
+      target: { value: ' , ,' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Gerar novo token/i }));
+
+    expect(data.create).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('gera token com a origem informada e inclui o domínio do próprio app', async () => {
+    data.create.mockResolvedValue({});
+    renderDialog();
+
+    fireEvent.change(screen.getByPlaceholderText(/https:\/\/site\.com/i), {
+      target: { value: 'https://cliente.com' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Gerar novo token/i }));
+    });
+
+    expect(data.create).toHaveBeenCalledTimes(1);
+    expect(data.create.mock.calls[0]?.[0]).toMatchObject({
+      report_id: 'report-1',
+      allowed_origins: ['https://cliente.com', window.location.origin],
+    });
+  });
+
+  it('não duplica o domínio do app quando o usuário já o informou', async () => {
+    data.create.mockResolvedValue({});
+    renderDialog();
+
+    fireEvent.change(screen.getByPlaceholderText(/https:\/\/site\.com/i), {
+      target: { value: window.location.origin },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Gerar novo token/i }));
+    });
+
+    expect(data.create.mock.calls[0]?.[0]).toMatchObject({
+      allowed_origins: [window.location.origin],
+    });
+  });
+
+  it('explica na tela que a origem é obrigatória', () => {
+    renderDialog();
+    expect(screen.getByText(/Obrigatório\. Sem origem cadastrada/)).toBeInTheDocument();
   });
 });

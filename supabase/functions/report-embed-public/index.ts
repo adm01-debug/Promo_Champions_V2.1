@@ -1,5 +1,6 @@
-import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { withRequestId } from "../_shared/request-id.ts";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
+import { withRequestId, type RequestIdContext } from "../_shared/request-id.ts";
+import { errorEnvelope, type ErrorCode } from "../_shared/http-envelope.ts";
 
 const baseCors: Record<string, string> = {
   "Access-Control-Allow-Headers":
@@ -52,27 +53,67 @@ const DEFAULT_VISIBLE_FIELDS: Record<string, string[]> = {
   clients: ["id", "name", "company", "total_value", "created_at"],
 };
 
-interface RateLimitEntry { count: number; resetAt: number; }
-const rateLimit = new Map<string, RateLimitEntry>();
-const RATE_LIMIT_MAX = 60;
-const RATE_LIMIT_WINDOW_MS = 60_000;
-
-function checkRateLimit(token: string): boolean {
-  const now = Date.now();
-  const entry = rateLimit.get(token);
-  if (!entry || entry.resetAt < now) {
-    rateLimit.set(token, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+/**
+ * Etapa 031: o contador vivia em `new Map()`, memoria do isolate. Cada
+ * instancia tinha o seu e o estado sumia no arranque frio, entao o limite real
+ * era N x o configurado. Agora quem conta e a funcao `check_report_embed_rate`,
+ * que grava em tabela: vale para todas as instancias.
+ */
+async function checkRateLimit(
+  admin: SupabaseClient,
+  tokenId: string,
+): Promise<boolean> {
+  const { data, error } = await admin.rpc("check_report_embed_rate", { _token_id: tokenId });
+  if (error) {
+    // Falha do contador nao pode virar liberacao irrestrita nem derrubar um
+    // embed legitimo: registra e segue (o custo de um acesso a mais e menor
+    // que o de um relatorio fora do ar). Tambem cobre o intervalo entre o
+    // deploy da edge e a aplicacao da migration, quando a RPC ainda nao existe.
+    console.error("check_report_embed_rate falhou", error.message);
     return true;
   }
-  if (entry.count >= RATE_LIMIT_MAX) return false;
-  entry.count++;
-  return true;
+  return data === true;
 }
 
 function pickCorsOrigin(reqOrigin: string | null, allowed: string[]): string {
-  if (!allowed || allowed.length === 0) return "*";
-  if (reqOrigin && allowed.includes(reqOrigin)) return reqOrigin;
-  return allowed[0];
+  if (reqOrigin && (allowed ?? []).includes(reqOrigin)) return reqOrigin;
+  return allowed && allowed.length > 0 ? allowed[0] : "null";
+}
+
+/**
+ * Etapa 030: CORS e instrucao para o navegador, nao autorizacao.
+ * `allowed_origins` passa a REJEITAR no servidor:
+ *  - lista com itens: o Origin da requisicao precisa estar nela;
+ *  - lista vazia/ausente: nenhuma origem permitida (token sem allowlist nao
+ *    serve dado). E o caso dos tokens antigos, que nao tinham restricao
+ *    nenhuma e por isso vazavam para qualquer `curl`.
+ * Requisicao sem `Origin` (servidor, script) nunca e chamada legitima deste
+ * endpoint: ele existe para a pagina /embed/report/:token, que busca os dados
+ * pelo navegador (fetch cross-origin, que sempre manda o header Origin).
+ * O Origin enviado e o da pagina que faz o fetch, ou seja, o dominio do
+ * proprio app que serve /embed/report, e nao o do site do cliente que o
+ * embute em iframe.
+ */
+function originAllowed(reqOrigin: string | null, allowed: string[]): boolean {
+  if (!reqOrigin) return false;
+  return (allowed ?? []).includes(reqOrigin);
+}
+
+/**
+ * Erro no envelope padrao (`_shared/http-envelope.ts`), mantendo os headers
+ * proprios deste endpoint (no-store, Vary, CORS por token) em vez dos CORS
+ * estaticos do envelope.
+ */
+function fail(
+  ctx: RequestIdContext,
+  code: ErrorCode,
+  message: string,
+  corsOrigin: string,
+): Response {
+  const res = errorEnvelope(code, message, { requestId: ctx.requestId });
+  for (const [k, v] of Object.entries(baseCors)) res.headers.set(k, v);
+  res.headers.set("Access-Control-Allow-Origin", corsOrigin);
+  return res;
 }
 
 function buildSelect(columns: string[], targets: Set<string>): string {
@@ -136,17 +177,7 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
     const token = req.headers.get("x-embed-token") ?? url.searchParams.get("token");
 
     if (!token || token.length < 20) {
-      return new Response(JSON.stringify({ error: "Token inválido" }), {
-        status: 400,
-        headers: { ...baseCors, "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
-      });
-    }
-
-    if (!checkRateLimit(token)) {
-      return new Response(JSON.stringify({ error: "Rate limit excedido" }), {
-        status: 429,
-        headers: { ...baseCors, "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
-      });
+      return fail(ctx, "BAD_REQUEST", "Token inválido", "*");
     }
 
     const admin = createClient(
@@ -161,28 +192,29 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
       .maybeSingle();
 
     if (tErr || !tokenRow) {
-      return new Response(JSON.stringify({ error: "Token não encontrado" }), {
-        status: 404,
-        headers: { ...baseCors, "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
-      });
+      return fail(ctx, "NOT_FOUND", "Token não encontrado", "*");
     }
 
     if (tokenRow.revoked) {
-      return new Response(JSON.stringify({ error: "Token revogado" }), {
-        status: 403,
-        headers: { ...baseCors, "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
-      });
+      return fail(ctx, "FORBIDDEN", "Token revogado", "*");
     }
 
     if (tokenRow.expires_at && new Date(tokenRow.expires_at).getTime() < Date.now()) {
-      return new Response(JSON.stringify({ error: "Token expirado" }), {
-        status: 403,
-        headers: { ...baseCors, "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
-      });
+      return fail(ctx, "FORBIDDEN", "Token expirado", "*");
     }
 
     const allowedOrigins = (tokenRow.allowed_origins ?? []) as string[];
     const corsOrigin = pickCorsOrigin(reqOrigin, allowedOrigins);
+
+    // Origem antes do limite: requisicao recusada nao gasta vaga nem escreve
+    // no banco.
+    if (!originAllowed(reqOrigin, allowedOrigins)) {
+      return fail(ctx, "FORBIDDEN", "Origem não autorizada para este token", corsOrigin);
+    }
+
+    if (!(await checkRateLimit(admin, tokenRow.id as string))) {
+      return fail(ctx, "RATE_LIMITED", "Rate limit excedido", corsOrigin);
+    }
 
     const report = tokenRow.custom_reports as {
       name: string;
@@ -191,10 +223,7 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
     } | null;
 
     if (!report) {
-      return new Response(JSON.stringify({ error: "Relatório não encontrado" }), {
-        status: 404,
-        headers: { ...baseCors, "Access-Control-Allow-Origin": corsOrigin, "Content-Type": "application/json" },
-      });
+      return fail(ctx, "NOT_FOUND", "Relatório não encontrado", corsOrigin);
     }
 
     const cfg = report.config ?? {};
@@ -206,10 +235,7 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
       isCross = true;
       const base = cfg.base ?? "sales";
       if (!JOIN_MAP[base]) {
-        return new Response(JSON.stringify({ error: "Base inválida" }), {
-          status: 400,
-          headers: { ...baseCors, "Access-Control-Allow-Origin": corsOrigin, "Content-Type": "application/json" },
-        });
+        return fail(ctx, "BAD_REQUEST", "Base inválida", corsOrigin);
       }
       entity = base;
       for (const j of (cfg.joins ?? []).slice(0, 3)) {
@@ -220,10 +246,7 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
 
     if (entity === "salespeople") entity = "salespeople_public";
     if (!ALLOWED_ENTITIES.includes(entity)) {
-      return new Response(JSON.stringify({ error: "Entidade não permitida" }), {
-        status: 400,
-        headers: { ...baseCors, "Access-Control-Allow-Origin": corsOrigin, "Content-Type": "application/json" },
-      });
+      return fail(ctx, "BAD_REQUEST", "Entidade não permitida", corsOrigin);
     }
 
     // cfg.columns vazio (ou só com campos ocultos) → colunas visíveis padrão
@@ -238,10 +261,7 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
       : columns.filter((c) => SAFE_FIELD.test(c)).join(",");
 
     if (!selectStr) {
-      return new Response(JSON.stringify({ error: "Nenhuma coluna selecionável" }), {
-        status: 400,
-        headers: { ...baseCors, "Access-Control-Allow-Origin": corsOrigin, "Content-Type": "application/json" },
-      });
+      return fail(ctx, "BAD_REQUEST", "Nenhuma coluna selecionável", corsOrigin);
     }
 
     let q = admin.from(entity).select(selectStr).limit(500);
@@ -274,10 +294,7 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
 
     if (error) {
       ctx.log("error", "embed_query_failed", { detail: error.message });
-      return new Response(JSON.stringify({ error: "query_failed" }), {
-        status: 400,
-        headers: { ...baseCors, "Access-Control-Allow-Origin": corsOrigin, "Content-Type": "application/json" },
-      });
+      return fail(ctx, "BAD_REQUEST", "query_failed", corsOrigin);
     }
 
     let rows = (data ?? []) as unknown as Record<string, unknown>[];
@@ -321,9 +338,6 @@ Deno.serve(withRequestId('report-embed-public', async (req, ctx) => {
     ctx.log("error", "report_embed_failed", {
       error: err instanceof Error ? err.message : String(err),
     });
-    return new Response(
-      JSON.stringify({ error: "internal_error" }),
-      { status: 500, headers: { ...baseCors, "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" } },
-    );
+    return fail(ctx, "INTERNAL_ERROR", "internal_error", "*");
   }
 }));
