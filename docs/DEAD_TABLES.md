@@ -153,8 +153,9 @@ tabela vazia no repo — por isso a seção C exige 30 dias de observação ante
 
 Decisão do dono: tabelas e funções órfãs **não** são apagadas; cada uma recebe UI, hook e regra. Reinventário
 (51 tabelas e 29 funções de banco sem referência em `src/`, `supabase/functions/`, `tests/`, `scripts/`;
-fonte: snapshot do banco real na branch `contexto`). Após a entrega, só `quote_conversion_audit` (lida via a
-view `v_quote_conversion_history`) e `initialize_totp`/`update_user_mfa_settings` (ver abaixo) seguem sem chamada direta.
+fonte: snapshot do banco real na branch `contexto`). Após a entrega, só `initialize_totp` e
+`update_user_mfa_settings` seguem sem chamada (ver abaixo); `quote_conversion_audit` passou a ser lida direto
+em `/admin/quote-conversions` (card de falhas recentes).
 
 | Área                       | Tabelas / funções                                                                                                                                                                                                                                                                                                                                                                                       | Onde passou a ser usada                                                                                                                           |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -166,10 +167,14 @@ view `v_quote_conversion_history`) e `initialize_totp`/`update_user_mfa_settings
 
 Uso deliberadamente parcial (não é falha de entrega; precisa de decisão):
 
-- `initialize_totp`, `update_user_mfa_settings`: **sem ligação na UI** — gravam segredo TOTP em texto puro; o app usa o MFA nativo. Candidatas a aposentar.
+- `initialize_totp`, `update_user_mfa_settings`: **sem ligação na UI de propósito** — gravam segredo TOTP em texto
+  puro (`random()` não criptográfico) e o fluxo já tem substitutas seguras em uso (`set_mfa_preferred_method`,
+  `disable_sms`, `disable_totp`, MFA nativo do Supabase Auth). Candidatas a aposentar; decisão do dono.
 - `fn_test_mark_cron_failure` (só teste), `cleanup_old_audit_logs` (só `service_role`), `webhook_events` (deny-all por contrato): fora da UI por regra de acesso.
-- `ab_tests` (só `id` e `created_at`): listada em leitura em `/admin/experimentos`; não tem função real.
-- `cadence_advanced_stats`, `salesperson_performance_telemetry`: a UI lê, mas nenhum job escreve nelas ainda.
+- `ab_tests` (só `id` e `created_at`): listada em leitura em `/admin/experimentos`; não tem função real. Descartável por decisão do dono.
+- `cadence_advanced_stats` e `salesperson_performance_telemetry` agora têm produtor (`refresh_cadence_advanced_stats()` e
+  `capture_salesperson_telemetry()`, cron diário + botão para gestor; migration `20261216100000`).
 - `password_history`: a regra "não reutilizar senha" depende de decisão (`docs/SENHA_HISTORICO_DECISAO.md`).
 
-Migrations desta entrega aguardam aprovação do dono (DDL em produção): `20261215143417`, `20261216030000`, `20261216051501..04`, `20261216093817`.
+Migrations desta entrega aguardam aprovação do dono (DDL em produção): `20261215143417`, `20261216030000`,
+`20261216051501..04`, `20261216093817`, `20261216100000`.

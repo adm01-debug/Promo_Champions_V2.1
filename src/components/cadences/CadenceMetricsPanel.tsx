@@ -6,11 +6,17 @@ import { useCadenceMetrics } from '@/hooks/cadences/useCadenceMetrics';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCadenceAdvancedStats } from '@/hooks/cadences/useCadenceAbAssignments';
 import { CadenceAbAssignmentsPanel } from './CadenceAbAssignmentsPanel';
+import { Button } from '@/components/ui/button';
+import { RefreshCw } from 'lucide-react';
+import { useUserRoles } from '@/hooks/useUserRoles';
+import { useAtualizarStatsDeCadencia } from '@/hooks/produtores/useAtualizarProdutores';
 
 export function CadenceMetricsPanel() {
   const { data: metrics, isLoading } = useCadenceMetrics(undefined, 30);
   // click_rate/bookings não vêm de get_cadence_metrics: o último snapshot de cadence_advanced_stats supre.
   const { data: avancadas } = useCadenceAdvancedStats();
+  const { isAdminOrManager } = useUserRoles();
+  const atualizar = useAtualizarStatsDeCadencia();
 
   if (isLoading) {
     return <Skeleton className="h-64 w-full rounded-lg" />;
@@ -19,11 +25,23 @@ export function CadenceMetricsPanel() {
   return (
     <div className="space-y-6">
       <Card className="glass border-border/40 hover-lift-sm">
-        <CardHeader className="pb-3">
+        <CardHeader className="pb-3 flex flex-row items-center justify-between gap-2 space-y-0">
           <CardTitle className="text-section-title text-sm font-medium flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-primary" />
             Métricas por Cadência (últimos 30 dias)
           </CardTitle>
+          {isAdminOrManager && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 text-xs"
+              onClick={() => atualizar.mutate()}
+              disabled={atualizar.isPending}
+            >
+              <RefreshCw className="mr-1 h-3 w-3" />
+              Atualizar cliques e agendados
+            </Button>
+          )}
         </CardHeader>
         <CardContent className="space-y-3">
           {(!metrics || metrics.length === 0) && (

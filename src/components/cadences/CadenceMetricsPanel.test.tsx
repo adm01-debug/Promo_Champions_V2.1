@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const estado = vi.hoisted(() => ({
@@ -11,6 +11,15 @@ vi.mock('@/hooks/cadences/useCadenceMetrics', () => ({
 }));
 vi.mock('@/hooks/cadences/useCadenceAbAssignments', () => ({
   useCadenceAdvancedStats: () => estado.avancadas,
+}));
+const roleState = vi.hoisted(() => ({ gestor: false }));
+const mutateMock = vi.hoisted(() => vi.fn());
+vi.mock('@/hooks/useUserRoles', () => ({
+  useUserRoles: () => ({ isAdminOrManager: roleState.gestor }),
+}));
+vi.mock('@/hooks/produtores/useAtualizarProdutores', () => ({
+  useAtualizarStatsDeCadencia: () => ({ mutate: mutateMock, isPending: false }),
+  useCapturarTelemetria: () => ({ mutate: mutateMock, isPending: false }),
 }));
 vi.mock('./CadenceAbAssignmentsPanel', () => ({ CadenceAbAssignmentsPanel: () => null }));
 
@@ -35,6 +44,7 @@ const metrica = {
 
 describe('CadenceMetricsPanel', () => {
   beforeEach(() => {
+    mutateMock.mockClear();
     estado.metricas = { data: [metrica], isLoading: false };
     estado.avancadas = { data: new Map() };
   });
@@ -57,6 +67,18 @@ describe('CadenceMetricsPanel', () => {
     render(<CadenceMetricsPanel />);
     expect(screen.getAllByText('—')).toHaveLength(2);
     expect(screen.queryByText('0%')).toBeNull();
+  });
+
+  it('gestor atualiza cliques e agendados; vendedor não vê o botão', () => {
+    roleState.gestor = false;
+    const { unmount } = render(<CadenceMetricsPanel />);
+    expect(screen.queryByText(/Atualizar cliques e agendados/)).toBeNull();
+    unmount();
+    roleState.gestor = true;
+    render(<CadenceMetricsPanel />);
+    fireEvent.click(screen.getByText(/Atualizar cliques e agendados/));
+    expect(mutateMock).toHaveBeenCalledTimes(1);
+    roleState.gestor = false;
   });
 
   it('estado vazio', () => {

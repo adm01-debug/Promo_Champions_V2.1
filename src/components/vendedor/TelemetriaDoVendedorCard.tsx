@@ -22,11 +22,16 @@ import {
 } from '@/components/ui/select';
 import { useSalespersonTelemetry } from '@/hooks/useSalespersonTelemetry';
 import { agruparSeries, rotuloDaMetrica } from './telemetriaHelpers';
+import { Button } from '@/components/ui/button';
+import { useUserRoles } from '@/hooks/useUserRoles';
+import { useCapturarTelemetria } from '@/hooks/produtores/useAtualizarProdutores';
 
 export function TelemetriaDoVendedorCard({ salespersonId }: { salespersonId: string }) {
   const { data, isLoading, isError, error } = useSalespersonTelemetry(salespersonId);
   const series = useMemo(() => agruparSeries(data ?? []), [data]);
   const [escolhida, setEscolhida] = useState<string | null>(null);
+  const { isAdminOrManager } = useUserRoles();
+  const capturar = useCapturarTelemetria();
   const atual = series.find(s => s.tipo === escolhida) ?? series[0];
 
   return (
@@ -36,6 +41,17 @@ export function TelemetriaDoVendedorCard({ salespersonId }: { salespersonId: str
           <Activity className="h-4 w-4 text-primary" />
           Telemetria de desempenho
         </CardTitle>
+        {isAdminOrManager && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8 text-xs"
+            onClick={() => capturar.mutate()}
+            disabled={capturar.isPending}
+          >
+            Capturar agora
+          </Button>
+        )}
         {series.length > 1 && (
           <Select value={atual?.tipo} onValueChange={setEscolhida}>
             <SelectTrigger className="w-52 h-8 text-xs" aria-label="Métrica">

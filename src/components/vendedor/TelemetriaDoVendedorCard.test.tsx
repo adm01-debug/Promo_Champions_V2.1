@@ -1,9 +1,18 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const estado = vi.hoisted(() => ({
   respostas: {} as Record<string, { data: unknown; error: { message: string } | null }>,
+}));
+const roleState = vi.hoisted(() => ({ gestor: false }));
+const mutateMock = vi.hoisted(() => vi.fn());
+vi.mock('@/hooks/useUserRoles', () => ({
+  useUserRoles: () => ({ isAdminOrManager: roleState.gestor }),
+}));
+vi.mock('@/hooks/produtores/useAtualizarProdutores', () => ({
+  useAtualizarStatsDeCadencia: () => ({ mutate: mutateMock, isPending: false }),
+  useCapturarTelemetria: () => ({ mutate: mutateMock, isPending: false }),
 }));
 vi.mock('recharts', () => ({
   ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
@@ -36,7 +45,21 @@ const renderCard = () =>
 
 describe('TelemetriaDoVendedorCard', () => {
   beforeEach(() => {
+    mutateMock.mockClear();
     estado.respostas = {};
+  });
+
+  it('gestor captura a telemetria na hora; vendedor não vê o botão', async () => {
+    roleState.gestor = false;
+    const { unmount } = renderCard();
+    await screen.findByText(/Sem telemetria registrada/);
+    expect(screen.queryByText('Capturar agora')).toBeNull();
+    unmount();
+    roleState.gestor = true;
+    renderCard();
+    fireEvent.click(await screen.findByText('Capturar agora'));
+    expect(mutateMock).toHaveBeenCalledTimes(1);
+    roleState.gestor = false;
   });
 
   it('vazio', async () => {
