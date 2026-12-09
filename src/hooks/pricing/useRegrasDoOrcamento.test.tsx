@@ -137,6 +137,8 @@ describe('paraRegraEscalonamento', () => {
       product_id: null,
       active: true,
       created_at: null,
+      // coluna acrescentada pela migration da #1165; obrigatória nos tipos gerados do banco
+      updated_at: '2026-12-09T00:00:00Z',
     };
     expect(
       paraRegraEscalonamento({ ...base, min_quantity: 0, discount_percentage: 5 })
