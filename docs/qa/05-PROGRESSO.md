@@ -50,8 +50,8 @@ Exemplo:
 - [ ] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV**
 - [ ] 028 — Reduzir o grant anônimo nas tabelas restantes, por lote — onda 1 — Média · **APROV**
 - [ ] 029 — Criar o teste que impede o grant anônimo de voltar — onda 1 — Média · **APROV**
-- [ ] 030 — Fazer o relatório público recusar origem fora da lista — onda 1 — Alta · **APROV**
-- [ ] 031 — Tornar o limite do relatório público realmente efetivo — onda 1 — Média · **APROV**
+- [A] 030 — Relatório público recusa origem fora da lista — onda 1 — PR aberta (junto com a 031; ex-#1131): a edge `report-embed-public` responde **403** quando o `Origin` não está em `allowed_origins` (lista vazia ou sem `Origin` = recusa). A UI exige ao menos uma origem e inclui o domínio do próprio app (é o `Origin` que a edge vê). NÃO VERIFICADO em runtime: precisa do deploy e de `curl` com `Origin` fora da lista.
+- [A] 031 — Limite do relatório público vira persistente — onda 1 — PR aberta (junto com a 030; ex-#1132), **contém DDL**: saiu o `new Map()` e entrou `check_report_embed_rate`, que grava em `report_embed_rate` por token. Só fecha quando a migration `20261217090000` for aplicada e 61 chamadas em 1 minuto devolverem 429.
 - [x] 032 — Token do relatório sai da URL — onda 1 — **PR #1133 (parte 1 de 2)**: `useEmbeddedReportPreview` deixou de mandar `?token=`; vai só no cabeçalho `X-Embed-Token`. A remoção do lado do servidor (`?? url.searchParams.get("token")`) é a parte 2 e só depois deste deploy, como o plano exige.
 - [A] 033 — Tirar a chave de serviço do ambiente do job que roda código da PR — onda 1 — Alta · **APROV** — PR #1166: `SUPABASE_SERVICE_ROLE_KEY` saiu do `env:` do job `deno-tests` e ficou só no `env:` do step `live`, com guard de origem (`head.repo.full_name == github.repository`); aguardando o dono (workflow + segredo)
 - [ ] 034 — Decidir o destino da camada de e-mail: configurar ou desligar — onda 1 — Alta · **APROV**
