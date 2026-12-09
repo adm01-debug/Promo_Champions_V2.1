@@ -52,12 +52,14 @@ describe('ContactFrequencyRules', () => {
     hookState.saveRules = vi.fn().mockResolvedValue(undefined);
   });
 
-  it('avisa que as regras ainda não são aplicadas automaticamente', () => {
+  it('avisa que as regras são aplicadas automaticamente no envio', () => {
     render(<ContactFrequencyRules />);
     expect(
-      screen.getByText(/ainda não são aplicadas automaticamente no envio das cadências/i)
+      screen.getByText(/aplicadas automaticamente no envio das cadências/i)
     ).toBeInTheDocument();
-    expect(screen.queryByText(/serão enviadas automaticamente/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/ainda não são aplicadas automaticamente/i)
+    ).not.toBeInTheDocument();
   });
 
   it('marca os valores como padrão quando nada foi salvo', () => {

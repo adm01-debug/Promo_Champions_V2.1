@@ -8,6 +8,13 @@ import { isAuthorizedCronJob } from "../_shared/cron-job-auth.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { lerConfigDp } from "../_shared/calendario-horas-uteis.ts";
 import { agendarLote, type LinhaSemAgenda, paraPassos } from "./agendamento.ts";
+import {
+  explicarBloqueio,
+  horaLocalEmSaoPaulo,
+  inicioDoDiaLocal,
+  lerRegras,
+  motivoParaNaoEnviar,
+} from "./frequencia.ts";
 
 interface CadenceStep {
   action_type: string;
@@ -23,6 +30,8 @@ interface Client {
 interface Sale {
   id: string;
   client: Client | null;
+  client_id: string | null;
+  salesperson_id: string | null;
   salesperson: { auth_user_id: string | null } | null;
 }
 
@@ -191,6 +200,77 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
 
     const results = [];
     const now = new Date().toISOString();
+    const agora = new Date(now);
+
+    // ── Regras de frequência do vendedor (`salesperson_preferences.contact_rules`).
+    //    A tela Cadências > Regras de Frequência salvava o campo, mas o motor nunca
+    //    leu: janela silenciosa, teto diário e intervalo mínimo não valiam nada.
+    //    Qualquer falha aqui libera o envio (fail-open) — a cadência não pode parar
+    //    por causa de uma consulta de preferência.
+    const horaLocal = horaLocalEmSaoPaulo(agora);
+    const regrasPorVendedor = new Map<string, ReturnType<typeof lerRegras>>();
+    const mensagensHojePorVendedor = new Map<string, number>();
+    const ultimoEnvioPorCliente = new Map<string, string>();
+    try {
+      const vendedorIds = [
+        ...new Set(
+          (tasks || [])
+            .map((t) => t.prospect_cadence?.sale?.salesperson_id)
+            .filter((id): id is string => !!id),
+        ),
+      ];
+      if (vendedorIds.length > 0) {
+        const prefs = await chunkedIn<{ salesperson_id: string; contact_rules: unknown }>(
+          vendedorIds,
+          (chunk) => supabase
+            .from("salesperson_preferences")
+            .select("salesperson_id, contact_rules")
+            .in("salesperson_id", chunk),
+          { parallel: true, label: "process-cadence-tasks.prefs" },
+        );
+        for (const p of prefs) {
+          regrasPorVendedor.set(p.salesperson_id, lerRegras(p.contact_rules));
+        }
+
+        // Sete dias cobrem o teto diário (hoje) e o intervalo mínimo entre envios
+        // ao mesmo contato, com folga para quem configure um intervalo longo.
+        const desde = new Date(inicioDoDiaLocal(agora).getTime() - 6 * 86_400_000).toISOString();
+        const envios = await chunkedIn<{
+          completed_at: string | null;
+          prospect_cadence: Array<{ sale: Array<{ salesperson_id: string | null; client_id: string | null }> }> | null;
+        }>(
+          vendedorIds,
+          (chunk) => supabase
+            .from("cadence_tasks")
+            .select(
+              "completed_at, prospect_cadence:prospect_cadences!inner(sale:sales!inner(salesperson_id, client_id))",
+            )
+            .eq("status", "completed")
+            .gte("completed_at", desde)
+            .in("prospect_cadence.sale.salesperson_id", chunk)
+            .limit(5000),
+          { parallel: true, label: "process-cadence-tasks.envios" },
+        );
+        const inicioHoje = inicioDoDiaLocal(agora).toISOString();
+        for (const envio of envios) {
+          const quando = envio.completed_at;
+          const sale = envio.prospect_cadence?.[0]?.sale?.[0];
+          const vendedor = sale?.salesperson_id;
+          const cliente = sale?.client_id;
+          if (!quando) continue;
+          if (vendedor && quando >= inicioHoje) {
+            mensagensHojePorVendedor.set(vendedor, (mensagensHojePorVendedor.get(vendedor) ?? 0) + 1);
+          }
+          if (cliente) {
+            const anterior = ultimoEnvioPorCliente.get(cliente);
+            if (!anterior || quando > anterior) ultimoEnvioPorCliente.set(cliente, quando);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("process-cadence-tasks: regras de frequência indisponíveis", e);
+      regrasPorVendedor.clear();
+    }
 
     interface TaskOutcome {
       id: string;
@@ -219,6 +299,25 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
         taskOutcomes.push({ id: task.id, status: "failed", notes: "Missing client or step info." });
         results.push({ task_id: task.id, status: "error", error: "Missing client or step info" });
         continue;
+      }
+
+      const vendedorId = sale?.salesperson_id ?? null;
+      const regras = vendedorId ? regrasPorVendedor.get(vendedorId) : undefined;
+      if (regras && vendedorId) {
+        const ultimo = sale.client_id ? ultimoEnvioPorCliente.get(sale.client_id) : undefined;
+        const motivo = motivoParaNaoEnviar({
+          regras,
+          horaLocal,
+          mensagensHoje: mensagensHojePorVendedor.get(vendedorId) ?? 0,
+          minutosDesdeUltimoEnvio: ultimo
+            ? Math.floor((agora.getTime() - new Date(ultimo).getTime()) / 60_000)
+            : null,
+        });
+        if (motivo) {
+          taskOutcomes.push({ id: task.id, status: "skipped", notes: explicarBloqueio(motivo, regras) });
+          results.push({ task_id: task.id, status: "skipped", reason: motivo });
+          continue;
+        }
       }
 
       try {
@@ -257,6 +356,11 @@ Deno.serve(withRequestId("process-cadence-tasks", async (req, ctx) => {
         }
 
         if (sent) {
+          // O próximo passo do mesmo lote já enxerga este envio (teto e intervalo).
+          if (vendedorId) {
+            mensagensHojePorVendedor.set(vendedorId, (mensagensHojePorVendedor.get(vendedorId) ?? 0) + 1);
+          }
+          if (sale.client_id) ultimoEnvioPorCliente.set(sale.client_id, new Date().toISOString());
           taskOutcomes.push({ id: task.id, status: "completed", notes: "Executado automaticamente pelo motor de cadência." });
           results.push({ task_id: task.id, status: "success" });
         } else {

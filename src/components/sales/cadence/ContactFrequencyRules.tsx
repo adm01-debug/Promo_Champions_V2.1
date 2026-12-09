@@ -64,8 +64,9 @@ export function ContactFrequencyRules() {
           <Alert>
             <Info className="h-4 w-4" />
             <AlertDescription>
-              Estas regras ficam salvas no seu perfil, mas ainda não são aplicadas
-              automaticamente no envio das cadências.
+              Aplicadas automaticamente no envio das cadências: e-mails e mensagens fora
+              do horário silencioso, acima do teto diário ou antes do intervalo mínimo
+              ficam retidos para a próxima janela.
             </AlertDescription>
           </Alert>
           {!hasSalesperson && (
