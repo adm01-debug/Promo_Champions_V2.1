@@ -44,7 +44,7 @@ Exemplo:
 - [ ] 021 — Fechar atingimento de meta individual — onda 1 — Alta · **APROV**
 - [ ] 022 — Fechar avaliação de desempenho individual (coaching) — onda 1 — Alta · **APROV**
 - [ ] 023 — Varrer as 110 policies permissivas restantes e decidir caso a caso — onda 1 — Alta
-- [ ] 024 — Amarrar a inserção em `intent_audit_logs` ao autor — onda 1 — Média · **APROV**
+- [A] 024 — Amarrar a inserção em `intent_audit_logs` ao autor — onda 1 — Média · **APROV** — PR #1192 — created_by + WITH CHECK (created_by = auth.uid()), nullable (pipeline de e-mail grava via service_role); verificado em Postgres local, aguardando aprovação humana
 - [ ] 025 — Revogar o DML do papel anônimo nas tabelas de venda, cliente e dinheiro — onda 1 — Alta · **APROV**
 - [x] 026 — Revogar o DML anônimo nas tabelas de orçamento, pedido e itens — onda 1 — Alta · **APROV**
 - [ ] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV**
