@@ -1,5 +1,4 @@
--- F3065: contrato dos triggers de public.sales apos o profiling.
--- pre-migration: SELECT CASE WHEN (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='refresh_ranking_after_sales_change') = 1 THEN 1 ELSE 0 END
+﻿-- F3065: contrato dos triggers de public.sales apos o profiling.
 -- Somente leitura. Qualquer divergencia aborta a suite.
 DO $t$
 DECLARE
@@ -30,16 +29,12 @@ BEGIN
   END IF;
 
   -- 3. E ele e FOR EACH STATEMENT (pg_trigger.tgtype bit 0x1 = ROW).
-  -- O nome nao e fixo: a secao 2 aceita os dois historicos. Fixar um so
-  -- fazia a consulta voltar zero linhas, v_n ficar NULL e NULL IS DISTINCT
-  -- FROM 0 virar true - vermelho falso no trigger correto (medido em
-  -- producao: existe trg_refresh_ranking_on_sale_change, tgtype bit 0 = 0).
-  SELECT max((t.tgtype & 1)::int) INTO v_n
+  SELECT (t.tgtype & 1)::int INTO v_n
     FROM pg_trigger t
     JOIN pg_class c ON c.oid = t.tgrelid
     JOIN pg_namespace ns ON ns.oid = c.relnamespace
    WHERE ns.nspname = 'public' AND c.relname = 'sales'
-     AND t.tgname IN ('trg_refresh_ranking_on_sale_change', 'trg_refresh_ranking_apos_venda');
+     AND t.tgname = 'trg_refresh_ranking_apos_venda';
   IF v_n IS DISTINCT FROM 0 THEN
     RAISE EXCEPTION 'ranking_refresh_must_be_statement_level';
   END IF;

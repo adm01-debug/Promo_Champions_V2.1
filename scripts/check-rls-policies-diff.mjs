@@ -38,10 +38,9 @@ const snapshotPath = (() => {
   return i >= 0 ? args[i + 1] : SNAPSHOT;
 })();
 
-/** Uma linha por policy, com tudo que define o efeito real dela.
- * json_agg recebe a coluna da subquery: alias composto não resolve no ORDER BY. */
+/** Uma linha por policy, com tudo que define o efeito real dela. */
 const QUERY = `
-SELECT coalesce(json_agg(s.policy ORDER BY s.tabela, s.nome), '[]'::json)::text
+SELECT coalesce(json_agg(row ORDER BY row.tabela, row.nome), '[]'::json)::text
 FROM (
   SELECT json_build_object(
     'schema', schemaname,
@@ -52,9 +51,7 @@ FROM (
     'roles', (SELECT string_agg(r, ',' ORDER BY r) FROM unnest(roles) AS r),
     'using', regexp_replace(coalesce(qual, ''), '\\s+', ' ', 'g'),
     'with_check', regexp_replace(coalesce(with_check, ''), '\\s+', ' ', 'g')
-  ) AS policy,
-  tablename AS tabela,
-  policyname AS nome
+  ) AS row
   FROM pg_policies
   WHERE schemaname NOT IN ('pg_catalog', 'information_schema')
 ) s;
