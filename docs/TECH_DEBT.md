@@ -23,12 +23,12 @@
 então qualquer warning novo quebra a CI. Ele **não** foi devolvido ao valor anterior (126) porque
 isso exigiria eliminar 5 ocorrências, e todas as que restam são funções/arquivos existentes em uso:
 
-| Faixa                                   | Ocorrências | Como reduzir                                                                 |
-| --------------------------------------- | ----------- | ---------------------------------------------------------------------------- |
+| Faixa                                   | Ocorrências | Como reduzir                                                                   |
+| --------------------------------------- | ----------- | ------------------------------------------------------------------------------ |
 | `complexity` 21–25                      | 45          | exigiria refatorar a função — o plano de QA proíbe mexer só para baixar número |
-| `complexity` 26–40                      | 49          | idem; a maioria é componente de tela com muitos ramos de estado               |
-| `complexity` >40                        | 18          | extração de subcomponentes: mudança estrutural, não diff pequeno              |
-| `max-lines` >600 (12 arquivos só nisso) | 19          | mover blocos para outros arquivos: churn sem ganho de comportamento          |
+| `complexity` 26–40                      | 49          | idem; a maioria é componente de tela com muitos ramos de estado                |
+| `complexity` >40                        | 18          | extração de subcomponentes: mudança estrutural, não diff pequeno               |
+| `max-lines` >600 (12 arquivos só nisso) | 19          | mover blocos para outros arquivos: churn sem ganho de comportamento            |
 
 Os cinco maiores ofensores, se algum dia houver janela para refatoração de verdade:
 `src/pages/BICloser.tsx:44` (92), `src/pages/Index.tsx:108` (88), `src/pages/BISDR.tsx:42` (79),
@@ -36,6 +36,19 @@ Os cinco maiores ofensores, se algum dia houver janela para refatoração de ver
 todos em rotas ativas (nenhum é código morto, então não há remoção "de graça").
 
 Enquanto o teto ficar igual ao medido, a regra "só desce" continua valendo: o número só pode cair.
+
+**Regressão corrigida (2026-12-06).** A PR #1078 elevou o teto de 131 para 133 para acomodar dois
+warnings novos, violando a regra acima. Os dois causadores foram eliminados sem mudar comportamento:
+
+- `ConversationalIntelligenceHub.tsx` passava de 600 linhas por causa do `<div className="mt-12">` em
+  volta de `ConversationScoreboardPanel`; o painel agora aceita `className` (padrão `undefined`, então
+  quem já o usava não muda) e o hub passa `mt-12` direto. Arquivo: 624 → 622 linhas.
+- `GamifiedProfilePage.tsx` tinha `complexity 33`; o bloco do cabeçalho virou o componente
+  `ProfileHero` no mesmo arquivo e o `profile?.totalXp || 0` repetido virou a constante `xp`.
+  `ProfileHero` ficou em 23 e continua contando como warning — a complexidade sai da página, não do
+  arquivo.
+
+O teto voltou para **131** e `npm run lint:complexity` sai com 0 erros.
 
 ## Como operar
 

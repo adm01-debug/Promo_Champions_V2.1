@@ -24,7 +24,7 @@ function sentimentBadge(pct: number) {
   return 'bg-destructive/15 text-destructive border-destructive/30' as const;
 }
 
-export function ConversationScoreboardPanel() {
+export function ConversationScoreboardPanel({ className }: { className?: string } = {}) {
   const { data, isLoading, error } = useConversationScoreboard();
 
   if (isLoading) {
@@ -59,7 +59,7 @@ export function ConversationScoreboardPanel() {
   const rows = data?.rows ?? [];
 
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader>
         <CardTitle className="text-section-title flex items-center gap-2">
           <BarChart3 className="h-4 w-4" />

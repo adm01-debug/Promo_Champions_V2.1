@@ -1,7 +1,10 @@
 import { Helmet } from 'react-helmet-async';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { useAuth } from '@/contexts/AuthContext';
-import { useGamifiedProfile } from '@/hooks/gamification/useGamifiedProfile';
+import {
+  type GamifiedProfile,
+  useGamifiedProfile,
+} from '@/hooks/gamification/useGamifiedProfile';
 import { BadgesGallery } from '@/components/competitive/BadgesGallery';
 import { EditarMeuPerfilDialog } from '@/components/profile/EditarMeuPerfilDialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,78 +34,7 @@ export default function GamifiedProfilePage() {
       <PageTransition>
         <div className="space-y-6 p-6 lg:p-8">
           {/* Hero Header */}
-          <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary/20 via-accent/10 to-primary/5 border border-primary/20 p-8 shadow-2xl">
-            <div className="absolute top-0 right-0 p-8 opacity-10">
-              <Crown className="h-40 w-40 text-primary rotate-12" />
-            </div>
-
-            <div className="flex flex-col md:flex-row items-center gap-8 relative z-10">
-              <div className="relative">
-                <Avatar className="h-32 w-32 border-4 border-primary shadow-xl shadow-primary/20 ring-4 ring-primary/10">
-                  <AvatarImage src={profile?.avatar_url || undefined} />
-                  <AvatarFallback className="text-4xl font-bold bg-primary/20">
-                    {profile?.name?.[0]}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="absolute -bottom-2 -right-2 bg-linear-to-br from-rank-gold to-coins p-2 rounded-xl shadow-lg border border-white/20">
-                  <Trophy className="h-6 w-6 text-primary-foreground" />
-                </div>
-              </div>
-
-              <div className="flex-1 text-center md:text-left space-y-2">
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                  <h1 className="text-page-title gradient-text">{profile?.name}</h1>
-                  <Badge
-                    variant="outline"
-                    className="bg-primary/20 text-primary border-primary/30 font-bold uppercase tracking-widest px-3"
-                  >
-                    LVL {Math.floor((profile?.totalXp || 0) / 1000) + 1}
-                  </Badge>
-                  <EditarMeuPerfilDialog
-                    nomeAtual={profile?.name ?? ''}
-                    avatarAtual={profile?.avatar_url ?? null}
-                  />
-                </div>
-                <p className="text-muted-foreground font-medium flex items-center justify-center md:justify-start gap-2">
-                  <Crown className="h-4 w-4 text-rank-gold" />
-                  {profile?.role || 'Vendedor Elite'} • {profile?.league || 'Liga Bronze'}
-                </p>
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 pt-2">
-                  <div className="flex items-center gap-2">
-                    <Star className="h-5 w-5 text-accent animate-pulse" />
-                    <span className="text-xl font-bold font-display">
-                      {profile?.totalXp} XP
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Flame className="h-5 w-5 text-status-error" />
-                    <span className="text-xl font-bold font-display">
-                      {profile?.currentStreak}d Streak
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Trophy className="h-5 w-5 text-rank-gold" />
-                    <span className="text-xl font-bold font-display">
-                      Rank #{profile?.rank}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 relative z-10 max-w-2xl">
-              <div className="flex justify-between text-sm mb-2">
-                <span className="text-muted-foreground font-semibold">Próximo Nível</span>
-                <span className="text-primary font-bold">
-                  {(profile?.totalXp || 0) % 1000} / 1000 XP
-                </span>
-              </div>
-              <Progress
-                value={(profile?.totalXp || 0) % 100}
-                className="h-3 bg-primary/10"
-              />
-            </div>
-          </div>
+          <ProfileHero profile={profile} />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Stats Sidebar */}
@@ -219,5 +151,77 @@ function Plus({ className }: { className?: string }) {
       <path d="M5 12h14" />
       <path d="M12 5v14" />
     </svg>
+  );
+}
+function ProfileHero({ profile }: { profile: GamifiedProfile | null | undefined }) {
+  const xp = profile?.totalXp || 0;
+  return (
+    <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary/20 via-accent/10 to-primary/5 border border-primary/20 p-8 shadow-2xl">
+      <div className="absolute top-0 right-0 p-8 opacity-10">
+        <Crown className="h-40 w-40 text-primary rotate-12" />
+      </div>
+
+      <div className="flex flex-col md:flex-row items-center gap-8 relative z-10">
+        <div className="relative">
+          <Avatar className="h-32 w-32 border-4 border-primary shadow-xl shadow-primary/20 ring-4 ring-primary/10">
+            <AvatarImage src={profile?.avatar_url || undefined} />
+            <AvatarFallback className="text-4xl font-bold bg-primary/20">
+              {profile?.name?.[0]}
+            </AvatarFallback>
+          </Avatar>
+          <div className="absolute -bottom-2 -right-2 bg-linear-to-br from-rank-gold to-coins p-2 rounded-xl shadow-lg border border-white/20">
+            <Trophy className="h-6 w-6 text-primary-foreground" />
+          </div>
+        </div>
+
+        <div className="flex-1 text-center md:text-left space-y-2">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <h1 className="text-page-title gradient-text">{profile?.name}</h1>
+            <Badge
+              variant="outline"
+              className="bg-primary/20 text-primary border-primary/30 font-bold uppercase tracking-widest px-3"
+            >
+              LVL {Math.floor(xp / 1000) + 1}
+            </Badge>
+            <EditarMeuPerfilDialog
+              nomeAtual={profile?.name ?? ''}
+              avatarAtual={profile?.avatar_url ?? null}
+            />
+          </div>
+          <p className="text-muted-foreground font-medium flex items-center justify-center md:justify-start gap-2">
+            <Crown className="h-4 w-4 text-rank-gold" />
+            {profile?.role || 'Vendedor Elite'} • {profile?.league || 'Liga Bronze'}
+          </p>
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 pt-2">
+            <div className="flex items-center gap-2">
+              <Star className="h-5 w-5 text-accent animate-pulse" />
+              <span className="text-xl font-bold font-display">
+                {profile?.totalXp} XP
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Flame className="h-5 w-5 text-status-error" />
+              <span className="text-xl font-bold font-display">
+                {profile?.currentStreak}d Streak
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Trophy className="h-5 w-5 text-rank-gold" />
+              <span className="text-xl font-bold font-display">
+                Rank #{profile?.rank}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-8 relative z-10 max-w-2xl">
+        <div className="flex justify-between text-sm mb-2">
+          <span className="text-muted-foreground font-semibold">Próximo Nível</span>
+          <span className="text-primary font-bold">{xp % 1000} / 1000 XP</span>
+        </div>
+        <Progress value={xp % 100} className="h-3 bg-primary/10" />
+      </div>
+    </div>
   );
 }
