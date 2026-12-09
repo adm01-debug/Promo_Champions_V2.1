@@ -1,7 +1,7 @@
 # Graph Report - Promo_Champions_V2.1  (2026-12-09)
 
 ## Corpus Check
-- 4389 files · ~3,385,563 words
+- 4389 files · ~3,385,784 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 30 file(s) not represented in the graph (top: (none) 9, .csv 8, .toml 6)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ad08e104`
+- Built from commit: `7d715460`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -3556,7 +3556,7 @@ Nodes (10): env, environment, runs-on, timeout-minutes, HUSKY, jobs, e2e-weekly,
 
 ### Community 603 - "axe-sweep.spec.ts"
 Cohesion: 0.22
-Nodes (6): @axe-core/playwright@^4.14.0, @axe-core/playwright, AxeViolation, AxeViolationNode, A11Y_ROUTES, A11yRoute
+Nodes (6): @axe-core/playwright@^4.14.1, @axe-core/playwright, AxeViolation, AxeViolationNode, A11Y_ROUTES, A11yRoute
 
 ### Community 604 - ".prettierrc.json"
 Cohesion: 0.20

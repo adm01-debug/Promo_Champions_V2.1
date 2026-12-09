@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ad08e1047a` · branch `main` · 2026-12-09 22:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7d71546021` · branch `main` · 2026-12-09 23:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -8,7 +8,7 @@
 | Termo | Significado / valores | Tamanho | Origem |
 |---|---|---|---|
 | `_internal_secrets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
-| `ab_tests` | Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests. | 2 colunas | migration |
+| `ab_tests` | Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests. | 12 colunas | migration |
 | `access_denied_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `account_activities` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `account_contacts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
@@ -57,7 +57,7 @@
 | `call_conversation_metrics` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `call_critical_moments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `call_insights` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `call_intelligence_triggers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
+| `call_intelligence_triggers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `call_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `call_metric_benchmarks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `call_objection_analysis` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
@@ -82,10 +82,10 @@
 | `client_interactions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `client_portfolio` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `client_renewals` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `clients` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
+| `clients` | _(sem COMMENT ON TABLE — significado não documentado)_ | 24 colunas | migration |
 | `coaching_actions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `coaching_opportunities` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `coaching_scorecard_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
+| `coaching_scorecard_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `coaching_sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `coaching_skill_benchmarks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `cohort_analyses` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
@@ -257,8 +257,8 @@
 | `portfolio_settings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `price_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `price_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `price_protection_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `pricing_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
+| `price_protection_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
+| `pricing_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `prize_wheel_prizes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `prize_wheel_spins` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `product_stock_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
@@ -304,7 +304,7 @@
 | `reauthentication_requests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `renewals` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `report_embed_rate` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
-| `report_embed_tokens` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `report_embed_tokens` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `report_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `report_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | … +418 linhas — lista completa em `context.json` | | | |
@@ -461,7 +461,6 @@
 | coluna | coluna `xp` usada no código não existe no schema de `salespeople` |  |
 | coluna | coluna `company_name` usada no código não existe no schema de `clients` |  |
 | coluna | coluna `industry` usada no código não existe no schema de `clients` |  |
-| coluna | coluna `lead_score` usada no código não existe no schema de `clients` |  |
 | coluna | coluna `notes` usada no código não existe no schema de `clients` |  |
 | coluna | coluna `segment` usada no código não existe no schema de `clients` |  |
 | coluna | coluna `season_id` usada no código não existe no schema de `race_cars` |  |

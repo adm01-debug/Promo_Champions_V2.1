@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ad08e1047ad0aad410a832a006a04ae2d3d0839f",
+  "commit": "7d715460210107f2784ba5c439b2ab6c09c7bd1a",
   "branch": "main",
-  "data_commit": "2026-12-09T17:12:09-03:00",
+  "data_commit": "2026-12-09T19:46:43-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "7d71546",
+    "data": "2026-12-09",
+    "assunto": "chore(deps-dev): bump @axe-core/playwright from 4.14.0 to 4.14.1 (#1116)"
+   },
+   {
+    "sha": "49f12a6",
+    "data": "2026-12-09",
+    "assunto": "chore(deps-dev): bump lint-staged from 17.6.0 to 17.6.3 (#1117)"
+   },
+   {
+    "sha": "1539f49",
+    "data": "2026-12-09",
+    "assunto": "chore(deps): bump react-resizable-panels from 4.24.0 to 4.27.0 (#1114)"
+   },
+   {
+    "sha": "f329ae6",
+    "data": "2026-12-09",
+    "assunto": "fix: sincroniza types.ts com o banco real e esvazia PENDENTES_DE_MIGRATION (#1180)"
+   },
    {
     "sha": "ad08e10",
     "data": "2026-12-09",
@@ -111,26 +131,6 @@
     "sha": "3d59037",
     "data": "2026-12-09",
     "assunto": "fix(db): remove funcoes quebradas e fecha a guarda nula da gamificacao (#1011 #1012 #1016) (#1074)"
-   },
-   {
-    "sha": "e57c3a2",
-    "data": "2026-12-09",
-    "assunto": "feat(db): resgata as migrations que nunca chegaram a main (#1157)"
-   },
-   {
-    "sha": "1e3cee4",
-    "data": "2026-12-09",
-    "assunto": "fix(db): finaliza as automacoes que nunca chegaram ao cron (#1151)"
-   },
-   {
-    "sha": "bfe7f31",
-    "data": "2026-12-09",
-    "assunto": "fix(db): agenda o cron que drena a fila de vendas para o Finance (#1150)"
-   },
-   {
-    "sha": "e928db1",
-    "data": "2026-12-09",
-    "assunto": "fix(db): papel anonimo perde acesso a cadeia de orcamento e pedido (etapa 026) (#1139)"
    }
   ],
   "arquivos_mudados_7d": 985,
@@ -198,20 +198,20 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 19
+    "arquivo": "package.json",
+    "mudancas": 20
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 20
+   },
+   {
+    "arquivo": "package-lock.json",
     "mudancas": 18
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 17
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 16
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -234,19 +234,11 @@
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/db-backup.yml",
-    "mudancas": 5
-   },
-   {
     "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 5
    },
    {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "CHANGELOG.md",
     "mudancas": 5
    },
    {
@@ -290,33 +282,41 @@
     "mudancas": 4
    },
    {
-    "arquivo": ".github/workflows/codeql.yml",
+    "arquivo": ".github/workflows/db-backup.yml",
     "mudancas": 4
    },
    {
     "arquivo": ".github/workflows/graphify.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": ".github/workflows/migrations-drift.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": ".github/workflows/types-sync.yml",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 279
+    "commits": 278
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 11
+    "commits": 13
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 10
+    "commits": 9
    }
   ]
  },
  "contagens": {
   "arquivos_total": 4444,
   "arquivos_codigo": 3232,
-  "linhas_codigo": 528829,
+  "linhas_codigo": 528908,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -636,7 +636,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27148
+   "linhas": 27227
   },
   "src/lib": {
    "arquivos": 127,
@@ -702,7 +702,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26738
+   "linhas": 26821
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

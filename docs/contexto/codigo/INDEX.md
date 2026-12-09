@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ad08e1047ad0aad410a832a006a04ae2d3d0839f` (2026-12-09T17:12:09-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7d715460210107f2784ba5c439b2ab6c09c7bd1a` (2026-12-09T19:46:43-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4444 |
 | arquivos_codigo | 3232 |
-| linhas_codigo | 528829 |
+| linhas_codigo | 528908 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -649,27 +649,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31401 nós · 90657 arestas · 1439 comunidades · grafo do commit `ad08e104`
+- 31401 nós · 90657 arestas · 1439 comunidades · grafo do commit `7d715460`
 - comunidades maiores: schema.sql (592), Parcial (501) (496), react (466), Skeleton (463), Card (398), @tanstack/react-query (324), Parcial (325) (323), Button (321), getCorsHeaders (310), Badge (297), CardHeader (290), public (281)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- src/integrations/supabase/types.ts (19)
-- package.json (18)
+- package.json (20)
+- src/integrations/supabase/types.ts (20)
+- package-lock.json (18)
 - docs/qa/05-PROGRESSO.md (17)
-- package-lock.json (16)
 - scripts/run-sql-tests.sh (11)
 - .github/workflows/pr-checks.yml (9)
 - src/components/pipeline/PipelineBoard.tsx (6)
 - src/routes/AppRoutes.tsx (6)
 - supabase/config.toml (6)
-- .github/workflows/db-backup.yml (5)
 - .github/workflows/deploy.yml (5)
 - .github/workflows/qa-exhaustive.yml (5)
-- CHANGELOG.md (5)
 - deno.lock (5)
 - docs/estado/policies-snapshot.json (5)
+- scripts/automation.config.json (5)
+- src/App.tsx (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -841,6 +841,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-09 `7d71546` chore(deps-dev): bump @axe-core/playwright from 4.14.0 to 4.14.1 (#1116)
+- 2026-12-09 `49f12a6` chore(deps-dev): bump lint-staged from 17.6.0 to 17.6.3 (#1117)
+- 2026-12-09 `1539f49` chore(deps): bump react-resizable-panels from 4.24.0 to 4.27.0 (#1114)
+- 2026-12-09 `f329ae6` fix: sincroniza types.ts com o banco real e esvazia PENDENTES_DE_MIGRATION (#1180)
 - 2026-12-09 `ad08e10` chore(deps-dev): bump the testing group across 1 directory with 2 updates (#1110)
 - 2026-12-09 `294aec6` chore(deps): bump recharts from 3.10.1 to 3.11.3 (#1118)
 - 2026-12-09 `66b1c5c` docs: instrucoes dos agentes apontam para a equipe Vercel promo-brindes-2027 (#1177)
@@ -852,10 +856,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `b090373` chore(deps-dev): bump eslint-plugin-react-refresh from 0.5.7 to 0.5.8 (#1115)
 - 2026-12-09 `67444b7` test: suíte SQL de RLS da cadeia de dinheiro, matriz de RLS gerada e doc de superfície pública (#1170)
 - 2026-12-09 `f2bd84a` test: updated_at no teste de regras de preço (destrava o typecheck do types-sync) (#1173)
-- 2026-12-09 `4ab5bbd` chore: acrescenta ao snapshot as 3 policies de leagues (destrava o SQL Suites) (#1176)
-- 2026-12-09 `10c28a7` docs: registra as etapas 218 e 227 do progresso de QA (#1175)
-- 2026-12-09 `1e2b7d5` chore: atualiza o snapshot de policies com as 21 da entrega das órfãs (destrava o SQL Suites) (#1172)
-- 2026-12-09 `7879c85` fix: nome acessível no slider de simulação do ticket médio (#1169)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

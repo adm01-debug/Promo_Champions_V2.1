@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ad08e1047a` · branch `main` · 2026-12-09 22:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7d71546021` · branch `main` · 2026-12-09 23:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -1088,7 +1088,7 @@ _nenhum item encontrado_
 | `user_2fa_log` | `created_at` |
 | `user_2fa_backup_codes` | `created_at` |
 | `security_events` | `created_at` |
-| `ab_tests` | `created_at` |
+| `ab_tests` | `created_at`, `updated_at` |
 | `feature_flags` | `created_at`, `updated_at` |
 | `quotes` | `created_at`, `created_by`, `deleted_by`, `updated_at` |
 | `quote_sync_logs` | `created_at` |
@@ -1274,9 +1274,9 @@ _nenhum item encontrado_
 | `sdr_performance_settings` | `created_at`, `updated_at` |
 | `mql_qualifications` | `created_at`, `updated_at` |
 | `lead_source_configs` | `created_at` |
-| `price_protection_rules` | `created_at` |
-| `coaching_scorecard_config` | `created_at` |
-| `call_intelligence_triggers` | `created_at` |
+| `price_protection_rules` | `created_at`, `updated_at` |
+| `coaching_scorecard_config` | `created_at`, `updated_at` |
+| `call_intelligence_triggers` | `created_at`, `updated_at` |
 | `icp_parameters` | `created_at`, `updated_at` |
 | `league_history` | `created_at` |
 | `territories` | `updated_at` |
@@ -1289,7 +1289,7 @@ _nenhum item encontrado_
 | `cs_tickets` | `created_at`, `updated_at` |
 | `client_renewals` | `created_at`, `updated_at` |
 | `quote_items` | `created_at` |
-| `pricing_rules` | `created_at` |
+| `pricing_rules` | `created_at`, `updated_at` |
 | `buying_committee` | `created_at`, `updated_at` |
 | `pipeline_inspections` | `created_at` |
 | `ai_sales_insights` | `created_at` |

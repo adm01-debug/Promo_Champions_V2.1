@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ad08e1047ad0aad410a832a006a04ae2d3d0839f",
+  "sha": "7d715460210107f2784ba5c439b2ab6c09c7bd1a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-09 22:16 UTC",
+  "generated_at": "2026-12-09 23:19 UTC",
   "files_total": 4449,
   "code_files": 4060,
-  "code_lines": 576425
+  "code_lines": 576421
  },
  "version": "1.3.2",
- "facts_hash": "e778bfb99f123fd4",
+ "facts_hash": "2e9b350a2d9497aa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -2840,6 +2840,13 @@
      {
       "name": "cnpj",
       "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "lead_score",
+      "type": "number | null",
       "fk": "",
       "generated": "",
       "src": "src/integrations/supabase/types.ts"
@@ -7731,6 +7738,76 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "cadence_ab_test_id",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "decided_at",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "decided_by",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "decision",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "experiment_id",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "hypothesis",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "learnings",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "primary_metric",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "title",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "updated_at",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -15933,6 +16010,20 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "rate_limit_per_minute",
+      "type": "number not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "rate_limit_window_seconds",
+      "type": "number not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -27007,6 +27098,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -27057,6 +27155,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -27107,6 +27212,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -28512,6 +28624,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
      }
     ],
     "constraints": [],
@@ -113421,7 +113540,7 @@
   {
    "module": "src/integrations",
    "files": 4,
-   "lines": 410,
+   "lines": 406,
    "tables": [
     "..."
    ],
@@ -124642,10 +124761,6 @@
    {
     "table": "clients",
     "column": "industry"
-   },
-   {
-    "table": "clients",
-    "column": "lead_score"
    },
    {
     "table": "clients",
@@ -137978,6 +138093,11 @@
     "rule": "default now()"
    },
    {
+    "table": "ab_tests",
+    "column": "updated_at",
+    "rule": "obrigatório"
+   },
+   {
     "table": "feature_flags",
     "column": "id",
     "rule": "default uuid_generate_v4()"
@@ -141736,6 +141856,16 @@
     "table": "report_embed_tokens",
     "column": "created_at",
     "rule": "default now()"
+   },
+   {
+    "table": "report_embed_tokens",
+    "column": "rate_limit_per_minute",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "report_embed_tokens",
+    "column": "rate_limit_window_seconds",
+    "rule": "obrigatório"
    },
    {
     "table": "sequences",
@@ -147363,6 +147493,11 @@
     "rule": "default now()"
    },
    {
+    "table": "price_protection_rules",
+    "column": "updated_at",
+    "rule": "obrigatório"
+   },
+   {
     "table": "coaching_scorecard_config",
     "column": "id",
     "rule": "default gen_random_uuid()"
@@ -147388,6 +147523,11 @@
     "rule": "default now()"
    },
    {
+    "table": "coaching_scorecard_config",
+    "column": "updated_at",
+    "rule": "obrigatório"
+   },
+   {
     "table": "call_intelligence_triggers",
     "column": "id",
     "rule": "default gen_random_uuid()"
@@ -147411,6 +147551,11 @@
     "table": "call_intelligence_triggers",
     "column": "created_at",
     "rule": "default now()"
+   },
+   {
+    "table": "call_intelligence_triggers",
+    "column": "updated_at",
+    "rule": "obrigatório"
    },
    {
     "table": "performance_impact_factors",
@@ -147911,6 +148056,11 @@
     "table": "pricing_rules",
     "column": "created_at",
     "rule": "default now()"
+   },
+   {
+    "table": "pricing_rules",
+    "column": "updated_at",
+    "rule": "obrigatório"
    },
    {
     "table": "buying_committee",
@@ -248678,7 +248828,8 @@
     "created_at"
    ],
    "ab_tests": [
-    "created_at"
+    "created_at",
+    "updated_at"
    ],
    "feature_flags": [
     "created_at",
@@ -249403,13 +249554,16 @@
    "lead_score_trends": [],
    "competitors_pricing": [],
    "price_protection_rules": [
-    "created_at"
+    "created_at",
+    "updated_at"
    ],
    "coaching_scorecard_config": [
-    "created_at"
+    "created_at",
+    "updated_at"
    ],
    "call_intelligence_triggers": [
-    "created_at"
+    "created_at",
+    "updated_at"
    ],
    "performance_impact_factors": [],
    "salesperson_performance_telemetry": [],
@@ -249461,7 +249615,8 @@
     "created_at"
    ],
    "pricing_rules": [
-    "created_at"
+    "created_at",
+    "updated_at"
    ],
    "buying_committee": [
     "created_at",
@@ -251056,11 +251211,6 @@
    {
     "kind": "coluna",
     "msg": "coluna `industry` usada no código não existe no schema de `clients`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `lead_score` usada no código não existe no schema de `clients`",
     "where": []
    },
    {
@@ -303427,7 +303577,7 @@
   },
   "src/integrations/supabase/contracts.test.ts": {
    "path": "src/integrations/supabase/contracts.test.ts",
-   "lines": 341,
+   "lines": 337,
    "is_test": true,
    "tables": [
     {
@@ -303438,7 +303588,7 @@
    "rule_comments": [
     "`alias:coluna(...)` apenas quando a coluna tem FK (PGRST200 quando nao tem),",
     "e `alias:tabela!coluna(...)` (ou `!nome_da_constraint`) apenas quando existe",
-    "depois do merge; aí esta lista deve ser esvaziada (o teste abaixo cobra isso)."
+    "`types-sync.yml` rodar depois do merge; aí a entrada deve sair daqui (o teste abaixo cobra isso)."
    ],
    "doc": "CONTRATO-BANCO - trava as relacoes consultadas pelo front. `auth_users_view` nunca existiu no banco e duas telas a consultavam atraves de um cast que escondia o erro do TypeScript: o PostgREST respondia com erro e a lista ficava vazia sem aviso ao usuario. O teste compara todo `.from('...')` e `.rpc …",
    "calc_fns": [
@@ -339039,10 +339189,50 @@
   }
  },
  "git": {
-  "sha": "ad08e1047ad0aad410a832a006a04ae2d3d0839f",
+  "sha": "7d715460210107f2784ba5c439b2ab6c09c7bd1a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "7d71546",
+    "date": "2026-12-09",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev): bump @axe-core/playwright from 4.14.0 to 4.14.1 (#1116)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "49f12a6",
+    "date": "2026-12-09",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev): bump lint-staged from 17.6.0 to 17.6.3 (#1117)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "1539f49",
+    "date": "2026-12-09",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump react-resizable-panels from 4.24.0 to 4.27.0 (#1114)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "f329ae6",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "fix: sincroniza types.ts com o banco real e esvazia PENDENTES_DE_MIGRATION (#1180)",
+    "files": [
+     "src/integrations/supabase/contracts.test.ts",
+     "src/integrations/supabase/types.ts"
+    ]
+   },
    {
     "sha": "ad08e10",
     "date": "2026-12-09",
@@ -339611,62 +339801,20 @@
      ".github/workflows/quote-to-sale-e2e.yml",
      ".github/workflows/types-sync.yml"
     ]
-   },
-   {
-    "sha": "5b13e33",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(ci): workflow do dependabot deixa de falhar em toda PR (etapa 254) (#1134)",
-    "files": [
-     ".github/workflows/dependabot-fix-lockfile.yml",
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "cd7fe65",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(security): CSP em modo report-only e cabecalhos que faltavam (etapa 035) (#1124)",
-    "files": [
-     "vercel.json"
-    ]
-   },
-   {
-    "sha": "76c8f79",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(a11y): piso de acessibilidade no CI que so pode descer (etapa 227) (#1123)",
-    "files": [
-     ".github/workflows/a11y-sweep.yml",
-     "a11y-baseline.json",
-     "package.json",
-     "scripts/check-a11y-ratchet.mjs",
-     "scripts/update-a11y-baseline.mjs"
-    ]
-   },
-   {
-    "sha": "1572dae",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(security): token do relatorio deixa de ir na URL (etapa 032, parte 1) (#1133)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/reporting/useEmbeddedReportPreview.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/qa/05-PROGRESSO.md",
+    "package-lock.json",
     8
    ],
    [
     "package.json",
-    6
+    8
    ],
    [
-    "package-lock.json",
-    5
+    "docs/qa/05-PROGRESSO.md",
+    6
    ],
    [
     ".github/workflows/pr-checks.yml",
@@ -339685,11 +339833,15 @@
     3
    ],
    [
-    "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql",
+    "src/integrations/supabase/contracts.test.ts",
     2
    ],
    [
-    "src/hooks/reporting/useEmbeddedReportPreview.ts",
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
+    "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql",
     2
    ],
    [
@@ -339702,10 +339854,6 @@
    ],
    [
     "supabase/migrations/20261215000300_venda_de_orcamento_nasce_com_territorio.sql",
-    2
-   ],
-   [
-    ".github/workflows/a11y-sweep.yml",
     2
    ],
    [
@@ -339729,11 +339877,11 @@
     1
    ],
    [
-    "supabase/functions/report-embed-public/index.ts",
+    "src/hooks/reporting/useEmbeddedReportPreview.ts",
     1
    ],
    [
-    "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
+    "supabase/functions/report-embed-public/index.ts",
     1
    ]
   ]
