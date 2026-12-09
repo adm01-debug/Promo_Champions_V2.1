@@ -28,7 +28,7 @@ Exemplo:
 - [x] 005 — Autenticar `new-device-alert` — onda 1 — Crítica - PR #638 - new-device-alert exige JWT valido
 - [x] 006 — Fazer `workflow-executor` respeitar o resultado da autenticação — onda 1 — Alta - PR #639 - workflow-executor recusa 401 sem auth
 - [x] 007 — Autenticar `notify-critical-pattern` e escapar o HTML do e-mail — onda 1 — Alta - PR #640 - notify-critical-pattern autenticado e HTML escapado
-- [ ] 008 — Validar a condição da premiação no servidor — onda 1 — Crítica · **APROV**
+- [A] 008 — Validar a condição da premiação no servidor — onda 1 — Crítica · **APROV** — PR #1186: `award_bonus_if_eligible` passou a ler `trigger_condition` e recusar condição vazia/desconhecida (hoje insere o prêmio; verificado localmente, Postgres descartável, lado a lado com a função antiga)
 - [x] 009 — Trocar o fallback permissivo de `evaluateBonus` por recusa explícita — onda 1 — Crítica - PR #641 - evaluateBonus devolve achieved=false em condicao desconhecida
 - [x] 010 — Desbloquear a criação de migrations (versões datadas no futuro) — onda 1 — Média · **APROV**
 - [ ] 011 — Ligar o ranking mensal à avaliação de premiação — onda 1 — Alta · **APROV**
