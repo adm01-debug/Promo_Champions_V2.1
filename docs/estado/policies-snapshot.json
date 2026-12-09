@@ -4801,6 +4801,36 @@
   },
   {
     "schema": "public",
+    "tabela": "leagues",
+    "nome": "Admin ou gestor apaga liga vazia",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "(is_admin_or_manager(auth.uid()) AND (NOT (EXISTS ( SELECT 1 FROM league_members m WHERE (m.league_id = leagues.id)))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "leagues",
+    "nome": "Admin ou gestor cadastra liga",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "leagues",
+    "nome": "Admin ou gestor edita liga",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
+    "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
     "tabela": "login_alerts",
     "nome": "Users can update own alerts",
     "permissiva": "PERMISSIVE",
