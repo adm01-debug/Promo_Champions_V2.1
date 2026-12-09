@@ -76,6 +76,18 @@ verify_jwt = false
 [functions.receive-quote-webhook]
 verify_jwt = false
 
+# Espelho do catalogo do ERP Promo Gifts V4 (fonte dos produtos e das tecnicas
+# de personalizacao): sem JWT; assinatura HMAC dedicada verificada no handler
+# (CATALOG_SYNC_WEBHOOK_SECRET). Sem esta entrada o gateway responde 401 antes
+# do handler rodar e o catalogo deixa de ser espelhado.
+[functions.receive-catalog-sync]
+verify_jwt = false
+
+# Ponte de cadastro de cliente com o Singu (fonte de empresas e contatos).
+# Exige JWT de admin; o handler valida o usuario e chama requireAdmin.
+[functions.publish-client-to-singu]
+verify_jwt = true
+
 # Embed público de relatórios: sem JWT; token opaco por embed (x-embed-token)
 # validado no handler com rate-limit e allowlist de entidades/colunas.
 [functions.report-embed-public]
