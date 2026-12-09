@@ -54,6 +54,8 @@ Exemplo:
 - [ ] 031 — Tornar o limite do relatório público realmente efetivo — onda 1 — Média · **APROV**
 - [x] 032 — Token do relatório sai da URL — onda 1 — **PR #1133 (parte 1 de 2)**: `useEmbeddedReportPreview` deixou de mandar `?token=`; vai só no cabeçalho `X-Embed-Token`. A remoção do lado do servidor (`?? url.searchParams.get("token")`) é a parte 2 e só depois deste deploy, como o plano exige.
 - [ ] 033 — Tirar a chave de serviço do ambiente do job que roda código da PR — onda 1 — Alta · **APROV**
+- [ ] 032 — Parar de mandar o token do relatório na URL — onda 1 — Média · **APROV**
+- [x] 033 — Chave de serviço fora do ambiente do job que roda código da PR — onda 1 — **PR #1130**: `SUPABASE_SERVICE_ROLE_KEY` saiu do `env:` do job `deno-tests` e passou ao `env:` do step `live` apenas, com guard de origem (`head.repo.full_name == github.repository`). Verificado por parse do YAML: ausente no job, em `Sync deno.lock` e no tier `unit`; presente só no `live`. `actionlint` limpo.
 - [ ] 034 — Decidir o destino da camada de e-mail: configurar ou desligar — onda 1 — Alta · **APROV**
 - [ ] 035 — Dar à política de segurança do site uma diretiva de script — onda 1 — Média · **APROV**
 - [x] 036 ? Ampliar o detector de segredos e tratar as credenciais j? versionadas ? onda 1 ? M?dia ? **PR #1126**: qualquer JWT com role fora da allowlist reprova, `sb_publishable_*` so em env.ts, allowlist com motivo por entrada; literais reais sairam de `verify-dispatcher-request-id.sh` e `k6-smoke.js`. Provado nos dois sentidos (falha com JWT de teste, passa limpo); 49/49 testes de maintenance; tsc 0. Rotacionar as chaves antigas depende do dono.

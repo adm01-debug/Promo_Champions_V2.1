@@ -338,13 +338,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: detect-changes
-    # Forks não recebem secrets — o tier live pularia sempre; unit segue útil.
+    # Forks n?o recebem secrets ? o tier live pularia sempre; unit segue ?til.
     if: needs.detect-changes.outputs.has-code == 'true'
+    # Etapa 033: a service role ficou FORA do env do job. Declarada aqui, ela
+    # entrava no ambiente de `deno install` e do tier `unit`, que sao codigo da
+    # PR. Agora so o step `live` a recebe.
     env:
       HUSKY: 0
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -367,7 +369,12 @@ jobs:
       - name: Deno unit suite (self-contained)
         run: node scripts/deno-test-suite.mjs --mode unit --verbose
 
+      # Guard de origem explicito: em PR de fork o segredo nao existe, e este
+      # step e o unico que o consome.
       - name: Deno live suite (secrets-dependent, nunca bloqueia por credencial)
+        if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name != 'pull_request'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/deno-test-suite.mjs --mode live --verbose
 
   # Executor das suites SQL (supabase/tests/): o que dá para checar sem banco
