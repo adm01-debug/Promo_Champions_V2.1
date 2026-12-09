@@ -7,7 +7,6 @@ import {
   TrendingUp,
   Sparkles,
   Crown,
-  Swords,
   ArrowRight,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -302,7 +301,6 @@ export function TerritoryOptimizationHub() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Território</TableHead>
-                  <TableHead>Tipo</TableHead>
                   <TableHead>Dono</TableHead>
                   <TableHead className="text-right">Cobertura</TableHead>
                   <TableHead className="text-right">Receita recente</TableHead>
@@ -313,13 +311,7 @@ export function TerritoryOptimizationHub() {
               <TableBody>
                 {data.territories.map(t => (
                   <TableRow key={t.id}>
-                    <TableCell className="font-medium flex items-center gap-2">
-                      {t.territory_name}
-                      {t.is_contested && <Swords className="h-3 w-3 text-destructive" />}
-                    </TableCell>
-                    <TableCell className="capitalize text-xs text-muted-foreground">
-                      {t.territory_type}
-                    </TableCell>
+                    <TableCell className="font-medium">{t.territory_name}</TableCell>
                     <TableCell className="text-sm">
                       {t.owner_name ? (
                         <span className="flex items-center gap-1">
