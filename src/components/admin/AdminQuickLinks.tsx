@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   MailX,
   Percent,
+  Globe,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useDeadLettersCounts } from '@/hooks/win-loss/useDeadLettersCounts';
@@ -89,6 +90,12 @@ const QUICK_LINKS = [
     icon: ShieldCheck,
     label: 'LGPD — Titular',
     color: 'text-emerald-500',
+  },
+  {
+    to: '/admin/webhook-allowed-domains',
+    icon: Globe,
+    label: 'Domínios de Webhook',
+    color: 'text-chart-1',
   },
   {
     to: '/admin/supressao-emails',
