@@ -44,13 +44,23 @@ jobs:
           fetch-depth: 0
       - id: check
         run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
+          # Fora de PR nao existe base de diff: `github.event.pull_request.base.sha`
+          # vem vazio e o `|| true` transformava o erro em has_code=false, o que
+          # pulava TODOS os jobs de codigo em workflow_dispatch (era o caso do e2e).
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "has_code=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           BASE="${{ github.event.pull_request.base.sha }}"
           HEAD="${{ github.sha }}"
-          CHANGED=$(git diff --name-only "$BASE" "$HEAD" \
+          # Falha de git ou base ausente nao pode virar "sem codigo": separado do
+          # filtro para o erro aparecer.
+          CHANGED_ALL=$(git diff --name-only "$BASE" "$HEAD")
+          if [ -z "$CHANGED_ALL" ] && ! git diff --quiet "$BASE" "$HEAD" 2>/dev/null; then
+            echo "::error::Nao foi possivel calcular o diff entre $BASE e $HEAD."
+            exit 1
+          fi
+          CHANGED=$(printf '%s\n' "$CHANGED_ALL" \
             | grep -v '^docs/' \
             | grep -v '\.md$' \
             | grep -v '^\.github/CODEOWNERS$' || true)
@@ -58,7 +68,7 @@ jobs:
             echo "has_code=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_code=false" >> "$GITHUB_OUTPUT"
-            echo "PR contém apenas docs/markdown — pulando jobs de código."
+            echo "PR contem apenas docs/markdown - pulando jobs de codigo."
           fi
 
   # GA02: AGENTS.md (+ docs/agentes/) é a instrução que todo agente de IA carrega em
@@ -741,18 +751,55 @@ jobs:
     # Os 3 jobs que eram required checks antes (security-audit e
     # edge-functions-lint são informativos — intencionalmente fora do gate)
     # + GA02: instrução de agente apagada não pode entrar na main por merge.
-    needs: [lint-and-typecheck, test, build, instrucoes-agentes]
+    # Cobertura do portao: o ruleset exige ESTE check, entao o que nao estiver
+    # aqui nao entra na main de forma bloqueante. migrations-gate e deno-tests
+    # estavam de fora e passavam verdes com migration invalida ou suite deno
+    # vermelha (etapa 039).
+    # detect-changes entra porque, se ele falhar, TODOS os jobs que dependem dele
+    # ficam `skipped` — e `skipped` aprova abaixo; sem ele aqui o gate ficaria verde
+    # com o pipeline inteiro sem rodar.
+    # FORA do gate, de proposito, ate ficarem verdes de forma estavel:
+    #  - sql-tests: a main esta vermelha hoje (check-rls-policies-diff acusa
+    #    policies novas sem o snapshot atualizado, apos o merge da #1165). Entra
+    #    no `needs` assim que o snapshot for regenerado e o job voltar a ficar verde.
+    #  - gen-types-drift: vermelho em toda PR com codigo (types.ts diverge do banco
+    #    oficial) e `skipped` em push:main; depende de SUPABASE_ACCESS_TOKEN.
+    #    Entra no `needs` depois que a sincronizacao de types.ts entrar na main.
+    # security-audit e edge-functions-lint seguem informativos de proposito:
+    # advisory novo nao pode travar merge, e deno lint e ruidoso (decisao do dono).
+    needs:
+      - detect-changes
+      - lint-and-typecheck
+      - test
+      - build
+      - instrucoes-agentes
+      - migrations-gate
+      - deno-tests
     if: always()
     steps:
       - name: Check required jobs
         run: |
-          RESULTS='${{ toJSON(needs) }}'
-          FAILED=$(echo "$RESULTS" | grep -c '"result": "failure"' || true)
-          if [ "$FAILED" -gt 0 ]; then
-            echo "Um ou mais jobs obrigatórios falharam."
-            exit 1
-          fi
-          echo "Todos os checks passaram (ou PR é doc-only e os jobs foram pulados)."
+          # Etapa 038: aprovar por AUSENCIA de falha deixava passar `cancelled`.
+          # Agora so success e skipped aprovam; skipped e legitimo para PR doc-only,
+          # que e o caminho de detect-changes -> has-code=false.
+          echo '${{ toJSON(needs) }}' > "$RUNNER_TEMP/needs.json"
+          node -e '
+          const needs = require(process.env.RUNNER_TEMP + "/needs.json");
+          const ok = [];
+          const bad = [];
+          for (const [job, info] of Object.entries(needs)) {
+            const r = info && info.result ? info.result : "sem-resultado";
+            if (r === "success" || r === "skipped") ok.push(job + "=" + r);
+            else bad.push(job + "=" + r);
+          }
+          for (const line of ok) console.log("ok       " + line);
+          for (const line of bad) console.error("::error::job obrigatorio " + line);
+          if (bad.length > 0) {
+            console.error("Reprovado(s): " + bad.join(", ") + ". Nao ha resultado aprovado para estes jobs.");
+            process.exit(1);
+          }
+          console.log("Todos os jobs obrigatorios com resultado aprovado.");
+          '
 
   notify-failure:
     name: Notify on failure
