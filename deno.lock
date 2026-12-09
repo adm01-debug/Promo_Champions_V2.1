@@ -3675,7 +3675,7 @@
         "@types/node"
       ]
     },
-    "@typescript-eslint/eslint-plugin@8.74.0_@typescript-eslint+parser@8.74.0__eslint@10.15.0__typescript@6.0.3_eslint@10.15.0_typescript@6.0.3": {
+    "@typescript-eslint/eslint-plugin@8.74.0_@typescript-eslint+parser@8.74.0_eslint@10.15.0_typescript@6.0.3": {
       "integrity": "sha512-z3KXk1+Vm+d82ZRplOoC89ho4Rf1da5ju6sx8//92GnN532U62DGPjECXkkVqtYzIv0zoJlpO39SX2Z9tk6LVw==",
       "dependencies": [
         "@eslint-community/regexpp",
@@ -3703,13 +3703,13 @@
         "typescript@6.0.3"
       ]
     },
-    "@typescript-eslint/project-service@8.74.0_typescript@7.0.2": {
+    "@typescript-eslint/project-service@8.74.0_typescript@6.0.3": {
       "integrity": "sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==",
       "dependencies": [
         "@typescript-eslint/tsconfig-utils",
         "@typescript-eslint/types",
         "debug",
-        "typescript@7.0.2"
+        "typescript@6.0.3"
       ]
     },
     "@typescript-eslint/scope-manager@8.74.0": {
@@ -3719,10 +3719,10 @@
         "@typescript-eslint/visitor-keys"
       ]
     },
-    "@typescript-eslint/tsconfig-utils@8.74.0_typescript@7.0.2": {
+    "@typescript-eslint/tsconfig-utils@8.74.0_typescript@6.0.3": {
       "integrity": "sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==",
       "dependencies": [
-        "typescript@7.0.2"
+        "typescript@6.0.3"
       ]
     },
     "@typescript-eslint/type-utils@8.74.0_eslint@10.15.0_typescript@6.0.3": {
@@ -9015,7 +9015,8 @@
         "postcss-selector-parser": ">=7.1.6",
         "workbox-build": {
           "glob": ">=14.0.6"
-        }
+        },
+        "unzipper": "^0.12.5"
       }
     }
   }

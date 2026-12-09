@@ -5971,6 +5971,26 @@
   },
   {
     "schema": "public",
+    "tabela": "prize_wheel_prizes",
+    "nome": "Admin gerencia premios da roleta",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "with_check": "has_role(auth.uid(), 'admin'::app_role)"
+  },
+  {
+    "schema": "public",
+    "tabela": "prize_wheel_prizes",
+    "nome": "Autenticado le premios da roleta",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "true",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
     "tabela": "prize_wheel_spins",
     "nome": "Insert own spins",
     "permissiva": "PERMISSIVE",
@@ -7407,6 +7427,16 @@
     "comando": "SELECT",
     "roles": "public",
     "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "sales_outbox",
+    "nome": "sales_outbox_admin_read",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "is_admin_or_manager(auth.uid())",
     "with_check": ""
   },
   {
