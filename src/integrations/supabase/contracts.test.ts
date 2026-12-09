@@ -267,9 +267,26 @@ describe('contratos do front com o banco', () => {
     expect(missing).toEqual([]);
   });
 
+  /**
+   * RPCs criadas por migration ainda não aplicada em produção (PRs de órfãs, 2026-12-09:
+   * 20261216030000 e 20261216051502). Entram no types.ts quando o `types-sync.yml` rodar
+   * depois do merge; aí esta lista deve ser esvaziada (o teste abaixo cobra isso).
+   */
+  const PENDENTES_DE_MIGRATION = new Set([
+    'calculate_deal_risk_score',
+    'compute_cohort_retention',
+    'compute_customer_health_v2',
+    'admin_settle_performance_bets',
+  ]);
+
+  it('PENDENTES_DE_MIGRATION nao guarda RPC que ja entrou no types.ts', () => {
+    const jaGeradas = [...PENDENTES_DE_MIGRATION].filter(name => functions.has(name));
+    expect(jaGeradas).toEqual([]);
+  });
+
   it('nao chama RPC ausente do types.ts', () => {
     const missing = [...rpcs]
-      .filter(([name]) => !functions.has(name))
+      .filter(([name]) => !functions.has(name) && !PENDENTES_DE_MIGRATION.has(name))
       .map(([name, file]) => `${name} (${file})`);
     expect(missing).toEqual([]);
   });

@@ -1,7 +1,10 @@
 import { useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { POLITICA_LOGIN_PADRAO } from '@/lib/security/lockoutPolicy';
 
-const MAX_ATTEMPTS = 5;
+// Limiar único de tentativas (mesmo valor aplicado pelo banco em
+// get_login_lockout_status) — ver src/lib/security/lockoutPolicy.ts.
+const MAX_ATTEMPTS = POLITICA_LOGIN_PADRAO.limiar;
 
 interface LockoutStatus {
   isLocked: boolean;

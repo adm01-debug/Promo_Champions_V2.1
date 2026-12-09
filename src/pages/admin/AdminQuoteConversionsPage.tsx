@@ -25,6 +25,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
+import { QuoteConversionFailuresCard } from '@/components/admin/QuoteConversionFailuresCard';
 import { toast } from 'sonner';
 import {
   BarChart,
@@ -275,6 +276,8 @@ export default function AdminQuoteConversionsPage() {
       </Card>
 
       {/* Manutenção da sequence de conversão */}
+      <QuoteConversionFailuresCard />
+
       <Card>
         <CardHeader>
           <CardTitle>Sequence de conversão de pedidos</CardTitle>

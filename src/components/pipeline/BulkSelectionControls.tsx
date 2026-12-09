@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { CheckSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { BulkStageBar } from './BulkStageBar';
 import type { useBulkSelection } from '@/hooks/useBulkTransitionSales';
 import type { PipelineStageConfig } from '@/hooks/usePipeline';
+import { useStageProbabilityRpc } from '@/hooks/pipeline/useStageProbabilityRpc';
 
 type Bulk = ReturnType<typeof useBulkSelection>;
 
@@ -34,13 +36,19 @@ export const BulkSelectionBar = ({
 }: {
   currentStages: PipelineStageConfig[];
   bulk: Bulk;
-}) =>
-  bulk.selectionMode ? (
+}) => {
+  const [etapaEscolhida, setEtapaEscolhida] = useState('');
+  const { data: probabilidade } = useStageProbabilityRpc(etapaEscolhida || null);
+
+  return bulk.selectionMode ? (
     <BulkStageBar
       selectedCount={bulk.selectedDealIds.size}
       stages={currentStages}
       isPending={bulk.isPending}
       onApply={bulk.aplicarTransferencia}
       onClear={bulk.clearSelection}
+      onTargetChange={setEtapaEscolhida}
+      targetProbability={probabilidade}
     />
   ) : null;
+};

@@ -34,6 +34,7 @@ import { useCountUp } from '@/hooks/useCountUp';
 import { RunRateProjectionCard } from '@/components/vendedor/RunRateProjectionCard';
 import { EligibleBonusesCard } from '@/components/vendedor/EligibleBonusesCard';
 import { CoachingProgressCard } from '@/components/conversational/CoachingProgressCard';
+import { TelemetriaDoVendedorCard } from '@/components/vendedor/TelemetriaDoVendedorCard';
 import { PersonalAssistantSummaryCard } from '@/components/dashboard/PersonalAssistantSummaryCard';
 import { MyAssignedTasks } from '@/components/dashboard/MyAssignedTasks';
 import { ClientContactAlertsWidget } from '@/components/vendedor/ClientContactAlertsWidget';
@@ -417,6 +418,8 @@ const VendedorDashboard = () => {
             </div>
 
             <ClientContactAlertsWidget salespersonId={id} />
+
+            {id && <TelemetriaDoVendedorCard salespersonId={id} />}
 
             <VendedorBottomRow recentDeals={recentDeals} staleTasks={staleTasks} />
           </div>

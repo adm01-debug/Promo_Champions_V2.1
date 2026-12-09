@@ -16,6 +16,9 @@ import {
 } from '@/hooks/reporting/useCustomReports';
 import { ENTITY_LABELS } from '@/hooks/reporting/reportBuilderHelpers';
 import { Plus, FileBarChart2, Trash2, ArrowLeft, Users } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ReportSchedulesPanel } from '@/components/reporting/ReportSchedulesPanel';
+import { ReportLinksPanel } from '@/components/reporting/ReportLinksPanel';
 
 export default function CustomReports() {
   const { id } = useParams<{ id: string }>();
@@ -119,71 +122,86 @@ export default function CustomReports() {
             </Button>
           </motion.div>
 
-          {list.isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-32" />
-              ))}
-            </div>
-          ) : list.data && list.data.length > 0 ? (
-            <motion.div
-              variants={itemVariants}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-            >
-              {list.data.map(r => (
-                <Card
-                  key={r.id}
-                  className="p-4 glass border-border/40 hover:border-primary/40 transition-colors group"
+          <Tabs defaultValue="relatorios">
+            <TabsList>
+              <TabsTrigger value="relatorios">Relatórios</TabsTrigger>
+              <TabsTrigger value="agendamentos">Agendamentos e histórico</TabsTrigger>
+              <TabsTrigger value="links">Links</TabsTrigger>
+            </TabsList>
+            <TabsContent value="relatorios" className="space-y-6">
+              {list.isLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <Skeleton key={i} className="h-32" />
+                  ))}
+                </div>
+              ) : list.data && list.data.length > 0 ? (
+                <motion.div
+                  variants={itemVariants}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="p-2 rounded-lg bg-primary/10">
-                      <FileBarChart2 className="h-5 w-5 text-primary" />
-                    </div>
-                    <div className="flex gap-1">
-                      {r.is_shared && (
-                        <Badge variant="outline" className="text-[10px] gap-1">
-                          <Users className="h-3 w-3" /> Compartilhado
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => navigate(`/relatorios-custom/${r.id}`)}
-                    className="text-left w-full"
-                  >
-                    <p className="font-medium text-sm line-clamp-1">{r.name}</p>
-                    <p className="text-xs text-muted-foreground line-clamp-2 mt-1 min-h-[32px]">
-                      {r.description || 'Sem descrição'}
-                    </p>
-                    <Badge variant="secondary" className="text-[10px] mt-2">
-                      {ENTITY_LABELS[r.entity] ?? r.entity}
-                    </Badge>
-                  </button>
-                  <div className="flex justify-end mt-3 pt-3 border-t border-border/40 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-destructive"
-                      onClick={() => setReportToDelete({ id: r.id, name: r.name })}
+                  {list.data.map(r => (
+                    <Card
+                      key={r.id}
+                      className="p-4 glass border-border/40 hover:border-primary/40 transition-colors group"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="p-2 rounded-lg bg-primary/10">
+                          <FileBarChart2 className="h-5 w-5 text-primary" />
+                        </div>
+                        <div className="flex gap-1">
+                          {r.is_shared && (
+                            <Badge variant="outline" className="text-[10px] gap-1">
+                              <Users className="h-3 w-3" /> Compartilhado
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => navigate(`/relatorios-custom/${r.id}`)}
+                        className="text-left w-full"
+                      >
+                        <p className="font-medium text-sm line-clamp-1">{r.name}</p>
+                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1 min-h-[32px]">
+                          {r.description || 'Sem descrição'}
+                        </p>
+                        <Badge variant="secondary" className="text-[10px] mt-2">
+                          {ENTITY_LABELS[r.entity] ?? r.entity}
+                        </Badge>
+                      </button>
+                      <div className="flex justify-end mt-3 pt-3 border-t border-border/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-destructive"
+                          onClick={() => setReportToDelete({ id: r.id, name: r.name })}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </Card>
+                  ))}
+                </motion.div>
+              ) : (
+                <Card className="p-12 glass border-border/40 text-center">
+                  <FileBarChart2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <h3 className="text-base font-medium mb-1">Nenhum relatório ainda</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Crie seu primeiro relatório personalizado em segundos
+                  </p>
+                  <Button onClick={() => setCreating(true)} className="gap-2">
+                    <Plus className="h-4 w-4" /> Criar relatório
+                  </Button>
                 </Card>
-              ))}
-            </motion.div>
-          ) : (
-            <Card className="p-12 glass border-border/40 text-center">
-              <FileBarChart2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-base font-medium mb-1">Nenhum relatório ainda</h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Crie seu primeiro relatório personalizado em segundos
-              </p>
-              <Button onClick={() => setCreating(true)} className="gap-2">
-                <Plus className="h-4 w-4" /> Criar relatório
-              </Button>
-            </Card>
-          )}
+              )}
+            </TabsContent>
+            <TabsContent value="agendamentos">
+              <ReportSchedulesPanel />
+            </TabsContent>
+            <TabsContent value="links">
+              <ReportLinksPanel />
+            </TabsContent>
+          </Tabs>
         </div>
 
         <DeleteConfirmDialog

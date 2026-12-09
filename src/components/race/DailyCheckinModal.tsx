@@ -9,12 +9,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Flame, TrendingUp, TrendingDown, Minus, Trophy, Sparkles } from 'lucide-react';
 import type { DailyCheckinResult } from '@/hooks/race/useDailyRaceCheckin';
+import { CheckinStreakStrip } from './CheckinStreakStrip';
 
 import { formatBRL } from '@/lib/money';
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   data: DailyCheckinResult | null;
+  seasonId?: string;
 }
 
 function DeltaBadge({
@@ -45,7 +47,7 @@ function DeltaBadge({
   );
 }
 
-export function DailyCheckinModal({ open, onOpenChange, data }: Props) {
+export function DailyCheckinModal({ open, onOpenChange, data, seasonId }: Props) {
   const reduce = useReducedMotion();
   if (!data) return null;
 
@@ -116,6 +118,13 @@ export function DailyCheckinModal({ open, onOpenChange, data }: Props) {
                 </motion.div>
               )}
             </motion.div>
+
+            {(data.reward_xp ?? 0) > 0 && (
+              <p className="text-center text-sm font-bold text-warning" role="status">
+                Recompensa de sequência: +{data.reward_xp} XP
+              </p>
+            )}
+            <CheckinStreakStrip seasonId={seasonId} />
 
             {/* Deltas */}
             {hasComparison ? (

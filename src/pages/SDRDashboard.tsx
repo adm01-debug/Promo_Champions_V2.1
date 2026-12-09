@@ -74,6 +74,8 @@ import {
   useNextItem,
 } from '@/hooks/dialer/usePowerDialer';
 import { toast } from 'sonner';
+import { useSDRPerformanceSettings } from '@/hooks/sdr/useSDRPerformanceSettings';
+import { deveAlertarRejeicao } from '@/hooks/sdr/sdrPerformanceSettingsHelpers';
 
 export default function SDRDashboard() {
   const [period, setPeriod] = useState<PeriodFilter>('month');
@@ -174,28 +176,18 @@ export default function SDRDashboard() {
   const qualifiedLeads = metrics?.current.qualifiedLeads || 0;
   const rejectionRate =
     totalLeads > 0 ? ((totalLeads - qualifiedLeads) / totalLeads) * 100 : 0;
-  const [rejectionThreshold, setRejectionThreshold] = useState(
-    () => Number(localStorage.getItem('sdr_rejection_threshold')) || 40
-  );
+  const sdrPrefs = useSDRPerformanceSettings();
 
+  const { rejectionThreshold, mixAlertEnabled, isLoading: loadingPrefs } = sdrPrefs;
   useEffect(() => {
-    const syncThreshold = () =>
-      setRejectionThreshold(
-        Number(localStorage.getItem('sdr_rejection_threshold')) || 40
-      );
-    window.addEventListener('sdr_rejection_threshold_change', syncThreshold);
-    return () =>
-      window.removeEventListener('sdr_rejection_threshold_change', syncThreshold);
-  }, []);
-
-  useEffect(() => {
-    if (rejectionRate > rejectionThreshold) {
+    if (loadingPrefs) return;
+    if (deveAlertarRejeicao(rejectionRate, { rejectionThreshold, mixAlertEnabled })) {
       toast.warning('Alerta de Performance', {
         description: `Sua taxa de rejeição está em ${rejectionRate.toFixed(1)}%, acima do limite de ${rejectionThreshold}%.`,
         duration: 10000,
       });
     }
-  }, [rejectionRate, rejectionThreshold]);
+  }, [rejectionRate, rejectionThreshold, mixAlertEnabled, loadingPrefs]);
 
   const periodLabel =
     period === 'week'

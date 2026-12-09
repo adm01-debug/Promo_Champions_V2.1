@@ -18,6 +18,10 @@ export const adminOnlyRoutes: readonly string[] = [
   '/admin/design-inbound',
   '/admin/quote-conversions',
   '/admin/platform-slo',
+  '/admin/saude-operacional',
+  '/admin/seguranca',
+  '/admin/coaching-config',
+  '/admin/apostas',
   '/admin/web-vitals',
   '/admin/ranking-api',
   '/admin/saude-secrets',
@@ -34,6 +38,8 @@ export const adminOnlyRoutes: readonly string[] = [
 
 /** Rotas que exigem `admin` ou `manager`. */
 export const managerOnlyRoutes: readonly string[] = [
+  '/admin/regras-de-preco',
+  '/admin/experimentos',
   '/portfolio',
   '/icp',
   '/fonte-leads',

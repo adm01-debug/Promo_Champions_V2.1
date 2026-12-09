@@ -16,6 +16,9 @@ import { History, AlertTriangle, Settings2, Check, X, Calendar } from 'lucide-re
 import { subDays, subMonths, startOfDay } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
+import { Switch } from '@/components/ui/switch';
+import { useSDRPerformanceSettings } from '@/hooks/sdr/useSDRPerformanceSettings';
+import { limiteDeRejeicaoValido } from '@/hooks/sdr/sdrPerformanceSettingsHelpers';
 import { AlertHistoryItem } from './AlertHistoryItem';
 
 interface SDRDetail {
@@ -43,9 +46,8 @@ export function SDRAlertHistory() {
   const [isEditingThreshold, setIsEditingThreshold] = useState(false);
   const [isEditingRejection, setIsEditingRejection] = useState(false);
   const [thresholdValue, setThresholdValue] = useState('3');
-  const [rejectionThreshold, setRejectionThreshold] = useState(
-    () => localStorage.getItem('sdr_rejection_threshold') ?? '40'
-  );
+  const sdrPrefs = useSDRPerformanceSettings();
+  const [rejectionThreshold, setRejectionThreshold] = useState('');
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('30d');
   const queryClient = useQueryClient();
 
@@ -185,11 +187,17 @@ export function SDRAlertHistory() {
                   variant="ghost"
                   aria-label="Salvar limite de rejeição"
                   className="h-6 w-6"
+                  disabled={sdrPrefs.salvar.isPending}
                   onClick={() => {
-                    localStorage.setItem('sdr_rejection_threshold', rejectionThreshold);
-                    window.dispatchEvent(new Event('sdr_rejection_threshold_change'));
-                    toast.success('Limite de rejeição atualizado');
-                    setIsEditingRejection(false);
+                    const limite = limiteDeRejeicaoValido(rejectionThreshold);
+                    if (limite === null) {
+                      toast.error('Informe um limite de rejeição entre 1 e 100.');
+                      return;
+                    }
+                    sdrPrefs.salvar.mutate(
+                      { rejectionThreshold: limite },
+                      { onSuccess: () => setIsEditingRejection(false) }
+                    );
                   }}
                 >
                   <Check className="h-3 w-3 text-success" />
@@ -209,13 +217,27 @@ export function SDRAlertHistory() {
                 variant="ghost"
                 size="sm"
                 className="h-8 text-[10px] gap-1.5 border border-dashed border-border/50"
-                onClick={() => setIsEditingRejection(true)}
+                onClick={() => {
+                  setRejectionThreshold(String(sdrPrefs.rejectionThreshold));
+                  setIsEditingRejection(true);
+                }}
               >
                 <AlertTriangle className="h-3 w-3 text-warning" />
                 <span className="text-muted-foreground">Rejeição Max:</span>
-                <span className="font-bold">{rejectionThreshold}%</span>
+                <span className="font-bold">{sdrPrefs.rejectionThreshold}%</span>
               </Button>
             )}
+
+            {/* Alerta de mix de resultados (qualificados × rejeitados) */}
+            <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <Switch
+                checked={sdrPrefs.mixAlertEnabled}
+                disabled={sdrPrefs.isLoading || sdrPrefs.salvar.isPending}
+                onCheckedChange={v => sdrPrefs.salvar.mutate({ mixAlertEnabled: v })}
+                aria-label="Alertar quando a rejeição passar do limite"
+              />
+              Alerta de mix
+            </label>
 
             {/* Period Filter */}
             <Select

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Building2, Globe, Briefcase, MessageSquare } from 'lucide-react';
@@ -8,11 +9,27 @@ import { useAccount, useAccountSummary } from '@/hooks/engagement/useAccountEnga
 import { AccountScoreBadge } from '@/components/engagement/Account/AccountScoreBadge';
 import { AccountCoverageBar } from '@/components/engagement/Account/AccountCoverageBar';
 import { BuyingCommitteeCard } from '@/components/engagement/Account/BuyingCommitteeCard';
+import { useTrackProductUsage } from '@/hooks/customer-success/useProductUsage';
 
 export default function AccountDetail() {
   const { accountId } = useParams<{ accountId: string }>();
   const { data: account, isLoading } = useAccount(accountId);
   const { data: summary } = useAccountSummary(accountId);
+  const { trackProductUsage } = useTrackProductUsage();
+
+  // Alimenta a visão de adoção do CS 360 (product_usage_events): abertura da conta no ABM.
+  // Só admin/gestor ou dono da conta conseguem gravar (RLS); para os demais é um no-op silencioso.
+  const contaId = account?.id;
+  useEffect(() => {
+    if (contaId) {
+      void trackProductUsage({
+        accountId: contaId,
+        featureKey: 'abm_account_detail',
+        eventType: 'crm_view',
+        metadata: { origem: 'crm_interno' },
+      });
+    }
+  }, [contaId, trackProductUsage]);
 
   if (isLoading || !account) {
     return (

@@ -36,6 +36,11 @@ vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ salesperson: { id: 'sp-1' }, user: { id: 'u-1' } }),
 }));
 
+vi.mock('@/hooks/pricing/useRegrasDoOrcamento', () => ({
+  useRegrasDoOrcamento: () => ({ data: { escalonamento: [], protecao: [] } }),
+  buscarProdutoPorNomeOuSku: vi.fn().mockResolvedValue(null),
+}));
+
 vi.mock('@/hooks/useFormDraft', () => ({
   useFormDraft: () => ({ clearDraft: vi.fn() }),
 }));

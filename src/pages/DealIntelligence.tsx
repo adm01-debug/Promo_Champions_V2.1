@@ -17,17 +17,24 @@ import {
   TrendingDown,
   Trophy,
   AlertTriangle,
+  Briefcase,
 } from 'lucide-react';
 import { RiskAssessmentPanel } from '@/components/deal-intelligence/RiskAssessmentPanel';
 import { RelationshipHealthGraph } from '@/components/deal-intelligence/committee/RelationshipHealthGraph';
 import { NextBestActionPanel } from '@/components/deal-intelligence/NextBestActionPanel';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { DealWorkspaceSelector } from '@/components/deal-workspace/DealWorkspaceSelector';
 import { useWeakCoverageDeals } from '@/hooks/deal-intelligence/useCommitteeCoverage';
 import WinLossIntelligence from './WinLossIntelligence';
 
 export default function DealIntelligence() {
   const { data: weakDeals } = useWeakCoverageDeals();
   const [selectedSaleId, setSelectedSaleId] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const [workspaceSaleId, setWorkspaceSaleId] = useState<string | null>(
+    searchParams.get('sale')
+  );
 
   // Use first weak deal as default for the graph if none selected
   const displaySaleId = selectedSaleId || weakDeals?.[0]?.sale_id;
@@ -65,7 +72,7 @@ export default function DealIntelligence() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
-            <Tabs defaultValue="health" className="w-full">
+            <Tabs defaultValue={searchParams.get('tab') ?? 'health'} className="w-full">
               <TabsList>
                 <TabsTrigger value="risk" className="gap-2">
                   <AlertTriangle className="h-4 w-4" /> Análise de Risco
@@ -84,6 +91,9 @@ export default function DealIntelligence() {
                 </TabsTrigger>
                 <TabsTrigger value="winloss" className="gap-2">
                   <Trophy className="h-4 w-4" /> Win/Loss
+                </TabsTrigger>
+                <TabsTrigger value="workspace" className="gap-2">
+                  <Briefcase className="h-4 w-4" /> Workspace do deal
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="risk" className="mt-4 space-y-4">
@@ -118,6 +128,12 @@ export default function DealIntelligence() {
               </TabsContent>
               <TabsContent value="winloss" className="mt-4">
                 <WinLossIntelligence />
+              </TabsContent>
+              <TabsContent value="workspace" className="mt-4">
+                <DealWorkspaceSelector
+                  saleId={workspaceSaleId}
+                  onSelect={setWorkspaceSaleId}
+                />
               </TabsContent>
             </Tabs>
           </motion.div>

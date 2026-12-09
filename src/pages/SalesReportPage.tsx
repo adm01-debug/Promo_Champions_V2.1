@@ -22,6 +22,8 @@ import { generateSalesReportPdf } from '@/lib/reports/salesReportPdf';
 import { buildCsv, downloadCsv } from '@/lib/csv';
 import { format as formatDate } from 'date-fns';
 import { useMarkupMinSamplePreference } from '@/hooks/reports/useMarkupMinSamplePreference';
+import { SalesMonthlySeriesChart } from '@/components/reports/sales/SalesMonthlySeriesChart';
+import { useUserRoles } from '@/hooks/useUserRoles';
 import type { ReportPeriod } from '@/hooks/reports/salesReportHelpers';
 
 export default function SalesReportPage() {
@@ -33,6 +35,8 @@ export default function SalesReportPage() {
   const { data, isLoading } = useSalesReport(period, refDate);
   // Reflete no PDF a mesma amostra mínima escolhida na tabela de ranking.
   const { minSample } = useMarkupMinSamplePreference();
+  // monthly_sales_summary só é legível por admin/manager (RLS).
+  const { isAdminOrManager } = useUserRoles();
 
   const periodLabel =
     period === 'weekly'
@@ -144,6 +148,8 @@ export default function SalesReportPage() {
               <SalesMarkupTrendChart data={data.markupSeries} />
               <SalesStatusDonut data={data.statusBreakdown} />
             </div>
+
+            <SalesMonthlySeriesChart habilitado={isAdminOrManager} />
 
             <SalesTeamRankingChart data={data.teamRanking} />
 

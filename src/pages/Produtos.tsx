@@ -7,6 +7,7 @@ import {
   Pencil,
   Trash2,
   AlertTriangle,
+  History,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +19,7 @@ import Fuse from 'fuse.js';
 import { useProducts, useDeleteProduct, Product } from '@/hooks/useProducts';
 import { CreateProductDialog } from '@/components/products/CreateProductDialog';
 import { EditProductDialog } from '@/components/products/EditProductDialog';
+import { ProductStockHistoryDialog } from '@/components/products/ProductStockHistoryDialog';
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { FilterPopover, SortOption } from '@/components/shared/FilterPopover';
 import { usePagination } from '@/hooks/usePagination';
@@ -57,6 +59,7 @@ const Produtos = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
+  const [stockProduct, setStockProduct] = useState<Product | null>(null);
 
   const { data: products = [], isLoading, isError, refetch } = useProducts();
   const deleteProduct = useDeleteProduct();
@@ -233,6 +236,15 @@ const Produtos = () => {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label="Histórico de estoque"
+                            className="h-8 w-8 hover:bg-primary/20 hover:text-primary"
+                            onClick={() => setStockProduct(product)}
+                          >
+                            <History className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             aria-label="Editar"
                             className="h-8 w-8 hover:bg-primary/20 hover:text-primary"
                             onClick={() => setEditingProduct(product)}
@@ -250,7 +262,7 @@ const Produtos = () => {
                           </Button>
                         </div>
 
-                        <div className="flex items-start justify-between pr-16">
+                        <div className="flex items-start justify-between pr-24">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
                               <Badge variant="outline" className="text-xs bg-muted/50">
@@ -345,6 +357,15 @@ const Produtos = () => {
             open={!!editingProduct}
             onOpenChange={open => !open && setEditingProduct(null)}
           />
+
+          {/* Histórico de estoque (só monta com produto selecionado) */}
+          {stockProduct && (
+            <ProductStockHistoryDialog
+              product={stockProduct}
+              open
+              onOpenChange={open => !open && setStockProduct(null)}
+            />
+          )}
 
           {/* Delete Confirmation */}
           <DeleteConfirmDialog

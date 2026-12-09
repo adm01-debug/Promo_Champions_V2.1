@@ -10,6 +10,7 @@ import {
 import { ScorecardRadial } from './ScorecardRadial';
 import { ScorecardDimensionsBar } from './ScorecardDimensionsBar';
 import { RecommendationsList } from './RecommendationsList';
+import { CompanyWeightedScore } from './CompanyWeightedScore';
 import {
   HEALTH_LABELS,
   coberturaDoScorecard,
@@ -77,6 +78,9 @@ export const CoachingScorecardCard = ({ recordingId }: Props) => {
                 sentiment={data.sentiment_score}
                 moments={data.moments_score}
               />
+              <div className="mt-2">
+                <CompanyWeightedScore scorecard={data} />
+              </div>
             </div>
           </div>
 

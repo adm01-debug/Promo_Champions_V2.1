@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { chunkedIn } from '@/lib/supabase/chunkedIn';
 import { toast } from 'sonner';
 import { updatePayload } from '@/lib/supabase/typed-payloads';
+import { achatarRespostaBatch, type ReplayBatchResponse } from './replayBatch';
 
 export type DeadLetterStatus = 'pending' | 'replaying' | 'replayed' | 'archived';
 
@@ -77,6 +78,19 @@ export function useWebhookDeadLetters(status: DeadLetterStatus = 'pending') {
   const replay = useMutation({
     mutationFn: async (ids: string[]) => {
       const CHUNK = 50;
+      // Acima de um chunk, quem fatia e reprocessa em sequência é o servidor
+      // (winloss-webhook-replay-batch): não dispara dezenas de chamadas em
+      // paralelo contra o destino e devolve o relatório agregado por lote.
+      if (ids.length > CHUNK) {
+        const { data, error } = await supabase.functions.invoke(
+          'winloss-webhook-replay-batch',
+          {
+            body: { dead_letter_ids: ids },
+          }
+        );
+        if (error) throw error;
+        return achatarRespostaBatch(data as ReplayBatchResponse, ids);
+      }
       const chunks: string[][] = [];
       for (let i = 0; i < ids.length; i += CHUNK) chunks.push(ids.slice(i, i + CHUNK));
 

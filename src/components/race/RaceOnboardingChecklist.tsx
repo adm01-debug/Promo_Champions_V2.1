@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { emitirPreferenciaDaArena } from '@/hooks/race/racePreferences';
 
 interface ChecklistItem {
   id: string;
@@ -41,9 +42,19 @@ export function RaceOnboardingChecklist({ items, onDismiss }: Props) {
     localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0');
   }, [collapsed]);
 
+  // Tour concluído em outro aparelho (preferência vinda do banco).
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === DISMISS_KEY && e.newValue === '1') setDismissed(true);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   const handleDismiss = () => {
     setDismissed(true);
     localStorage.setItem(DISMISS_KEY, '1');
+    emitirPreferenciaDaArena({ tour_completed: true });
     onDismiss?.();
   };
 

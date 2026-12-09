@@ -68,3 +68,11 @@ cron que divergiam da implementação).
 - Edge functions usam allowlist de entidades + validação regex de campos/operadores
 - Tokens de embed têm CORS dinâmico, expiração opcional e revogação imediata
 - Sanitização de campos sensíveis (e-mails/telefones) no endpoint público
+
+
+## Agendamentos simples e links internos (report_schedules / report_executions / embedded_report_tokens)
+
+Ficam em `/relatorios-custom`, abas "Agendamentos e histórico" e "Links".
+
+- **Agendamentos** (`report_schedules`): frequência, dia, horário (Brasília), destinatários e formato (CSV/XLSX/PDF). `next_run_at` vem de `calcularProximaExecucao` (`src/components/reporting/reportSchedulePure.ts`). "Executar agora" roda o relatório com a permissão do usuário, baixa o arquivo e grava `report_executions` (INSERT liberado pela migration `20261216051504`). **Não há disparo automático nem e-mail para esta tabela**: o runner `scheduled-reports-runner` lê só `scheduled_reports`.
+- **Links** (`embedded_report_tokens`): expiração, domínios permitidos (valem dentro de iframe) e contagem de visualizações. A rota `/relatorios-custom/link/:token` resolve o token por `get_embedded_report_by_token`, que só tem EXECUTE para `authenticated`/`service_role`; por decisão, **anon não recebe EXECUTE**, então o link exige login. Compartilhamento sem login continua pelo embed público (`/embed/report/:token`, edge `report-embed-public`).

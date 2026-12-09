@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { PIPELINE_STAGES, type PipelineStageId } from './usePipeline';
+import { moverEmMassaComContingencia } from './pipeline/moverEmMassaComContingencia';
 
 export interface BulkTransitionResult {
   p_updated: number;
@@ -13,7 +13,9 @@ export interface BulkTransitionResult {
  * Move várias vendas de etapa de uma vez pelo caminho canônico do banco
  * (`bulk_transition_sale_status`, que por sua vez usa `transition_sale_status`).
  * Vendas barradas pela máquina de estados ou por permissão voltam em
- * `p_skipped` em vez de derrubar o lote inteiro.
+ * `p_skipped` em vez de derrubar o lote inteiro. Enquanto essa RPC não existir
+ * no banco, cai na contingência com `bulk_update_deal_stages` (ver
+ * moverEmMassaComContingencia.ts) — sempre com a transição já validada.
  */
 export const useBulkTransitionSales = () => {
   const queryClient = useQueryClient();
@@ -25,22 +27,7 @@ export const useBulkTransitionSales = () => {
     }: {
       saleIds: string[];
       newStage: PipelineStageId;
-    }): Promise<BulkTransitionResult> => {
-      const { data, error } = await supabase.rpc(
-        'bulk_transition_sale_status' as never,
-        {
-          p_sale_ids: saleIds,
-          p_new_status: newStage,
-        } as never
-      );
-      if (error) throw error;
-
-      const row = (Array.isArray(data) ? data[0] : data) as BulkTransitionResult | null;
-      return {
-        p_updated: row?.p_updated ?? 0,
-        p_skipped: row?.p_skipped ?? [],
-      };
-    },
+    }): Promise<BulkTransitionResult> => moverEmMassaComContingencia(saleIds, newStage),
     onSuccess: (result, variables) => {
       const stageLabel =
         PIPELINE_STAGES.find(s => s.id === variables.newStage)?.label ??

@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { PipelineStageConfig } from '@/hooks/usePipeline';
+import { formatarProbabilidadeDaEtapa } from '@/lib/pipeline/moverEmMassa';
 
 interface BulkStageBarProps {
   selectedCount: number;
@@ -16,6 +17,10 @@ interface BulkStageBarProps {
   isPending: boolean;
   onApply: (stageId: string) => void;
   onClear: () => void;
+  /** Avisa qual etapa está escolhida, para o pai buscar a probabilidade dela. */
+  onTargetChange?: (stageId: string) => void;
+  /** Probabilidade da etapa escolhida (fração 0-1) vinda de get_stage_probability. */
+  targetProbability?: number | null;
 }
 
 /**
@@ -30,8 +35,16 @@ export function BulkStageBar({
   isPending,
   onApply,
   onClear,
+  onTargetChange,
+  targetProbability,
 }: BulkStageBarProps) {
   const [targetStage, setTargetStage] = useState('');
+  const probabilidade = formatarProbabilidadeDaEtapa(targetProbability);
+
+  const escolher = (stageId: string) => {
+    setTargetStage(stageId);
+    onTargetChange?.(stageId);
+  };
 
   if (selectedCount === 0) return null;
 
@@ -39,6 +52,7 @@ export function BulkStageBar({
     if (!targetStage) return;
     onApply(targetStage);
     setTargetStage('');
+    onTargetChange?.('');
   };
 
   return (
@@ -50,7 +64,7 @@ export function BulkStageBar({
       </div>
 
       <div className="flex flex-1 items-center gap-2">
-        <Select value={targetStage} onValueChange={setTargetStage}>
+        <Select value={targetStage} onValueChange={escolher}>
           <SelectTrigger className="h-9 w-56 text-xs">
             <SelectValue placeholder="Mover para a etapa..." />
           </SelectTrigger>
@@ -62,6 +76,15 @@ export function BulkStageBar({
             ))}
           </SelectContent>
         </Select>
+
+        {targetStage && probabilidade && (
+          <span
+            className="text-xs text-muted-foreground"
+            data-testid="probabilidade-da-etapa"
+          >
+            Probabilidade da etapa: <strong>{probabilidade}</strong>
+          </span>
+        )}
 
         <Button
           size="sm"

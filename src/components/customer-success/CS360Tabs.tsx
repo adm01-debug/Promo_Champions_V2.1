@@ -8,8 +8,10 @@ import { CS360Cohorts, type CohortData, type OrdersByStatus } from './CS360Cohor
 import { HelpdeskConnectorPanel } from './HelpdeskConnectorPanel';
 import { ExpansionPlaybooksPanel } from './ExpansionPlaybooksPanel';
 import { CS360Whitespace } from './CS360Whitespace';
+import { ProductUsageEventsPanel } from './ProductUsageEventsPanel';
 import type { WhitespaceAnalysis } from '@/hooks/customer-success/useFilteredCS360Data';
 import { SurveyTriggerDialog } from './SurveyTriggerDialog';
+import { CustomerHealthV2Panel } from './CustomerHealthV2Panel';
 import type {
   CS360AccountRow,
   CS360Renewal,
@@ -164,7 +166,8 @@ export function CS360Tabs({
         />
       </TabsContent>
 
-      <TabsContent value="health" className="mt-4">
+      <TabsContent value="health" className="mt-4 space-y-4">
+        <CustomerHealthV2Panel accounts={accounts} />
         <Card className="glass border-border/50">
           <CardHeader>
             <CardTitle className="text-section-title text-sm">
@@ -320,6 +323,9 @@ export function CS360Tabs({
             )}
           </CardContent>
         </Card>
+        <ProductUsageEventsPanel
+          nomeDaConta={id => accountById.get(id)?.name ?? 'Conta sem nome'}
+        />
       </TabsContent>
 
       <TabsContent value="onboarding" className="mt-4">

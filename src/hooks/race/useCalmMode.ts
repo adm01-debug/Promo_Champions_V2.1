@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { emitirPreferenciaDaArena } from './racePreferences';
 
 const STORAGE_KEY = 'race_calm_mode';
 const EVENT = 'race-calm-mode-change';
@@ -39,6 +40,7 @@ export function useCalmMode(enabled = true) {
       try {
         window.localStorage.setItem(STORAGE_KEY, next ? '1' : '0');
         window.dispatchEvent(new CustomEvent(EVENT));
+        emitirPreferenciaDaArena({ calm_mode: next });
       } catch {
         /* noop */
       }
@@ -51,6 +53,7 @@ export function useCalmMode(enabled = true) {
     try {
       window.localStorage.setItem(STORAGE_KEY, v ? '1' : '0');
       window.dispatchEvent(new CustomEvent(EVENT));
+      emitirPreferenciaDaArena({ calm_mode: v });
     } catch {
       /* noop */
     }

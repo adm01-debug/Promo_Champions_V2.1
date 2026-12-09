@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { emitirPreferenciaDaArena } from './racePreferences';
 
 export type RaceViewMode = 'focus' | 'immersive' | 'competitive' | 'analysis';
 
@@ -28,6 +29,7 @@ export function useRaceViewMode() {
     setModeState(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
+      emitirPreferenciaDaArena({ view_mode: next });
     } catch {
       /* noop */
     }

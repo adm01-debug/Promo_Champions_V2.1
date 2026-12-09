@@ -40,6 +40,7 @@ import { useRaceDetection } from '@/hooks/race/useRaceDetection';
 import { useRaceReactions } from '@/hooks/race/useRaceReactions';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useRaceViewMode } from '@/hooks/race/useRaceViewMode';
+import { useRacePreferencesSync } from '@/hooks/race/useRacePreferencesSync';
 import { useRaceCalm } from '@/contexts/RaceCalmContext';
 import type { RaceLeaderboardEntry } from '@/hooks/race/useRaceLeaderboard';
 
@@ -92,6 +93,7 @@ export function RaceArena({
   const sorted = [...cars].sort((a, b) => Number(b.progress) - Number(a.progress));
   const reducedMotion = useReducedMotion();
   const viewMode = useRaceViewMode();
+  useRacePreferencesSync();
   const { calm } = useRaceCalm();
   const noFx = reducedMotion || calm;
   const carIds = sorted.map(c => c.car_id);

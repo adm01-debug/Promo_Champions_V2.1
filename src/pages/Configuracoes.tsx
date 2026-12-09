@@ -12,6 +12,8 @@ import { GeoBlockingManager } from '@/components/security/GeoBlockingManager';
 import { PasswordResetApproval } from '@/components/security/PasswordResetApproval';
 import { PasskeySettings } from '@/components/security/PasskeySettings';
 import { KnownDevices } from '@/components/security/KnownDevices';
+import { Legacy2FACard } from '@/components/security/Legacy2FACard';
+import { MinhaAtividadeSeguranca } from '@/components/security/MinhaAtividadeSeguranca';
 import { PushNotificationSettings } from '@/components/security/PushNotificationSettings';
 import { AIAssistantSettings } from '@/components/settings/AIAssistantSettings';
 import { ThemeCustomizer } from '@/components/settings/ThemeCustomizer';
@@ -326,6 +328,8 @@ export default function Configuracoes() {
               ) : (
                 <MFASetup />
               )}
+              <Legacy2FACard />
+              <MinhaAtividadeSeguranca />
             </TabsContent>
 
             <TabsContent value="devices" className="mt-6 space-y-6">

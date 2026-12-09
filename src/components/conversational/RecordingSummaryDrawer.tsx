@@ -27,6 +27,8 @@ import { QuestionQualityCard } from './questions/QuestionQualityCard';
 import { ObjectionHandlingCard } from './objections/ObjectionHandlingCard';
 import { CoachingScorecardCard } from './coaching/CoachingScorecardCard';
 import { CallFeedbackForm } from './CallFeedbackForm';
+import { CallBenchmarksCard } from './CallBenchmarksCard';
+import { CallTriggerSuggestions } from './CallTriggerSuggestions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { IntentTracker, type Intent } from './IntentTracker';
 import type { ActionItem, Decision, NextStep, Objection } from './meetingSummaryHelpers';
@@ -105,6 +107,13 @@ export const RecordingSummaryDrawer = ({ recordingId, onClose }: Props) => {
               intents={derivedIntents}
             />
             <ConversationMetricsCard recordingId={rec.id} />
+            <CallBenchmarksCard recordingId={rec.id} />
+            <CallTriggerSuggestions
+              recordingId={rec.id}
+              textoExtra={[rec.summary, ...(rec.key_topics ?? [])]
+                .filter(Boolean)
+                .join(' ')}
+            />
             <QuestionQualityCard recordingId={rec.id} />
             <ObjectionHandlingCard recordingId={rec.id} />
             <CriticalMomentsList recordingId={rec.id} />

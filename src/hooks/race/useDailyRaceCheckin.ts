@@ -8,6 +8,8 @@ export interface DailyCheckinResult {
   already_checked_in_today: boolean;
   streak_days: number;
   previous_streak: number;
+  /** XP de recompensa concedido neste check-in (0 quando não é dia de marco). */
+  reward_xp?: number;
   today: {
     rank: number;
     progress: number;

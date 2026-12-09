@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -51,6 +51,11 @@ import { VirtualizedList } from '@/components/ui/virtualized-list';
 import { motion } from 'framer-motion';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { cn } from '@/lib/utils';
+import { avaliarDescontoDoOrcamento } from '@/lib/pricing/regrasDePreco';
+import {
+  buscarProdutoPorNomeOuSku,
+  useRegrasDoOrcamento,
+} from '@/hooks/pricing/useRegrasDoOrcamento';
 
 const INITIAL_FORM = {
   client_name: '',
@@ -92,6 +97,8 @@ export default function Orcamentos() {
     unit_price: number;
     total_price: number;
     product_id?: string;
+    /** Custo unitário do catálogo (products.default_cost), usado pela regra de margem. */
+    unit_cost?: number | null;
     subtotal?: number;
     personalizations?: Array<{
       technique_name: string;
@@ -102,6 +109,23 @@ export default function Orcamentos() {
   }
 
   const [items, setItems] = useState<LocalQuoteItem[]>([]);
+  const { data: regrasDePreco } = useRegrasDoOrcamento();
+  // Regras de preço (/admin/regras-de-preco): escalonamento por quantidade + margem mínima.
+  const avaliacao = useMemo(
+    () =>
+      avaliarDescontoDoOrcamento({
+        linhas: items.map(i => ({
+          produtoId: i.product_id ?? null,
+          quantidade: i.quantity,
+          precoUnitario: i.unit_price,
+          custoUnitario: i.unit_cost ?? null,
+        })),
+        regrasEscalonamento: regrasDePreco?.escalonamento ?? [],
+        regrasProtecao: regrasDePreco?.protecao ?? [],
+        descontoManual: Number(form.discount_amount) || 0,
+      }),
+    [items, regrasDePreco, form.discount_amount]
+  );
   const [newItem, setNewItem] = useState<{
     product_name: string;
     quantity: number;
@@ -161,10 +185,22 @@ export default function Orcamentos() {
     }
   }, [user, salesperson, form, items]);
 
-  const addItem = () => {
+  const addItem = async () => {
     if (!newItem.product_name || newItem.unit_price <= 0) return;
     const total = newItem.quantity * newItem.unit_price;
-    const updatedItems = [...items, { ...newItem, total_price: total }];
+    // Liga a linha ao catálogo (SKU ou nome exato) para as regras por produto valerem;
+    // sem acerto único, a linha segue sem produto e só as regras globais se aplicam.
+    const produto = await buscarProdutoPorNomeOuSku(newItem.product_name).catch(
+      () => null
+    );
+    const updatedItems = [
+      ...items,
+      {
+        ...newItem,
+        total_price: total,
+        ...(produto ? { product_id: produto.id, unit_cost: produto.custoUnitario } : {}),
+      },
+    ];
     setItems(updatedItems);
 
     const newSubtotal = updatedItems.reduce((acc, curr) => acc + curr.total_price, 0);
@@ -188,23 +224,24 @@ export default function Orcamentos() {
   };
 
   const handleCreate = () => {
-    if (!form.client_name || !form.title || Number(form.total_value) <= 0) return;
+    if (!form.client_name || !form.title || avaliacao.total <= 0) return;
     createQuote.mutate(
       {
         client_name: form.client_name,
         title: form.title,
         description: form.description || undefined,
-        total_value: Number(form.total_value),
+        total_value: avaliacao.total,
         external_reference: form.external_reference || undefined,
         valid_until: form.valid_until || undefined,
         notes: form.notes || undefined,
         sale_id: form.sale_id || undefined,
         created_by: salesperson?.id,
         subtotal: Number(form.subtotal),
-        discount_amount: Number(form.discount_amount),
+        // Desconto efetivo: escalonamento + manual, já limitado pela margem mínima (auto_apply).
+        discount_amount: avaliacao.descontoTotal,
         discount_percent:
-          Number(form.subtotal) > 0
-            ? (Number(form.discount_amount) / Number(form.subtotal)) * 100
+          avaliacao.subtotal > 0
+            ? (avaliacao.descontoTotal / avaliacao.subtotal) * 100
             : 0,
         // eslint-disable-next-line no-restricted-syntax
         items: items as unknown as import('@/hooks/useQuotes').QuoteItem[],
@@ -465,6 +502,14 @@ export default function Orcamentos() {
                               {item.quantity} un. x {form.currency}{' '}
                               {item.unit_price.toLocaleString()}
                             </p>
+                            {avaliacao.linhas[i]?.regraEscalonamento && (
+                              <p className="text-[10px] font-bold text-status-success">
+                                Regra {avaliacao.linhas[i].regraEscalonamento?.nome}: -
+                                {avaliacao.linhas[i].descontoEscalonadoPct}% a partir de{' '}
+                                {avaliacao.linhas[i].regraEscalonamento?.quantidadeMinima}{' '}
+                                un.
+                              </p>
+                            )}
                           </div>
                           <div className="flex items-center gap-4">
                             <span className="font-display font-black text-lg">
@@ -490,6 +535,15 @@ export default function Orcamentos() {
                           {form.currency} {Number(form.subtotal).toLocaleString()}
                         </span>
                       </div>
+                      {avaliacao.descontoEscalonadoTotal > 0 && (
+                        <div className="flex justify-between text-sm font-bold text-status-success">
+                          <span>Desconto por quantidade (regra)</span>
+                          <span>
+                            - {form.currency}{' '}
+                            {avaliacao.descontoEscalonadoTotal.toLocaleString()}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2">
                           <Calculator className="h-4 w-4 text-primary" />
@@ -514,6 +568,27 @@ export default function Orcamentos() {
                           />
                         </div>
                       </div>
+                      {avaliacao.descontoCortado && (
+                        <p role="status" className="text-xs text-status-warning">
+                          Desconto reduzido para {form.currency}{' '}
+                          {avaliacao.descontoManualAplicado.toLocaleString()} pela
+                          proteção de margem mínima.
+                        </p>
+                      )}
+                      {avaliacao.alertas.map(a => (
+                        <p
+                          key={`${a.indiceLinha}-${a.tipo}`}
+                          role="alert"
+                          className="text-xs text-destructive"
+                        >
+                          Linha #{a.indiceLinha + 1}:{' '}
+                          {a.tipo === 'sem_custo'
+                            ? `produto sem custo cadastrado; a margem mínima de ${a.margemMinimaPct}% não pôde ser conferida.`
+                            : a.corrigidoAutomaticamente
+                              ? `desconto limitado para manter a margem mínima de ${a.margemMinimaPct}%.`
+                              : `margem de ${a.margemPct?.toLocaleString('pt-BR')}% abaixo do mínimo de ${a.margemMinimaPct}%.`}
+                        </p>
+                      ))}
                       <div className="flex justify-between items-end pt-2">
                         <div className="space-y-0.5">
                           <p className="text-[10px] font-black uppercase text-muted-foreground">
@@ -522,7 +597,7 @@ export default function Orcamentos() {
                           <div className="flex items-center gap-2">
                             <TrendingUp className="h-5 w-5 text-status-success" />
                             <p className="text-3xl font-black text-primary tracking-tighter">
-                              {form.currency} {Number(form.total_value).toLocaleString()}
+                              {form.currency} {avaliacao.total.toLocaleString()}
                             </p>
                           </div>
                         </div>
@@ -544,7 +619,7 @@ export default function Orcamentos() {
                     createQuote.isPending ||
                     !form.client_name ||
                     !form.title ||
-                    Number(form.total_value) <= 0
+                    avaliacao.total <= 0
                   }
                 >
                   {createQuote.isPending
