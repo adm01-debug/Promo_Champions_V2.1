@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7d71546021` · branch `main` · 2026-12-09 23:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cd40b7343b` · branch `main` · 2026-12-10 01:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,11 +320,12 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 395 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 396 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
 - `scripts/check-service-role-usage.mjs`
+- `scripts/db/generate-schema-sql.py`
 - `scripts/deno-test-suite.mjs`
 - `scripts/gen-api-catalog.mjs`
 - `scripts/inventario/gerar-banco.mjs`
@@ -471,8 +472,7 @@
 - `supabase/functions/semantic-search/index.ts`
 - `supabase/functions/send-alert-notifications/index.ts`
 - `supabase/functions/send-churn-alert-email/index.ts`
-- `supabase/functions/send-multichannel-message/authz_test.ts`
-- … +245 (lista completa em `context.json`)
+- … +246 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

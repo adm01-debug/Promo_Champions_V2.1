@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7d715460210107f2784ba5c439b2ab6c09c7bd1a",
+  "sha": "cd40b7343b507e8e611268688ecb69da4f5a8303",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-09 23:19 UTC",
-  "files_total": 4449,
-  "code_files": 4060,
-  "code_lines": 576421
+  "generated_at": "2026-12-10 01:31 UTC",
+  "files_total": 4451,
+  "code_files": 4062,
+  "code_lines": 576654
  },
  "version": "1.3.2",
- "facts_hash": "2e9b350a2d9497aa",
+ "facts_hash": "374d95b8dc24c367",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -97,6 +97,8 @@
    "maintenance:check": "sh scripts/maintenance/run.sh check --root . --ref origin/main",
    "maintenance:heal": "sh scripts/maintenance/run.sh heal --root . --ref origin/main",
    "test:maintenance": "node --test scripts/maintenance/maintenance.unit.mjs",
+   "schema:regen": "python3 scripts/db/generate-schema-sql.py",
+   "schema:fresh": "node scripts/db/check-schema-sql-fresh.mjs",
    "dev": "vite --host",
    "dev:bun": "bunx vite --host",
    "dev:node": "vite --host",
@@ -425,9 +427,9 @@
    ".tsx": 1675,
    ".ts": 1469,
    ".sql": 828,
-   ".mjs": 78,
+   ".mjs": 79,
    ".js": 6,
-   ".py": 5,
+   ".py": 6,
    ".cjs": 1
   },
   "monorepo_packages": [],
@@ -112440,8 +112442,8 @@
   },
   {
    "module": "scripts",
-   "files": 103,
-   "lines": 25214,
+   "files": 105,
+   "lines": 25447,
    "tables": [
     "a",
     "achievements",
@@ -112497,6 +112499,7 @@
     "check-workflow-pins-resolvem.mjs: lerPinDaLinha, coletarPins, commitDaTag, verificarPins",
     "inventario-rotas.unit.mjs: AppRoutes, adminOnlyItems, ACL_ALERTS_TABLE, f, handlerA, handlerB",
     "lint-ratchet.mjs: eslintCommandArguments, scopeBaseline, compareBaseline",
+    "generate-schema-sql.py: q",
     "gen-migration-probes.mjs: collectProbes, collectDrops, suppressKey, suppressDropped",
     "catalog-adapter.mjs: normalizeCatalog, reconcileStaticContracts",
     "docs-index.mjs: indexDocuments",
@@ -112631,6 +112634,8 @@
     "scripts/ci/supabase-snapshot.unit.mjs",
     "scripts/ci/typecheck-ratchet.mjs",
     "scripts/ci/types-sync.unit.mjs",
+    "scripts/db/check-schema-sql-fresh.mjs",
+    "scripts/db/generate-schema-sql.py",
     "scripts/db/simulate-migrations-via-mcp.ts",
     "scripts/db-audit/check-migration-drift.mjs",
     "scripts/db-audit/gen-migration-probes.mjs",
@@ -112644,9 +112649,7 @@
     "scripts/graphify/graphify-utils.mjs",
     "scripts/graphify/graphify-utils.test.mjs",
     "scripts/graphify/impact-report.mjs",
-    "scripts/graphify/multigraph.mjs",
-    "scripts/graphify/multigraph.test.mjs",
-    "scripts/graphify/reconcile-catalog.mjs"
+    "scripts/graphify/multigraph.mjs"
    ]
   },
   {
@@ -122708,6 +122711,12 @@
    "OPENROUTER_EMBEDDINGS_BASE_URL": [
     "supabase/functions/_shared/ai-gateway.ts"
    ],
+   "OUT": [
+    "scripts/db/generate-schema-sql.py"
+   ],
+   "PAT": [
+    "scripts/db/generate-schema-sql.py"
+   ],
    "PATH": [
     "scripts/ci/contexto-publicacao.unit.mjs",
     "scripts/graphify-local.unit.mjs",
@@ -122839,6 +122848,7 @@
     "scripts/ai-context/cenarios.mjs"
    ],
    "SUPABASE_ACCESS_TOKEN": [
+    "scripts/db/generate-schema-sql.py",
     "scripts/inventario/gerar-banco.mjs",
     "scripts/supabase_snapshot/snapshot.py"
    ],
@@ -122890,6 +122900,9 @@
    "SUPABASE_PROJECT_REF": [
     "scripts/inventario/gerar-banco.mjs",
     "scripts/supabase_snapshot/snapshot.py"
+   ],
+   "SUPABASE_QUERY_URL": [
+    "scripts/db/generate-schema-sql.py"
    ],
    "SUPABASE_SERVICE_ROLE_KEY": [
     "scripts/deno-test-suite.mjs",
@@ -221761,6 +221774,7 @@
    "scripts/ai-context/cenarios.mjs",
    "scripts/ai-context/gerar.unit.mjs",
    "scripts/check-service-role-usage.mjs",
+   "scripts/db/generate-schema-sql.py",
    "scripts/deno-test-suite.mjs",
    "scripts/gen-api-catalog.mjs",
    "scripts/inventario/gerar-banco.mjs",
@@ -254043,6 +254057,39 @@
    "path": "scripts/ci/types-sync.unit.mjs",
    "lines": 67,
    "doc": "Contrato de scripts/types-sync/validar.mjs: o types.ts gerado do banco oficial so substitui o commitado se tiver cara de ser do mesmo projeto. Tudo offline (sem CLI, banco ou token)."
+  },
+  "scripts/db/check-schema-sql-fresh.mjs": {
+   "path": "scripts/db/check-schema-sql-fresh.mjs",
+   "lines": 97,
+   "params": [
+    {
+     "name": "SCHEMA",
+     "value": "\"supabase/schema.sql\""
+    },
+    {
+     "name": "MIGRATIONS_DIR",
+     "value": "\"supabase/migrations/\""
+    }
+   ],
+   "rule_comments": [
+    "* A regra: se a PR mexe em migration OU em schema.sql, tem que mexer nos dois."
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/db/generate-schema-sql.py": {
+   "path": "scripts/db/generate-schema-sql.py",
+   "lines": 136,
+   "exports": [
+    "def q"
+   ],
+   "env": [
+    "OUT",
+    "PAT",
+    "SUPABASE_ACCESS_TOKEN",
+    "SUPABASE_QUERY_URL"
+   ],
+   "doc": "!/usr/bin/env python3",
+   "uses_service_role": true
   },
   "scripts/db/simulate-migrations-via-mcp.ts": {
    "path": "scripts/db/simulate-migrations-via-mcp.ts",
@@ -339189,10 +339236,31 @@
   }
  },
  "git": {
-  "sha": "7d715460210107f2784ba5c439b2ab6c09c7bd1a",
+  "sha": "cd40b7343b507e8e611268688ecb69da4f5a8303",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "cd40b73",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "feat(schema): resgata guarda e gerador do schema.sql da #1127 (#1181)",
+    "files": [
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/db/check-schema-sql-fresh.mjs",
+     "scripts/db/generate-schema-sql.py"
+    ]
+   },
+   {
+    "sha": "8454efd",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "docs(qa): registra o que da #1128 ja esta na main e o que ainda falta (#1183)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "7d71546",
     "date": "2026-12-09",
@@ -339771,45 +339839,15 @@
     "files": [
      "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql"
     ]
-   },
-   {
-    "sha": "e928db1",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(db): papel anonimo perde acesso a cadeia de orcamento e pedido (etapa 026) (#1139)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/migrations/20261212130000_revoke_anon_orcamento_pedido.sql"
-    ]
-   },
-   {
-    "sha": "3665b2c",
-    "date": "2026-12-09",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump actions/setup-node (#1120)",
-    "files": [
-     ".github/workflows/a11y-sweep.yml",
-     ".github/workflows/automation-local.yml",
-     ".github/workflows/contexto-testes.yml",
-     ".github/workflows/contexto.yml",
-     ".github/workflows/deploy.yml",
-     ".github/workflows/graphify.yml",
-     ".github/workflows/inventario-estado-semanal.yml",
-     ".github/workflows/main.yml",
-     ".github/workflows/pr-checks.yml",
-     ".github/workflows/qa-exhaustive.yml",
-     ".github/workflows/quote-to-sale-e2e.yml",
-     ".github/workflows/types-sync.yml"
-    ]
    }
   ],
   "hot_files": [
    [
-    "package-lock.json",
-    8
+    "package.json",
+    9
    ],
    [
-    "package.json",
+    "package-lock.json",
     8
    ],
    [
@@ -339817,16 +339855,8 @@
     6
    ],
    [
-    ".github/workflows/pr-checks.yml",
-    3
-   ],
-   [
-    ".github/workflows/qa-exhaustive.yml",
-    3
-   ],
-   [
     "scripts/automation.config.json",
-    3
+    4
    ],
    [
     "docs/estado/policies-snapshot.json",
@@ -339845,6 +339875,14 @@
     2
    ],
    [
+    ".github/workflows/pr-checks.yml",
+    2
+   ],
+   [
+    ".github/workflows/qa-exhaustive.yml",
+    2
+   ],
+   [
     "src/hooks/pricing/useRegrasDoOrcamento.test.tsx",
     2
    ],
@@ -339855,6 +339893,14 @@
    [
     "supabase/migrations/20261215000300_venda_de_orcamento_nasce_com_territorio.sql",
     2
+   ],
+   [
+    "scripts/db/check-schema-sql-fresh.mjs",
+    1
+   ],
+   [
+    "scripts/db/generate-schema-sql.py",
+    1
    ],
    [
     "docs/agentes/vercel-deploy.md",
@@ -339874,14 +339920,6 @@
    ],
    [
     "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/reporting/useEmbeddedReportPreview.ts",
-    1
-   ],
-   [
-    "supabase/functions/report-embed-public/index.ts",
     1
    ]
   ]

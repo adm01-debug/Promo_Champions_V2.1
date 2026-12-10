@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 83,
+ "total": 85,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -303,6 +303,28 @@
    "workflows": [
     "db-probe.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/db/check-schema-sql-fresh.mjs",
+   "descricao": "* Etapa 037 - guarda da rede de seguranca do schema (docs/qa/04-PLANO.md).",
+   "linhas": 97,
+   "env": [],
+   "npm_scripts": [
+    "schema:fresh"
+   ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/db/generate-schema-sql.py",
+   "descricao": "Regenera supabase/schema.sql a partir do banco vivo (etapa 037).",
+   "linhas": 136,
+   "env": [],
+   "npm_scripts": [
+    "schema:regen"
+   ],
+   "workflows": [],
    "orfao": false
   },
   {

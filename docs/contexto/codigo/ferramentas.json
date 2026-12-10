@@ -6,11 +6,11 @@
    "TypeScript (3145)",
    "SQL (828)",
    "Markdown (259)",
-   "JavaScript (84)",
+   "JavaScript (85)",
    "JSON (36)",
    "YAML (32)",
    "Shell (7)",
-   "Python (5)"
+   "Python (6)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -98,6 +98,8 @@
    "maintenance:heal": "sh scripts/maintenance/run.sh heal --root . --ref origin/main",
    "prepare": "husky",
    "preview": "vite preview",
+   "schema:fresh": "node scripts/db/check-schema-sql-fresh.mjs",
+   "schema:regen": "python3 scripts/db/generate-schema-sql.py",
    "security:secrets": "tsx scripts/security/check-no-committed-service-role.ts",
    "smoke:target": "tsx scripts/smoke-target-backend.ts",
    "test": "vitest run",
@@ -1655,6 +1657,8 @@
    "ANTHROPIC_API_KEY",
    "CODE_SCAN_DIRS",
    "GEN_TYPES",
+   "OUT",
+   "PAT",
    "PGDUMP",
    "PGDUMP_SCHEMAS",
    "REPO_ROOT",
@@ -1664,6 +1668,7 @@
    "SUPABASE_ACCESS_TOKEN",
    "SUPABASE_DB_URL",
    "SUPABASE_PROJECT_REF",
+   "SUPABASE_QUERY_URL",
    "SUPABASE_SNAPSHOT_PUBLICACAO"
   ],
   "usadas_mas_nao_declaradas": [

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7d715460210107f2784ba5c439b2ab6c09c7bd1a",
+  "commit": "cd40b7343b507e8e611268688ecb69da4f5a8303",
   "branch": "main",
-  "data_commit": "2026-12-09T19:46:43-03:00",
+  "data_commit": "2026-12-09T20:21:59-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "cd40b73",
+    "data": "2026-12-09",
+    "assunto": "feat(schema): resgata guarda e gerador do schema.sql da #1127 (#1181)"
+   },
+   {
+    "sha": "8454efd",
+    "data": "2026-12-09",
+    "assunto": "docs(qa): registra o que da #1128 ja esta na main e o que ainda falta (#1183)"
+   },
    {
     "sha": "7d71546",
     "data": "2026-12-09",
@@ -121,19 +131,9 @@
     "sha": "ac54226",
     "data": "2026-12-09",
     "assunto": "feat(cadences): aplica as regras de frequencia no envio (#1159)"
-   },
-   {
-    "sha": "8265494",
-    "data": "2026-12-09",
-    "assunto": "feat(sync): espelha catalogo do Gifts V4 e cadastro de cliente no Singu (#1161)"
-   },
-   {
-    "sha": "3d59037",
-    "data": "2026-12-09",
-    "assunto": "fix(db): remove funcoes quebradas e fecha a guarda nula da gamificacao (#1011 #1012 #1016) (#1074)"
    }
   ],
-  "arquivos_mudados_7d": 985,
+  "arquivos_mudados_7d": 987,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -199,19 +199,19 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 20
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 18
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 17
+    "arquivo": "package-lock.json",
+    "mudancas": 18
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -220,6 +220,10 @@
    {
     "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 9
+   },
+   {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 6
    },
    {
     "arquivo": "src/components/pipeline/PipelineBoard.tsx",
@@ -247,10 +251,6 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "scripts/automation.config.json",
     "mudancas": 5
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 278
+    "commits": 279
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 13
+    "commits": 12
    },
    {
     "autor": "github-actions[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4444,
-  "arquivos_codigo": 3232,
-  "linhas_codigo": 528908,
+  "arquivos_total": 4446,
+  "arquivos_codigo": 3234,
+  "linhas_codigo": 529141,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -330,7 +330,7 @@
   "cron_jobs": 66,
   "testes": 564,
   "workflows": 30,
-  "scripts": 83,
+  "scripts": 85,
   "docs_md": 259
  },
  "por_pasta": {
@@ -451,8 +451,8 @@
    "linhas": 93
   },
   "scripts/db": {
-   "arquivos": 1,
-   "linhas": 76
+   "arquivos": 3,
+   "linhas": 309
   },
   "scripts/db-audit": {
    "arquivos": 3,
@@ -803,7 +803,7 @@
  ],
  "qualidade": {
   "any": 7,
-  "console_log": 185,
+  "console_log": 187,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 9,

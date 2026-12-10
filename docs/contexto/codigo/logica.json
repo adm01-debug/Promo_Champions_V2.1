@@ -1,17 +1,43 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 98,
+ "total": 99,
  "por_camada": {
   "config": 4,
   "contexts": 1,
   "integrations": 4,
   "lib": 76,
-  "python": 3,
+  "python": 4,
   "services": 6,
   "utils": 4
  },
  "arquivos": [
+  {
+   "arquivo": "scripts/db/generate-schema-sql.py",
+   "camada": "python",
+   "exports": [
+    "q"
+   ],
+   "linhas": 136,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [
+    "OUT",
+    "PAT",
+    "SUPABASE_ACCESS_TOKEN",
+    "SUPABASE_QUERY_URL"
+   ],
+   "externos": [
+    "collections",
+    "json"
+   ],
+   "rotas_http": 0,
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": true
+  },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
    "camada": "python",
