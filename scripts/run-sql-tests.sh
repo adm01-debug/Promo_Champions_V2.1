@@ -173,6 +173,11 @@ remote_checks() {
   echo "[sql-tests] remote — cadence_tasks_status_check_assertions.sql (processing/failed aceitos)"
   remote_suite_psql cadence_tasks_status_check_assertions.sql || rc=1
 
+  # EX-07: rejeicao de orcamento grava sales.loss_reason. Somente leitura.
+  # Respeita `-- pre-migration:` e pula com aviso ate a migration ser aplicada.
+  echo "[sql-tests] remote — sync_quote_rejection_loss_reason_assertions.sql (rejeicao de orcamento grava loss_reason)"
+  remote_suite_psql sync_quote_rejection_loss_reason_assertions.sql || rc=1
+
   # As duas abaixo cobram a migration da propria PR: em producao o job do Bitrix24
   # ainda esta agendado e o auto-enroll ainda nao grava a ausencia de regra. Vao
   # por remote_suite_psql para respeitar o marcador `-- pre-migration:` e pular
