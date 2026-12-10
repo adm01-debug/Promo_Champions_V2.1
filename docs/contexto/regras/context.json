@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "cd40b7343b507e8e611268688ecb69da4f5a8303",
+  "sha": "07354a7f6d0bcdf0bb2ea7f73271c280ebe2325e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-10 01:31 UTC",
+  "generated_at": "2026-12-10 06:22 UTC",
   "files_total": 4451,
   "code_files": 4062,
   "code_lines": 576654
@@ -339236,10 +339236,19 @@
   }
  },
  "git": {
-  "sha": "cd40b7343b507e8e611268688ecb69da4f5a8303",
+  "sha": "07354a7f6d0bcdf0bb2ea7f73271c280ebe2325e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "07354a7",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "chore: sincroniza deno.lock com o package.json (destrava Edge Functions Lint) (#1184)",
+    "files": [
+     "deno.lock"
+    ]
+   },
    {
     "sha": "cd40b73",
     "date": "2026-12-09",
@@ -339830,15 +339839,6 @@
      "supabase/functions/snapshot-forecast/index.ts",
      "supabase/migrations/20261214150000_agenda_crons_automatizacoes_perdidas.sql"
     ]
-   },
-   {
-    "sha": "bfe7f31",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(db): agenda o cron que drena a fila de vendas para o Finance (#1150)",
-    "files": [
-     "supabase/migrations/20261214130000_cron_sales_dispatch_fila_finance.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -339861,6 +339861,10 @@
    [
     "docs/estado/policies-snapshot.json",
     3
+   ],
+   [
+    "deno.lock",
+    2
    ],
    [
     "src/integrations/supabase/contracts.test.ts",
@@ -339916,10 +339920,6 @@
    ],
    [
     "src/components/reporting/EmbedTokenManagerDialog.tsx",
-    1
-   ],
-   [
-    "src/hooks/reporting/useEmbeddedReportPreview.test.tsx",
     1
    ]
   ]

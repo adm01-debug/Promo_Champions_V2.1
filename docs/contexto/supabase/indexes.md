@@ -993,6 +993,8 @@ Uso e tamanho em `stats.md`.
 | public.renewals | idx_renewals_owner_salesperson_id | btree | owner_salesperson_id | não | sim |  |
 | public.renewals | idx_renewals_status | btree | status | não | sim |  |
 | public.renewals | renewals_pkey | btree | id | sim | sim |  |
+| public.report_embed_rate | idx_report_embed_rate_token_ts | btree | token_id, hit_at | não | sim |  |
+| public.report_embed_rate | report_embed_rate_pkey | btree | id | sim | sim |  |
 | public.report_embed_tokens | idx_report_embed_tokens_report_id | btree | report_id | não | sim |  |
 | public.report_embed_tokens | idx_report_embed_tokens_token | btree | token | não | sim |  |
 | public.report_embed_tokens | report_embed_tokens_pkey | btree | id | sim | sim |  |

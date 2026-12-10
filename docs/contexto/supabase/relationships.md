@@ -302,6 +302,7 @@
 | public.reauthentication_requests | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.renewals | account_id | public.accounts | id | CASCADE | NO ACTION |
 | public.renewals | owner_salesperson_id | public.salespeople | id | SET NULL | NO ACTION |
+| public.report_embed_rate | token_id | public.report_embed_tokens | id | CASCADE | NO ACTION |
 | public.report_embed_tokens | report_id | public.custom_reports | id | CASCADE | NO ACTION |
 | public.report_executions | report_id | public.custom_reports | id | CASCADE | NO ACTION |
 | public.report_executions | schedule_id | public.report_schedules | id | SET NULL | NO ACTION |

@@ -76,3 +76,8 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 276 | mine-win-loss-patterns-daily | `40 5 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('mine-win-loss-patterns');` |
 | 283 | capture-salesperson-telemetry-daily | `50 2 * * *` | sim | postgres | postgres | `SELECT public.capture_salesperson_telemetry();` |
 | 284 | refresh-cadence-advanced-stats-daily | `55 2 * * *` | sim | postgres | postgres | `SELECT public.refresh_cadence_advanced_stats();` |
+| 285 | qbr-generator-monthly | `0 9 1 * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('qbr-generator');` |
+| 286 | recompute-stage-baselines-daily | `0 4 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('recompute-stage-baselines');` |
+| 287 | send-time-optimizer-weekly | `30 5 * * 1` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('send-time-optimizer');` |
+| 288 | snapshot-forecast-hourly | `15 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('snapshot-forecast');` |
+| 289 | winloss-webhook-dispatcher-5min | `2,7,12,17,22,27,32,37,42,47,52,57 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('winloss-webhook-dispatcher');` |

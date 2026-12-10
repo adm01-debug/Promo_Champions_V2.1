@@ -39630,6 +39630,45 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "report_embed_rate",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "token_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "report_embed_rate",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "hit_at",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "report_embed_rate",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Coluna id da tabela public.report_embed_tokens. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -39758,6 +39797,32 @@
         "schema": "public",
         "table": "report_embed_tokens",
         "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "60",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "rate_limit_per_minute",
+        "nullable": false,
+        "position": 11,
+        "schema": "public",
+        "table": "report_embed_tokens",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": "60",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "rate_limit_window_seconds",
+        "nullable": false,
+        "position": 12,
+        "schema": "public",
+        "table": "report_embed_tokens",
+        "type": "integer"
       },
       {
         "comment": "Coluna id da tabela public.report_executions. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
@@ -75779,6 +75844,42 @@
         ],
         "deferrable": false,
         "definition": "PRIMARY KEY (id)",
+        "name": "report_embed_rate_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "report_embed_rate",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "token_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (token_id) REFERENCES report_embed_tokens(id) ON DELETE CASCADE",
+        "name": "report_embed_rate_token_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "report_embed_tokens",
+        "schema": "public",
+        "table": "report_embed_rate",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
         "name": "report_embed_tokens_pkey",
         "on_delete": null,
         "on_update": null,
@@ -75788,6 +75889,40 @@
         "schema": "public",
         "table": "report_embed_tokens",
         "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "rate_limit_per_minute"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (rate_limit_per_minute > 0)",
+        "name": "report_embed_tokens_rate_limit_per_minute_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "report_embed_tokens",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "rate_limit_window_seconds"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (rate_limit_window_seconds > 0)",
+        "name": "report_embed_tokens_rate_limit_window_seconds_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "report_embed_tokens",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -83346,6 +83481,51 @@
           "jobname": "refresh-cadence-advanced-stats-daily",
           "schedule": "55 2 * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('qbr-generator');",
+          "database": "postgres",
+          "jobid": 285,
+          "jobname": "qbr-generator-monthly",
+          "schedule": "0 9 1 * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('recompute-stage-baselines');",
+          "database": "postgres",
+          "jobid": 286,
+          "jobname": "recompute-stage-baselines-daily",
+          "schedule": "0 4 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('send-time-optimizer');",
+          "database": "postgres",
+          "jobid": 287,
+          "jobname": "send-time-optimizer-weekly",
+          "schedule": "30 5 * * 1",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('snapshot-forecast');",
+          "database": "postgres",
+          "jobid": 288,
+          "jobname": "snapshot-forecast-hourly",
+          "schedule": "15 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.trigger_internal_edge_job('winloss-webhook-dispatcher');",
+          "database": "postgres",
+          "jobid": 289,
+          "jobname": "winloss-webhook-dispatcher-5min",
+          "schedule": "2,7,12,17,22,27,32,37,42,47,52,57 * * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -87788,6 +87968,45 @@
         "volatility": "volatile"
       },
       {
+        "args": "_token_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/report-embed-public/index.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Consome uma vaga da janela do token de embed e registra o acesso na mesma transação. Estado em tabela (não em memória do isolate): o limite vale para todas as instâncias da edge. Etapa 031.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "fde905ea4a6a1195",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "check_report_embed_rate",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -90462,7 +90681,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "2ae06ea98b022c02",
+        "definition_sha": "eb1853e2992bbb93",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -99598,7 +99817,12 @@
             "272:helpdesk-sync-daily",
             "273:renewal-automation-daily",
             "275:analyze-win-loss-daily",
-            "276:mine-win-loss-patterns-daily"
+            "276:mine-win-loss-patterns-daily",
+            "285:qbr-generator-monthly",
+            "286:recompute-stage-baselines-daily",
+            "287:send-time-optimizer-weekly",
+            "288:snapshot-forecast-hourly",
+            "289:winloss-webhook-dispatcher-5min"
           ],
           "db": [
             "public.admin_edge_cron_status"
@@ -106604,6 +106828,12 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "renewals"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "report_embed_rate"
         },
         {
           "grantee": "authenticated",
@@ -123221,6 +123451,35 @@
       },
       {
         "columns": [
+          "token_id",
+          "hit_at"
+        ],
+        "definition": "CREATE INDEX idx_report_embed_rate_token_ts ON public.report_embed_rate USING btree (token_id, hit_at DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_report_embed_rate_token_ts",
+        "predicate": null,
+        "schema": "public",
+        "table": "report_embed_rate"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX report_embed_rate_pkey ON public.report_embed_rate USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "report_embed_rate_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "report_embed_rate"
+      },
+      {
+        "columns": [
           "report_id"
         ],
         "definition": "CREATE INDEX idx_report_embed_tokens_report_id ON public.report_embed_tokens USING btree (report_id)",
@@ -129834,6 +130093,12 @@
         "detail": "View em public sem security_invoker: executa como owner e ignora RLS das tabelas base.",
         "object": "public.race_leaderboard_view",
         "severity": "ALTA"
+      },
+      {
+        "code": "rls_no_policies",
+        "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
+        "object": "public.report_embed_rate",
+        "severity": "MÉDIA"
       },
       {
         "code": "fk_without_index",
@@ -139136,6 +139401,11 @@
         "version": "20261209013000"
       },
       {
+        "name": "20261209014000_reconcilia_allowlist_crons_orfaos",
+        "statements": null,
+        "version": "20261209014000"
+      },
+      {
         "name": "20261209015000_allowlist_de_cron_vira_tabela",
         "statements": null,
         "version": "20261209015000"
@@ -139174,6 +139444,16 @@
         "name": "20261211090000_remove_reconcile_forecast_accuracy_quebrada",
         "statements": null,
         "version": "20261211090000"
+      },
+      {
+        "name": "20261211100000_remove_funcoes_que_citam_tabela_deals",
+        "statements": null,
+        "version": "20261211100000"
+      },
+      {
+        "name": "20261211110000_guard_nulo_nas_rpcs_de_gamificacao",
+        "statements": null,
+        "version": "20261211110000"
       },
       {
         "name": "20261211120000_sales_outbox_para_finance",
@@ -139236,6 +139516,11 @@
         "version": "20261214090000"
       },
       {
+        "name": "20261214100000_venda_de_orcamento_nasce_com_territorio",
+        "statements": null,
+        "version": "20261214100000"
+      },
+      {
         "name": "20261214110000_conquista_delega_e_para_de_contar_em_dobro",
         "statements": null,
         "version": "20261214110000"
@@ -139251,9 +139536,19 @@
         "version": "20261214130000"
       },
       {
+        "name": "20261214150000_agenda_crons_automatizacoes_perdidas",
+        "statements": null,
+        "version": "20261214150000"
+      },
+      {
         "name": "20261215000000_ligas_admin_pode_cadastrar",
         "statements": null,
         "version": "20261215000000"
+      },
+      {
+        "name": "20261215000100_premios_da_roleta_configuraveis",
+        "statements": null,
+        "version": "20261215000100"
       },
       {
         "name": "20261215143417_g4_preco_estoque_experimentos_cadencia",
@@ -139304,6 +139599,11 @@
         "name": "20261216120000_endurece_funcoes_totp_legadas",
         "statements": null,
         "version": "20261216120000"
+      },
+      {
+        "name": "20261217090000_rate_limit_embed_persistente",
+        "statements": null,
+        "version": "20261217090000"
       }
     ],
     "policies": [
@@ -157102,6 +157402,21 @@
         "is_partition": false,
         "kind": "table",
         "name": "renewals",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": null,
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "report_embed_rate",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,

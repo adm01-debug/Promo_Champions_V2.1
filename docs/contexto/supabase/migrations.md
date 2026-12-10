@@ -764,6 +764,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261209011000 | [20261209011000_profiling_sales_triggers_redundantes](migrations/20261209011000_20261209011000_profiling_sales_triggers_redundantes.sql) | 0 |
 | 20261209012000 | [20261209012000_auto_enroll_sem_regra_vira_log](migrations/20261209012000_20261209012000_auto_enroll_sem_regra_vira_log.sql) | 0 |
 | 20261209013000 | [20261209013000_bitrix24_sai_do_cron](migrations/20261209013000_20261209013000_bitrix24_sai_do_cron.sql) | 0 |
+| 20261209014000 | [20261209014000_reconcilia_allowlist_crons_orfaos](migrations/20261209014000_20261209014000_reconcilia_allowlist_crons_orfaos.sql) | 0 |
 | 20261209015000 | [20261209015000_allowlist_de_cron_vira_tabela](migrations/20261209015000_20261209015000_allowlist_de_cron_vira_tabela.sql) | 0 |
 | 20261209020000 | [20261209020000_estoque_merge_e_comissao](migrations/20261209020000_20261209020000_estoque_merge_e_comissao.sql) | 0 |
 | 20261209030000 | [20261209030000_cron_nao_chama_rota_de_evento](migrations/20261209030000_20261209030000_cron_nao_chama_rota_de_evento.sql) | 0 |
@@ -772,6 +773,8 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261210090000 | [20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar](migrations/20261210090000_20261210090000_comissao_usa_auth_uid_sem_funcao_auxiliar.sql) | 0 |
 | 20261210110000 | [20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava](migrations/20261210110000_20261210110000_rivalidades_leem_a_chave_que_o_sistema_grava.sql) | 0 |
 | 20261211090000 | [20261211090000_remove_reconcile_forecast_accuracy_quebrada](migrations/20261211090000_20261211090000_remove_reconcile_forecast_accuracy_quebrada.sql) | 0 |
+| 20261211100000 | [20261211100000_remove_funcoes_que_citam_tabela_deals](migrations/20261211100000_20261211100000_remove_funcoes_que_citam_tabela_deals.sql) | 0 |
+| 20261211110000 | [20261211110000_guard_nulo_nas_rpcs_de_gamificacao](migrations/20261211110000_20261211110000_guard_nulo_nas_rpcs_de_gamificacao.sql) | 0 |
 | 20261211120000 | [20261211120000_sales_outbox_para_finance](migrations/20261211120000_20261211120000_sales_outbox_para_finance.sql) | 0 |
 | 20261211130000 | [20261211130000_semear_internal_secrets_p0_r1](migrations/20261211130000_20261211130000_semear_internal_secrets_p0_r1.sql) | 0 |
 | 20261211140000 | [20261211140000_padroes_winloss_reais](migrations/20261211140000_20261211140000_padroes_winloss_reais.sql) | 0 |
@@ -784,10 +787,13 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261212140000 | [20261212140000_revoke_anon_segredos_configuracao](migrations/20261212140000_20261212140000_revoke_anon_segredos_configuracao.sql) | 0 |
 | 20261213090000 | [20261213090000_cadencia_follow_up_em_horas_uteis](migrations/20261213090000_20261213090000_cadencia_follow_up_em_horas_uteis.sql) | 0 |
 | 20261214090000 | [20261214090000_limpa_territorios_de_residuo_de_teste](migrations/20261214090000_20261214090000_limpa_territorios_de_residuo_de_teste.sql) | 0 |
+| 20261214100000 | [20261214100000_venda_de_orcamento_nasce_com_territorio](migrations/20261214100000_20261214100000_venda_de_orcamento_nasce_com_territorio.sql) | 0 |
 | 20261214110000 | [20261214110000_conquista_delega_e_para_de_contar_em_dobro](migrations/20261214110000_20261214110000_conquista_delega_e_para_de_contar_em_dobro.sql) | 0 |
 | 20261214120000 | [20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao](migrations/20261214120000_20261214120000_resgate_funcoes_mortas_e_guarda_gamificacao.sql) | 0 |
 | 20261214130000 | [20261214130000_premios_da_roleta_configuraveis](migrations/20261214130000_20261214130000_premios_da_roleta_configuraveis.sql) | 0 |
+| 20261214150000 | [20261214150000_agenda_crons_automatizacoes_perdidas](migrations/20261214150000_20261214150000_agenda_crons_automatizacoes_perdidas.sql) | 0 |
 | 20261215000000 | [20261215000000_ligas_admin_pode_cadastrar](migrations/20261215000000_20261215000000_ligas_admin_pode_cadastrar.sql) | 0 |
+| 20261215000100 | [20261215000100_premios_da_roleta_configuraveis](migrations/20261215000100_20261215000100_premios_da_roleta_configuraveis.sql) | 0 |
 | 20261215143417 | [20261215143417_g4_preco_estoque_experimentos_cadencia](migrations/20261215143417_20261215143417_g4_preco_estoque_experimentos_cadencia.sql) | 0 |
 | 20261216030000 | [20261216030000_g3_pipeline_vendas_rpcs_e_politicas](migrations/20261216030000_20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql) | 0 |
 | 20261216051501 | [20261216051501_coaching_config_escrita_admin](migrations/20261216051501_20261216051501_coaching_config_escrita_admin.sql) | 0 |
@@ -798,3 +804,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261216100000 | [20261216100000_produtores_telemetria_e_stats_de_cadencia](migrations/20261216100000_20261216100000_produtores_telemetria_e_stats_de_cadencia.sql) | 0 |
 | 20261216110000 | [20261216110000_ab_tests_registro_de_decisoes](migrations/20261216110000_20261216110000_ab_tests_registro_de_decisoes.sql) | 0 |
 | 20261216120000 | [20261216120000_endurece_funcoes_totp_legadas](migrations/20261216120000_20261216120000_endurece_funcoes_totp_legadas.sql) | 0 |
+| 20261217090000 | [20261217090000_rate_limit_embed_persistente](migrations/20261217090000_20261217090000_rate_limit_embed_persistente.sql) | 0 |

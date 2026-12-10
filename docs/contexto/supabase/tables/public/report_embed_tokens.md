@@ -28,6 +28,8 @@
 | 8 | `last_viewed_at` | `timestamp with time zone` | sim |  |  | Coluna last_viewed_at da tabela public.report_embed_tokens. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. |
 | 9 | `revoked` | `boolean` | não | `false` |  | Coluna revoked da tabela public.report_embed_tokens. Tipo PostgreSQL: boolean. Não aceita NULL. Valor padrão: false. |
 | 10 | `created_at` | `timestamp with time zone` | não | `now()` |  | Coluna created_at da tabela public.report_embed_tokens. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
+| 11 | `rate_limit_per_minute` | `integer` | não | `60` |  |  |
+| 12 | `rate_limit_window_seconds` | `integer` | não | `60` |  |  |
 
 
 ## Constraints
@@ -35,8 +37,17 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | report_embed_tokens_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| report_embed_tokens_rate_limit_per_minute_check | CHECK | `CHECK (rate_limit_per_minute > 0)` |  |  | sim |
+| report_embed_tokens_rate_limit_window_seconds_check | CHECK | `CHECK (rate_limit_window_seconds > 0)` |  |  | sim |
 | report_embed_tokens_report_id_fkey | FOREIGN KEY | `FOREIGN KEY (report_id) REFERENCES custom_reports(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | report_embed_tokens_token_key | UNIQUE | `UNIQUE (token)` |  |  | sim |
+
+
+## Referenciada por (FKs de outras tabelas)
+
+| tabela | constraint | colunas | on delete |
+|---|---|---|---|
+| public.report_embed_rate | report_embed_rate_token_id_fkey | token_id | CASCADE |
 
 
 ## Índices

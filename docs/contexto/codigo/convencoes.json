@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: sincroniza deno.lock com o package.json (destrava Edge Functions Lint) (#1184)",
    "feat(schema): resgata guarda e gerador do schema.sql da #1127 (#1181)",
    "docs(qa): registra o que da #1128 ja esta na main e o que ainda falta (#1183)",
    "chore(deps-dev): bump @axe-core/playwright from 4.14.0 to 4.14.1 (#1116)",
-   "chore(deps-dev): bump lint-staged from 17.6.0 to 17.6.3 (#1117)",
-   "chore(deps): bump react-resizable-panels from 4.24.0 to 4.27.0 (#1114)"
+   "chore(deps-dev): bump lint-staged from 17.6.0 to 17.6.3 (#1117)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

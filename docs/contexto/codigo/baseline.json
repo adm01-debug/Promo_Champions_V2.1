@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cd40b7343b507e8e611268688ecb69da4f5a8303",
+  "commit": "07354a7f6d0bcdf0bb2ea7f73271c280ebe2325e",
   "branch": "main",
-  "data_commit": "2026-12-09T20:21:59-03:00",
+  "data_commit": "2026-12-09T20:41:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "07354a7",
+    "data": "2026-12-09",
+    "assunto": "chore: sincroniza deno.lock com o package.json (destrava Edge Functions Lint) (#1184)"
+   },
    {
     "sha": "cd40b73",
     "data": "2026-12-09",
@@ -126,11 +131,6 @@
     "sha": "f28693a",
     "data": "2026-12-09",
     "assunto": "fix: destrava os dois gates que estavam vermelhos na propria main (#1164)"
-   },
-   {
-    "sha": "ac54226",
-    "data": "2026-12-09",
-    "assunto": "feat(cadences): aplica as regras de frequencia no envio (#1159)"
    }
   ],
   "arquivos_mudados_7d": 987,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 103
+    "mudancas": 102
    },
    {
     "pasta": "src/components/analytics",
@@ -222,6 +222,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "deno.lock",
+    "mudancas": 6
+   },
+   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 6
    },
@@ -243,10 +247,6 @@
    },
    {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "deno.lock",
     "mudancas": 5
    },
    {

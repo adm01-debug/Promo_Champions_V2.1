@@ -2,6 +2,19 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-10 06:19 UTC
+
+- **colunas** adicionado (5): `public.report_embed_rate.hit_at`, `public.report_embed_rate.id`, `public.report_embed_rate.token_id`, `public.report_embed_tokens.rate_limit_per_minute`, `public.report_embed_tokens.rate_limit_window_seconds`
+- **constraints** adicionado (4): `public.report_embed_rate.report_embed_rate_pkey`, `public.report_embed_rate.report_embed_rate_token_id_fkey`, `public.report_embed_tokens.report_embed_tokens_rate_limit_per_minute_check`, `public.report_embed_tokens.report_embed_tokens_rate_limit_window_seconds_check`
+- **cron jobs** adicionado (5): `285:qbr-generator-monthly`, `286:recompute-stage-baselines-daily`, `287:send-time-optimizer-weekly`, `288:snapshot-forecast-hourly`, `289:winloss-webhook-dispatcher-5min`
+- **functions** adicionado (1): `public.check_report_embed_rate(_token_id uuid)`
+- **functions** alterado (2): `public.fn_convert_quote_to_sale(_quote_id uuid)`, `public.trigger_internal_edge_job(p_function_name text)`
+- **grants** adicionado (1): `public.report_embed_rate:service_role`
+- **indexes** adicionado (2): `public.idx_report_embed_rate_token_ts`, `public.report_embed_rate_pkey`
+- **lints** adicionado (1): `rls_no_policies:public.report_embed_rate`
+- **migrations** adicionado (7): `20261209014000_20261209014000_reconcilia_allowlist_crons_orfaos`, `20261211100000_20261211100000_remove_funcoes_que_citam_tabela_deals`, `20261211110000_20261211110000_guard_nulo_nas_rpcs_de_gamificacao`, `20261214100000_20261214100000_venda_de_orcamento_nasce_com_territorio`, `20261214150000_20261214150000_agenda_crons_automatizacoes_perdidas`, `20261215000100_20261215000100_premios_da_roleta_configuraveis`, `20261217090000_20261217090000_rate_limit_embed_persistente`
+- **tabelas** adicionado (1): `public.report_embed_rate`
+
 ## 2026-12-09 15:38 UTC
 
 - **colunas** adicionado (21): `public.ab_tests.cadence_ab_test_id`, `public.ab_tests.decided_at`, `public.ab_tests.decided_by`, `public.ab_tests.decision`, `public.ab_tests.experiment_id`, `public.ab_tests.hypothesis`, `public.ab_tests.learnings`, `public.ab_tests.primary_metric`, `public.ab_tests.title`, `public.ab_tests.updated_at`, `public.cadence_steps.encerra_cadencia`, `public.cadence_steps.offset_hours`, `public.cadence_steps.prioridades`, `public.cadence_tasks.scheduled_at`, `public.call_intelligence_triggers.updated_at`, `public.clients.lead_score`, `public.coaching_scorecard_config.updated_at`, `public.price_protection_rules.updated_at`, `public.pricing_rules.updated_at`, `public.prospect_cadences.prioridade`, `public.quotes.prioridade`

@@ -17,6 +17,7 @@ DECLARE
   v_order_number text;
   v_attempts     int := 0;
   v_reused_order boolean := false;
+  v_territory_id uuid;
 BEGIN
   IF v_caller IS NULL THEN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] SessÃ£o invÃ¡lida ou expirada' USING ERRCODE = '42501';
@@ -72,9 +73,26 @@ BEGIN
   SELECT COALESCE(string_agg(product_name || ' x' || quantity, ', ' ORDER BY created_at), v_quote.title)
     INTO v_product_desc FROM public.quote_items WHERE quote_id = _quote_id;
 
-  INSERT INTO public.sales (client_name, product_name, amount, salesperson_id, status, source, client_id)
+  -- Territorio da venda: o vinculo e o territory_id, nunca o nome do produto
+  -- (20261208541000_territorio_fonte_unica.sql:29-31). Resolve pelo item de
+  -- maior valor do orcamento; o `ORDER BY ... DESC` do casamento exato poe o
+  -- nome do produto na frente da categoria dentro do mesmo item.
+  SELECT t.id INTO v_territory_id
+    FROM public.quote_items qi
+    LEFT JOIN public.products p ON p.id = qi.product_id
+    JOIN public.territories t
+      ON lower(t.name) = lower(qi.product_name)
+      OR lower(t.name) = lower(p.category)
+   WHERE qi.quote_id = _quote_id
+   ORDER BY qi.total_price DESC,
+            (lower(t.name) = lower(qi.product_name)) DESC,
+            t.name ASC
+   LIMIT 1;
+
+  INSERT INTO public.sales (client_name, product_name, amount, salesperson_id, status, source, client_id, territory_id)
   VALUES (v_quote.client_name, LEFT(COALESCE(v_product_desc, v_quote.title), 500),
-          v_quote.total_value, v_quote.created_by, 'won', 'quote_conversion', v_quote.client_id)
+          v_quote.total_value, v_quote.created_by, 'won', 'quote_conversion', v_quote.client_id,
+          v_territory_id)
   RETURNING id INTO v_sale_id;
 
   SELECT id, order_number INTO v_order_id, v_order_number

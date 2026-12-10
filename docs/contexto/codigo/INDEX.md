@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cd40b7343b507e8e611268688ecb69da4f5a8303` (2026-12-09T20:21:59-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `07354a7f6d0bcdf0bb2ea7f73271c280ebe2325e` (2026-12-09T20:41:20-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -649,7 +649,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31413 nós · 90677 arestas · 1520 comunidades · grafo do commit `cd40b734`
+- 31413 nós · 90677 arestas · 1520 comunidades · grafo do commit `07354a7f`
 - comunidades maiores: Card (774), react (770), Button (649), schema.sql (585), Parcial (501) (495), PageTransition (400), @tanstack/react-query (339), Parcial (325) (323), public.sales (306), Skeleton (274), getCorsHeaders (260), public (254)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -661,13 +661,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (18)
 - scripts/run-sql-tests.sh (11)
 - .github/workflows/pr-checks.yml (9)
+- deno.lock (6)
 - scripts/automation.config.json (6)
 - src/components/pipeline/PipelineBoard.tsx (6)
 - src/routes/AppRoutes.tsx (6)
 - supabase/config.toml (6)
 - .github/workflows/deploy.yml (5)
 - .github/workflows/qa-exhaustive.yml (5)
-- deno.lock (5)
 - docs/estado/policies-snapshot.json (5)
 - src/App.tsx (5)
 
@@ -843,6 +843,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-09 `07354a7` chore: sincroniza deno.lock com o package.json (destrava Edge Functions Lint) (#1184)
 - 2026-12-09 `cd40b73` feat(schema): resgata guarda e gerador do schema.sql da #1127 (#1181)
 - 2026-12-09 `8454efd` docs(qa): registra o que da #1128 ja esta na main e o que ainda falta (#1183)
 - 2026-12-09 `7d71546` chore(deps-dev): bump @axe-core/playwright from 4.14.0 to 4.14.1 (#1116)
@@ -857,7 +858,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `7eba520` fix(db): nao apaga update_lead_score, funcao viva chamada pela UI e pelo agente (#1174)
 - 2026-12-09 `e9cb6df` fix: relatório público recusa origem fora da lista e limita acessos de forma persistente (etapas 030 + 031, contém DDL) 
 - 2026-12-09 `1be4492` ci: gate exige sucesso, e2e alcançável e guard rails de edge consolidados (portado de #1125, #1128, #1129) (#1167)
-- 2026-12-09 `b090373` chore(deps-dev): bump eslint-plugin-react-refresh from 0.5.7 to 0.5.8 (#1115)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
