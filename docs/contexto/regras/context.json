@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "ec8b8957e41011e7e51a71bebdd6e3f1379e65c6",
+  "sha": "f9f24f30bf130b8927816e75bee42fdf975700f9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-10 13:00 UTC",
+  "generated_at": "2026-12-10 22:40 UTC",
   "files_total": 4455,
   "code_files": 4066,
   "code_lines": 576848
@@ -339260,10 +339260,28 @@
   }
  },
  "git": {
-  "sha": "ec8b8957e41011e7e51a71bebdd6e3f1379e65c6",
+  "sha": "f9f24f30bf130b8927816e75bee42fdf975700f9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f9f24f3",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "docs(qa): etapa 040 registra a primeira execucao real do e2e-weekly (#1229)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "918b622",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "docs(qa): etapa 037 registra a lacuna real do schema.sql (8 tabelas e 180 policies) (#1227)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "ec8b895",
     "date": "2026-12-10",
@@ -339821,68 +339839,32 @@
      "supabase/migrations/20261216110000_ab_tests_registro_de_decisoes.sql",
      "supabase/migrations/20261216120000_endurece_funcoes_totp_legadas.sql"
     ]
-   },
-   {
-    "sha": "f28693a",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix: destrava os dois gates que estavam vermelhos na propria main (#1164)",
-    "files": [
-     "deno.lock",
-     "docs/estado/policies-snapshot.json",
-     "package-lock.json",
-     "package.json",
-     "scripts/automation.config.json",
-     "src/lib/excelExporter.zipslip.test.ts",
-     "supabase/migrations/20261214120000_ligas_admin_pode_cadastrar.sql",
-     "supabase/migrations/20261214130000_premios_da_roleta_configuraveis.sql",
-     "supabase/migrations/20261215000200_limpa_territorios_de_residuo_de_teste.sql",
-     "supabase/migrations/20261215000300_venda_de_orcamento_nasce_com_territorio.sql"
-    ]
-   },
-   {
-    "sha": "ac54226",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(cadences): aplica as regras de frequencia no envio (#1159)",
-    "files": [
-     ".impeccable/hook.cache.json",
-     "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
-     "src/components/sales/cadence/ContactFrequencyRules.tsx",
-     "supabase/functions/process-cadence-tasks/frequencia.ts",
-     "supabase/functions/process-cadence-tasks/frequencia_test.ts",
-     "supabase/functions/process-cadence-tasks/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "package.json",
-    9
-   ],
-   [
-    "package-lock.json",
+    "docs/qa/05-PROGRESSO.md",
     8
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
-    6
+    "package.json",
+    8
    ],
    [
-    "scripts/automation.config.json",
-    4
+    "package-lock.json",
+    7
    ],
    [
     "scripts/run-sql-tests.sh",
     3
    ],
    [
-    "deno.lock",
+    "scripts/automation.config.json",
     3
    ],
    [
-    "docs/estado/policies-snapshot.json",
-    3
+    "deno.lock",
+    2
    ],
    [
     "src/integrations/supabase/contracts.test.ts",
@@ -339894,6 +339876,10 @@
    ],
    [
     "src/hooks/pricing/useRegrasDoOrcamento.test.tsx",
+    2
+   ],
+   [
+    "docs/estado/policies-snapshot.json",
     2
    ],
    [

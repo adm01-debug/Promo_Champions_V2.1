@@ -35,16 +35,27 @@ BEGIN
   IF v_pipeline_status IS DISTINCT FROM v_current_sale_status THEN
     UPDATE public.sales
     SET
-      status     = v_pipeline_status,
-      amount     = NEW.total_value,
-      updated_at = now()
+      status      = v_pipeline_status,
+      amount      = NEW.total_value,
+      loss_reason = CASE
+        WHEN NEW.status = 'rejected' AND loss_reason IS NULL
+          THEN NEW.rejection_reason
+        ELSE loss_reason
+      END,
+      updated_at  = now()
     WHERE id = NEW.sale_id;
   ELSE
-    -- Status unchanged — still sync the amount
+    -- Status unchanged — still sync the amount (and the loss_reason, se a
+    -- rejeição chegou depois do motivo já estar em branco)
     UPDATE public.sales
     SET
-      amount     = NEW.total_value,
-      updated_at = now()
+      amount      = NEW.total_value,
+      loss_reason = CASE
+        WHEN NEW.status = 'rejected' AND loss_reason IS NULL
+          THEN NEW.rejection_reason
+        ELSE loss_reason
+      END,
+      updated_at  = now()
     WHERE id = NEW.sale_id;
   END IF;
 

@@ -805,3 +805,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261216110000 | [20261216110000_ab_tests_registro_de_decisoes](migrations/20261216110000_20261216110000_ab_tests_registro_de_decisoes.sql) | 0 |
 | 20261216120000 | [20261216120000_endurece_funcoes_totp_legadas](migrations/20261216120000_20261216120000_endurece_funcoes_totp_legadas.sql) | 0 |
 | 20261217090000 | [20261217090000_rate_limit_embed_persistente](migrations/20261217090000_20261217090000_rate_limit_embed_persistente.sql) | 0 |
+| 20261218150000 | [20261218150000_sync_quote_rejection_grava_loss_reason](migrations/20261218150000_20261218150000_sync_quote_rejection_grava_loss_reason.sql) | 0 |
+| 20261218160000 | [20261218160000_cadence_tasks_aceita_processing_e_failed](migrations/20261218160000_20261218160000_cadence_tasks_aceita_processing_e_failed.sql) | 0 |

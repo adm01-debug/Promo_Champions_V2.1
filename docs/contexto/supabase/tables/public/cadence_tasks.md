@@ -40,7 +40,7 @@
 | cadence_tasks_cadence_step_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadence_step_id) REFERENCES cadence_steps(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | cadence_tasks_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | cadence_tasks_prospect_cadence_id_fkey | FOREIGN KEY | `FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
-| cadence_tasks_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'completed'::text, 'skipped'::text]))` |  |  | sim |
+| cadence_tasks_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'skipped'::text, 'failed'::text]))` |  |  | sim |
 
 
 ## Índices

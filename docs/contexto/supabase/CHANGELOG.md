@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-10 22:42 UTC
+
+- **constraints** alterado (1): `public.cadence_tasks.cadence_tasks_status_check`
+- **functions** alterado (2): `public.claim_pending_cadence_tasks(p_today date, p_limit integer)`, `public.sync_quote_to_sale_status()`
+- **migrations** adicionado (2): `20261218150000_20261218150000_sync_quote_rejection_grava_loss_reason`, `20261218160000_20261218160000_cadence_tasks_aceita_processing_e_failed`
+
 ## 2026-12-10 06:19 UTC
 
 - **colunas** adicionado (5): `public.report_embed_rate.hit_at`, `public.report_embed_rate.id`, `public.report_embed_rate.token_id`, `public.report_embed_tokens.rate_limit_per_minute`, `public.report_embed_tokens.rate_limit_window_seconds`

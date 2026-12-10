@@ -62503,7 +62503,7 @@
           "status"
         ],
         "deferrable": false,
-        "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'completed'::text, 'skipped'::text]))",
+        "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'skipped'::text, 'failed'::text]))",
         "name": "cadence_tasks_status_check",
         "on_delete": null,
         "on_update": null,
@@ -88200,9 +88200,13 @@
             {
               "file": "supabase/migrations/20261117160000_fix_500_cadence_tasks_updated_at.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261218160000_cadence_tasks_aceita_processing_e_failed.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -98453,7 +98457,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "6c5f5c6b1ad58818",
+        "definition_sha": "984bda84a1848f9a",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -139604,6 +139608,16 @@
         "name": "20261217090000_rate_limit_embed_persistente",
         "statements": null,
         "version": "20261217090000"
+      },
+      {
+        "name": "20261218150000_sync_quote_rejection_grava_loss_reason",
+        "statements": null,
+        "version": "20261218150000"
+      },
+      {
+        "name": "20261218160000_cadence_tasks_aceita_processing_e_failed",
+        "statements": null,
+        "version": "20261218160000"
       }
     ],
     "policies": [
