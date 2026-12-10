@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "07354a7f6d0bcdf0bb2ea7f73271c280ebe2325e",
+  "commit": "b13b32eb5259bcee1c9dcde35e368225a3970a5a",
   "branch": "main",
-  "data_commit": "2026-12-09T20:41:20-03:00",
+  "data_commit": "2026-12-10T09:42:43-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b13b32e",
+    "data": "2026-12-10",
+    "assunto": "fix(db): rejeição de orçamento grava motivo em sales.loss_reason (EX-07) (#1225)"
+   },
+   {
+    "sha": "2524363",
+    "data": "2026-12-10",
+    "assunto": "chore: ignora .claude/worktrees/ (infra local do harness, nunca conteúdo de PR) (#1193)"
+   },
+   {
+    "sha": "b0940d9",
+    "data": "2026-12-10",
+    "assunto": "chore: sincroniza deno.lock com os bumps de axe-core, lint-staged e react-resizable-panels (#1196)"
+   },
    {
     "sha": "07354a7",
     "data": "2026-12-09",
@@ -116,24 +131,9 @@
     "sha": "7879c85",
     "data": "2026-12-09",
     "assunto": "fix: nome acessível no slider de simulação do ticket médio (#1169)"
-   },
-   {
-    "sha": "f12c6c5",
-    "data": "2026-12-09",
-    "assunto": "ci: tira a service_role do env do job deno-tests e liga o ratchet service_role ao gate (#1166)"
-   },
-   {
-    "sha": "abc98dc",
-    "data": "2026-12-09",
-    "assunto": "feat: dá uso real às tabelas e funções órfãs (UI, hooks e regras) em vez de descartá-las (#1165)"
-   },
-   {
-    "sha": "f28693a",
-    "data": "2026-12-09",
-    "assunto": "fix: destrava os dois gates que estavam vermelhos na propria main (#1164)"
    }
   ],
-  "arquivos_mudados_7d": 987,
+  "arquivos_mudados_7d": 990,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -211,11 +211,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4446,
+  "arquivos_total": 4448,
   "arquivos_codigo": 3234,
   "linhas_codigo": 529141,
   "rotas": 183,
@@ -326,9 +326,9 @@
   "hooks": 572,
   "edge_functions": 182,
   "tabelas": 428,
-  "migrations": 800,
+  "migrations": 801,
   "cron_jobs": 66,
-  "testes": 564,
+  "testes": 565,
   "workflows": 30,
   "scripts": 85,
   "docs_md": 259
