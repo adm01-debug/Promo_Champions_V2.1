@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b13b32eb5259bcee1c9dcde35e368225a3970a5a",
+  "sha": "ec8b8957e41011e7e51a71bebdd6e3f1379e65c6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-10 12:43 UTC",
-  "files_total": 4453,
-  "code_files": 4064,
-  "code_lines": 576780
+  "generated_at": "2026-12-10 13:00 UTC",
+  "files_total": 4455,
+  "code_files": 4066,
+  "code_lines": 576848
  },
  "version": "1.3.2",
- "facts_hash": "8d8cea9cca708d78",
+ "facts_hash": "83ba87e20cb42e43",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -426,7 +426,7 @@
   "languages": {
    ".tsx": 1675,
    ".ts": 1469,
-   ".sql": 830,
+   ".sql": 832,
    ".mjs": 79,
    ".js": 6,
    ".py": 6,
@@ -70531,10 +70531,12 @@
    "supabase/migrations/20261216120000_endurece_funcoes_totp_legadas.sql",
    "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql",
    "supabase/migrations/20261218150000_sync_quote_rejection_grava_loss_reason.sql",
+   "supabase/migrations/20261218160000_cadence_tasks_aceita_processing_e_failed.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
+   "supabase/tests/cadence_tasks_status_check_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/canonical_role_simulation.sql",
    "supabase/tests/comissao_reabertura_venda_assertions.sql",
@@ -114543,8 +114545,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 801,
-   "lines": 71087,
+   "files": 802,
+   "lines": 71115,
    "tables": [
     "user_permissions_cache"
    ],
@@ -114643,8 +114645,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 26,
-   "lines": 2907,
+   "files": 27,
+   "lines": 2947,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -114653,6 +114655,7 @@
    "file_list": [
     "supabase/tests/auto_enroll_log_assertions.sql",
     "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
+    "supabase/tests/cadence_tasks_status_check_assertions.sql",
     "supabase/tests/canonical_post_migration_assertions.sql",
     "supabase/tests/canonical_role_simulation.sql",
     "supabase/tests/comissao_reabertura_venda_assertions.sql",
@@ -337021,6 +337024,10 @@
    "path": "supabase/migrations/20261218150000_sync_quote_rejection_grava_loss_reason.sql",
    "lines": 86
   },
+  "supabase/migrations/20261218160000_cadence_tasks_aceita_processing_e_failed.sql": {
+   "path": "supabase/migrations/20261218160000_cadence_tasks_aceita_processing_e_failed.sql",
+   "lines": 28
+  },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
    "lines": 30,
@@ -337030,6 +337037,11 @@
   "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql": {
    "path": "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
    "lines": 23,
+   "is_test": true
+  },
+  "supabase/tests/cadence_tasks_status_check_assertions.sql": {
+   "path": "supabase/tests/cadence_tasks_status_check_assertions.sql",
+   "lines": 40,
    "is_test": true
   },
   "supabase/tests/canonical_post_migration_assertions.sql": {
@@ -339248,10 +339260,21 @@
   }
  },
  "git": {
-  "sha": "b13b32eb5259bcee1c9dcde35e368225a3970a5a",
+  "sha": "ec8b8957e41011e7e51a71bebdd6e3f1379e65c6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ec8b895",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(db): cadence_tasks_status_check aceita processing/failed (EX-05) (#1226)",
+    "files": [
+     "scripts/run-sql-tests.sh",
+     "supabase/migrations/20261218160000_cadence_tasks_aceita_processing_e_failed.sql",
+     "supabase/tests/cadence_tasks_status_check_assertions.sql"
+    ]
+   },
    {
     "sha": "b13b32e",
     "date": "2026-12-10",
@@ -339830,22 +339853,6 @@
      "supabase/functions/process-cadence-tasks/frequencia_test.ts",
      "supabase/functions/process-cadence-tasks/index.ts"
     ]
-   },
-   {
-    "sha": "8265494",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(sync): espelha catalogo do Gifts V4 e cadastro de cliente no Singu (#1161)",
-    "files": [
-     ".github/workflows/qa-exhaustive.yml",
-     "docs/SECRETS_ROTATION.md",
-     "src/pages/ImportExport.tsx",
-     "src/services/clientService.ts",
-     "supabase/config.toml",
-     "supabase/functions/publish-client-to-singu/index.ts",
-     "supabase/functions/receive-catalog-sync/index.ts",
-     "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -339866,16 +339873,16 @@
     4
    ],
    [
+    "scripts/run-sql-tests.sh",
+    3
+   ],
+   [
     "deno.lock",
     3
    ],
    [
     "docs/estado/policies-snapshot.json",
     3
-   ],
-   [
-    "scripts/run-sql-tests.sh",
-    2
    ],
    [
     "src/integrations/supabase/contracts.test.ts",
@@ -339886,12 +339893,16 @@
     2
    ],
    [
-    ".github/workflows/qa-exhaustive.yml",
+    "src/hooks/pricing/useRegrasDoOrcamento.test.tsx",
     2
    ],
    [
-    "src/hooks/pricing/useRegrasDoOrcamento.test.tsx",
-    2
+    "supabase/migrations/20261218160000_cadence_tasks_aceita_processing_e_failed.sql",
+    1
+   ],
+   [
+    "supabase/tests/cadence_tasks_status_check_assertions.sql",
+    1
    ],
    [
     "supabase/migrations/20261218150000_sync_quote_rejection_grava_loss_reason.sql",
@@ -339923,10 +339934,6 @@
    ],
    [
     "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261211100000_remove_funcoes_que_citam_tabela_deals.sql",
     1
    ]
   ]

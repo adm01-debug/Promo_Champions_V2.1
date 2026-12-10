@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): cadence_tasks_status_check aceita processing/failed (EX-05) (#1226)",
    "fix(db): rejeição de orçamento grava motivo em sales.loss_reason (EX-07) (#1225)",
    "chore: ignora .claude/worktrees/ (infra local do harness, nunca conteúdo de PR) (#1193)",
    "chore: sincroniza deno.lock com os bumps de axe-core, lint-staged e react-resizable-panels (#1196)",
-   "chore: sincroniza deno.lock com o package.json (destrava Edge Functions Lint) (#1184)",
-   "feat(schema): resgata guarda e gerador do schema.sql da #1127 (#1181)"
+   "chore: sincroniza deno.lock com o package.json (destrava Edge Functions Lint) (#1184)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

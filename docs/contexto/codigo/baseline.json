@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b13b32eb5259bcee1c9dcde35e368225a3970a5a",
+  "commit": "ec8b8957e41011e7e51a71bebdd6e3f1379e65c6",
   "branch": "main",
-  "data_commit": "2026-12-10T09:42:43-03:00",
+  "data_commit": "2026-12-10T09:58:33-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ec8b895",
+    "data": "2026-12-10",
+    "assunto": "fix(db): cadence_tasks_status_check aceita processing/failed (EX-05) (#1226)"
+   },
    {
     "sha": "b13b32e",
     "data": "2026-12-10",
@@ -126,14 +131,9 @@
     "sha": "1e2b7d5",
     "data": "2026-12-09",
     "assunto": "chore: atualiza o snapshot de policies com as 21 da entrega das órfãs (destrava o SQL Suites) (#1172)"
-   },
-   {
-    "sha": "7879c85",
-    "data": "2026-12-09",
-    "assunto": "fix: nome acessível no slider de simulação do ticket médio (#1169)"
    }
   ],
-  "arquivos_mudados_7d": 990,
+  "arquivos_mudados_7d": 992,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -251,10 +251,6 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/App.tsx",
     "mudancas": 5
    },
    {
@@ -296,6 +292,10 @@
    {
     "arquivo": ".github/workflows/types-sync.yml",
     "mudancas": 4
+   },
+   {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4448,
+  "arquivos_total": 4450,
   "arquivos_codigo": 3234,
   "linhas_codigo": 529141,
   "rotas": 183,
@@ -326,9 +326,9 @@
   "hooks": 572,
   "edge_functions": 182,
   "tabelas": 428,
-  "migrations": 801,
+  "migrations": 802,
   "cron_jobs": 66,
-  "testes": 565,
+  "testes": 566,
   "workflows": 30,
   "scripts": 85,
   "docs_md": 259
