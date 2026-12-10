@@ -119,7 +119,7 @@ Exemplo:
 - [ ] 090 — Calibrar a espera do despachante de cron para não travar os trabalhadores — onda 3 — Média · **APROV**
 - [x] 091 — Alertar quando a sincronização do Bitrix24 falhar — onda 3 — Média - PR #660 - alerta apos 3 falhas consecutivas do Bitrix24
 - [x] 092 — Assinar o webhook de Win/Loss com HMAC do corpo — onda 3 — Crítica — PR #655/#677 - retry.ts:1-14 assina `${ts}.${body}` e envia `t=<ts>,v1=<hex>` em X-Winloss-Signature (L155); #677 corrigiu a regressao que derrubava a main
-- [ ] 093 — Parar de trazer o segredo do webhook para o navegador e passar a gravá-lo — onda 3 — Alta · **APROV**
+- [A] 093 — Parar de trazer o segredo do webhook para o navegador e passar a gravá-lo — onda 3 — Alta · **APROV** — PR #1215: `useWebhookSubscriptions.ts` troca `select('*')` por colunas explícitas e a criação passa a usar a RPC `create_winloss_webhook_subscription` (migration `20261218160000`), que gera o segredo no servidor e devolve uma única vez. Verificado em Postgres 16 local (sem acesso a produção nesta sessão); aguardando o dono (DDL em produção)
 - [ ] 094 — Tirar as credenciais de canal do navegador antes do primeiro provedor ser conectado — onda 3 — Alta · **APROV**
 - [ ] 095 — Dar uma tela à lista de destinos permitidos de webhook — onda 3 — Média
 - [x] 096 — Proteger o teste de conexão de integração contra destino interno — onda 3 — Média - PR #656 - test-integration-connection bloqueia URLs internas
