@@ -1715,6 +1715,36 @@
         "manual"
       ],
       "reason": "Gera a secao efetiva de docs/RLS_MATRIX.md a partir do snapshot de policies da branch contexto (QA-232, achado A-43). Referencias literais: docs/RLS_MATRIX.md, docs/qa. Uso manual (--check falha se a matriz estiver defasada). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-06ce36cc998b9bc0",
+      "kind": "legacy",
+      "files": [
+        "scripts/db/check-schema-sql-fresh.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/db/check-schema-sql-fresh.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts (schema:fresh). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-e47f8895661378cd",
+      "kind": "legacy",
+      "files": [
+        "scripts/db/generate-schema-sql.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/db/generate-schema-sql.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts (schema:regen). O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [

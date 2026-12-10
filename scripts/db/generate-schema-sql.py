@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Regenera supabase/schema.sql a partir do banco vivo (etapa 037).
+
+Uso: SUPABASE_ACCESS_TOKEN=<token> python3 scripts/db/generate-schema-sql.py
+ou: SUPABASE_ACCESS_TOKEN=<token> npm run schema:regen
+
+O script escreve direto em supabase/schema.sql (variavel OUT, default
+supabase/schema.sql); nao redirecione stdout, ele nao carrega o conteudo.
+
+A ordem das secoes e de dependencia; nao reordene sem testar num banco vazio.
+"""
+import json, os, subprocess, sys, datetime
+PAT=os.environ.get('SUPABASE_ACCESS_TOKEN') or os.environ.get('PAT')
+if not PAT:
+    print("FALHA: defina SUPABASE_ACCESS_TOKEN (token do painel Supabase com acesso ao projeto).", file=sys.stderr)
+    sys.exit(1)
+URL=os.environ.get('SUPABASE_QUERY_URL', 'https://api.supabase.com/v1/projects/usyxfpqlsspldubptrdl/database/query')
+OUT=os.environ.get('OUT') or 'supabase/schema.sql'
+def q(sql):
+    body=json.dumps({"query":sql})
+    r=subprocess.run(["curl","-s","-m","300","-X","POST",URL,"-H","Authorization: Bearer "+PAT,"-H","Content-Type: application/json","-d",body],capture_output=True,text=True)
+    out=r.stdout.strip()
+    try: d=json.loads(out)
+    except Exception: print("FALHA:",out[:500],file=sys.stderr); sys.exit(1)
+    if isinstance(d,dict): print("ERRO:",d,file=sys.stderr); sys.exit(1)
+    return d
+L=[]; A=L.append
+hoje=datetime.date.today().isoformat()
+A("""-- schema.sql - schema de producao do Promo_Champions_V2.1
+-- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
+-- em %s. NAO e um pg_dump: e montado a partir de information_schema,
+-- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
+-- pg_get_viewdef e pg_policies.
+--
+-- Para que serve: reconstruir o schema numa base vazia. As migrations em
+-- supabase/migrations/ NAO replayam em sequencia (ver
+-- docs/agentes/replay-do-repo-261117.md), e o projeto nao tem PITR nem backup
+-- restauravel listado. Este arquivo e a rede de seguranca do schema.
+--
+-- Escopo: schemas public e private. auth, storage, realtime, net, cron, vault,
+-- graphql, extensions e supabase_migrations vem da plataforma Supabase.
+-- As extensoes entram no inicio porque as tabelas usam defaults que dependem
+-- delas (uuid_generate_v4, vector, pg_trgm).
+--
+-- NAO contem dado, so estrutura. Nenhum valor de secret, token ou chave.
+--
+-- Como aplicar numa base nova (Supabase): ja tem os schemas e as extensoes.
+--   psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
+-- Ordem das secoes e de dependencia; nao reordene.
+--
+-- A guarda de CI (scripts/check-schema-sql-fresh.mjs) reprova quando entra
+-- migration nova e este arquivo nao foi regenerado no mesmo intervalo.
+-- Regenerar: SUPABASE_ACCESS_TOKEN=... npm run schema:regen
+
+SET check_function_bodies = false;
+SET client_min_messages = warning;
+
+""" % hoje)
+ext=q("select extname, quote_ident(n.nspname) as sch from pg_extension e join pg_namespace n on n.oid=e.extnamespace where extname not in ('plpgsql') order by 1")
+A("-- ==========================================================\n-- 1. SCHEMAS E EXTENSOES\n-- ==========================================================\n")
+A("CREATE SCHEMA IF NOT EXISTS extensions;\nCREATE SCHEMA IF NOT EXISTS private;\n\n")
+for e in ext: A('CREATE EXTENSION IF NOT EXISTS "%s" WITH SCHEMA %s;\n' % (e['extname'], e['sch']))
+enums=q("select n.nspname as sch, t.typname as nome, string_agg(quote_literal(e.enumlabel), ', ' order by e.enumsortorder) as labels from pg_type t join pg_enum e on e.enumtypid=t.oid join pg_namespace n on n.oid=t.typnamespace where n.nspname in ('public','private') group by 1,2 order by 1,2")
+A("\n-- ==========================================================\n-- 2. TIPOS (ENUMS)\n-- ==========================================================\n")
+for e in enums: A("DO $$ BEGIN\n  CREATE TYPE %s.%s AS ENUM (%s);\nEXCEPTION WHEN duplicate_object THEN null;\nEND $$;\n" % (e['sch'],e['nome'],e['labels']))
+seqs=q("select n.nspname as sch, c.relname as nome, s.seqstart as st, s.seqincrement as inc, s.seqmin as mn, s.seqmax as mx, s.seqcache as cache, s.seqcycle as cyc from pg_sequence s join pg_class c on c.oid=s.seqrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') order by 1,2")
+A("\n-- ==========================================================\n-- 3. SEQUENCES\n-- ==========================================================\n")
+for s in seqs: A("CREATE SEQUENCE IF NOT EXISTS %s.%s AS bigint INCREMENT BY %s MINVALUE %s MAXVALUE %s START WITH %s CACHE %s%s;\n" % (s['sch'],s['nome'],s['inc'],s['mn'],s['mx'],s['st'],s['cache'],' CYCLE' if s['cyc'] else ''))
+# colunas com format_type exato (preserva vector(768), numeric(p,s), varchar(n))
+cols=q("""select n.nspname as sch, c.relname as tbl, a.attname as col,
+  format_type(a.atttypid, a.atttypmod) as tipo,
+  pg_get_expr(ad.adbin, ad.adrelid) as dflt,
+  a.attnotnull as nn, a.attidentity as ident, a.attgenerated as gen
+from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace
+left join pg_attrdef ad on ad.adrelid=a.attrelid and ad.adnum=a.attnum
+where n.nspname in ('public','private') and c.relkind='r' and a.attnum>0 and not a.attisdropped
+order by n.nspname, c.relname, a.attnum""")
+from collections import OrderedDict
+tab=OrderedDict()
+for c in cols:
+    t=c['tipo']
+    if c['ident']=='a': t+=' generated always as identity'
+    elif c['ident']=='d': t+=' generated by default as identity'
+    if c['gen']=='s': t+=' generated always as (%s) stored'%c['dflt']
+    elif c['dflt'] is not None: t+=' default '+c['dflt']
+    if c['nn']: t+=' not null'
+    tab.setdefault((c['sch'],c['tbl']),[]).append('"%s" %s'%(c['col'],t))
+cons=q("select n.nspname as sch, c.relname as tbl, con.conname as nome, con.contype as tp, pg_get_constraintdef(con.oid) as def from pg_constraint con join pg_class c on c.oid=con.conrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and con.contype in ('c','f','p','u','x') order by 1,2,3")
+ct={}; cfk=[]
+for c in cons:
+    if c['tp']=='f': cfk.append(c)
+    else: ct.setdefault((c['sch'],c['tbl']),[]).append(c)
+A("\n-- ==========================================================\n-- 4. TABELAS (%d)\n-- ==========================================================\n"%len(tab))
+for (sch,tbl),cc in tab.items(): A('CREATE TABLE IF NOT EXISTS %s.%s (\n    %s\n);\n'%(sch,tbl,',\n    '.join(cc)))
+A("\n-- ==========================================================\n-- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE)\n-- ==========================================================\n")
+for (sch,tbl),itens in ct.items():
+    for c in itens: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(sch,tbl,c['nome'],c['def']))
+A("\n-- ==========================================================\n-- 6. FOREIGN KEYS\n-- ==========================================================\n")
+for c in cfk: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(c['sch'],c['tbl'],c['nome'],c['def']))
+idx=q("select pg_get_indexdef(i.oid) as def from pg_index x join pg_class i on i.oid=x.indexrelid join pg_class t on t.oid=x.indrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not exists (select 1 from pg_constraint c where c.conindid=i.oid) order by 1")
+A("\n-- ==========================================================\n-- 7. INDICES (%d)\n-- ==========================================================\n"%len(idx))
+for i in idx:
+    d=i['def'].replace('CREATE UNIQUE INDEX ','CREATE UNIQUE INDEX IF NOT EXISTS ').replace('CREATE INDEX ','CREATE INDEX IF NOT EXISTS ')
+    A('%s;\n'%d)
+# funcoes PRIMEIRO, depois views (funcoes de view dependem das tabelas)
+fns=q("select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') order by 1")
+A("\n-- ==========================================================\n-- 8. FUNCOES (%d)\n-- ==========================================================\n"%len(fns))
+for f in fns: A(f['def'].rstrip().rstrip(';')+';\n\n')
+views=q("select c.table_schema as sch, c.table_name as nome, c.view_definition as def from information_schema.views c where c.table_schema in ('public','private') order by 1,2")
+A("\n-- ==========================================================\n-- 9. VIEWS (%d)\n-- ==========================================================\n"%len(views))
+for v in views: A('CREATE OR REPLACE VIEW %s.%s AS\n%s;\n\n'%(v['sch'],v['nome'],v['def'].rstrip()))
+# materialized views
+mvs=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='m' order by 1,2")
+A("\n-- ==========================================================\n-- 10. MATERIALIZED VIEWS (%d)\n-- ==========================================================\n"%len(mvs))
+for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
+trg=q("select pg_get_triggerdef(tr.oid) as def from pg_trigger tr join pg_class t on t.oid=tr.tgrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not tr.tgisinternal order by 1")
+A("\n-- ==========================================================\n-- 11. TRIGGERS (%d)\n-- ==========================================================\n"%len(trg))
+for t in trg: A('%s;\n'%t['def'])
+rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
+A("\n-- ==========================================================\n-- 12. ROW LEVEL SECURITY\n-- ==========================================================\n")
+for r in rls: A('ALTER TABLE IF EXISTS %s.%s ENABLE ROW LEVEL SECURITY;\n'%(r['sch'],r['tbl']))
+pol=q("select schemaname as sch, tablename as tbl, policyname as nome, permissive as perm, array_to_string(roles,',') as roles, cmd, qual, with_check from pg_policies where schemaname in ('public','private') order by 1,2,3")
+A("\n-- ==========================================================\n-- 13. POLICIES (%d)\n-- ==========================================================\n"%len(pol))
+for p in pol:
+    r=p['roles'].strip('{}')
+    roles='public' if r in ('public','') else '"%s"'%'" , "'.join(x.strip().strip('"') for x in r.split(','))
+    pp=['CREATE POLICY "%s" ON %s.%s'%(p['nome'],p['sch'],p['tbl']),'AS %s'%p['perm'].upper(),'FOR %s'%p['cmd'],'TO %s'%roles]
+    if p['qual']: pp.append('USING (%s)'%p['qual'])
+    if p['with_check']: pp.append('WITH CHECK (%s)'%p['with_check'])
+    A('%s;\n'%' '.join(pp))
+grants=q("select table_schema as sch, table_name as tbl, grantee, string_agg(privilege_type, ', ' order by privilege_type) as privs from information_schema.role_table_grants where table_schema in ('public','private') and grantee in ('anon','authenticated','service_role') group by 1,2,3 order by 1,2,3")
+A("\n-- ==========================================================\n-- 14. GRANTS (%d)\n-- ==========================================================\n"%len(grants))
+for g in grants: A('GRANT %s ON TABLE %s.%s TO %s;\n'%(g['privs'],g['sch'],g['tbl'],g['grantee']))
+texto=''.join(L)
+open(OUT,'w',encoding='utf-8').write(texto)
+print("gerado:",len(texto),"bytes,",texto.count(chr(10)),"linhas | ext=%d enums=%d tab=%d cons=%d fk=%d idx=%d fn=%d views=%d mv=%d trg=%d rls=%d pol=%d grants=%d"%(len(ext),len(enums),len(tab),sum(len(v) for v in ct.values()),len(cfk),len(idx),len(fns),len(views),len(mvs),len(trg),len(rls),len(pol),len(grants)))
