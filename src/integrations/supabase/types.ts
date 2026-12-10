@@ -25101,6 +25101,13 @@ export type Database = {
         }
         Returns: string
       }
+      create_winloss_webhook_subscription: {
+        Args: { p_events: string[]; p_url: string }
+        Returns: {
+          id: string
+          secret: string
+        }[]
+      }
       declare_step_winner: {
         Args: { _step_id: string; _variant_label: string }
         Returns: boolean
