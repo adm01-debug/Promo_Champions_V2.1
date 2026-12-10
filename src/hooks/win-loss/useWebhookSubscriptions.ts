@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { updatePayload, insertPayload } from '@/lib/supabase/typed-payloads';
+import { updatePayload } from '@/lib/supabase/typed-payloads';
 
 interface WebhookSubscription {
   id: string;
@@ -19,9 +19,11 @@ export function useWebhookSubscriptions() {
   const list = useQuery({
     queryKey: ['winloss-webhooks'],
     queryFn: async (): Promise<WebhookSubscription[]> => {
+      // Nunca select('*'): esta tabela tem a coluna `secret` (Etapa 093,
+      // 04-PLANO.md A-102). Lista só o que a tela usa.
       const { data, error } = await supabase
         .from('winloss_webhook_subscriptions')
-        .select('*')
+        .select('id, url, events, active, last_dispatch_at, last_status, created_at')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data ?? [];
@@ -31,20 +33,26 @@ export function useWebhookSubscriptions() {
 
   const create = useMutation({
     mutationFn: async ({ url, events }: { url: string; events: string[] }) => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) throw new Error('Não autenticado');
-      const { error } = await supabase.from('winloss_webhook_subscriptions').insert(
-        insertPayload('winloss_webhook_subscriptions', {
-          url,
-          events,
-          created_by: auth.user.id,
-        })
-      );
+      // O segredo nasce no servidor (RPC) e nunca transita do cliente para o
+      // banco — ver migration 20261218160000.
+      const { data, error } = await supabase.rpc('create_winloss_webhook_subscription', {
+        p_url: url,
+        p_events: events,
+      });
       if (error) throw error;
+      return data?.[0] ?? null;
     },
-    onSuccess: () => {
+    onSuccess: created => {
       qc.invalidateQueries({ queryKey: ['winloss-webhooks'] });
-      toast.success('Webhook criado');
+      if (created?.secret) {
+        toast.success('Webhook criado — copie o segredo agora', {
+          description: created.secret,
+          duration: Infinity,
+          closeButton: true,
+        });
+      } else {
+        toast.success('Webhook criado');
+      }
     },
     onError: e => toast.error(e instanceof Error ? e.message : 'Erro ao criar'),
   });
