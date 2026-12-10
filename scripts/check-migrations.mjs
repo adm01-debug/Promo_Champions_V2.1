@@ -14,9 +14,19 @@
 //      no mesmo arquivo.
 //   6. Migrations novas não podem conter literais *.supabase.co nem tokens
 //      JWT ('eyJhbGci' é o prefixo base64 de {"alg":"HS256",...}).
+//   7. (aviso, não bloqueia) Migration nova sem supabase/schema.sql tocado no
+//      mesmo PR gera ::warning:: — ver nota abaixo.
 //
 // Renomeações (status R no diff) só validam o novo nome — não introduzem
 // SQL novo, então as regras 4-6 não se aplicam.
+//
+// Regra 7 (aviso, não bloqueia — Etapa 037/AGENTS.md §7): PR que adiciona
+// migration e não toca supabase/schema.sql gera ::warning::. schema.sql é a
+// rede de segurança do schema (migrations não replayam — ver cabeçalho do
+// arquivo) e envelhece sozinho se nada cobrar a regeneração. Fica aviso, não
+// erro: a regeneração depende de introspecção do banco de produção, que não
+// roda neste gate, e bloquear todo PR de migration até lá travaria toda a
+// fila de PRs abertas que já adicionam migration sem tocar schema.sql.
 //
 // Uso:
 //   node scripts/check-migrations.mjs                  # invariantes do diretório
@@ -141,10 +151,22 @@ if (baseRef) {
       0n,
     );
 
+    // Regra 7: schema.sql tocado em algum lugar deste mesmo diff (qualquer
+    // status — M, A, R —, não só nas migrations). SCHEMA_SQL_PATTERN evita
+    // casar substring de outro caminho que só contenha "supabase/schema.sql"
+    // como parte do nome.
+    const SCHEMA_SQL_PATTERN = /(^|\t)supabase\/schema\.sql(\t|$)/m;
+    const schemaSqlTouched = SCHEMA_SQL_PATTERN.test(diff);
+    let addedMigration = null;
+
     for (const line of diff.split('\n')) {
       const [status, ...paths] = line.split('\t');
       const code = status[0];
       const target = code === 'R' ? paths[1] : paths[0];
+
+      if (code === 'A' && target.startsWith(`${MIGRATIONS_DIR}/`) && addedMigration === null) {
+        addedMigration = target;
+      }
 
       if (code === 'R' && target.startsWith(`${MIGRATIONS_DIR}/`)) {
         const name = target.slice(MIGRATIONS_DIR.length + 1);
@@ -193,6 +215,15 @@ if (baseRef) {
           fail(`${target}: contém literal proibido (${label})`);
         }
       }
+    }
+
+    if (addedMigration !== null && !schemaSqlTouched) {
+      warnings.push(
+        `${addedMigration}: adiciona migration e este PR não toca supabase/schema.sql — ` +
+          'schema.sql é a rede de segurança do schema (migrations não replayam) e fica ' +
+          'mais um passo desatualizado; regenere-o por introspecção do banco de produção ' +
+          'quando puder (Etapa 037, docs/qa/04-PLANO.md).',
+      );
     }
   }
 } else {
