@@ -31,7 +31,7 @@ Qualquer um dos dois vira implementável no momento em que existir um pedido con
 
 ## Consequências
 
-- **Prós:** nenhum código morto, nenhuma tela vazia, nenhum schema decidido sem necessidade real por trás — zero retrabalho quando o caso de uso aparecer, porque a decisão de forma (EAV vs JSONB, motor de regras simples vs condicional) é tomada com o requisito em mãos, não antes.
+- **Prós:** nenhum código morto, nenhuma tela vazia, nenhum schema decidido sem necessidade real: zero retrabalho quando o caso de uso aparecer, porque a decisão de forma (EAV vs JSONB, motor de regras simples vs condicional) é tomada com o requisito em mãos, não antes.
 - **Contras:** F0110 e F3284 continuam aparecendo como "não iniciado" em qualquer reverificação futura da auditoria 05/12, até o dono trazer o caso de uso ou decidir formalmente que nenhum dos dois é necessário. Isso é esperado e correto — não é um item esquecido, é um item que aguarda informação que só o dono tem.
 
 ## Reversão
