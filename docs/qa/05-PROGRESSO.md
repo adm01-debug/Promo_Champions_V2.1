@@ -112,7 +112,7 @@ Exemplo:
 - [ ] 083 — Trocar o limiar de alerta de ponto flutuante para decimal — onda 3 — Baixa · **APROV**
 - [ ] 084 — Dar chave estrangeira à trilha de conversão de orçamento — onda 3 — Baixa · **APROV**
 - [ ] 085 — Remover os índices exatamente duplicados — onda 3 — Média · **APROV**
-- [ ] 086 — Remover os gatilhos duplicados de `updated_at` — onda 3 — Média · **APROV**
+- [A] 086 — Remover os gatilhos duplicados de `updated_at` — onda 3 — Média · **APROV** — PR aberta: 111 tabelas (confirmado em `supabase/schema.sql`) tinham o par `set_updated_at`/`handle_updated_at()` + `update_<tabela>_updated_at`/`update_updated_at_column()`, timing e evento idênticos; migration `20261218143000` remove o `set_updated_at` de cada uma e mantém o padrão documentado. Verificado só em Postgres 16 local descartável (sem acesso ao banco de produção nesta sessão — PAT inválido); aguardando o dono para aplicar em produção via merge.
 - [x] 087 — Medir se a deduplicação de webhook está realmente gravando — onda 3 — Média - PR #659 - deduplicacao de webhook no receive-quote-webhook
 - [x] 088 — Religar a deduplicação no caminho de entrada de cotações — onda 3 — Alta - PR #659 - webhook repetido nao processa duas vezes
 - [ ] 089 — Fazer o cron perceber falha da função que ele chama — onda 3 — Alta · **APROV**
