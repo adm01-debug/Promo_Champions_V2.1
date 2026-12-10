@@ -47,7 +47,7 @@ Exemplo:
 - [ ] 024 — Amarrar a inserção em `intent_audit_logs` ao autor — onda 1 — Média · **APROV**
 - [ ] 025 — Revogar o DML do papel anônimo nas tabelas de venda, cliente e dinheiro — onda 1 — Alta · **APROV**
 - [x] 026 — Revogar o DML anônimo nas tabelas de orçamento, pedido e itens — onda 1 — Alta · **APROV**
-- [ ] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV**
+- [A] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV** — PR aberta: `REVOKE ALL ON TABLE public._internal_secrets, public.daily_challenge_rotations FROM anon, authenticated` (migration `20261217160000`). Confirmados os 28+ leitores em `supabase/functions/` (diretos e via `_shared/secret-refs.ts`/`cron-job-auth.ts`) — todos usam `service_role`; zero leitura em `src/`. Verificado em Postgres 16 local descartável (schema mínimo replicado): antes, `anon` com GRANT mas `SELECT` devolve 0 linhas (policy); depois do `REVOKE`, `SELECT` como `anon` falha com "permission denied" (42501). Não verificado contra produção — depende do merge + `auto-apply-migrations.yml`.
 - [ ] 028 — Reduzir o grant anônimo nas tabelas restantes, por lote — onda 1 — Média · **APROV**
 - [ ] 029 — Criar o teste que impede o grant anônimo de voltar — onda 1 — Média · **APROV**
 - [A] 030 — Relatório público recusa origem fora da lista — onda 1 — PR aberta (junto com a 031; ex-#1131): a edge `report-embed-public` responde **403** quando o `Origin` não está em `allowed_origins` (lista vazia ou sem `Origin` = recusa). A UI exige ao menos uma origem e inclui o domínio do próprio app (é o `Origin` que a edge vê). NÃO VERIFICADO em runtime: precisa do deploy e de `curl` com `Origin` fora da lista.
