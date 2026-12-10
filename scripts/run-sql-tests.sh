@@ -166,6 +166,13 @@ remote_checks() {
   echo "[sql-tests] remote — comissao_reabertura_venda_assertions.sql (refechamento nao trava a venda)"
   remote_suite_psql comissao_reabertura_venda_assertions.sql || rc=1
 
+  # EX-05: cadence_tasks_status_check tinha que aceitar 'processing'/'failed'
+  # (gravados por claim_pending_cadence_tasks e pela edge process-cadence-tasks)
+  # mas nunca foi ampliada. Respeita `-- pre-migration:` e pula com aviso ate a
+  # migration ser aplicada.
+  echo "[sql-tests] remote — cadence_tasks_status_check_assertions.sql (processing/failed aceitos)"
+  remote_suite_psql cadence_tasks_status_check_assertions.sql || rc=1
+
   # EX-07: rejeicao de orcamento grava sales.loss_reason. Somente leitura.
   # Respeita `-- pre-migration:` e pula com aviso ate a migration ser aplicada.
   echo "[sql-tests] remote — sync_quote_rejection_loss_reason_assertions.sql (rejeicao de orcamento grava loss_reason)"
