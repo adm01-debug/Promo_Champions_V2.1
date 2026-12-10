@@ -9,7 +9,7 @@ import {
 
 // Pipeline stage type for the kanban board
 export type PipelineStageId =
-  'lead' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost' | 'closed';
+  'lead' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost' | 'archived';
 
 export interface PipelineStageConfig {
   id: PipelineStageId;
@@ -56,7 +56,10 @@ export const PIPELINE_STAGES: PipelineStageConfig[] = [
     probability: 100,
   },
   { id: 'lost', label: 'Perdido', color: 'bg-red-500', order: 6, probability: 0 },
-  { id: 'closed', label: 'Arquivado', color: 'bg-gray-500', order: 7, probability: 0 },
+  // Etapa 043 (04-PLANO.md): id próprio 'archived', fora de WON_SALE_STATUSES.
+  // Antes esta coluna escrevia status='closed' — alias de venda GANHA do sync
+  // Bitrix24 — e disparava comissão/XP/probabilidade de fechamento ao arquivar.
+  { id: 'archived', label: 'Arquivado', color: 'bg-gray-500', order: 7, probability: 0 },
 ];
 
 // Deal type for pipeline board
@@ -85,8 +88,15 @@ export interface Deal {
 // cadastro manual) e `cancelled` caíam na coluna "Ativação (SDR)".
 // `pending`/`prospecting` são estágios abertos iniciais (OPEN_SALE_STATUSES,
 // probabilidade 0.10/0.15 em stage_probabilities) → primeira coluna.
+// `closed` é alias de venda GANHA gravado pelo sync Bitrix24 (WON_SALE_STATUSES
+// em src/constants/index.ts) — não é mais id de coluna (Etapa 043, 04-PLANO.md:
+// a coluna "Arquivado" passou a usar o status próprio `archived`, que não
+// precisa de entrada aqui por já ser um PipelineStageId). Vendas legadas com
+// status='closed' continuam exibidas em "Venda Concluída", sem reclassificar
+// nenhuma linha no banco.
 const SALE_STATUS_TO_STAGE: Record<string, PipelineStageId> = {
   completed: 'won',
+  closed: 'won',
   cancelled: 'lost',
   pending: 'lead',
   prospecting: 'lead',
@@ -125,7 +135,7 @@ export const usePipelineDeals = (filters?: { salespersonId?: string }) => {
         negotiation: [],
         won: [],
         lost: [],
-        closed: [],
+        archived: [],
       };
 
       (data || []).forEach(sale => {
