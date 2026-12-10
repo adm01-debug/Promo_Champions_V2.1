@@ -268,16 +268,12 @@ describe('contratos do front com o banco', () => {
   });
 
   /**
-   * RPCs criadas por migration ainda não aplicada em produção (PRs de órfãs, 2026-12-09:
-   * 20261216030000 e 20261216051502). Entram no types.ts quando o `types-sync.yml` rodar
-   * depois do merge; aí esta lista deve ser esvaziada (o teste abaixo cobra isso).
+   * RPCs criadas por migration ainda não aplicada em produção. Entram no types.ts quando o
+   * `types-sync.yml` rodar depois do merge; aí a entrada deve sair daqui (o teste abaixo cobra isso).
+   * Vazia desde 2026-12-09: as 4 RPCs das migrations 20261216030000 e 20261216051502 já estão
+   * aplicadas e no types.ts gerado do banco oficial.
    */
-  const PENDENTES_DE_MIGRATION = new Set([
-    'calculate_deal_risk_score',
-    'compute_cohort_retention',
-    'compute_customer_health_v2',
-    'admin_settle_performance_bets',
-  ]);
+  const PENDENTES_DE_MIGRATION = new Set<string>([]);
 
   it('PENDENTES_DE_MIGRATION nao guarda RPC que ja entrou no types.ts', () => {
     const jaGeradas = [...PENDENTES_DE_MIGRATION].filter(name => functions.has(name));
