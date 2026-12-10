@@ -21252,13 +21252,18 @@ BEGIN
       AND prod.id IS NULL;
   END IF;
 
-  -- 5) Pipeline (sales) + vínculo sale_id no quote
+  -- 5) Pipeline (sales) + vínculo sale_id no quote.
+  --
+  -- Venda já existente: o UPDATE de `quotes` acima já disparou
+  -- tr_sync_quote_to_sale (AFTER UPDATE OF status, total_value), que grava
+  -- o novo status/amount em public.sales com a proteção de estado terminal
+  -- de sync_quote_to_sale_status() — esse é o único caminho de status
+  -- agora (20261218010000_consolida_rebaixamento_cotacao_expirada.sql).
+  -- Só seguem aqui os campos que a trigger não cobre.
   IF v_sale_id IS NOT NULL THEN
     UPDATE public.sales SET
       client_name    = p_client_name,
       product_name   = p_sale_product_name,
-      amount         = p_total_value,
-      status         = p_pipeline_status,
       client_id      = v_client_id,
       salesperson_id = v_salesperson_id,
       updated_at     = v_now
@@ -21309,8 +21314,13 @@ BEGIN
   FROM public.sales
   WHERE id = NEW.sale_id;
 
-  -- Terminal states must never be overwritten by a quote status change
-  IF v_current_sale_status IN ('won', 'completed', 'cancelled') THEN
+  -- Terminal states must never be overwritten by a quote status change.
+  -- 'closed' entrou aqui porque é exatamente o que o CASE abaixo produz
+  -- para 'approved', e é ganho canônico (WON_SALE_STATUSES em
+  -- src/constants/index.ts) — sem ele, essa mesma trigger rebaixava uma
+  -- cotação aprovada que voltasse a rascunho
+  -- (20261218010000_consolida_rebaixamento_cotacao_expirada.sql).
+  IF v_current_sale_status IN ('won', 'completed', 'closed', 'cancelled') THEN
     RETURN NEW;
   END IF;
 
