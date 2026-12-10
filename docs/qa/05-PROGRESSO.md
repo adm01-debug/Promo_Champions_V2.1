@@ -103,7 +103,7 @@ Exemplo:
 - [ ] 074 — Separar valor e percentual no total de premiações — onda 3 — Média · **APROV**
 - [x] 075 — Excluir comissões canceladas do total do vendedor — onda 3 — Baixa - PR #652 - total de comissoes nao inclui canceladas
 - [x] 076 — Tirar os números inventados do simulador de ganhos — onda 3 — Média - PR #652 - dados inventados removidos do painel de comissoes
-- [ ] 077 — Dar um CHECK ao status de cotação — onda 3 — Média · **APROV**
+- [A] 077 — Dar um CHECK ao status de cotação — onda 3 — Média · **APROV** — PR #1208: CHECK `NOT VALID` em `quotes.status` (draft/sent/approved/rejected/expired/accepted/won) + entidade `quotes` em `status_transitions`; verificado localmente (Postgres descartável), aguardando aprovação humana antes do merge
 - [ ] 078 — Validar as restrições de valor que entraram sem verificar o histórico — onda 3 — Média · **APROV**
 - [ ] 079 — Dar restrições de valor a `commissions` e `quote_items` — onda 3 — Média · **APROV**
 - [ ] 080 — Padronizar a escala das colunas de dinheiro da cadeia de orçamento — onda 3 — Alta · **APROV**
