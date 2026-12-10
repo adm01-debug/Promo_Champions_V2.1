@@ -97,7 +97,7 @@ Exemplo:
 - [ ] 068 — Revisar a comissão quando a venda muda, é cancelada ou excluída — onda 3 — Alta · **APROV**
 - [ ] 069 — Fazer receita e meta respeitarem a exclusão lógica — onda 3 — Alta · **APROV**
 - [ ] 070 — Fazer premiação respeitar a exclusão lógica — onda 3 — Alta · **APROV**
-- [ ] 071 — Fazer a ativação de cliente ignorar venda excluída — onda 3 — Alta · **APROV**
+- [A] 071 — Fazer a ativação de cliente ignorar venda excluída — onda 3 — Alta · **APROV** — PR a abrir: `private.check_is_first_activation` ganha `AND deleted_at IS NULL`; verificado em Postgres 16 local descartável (cenário com venda excluída: antes `f`, depois `t`; regressão com venda viva ainda bloqueia, `f`); aguardando o dono
 - [ ] 072 — Revogar as funções de gamificação que o vendedor pode chamar sobre si — onda 3 — Alta · **APROV**
 - [ ] 073 — Ponderar o markup médio pela receita — onda 3 — Média · **APROV**
 - [ ] 074 — Separar valor e percentual no total de premiações — onda 3 — Média · **APROV**
@@ -305,9 +305,9 @@ Exemplo:
 Problema encontrado durante a execução **não é corrigido na hora** (regra 4 das instruções
 do executor). Anote aqui, com arquivo:linha, e siga a etapa em curso.
 
-| Data | Etapa em curso | Achado | Evidência (arquivo:linha) |
-| ---- | -------------- | ------ | ------------------------- |
-|      |                |        |                           |
+| Data       | Etapa em curso | Achado                                                                                                                      | Evidência (arquivo:linha)                                                                                                                                                                               |
+| ---------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-10 | 071            | A linha da etapa 069 neste arquivo estava `[ ]`, mas a etapa já foi mergeada (ficou desatualizada, não foi marcada na hora) | commit `a35b9ea8a` / PR #692 "fix: meta e ranking ignoram venda excluida logicamente (QA-069)", em `origin/main`; `useGoalsDashboard.ts:73` e `useWeeklyRanking.ts:28` já têm `.is('deleted_at', null)` |
 
 ## Divergências encontradas
 
