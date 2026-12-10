@@ -14,9 +14,17 @@
 //      no mesmo arquivo.
 //   6. Migrations novas não podem conter literais *.supabase.co nem tokens
 //      JWT ('eyJhbGci' é o prefixo base64 de {"alg":"HS256",...}).
+//   7. Migrations novas não podem ter DELETE FROM sem WHERE nem TRUNCATE
+//      (ambos limpam a tabela inteira sem possibilidade de escopo). DROP
+//      TABLE/FUNCTION fica de fora desta regra de propósito: não aceita
+//      WHERE, é uso legítimo e recorrente (ex.: remover função morta), e já
+//      passa por revisão humana obrigatória via AGENTS.md §5.8 (toda DDL
+//      fica com PR aberta para o dono decidir). Escape: comentário
+//      '-- DELETE/TRUNCATE SEM WHERE: INTENCIONAL' em qualquer linha do
+//      arquivo.
 //
 // Renomeações (status R no diff) só validam o novo nome — não introduzem
-// SQL novo, então as regras 4-6 não se aplicam.
+// SQL novo, então as regras 4-7 não se aplicam.
 //
 // Uso:
 //   node scripts/check-migrations.mjs                  # invariantes do diretório
@@ -34,6 +42,26 @@ const FORBIDDEN_LITERALS = [
   { pattern: /[a-z0-9-]+\.supabase\.co/gi, label: 'URL *.supabase.co' },
   { pattern: /eyJhbGci[A-Za-z0-9_-]*/g, label: "token JWT (prefixo 'eyJhbGci')" },
 ];
+const DESTRUCTIVE_EXEMPTION = /DELETE\/TRUNCATE SEM WHERE: INTENCIONAL/;
+
+// Recebe SQL já sem comentários e sem literais de string (structuralView),
+// devolve uma mensagem por statement destrutivo sem escopo encontrado.
+// Statement = texto entre ';' — aproximação suficiente para este gate
+// (mesmo nível de precisão das regras 5-6 acima, que também não fazem
+// parsing completo de SQL); blocos DO $$ ... $$ ainda são cobertos porque
+// cada comando interno também termina em ';'.
+export function findDestructiveWithoutScope(strippedSql) {
+  const problems = [];
+  for (const statement of strippedSql.split(';')) {
+    if (/\bTRUNCATE\b/i.test(statement)) {
+      problems.push("TRUNCATE (limpa a tabela inteira, não aceita WHERE)");
+    }
+    if (/\bDELETE\s+FROM\b/i.test(statement) && !/\bWHERE\b/i.test(statement)) {
+      problems.push('DELETE FROM sem WHERE');
+    }
+  }
+  return problems;
+}
 
 const errors = [];
 const warnings = [];
@@ -183,6 +211,11 @@ if (baseRef) {
         fail(
           `${target}: CREATE TABLE sem 'ENABLE ROW LEVEL SECURITY' no mesmo arquivo`,
         );
+      }
+      if (!DESTRUCTIVE_EXEMPTION.test(content)) {
+        for (const problem of findDestructiveWithoutScope(strippedContent)) {
+          fail(`${target}: ${problem}`);
+        }
       }
       for (const { pattern, label } of FORBIDDEN_LITERALS) {
         // Reset lastIndex before each test(): RegExp objects with the g flag
