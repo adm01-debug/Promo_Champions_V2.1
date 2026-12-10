@@ -125,7 +125,7 @@ Exemplo:
 - [x] 096 — Proteger o teste de conexão de integração contra destino interno — onda 3 — Média - PR #656 - test-integration-connection bloqueia URLs internas
 - [x] 097 — Respeitar o limite de requisições dos terceiros fora do caminho de IA — onda 3 — Média - PR #657 - Retry-After respeitado em 429 no Bitrix24 e V4
 - [x] 098 — Validar o formato da resposta do sistema de atendimento — onda 3 — Média — PR #658 - requireArray em Zendesk/Intercom/Freshdesk com erro explicito e log de corte
-- [A] 099 — Unificar a retenção da deduplicação de webhook — onda 3 — Baixa · **APROV** — PR #<PR_NUMBER>: removido o job `purge-webhook-inbound-dedupe-30d` (30d); fica só `cleanup-webhook-dedupe` (90d, via `fn_cleanup_webhook_dedupe`); verificado em Postgres 16 local — `cron.job ILIKE '%dedupe%'` passa de 2 jobs para 1, `prosrc` coerente com 90 dias; aguardando o dono (DDL em produção)
+- [A] 099 — Unificar a retenção da deduplicação de webhook — onda 3 — Baixa · **APROV** — PR #1214: removido o job `purge-webhook-inbound-dedupe-30d` (30d); fica só `cleanup-webhook-dedupe` (90d, via `fn_cleanup_webhook_dedupe`); verificado em Postgres 16 local — `cron.job ILIKE '%dedupe%'` passa de 2 jobs para 1, `prosrc` coerente com 90 dias; aguardando o dono (DDL em produção)
 - [ ] 100 — Fazer a comissão recusar venda sem regra, em vez de pagar 5% — onda 3 — Alta · **APROV**
 
 ## Onda 4 — Funcionalidades incompletas
