@@ -83,7 +83,9 @@ jobs:
 
       - name: Deno — dispatcher & edge contract tests
         run: |
-          deno test --frozen --allow-read --allow-env --no-check --node-modules-dir=none \
+          # receive-catalog-sync importa index.ts, que faz Deno.serve na carga do
+          # modulo (porta 8000) — sem --allow-net o import derruba a suite.
+          deno test --frozen --allow-read --allow-env --allow-net --no-check --node-modules-dir=none \
             supabase/functions/lead-scoring/lead-scoring_test.ts \
             supabase/functions/execute-workflow/contracts_test.ts \
             supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts
