@@ -1,3 +1,4 @@
+
 # 05 — Progresso
 
 Checklist do plano de `04-PLANO.md`. **O executor marca aqui, etapa por etapa.**
@@ -38,8 +39,8 @@ Exemplo:
 - [x] 015 — Escopar `csat-ces-trigger` à conta do chamador — onda 1 — Média - PR #646 - csat-ces-trigger salva ctx e verifica ownership da account
 - [x] 016 — Restringir `rotate-daily-challenges` ao cron e ao administrador — onda 1 — Média - PR #647 - rotacao manual de desafios diarios exige admin
 - [x] 017 — Restringir o recálculo em massa de `lead-scoring` — onda 1 — Média - PR #648 - recalculo em massa do lead-scoring exige admin
-- [ ] 018 — Remover a policy permissiva de `nps_surveys` e de `commercial_approval_requests` — onda 1 — Crítica · **APROV**
-- [~] 019 — Fechar a leitura irrestrita de `entity_versions` — onda 1 — Crítica · **APROV** — PR #1188 (aberta, aguardando aprovação humana para merge — DDL em produção)
+- [A] 018 — Remover a policy permissiva de `nps_surveys` e de `commercial_approval_requests` — onda 1 — Crítica · **APROV** — PR #1189 (renumerada nesta consolidação) — migration dropa as 2 policies `USING (true)`; verificado em Postgres local (não produção): vendedor A antes via 1 linha de terceiro em cada tabela, depois 0; admin continua vendo tudo
+- [A] 019 — Fechar a leitura irrestrita de `entity_versions` — onda 1 — Crítica · **APROV** — PR #1188 (renumerada nesta consolidação)
 - [ ] 020 — Fechar previsão e saúde de negócio para o time todo — onda 1 — Alta · **APROV**
 - [ ] 021 — Fechar atingimento de meta individual — onda 1 — Alta · **APROV**
 - [ ] 022 — Fechar avaliação de desempenho individual (coaching) — onda 1 — Alta · **APROV**
@@ -343,7 +344,7 @@ _não executada_
 Etapas que **só medem** e cujo resultado decide as seguintes. Registre a saída aqui.
 
 | Etapa | O que medir                                                                      | Resultado | Data |
-| ----- | -------------------------------------------------------------------------------- | --------- | ---- |
+| ----- | --------------------------------------------------------------------------------- | --------- | ---- |
 | 002   | `automation_workflows` ativos com ação `update_stage` (decide a urgência de 003) |           |      |
 | 087   | `quote_sync_inbound_log` × `webhook_inbound_dedupe` (decide se 088 existe)       |           |      |
 | 153   | corpo de `fn_cleanup_stale_logs` (decide o caminho de A-21/A-150)                |           |      |
