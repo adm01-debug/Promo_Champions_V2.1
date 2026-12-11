@@ -20,6 +20,8 @@ export interface Commission {
   paid_by: string | null;
   payment_notes: string | null;
   is_first_sale?: boolean;
+  needs_review?: boolean;
+  review_reason?: string | null;
   created_at: string;
   updated_at: string;
   sales?: {

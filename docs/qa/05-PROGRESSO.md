@@ -1,3 +1,4 @@
+
 # 05 — Progresso
 
 Checklist do plano de `04-PLANO.md`. **O executor marca aqui, etapa por etapa.**
@@ -28,7 +29,7 @@ Exemplo:
 - [x] 005 — Autenticar `new-device-alert` — onda 1 — Crítica - PR #638 - new-device-alert exige JWT valido
 - [x] 006 — Fazer `workflow-executor` respeitar o resultado da autenticação — onda 1 — Alta - PR #639 - workflow-executor recusa 401 sem auth
 - [x] 007 — Autenticar `notify-critical-pattern` e escapar o HTML do e-mail — onda 1 — Alta - PR #640 - notify-critical-pattern autenticado e HTML escapado
-- [ ] 008 — Validar a condição da premiação no servidor — onda 1 — Crítica · **APROV**
+- [A] 008 — Validar a condição da premiação no servidor — onda 1 — Crítica · **APROV** — PR #1186: `award_bonus_if_eligible` passou a ler `trigger_condition` e recusar condição vazia/desconhecida (hoje insere o prêmio; verificado localmente, Postgres descartável, lado a lado com a função antiga)
 - [x] 009 — Trocar o fallback permissivo de `evaluateBonus` por recusa explícita — onda 1 — Crítica - PR #641 - evaluateBonus devolve achieved=false em condicao desconhecida
 - [x] 010 — Desbloquear a criação de migrations (versões datadas no futuro) — onda 1 — Média · **APROV**
 - [ ] 011 — Ligar o ranking mensal à avaliação de premiação — onda 1 — Alta · **APROV**
@@ -38,16 +39,16 @@ Exemplo:
 - [x] 015 — Escopar `csat-ces-trigger` à conta do chamador — onda 1 — Média - PR #646 - csat-ces-trigger salva ctx e verifica ownership da account
 - [x] 016 — Restringir `rotate-daily-challenges` ao cron e ao administrador — onda 1 — Média - PR #647 - rotacao manual de desafios diarios exige admin
 - [x] 017 — Restringir o recálculo em massa de `lead-scoring` — onda 1 — Média - PR #648 - recalculo em massa do lead-scoring exige admin
-- [ ] 018 — Remover a policy permissiva de `nps_surveys` e de `commercial_approval_requests` — onda 1 — Crítica · **APROV**
-- [ ] 019 — Fechar a leitura irrestrita de `entity_versions` — onda 1 — Crítica · **APROV**
+- [A] 018 — Remover a policy permissiva de `nps_surveys` e de `commercial_approval_requests` — onda 1 — Crítica · **APROV** — PR #1189 (renumerada nesta consolidação) — migration dropa as 2 policies `USING (true)`; verificado em Postgres local (não produção): vendedor A antes via 1 linha de terceiro em cada tabela, depois 0; admin continua vendo tudo
+- [A] 019 — Fechar a leitura irrestrita de `entity_versions` — onda 1 — Crítica · **APROV** — PR #1188 (renumerada nesta consolidação)
 - [ ] 020 — Fechar previsão e saúde de negócio para o time todo — onda 1 — Alta · **APROV**
-- [ ] 021 — Fechar atingimento de meta individual — onda 1 — Alta · **APROV**
-- [ ] 022 — Fechar avaliação de desempenho individual (coaching) — onda 1 — Alta · **APROV**
+- [A] 021 — Fechar atingimento de meta individual — onda 1 — Alta · **APROV** — PR #1190 (renumerada nesta consolidação)
+- [A] 022 — Fechar avaliação de desempenho individual (coaching) — onda 1 — Alta · **APROV** — PR #1191 (renumerada nesta consolidação): 5 policies de SELECT trocadas por dono-ou-gestor; verificado localmente (vendedor A vê 0 linhas de outro vendedor nas 5 tabelas, gestor preserva o total)
 - [ ] 023 — Varrer as 110 policies permissivas restantes e decidir caso a caso — onda 1 — Alta
-- [ ] 024 — Amarrar a inserção em `intent_audit_logs` ao autor — onda 1 — Média · **APROV**
+- [A] 024 — Amarrar a inserção em `intent_audit_logs` ao autor — onda 1 — Média · **APROV** — PR #1192 — created_by + WITH CHECK (created_by = auth.uid()), nullable (pipeline de e-mail grava via service_role); verificado em Postgres local, aguardando aprovação humana
 - [ ] 025 — Revogar o DML do papel anônimo nas tabelas de venda, cliente e dinheiro — onda 1 — Alta · **APROV**
 - [x] 026 — Revogar o DML anônimo nas tabelas de orçamento, pedido e itens — onda 1 — Alta · **APROV**
-- [ ] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV**
+- [A] 027 — Revogar o DML anônimo em segredos e configuração sensível — onda 1 — Alta · **APROV** — PR aberta: `REVOKE ALL ON TABLE public._internal_secrets, public.daily_challenge_rotations FROM anon, authenticated` (migration `20261217160000`). Confirmados os 28+ leitores em `supabase/functions/` (diretos e via `_shared/secret-refs.ts`/`cron-job-auth.ts`) — todos usam `service_role`; zero leitura em `src/`. Verificado em Postgres 16 local descartável (schema mínimo replicado): antes, `anon` com GRANT mas `SELECT` devolve 0 linhas (policy); depois do `REVOKE`, `SELECT` como `anon` falha com "permission denied" (42501). Não verificado contra produção — depende do merge + `auto-apply-migrations.yml`.
 - [ ] 028 — Reduzir o grant anônimo nas tabelas restantes, por lote — onda 1 — Média · **APROV**
 - [ ] 029 — Criar o teste que impede o grant anônimo de voltar — onda 1 — Média · **APROV**
 - [A] 030 — Relatório público recusa origem fora da lista — onda 1 — PR aberta (junto com a 031; ex-#1131): a edge `report-embed-public` responde **403** quando o `Origin` não está em `allowed_origins` (lista vazia ou sem `Origin` = recusa). A UI exige ao menos uma origem e inclui o domínio do próprio app (é o `Origin` que a edge vê). NÃO VERIFICADO em runtime: precisa do deploy e de `curl` com `Origin` fora da lista.
@@ -66,10 +67,10 @@ Exemplo:
 
 - [x] 041 — Corrigir o custo de comissão do painel de ROI — onda 2 — Crítica - PR #642 - /roi com taxa 10% mostra custo = 10% da receita (antes 10x)
 - [ ] 042 — Unificar "a comissão desta venda" numa única fonte — onda 2 — Crítica · **APROV**
-- [ ] 043 — Separar "Arquivado" de "Ganho" — onda 2 — Crítica · **APROV**
+- [A] 043 — Separar "Arquivado" de "Ganho" — onda 2 — Crítica · **APROV** — PR #1199: novo status `archived` (fora de WON_SALE_STATUSES), migration `20261218003000` com CHECK + `status_transitions`; `'closed'` não tocado (continua alias de ganho do sync Bitrix24, 86 vendas). Verificado contra Postgres 16 local, não produção (sem acesso a SQL de produção nesta sessão — medição do estrago do passo 1 pendente para o dono); aguardando aprovação (DDL + mudança de significado de receita)
 - [ ] 044 — Mapear "cotação expirada" para um status que não seja ganho — onda 2 — Crítica · **APROV**
 - [ ] 045 — Fazer os outros três pipelines moverem card — onda 2 — Alta · **APROV**
-- [ ] 046 — Aplicar as regras de aprovação que a tela promete — onda 2 — Alta · **APROV**
+- [A] 046 — Aplicar as regras de aprovação que a tela promete — onda 2 — Alta · **APROV** — PR #1202: `decide_approval_request` (RPC, lê `required_approvers` do workflow) + cron de prazo; verificado em Postgres local (2 aprovadores acima de R$10k — primeiro clique mantém `pending`, segundo libera `approved`); aguardando o dono (DDL + controle de desconto).
 - [ ] 047 — Só marcar "aprovado" depois de a mudança ser aplicada — onda 2 — Alta · **APROV**
 - [ ] 048 — Decidir e resolver a entrada de cotações do parceiro — onda 2 — Alta · **APROV**
 - [x] 049 — Fazer o botão "Reprocessar" reprocessar — onda 2 — Alta — PR #649 - useV4Callbacks: Reprocessar desabilitado com attempts>=5 e "Resetar tentativas" zera attempts/next_retry_at
@@ -97,25 +98,25 @@ Exemplo:
 - [ ] 068 — Revisar a comissão quando a venda muda, é cancelada ou excluída — onda 3 — Alta · **APROV**
 - [ ] 069 — Fazer receita e meta respeitarem a exclusão lógica — onda 3 — Alta · **APROV**
 - [ ] 070 — Fazer premiação respeitar a exclusão lógica — onda 3 — Alta · **APROV**
-- [ ] 071 — Fazer a ativação de cliente ignorar venda excluída — onda 3 — Alta · **APROV**
+- [A] 071 — Fazer a ativação de cliente ignorar venda excluída — onda 3 — Alta · **APROV** — PR #1205 (renumerada nesta consolidação): `private.check_is_first_activation` ganha `AND deleted_at IS NULL`; verificado em Postgres 16 local descartável (cenário com venda excluída: antes `f`, depois `t`; regressão com venda viva ainda bloqueia, `f`)
 - [~] 072 — Revogar as funções de gamificação que o vendedor pode chamar sobre si — onda 3 — Alta · **APROV** — divergente: `increment_goal_progress` ganhou chamador legítimo no front depois da auditoria (`src/hooks/gamification/useIncrementGoalProgress.ts:33`, usado por `src/components/competitive/RegistrarAvancoMetaDialog.tsx` via `src/components/competitive/ProgressiveGoals.tsx`, com o client do usuário `authenticated`). Revogar `EXECUTE` de `authenticated` como a etapa pede quebraria essa tela. A premissa "nenhuma tela as chama" não vale mais para essa função — ver detalhe em "Achados novos" abaixo.
 - [ ] 073 — Ponderar o markup médio pela receita — onda 3 — Média · **APROV**
 - [ ] 074 — Separar valor e percentual no total de premiações — onda 3 — Média · **APROV**
 - [x] 075 — Excluir comissões canceladas do total do vendedor — onda 3 — Baixa - PR #652 - total de comissoes nao inclui canceladas
 - [x] 076 — Tirar os números inventados do simulador de ganhos — onda 3 — Média - PR #652 - dados inventados removidos do painel de comissoes
-- [ ] 077 — Dar um CHECK ao status de cotação — onda 3 — Média · **APROV**
+- [A] 077 — Dar um CHECK ao status de cotação — onda 3 — Média · **APROV** — PR #1208: CHECK `NOT VALID` em `quotes.status` (draft/sent/approved/rejected/expired/accepted/won) + entidade `quotes` em `status_transitions`; verificado localmente (Postgres descartável), aguardando aprovação humana antes do merge
 - [ ] 078 — Validar as restrições de valor que entraram sem verificar o histórico — onda 3 — Média · **APROV**
 - [ ] 079 — Dar restrições de valor a `commissions` e `quote_items` — onda 3 — Média · **APROV**
 - [ ] 080 — Padronizar a escala das colunas de dinheiro da cadeia de orçamento — onda 3 — Alta · **APROV**
 - [ ] 081 — Alinhar a escala de dinheiro de vendas, pedidos e comissões — onda 3 — Média · **APROV**
 - [ ] 082 — Padronizar `products.price` e `clients.total_value` — onda 3 — Média · **APROV**
-- [ ] 083 — Trocar o limiar de alerta de ponto flutuante para decimal — onda 3 — Baixa · **APROV**
-- [ ] 084 — Dar chave estrangeira à trilha de conversão de orçamento — onda 3 — Baixa · **APROV**
-- [ ] 085 — Remover os índices exatamente duplicados — onda 3 — Média · **APROV**
-- [ ] 086 — Remover os gatilhos duplicados de `updated_at` — onda 3 — Média · **APROV**
+- [A] 083 — Trocar o limiar de alerta de ponto flutuante para decimal — onda 3 — Baixa · **APROV** — PR #1209 (renumerada nesta consolidação)
+- [A] 084 — Dar chave estrangeira à trilha de conversão de orçamento — onda 3 — Baixa · **APROV** — PR #1210 (renumerada nesta consolidação): `quote_id` (NOT NULL) usa `ON DELETE RESTRICT` em vez do `SET NULL` pedido pela etapa (testado localmente: `SET NULL` numa coluna NOT NULL falha com erro de not-null em vez do erro de FK — mesmo padrão de `20261001190500_fk_on_delete_actions.sql`); `sale_id`/`order_id` usam `SET NULL` como pedido
+- [A] 085 — Remover os índices exatamente duplicados — onda 3 — Média · **APROV** — PR #1211 (renumerada nesta consolidação) — 12 grupos confirmados (14 do achado original, 2 já não existem mais)
+- [A] 086 — Remover os gatilhos duplicados de `updated_at` — onda 3 — Média · **APROV** — PR #1212 (renumerada nesta consolidação): 111 tabelas (confirmado em `supabase/schema.sql`) tinham o par `set_updated_at`/`handle_updated_at()` + `update_<tabela>_updated_at`/`update_updated_at_column()`, timing e evento idênticos; migration remove o `set_updated_at` de cada uma e mantém o padrão documentado
 - [x] 087 — Medir se a deduplicação de webhook está realmente gravando — onda 3 — Média - PR #659 - deduplicacao de webhook no receive-quote-webhook
 - [x] 088 — Religar a deduplicação no caminho de entrada de cotações — onda 3 — Alta - PR #659 - webhook repetido nao processa duas vezes
-- [ ] 089 — Fazer o cron perceber falha da função que ele chama — onda 3 — Alta · **APROV**
+- [~] 089 — Fazer o cron perceber falha da função que ele chama — onda 3 — Alta · **APROV** — divergente: a correção que o plano cita (`20261124120000`) foi substituída por uma versão melhor (`20261124130000`) e depois **regredida de volta ao bug original** por `supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql:104-152`, a definição vigente de `trigger_internal_edge_job` em `origin/main` hoje — ver detalhe em "Divergências encontradas" abaixo.
 - [ ] 090 — Calibrar a espera do despachante de cron para não travar os trabalhadores — onda 3 — Média · **APROV**
 - [x] 091 — Alertar quando a sincronização do Bitrix24 falhar — onda 3 — Média - PR #660 - alerta apos 3 falhas consecutivas do Bitrix24
 - [x] 092 — Assinar o webhook de Win/Loss com HMAC do corpo — onda 3 — Crítica — PR #655/#677 - retry.ts:1-14 assina `${ts}.${body}` e envia `t=<ts>,v1=<hex>` em X-Winloss-Signature (L155); #677 corrigiu a regressao que derrubava a main
@@ -305,9 +306,10 @@ Exemplo:
 Problema encontrado durante a execução **não é corrigido na hora** (regra 4 das instruções
 do executor). Anote aqui, com arquivo:linha, e siga a etapa em curso.
 
-| Data | Etapa em curso | Achado | Evidência (arquivo:linha) |
-| ---- | -------------- | ------ | ------------------------- |
-|      |                |        |                           |
+| Data       | Etapa em curso | Achado                                                                                                                                                                                                                                                                              | Evidência (arquivo:linha)                                                             |
+| ---------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 2026-12-10 | 043            | `isOpenSaleStatus`/`OPEN_SALE_STATUSES` tratam qualquer status fora de WON/LOST como pipeline aberto; com `'archived'` existindo agora, venda arquivada conta como pipeline aberto para quem usa esses helpers (forecasts, cobertura de pipeline, SLA, notificações — ~20 arquivos) | `src/constants/index.ts:84-90`, espelho `supabase/functions/_shared/sale-statuses.ts` |
+| 2026-12-10 | 071            | A linha da etapa 069 neste arquivo estava `[ ]`, mas a etapa já foi mergeada (ficou desatualizada, não foi marcada na hora) | commit `a35b9ea8a` / PR #692 "fix: meta e ranking ignoram venda excluida logicamente (QA-069)", em `origin/main`; `useGoalsDashboard.ts:73` e `useWeeklyRanking.ts:28` já têm `.is('deleted_at', null)` |
 
 ## Divergências encontradas
 
@@ -317,6 +319,7 @@ próxima etapa independente.
 | Data       | Etapa | O que o plano dizia                                                                                                                                              | O que você encontrou                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ---------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-10 | 072   | "Nenhuma tela as chama" (`add_league_weekly_xp`, `increment_combo`, `increment_goal_progress`), logo revogar `EXECUTE` de `authenticated` nas três seria seguro. | `increment_goal_progress` passou a ter chamador real no front: `src/hooks/gamification/useIncrementGoalProgress.ts:33` chama `supabase.rpc('increment_goal_progress', …)` com o client do usuário (publishable key, `src/integrations/supabase/client.ts:9`), usado por `src/components/competitive/RegistrarAvancoMetaDialog.tsx` dentro de `src/components/competitive/ProgressiveGoals.tsx`. O próprio comentário do hook diz "até agora não tinha chamador no front" — ou seja, foi adicionado depois da auditoria de 22-23/11. Revogar o grant quebraria o registro manual de avanço de meta do vendedor. `add_league_weekly_xp` e `increment_combo` continuam sem chamador em `src/` nem `supabase/functions/` (só aparecem em `src/integrations/supabase/types.ts`), então para essas duas a premissa da etapa ainda vale — mas a etapa pede uma migration única para o grupo, e não autorizo mim mesmo a dividi-la sem o dono decidir se quer um caminho alternativo para `increment_goal_progress` (ex.: RPC `SECURITY DEFINER` que valide o dono da meta no servidor, já é o que a função faz, então o risco real de hoje é menor do que o achado A-137 supõe). |
+| 2026-12-10 | 089   | A correção de A-104 já estava escrita em `supabase/migrations/20261124120000_retry_trigger_internal_edge_job.sql:107-116` (polling de `net._http_response` dentro de `trigger_internal_edge_job`); bastava confirmar se fora aplicada em produção — e, se sim, o problema restante seria A-111 (bloqueio do trabalhador do pg_cron por até ~24s, a calibrar na etapa 090). | A `20261124120000` nunca chegou a rodar em produção com esse desenho: a PR seguinte, `20261124130000_reconcilia_retry_edge_jobs.sql`, já a substitui no mesmo dia porque o polling citado pelo plano não funciona (`net.http_post` só despacha a requisição _depois_ do COMMIT da transação — medição real em produção: `request_id 344276` tinha 8,0s de lag, igual à janela de polling). A correção boa separa disparo e reconciliação: `trigger_internal_edge_job` chama `post_internal_edge_job` (grava pendência em `edge_retry_events` com `error_name='pending'`) e um cron próprio, `retry_pending_internal_edge_jobs` (agendado a cada 2 min desde `20261124130000:282-287`), lê `net._http_response` fora da transação e decide sucesso/retry/exhausted — sem bloquear o trabalhador. **Porém** duas migrations mais recentes recriaram `trigger_internal_edge_job` com o corpo antigo, sem a chamada a `post_internal_edge_job`: `20261208460000_crons_customer_success.sql:15-97` (regressão 1, revertida por `20261208530000_webhook_outbox_generico.sql:470-520`) e `20261209015000_allowlist_de_cron_vira_tabela.sql:104-152` (regressão 2). Corrigido nesta consolidação pela PR #1216 (migration `20261219310000_restaura_retry_do_trigger_internal_edge_job.sql`), que restaura a chamada a `post_internal_edge_job` no corpo vigente da função. |
 
 ## Verificações de fechamento de onda
 
@@ -343,7 +346,7 @@ _não executada_
 Etapas que **só medem** e cujo resultado decide as seguintes. Registre a saída aqui.
 
 | Etapa | O que medir                                                                      | Resultado | Data |
-| ----- | -------------------------------------------------------------------------------- | --------- | ---- |
+| ----- | --------------------------------------------------------------------------------- | --------- | ---- |
 | 002   | `automation_workflows` ativos com ação `update_stage` (decide a urgência de 003) |           |      |
 | 087   | `quote_sync_inbound_log` × `webhook_inbound_dedupe` (decide se 088 existe)       |           |      |
 | 153   | corpo de `fn_cleanup_stale_logs` (decide o caminho de A-21/A-150)                |           |      |

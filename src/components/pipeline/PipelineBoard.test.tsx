@@ -16,7 +16,7 @@ const emptyStages = {
   negotiation: [],
   won: [],
   lost: [],
-  closed: [],
+  archived: [],
 };
 const idleMutation = { mutate: vi.fn(), isPending: false };
 

@@ -8,7 +8,7 @@
  * Entrega por linha: sucesso marca `delivered`, falha devolve para a fila com
  * backoff (5 tentativas antes de dead-letter) sem bloquear os demais itens.
  */
-import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
+import { getServiceClient } from '../_shared/auth-client.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { errorEnvelope, jsonResponse } from '../_shared/http-envelope.ts';
@@ -21,8 +21,6 @@ import {
 } from '../_shared/validation.ts';
 import { buildEnvelope, isDelivered, signatureFor, type SalesOutboxRow } from './contract.ts';
 
-const DEFAULT_FINANCE_URL =
-  'https://<FINANCE_REF>.supabase.co/functions/v1/receber-venda';
 const BATCH_SIZE = 25;
 const MAX_ATTEMPTS = 5;
 
@@ -37,10 +35,8 @@ Deno.serve(
       });
     }
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    );
+    // Job de cron sem usuario: precisa ler e atualizar a fila sales_outbox por cima da RLS.
+    const supabase = getServiceClient('sales-dispatch: drena sales_outbox para o Financeiro');
 
     let requestedLimit = BATCH_SIZE;
     const requestBody = await req.text();
@@ -80,7 +76,19 @@ Deno.serve(
         details: { hint: 'PROMO_FINANCE_WEBHOOK_SECRET ausente' },
       });
     }
-    const financeUrl = Deno.env.get('PROMO_FINANCE_VENDA_URL') ?? DEFAULT_FINANCE_URL;
+    // Sem URL padrao: o host do Financeiro nao e' conhecido aqui e o receptor se chama
+    // `receber-venda-aprovada`. Um padrao com host de mentira so fazia a fila falhar
+    // por rede, longe da causa. Falhar alto e' melhor que enviar para lugar nenhum.
+    const financeUrl = Deno.env.get('PROMO_FINANCE_VENDA_URL');
+    if (!financeUrl || financeUrl.includes('<')) {
+      return errorEnvelope('INTERNAL_ERROR', 'finance_url_not_configured', {
+        status: 500,
+        requestId: ctx.requestId,
+        details: {
+          hint: 'PROMO_FINANCE_VENDA_URL ausente; deve apontar para .../functions/v1/receber-venda-aprovada',
+        },
+      });
+    }
 
     const { data: rows, error } = await supabase
       .from('sales_outbox')

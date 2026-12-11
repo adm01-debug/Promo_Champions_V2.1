@@ -7201,7 +7201,6 @@ CREATE INDEX IF NOT EXISTS idx_activities_client_date ON public.activities USING
 CREATE INDEX IF NOT EXISTS idx_activities_client_id ON public.activities USING btree (client_id);
 CREATE INDEX IF NOT EXISTS idx_activities_created_at ON public.activities USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_activities_created_brin ON public.activities USING brin (created_at);
-CREATE INDEX IF NOT EXISTS idx_activities_deleted ON public.activities USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_activities_deleted_at ON public.activities USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_activities_deleted_by_fk ON public.activities USING btree (deleted_by);
 CREATE INDEX IF NOT EXISTS idx_activities_outcome ON public.activities USING btree (outcome);
@@ -7233,7 +7232,6 @@ CREATE INDEX IF NOT EXISTS idx_approval_requests_requester_id ON public.approval
 CREATE INDEX IF NOT EXISTS idx_approval_requests_workflow_id ON public.approval_requests USING btree (workflow_id);
 CREATE INDEX IF NOT EXISTS idx_approval_workflows_created_by ON public.approval_workflows USING btree (created_by);
 CREATE INDEX IF NOT EXISTS idx_audit_action ON public.audit_log USING btree (action);
-CREATE INDEX IF NOT EXISTS idx_audit_created ON public.audit_log USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_log_created_at ON public.audit_log USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_log_created_brin ON public.audit_log USING brin (created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_log_user_id ON public.audit_log USING btree (user_id);
@@ -7247,7 +7245,6 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_table_changed ON public.audit_logs USI
 CREATE INDEX IF NOT EXISTS idx_audit_logs_table_name ON public.audit_logs USING btree (table_name, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_record ON public.audit_log USING btree (record_id);
 CREATE INDEX IF NOT EXISTS idx_audit_table ON public.audit_log USING btree (table_name, record_id);
-CREATE INDEX IF NOT EXISTS idx_audit_user ON public.audit_log USING btree (user_id);
 CREATE INDEX IF NOT EXISTS idx_aul_asset ON public.asset_usage_logs USING btree (asset_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_aul_user ON public.asset_usage_logs USING btree (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_automation_runs_status ON public.automation_runs USING btree (status, started_at DESC);
@@ -7356,9 +7353,7 @@ CREATE INDEX IF NOT EXISTS idx_client_portfolio_status ON public.client_portfoli
 CREATE INDEX IF NOT EXISTS idx_client_renewals_client_id ON public.client_renewals USING btree (client_id);
 CREATE INDEX IF NOT EXISTS idx_clients_active ON public.clients USING btree (id) WHERE (deleted_at IS NULL);
 CREATE INDEX IF NOT EXISTS idx_clients_company ON public.clients USING gin (to_tsvector('portuguese'::regconfig, company));
-CREATE INDEX IF NOT EXISTS idx_clients_created ON public.clients USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_clients_created_at ON public.clients USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_clients_deleted ON public.clients USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_clients_deleted_at ON public.clients USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_clients_deleted_by ON public.clients USING btree (deleted_by);
 CREATE INDEX IF NOT EXISTS idx_clients_email ON public.clients USING btree (email);
@@ -7405,7 +7400,6 @@ CREATE INDEX IF NOT EXISTS idx_competitors_registry_active ON public.competitors
 CREATE INDEX IF NOT EXISTS idx_consent_records_purpose ON public.consent_records USING btree (purpose, revoked_at);
 CREATE INDEX IF NOT EXISTS idx_consent_records_subject_email ON public.consent_records USING btree (lower(subject_email)) WHERE (revoked_at IS NULL);
 CREATE INDEX IF NOT EXISTS idx_consent_records_subject_id ON public.consent_records USING btree (subject_id) WHERE (revoked_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_conv_analyses_analyzed_by ON public.conversation_analyses USING btree (analyzed_by);
 CREATE INDEX IF NOT EXISTS idx_conv_analyses_created ON public.conversation_analyses USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_conv_analyses_sale ON public.conversation_analyses USING btree (sale_id);
 CREATE INDEX IF NOT EXISTS idx_conv_analyses_sentiment ON public.conversation_analyses USING btree (sentiment);
@@ -7499,7 +7493,6 @@ CREATE INDEX IF NOT EXISTS idx_embedded_tokens_token ON public.embedded_report_t
 CREATE INDEX IF NOT EXISTS idx_enrollment_rules_active ON public.cadence_enrollment_rules USING btree (is_active, priority) WHERE (is_active = true);
 CREATE INDEX IF NOT EXISTS idx_enrollment_rules_cadence ON public.cadence_enrollment_rules USING btree (cadence_id);
 CREATE INDEX IF NOT EXISTS idx_entity_versions_changed_by ON public.entity_versions USING btree (changed_by);
-CREATE INDEX IF NOT EXISTS idx_error_logs_created ON public.error_logs USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_error_logs_created_at ON public.error_logs USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_error_logs_severity_created_at ON public.error_logs USING btree (severity, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_error_logs_user_created ON public.error_logs USING btree (user_id, created_at DESC);
@@ -7659,7 +7652,6 @@ CREATE INDEX IF NOT EXISTS idx_product_usage_client_id ON public.product_usage U
 CREATE INDEX IF NOT EXISTS idx_products_active ON public.products USING btree (id) WHERE (deleted_at IS NULL);
 CREATE INDEX IF NOT EXISTS idx_products_category ON public.products USING btree (category);
 CREATE INDEX IF NOT EXISTS idx_products_category_trgm ON public.products USING gin (category gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_products_deleted ON public.products USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_products_deleted_at ON public.products USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_products_deleted_by_fk ON public.products USING btree (deleted_by);
 CREATE INDEX IF NOT EXISTS idx_products_name ON public.products USING btree (name);
@@ -7812,7 +7804,6 @@ CREATE INDEX IF NOT EXISTS idx_salesperson_custom_field_values_salesperson_id ON
 CREATE INDEX IF NOT EXISTS idx_salesperson_leagues_salesperson_id ON public.salesperson_leagues USING btree (salesperson_id);
 CREATE INDEX IF NOT EXISTS idx_saved_filters_default ON public.saved_filters USING btree (user_id, entity_type, is_default) WHERE (is_default = true);
 CREATE INDEX IF NOT EXISTS idx_saved_filters_entity_type ON public.saved_filters USING btree (entity_type);
-CREATE INDEX IF NOT EXISTS idx_saved_filters_user ON public.saved_filters USING btree (user_id, entity_type);
 CREATE INDEX IF NOT EXISTS idx_saved_filters_user_entity ON public.saved_filters USING btree (user_id, entity_type);
 CREATE INDEX IF NOT EXISTS idx_saved_filters_user_id ON public.saved_filters USING btree (user_id);
 CREATE INDEX IF NOT EXISTS idx_sca_avg_overall ON public.salesperson_coaching_aggregates USING btree (avg_overall DESC);
@@ -7835,7 +7826,6 @@ CREATE INDEX IF NOT EXISTS idx_security_alert_history_created ON public.security
 CREATE INDEX IF NOT EXISTS idx_security_events_severity ON public.security_events USING btree (severity, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_security_events_type ON public.security_events USING btree (event_type);
 CREATE INDEX IF NOT EXISTS idx_security_events_type_created ON public.security_events USING btree (event_type, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_security_events_user ON public.security_events USING btree (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_security_events_user_created ON public.security_events USING btree (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_semantic_index_content_hash ON public.semantic_index USING btree (entity_type, entity_id, content_hash);
 CREATE INDEX IF NOT EXISTS idx_semantic_index_embedding ON public.semantic_index USING ivfflat (embedding vector_cosine_ops) WITH (lists='100');
@@ -7888,7 +7878,6 @@ CREATE INDEX IF NOT EXISTS idx_supplier_products_supplier ON public.supplier_pro
 CREATE INDEX IF NOT EXISTS idx_supplier_risk_assessments_supplier ON public.supplier_risk_assessments USING btree (supplier_id);
 CREATE INDEX IF NOT EXISTS idx_suppliers_active ON public.suppliers USING btree (id) WHERE (deleted_at IS NULL);
 CREATE INDEX IF NOT EXISTS idx_suppliers_category ON public.suppliers USING btree (category);
-CREATE INDEX IF NOT EXISTS idx_suppliers_deleted ON public.suppliers USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_suppliers_deleted_at ON public.suppliers USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_suppliers_deleted_by_fk ON public.suppliers USING btree (deleted_by);
 CREATE INDEX IF NOT EXISTS idx_suppliers_is_active ON public.suppliers USING btree (is_active);
@@ -7916,7 +7905,6 @@ CREATE INDEX IF NOT EXISTS idx_team_closers_closer_id ON public.team_closers USI
 CREATE INDEX IF NOT EXISTS idx_team_closers_team_id ON public.team_closers USING btree (team_id);
 CREATE INDEX IF NOT EXISTS idx_team_custom_fields_team_id ON public.team_custom_fields USING btree (team_id);
 CREATE INDEX IF NOT EXISTS idx_teams_active ON public.teams USING btree (id) WHERE (deleted_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_teams_deleted ON public.teams USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_teams_deleted_at ON public.teams USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_teams_deleted_by_fk ON public.teams USING btree (deleted_by);
 CREATE INDEX IF NOT EXISTS idx_teams_sdr_id ON public.teams USING btree (sdr_id);
@@ -8708,7 +8696,8 @@ BEGIN
     FROM public.sales
     WHERE client_id = p_client_id
     AND (status = 'completed' OR status = 'won' OR deal_status = 'completed')
-    AND id != p_sale_id;
+    AND id != p_sale_id
+    AND deleted_at IS NULL;
     
     RETURN v_count = 0;
 END;
@@ -21252,13 +21241,18 @@ BEGIN
       AND prod.id IS NULL;
   END IF;
 
-  -- 5) Pipeline (sales) + vínculo sale_id no quote
+  -- 5) Pipeline (sales) + vínculo sale_id no quote.
+  --
+  -- Venda já existente: o UPDATE de `quotes` acima já disparou
+  -- tr_sync_quote_to_sale (AFTER UPDATE OF status, total_value), que grava
+  -- o novo status/amount em public.sales com a proteção de estado terminal
+  -- de sync_quote_to_sale_status() — esse é o único caminho de status
+  -- agora (20261218010000_consolida_rebaixamento_cotacao_expirada.sql).
+  -- Só seguem aqui os campos que a trigger não cobre.
   IF v_sale_id IS NOT NULL THEN
     UPDATE public.sales SET
       client_name    = p_client_name,
       product_name   = p_sale_product_name,
-      amount         = p_total_value,
-      status         = p_pipeline_status,
       client_id      = v_client_id,
       salesperson_id = v_salesperson_id,
       updated_at     = v_now
@@ -21309,8 +21303,13 @@ BEGIN
   FROM public.sales
   WHERE id = NEW.sale_id;
 
-  -- Terminal states must never be overwritten by a quote status change
-  IF v_current_sale_status IN ('won', 'completed', 'cancelled') THEN
+  -- Terminal states must never be overwritten by a quote status change.
+  -- 'closed' entrou aqui porque é exatamente o que o CASE abaixo produz
+  -- para 'approved', e é ganho canônico (WON_SALE_STATUSES em
+  -- src/constants/index.ts) — sem ele, essa mesma trigger rebaixava uma
+  -- cotação aprovada que voltasse a rascunho
+  -- (20261218010000_consolida_rebaixamento_cotacao_expirada.sql).
+  IF v_current_sale_status IN ('won', 'completed', 'closed', 'cancelled') THEN
     RETURN NEW;
   END IF;
 
@@ -24423,20 +24422,14 @@ $function$
 
 
 -- public.account_contacts
-DROP TRIGGER IF EXISTS set_updated_at ON public.account_contacts;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.account_contacts FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_account_contacts_updated_at ON public.account_contacts;
 CREATE TRIGGER trg_account_contacts_updated_at BEFORE UPDATE ON public.account_contacts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.account_plans
-DROP TRIGGER IF EXISTS set_updated_at ON public.account_plans;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.account_plans FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_account_plans_updated_at ON public.account_plans;
 CREATE TRIGGER update_account_plans_updated_at BEFORE UPDATE ON public.account_plans FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.accounts
-DROP TRIGGER IF EXISTS set_updated_at ON public.accounts;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.accounts FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_accounts_updated_at ON public.accounts;
 CREATE TRIGGER trg_accounts_updated_at BEFORE UPDATE ON public.accounts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24463,20 +24456,14 @@ DROP TRIGGER IF EXISTS update_bets_on_activity ON public.activities;
 CREATE TRIGGER update_bets_on_activity AFTER INSERT OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION private.trigger_update_performance_bets();
 
 -- public.activity_goals
-DROP TRIGGER IF EXISTS set_updated_at ON public.activity_goals;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.activity_goals FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_activity_goals_updated_at ON public.activity_goals;
 CREATE TRIGGER update_activity_goals_updated_at BEFORE UPDATE ON public.activity_goals FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.agenda_events
-DROP TRIGGER IF EXISTS set_updated_at ON public.agenda_events;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.agenda_events FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_agenda_events_updated_at ON public.agenda_events;
 CREATE TRIGGER update_agenda_events_updated_at BEFORE UPDATE ON public.agenda_events FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.ai_agent_runs
-DROP TRIGGER IF EXISTS set_updated_at ON public.ai_agent_runs;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.ai_agent_runs FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_ai_agent_runs_updated_at ON public.ai_agent_runs;
 CREATE TRIGGER trg_ai_agent_runs_updated_at BEFORE UPDATE ON public.ai_agent_runs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24489,14 +24476,10 @@ DROP TRIGGER IF EXISTS trg_audit_api_tokens ON public.api_tokens;
 CREATE TRIGGER trg_audit_api_tokens AFTER INSERT OR DELETE OR UPDATE ON public.api_tokens FOR EACH ROW EXECUTE FUNCTION process_audit_log();
 
 -- public.approval_requests
-DROP TRIGGER IF EXISTS set_updated_at ON public.approval_requests;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.approval_requests FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_approval_requests_updated_at ON public.approval_requests;
 CREATE TRIGGER update_approval_requests_updated_at BEFORE UPDATE ON public.approval_requests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.approval_workflows
-DROP TRIGGER IF EXISTS set_updated_at ON public.approval_workflows;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.approval_workflows FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_approval_workflows_updated_at ON public.approval_workflows;
 CREATE TRIGGER update_approval_workflows_updated_at BEFORE UPDATE ON public.approval_workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24511,8 +24494,6 @@ DROP TRIGGER IF EXISTS trg_auto_task_queue_settings_updated_at ON public.auto_ta
 CREATE TRIGGER trg_auto_task_queue_settings_updated_at BEFORE UPDATE ON public.auto_task_queue_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.automation_workflows
-DROP TRIGGER IF EXISTS set_updated_at ON public.automation_workflows;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.automation_workflows FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_automation_workflows_updated_at ON public.automation_workflows;
 CREATE TRIGGER trg_automation_workflows_updated_at BEFORE UPDATE ON public.automation_workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24521,8 +24502,6 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.available_spins;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.available_spins FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.blocked_ips
-DROP TRIGGER IF EXISTS set_updated_at ON public.blocked_ips;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.blocked_ips FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_blocked_ips_updated_at ON public.blocked_ips;
 CREATE TRIGGER update_blocked_ips_updated_at BEFORE UPDATE ON public.blocked_ips FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24531,14 +24510,10 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.buying_committee;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.buying_committee FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.buying_committee_members
-DROP TRIGGER IF EXISTS set_updated_at ON public.buying_committee_members;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.buying_committee_members FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_bcm_updated_at ON public.buying_committee_members;
 CREATE TRIGGER trg_bcm_updated_at BEFORE UPDATE ON public.buying_committee_members FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.cadence_ab_tests
-DROP TRIGGER IF EXISTS set_updated_at ON public.cadence_ab_tests;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cadence_ab_tests FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_ab_tests_updated_at ON public.cadence_ab_tests;
 CREATE TRIGGER update_ab_tests_updated_at BEFORE UPDATE ON public.cadence_ab_tests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24547,14 +24522,10 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.cadence_alert_templates;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cadence_alert_templates FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.cadence_enrollment_rules
-DROP TRIGGER IF EXISTS set_updated_at ON public.cadence_enrollment_rules;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cadence_enrollment_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_enrollment_rules_updated_at ON public.cadence_enrollment_rules;
 CREATE TRIGGER update_enrollment_rules_updated_at BEFORE UPDATE ON public.cadence_enrollment_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.cadence_funnel_rules
-DROP TRIGGER IF EXISTS set_updated_at ON public.cadence_funnel_rules;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cadence_funnel_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_cadence_funnel_rules_updated_at ON public.cadence_funnel_rules;
 CREATE TRIGGER update_cadence_funnel_rules_updated_at BEFORE UPDATE ON public.cadence_funnel_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24567,14 +24538,10 @@ DROP TRIGGER IF EXISTS trg_award_xp_on_quote_cadence_task_complete ON public.cad
 CREATE TRIGGER trg_award_xp_on_quote_cadence_task_complete AFTER UPDATE ON public.cadence_tasks FOR EACH ROW EXECUTE FUNCTION private.award_xp_on_quote_cadence_task_complete();
 
 -- public.cadences
-DROP TRIGGER IF EXISTS set_updated_at ON public.cadences;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cadences FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_cadences_updated_at ON public.cadences;
 CREATE TRIGGER update_cadences_updated_at BEFORE UPDATE ON public.cadences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.call_critical_moments
-DROP TRIGGER IF EXISTS set_updated_at ON public.call_critical_moments;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS tr_critical_moment_health ON public.call_critical_moments;
 CREATE TRIGGER tr_critical_moment_health AFTER INSERT OR UPDATE ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION private.trigger_recalculate_deal_health();
 DROP TRIGGER IF EXISTS trg_ccm_updated_at ON public.call_critical_moments;
@@ -24591,8 +24558,6 @@ DROP TRIGGER IF EXISTS call_recording_ingest_jobs_updated_at ON public.call_reco
 CREATE TRIGGER call_recording_ingest_jobs_updated_at BEFORE UPDATE ON public.call_recording_ingest_jobs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.call_recordings
-DROP TRIGGER IF EXISTS set_updated_at ON public.call_recordings;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.call_recordings FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_auto_coaching_after_summary ON public.call_recordings;
 CREATE TRIGGER trg_auto_coaching_after_summary AFTER INSERT OR UPDATE OF summarized_at ON public.call_recordings FOR EACH ROW EXECUTE FUNCTION trigger_auto_coaching_on_recording();
 DROP TRIGGER IF EXISTS trg_recording_generate_coaching ON public.call_recordings;
@@ -24607,14 +24572,10 @@ DROP TRIGGER IF EXISTS trg_campaign_health_alerts_updated ON public.campaign_hea
 CREATE TRIGGER trg_campaign_health_alerts_updated BEFORE UPDATE ON public.campaign_health_alerts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.challenge_progress
-DROP TRIGGER IF EXISTS set_updated_at ON public.challenge_progress;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.challenge_progress FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_challenge_progress_updated_at ON public.challenge_progress;
 CREATE TRIGGER update_challenge_progress_updated_at BEFORE UPDATE ON public.challenge_progress FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.channel_credentials
-DROP TRIGGER IF EXISTS set_updated_at ON public.channel_credentials;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.channel_credentials FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_channel_credentials_updated_at ON public.channel_credentials;
 CREATE TRIGGER trg_channel_credentials_updated_at BEFORE UPDATE ON public.channel_credentials FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24623,22 +24584,16 @@ DROP TRIGGER IF EXISTS trg_auto_pause_cadence_on_response ON public.channel_inte
 CREATE TRIGGER trg_auto_pause_cadence_on_response AFTER INSERT ON public.channel_interactions FOR EACH ROW EXECUTE FUNCTION private.auto_pause_cadence_on_response();
 
 -- public.chat_conversations
-DROP TRIGGER IF EXISTS set_updated_at ON public.chat_conversations;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.chat_conversations FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_chat_conversations_updated_at ON public.chat_conversations;
 CREATE TRIGGER update_chat_conversations_updated_at BEFORE UPDATE ON public.chat_conversations FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.client_portfolio
 DROP TRIGGER IF EXISTS audit_business_changes ON public.client_portfolio;
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.client_portfolio FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
-DROP TRIGGER IF EXISTS set_updated_at ON public.client_portfolio;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.client_portfolio FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_client_portfolio_updated_at ON public.client_portfolio;
 CREATE TRIGGER update_client_portfolio_updated_at BEFORE UPDATE ON public.client_portfolio FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.client_renewals
-DROP TRIGGER IF EXISTS set_updated_at ON public.client_renewals;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.client_renewals FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_client_renewals_updated_at ON public.client_renewals;
 CREATE TRIGGER update_client_renewals_updated_at BEFORE UPDATE ON public.client_renewals FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24647,28 +24602,20 @@ DROP TRIGGER IF EXISTS audit_business_changes ON public.clients;
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 DROP TRIGGER IF EXISTS log_clients_access ON public.clients;
 CREATE TRIGGER log_clients_access AFTER INSERT OR DELETE OR UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION log_data_access();
-DROP TRIGGER IF EXISTS set_updated_at ON public.clients;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS tr_auto_add_client_portfolio ON public.clients;
 CREATE TRIGGER tr_auto_add_client_portfolio AFTER INSERT ON public.clients FOR EACH ROW EXECUTE FUNCTION auto_add_client_to_portfolio();
 DROP TRIGGER IF EXISTS update_clients_updated_at ON public.clients;
 CREATE TRIGGER update_clients_updated_at BEFORE UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.coaching_actions
-DROP TRIGGER IF EXISTS set_updated_at ON public.coaching_actions;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.coaching_actions FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_coaching_actions_updated_at ON public.coaching_actions;
 CREATE TRIGGER trg_coaching_actions_updated_at BEFORE UPDATE ON public.coaching_actions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.coaching_sessions
-DROP TRIGGER IF EXISTS set_updated_at ON public.coaching_sessions;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.coaching_sessions FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_coaching_sessions_updated_at ON public.coaching_sessions;
 CREATE TRIGGER update_coaching_sessions_updated_at BEFORE UPDATE ON public.coaching_sessions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.cohort_analyses
-DROP TRIGGER IF EXISTS set_updated_at ON public.cohort_analyses;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cohort_analyses FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_cohort_analyses_updated_at ON public.cohort_analyses;
 CREATE TRIGGER update_cohort_analyses_updated_at BEFORE UPDATE ON public.cohort_analyses FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24677,8 +24624,6 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.combo_tracking;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.combo_tracking FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.commercial_approval_requests
-DROP TRIGGER IF EXISTS set_updated_at ON public.commercial_approval_requests;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.commercial_approval_requests FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_commercial_approvals_updated_at ON public.commercial_approval_requests;
 CREATE TRIGGER update_commercial_approvals_updated_at BEFORE UPDATE ON public.commercial_approval_requests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24693,16 +24638,12 @@ DROP TRIGGER IF EXISTS update_commission_bonuses_updated_at ON public.commission
 CREATE TRIGGER update_commission_bonuses_updated_at BEFORE UPDATE ON public.commission_bonuses FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.commission_rules
-DROP TRIGGER IF EXISTS set_updated_at ON public.commission_rules;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.commission_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_commission_rules_updated_at ON public.commission_rules;
 CREATE TRIGGER update_commission_rules_updated_at BEFORE UPDATE ON public.commission_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.commissions
 DROP TRIGGER IF EXISTS audit_business_changes ON public.commissions;
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.commissions FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
-DROP TRIGGER IF EXISTS set_updated_at ON public.commissions;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.commissions FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_enforce_status_transition ON public.commissions;
 CREATE TRIGGER trg_enforce_status_transition BEFORE UPDATE OF status ON public.commissions FOR EACH ROW EXECUTE FUNCTION enforce_status_transition();
 DROP TRIGGER IF EXISTS update_commissions_updated_at ON public.commissions;
@@ -24717,8 +24658,6 @@ DROP TRIGGER IF EXISTS on_competitor_price_update ON public.competitors_pricing;
 CREATE TRIGGER on_competitor_price_update AFTER INSERT ON public.competitors_pricing FOR EACH ROW EXECUTE FUNCTION check_price_threats();
 
 -- public.competitors_registry
-DROP TRIGGER IF EXISTS set_updated_at ON public.competitors_registry;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.competitors_registry FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_competitors_registry_updated_at ON public.competitors_registry;
 CREATE TRIGGER trg_competitors_registry_updated_at BEFORE UPDATE ON public.competitors_registry FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24737,14 +24676,10 @@ DROP TRIGGER IF EXISTS trg_recompute_engagement_on_signal ON public.contact_send
 CREATE TRIGGER trg_recompute_engagement_on_signal AFTER INSERT OR UPDATE ON public.contact_send_time_profile FOR EACH ROW EXECUTE FUNCTION private.trg_recompute_engagement();
 
 -- public.cs_tickets
-DROP TRIGGER IF EXISTS set_updated_at ON public.cs_tickets;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cs_tickets FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_cs_tickets_updated_at ON public.cs_tickets;
 CREATE TRIGGER update_cs_tickets_updated_at BEFORE UPDATE ON public.cs_tickets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.custom_reports
-DROP TRIGGER IF EXISTS set_updated_at ON public.custom_reports;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.custom_reports FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_custom_reports_updated_at ON public.custom_reports;
 CREATE TRIGGER update_custom_reports_updated_at BEFORE UPDATE ON public.custom_reports FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24767,62 +24702,44 @@ DROP TRIGGER IF EXISTS update_data_subject_requests_updated_at ON public.data_su
 CREATE TRIGGER update_data_subject_requests_updated_at BEFORE UPDATE ON public.data_subject_requests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.deal_committee_coverage
-DROP TRIGGER IF EXISTS set_updated_at ON public.deal_committee_coverage;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.deal_committee_coverage FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_snapshot_committee_coverage ON public.deal_committee_coverage;
 CREATE TRIGGER trg_snapshot_committee_coverage AFTER INSERT OR UPDATE ON public.deal_committee_coverage FOR EACH ROW EXECUTE FUNCTION snapshot_committee_coverage();
 DROP TRIGGER IF EXISTS update_committee_coverage_updated_at ON public.deal_committee_coverage;
 CREATE TRIGGER update_committee_coverage_updated_at BEFORE UPDATE ON public.deal_committee_coverage FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.deal_health_scores
-DROP TRIGGER IF EXISTS set_updated_at ON public.deal_health_scores;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.deal_health_scores FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_deal_health_scores_updated ON public.deal_health_scores;
 CREATE TRIGGER trg_deal_health_scores_updated BEFORE UPDATE ON public.deal_health_scores FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 DROP TRIGGER IF EXISTS trg_track_deal_health_change ON public.deal_health_scores;
 CREATE TRIGGER trg_track_deal_health_change AFTER INSERT OR UPDATE OF health_score, tier ON public.deal_health_scores FOR EACH ROW EXECUTE FUNCTION private.track_deal_health_change();
 
 -- public.deal_stakeholders
-DROP TRIGGER IF EXISTS set_updated_at ON public.deal_stakeholders;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.deal_stakeholders FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_deal_stakeholders_updated_at ON public.deal_stakeholders;
 CREATE TRIGGER update_deal_stakeholders_updated_at BEFORE UPDATE ON public.deal_stakeholders FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.deal_velocity_predictions
-DROP TRIGGER IF EXISTS set_updated_at ON public.deal_velocity_predictions;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.deal_velocity_predictions FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_dvp_updated_at ON public.deal_velocity_predictions;
 CREATE TRIGGER trg_dvp_updated_at BEFORE UPDATE ON public.deal_velocity_predictions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.demand_forecasts
-DROP TRIGGER IF EXISTS set_updated_at ON public.demand_forecasts;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.demand_forecasts FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_demand_forecasts_updated_at ON public.demand_forecasts;
 CREATE TRIGGER update_demand_forecasts_updated_at BEFORE UPDATE ON public.demand_forecasts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.dialer_queues
-DROP TRIGGER IF EXISTS set_updated_at ON public.dialer_queues;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.dialer_queues FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_dialer_queues_updated ON public.dialer_queues;
 CREATE TRIGGER trg_dialer_queues_updated BEFORE UPDATE ON public.dialer_queues FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.digital_signatures
-DROP TRIGGER IF EXISTS set_updated_at ON public.digital_signatures;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.digital_signatures FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_digital_signatures_updated_at ON public.digital_signatures;
 CREATE TRIGGER update_digital_signatures_updated_at BEFORE UPDATE ON public.digital_signatures FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.email_bulk_drafts
-DROP TRIGGER IF EXISTS set_updated_at ON public.email_bulk_drafts;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.email_bulk_drafts FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_email_bulk_drafts_recovery ON public.email_bulk_drafts;
 CREATE TRIGGER trg_email_bulk_drafts_recovery BEFORE UPDATE ON public.email_bulk_drafts FOR EACH ROW EXECUTE FUNCTION track_bulk_draft_recovery();
 DROP TRIGGER IF EXISTS trg_email_bulk_drafts_updated ON public.email_bulk_drafts;
 CREATE TRIGGER trg_email_bulk_drafts_updated BEFORE UPDATE ON public.email_bulk_drafts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.email_bulk_jobs
-DROP TRIGGER IF EXISTS set_updated_at ON public.email_bulk_jobs;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.email_bulk_jobs FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_email_bulk_jobs_updated ON public.email_bulk_jobs;
 CREATE TRIGGER trg_email_bulk_jobs_updated BEFORE UPDATE ON public.email_bulk_jobs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24835,20 +24752,14 @@ DROP TRIGGER IF EXISTS trg_email_tracking_to_cadence_intent ON public.email_trac
 CREATE TRIGGER trg_email_tracking_to_cadence_intent AFTER INSERT ON public.email_tracking_events FOR EACH ROW EXECUTE FUNCTION trg_process_email_tracking_event();
 
 -- public.enriched_company_intelligence
-DROP TRIGGER IF EXISTS set_updated_at ON public.enriched_company_intelligence;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.enriched_company_intelligence FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_enriched_company_intelligence_updated_at ON public.enriched_company_intelligence;
 CREATE TRIGGER update_enriched_company_intelligence_updated_at BEFORE UPDATE ON public.enriched_company_intelligence FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.expansion_opportunities
-DROP TRIGGER IF EXISTS set_updated_at ON public.expansion_opportunities;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.expansion_opportunities FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_exp_opps_uat ON public.expansion_opportunities;
 CREATE TRIGGER trg_exp_opps_uat BEFORE UPDATE ON public.expansion_opportunities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.expansion_playbooks
-DROP TRIGGER IF EXISTS set_updated_at ON public.expansion_playbooks;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.expansion_playbooks FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_exp_playbooks_uat ON public.expansion_playbooks;
 CREATE TRIGGER trg_exp_playbooks_uat BEFORE UPDATE ON public.expansion_playbooks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24857,8 +24768,6 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.external_seller_map;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.external_seller_map FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.feature_flags
-DROP TRIGGER IF EXISTS set_updated_at ON public.feature_flags;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.feature_flags FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_feature_flags_updated_at ON public.feature_flags;
 CREATE TRIGGER update_feature_flags_updated_at BEFORE UPDATE ON public.feature_flags FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24869,14 +24778,10 @@ DROP TRIGGER IF EXISTS tr_template_versioning ON public.follow_up_settings;
 CREATE TRIGGER tr_template_versioning BEFORE UPDATE ON public.follow_up_settings FOR EACH ROW EXECUTE FUNCTION private.handle_template_versioning();
 
 -- public.follow_up_templates
-DROP TRIGGER IF EXISTS set_updated_at ON public.follow_up_templates;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.follow_up_templates FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_follow_up_templates_updated_at ON public.follow_up_templates;
 CREATE TRIGGER update_follow_up_templates_updated_at BEFORE UPDATE ON public.follow_up_templates FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.follow_up_territory_rules
-DROP TRIGGER IF EXISTS set_updated_at ON public.follow_up_territory_rules;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.follow_up_territory_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_follow_up_territory_rules_updated_at ON public.follow_up_territory_rules;
 CREATE TRIGGER update_follow_up_territory_rules_updated_at BEFORE UPDATE ON public.follow_up_territory_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24885,8 +24790,6 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.geo_blocked_regions;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.geo_blocked_regions FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.icp_data
-DROP TRIGGER IF EXISTS set_updated_at ON public.icp_data;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.icp_data FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trig_update_icp_score ON public.icp_data;
 CREATE TRIGGER trig_update_icp_score BEFORE INSERT OR UPDATE ON public.icp_data FOR EACH ROW EXECUTE FUNCTION fn_calculate_icp_score();
 DROP TRIGGER IF EXISTS update_icp_data_updated_at ON public.icp_data;
@@ -24897,14 +24800,10 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.icp_parameters;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.icp_parameters FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.integration_autotest_settings
-DROP TRIGGER IF EXISTS set_updated_at ON public.integration_autotest_settings;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.integration_autotest_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_integration_autotest_settings_updated ON public.integration_autotest_settings;
 CREATE TRIGGER trg_integration_autotest_settings_updated BEFORE UPDATE ON public.integration_autotest_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.integration_connections
-DROP TRIGGER IF EXISTS set_updated_at ON public.integration_connections;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.integration_connections FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_integration_connections_updated ON public.integration_connections;
 CREATE TRIGGER trg_integration_connections_updated BEFORE UPDATE ON public.integration_connections FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24913,32 +24812,22 @@ DROP TRIGGER IF EXISTS trg_integration_secret_refs_updated_at ON public.integrat
 CREATE TRIGGER trg_integration_secret_refs_updated_at BEFORE UPDATE ON public.integration_secret_refs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.inventory_levels
-DROP TRIGGER IF EXISTS set_updated_at ON public.inventory_levels;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.inventory_levels FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_inventory_levels_updated_at ON public.inventory_levels;
 CREATE TRIGGER update_inventory_levels_updated_at BEFORE UPDATE ON public.inventory_levels FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.ip_whitelist
-DROP TRIGGER IF EXISTS set_updated_at ON public.ip_whitelist;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.ip_whitelist FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_ip_whitelist_updated_at ON public.ip_whitelist;
 CREATE TRIGGER update_ip_whitelist_updated_at BEFORE UPDATE ON public.ip_whitelist FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.lead_routing_rules
-DROP TRIGGER IF EXISTS set_updated_at ON public.lead_routing_rules;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.lead_routing_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_lead_routing_rules_updated ON public.lead_routing_rules;
 CREATE TRIGGER trg_lead_routing_rules_updated BEFORE UPDATE ON public.lead_routing_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.lead_score_explanations
-DROP TRIGGER IF EXISTS set_updated_at ON public.lead_score_explanations;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.lead_score_explanations FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_lead_score_explanations_updated ON public.lead_score_explanations;
 CREATE TRIGGER trg_lead_score_explanations_updated BEFORE UPDATE ON public.lead_score_explanations FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.lead_scores
-DROP TRIGGER IF EXISTS set_updated_at ON public.lead_scores;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.lead_scores FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_lead_scores_history ON public.lead_scores;
 CREATE TRIGGER trg_lead_scores_history AFTER INSERT OR UPDATE OF score ON public.lead_scores FOR EACH ROW EXECUTE FUNCTION record_lead_score_history();
 DROP TRIGGER IF EXISTS update_lead_scores_updated_at ON public.lead_scores;
@@ -24949,8 +24838,6 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.league_members;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.league_members FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.message_templates
-DROP TRIGGER IF EXISTS set_updated_at ON public.message_templates;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.message_templates FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_message_templates_updated_at ON public.message_templates;
 CREATE TRIGGER update_message_templates_updated_at BEFORE UPDATE ON public.message_templates FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24963,14 +24850,10 @@ DROP TRIGGER IF EXISTS check_mood_value ON public.mood_entries;
 CREATE TRIGGER check_mood_value BEFORE INSERT OR UPDATE ON public.mood_entries FOR EACH ROW EXECUTE FUNCTION validate_mood_value();
 
 -- public.mql_qualifications
-DROP TRIGGER IF EXISTS set_updated_at ON public.mql_qualifications;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.mql_qualifications FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_mql_qualifications_updated_at ON public.mql_qualifications;
 CREATE TRIGGER update_mql_qualifications_updated_at BEFORE UPDATE ON public.mql_qualifications FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.notification_preferences
-DROP TRIGGER IF EXISTS set_updated_at ON public.notification_preferences;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.notification_preferences FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_notification_preferences_updated_at ON public.notification_preferences;
 CREATE TRIGGER update_notification_preferences_updated_at BEFORE UPDATE ON public.notification_preferences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -24979,14 +24862,10 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.objection_library;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.objection_library FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.objections_library
-DROP TRIGGER IF EXISTS set_updated_at ON public.objections_library;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.objections_library FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_objections_library_updated_at ON public.objections_library;
 CREATE TRIGGER update_objections_library_updated_at BEFORE UPDATE ON public.objections_library FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.onboarding_journeys
-DROP TRIGGER IF EXISTS set_updated_at ON public.onboarding_journeys;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.onboarding_journeys FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_onb_journeys_uat ON public.onboarding_journeys;
 CREATE TRIGGER trg_onb_journeys_uat BEFORE UPDATE ON public.onboarding_journeys FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25001,14 +24880,10 @@ DROP TRIGGER IF EXISTS trg_log_order_status_change ON public.orders;
 CREATE TRIGGER trg_log_order_status_change BEFORE UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.log_order_status_change();
 
 -- public.outbound_messages
-DROP TRIGGER IF EXISTS set_updated_at ON public.outbound_messages;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_outbound_messages_updated_at ON public.outbound_messages;
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.password_reset_requests
-DROP TRIGGER IF EXISTS set_updated_at ON public.password_reset_requests;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.password_reset_requests FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_password_reset_requests_updated_at ON public.password_reset_requests;
 CREATE TRIGGER update_password_reset_requests_updated_at BEFORE UPDATE ON public.password_reset_requests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25017,8 +24892,6 @@ DROP TRIGGER IF EXISTS update_performance_bets_updated_at ON public.performance_
 CREATE TRIGGER update_performance_bets_updated_at BEFORE UPDATE ON public.performance_bets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.person_intelligence
-DROP TRIGGER IF EXISTS set_updated_at ON public.person_intelligence;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.person_intelligence FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_person_intelligence_updated_at ON public.person_intelligence;
 CREATE TRIGGER update_person_intelligence_updated_at BEFORE UPDATE ON public.person_intelligence FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25037,22 +24910,16 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.pipelines;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.pipelines FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.playbooks
-DROP TRIGGER IF EXISTS set_updated_at ON public.playbooks;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.playbooks FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_playbooks_updated_at ON public.playbooks;
 CREATE TRIGGER update_playbooks_updated_at BEFORE UPDATE ON public.playbooks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.portfolio_settings
-DROP TRIGGER IF EXISTS set_updated_at ON public.portfolio_settings;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.portfolio_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_portfolio_settings_updated_at ON public.portfolio_settings;
 CREATE TRIGGER update_portfolio_settings_updated_at BEFORE UPDATE ON public.portfolio_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.products
 DROP TRIGGER IF EXISTS audit_soft_delete_products ON public.products;
 CREATE TRIGGER audit_soft_delete_products AFTER UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION log_soft_delete();
-DROP TRIGGER IF EXISTS set_updated_at ON public.products;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_products_updated_at ON public.products;
 CREATE TRIGGER update_products_updated_at BEFORE UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25061,22 +24928,16 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.progressive_goals;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.progressive_goals FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.prospect_cadences
-DROP TRIGGER IF EXISTS set_updated_at ON public.prospect_cadences;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.prospect_cadences FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_generate_cadence_tasks ON public.prospect_cadences;
 CREATE TRIGGER trg_generate_cadence_tasks AFTER INSERT ON public.prospect_cadences FOR EACH ROW EXECUTE FUNCTION generate_cadence_tasks();
 DROP TRIGGER IF EXISTS update_prospect_cadences_updated_at ON public.prospect_cadences;
 CREATE TRIGGER update_prospect_cadences_updated_at BEFORE UPDATE ON public.prospect_cadences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.push_subscriptions
-DROP TRIGGER IF EXISTS set_updated_at ON public.push_subscriptions;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.push_subscriptions FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_push_subscriptions_updated_at ON public.push_subscriptions;
 CREATE TRIGGER update_push_subscriptions_updated_at BEFORE UPDATE ON public.push_subscriptions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.qbr_schedule
-DROP TRIGGER IF EXISTS set_updated_at ON public.qbr_schedule;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.qbr_schedule FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_qbr_schedule_uat ON public.qbr_schedule;
 CREATE TRIGGER trg_qbr_schedule_uat BEFORE UPDATE ON public.qbr_schedule FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25085,8 +24946,6 @@ DROP TRIGGER IF EXISTS audit_business_changes ON public.quotes;
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 DROP TRIGGER IF EXISTS bump_version ON public.quotes;
 CREATE TRIGGER bump_version BEFORE UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION bump_row_version();
-DROP TRIGGER IF EXISTS set_updated_at ON public.quotes;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS tr_sync_quote_to_sale ON public.quotes;
 CREATE TRIGGER tr_sync_quote_to_sale AFTER INSERT OR UPDATE OF status, total_value ON public.quotes FOR EACH ROW EXECUTE FUNCTION sync_quote_to_sale_status();
 DROP TRIGGER IF EXISTS trg_auto_enroll_quote_cadence ON public.quotes;
@@ -25111,8 +24970,6 @@ DROP TRIGGER IF EXISTS trg_quotes_inbound_updated_at ON public.quotes_inbound;
 CREATE TRIGGER trg_quotes_inbound_updated_at BEFORE UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION set_quotes_inbound_updated_at();
 
 -- public.race_cars
-DROP TRIGGER IF EXISTS set_updated_at ON public.race_cars;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.race_cars FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_race_cars_guard_counters ON public.race_cars;
 CREATE TRIGGER trg_race_cars_guard_counters BEFORE INSERT OR UPDATE ON public.race_cars FOR EACH ROW EXECUTE FUNCTION race_cars_guard_counters();
 DROP TRIGGER IF EXISTS trg_race_cars_updated ON public.race_cars;
@@ -25123,50 +24980,34 @@ DROP TRIGGER IF EXISTS validate_race_event_trigger ON public.race_events;
 CREATE TRIGGER validate_race_event_trigger BEFORE INSERT ON public.race_events FOR EACH ROW EXECUTE FUNCTION validate_race_event();
 
 -- public.race_rivalries_persistent
-DROP TRIGGER IF EXISTS set_updated_at ON public.race_rivalries_persistent;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.race_rivalries_persistent FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_race_rivalries_persistent_updated_at ON public.race_rivalries_persistent;
 CREATE TRIGGER update_race_rivalries_persistent_updated_at BEFORE UPDATE ON public.race_rivalries_persistent FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.race_seasons
-DROP TRIGGER IF EXISTS set_updated_at ON public.race_seasons;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.race_seasons FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_race_seasons_updated ON public.race_seasons;
 CREATE TRIGGER trg_race_seasons_updated BEFORE UPDATE ON public.race_seasons FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.race_teams
-DROP TRIGGER IF EXISTS set_updated_at ON public.race_teams;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.race_teams FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_race_teams_updated_at ON public.race_teams;
 CREATE TRIGGER update_race_teams_updated_at BEFORE UPDATE ON public.race_teams FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.race_user_preferences
-DROP TRIGGER IF EXISTS set_updated_at ON public.race_user_preferences;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.race_user_preferences FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_race_user_preferences_updated_at ON public.race_user_preferences;
 CREATE TRIGGER trg_race_user_preferences_updated_at BEFORE UPDATE ON public.race_user_preferences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.rate_limit_settings
-DROP TRIGGER IF EXISTS set_updated_at ON public.rate_limit_settings;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.rate_limit_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_rate_limit_settings_updated_at ON public.rate_limit_settings;
 CREATE TRIGGER update_rate_limit_settings_updated_at BEFORE UPDATE ON public.rate_limit_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.renewals
-DROP TRIGGER IF EXISTS set_updated_at ON public.renewals;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.renewals FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_renewals_uat ON public.renewals;
 CREATE TRIGGER trg_renewals_uat BEFORE UPDATE ON public.renewals FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.report_schedules
-DROP TRIGGER IF EXISTS set_updated_at ON public.report_schedules;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.report_schedules FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_report_schedules_updated_at ON public.report_schedules;
 CREATE TRIGGER update_report_schedules_updated_at BEFORE UPDATE ON public.report_schedules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.revenue_forecasts
-DROP TRIGGER IF EXISTS set_updated_at ON public.revenue_forecasts;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.revenue_forecasts FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_forecast_cache_invalidate ON public.revenue_forecasts;
 CREATE TRIGGER trg_forecast_cache_invalidate AFTER UPDATE ON public.revenue_forecasts FOR EACH ROW EXECUTE FUNCTION trg_invalidate_forecast_narrative_cache();
 DROP TRIGGER IF EXISTS update_revenue_forecasts_updated_at ON public.revenue_forecasts;
@@ -25179,8 +25020,6 @@ DROP TRIGGER IF EXISTS bump_version ON public.sales;
 CREATE TRIGGER bump_version BEFORE UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION bump_row_version();
 DROP TRIGGER IF EXISTS refresh_monthly_summary_on_sale ON public.sales;
 CREATE TRIGGER refresh_monthly_summary_on_sale AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.trigger_refresh_monthly_summary();
-DROP TRIGGER IF EXISTS set_updated_at ON public.sales;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS tr_auto_followup_on_sale ON public.sales;
 CREATE TRIGGER tr_auto_followup_on_sale AFTER UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION auto_create_sale_followup();
 DROP TRIGGER IF EXISTS tr_handle_sale_commissions ON public.sales;
@@ -25252,8 +25091,6 @@ CREATE TRIGGER tr_notify_battle_victory AFTER UPDATE ON public.sales_battles FOR
 -- public.sales_enablement_assets
 DROP TRIGGER IF EXISTS on_asset_ai_activation ON public.sales_enablement_assets;
 CREATE TRIGGER on_asset_ai_activation AFTER UPDATE OF view_count ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION notify_asset_ai_status();
-DROP TRIGGER IF EXISTS set_updated_at ON public.sales_enablement_assets;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_sea_updated_at ON public.sales_enablement_assets;
 CREATE TRIGGER trg_sea_updated_at BEFORE UPDATE ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25266,8 +25103,6 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.sales_territories;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.sales_territories FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.salespeople
-DROP TRIGGER IF EXISTS set_updated_at ON public.salespeople;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.salespeople FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_salespeople_updated_at ON public.salespeople;
 CREATE TRIGGER update_salespeople_updated_at BEFORE UPDATE ON public.salespeople FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25284,22 +25119,16 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.salesperson_leagues;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.salesperson_leagues FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.salesperson_preferences
-DROP TRIGGER IF EXISTS set_updated_at ON public.salesperson_preferences;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.salesperson_preferences FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_salesperson_preferences_updated_at ON public.salesperson_preferences;
 CREATE TRIGGER update_salesperson_preferences_updated_at BEFORE UPDATE ON public.salesperson_preferences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.salesperson_xp
-DROP TRIGGER IF EXISTS set_updated_at ON public.salesperson_xp;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.salesperson_xp FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_salesperson_xp_updated_at ON public.salesperson_xp;
 CREATE TRIGGER update_salesperson_xp_updated_at BEFORE UPDATE ON public.salesperson_xp FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.saved_filters
 DROP TRIGGER IF EXISTS ensure_single_default_filter_trigger ON public.saved_filters;
 CREATE TRIGGER ensure_single_default_filter_trigger BEFORE INSERT OR UPDATE ON public.saved_filters FOR EACH ROW EXECUTE FUNCTION ensure_single_default_filter();
-DROP TRIGGER IF EXISTS set_updated_at ON public.saved_filters;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.saved_filters FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trigger_saved_filters_updated_at ON public.saved_filters;
 CREATE TRIGGER trigger_saved_filters_updated_at BEFORE UPDATE ON public.saved_filters FOR EACH ROW EXECUTE FUNCTION update_saved_filters_updated_at();
 DROP TRIGGER IF EXISTS trigger_single_default_filter ON public.saved_filters;
@@ -25322,8 +25151,6 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.sdr_performance_settings;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.sdr_performance_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.security_alert_settings
-DROP TRIGGER IF EXISTS set_updated_at ON public.security_alert_settings;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.security_alert_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_security_alert_settings_updated_at ON public.security_alert_settings;
 CREATE TRIGGER update_security_alert_settings_updated_at BEFORE UPDATE ON public.security_alert_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25332,56 +25159,38 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.semantic_index;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.semantic_index FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.sequence_enrollments
-DROP TRIGGER IF EXISTS set_updated_at ON public.sequence_enrollments;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.sequence_enrollments FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_seq_enrollments_updated_at ON public.sequence_enrollments;
 CREATE TRIGGER trg_seq_enrollments_updated_at BEFORE UPDATE ON public.sequence_enrollments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.sequences
-DROP TRIGGER IF EXISTS set_updated_at ON public.sequences;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.sequences FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_sequences_updated_at ON public.sequences;
 CREATE TRIGGER trg_sequences_updated_at BEFORE UPDATE ON public.sequences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.skill_assessments
-DROP TRIGGER IF EXISTS set_updated_at ON public.skill_assessments;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.skill_assessments FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_skill_assessments_updated_at ON public.skill_assessments;
 CREATE TRIGGER update_skill_assessments_updated_at BEFORE UPDATE ON public.skill_assessments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.skill_development_tracks
-DROP TRIGGER IF EXISTS set_updated_at ON public.skill_development_tracks;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.skill_development_tracks FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_skill_tracks_updated_at ON public.skill_development_tracks;
 CREATE TRIGGER update_skill_tracks_updated_at BEFORE UPDATE ON public.skill_development_tracks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.sla_policies
-DROP TRIGGER IF EXISTS set_updated_at ON public.sla_policies;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.sla_policies FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_sla_policies_updated ON public.sla_policies;
 CREATE TRIGGER trg_sla_policies_updated BEFORE UPDATE ON public.sla_policies FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.sla_violations
-DROP TRIGGER IF EXISTS set_updated_at ON public.sla_violations;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.sla_violations FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_sla_violations_updated ON public.sla_violations;
 CREATE TRIGGER trg_sla_violations_updated BEFORE UPDATE ON public.sla_violations FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.squads
-DROP TRIGGER IF EXISTS set_updated_at ON public.squads;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.squads FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_squads_updated_at ON public.squads;
 CREATE TRIGGER trg_squads_updated_at BEFORE UPDATE ON public.squads FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.stage_bottleneck_insights
-DROP TRIGGER IF EXISTS set_updated_at ON public.stage_bottleneck_insights;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.stage_bottleneck_insights FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_stage_bottleneck_insights_updated_at ON public.stage_bottleneck_insights;
 CREATE TRIGGER update_stage_bottleneck_insights_updated_at BEFORE UPDATE ON public.stage_bottleneck_insights FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.stage_conversion_metrics
-DROP TRIGGER IF EXISTS set_updated_at ON public.stage_conversion_metrics;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.stage_conversion_metrics FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_stage_conversion_metrics_updated_at ON public.stage_conversion_metrics;
 CREATE TRIGGER update_stage_conversion_metrics_updated_at BEFORE UPDATE ON public.stage_conversion_metrics FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25390,20 +25199,14 @@ DROP TRIGGER IF EXISTS trg_stage_inactivity_rules_updated ON public.stage_inacti
 CREATE TRIGGER trg_stage_inactivity_rules_updated BEFORE UPDATE ON public.stage_inactivity_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.stage_velocity_baselines
-DROP TRIGGER IF EXISTS set_updated_at ON public.stage_velocity_baselines;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.stage_velocity_baselines FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_svb_updated_at ON public.stage_velocity_baselines;
 CREATE TRIGGER trg_svb_updated_at BEFORE UPDATE ON public.stage_velocity_baselines FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.supplier_orders
-DROP TRIGGER IF EXISTS set_updated_at ON public.supplier_orders;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.supplier_orders FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_supplier_orders_updated_at ON public.supplier_orders;
 CREATE TRIGGER update_supplier_orders_updated_at BEFORE UPDATE ON public.supplier_orders FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.supplier_products
-DROP TRIGGER IF EXISTS set_updated_at ON public.supplier_products;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.supplier_products FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trigger_record_price_history ON public.supplier_products;
 CREATE TRIGGER trigger_record_price_history AFTER UPDATE ON public.supplier_products FOR EACH ROW EXECUTE FUNCTION record_price_history();
 DROP TRIGGER IF EXISTS update_supplier_products_updated_at ON public.supplier_products;
@@ -25412,34 +25215,24 @@ CREATE TRIGGER update_supplier_products_updated_at BEFORE UPDATE ON public.suppl
 -- public.suppliers
 DROP TRIGGER IF EXISTS audit_soft_delete_suppliers ON public.suppliers;
 CREATE TRIGGER audit_soft_delete_suppliers AFTER UPDATE ON public.suppliers FOR EACH ROW EXECUTE FUNCTION log_soft_delete();
-DROP TRIGGER IF EXISTS set_updated_at ON public.suppliers;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.suppliers FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_suppliers_updated_at ON public.suppliers;
 CREATE TRIGGER update_suppliers_updated_at BEFORE UPDATE ON public.suppliers FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.support_tickets
-DROP TRIGGER IF EXISTS set_updated_at ON public.support_tickets;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_support_tickets_uat ON public.support_tickets;
 CREATE TRIGGER trg_support_tickets_uat BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.task_assignments
-DROP TRIGGER IF EXISTS set_updated_at ON public.task_assignments;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.task_assignments FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_task_assignments_updated ON public.task_assignments;
 CREATE TRIGGER trg_task_assignments_updated BEFORE UPDATE ON public.task_assignments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.task_catalog
-DROP TRIGGER IF EXISTS set_updated_at ON public.task_catalog;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.task_catalog FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_task_catalog_updated ON public.task_catalog;
 CREATE TRIGGER trg_task_catalog_updated BEFORE UPDATE ON public.task_catalog FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.tasks
 DROP TRIGGER IF EXISTS audit_tasks_changes ON public.tasks;
 CREATE TRIGGER audit_tasks_changes AFTER UPDATE ON public.tasks FOR EACH ROW EXECUTE FUNCTION private.handle_audit_logging();
-DROP TRIGGER IF EXISTS set_updated_at ON public.tasks;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.tasks FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_tasks_updated_at ON public.tasks;
 CREATE TRIGGER update_tasks_updated_at BEFORE UPDATE ON public.tasks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25450,8 +25243,6 @@ CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.team_custom_fields FOR EAC
 -- public.teams
 DROP TRIGGER IF EXISTS audit_soft_delete_teams ON public.teams;
 CREATE TRIGGER audit_soft_delete_teams AFTER UPDATE ON public.teams FOR EACH ROW EXECUTE FUNCTION log_soft_delete();
-DROP TRIGGER IF EXISTS set_updated_at ON public.teams;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.teams FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_teams_updated_at ON public.teams;
 CREATE TRIGGER update_teams_updated_at BEFORE UPDATE ON public.teams FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25466,22 +25257,16 @@ DROP TRIGGER IF EXISTS user_2fa_updated_at ON public.user_2fa;
 CREATE TRIGGER user_2fa_updated_at BEFORE UPDATE ON public.user_2fa FOR EACH ROW EXECUTE FUNCTION update_2fa_updated_at();
 
 -- public.user_app_settings
-DROP TRIGGER IF EXISTS set_updated_at ON public.user_app_settings;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.user_app_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS user_app_settings_touch_updated_at ON public.user_app_settings;
 CREATE TRIGGER user_app_settings_touch_updated_at BEFORE UPDATE ON public.user_app_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.user_mfa_settings
-DROP TRIGGER IF EXISTS set_updated_at ON public.user_mfa_settings;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.user_mfa_settings FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_mfa_settings_updated_at ON public.user_mfa_settings;
 CREATE TRIGGER update_mfa_settings_updated_at BEFORE UPDATE ON public.user_mfa_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.user_roles
 DROP TRIGGER IF EXISTS audit_business_changes ON public.user_roles;
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
-DROP TRIGGER IF EXISTS set_updated_at ON public.user_roles;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS trg_audit_user_roles ON public.user_roles;
 CREATE TRIGGER trg_audit_user_roles AFTER INSERT OR DELETE OR UPDATE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION audit_user_roles_change();
 DROP TRIGGER IF EXISTS update_user_roles_updated_at ON public.user_roles;
@@ -25508,8 +25293,6 @@ DROP TRIGGER IF EXISTS set_updated_at_webhook_dispatch_rate ON public.webhook_di
 CREATE TRIGGER set_updated_at_webhook_dispatch_rate BEFORE UPDATE ON public.webhook_dispatch_rate FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- public.webhooks
-DROP TRIGGER IF EXISTS set_updated_at ON public.webhooks;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.webhooks FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_webhooks_updated_at ON public.webhooks;
 CREATE TRIGGER update_webhooks_updated_at BEFORE UPDATE ON public.webhooks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25518,8 +25301,6 @@ DROP TRIGGER IF EXISTS trg_website_visitor_log_consent ON public.website_visitor
 CREATE TRIGGER trg_website_visitor_log_consent BEFORE INSERT ON public.website_visitor_logs FOR EACH ROW EXECUTE FUNCTION fn_website_visitor_log_consent();
 
 -- public.weekly_challenges
-DROP TRIGGER IF EXISTS set_updated_at ON public.weekly_challenges;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.weekly_challenges FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_weekly_challenges_updated_at ON public.weekly_challenges;
 CREATE TRIGGER update_weekly_challenges_updated_at BEFORE UPDATE ON public.weekly_challenges FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25538,8 +25319,6 @@ DROP TRIGGER IF EXISTS trg_touch_winloss_alert_settings ON public.winloss_alert_
 CREATE TRIGGER trg_touch_winloss_alert_settings BEFORE UPDATE ON public.winloss_alert_settings FOR EACH ROW EXECUTE FUNCTION touch_winloss_alert_settings();
 
 -- public.winloss_webhook_dead_letters
-DROP TRIGGER IF EXISTS set_updated_at ON public.winloss_webhook_dead_letters;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.winloss_webhook_dead_letters FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS update_winloss_dlq_updated_at ON public.winloss_webhook_dead_letters;
 CREATE TRIGGER update_winloss_dlq_updated_at BEFORE UPDATE ON public.winloss_webhook_dead_letters FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -25548,8 +25327,6 @@ DROP TRIGGER IF EXISTS set_updated_at ON public.workflow_rules;
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.workflow_rules FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 -- public.workflows
-DROP TRIGGER IF EXISTS set_updated_at ON public.workflows;
-CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.workflows FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 DROP TRIGGER IF EXISTS workflows_updated_at ON public.workflows;
 CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -28353,8 +28130,9 @@ CREATE POLICY "Admins e Managers podem ver inteligência de empresas" ON public.
 -- ---- public.entity_versions ----
 
 DROP POLICY IF EXISTS "Authenticated users can view versions" ON public.entity_versions;
-CREATE POLICY "Authenticated users can view versions" ON public.entity_versions AS PERMISSIVE FOR SELECT TO authenticated
-  USING (true);
+DROP POLICY IF EXISTS "Admin ou gestor podem ver versoes de entidade" ON public.entity_versions;
+CREATE POLICY "Admin ou gestor podem ver versoes de entidade" ON public.entity_versions AS PERMISSIVE FOR SELECT TO authenticated
+  USING (is_admin_or_manager(auth.uid()));
 
 DROP POLICY IF EXISTS "Users can insert versions" ON public.entity_versions;
 CREATE POLICY "Users can insert versions" ON public.entity_versions AS PERMISSIVE FOR INSERT TO PUBLIC
@@ -29844,8 +29622,11 @@ CREATE POLICY "Admins/managers manage quota actions" ON public.quota_attainment_
   WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 
 DROP POLICY IF EXISTS "Authenticated can view quota actions" ON public.quota_attainment_actions;
-CREATE POLICY "Authenticated can view quota actions" ON public.quota_attainment_actions AS PERMISSIVE FOR SELECT TO authenticated
-  USING (true);
+DROP POLICY IF EXISTS "Dono ou gestor veem acoes de atingimento de meta" ON public.quota_attainment_actions;
+CREATE POLICY "Dono ou gestor veem acoes de atingimento de meta" ON public.quota_attainment_actions AS PERMISSIVE FOR SELECT TO authenticated
+  USING ((is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1
+   FROM quota_attainment_forecasts qaf
+  WHERE ((qaf.id = quota_attainment_actions.forecast_id) AND (qaf.salesperson_id = get_current_salesperson_id()))))));
 
 -- ---- public.quota_attainment_alerts ----
 
@@ -29855,8 +29636,9 @@ CREATE POLICY "Admin/manager write alerts" ON public.quota_attainment_alerts AS 
   WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 
 DROP POLICY IF EXISTS "Authenticated read alerts" ON public.quota_attainment_alerts;
-CREATE POLICY "Authenticated read alerts" ON public.quota_attainment_alerts AS PERMISSIVE FOR SELECT TO authenticated
-  USING (true);
+DROP POLICY IF EXISTS "Dono ou gestor veem alertas de atingimento de meta" ON public.quota_attainment_alerts;
+CREATE POLICY "Dono ou gestor veem alertas de atingimento de meta" ON public.quota_attainment_alerts AS PERMISSIVE FOR SELECT TO authenticated
+  USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 
 -- ---- public.quota_attainment_forecasts ----
 
@@ -29866,8 +29648,9 @@ CREATE POLICY "Admins/managers manage quota forecasts" ON public.quota_attainmen
   WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 
 DROP POLICY IF EXISTS "Authenticated can view quota forecasts" ON public.quota_attainment_forecasts;
-CREATE POLICY "Authenticated can view quota forecasts" ON public.quota_attainment_forecasts AS PERMISSIVE FOR SELECT TO authenticated
-  USING (true);
+DROP POLICY IF EXISTS "Dono ou gestor veem forecasts de atingimento de meta" ON public.quota_attainment_forecasts;
+CREATE POLICY "Dono ou gestor veem forecasts de atingimento de meta" ON public.quota_attainment_forecasts AS PERMISSIVE FOR SELECT TO authenticated
+  USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 
 -- ---- public.quota_attainment_predictions ----
 
@@ -29877,12 +29660,10 @@ CREATE POLICY "Admin/manager write predictions" ON public.quota_attainment_predi
   WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 
 DROP POLICY IF EXISTS "Allow read for all authenticated users" ON public.quota_attainment_predictions;
-CREATE POLICY "Allow read for all authenticated users" ON public.quota_attainment_predictions AS PERMISSIVE FOR SELECT TO PUBLIC
-  USING ((auth.role() = 'authenticated'::text));
-
 DROP POLICY IF EXISTS "Authenticated read predictions" ON public.quota_attainment_predictions;
-CREATE POLICY "Authenticated read predictions" ON public.quota_attainment_predictions AS PERMISSIVE FOR SELECT TO authenticated
-  USING (true);
+DROP POLICY IF EXISTS "Dono ou gestor veem predicoes de atingimento de meta" ON public.quota_attainment_predictions;
+CREATE POLICY "Dono ou gestor veem predicoes de atingimento de meta" ON public.quota_attainment_predictions AS PERMISSIVE FOR SELECT TO authenticated
+  USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 
 -- ---- public.quote_conversion_audit ----
 
@@ -32189,8 +31970,6 @@ GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.plan_rollback_ddl_id_seq TO servi
 -- ==========================================================================
 
 
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public._internal_secrets TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public._internal_secrets TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public._internal_secrets TO service_role;
 
 GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ab_tests TO anon;
@@ -32608,8 +32387,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE pub
 GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenge_progress TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenge_progress TO service_role;
 
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenge_rotations TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenge_rotations TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenge_rotations TO service_role;
 
 GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.daily_challenges TO anon;
