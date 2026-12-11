@@ -110,8 +110,8 @@ Exemplo:
 - [ ] 080 — Padronizar a escala das colunas de dinheiro da cadeia de orçamento — onda 3 — Alta · **APROV**
 - [ ] 081 — Alinhar a escala de dinheiro de vendas, pedidos e comissões — onda 3 — Média · **APROV**
 - [ ] 082 — Padronizar `products.price` e `clients.total_value` — onda 3 — Média · **APROV**
-- [ ] 083 — Trocar o limiar de alerta de ponto flutuante para decimal — onda 3 — Baixa - PR aberta, aguardando aprovação humana (DDL) - migration 20261218130000
-- [ ] 084 — Dar chave estrangeira à trilha de conversão de orçamento — onda 3 — Baixa · **APROV**
+- [A] 083 — Trocar o limiar de alerta de ponto flutuante para decimal — onda 3 — Baixa · **APROV** — PR #1209 (renumerada nesta consolidação)
+- [A] 084 — Dar chave estrangeira à trilha de conversão de orçamento — onda 3 — Baixa · **APROV** — PR #1210 (renumerada nesta consolidação): `quote_id` (NOT NULL) usa `ON DELETE RESTRICT` em vez do `SET NULL` pedido pela etapa (testado localmente: `SET NULL` numa coluna NOT NULL falha com erro de not-null em vez do erro de FK — mesmo padrão de `20261001190500_fk_on_delete_actions.sql`); `sale_id`/`order_id` usam `SET NULL` como pedido
 - [ ] 085 — Remover os índices exatamente duplicados — onda 3 — Média · **APROV**
 - [ ] 086 — Remover os gatilhos duplicados de `updated_at` — onda 3 — Média · **APROV**
 - [x] 087 — Medir se a deduplicação de webhook está realmente gravando — onda 3 — Média - PR #659 - deduplicacao de webhook no receive-quote-webhook
