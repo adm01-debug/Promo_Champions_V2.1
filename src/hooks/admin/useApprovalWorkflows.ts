@@ -113,29 +113,32 @@ export function useDecideApproval() {
     }) => {
       if (!user) throw new Error('Not authenticated');
 
-      // Create decision
-      const { error: decisionError } = await supabase.from('approval_decisions').insert({
-        request_id: params.request_id,
-        approver_id: user.id,
-        decision: params.decision,
-        comments: params.comments,
-      });
-      if (decisionError) throw decisionError;
-
-      // Update request status
-      const { error: updateError } = await supabase
-        .from('approval_requests')
-        .update({
-          status: params.decision,
-          resolved_at: new Date().toISOString(),
-        })
-        .eq('id', params.request_id);
-      if (updateError) throw updateError;
+      // Registra a decisão e só muda o status quando o quórum configurado no
+      // workflow (approval_workflows.required_approvers) for atingido — a
+      // regra em si vive no banco (decide_approval_request), não aqui.
+      const { data, error } = await supabase.rpc(
+        'decide_approval_request' as never,
+        {
+          p_request_id: params.request_id,
+          p_decision: params.decision,
+          p_comments: params.comments ?? null,
+        } as never
+      );
+      if (error) throw error;
+      return data as ApprovalRequest;
     },
-    onSuccess: (_, vars) => {
+    onSuccess: (updated, vars) => {
       queryClient.invalidateQueries({ queryKey: ['approval-requests'] });
       queryClient.invalidateQueries({ queryKey: ['approval-decisions'] });
-      toast.success(vars.decision === 'approved' ? 'Aprovado! ✅' : 'Rejeitado ❌');
+      if (updated?.status === 'expired') {
+        toast.error('Solicitação expirou antes da decisão ser registrada.');
+      } else if (vars.decision === 'rejected') {
+        toast.success('Rejeitado ❌');
+      } else if (updated?.status === 'approved') {
+        toast.success('Aprovado! ✅');
+      } else {
+        toast.success('Aprovação registrada — aguardando mais aprovadores.');
+      }
     },
     onError: () => toast.error('Erro ao processar decisão'),
   });

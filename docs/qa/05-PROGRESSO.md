@@ -70,7 +70,7 @@ Exemplo:
 - [A] 043 — Separar "Arquivado" de "Ganho" — onda 2 — Crítica · **APROV** — PR #1199: novo status `archived` (fora de WON_SALE_STATUSES), migration `20261218003000` com CHECK + `status_transitions`; `'closed'` não tocado (continua alias de ganho do sync Bitrix24, 86 vendas). Verificado contra Postgres 16 local, não produção (sem acesso a SQL de produção nesta sessão — medição do estrago do passo 1 pendente para o dono); aguardando aprovação (DDL + mudança de significado de receita)
 - [ ] 044 — Mapear "cotação expirada" para um status que não seja ganho — onda 2 — Crítica · **APROV**
 - [ ] 045 — Fazer os outros três pipelines moverem card — onda 2 — Alta · **APROV**
-- [ ] 046 — Aplicar as regras de aprovação que a tela promete — onda 2 — Alta · **APROV**
+- [A] 046 — Aplicar as regras de aprovação que a tela promete — onda 2 — Alta · **APROV** — PR #1202: `decide_approval_request` (RPC, lê `required_approvers` do workflow) + cron de prazo; verificado em Postgres local (2 aprovadores acima de R$10k — primeiro clique mantém `pending`, segundo libera `approved`); aguardando o dono (DDL + controle de desconto).
 - [ ] 047 — Só marcar "aprovado" depois de a mudança ser aplicada — onda 2 — Alta · **APROV**
 - [ ] 048 — Decidir e resolver a entrada de cotações do parceiro — onda 2 — Alta · **APROV**
 - [x] 049 — Fazer o botão "Reprocessar" reprocessar — onda 2 — Alta — PR #649 - useV4Callbacks: Reprocessar desabilitado com attempts>=5 e "Resetar tentativas" zera attempts/next_retry_at
