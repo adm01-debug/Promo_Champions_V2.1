@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Etapa 093 do plano de QA (docs/qa/04-PLANO.md) — achado A-102.
 --
 -- Problema: a criação de assinatura de webhook (src/hooks/win-loss/
