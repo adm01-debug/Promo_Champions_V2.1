@@ -270,10 +270,10 @@ describe('contratos do front com o banco', () => {
   /**
    * RPCs criadas por migration ainda não aplicada em produção. Entram no types.ts quando o
    * `types-sync.yml` rodar depois do merge; aí a entrada deve sair daqui (o teste abaixo cobra isso).
-   * Vazia desde 2026-12-09: as 4 RPCs das migrations 20261216030000 e 20261216051502 já estão
-   * aplicadas e no types.ts gerado do banco oficial.
+   * decide_approval_request: criada pela migration 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql,
+   * ainda não aplicada em produção.
    */
-  const PENDENTES_DE_MIGRATION = new Set<string>([]);
+  const PENDENTES_DE_MIGRATION = new Set<string>(['decide_approval_request']);
 
   it('PENDENTES_DE_MIGRATION nao guarda RPC que ja entrou no types.ts', () => {
     const jaGeradas = [...PENDENTES_DE_MIGRATION].filter(name => functions.has(name));
