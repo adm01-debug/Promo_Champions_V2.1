@@ -24,7 +24,15 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { CheckCircle, XCircle, Search, FileText, Wallet, Settings } from 'lucide-react';
+import {
+  CheckCircle,
+  XCircle,
+  Search,
+  FileText,
+  Wallet,
+  Settings,
+  AlertTriangle,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   useAllCommissions,
@@ -232,7 +240,10 @@ export default function AdminComissoes() {
                       filteredCommissions.map(c => (
                         <TableRow
                           key={c.id}
-                          className="border-white/5 hover:bg-white/5 transition-colors group"
+                          className={cn(
+                            'border-white/5 hover:bg-white/5 transition-colors group',
+                            c.needs_review && 'bg-amber-500/5 hover:bg-amber-500/10'
+                          )}
                         >
                           <TableCell>
                             <span className="font-bold text-sm">
@@ -266,15 +277,27 @@ export default function AdminComissoes() {
                             </span>
                           </TableCell>
                           <TableCell>
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                'text-[9px] font-black uppercase tracking-widest px-3 py-1',
-                                statusBadge[c.status].className
+                            <div className="flex items-center gap-1.5">
+                              <Badge
+                                variant="outline"
+                                className={cn(
+                                  'text-[9px] font-black uppercase tracking-widest px-3 py-1',
+                                  statusBadge[c.status].className
+                                )}
+                              >
+                                {statusBadge[c.status].label}
+                              </Badge>
+                              {c.needs_review && (
+                                <span
+                                  title={
+                                    c.review_reason ||
+                                    'Venda associada mudou após esta comissão — revisar antes de aprovar/pagar.'
+                                  }
+                                >
+                                  <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />
+                                </span>
                               )}
-                            >
-                              {statusBadge[c.status].label}
-                            </Badge>
+                            </div>
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -352,6 +375,18 @@ export default function AdminComissoes() {
           </DialogHeader>
 
           <div className="space-y-4 py-4">
+            {selectedCommission?.needs_review && (
+              <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>
+                  <strong className="font-black uppercase tracking-widest">
+                    Revisar antes de continuar:{' '}
+                  </strong>
+                  {selectedCommission.review_reason ||
+                    'a venda associada mudou depois que esta comissão foi criada.'}
+                </span>
+              </div>
+            )}
             <div className="space-y-2">
               <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                 Notas de Pagamento / Observações
