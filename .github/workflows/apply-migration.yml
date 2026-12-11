@@ -144,7 +144,14 @@ jobs:
           fi
           applied=" $(psql "$SUPABASE_DB_URL" -tA \
             -c "SELECT version FROM supabase_migrations.schema_migrations" | tr '\n' ' ') "
-          ok=0; skip=0; failed=""
+          # Bloqueio declarado no repo: migration liberada por procedimento (ex.:
+          # observacao minima antes de DROP irreversivel) nao entra automatica.
+          blocked=""
+          if [ -f scripts/db-audit/migrations-bloqueadas.txt ]; then
+            blocked=" $(grep -vE '^[[:space:]]*(#|$)' scripts/db-audit/migrations-bloqueadas.txt \
+              | awk '{print $1}' | tr '\n' ' ') "
+          fi
+          ok=0; skip=0; bloq=0; failed=""
           for f in $(ls supabase/migrations/*.sql | sort); do
             base="$(basename "$f")"
             version="${base%%_*}"
@@ -154,6 +161,11 @@ jobs:
             esac
             case "$applied" in
               *" $version "*) skip=$((skip + 1)); continue ;;
+            esac
+            case "$blocked" in
+              *" $version "*)
+                echo "::warning::$base bloqueada em scripts/db-audit/migrations-bloqueadas.txt — nao aplicada automaticamente"
+                bloq=$((bloq + 1)); continue ;;
             esac
             echo "::group::aplicando $base"
             # app.project_ref alimenta as migrations que montam URL em runtime
@@ -180,6 +192,7 @@ jobs:
             echo ""
             echo "- aplicadas agora: **$ok**"
             echo "- já no ledger (puladas): **$skip**"
+            echo "- bloqueadas por procedimento: **$bloq**"
             echo "- falhou: \`${failed:-nenhuma}\`"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$failed" ]; then exit 1; fi

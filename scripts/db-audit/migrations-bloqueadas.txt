@@ -1,0 +1,10 @@
+# Migrations do repo que NAO podem ser aplicadas automaticamente pelo
+# apply-migration.yml (apply_pending=true). Formato: <versao> <motivo>.
+# Uma linha por versao; '#' inicia comentario. Remover a linha e a data de
+# liberacao, nao "forcar" a aplicacao enquanto o procedimento nao vencer.
+#
+# 19320000 — DROP irreversivel de 22 tabelas. docs/DEAD_TABLES.md secao C exige
+# 30 dias de observacao apos a classificacao (24/11/2026), o que libera em
+# 2026-12-24. A guarda da propria migration aborta se qualquer tabela ganhou
+# linha, mas ela nao ve escrita de job externo em tabela vazia.
+20261219320000 docs/DEAD_TABLES.md secao C: observar ate 2026-12-24 antes do DROP
