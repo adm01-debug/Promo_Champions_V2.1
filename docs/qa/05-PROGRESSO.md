@@ -98,7 +98,7 @@ Exemplo:
 - [ ] 068 — Revisar a comissão quando a venda muda, é cancelada ou excluída — onda 3 — Alta · **APROV**
 - [ ] 069 — Fazer receita e meta respeitarem a exclusão lógica — onda 3 — Alta · **APROV**
 - [ ] 070 — Fazer premiação respeitar a exclusão lógica — onda 3 — Alta · **APROV**
-- [ ] 071 — Fazer a ativação de cliente ignorar venda excluída — onda 3 — Alta · **APROV**
+- [A] 071 — Fazer a ativação de cliente ignorar venda excluída — onda 3 — Alta · **APROV** — PR #1205 (renumerada nesta consolidação): `private.check_is_first_activation` ganha `AND deleted_at IS NULL`; verificado em Postgres 16 local descartável (cenário com venda excluída: antes `f`, depois `t`; regressão com venda viva ainda bloqueia, `f`)
 - [~] 072 — Revogar as funções de gamificação que o vendedor pode chamar sobre si — onda 3 — Alta · **APROV** — divergente: `increment_goal_progress` ganhou chamador legítimo no front depois da auditoria (`src/hooks/gamification/useIncrementGoalProgress.ts:33`, usado por `src/components/competitive/RegistrarAvancoMetaDialog.tsx` via `src/components/competitive/ProgressiveGoals.tsx`, com o client do usuário `authenticated`). Revogar `EXECUTE` de `authenticated` como a etapa pede quebraria essa tela. A premissa "nenhuma tela as chama" não vale mais para essa função — ver detalhe em "Achados novos" abaixo.
 - [ ] 073 — Ponderar o markup médio pela receita — onda 3 — Média · **APROV**
 - [ ] 074 — Separar valor e percentual no total de premiações — onda 3 — Média · **APROV**
@@ -309,6 +309,7 @@ do executor). Anote aqui, com arquivo:linha, e siga a etapa em curso.
 | Data       | Etapa em curso | Achado                                                                                                                                                                                                                                                                              | Evidência (arquivo:linha)                                                             |
 | ---------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | 2026-12-10 | 043            | `isOpenSaleStatus`/`OPEN_SALE_STATUSES` tratam qualquer status fora de WON/LOST como pipeline aberto; com `'archived'` existindo agora, venda arquivada conta como pipeline aberto para quem usa esses helpers (forecasts, cobertura de pipeline, SLA, notificações — ~20 arquivos) | `src/constants/index.ts:84-90`, espelho `supabase/functions/_shared/sale-statuses.ts` |
+| 2026-12-10 | 071            | A linha da etapa 069 neste arquivo estava `[ ]`, mas a etapa já foi mergeada (ficou desatualizada, não foi marcada na hora) | commit `a35b9ea8a` / PR #692 "fix: meta e ranking ignoram venda excluida logicamente (QA-069)", em `origin/main`; `useGoalsDashboard.ts:73` e `useWeeklyRanking.ts:28` já têm `.is('deleted_at', null)` |
 
 ## Divergências encontradas
 

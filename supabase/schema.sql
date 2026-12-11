@@ -8708,7 +8708,8 @@ BEGIN
     FROM public.sales
     WHERE client_id = p_client_id
     AND (status = 'completed' OR status = 'won' OR deal_status = 'completed')
-    AND id != p_sale_id;
+    AND id != p_sale_id
+    AND deleted_at IS NULL;
     
     RETURN v_count = 0;
 END;
