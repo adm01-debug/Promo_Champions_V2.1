@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (457)",
+   "co-localizado (*.test) (458)",
    "tests/ (59)",
    "outro (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ci): registra check-migrations.test.mjs no automation.config.json (corrige PR #1222) (#1233)",
    "fix(ci): deno test do receive-catalog-sync precisa de --allow-net (#1228)",
    "docs(adr): registra decisão de sales.client_id ON DELETE SET NULL (F4293) (#1219)",
    "docs(adr): ADR-014 — F0110 e F3284 ficam adiados até haver caso de uso concreto (#1221)",
-   "docs: declara obsoletas 21 etapas de reconciliação origem×destino (ADR-012) (#1201)",
-   "docs: registra Etapa 072 como divergente (increment_goal_progress ganhou chamador no front) (#1206)"
+   "docs: declara obsoletas 21 etapas de reconciliação origem×destino (ADR-012) (#1201)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

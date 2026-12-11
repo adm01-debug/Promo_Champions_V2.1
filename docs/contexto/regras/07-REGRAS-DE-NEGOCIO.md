@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6927d0fd79` · branch `main` · 2026-12-11 01:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d0ff21124` · branch `main` · 2026-12-11 14:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4712,7 +4712,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 
-## K. Testes como especificação (3775 testes em 507 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3783 testes em 508 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4852,6 +4852,7 @@ _nenhum item encontrado_
 | `src/hooks/security/useMfaSmsStatus.test.tsx` | 9 | interpretarStatus · lê o jsonb da RPC · assume desligado e sem canal quando o campo falta ou vem torto · nunca devolve segundos negativos e arredonda para cima … |
 | `src/lib/pipeline/moverEmMassa.test.ts` | 9 | transicaoValida · permite mesma etapa, origem nula e origem fora do vocabulário · só permite destino cadastrado para origem conhecida · planejarMovimentoEmMassa … |
 | `src/lib/security/securityEvent.test.ts` | 9 | validarEventoManual · normaliza um evento válido · reporta todos os campos inválidos de uma vez · respeita os limites de tamanho do banco … |
+| `scripts/check-migrations.test.mjs` | 8 | não acusa DELETE FROM com WHERE · acusa DELETE FROM sem WHERE · acusa TRUNCATE · acusa TRUNCATE ... CASCADE … |
 | `src/components/activities/ArenaPulseFeed.test.ts` | 8 | derivarEventosDoPulso · marca vitória quando o progresso fecha 100% · marca marco em 80% e não marca vitória · usa o número real de conexões na mensagem da sequência … |
 | `src/components/activities/duelo.test.ts` | 8 | viradaDoDuelo · converte a diferença de percentual em unidades reais da atividade · divide os pontos pelo número de metas ativas · escolhe a atividade pendente que exige menos esforço … |
 | `src/components/admin/JsonbPiiScanPanel.test.tsx` | 8 | JsonbPiiScanPanel · só libera a varredura depois de um identificador · a prévia mostra por tabela e deixa claro que nada foi alterado · não oferece aplicar sem prévia, e só aplica após confirmar … |
@@ -5015,8 +5016,7 @@ _nenhum item encontrado_
 | `src/hooks/reporting/useEmbeddedReportPreview.test.tsx` | 5 | useEmbeddedReportPreview — erros da edge report-embed-public · mostra a mensagem do envelope quando a origem não é autorizada (403) · mostra a mensagem do envelope quando o limite é excedido (429) · continua aceitando erro em texto (formato antigo) … |
 | `src/hooks/security/useSecurityEvents.test.tsx` | 5 | useSecurityEvents · resolve o nome de quem causou o evento e mantém Sistema quando não há usuário · aplica o filtro de severidade na consulta · contarPorSeveridade … |
 | `src/hooks/suppliers/useSupplierMutations.test.tsx` | 5 | useSupplierMutations — produtos do fornecedor · atualiza preço, qtd. mínima e preferido e invalida a lista · exclui o vínculo e invalida a lista · mostra erro quando a exclusão não afeta nenhuma linha (RLS) … |
-| `src/hooks/tasks/useTaskMutations.test.tsx` | 5 | useCreateTask — dono da tarefa (policy de INSERT de tasks) · sem responsável escolhido, grava a tarefa com o vendedor logado · responsável vazio ( · respeita o responsável escolhido sem consultar o vendedor logado … |
-| … +207 linhas — lista completa em `context.json` | | |
+| … +208 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 566,
+ "total": 567,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
-  "unit": 474
+  "unit": 475
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 457
+   "arquivos": 458
   },
   {
    "padrao": "tests/",
@@ -49,6 +49,15 @@
     "scripts/automation.mjs"
    ],
    "casos": 32
+  },
+  {
+   "arquivo": "scripts/check-migrations.test.mjs",
+   "tipo": "unit",
+   "linhas": 52,
+   "testa": [
+    "scripts/check-migrations.mjs"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "scripts/check-rls-policies-diff.test.mjs",
@@ -4824,6 +4833,7 @@
  ],
  "cobertura_por_arquivo": {
   "scripts/automation.mjs": 1,
+  "scripts/check-migrations.mjs": 1,
   "scripts/check-rls-policies-diff.mjs": 1,
   "scripts/ci/check-workflow-pins-resolvem.mjs": 1,
   "scripts/db-audit/gen-migration-probes.mjs": 1,

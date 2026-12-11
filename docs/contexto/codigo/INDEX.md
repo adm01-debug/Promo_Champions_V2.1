@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6927d0fd79272dc5d17d28f8b9f155d01199047c` (2026-12-11T00:44:18Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4d0ff21124a02e2154fe56ed284ee7ef04d18a10` (2026-12-11T10:08:37-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3145), SQL (833), Markdown (262), JavaScript (85), JSON (36), YAML (32), Shell (7), Python (6)
+- linguagens: TypeScript (3145), SQL (833), Markdown (262), JavaScript (86), JSON (36), YAML (32), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4454 |
-| arquivos_codigo | 3234 |
-| linhas_codigo | 529141 |
+| arquivos_total | 4455 |
+| arquivos_codigo | 3235 |
+| linhas_codigo | 529226 |
 | rotas | 183 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 428 |
 | migrations | 803 |
 | cron_jobs | 66 |
-| testes | 566 |
+| testes | 567 |
 | workflows | 30 |
 | scripts | 85 |
 | docs_md | 262 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1213), src/pages (187), src/contexts (5)
 - hooks: src/hooks (552), src/components (12), src/contexts (6)
 - servicos_logica: src/lib (76), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (457), tests/ (59), outro (22)
+- testes: co-localizado (*.test) (458), tests/ (59), outro (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -649,8 +649,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31442 nós · 90700 arestas · 1468 comunidades · grafo do commit `6927d0fd`
-- comunidades maiores: Card (727), react (709), schema.sql (547), Button (521), Skeleton (507), Badge (502), Parcial (501) (495), @tanstack/react-query (454), Label (376), Parcial (325) (323), public (293), public.sales (254)
+- 31444 nós · 90705 arestas · 1433 comunidades · grafo do commit `4d0ff211`
+- comunidades maiores: schema.sql (545), Button (528), Parcial (501) (495), Índice (395), @tanstack/react-query (345), cn (344), Parcial (325) (323), Card (323), lucide-react (316), public (297), Badge (289), Clientes.tsx (270)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -660,10 +660,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/integrations/supabase/types.ts (19)
 - package-lock.json (17)
 - scripts/run-sql-tests.sh (13)
-- .github/workflows/pr-checks.yml (9)
+- .github/workflows/pr-checks.yml (10)
 - deno.lock (7)
+- scripts/automation.config.json (7)
 - .github/workflows/qa-exhaustive.yml (6)
-- scripts/automation.config.json (6)
 - src/components/pipeline/PipelineBoard.tsx (6)
 - src/routes/AppRoutes.tsx (6)
 - supabase/config.toml (6)
@@ -843,6 +843,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-11 `4d0ff21` fix(ci): registra check-migrations.test.mjs no automation.config.json (corrige PR #1222) (#1233)
 - 2026-12-11 `6927d0f` fix(ci): deno test do receive-catalog-sync precisa de --allow-net (#1228)
 - 2026-12-10 `547ce14` docs(adr): registra decisão de sales.client_id ON DELETE SET NULL (F4293) (#1219)
 - 2026-12-10 `73b5b35` docs(adr): ADR-014 — F0110 e F3284 ficam adiados até haver caso de uso concreto (#1221)
@@ -857,7 +858,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `b0940d9` chore: sincroniza deno.lock com os bumps de axe-core, lint-staged e react-resizable-panels (#1196)
 - 2026-12-09 `07354a7` chore: sincroniza deno.lock com o package.json (destrava Edge Functions Lint) (#1184)
 - 2026-12-09 `cd40b73` feat(schema): resgata guarda e gerador do schema.sql da #1127 (#1181)
-- 2026-12-09 `8454efd` docs(qa): registra o que da #1128 ja esta na main e o que ainda falta (#1183)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

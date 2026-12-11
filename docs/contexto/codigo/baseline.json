@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6927d0fd79272dc5d17d28f8b9f155d01199047c",
+  "commit": "4d0ff21124a02e2154fe56ed284ee7ef04d18a10",
   "branch": "main",
-  "data_commit": "2026-12-11T00:44:18Z",
+  "data_commit": "2026-12-11T10:08:37-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "4d0ff21",
+    "data": "2026-12-11",
+    "assunto": "fix(ci): registra check-migrations.test.mjs no automation.config.json (corrige PR #1222) (#1233)"
+   },
    {
     "sha": "6927d0f",
     "data": "2026-12-11",
@@ -126,14 +131,9 @@
     "sha": "29da585",
     "data": "2026-12-09",
     "assunto": "fix(db): allowlist de cron reconcilia a tabela, nao a ancora morta (#1178)"
-   },
-   {
-    "sha": "7eba520",
-    "data": "2026-12-09",
-    "assunto": "fix(db): nao apaga update_lead_score, funcao viva chamada pela UI e pelo agente (#1174)"
    }
   ],
-  "arquivos_mudados_7d": 981,
+  "arquivos_mudados_7d": 890,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 75
+    "mudancas": 74
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 74
+    "mudancas": 73
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 61
+    "mudancas": 60
    },
    {
     "pasta": "src/components/pipeline",
@@ -219,18 +219,18 @@
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "deno.lock",
     "mudancas": 7
    },
    {
-    "arquivo": ".github/workflows/qa-exhaustive.yml",
-    "mudancas": 6
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 7
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": ".github/workflows/qa-exhaustive.yml",
     "mudancas": 6
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4454,
-  "arquivos_codigo": 3234,
-  "linhas_codigo": 529141,
+  "arquivos_total": 4455,
+  "arquivos_codigo": 3235,
+  "linhas_codigo": 529226,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 428,
   "migrations": 803,
   "cron_jobs": 66,
-  "testes": 566,
+  "testes": 567,
   "workflows": 30,
   "scripts": 85,
   "docs_md": 262
@@ -412,7 +412,11 @@
   },
   "scripts/check-migrations.mjs": {
    "arquivos": 1,
-   "linhas": 222
+   "linhas": 255
+  },
+  "scripts/check-migrations.test.mjs": {
+   "arquivos": 1,
+   "linhas": 52
   },
   "scripts/check-rls-policies-diff.mjs": {
    "arquivos": 1,

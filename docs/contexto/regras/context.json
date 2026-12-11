@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6927d0fd79272dc5d17d28f8b9f155d01199047c",
+  "sha": "4d0ff21124a02e2154fe56ed284ee7ef04d18a10",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-11 01:33 UTC",
-  "files_total": 4459,
-  "code_files": 4067,
-  "code_lines": 576875
+  "generated_at": "2026-12-11 14:01 UTC",
+  "files_total": 4460,
+  "code_files": 4068,
+  "code_lines": 576960
  },
  "version": "1.3.2",
- "facts_hash": "ec59a0d232665489",
+ "facts_hash": "c7592c5c4f017ce8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -427,7 +427,7 @@
    ".tsx": 1675,
    ".ts": 1469,
    ".sql": 833,
-   ".mjs": 79,
+   ".mjs": 80,
    ".js": 6,
    ".py": 6,
    ".cjs": 1
@@ -112447,8 +112447,8 @@
   },
   {
    "module": "scripts",
-   "files": 105,
-   "lines": 25447,
+   "files": 106,
+   "lines": 25532,
    "tables": [
     "a",
     "achievements",
@@ -112496,6 +112496,7 @@
    ],
    "exports": [
     "automation.mjs: parseArgs, validateConfig, execute, appendExclude, removeExclude, main",
+    "check-migrations.mjs: findDestructiveWithoutScope",
     "check-rls-policies-diff.mjs: chavePolicy, diffPolicies",
     "generate-role-permissions-seed.mjs: SQL_HEADER, generateSql",
     "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph",
@@ -112586,6 +112587,7 @@
     "scripts/check-deno-types.mjs",
     "scripts/check-domain-boundaries.mjs",
     "scripts/check-migrations.mjs",
+    "scripts/check-migrations.test.mjs",
     "scripts/check-rls-policies-diff.mjs",
     "scripts/check-rls-policies-diff.test.mjs",
     "scripts/check-service-role-usage.mjs",
@@ -112653,8 +112655,7 @@
     "scripts/graphify/extract-code-only.test.mjs",
     "scripts/graphify/graphify-utils.mjs",
     "scripts/graphify/graphify-utils.test.mjs",
-    "scripts/graphify/impact-report.mjs",
-    "scripts/graphify/multigraph.mjs"
+    "scripts/graphify/impact-report.mjs"
    ]
   },
   {
@@ -171206,6 +171207,38 @@
    }
   ],
   "tests": [
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "não acusa DELETE FROM com WHERE"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "acusa DELETE FROM sem WHERE"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "acusa TRUNCATE"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "acusa TRUNCATE ... CASCADE"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "não acusa DROP TABLE nem DROP FUNCTION"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "acusa cada statement destrutivo separadamente no mesmo arquivo"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "não acusa DELETE dentro de bloco DO $$ ... $$ com WHERE"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "acusa DELETE sem WHERE dentro de bloco DO $$ ... $$"
+   },
    {
     "file": "scripts/check-rls-policies-diff.test.mjs",
     "name": "sem mudanca nao reporta nada"
@@ -252321,14 +252354,39 @@
   },
   "scripts/check-migrations.mjs": {
    "path": "scripts/check-migrations.mjs",
-   "lines": 222,
+   "lines": 255,
+   "exports": [
+    "function findDestructiveWithoutScope"
+   ],
    "params": [
     {
      "name": "MIGRATIONS_DIR",
      "value": "'supabase/migrations'"
     }
    ],
+   "rule_comments": [
+    "TABLE/FUNCTION fica de fora desta regra de propósito: não aceita"
+   ],
    "doc": "!/usr/bin/env node Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório): 1. Todo arquivo em supabase/migrations/ segue ^\\d{8,14}_.*\\.sql$ (sem testes, docs ou versões com letras misturadas ao timestamp). 2. Versões (prefi …"
+  },
+  "scripts/check-migrations.test.mjs": {
+   "path": "scripts/check-migrations.test.mjs",
+   "lines": 52,
+   "is_test": true,
+   "rule_comments": [
+    "Testes de regressão da regra F0537: node --test scripts/check-migrations.test.mjs"
+   ],
+   "doc": "Testes de regressão da regra F0537: node --test scripts/check-migrations.test.mjs",
+   "tests": [
+    "não acusa DELETE FROM com WHERE",
+    "acusa DELETE FROM sem WHERE",
+    "acusa TRUNCATE",
+    "acusa TRUNCATE ... CASCADE",
+    "não acusa DROP TABLE nem DROP FUNCTION",
+    "acusa cada statement destrutivo separadamente no mesmo arquivo",
+    "não acusa DELETE dentro de bloco DO $$ ... $$ com WHERE",
+    "acusa DELETE sem WHERE dentro de bloco DO $$ ... $$"
+   ]
   },
   "scripts/check-rls-policies-diff.mjs": {
    "path": "scripts/check-rls-policies-diff.mjs",
@@ -339265,10 +339323,22 @@
   }
  },
  "git": {
-  "sha": "6927d0fd79272dc5d17d28f8b9f155d01199047c",
+  "sha": "4d0ff21124a02e2154fe56ed284ee7ef04d18a10",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "4d0ff21",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(ci): registra check-migrations.test.mjs no automation.config.json (corrige PR #1222) (#1233)",
+    "files": [
+     ".github/workflows/pr-checks.yml",
+     "scripts/automation.config.json",
+     "scripts/check-migrations.mjs",
+     "scripts/check-migrations.test.mjs"
+    ]
+   },
    {
     "sha": "6927d0f",
     "date": "2026-12-10",
@@ -339569,15 +339639,6 @@
      "scripts/run-sql-tests.sh",
      "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql"
     ]
-   },
-   {
-    "sha": "f2bd84a",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "test: updated_at no teste de regras de preço (destrava o typecheck do types-sync) (#1173)",
-    "files": [
-     "src/hooks/pricing/useRegrasDoOrcamento.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -339594,12 +339655,16 @@
     7
    ],
    [
+    "scripts/automation.config.json",
+    4
+   ],
+   [
     "scripts/run-sql-tests.sh",
     3
    ],
    [
-    "scripts/automation.config.json",
-    3
+    ".github/workflows/pr-checks.yml",
+    2
    ],
    [
     ".github/workflows/qa-exhaustive.yml",
@@ -339608,6 +339673,14 @@
    [
     "deno.lock",
     2
+   ],
+   [
+    "scripts/check-migrations.mjs",
+    1
+   ],
+   [
+    "scripts/check-migrations.test.mjs",
+    1
    ],
    [
     "docs/decisions/ADR-013-sales-client-id-on-delete-set-null.md",
@@ -339647,18 +339720,6 @@
    ],
    [
     "scripts/db/check-schema-sql-fresh.mjs",
-    1
-   ],
-   [
-    "scripts/db/generate-schema-sql.py",
-    1
-   ],
-   [
-    "src/integrations/supabase/contracts.test.ts",
-    1
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     1
    ]
   ]
