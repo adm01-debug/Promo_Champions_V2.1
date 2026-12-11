@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "aa3f3cba49f51bd25e3895a3f2f1bb9a77de36c0",
+  "sha": "6927d0fd79272dc5d17d28f8b9f155d01199047c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-10 23:59 UTC",
-  "files_total": 4456,
+  "generated_at": "2026-12-11 01:33 UTC",
+  "files_total": 4459,
   "code_files": 4067,
   "code_lines": 576875
  },
@@ -339265,10 +339265,55 @@
   }
  },
  "git": {
-  "sha": "aa3f3cba49f51bd25e3895a3f2f1bb9a77de36c0",
+  "sha": "6927d0fd79272dc5d17d28f8b9f155d01199047c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6927d0f",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(ci): deno test do receive-catalog-sync precisa de --allow-net (#1228)",
+    "files": [
+     ".github/workflows/qa-exhaustive.yml"
+    ]
+   },
+   {
+    "sha": "547ce14",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "docs(adr): registra decisão de sales.client_id ON DELETE SET NULL (F4293) (#1219)",
+    "files": [
+     "docs/decisions/ADR-013-sales-client-id-on-delete-set-null.md"
+    ]
+   },
+   {
+    "sha": "73b5b35",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "docs(adr): ADR-014 — F0110 e F3284 ficam adiados até haver caso de uso concreto (#1221)",
+    "files": [
+     "docs/decisions/ADR-014-validation-rules-e-custom-objects-adiados.md"
+    ]
+   },
+   {
+    "sha": "d2ce92c",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "docs: declara obsoletas 21 etapas de reconciliação origem×destino (ADR-012) (#1201)",
+    "files": [
+     "docs/decisions/ADR-012-reconciliacao-origem-obsoleta.md"
+    ]
+   },
+   {
+    "sha": "7c6ae9a",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "docs: registra Etapa 072 como divergente (increment_goal_progress ganhou chamador no front) (#1206)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "aa3f3cb",
     "date": "2026-12-10",
@@ -339533,63 +339578,16 @@
     "files": [
      "src/hooks/pricing/useRegrasDoOrcamento.test.tsx"
     ]
-   },
-   {
-    "sha": "4ab5bbd",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "chore: acrescenta ao snapshot as 3 policies de leagues (destrava o SQL Suites) (#1176)",
-    "files": [
-     "docs/estado/policies-snapshot.json"
-    ]
-   },
-   {
-    "sha": "10c28a7",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "docs: registra as etapas 218 e 227 do progresso de QA (#1175)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "1e2b7d5",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "chore: atualiza o snapshot de policies com as 21 da entrega das órfãs (destrava o SQL Suites) (#1172)",
-    "files": [
-     "docs/estado/policies-snapshot.json"
-    ]
-   },
-   {
-    "sha": "7879c85",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix: nome acessível no slider de simulação do ticket médio (#1169)",
-    "files": [
-     "src/components/pipeline/PipelineBoard.test.tsx",
-     "src/components/pipeline/PipelineBoard.tsx"
-    ]
-   },
-   {
-    "sha": "f12c6c5",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "ci: tira a service_role do env do job deno-tests e liga o ratchet service_role ao gate (#1166)",
-    "files": [
-     ".github/workflows/pr-checks.yml",
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/qa/05-PROGRESSO.md",
+    "package.json",
     8
    ],
    [
-    "package.json",
-    8
+    "docs/qa/05-PROGRESSO.md",
+    7
    ],
    [
     "package-lock.json",
@@ -339604,16 +339602,24 @@
     3
    ],
    [
+    ".github/workflows/qa-exhaustive.yml",
+    2
+   ],
+   [
     "deno.lock",
     2
    ],
    [
-    ".github/workflows/pr-checks.yml",
-    2
+    "docs/decisions/ADR-013-sales-client-id-on-delete-set-null.md",
+    1
    ],
    [
-    "docs/estado/policies-snapshot.json",
-    2
+    "docs/decisions/ADR-014-validation-rules-e-custom-objects-adiados.md",
+    1
+   ],
+   [
+    "docs/decisions/ADR-012-reconciliacao-origem-obsoleta.md",
+    1
    ],
    [
     "supabase/migrations/20261218170000_remove_policies_permissivas_nps_commercial.sql",
@@ -339653,14 +339659,6 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    1
-   ],
-   [
-    "docs/agentes/vercel-deploy.md",
-    1
-   ],
-   [
-    "supabase/migrations/20261209014000_reconcilia_allowlist_crons_orfaos.sql",
     1
    ]
   ]

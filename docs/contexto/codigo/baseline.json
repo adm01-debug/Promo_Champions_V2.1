@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "aa3f3cba49f51bd25e3895a3f2f1bb9a77de36c0",
+  "commit": "6927d0fd79272dc5d17d28f8b9f155d01199047c",
   "branch": "main",
-  "data_commit": "2026-12-10T20:03:30-03:00",
+  "data_commit": "2026-12-11T00:44:18Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6927d0f",
+    "data": "2026-12-11",
+    "assunto": "fix(ci): deno test do receive-catalog-sync precisa de --allow-net (#1228)"
+   },
+   {
+    "sha": "547ce14",
+    "data": "2026-12-10",
+    "assunto": "docs(adr): registra decisão de sales.client_id ON DELETE SET NULL (F4293) (#1219)"
+   },
+   {
+    "sha": "73b5b35",
+    "data": "2026-12-10",
+    "assunto": "docs(adr): ADR-014 — F0110 e F3284 ficam adiados até haver caso de uso concreto (#1221)"
+   },
+   {
+    "sha": "d2ce92c",
+    "data": "2026-12-10",
+    "assunto": "docs: declara obsoletas 21 etapas de reconciliação origem×destino (ADR-012) (#1201)"
+   },
+   {
+    "sha": "7c6ae9a",
+    "data": "2026-12-10",
+    "assunto": "docs: registra Etapa 072 como divergente (increment_goal_progress ganhou chamador no front) (#1206)"
+   },
    {
     "sha": "aa3f3cb",
     "data": "2026-12-10",
@@ -106,34 +131,9 @@
     "sha": "7eba520",
     "data": "2026-12-09",
     "assunto": "fix(db): nao apaga update_lead_score, funcao viva chamada pela UI e pelo agente (#1174)"
-   },
-   {
-    "sha": "e9cb6df",
-    "data": "2026-12-09",
-    "assunto": "fix: relatório público recusa origem fora da lista e limita acessos de forma persistente (etapas 030 + 031, contém DDL) "
-   },
-   {
-    "sha": "1be4492",
-    "data": "2026-12-09",
-    "assunto": "ci: gate exige sucesso, e2e alcançável e guard rails de edge consolidados (portado de #1125, #1128, #1129) (#1167)"
-   },
-   {
-    "sha": "b090373",
-    "data": "2026-12-09",
-    "assunto": "chore(deps-dev): bump eslint-plugin-react-refresh from 0.5.7 to 0.5.8 (#1115)"
-   },
-   {
-    "sha": "67444b7",
-    "data": "2026-12-09",
-    "assunto": "test: suíte SQL de RLS da cadeia de dinheiro, matriz de RLS gerada e doc de superfície pública (#1170)"
-   },
-   {
-    "sha": "f2bd84a",
-    "data": "2026-12-09",
-    "assunto": "test: updated_at no teste de regras de preço (destrava o typecheck do types-sync) (#1173)"
    }
   ],
-  "arquivos_mudados_7d": 979,
+  "arquivos_mudados_7d": 981,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -160,20 +160,20 @@
     "mudancas": 74
    },
    {
-    "pasta": "src/components/win-loss",
-    "mudancas": 67
-   },
-   {
     "pasta": "src/hooks/win-loss",
     "mudancas": 67
    },
    {
-    "pasta": "src/components/competitive",
-    "mudancas": 63
+    "pasta": "src/components/win-loss",
+    "mudancas": 66
    },
    {
     "pasta": "src/hooks/race",
     "mudancas": 62
+   },
+   {
+    "pasta": "src/components/competitive",
+    "mudancas": 61
    },
    {
     "pasta": "src/components/pipeline",
@@ -198,12 +198,12 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "package.json",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 21
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 20
+    "arquivo": "package.json",
+    "mudancas": 21
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -226,6 +226,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": ".github/workflows/qa-exhaustive.yml",
+    "mudancas": 6
+   },
+   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 6
    },
@@ -243,10 +247,6 @@
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 5
-   },
-   {
-    "arquivo": ".github/workflows/qa-exhaustive.yml",
     "mudancas": 5
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4451,
+  "arquivos_total": 4454,
   "arquivos_codigo": 3234,
   "linhas_codigo": 529141,
   "rotas": 183,
@@ -331,7 +331,7 @@
   "testes": 566,
   "workflows": 30,
   "scripts": 85,
-  "docs_md": 259
+  "docs_md": 262
  },
  "por_pasta": {
   "commitlint.config.js": {
