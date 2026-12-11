@@ -14,6 +14,7 @@ import {
 } from '../_shared/auth-client.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
 import { OPEN_SALE_STATUSES, WON_SALE_STATUSES } from '../_shared/sale-statuses.ts';
+import { recordResendUnavailable } from '../_shared/resend-unavailable-alert.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 
@@ -271,6 +272,7 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
 
   if (!RESEND_API_KEY) {
     log('error', 'resend_key_missing');
+    await recordResendUnavailable('send-alert-notifications', ctx.requestId);
     return new Response(RESEND_MISSING_BODY, {
       status: 503,
       headers: { 'Content-Type': 'application/json', ...getCorsHeaders(req) },

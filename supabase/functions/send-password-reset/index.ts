@@ -6,6 +6,7 @@ import { alertFromEmail } from "../_shared/alert-escalation.ts";
 import { maskEmail } from "../_shared/pii.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
+import { recordResendUnavailable } from "../_shared/resend-unavailable-alert.ts";
 
 interface PasswordResetRequest {
   email: string;
@@ -192,6 +193,7 @@ Deno.serve(withRequestId("send-password-reset", async (req: Request, ctx): Promi
       log('info', 'reset_email_sent', { to: maskEmail(email) });
     } else {
       log('warn', 'resend_not_configured_email_skipped');
+      await recordResendUnavailable('send-password-reset', ctx.requestId);
     }
 
     // Update request status to completed

@@ -11,6 +11,7 @@ import {
 import { exportOperationalMetrics } from '../_shared/metrics-exporter.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
+import { recordEdgeCallFailure } from '../_shared/resend-unavailable-alert.ts';
 
 type LogLevel = 'info' | 'warn' | 'error';
 type AlertKind = 'consecutive_failures' | 'high_retry_rate' | 'attempts_exhausted';
@@ -233,6 +234,12 @@ async function sendAlertEmail(
       { msg: 'email_skipped', subscriptionId, reason: 'missing_env' },
       requestId
     );
+    // Só o registro em edge_call_failures (A-39): o alerta em si já é
+    // escalado pelo chamador via escalateCriticalAlert, com ou sem Resend —
+    // escalar aqui também duplicaria o aviso para o mesmo evento.
+    if (!apiKey) {
+      await recordEdgeCallFailure('winloss-webhook-health-monitor', { subscriptionId });
+    }
     return { sent: false, reason: 'missing_env' };
   }
 
