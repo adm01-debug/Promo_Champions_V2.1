@@ -43,6 +43,111 @@ import {
 
 type SelectedCommission = Commission & { targetStatus: CommissionStatus };
 
+function CommissionDetailsDialog({
+  open,
+  onOpenChange,
+  commission,
+  notes,
+  onNotesChange,
+  onConfirm,
+  isPending,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  commission: SelectedCommission | null;
+  notes: string;
+  onNotesChange: (notes: string) => void;
+  onConfirm: () => void;
+  isPending: boolean;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="glass border-white/10 shadow-2xl">
+        <DialogHeader>
+          <DialogTitle className="text-section-title italic uppercase tracking-tighter">
+            {commission?.targetStatus
+              ? `Atualizar para ${statusBadge[commission.targetStatus as CommissionStatus].label}`
+              : 'Detalhes da Comissão'}
+          </DialogTitle>
+          <DialogDescription className="text-xs">
+            Vendedor: {commission?.salespeople?.name} | Valor:{' '}
+            {formatBRL(commission?.commission_amount ?? 0, { decimals: 2 })}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          {commission?.needs_review && (
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                <strong className="font-black uppercase tracking-widest">
+                  Revisar antes de continuar:{' '}
+                </strong>
+                {commission.review_reason ||
+                  'a venda associada mudou depois que esta comissão foi criada.'}
+              </span>
+            </div>
+          )}
+          <div className="space-y-2">
+            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Notas de Pagamento / Observações
+            </label>
+            <Textarea
+              placeholder="Insira notas sobre o pagamento, comprovantes ou justificativas..."
+              className="bg-white/5 border-white/10 min-h-[100px] text-sm"
+              value={notes}
+              onChange={e => onNotesChange(e.target.value)}
+              readOnly={!commission?.targetStatus}
+            />
+          </div>
+
+          {commission?.approved_at && (
+            <div className="p-3 rounded-lg bg-white/5 border border-white/5 text-[10px] space-y-1">
+              <p className="flex justify-between">
+                <span className="text-muted-foreground uppercase tracking-widest">
+                  Aprovado em:
+                </span>
+                <span className="font-bold">
+                  {format(new Date(commission.approved_at), 'dd/MM/yyyy HH:mm')}
+                </span>
+              </p>
+              {commission.paid_at && (
+                <p className="flex justify-between">
+                  <span className="text-muted-foreground uppercase tracking-widest">
+                    Pago em:
+                  </span>
+                  <span className="font-bold">
+                    {format(new Date(commission.paid_at), 'dd/MM/yyyy HH:mm')}
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button
+            variant="ghost"
+            onClick={() => onOpenChange(false)}
+            className="text-[10px] font-black uppercase tracking-widest"
+          >
+            Fechar
+          </Button>
+          {commission?.targetStatus && (
+            <Button
+              onClick={onConfirm}
+              disabled={isPending}
+              className="gradient-primary text-[10px] font-black uppercase tracking-widest px-8"
+            >
+              Confirmar Alteração
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function CommissionRowActions({
   commission,
   onAction,
@@ -380,90 +485,15 @@ export default function AdminComissoes() {
         </div>
       </PageTransition>
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="glass border-white/10 shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-section-title italic uppercase tracking-tighter">
-              {selectedCommission?.targetStatus
-                ? `Atualizar para ${statusBadge[selectedCommission.targetStatus as CommissionStatus].label}`
-                : 'Detalhes da Comissão'}
-            </DialogTitle>
-            <DialogDescription className="text-xs">
-              Vendedor: {selectedCommission?.salespeople?.name} | Valor:{' '}
-              {formatBRL(selectedCommission?.commission_amount ?? 0, { decimals: 2 })}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 py-4">
-            {selectedCommission?.needs_review && (
-              <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs">
-                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>
-                  <strong className="font-black uppercase tracking-widest">
-                    Revisar antes de continuar:{' '}
-                  </strong>
-                  {selectedCommission.review_reason ||
-                    'a venda associada mudou depois que esta comissão foi criada.'}
-                </span>
-              </div>
-            )}
-            <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                Notas de Pagamento / Observações
-              </label>
-              <Textarea
-                placeholder="Insira notas sobre o pagamento, comprovantes ou justificativas..."
-                className="bg-white/5 border-white/10 min-h-[100px] text-sm"
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-                readOnly={!selectedCommission?.targetStatus}
-              />
-            </div>
-
-            {selectedCommission?.approved_at && (
-              <div className="p-3 rounded-lg bg-white/5 border border-white/5 text-[10px] space-y-1">
-                <p className="flex justify-between">
-                  <span className="text-muted-foreground uppercase tracking-widest">
-                    Aprovado em:
-                  </span>
-                  <span className="font-bold">
-                    {format(new Date(selectedCommission.approved_at), 'dd/MM/yyyy HH:mm')}
-                  </span>
-                </p>
-                {selectedCommission.paid_at && (
-                  <p className="flex justify-between">
-                    <span className="text-muted-foreground uppercase tracking-widest">
-                      Pago em:
-                    </span>
-                    <span className="font-bold">
-                      {format(new Date(selectedCommission.paid_at), 'dd/MM/yyyy HH:mm')}
-                    </span>
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          <DialogFooter>
-            <Button
-              variant="ghost"
-              onClick={() => setIsDialogOpen(false)}
-              className="text-[10px] font-black uppercase tracking-widest"
-            >
-              Fechar
-            </Button>
-            {selectedCommission?.targetStatus && (
-              <Button
-                onClick={confirmAction}
-                disabled={updateStatus.isPending}
-                className="gradient-primary text-[10px] font-black uppercase tracking-widest px-8"
-              >
-                Confirmar Alteração
-              </Button>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <CommissionDetailsDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        commission={selectedCommission}
+        notes={notes}
+        onNotesChange={setNotes}
+        onConfirm={confirmAction}
+        isPending={updateStatus.isPending}
+      />
     </>
   );
 }
