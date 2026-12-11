@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): consolida 24 PRs travadas por colisao de versao monotonica das migrations (#1232)",
    "fix(ci): registra check-migrations.test.mjs no automation.config.json (corrige PR #1222) (#1233)",
    "fix(ci): deno test do receive-catalog-sync precisa de --allow-net (#1228)",
    "docs(adr): registra decisão de sales.client_id ON DELETE SET NULL (F4293) (#1219)",
-   "docs(adr): ADR-014 — F0110 e F3284 ficam adiados até haver caso de uso concreto (#1221)",
-   "docs: declara obsoletas 21 etapas de reconciliação origem×destino (ADR-012) (#1201)"
+   "docs(adr): ADR-014 — F0110 e F3284 ficam adiados até haver caso de uso concreto (#1221)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

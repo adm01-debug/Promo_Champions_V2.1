@@ -19956,7 +19956,7 @@
     "AdminComissoes"
    ],
    "export_default": "AdminComissoes",
-   "linhas": 415,
+   "linhas": 500,
    "dominio": "pages",
    "hooks_locais": [
     "useAllCommissions",

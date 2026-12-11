@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d0ff21124` · branch `main` · 2026-12-11 14:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ad16d6487f` · branch `main` · 2026-12-11 17:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -351,7 +351,7 @@
 | status | valor `no-data` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/GhostCar.tsx`<br>`compara:src/components/race/GhostStatusBadge.tsx`<br>`escreve:src/hooks/race/useGhostCar.ts` |
 | status | valor `behind` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/GhostStatusBadge.tsx` |
 | status | valor `finished` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/admin/SeasonsManagerTable.tsx`<br>`compara:src/hooks/race/useMyCareer.ts`<br>`escreve:supabase/functions/process-race-event/index.ts`<br>`escreve:supabase/functions/start-race-season/index.ts` |
-| status | valor `expired` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/security/PasswordResetApproval.tsx`<br>`escreve:supabase/functions/check-quote-expiration/index.ts`<br>`escreve:supabase/functions/send-password-reset/index.ts` |
+| status | valor `expired` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/security/PasswordResetApproval.tsx`<br>`compara:src/hooks/admin/useApprovalWorkflows.ts`<br>`escreve:supabase/functions/check-quote-expiration/index.ts`<br>`escreve:supabase/functions/send-password-reset/index.ts` |
 | status | valor `exited` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/sequences/sequenceHelpers.ts` |
 | status | valor `signed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/AssinaturaDigital.tsx`<br>`escreve:src/hooks/useDigitalSignatures.ts` |
 | status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/auth/useMfaEnforcement.ts`<br>`compara:src/hooks/useMFA.ts` |
@@ -662,8 +662,6 @@
 - `deal_velocity_alerts.current_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `deal_velocity_alerts.hours_in_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `win_loss_analyses.lost_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `win_calibration_buckets.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `win_probability_deal_calibrations.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `coaching_sessions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `winloss_webhook_subscriptions.last_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `winloss_webhook_deliveries.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -683,10 +681,8 @@
 - `cadence_outcome_rules.to_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `duplicate_block_logs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `integration_logs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `mql_qualifications.qualification_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `lead_churn_risk.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `sale_notifications_audit.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `enriched_company_intelligence.funding_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `cs_tickets.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `client_renewals.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `whatsapp_conversations.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -707,6 +703,10 @@
 - `status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `enriched_company_intelligence.funding_stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `mql_qualifications.qualification_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `win_calibration_buckets.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `win_probability_deal_calibrations.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - 405/423 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `entity_versions`, `sales`, `daily_metrics`, `category_metrics`, `salespeople`, `sales_goals`, `deal_outcomes`, `deal_stage_history`, `objections_library`, `notification_preferences`, `tasks`, `playbooks` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 

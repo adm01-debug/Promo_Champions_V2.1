@@ -4,7 +4,7 @@
  "stack": {
   "linguagens": [
    "TypeScript (3145)",
-   "SQL (833)",
+   "SQL (858)",
    "Markdown (262)",
    "JavaScript (86)",
    "JSON (36)",
@@ -2556,9 +2556,6 @@
   ],
   "menu_com_papeis": [],
   "tabelas_sem_rls": [
-   "ab_tests",
-   "experiment_variants",
-   "experiments",
    "migration_log",
    "security_events"
   ]
@@ -2599,7 +2596,6 @@
    "integration_autotest_settings",
    "portfolio_settings",
    "rate_limit_settings",
-   "sdr_performance_settings",
    "security_alert_settings",
    "user_app_settings",
    "user_mfa_settings",

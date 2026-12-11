@@ -1889,11 +1889,11 @@
   {
    "arquivo": "src/hooks/admin/useApprovalWorkflows.test.tsx",
    "tipo": "unit",
-   "linhas": 134,
+   "linhas": 228,
    "testa": [
     "src/hooks/admin/useApprovalWorkflows.ts"
    ],
-   "casos": 4
+   "casos": 10
   },
   {
    "arquivo": "src/hooks/admin/useDeletedRecords.test.tsx",
@@ -2881,11 +2881,11 @@
   {
    "arquivo": "src/hooks/usePipeline.test.tsx",
    "tipo": "unit",
-   "linhas": 80,
+   "linhas": 87,
    "testa": [
     "src/hooks/usePipeline.ts"
    ],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "src/hooks/usePipelineCoverage.test.tsx",
@@ -4312,7 +4312,7 @@
   {
    "arquivo": "supabase/functions/cron-failure-alerter/index.test.ts",
    "tipo": "unit",
-   "linhas": 369,
+   "linhas": 377,
    "testa": [],
    "casos": 16
   },

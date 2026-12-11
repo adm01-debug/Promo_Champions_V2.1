@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4d0ff21124a02e2154fe56ed284ee7ef04d18a10",
+  "commit": "ad16d6487f26adc8f968ad6a87632f5c403dcf48",
   "branch": "main",
-  "data_commit": "2026-12-11T10:08:37-03:00",
+  "data_commit": "2026-12-11T17:20:45Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ad16d64",
+    "data": "2026-12-11",
+    "assunto": "fix(db): consolida 24 PRs travadas por colisao de versao monotonica das migrations (#1232)"
+   },
    {
     "sha": "4d0ff21",
     "data": "2026-12-11",
@@ -126,14 +131,9 @@
     "sha": "0a6fbd5",
     "data": "2026-12-09",
     "assunto": "chore(deps-dev): bump dependency-cruiser from 18.7.2 to 18.9.0 (#1119)"
-   },
-   {
-    "sha": "29da585",
-    "data": "2026-12-09",
-    "assunto": "fix(db): allowlist de cron reconcilia a tabela, nao a ancora morta (#1178)"
    }
   ],
-  "arquivos_mudados_7d": 890,
+  "arquivos_mudados_7d": 923,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/components/pipeline",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": "package.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4455,
+  "arquivos_total": 4480,
   "arquivos_codigo": 3235,
-  "linhas_codigo": 529226,
+  "linhas_codigo": 529447,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -325,9 +325,9 @@
   "componentes": 1407,
   "hooks": 572,
   "edge_functions": 182,
-  "tabelas": 428,
-  "migrations": 803,
-  "cron_jobs": 66,
+  "tabelas": 406,
+  "migrations": 828,
+  "cron_jobs": 67,
   "testes": 567,
   "workflows": 30,
   "scripts": 85,
@@ -628,7 +628,7 @@
   },
   "src/constants": {
    "arquivos": 1,
-   "linhas": 136
+   "linhas": 140
   },
   "src/contexts": {
    "arquivos": 8,
@@ -636,7 +636,7 @@
   },
   "src/hooks": {
    "arquivos": 724,
-   "linhas": 85241
+   "linhas": 85357
   },
   "src/integrations": {
    "arquivos": 5,
@@ -652,7 +652,7 @@
   },
   "src/pages": {
    "arquivos": 234,
-   "linhas": 53789
+   "linhas": 53874
   },
   "src/routes": {
    "arquivos": 5,
@@ -676,7 +676,7 @@
   },
   "supabase/functions": {
    "arquivos": 403,
-   "linhas": 77118
+   "linhas": 77134
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -936,18 +936,36 @@
   "edges_chamadas_sem_pasta": [
    "calendario-api",
    "credito-solicitacao",
-   "receber-venda",
+   "receber-venda-aprovada",
    "receive-os-sync"
   ],
   "tabelas_sem_rls": [
-   "ab_tests",
-   "experiment_variants",
-   "experiments",
    "migration_log",
    "security_events"
   ],
   "tabelas_usadas_sem_definicao": [
-   "table"
+   "ab_tests",
+   "ai_sales_insights",
+   "cadence_advanced_stats",
+   "call_intelligence_triggers",
+   "call_metric_benchmarks",
+   "cohort_analyses",
+   "critical_moment_notifications",
+   "deal_risk_signals",
+   "experiment_assignments",
+   "experiment_variants",
+   "experiments",
+   "mql_qualifications",
+   "pipeline_inspections",
+   "pricing_rules",
+   "product_stock_log",
+   "product_usage_events",
+   "race_user_preferences",
+   "salesperson_performance_telemetry",
+   "sdr_performance_settings",
+   "table",
+   "win_calibration_buckets",
+   "win_probability_deal_calibrations"
   ],
   "tabelas_com_drift_migration_vs_types": [],
   "rpcs_sem_definicao": [],

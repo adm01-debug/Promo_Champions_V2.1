@@ -15172,6 +15172,7 @@
    "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/sales-dispatch/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",

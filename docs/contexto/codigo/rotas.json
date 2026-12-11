@@ -3453,13 +3453,14 @@
     "useUserRoles"
    ],
    "tabelas": [
-    "approval_decisions",
     "approval_requests",
     "approval_workflows",
     "salespeople",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "decide_approval_request"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],

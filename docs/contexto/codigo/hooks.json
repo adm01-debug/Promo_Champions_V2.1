@@ -814,14 +814,15 @@
     "useToggleWorkflowActive",
     "useUpdateWorkflow"
    ],
-   "linhas": 256,
+   "linhas": 259,
    "dominio": "hooks/admin",
    "tabelas": [
-    "approval_decisions",
     "approval_requests",
     "approval_workflows"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "decide_approval_request"
+   ],
    "edges": [],
    "hooks_internos": [
     "useAuth",
@@ -10181,7 +10182,7 @@
     "useMyCommissions",
     "useUpdateCommissionStatus"
    ],
-   "linhas": 123,
+   "linhas": 125,
    "dominio": "hooks",
    "tabelas": [
     "commissions",
@@ -11806,7 +11807,7 @@
     "useMoveDeal",
     "usePipelineDeals"
    ],
-   "linhas": 235,
+   "linhas": 245,
    "dominio": "hooks",
    "tabelas": [
     "sales"

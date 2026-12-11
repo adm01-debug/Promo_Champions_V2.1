@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d0ff21124` · branch `main` · 2026-12-11 14:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ad16d6487f` · branch `main` · 2026-12-11 17:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -142,6 +142,11 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cron_job_last_run_cursor` | cron_job_last_run_cursor_admin_select | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
 | `webhook_dispatch_rate` | webhook_dispatch_rate_admin_select | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
 | `plan_rollback_ddl` | plan_rollback_ddl_admin_select | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role)` |  |
+| `call_coaching_scorecards` | Dono ou gestor veem scorecard de coaching da ligacao | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `call_conversation_metrics` | Dono ou gestor veem metricas de conversa da ligacao | SELECT | authenticated | permissive | `public.is_admin_or_manager(auth.uid()) OR EXISTS ( SELECT 1 FROM public.call_recordings cr WHERE cr.id = call_conversation_metrics.recording_id AND cr.salesperson_id = public.get_current_salesperson_id() )` |  |
+| `coaching_opportunities` | Dono ou gestor veem oportunidades de coaching | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `salesperson_coaching_aggregates` | Dono ou gestor veem agregado de coaching | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
+| `skill_assessments` | Dono ou gestor veem avaliacao de skill | SELECT | authenticated | permissive | `salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())` |  |
 | `_internal_secrets` | Deny all access to _internal_secrets | ALL | authenticated, anon | permissive | `false` | `false` |
 | `ab_tests` | Admins and managers can manage ab_tests | ALL | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `access_denied_logs` | Admins can view access logs | SELECT | PUBLIC | permissive | `(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))` |  |
@@ -306,12 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `chat_conversations` | Users can read own chat_conversations | SELECT | authenticated | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
 | `chat_conversations` | Users can update own chat_conversations | UPDATE | authenticated | permissive | `(salesperson_id = get_current_salesperson_id())` |  |
 | `chat_messages` | Users can insert own chat_messages | INSERT | authenticated | permissive |  | `(conversation_id IN ( SELECT chat_conversations.id FROM chat_conversations WHERE (chat_conversations.salesperson_id = get_current_salesperson_id())))` |
-| `chat_messages` | Users can read own chat_messages | SELECT | authenticated | permissive | `(conversation_id IN ( SELECT chat_conversations.id FROM chat_conversations WHERE (chat_conversations.salesperson_id = get_current_salesperson_id())))` |  |
-| `churn_alert_settings` | Admins manage churn alert settings | ALL | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| `churn_alert_settings` | Anyone authenticated can read churn alert settings | SELECT | authenticated | permissive | `true` |  |
-| `circuit_breaker_events` | Admin/manager can log circuit breaker events | INSERT | authenticated | permissive |  | `is_admin_or_manager(auth.uid())` |
-| `circuit_breaker_events` | Admins and managers can view circuit breaker events | SELECT | PUBLIC | permissive | `is_admin_or_manager(auth.uid())` |  |
-| … +848 linhas — lista completa em `context.json` | | | | | | |
+| … +852 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -657,11 +657,19 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_coaching_scorecard_config_updated_at | BEFORE UPDATE | `coaching_scorecard_config` | `update_updated_at_column` |  |
 | update_call_intelligence_triggers_updated_at | BEFORE UPDATE | `call_intelligence_triggers` | `update_updated_at_column` |  |
 | trg_ab_tests_updated_at | BEFORE UPDATE | `ab_tests` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `account_contacts` | `handle_updated_at` |  |
+| trg_internal_secrets_updated_at | BEFORE UPDATE | `_internal_secrets` | `update_updated_at_column` |  |
+| trg_app_config_updated_at | BEFORE UPDATE | `app_config` | `update_updated_at_column` |  |
+| trg_bitrix24_sync_logs_updated_at | BEFORE UPDATE | `bitrix24_sync_logs` | `update_updated_at_column` |  |
+| trg_churn_alert_settings_updated_at | BEFORE UPDATE | `churn_alert_settings` | `update_updated_at_column` |  |
+| trg_client_churn_alerts_state_updated_at | BEFORE UPDATE | `client_churn_alerts_state` | `update_updated_at_column` |  |
+| trg_data_retention_policies_updated_at | BEFORE UPDATE | `data_retention_policies` | `update_updated_at_column` |  |
+| trg_geo_access_logs_updated_at | BEFORE UPDATE | `geo_access_logs` | `update_updated_at_column` |  |
+| trg_integration_logs_updated_at | BEFORE UPDATE | `integration_logs` | `update_updated_at_column` |  |
+| trg_rate_limit_logs_updated_at | BEFORE UPDATE | `rate_limit_logs` | `update_updated_at_column` |  |
+| trg_stage_probabilities_updated_at | BEFORE UPDATE | `stage_probabilities` | `update_updated_at_column` |  |
+| trg_v4_callback_alert_settings_updated_at | BEFORE UPDATE | `v4_callback_alert_settings` | `update_updated_at_column` |  |
 | trg_account_contacts_updated_at | BEFORE UPDATE | `account_contacts` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `account_plans` | `handle_updated_at` |  |
 | update_account_plans_updated_at | BEFORE UPDATE | `account_plans` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `accounts` | `handle_updated_at` |  |
 | trg_accounts_updated_at | BEFORE UPDATE | `accounts` | `update_updated_at_column` |  |
 | audit_activities_trigger | AFTER UPDATE | `activities` | `audit_activity_changes` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `activities` | `audit_log_row_change` |  |
@@ -672,208 +680,141 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | tr_sync_combo_activities | AFTER INSERT | `activities` | `sync_combo_on_activity` |  |
 | trg_activities_auto_pause | AFTER INSERT | `activities` | `trg_activities_auto_pause_sequences` |  |
 | update_bets_on_activity | AFTER INSERT OR UPDATE | `activities` | `trigger_update_performance_bets` |  |
-| set_updated_at | BEFORE UPDATE | `activity_goals` | `handle_updated_at` |  |
 | update_activity_goals_updated_at | BEFORE UPDATE | `activity_goals` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `agenda_events` | `handle_updated_at` |  |
 | update_agenda_events_updated_at | BEFORE UPDATE | `agenda_events` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `ai_agent_runs` | `handle_updated_at` |  |
 | trg_ai_agent_runs_updated_at | BEFORE UPDATE | `ai_agent_runs` | `update_updated_at_column` |  |
 | trg_ai_narrative_cache_updated_at | BEFORE UPDATE | `ai_narrative_cache` | `update_updated_at_column` |  |
 | trg_audit_api_tokens | AFTER INSERT OR DELETE OR UPDATE | `api_tokens` | `process_audit_log` |  |
-| set_updated_at | BEFORE UPDATE | `approval_requests` | `handle_updated_at` |  |
 | update_approval_requests_updated_at | BEFORE UPDATE | `approval_requests` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `approval_workflows` | `handle_updated_at` |  |
 | update_approval_workflows_updated_at | BEFORE UPDATE | `approval_workflows` | `update_updated_at_column` |  |
 | on_asset_influence_boost | AFTER INSERT | `asset_usage_logs` | `notify_asset_influence_boost` |  |
 | trg_asset_view_increment | AFTER INSERT | `asset_usage_logs` | `increment_asset_view_count` |  |
 | trg_auto_task_queue_settings_updated_at | BEFORE UPDATE | `auto_task_queue_settings` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `automation_workflows` | `handle_updated_at` |  |
 | trg_automation_workflows_updated_at | BEFORE UPDATE | `automation_workflows` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `available_spins` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `blocked_ips` | `handle_updated_at` |  |
 | update_blocked_ips_updated_at | BEFORE UPDATE | `blocked_ips` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `buying_committee` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `buying_committee_members` | `handle_updated_at` |  |
 | trg_bcm_updated_at | BEFORE UPDATE | `buying_committee_members` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `cadence_ab_tests` | `handle_updated_at` |  |
 | update_ab_tests_updated_at | BEFORE UPDATE | `cadence_ab_tests` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `cadence_alert_templates` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `cadence_enrollment_rules` | `handle_updated_at` |  |
 | update_enrollment_rules_updated_at | BEFORE UPDATE | `cadence_enrollment_rules` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `cadence_funnel_rules` | `handle_updated_at` |  |
 | update_cadence_funnel_rules_updated_at | BEFORE UPDATE | `cadence_funnel_rules` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `cadence_outcome_rules` | `handle_updated_at` |  |
 | trg_award_xp_on_quote_cadence_task_complete | AFTER UPDATE | `cadence_tasks` | `award_xp_on_quote_cadence_task_complete` |  |
-| set_updated_at | BEFORE UPDATE | `cadences` | `handle_updated_at` |  |
 | update_cadences_updated_at | BEFORE UPDATE | `cadences` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `call_critical_moments` | `handle_updated_at` |  |
 | tr_critical_moment_health | AFTER INSERT OR UPDATE | `call_critical_moments` | `trigger_recalculate_deal_health` |  |
 | trg_ccm_updated_at | BEFORE UPDATE | `call_critical_moments` | `update_updated_at_column` |  |
 | trg_notify_critical_moment | AFTER INSERT | `call_critical_moments` | `notify_critical_moment_created` |  |
 | set_updated_at | BEFORE UPDATE | `call_metric_benchmarks` | `handle_updated_at` |  |
 | call_recording_ingest_jobs_updated_at | BEFORE UPDATE | `call_recording_ingest_jobs` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `call_recordings` | `handle_updated_at` |  |
 | trg_auto_coaching_after_summary | AFTER INSERT OR UPDATE OF SUMMARIZED_AT | `call_recordings` | `trigger_auto_coaching_on_recording` |  |
 | trg_recording_generate_coaching | AFTER INSERT OR UPDATE OF TRANSCRIPT | `call_recordings` | `trg_recording_generate_coaching` |  |
 | update_call_recordings_updated_at | BEFORE UPDATE | `call_recordings` | `update_updated_at_column` |  |
 | trg_campaign_health_alerts_updated | BEFORE UPDATE | `campaign_health_alerts` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `challenge_progress` | `handle_updated_at` |  |
 | update_challenge_progress_updated_at | BEFORE UPDATE | `challenge_progress` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `channel_credentials` | `handle_updated_at` |  |
 | trg_channel_credentials_updated_at | BEFORE UPDATE | `channel_credentials` | `update_updated_at_column` |  |
 | trg_auto_pause_cadence_on_response | AFTER INSERT | `channel_interactions` | `auto_pause_cadence_on_response` |  |
-| set_updated_at | BEFORE UPDATE | `chat_conversations` | `handle_updated_at` |  |
 | update_chat_conversations_updated_at | BEFORE UPDATE | `chat_conversations` | `update_updated_at_column` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `client_portfolio` | `audit_log_row_change` |  |
-| set_updated_at | BEFORE UPDATE | `client_portfolio` | `handle_updated_at` |  |
 | update_client_portfolio_updated_at | BEFORE UPDATE | `client_portfolio` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `client_renewals` | `handle_updated_at` |  |
 | update_client_renewals_updated_at | BEFORE UPDATE | `client_renewals` | `update_updated_at_column` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `clients` | `audit_log_row_change` |  |
 | log_clients_access | AFTER INSERT OR DELETE OR UPDATE | `clients` | `log_data_access` |  |
-| set_updated_at | BEFORE UPDATE | `clients` | `handle_updated_at` |  |
 | tr_auto_add_client_portfolio | AFTER INSERT | `clients` | `auto_add_client_to_portfolio` |  |
 | update_clients_updated_at | BEFORE UPDATE | `clients` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `coaching_actions` | `handle_updated_at` |  |
 | trg_coaching_actions_updated_at | BEFORE UPDATE | `coaching_actions` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `coaching_sessions` | `handle_updated_at` |  |
 | update_coaching_sessions_updated_at | BEFORE UPDATE | `coaching_sessions` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `cohort_analyses` | `handle_updated_at` |  |
 | update_cohort_analyses_updated_at | BEFORE UPDATE | `cohort_analyses` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `combo_tracking` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `commercial_approval_requests` | `handle_updated_at` |  |
 | update_commercial_approvals_updated_at | BEFORE UPDATE | `commercial_approval_requests` | `update_updated_at_column` |  |
 | trg_notify_bonus_paid | AFTER INSERT OR UPDATE OF STATUS | `commission_bonus_awards` | `notify_salesperson_on_bonus_paid` | `(new.status = 'paid'::text)` |
 | update_commission_bonus_awards_updated_at | BEFORE UPDATE | `commission_bonus_awards` | `update_updated_at_column` |  |
 | update_commission_bonuses_updated_at | BEFORE UPDATE | `commission_bonuses` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `commission_rules` | `handle_updated_at` |  |
 | update_commission_rules_updated_at | BEFORE UPDATE | `commission_rules` | `update_updated_at_column` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `commissions` | `audit_log_row_change` |  |
-| set_updated_at | BEFORE UPDATE | `commissions` | `handle_updated_at` |  |
 | trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `commissions` | `enforce_status_transition` |  |
 | update_commissions_updated_at | BEFORE UPDATE | `commissions` | `update_updated_at_column` |  |
 | tr_competitor_mention_health | AFTER INSERT OR UPDATE | `competitor_mentions` | `trigger_recalculate_deal_health` |  |
 | on_competitor_price_update | AFTER INSERT | `competitors_pricing` | `check_price_threats` |  |
-| set_updated_at | BEFORE UPDATE | `competitors_registry` | `handle_updated_at` |  |
 | trg_competitors_registry_updated_at | BEFORE UPDATE | `competitors_registry` | `update_updated_at_column` |  |
 | update_consent_records_updated_at | BEFORE UPDATE | `consent_records` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `contact_engagement_score` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `contact_send_time_profile` | `handle_updated_at` |  |
 | trg_recompute_engagement_on_signal | AFTER INSERT OR UPDATE | `contact_send_time_profile` | `trg_recompute_engagement` |  |
-| set_updated_at | BEFORE UPDATE | `cs_tickets` | `handle_updated_at` |  |
 | update_cs_tickets_updated_at | BEFORE UPDATE | `cs_tickets` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `custom_reports` | `handle_updated_at` |  |
 | update_custom_reports_updated_at | BEFORE UPDATE | `custom_reports` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `daily_challenge_progress` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `daily_challenges` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `dashboard_layouts` | `handle_updated_at` |  |
 | trg_data_subject_requests_guard_payload | BEFORE INSERT OR UPDATE OF PAYLOAD | `data_subject_requests` | `data_subject_requests_guard_payload` |  |
 | update_data_subject_requests_updated_at | BEFORE UPDATE | `data_subject_requests` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `deal_committee_coverage` | `handle_updated_at` |  |
 | trg_snapshot_committee_coverage | AFTER INSERT OR UPDATE | `deal_committee_coverage` | `snapshot_committee_coverage` |  |
 | update_committee_coverage_updated_at | BEFORE UPDATE | `deal_committee_coverage` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `deal_health_scores` | `handle_updated_at` |  |
 | trg_deal_health_scores_updated | BEFORE UPDATE | `deal_health_scores` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `deal_stakeholders` | `handle_updated_at` |  |
 | update_deal_stakeholders_updated_at | BEFORE UPDATE | `deal_stakeholders` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `deal_velocity_predictions` | `handle_updated_at` |  |
 | trg_dvp_updated_at | BEFORE UPDATE | `deal_velocity_predictions` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `demand_forecasts` | `handle_updated_at` |  |
 | update_demand_forecasts_updated_at | BEFORE UPDATE | `demand_forecasts` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `dialer_queues` | `handle_updated_at` |  |
 | trg_dialer_queues_updated | BEFORE UPDATE | `dialer_queues` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `digital_signatures` | `handle_updated_at` |  |
 | update_digital_signatures_updated_at | BEFORE UPDATE | `digital_signatures` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `email_bulk_drafts` | `handle_updated_at` |  |
 | trg_email_bulk_drafts_recovery | BEFORE UPDATE | `email_bulk_drafts` | `track_bulk_draft_recovery` |  |
 | trg_email_bulk_drafts_updated | BEFORE UPDATE | `email_bulk_drafts` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `email_bulk_jobs` | `handle_updated_at` |  |
 | trg_email_bulk_jobs_updated | BEFORE UPDATE | `email_bulk_jobs` | `update_updated_at_column` |  |
 | trg_snapshot_engagement_score | AFTER INSERT OR UPDATE | `email_engagement_scores` | `snapshot_engagement_score` |  |
 | trg_email_tracking_to_cadence_intent | AFTER INSERT | `email_tracking_events` | `trg_process_email_tracking_event` |  |
-| set_updated_at | BEFORE UPDATE | `enriched_company_intelligence` | `handle_updated_at` |  |
 | update_enriched_company_intelligence_updated_at | BEFORE UPDATE | `enriched_company_intelligence` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `expansion_opportunities` | `handle_updated_at` |  |
 | trg_exp_opps_uat | BEFORE UPDATE | `expansion_opportunities` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `expansion_playbooks` | `handle_updated_at` |  |
 | trg_exp_playbooks_uat | BEFORE UPDATE | `expansion_playbooks` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `external_seller_map` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `feature_flags` | `handle_updated_at` |  |
 | update_feature_flags_updated_at | BEFORE UPDATE | `feature_flags` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `follow_up_settings` | `handle_updated_at` |  |
 | tr_template_versioning | BEFORE UPDATE | `follow_up_settings` | `handle_template_versioning` |  |
-| set_updated_at | BEFORE UPDATE | `follow_up_templates` | `handle_updated_at` |  |
 | update_follow_up_templates_updated_at | BEFORE UPDATE | `follow_up_templates` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `follow_up_territory_rules` | `handle_updated_at` |  |
 | update_follow_up_territory_rules_updated_at | BEFORE UPDATE | `follow_up_territory_rules` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `geo_blocked_regions` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `icp_data` | `handle_updated_at` |  |
 | trig_update_icp_score | BEFORE INSERT OR UPDATE | `icp_data` | `fn_calculate_icp_score` |  |
 | update_icp_data_updated_at | BEFORE UPDATE | `icp_data` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `icp_parameters` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `integration_autotest_settings` | `handle_updated_at` |  |
 | trg_integration_autotest_settings_updated | BEFORE UPDATE | `integration_autotest_settings` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `integration_connections` | `handle_updated_at` |  |
 | trg_integration_connections_updated | BEFORE UPDATE | `integration_connections` | `update_updated_at_column` |  |
 | trg_integration_secret_refs_updated_at | BEFORE UPDATE | `integration_secret_refs` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `inventory_levels` | `handle_updated_at` |  |
 | update_inventory_levels_updated_at | BEFORE UPDATE | `inventory_levels` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `ip_whitelist` | `handle_updated_at` |  |
 | update_ip_whitelist_updated_at | BEFORE UPDATE | `ip_whitelist` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `lead_routing_rules` | `handle_updated_at` |  |
 | trg_lead_routing_rules_updated | BEFORE UPDATE | `lead_routing_rules` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `lead_score_explanations` | `handle_updated_at` |  |
 | trg_lead_score_explanations_updated | BEFORE UPDATE | `lead_score_explanations` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `lead_scores` | `handle_updated_at` |  |
 | trg_lead_scores_history | AFTER INSERT OR UPDATE OF SCORE | `lead_scores` | `record_lead_score_history` |  |
 | update_lead_scores_updated_at | BEFORE UPDATE | `lead_scores` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `league_members` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `message_templates` | `handle_updated_at` |  |
 | update_message_templates_updated_at | BEFORE UPDATE | `message_templates` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `monthly_sales_summary` | `handle_updated_at` |  |
 | check_mood_value | BEFORE INSERT OR UPDATE | `mood_entries` | `validate_mood_value` |  |
-| set_updated_at | BEFORE UPDATE | `mql_qualifications` | `handle_updated_at` |  |
 | update_mql_qualifications_updated_at | BEFORE UPDATE | `mql_qualifications` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `notification_preferences` | `handle_updated_at` |  |
 | update_notification_preferences_updated_at | BEFORE UPDATE | `notification_preferences` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `objection_library` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `objections_library` | `handle_updated_at` |  |
 | update_objections_library_updated_at | BEFORE UPDATE | `objections_library` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `onboarding_journeys` | `handle_updated_at` |  |
 | trg_onb_journeys_uat | BEFORE UPDATE | `onboarding_journeys` | `update_updated_at_column` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `orders` | `audit_log_row_change` |  |
 | set_updated_at | BEFORE UPDATE | `orders` | `handle_updated_at` |  |
 | trg_log_order_creation | AFTER INSERT | `orders` | `log_order_creation` |  |
 | trg_log_order_status_change | BEFORE UPDATE OF STATUS | `orders` | `log_order_status_change` |  |
-| set_updated_at | BEFORE UPDATE | `outbound_messages` | `handle_updated_at` |  |
 | trg_outbound_messages_updated_at | BEFORE UPDATE | `outbound_messages` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `password_reset_requests` | `handle_updated_at` |  |
 | update_password_reset_requests_updated_at | BEFORE UPDATE | `password_reset_requests` | `update_updated_at_column` |  |
 | update_performance_bets_updated_at | BEFORE UPDATE | `performance_bets` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `person_intelligence` | `handle_updated_at` |  |
 | update_person_intelligence_updated_at | BEFORE UPDATE | `person_intelligence` | `update_updated_at_column` |  |
 | trg_pab_updated_at | BEFORE UPDATE | `personal_assistant_briefings` | `update_updated_at_column` |  |
 | trg_pa_nudges_protect | BEFORE UPDATE | `personal_assistant_nudges` | `protect_pa_nudge_content` |  |
 | trg_pa_nudges_updated_at | BEFORE UPDATE | `personal_assistant_nudges` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `pipelines` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `playbooks` | `handle_updated_at` |  |
 | update_playbooks_updated_at | BEFORE UPDATE | `playbooks` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `portfolio_settings` | `handle_updated_at` |  |
 | update_portfolio_settings_updated_at | BEFORE UPDATE | `portfolio_settings` | `update_updated_at_column` |  |
 | audit_soft_delete_products | AFTER UPDATE | `products` | `log_soft_delete` |  |
-| set_updated_at | BEFORE UPDATE | `products` | `handle_updated_at` |  |
 | update_products_updated_at | BEFORE UPDATE | `products` | `update_updated_at_column` |  |
 | set_updated_at | BEFORE UPDATE | `progressive_goals` | `handle_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `prospect_cadences` | `handle_updated_at` |  |
 | trg_generate_cadence_tasks | AFTER INSERT | `prospect_cadences` | `generate_cadence_tasks` |  |
 | update_prospect_cadences_updated_at | BEFORE UPDATE | `prospect_cadences` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `push_subscriptions` | `handle_updated_at` |  |
 | update_push_subscriptions_updated_at | BEFORE UPDATE | `push_subscriptions` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `qbr_schedule` | `handle_updated_at` |  |
 | trg_qbr_schedule_uat | BEFORE UPDATE | `qbr_schedule` | `update_updated_at_column` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `quotes` | `audit_log_row_change` |  |
 | bump_version | BEFORE UPDATE | `quotes` | `bump_row_version` |  |
-| set_updated_at | BEFORE UPDATE | `quotes` | `handle_updated_at` |  |
 | trg_auto_enroll_quote_cadence | AFTER INSERT OR UPDATE OF STATUS | `quotes` | `auto_enroll_quote_cadence` |  |
 | trg_award_xp_on_quote_approved_via_cadence | AFTER UPDATE | `quotes` | `award_xp_on_quote_approved_via_cadence` |  |
 | trg_convert_quote_to_order | AFTER INSERT OR UPDATE OF STATUS | `quotes` | `convert_quote_to_order` |  |
@@ -883,31 +824,21 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_normalize_quotes_inbound | BEFORE INSERT OR UPDATE | `quotes_inbound` | `fn_normalize_quotes_inbound` |  |
 | trg_quotes_inbound_ordering_guard | BEFORE INSERT OR UPDATE | `quotes_inbound` | `fn_quotes_inbound_ordering_guard` |  |
 | trg_quotes_inbound_updated_at | BEFORE UPDATE | `quotes_inbound` | `set_quotes_inbound_updated_at` |  |
-| set_updated_at | BEFORE UPDATE | `race_cars` | `handle_updated_at` |  |
 | trg_race_cars_guard_counters | BEFORE INSERT OR UPDATE | `race_cars` | `race_cars_guard_counters` |  |
 | trg_race_cars_updated | BEFORE UPDATE | `race_cars` | `update_updated_at_column` |  |
 | validate_race_event_trigger | BEFORE INSERT | `race_events` | `validate_race_event` |  |
-| set_updated_at | BEFORE UPDATE | `race_rivalries_persistent` | `handle_updated_at` |  |
 | update_race_rivalries_persistent_updated_at | BEFORE UPDATE | `race_rivalries_persistent` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `race_seasons` | `handle_updated_at` |  |
 | trg_race_seasons_updated | BEFORE UPDATE | `race_seasons` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `race_teams` | `handle_updated_at` |  |
 | update_race_teams_updated_at | BEFORE UPDATE | `race_teams` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `race_user_preferences` | `handle_updated_at` |  |
 | trg_race_user_preferences_updated_at | BEFORE UPDATE | `race_user_preferences` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `rate_limit_settings` | `handle_updated_at` |  |
 | update_rate_limit_settings_updated_at | BEFORE UPDATE | `rate_limit_settings` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `renewals` | `handle_updated_at` |  |
 | trg_renewals_uat | BEFORE UPDATE | `renewals` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `report_schedules` | `handle_updated_at` |  |
 | update_report_schedules_updated_at | BEFORE UPDATE | `report_schedules` | `update_updated_at_column` |  |
-| set_updated_at | BEFORE UPDATE | `revenue_forecasts` | `handle_updated_at` |  |
 | trg_forecast_cache_invalidate | AFTER UPDATE | `revenue_forecasts` | `trg_invalidate_forecast_narrative_cache` |  |
 | update_revenue_forecasts_updated_at | BEFORE UPDATE | `revenue_forecasts` | `update_updated_at_column` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `sales` | `audit_log_row_change` |  |
 | bump_version | BEFORE UPDATE | `sales` | `bump_row_version` |  |
 | refresh_monthly_summary_on_sale | AFTER INSERT OR DELETE OR UPDATE | `sales` | `trigger_refresh_monthly_summary` |  |
-| set_updated_at | BEFORE UPDATE | `sales` | `handle_updated_at` |  |
 | tr_auto_followup_on_sale | AFTER UPDATE | `sales` | `auto_create_sale_followup` |  |
 | tr_handle_sale_commissions | AFTER INSERT OR UPDATE | `sales` | `handle_sale_commissions` |  |
 | tr_handle_stock_on_sale | AFTER UPDATE | `sales` | `handle_stock_management` |  |
@@ -923,14 +854,81 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | tr_update_client_total_value | AFTER INSERT OR DELETE OR UPDATE | `sales` | `handle_client_ltv_update` |  |
 | tr_update_client_value | AFTER INSERT OR DELETE OR UPDATE | `sales` | `update_client_total_value` |  |
 | tr_update_product_stock | AFTER INSERT OR UPDATE | `sales` | `update_product_stock` |  |
-| … +112 linhas — lista completa em `context.json` | | | | |
+| tr_victory_sale | AFTER UPDATE | `sales` | `auto_victory_post` | `(old.deal_status IS DISTINCT FROM new.deal_status)` |
+| trg_auto_create_commission | AFTER INSERT OR UPDATE OF STATUS | `sales` | `auto_create_commission` |  |
+| trg_auto_enroll_on_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `auto_enroll_in_cadence` |  |
+| trg_auto_forecast_category | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `auto_set_forecast_category` |  |
+| trg_auto_link_sale_to_account | BEFORE INSERT OR UPDATE OF CLIENT_NAME | `sales` | `auto_link_sale_to_account` |  |
+| trg_deal_stage_history | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_deal_stage_history` |  |
+| trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `sales` | `enforce_status_transition` |  |
+| trg_record_sale_stage_transition | AFTER INSERT OR UPDATE OF STATUS | `sales` | `record_sale_stage_transition` |  |
+| trg_refresh_ranking_on_sale_change | AFTER INSERT OR DELETE OR UPDATE | `sales` | `trg_refresh_ranking_on_sale` |  |
+| trg_sales_stamp_closed_at | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `trg_sales_stamp_closed_at` |  |
+| update_bets_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_performance_bets` |  |
+| update_sales_updated_at | BEFORE UPDATE | `sales` | `update_updated_at_column` |  |
+| update_territories_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_territories` |  |
+| tr_notify_battle_victory | AFTER UPDATE | `sales_battles` | `fn_notify_victory` | `(new.status = 'completed'::text)` |
+| on_asset_ai_activation | AFTER UPDATE OF VIEW_COUNT | `sales_enablement_assets` | `notify_asset_ai_status` |  |
+| trg_sea_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `sales_streaks` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `sales_territories` | `handle_updated_at` |  |
+| update_salespeople_updated_at | BEFORE UPDATE | `salespeople` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `salesperson_commission_configs` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `salesperson_custom_field_values` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `salesperson_leagues` | `handle_updated_at` |  |
+| update_salesperson_preferences_updated_at | BEFORE UPDATE | `salesperson_preferences` | `update_updated_at_column` |  |
+| update_salesperson_xp_updated_at | BEFORE UPDATE | `salesperson_xp` | `update_updated_at_column` |  |
+| ensure_single_default_filter_trigger | BEFORE INSERT OR UPDATE | `saved_filters` | `ensure_single_default_filter` |  |
+| trigger_saved_filters_updated_at | BEFORE UPDATE | `saved_filters` | `update_saved_filters_updated_at` |  |
+| trigger_single_default_filter | BEFORE INSERT OR UPDATE OF IS_DEFAULT | `saved_filters` | `ensure_single_default_filter` | `(new.is_default = true)` |
+| update_saved_filters_updated_at | BEFORE UPDATE | `saved_filters` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `scheduled_reports` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `sdr_alert_configs` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `sdr_performance_settings` | `handle_updated_at` |  |
+| update_security_alert_settings_updated_at | BEFORE UPDATE | `security_alert_settings` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `semantic_index` | `handle_updated_at` |  |
+| trg_seq_enrollments_updated_at | BEFORE UPDATE | `sequence_enrollments` | `update_updated_at_column` |  |
+| trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
+| update_skill_assessments_updated_at | BEFORE UPDATE | `skill_assessments` | `update_updated_at_column` |  |
+| update_skill_tracks_updated_at | BEFORE UPDATE | `skill_development_tracks` | `update_updated_at_column` |  |
+| trg_sla_policies_updated | BEFORE UPDATE | `sla_policies` | `update_updated_at_column` |  |
+| trg_sla_violations_updated | BEFORE UPDATE | `sla_violations` | `update_updated_at_column` |  |
+| trg_squads_updated_at | BEFORE UPDATE | `squads` | `update_updated_at_column` |  |
+| update_stage_bottleneck_insights_updated_at | BEFORE UPDATE | `stage_bottleneck_insights` | `update_updated_at_column` |  |
+| update_stage_conversion_metrics_updated_at | BEFORE UPDATE | `stage_conversion_metrics` | `update_updated_at_column` |  |
+| trg_stage_inactivity_rules_updated | BEFORE UPDATE | `stage_inactivity_rules` | `update_updated_at_column` |  |
+| trg_svb_updated_at | BEFORE UPDATE | `stage_velocity_baselines` | `update_updated_at_column` |  |
+| update_supplier_orders_updated_at | BEFORE UPDATE | `supplier_orders` | `update_updated_at_column` |  |
+| trigger_record_price_history | AFTER UPDATE | `supplier_products` | `record_price_history` |  |
+| update_supplier_products_updated_at | BEFORE UPDATE | `supplier_products` | `update_updated_at_column` |  |
+| audit_soft_delete_suppliers | AFTER UPDATE | `suppliers` | `log_soft_delete` |  |
+| update_suppliers_updated_at | BEFORE UPDATE | `suppliers` | `update_updated_at_column` |  |
+| trg_support_tickets_uat | BEFORE UPDATE | `support_tickets` | `update_updated_at_column` |  |
+| trg_task_assignments_updated | BEFORE UPDATE | `task_assignments` | `update_updated_at_column` |  |
+| trg_task_catalog_updated | BEFORE UPDATE | `task_catalog` | `update_updated_at_column` |  |
+| audit_tasks_changes | AFTER UPDATE | `tasks` | `handle_audit_logging` |  |
+| update_tasks_updated_at | BEFORE UPDATE | `tasks` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `team_custom_fields` | `handle_updated_at` |  |
+| audit_soft_delete_teams | AFTER UPDATE | `teams` | `log_soft_delete` |  |
+| update_teams_updated_at | BEFORE UPDATE | `teams` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `territories` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `user_2fa` | `handle_updated_at` |  |
+| user_2fa_updated_at | BEFORE UPDATE | `user_2fa` | `update_2fa_updated_at` |  |
+| user_app_settings_touch_updated_at | BEFORE UPDATE | `user_app_settings` | `update_updated_at_column` |  |
+| update_mfa_settings_updated_at | BEFORE UPDATE | `user_mfa_settings` | `update_updated_at_column` |  |
+| audit_business_changes | AFTER DELETE OR UPDATE | `user_roles` | `audit_log_row_change` |  |
+| trg_audit_user_roles | AFTER INSERT OR DELETE OR UPDATE | `user_roles` | `audit_user_roles_change` |  |
+| update_user_roles_updated_at | BEFORE UPDATE | `user_roles` | `update_updated_at_column` |  |
+| set_updated_at | BEFORE UPDATE | `user_winloss_preferences` | `handle_updated_at` |  |
+| set_updated_at | BEFORE UPDATE | `v4_callback_dead_letters` | `handle_updated_at` |  |
+| v4_callback_metrics_updated_at | BEFORE UPDATE | `v4_callback_metrics` | `update_updated_at_column` |  |
+| set_updated_at_webhook_allowed_domains | BEFORE UPDATE | `webhook_allowed_domains` | `update_updated_at_column` |  |
+| … +12 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
 | Função | Mensagem | Origem |
 |---|---|---|
-| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/migrations/20261124160000_timeout_por_funcao_no_dispatcher.sql` |
-| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/migrations/20261124160000_timeout_por_funcao_no_dispatcher.sql` |
 | `aplicar_decisao_credito` | decisao_invalida | `supabase/migrations/20261128130000_analise_credito_primeira_venda.sql` |
 | `register_voice_recording_consent` | nao_autenticado | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
 | `register_voice_recording_consent` | sem_permissao_para_registrar_consentimento | `supabase/migrations/20261202073000_consentimento_de_gravacao_pelo_dialer.sql` |
@@ -946,6 +944,15 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin_settle_performance_bets` | Apenas admin pode liquidar apostas | `supabase/migrations/20261216051502_liquidacao_de_apostas_admin.sql` |
 | `capture_salesperson_telemetry` | Sem permissão para capturar telemetria | `supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql` |
 | `refresh_cadence_advanced_stats` | Sem permissão para atualizar estatísticas de cadência | `supabase/migrations/20261216100000_produtores_telemetria_e_stats_de_cadencia.sql` |
+| `decide_approval_request` | not_authenticated | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
+| `decide_approval_request` | not_authorized | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
+| `decide_approval_request` | invalid_decision: % | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
+| `decide_approval_request` | request_not_found | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
+| `decide_approval_request` | request_not_pending: % | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
+| `decide_approval_request` | workflow_not_found | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
+| `decide_approval_request` | already_decided | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
+| `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql` |
+| `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql` |
 | `compute_cohort_retention` | Cohort não encontrado ou sem permissão | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
@@ -1233,8 +1240,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `deal_velocity_alerts` | `current_stage` | **livre (sem enum/CHECK)** |  |
 | `deal_velocity_alerts` | `hours_in_stage` | **livre (sem enum/CHECK)** | `0` |
 | `win_loss_analyses` | `lost_stage` | **livre (sem enum/CHECK)** |  |
-| `win_calibration_buckets` | `stage` | **livre (sem enum/CHECK)** |  |
-| `win_probability_deal_calibrations` | `stage` | **livre (sem enum/CHECK)** |  |
 | `coaching_sessions` | `status` | **livre (sem enum/CHECK)** | `scheduled` |
 | `task_assignments` | `status` | `pending`, `in_progress`, `submitted`, `approved`, `rejected` | `pending` |
 | `winloss_webhook_subscriptions` | `last_status` | **livre (sem enum/CHECK)** |  |
@@ -1256,10 +1261,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `cadence_outcome_rules` | `to_stage` | **livre (sem enum/CHECK)** |  |
 | `duplicate_block_logs` | `status` | **livre (sem enum/CHECK)** | `Blocked` |
 | `integration_logs` | `status` | **livre (sem enum/CHECK)** |  |
-| `mql_qualifications` | `qualification_status` | **livre (sem enum/CHECK)** | `pending` |
 | `lead_churn_risk` | `status` | **livre (sem enum/CHECK)** | `active` |
 | `sale_notifications_audit` | `status` | **livre (sem enum/CHECK)** | `sent` |
-| `enriched_company_intelligence` | `funding_stage` | **livre (sem enum/CHECK)** |  |
 | `cs_tickets` | `status` | **livre (sem enum/CHECK)** | `open` |
 | `client_renewals` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `whatsapp_conversations` | `status` | **livre (sem enum/CHECK)** |  |
@@ -1285,6 +1288,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `winloss_webhook_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 | `webhook_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
 | `sales_outbox` | `status` | `dead`, `delivered`, `pending`, `processing` | `pending` |
+| `enriched_company_intelligence` | `funding_stage` | **livre (sem enum/CHECK)** |  |
+| `mql_qualifications` | `qualification_status` | **livre (sem enum/CHECK)** | `pending` |
+| `win_calibration_buckets` | `stage` | **livre (sem enum/CHECK)** |  |
+| `win_probability_deal_calibrations` | `stage` | **livre (sem enum/CHECK)** |  |
 
 ### E.2 Mapas de transição declarados no código
 
@@ -1508,7 +1515,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `ahead` | compara | `src/components/race/GhostStatusBadge.tsx` |
 | `status` | `all` | compara, escreve | `src/components/sdr/RecentProspects.tsx`<br>`src/components/sdr/SDRAdvancedFilters.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/sequences/useSendTimeOptimization.ts`<br>`src/hooks/useCriticalMoments.ts`<br>… +3 |
 | `status` | `analyzing` | escreve | `supabase/functions/analyze-call/index.ts` |
-| `status` | `approved` | compara, escreve, filtra | `src/components/quotes/QuoteCard.tsx`<br>`src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/cadences/useQuoteCadenceComparison.ts`<br>`src/hooks/cadences/useQuoteCadenceConversion.ts`<br>`src/hooks/cadences/useQuoteCadences.ts`<br>… +7 |
+| `status` | `approved` | compara, escreve, filtra | `src/components/quotes/QuoteCard.tsx`<br>`src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`src/hooks/cadences/useQuoteCadenceComparison.ts`<br>`src/hooks/cadences/useQuoteCadenceConversion.ts`<br>… +8 |
 | `status` | `aprovado` | compara | `src/components/orders/orderHelpers.ts` |
 | `status` | `archived` | compara, escreve | `src/components/win-loss/ReplayStatusByIdPanel.tsx`<br>`src/hooks/win-loss/useWebhookDeadLetters.ts` |
 | `status` | `at_risk` | compara | `src/pages/AccountBasedSelling.tsx`<br>`supabase/functions/customer-success-360/index.ts` |
@@ -1547,7 +1554,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `executing` | escreve | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | `status` | `exhausted` | compara | `src/hooks/admin/useV4Callbacks.ts`<br>`src/hooks/email/failedDraftsHelpers.ts` |
 | `status` | `exited` | compara | `src/components/sequences/sequenceHelpers.ts` |
-| `status` | `expired` | compara, escreve | `src/components/security/PasswordResetApproval.tsx`<br>`supabase/functions/check-quote-expiration/index.ts`<br>`supabase/functions/send-password-reset/index.ts` |
+| `status` | `expired` | compara, escreve | `src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`supabase/functions/check-quote-expiration/index.ts`<br>`supabase/functions/send-password-reset/index.ts` |
 | `status` | `external_quote_id_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `fail` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts` |
 | `status` | `failed` | compara, escreve | `src/components/conversational/TranscribeButton.tsx`<br>`src/components/engagement/SendTime/ScheduledSendsPanel.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/reporting/ReportSchedulesPanel.tsx`<br>`src/components/reporting/ScheduledReportRunsDrawer.tsx`<br>… +20 |
@@ -1697,7 +1704,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | PeriodFilter | week \| month \| quarter | `src/components/vendedores/PeriodFilter.tsx` |
 | SalespersonRole | sdr \| closer \| hybrid | `src/components/vendedores/SalespersonForm.tsx` |
 | DeployEnv | production \| preview \| development \| local | `src/config/deployEnv.ts` |
-| SaleStatus | pending \| lead \| prospecting \| qualified \| proposal \| negotiation \| completed \| won \| closed \| lost \| cancelled \| open | `src/constants/index.ts` |
+| SaleStatus | pending \| lead \| prospecting \| qualified \| proposal \| negotiation \| completed \| won \| closed \| lost \| cancelled \| archived \| open | `src/constants/index.ts` |
 | WON_SALE_STATUSES | 'completed', 'won', 'closed' | `src/constants/index.ts` |
 | LOST_SALE_STATUSES | 'lost', 'cancelled' | `src/constants/index.ts` |
 | OPEN_SALE_STATUSES | 'lead', 'prospecting', 'qualified', 'proposal', 'negotiation', 'pending', | `src/constants/index.ts` |
@@ -1721,7 +1728,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Channel | whatsapp \| email \| linkedin \| sms \| phone | `src/hooks/useMultichannel.ts` |
 | NotificationCategory | general \| sales \| goals \| gamification \| security \| system \| team \| ai \| approval \| commission | `src/hooks/useNotifications.ts` |
 | NotificationPriority | low \| medium \| high \| critical | `src/hooks/useNotifications.ts` |
-| PipelineStageId | lead \| qualified \| proposal \| negotiation \| won \| lost \| closed | `src/hooks/usePipeline.ts` |
+| PipelineStageId | lead \| qualified \| proposal \| negotiation \| won \| lost \| archived | `src/hooks/usePipeline.ts` |
 | CoverageHealth | critical \| weak \| healthy \| strong | `src/hooks/usePipelineCoverage.ts` |
 | PricingHealth | excellent \| healthy \| warning \| critical | `src/hooks/usePricingIntelligence.ts` |
 | PUSH_CATEGORIES | 'sdr_alerts', 'security', 'milestones', 'streaks', 'urgent_tasks', | `src/hooks/usePushPreferences.ts` |
@@ -3986,7 +3993,7 @@ _nenhum item encontrado_
 | `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
-| … +191 linhas — lista completa em `context.json` | |
+| … +192 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4598,7 +4605,7 @@ _nenhum item encontrado_
 |  className= | `src/components/security/Legacy2FACard.tsx` |
 | ; import { Skeleton } from  | `src/components/security/MFASetup.tsx` |
 | Código deve ter 6 dígitos | `src/components/security/MFASetup.tsx` |
-| … +867 linhas — lista completa em `context.json` | |
+| … +868 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4712,7 +4719,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 
-## K. Testes como especificação (3783 testes em 508 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3790 testes em 508 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4791,6 +4798,7 @@ _nenhum item encontrado_
 | `src/components/sales/cadence/CadenceTemplateManager.test.tsx` | 12 | CadenceTemplateManager (message_templates) · mostra estado vazio sem template fictício · mostra erro com opção de tentar novamente · lista os templates reais do banco … |
 | `src/hooks/useUnsavedDialogGuard.test.ts` | 12 | useUnsavedDialogGuard · sem nada digitado, fecha direto e não pergunta · com dado digitado, clique fora NÃO fecha o diálogo · sem dado digitado, clique fora fecha normalmente (comportamento do Radix) … |
 | `src/hooks/useUserRoles.test.ts` | 12 | pickHighestRole · o papel desconhecido do caso vem antes de admin na ordenacao · escolhe admin entre admin e salesperson · ignora papel fora da lista conhecida que viria antes de admin no alfabeto … |
+| `src/hooks/admin/useApprovalWorkflows.test.tsx` | 12 | CRUD de workflows de aprovação · atualiza os campos editáveis do workflow · ativa/desativa via is_active e falha quando RLS não altera nenhuma linha · exclui workflow sem solicitações vinculadas … |
 | `src/hooks/race/checkinStreak.test.ts` | 12 | calcularSequencia · conta dias seguidos terminando hoje · sem check-in hoje, segue viva contando de ontem · um dia perdido quebra a sequência … |
 | `src/hooks/voice/transcricaoNoServidor.test.ts` | 12 | base64DeBytes · codifica os bytes como base64 · formatoDeGravacaoSuportado · devolve o primeiro formato que o navegador aceita … |
 | `src/lib/cadenciaHorasUteis.test.ts` | 12 | rotuloDoPrazo · mostra horas úteis quando o passo tem prazo em horas · mantém  · prioridadeOuPadrao … |
@@ -5004,7 +5012,6 @@ _nenhum item encontrado_
 | `src/hooks/useDealProbability.test.tsx` | 5 | useDealProbability — origem do número (etapa 117) · marca a análise vinda do servidor como  · marca a heurística local como  · marca como  … |
 | `src/hooks/useInactiveDeals.test.tsx` | 5 | useInactiveDeals · começa carregando e expõe o vendedor real do deal para notificação · sinaliza erro quando a consulta de vendas falha (não mostra  · começa em loading e termina com os deals inativos reais … |
 | `src/hooks/useTerritories.test.ts` | 5 | mapearTerritorio · expoe territories.name como territory_name da tela · zera metrica nula em vez de renderizar null no cartao · territorio sem dono vira owner null e nao undefined … |
-| `src/hooks/admin/useApprovalWorkflows.test.tsx` | 5 | CRUD de workflows de aprovação · atualiza os campos editáveis do workflow · ativa/desativa via is_active e falha quando RLS não altera nenhuma linha · exclui workflow sem solicitações vinculadas … |
 | `src/hooks/automation/executeWorkflowActions.test.ts` | 5 | execute-workflow — log_activity · usa um outcome que existe no enum activity_outcome · grava o salespeople.id recebido e um activity_type válido · execute-workflow — create_task … |
 | `src/hooks/conversational/useCompetitorMarketIntel.test.tsx` | 5 | useCompetitorMarketIntel · combina registro, contagem de menções e battle card, ordenando por menções · mutations de concorrente · salvar concorrente invalida também a Market Intel … |
 | `src/hooks/dialer/usePowerDialer.test.tsx` | 5 | usePowerDialer — editar e excluir fila · atualiza nome, estratégia e filtro da fila e invalida a lista · acusa erro quando o RLS não deixa alterar a fila (0 linhas) · exclui a fila e invalida a lista … |
@@ -5297,6 +5304,7 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261208460000_crons_customer_success.sql` |
 | `notify` | `supabase/migrations/20261208530000_webhook_outbox_generico.sql` |
 | `notify` | `supabase/migrations/20261209015000_allowlist_de_cron_vira_tabela.sql` |
+| `notify_sale_completion` | `supabase/migrations/20261219110000_award_bonus_valida_trigger_condition_no_servidor.sql` |
 | `notify` | `tests/migrations/canonical_hardening_contract_test.ts` |
 
 ## N. Regras citadas em comentários do código
@@ -5444,6 +5452,7 @@ _nenhum item encontrado_
 | e-mail — a resposta tardia da primeira não pode sobrescrever a segunda). | `src/hooks/useLoginRateLimiter.ts` |
 | Falha de fetch não pode parecer "MFA inativo" — expõe o erro. | `src/hooks/useMFA.ts` |
 | * Negócio que acabou de ir para "Perdido" e ainda não tem motivo. | `src/hooks/useMotivoDePerda.ts` |
+| Bitrix24 — e disparava comissão/XP/probabilidade de fechamento ao arquivar. | `src/hooks/usePipeline.ts` |
 | QueryClient global nao pode servir dados da sessao anterior. | `src/hooks/usePipelineVelocity.ts` |
 | verde "Configuração salva com sucesso" com a regra da empresa | `src/hooks/usePortfolioSettings.ts` |
 | Request notification permission | `src/hooks/usePushNotifications.ts` |
@@ -5472,6 +5481,7 @@ _nenhum item encontrado_
 | verifyOtp falhando não pode ser tratado como login bem-sucedido. | `src/hooks/useWebAuthn.ts` |
 | * Antes da migration 20261208210000 os nove eventos de negócio oferecidos na | `src/hooks/useWebhookOutbox.ts` |
 | zeros: uma falha de permissao ou de rede aparecia na tela como 'semana sem | `src/hooks/useWeeklyComparison.ts` |
+| regra em si vive no banco (decide_approval_request), não aqui. | `src/hooks/admin/useApprovalWorkflows.ts` |
 | * Lançado quando o fluxo tem solicitações vinculadas e não pode ser excluído. */ | `src/hooks/admin/useApprovalWorkflows.ts` |
 | * Fila da análise de crédito da primeira venda (regra da #761). | `src/hooks/admin/useCreditAnalysis.ts` |
 | `forbidden`. GRANT EXECUTE para `authenticated` (linha 298). | `src/hooks/admin/useJsonbPiiScan.ts` |
@@ -5601,6 +5611,4 @@ _nenhum item encontrado_
 | * `breakdown.matched_pattern_type` must equal one of these. */ | `src/lib/winloss/atRiskFixtures.ts` |
 | * Each substring must appear in at least one of `result.reasons` (case-insensitive). */ | `src/lib/winloss/atRiskFixtures.ts` |
 | * Substring(s) that must appear in `result.suggested_action` (case-insensitive). | `src/lib/winloss/atRiskFixtures.ts` |
-| - `string`: substring must appear. | `src/lib/winloss/atRiskFixtures.ts` |
-| - `string[]`: OR semantics — at least one substring must appear. | `src/lib/winloss/atRiskFixtures.ts` |
-| … +427 linhas — lista completa em `context.json` | |
+| … +430 linhas — lista completa em `context.json` | |
