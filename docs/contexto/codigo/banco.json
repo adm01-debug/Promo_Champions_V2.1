@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 828,
+ "migrations": 830,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -327,6 +327,7 @@
   "create_activities_from_action_items",
   "create_agent_run",
   "create_version",
+  "create_winloss_webhook_subscription",
   "data_subject_requests_guard_payload",
   "decide_approval_request",
   "declare_step_winner",
@@ -49840,6 +49841,11 @@
   },
   {
    "nome": "create_agent_run",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "create_winloss_webhook_subscription",
    "definida": true,
    "usada_em": 1
   },

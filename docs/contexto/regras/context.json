@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ad16d6487f26adc8f968ad6a87632f5c403dcf48",
+  "sha": "b4187d0e0b2a5063b96885be6ddd42de6ddd6d2f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-11 17:38 UTC",
-  "files_total": 4485,
-  "code_files": 4093,
-  "code_lines": 579741
+  "generated_at": "2026-12-11 17:57 UTC",
+  "files_total": 4487,
+  "code_files": 4095,
+  "code_lines": 579860
  },
  "version": "1.3.2",
- "facts_hash": "a5f4404d1ae6f21c",
+ "facts_hash": "00ed4e85d26708b9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -426,7 +426,7 @@
   "languages": {
    ".tsx": 1675,
    ".ts": 1469,
-   ".sql": 858,
+   ".sql": 860,
    ".mjs": 80,
    ".js": 6,
    ".py": 6,
@@ -53853,6 +53853,24 @@
      "commissions"
     ]
    },
+   "create_winloss_webhook_subscription": {
+    "args": "p_url text, p_events text[]",
+    "returns": "TABLE(id uuid, secret text)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_secret text; v_id uuid; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '42501'; END IF; IF NOT has_role(v_uid, 'admin'::app_role) THEN RAISE EXCEPTION 'Apenas administradores podem criar webhooks.' USING ERRCODE = '42501'; END IF; IF p_url IS NULL OR p_url !~ '^https?://' THEN RAISE EXCEPTION 'URL inválida.' USING ERRCODE = '22023'; END IF; v_secret := encode(gen_random_bytes(32), 'hex'); INSERT INTO public.winloss_webhook_subscriptions (url, events, secret, created_by) VALUES ( p_url, coalesce(p_events, ARRAY['critical_pattern', 'anomaly', 'perf_drop']), v_secret, v_uid ) RETURNING winloss_webhook_subscriptions.id INTO v_i …",
+    "raises": [
+     "Not authenticated",
+     "Apenas administradores podem criar webhooks.",
+     "URL inválida."
+    ],
+    "tables": [
+     "v_id",
+     "winloss_webhook_subscriptions"
+    ]
+   },
    "aggregate_sales_stats": {
     "args": "user_id uuid, start_date date, end_date date",
     "returns": "TABLE(total_deals integer, total_value numeric, won_deals integer, won_value numeric, win_rate numeric)",
@@ -69682,6 +69700,8 @@
    "supabase/migrations/20261219320000_drop_tabelas_orfas_classificadas.sql",
    "supabase/migrations/20261219330000_maintenance_log_grava_falha.sql",
    "supabase/migrations/20261219340000_trigger_updated_at_11_tabelas_sem_gatilho.sql",
+   "supabase/migrations/20261219350000_unifica_retencao_dedupe_webhook.sql",
+   "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
@@ -76796,6 +76816,22 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_winloss_webhook_subscription",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_winloss_webhook_subscription",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
    },
    {
     "kind": "grant",
@@ -95952,6 +95988,21 @@
     "src": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql"
    },
    {
+    "function": "create_winloss_webhook_subscription",
+    "msg": "Not authenticated",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
+    "function": "create_winloss_webhook_subscription",
+    "msg": "Apenas administradores podem criar webhooks.",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
+    "function": "create_winloss_webhook_subscription",
+    "msg": "URL inválida.",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
     "function": "compute_cohort_retention",
     "msg": "Cohort não encontrado ou sem permissão",
     "src": "supabase/schema.sql"
@@ -99536,6 +99587,7 @@
     ],
     "rpc_transitive": [
      "calculate_deal_risk_score",
+     "create_winloss_webhook_subscription",
      "mark_entity_for_reindex"
     ],
     "deps_count": 220
@@ -100573,7 +100625,9 @@
      "winloss-webhook-replay",
      "winloss-webhook-replay-batch"
     ],
-    "rpc_transitive": [],
+    "rpc_transitive": [
+     "create_winloss_webhook_subscription"
+    ],
     "deps_count": 176
    }
   ],
@@ -112350,7 +112404,7 @@
   {
    "module": "src/hooks",
    "files": 724,
-   "lines": 85357,
+   "lines": 85365,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -113860,8 +113914,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 828,
-   "lines": 73702,
+   "files": 830,
+   "lines": 73813,
    "tables": [
     "user_permissions_cache"
    ],
@@ -119137,16 +119191,15 @@
      "supabase/functions/winloss-webhook-dispatcher/retry_persist_status_test.ts",
      "supabase/functions/winloss-webhook-health-monitor/index.ts"
     ],
-    "insert": [
-     "src/hooks/win-loss/useWebhookSubscriptions.ts",
-     "supabase/functions/winloss-webhook-dispatcher/retry_persist_status_test.ts"
-    ],
     "update": [
      "src/hooks/win-loss/useWebhookSubscriptions.ts",
      "supabase/functions/winloss-webhook-dispatcher/index.ts"
     ],
     "delete": [
      "src/hooks/win-loss/useWebhookSubscriptions.ts",
+     "supabase/functions/winloss-webhook-dispatcher/retry_persist_status_test.ts"
+    ],
+    "insert": [
      "supabase/functions/winloss-webhook-dispatcher/retry_persist_status_test.ts"
     ]
    },
@@ -121635,8 +121688,11 @@
    ],
    "winloss_webhook_subscriptions": [
     "active",
+    "created_at",
     "events",
     "id",
+    "last_dispatch_at",
+    "last_status",
     "rate_limit_per_minute",
     "secret",
     "url"
@@ -122773,6 +122829,9 @@
    ],
    "create_agent_run": [
     "supabase/functions/ai-agent-orchestrator/index.ts"
+   ],
+   "create_winloss_webhook_subscription": [
+    "src/hooks/win-loss/useWebhookSubscriptions.ts"
    ],
    "dashboard_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -129293,10 +129352,6 @@
     "msg": "Falha ao copiar"
    },
    {
-    "file": "src/hooks/win-loss/useWebhookSubscriptions.ts",
-    "msg": "Não autenticado"
-   },
-   {
     "file": "src/hooks/win-loss/useWebhookTimeline.ts",
     "msg": "Empty timeline response"
    },
@@ -131320,6 +131375,10 @@
    },
    {
     "file": "supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql",
     "value": "admin"
    }
   ],
@@ -207555,6 +207614,24 @@
      "commissions"
     ]
    },
+   "create_winloss_webhook_subscription": {
+    "args": "p_url text, p_events text[]",
+    "returns": "TABLE(id uuid, secret text)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_secret text; v_id uuid; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '42501'; END IF; IF NOT has_role(v_uid, 'admin'::app_role) THEN RAISE EXCEPTION 'Apenas administradores podem criar webhooks.' USING ERRCODE = '42501'; END IF; IF p_url IS NULL OR p_url !~ '^https?://' THEN RAISE EXCEPTION 'URL inválida.' USING ERRCODE = '22023'; END IF; v_secret := encode(gen_random_bytes(32), 'hex'); INSERT INTO public.winloss_webhook_subscriptions (url, events, secret, created_by) VALUES ( p_url, coalesce(p_events, ARRAY['critical_pattern', 'anomaly', 'perf_drop']), v_secret, v_uid ) RETURNING winloss_webhook_subscriptions.id INTO v_i …",
+    "raises": [
+     "Not authenticated",
+     "Apenas administradores podem criar webhooks.",
+     "URL inválida."
+    ],
+    "tables": [
+     "v_id",
+     "winloss_webhook_subscriptions"
+    ]
+   },
    "aggregate_sales_stats": {
     "args": "user_id uuid, start_date date, end_date date",
     "returns": "TABLE(total_deals integer, total_value numeric, won_deals integer, won_value numeric, win_rate numeric)",
@@ -207987,6 +208064,21 @@
     "function": "post_internal_edge_job",
     "msg": "internal_edge_job_base_url_must_be_https",
     "src": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql"
+   },
+   {
+    "function": "create_winloss_webhook_subscription",
+    "msg": "Not authenticated",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
+    "function": "create_winloss_webhook_subscription",
+    "msg": "Apenas administradores podem criar webhooks.",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
+    "function": "create_winloss_webhook_subscription",
+    "msg": "URL inválida.",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
    },
    {
     "function": "compute_cohort_retention",
@@ -220917,6 +221009,7 @@
    "count_reset_requests_24h",
    "create_activities_from_action_items",
    "create_agent_run",
+   "create_winloss_webhook_subscription",
    "data_subject_requests_guard_payload",
    "decide_approval_request",
    "declare_step_winner",
@@ -227863,6 +227956,22 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_winloss_webhook_subscription",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_winloss_webhook_subscription",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
    },
    {
     "kind": "grant",
@@ -301965,7 +302074,7 @@
   },
   "src/hooks/win-loss/useWebhookSubscriptions.ts": {
    "path": "src/hooks/win-loss/useWebhookSubscriptions.ts",
-   "lines": 85,
+   "lines": 93,
    "exports": [
     "function useWebhookSubscriptions"
    ],
@@ -301973,10 +302082,6 @@
     {
      "table": "winloss_webhook_subscriptions",
      "op": "select"
-    },
-    {
-     "table": "winloss_webhook_subscriptions",
-     "op": "insert"
     },
     {
      "table": "winloss_webhook_subscriptions",
@@ -301989,11 +302094,17 @@
    ],
    "table_cols": {
     "winloss_webhook_subscriptions": [
-     "id"
+     "active",
+     "created_at",
+     "events",
+     "id",
+     "last_dispatch_at",
+     "last_status",
+     "url"
     ]
    },
-   "errors": [
-    "Não autenticado"
+   "rpc": [
+    "create_winloss_webhook_subscription"
    ],
    "hooks": [
     "useWebhookSubscriptions"
@@ -335990,6 +336101,17 @@
    "path": "supabase/migrations/20261219340000_trigger_updated_at_11_tabelas_sem_gatilho.sql",
    "lines": 84
   },
+  "supabase/migrations/20261219350000_unifica_retencao_dedupe_webhook.sql": {
+   "path": "supabase/migrations/20261219350000_unifica_retencao_dedupe_webhook.sql",
+   "lines": 42
+  },
+  "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql": {
+   "path": "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql",
+   "lines": 69,
+   "role_checks": [
+    "admin"
+   ]
+  },
   "supabase/tests/auto_enroll_log_assertions.sql": {
    "path": "supabase/tests/auto_enroll_log_assertions.sql",
    "lines": 30,
@@ -338222,10 +338344,25 @@
   }
  },
  "git": {
-  "sha": "ad16d6487f26adc8f968ad6a87632f5c403dcf48",
+  "sha": "b4187d0e0b2a5063b96885be6ddd42de6ddd6d2f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b4187d0",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(db): renumera migrations das PRs #1214 e #1215 (colisao de versao) (#1231)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json",
+     "src/hooks/win-loss/useWebhookSubscriptions.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20261219350000_unifica_retencao_dedupe_webhook.sql",
+     "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql"
+    ]
+   },
    {
     "sha": "ad16d64",
     "date": "2026-12-11",
@@ -338561,34 +338698,28 @@
      "scripts/debt-report.mjs",
      "supabase/functions/README.md"
     ]
-   },
-   {
-    "sha": "b090373",
-    "date": "2026-12-09",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump eslint-plugin-react-refresh from 0.5.7 to 0.5.8 (#1115)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
-    "package.json",
+    "docs/qa/05-PROGRESSO.md",
     8
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
+    "package.json",
     7
    ],
    [
     "package-lock.json",
-    7
+    6
    ],
    [
     "scripts/automation.config.json",
     3
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
    ],
    [
     "src/integrations/supabase/contracts.test.ts",
@@ -338611,6 +338742,26 @@
     2
    ],
    [
+    "graphify-out/GRAPH_REPORT.md",
+    1
+   ],
+   [
+    "graphify-out/manifest.json",
+    1
+   ],
+   [
+    "src/hooks/win-loss/useWebhookSubscriptions.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261219350000_unifica_retencao_dedupe_webhook.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql",
+    1
+   ],
+   [
     "docs/RLS_MATRIX.md",
     1
    ],
@@ -338628,30 +338779,6 @@
    ],
    [
     "src/hooks/admin/useApprovalWorkflows.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/admin/useApprovalWorkflows.ts",
-    1
-   ],
-   [
-    "src/hooks/useCommissions.ts",
-    1
-   ],
-   [
-    "src/hooks/usePipeline.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/usePipeline.ts",
-    1
-   ],
-   [
-    "src/pages/AdminComissoes.tsx",
-    1
-   ],
-   [
-    "supabase/functions/cron-failure-alerter/index.test.ts",
     1
    ]
   ]

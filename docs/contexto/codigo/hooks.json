@@ -14434,12 +14434,14 @@
    "hooks_exportados": [
     "useWebhookSubscriptions"
    ],
-   "linhas": 85,
+   "linhas": 93,
    "dominio": "hooks/win-loss",
    "tabelas": [
     "winloss_webhook_subscriptions"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "create_winloss_webhook_subscription"
+   ],
    "edges": [],
    "hooks_internos": [
     "useMutation",

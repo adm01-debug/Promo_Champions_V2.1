@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ad16d6487f` · branch `main` · 2026-12-11 17:38 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b4187d0e0b` · branch `main` · 2026-12-11 17:57 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -953,6 +953,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `decide_approval_request` | already_decided | `supabase/migrations/20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql` |
 | `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql` |
 | `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/migrations/20261219310000_restaura_retry_do_trigger_internal_edge_job.sql` |
+| `create_winloss_webhook_subscription` | Not authenticated | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
+| `create_winloss_webhook_subscription` | Apenas administradores podem criar webhooks. | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
+| `create_winloss_webhook_subscription` | URL inválida. | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 | `compute_cohort_retention` | Cohort não encontrado ou sem permissão | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
@@ -4605,7 +4608,7 @@ _nenhum item encontrado_
 |  className= | `src/components/security/Legacy2FACard.tsx` |
 | ; import { Skeleton } from  | `src/components/security/MFASetup.tsx` |
 | Código deve ter 6 dígitos | `src/components/security/MFASetup.tsx` |
-| … +868 linhas — lista completa em `context.json` | |
+| … +867 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4718,6 +4721,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261027210000_r3_db_kpis_fixes.sql` |
 | `admin` | `supabase/migrations/20261208450000_quote_to_sale_audit_failure_visivel.sql` |
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
+| `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
 ## K. Testes como especificação (3790 testes em 508 arquivos — nomes completos em `context.json`)
 

@@ -2639,7 +2639,9 @@
     "winloss_webhook_alerts",
     "winloss_webhook_subscriptions"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "create_winloss_webhook_subscription"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -2761,6 +2763,7 @@
     "winloss_webhook_subscriptions"
    ],
    "rpcs": [
+    "create_winloss_webhook_subscription",
     "refresh_session",
     "validate_session"
    ],
@@ -6619,6 +6622,7 @@
    ],
    "rpcs": [
     "calculate_deal_risk_score",
+    "create_winloss_webhook_subscription",
     "mark_entity_for_reindex"
    ],
    "edges": [
@@ -13494,7 +13498,9 @@
     "winloss_webhook_replay_audit",
     "winloss_webhook_subscriptions"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "create_winloss_webhook_subscription"
+   ],
    "edges": [
     "analyze-win-loss",
     "detect-winloss-at-risk",

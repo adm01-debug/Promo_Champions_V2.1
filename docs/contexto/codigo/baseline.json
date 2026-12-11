@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ad16d6487f26adc8f968ad6a87632f5c403dcf48",
+  "commit": "b4187d0e0b2a5063b96885be6ddd42de6ddd6d2f",
   "branch": "main",
-  "data_commit": "2026-12-11T17:20:45Z",
+  "data_commit": "2026-12-11T17:56:18Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b4187d0",
+    "data": "2026-12-11",
+    "assunto": "fix(db): renumera migrations das PRs #1214 e #1215 (colisao de versao) (#1231)"
+   },
    {
     "sha": "ad16d64",
     "data": "2026-12-11",
@@ -126,14 +131,9 @@
     "sha": "66b1c5c",
     "data": "2026-12-09",
     "assunto": "docs: instrucoes dos agentes apontam para a equipe Vercel promo-brindes-2027 (#1177)"
-   },
-   {
-    "sha": "0a6fbd5",
-    "data": "2026-12-09",
-    "assunto": "chore(deps-dev): bump dependency-cruiser from 18.7.2 to 18.9.0 (#1119)"
    }
   ],
-  "arquivos_mudados_7d": 923,
+  "arquivos_mudados_7d": 928,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -141,11 +141,11 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 113
+    "mudancas": 111
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 104
+    "mudancas": 102
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -161,11 +161,11 @@
    },
    {
     "pasta": "src/hooks/win-loss",
-    "mudancas": 67
+    "mudancas": 68
    },
    {
     "pasta": "src/components/win-loss",
-    "mudancas": 66
+    "mudancas": 65
    },
    {
     "pasta": "src/hooks/race",
@@ -181,11 +181,11 @@
    },
    {
     "pasta": "src/components/deal-intelligence",
-    "mudancas": 53
+    "mudancas": 52
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 47
+    "mudancas": 46
    },
    {
     "pasta": "src/pages/admin",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "src/components/activities",
-    "mudancas": 39
+    "mudancas": 38
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "package.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4480,
+  "arquivos_total": 4482,
   "arquivos_codigo": 3235,
-  "linhas_codigo": 529447,
+  "linhas_codigo": 529462,
   "rotas": 183,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 572,
   "edge_functions": 182,
   "tabelas": 406,
-  "migrations": 828,
+  "migrations": 830,
   "cron_jobs": 67,
   "testes": 567,
   "workflows": 30,
@@ -636,11 +636,11 @@
   },
   "src/hooks": {
    "arquivos": 724,
-   "linhas": 85357
+   "linhas": 85365
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 27227
+   "linhas": 27234
   },
   "src/lib": {
    "arquivos": 127,
@@ -706,7 +706,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 26821
+   "linhas": 26828
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

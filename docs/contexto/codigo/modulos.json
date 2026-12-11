@@ -11029,7 +11029,9 @@
     "winloss_webhook_replay_invocations",
     "winloss_webhook_subscriptions"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "create_winloss_webhook_subscription"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -17796,7 +17798,7 @@
    "modulo": "hooks/win-loss",
    "arquivos": 56,
    "testes": 6,
-   "linhas": 5310,
+   "linhas": 5318,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17928,7 +17930,9 @@
     "winloss_webhook_replay_invocations",
     "winloss_webhook_subscriptions"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "create_winloss_webhook_subscription"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -17965,7 +17969,9 @@
      "winloss_webhook_replay_invocations",
      "winloss_webhook_subscriptions"
     ],
-    "rpcs": []
+    "rpcs": [
+     "create_winloss_webhook_subscription"
+    ]
    },
    "importado_por_outros_modulos": [
     "components/admin",
@@ -18036,7 +18042,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 26851,
+   "linhas": 26858,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -20867,6 +20873,7 @@
     "compute_pipeline_inspection",
     "compute_salesperson_retention_cohort",
     "create_activities_from_action_items",
+    "create_winloss_webhook_subscription",
     "decide_approval_request",
     "declare_step_winner",
     "disable_sms",
@@ -21549,6 +21556,7 @@
     "cleanup_old_records",
     "count_failed_login_attempts",
     "count_reset_requests_24h",
+    "create_winloss_webhook_subscription",
     "finalize_race_season",
     "fn_admin_cleanup_stale_logs",
     "fn_admin_cron_alert_breakdown",
@@ -23294,6 +23302,7 @@
     "count_failed_login_attempts",
     "count_reset_requests_24h",
     "create_activities_from_action_items",
+    "create_winloss_webhook_subscription",
     "decide_approval_request",
     "declare_step_winner",
     "disable_sms",
