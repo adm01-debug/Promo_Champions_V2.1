@@ -343,6 +343,22 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/deploy.yml, .github/workflows/pr-checks.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-f0537-check-migrations-test",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-migrations.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-migrations.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referência literal: .github/workflows/pr-checks.yml (node --test ... scripts/check-migrations.test.mjs). O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-a23b951e49b2b12d",
       "kind": "legacy",
       "files": [
