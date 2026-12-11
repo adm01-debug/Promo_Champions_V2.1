@@ -23,8 +23,16 @@
 //      '-- DELETE/TRUNCATE SEM WHERE: INTENCIONAL' em qualquer linha do
 //      arquivo.
 //
+//   8. (aviso, não bloqueia) PR que adiciona migration e não toca
+//      supabase/schema.sql gera ::warning::. schema.sql é a rede de segurança
+//      do schema (migrations não replayam — ver cabeçalho do arquivo) e
+//      envelhece sozinho se nada cobrar a regeneração. Fica aviso, não erro:
+//      a regeneração depende de introspecção do banco de produção, que não
+//      roda neste gate, e bloquear todo PR de migration até lá travaria toda
+//      a fila de PRs abertas que já adicionam migration sem tocar schema.sql.
+//
 // Renomeações (status R no diff) só validam o novo nome — não introduzem
-// SQL novo, então as regras 4-7 não se aplicam.
+// SQL novo, então as regras 4-8 não se aplicam.
 //
 // Uso:
 //   node scripts/check-migrations.mjs                  # invariantes do diretório
@@ -169,10 +177,21 @@ if (baseRef) {
       0n,
     );
 
+    // Regra 8 (aviso): schema.sql tocado em algum lugar deste mesmo diff
+    // (qualquer status — M, A, R —, não só nas migrations). O padrão evita
+    // casar outro caminho que só contenha "supabase/schema.sql" como trecho.
+    const SCHEMA_SQL_PATTERN = /(^|\t)supabase\/schema\.sql(\t|$)/m;
+    const schemaSqlTouched = SCHEMA_SQL_PATTERN.test(diff);
+    let addedMigration = null;
+
     for (const line of diff.split('\n')) {
       const [status, ...paths] = line.split('\t');
       const code = status[0];
       const target = code === 'R' ? paths[1] : paths[0];
+
+      if (code === 'A' && target.startsWith(`${MIGRATIONS_DIR}/`) && addedMigration === null) {
+        addedMigration = target;
+      }
 
       if (code === 'R' && target.startsWith(`${MIGRATIONS_DIR}/`)) {
         const name = target.slice(MIGRATIONS_DIR.length + 1);
@@ -226,6 +245,15 @@ if (baseRef) {
           fail(`${target}: contém literal proibido (${label})`);
         }
       }
+    }
+
+    if (addedMigration !== null && !schemaSqlTouched) {
+      warnings.push(
+        `${addedMigration}: adiciona migration e este PR não toca supabase/schema.sql — ` +
+          'schema.sql é a rede de segurança do schema (migrations não replayam) e fica ' +
+          'mais um passo desatualizado; regenere-o por introspecção do banco de produção ' +
+          'quando puder (Etapa 037, docs/qa/04-PLANO.md).',
+      );
     }
   }
 } else {
