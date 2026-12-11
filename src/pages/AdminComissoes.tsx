@@ -42,6 +42,63 @@ import {
 } from '@/hooks/useCommissions';
 
 type SelectedCommission = Commission & { targetStatus: CommissionStatus };
+
+function CommissionRowActions({
+  commission,
+  onAction,
+  onDetails,
+}: {
+  commission: Commission;
+  onAction: (commission: Commission, status: CommissionStatus) => void;
+  onDetails: (commission: Commission) => void;
+}) {
+  return (
+    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      {commission.status === 'pending' && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 text-blue-400 hover:text-blue-300 hover:bg-blue-400/10"
+          onClick={() => onAction(commission, 'approved')}
+          title="Aprovar"
+        >
+          <CheckCircle className="h-4 w-4" />
+        </Button>
+      )}
+      {commission.status === 'approved' && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
+          onClick={() => onAction(commission, 'paid')}
+          title="Marcar como Paga"
+        >
+          <Wallet className="h-4 w-4" />
+        </Button>
+      )}
+      {(commission.status === 'pending' || commission.status === 'approved') && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 text-rose-400 hover:text-rose-300 hover:bg-rose-400/10"
+          onClick={() => onAction(commission, 'cancelled')}
+          title="Cancelar"
+        >
+          <XCircle className="h-4 w-4" />
+        </Button>
+      )}
+      <Button
+        size="icon"
+        variant="ghost"
+        className="h-8 w-8 text-muted-foreground hover:text-white"
+        onClick={() => onDetails(commission)}
+        title="Ver Detalhes"
+      >
+        <FileText className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+}
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PageTransition, itemVariants } from '@/components/transitions/PageTransition';
@@ -97,6 +154,12 @@ export default function AdminComissoes() {
 
   const handleAction = (commission: Commission, status: CommissionStatus) => {
     setSelectedCommission({ ...commission, targetStatus: status });
+    setNotes(commission.payment_notes || '');
+    setIsDialogOpen(true);
+  };
+
+  const handleDetails = (commission: Commission) => {
+    setSelectedCommission({ ...commission, targetStatus: commission.status });
     setNotes(commission.payment_notes || '');
     setIsDialogOpen(true);
   };
@@ -300,54 +363,11 @@ export default function AdminComissoes() {
                             </div>
                           </TableCell>
                           <TableCell className="text-right">
-                            <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                              {c.status === 'pending' && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-8 w-8 text-blue-400 hover:text-blue-300 hover:bg-blue-400/10"
-                                  onClick={() => handleAction(c, 'approved')}
-                                  title="Aprovar"
-                                >
-                                  <CheckCircle className="h-4 w-4" />
-                                </Button>
-                              )}
-                              {c.status === 'approved' && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-8 w-8 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
-                                  onClick={() => handleAction(c, 'paid')}
-                                  title="Marcar como Paga"
-                                >
-                                  <Wallet className="h-4 w-4" />
-                                </Button>
-                              )}
-                              {(c.status === 'pending' || c.status === 'approved') && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-8 w-8 text-rose-400 hover:text-rose-300 hover:bg-rose-400/10"
-                                  onClick={() => handleAction(c, 'cancelled')}
-                                  title="Cancelar"
-                                >
-                                  <XCircle className="h-4 w-4" />
-                                </Button>
-                              )}
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="h-8 w-8 text-muted-foreground hover:text-white"
-                                onClick={() => {
-                                  setSelectedCommission({ ...c, targetStatus: c.status });
-                                  setNotes(c.payment_notes || '');
-                                  setIsDialogOpen(true);
-                                }}
-                                title="Ver Detalhes"
-                              >
-                                <FileText className="h-4 w-4" />
-                              </Button>
-                            </div>
+                            <CommissionRowActions
+                              commission={c}
+                              onAction={handleAction}
+                              onDetails={handleDetails}
+                            />
                           </TableCell>
                         </TableRow>
                       ))
