@@ -113,7 +113,7 @@ Exemplo:
 - [A] 083 — Trocar o limiar de alerta de ponto flutuante para decimal — onda 3 — Baixa · **APROV** — PR #1209 (renumerada nesta consolidação)
 - [A] 084 — Dar chave estrangeira à trilha de conversão de orçamento — onda 3 — Baixa · **APROV** — PR #1210 (renumerada nesta consolidação): `quote_id` (NOT NULL) usa `ON DELETE RESTRICT` em vez do `SET NULL` pedido pela etapa (testado localmente: `SET NULL` numa coluna NOT NULL falha com erro de not-null em vez do erro de FK — mesmo padrão de `20261001190500_fk_on_delete_actions.sql`); `sale_id`/`order_id` usam `SET NULL` como pedido
 - [A] 085 — Remover os índices exatamente duplicados — onda 3 — Média · **APROV** — PR #1211 (renumerada nesta consolidação) — 12 grupos confirmados (14 do achado original, 2 já não existem mais)
-- [ ] 086 — Remover os gatilhos duplicados de `updated_at` — onda 3 — Média · **APROV**
+- [A] 086 — Remover os gatilhos duplicados de `updated_at` — onda 3 — Média · **APROV** — PR #1212 (renumerada nesta consolidação): 111 tabelas (confirmado em `supabase/schema.sql`) tinham o par `set_updated_at`/`handle_updated_at()` + `update_<tabela>_updated_at`/`update_updated_at_column()`, timing e evento idênticos; migration remove o `set_updated_at` de cada uma e mantém o padrão documentado
 - [x] 087 — Medir se a deduplicação de webhook está realmente gravando — onda 3 — Média - PR #659 - deduplicacao de webhook no receive-quote-webhook
 - [x] 088 — Religar a deduplicação no caminho de entrada de cotações — onda 3 — Alta - PR #659 - webhook repetido nao processa duas vezes
 - [ ] 089 — Fazer o cron perceber falha da função que ele chama — onda 3 — Alta · **APROV**
