@@ -34,7 +34,7 @@ export function useWebhookSubscriptions() {
   const create = useMutation({
     mutationFn: async ({ url, events }: { url: string; events: string[] }) => {
       // O segredo nasce no servidor (RPC) e nunca transita do cliente para o
-      // banco — ver migration 20261218160000.
+      // banco — ver migration 20261219060000 (renumerada de 20261218160000).
       const { data, error } = await supabase.rpc('create_winloss_webhook_subscription', {
         p_url: url,
         p_events: events,
