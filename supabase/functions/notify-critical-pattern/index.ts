@@ -4,6 +4,7 @@ import { fetchWithTrace } from "../_shared/fetch-with-timeout.ts";
 import { alertFromEmail } from "../_shared/alert-escalation.ts";
 import { isInternalServiceRequest } from "../_shared/internal-service-auth.ts";
 import { escapeHtml } from "../_shared/html-escape.ts";
+import { recordResendUnavailable } from "../_shared/resend-unavailable-alert.ts";
 
 interface Payload {
   pattern_id?: string;
@@ -28,6 +29,9 @@ Deno.serve(withRequestId("notify-critical-pattern", async (req, ctx) => {
     const adminEmail = Deno.env.get("ADMIN_NOTIFICATION_EMAIL");
 
     if (!apiKey || !adminEmail) {
+      await recordResendUnavailable('notify-critical-pattern', ctx.requestId, {
+        pattern_id: body.pattern_id ?? null,
+      });
       return new Response(JSON.stringify({ ok: false, skipped: true }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

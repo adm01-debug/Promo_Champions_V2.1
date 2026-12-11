@@ -7,6 +7,7 @@ import { alertFromEmail } from '../_shared/alert-escalation.ts';
 import { maskEmail } from '../_shared/pii.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
+import { recordResendUnavailable } from '../_shared/resend-unavailable-alert.ts';
 
 type LogFn = RequestIdContext['log'];
 
@@ -334,6 +335,7 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
 
   if (!RESEND_API_KEY) {
     log('error', 'resend_key_missing');
+    await recordResendUnavailable('sdr-consecutive-alerts', ctx.requestId);
     return new Response(RESEND_MISSING_BODY, {
       status: 503,
       headers: { 'Content-Type': 'application/json', ...getCorsHeaders(req) },

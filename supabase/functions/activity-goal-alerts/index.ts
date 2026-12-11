@@ -7,6 +7,7 @@ import { maskEmail } from '../_shared/pii.ts';
 import { toBusinessDate } from '../_shared/business-date.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
+import { recordResendUnavailable } from '../_shared/resend-unavailable-alert.ts';
 
 interface SalespersonAlert {
   name: string;
@@ -287,6 +288,11 @@ Deno.serve(
         } else {
           log('info', 'no_admin_email_configured');
         }
+      } else if (alertList.length > 0 && !resendApiKey) {
+        log('error', 'resend_key_missing');
+        await recordResendUnavailable('activity-goal-alerts', ctx.requestId, {
+          below_target_count: alertList.length,
+        });
       }
 
       return new Response(

@@ -7,6 +7,7 @@ import { fetchWithTrace } from "../_shared/fetch-with-timeout.ts";
 import { escapeHtml } from "../_shared/html-escape.ts";
 import { alertFromEmail } from "../_shared/alert-escalation.ts";
 import { maskEmail } from "../_shared/pii.ts";
+import { recordResendUnavailable } from "../_shared/resend-unavailable-alert.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -124,6 +125,7 @@ const handler = withRequestId('new-device-alert', async (req, ctx): Promise<Resp
 
   if (!RESEND_API_KEY) {
     log('error', 'resend_key_missing');
+    await recordResendUnavailable('new-device-alert', ctx.requestId);
     return new Response(RESEND_MISSING_BODY, {
       status: 503,
       headers: { "Content-Type": "application/json", ...getCorsHeaders(req) },

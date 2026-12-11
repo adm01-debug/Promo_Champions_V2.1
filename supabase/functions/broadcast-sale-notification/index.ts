@@ -6,6 +6,7 @@ import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
 import { WON_SALE_STATUSES } from '../_shared/sale-statuses.ts';
 
 import { alertFromEmail } from '../_shared/alert-escalation.ts';
+import { recordResendUnavailable } from '../_shared/resend-unavailable-alert.ts';
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 
 // Ausencia do secret e falha permanente de configuracao: 503 nomeando a causa
@@ -23,6 +24,7 @@ Deno.serve(withRequestId('broadcast-sale-notification', async (req, ctx) => {
 
   if (!RESEND_API_KEY) {
     ctx.log('error', 'resend_key_missing');
+    await recordResendUnavailable('broadcast-sale-notification', ctx.requestId);
     return new Response(RESEND_MISSING_BODY, {
       status: 503,
       headers: { 'Content-Type': 'application/json', ...corsHeaders },
