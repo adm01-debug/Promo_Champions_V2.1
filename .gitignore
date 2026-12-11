@@ -71,3 +71,7 @@ __pycache__/
 # PUBLICO. Conferido em 02/12/2026: o pooler-url versionado nao tinha senha
 # (postgresql://postgres.<ref>@host:5432/postgres), mas a proxima vez podia ter.
 supabase/.temp/
+
+# Worktrees isolados que o harness do Workflow cria por agente (um por etapa
+# executada em paralelo) — infraestrutura local, nunca conteudo de PR.
+.claude/worktrees/
