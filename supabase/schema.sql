@@ -7201,7 +7201,6 @@ CREATE INDEX IF NOT EXISTS idx_activities_client_date ON public.activities USING
 CREATE INDEX IF NOT EXISTS idx_activities_client_id ON public.activities USING btree (client_id);
 CREATE INDEX IF NOT EXISTS idx_activities_created_at ON public.activities USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_activities_created_brin ON public.activities USING brin (created_at);
-CREATE INDEX IF NOT EXISTS idx_activities_deleted ON public.activities USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_activities_deleted_at ON public.activities USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_activities_deleted_by_fk ON public.activities USING btree (deleted_by);
 CREATE INDEX IF NOT EXISTS idx_activities_outcome ON public.activities USING btree (outcome);
@@ -7233,7 +7232,6 @@ CREATE INDEX IF NOT EXISTS idx_approval_requests_requester_id ON public.approval
 CREATE INDEX IF NOT EXISTS idx_approval_requests_workflow_id ON public.approval_requests USING btree (workflow_id);
 CREATE INDEX IF NOT EXISTS idx_approval_workflows_created_by ON public.approval_workflows USING btree (created_by);
 CREATE INDEX IF NOT EXISTS idx_audit_action ON public.audit_log USING btree (action);
-CREATE INDEX IF NOT EXISTS idx_audit_created ON public.audit_log USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_log_created_at ON public.audit_log USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_log_created_brin ON public.audit_log USING brin (created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_log_user_id ON public.audit_log USING btree (user_id);
@@ -7247,7 +7245,6 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_table_changed ON public.audit_logs USI
 CREATE INDEX IF NOT EXISTS idx_audit_logs_table_name ON public.audit_logs USING btree (table_name, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_record ON public.audit_log USING btree (record_id);
 CREATE INDEX IF NOT EXISTS idx_audit_table ON public.audit_log USING btree (table_name, record_id);
-CREATE INDEX IF NOT EXISTS idx_audit_user ON public.audit_log USING btree (user_id);
 CREATE INDEX IF NOT EXISTS idx_aul_asset ON public.asset_usage_logs USING btree (asset_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_aul_user ON public.asset_usage_logs USING btree (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_automation_runs_status ON public.automation_runs USING btree (status, started_at DESC);
@@ -7356,9 +7353,7 @@ CREATE INDEX IF NOT EXISTS idx_client_portfolio_status ON public.client_portfoli
 CREATE INDEX IF NOT EXISTS idx_client_renewals_client_id ON public.client_renewals USING btree (client_id);
 CREATE INDEX IF NOT EXISTS idx_clients_active ON public.clients USING btree (id) WHERE (deleted_at IS NULL);
 CREATE INDEX IF NOT EXISTS idx_clients_company ON public.clients USING gin (to_tsvector('portuguese'::regconfig, company));
-CREATE INDEX IF NOT EXISTS idx_clients_created ON public.clients USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_clients_created_at ON public.clients USING btree (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_clients_deleted ON public.clients USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_clients_deleted_at ON public.clients USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_clients_deleted_by ON public.clients USING btree (deleted_by);
 CREATE INDEX IF NOT EXISTS idx_clients_email ON public.clients USING btree (email);
@@ -7405,7 +7400,6 @@ CREATE INDEX IF NOT EXISTS idx_competitors_registry_active ON public.competitors
 CREATE INDEX IF NOT EXISTS idx_consent_records_purpose ON public.consent_records USING btree (purpose, revoked_at);
 CREATE INDEX IF NOT EXISTS idx_consent_records_subject_email ON public.consent_records USING btree (lower(subject_email)) WHERE (revoked_at IS NULL);
 CREATE INDEX IF NOT EXISTS idx_consent_records_subject_id ON public.consent_records USING btree (subject_id) WHERE (revoked_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_conv_analyses_analyzed_by ON public.conversation_analyses USING btree (analyzed_by);
 CREATE INDEX IF NOT EXISTS idx_conv_analyses_created ON public.conversation_analyses USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_conv_analyses_sale ON public.conversation_analyses USING btree (sale_id);
 CREATE INDEX IF NOT EXISTS idx_conv_analyses_sentiment ON public.conversation_analyses USING btree (sentiment);
@@ -7499,7 +7493,6 @@ CREATE INDEX IF NOT EXISTS idx_embedded_tokens_token ON public.embedded_report_t
 CREATE INDEX IF NOT EXISTS idx_enrollment_rules_active ON public.cadence_enrollment_rules USING btree (is_active, priority) WHERE (is_active = true);
 CREATE INDEX IF NOT EXISTS idx_enrollment_rules_cadence ON public.cadence_enrollment_rules USING btree (cadence_id);
 CREATE INDEX IF NOT EXISTS idx_entity_versions_changed_by ON public.entity_versions USING btree (changed_by);
-CREATE INDEX IF NOT EXISTS idx_error_logs_created ON public.error_logs USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_error_logs_created_at ON public.error_logs USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_error_logs_severity_created_at ON public.error_logs USING btree (severity, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_error_logs_user_created ON public.error_logs USING btree (user_id, created_at DESC);
@@ -7659,7 +7652,6 @@ CREATE INDEX IF NOT EXISTS idx_product_usage_client_id ON public.product_usage U
 CREATE INDEX IF NOT EXISTS idx_products_active ON public.products USING btree (id) WHERE (deleted_at IS NULL);
 CREATE INDEX IF NOT EXISTS idx_products_category ON public.products USING btree (category);
 CREATE INDEX IF NOT EXISTS idx_products_category_trgm ON public.products USING gin (category gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_products_deleted ON public.products USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_products_deleted_at ON public.products USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_products_deleted_by_fk ON public.products USING btree (deleted_by);
 CREATE INDEX IF NOT EXISTS idx_products_name ON public.products USING btree (name);
@@ -7812,7 +7804,6 @@ CREATE INDEX IF NOT EXISTS idx_salesperson_custom_field_values_salesperson_id ON
 CREATE INDEX IF NOT EXISTS idx_salesperson_leagues_salesperson_id ON public.salesperson_leagues USING btree (salesperson_id);
 CREATE INDEX IF NOT EXISTS idx_saved_filters_default ON public.saved_filters USING btree (user_id, entity_type, is_default) WHERE (is_default = true);
 CREATE INDEX IF NOT EXISTS idx_saved_filters_entity_type ON public.saved_filters USING btree (entity_type);
-CREATE INDEX IF NOT EXISTS idx_saved_filters_user ON public.saved_filters USING btree (user_id, entity_type);
 CREATE INDEX IF NOT EXISTS idx_saved_filters_user_entity ON public.saved_filters USING btree (user_id, entity_type);
 CREATE INDEX IF NOT EXISTS idx_saved_filters_user_id ON public.saved_filters USING btree (user_id);
 CREATE INDEX IF NOT EXISTS idx_sca_avg_overall ON public.salesperson_coaching_aggregates USING btree (avg_overall DESC);
@@ -7835,7 +7826,6 @@ CREATE INDEX IF NOT EXISTS idx_security_alert_history_created ON public.security
 CREATE INDEX IF NOT EXISTS idx_security_events_severity ON public.security_events USING btree (severity, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_security_events_type ON public.security_events USING btree (event_type);
 CREATE INDEX IF NOT EXISTS idx_security_events_type_created ON public.security_events USING btree (event_type, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_security_events_user ON public.security_events USING btree (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_security_events_user_created ON public.security_events USING btree (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_semantic_index_content_hash ON public.semantic_index USING btree (entity_type, entity_id, content_hash);
 CREATE INDEX IF NOT EXISTS idx_semantic_index_embedding ON public.semantic_index USING ivfflat (embedding vector_cosine_ops) WITH (lists='100');
@@ -7888,7 +7878,6 @@ CREATE INDEX IF NOT EXISTS idx_supplier_products_supplier ON public.supplier_pro
 CREATE INDEX IF NOT EXISTS idx_supplier_risk_assessments_supplier ON public.supplier_risk_assessments USING btree (supplier_id);
 CREATE INDEX IF NOT EXISTS idx_suppliers_active ON public.suppliers USING btree (id) WHERE (deleted_at IS NULL);
 CREATE INDEX IF NOT EXISTS idx_suppliers_category ON public.suppliers USING btree (category);
-CREATE INDEX IF NOT EXISTS idx_suppliers_deleted ON public.suppliers USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_suppliers_deleted_at ON public.suppliers USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_suppliers_deleted_by_fk ON public.suppliers USING btree (deleted_by);
 CREATE INDEX IF NOT EXISTS idx_suppliers_is_active ON public.suppliers USING btree (is_active);
@@ -7916,7 +7905,6 @@ CREATE INDEX IF NOT EXISTS idx_team_closers_closer_id ON public.team_closers USI
 CREATE INDEX IF NOT EXISTS idx_team_closers_team_id ON public.team_closers USING btree (team_id);
 CREATE INDEX IF NOT EXISTS idx_team_custom_fields_team_id ON public.team_custom_fields USING btree (team_id);
 CREATE INDEX IF NOT EXISTS idx_teams_active ON public.teams USING btree (id) WHERE (deleted_at IS NULL);
-CREATE INDEX IF NOT EXISTS idx_teams_deleted ON public.teams USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_teams_deleted_at ON public.teams USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_teams_deleted_by_fk ON public.teams USING btree (deleted_by);
 CREATE INDEX IF NOT EXISTS idx_teams_sdr_id ON public.teams USING btree (sdr_id);
