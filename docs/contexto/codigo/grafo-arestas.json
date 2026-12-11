@@ -13995,6 +13995,10 @@
   "supabase/functions/_shared/request-id.ts": [
    "supabase/functions/_shared/cors.ts"
   ],
+  "supabase/functions/_shared/resend-unavailable-alert.ts": [
+   "supabase/functions/_shared/alert-escalation.ts",
+   "supabase/functions/_shared/auth-client.ts"
+  ],
   "supabase/functions/_shared/retry_test.ts": [
    "supabase/functions/_shared/retry.ts"
   ],
@@ -14029,7 +14033,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-job-auth.ts",
    "supabase/functions/_shared/pii.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts"
   ],
   "supabase/functions/account-engagement-aggregator/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
@@ -14045,7 +14050,8 @@
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/pii.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts"
   ],
   "supabase/functions/admin-conversion-trail/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -14220,6 +14226,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts",
    "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/calculate-committee-coverage/index.ts": [
@@ -14268,7 +14275,8 @@
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/pii.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts"
   ],
   "supabase/functions/check-quote-expiration/index.ts": [
    "supabase/functions/_shared/business-date.ts",
@@ -14810,7 +14818,8 @@
    "supabase/functions/_shared/html-escape.ts",
    "supabase/functions/_shared/internal-service-auth.ts",
    "supabase/functions/_shared/pii.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts"
   ],
   "supabase/functions/next-best-action/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
@@ -14843,7 +14852,8 @@
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/html-escape.ts",
    "supabase/functions/_shared/internal-service-auth.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts"
   ],
   "supabase/functions/notify-quote-conversion/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
@@ -15223,7 +15233,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/pii.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts"
   ],
   "supabase/functions/secrets-health/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
@@ -15282,6 +15293,7 @@
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/pii.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts",
    "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/send-churn-alert-email/index.ts": [
@@ -15304,7 +15316,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/pii.ts",
    "supabase/functions/_shared/rate-limit.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts"
   ],
   "supabase/functions/send-push-notification/index.ts": [
    "supabase/functions/_shared/chunked-in.ts",
@@ -15334,6 +15347,7 @@
    "supabase/functions/_shared/internal-service-auth.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts",
    "supabase/functions/_shared/unsubscribe.ts"
   ],
   "supabase/functions/sequence-ab-promote/index.ts": [
@@ -15561,7 +15575,8 @@
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/metrics-exporter.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/resend-unavailable-alert.ts"
   ],
   "supabase/functions/winloss-webhook-replay-batch/index.ts": [
    "supabase/functions/_shared/cors.ts",

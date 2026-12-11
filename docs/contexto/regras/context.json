@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b4187d0e0b2a5063b96885be6ddd42de6ddd6d2f",
+  "sha": "47fd5685bf42e25f2301ae196d5cdafe0ac3dac0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-11 17:57 UTC",
-  "files_total": 4487,
-  "code_files": 4095,
-  "code_lines": 579860
+  "generated_at": "2026-12-11 22:37 UTC",
+  "files_total": 4488,
+  "code_files": 4096,
+  "code_lines": 580019
  },
  "version": "1.3.2",
- "facts_hash": "00ed4e85d26708b9",
+ "facts_hash": "c2b6ac1d9de7620e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -425,7 +425,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1675,
-   ".ts": 1469,
+   ".ts": 1470,
    ".sql": 860,
    ".mjs": 80,
    ".js": 6,
@@ -100642,6 +100642,7 @@
     "tables": [
      "_internal_secrets",
      "access_denied_logs",
+     "edge_call_failures",
      "email_logs",
      "notification_preferences",
      "sales",
@@ -100706,6 +100707,7 @@
      "_internal_secrets",
      "activities",
      "activity_goals",
+     "edge_call_failures",
      "email_logs",
      "notification_preferences",
      "salespeople"
@@ -101303,6 +101305,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "_internal_secrets",
+     "edge_call_failures",
      "sale_notifications_audit",
      "sales",
      "salespeople",
@@ -101483,6 +101486,7 @@
      "_internal_secrets",
      "activities",
      "app_config",
+     "edge_call_failures",
      "email_logs",
      "sales"
     ],
@@ -103043,6 +103047,7 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "edge_call_failures",
      "email_logs",
      "known_devices",
      "login_alerts",
@@ -103060,7 +103065,8 @@
      ",\n            operation: ",
      ",\n          data: {\n            type: ",
      ",\n      status: ",
-     ", async (req, ctx): Promise<Response> => {\n  const log = ctx.log;\n  log("
+     ", async (req, ctx): Promise<Response> => {\n  const log = ctx.log;\n  log(",
+     ", ctx.requestId);\n    return new Response(RESEND_MISSING_BODY, {\n      status: 503,\n      headers: { "
     ],
     "side_effects": [
      "resend.emails.send"
@@ -103138,7 +103144,9 @@
      "OPTIONS"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
-    "tables": [],
+    "tables": [
+     "edge_call_failures"
+    ],
     "env": [
      "ADMIN_NOTIFICATION_EMAIL",
      "RESEND_API_KEY"
@@ -104239,6 +104247,7 @@
      "_internal_secrets",
      "activities",
      "activity_goals",
+     "edge_call_failures",
      "email_logs",
      "notification_preferences",
      "salespeople",
@@ -104422,6 +104431,7 @@
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "_internal_secrets",
+     "edge_call_failures",
      "email_logs",
      "notification_preferences",
      "sales",
@@ -104509,6 +104519,7 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "edge_call_failures",
      "password_reset_requests"
     ],
     "env": [
@@ -104620,6 +104631,7 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "edge_call_failures",
      "email_logs",
      "email_opt_outs",
      "sales",
@@ -105281,6 +105293,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "_internal_secrets",
+     "edge_call_failures",
      "sales",
      "winloss_alert_settings",
      "winloss_webhook_alerts",
@@ -111816,7 +111829,7 @@
   {
    "module": "scripts",
    "files": 106,
-   "lines": 25532,
+   "lines": 25560,
    "tables": [
     "a",
     "achievements",
@@ -112404,7 +112417,7 @@
   {
    "module": "src/hooks",
    "files": 724,
-   "lines": 85365,
+   "lines": 85376,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -113558,8 +113571,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 403,
-   "lines": 77134,
+   "files": 404,
+   "lines": 77254,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -113630,6 +113643,7 @@
     "designs_inbound",
     "dialer_queue_items",
     "dialer_queues",
+    "edge_call_failures",
     "edge_retry_events",
     "email_bulk_drafts",
     "email_bulk_jobs",
@@ -113798,6 +113812,7 @@
     "rate-limit.ts: RateLimitConfig, rateLimitUserKey, RateLimitResult, checkRateLimit, rateLimitHeaders, enforceRateLimit",
     "request-body.ts: readUtf8BodyWithinLimit",
     "request-id.ts: extractOrMintRequestId, extractUserIdFromJwt, withRequestIdHeader, attachRequestId, logWithRequestId, RequestIdContext",
+    "resend-unavailable-alert.ts: recordEdgeCallFailure, recordResendUnavailable",
     "retry-policy.ts: MAX_RETRIES, isPermanentError, backoffMs, RetryableDraft, RetryDecision, decideRetry",
     "retry.ts: RetryConfig, RetryError, withRetry",
     "sale-statuses.ts: WON_SALE_STATUSES, LOST_SALE_STATUSES, OPEN_SALE_STATUSES, isWonSaleStatus, isLostSaleStatus, isOpenSaleStatus",
@@ -113806,8 +113821,7 @@
     "semantic-content.ts: SemanticEntityType, SEMANTIC_TABLE_BY_TYPE, buildSemanticContent, sha256HexText",
     "send-pacer.ts: ThrottleConfig, DEFAULT_THROTTLE, parsePositiveInt, resolveThrottle, computeDelayMs, Sleep",
     "stage-probabilities.ts: StageProbabilityClient, STAGE_PROBABILITY_FALLBACK, getStageProbabilities",
-    "test-utils.ts: createMockSupabaseClient, createMockRequest",
-    "trace.ts: traceIdFromRequestId, newSpanId, traceparentFor"
+    "test-utils.ts: createMockSupabaseClient, createMockRequest"
    ],
    "docs": [
     "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat e embeddings apontam para o OpenRouter (endpoints OpenAI). Para mudar, defina o env OPENROUTER_BASE_URL (ex.: \"https://openrouter.ai/api/v1\"). Ambos usam o env OPENROUTER_API_KEY (sk-or-...).",
@@ -113889,6 +113903,7 @@
     "supabase/functions/_shared/request-body_test.ts",
     "supabase/functions/_shared/request-id-fuzz_test.ts",
     "supabase/functions/_shared/request-id.ts",
+    "supabase/functions/_shared/resend-unavailable-alert.ts",
     "supabase/functions/_shared/retry-policy.test.ts",
     "supabase/functions/_shared/retry-policy.ts",
     "supabase/functions/_shared/retry.test.ts",
@@ -113908,8 +113923,7 @@
     "supabase/functions/_shared/unsubscribe.ts",
     "supabase/functions/_shared/unsubscribe_test.ts",
     "supabase/functions/_shared/validation.ts",
-    "supabase/functions/_shared/validation_test.ts",
-    "supabase/functions/_shared/webauthn-helpers.ts"
+    "supabase/functions/_shared/validation_test.ts"
    ]
   },
   {
@@ -115810,6 +115824,9 @@
    "edge_call_failures": {
     "select": [
      "src/hooks/admin/useFilasTravadas.ts"
+    ],
+    "insert": [
+     "supabase/functions/_shared/resend-unavailable-alert.ts"
     ]
    },
    "edge_retry_events": {
@@ -130244,6 +130261,10 @@
     "msg": ", async (req, ctx): Promise<Response> => {\n  const log = ctx.log;\n  log("
    },
    {
+    "file": "supabase/functions/new-device-alert/index.ts",
+    "msg": ", ctx.requestId);\n    return new Response(RESEND_MISSING_BODY, {\n      status: 503,\n      headers: { "
+   },
+   {
     "file": "supabase/functions/next-best-action/index.ts",
     "msg": "AI request failed: ${aiResponse.status}"
    },
@@ -133014,6 +133035,10 @@
    {
     "file": "supabase/functions/_shared/request-id.ts",
     "text": "Serve apenas para correlação em logs — nunca para decisão de autorização."
+   },
+   {
+    "file": "supabase/functions/_shared/resend-unavailable-alert.ts",
+    "text": "// Nunca lança: é sempre best-effort e não pode atrasar nem derrubar a"
    },
    {
     "file": "supabase/functions/_shared/retry-policy.ts",
@@ -166207,7 +166232,7 @@
     "file": "src/hooks/useEligibleBonuses.ts",
     "name": "useEligibleBonuses",
     "params": "salespersonId: string | undefined",
-    "body": "return useQuery({ queryKey: ['eligible-bonuses', salespersonId], enabled: !!salespersonId, staleTime: 60_000, queryFn: async (): Promise<EligibleBonusesResult> => { if (!salespersonId) return []; const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0); const [bonusesRes, salesRes, streakRes, allSalesRes] = await Promise.all([ supabase .from('commission_bonuses') .select('*') .eq('is_active', true) .or(`salesperson_id.eq.${salespersonId},salesperson_id.is.null`) .ord …"
+    "body": "return useQuery({ queryKey: ['eligible-bonuses', salespersonId], enabled: !!salespersonId, staleTime: 60_000, queryFn: async (): Promise<EligibleBonusesResult> => { if (!salespersonId) return []; const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0); const [bonusesRes, salesRes, streakRes, allSalesRes, rankRes] = await Promise.all([ supabase .from('commission_bonuses') .select('*') .eq('is_active', true) .or(`salesperson_id.eq.${salespersonId},salesperson_id.is.nu …"
    },
    {
     "file": "src/hooks/useFeatureFlagsAdmin.ts",
@@ -251223,7 +251248,7 @@
   },
   "scripts/check-migrations.mjs": {
    "path": "scripts/check-migrations.mjs",
-   "lines": 255,
+   "lines": 283,
    "exports": [
     "function findDestructiveWithoutScope"
    ],
@@ -251234,7 +251259,8 @@
     }
    ],
    "rule_comments": [
-    "TABLE/FUNCTION fica de fora desta regra de propósito: não aceita"
+    "TABLE/FUNCTION fica de fora desta regra de propósito: não aceita",
+    "Regra 8 (aviso): schema.sql tocado em algum lugar deste mesmo diff"
    ],
    "doc": "!/usr/bin/env node Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório): 1. Todo arquivo em supabase/migrations/ segue ^\\d{8,14}_.*\\.sql$ (sem testes, docs ou versões com letras misturadas ao timestamp). 2. Versões (prefi …"
   },
@@ -278585,7 +278611,7 @@
   },
   "src/hooks/useEligibleBonuses.ts": {
    "path": "src/hooks/useEligibleBonuses.ts",
-   "lines": 182,
+   "lines": 193,
    "exports": [
     "interface EligibleBonus",
     "type EligibleBonusesResult",
@@ -278632,7 +278658,7 @@
     {
      "name": "useEligibleBonuses",
      "params": "salespersonId: string | undefined",
-     "body": "return useQuery({ queryKey: ['eligible-bonuses', salespersonId], enabled: !!salespersonId, staleTime: 60_000, queryFn: async (): Promise<EligibleBonusesResult> => { if (!salespersonId) return []; const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0); const [bonusesRes, salesRes, streakRes, allSalesRes] = await Promise.all([ supabase .from('commission_bonuses') .select('*') .eq('is_active', true) .or(`salesperson_id.eq.${salespersonId},salesperson_id.is.null`) .ord …"
+     "body": "return useQuery({ queryKey: ['eligible-bonuses', salespersonId], enabled: !!salespersonId, staleTime: 60_000, queryFn: async (): Promise<EligibleBonusesResult> => { if (!salespersonId) return []; const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0); const [bonusesRes, salesRes, streakRes, allSalesRes, rankRes] = await Promise.all([ supabase .from('commission_bonuses') .select('*') .eq('is_active', true) .or(`salesperson_id.eq.${salespersonId},salesperson_id.is.nu …"
     }
    ]
   },
@@ -313612,6 +313638,24 @@
    ],
    "doc": "OBS-03 — X-Request-Id middleware for edge functions. Adopts client-provided `X-Request-Id` when it's a valid UUID/short id (defense against log-injection); otherwise mints a fresh UUID. Propagates it to structured logs and echoes it in the response headers so callers can correlate a request across d …"
   },
+  "supabase/functions/_shared/resend-unavailable-alert.ts": {
+   "path": "supabase/functions/_shared/resend-unavailable-alert.ts",
+   "lines": 79,
+   "exports": [
+    "function recordEdgeCallFailure",
+    "function recordResendUnavailable"
+   ],
+   "tables": [
+    {
+     "table": "edge_call_failures",
+     "op": "insert"
+    }
+   ],
+   "rule_comments": [
+    "// Nunca lança: é sempre best-effort e não pode atrasar nem derrubar a"
+   ],
+   "doc": "RESEND-UNAVAILABLE (A-39 / Etapa 034 do plano de QA) — torna visível a ausência de RESEND_API_KEY. Onze functions leem RESEND_API_KEY e, sem o secret configurado, \"pulavam\" o envio em silêncio (200 skipped ou 503 sem ninguém olhar a resposta, já que a maioria é chamada por cron/trigger): alerta de S …"
+  },
   "supabase/functions/_shared/retry-policy.test.ts": {
    "path": "supabase/functions/_shared/retry-policy.test.ts",
    "lines": 168,
@@ -314359,7 +314403,7 @@
   },
   "supabase/functions/access-denied-alerts/index.ts": {
    "path": "supabase/functions/access-denied-alerts/index.ts",
-   "lines": 458,
+   "lines": 460,
    "tables": [
     {
      "table": "security_alert_settings",
@@ -314518,7 +314562,7 @@
   },
   "supabase/functions/activity-goal-alerts/index.ts": {
    "path": "supabase/functions/activity-goal-alerts/index.ts",
-   "lines": 314,
+   "lines": 320,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -316697,7 +316741,7 @@
   },
   "supabase/functions/broadcast-sale-notification/index.ts": {
    "path": "supabase/functions/broadcast-sale-notification/index.ts",
-   "lines": 263,
+   "lines": 265,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -317268,7 +317312,7 @@
   },
   "supabase/functions/check-lead-sla/index.ts": {
    "path": "supabase/functions/check-lead-sla/index.ts",
-   "lines": 244,
+   "lines": 250,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -322696,7 +322740,7 @@
   },
   "supabase/functions/new-device-alert/index.ts": {
    "path": "supabase/functions/new-device-alert/index.ts",
-   "lines": 329,
+   "lines": 331,
    "tables": [
     {
      "table": "known_devices",
@@ -322750,7 +322794,8 @@
     ",\n            operation: ",
     ",\n          data: {\n            type: ",
     ",\n      status: ",
-    ", async (req, ctx): Promise<Response> => {\n  const log = ctx.log;\n  log("
+    ", async (req, ctx): Promise<Response> => {\n  const log = ctx.log;\n  log(",
+    ", ctx.requestId);\n    return new Response(RESEND_MISSING_BODY, {\n      status: 503,\n      headers: { "
    ],
    "status_values": [
     {
@@ -323324,7 +323369,7 @@
   },
   "supabase/functions/notify-critical-pattern/index.ts": {
    "path": "supabase/functions/notify-critical-pattern/index.ts",
-   "lines": 71,
+   "lines": 75,
    "env": [
     "ADMIN_NOTIFICATION_EMAIL",
     "RESEND_API_KEY"
@@ -327629,7 +327674,7 @@
   },
   "supabase/functions/sdr-consecutive-alerts/index.ts": {
    "path": "supabase/functions/sdr-consecutive-alerts/index.ts",
-   "lines": 546,
+   "lines": 548,
    "tables": [
     {
      "table": "salespeople",
@@ -328043,7 +328088,7 @@
   },
   "supabase/functions/send-alert-notifications/index.ts": {
    "path": "supabase/functions/send-alert-notifications/index.ts",
-   "lines": 546,
+   "lines": 548,
    "tables": [
     {
      "table": "sales",
@@ -328277,7 +328322,7 @@
   },
   "supabase/functions/send-password-reset/index.ts": {
    "path": "supabase/functions/send-password-reset/index.ts",
-   "lines": 211,
+   "lines": 213,
    "tables": [
     {
      "table": "password_reset_requests",
@@ -328581,7 +328626,7 @@
   },
   "supabase/functions/send-transactional-email/index.ts": {
    "path": "supabase/functions/send-transactional-email/index.ts",
-   "lines": 359,
+   "lines": 365,
    "tables": [
     {
      "table": "salespeople",
@@ -330870,7 +330915,7 @@
   },
   "supabase/functions/winloss-webhook-health-monitor/index.ts": {
    "path": "supabase/functions/winloss-webhook-health-monitor/index.ts",
-   "lines": 811,
+   "lines": 818,
    "tables": [
     {
      "table": "winloss_alert_settings",
@@ -338344,10 +338389,33 @@
   }
  },
  "git": {
-  "sha": "b4187d0e0b2a5063b96885be6ddd42de6ddd6d2f",
+  "sha": "47fd5685bf42e25f2301ae196d5cdafe0ac3dac0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "47fd568",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix: recupera Etapas 034/011/037 de agentes anteriores (alerta de e-mail, ranking mensal, gate schema.sql) (#1273)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/check-migrations.mjs",
+     "src/hooks/useEligibleBonuses.ts",
+     "supabase/functions/_shared/resend-unavailable-alert.ts",
+     "supabase/functions/access-denied-alerts/index.ts",
+     "supabase/functions/activity-goal-alerts/index.ts",
+     "supabase/functions/broadcast-sale-notification/index.ts",
+     "supabase/functions/check-lead-sla/index.ts",
+     "supabase/functions/new-device-alert/index.ts",
+     "supabase/functions/notify-critical-pattern/index.ts",
+     "supabase/functions/sdr-consecutive-alerts/index.ts",
+     "supabase/functions/send-alert-notifications/index.ts",
+     "supabase/functions/send-password-reset/index.ts",
+     "supabase/functions/send-transactional-email/index.ts",
+     "supabase/functions/winloss-webhook-health-monitor/index.ts"
+    ]
+   },
    {
     "sha": "b4187d0",
     "date": "2026-12-11",
@@ -338676,28 +338744,6 @@
      "supabase/functions/report-embed-public/index.ts",
      "supabase/migrations/20261217090000_rate_limit_embed_persistente.sql"
     ]
-   },
-   {
-    "sha": "1be4492",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "ci: gate exige sucesso, e2e alcançável e guard rails de edge consolidados (portado de #1125, #1128, #1129) (#1167)",
-    "files": [
-     ".github/workflows/README.md",
-     ".github/workflows/edge-functions-bundle.yml",
-     ".github/workflows/edge-functions-guards.yml",
-     ".github/workflows/edge-functions-input-validation.yml",
-     ".github/workflows/edge-functions-request-id.yml",
-     ".github/workflows/pr-checks.yml",
-     ".github/workflows/qa-exhaustive.yml",
-     "docs/AUTOMACAO_LOCAL.md",
-     "docs/agentes/github-ci.md",
-     "docs/estado/12_INFRA_CI_TESTES.md",
-     "docs/qa/05-PROGRESSO.md",
-     "scripts/automation.config.json",
-     "scripts/debt-report.mjs",
-     "supabase/functions/README.md"
-    ]
    }
   ],
   "hot_files": [
@@ -338714,8 +338760,8 @@
     6
    ],
    [
-    "scripts/automation.config.json",
-    3
+    "scripts/check-migrations.mjs",
+    2
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -338726,11 +338772,7 @@
     2
    ],
    [
-    ".github/workflows/pr-checks.yml",
-    2
-   ],
-   [
-    ".github/workflows/qa-exhaustive.yml",
+    "scripts/automation.config.json",
     2
    ],
    [
@@ -338742,43 +338784,47 @@
     2
    ],
    [
-    "graphify-out/GRAPH_REPORT.md",
+    "src/hooks/useEligibleBonuses.ts",
     1
    ],
    [
-    "graphify-out/manifest.json",
+    "supabase/functions/_shared/resend-unavailable-alert.ts",
     1
    ],
    [
-    "src/hooks/win-loss/useWebhookSubscriptions.ts",
+    "supabase/functions/access-denied-alerts/index.ts",
     1
    ],
    [
-    "supabase/migrations/20261219350000_unifica_retencao_dedupe_webhook.sql",
+    "supabase/functions/activity-goal-alerts/index.ts",
     1
    ],
    [
-    "supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql",
+    "supabase/functions/broadcast-sale-notification/index.ts",
     1
    ],
    [
-    "docs/RLS_MATRIX.md",
+    "supabase/functions/check-lead-sla/index.ts",
     1
    ],
    [
-    "scripts/service-role-baseline.json",
+    "supabase/functions/new-device-alert/index.ts",
     1
    ],
    [
-    "src/components/pipeline/PipelineBoard.test.tsx",
+    "supabase/functions/notify-critical-pattern/index.ts",
     1
    ],
    [
-    "src/constants/index.ts",
+    "supabase/functions/sdr-consecutive-alerts/index.ts",
     1
    ],
    [
-    "src/hooks/admin/useApprovalWorkflows.test.tsx",
+    "supabase/functions/send-alert-notifications/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/send-password-reset/index.ts",
     1
    ]
   ]

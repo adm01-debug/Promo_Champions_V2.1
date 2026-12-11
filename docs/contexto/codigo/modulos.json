@@ -10749,6 +10749,7 @@
    "tabelas": [
     "clients",
     "commission_bonuses",
+    "competitive_ranking",
     "sales",
     "sales_goals",
     "sales_streaks",
@@ -11434,7 +11435,7 @@
    "modulo": "hooks",
    "arquivos": 158,
    "testes": 42,
-   "linhas": 22329,
+   "linhas": 22340,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

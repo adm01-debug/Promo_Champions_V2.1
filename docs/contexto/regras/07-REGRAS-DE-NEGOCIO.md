@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b4187d0e0b` · branch `main` · 2026-12-11 17:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `47fd5685bf` · branch `main` · 2026-12-11 22:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2515,7 +2515,7 @@ _nenhum item encontrado_
   ```
 - **useEligibleBonuses(salespersonId: string | undefined)** — `src/hooks/useEligibleBonuses.ts`
   ```
-  return useQuery({ queryKey: ['eligible-bonuses', salespersonId], enabled: !!salespersonId, staleTime: 60_000, queryFn: async (): Promise<EligibleBonusesResult> => { if (!salespersonId) return []; const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0); const [bonusesRes, salesRes, streakRes, allSalesRes] = await Promise.all([ supabase .from('commission_bonuses') .select('*') .eq('is_active', true) .or(`salesperson_id.eq.${salespersonId},salesperson_id.is.null`) .ord …
+  return useQuery({ queryKey: ['eligible-bonuses', salespersonId], enabled: !!salespersonId, staleTime: 60_000, queryFn: async (): Promise<EligibleBonusesResult> => { if (!salespersonId) return []; const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0); const [bonusesRes, salesRes, streakRes, allSalesRes, rankRes] = await Promise.all([ supabase .from('commission_bonuses') .select('*') .eq('is_active', true) .or(`salesperson_id.eq.${salespersonId},salesperson_id.is.nu …
   ```
 - **invalidateFlagQueries(queryClient: ReturnType<typeof useQueryClient>)** — `src/hooks/useFeatureFlagsAdmin.ts`
   ```
@@ -4608,7 +4608,7 @@ _nenhum item encontrado_
 |  className= | `src/components/security/Legacy2FACard.tsx` |
 | ; import { Skeleton } from  | `src/components/security/MFASetup.tsx` |
 | Código deve ter 6 dígitos | `src/components/security/MFASetup.tsx` |
-| … +867 linhas — lista completa em `context.json` | |
+| … +868 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5615,4 +5615,4 @@ _nenhum item encontrado_
 | * `breakdown.matched_pattern_type` must equal one of these. */ | `src/lib/winloss/atRiskFixtures.ts` |
 | * Each substring must appear in at least one of `result.reasons` (case-insensitive). */ | `src/lib/winloss/atRiskFixtures.ts` |
 | * Substring(s) that must appear in `result.suggested_action` (case-insensitive). | `src/lib/winloss/atRiskFixtures.ts` |
-| … +430 linhas — lista completa em `context.json` | |
+| … +431 linhas — lista completa em `context.json` | |

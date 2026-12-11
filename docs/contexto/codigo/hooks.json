@@ -10650,10 +10650,11 @@
    "hooks_exportados": [
     "useEligibleBonuses"
    ],
-   "linhas": 182,
+   "linhas": 193,
    "dominio": "hooks",
    "tabelas": [
     "commission_bonuses",
+    "competitive_ranking",
     "sales",
     "sales_streaks"
    ],

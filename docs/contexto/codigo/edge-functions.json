@@ -94,6 +94,7 @@
   "supabase/functions/_shared/request-body_test.ts",
   "supabase/functions/_shared/request-id-fuzz_test.ts",
   "supabase/functions/_shared/request-id.ts",
+  "supabase/functions/_shared/resend-unavailable-alert.ts",
   "supabase/functions/_shared/retry-policy.test.ts",
   "supabase/functions/_shared/retry-policy.ts",
   "supabase/functions/_shared/retry.test.ts",
@@ -129,7 +130,7 @@
    "nome": "access-denied-alerts",
    "entrada": "supabase/functions/access-denied-alerts/index.ts",
    "arquivos": 2,
-   "linhas": 480,
+   "linhas": 482,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -161,7 +162,8 @@
     "cors.ts",
     "cron-job-auth.ts",
     "pii.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "resend-unavailable-alert.ts"
    ],
    "chamada_pelo_front": [
     "src/components/settings/AccessDeniedLogs.tsx"
@@ -213,7 +215,7 @@
    "nome": "activity-goal-alerts",
    "entrada": "supabase/functions/activity-goal-alerts/index.ts",
    "arquivos": 1,
-   "linhas": 314,
+   "linhas": 320,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -247,7 +249,8 @@
     "cron-request-auth.ts",
     "fetch-with-timeout.ts",
     "pii.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "resend-unavailable-alert.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -1097,7 +1100,7 @@
    "nome": "broadcast-sale-notification",
    "entrada": "supabase/functions/broadcast-sale-notification/index.ts",
    "arquivos": 1,
-   "linhas": 263,
+   "linhas": 265,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1124,6 +1127,7 @@
     "cors.ts",
     "cron-request-auth.ts",
     "request-id.ts",
+    "resend-unavailable-alert.ts",
     "sale-statuses.ts"
    ],
    "chamada_pelo_front": [],
@@ -1346,7 +1350,7 @@
    "nome": "check-lead-sla",
    "entrada": "supabase/functions/check-lead-sla/index.ts",
    "arquivos": 2,
-   "linhas": 282,
+   "linhas": 288,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1376,7 +1380,8 @@
     "cron-request-auth.ts",
     "http-envelope.ts",
     "pii.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "resend-unavailable-alert.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -3691,7 +3696,7 @@
    "nome": "new-device-alert",
    "entrada": "supabase/functions/new-device-alert/index.ts",
    "arquivos": 2,
-   "linhas": 358,
+   "linhas": 360,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3720,7 +3725,8 @@
     "html-escape.ts",
     "internal-service-auth.ts",
     "pii.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "resend-unavailable-alert.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -3822,7 +3828,7 @@
    "nome": "notify-critical-pattern",
    "entrada": "supabase/functions/notify-critical-pattern/index.ts",
    "arquivos": 1,
-   "linhas": 71,
+   "linhas": 75,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3844,7 +3850,8 @@
     "fetch-with-timeout.ts",
     "html-escape.ts",
     "internal-service-auth.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "resend-unavailable-alert.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -5494,7 +5501,7 @@
    "nome": "sdr-consecutive-alerts",
    "entrada": "supabase/functions/sdr-consecutive-alerts/index.ts",
    "arquivos": 1,
-   "linhas": 546,
+   "linhas": 548,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5527,7 +5534,8 @@
     "cors.ts",
     "cron-request-auth.ts",
     "pii.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "resend-unavailable-alert.ts"
    ],
    "chamada_pelo_front": [
     "src/components/sdr/TestSDRAlertButton.tsx"
@@ -5758,7 +5766,7 @@
    "nome": "send-alert-notifications",
    "entrada": "supabase/functions/send-alert-notifications/index.ts",
    "arquivos": 2,
-   "linhas": 583,
+   "linhas": 585,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5789,6 +5797,7 @@
     "cron-request-auth.ts",
     "pii.ts",
     "request-id.ts",
+    "resend-unavailable-alert.ts",
     "sale-statuses.ts"
    ],
    "chamada_pelo_front": [
@@ -5895,7 +5904,7 @@
    "nome": "send-password-reset",
    "entrada": "supabase/functions/send-password-reset/index.ts",
    "arquivos": 2,
-   "linhas": 254,
+   "linhas": 256,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5923,7 +5932,8 @@
     "cors.ts",
     "pii.ts",
     "rate-limit.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "resend-unavailable-alert.ts"
    ],
    "chamada_pelo_front": [
     "src/components/security/PasswordResetApproval.tsx"
@@ -6056,7 +6066,7 @@
    "nome": "send-transactional-email",
    "entrada": "supabase/functions/send-transactional-email/index.ts",
    "arquivos": 3,
-   "linhas": 535,
+   "linhas": 541,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -6085,6 +6095,7 @@
     "internal-service-auth.ts",
     "rate-limit.ts",
     "request-id.ts",
+    "resend-unavailable-alert.ts",
     "unsubscribe.ts"
    ],
    "chamada_pelo_front": [
@@ -7059,7 +7070,7 @@
    "nome": "winloss-webhook-health-monitor",
    "entrada": "supabase/functions/winloss-webhook-health-monitor/index.ts",
    "arquivos": 1,
-   "linhas": 811,
+   "linhas": 818,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -7099,7 +7110,8 @@
     "cron-request-auth.ts",
     "fetch-with-timeout.ts",
     "metrics-exporter.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "resend-unavailable-alert.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
