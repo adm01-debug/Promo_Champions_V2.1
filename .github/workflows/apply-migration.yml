@@ -10,14 +10,23 @@ name: Apply Migration
 #
 # Uso: Actions → Apply Migration → Run workflow → informar o nome do arquivo
 # (ex.: 20261013120000_agenda_crons_maquina_vendas.sql).
+#
+# Sem arquivo e com apply_pending=true, aplica de uma vez todas as versões do
+# repo que ainda não estão no ledger (é o reparo de uma cadeia interrompida: o
+# auto-apply aborta no primeiro arquivo que falha e não retoma os anteriores).
 
 on:
   workflow_dispatch:
     inputs:
       migration_file:
         description: 'Arquivo em supabase/migrations/ (ex.: 20261013120000_x.sql)'
-        required: true
+        required: false
         type: string
+      apply_pending:
+        description: 'Aplicar TODAS as versões do repo ainda ausentes no ledger, em ordem'
+        required: false
+        default: false
+        type: boolean
       dry_run:
         description: 'Somente valida o arquivo (não aplica)'
         required: false
@@ -34,6 +43,7 @@ concurrency:
 jobs:
   apply:
     name: Aplicar migration no projeto oficial
+    if: inputs.migration_file != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -103,3 +113,73 @@ jobs:
         run: |
           echo "Migration $file validada — nenhuma alteração aplicada."
           head -20 "$file"
+
+  # Mesmo psql/ledger do job acima, para a cadeia inteira de uma vez. Existe
+  # porque o auto-apply-migrations.yml para no primeiro arquivo que falha e as
+  # migrations seguintes ficam commitadas e NUNCA aplicadas (medido em
+  # 2026-12-11: 24 versões, 20261219130000..20261219360000, commitadas e todas
+  # ausentes do ledger — inclui as duas de revoke_anon).
+  apply-pending:
+    name: Aplicar todas as versões pendentes
+    if: inputs.migration_file == '' && inputs.apply_pending
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      # main sempre: nada de SQL de branch não revisada.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Instalar psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Aplicar pendentes em ordem de versão
+        run: |
+          set -uo pipefail
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "::error::SUPABASE_DB_URL não configurado — sem ele nenhuma migration pode ser aplicada."
+            exit 1
+          fi
+          applied=" $(psql "$SUPABASE_DB_URL" -tA \
+            -c "SELECT version FROM supabase_migrations.schema_migrations" | tr '\n' ' ') "
+          ok=0; skip=0; failed=""
+          for f in $(ls supabase/migrations/*.sql | sort); do
+            base="$(basename "$f")"
+            version="${base%%_*}"
+            case "$version" in
+              [0-9]*) ;;
+              *) echo "::warning::ignorando nome fora do padrão: $base"; continue ;;
+            esac
+            case "$applied" in
+              *" $version "*) skip=$((skip + 1)); continue ;;
+            esac
+            echo "::group::aplicando $base"
+            # app.project_ref alimenta as migrations que montam URL em runtime
+            # em vez de gravar literal de domínio (check-migrations.mjs recusa
+            # *.supabase.co). set_config(is_local=false) vale na MESMA sessão.
+            if ! psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 \
+                 -c "SELECT set_config('app.project_ref', current_database(), false)" \
+                 -f "$f"; then
+              echo "::endgroup::"
+              echo "::error::$base falhou — parando antes das seguintes (ordem cumulativa importa). Pendencias restantes: veja o resumo."
+              failed="$base"
+              break
+            fi
+            # ON CONFLICT: a DDL pode já ter sido aplicada à mão antes do ledger.
+            psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c \
+              "INSERT INTO supabase_migrations.schema_migrations (version, name, statements)
+               VALUES ('$version', '$(basename "$f" .sql)', NULL)
+               ON CONFLICT (version) DO NOTHING" > /dev/null
+            ok=$((ok + 1))
+            echo "::endgroup::"
+          done
+          {
+            echo "### Apply pending — Promo Champions V2.1"
+            echo ""
+            echo "- aplicadas agora: **$ok**"
+            echo "- já no ledger (puladas): **$skip**"
+            echo "- falhou: \`${failed:-nenhuma}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$failed" ]; then exit 1; fi
