@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f9f24f30bf130b8927816e75bee42fdf975700f9` (2026-12-10T18:25:03-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `aa3f3cba49f51bd25e3895a3f2f1bb9a77de36c0` (2026-12-10T20:03:30-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3145), SQL (832), Markdown (259), JavaScript (85), JSON (36), YAML (32), Shell (7), Python (6)
+- linguagens: TypeScript (3145), SQL (833), Markdown (259), JavaScript (85), JSON (36), YAML (32), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4450 |
+| arquivos_total | 4451 |
 | arquivos_codigo | 3234 |
 | linhas_codigo | 529141 |
 | rotas | 183 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 572 |
 | edge_functions | 182 |
 | tabelas | 428 |
-| migrations | 802 |
+| migrations | 803 |
 | cron_jobs | 66 |
 | testes | 566 |
 | workflows | 30 |
@@ -649,7 +649,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 31418 nós · 90680 arestas · 1455 comunidades · grafo do commit `f9f24f30`
+- 31419 nós · 90680 arestas · 1456 comunidades · grafo do commit `aa3f3cba`
 - comunidades maiores: Card (1261), Button (747), schema.sql (547), Parcial (501) (495), Skeleton (446), PageTransition (428), react (417), getCorsHeaders (331), @tanstack/react-query (326), Parcial (325) (323), public (298), vitest (257)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -843,6 +843,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.13.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.12.0...promo-champions-v2-v1.13.0) (2026-12-06)
 
 ## Últimos commits
+- 2026-12-10 `aa3f3cb` fix(rls): migration remove policies permissivas de nps_surveys e commercial_approval_requests (#1230)
 - 2026-12-10 `f9f24f3` docs(qa): etapa 040 registra a primeira execucao real do e2e-weekly (#1229)
 - 2026-12-10 `918b622` docs(qa): etapa 037 registra a lacuna real do schema.sql (8 tabelas e 180 policies) (#1227)
 - 2026-12-10 `ec8b895` fix(db): cadence_tasks_status_check aceita processing/failed (EX-05) (#1226)
@@ -857,7 +858,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `1539f49` chore(deps): bump react-resizable-panels from 4.24.0 to 4.27.0 (#1114)
 - 2026-12-09 `f329ae6` fix: sincroniza types.ts com o banco real e esvazia PENDENTES_DE_MIGRATION (#1180)
 - 2026-12-09 `ad08e10` chore(deps-dev): bump the testing group across 1 directory with 2 updates (#1110)
-- 2026-12-09 `294aec6` chore(deps): bump recharts from 3.10.1 to 3.11.3 (#1118)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

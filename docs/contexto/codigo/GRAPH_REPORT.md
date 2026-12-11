@@ -1,17 +1,17 @@
 # Graph Report - Promo_Champions_V2.1  (2026-12-10)
 
 ## Corpus Check
-- 4395 files · ~3,388,889 words
+- 4396 files · ~3,389,114 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 30 file(s) not represented in the graph (top: (none) 9, .csv 8, .toml 6)
 
 ## Summary
-- 31418 nodes · 90680 edges · 1455 communities (1040 shown, 415 thin omitted)
+- 31419 nodes · 90680 edges · 1456 communities (1040 shown, 416 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1105 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f9f24f30`
+- Built from commit: `aa3f3cba`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1161,7 +1161,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (1455 total, 415 thin omitted)
+## Communities (1456 total, 416 thin omitted)
 
 ### Community 0 - "Card"
 Cohesion: 0.01
@@ -5325,8 +5325,8 @@ Nodes (3): idx_experiment_variants_experiment_id_fk, idx_experiment_variants_exp
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `PATH`, `@/views/Home.vue`, `RFC-4180`, `ADR-0010`, `RFC-8058` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 13206 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **415 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 13207 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **416 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

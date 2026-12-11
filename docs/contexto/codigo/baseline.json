@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f9f24f30bf130b8927816e75bee42fdf975700f9",
+  "commit": "aa3f3cba49f51bd25e3895a3f2f1bb9a77de36c0",
   "branch": "main",
-  "data_commit": "2026-12-10T18:25:03-03:00",
+  "data_commit": "2026-12-10T20:03:30-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "aa3f3cb",
+    "data": "2026-12-10",
+    "assunto": "fix(rls): migration remove policies permissivas de nps_surveys e commercial_approval_requests (#1230)"
+   },
    {
     "sha": "f9f24f3",
     "data": "2026-12-10",
@@ -126,14 +131,9 @@
     "sha": "f2bd84a",
     "data": "2026-12-09",
     "assunto": "test: updated_at no teste de regras de preço (destrava o typecheck do types-sync) (#1173)"
-   },
-   {
-    "sha": "4ab5bbd",
-    "data": "2026-12-09",
-    "assunto": "chore: acrescenta ao snapshot as 3 policies de leagues (destrava o SQL Suites) (#1176)"
    }
   ],
-  "arquivos_mudados_7d": 981,
+  "arquivos_mudados_7d": 979,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/race",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4450,
+  "arquivos_total": 4451,
   "arquivos_codigo": 3234,
   "linhas_codigo": 529141,
   "rotas": 183,
@@ -326,7 +326,7 @@
   "hooks": 572,
   "edge_functions": 182,
   "tabelas": 428,
-  "migrations": 802,
+  "migrations": 803,
   "cron_jobs": 66,
   "testes": 566,
   "workflows": 30,

@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 802,
+ "migrations": 803,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -13452,12 +13452,6 @@
     },
     {
      "nome": "Users can view their own approval requests",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Ver solicitações",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -27531,12 +27525,6 @@
    },
    "rls": true,
    "policies": [
-    {
-     "nome": "Authenticated users can view nps surveys",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
     {
      "nome": "nps_surveys_delete_admin_manager",
      "comando": "delete",
