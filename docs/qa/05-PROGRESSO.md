@@ -110,7 +110,7 @@ Exemplo:
 - [ ] 080 — Padronizar a escala das colunas de dinheiro da cadeia de orçamento — onda 3 — Alta · **APROV**
 - [ ] 081 — Alinhar a escala de dinheiro de vendas, pedidos e comissões — onda 3 — Média · **APROV**
 - [ ] 082 — Padronizar `products.price` e `clients.total_value` — onda 3 — Média · **APROV**
-- [ ] 083 — Trocar o limiar de alerta de ponto flutuante para decimal — onda 3 — Baixa · **APROV**
+- [ ] 083 — Trocar o limiar de alerta de ponto flutuante para decimal — onda 3 — Baixa - PR aberta, aguardando aprovação humana (DDL) - migration 20261218130000
 - [ ] 084 — Dar chave estrangeira à trilha de conversão de orçamento — onda 3 — Baixa · **APROV**
 - [ ] 085 — Remover os índices exatamente duplicados — onda 3 — Média · **APROV**
 - [ ] 086 — Remover os gatilhos duplicados de `updated_at` — onda 3 — Média · **APROV**
